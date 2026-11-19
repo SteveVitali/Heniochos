@@ -9,8 +9,25 @@
  */
 import { Type } from "typebox";
 import { boundedVector } from "./accounting.js";
-import { SECRET_CLASSES, SECRET_CUSTODY_KINDS, SECRET_LIMITS, SECRET_NAME_PATTERN } from "../compute/vocabulary.js";
-import { ID_PATTERN, contentDigest, contentRef, digest, eventSeq, id, instant, literals, object, ordinal, safeUInt } from "./identity.js";
+import {
+  SECRET_CLASSES,
+  SECRET_CUSTODY_KINDS,
+  SECRET_LIMITS,
+  SECRET_NAME_PATTERN,
+} from "../compute/vocabulary.js";
+import {
+  ID_PATTERN,
+  contentDigest,
+  contentRef,
+  digest,
+  eventSeq,
+  id,
+  instant,
+  literals,
+  object,
+  ordinal,
+  safeUInt,
+} from "./identity.js";
 
 const LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
 const IPV4_OCTET = "(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])";
@@ -20,33 +37,61 @@ const IPV6 = "\\[[0-9a-f:.]{2,45}\\]";
 const HOST = `^(?:\\*\\.${LABEL}(?:\\.${LABEL})+|${LABEL}(?:\\.${LABEL})*|${IPV4}|${IPV6})$`;
 const ruleId = () => Type.String({ pattern: ID_PATTERN });
 const port = () => Type.Integer({ minimum: 1, maximum: 65535 });
-const presetId = () => Type.String({ pattern: "^heniochos/egress-preset/[a-z][a-z0-9-]{0,63}(?:/[a-z][a-z0-9-]{0,63})?@[1-9][0-9]{0,8}$" });
-const path = (pattern: string) => Type.Array(Type.String({ pattern, maxLength: 2048 }), { maxItems: 256, uniqueItems: true });
+const presetId = () =>
+  Type.String({
+    pattern:
+      "^heniochos/egress-preset/[a-z][a-z0-9-]{0,63}(?:/[a-z][a-z0-9-]{0,63})?@[1-9][0-9]{0,8}$",
+  });
+const path = (pattern: string) =>
+  Type.Array(Type.String({ pattern, maxLength: 2048 }), { maxItems: 256, uniqueItems: true });
 
 /** One set of HTTP rules: the methods, the paths as spelled (exact, prefix or a one-segment-per-placeholder template), and the query keys. */
 export const EgressHttpRulesSchema = object(
   {
-    methods: Type.Array(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const), { minItems: 1, maxItems: 7, uniqueItems: true }),
+    methods: Type.Array(
+      literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const),
+      { minItems: 1, maxItems: 7, uniqueItems: true },
+    ),
     paths: object({
       exact: Type.Optional(path("^/[^\\\\\\s?#{}]*$")),
       prefix: Type.Optional(path("^/[^\\\\\\s?#{}]*$")),
       templates: Type.Optional(path("^(?:/(?:[A-Za-z0-9._~@-]|%2F|\\{[a-z]{1,16}\\})+)+$")),
     }),
-    query: Type.Union([Type.Literal("none"), object({ keys: Type.Array(Type.String({ pattern: "^[A-Za-z0-9._~-]{1,64}$" }), { maxItems: 64, uniqueItems: true }) })]),
+    query: Type.Union([
+      Type.Literal("none"),
+      object({
+        keys: Type.Array(Type.String({ pattern: "^[A-Za-z0-9._~-]{1,64}$" }), {
+          maxItems: 64,
+          uniqueItems: true,
+        }),
+      }),
+    ]),
     bodyBytes: Type.Optional(Type.Integer({ minimum: 0, maximum: 1_073_741_824 })),
   },
   "heniochos/egress-http-rules@1",
 );
 const httpRules = () => Type.Array(EgressHttpRulesSchema, { maxItems: 64 });
 /** The header slot a credential binding may fill on this rule, and the binding once compiled. */
-const credential = () => object({ slot: Type.String({ pattern: "^[a-z0-9-]{1,64}$" }), binding: Type.Optional(id("binding")) });
+const credential = () =>
+  object({
+    slot: Type.String({ pattern: "^[a-z0-9-]{1,64}$" }),
+    binding: Type.Optional(id("binding")),
+  });
 
 /** A forward-proxy rule: CONNECT (`tunnel`, host and server name only) or `inspect` (C1, HTTP rules visible). */
 export const EgressDestinationRuleSchema = object(
   {
     id: ruleId(),
-    from: object({ grant: Type.Optional(ruleId()), forbid: Type.Optional(ruleId()), preset: Type.Optional(presetId()) }),
-    match: object({ host: Type.String({ pattern: HOST, maxLength: 253 }), port: port(), protocol: literals(["https", "http", "tcp"] as const) }),
+    from: object({
+      grant: Type.Optional(ruleId()),
+      forbid: Type.Optional(ruleId()),
+      preset: Type.Optional(presetId()),
+    }),
+    match: object({
+      host: Type.String({ pattern: HOST, maxLength: 253 }),
+      port: port(),
+      protocol: literals(["https", "http", "tcp"] as const),
+    }),
     verdict: literals(["permit", "ask", "deny"] as const),
     mode: literals(["tunnel", "inspect"] as const),
     http: Type.Optional(httpRules()),
@@ -61,7 +106,10 @@ export const EgressRouteRuleSchema = object(
     id: ruleId(),
     from: object({ grant: Type.Optional(ruleId()), preset: Type.Optional(presetId()) }),
     upstream: object({
-      origin: Type.String({ pattern: `^https?://(?:${LABEL}(?:\\.${LABEL})*|${IPV4}|${IPV6})(?::[1-9][0-9]{0,4})?$`, maxLength: 270 }),
+      origin: Type.String({
+        pattern: `^https?://(?:${LABEL}(?:\\.${LABEL})*|${IPV4}|${IPV6})(?::[1-9][0-9]{0,4})?$`,
+        maxLength: 270,
+      }),
       tls: literals(["verify", "loopback-plain"] as const),
     }),
     verdict: literals(["permit", "ask"] as const),
@@ -81,7 +129,12 @@ export const EgressPolicySchema = object(
     default: Type.Literal("deny"),
     destinations: Type.Array(EgressDestinationRuleSchema, { maxItems: 4096 }),
     routes: Type.Array(EgressRouteRuleSchema, { maxItems: 1024 }),
-    addresses: object({ literals: Type.Array(Type.String({ pattern: `^(?:${IPV4}|${IPV6})$` }), { maxItems: 256, uniqueItems: true }) }),
+    addresses: object({
+      literals: Type.Array(Type.String({ pattern: `^(?:${IPV4}|${IPV6})$` }), {
+        maxItems: 256,
+        uniqueItems: true,
+      }),
+    }),
     presets: Type.Array(object({ id: presetId(), digest: digest() }), { maxItems: 64 }),
   },
   "heniochos/egress-policy@1",
@@ -100,7 +153,15 @@ export const EgressPresetSchema = object(
   "heniochos/egress-preset@1",
 );
 
-const mode = () => object({ available: Type.Boolean(), methods: Type.Boolean(), paths: Type.Boolean(), query: Type.Boolean(), injection: Type.Boolean(), serverNamePinned: Type.Boolean() });
+const mode = () =>
+  object({
+    available: Type.Boolean(),
+    methods: Type.Boolean(),
+    paths: Type.Boolean(),
+    query: Type.Boolean(),
+    injection: Type.Boolean(),
+    serverNamePinned: Type.Boolean(),
+  });
 /**
  * What an egress enforcer states it holds, per mode. `setter` is how it is installed: the broker hop
  * the kernel admits, or a platform outbound setter that is absent or all-or-nothing, neither of which
@@ -119,9 +180,28 @@ export const EgressEnforcementReportSchema = object(
 
 /** `egress.basis@1`, closed at @1 (S4:750–763); egress's `EGRESS_BASES` is held equal to it and to the registered domain. */
 const EGRESS_BASIS = [
-  "grant", "host_not_allowed", "method_not_allowed", "path_not_allowed", "path_refused", "query_not_allowed", "placeholder_misplaced", "credential_slot_mismatch",
-  "approval_required", "default_deny", "forbid", "floor", "proxy_auth_required", "address_not_allowed", "misdirected", "tls_verification_failed",
-  "plaintext_injection_refused", "body_too_large", "budget_exhausted", "budget_unavailable", "decider_unavailable", "upstream_unreachable",
+  "grant",
+  "host_not_allowed",
+  "method_not_allowed",
+  "path_not_allowed",
+  "path_refused",
+  "query_not_allowed",
+  "placeholder_misplaced",
+  "credential_slot_mismatch",
+  "approval_required",
+  "default_deny",
+  "forbid",
+  "floor",
+  "proxy_auth_required",
+  "address_not_allowed",
+  "misdirected",
+  "tls_verification_failed",
+  "plaintext_injection_refused",
+  "body_too_large",
+  "budget_exhausted",
+  "budget_unavailable",
+  "decider_unavailable",
+  "upstream_unreachable",
 ] as const;
 const placement = () => Type.Union([id("placement"), Type.Literal("base")]);
 const version = () => Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
@@ -142,7 +222,9 @@ export const EgressRequestDecidedBodySchema = object(
     rule: Type.Optional(ruleId()),
     verdict: literals(["permit", "ask", "deny"] as const),
     basis: literals(EGRESS_BASIS),
-    method: Type.Optional(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT"] as const)),
+    method: Type.Optional(
+      literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "CONNECT"] as const),
+    ),
     status: Type.Integer({ minimum: 100, maximum: 599 }),
     bytes: object({ request: safeUInt(), response: safeUInt() }),
     durationMs: safeUInt(),
@@ -186,7 +268,10 @@ export const EgressBrokerLifecycleBodySchema = object(
   "heniochos/egress-broker-lifecycle@1",
 );
 /** `egress.journal.gap` (S4 §4.5, §4.7): the range of the broker's counter whose records were never appended. */
-export const EgressJournalGapBodySchema = object({ fromSeq: eventSeq(), toSeq: eventSeq(), brokerCounter: eventSeq() }, "heniochos/egress-journal-gap@1");
+export const EgressJournalGapBodySchema = object(
+  { fromSeq: eventSeq(), toSeq: eventSeq(), brokerCounter: eventSeq() },
+  "heniochos/egress-journal-gap@1",
+);
 
 export const egressBodySources = {
   EgressRequestDecidedBody: EgressRequestDecidedBodySchema,
@@ -208,10 +293,22 @@ export const egressSources = {
 
 const ORIGIN = `^https?://(?:${LABEL}(?:\\.${LABEL})*|${IPV4}|${IPV6})(?::[1-9][0-9]{0,4})?$`;
 const secretName = () => Type.String({ pattern: SECRET_NAME_PATTERN });
-const methods = () => Type.Array(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const), { minItems: 1, maxItems: 7, uniqueItems: true });
-const slot = () => object({ header: Type.String({ pattern: "^[a-z0-9-]{1,64}$" }), scheme: literals(["raw", "bearer"] as const) });
+const methods = () =>
+  Type.Array(literals(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const), {
+    minItems: 1,
+    maxItems: 7,
+    uniqueItems: true,
+  });
+const slot = () =>
+  object({
+    header: Type.String({ pattern: "^[a-z0-9-]{1,64}$" }),
+    scheme: literals(["raw", "bearer"] as const),
+  });
 /** What definitions, policies, grants and plans carry of a secret: its reference name and its closed class, never a value. */
-export const SecretRefSchema = object({ name: secretName(), class: literals(SECRET_CLASSES) }, "heniochos/secret-ref@1");
+export const SecretRefSchema = object(
+  { name: secretName(), class: literals(SECRET_CLASSES) },
+  "heniochos/secret-ref@1",
+);
 /**
  * A credential binding (REQ-SEC-403; S4 §3.5), compiled from one `secret.use{name, destination}` grant:
  * one destination's origin, port, path prefix and methods, the one header slot the broker fills, and
@@ -222,7 +319,12 @@ export const CredentialBindingSchema = object(
     id: id("binding"),
     grant: id("grant"),
     secret: SecretRefSchema,
-    destination: object({ origin: Type.String({ pattern: ORIGIN, maxLength: 270 }), port: port(), pathPrefix: Type.String({ pattern: "^/[^\\\\\\s?#{}]*$", maxLength: 2048 }), methods: methods() }),
+    destination: object({
+      origin: Type.String({ pattern: ORIGIN, maxLength: 270 }),
+      port: port(),
+      pathPrefix: Type.String({ pattern: "^/[^\\\\\\s?#{}]*$", maxLength: 2048 }),
+      methods: methods(),
+    }),
     slot: slot(),
     exposure: literals(["header", "process-env"] as const),
   },
@@ -241,7 +343,12 @@ export const SecretsBindingsBoundBodySchema = object(
         id: id("binding"),
         grant: id("grant"),
         secret: SecretRefSchema,
-        destination: object({ origin: Type.String({ pattern: ORIGIN, maxLength: 270 }), port: port(), pathPrefix: contentRef(), methods: methods() }),
+        destination: object({
+          origin: Type.String({ pattern: ORIGIN, maxLength: 270 }),
+          port: port(),
+          pathPrefix: contentRef(),
+          methods: methods(),
+        }),
         slot: slot(),
         exposure: literals(["header", "process-env"] as const),
         custody: Type.Optional(literals(SECRET_CUSTODY_KINDS)),
@@ -257,13 +364,19 @@ export const SecretsPlacementMintedBodySchema = object(
   {
     placement: id("placement"),
     origin: Type.Optional(ordinal()),
-    bindings: Type.Array(object({ binding: id("binding"), secret: secretName(), route: ruleId() }), { maxItems: SECRET_LIMITS.bindings }),
+    bindings: Type.Array(
+      object({ binding: id("binding"), secret: secretName(), route: ruleId() }),
+      { maxItems: SECRET_LIMITS.bindings },
+    ),
     expiresAt: instant(),
   },
   "heniochos/secrets-placement-minted@1",
 );
 /** `secrets.placement.revoked` (S4 §3.9, §3.10): the placement's placeholders and route token are void, with the cause. */
-export const SecretsPlacementRevokedBodySchema = object({ placement: id("placement"), cause: literals(["settled", "run-closed", "revoked"] as const) }, "heniochos/secrets-placement-revoked@1");
+export const SecretsPlacementRevokedBodySchema = object(
+  { placement: id("placement"), cause: literals(["settled", "run-closed", "revoked"] as const) },
+  "heniochos/secrets-placement-revoked@1",
+);
 /**
  * `secrets.reflection.scrubbed` (REQ-SEC-406; S4 §3.9, §3.12): occurrences of an injected value the
  * broker replaced in one response, by location, numbered by the decided record's `seq`; the run's
@@ -282,7 +395,10 @@ export const SecretsReflectionScrubbedBodySchema = object(
   "heniochos/secrets-reflection-scrubbed@1",
 );
 
-export const secretSources = { SecretRef: SecretRefSchema, CredentialBinding: CredentialBindingSchema } as const;
+export const secretSources = {
+  SecretRef: SecretRefSchema,
+  CredentialBinding: CredentialBindingSchema,
+} as const;
 export const secretBodySources = {
   SecretsBindingsBoundBody: SecretsBindingsBoundBodySchema,
   SecretsPlacementMintedBody: SecretsPlacementMintedBodySchema,

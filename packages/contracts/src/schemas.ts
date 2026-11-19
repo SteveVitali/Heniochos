@@ -11,7 +11,13 @@ import { identifierPatterns } from "./identifiers.js";
 import { accountingSources, budgetSources } from "./sources/accounting.js";
 import { approvalSources, submissionSources } from "./sources/approval.js";
 import { callSources } from "./sources/calls.js";
-import { authoritySources, decisionSources, issuanceSources, presetSources, resolutionSources } from "./sources/authority.js";
+import {
+  authoritySources,
+  decisionSources,
+  issuanceSources,
+  presetSources,
+  resolutionSources,
+} from "./sources/authority.js";
 import { bodySources, erasureBodySources } from "./sources/bodies.js";
 import { composeSources } from "./sources/compose.js";
 import { contentSources } from "./sources/content.js";
@@ -23,7 +29,12 @@ import { computeSources, fenceSources, probeSources, workspaceSources } from "./
 import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
 import { effectSources } from "./sources/effects.js";
-import { egressBodySources, egressSources, secretBodySources, secretSources } from "./sources/egress.js";
+import {
+  egressBodySources,
+  egressSources,
+  secretBodySources,
+  secretSources,
+} from "./sources/egress.js";
 import { projectionSources } from "./sources/projection.js";
 import { envelopeSources } from "./sources/envelope.js";
 import { evidenceSources } from "./sources/evidence.js";
@@ -40,14 +51,24 @@ import { runSources } from "./sources/run.js";
 import { strategySources } from "./sources/strategy.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
-const ErrorCode = Type.Unsafe<`${string}/${string}`>(Type.String({ pattern: identifierPatterns.errorCode }));
+const ErrorCode = Type.Unsafe<`${string}/${string}`>(
+  Type.String({ pattern: identifierPatterns.errorCode }),
+);
 
 export const RefusalSchema = Type.Object(
-  { kind: Type.Literal("refused"), code: Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }), reason: Type.String(), path: Type.Optional(Path) },
+  {
+    kind: Type.Literal("refused"),
+    code: Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }),
+    reason: Type.String(),
+    path: Type.Optional(Path),
+  },
   { $id: "heniochos/refusal@1", additionalProperties: false },
 );
 
-export const IssueSchema = Type.Object({ code: Type.String(), path: Path, message: Type.String() }, { $id: "heniochos/issue@1", additionalProperties: false });
+export const IssueSchema = Type.Object(
+  { code: Type.String(), path: Path, message: Type.String() },
+  { $id: "heniochos/issue@1", additionalProperties: false },
+);
 
 const ErrorFields = {
   name: Type.String(),
@@ -61,12 +82,30 @@ const ErrorFields = {
 
 /** The JSON form of a `HeniochosError`; a nested cause is another error's form, or a foreign cause's type name. */
 export const ErrorJsonSchema = Type.Object(
-  { ...ErrorFields, cause: Type.Optional(Type.Union([Type.Object(ErrorFields), Type.Object({ name: Type.String() }, { additionalProperties: false })])) },
+  {
+    ...ErrorFields,
+    cause: Type.Optional(
+      Type.Union([
+        Type.Object(ErrorFields),
+        Type.Object({ name: Type.String() }, { additionalProperties: false }),
+      ]),
+    ),
+  },
   { $id: "heniochos/error@1" },
 );
 
 export const DiagnosticSchema = Type.Object(
-  { code: ErrorCode, part: Type.String(), level: Type.Union([Type.Literal("debug"), Type.Literal("info"), Type.Literal("warn"), Type.Literal("error")]), message: Type.String() },
+  {
+    code: ErrorCode,
+    part: Type.String(),
+    level: Type.Union([
+      Type.Literal("debug"),
+      Type.Literal("info"),
+      Type.Literal("warn"),
+      Type.Literal("error"),
+    ]),
+    message: Type.String(),
+  },
   { $id: "heniochos/diagnostic@1", additionalProperties: false },
 );
 
@@ -74,7 +113,14 @@ export const DiagnosticSchema = Type.Object(
 export const CredentialPatternSetSchema = object(
   {
     version: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
-    patterns: Type.Array(object({ id: Type.String({ pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" }), description: Type.String(), pattern: Type.String({ minLength: 1 }) }), { minItems: 1 }),
+    patterns: Type.Array(
+      object({
+        id: Type.String({ pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" }),
+        description: Type.String(),
+        pattern: Type.String({ minLength: 1 }),
+      }),
+      { minItems: 1 },
+    ),
   },
   "heniochos/credential-patterns@1",
 );

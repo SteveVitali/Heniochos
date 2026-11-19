@@ -8,7 +8,14 @@
  * deterministic exclusions, static asset budgets and the one static-prefix consistency check. It
  * imports `contracts` only. Agent Skills and the instructions kit are T81's.
  */
-export { type InstructionFold, foldInstructions, observeChanges, resumeInstructions, revealInstruction, suppressInstruction } from "./binding.js";
+export {
+  type InstructionFold,
+  foldInstructions,
+  observeChanges,
+  resumeInstructions,
+  revealInstruction,
+  suppressInstruction,
+} from "./binding.js";
 export {
   C0_CAPS,
   type Candidate,
@@ -44,6 +51,21 @@ export {
   compileInstructions,
   sourceConfiguration,
 } from "./compile.js";
-export { type EntryKind, type InstructionFiles, type ListedEntry, foldName, nodeFiles, segments } from "./files.js";
-export { EXCLUSION_REASON, INSTRUCTION_KINDS, INSTRUCTION_REASONS, INSTRUCTION_REFUSALS, INSTRUCTION_SCHEMAS, type InstructionKind, type InstructionRefusalCode } from "./kinds.js";
+export {
+  type EntryKind,
+  type InstructionFiles,
+  type ListedEntry,
+  foldName,
+  nodeFiles,
+  segments,
+} from "./files.js";
+export {
+  EXCLUSION_REASON,
+  INSTRUCTION_KINDS,
+  INSTRUCTION_REASONS,
+  INSTRUCTION_REFUSALS,
+  INSTRUCTION_SCHEMAS,
+  type InstructionKind,
+  type InstructionRefusalCode,
+} from "./kinds.js";
 export { type Applicable, type InstructionAction, type Target, forAction } from "./scope.js";

@@ -22,7 +22,18 @@ import { listMembers } from "../lib/workspace.mjs";
 
 const TESTKIT = `${SCOPE}/testkit`;
 /** The compile: strict, NodeNext, type imports marked, and no ambient Node types (an example is portable). */
-const OPTIONS = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, verbatimModuleSyntax: true, skipLibCheck: true, types: [] };
+const OPTIONS = {
+  strict: true,
+  noEmit: true,
+  target: ts.ScriptTarget.ES2024,
+  module: ts.ModuleKind.NodeNext,
+  moduleResolution: ts.ModuleResolutionKind.NodeNext,
+  exactOptionalPropertyTypes: true,
+  noUncheckedIndexedAccess: true,
+  verbatimModuleSyntax: true,
+  skipLibCheck: true,
+  types: [],
+};
 
 /** Each first-party entry point of the workspace at `root`: specifier → { types, js } (absolute paths). */
 export function entryPoints(root) {
@@ -30,7 +41,11 @@ export function entryPoints(root) {
   for (const m of listMembers(root)) {
     if (!m.name?.startsWith(`${SCOPE}/`)) continue;
     for (const [sub, target] of Object.entries(m.manifest.exports ?? {})) {
-      if (target && typeof target === "object" && target.types && target.default) out[sub === "." ? m.name : `${m.name}/${sub.slice(2)}`] = { types: join(m.dir, target.types), js: join(m.dir, target.default) };
+      if (target && typeof target === "object" && target.types && target.default)
+        out[sub === "." ? m.name : `${m.name}/${sub.slice(2)}`] = {
+          types: join(m.dir, target.types),
+          js: join(m.dir, target.default),
+        };
     }
   }
   return out;
@@ -46,8 +61,10 @@ export function mergedEntries(root, workspace = root) {
   const own = entryPoints(root);
   if (workspace === root) return own;
   const out = { ...own, ...entryPoints(workspace) };
-  const supplied = (specifier) => [`${SCOPE}/contracts`, TESTKIT].some((p) => specifier === p || specifier.startsWith(`${p}/`));
-  for (const [specifier, entry] of Object.entries(own)) if (!supplied(specifier)) out[specifier] = entry;
+  const supplied = (specifier) =>
+    [`${SCOPE}/contracts`, TESTKIT].some((p) => specifier === p || specifier.startsWith(`${p}/`));
+  for (const [specifier, entry] of Object.entries(own))
+    if (!supplied(specifier)) out[specifier] = entry;
   return out;
 }
 
@@ -76,14 +93,36 @@ export function runInChild({ program, main, urls, body }) {
       if (sf.isDeclarationFile || !isInside(base, sf.fileName)) continue;
       const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
       mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, ts.transpileModule(sf.text, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024, verbatimModuleSyntax: true } }).outputText);
+      writeFileSync(
+        dest,
+        ts.transpileModule(sf.text, {
+          compilerOptions: {
+            module: ts.ModuleKind.ESNext,
+            target: ts.ScriptTarget.ES2024,
+            verbatimModuleSyntax: true,
+          },
+        }).outputText,
+      );
     }
     writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
     const marker = `child-report-${randomUUID()}`;
     const url = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`], { cwd: out, encoding: "utf8", timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`,
+      ],
+      { cwd: out, encoding: "utf8", timeout: 60_000, maxBuffer: 64 * 1024 * 1024 },
+    );
     try {
-      return JSON.parse(r.stdout.split("\n").find((l) => l.startsWith(`${marker} `))?.slice(marker.length + 1) ?? "null");
+      return JSON.parse(
+        r.stdout
+          .split("\n")
+          .find((l) => l.startsWith(`${marker} `))
+          ?.slice(marker.length + 1) ?? "null",
+      );
     } catch {
       return null;
     }
@@ -93,7 +132,8 @@ export function runInChild({ program, main, urls, body }) {
 }
 
 /** The module URL of each first-party entry point, for the child's resolve hook. */
-export const entryUrls = (entries) => Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, pathToFileURL(e.js).href]));
+export const entryUrls = (entries) =>
+  Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, pathToFileURL(e.js).href]));
 
 const EXAMPLE_BODY = `
 try {
@@ -116,12 +156,22 @@ try {
  */
 export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
   const entries = mergedEntries(root, workspace);
-  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) return { status: "not-run", reason: "bare-loop-not-built" };
+  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js))
+    return { status: "not-run", reason: "bare-loop-not-built" };
   const main = join(root, file);
-  const program = ts.createProgram([main], { ...OPTIONS, paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])) });
-  if (ts.getPreEmitDiagnostics(program).length) return { status: "fail", reason: "example-compile-failed" };
+  const program = ts.createProgram([main], {
+    ...OPTIONS,
+    paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])),
+  });
+  if (ts.getPreEmitDiagnostics(program).length)
+    return { status: "fail", reason: "example-compile-failed" };
   const result = runInChild({ program, main, urls: entryUrls(entries), body: EXAMPLE_BODY });
-  if (result?.status !== "pass" && result?.status !== "fail") return { status: "fail", reason: "example-run-crashed", ...(record ? { loaded: result?.loaded ?? [] } : {}) };
+  if (result?.status !== "pass" && result?.status !== "fail")
+    return {
+      status: "fail",
+      reason: "example-run-crashed",
+      ...(record ? { loaded: result?.loaded ?? [] } : {}),
+    };
   const { loaded, ...verdict } = result;
   return record ? { ...verdict, loaded } : verdict;
 }

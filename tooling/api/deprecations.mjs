@@ -28,8 +28,13 @@ const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^|\/)__tests__\//;
 export function parseDeprecation(text) {
   const out = {};
   let key = null;
-  for (const word of String(text ?? "").split(/\s+/).filter(Boolean)) {
-    if (FIELDS.includes(word) && !(word in out)) { key = word; out[key] = ""; } else if (key) out[key] = out[key] ? `${out[key]} ${word}` : word;
+  for (const word of String(text ?? "")
+    .split(/\s+/)
+    .filter(Boolean)) {
+    if (FIELDS.includes(word) && !(word in out)) {
+      key = word;
+      out[key] = "";
+    } else if (key) out[key] = out[key] ? `${out[key]} ${word}` : word;
   }
   return out;
 }
@@ -39,18 +44,32 @@ export function addMonths(date, months) {
   const [y, m, d] = date.split("-").map(Number);
   const first = new Date(Date.UTC(y, m - 1 + months, 1));
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last)))
+    .toISOString()
+    .slice(0, 10);
 }
 
-const isCallable = (n) => ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n) || ts.isClassDeclaration(n)
-  || (ts.isVariableDeclaration(n) && n.initializer && (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer)));
+const isCallable = (n) =>
+  ts.isFunctionDeclaration(n) ||
+  ts.isMethodDeclaration(n) ||
+  ts.isClassDeclaration(n) ||
+  (ts.isVariableDeclaration(n) &&
+    n.initializer &&
+    (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer)));
 
 /** True when `node`'s body calls `emitDeprecation("<code>", …)`. */
 function emits(node, code) {
   let found = false;
   const visit = (n) => {
     if (found) return;
-    if (ts.isCallExpression(n) && /(^|\.)emitDeprecation$/.test(n.expression.getText()) && n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]) && n.arguments[0].text === code) found = true;
+    if (
+      ts.isCallExpression(n) &&
+      /(^|\.)emitDeprecation$/.test(n.expression.getText()) &&
+      n.arguments[0] &&
+      ts.isStringLiteralLike(n.arguments[0]) &&
+      n.arguments[0].text === code
+    )
+      found = true;
     else ts.forEachChild(n, visit);
   };
   visit(node);
@@ -60,7 +79,9 @@ function emits(node, code) {
 /** Every `@deprecated` declaration in a package's product source: { symbol, path, line, fields, callable, emits }. */
 export function collectDeprecations(root, dir) {
   const out = [];
-  for (const file of walk(join(dir, "src")).filter((f) => CODE_FILE.test(f) && !f.endsWith(".d.ts") && !TEST_FILE.test(f))) {
+  for (const file of walk(join(dir, "src")).filter(
+    (f) => CODE_FILE.test(f) && !f.endsWith(".d.ts") && !TEST_FILE.test(f),
+  )) {
     const text = readFileSync(file, "utf8");
     if (!text.includes("@deprecated")) continue;
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
@@ -68,8 +89,18 @@ export function collectDeprecations(root, dir) {
       const tag = n.name && ts.getJSDocTags(n).find((t) => t.tagName.text === "deprecated");
       if (tag) {
         const fields = parseDeprecation(ts.getTextOfJSDocComment(tag.comment));
-        const owner = (ts.isClassDeclaration(n.parent) || ts.isInterfaceDeclaration(n.parent)) && n.parent.name ? `${n.parent.name.text}.` : "";
-        out.push({ symbol: `${owner}${n.name.getText(sf)}`, path: rel(root, file), line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, fields, callable: Boolean(isCallable(n)), emits: isCallable(n) ? emits(n, fields.code) : null });
+        const owner =
+          (ts.isClassDeclaration(n.parent) || ts.isInterfaceDeclaration(n.parent)) && n.parent.name
+            ? `${n.parent.name.text}.`
+            : "";
+        out.push({
+          symbol: `${owner}${n.name.getText(sf)}`,
+          path: rel(root, file),
+          line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1,
+          fields,
+          callable: Boolean(isCallable(n)),
+          emits: isCallable(n) ? emits(n, fields.code) : null,
+        });
       }
       ts.forEachChild(n, visit);
     };
@@ -80,8 +111,17 @@ export function collectDeprecations(root, dir) {
 
 /** The generated registry of one package, as committed text. */
 export function renderRegistry(name, records) {
-  const deprecations = records.map((r) => ({ code: r.fields.code ?? null, symbol: r.symbol, since: r.fields.since ?? null, removal: r.fields.removal ?? null, use: r.fields.use ?? null }))
-    .sort((a, b) => String(a.code).localeCompare(String(b.code)) || a.symbol.localeCompare(b.symbol));
+  const deprecations = records
+    .map((r) => ({
+      code: r.fields.code ?? null,
+      symbol: r.symbol,
+      since: r.fields.since ?? null,
+      removal: r.fields.removal ?? null,
+      use: r.fields.use ?? null,
+    }))
+    .sort(
+      (a, b) => String(a.code).localeCompare(String(b.code)) || a.symbol.localeCompare(b.symbol),
+    );
   return `${JSON.stringify({ registry: "heniochos/deprecation-registry@1", package: name, deprecations }, null, 2)}\n`;
 }
 

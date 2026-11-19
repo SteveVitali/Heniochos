@@ -1,5 +1,11 @@
 // A third party's part, checked by testkit's stage runner with no other Heniochos part loaded.
-import { type KitAdoption, type LoopSeams, type StandaloneKit, admitForShipping, runStandalone } from "@heniochos/testkit";
+import {
+  type KitAdoption,
+  type LoopSeams,
+  type StandaloneKit,
+  admitForShipping,
+  runStandalone,
+} from "@heniochos/testkit";
 
 /** The part: a hook that counts the model requests the loop makes. */
 export function createRequestCounter(): KitAdoption & { readonly requests: () => number } {
@@ -15,6 +21,8 @@ export const kit: StandaloneKit = { part: "request-counter", tier: "C0", adopt }
 
 /** Its report never ships while a stage its tier requires has not run. */
 export async function check(): Promise<{ readonly status: string; readonly ships: boolean }> {
-  const report = await runStandalone(kit, { subject: { version: "0.1.0", implDigest: `sha256:${"0".repeat(64)}` } });
+  const report = await runStandalone(kit, {
+    subject: { version: "0.1.0", implDigest: `sha256:${"0".repeat(64)}` },
+  });
   return { status: report.summary.status, ships: admitForShipping(report).ok };
 }

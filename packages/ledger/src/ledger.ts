@@ -57,20 +57,86 @@ import {
   validateConfig,
 } from "@heniochos/contracts";
 import type { ErasureScopeRef } from "@heniochos/contracts/authority";
-import type { AppendError, AppendReceipt, ArtifactRef, ContentResult, EventDraft, FeatureRequirement, LeaseHolder, LeaseRequest, LeasedRun, Ledger, LedgerReader, Redactor, RunContent, RunHeader, RunWriter, TakeoverRefusal } from "@heniochos/contracts/run";
+import type {
+  AppendError,
+  AppendReceipt,
+  ArtifactRef,
+  ContentResult,
+  EventDraft,
+  FeatureRequirement,
+  LeaseHolder,
+  LeaseRequest,
+  LeasedRun,
+  Ledger,
+  LedgerReader,
+  Redactor,
+  RunContent,
+  RunHeader,
+  RunWriter,
+  TakeoverRefusal,
+} from "@heniochos/contracts/run";
 import { validateDraft } from "./append.js";
-import { type ChainAnchor, type ChainRecord, type ChainReport, chainHash, verifyChain } from "./chain.js";
-import { type ContentStaging, type KeystoreProvider, type RunContentWriter, contentStaging, conversationScope, credentialRedactor, readContent, rebuildRequest, referencedDigests } from "./content.js";
-import { CREATED, REFUSED, STARTED, TERMINAL_KINDS, headerGroup, headerOrderBreak } from "./header.js";
+import {
+  type ChainAnchor,
+  type ChainRecord,
+  type ChainReport,
+  chainHash,
+  verifyChain,
+} from "./chain.js";
+import {
+  type ContentStaging,
+  type KeystoreProvider,
+  type RunContentWriter,
+  contentStaging,
+  conversationScope,
+  credentialRedactor,
+  readContent,
+  rebuildRequest,
+  referencedDigests,
+} from "./content.js";
+import {
+  CREATED,
+  REFUSED,
+  STARTED,
+  TERMINAL_KINDS,
+  headerGroup,
+  headerOrderBreak,
+} from "./header.js";
 import { isUuidV7, uuidv7 } from "./ids.js";
-import { DEFAULT_LEASE_MS, type HeldLease, LEASE_SCHEMAS, type LeaseHost, type LeaseTimers, holdLease, holderDead, opaqueHost, systemTimers } from "./lease.js";
+import {
+  DEFAULT_LEASE_MS,
+  type HeldLease,
+  LEASE_SCHEMAS,
+  type LeaseHost,
+  type LeaseTimers,
+  holdLease,
+  holderDead,
+  opaqueHost,
+  systemTimers,
+} from "./lease.js";
 import { type KindRegistry, type Tier, loadKindRegistry } from "./registry.js";
-import { type LeaseRecord, type LeaseWrite, type MaintenanceState, type StoreAdapter, type StoreMigration, type StreamWrite, emptyHead, scopeOf, streamKey } from "./store.js";
+import {
+  type LeaseRecord,
+  type LeaseWrite,
+  type MaintenanceState,
+  type StoreAdapter,
+  type StoreMigration,
+  type StreamWrite,
+  emptyHead,
+  scopeOf,
+  streamKey,
+} from "./store.js";
 
 const PART = "ledger";
 const LEDGER_PRODUCER: ProducerRef = { part: PART };
 /** The default mediation evidence: reported by the producer, its completeness unknown, never assumed mediated. */
-const REPORTED = { origin: "reported", placement: "host", coverage: [], completeness: "unknown", missing: [] } as unknown as EventEnvelope["evidence"];
+const REPORTED = {
+  origin: "reported",
+  placement: "host",
+  coverage: [],
+  completeness: "unknown",
+  missing: [],
+} as unknown as EventEnvelope["evidence"];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
 
 export interface LedgerConfig {
@@ -105,7 +171,10 @@ export interface WriterContext {
 }
 export interface LedgerWriter extends RunWriter {
   /** `append`'s outcome as a value: the receipt, or the `AppendError` of a group that wrote nothing. */
-  tryAppend(group: readonly EventDraft[], options?: { readonly signal?: AbortSignal; readonly timeoutMs?: number }): Promise<Result<AppendReceipt, AppendError>>;
+  tryAppend(
+    group: readonly EventDraft[],
+    options?: { readonly signal?: AbortSignal; readonly timeoutMs?: number },
+  ): Promise<Result<AppendReceipt, AppendError>>;
   /** The writer's run lease, for the composer to hand to `effects` as the `RunLease` seam. */
   readonly lease: HeldLease;
   /** The run's content writer, at its erasure scope; what it captures is committed with the first append that references it. */
@@ -123,7 +192,8 @@ export type MigrationRefusal =
   | { readonly code: "refused"; readonly error: AppendError; readonly step?: number };
 /** One stream's group in a transaction: a run writer's stream, or another stream of the scope at the head the group expects. */
 export interface StreamGroup {
-  readonly to: LedgerWriter | { readonly stream: StreamRef; readonly expected: Head; readonly fence?: number };
+  readonly to:
+    LedgerWriter | { readonly stream: StreamRef; readonly expected: Head; readonly fence?: number };
   readonly group: readonly EventDraft[];
 }
 /** A failed transaction: the group that refused (its index) and why. Nothing was written. */
@@ -133,13 +203,19 @@ export interface TransactError {
 }
 export interface LedgerStreamReader extends LedgerReader {
   /** Committed records of any stream of the scope. */
-  stream(ref: StreamRef, options?: { readonly after?: number; readonly until?: number }): EventStream<EventEnvelope>;
+  stream(
+    ref: StreamRef,
+    options?: { readonly after?: number; readonly until?: number },
+  ): EventStream<EventEnvelope>;
   /** The one committed intent of `kind` with `correlationId` in the run. */
   intent(run: RunRef, kind: string, correlationId: string): Promise<EventEnvelope | undefined>;
   /** An artifact's bytes, or the state that stands in for them (`ContentResult`). */
   content(ref: ArtifactRef, options?: { readonly signal?: AbortSignal }): Promise<ContentResult>;
   /** A request body rebuilt from its `request-manifest@1`, byte for byte. */
-  request(ref: ContentRef, options?: { readonly signal?: AbortSignal }): Promise<Result<Uint8Array, Refusal>>;
+  request(
+    ref: ContentRef,
+    options?: { readonly signal?: AbortSignal },
+  ): Promise<Result<Uint8Array, Refusal>>;
 }
 /** A commit's wake-up: a stream and its new head. It carries no fact; a consumer reads facts from the ledger. */
 export interface Wake {
@@ -165,9 +241,17 @@ export interface RunLedger extends Ledger {
   readonly registry: KindRegistry;
   readonly reader: LedgerStreamReader;
   /** Commits the header group (REQ-RUN-202), with the run's task captured and referenced from `ledger.run.created`, and returns the run's writer, at fence 1. */
-  createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope["evidence"], content?: RunContent): Promise<Result<LedgerWriter, AppendError>>;
+  createRun(
+    header: RunHeader,
+    producers: readonly ProducerRef[],
+    evidence?: EventEnvelope["evidence"],
+    content?: RunContent,
+  ): Promise<Result<LedgerWriter, AppendError>>;
   /** Commits `groups` in one transaction of the store's scope, or nothing (REQ-ARCH-903). A writer's group uses its own context. */
-  transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;
+  transact(
+    groups: readonly StreamGroup[],
+    context: WriterContext,
+  ): Promise<Result<readonly AppendReceipt[], TransactError>>;
   /** Registers a wake-up listener, called after each commit returns; returns its unsubscribe function. */
   onCommit(listener: (wake: Wake) => void): () => void;
   /**
@@ -175,7 +259,16 @@ export interface RunLedger extends Ledger {
    * reports the first bad position (SD-059; REQ-RUN-230). A live leg calls it on its run at run end.
    */
   verify(stream: StreamRef, options?: { readonly anchor?: ChainAnchor }): Promise<ChainReport>;
-  acquire(run: RunRef, producers: readonly ProducerRef[], request?: LeaseRequest): Promise<Result<LeasedRun & { readonly writer: LedgerWriter; readonly lease: HeldLease }, TakeoverRefusal>>;
+  acquire(
+    run: RunRef,
+    producers: readonly ProducerRef[],
+    request?: LeaseRequest,
+  ): Promise<
+    Result<
+      LeasedRun & { readonly writer: LedgerWriter; readonly lease: HeldLease },
+      TakeoverRefusal
+    >
+  >;
   /**
    * Applies the store's pending schema steps, each recorded as `ledger.migration.step_applied` in its
    * own commit. With `fence`, it takes the maintenance fence (`ledger.maintenance.fence_taken`), drains
@@ -184,25 +277,40 @@ export interface RunLedger extends Ledger {
    * left taken by a migration that stopped is resumed under its generation. Without `fence`, a step
    * that raises a minimum version is refused and nothing is applied.
    */
-  migrate(options?: { readonly fence?: boolean; readonly drainMs?: number; readonly pollMs?: number }): Promise<Result<MigrationReport, MigrationRefusal>>;
+  migrate(options?: {
+    readonly fence?: boolean;
+    readonly drainMs?: number;
+    readonly pollMs?: number;
+  }): Promise<Result<MigrationReport, MigrationRefusal>>;
 }
 
 /**
  * What an effect-capable run needs of its store before it is admitted (REQ-PLAT-303): the writer fence
  * and a durable profile whose settings read back (`durableCommit`). A model-only run needs the fence only.
  */
-export const EFFECT_CAPABLE_RUN: FeatureRequirement = { feature: "run.effect-capable", needs: ["atomicFencedAppend", "durableCommit"] };
+export const EFFECT_CAPABLE_RUN: FeatureRequirement = {
+  feature: "run.effect-capable",
+  needs: ["atomicFencedAppend", "durableCommit"],
+};
 
 /** The thrown form of an `AppendError`, for the `EventSink` seam's `append`: `ledger/<code or reason>`, with the typed error. */
 export class AppendFailed extends HeniochosError {
   static {
-    Object.defineProperty(this.prototype, "name", { value: "AppendFailed", writable: true, configurable: true });
+    Object.defineProperty(this.prototype, "name", {
+      value: "AppendFailed",
+      writable: true,
+      configurable: true,
+    });
   }
 
   readonly error: AppendError;
 
   constructor(error: AppendError) {
-    super(`${PART}/${error.code === "refused" ? error.reason : error.code}`, error.code === "refused" ? error.detail.reason : `the append wrote nothing (${error.code})`, { retryable: error.code === "unavailable" });
+    super(
+      `${PART}/${error.code === "refused" ? error.reason : error.code}`,
+      error.code === "refused" ? error.detail.reason : `the append wrote nothing (${error.code})`,
+      { retryable: error.code === "unavailable" },
+    );
     this.error = error;
   }
 }
@@ -212,27 +320,64 @@ export class AppendFailed extends HeniochosError {
  * ledger identity, (run, step, attempt). A transport message or delivery id is never an input, so a
  * redelivered or re-executed step keeps its key.
  */
-export function fencingKey(identity: { readonly run: RunRef; readonly step: number; readonly attempt: number }): Result<Digest, Refusal> {
+export function fencingKey(identity: {
+  readonly run: RunRef;
+  readonly step: number;
+  readonly attempt: number;
+}): Result<Digest, Refusal> {
   const i = identity as unknown as Record<string, unknown> | null;
-  const extra = typeof i === "object" && i !== null ? Object.keys(i).find((k) => !["run", "step", "attempt"].includes(k)) : undefined;
-  if (extra !== undefined) return err(refusal("fencing_key_not_ledger_identity", "a fencing key derives from the run, step and attempt only, never a transport id", [extra]));
+  const extra =
+    typeof i === "object" && i !== null
+      ? Object.keys(i).find((k) => !["run", "step", "attempt"].includes(k))
+      : undefined;
+  if (extra !== undefined)
+    return err(
+      refusal(
+        "fencing_key_not_ledger_identity",
+        "a fencing key derives from the run, step and attempt only, never a transport id",
+        [extra],
+      ),
+    );
   const run = i?.["run"] as RunRef | undefined;
-  if (!isUuidV7(run?.run) || typeof run?.scope !== "object") return err(refusal("fencing_identity_invalid", "the run is a ledger run: its scope and UUIDv7 id", ["run"]));
-  for (const k of ["step", "attempt"] as const) if (!(Number.isSafeInteger(i?.[k]) && (i?.[k] as number) >= 1)) return err(refusal("fencing_identity_invalid", "step and attempt are ordinals from 1", [k]));
+  if (!isUuidV7(run?.run) || typeof run?.scope !== "object")
+    return err(
+      refusal("fencing_identity_invalid", "the run is a ledger run: its scope and UUIDv7 id", [
+        "run",
+      ]),
+    );
+  for (const k of ["step", "attempt"] as const)
+    if (!(Number.isSafeInteger(i?.[k]) && (i?.[k] as number) >= 1))
+      return err(refusal("fencing_identity_invalid", "step and attempt are ordinals from 1", [k]));
   return digest({ run, step: identity.step, attempt: identity.attempt });
 }
 
-const sameScope = (a: StoreScope, b: StoreScope): boolean => a.deployment === b.deployment && a.tenant === b.tenant && a.store === b.store && a.storeEpoch === b.storeEpoch;
+const sameScope = (a: StoreScope, b: StoreScope): boolean =>
+  a.deployment === b.deployment &&
+  a.tenant === b.tenant &&
+  a.store === b.store &&
+  a.storeEpoch === b.storeEpoch;
 const runStream = (run: RunRef): StreamRef => ({ kind: "run", ref: run });
-const refused = (index: number, reason: Extract<AppendError, { code: "refused" }>["reason"], code: string, why: string, path: readonly (string | number)[] = []): AppendError => ({ code: "refused", reason, index, detail: refusal(code, why, path) });
+const refused = (
+  index: number,
+  reason: Extract<AppendError, { code: "refused" }>["reason"],
+  code: string,
+  why: string,
+  path: readonly (string | number)[] = [],
+): AppendError => ({ code: "refused", reason, index, detail: refusal(code, why, path) });
 const freeze = <T>(v: T): T => {
-  if (typeof v === "object" && v !== null && !Object.isFrozen(v)) for (const x of Object.values(Object.freeze(v))) freeze(x);
+  if (typeof v === "object" && v !== null && !Object.isFrozen(v))
+    for (const x of Object.values(Object.freeze(v))) freeze(x);
   return v;
 };
 const CONFIG_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  properties: { workers: { type: "integer", minimum: 1, maximum: 1024 }, tier: { enum: ["C0", "C1", "C2", "C3"] }, extensions: { type: "array", items: { type: "object" } }, leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 } },
+  properties: {
+    workers: { type: "integer", minimum: 1, maximum: 1024 },
+    tier: { enum: ["C0", "C1", "C2", "C3"] },
+    extensions: { type: "array", items: { type: "object" } },
+    leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 },
+  },
 } as const;
 const RESUMED = "ledger.run.resumed";
 const UNPARKED = "ledger.run.unparked";
@@ -242,13 +387,31 @@ const REQUEST_SCHEMA = {
   additionalProperties: false,
   properties: {
     leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 },
-    force: { type: "object", additionalProperties: false, required: ["operator"], properties: { operator: { type: "string", pattern: ID.source } } },
-    resume: { type: "object", required: ["code", "resumesWithoutProgress"], properties: { resumesWithoutProgress: { type: "integer", minimum: 1 } } },
-    unpark: { type: "object", additionalProperties: false, required: ["by", "operation"], properties: { by: { type: "object" }, operation: { type: "string", pattern: ID.source } } },
+    force: {
+      type: "object",
+      additionalProperties: false,
+      required: ["operator"],
+      properties: { operator: { type: "string", pattern: ID.source } },
+    },
+    resume: {
+      type: "object",
+      required: ["code", "resumesWithoutProgress"],
+      properties: { resumesWithoutProgress: { type: "integer", minimum: 1 } },
+    },
+    unpark: {
+      type: "object",
+      additionalProperties: false,
+      required: ["by", "operation"],
+      properties: { by: { type: "object" }, operation: { type: "string", pattern: ID.source } },
+    },
   },
 } as const;
 /** The store's own operations stream (X3 §5.1), where the maintenance facts are recorded. */
-const operations = (scope: StoreScope): StreamRef => ({ kind: "control", ref: { scope, partition: "ledger", domain: "operations", stream: "maintenance" } }) as StreamRef;
+const operations = (scope: StoreScope): StreamRef =>
+  ({
+    kind: "control",
+    ref: { scope, partition: "ledger", domain: "operations", stream: "maintenance" },
+  }) as StreamRef;
 /** What a commit carries beyond its groups: a new lease on the first write, or a maintenance move and schema step. */
 interface CommitExtras {
   readonly lease?: LeaseWrite;
@@ -270,14 +433,45 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   const descriptor = store.describe();
   const caps = descriptor?.capabilities;
   if (caps?.atomicFencedAppend !== true) {
-    throw new RefusedError(PART, (c.workers ?? 1) > 1 ? refusal("fence_unavailable", "more than one worker needs the store's atomic writer fence; the ledger refuses to start rather than run unfenced", ["deps", "store"]) : refusal("store_unfenced", "every append carries a writer fence the store checks atomically, and this store declares none", ["deps", "store"]));
+    throw new RefusedError(
+      PART,
+      (c.workers ?? 1) > 1
+        ? refusal(
+            "fence_unavailable",
+            "more than one worker needs the store's atomic writer fence; the ledger refuses to start rather than run unfenced",
+            ["deps", "store"],
+          )
+        : refusal(
+            "store_unfenced",
+            "every append carries a writer fence the store checks atomically, and this store declares none",
+            ["deps", "store"],
+          ),
+    );
   }
-  if (descriptor.store !== store.scope?.store || descriptor.epoch !== store.scope.storeEpoch) throw new RefusedError(PART, refusal("store_descriptor_mismatch", "the store's descriptor names another store or epoch than its scope", ["deps", "store"]));
-  const registry = deps.registry ?? loadKindRegistry({ tier: c.tier ?? "C0", extensions: c.extensions ?? [] });
+  if (descriptor.store !== store.scope?.store || descriptor.epoch !== store.scope.storeEpoch)
+    throw new RefusedError(
+      PART,
+      refusal(
+        "store_descriptor_mismatch",
+        "the store's descriptor names another store or epoch than its scope",
+        ["deps", "store"],
+      ),
+    );
+  const registry =
+    deps.registry ?? loadKindRegistry({ tier: c.tier ?? "C0", extensions: c.extensions ?? [] });
   const { clock, random } = ambient(deps);
   const ids = deps.ids ?? uuidv7({ clock, random });
   const listeners = new Set<(wake: Wake) => void>();
-  const writers = new WeakMap<object, { stream: StreamRef; head: Head; context: WriterContext; lease: HeldLease; staging: ContentStaging }>();
+  const writers = new WeakMap<
+    object,
+    {
+      stream: StreamRef;
+      head: Head;
+      context: WriterContext;
+      lease: HeldLease;
+      staging: ContentStaging;
+    }
+  >();
   const redactor = deps.redactor ?? credentialRedactor();
   const staging = (scope: ErasureScopeRef) => contentStaging(store, deps.keystore, redactor, scope);
   const timers = deps.timers ?? systemTimers;
@@ -288,53 +482,165 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   const attribute = (kind: unknown, producers: readonly ProducerRef[]): ProducerRef => {
     const k = registry.admit(kind);
     const owner = k.ok ? k.value.ownerPart : undefined;
-    return producers.find((p) => p?.part === owner) ?? producers.find((p) => p?.part?.startsWith("_")) ?? producers[0] ?? LEDGER_PRODUCER;
+    return (
+      producers.find((p) => p?.part === owner) ??
+      producers.find((p) => p?.part?.startsWith("_")) ??
+      producers[0] ??
+      LEDGER_PRODUCER
+    );
   };
   const recordAt = async (stream: StreamRef, seq: number): Promise<EventEnvelope | undefined> => {
     for await (const e of store.read(stream, { after: seq - 1, until: seq })) return e;
     return undefined;
   };
   /** A run's erasure scope (REQ-RUN-221): its conversation's, or, for a child run, its parent's, through at most 64 parent links. */
-  async function erasureScopeOf(conversation: string, parent: string | undefined, depth = 0): Promise<ErasureScopeRef> {
+  async function erasureScopeOf(
+    conversation: string,
+    parent: string | undefined,
+    depth = 0,
+  ): Promise<ErasureScopeRef> {
     if (parent === undefined || depth >= 64) return conversationScope(store.scope, conversation);
-    const created = (await recordAt(runStream({ scope: store.scope, run: parent } as RunRef), 1))?.payload as { conversation?: string; parent?: { run: string } } | undefined;
-    return created?.conversation ? erasureScopeOf(created.conversation, created.parent?.run, depth + 1) : conversationScope(store.scope, conversation);
+    const created = (await recordAt(runStream({ scope: store.scope, run: parent } as RunRef), 1))
+      ?.payload as { conversation?: string; parent?: { run: string } } | undefined;
+    return created?.conversation
+      ? erasureScopeOf(created.conversation, created.parent?.run, depth + 1)
+      : conversationScope(store.scope, conversation);
   }
 
   /** Validates, positions and chains one stream's group after `expected`, or refuses it. */
-  async function prepare(stream: StreamRef, fence: number, expected: Head, group: readonly EventDraft[], ctx: WriterContext, stamp: { commit: string; at: string }, earlier: ReadonlyMap<string, readonly EventEnvelope[]>, producerOf?: (i: number) => ProducerRef): Promise<Result<StreamWrite, AppendError>> {
-    if (!sameScope(scopeOf(stream), store.scope)) return err(refused(0, "envelope_invalid", "scope_mismatch", "every stream of a transaction is in the store's one scope", ["stream"]));
+  async function prepare(
+    stream: StreamRef,
+    fence: number,
+    expected: Head,
+    group: readonly EventDraft[],
+    ctx: WriterContext,
+    stamp: { commit: string; at: string },
+    earlier: ReadonlyMap<string, readonly EventEnvelope[]>,
+    producerOf?: (i: number) => ProducerRef,
+  ): Promise<Result<StreamWrite, AppendError>> {
+    if (!sameScope(scopeOf(stream), store.scope))
+      return err(
+        refused(
+          0,
+          "envelope_invalid",
+          "scope_mismatch",
+          "every stream of a transaction is in the store's one scope",
+          ["stream"],
+        ),
+      );
     // The fence, the head and a closed run are the store's to check, atomically with the write.
     if (stream.kind === "recovery") {
       const subject = (await store.state(runStream(stream.ref.subject))).terminal;
       const bound = stream.ref.terminal;
-      if (!subject || !sameScope(bound.run.scope, store.scope) || bound.run.run !== stream.ref.subject.run || subject.seq !== bound.seq || subject.hash !== bound.hash) {
-        return err(refused(0, "ref_unresolved", "recovery_subject_open", "a recovery stream is bound to its subject's exact terminal event", ["stream", "ref", "terminal"]));
+      if (
+        !subject ||
+        !sameScope(bound.run.scope, store.scope) ||
+        bound.run.run !== stream.ref.subject.run ||
+        subject.seq !== bound.seq ||
+        subject.hash !== bound.hash
+      ) {
+        return err(
+          refused(
+            0,
+            "ref_unresolved",
+            "recovery_subject_open",
+            "a recovery stream is bound to its subject's exact terminal event",
+            ["stream", "ref", "terminal"],
+          ),
+        );
       }
     }
-    if (group.length === 0) return err(refused(0, "envelope_invalid", "group_empty", "a commit group holds at least one draft"));
+    if (group.length === 0)
+      return err(
+        refused(0, "envelope_invalid", "group_empty", "a commit group holds at least one draft"),
+      );
     const limits = caps.limits;
-    if (group.length > limits.maxEventsPerGroup) return err(refused(limits.maxEventsPerGroup, "envelope_invalid", "group_over_limit", "the group holds more events than the store's journal limit"));
+    if (group.length > limits.maxEventsPerGroup)
+      return err(
+        refused(
+          limits.maxEventsPerGroup,
+          "envelope_invalid",
+          "group_over_limit",
+          "the group holds more events than the store's journal limit",
+        ),
+      );
     const admitted = [];
     for (const [i, d] of group.entries()) {
-      const r = validateDraft(d, { registry, producer: producerOf?.(i) ?? attribute((d as { kind?: unknown } | null)?.kind, ctx.producers), conversation: ctx.conversation, ...(ctx.correlate ? { correlate: ctx.correlate } : {}) }, i);
+      const r = validateDraft(
+        d,
+        {
+          registry,
+          producer:
+            producerOf?.(i) ?? attribute((d as { kind?: unknown } | null)?.kind, ctx.producers),
+          conversation: ctx.conversation,
+          ...(ctx.correlate ? { correlate: ctx.correlate } : {}),
+        },
+        i,
+      );
       if (!r.ok) return r;
-      if (!(r.value.kind.spec.streams as readonly string[]).includes(stream.kind)) return err(refused(i, "envelope_invalid", "stream_not_allowed", "the kind is not registered for this kind of stream", ["kind"]));
+      if (!(r.value.kind.spec.streams as readonly string[]).includes(stream.kind))
+        return err(
+          refused(
+            i,
+            "envelope_invalid",
+            "stream_not_allowed",
+            "the kind is not registered for this kind of stream",
+            ["kind"],
+          ),
+        );
       admitted.push(r.value);
     }
     const kinds = admitted.map((a) => a.kind.kind);
     const isRun = stream.kind === "run";
     const broken = isRun ? headerOrderBreak(kinds, expected.kind === "empty") : -1;
-    if (broken >= 0) return err(refused(broken, "header_order", "header_order", expected.kind === "empty" ? "a run's first group is its header, in REQ-RUN-202's order" : "header kinds appear only in a run's header group", ["kind"]));
+    if (broken >= 0)
+      return err(
+        refused(
+          broken,
+          "header_order",
+          "header_order",
+          expected.kind === "empty"
+            ? "a run's first group is its header, in REQ-RUN-202's order"
+            : "header kinds appear only in a run's header group",
+          ["kind"],
+        ),
+      );
     const terminal = isRun ? kinds.findIndex((k) => TERMINAL_KINDS.includes(k)) : -1;
-    if (terminal >= 0 && terminal < kinds.length - 1) return err(refused(terminal + 1, "envelope_invalid", "after_terminal", "a run's terminal event is its last", ["kind"]));
+    if (terminal >= 0 && terminal < kinds.length - 1)
+      return err(
+        refused(
+          terminal + 1,
+          "envelope_invalid",
+          "after_terminal",
+          "a run's terminal event is its last",
+          ["kind"],
+        ),
+      );
     const intents: { index: number; key: string }[] = [];
     for (const [i, a] of admitted.entries()) {
       if (!a.kind.intent) continue;
       const id = (a.payload as { readonly correlationId?: unknown } | null)?.correlationId;
-      if (typeof id !== "string" || !ID.test(id)) return err(refused(i, "envelope_invalid", "intent_correlation_missing", "an intent kind's body names its correlation id", ["payload", "correlationId"]));
+      if (typeof id !== "string" || !ID.test(id))
+        return err(
+          refused(
+            i,
+            "envelope_invalid",
+            "intent_correlation_missing",
+            "an intent kind's body names its correlation id",
+            ["payload", "correlationId"],
+          ),
+        );
       const key = JSON.stringify([a.kind.kind, id]);
-      if (intents.some((x) => x.key === key)) return err(refused(i, "intent_duplicate", "intent_duplicate", "an intent is unique per run, correlation id and kind", ["payload", "correlationId"]));
+      if (intents.some((x) => x.key === key))
+        return err(
+          refused(
+            i,
+            "intent_duplicate",
+            "intent_duplicate",
+            "an intent is unique per run, correlation id and kind",
+            ["payload", "correlationId"],
+          ),
+        );
       intents.push({ index: i, key });
     }
     const records: EventEnvelope[] = [];
@@ -342,15 +648,71 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     let bytes = 0;
     for (const [i, a] of admitted.entries()) {
       const seq = expected.seq + i + 1;
-      if (!Number.isSafeInteger(seq)) return err(refused(i, "envelope_invalid", "position_exhausted", "a position stays below 2^53"));
-      for (const [j, cause] of a.causes.entries()) if (sameScope(scopeOf(cause.stream), store.scope) && !(await resolves(cause, stream, records, earlier))) return err(refused(i, "ref_unresolved", "cause_unresolved", "a cause in this scope names a committed record by its position and hash", ["causes", j]));
-      const record = { schema: a.schema, kind: a.kind.kind, stream, seq, commit: stamp.commit, at: stamp.at, producer: a.producer, scope: a.scope, ...(a.correlate ? { correlate: a.correlate } : {}), causes: a.causes, evidence: ctx.evidence ?? REPORTED, attrs: a.attrs, payload: a.payload };
+      if (!Number.isSafeInteger(seq))
+        return err(
+          refused(i, "envelope_invalid", "position_exhausted", "a position stays below 2^53"),
+        );
+      for (const [j, cause] of a.causes.entries())
+        if (
+          sameScope(scopeOf(cause.stream), store.scope) &&
+          !(await resolves(cause, stream, records, earlier))
+        )
+          return err(
+            refused(
+              i,
+              "ref_unresolved",
+              "cause_unresolved",
+              "a cause in this scope names a committed record by its position and hash",
+              ["causes", j],
+            ),
+          );
+      const record = {
+        schema: a.schema,
+        kind: a.kind.kind,
+        stream,
+        seq,
+        commit: stamp.commit,
+        at: stamp.at,
+        producer: a.producer,
+        scope: a.scope,
+        ...(a.correlate ? { correlate: a.correlate } : {}),
+        causes: a.causes,
+        evidence: ctx.evidence ?? REPORTED,
+        attrs: a.attrs,
+        payload: a.payload,
+      };
       // Every member is I-JSON by construction (ADR-114): ledger numbers are safe integers and bodies were refused unless I-JSON.
       const text = canonicalize({ ...record, previous });
-      if (!text.ok) return err(refused(i, "envelope_invalid", "record_not_canonical", "the record has no canonical JSON form", ["payload"]));
+      if (!text.ok)
+        return err(
+          refused(
+            i,
+            "envelope_invalid",
+            "record_not_canonical",
+            "the record has no canonical JSON form",
+            ["payload"],
+          ),
+        );
       const size = new TextEncoder().encode(text.value).length;
-      if (size > limits.maxRecordBytes) return err(refused(i, "body_too_large", "record_over_limit", "the record exceeds the store's per-record limit", ["payload"]));
-      if ((bytes += size) > limits.maxMetadataBytesPerGroup) return err(refused(i, "envelope_invalid", "group_over_limit", "the group's metadata exceeds the store's journal limit"));
+      if (size > limits.maxRecordBytes)
+        return err(
+          refused(
+            i,
+            "body_too_large",
+            "record_over_limit",
+            "the record exceeds the store's per-record limit",
+            ["payload"],
+          ),
+        );
+      if ((bytes += size) > limits.maxMetadataBytesPerGroup)
+        return err(
+          refused(
+            i,
+            "envelope_invalid",
+            "group_over_limit",
+            "the group's metadata exceeds the store's journal limit",
+          ),
+        );
       // The chain link (SD-059): sha256(prev ‖ JCS(record)), over the record without `previous` and `hash`.
       const link = unwrap(await chainHash(previous, record as unknown as ChainRecord), PART);
       records.push(freeze({ ...structuredClone(record), previous, hash: link } as EventEnvelope));
@@ -360,19 +722,53 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   }
 
   /** Whether a cause resolves: to a record of this group, of an earlier group of the transaction, or committed. */
-  async function resolves(cause: RecordRef, stream: StreamRef, current: readonly EventEnvelope[], earlier: ReadonlyMap<string, readonly EventEnvelope[]>): Promise<boolean> {
-    const pending = streamKey(cause.stream) === streamKey(stream) ? current : earlier.get(streamKey(cause.stream));
-    const hit = pending?.find((e) => e.seq === cause.seq) ?? (await recordAt(cause.stream, cause.seq));
+  async function resolves(
+    cause: RecordRef,
+    stream: StreamRef,
+    current: readonly EventEnvelope[],
+    earlier: ReadonlyMap<string, readonly EventEnvelope[]>,
+  ): Promise<boolean> {
+    const pending =
+      streamKey(cause.stream) === streamKey(stream)
+        ? current
+        : earlier.get(streamKey(cause.stream));
+    const hit =
+      pending?.find((e) => e.seq === cause.seq) ?? (await recordAt(cause.stream, cause.seq));
     return hit?.hash === cause.hash;
   }
 
   /** A lost lease's refusal: `superseded` at the run's current fence, or `unavailable` with why the holder stopped. */
   const lostError = async (stream: StreamRef, lease: HeldLease): Promise<AppendError> =>
-    lease.lost === "superseded" ? { code: "superseded", fence: lease.fence.fence, current: (await store.state(stream)).fence } : { code: "unavailable", cause: lease.lost === "released" ? "lease_released" : "lease_lost" };
+    lease.lost === "superseded"
+      ? { code: "superseded", fence: lease.fence.fence, current: (await store.state(stream)).fence }
+      : { code: "unavailable", cause: lease.lost === "released" ? "lease_released" : "lease_lost" };
 
-  async function transact(groups: readonly StreamGroup[], context: WriterContext, producerOf?: (i: number) => ProducerRef, extras: CommitExtras = {}): Promise<Result<readonly AppendReceipt[], TransactError>> {
-    if (groups.length === 0) return err({ at: 0, error: refused(0, "envelope_invalid", "transaction_empty", "a transaction holds at least one group") });
-    if (groups.length > 1 && caps.multiStreamAtomicCommit !== true) return err({ at: 1, error: refused(0, "envelope_invalid", "store_capability_missing", "the store lacks multiStreamAtomicCommit: it cannot commit several streams in one transaction") });
+  async function transact(
+    groups: readonly StreamGroup[],
+    context: WriterContext,
+    producerOf?: (i: number) => ProducerRef,
+    extras: CommitExtras = {},
+  ): Promise<Result<readonly AppendReceipt[], TransactError>> {
+    if (groups.length === 0)
+      return err({
+        at: 0,
+        error: refused(
+          0,
+          "envelope_invalid",
+          "transaction_empty",
+          "a transaction holds at least one group",
+        ),
+      });
+    if (groups.length > 1 && caps.multiStreamAtomicCommit !== true)
+      return err({
+        at: 1,
+        error: refused(
+          0,
+          "envelope_invalid",
+          "store_capability_missing",
+          "the store lacks multiStreamAtomicCommit: it cannot commit several streams in one transaction",
+        ),
+      });
     const stamp = { commit: ids.next(), at: new Date(clock.now()).toISOString() };
     const writes: StreamWrite[] = [];
     const earlier = new Map<string, readonly EventEnvelope[]>();
@@ -380,32 +776,98 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       const w = writers.get(to);
       // A lost lease is a hard stop (REQ-SCOPE-307): its writer appends nothing more, through any path.
       if (w?.lease.lost) return err({ at: g, error: await lostError(w.stream, w.lease) });
-      const target = w ? { stream: w.stream, fence: (to as LedgerWriter).fence.fence as number, expected: w.head, ctx: w.context } : { ...(to as { stream: StreamRef; expected: Head; fence?: number }), fence: (to as { fence?: number }).fence ?? 1, ctx: context };
-      if (earlier.has(streamKey(target.stream))) return err({ at: g, error: refused(0, "envelope_invalid", "stream_repeated", "a transaction writes each stream once", ["stream"]) });
-      const r = await prepare(target.stream, target.fence, target.expected, group, target.ctx, stamp, earlier, groups.length === 1 ? producerOf : undefined);
+      const target = w
+        ? {
+            stream: w.stream,
+            fence: (to as LedgerWriter).fence.fence as number,
+            expected: w.head,
+            ctx: w.context,
+          }
+        : {
+            ...(to as { stream: StreamRef; expected: Head; fence?: number }),
+            fence: (to as { fence?: number }).fence ?? 1,
+            ctx: context,
+          };
+      if (earlier.has(streamKey(target.stream)))
+        return err({
+          at: g,
+          error: refused(
+            0,
+            "envelope_invalid",
+            "stream_repeated",
+            "a transaction writes each stream once",
+            ["stream"],
+          ),
+        });
+      const r = await prepare(
+        target.stream,
+        target.fence,
+        target.expected,
+        group,
+        target.ctx,
+        stamp,
+        earlier,
+        groups.length === 1 ? producerOf : undefined,
+      );
       if (!r.ok) return err({ at: g, error: r.error });
       writes.push(g === 0 && extras.lease ? { ...r.value, lease: extras.lease } : r.value);
       earlier.set(streamKey(target.stream), r.value.records);
     }
     const { maintenance, migration } = extras;
     // The blobs the records reference that no committed append has confirmed (REQ-RUN-219), staged by this transaction's writers.
-    const stagings = [...(extras.staging ? [extras.staging] : []), ...groups.flatMap(({ to }) => writers.get(to)?.staging ?? [])];
+    const stagings = [
+      ...(extras.staging ? [extras.staging] : []),
+      ...groups.flatMap(({ to }) => writers.get(to)?.staging ?? []),
+    ];
     const keys = [...referencedDigests(writes.map((w) => w.records.map((r) => r.payload)))];
     const sent = stagings.map((st) => st.blobs(keys));
     const blobs = [...new Map(sent.flat().map((b) => [b.digest, b])).values()];
-    if (blobs.reduce((n, b) => n + b.bytes.byteLength, 0) > caps.limits.maxEncryptedContentBytesPerGroup) return err({ at: 0, error: refused(0, "envelope_invalid", "group_over_limit", "the group's content exceeds the store's journal limit") });
-    const outcome = await store.commit({ commit: stamp.commit, writes, blobs, ...(maintenance ? { maintenance } : {}), ...(migration ? { migration } : {}) }).catch(() => ({ kind: "unavailable" as const, cause: "store_error" }));
-    if (outcome.kind === "unavailable") return err({ at: 0, error: { code: "unavailable", cause: outcome.cause } });
-    if (outcome.kind === "refused") return err({ at: 0, error: { code: "unavailable", cause: outcome.code } });
-    if (outcome.kind === "lease_changed") return err({ at: outcome.index, error: { code: "unavailable", cause: "lease_changed" } });
+    if (
+      blobs.reduce((n, b) => n + b.bytes.byteLength, 0) >
+      caps.limits.maxEncryptedContentBytesPerGroup
+    )
+      return err({
+        at: 0,
+        error: refused(
+          0,
+          "envelope_invalid",
+          "group_over_limit",
+          "the group's content exceeds the store's journal limit",
+        ),
+      });
+    const outcome = await store
+      .commit({
+        commit: stamp.commit,
+        writes,
+        blobs,
+        ...(maintenance ? { maintenance } : {}),
+        ...(migration ? { migration } : {}),
+      })
+      .catch(() => ({ kind: "unavailable" as const, cause: "store_error" }));
+    if (outcome.kind === "unavailable")
+      return err({ at: 0, error: { code: "unavailable", cause: outcome.cause } });
+    if (outcome.kind === "refused")
+      return err({ at: 0, error: { code: "unavailable", cause: outcome.code } });
+    if (outcome.kind === "lease_changed")
+      return err({ at: outcome.index, error: { code: "unavailable", cause: "lease_changed" } });
     if (outcome.kind !== "committed") {
       const w = writes[outcome.index] as StreamWrite;
       const error: AppendError =
-        outcome.kind === "superseded" ? { code: "superseded", fence: w.fence, current: outcome.current }
-        : outcome.kind === "closed" ? { code: "closed", terminal: outcome.terminal as EventSeq }
-        : outcome.kind === "conflict" ? { code: "conflict", expected: w.expected.seq, actual: outcome.actual.seq }
-        : refused(outcome.record, "intent_duplicate", "intent_duplicate", "an intent is unique per run, correlation id and kind; the committed one stands", ["payload", "correlationId"]);
-      if (error.code === "superseded") writers.get(groups[outcome.index]?.to as object)?.lease.lose("superseded");
+        outcome.kind === "superseded"
+          ? { code: "superseded", fence: w.fence, current: outcome.current }
+          : outcome.kind === "closed"
+            ? { code: "closed", terminal: outcome.terminal as EventSeq }
+            : outcome.kind === "conflict"
+              ? { code: "conflict", expected: w.expected.seq, actual: outcome.actual.seq }
+              : refused(
+                  outcome.record,
+                  "intent_duplicate",
+                  "intent_duplicate",
+                  "an intent is unique per run, correlation id and kind; the committed one stands",
+                  ["payload", "correlationId"],
+                );
+      if (error.code === "superseded")
+        writers.get(groups[outcome.index]?.to as object)?.lease.lose("superseded");
       return err({ at: outcome.index, error });
     }
     // Committed: these digests are confirmed. A refused or failed group's were discarded with it, and are sent again.
@@ -417,14 +879,31 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       if (state) state.head = head;
       // A closed run needs no lease: its timer stops, and a closed run is never taken over.
       if (state && w.closes) state.lease.stop();
-      return { commit: stamp.commit, first: (w.records[0] as EventEnvelope).seq, last: head.seq, head } as AppendReceipt;
+      return {
+        commit: stamp.commit,
+        first: (w.records[0] as EventEnvelope).seq,
+        last: head.seq,
+        head,
+      } as AppendReceipt;
     });
     // Durable before visible: a wake-up follows the commit, and carries only the stream and its head.
-    for (const [i, w] of writes.entries()) for (const l of listeners) try { l({ stream: w.stream, head: outcome.heads[i] as Head }); } catch { /* a listener never affects the commit */ }
+    for (const [i, w] of writes.entries())
+      for (const l of listeners)
+        try {
+          l({ stream: w.stream, head: outcome.heads[i] as Head });
+        } catch {
+          /* a listener never affects the commit */
+        }
     return ok(receipts);
   }
 
-  function writer(stream: StreamRef & { readonly kind: "run" }, context: WriterContext, head: Head, lease: HeldLease, content: ContentStaging): LedgerWriter {
+  function writer(
+    stream: StreamRef & { readonly kind: "run" },
+    context: WriterContext,
+    head: Head,
+    lease: HeldLease,
+    content: ContentStaging,
+  ): LedgerWriter {
     let queue: Promise<unknown> = Promise.resolve();
     const w: LedgerWriter = {
       run: stream.ref,
@@ -437,7 +916,9 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       tryAppend(group, options) {
         const signal = callSignal(options);
         // One append at a time per writer, each positioned after the last committed head.
-        const work = queue.then(() => (signal?.throwIfAborted(), transact([{ to: w, group }], context))).then((r) => (r.ok ? ok(r.value[0] as AppendReceipt) : err(r.error.error)));
+        const work = queue
+          .then(() => (signal?.throwIfAborted(), transact([{ to: w, group }], context)))
+          .then((r) => (r.ok ? ok(r.value[0] as AppendReceipt) : err(r.error.error)));
         queue = work.catch(() => undefined);
         return abortable(work, signal);
       },
@@ -452,21 +933,60 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   }
 
   /** The writer of `stream` at `fence`, under the lease the commit that returned `receipt` just took. */
-  async function leased(stream: StreamRef & { readonly kind: "run" }, ctx: WriterContext, head: Head, fence: number, holder: LeaseRecord["holder"], content: ContentStaging): Promise<LedgerWriter> {
+  async function leased(
+    stream: StreamRef & { readonly kind: "run" },
+    ctx: WriterContext,
+    head: Head,
+    fence: number,
+    holder: LeaseRecord["holder"],
+    content: ContentStaging,
+  ): Promise<LedgerWriter> {
     const expiresAt = (await store.state(stream)).lease?.expiresAt ?? store.now() + leaseMs;
-    return writer(stream, ctx, head, holdLease({ store, stream, fence: { stream, fence } as WriterFence, holder, leaseMs, expiresAt, timers }), content);
+    return writer(
+      stream,
+      ctx,
+      head,
+      holdLease({
+        store,
+        stream,
+        fence: { stream, fence } as WriterFence,
+        holder,
+        leaseMs,
+        expiresAt,
+        timers,
+      }),
+      content,
+    );
   }
 
   /** Records one maintenance fact on the store's operations stream, in the commit that moves the maintenance fence or applies a step. */
-  async function maintain(kind: keyof typeof LEASE_SCHEMAS, payload: unknown, extras: CommitExtras): Promise<Result<readonly AppendReceipt[], TransactError>> {
+  async function maintain(
+    kind: keyof typeof LEASE_SCHEMAS,
+    payload: unknown,
+    extras: CommitExtras,
+  ): Promise<Result<readonly AppendReceipt[], TransactError>> {
     const ops = operations(store.scope);
     const expected = (await store.state(ops)).head;
-    return transact([{ to: { stream: ops, expected }, group: [{ kind, schema: LEASE_SCHEMAS[kind], payload } as EventDraft] }], { producers: [LEDGER_PRODUCER], conversation: store.scope.store }, () => LEDGER_PRODUCER, extras);
+    return transact(
+      [
+        {
+          to: { stream: ops, expected },
+          group: [{ kind, schema: LEASE_SCHEMAS[kind], payload } as EventDraft],
+        },
+      ],
+      { producers: [LEDGER_PRODUCER], conversation: store.scope.store },
+      () => LEDGER_PRODUCER,
+      extras,
+    );
   }
 
   /** Waits, on `timers`, until no open run holds a live lease or `deadline` passes on the store's clock; resolves to the live count. */
   async function drain(deadline: number, pollMs: number): Promise<number> {
-    const live = async () => (await store.leases()).filter(({ lease }) => !lease.released && lease.expiresAt > store.now() && !holderDead(host, lease.holder)).length;
+    const live = async () =>
+      (await store.leases()).filter(
+        ({ lease }) =>
+          !lease.released && lease.expiresAt > store.now() && !holderDead(host, lease.holder),
+      ).length;
     const first = await live();
     if (first === 0 || store.now() >= deadline) return first;
     return new Promise((resolve) => {
@@ -475,7 +995,10 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         if (busy) return;
         busy = true;
         return live().then(
-          (n) => ((busy = false), n === 0 || store.now() >= deadline ? (cancel(), resolve(n)) : undefined),
+          (n) => (
+            (busy = false),
+            n === 0 || store.now() >= deadline ? (cancel(), resolve(n)) : undefined
+          ),
           () => void (busy = false),
         );
       });
@@ -485,12 +1008,22 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   const reader: LedgerStreamReader = {
     scope: store.scope,
     async head(run) {
-      return sameScope(run.scope, store.scope) ? (await store.state(runStream(run))).head : emptyHead(runStream(run));
+      return sameScope(run.scope, store.scope)
+        ? (await store.state(runStream(run))).head
+        : emptyHead(runStream(run));
     },
     events(run, options = {}) {
       return reader.stream(runStream(run), options) as EventStream<EventEnvelope>;
     },
-    async *stream(ref, options: { after?: number; until?: number; kinds?: readonly string[]; signal?: AbortSignal } = {}) {
+    async *stream(
+      ref,
+      options: {
+        after?: number;
+        until?: number;
+        kinds?: readonly string[];
+        signal?: AbortSignal;
+      } = {},
+    ) {
       if (!sameScope(scopeOf(ref), store.scope)) return;
       for await (const e of store.read(ref, options)) {
         options.signal?.throwIfAborted();
@@ -502,7 +1035,10 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       const e = await recordAt(runStream(ref.run), ref.seq);
       return e?.hash === ref.hash ? e : undefined;
     },
-    intent: async (run, kind, correlationId) => (sameScope(run.scope, store.scope) ? store.intent(runStream(run), JSON.stringify([kind, correlationId])) : undefined),
+    intent: async (run, kind, correlationId) =>
+      sameScope(run.scope, store.scope)
+        ? store.intent(runStream(run), JSON.stringify([kind, correlationId]))
+        : undefined,
     content: (ref, options) => readContent(store, deps.keystore, ref, options),
     request: (ref, options) => rebuildRequest(store, deps.keystore, ref, options),
   };
@@ -515,35 +1051,89 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       // The descriptor is read afresh, so a durable profile's settings are read back at each admission (REQ-PLAT-303).
       const now = store.describe();
       const missing = (requirement?.needs ?? []).filter((n) => now.capabilities[n] !== true);
-      return missing.length ? { kind: "refused", code: "store_capability_missing", reason: `the store lacks ${missing.join(", ")}, which ${requirement.feature} needs`, missing } : { kind: "admitted", profile: now.profile };
+      return missing.length
+        ? {
+            kind: "refused",
+            code: "store_capability_missing",
+            reason: `the store lacks ${missing.join(", ")}, which ${requirement.feature} needs`,
+            missing,
+          }
+        : { kind: "admitted", profile: now.profile };
     },
     async createRun(header, producers, evidence, content) {
       const id = header?.run ?? ids.next();
-      if (!isUuidV7(id)) return err(refused(0, "envelope_invalid", "run_id_invalid", "a run id is a UUIDv7 its creator mints", ["run"]));
-      if (!producers?.length) return err(refused(0, "envelope_invalid", "producer_missing", "a writer names the producers its drafts are appended under", ["producers"]));
+      if (!isUuidV7(id))
+        return err(
+          refused(
+            0,
+            "envelope_invalid",
+            "run_id_invalid",
+            "a run id is a UUIDv7 its creator mints",
+            ["run"],
+          ),
+        );
+      if (!producers?.length)
+        return err(
+          refused(
+            0,
+            "envelope_invalid",
+            "producer_missing",
+            "a writer names the producers its drafts are appended under",
+            ["producers"],
+          ),
+        );
       for (const name of ["parent", "forkOf", "continues"] as const) {
         const link = header[name] as { run?: unknown; before?: unknown } | undefined;
         if (!link) continue;
-        const source = isUuidV7(link.run) ? (await store.state(runStream({ scope: store.scope, run: link.run } as RunRef))).head : undefined;
+        const source = isUuidV7(link.run)
+          ? (await store.state(runStream({ scope: store.scope, run: link.run } as RunRef))).head
+          : undefined;
         const before = link.before as number;
-        if (!source || source.kind === "empty" || (name === "forkOf" && !(Number.isSafeInteger(before) && before >= 1 && before <= source.seq + 1))) {
-          return err(refused(0, "ref_unresolved", "header_link_unresolved", "a header link names a run of this scope, and a fork a position up to its head", ["payload", name]));
+        if (
+          !source ||
+          source.kind === "empty" ||
+          (name === "forkOf" &&
+            !(Number.isSafeInteger(before) && before >= 1 && before <= source.seq + 1))
+        ) {
+          return err(
+            refused(
+              0,
+              "ref_unresolved",
+              "header_link_unresolved",
+              "a header link names a run of this scope, and a fork a position up to its head",
+              ["payload", name],
+            ),
+          );
         }
       }
       const run = { scope: store.scope, run: id } as RunRef;
       const stream = { kind: "run", ref: run } as const;
       const state = await store.state(stream);
-      if (state.head.kind !== "empty") return err({ code: "conflict", expected: 0, actual: state.head.seq });
-      const ctx: WriterContext = { producers, conversation: header.conversation, ...(header.correlate ? { correlate: header.correlate } : {}), ...(evidence ? { evidence } : {}) };
+      if (state.head.kind !== "empty")
+        return err({ code: "conflict", expected: 0, actual: state.head.seq });
+      const ctx: WriterContext = {
+        producers,
+        conversation: header.conversation,
+        ...(header.correlate ? { correlate: header.correlate } : {}),
+        ...(evidence ? { evidence } : {}),
+      };
       // The run's task is captured content (D-T23-5): sealed into the run's erasure scope and committed with the header.
       const own = staging(await erasureScopeOf(header.conversation, header.parent?.run));
-      const task = content?.task ? await own.api.capture({ ...content.task, class: "content" }) : undefined;
+      const task = content?.task
+        ? await own.api.capture({ ...content.task, class: "content" })
+        : undefined;
       if (task && !task.ok) return err({ code: "unavailable", cause: task.error.code });
       const group = headerGroup(header, run, task?.value.ref as ContentRef | undefined);
-      const ledgerOwns = (i: number) => [CREATED, STARTED, REFUSED].includes(group[i]?.kind as string);
+      const ledgerOwns = (i: number) =>
+        [CREATED, STARTED, REFUSED].includes(group[i]?.kind as string);
       // The header takes fence 1 and the run's first lease in one commit (R3 §5.2 "Acquire").
       const holder = { ...host.process, instance: ids.next() } as LeaseHolder;
-      const r = await transact([{ to: { stream, expected: state.head, fence: 1 }, group }], ctx, (i) => (ledgerOwns(i) ? LEDGER_PRODUCER : attribute(group[i]?.kind, ctx.producers)), { lease: { holder, leaseMs, from: 1, expected: null }, staging: own });
+      const r = await transact(
+        [{ to: { stream, expected: state.head, fence: 1 }, group }],
+        ctx,
+        (i) => (ledgerOwns(i) ? LEDGER_PRODUCER : attribute(group[i]?.kind, ctx.producers)),
+        { lease: { holder, leaseMs, from: 1, expected: null }, staging: own },
+      );
       if (!r.ok) return err(r.error.error);
       const w = await leased(stream, ctx, (r.value[0] as AppendReceipt).head, 1, holder, own);
       if (header.start !== "started") w.lease.stop();
@@ -551,36 +1141,105 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     },
     async acquire(run, producers, request = {}) {
       const ask = validateConfig<LeaseRequest>(PART, REQUEST_SCHEMA, request);
-      if (!producers?.length) throw new RefusedError(PART, refusal("producer_missing", "a writer names the producers its drafts are appended under", ["producers"]));
+      if (!producers?.length)
+        throw new RefusedError(
+          PART,
+          refusal(
+            "producer_missing",
+            "a writer names the producers its drafts are appended under",
+            ["producers"],
+          ),
+        );
       const stream = runStream(run) as StreamRef & { readonly kind: "run" };
-      if (!sameScope(run?.scope ?? ({} as StoreScope), store.scope) || !isUuidV7(run.run)) return err({ code: "not_found" });
+      if (!sameScope(run?.scope ?? ({} as StoreScope), store.scope) || !isUuidV7(run.run))
+        return err({ code: "not_found" });
       const ms = ask.leaseMs ?? leaseMs;
       // A lost compare-and-set re-reads the run: the winner's live lease then refuses this one as held.
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const state = await store.state(stream);
         if (state.head.kind === "empty") return err({ code: "not_found" });
-        if (state.terminal) return err({ code: "closed", terminal: state.terminal.seq as EventSeq });
+        if (state.terminal)
+          return err({ code: "closed", terminal: state.terminal.seq as EventSeq });
         const l = state.lease;
-        const reason = ask.force ? "operator" : !l || l.released ? "released" : store.now() >= l.expiresAt ? "lease_expired" : holderDead(host, l.holder) ? "holder_dead" : undefined;
-        if (!reason) return err({ code: "held", holder: (l as LeaseRecord).holder, expiresAt: iso((l as LeaseRecord).expiresAt) });
+        const reason = ask.force
+          ? "operator"
+          : !l || l.released
+            ? "released"
+            : store.now() >= l.expiresAt
+              ? "lease_expired"
+              : holderDead(host, l.holder)
+                ? "holder_dead"
+                : undefined;
+        if (!reason)
+          return err({
+            code: "held",
+            holder: (l as LeaseRecord).holder,
+            expiresAt: iso((l as LeaseRecord).expiresAt),
+          });
         const first = await recordAt(stream, 1);
-        const ctx: WriterContext = { producers, conversation: first?.scope.conversation as string, ...(first?.correlate ? { correlate: first.correlate } : {}) };
+        const ctx: WriterContext = {
+          producers,
+          conversation: first?.scope.conversation as string,
+          ...(first?.correlate ? { correlate: first.correlate } : {}),
+        };
         const holder = { ...host.process, instance: ids.next() } as LeaseHolder;
         const fence = state.fence + 1;
-        const resumed = { fence, previousFence: state.fence, reason, ...(l ? { previous: l.holder } : {}), holder, ...(ask.force ? { operator: ask.force.operator } : {}), ...(ask.resume ? { resume: ask.resume } : {}) } as RunResumedBody;
+        const resumed = {
+          fence,
+          previousFence: state.fence,
+          reason,
+          ...(l ? { previous: l.holder } : {}),
+          holder,
+          ...(ask.force ? { operator: ask.force.operator } : {}),
+          ...(ask.resume ? { resume: ask.resume } : {}),
+        } as RunResumedBody;
         // A resume's recorded unpark is the first record of the takeover group it allows (T41; R4 §3.3 step 4).
-        const group = [...(ask.unpark ? [{ kind: UNPARKED, schema: LEASE_SCHEMAS[UNPARKED], payload: ask.unpark } as EventDraft] : []), { kind: RESUMED, schema: LEASE_SCHEMAS[RESUMED], payload: resumed } as EventDraft];
-        const r = await transact([{ to: { stream, expected: state.head, fence }, group }], ctx, () => LEDGER_PRODUCER, {
-          lease: { holder, leaseMs: ms, from: state.fence, expected: l ?? null, ...(ask.force ? { force: true } : {}) },
-        });
+        const group = [
+          ...(ask.unpark
+            ? [
+                {
+                  kind: UNPARKED,
+                  schema: LEASE_SCHEMAS[UNPARKED],
+                  payload: ask.unpark,
+                } as EventDraft,
+              ]
+            : []),
+          { kind: RESUMED, schema: LEASE_SCHEMAS[RESUMED], payload: resumed } as EventDraft,
+        ];
+        const r = await transact(
+          [{ to: { stream, expected: state.head, fence }, group }],
+          ctx,
+          () => LEDGER_PRODUCER,
+          {
+            lease: {
+              holder,
+              leaseMs: ms,
+              from: state.fence,
+              expected: l ?? null,
+              ...(ask.force ? { force: true } : {}),
+            },
+          },
+        );
         if (r.ok) {
           // A writer that takes over starts from the store's committed set, never the old writer's staging (REQ-RUN-219).
           const created = first?.payload as { parent?: { run: string } } | undefined;
-          const w = await leased(stream, ctx, (r.value[0] as AppendReceipt).head, fence, holder, staging(await erasureScopeOf(ctx.conversation, created?.parent?.run)));
+          const w = await leased(
+            stream,
+            ctx,
+            (r.value[0] as AppendReceipt).head,
+            fence,
+            holder,
+            staging(await erasureScopeOf(ctx.conversation, created?.parent?.run)),
+          );
           return ok({ writer: w, lease: w.lease, resumed });
         }
         const e = r.error.error;
-        if (!(e.code === "superseded" || e.code === "conflict" || (e.code === "unavailable" && e.cause === "lease_changed"))) return err({ code: "unavailable", cause: e.code === "unavailable" ? e.cause : e.code });
+        if (!(
+          e.code === "superseded" ||
+          e.code === "conflict" ||
+          (e.code === "unavailable" && e.cause === "lease_changed")
+        ))
+          return err({ code: "unavailable", cause: e.code === "unavailable" ? e.cause : e.code });
       }
       return err({ code: "unavailable", cause: "takeover_contended" });
     },
@@ -588,10 +1247,27 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       const versions = store.versions?.();
       const pending = versions?.pending ?? [];
       const current = versions?.current;
-      const raising = current ? pending.find((m) => m.minWriter > current.minWriter || m.minReader > current.minReader) : undefined;
-      if (raising && !options.fence) return err({ code: "maintenance_fence_required", step: raising.version });
+      const raising = current
+        ? pending.find((m) => m.minWriter > current.minWriter || m.minReader > current.minReader)
+        : undefined;
+      if (raising && !options.fence)
+        return err({ code: "maintenance_fence_required", step: raising.version });
       const step = (m: StoreMigration, generation?: number) =>
-        maintain("ledger.migration.step_applied", { version: m.version, from: m.version - 1, minWriter: m.minWriter, minReader: m.minReader, fenced: generation !== undefined, ...(generation !== undefined ? { generation } : {}) }, { migration: m, ...(generation !== undefined ? { maintenance: { generation, fenced: true } } : {}) });
+        maintain(
+          "ledger.migration.step_applied",
+          {
+            version: m.version,
+            from: m.version - 1,
+            minWriter: m.minWriter,
+            minReader: m.minReader,
+            fenced: generation !== undefined,
+            ...(generation !== undefined ? { generation } : {}),
+          },
+          {
+            migration: m,
+            ...(generation !== undefined ? { maintenance: { generation, fenced: true } } : {}),
+          },
+        );
       if (!options.fence) {
         const applied: number[] = [];
         for (const m of pending) {
@@ -605,25 +1281,64 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       // A fence still taken is a migration that stopped between its commits: it resumes under that generation, from the committed step (X3 §5.1).
       const now = await store.maintenance();
       const generation = now.fenced ? now.generation : now.generation + 1;
-      const taken = now.fenced ? ok([]) : await maintain("ledger.maintenance.fence_taken", { generation, purpose: "migration", drainMs }, { maintenance: { generation, fenced: true } });
+      const taken = now.fenced
+        ? ok([])
+        : await maintain(
+            "ledger.maintenance.fence_taken",
+            { generation, purpose: "migration", drainMs },
+            { maintenance: { generation, fenced: true } },
+          );
       if (!taken.ok) return err({ code: "refused", error: taken.error.error });
-      const release = (outcome: "completed" | "drain_timeout" | "step_refused", steps: number) => maintain("ledger.maintenance.fence_released", { generation, outcome, steps }, { maintenance: { generation, fenced: false } });
-      const live = await drain(store.now() + drainMs, options.pollMs ?? Math.min(1000, drainMs || 1));
-      if (live > 0) return await release("drain_timeout", 0), err({ code: "drain_timeout", live, generation });
+      const release = (outcome: "completed" | "drain_timeout" | "step_refused", steps: number) =>
+        maintain(
+          "ledger.maintenance.fence_released",
+          { generation, outcome, steps },
+          { maintenance: { generation, fenced: false } },
+        );
+      const live = await drain(
+        store.now() + drainMs,
+        options.pollMs ?? Math.min(1000, drainMs || 1),
+      );
+      if (live > 0)
+        return (
+          await release("drain_timeout", 0),
+          err({ code: "drain_timeout", live, generation })
+        );
       const applied: number[] = [];
       for (const m of pending) {
         const r = await step(m, generation);
-        if (!r.ok) return await release("step_refused", applied.length), err({ code: "refused", error: r.error.error, step: m.version });
+        if (!r.ok)
+          return (
+            await release("step_refused", applied.length),
+            err({ code: "refused", error: r.error.error, step: m.version })
+          );
         applied.push(m.version);
       }
       const released = await release("completed", applied.length);
-      return released.ok ? ok({ applied, generation }) : err({ code: "refused", error: released.error.error });
+      return released.ok
+        ? ok({ applied, generation })
+        : err({ code: "refused", error: released.error.error });
     },
     transact: (groups, context) => transact(groups, context),
     async open() {
       const now = store.now();
       return (await store.leases()).flatMap(({ stream, lease: l }) =>
-        stream.kind !== "run" ? [] : [{ run: stream.ref, lease: l.released ? "released" : holderDead(host, l.holder) ? "holder_dead" : now >= l.expiresAt ? "expired" : "live", holder: l.holder, expiresAt: iso(l.expiresAt) } as OpenRun],
+        stream.kind !== "run"
+          ? []
+          : [
+              {
+                run: stream.ref,
+                lease: l.released
+                  ? "released"
+                  : holderDead(host, l.holder)
+                    ? "holder_dead"
+                    : now >= l.expiresAt
+                      ? "expired"
+                      : "live",
+                holder: l.holder,
+                expiresAt: iso(l.expiresAt),
+              } as OpenRun,
+            ],
       );
     },
     onCommit(listener) {
@@ -632,7 +1347,14 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     },
     async verify(stream, options = {}) {
       const anchor = options.anchor ?? emptyHead(stream);
-      if (!sameScope(scopeOf(stream), store.scope)) return { kind: "broken", from: anchor.seq, firstBad: anchor.seq + 1, reason: "scope_mismatch", checked: 0 };
+      if (!sameScope(scopeOf(stream), store.scope))
+        return {
+          kind: "broken",
+          from: anchor.seq,
+          firstBad: anchor.seq + 1,
+          reason: "scope_mismatch",
+          checked: 0,
+        };
       // The head is read first and the records up to it, so a commit landing meanwhile is not read as a break.
       const head = (await store.state(stream)).head;
       return verifyChain(store.read(stream, { after: anchor.seq, until: head.seq }), anchor, head);

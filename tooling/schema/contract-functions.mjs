@@ -33,18 +33,55 @@ console.log(JSON.stringify({
     r(C.check({ "~refine": [{ check: "x" }] }, 1)), r(C.check({ type: "string" }, "x".repeat(65), { maxStringLength: 64 }))],
   called, reached: globalThis.__codegen, pwned: globalThis.pwned ?? null }));
 `;
-const EXPECTED = { results: ["ok", "invalid", "invalid", "value_too_deep", "schema_extension_refused", "value_string_too_long"], called: 0, reached: [], pwned: null };
+const EXPECTED = {
+  results: [
+    "ok",
+    "invalid",
+    "invalid",
+    "value_too_deep",
+    "schema_extension_refused",
+    "value_string_too_long",
+  ],
+  called: 0,
+  reached: [],
+  pwned: null,
+};
 
 export const boundedCheckCheck = {
   run({ root }) {
     const dir = CONTRACTS(root);
     const entry = join(dir, "dist", "index.js");
     if (!existsSync(entry)) throw new Error("contracts is not built");
-    const r = run(process.execPath, ["--import", pathToFileURL(join(root, TRAP)).href, "--input-type=module", "-e", PROBE, pathToFileURL(entry).href], { cwd: dir });
+    const r = run(
+      process.execPath,
+      [
+        "--import",
+        pathToFileURL(join(root, TRAP)).href,
+        "--input-type=module",
+        "-e",
+        PROBE,
+        pathToFileURL(entry).href,
+      ],
+      { cwd: dir },
+    );
     let out = null;
-    try { out = JSON.parse(r.stdout); } catch { /* reported below */ }
+    try {
+      out = JSON.parse(r.stdout);
+    } catch {
+      /* reported below */
+    }
     const ok = r.status === 0 && JSON.stringify(out) === JSON.stringify(EXPECTED);
-    return { findings: ok ? [] : [finding("REQ-PLAT-226", "bounded-check-probe-failed", rel(root, join(dir, "src", "check.ts")))] };
+    return {
+      findings: ok
+        ? []
+        : [
+            finding(
+              "REQ-PLAT-226",
+              "bounded-check-probe-failed",
+              rel(root, join(dir, "src", "check.ts")),
+            ),
+          ],
+    };
   },
 };
 
@@ -57,11 +94,33 @@ export const canonicalVectorsCheck = {
     const key = Uint8Array.from(Buffer.from(fixture.keyHex, "hex"));
     const out = [];
     for (const v of fixture.vectors) {
-      if (C.canonicalize(v.input).value !== v.canonical || C.digest(v.input).value !== v.digest || C.keyedDigest(key, v.input).value !== v.keyedDigest) out.push(finding("REQ-DX-158", "canonical-vector-mismatch", VECTORS));
+      if (
+        C.canonicalize(v.input).value !== v.canonical ||
+        C.digest(v.input).value !== v.digest ||
+        C.keyedDigest(key, v.input).value !== v.keyedDigest
+      )
+        out.push(finding("REQ-DX-158", "canonical-vector-mismatch", VECTORS));
     }
-    for (const [bad, code] of [[2 ** 53, "unsafe_integer"], [-(2 ** 53), "unsafe_integer"], [1e300, "unsafe_integer"], [Number.NaN, "non_finite_number"], [Number.POSITIVE_INFINITY, "non_finite_number"]]) {
-      const results = [C.canonicalize({ a: [bad] }), C.digest({ a: [bad] }), C.keyedDigest(key, { a: [bad] })];
-      if (results.some((x) => x.ok || x.error.code !== code)) out.push(finding("REQ-DX-158", "canonical-refusal-missing", rel(root, join(CONTRACTS(root), "src", "canonical.ts"))));
+    for (const [bad, code] of [
+      [2 ** 53, "unsafe_integer"],
+      [-(2 ** 53), "unsafe_integer"],
+      [1e300, "unsafe_integer"],
+      [Number.NaN, "non_finite_number"],
+      [Number.POSITIVE_INFINITY, "non_finite_number"],
+    ]) {
+      const results = [
+        C.canonicalize({ a: [bad] }),
+        C.digest({ a: [bad] }),
+        C.keyedDigest(key, { a: [bad] }),
+      ];
+      if (results.some((x) => x.ok || x.error.code !== code))
+        out.push(
+          finding(
+            "REQ-DX-158",
+            "canonical-refusal-missing",
+            rel(root, join(CONTRACTS(root), "src", "canonical.ts")),
+          ),
+        );
     }
     return { findings: out };
   },
@@ -74,8 +133,23 @@ export const idempotencyVectorsCheck = {
     const { idempotencyKey } = await import(pathToFileURL(entry).href);
     const { vectors } = JSON.parse(readFileSync(join(root, KEY_VECTORS), "utf8"));
     const out = [];
-    if (!vectors.length || vectors.some((v) => JSON.stringify(idempotencyKey(v.runId, v.effect)) !== JSON.stringify({ ok: true, value: v.key }))) out.push(finding("REQ-DX-153", "idempotency-vector-mismatch", KEY_VECTORS));
-    if (idempotencyKey("run-1", 0).ok) out.push(finding("REQ-DX-153", "idempotency-refusal-missing", rel(root, join(CONTRACTS(root), "src", "run", "rules.ts"))));
+    if (
+      !vectors.length ||
+      vectors.some(
+        (v) =>
+          JSON.stringify(idempotencyKey(v.runId, v.effect)) !==
+          JSON.stringify({ ok: true, value: v.key }),
+      )
+    )
+      out.push(finding("REQ-DX-153", "idempotency-vector-mismatch", KEY_VECTORS));
+    if (idempotencyKey("run-1", 0).ok)
+      out.push(
+        finding(
+          "REQ-DX-153",
+          "idempotency-refusal-missing",
+          rel(root, join(CONTRACTS(root), "src", "run", "rules.ts")),
+        ),
+      );
     return { findings: out };
   },
 };

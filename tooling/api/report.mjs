@@ -18,7 +18,17 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import ts from "typescript";
-import { REPO_ROOT, SCOPE, finding, isInside, lineOf, readJson, rel, sha256, walk } from "../lib/common.mjs";
+import {
+  REPO_ROOT,
+  SCOPE,
+  finding,
+  isInside,
+  lineOf,
+  readJson,
+  rel,
+  sha256,
+  walk,
+} from "../lib/common.mjs";
 import { readTar } from "../lib/tar.mjs";
 import { listMembers } from "../lib/workspace.mjs";
 import { readGraph } from "../scan/rules.mjs";
@@ -36,40 +46,97 @@ const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const POLICY_SHAPES = {
   asyncExports: strings,
   runtimes: strings,
-  safetyDefaults: (v) => record(v) && Object.values(v).every((d) => typeof d?.value === "string" && strings(d.ladder) && d.ladder.includes(d.value)),
-  upcasters: (v) => Array.isArray(v) && v.every((u) => typeof u?.kind === "string" && Number.isInteger(u.from) && Number.isInteger(u.to) && u.to > u.from),
+  safetyDefaults: (v) =>
+    record(v) &&
+    Object.values(v).every(
+      (d) => typeof d?.value === "string" && strings(d.ladder) && d.ladder.includes(d.value),
+    ),
+  upcasters: (v) =>
+    Array.isArray(v) &&
+    v.every(
+      (u) =>
+        typeof u?.kind === "string" &&
+        Number.isInteger(u.from) &&
+        Number.isInteger(u.to) &&
+        u.to > u.from,
+    ),
   migrations: (v) => Array.isArray(v) && v.every(record),
-  apiVersions: (v) => Array.isArray(v) && v.every((r) => typeof r?.apiVersion === "string" && DATE.test(r.deprecated ?? "") && typeof r.supersededBy === "string"),
+  apiVersions: (v) =>
+    Array.isArray(v) &&
+    v.every(
+      (r) =>
+        typeof r?.apiVersion === "string" &&
+        DATE.test(r.deprecated ?? "") &&
+        typeof r.supersededBy === "string",
+    ),
   releases: (v) => record(v) && Object.values(v).every((d) => DATE.test(d)),
 };
-const FORBIDDEN_MODULE = /^(typebox|@sinclair\/typebox|zod|effect|@effect\/.*|fp-ts|rxjs|node:stream|stream|node:stream\/promises|stream\/promises|node:events|events)(\/.*)?$/;
-const FORBIDDEN_FILE = /\/node_modules\/(typebox|@sinclair\/typebox|zod|effect|@effect\/[^/]+|fp-ts|rxjs)\/|\/@types\/node\/(stream|stream\/promises|events)\.d\.ts$/;
-const OPTIONS = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2024, types: ["node"], strict: true, noEmit: true, skipLibCheck: true };
+const FORBIDDEN_MODULE =
+  /^(typebox|@sinclair\/typebox|zod|effect|@effect\/.*|fp-ts|rxjs|node:stream|stream|node:stream\/promises|stream\/promises|node:events|events)(\/.*)?$/;
+const FORBIDDEN_FILE =
+  /\/node_modules\/(typebox|@sinclair\/typebox|zod|effect|@effect\/[^/]+|fp-ts|rxjs)\/|\/@types\/node\/(stream|stream\/promises|events)\.d\.ts$/;
+const OPTIONS = {
+  module: ts.ModuleKind.NodeNext,
+  moduleResolution: ts.ModuleResolutionKind.NodeNext,
+  target: ts.ScriptTarget.ES2024,
+  types: ["node"],
+  strict: true,
+  noEmit: true,
+  skipLibCheck: true,
+};
 const json = (v) => `${JSON.stringify(v, null, 2)}\n`;
-const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+const sorted = (o) =>
+  Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 /** `api/<entry>.api.json`: `index` for the root entry, the subpath with `/` as `-` otherwise. */
-export const reportFile = (entry) => `${API_DIR}/${entry === "." ? "index" : entry.slice(2).replaceAll("/", "-")}.api.json`;
+export const reportFile = (entry) =>
+  `${API_DIR}/${entry === "." ? "index" : entry.slice(2).replaceAll("/", "-")}.api.json`;
 
 /** Workspace members that are package-graph rows, each with its row. */
 export function productMembers(root) {
   const rows = new Map(readGraph(root).map((r) => [`${SCOPE}/${r.package}`, r]));
-  return listMembers(root).filter((m) => rows.has(m.name)).map((m) => ({ ...m, row: rows.get(m.name) }));
+  return listMembers(root)
+    .filter((m) => rows.has(m.name))
+    .map((m) => ({ ...m, row: rows.get(m.name) }));
 }
 
 /** The public entry points of a manifest: [{ entry, types }], `./package.json` excluded. */
 export function entryPoints(manifest) {
   const map = manifest.exports;
-  const subpaths = typeof map === "string" || !map || !Object.keys(map).some((k) => k.startsWith(".")) ? { ".": map ?? manifest.main } : map;
-  return Object.entries(subpaths).filter(([k, v]) => k !== "./package.json" && v != null).map(([entry, v]) => {
-    const js = typeof v === "string" ? v : (v.import ?? v.node ?? v.default);
-    return { entry, types: (typeof v === "object" && v.types) || (typeof js === "string" ? js.replace(/\.(m|c)?js$/, ".d.$1ts") : null) };
-  }).sort((a, b) => (a.entry < b.entry ? -1 : 1));
+  const subpaths =
+    typeof map === "string" || !map || !Object.keys(map).some((k) => k.startsWith("."))
+      ? { ".": map ?? manifest.main }
+      : map;
+  return Object.entries(subpaths)
+    .filter(([k, v]) => k !== "./package.json" && v != null)
+    .map(([entry, v]) => {
+      const js = typeof v === "string" ? v : (v.import ?? v.node ?? v.default);
+      return {
+        entry,
+        types:
+          (typeof v === "object" && v.types) ||
+          (typeof js === "string" ? js.replace(/\.(m|c)?js$/, ".d.$1ts") : null),
+      };
+    })
+    .sort((a, b) => (a.entry < b.entry ? -1 : 1));
 }
 
-const KINDS = [[ts.isFunctionDeclaration, "function"], [ts.isClassDeclaration, "class"], [ts.isInterfaceDeclaration, "interface"], [ts.isTypeAliasDeclaration, "type"], [ts.isEnumDeclaration, "enum"], [ts.isModuleDeclaration, "namespace"]];
-const kindOf = (d) => (ts.isVariableDeclaration(d) ? (d.parent.flags & ts.NodeFlags.Const ? "const" : "let") : KINDS.find(([is]) => is(d))?.[1] ?? "other");
-const thenable = (t) => (t.isUnion() ? t.types.some(thenable) : t.getProperty("then") !== undefined);
+const KINDS = [
+  [ts.isFunctionDeclaration, "function"],
+  [ts.isClassDeclaration, "class"],
+  [ts.isInterfaceDeclaration, "interface"],
+  [ts.isTypeAliasDeclaration, "type"],
+  [ts.isEnumDeclaration, "enum"],
+  [ts.isModuleDeclaration, "namespace"],
+];
+const kindOf = (d) =>
+  ts.isVariableDeclaration(d)
+    ? d.parent.flags & ts.NodeFlags.Const
+      ? "const"
+      : "let"
+    : (KINDS.find(([is]) => is(d))?.[1] ?? "other");
+const thenable = (t) =>
+  t.isUnion() ? t.types.some(thenable) : t.getProperty("then") !== undefined;
 
 /** The report of one entry point from its declaration file; `pkgDir` bounds the package's own files. */
 export function entryReport(dtsPath, pkgDir, { name, entry }) {
@@ -80,11 +147,27 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
   const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
   const resolveAlias = (s) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
   const own = (f) => isInside(pkgDir, f) && !f.includes("/node_modules/");
-  const print = (d) => printer.printNode(ts.EmitHint.Unspecified, ts.isVariableDeclaration(d) ? d.parent.parent : d, d.getSourceFile())
-    .replace(/^(export\s+)?(default\s+)?(declare\s+)?/, "").split("\n");
-  const doc = (d) => sha256(ts.getJSDocCommentsAndTags(d).map((j) => j.getText()).join("\n").replace(/\s+/g, " ")).slice(0, 16);
+  const print = (d) =>
+    printer
+      .printNode(
+        ts.EmitHint.Unspecified,
+        ts.isVariableDeclaration(d) ? d.parent.parent : d,
+        d.getSourceFile(),
+      )
+      .replace(/^(export\s+)?(default\s+)?(declare\s+)?/, "")
+      .split("\n");
+  const doc = (d) =>
+    sha256(
+      ts
+        .getJSDocCommentsAndTags(d)
+        .map((j) => j.getText())
+        .join("\n")
+        .replace(/\s+/g, " "),
+    ).slice(0, 16);
   const moduleSymbol = checker.getSymbolAtLocation(sf);
-  const exported = (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []).sort((a, b) => (a.name < b.name ? -1 : 1));
+  const exported = (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []).sort((a, b) =>
+    a.name < b.name ? -1 : 1,
+  );
   const exportedDecls = new Set(exported.flatMap((s) => resolveAlias(s).declarations ?? []));
   const internal = new Map();
   const exports = {};
@@ -98,39 +181,82 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
       const node = queue.pop();
       if (seen.has(node)) continue;
       seen.add(node);
-      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal) && FORBIDDEN_MODULE.test(node.argument.literal.text)) leaks.add(node.argument.literal.text);
-      if (ts.isTypeReferenceNode(node) || ts.isExpressionWithTypeArguments(node) || ts.isTypeQueryNode(node)) {
-        const at = ts.isTypeReferenceNode(node) ? node.typeName : ts.isExpressionWithTypeArguments(node) ? node.expression : node.exprName;
+      if (
+        ts.isImportTypeNode(node) &&
+        ts.isLiteralTypeNode(node.argument) &&
+        ts.isStringLiteral(node.argument.literal) &&
+        FORBIDDEN_MODULE.test(node.argument.literal.text)
+      )
+        leaks.add(node.argument.literal.text);
+      if (
+        ts.isTypeReferenceNode(node) ||
+        ts.isExpressionWithTypeArguments(node) ||
+        ts.isTypeQueryNode(node)
+      ) {
+        const at = ts.isTypeReferenceNode(node)
+          ? node.typeName
+          : ts.isExpressionWithTypeArguments(node)
+            ? node.expression
+            : node.exprName;
         const ref = checker.getSymbolAtLocation(at);
-        const alias = ref?.declarations?.find((d) => ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d));
+        const alias = ref?.declarations?.find(
+          (d) => ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d),
+        );
         const spec = alias && ts.findAncestor(alias, ts.isImportDeclaration)?.moduleSpecifier;
-        if (spec && ts.isStringLiteral(spec) && FORBIDDEN_MODULE.test(spec.text)) leaks.add(spec.text);
+        if (spec && ts.isStringLiteral(spec) && FORBIDDEN_MODULE.test(spec.text))
+          leaks.add(spec.text);
         for (const d of ref ? (resolveAlias(ref).declarations ?? []) : []) {
           const file = d.getSourceFile().fileName;
-          if (FORBIDDEN_FILE.test(file)) leaks.add(file.slice(file.lastIndexOf("node_modules/") + 13).split("/").slice(0, file.includes("/@types/") ? 3 : 1).join("/"));
+          if (FORBIDDEN_FILE.test(file))
+            leaks.add(
+              file
+                .slice(file.lastIndexOf("node_modules/") + 13)
+                .split("/")
+                .slice(0, file.includes("/@types/") ? 3 : 1)
+                .join("/"),
+            );
           else if (own(file) && !exportedDecls.has(d) && !ts.isTypeParameterDeclaration(d)) {
-            if (!internal.has(d)) internal.set(d, { name: ts.getNameOfDeclaration(d)?.getText() ?? "(anonymous)", file: rel(pkgDir, file), signature: print(d) });
+            if (!internal.has(d))
+              internal.set(d, {
+                name: ts.getNameOfDeclaration(d)?.getText() ?? "(anonymous)",
+                file: rel(pkgDir, file),
+                signature: print(d),
+              });
             queue.push(d);
           }
         }
       }
       ts.forEachChild(node, (child) => void queue.push(child));
     }
-    const type = target.flags & ts.SymbolFlags.TypeAlias ? checker.getDeclaredTypeOfSymbol(target) : checker.getTypeOfSymbol(target);
-    const deprecated = decls.map((d) => ts.getJSDocTags(d).find((t) => t.tagName.text === "deprecated")).find(Boolean);
+    const type =
+      target.flags & ts.SymbolFlags.TypeAlias
+        ? checker.getDeclaredTypeOfSymbol(target)
+        : checker.getTypeOfSymbol(target);
+    const deprecated = decls
+      .map((d) => ts.getJSDocTags(d).find((t) => t.tagName.text === "deprecated"))
+      .find(Boolean);
     exports[sym.name] = {
       kind: decls[0] ? kindOf(decls[0]) : "other",
       signature: decls.flatMap(print),
       doc: sha256(decls.map(doc).join("")).slice(0, 16),
       ...(type.getCallSignatures().some((s) => thenable(s.getReturnType())) ? { async: true } : {}),
-      ...(deprecated ? { deprecated: parseDeprecation(ts.getTextOfJSDocComment(deprecated.comment)) } : {}),
+      ...(deprecated
+        ? { deprecated: parseDeprecation(ts.getTextOfJSDocComment(deprecated.comment)) }
+        : {}),
       ...(leaks.size ? { leaks: [...leaks].sort() } : {}),
     };
   }
   // An internal declaration is keyed by its name, qualified by its file only where two share a name.
   const named = [...internal.values()];
-  const key = (v) => (named.filter((x) => x.name === v.name).length > 1 ? `${v.name} (${v.file})` : v.name);
-  return { report: "heniochos/api-report@1", package: name, entry, exports, internal: sorted(Object.fromEntries(named.map((v) => [key(v), v.signature]))) };
+  const key = (v) =>
+    named.filter((x) => x.name === v.name).length > 1 ? `${v.name} (${v.file})` : v.name;
+  return {
+    report: "heniochos/api-report@1",
+    package: name,
+    entry,
+    exports,
+    internal: sorted(Object.fromEntries(named.map((v) => [key(v), v.signature]))),
+  };
 }
 
 /** Closed vocabularies of a JSON Schema: `enum` lists and `anyOf`/`oneOf` of string `const`s, by JSON pointer. */
@@ -138,9 +264,17 @@ export function schemaVocabularies(id, schema) {
   const out = {};
   const visit = (node, pointer) => {
     if (!node || typeof node !== "object") return;
-    if (Array.isArray(node.enum) && node.enum.every((v) => typeof v === "string")) out[`${id}#${pointer}`] = [...node.enum].sort();
-    for (const k of ["anyOf", "oneOf"]) if (Array.isArray(node[k]) && node[k].length && node[k].every((s) => typeof s?.const === "string")) out[`${id}#${pointer}`] = node[k].map((s) => s.const).sort();
-    for (const [k, v] of Object.entries(node)) visit(v, `${pointer}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`);
+    if (Array.isArray(node.enum) && node.enum.every((v) => typeof v === "string"))
+      out[`${id}#${pointer}`] = [...node.enum].sort();
+    for (const k of ["anyOf", "oneOf"])
+      if (
+        Array.isArray(node[k]) &&
+        node[k].length &&
+        node[k].every((s) => typeof s?.const === "string")
+      )
+        out[`${id}#${pointer}`] = node[k].map((s) => s.const).sort();
+    for (const [k, v] of Object.entries(node))
+      visit(v, `${pointer}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`);
   };
   visit(schema, "");
   return out;
@@ -154,7 +288,11 @@ export function readPolicy(root, dir) {
   const policy = {};
   const findings = [];
   for (const [k, v] of Object.entries(readJson(path))) {
-    const code = !Object.hasOwn(POLICY_SHAPES, k) ? "policy-key-unknown" : !POLICY_SHAPES[k](v) ? "policy-value-invalid" : null;
+    const code = !Object.hasOwn(POLICY_SHAPES, k)
+      ? "policy-key-unknown"
+      : !POLICY_SHAPES[k](v)
+        ? "policy-value-invalid"
+        : null;
     if (code) findings.push(finding("REQ-DX-167", code, rel(root, path), lineOf(text, `"${k}"`)));
     else policy[k] = v;
   }
@@ -165,7 +303,9 @@ export function readPolicy(root, dir) {
 export async function packageReport(m, policy, entries) {
   const schemas = {};
   const vocabularies = {};
-  for (const file of walk(join(m.dir, "schemas")).filter((f) => f.endsWith(".json")).sort()) {
+  for (const file of walk(join(m.dir, "schemas"))
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
     const text = readFileSync(file, "utf8");
     const schema = JSON.parse(text);
     schemas[schema.$id] = sha256(text).slice(0, 16);
@@ -176,10 +316,17 @@ export async function packageReport(m, policy, entries) {
   if (existsSync(generated)) {
     const registry = await import(pathToFileURL(generated).href);
     for (const k of registry.kindTable ?? []) kinds[k.kind] = k.versions;
-    for (const v of registry.valueEntries ?? []) (vocabularies[`registry:${v.domain}`] ??= []).push(v.value);
-    for (const key of Object.keys(vocabularies)) if (key.startsWith("registry:")) vocabularies[key] = [...new Set(vocabularies[key])].sort();
+    for (const v of registry.valueEntries ?? [])
+      (vocabularies[`registry:${v.domain}`] ??= []).push(v.value);
+    for (const key of Object.keys(vocabularies))
+      if (key.startsWith("registry:")) vocabularies[key] = [...new Set(vocabularies[key])].sort();
   }
-  const apiVersions = Object.fromEntries((policy.apiVersions ?? []).map((r) => [r.apiVersion, { ...r, retires: apiVersionRetirement(r) }]));
+  const apiVersions = Object.fromEntries(
+    (policy.apiVersions ?? []).map((r) => [
+      r.apiVersion,
+      { ...r, retires: apiVersionRetirement(r) },
+    ]),
+  );
   return {
     report: "heniochos/package-report@1",
     package: m.name,
@@ -215,7 +362,8 @@ export async function generateApi(root = REPO_ROOT) {
       if (!dts || !existsSync(dts)) throw new Error(`${m.rel} is not built`);
       entries[entry] = entryReport(dts, m.dir, { name: m.name, entry });
       files.set(rel(root, join(m.dir, reportFile(entry))), json(entries[entry]));
-      if (m.name === `${SCOPE}/contracts` && entry !== ".") subpathReports.add(rel(root, join(m.dir, reportFile(entry))));
+      if (m.name === `${SCOPE}/contracts` && entry !== ".")
+        subpathReports.add(rel(root, join(m.dir, reportFile(entry))));
     }
     const pkg = await packageReport(m, policy, Object.keys(entries));
     files.set(rel(root, join(m.dir, PACKAGE_REPORT)), json(pkg));
@@ -228,18 +376,26 @@ export async function generateApi(root = REPO_ROOT) {
 
 /** Committed generated API files: the reports and the registry (never the hand-written policy). */
 function committed(root) {
-  return productMembers(root).flatMap((m) => (existsSync(join(m.dir, API_DIR)) ? readdirSync(join(m.dir, API_DIR)) : [])
-    .filter((f) => f.endsWith(".api.json") || f === "deprecations.json").map((f) => rel(root, join(m.dir, API_DIR, f))));
+  return productMembers(root).flatMap((m) =>
+    (existsSync(join(m.dir, API_DIR)) ? readdirSync(join(m.dir, API_DIR)) : [])
+      .filter((f) => f.endsWith(".api.json") || f === "deprecations.json")
+      .map((f) => rel(root, join(m.dir, API_DIR, f))),
+  );
 }
 
 /** The report gate: a missing report (a `contracts` subpath's under REQ-DX-113), drift, or an orphan. */
 export async function checkApi(root = REPO_ROOT) {
   const { files, findings, subpathReports } = await generateApi(root);
   for (const [path, text] of files) {
-    if (!existsSync(join(root, path))) findings.push(finding(subpathReports.has(path) ? "REQ-DX-113" : "REQ-DX-167", "api-report-missing", path));
-    else if (readFileSync(join(root, path), "utf8") !== text) findings.push(finding("REQ-DX-167", "api-report-drift", path));
+    if (!existsSync(join(root, path)))
+      findings.push(
+        finding(subpathReports.has(path) ? "REQ-DX-113" : "REQ-DX-167", "api-report-missing", path),
+      );
+    else if (readFileSync(join(root, path), "utf8") !== text)
+      findings.push(finding("REQ-DX-167", "api-report-drift", path));
   }
-  for (const path of committed(root)) if (!files.has(path)) findings.push(finding("REQ-DX-167", "api-report-orphaned", path));
+  for (const path of committed(root))
+    if (!files.has(path)) findings.push(finding("REQ-DX-167", "api-report-orphaned", path));
   return findings;
 }
 
@@ -268,12 +424,14 @@ export function checkPacked(root, artifacts) {
     for (const path of committed(root).filter((p) => p.startsWith(`${m.rel}/`))) {
       const inPackage = path.slice(m.rel.length + 1);
       if (!entries.has(inPackage)) out.push(finding("REQ-POS-325", "report-not-packed", path));
-      else if (!entries.get(inPackage).equals(readFileSync(join(root, path)))) out.push(finding("REQ-POS-325", "packed-report-differs", path));
+      else if (!entries.get(inPackage).equals(readFileSync(join(root, path))))
+        out.push(finding("REQ-POS-325", "packed-report-differs", path));
     }
     for (const [name, body] of entries) {
       if (!/^dist\/.*\.d\.(m|c)?ts$/.test(name)) continue;
       const local = join(m.dir, name);
-      if (!existsSync(local) || !body.equals(readFileSync(local))) out.push(finding("REQ-POS-325", "packed-declarations-differ", `${m.rel}/${name}`));
+      if (!existsSync(local) || !body.equals(readFileSync(local)))
+        out.push(finding("REQ-POS-325", "packed-declarations-differ", `${m.rel}/${name}`));
     }
   }
   return out;
@@ -295,10 +453,16 @@ export function checkPublicSignatures(surfaces) {
       for (const [name, e] of Object.entries(r.exports)) {
         const at = lineOf(text, `"${name}": {`);
         if (e.leaks) out.push(finding("REQ-DX-129", "public-signature-leak", path, at));
-        if (e.async) { seen.add(name); if (!declared.has(name)) out.push(finding("REQ-DX-129", "async-export-undeclared", path, at)); }
+        if (e.async) {
+          seen.add(name);
+          if (!declared.has(name))
+            out.push(finding("REQ-DX-129", "async-export-undeclared", path, at));
+        }
       }
     }
-    for (const name of declared) if (!seen.has(name)) out.push(finding("REQ-DX-129", "async-export-stale", `${s.dir}/${POLICY}`));
+    for (const name of declared)
+      if (!seen.has(name))
+        out.push(finding("REQ-DX-129", "async-export-stale", `${s.dir}/${POLICY}`));
   }
   return out;
 }
@@ -306,16 +470,32 @@ export function checkPublicSignatures(surfaces) {
 export const apiReportsCheck = {
   async run({ root, artifacts = [] }) {
     const findings = [...(await checkApi(root)), ...checkPacked(root, artifacts)];
-    return { findings, details: { packages: productMembers(root).length, artifacts: artifacts.length } };
+    return {
+      findings,
+      details: { packages: productMembers(root).length, artifacts: artifacts.length },
+    };
   },
 };
-export const publicSignaturesCheck = { run: async ({ root }) => ({ findings: checkPublicSignatures((await generateApi(root)).surfaces) }) };
+export const publicSignaturesCheck = {
+  run: async ({ root }) => ({
+    findings: checkPublicSignatures((await generateApi(root)).surfaces),
+  }),
+};
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { values } = parseArgs({ options: { root: { type: "string" }, write: { type: "boolean" } } });
+  const { values } = parseArgs({
+    options: { root: { type: "string" }, write: { type: "boolean" } },
+  });
   const root = values.root ? resolve(values.root) : REPO_ROOT;
-  const { findings, written } = values.write ? await writeApi(root) : { findings: await checkApi(root), written: null };
-  for (const f of findings) console.log(`  ${f.rule} ${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
-  console.log(written ? `api: wrote ${written.length} file(s)` : `api: ${findings.length ? `${findings.length} finding(s)` : "no drift"}`);
+  const { findings, written } = values.write
+    ? await writeApi(root)
+    : { findings: await checkApi(root), written: null };
+  for (const f of findings)
+    console.log(`  ${f.rule} ${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+  console.log(
+    written
+      ? `api: wrote ${written.length} file(s)`
+      : `api: ${findings.length ? `${findings.length} finding(s)` : "no drift"}`,
+  );
   process.exit(findings.length ? 1 : 0);
 }

@@ -27,9 +27,24 @@ export interface OracleCheck {
   readonly holds: boolean;
 }
 const passed = (name: string): KitAssertion => ({ name, outcome: "passed" });
-const failed = (name: string, reason: string): KitAssertion => ({ name, outcome: "failed", reason });
-const verdict = (name: string, checks: readonly OracleCheck[], reason: string): KitAssertion => (checks.length === 0 ? failed(name, "oracle-without-check") : checks.every((c) => c.holds) ? passed(name) : failed(name, reason));
-const settle = async (p: Promise<unknown>): Promise<{ readonly ok: boolean; readonly error?: unknown }> => p.then(() => ({ ok: true }), (error: unknown) => ({ ok: false, error }));
+const failed = (name: string, reason: string): KitAssertion => ({
+  name,
+  outcome: "failed",
+  reason,
+});
+const verdict = (name: string, checks: readonly OracleCheck[], reason: string): KitAssertion =>
+  checks.length === 0
+    ? failed(name, "oracle-without-check")
+    : checks.every((c) => c.holds)
+      ? passed(name)
+      : failed(name, reason);
+const settle = async (
+  p: Promise<unknown>,
+): Promise<{ readonly ok: boolean; readonly error?: unknown }> =>
+  p.then(
+    () => ({ ok: true }),
+    (error: unknown) => ({ ok: false, error }),
+  );
 
 /** The kill a crash oracle injects at a barrier. A subject never catches it: a killed process runs nothing more. */
 export class InjectedCrash extends HeniochosError {
@@ -57,13 +72,16 @@ export async function crashOracle(c: CrashCase): Promise<readonly KitAssertion[]
     try {
       const s = await c.fresh();
       let injected: InjectedCrash | null = null;
-      const r = await settle(s.run(async (b) => {
-        if (b === barrier && !injected) throw (injected = new InjectedCrash(b));
-      }));
+      const r = await settle(
+        s.run(async (b) => {
+          if (b === barrier && !injected) throw (injected = new InjectedCrash(b));
+        }),
+      );
       if (barrier === null && !r.ok) out.push(failed(name, "subject-threw"));
       else if (barrier !== null && !injected) out.push(failed(name, "crash-point-unreached"));
       else if (barrier !== null && r.error !== injected) out.push(failed(name, "crash-swallowed"));
-      else if (barrier !== null && !(await settle(s.recover())).ok) out.push(failed(name, "recovery-threw"));
+      else if (barrier !== null && !(await settle(s.recover())).ok)
+        out.push(failed(name, "recovery-threw"));
       else out.push(verdict(name, await s.check(), "crash-invariant-broken"));
     } catch {
       out.push(failed(name, "oracle-case-threw"));
@@ -76,7 +94,10 @@ export const RACE_ORDERS = ["first-then-second", "second-then-first", "together"
 export type RaceOrder = (typeof RACE_ORDERS)[number];
 /** Two contenders over one fresh shared state. Each waits at `gate()` until the oracle releases it. */
 export interface RaceSubject {
-  readonly contenders: readonly [(gate: () => Promise<void>) => Promise<unknown>, (gate: () => Promise<void>) => Promise<unknown>];
+  readonly contenders: readonly [
+    (gate: () => Promise<void>) => Promise<unknown>,
+    (gate: () => Promise<void>) => Promise<unknown>,
+  ];
   check(): Promise<readonly OracleCheck[]>;
 }
 export interface RaceCase {
@@ -91,9 +112,17 @@ function latch(): { readonly promise: Promise<void>; readonly open: () => void }
 
 /** Starts one contender: it runs until it reaches its gate, and waits there until released. */
 function contend(run: (gate: () => Promise<void>) => Promise<unknown>) {
-  const arrived = latch(), release = latch();
-  const c = { reached: false, arrived: arrived.promise, release: release.open, done: Promise.resolve({ ok: true }) as Promise<{ readonly ok: boolean }> };
-  c.done = settle(Promise.resolve().then(() => run(() => ((c.reached = true), arrived.open(), release.promise))));
+  const arrived = latch(),
+    release = latch();
+  const c = {
+    reached: false,
+    arrived: arrived.promise,
+    release: release.open,
+    done: Promise.resolve({ ok: true }) as Promise<{ readonly ok: boolean }>,
+  };
+  c.done = settle(
+    Promise.resolve().then(() => run(() => ((c.reached = true), arrived.open(), release.promise))),
+  );
   return c;
 }
 
@@ -104,10 +133,11 @@ export async function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]> 
     const name = `race ${order}`;
     try {
       const s = await c.fresh();
-      const a = contend(s.contenders[0]), b = contend(s.contenders[1]);
+      const a = contend(s.contenders[0]),
+        b = contend(s.contenders[1]);
       await Promise.all([a, b].map((x) => Promise.race([x.arrived, x.done])));
       if (!(a.reached && b.reached)) {
-        a.release(), b.release();
+        (a.release(), b.release());
         await Promise.all([a.done, b.done]);
         out.push(failed(name, "race-gate-unreached"));
         continue;
@@ -126,7 +156,13 @@ export async function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]> 
 }
 
 /** What a run was seen to use: a provider call, network egress, a recorded transport, fake time, an emulated sandbox. */
-export const OBSERVED_FACTS = ["provider-call", "network-egress", "recorded-transport", "fake-clock", "emulated-sandbox"] as const;
+export const OBSERVED_FACTS = [
+  "provider-call",
+  "network-egress",
+  "recorded-transport",
+  "fake-clock",
+  "emulated-sandbox",
+] as const;
 export type ObservedFact = (typeof OBSERVED_FACTS)[number];
 /** The facts each of T17's modes forbids: recorded and synthetic modes reach nothing real, and live modes run on nothing fake. */
 export const MODE_FORBIDS: Readonly<Record<Mode, readonly ObservedFact[]>> = {
@@ -144,10 +180,15 @@ export interface ModeObservation {
 }
 
 /** One assertion per observation: failed `mode-violation` when it shows a fact its mode forbids, or claims a mode the table does not know. */
-export function modeOracle(observations: readonly ModeObservation[], forbids: Readonly<Record<Mode, readonly ObservedFact[]>> = MODE_FORBIDS): readonly KitAssertion[] {
+export function modeOracle(
+  observations: readonly ModeObservation[],
+  forbids: Readonly<Record<Mode, readonly ObservedFact[]>> = MODE_FORBIDS,
+): readonly KitAssertion[] {
   return observations.map((o) => {
     const forbidden = Object.hasOwn(forbids, o.mode) ? forbids[o.mode] : undefined;
-    return !forbidden || o.facts.some((f) => forbidden.includes(f)) ? failed(`mode ${o.name}`, "mode-violation") : passed(`mode ${o.name}`);
+    return !forbidden || o.facts.some((f) => forbidden.includes(f))
+      ? failed(`mode ${o.name}`, "mode-violation")
+      : passed(`mode ${o.name}`);
   });
 }
 
@@ -173,14 +214,22 @@ export const CLASS_BOUNDS: Readonly<Record<EffectClass, (w: EffectWorld) => bool
 
 /** One assertion per observation: failed `class-violation` when the world exceeds its class's bound. */
 export function classOracle(observations: readonly ClassObservation[]): readonly KitAssertion[] {
-  return observations.map((o) => (CLASS_BOUNDS[o.effectClass]?.(o.world) ? passed(`class ${o.name}`) : failed(`class ${o.name}`, "class-violation")));
+  return observations.map((o) =>
+    CLASS_BOUNDS[o.effectClass]?.(o.world)
+      ? passed(`class ${o.name}`)
+      : failed(`class ${o.name}`, "class-violation"),
+  );
 }
 
 /** Counts of named facts. */
 export type Facts = Readonly<Record<string, number>>;
 
 /** What the ledger claims: each event of `run` that `classify` names counts once under that name. It reads only the ledger. */
-export async function ledgerFacts(reader: LedgerReader, run: RunRef, classify: (event: EventEnvelope) => string | null): Promise<Facts> {
+export async function ledgerFacts(
+  reader: LedgerReader,
+  run: RunRef,
+  classify: (event: EventEnvelope) => string | null,
+): Promise<Facts> {
   const out: Record<string, number> = {};
   for await (const e of reader.events(run)) {
     const k = classify(e);
@@ -192,8 +241,13 @@ export async function ledgerFacts(reader: LedgerReader, run: RunRef, classify: (
 /** One assertion per fact either side names: failed `world-ledger-divergence` where the world and the ledger disagree. */
 export function crossCheck(world: Facts, ledger: Facts): readonly KitAssertion[] {
   const keys = [...new Set([...Object.keys(world), ...Object.keys(ledger)])].sort();
-  if (keys.length === 0) return [{ name: "world-ledger", outcome: "not-run", notRun: "blocked", reason: "no-facts" }];
-  return keys.map((k) => ((world[k] ?? 0) === (ledger[k] ?? 0) ? passed(`world-ledger ${k}`) : failed(`world-ledger ${k}`, "world-ledger-divergence")));
+  if (keys.length === 0)
+    return [{ name: "world-ledger", outcome: "not-run", notRun: "blocked", reason: "no-facts" }];
+  return keys.map((k) =>
+    (world[k] ?? 0) === (ledger[k] ?? 0)
+      ? passed(`world-ledger ${k}`)
+      : failed(`world-ledger ${k}`, "world-ledger-divergence"),
+  );
 }
 
 /** A required mutant: the subject with one seeded fault. */
@@ -208,8 +262,10 @@ export interface MutantSuite<S = unknown> {
   oracle(subject: S): Promise<readonly (KitAssertion | OracleCheck)[]>;
 }
 
-const failing = (results: readonly (KitAssertion | OracleCheck)[]): boolean => results.some((r) => ("holds" in r ? !r.holds : r.outcome === "failed"));
-const clean = (results: readonly (KitAssertion | OracleCheck)[]): boolean => results.length > 0 && results.every((r) => ("holds" in r ? r.holds : r.outcome === "passed"));
+const failing = (results: readonly (KitAssertion | OracleCheck)[]): boolean =>
+  results.some((r) => ("holds" in r ? !r.holds : r.outcome === "failed"));
+const clean = (results: readonly (KitAssertion | OracleCheck)[]): boolean =>
+  results.length > 0 && results.every((r) => ("holds" in r ? r.holds : r.outcome === "passed"));
 
 /**
  * Runs the oracle on the original, which must pass every check, and on each mutant, which must be
@@ -219,7 +275,11 @@ const clean = (results: readonly (KitAssertion | OracleCheck)[]): boolean => res
 export async function runMutants<S>(suite: MutantSuite<S>): Promise<readonly KitAssertion[]> {
   const out: KitAssertion[] = [];
   try {
-    out.push(clean(await suite.oracle(await suite.original())) ? passed("mutant original") : failed("mutant original", "oracle-rejects-original"));
+    out.push(
+      clean(await suite.oracle(await suite.original()))
+        ? passed("mutant original")
+        : failed("mutant original", "oracle-rejects-original"),
+    );
   } catch {
     out.push(failed("mutant original", "oracle-rejects-original"));
   }

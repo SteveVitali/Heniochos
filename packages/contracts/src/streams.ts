@@ -27,6 +27,7 @@ export function closable(release: () => void | Promise<void>): Closable {
   let closing: Promise<void> | undefined;
   const close = (): Promise<void> => (closing ??= Promise.resolve().then(release));
   const handle: Closable = { close };
-  if (typeof Symbol.asyncDispose === "symbol") Object.defineProperty(handle, Symbol.asyncDispose, { value: close });
+  if (typeof Symbol.asyncDispose === "symbol")
+    Object.defineProperty(handle, Symbol.asyncDispose, { value: close });
   return handle;
 }

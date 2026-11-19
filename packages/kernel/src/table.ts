@@ -7,20 +7,53 @@
  */
 import type { Directive } from "@heniochos/contracts/harness";
 import type { ModelError, StopReason } from "@heniochos/contracts/model";
-import type { RetryPolicy, RunFailedReason, RunRefusalReason, TerminalOutcome } from "@heniochos/contracts/run";
+import type {
+  RetryPolicy,
+  RunFailedReason,
+  RunRefusalReason,
+  TerminalOutcome,
+} from "@heniochos/contracts/run";
 
 /** What the loop does next for a fact that does not end the run. `outcome` takes the terminal outcome the fact itself carries (a guard's, a cancellation's). */
-export const TRANSITIONS = ["decide", "step", "dispatch", "validate", "compact", "truncate", "retry", "finish", "close_turn", "continue", "await_decision", "driver_stop", "outcome"] as const;
+export const TRANSITIONS = [
+  "decide",
+  "step",
+  "dispatch",
+  "validate",
+  "compact",
+  "truncate",
+  "retry",
+  "finish",
+  "close_turn",
+  "continue",
+  "await_decision",
+  "driver_stop",
+  "outcome",
+] as const;
 export type Transition = (typeof TRANSITIONS)[number];
 type Failed = Extract<TerminalOutcome, { kind: "failed" }>;
 type Refused = Extract<TerminalOutcome, { kind: "refused" }>;
 /** One row: K1 §6.3's row numbers, and a transition or a terminal outcome. */
-export type Handling = { readonly rows: readonly number[]; readonly next: Transition } | { readonly rows: readonly number[]; readonly end: TerminalOutcome };
+export type Handling =
+  | { readonly rows: readonly number[]; readonly next: Transition }
+  | { readonly rows: readonly number[]; readonly end: TerminalOutcome };
 
-const failed = (reason: RunFailedReason, cause: Failed["cause"], errorClass?: string): Failed => ({ kind: "failed", reason, cause, ...(errorClass ? { errorClass } : {}) });
-const refused = (by: Refused["by"], reason: RunRefusalReason, cause: Refused["cause"]): Refused => ({ kind: "refused", by, reason, cause });
+const failed = (reason: RunFailedReason, cause: Failed["cause"], errorClass?: string): Failed => ({
+  kind: "failed",
+  reason,
+  cause,
+  ...(errorClass ? { errorClass } : {}),
+});
+const refused = (
+  by: Refused["by"],
+  reason: RunRefusalReason,
+  cause: Refused["cause"],
+): Refused => ({ kind: "refused", by, reason, cause });
 const go = (rows: readonly number[], next: Transition): Handling => ({ rows, next });
-const end = (rows: readonly number[], outcome: TerminalOutcome): Handling => ({ rows, end: outcome });
+const end = (rows: readonly number[], outcome: TerminalOutcome): Handling => ({
+  rows,
+  end: outcome,
+});
 
 /** The table, one entry per fact class (K1 §6.3 rows 1–41). */
 export const HANDLING = Object.freeze({
@@ -75,11 +108,19 @@ export const HANDLING = Object.freeze({
   "ledger.event_ceiling": go([33], "outcome"),
   "principal.input": go([34], "continue"),
   "principal.cancel": go([35], "outcome"),
-  "principal.close_idle": end([36], { kind: "completed", reason: "closed_idle", cause: "subject", verification: { required: false, status: "not-run" } }),
+  "principal.close_idle": end([36], {
+    kind: "completed",
+    reason: "closed_idle",
+    cause: "subject",
+    verification: { required: false, status: "not-run" },
+  }),
   "coordination.child_terminal": go([37], "continue"),
   "coordination.parent_stopped": go([38], "outcome"),
   "coordination.carve_refused": go([39], "continue"),
-  "admission.unsupported_requirement": end([40], refused("kernel", "unsupported_requirement", "policy")),
+  "admission.unsupported_requirement": end(
+    [40],
+    refused("kernel", "unsupported_requirement", "policy"),
+  ),
   "admission.definition_invalid": end([40], refused("kernel", "definition_invalid", "policy")),
   "admission.budget_unpriced": end([40], refused("kernel", "budget_unpriced", "policy")),
   "admission.budget_insufficient": end([40], refused("kernel", "budget_insufficient", "policy")),
@@ -90,19 +131,33 @@ export const FACT_CLASSES = Object.freeze(Object.keys(HANDLING) as FactClass[]);
 
 /** The default row (D): an unmapped fact ends the run `failed/internal`, its class recorded, never `completed`. */
 export function handle(fact: string): Handling {
-  return Object.hasOwn(HANDLING, fact) ? HANDLING[fact as FactClass] : end([], failed("internal", "unknown", fact.slice(0, 256).replace(/\s/gu, "_") || "unmapped"));
+  return Object.hasOwn(HANDLING, fact)
+    ? HANDLING[fact as FactClass]
+    : end([], failed("internal", "unknown", fact.slice(0, 256).replace(/\s/gu, "_") || "unmapped"));
 }
 
-const DECIDE_STOPS: readonly StopReason[] = ["end_turn", "stop_sequence", "tool_use", "max_tokens", "refusal", "content_filter", "unknown"];
+const DECIDE_STOPS: readonly StopReason[] = [
+  "end_turn",
+  "stop_sequence",
+  "tool_use",
+  "max_tokens",
+  "refusal",
+  "content_filter",
+  "unknown",
+];
 /** A model stop's class (rows 1–5, 8). `context_window_exceeded` is the overflow row; `paused`, `compaction` and `error` have no C0 path. */
 export function stopFact(stop: StopReason): FactClass {
   if (stop === "context_window_exceeded") return "model.error.context_overflow";
-  return DECIDE_STOPS.includes(stop) ? (`model.stop.${stop}` as FactClass) : "model.stop.unsupported";
+  return DECIDE_STOPS.includes(stop)
+    ? (`model.stop.${stop}` as FactClass)
+    : "model.stop.unsupported";
 }
 /** A model error's class (rows 6–8): retryable only when the envelope's policy lists its class. */
 export function errorFact(error: ModelError, policy: RetryPolicy): FactClass {
   if (error.class === "context_overflow") return "model.error.context_overflow";
-  return (policy.retryable as readonly string[]).includes(error.class) ? "model.error.retryable" : "model.error.non_retryable";
+  return (policy.retryable as readonly string[]).includes(error.class)
+    ? "model.error.retryable"
+    : "model.error.non_retryable";
 }
 /** A directive's class (rows 10–14 and the executing transitions). */
 export const directiveFact = (d: Directive): FactClass => `strategy.${d.kind}` as FactClass;

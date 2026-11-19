@@ -8,13 +8,33 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type ContentRef, type EventEnvelope, type RunRef, type StoreScope, canonicalize, check, kindTable } from "@heniochos/contracts";
+import {
+  type ContentRef,
+  type EventEnvelope,
+  type RunRef,
+  type StoreScope,
+  canonicalize,
+  check,
+  kindTable,
+} from "@heniochos/contracts";
 import type { ContextItemRef, HandleBinding } from "@heniochos/contracts/harness";
-import { type ArtifactRef, type ContentInput, type ContentResult, type EventDraft, type Projection, projectEvent } from "@heniochos/contracts/run";
+import {
+  type ArtifactRef,
+  type ContentInput,
+  type ContentResult,
+  type EventDraft,
+  type Projection,
+  projectEvent,
+} from "@heniochos/contracts/run";
 import { createFakeLedger } from "@heniochos/testkit";
 import { type ContextFold, resumeContext } from "../src/index.js";
 
-export const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-t52", storeEpoch: 0 } as StoreScope;
+export const SCOPE = {
+  deployment: "dep-1",
+  tenant: "ten-1",
+  store: "store-t52",
+  storeEpoch: 0,
+} as StoreScope;
 export const RUN = { scope: SCOPE, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a52" } as RunRef;
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 const schemaCache = new Map<string, unknown>();
@@ -22,30 +42,61 @@ const schemaCache = new Map<string, unknown>();
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
   if (!m) throw new Error(`not a schema id: ${id}`);
-  if (!schemaCache.has(id)) schemaCache.set(id, JSON.parse(readFileSync(fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)), "utf8")));
+  if (!schemaCache.has(id))
+    schemaCache.set(
+      id,
+      JSON.parse(
+        readFileSync(
+          fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)),
+          "utf8",
+        ),
+      ),
+    );
   return schemaCache.get(id);
 }
 
 export type BlobState = "ok" | "erased" | "redacted" | "expired" | "corrupt" | "unavailable";
 /** The memory content store: captured blobs stay staged (reading `missing`) until a committed group references them. */
 export function contentStore() {
-  const blobs = new Map<string, { bytes: Uint8Array; mediaType: string; committed: boolean; state: BlobState }>();
+  const blobs = new Map<
+    string,
+    { bytes: Uint8Array; mediaType: string; committed: boolean; state: BlobState }
+  >();
   const by = { stream: { kind: "run", ref: RUN }, seq: 1, hash: H("e") };
   const self = {
     captured: [] as Uint8Array[],
     async capture(input: ContentInput) {
       const n = blobs.size + 1;
-      const digest = `hmac-sha256:${createHash("sha256").update(`${n}:`).update(input.bytes).digest("hex")}` as const;
+      const digest =
+        `hmac-sha256:${createHash("sha256").update(`${n}:`).update(input.bytes).digest("hex")}` as const;
       self.captured.push(input.bytes);
-      blobs.set(digest, { bytes: input.bytes, mediaType: input.mediaType, committed: false, state: "ok" });
-      return { ok: true as const, value: { ref: { digest, origin: SCOPE, erasureScope: "conv-1", epoch: 0, digestDomain: "keyed-content@1", byteLength: input.bytes.length } as ContentRef as ArtifactRef } };
+      blobs.set(digest, {
+        bytes: input.bytes,
+        mediaType: input.mediaType,
+        committed: false,
+        state: "ok",
+      });
+      return {
+        ok: true as const,
+        value: {
+          ref: {
+            digest,
+            origin: SCOPE,
+            erasureScope: "conv-1",
+            epoch: 0,
+            digestDomain: "keyed-content@1",
+            byteLength: input.bytes.length,
+          } as ContentRef as ArtifactRef,
+        },
+      };
     },
     /** Confirms every blob a committed payload references. */
     confirm(payload: unknown): void {
       const walk = (v: unknown): void => {
         if (typeof v !== "object" || v === null) return;
         const d = (v as { digest?: unknown }).digest;
-        if (typeof d === "string" && blobs.has(d)) (blobs.get(d) as { committed: boolean }).committed = true;
+        if (typeof d === "string" && blobs.has(d))
+          (blobs.get(d) as { committed: boolean }).committed = true;
         for (const x of Object.values(v)) walk(x);
       };
       walk(payload);
@@ -61,14 +112,25 @@ export function contentStore() {
         case "ok":
           return { state: "ok", bytes: b.bytes, mediaType: b.mediaType, losses: [] };
         case "erased":
-          return { state: "erased", scope: { scope: SCOPE, erasureScope: "conv-1" }, by } as ContentResult;
+          return {
+            state: "erased",
+            scope: { scope: SCOPE, erasureScope: "conv-1" },
+            by,
+          } as ContentResult;
         case "redacted":
         case "expired":
           return { state: b.state, by } as ContentResult;
         case "corrupt":
           return { state: "corrupt" };
         default:
-          return { state: "unavailable", refusal: { kind: "refused", code: "keystore_unavailable", reason: "the fixture keystore is closed" } };
+          return {
+            state: "unavailable",
+            refusal: {
+              kind: "refused",
+              code: "keystore_unavailable",
+              reason: "the fixture keystore is closed",
+            },
+          };
       }
     },
   };
@@ -95,7 +157,8 @@ export function rig() {
         const c = check(committedSchema(d.schema.id), d.payload);
         if (!c.ok) throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
         const text = canonicalize(d.payload);
-        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) throw new Error(`body_too_large ${d.kind}`);
+        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes)
+          throw new Error(`body_too_large ${d.kind}`);
       }
       await sink.append(group);
       for (const d of group) (self.written.push(d.kind), store.confirm(d.payload));
@@ -123,22 +186,63 @@ export function rig() {
 }
 export type Rig = ReturnType<typeof rig>;
 
-const d = (kind: string, payload: object, scope?: object): EventDraft => ({ kind, schema: { id: `heniochos/fixture/${kind}@1`, digest: H("0") }, ...(scope ? { scope } : {}), payload }) as EventDraft;
+const d = (kind: string, payload: object, scope?: object): EventDraft =>
+  ({
+    kind,
+    schema: { id: `heniochos/fixture/${kind}@1`, digest: H("0") },
+    ...(scope ? { scope } : {}),
+    payload,
+  }) as EventDraft;
 /** Fixture events of other parts, by the fields the folds read. */
 export const fx = {
-  created: (task: ArtifactRef) => d("ledger.run.created", { specVersion: "heniochos/ledger@1", task }),
-  requested: (call: number, purpose: string) => d("model.call.requested", { call, attempt: 1, purpose }),
-  completed: (call: number, response: ArtifactRef) => d("model.call.completed", { call, attempt: 1, stop: "end_turn", response }),
+  created: (task: ArtifactRef) =>
+    d("ledger.run.created", { specVersion: "heniochos/ledger@1", task }),
+  requested: (call: number, purpose: string) =>
+    d("model.call.requested", { call, attempt: 1, purpose }),
+  completed: (call: number, response: ArtifactRef) =>
+    d("model.call.completed", { call, attempt: 1, stop: "end_turn", response }),
   failed: (call: number) => d("model.call.failed", { call, attempt: 1 }),
-  settled: (effect: number, content: ArtifactRef, spill?: HandleBinding) => d("effects.effect.settled", { correlationId: `e${effect}`, outcome: { kind: "ok", tool: "shell", result: { content, label: content } }, ...(spill ? { spill } : {}) }, { effect }),
-  compaction: (epoch: number, covered: readonly ContextItemRef[], summary: ArtifactRef, handles: readonly HandleBinding[], outcome = "applied") =>
-    d("context.compaction.recorded", { outcome, epoch, covered, cleared: [], replacement: [{ kind: "summary", role: "user", ref: summary }], handles, state: { manifestDigest: H("5"), lines: 1, overflow: [] } }),
+  settled: (effect: number, content: ArtifactRef, spill?: HandleBinding) =>
+    d(
+      "effects.effect.settled",
+      {
+        correlationId: `e${effect}`,
+        outcome: { kind: "ok", tool: "shell", result: { content, label: content } },
+        ...(spill ? { spill } : {}),
+      },
+      { effect },
+    ),
+  compaction: (
+    epoch: number,
+    covered: readonly ContextItemRef[],
+    summary: ArtifactRef,
+    handles: readonly HandleBinding[],
+    outcome = "applied",
+  ) =>
+    d("context.compaction.recorded", {
+      outcome,
+      epoch,
+      covered,
+      cleared: [],
+      replacement: [{ kind: "summary", role: "user", ref: summary }],
+      handles,
+      state: { manifestDigest: H("5"), lines: 1, overflow: [] },
+    }),
   resumed: () => d("ledger.run.resumed", { fence: 2, previousFence: 1, reason: "holder_dead" }),
   erasure: () => d("ledger.erasure.applied", { state: "applied" }),
 };
 /** A binding's other fields, for `bindHandles`. */
-export const spec = (kind: string, introduced: ContextItemRef, content?: ArtifactRef) => ({ kind, lineage: "lineage-1", origin: RUN, introduced, at: { epoch: 0 }, ...(content ? { content } : {}) }) as never;
-export const itemOf = (e: EventEnvelope, item = 1) => ({ event: { run: e.stream.ref, seq: e.seq, hash: e.hash }, item }) as ContextItemRef;
+export const spec = (kind: string, introduced: ContextItemRef, content?: ArtifactRef) =>
+  ({
+    kind,
+    lineage: "lineage-1",
+    origin: RUN,
+    introduced,
+    at: { epoch: 0 },
+    ...(content ? { content } : {}),
+  }) as never;
+export const itemOf = (e: EventEnvelope, item = 1) =>
+  ({ event: { run: e.stream.ref, seq: e.seq, hash: e.hash }, item }) as ContextItemRef;
 
 /** A projection maintained incrementally, as a runner keeps it: each catch-up applies the events after its cursor. */
 export function incremental<Row>(projection: Projection<Row>) {
@@ -161,7 +265,11 @@ export function incremental<Row>(projection: Projection<Row>) {
  * (ADR-196): `kept`, maintained as groups committed, against a rebuild of the same projection from empty
  * over the run's committed events, by applied position and canonical encoding.
  */
-export async function rebuildEqualsIncremental<Row>(kept: ReturnType<typeof incremental<Row>>, projection: Projection<Row>, r: Rig): Promise<boolean> {
+export async function rebuildEqualsIncremental<Row>(
+  kept: ReturnType<typeof incremental<Row>>,
+  projection: Projection<Row>,
+  r: Rig,
+): Promise<boolean> {
   const fresh = incremental(projection);
   await fresh.catchUp(r);
   await kept.catchUp(r);

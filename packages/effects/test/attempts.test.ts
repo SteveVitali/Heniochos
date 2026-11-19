@@ -28,10 +28,16 @@ afterAll(() => {
 
 /** Runs one child attempt and resolves with its first report line; the child is left running. */
 function attempt(path: string, run: string) {
-  const c = spawn(process.execPath, [CHILD, path, JSON.stringify(SCOPE), run], { stdio: ["ignore", "pipe", "inherit"] });
+  const c = spawn(process.execPath, [CHILD, path, JSON.stringify(SCOPE), run], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   children.push(c);
   const exited = new Promise<void>((resolve) => c.once("exit", () => resolve()));
-  const line = new Promise<Record<string, unknown>>((resolve) => createInterface({ input: c.stdout as NodeJS.ReadableStream }).once("line", (l) => resolve(JSON.parse(l) as Record<string, unknown>)));
+  const line = new Promise<Record<string, unknown>>((resolve) =>
+    createInterface({ input: c.stdout as NodeJS.ReadableStream }).once("line", (l) =>
+      resolve(JSON.parse(l) as Record<string, unknown>),
+    ),
+  );
   return { child: c, line, exited };
 }
 

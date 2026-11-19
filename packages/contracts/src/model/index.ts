@@ -13,8 +13,23 @@
  * `finish` (SD-085, SD-086; ADR-167, ADR-168). T54 adds the `tools.surface.recorded` body, beside the tool
  * declaration and `ToolObservability`, with the strict state and surface reason (SD-135; ADR-201).
  */
-export type { CallContent, CredentialHandle, CredentialMode, DirectSecret, ModelCallOptions, ModelClient, ModelEvent } from "./seams.js";
-export { DEFAULT_RETRYABLE_CLASSES, ENDPOINT_CLASSES, MODEL_DIALECTS, MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "./vocabulary.js";
+export type {
+  CallContent,
+  CredentialHandle,
+  CredentialMode,
+  DirectSecret,
+  ModelCallOptions,
+  ModelClient,
+  ModelEvent,
+} from "./seams.js";
+export {
+  DEFAULT_RETRYABLE_CLASSES,
+  ENDPOINT_CLASSES,
+  MODEL_DIALECTS,
+  MODEL_ERROR_CLASSES,
+  STOP_REASONS,
+  USAGE_PURPOSES,
+} from "./vocabulary.js";
 export {
   type InputInclusion,
   type NormalizedInput,
@@ -31,7 +46,13 @@ export {
   usageCharge,
   usageProvenance,
 } from "./usage.js";
-export { type CallMetadata, type CallMetadataInput, callMetadata, callTiming, captureReceipt } from "./requests.js";
+export {
+  type CallMetadata,
+  type CallMetadataInput,
+  callMetadata,
+  callTiming,
+  captureReceipt,
+} from "./requests.js";
 export type {
   CacheDirective,
   CallEstimate,

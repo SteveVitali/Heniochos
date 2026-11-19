@@ -16,20 +16,58 @@
  * journal: each v4 body names records of its own commit group.
  */
 import { type Refusal, refusal } from "@heniochos/contracts";
-import { APPROVAL_EVENT_BODIES, type ApprovalRequested, type ApprovalResolved, DECISION_BASES, type GrantIssued, type GrantRevoked, type IssuanceIssued, type IssuancePending, type IssuanceRefused, type UseRefused } from "@heniochos/contracts/authority";
+import {
+  APPROVAL_EVENT_BODIES,
+  type ApprovalRequested,
+  type ApprovalResolved,
+  DECISION_BASES,
+  type GrantIssued,
+  type GrantRevoked,
+  type IssuanceIssued,
+  type IssuancePending,
+  type IssuanceRefused,
+  type UseRefused,
+} from "@heniochos/contracts/authority";
 import type { EventDraft } from "@heniochos/contracts/run";
 
 /** The committed body schemas of `authority`'s own kinds, by id and the digest of the committed file as canonical JSON; a test holds each equal to `packages/contracts/schemas/authority/`. */
 export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
-  "authority.approval.requested": { id: "heniochos/authority/approval-requested@1", digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297" },
-  "authority.grant.revoked": { id: "heniochos/authority/grant-revoked@1", digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7" },
-  "authority.decision.recorded": { id: "heniochos/authority/decision-recorded@1", digest: "sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11" },
-  "authority.approval.resolved": { id: "heniochos/authority/approval-resolved@1", digest: "sha256:f05551e7e954afb1df7f5ccad0dd05335099b65c9897361b99c94420efdd6dc9" },
-  "authority.grant.issued": { id: "heniochos/authority/grant-issued@1", digest: "sha256:ed8ec6c30b0ffe4cfa377aaa3a8b45a8bab802530907cd3c067fc2e388d0c7ae" },
-  "authority.issuance.pending": { id: "heniochos/authority/issuance-pending@1", digest: "sha256:610ffc87fdbcb5053b83d0464650a323c6ffdc5bddd1acb9222aacd23be61753" },
-  "authority.issuance.issued": { id: "heniochos/authority/issuance-issued@1", digest: "sha256:18117c0c91c65c116d6a68d7116889407248b8edee60c19bf6aa473a74f4de0a" },
-  "authority.issuance.refused": { id: "heniochos/authority/issuance-refused@1", digest: "sha256:8c12b5c8ee9ad6304d4d45dcb2b595c5b06d3fb2df3dc2a4eaddb8221a0b222a" },
-  "authority.authorization.use_refused": { id: "heniochos/authority/use-refused@1", digest: "sha256:e61b741540731309fbdc4e259fbecd36201447fba9e1cba1d4740b25628ddd37" },
+  "authority.approval.requested": {
+    id: "heniochos/authority/approval-requested@1",
+    digest: "sha256:0e0975e2056214ccef2fc6b4a3052db1aef48c8516bdb08bb9f52ee309fcb297",
+  },
+  "authority.grant.revoked": {
+    id: "heniochos/authority/grant-revoked@1",
+    digest: "sha256:b77fda5f5047dc6147e6320fab279bf125dde488fbc90aeff0fa951d06564cb7",
+  },
+  "authority.decision.recorded": {
+    id: "heniochos/authority/decision-recorded@1",
+    digest: "sha256:e106849e657bd6eb8479ca28e78d73376e57cd9307aa145a31fbf2484f22ee11",
+  },
+  "authority.approval.resolved": {
+    id: "heniochos/authority/approval-resolved@1",
+    digest: "sha256:f05551e7e954afb1df7f5ccad0dd05335099b65c9897361b99c94420efdd6dc9",
+  },
+  "authority.grant.issued": {
+    id: "heniochos/authority/grant-issued@1",
+    digest: "sha256:ed8ec6c30b0ffe4cfa377aaa3a8b45a8bab802530907cd3c067fc2e388d0c7ae",
+  },
+  "authority.issuance.pending": {
+    id: "heniochos/authority/issuance-pending@1",
+    digest: "sha256:610ffc87fdbcb5053b83d0464650a323c6ffdc5bddd1acb9222aacd23be61753",
+  },
+  "authority.issuance.issued": {
+    id: "heniochos/authority/issuance-issued@1",
+    digest: "sha256:18117c0c91c65c116d6a68d7116889407248b8edee60c19bf6aa473a74f4de0a",
+  },
+  "authority.issuance.refused": {
+    id: "heniochos/authority/issuance-refused@1",
+    digest: "sha256:8c12b5c8ee9ad6304d4d45dcb2b595c5b06d3fb2df3dc2a4eaddb8221a0b222a",
+  },
+  "authority.authorization.use_refused": {
+    id: "heniochos/authority/use-refused@1",
+    digest: "sha256:e61b741540731309fbdc4e259fbecd36201447fba9e1cba1d4740b25628ddd37",
+  },
 } as const);
 
 /**
@@ -38,7 +76,10 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
  * body schema exactly. A record at any other revision is never folded into current authority, and the
  * stages answer every call on it with the typed `unsupported-revision` outcome. Other kinds are not judged here.
  */
-export function currentRevision(e: { readonly kind: string; readonly schema?: { readonly id?: unknown; readonly digest?: unknown } }): boolean {
+export function currentRevision(e: {
+  readonly kind: string;
+  readonly schema?: { readonly id?: unknown; readonly digest?: unknown };
+}): boolean {
   if (!Object.hasOwn(AUTHORITY_EVENT_SCHEMAS, e.kind)) return true;
   const s = AUTHORITY_EVENT_SCHEMAS[e.kind as keyof typeof AUTHORITY_EVENT_SCHEMAS];
   return e.schema?.id === s.id && e.schema?.digest === s.digest;
@@ -50,25 +91,66 @@ export function currentRevision(e: { readonly kind: string; readonly schema?: { 
  * preset documents its `presets` references (T56); a test holds each equal to the committed file.
  */
 export const ADMISSION_SCHEMAS = Object.freeze({
-  "authority.grants.bound": { id: "heniochos/approval-continuation/grants-bound-body-v4@1", digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479" },
-  probe: { id: "heniochos/probe-report@1", digest: "sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11" },
-  preset: { id: "heniochos/egress-preset@1", digest: "sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136" },
-  grantPreset: { id: "heniochos/grant-preset@1", digest: "sha256:41fa83a3a650dace638cd0f52c86517c6df63f32ab30f48928347e72bd211b7d" },
+  "authority.grants.bound": {
+    id: "heniochos/approval-continuation/grants-bound-body-v4@1",
+    digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479",
+  },
+  probe: {
+    id: "heniochos/probe-report@1",
+    digest: "sha256:4cc68c093adbb60b9bad9289577366aad71e2c14201fd06f5111250a6deb8a11",
+  },
+  preset: {
+    id: "heniochos/egress-preset@1",
+    digest: "sha256:57427367c690b07ff89727811fb54b8dda413724444691c0f33c7408d1a0f136",
+  },
+  grantPreset: {
+    id: "heniochos/grant-preset@1",
+    digest: "sha256:41fa83a3a650dace638cd0f52c86517c6df63f32ab30f48928347e72bd211b7d",
+  },
 } as const);
 
 /** REQ-SEC-223's six kinds: each durable with audit retention, its body's schema id, and the content slots its argument-derived fields use. */
 export const AUTHORITY_KINDS = Object.freeze({
-  "authority.grants.bound": { body: APPROVAL_EVENT_BODIES["authority.grants.bound"], retention: "audit", slots: [] },
-  "authority.decision.recorded": { body: AUTHORITY_EVENT_SCHEMAS["authority.decision.recorded"].id, retention: "audit", slots: [] },
-  "authority.approval.requested": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"].id, retention: "audit", slots: ["preview", "requirements"] },
-  "authority.approval.resolved": { body: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"].id, retention: "audit", slots: [] },
-  "authority.grant.issued": { body: AUTHORITY_EVENT_SCHEMAS["authority.grant.issued"].id, retention: "audit", slots: ["selected", "pattern"] },
-  "authority.grant.revoked": { body: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"].id, retention: "audit", slots: [] },
+  "authority.grants.bound": {
+    body: APPROVAL_EVENT_BODIES["authority.grants.bound"],
+    retention: "audit",
+    slots: [],
+  },
+  "authority.decision.recorded": {
+    body: AUTHORITY_EVENT_SCHEMAS["authority.decision.recorded"].id,
+    retention: "audit",
+    slots: [],
+  },
+  "authority.approval.requested": {
+    body: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"].id,
+    retention: "audit",
+    slots: ["preview", "requirements"],
+  },
+  "authority.approval.resolved": {
+    body: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"].id,
+    retention: "audit",
+    slots: [],
+  },
+  "authority.grant.issued": {
+    body: AUTHORITY_EVENT_SCHEMAS["authority.grant.issued"].id,
+    retention: "audit",
+    slots: ["selected", "pattern"],
+  },
+  "authority.grant.revoked": {
+    body: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"].id,
+    retention: "audit",
+    slots: [],
+  },
 } as const);
 export type AuthorityKind = keyof typeof AUTHORITY_KINDS;
 
-const isObject = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isContentRef = (v: unknown): boolean => isObject(v) && v["digestDomain"] === "keyed-content@1" && typeof v["digest"] === "string" && /^hmac-sha256:[0-9a-f]{64}$/u.test(v["digest"]);
+const isObject = (v: unknown): v is Readonly<Record<string, unknown>> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isContentRef = (v: unknown): boolean =>
+  isObject(v) &&
+  v["digestDomain"] === "keyed-content@1" &&
+  typeof v["digest"] === "string" &&
+  /^hmac-sha256:[0-9a-f]{64}$/u.test(v["digest"]);
 
 /**
  * The convention findings for an authority body, empty when it holds: an unknown kind
@@ -77,8 +159,13 @@ const isContentRef = (v: unknown): boolean => isObject(v) && v["digestDomain"] =
  * (`body_content_inline`). The ledger's append check refuses inline content in a slot as well.
  */
 export function checkAuthorityBody(kind: string, body: unknown): readonly Refusal[] {
-  const spec = (AUTHORITY_KINDS as Readonly<Record<string, (typeof AUTHORITY_KINDS)[AuthorityKind]>>)[kind];
-  if (!spec) return [refusal("body_kind_unknown", "the kind is not one of the six authority kinds", ["kind"])];
+  const spec = (
+    AUTHORITY_KINDS as Readonly<Record<string, (typeof AUTHORITY_KINDS)[AuthorityKind]>>
+  )[kind];
+  if (!spec)
+    return [
+      refusal("body_kind_unknown", "the kind is not one of the six authority kinds", ["kind"]),
+    ];
   const out: Refusal[] = [];
   const seen = new WeakSet<object>();
   const visit = (v: unknown, path: (string | number)[]): void => {
@@ -86,8 +173,27 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
     seen.add(v);
     for (const [k, x] of Object.entries(v)) {
       const at = [...path, Array.isArray(v) ? Number(k) : k];
-      if (k === "basis" && !Array.isArray(v) && !(DECISION_BASES as readonly unknown[]).includes(x)) out.push(refusal("body_basis_free_text", "a basis is a closed authority.basis@1 value, never free text", at));
-      if (path.length === 0 && Array.isArray(spec.slots) && (spec.slots as readonly string[]).includes(k) && !isContentRef(x)) out.push(refusal("body_content_inline", "an argument-derived scope or preview is captured content, held by reference", at));
+      if (k === "basis" && !Array.isArray(v) && !(DECISION_BASES as readonly unknown[]).includes(x))
+        out.push(
+          refusal(
+            "body_basis_free_text",
+            "a basis is a closed authority.basis@1 value, never free text",
+            at,
+          ),
+        );
+      if (
+        path.length === 0 &&
+        Array.isArray(spec.slots) &&
+        (spec.slots as readonly string[]).includes(k) &&
+        !isContentRef(x)
+      )
+        out.push(
+          refusal(
+            "body_content_inline",
+            "an argument-derived scope or preview is captured content, held by reference",
+            at,
+          ),
+        );
       visit(x, at);
     }
   };
@@ -96,15 +202,47 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
 }
 
 /** `authority.approval.resolved`'s draft over its body, in the effect's scope. */
-export const approvalResolvedDraft = (body: ApprovalResolved): EventDraft => ({ kind: "authority.approval.resolved", schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"], scope: { effect: body.effect }, payload: body }) as unknown as EventDraft;
+export const approvalResolvedDraft = (body: ApprovalResolved): EventDraft =>
+  ({
+    kind: "authority.approval.resolved",
+    schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"],
+    scope: { effect: body.effect },
+    payload: body,
+  }) as unknown as EventDraft;
 /** `authority.approval.requested`'s draft over its body. */
-export const approvalRequestedDraft = (body: ApprovalRequested, effect: number): EventDraft => ({ kind: "authority.approval.requested", schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"], scope: { effect }, payload: body }) as unknown as EventDraft;
+export const approvalRequestedDraft = (body: ApprovalRequested, effect: number): EventDraft =>
+  ({
+    kind: "authority.approval.requested",
+    schema: AUTHORITY_EVENT_SCHEMAS["authority.approval.requested"],
+    scope: { effect },
+    payload: body,
+  }) as unknown as EventDraft;
 /** The drafts stages B and C commit on the run's authority journal (T58; ADR-209), each in its effect's scope but `authority.grant.issued`. */
-const journalDraft = (kind: keyof typeof AUTHORITY_EVENT_SCHEMAS, payload: unknown, effect?: number): EventDraft => ({ kind, schema: { ...AUTHORITY_EVENT_SCHEMAS[kind] }, ...(effect === undefined ? {} : { scope: { effect } }), payload }) as unknown as EventDraft;
-export const issuancePendingDraft = (body: IssuancePending): EventDraft => journalDraft("authority.issuance.pending", body, body.effect);
-export const issuanceIssuedDraft = (body: IssuanceIssued): EventDraft => journalDraft("authority.issuance.issued", body, body.effect);
-export const issuanceRefusedDraft = (body: IssuanceRefused): EventDraft => journalDraft("authority.issuance.refused", body, body.effect);
-export const grantIssuedDraft = (body: GrantIssued): EventDraft => journalDraft("authority.grant.issued", body);
-export const useRefusedDraft = (body: UseRefused): EventDraft => journalDraft("authority.authorization.use_refused", body, body.effect);
+const journalDraft = (
+  kind: keyof typeof AUTHORITY_EVENT_SCHEMAS,
+  payload: unknown,
+  effect?: number,
+): EventDraft =>
+  ({
+    kind,
+    schema: { ...AUTHORITY_EVENT_SCHEMAS[kind] },
+    ...(effect === undefined ? {} : { scope: { effect } }),
+    payload,
+  }) as unknown as EventDraft;
+export const issuancePendingDraft = (body: IssuancePending): EventDraft =>
+  journalDraft("authority.issuance.pending", body, body.effect);
+export const issuanceIssuedDraft = (body: IssuanceIssued): EventDraft =>
+  journalDraft("authority.issuance.issued", body, body.effect);
+export const issuanceRefusedDraft = (body: IssuanceRefused): EventDraft =>
+  journalDraft("authority.issuance.refused", body, body.effect);
+export const grantIssuedDraft = (body: GrantIssued): EventDraft =>
+  journalDraft("authority.grant.issued", body);
+export const useRefusedDraft = (body: UseRefused): EventDraft =>
+  journalDraft("authority.authorization.use_refused", body, body.effect);
 /** `authority.grant.revoked`'s draft over its body (the grant table's `revoked` change). */
-export const grantRevokedDraft = (body: GrantRevoked): EventDraft => ({ kind: "authority.grant.revoked", schema: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"], payload: body }) as unknown as EventDraft;
+export const grantRevokedDraft = (body: GrantRevoked): EventDraft =>
+  ({
+    kind: "authority.grant.revoked",
+    schema: AUTHORITY_EVENT_SCHEMAS["authority.grant.revoked"],
+    payload: body,
+  }) as unknown as EventDraft;

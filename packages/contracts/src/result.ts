@@ -5,7 +5,8 @@
  */
 import type { Issue as GeneratedIssue } from "./generated/types.js";
 
-export type Result<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
+export type Result<T, E> =
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
 /** One located problem: a stable snake_case code, where it failed, and a content-free description. Derived from `heniochos/issue@1`. */
 export type Issue = GeneratedIssue;

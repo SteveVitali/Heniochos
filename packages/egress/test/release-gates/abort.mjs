@@ -2,4 +2,5 @@
 // and synchronous: the matcher, the presets, the endpoint compile and the enforceability check hold no
 // stream, handle, timer or signal, so there is nothing to abort. The broker (T59) adds the first scenario.
 export const abortScenarios = [];
-export const noAbortScenario = "T47 slice: every export is a pure synchronous function over data, with no stream, handle or signal of its own";
+export const noAbortScenario =
+  "T47 slice: every export is a pure synchronous function over data, with no stream, handle or signal of its own";

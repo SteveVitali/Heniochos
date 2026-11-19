@@ -8,9 +8,24 @@
  * functions only: a component-only part depends on `contracts`, never on `compose` (REQ-KRN-204).
  */
 export type { Assembly, Component, CreatedComponent, YamlParser } from "./seams.js";
-export { KNOB_PARITY_CODES, type KnobReader, type KnobRegistration, knobParity, readKnobs } from "./knobs.js";
+export {
+  KNOB_PARITY_CODES,
+  type KnobReader,
+  type KnobRegistration,
+  knobParity,
+  readKnobs,
+} from "./knobs.js";
 export { PLAN_REPORTED_MEMBERS, type PlanBehavior, behaviorProjection } from "./rules.js";
-export { COMPONENT_PLACEMENTS, PLAN_INSTANCE_LIMIT, RUN_SEAM_NAMES, SLOT_CATALOGUE, SLOT_KEYS, SLOT_KINDS, YAML_REFUSAL_CODES, type YamlRefusalCode } from "./vocabulary.js";
+export {
+  COMPONENT_PLACEMENTS,
+  PLAN_INSTANCE_LIMIT,
+  RUN_SEAM_NAMES,
+  SLOT_CATALOGUE,
+  SLOT_KEYS,
+  SLOT_KINDS,
+  YAML_REFUSAL_CODES,
+  type YamlRefusalCode,
+} from "./vocabulary.js";
 export type {
   ComponentDeclaration,
   ComponentFailed,

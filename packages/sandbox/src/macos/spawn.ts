@@ -29,8 +29,19 @@ export interface SandboxedRun {
   /** Called once the process group exists, with its id; the command is not reported started before it returns. */
   readonly started: (pgid: number) => void;
 }
-export type SandboxedExit = { readonly kind: "code"; readonly code: number } | { readonly kind: "signal"; readonly signal: string } | { readonly kind: "killed"; readonly by: "stop" | "timeout" };
-export type SandboxedOutcome = { readonly kind: "ran"; readonly exit: SandboxedExit; readonly stdout: Uint8Array; readonly stderr: Uint8Array; readonly ms: number } | { readonly kind: "failed"; readonly reason: string };
+export type SandboxedExit =
+  | { readonly kind: "code"; readonly code: number }
+  | { readonly kind: "signal"; readonly signal: string }
+  | { readonly kind: "killed"; readonly by: "stop" | "timeout" };
+export type SandboxedOutcome =
+  | {
+      readonly kind: "ran";
+      readonly exit: SandboxedExit;
+      readonly stdout: Uint8Array;
+      readonly stderr: Uint8Array;
+      readonly ms: number;
+    }
+  | { readonly kind: "failed"; readonly reason: string };
 
 /** Signals a process group the backend started; a group already gone is not an error. */
 export function signalGroup(pgid: number, signal: NodeJS.Signals | 0): boolean {
@@ -46,7 +57,13 @@ export function signalGroup(pgid: number, signal: NodeJS.Signals | 0): boolean {
 export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
   return new Promise((resolve) => {
     const t0 = performance.now();
-    const child = spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv], { cwd: run.cwd, env: { ...run.env }, detached: true, shell: false, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv], {
+      cwd: run.cwd,
+      env: { ...run.env },
+      detached: true,
+      shell: false,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     const chunks: [Buffer[], Buffer[]] = [[], []];
     const sizes = [0, 0];
     const keep = (i: 0 | 1) => (b: Buffer) => {
@@ -84,8 +101,18 @@ export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
       clearTimeout(timer);
       clearTimeout(drain);
       run.signal?.removeEventListener("abort", onAbort);
-      const exit: SandboxedExit = by ? { kind: "killed", by } : code !== null ? { kind: "code", code } : { kind: "signal", signal: signal ?? "unknown" };
-      resolve({ kind: "ran", exit, stdout: Buffer.concat(chunks[0]), stderr: Buffer.concat(chunks[1]), ms: Math.round(performance.now() - t0) });
+      const exit: SandboxedExit = by
+        ? { kind: "killed", by }
+        : code !== null
+          ? { kind: "code", code }
+          : { kind: "signal", signal: signal ?? "unknown" };
+      resolve({
+        kind: "ran",
+        exit,
+        stdout: Buffer.concat(chunks[0]),
+        stderr: Buffer.concat(chunks[1]),
+        ms: Math.round(performance.now() - t0),
+      });
     });
   });
 }
@@ -102,14 +129,25 @@ const ROW = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.+?)\s*$/u;
 /** The host's process table, or null when it cannot be read. */
 export function processTable(): Promise<readonly ProcessRow[] | null> {
   return new Promise((resolve) => {
-    execFile(PROCESS_TABLE, ["-axo", "pid=,ppid=,pgid=,lstart="], { env: { LC_ALL: "C" }, maxBuffer: 16 * 1024 * 1024, timeout: 30_000 }, (error, stdout) => {
-      if (error) return resolve(null);
-      const rows: ProcessRow[] = [];
-      for (const line of stdout.split("\n")) {
-        const m = ROW.exec(line);
-        if (m) rows.push({ pid: Number(m[1]), ppid: Number(m[2]), pgid: Number(m[3]), started: Date.parse(m[4] as string) });
-      }
-      resolve(rows);
-    });
+    execFile(
+      PROCESS_TABLE,
+      ["-axo", "pid=,ppid=,pgid=,lstart="],
+      { env: { LC_ALL: "C" }, maxBuffer: 16 * 1024 * 1024, timeout: 30_000 },
+      (error, stdout) => {
+        if (error) return resolve(null);
+        const rows: ProcessRow[] = [];
+        for (const line of stdout.split("\n")) {
+          const m = ROW.exec(line);
+          if (m)
+            rows.push({
+              pid: Number(m[1]),
+              ppid: Number(m[2]),
+              pgid: Number(m[3]),
+              started: Date.parse(m[4] as string),
+            });
+        }
+        resolve(rows);
+      },
+    );
   });
 }

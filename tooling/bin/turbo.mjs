@@ -16,14 +16,40 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** turbo 2.11's subcommands other than `run` (`turbo --help`). Any other first word is a task, which turbo runs as `run`. */
-const NOT_RUN = new Set(["bin", "completion", "daemon", "devtools", "docs", "exec", "g", "gen", "generate", "get-mfe-port", "help", "hook", "info", "link", "login", "logout", "ls", "prune", "query", "setup", "telemetry", "unlink", "watch"]);
+const NOT_RUN = new Set([
+  "bin",
+  "completion",
+  "daemon",
+  "devtools",
+  "docs",
+  "exec",
+  "g",
+  "gen",
+  "generate",
+  "get-mfe-port",
+  "help",
+  "hook",
+  "info",
+  "link",
+  "login",
+  "logout",
+  "ls",
+  "prune",
+  "query",
+  "setup",
+  "telemetry",
+  "unlink",
+  "watch",
+]);
 
 /** A concurrency as turbo 2.11 resolves it: an integer of at least 1, or a percentage of the logical CPUs, floored and at least 1. Null where turbo refuses the value. */
 export function resolveConcurrency(value, parallelism = availableParallelism()) {
   const s = String(value);
   if (/^\d+$/.test(s)) return Number(s) >= 1 ? Number(s) : null;
   const pct = /^(\d+(?:\.\d+)?)%$/.exec(s);
-  return pct && Number(pct[1]) > 0 ? Math.max(1, Math.floor((parallelism * Number(pct[1])) / 100)) : null;
+  return pct && Number(pct[1]) > 0
+    ? Math.max(1, Math.floor((parallelism * Number(pct[1])) / 100))
+    : null;
 }
 
 /**
@@ -31,15 +57,36 @@ export function resolveConcurrency(value, parallelism = availableParallelism()) 
  * derived so that each task's vitest main process and its workers fit the logical CPUs, c × (w + 1) ≤ P,
  * with c = ⌊√P⌋ when the caller set neither. Each factor is at least 1.
  */
-export function chooseBound({ concurrency = null, workers = null, parallelism = availableParallelism() } = {}) {
-  const c = concurrency ?? Math.max(1, Math.floor(workers ? parallelism / (workers + 1) : Math.sqrt(parallelism)));
+export function chooseBound({
+  concurrency = null,
+  workers = null,
+  parallelism = availableParallelism(),
+} = {}) {
+  const c =
+    concurrency ??
+    Math.max(1, Math.floor(workers ? parallelism / (workers + 1) : Math.sqrt(parallelism)));
   return { concurrency: c, workers: workers ?? Math.max(1, Math.floor(parallelism / c) - 1) };
 }
 
 /** The vitest tasks a run may name; a run naming any other task gets no timeout arguments, which would reach that task too. */
 const VITEST_TASKS = new Set(["test", "test:tooling"]);
 /** turbo 2.11's `run` flags that take a separate value, so the word after one is not a task. */
-const VALUE_FLAGS = new Set(["--filter", "-F", "--concurrency", "--cache-dir", "--cache", "--output-logs", "--log-order", "--log-prefix", "--env-mode", "--profile", "--anon-profile", "--cache-workers", "--remote-cache-timeout", "--ui"]);
+const VALUE_FLAGS = new Set([
+  "--filter",
+  "-F",
+  "--concurrency",
+  "--cache-dir",
+  "--cache",
+  "--output-logs",
+  "--log-order",
+  "--log-prefix",
+  "--env-mode",
+  "--profile",
+  "--anon-profile",
+  "--cache-workers",
+  "--remote-cache-timeout",
+  "--ui",
+]);
 /** The default per-test and per-hook timeout of every vitest task the wrapper runs (ADR-197): tooling's own config value (tooling/vitest.config.mjs). */
 export const TEST_TIMEOUT_MS = 120_000;
 
@@ -61,9 +108,17 @@ export function namedTasks(head) {
  */
 export function timeoutArgs(head, tail) {
   const tasks = namedTasks(head);
-  if (tasks.length === 0 || !tasks.every((t) => VITEST_TASKS.has(t.slice(t.indexOf("#") + 1)))) return [];
-  const given = (name) => tail.some((a) => new RegExp(`^--(?:${name}|${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})(?:=|$)`).test(a));
-  return ["testTimeout", "hookTimeout"].filter((n) => !given(n)).map((n) => `--${n}=${TEST_TIMEOUT_MS}`);
+  if (tasks.length === 0 || !tasks.every((t) => VITEST_TASKS.has(t.slice(t.indexOf("#") + 1))))
+    return [];
+  const given = (name) =>
+    tail.some((a) =>
+      new RegExp(
+        `^--(?:${name}|${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})(?:=|$)`,
+      ).test(a),
+    );
+  return ["testTimeout", "hookTimeout"]
+    .filter((n) => !given(n))
+    .map((n) => `--${n}=${TEST_TIMEOUT_MS}`);
 }
 
 const readTurboConfig = () => JSON.parse(readFileSync(join(root, "turbo.json"), "utf8"));
@@ -75,23 +130,43 @@ const readTurboConfig = () => JSON.parse(readFileSync(join(root, "turbo.json"), 
  * count, and HENIOCHOS_TEST_BOUND records the caller's values for the guard (tooling/test/test-bound.test.mjs).
  * A run of vitest tasks gets `timeoutArgs` after the caller's own pass-through arguments.
  */
-export function boundInvocation(argv, { env = process.env, config = readTurboConfig(), parallelism = availableParallelism() } = {}) {
+export function boundInvocation(
+  argv,
+  { env = process.env, config = readTurboConfig(), parallelism = availableParallelism() } = {},
+) {
   const end = argv.includes("--") ? argv.indexOf("--") : argv.length;
   const head = argv.slice(0, end);
   const word = head.find((a) => !a.startsWith("-"));
   if (word === undefined || NOT_RUN.has(word)) return { args: argv, env: {} };
-  if (head.some((a) => /^--parallel(=|$)/.test(a))) return { refused: "--parallel runs every task at once and turbo then ignores --concurrency" };
+  if (head.some((a) => /^--parallel(=|$)/.test(a)))
+    return { refused: "--parallel runs every task at once and turbo then ignores --concurrency" };
   const at = head.findIndex((a) => /^--concurrency(=|$)/.test(a));
-  const raw = at >= 0 ? (head[at].includes("=") ? head[at].slice("--concurrency=".length) : (head[at + 1] ?? "")) : env.TURBO_CONCURRENCY || (config.concurrency ?? config.global?.concurrency);
+  const raw =
+    at >= 0
+      ? head[at].includes("=")
+        ? head[at].slice("--concurrency=".length)
+        : (head[at + 1] ?? "")
+      : env.TURBO_CONCURRENCY || (config.concurrency ?? config.global?.concurrency);
   const concurrency = raw === undefined ? null : resolveConcurrency(raw, parallelism);
-  if (raw !== undefined && concurrency === null) return { refused: "the caller's concurrency is not one turbo resolves" };
-  const workers = /^\d+$/.test(env.VITEST_MAX_WORKERS ?? "") && Number(env.VITEST_MAX_WORKERS) >= 1 ? Number(env.VITEST_MAX_WORKERS) : null;
+  if (raw !== undefined && concurrency === null)
+    return { refused: "the caller's concurrency is not one turbo resolves" };
+  const workers =
+    /^\d+$/.test(env.VITEST_MAX_WORKERS ?? "") && Number(env.VITEST_MAX_WORKERS) >= 1
+      ? Number(env.VITEST_MAX_WORKERS)
+      : null;
   const bound = chooseBound({ concurrency, workers, parallelism });
   const tail = argv.slice(end + 1);
   const timeouts = timeoutArgs(head, tail);
   const bounded = raw === undefined ? [...head, `--concurrency=${bound.concurrency}`] : head;
-  const args = timeouts.length || end < argv.length ? [...bounded, "--", ...tail, ...timeouts] : bounded;
-  return { args, env: { VITEST_MAX_WORKERS: String(bound.workers), HENIOCHOS_TEST_BOUND: JSON.stringify({ concurrency, workers }) } };
+  const args =
+    timeouts.length || end < argv.length ? [...bounded, "--", ...tail, ...timeouts] : bounded;
+  return {
+    args,
+    env: {
+      VITEST_MAX_WORKERS: String(bound.workers),
+      HENIOCHOS_TEST_BOUND: JSON.stringify({ concurrency, workers }),
+    },
+  };
 }
 
 // Real paths on both sides: a checkout under a symlinked directory (macOS /var, /tmp) still runs.
@@ -104,7 +179,11 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const env = {
     ...process.env,
     ...invocation.env,
-    PATH: [dirname(process.execPath), join(root, ".toolchain", "pnpm", "bin"), process.env.PATH ?? ""].join(delimiter),
+    PATH: [
+      dirname(process.execPath),
+      join(root, ".toolchain", "pnpm", "bin"),
+      process.env.PATH ?? "",
+    ].join(delimiter),
     HENIOCHOS_NODE_VERSION: process.version,
     TURBO_TELEMETRY_DISABLED: "1",
     TURBO_TELEMETRY_MESSAGE_DISABLED: "1",
@@ -113,6 +192,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     TURBO_CONFIG_DIR_PATH: join(root, ".turbo", "config"),
     VERCEL_CONFIG_DIR_PATH: join(root, ".turbo", "config"),
   };
-  const r = spawnSync(join(root, "node_modules", ".bin", "turbo"), invocation.args, { cwd: root, env, stdio: "inherit" });
+  const r = spawnSync(join(root, "node_modules", ".bin", "turbo"), invocation.args, {
+    cwd: root,
+    env,
+    stdio: "inherit",
+  });
   process.exit(r.status ?? 1);
 }

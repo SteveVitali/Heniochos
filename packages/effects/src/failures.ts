@@ -12,7 +12,11 @@ export type FailureClass = (typeof FAILURE_CLASSES)[number];
 
 /** A failed attempt: a typed tool error, a timeout, or an attempt cut off (killed, crashed or its lease lost) before it recorded an outcome. */
 export type EffectFailure =
-  | { readonly kind: "tool_error"; readonly errorClass: ToolErrorClass; readonly retryAfterMs?: number }
+  | {
+      readonly kind: "tool_error";
+      readonly errorClass: ToolErrorClass;
+      readonly retryAfterMs?: number;
+    }
   | { readonly kind: "timeout" }
   | { readonly kind: "cut_off" };
 
@@ -30,6 +34,8 @@ export const TOOL_ERROR_FAILURES: { readonly [K in ToolErrorClass]: FailureClass
 /** The failure class of one failed attempt: total, with an unregistered tool-error class `fatal`. A stated retry-after makes a non-fatal tool error retryable after that delay. */
 export function classifyFailure(failure: EffectFailure): FailureClass {
   if (failure.kind !== "tool_error") return "transient";
-  const c = (TOOL_ERROR_FAILURES as Record<string, FailureClass | undefined>)[failure.errorClass] ?? "fatal";
+  const c =
+    (TOOL_ERROR_FAILURES as Record<string, FailureClass | undefined>)[failure.errorClass] ??
+    "fatal";
   return c !== "fatal" && failure.retryAfterMs !== undefined ? "retryable-after-delay" : c;
 }

@@ -5,7 +5,18 @@
  * settle or resolve of one effect is refused by the store itself (REQ-RUN-356; round 0 at C0).
  */
 import type { ContentRef, Digest, SchemaRef } from "@heniochos/contracts";
-import type { EffectDelivery, EffectDispatchedBody, EffectIntendedBody, EffectOutcome, EffectProposal, EffectResolution, EffectResolvedBody, EffectSettledBody, EventDraft, Mediation } from "@heniochos/contracts/run";
+import type {
+  EffectDelivery,
+  EffectDispatchedBody,
+  EffectIntendedBody,
+  EffectOutcome,
+  EffectProposal,
+  EffectResolution,
+  EffectResolvedBody,
+  EffectSettledBody,
+  EventDraft,
+  Mediation,
+} from "@heniochos/contracts/run";
 
 export const INTENDED_KIND = "effects.effect.intended";
 export const SETTLED_KIND = "effects.effect.settled";
@@ -13,19 +24,41 @@ export const RESOLVED_KIND = "effects.effect.resolved";
 
 /** The committed body schemas of the four kinds, by id and the digest of the committed file; a test holds each equal to its file. */
 export const EFFECT_EVENT_SCHEMAS = Object.freeze({
-  "effects.effect.intended": { id: "heniochos/effect-intended@1", digest: "sha256:260ef0d4b98b248f4468677be5aa38e6e88177939b770e46546792a691bd9e61" },
-  "effects.effect.dispatched": { id: "heniochos/effect-dispatched@1", digest: "sha256:e42cdf5befcd14dc14c71ebf7ff2e398d689c10fd9471b8ec2faf1393388b8a3" },
-  "effects.effect.settled": { id: "heniochos/effect-settled@1", digest: "sha256:fc7e6a2e498f87b08112cbbf9fcc6a4f9228971aa96f14d7713285cd7312c343" },
-  "effects.effect.resolved": { id: "heniochos/effect-resolved@1", digest: "sha256:f9e463176bfb04953fab91bbfa3a97eb0ba5176e57af34142bafe339f8f33784" },
+  "effects.effect.intended": {
+    id: "heniochos/effect-intended@1",
+    digest: "sha256:260ef0d4b98b248f4468677be5aa38e6e88177939b770e46546792a691bd9e61",
+  },
+  "effects.effect.dispatched": {
+    id: "heniochos/effect-dispatched@1",
+    digest: "sha256:e42cdf5befcd14dc14c71ebf7ff2e398d689c10fd9471b8ec2faf1393388b8a3",
+  },
+  "effects.effect.settled": {
+    id: "heniochos/effect-settled@1",
+    digest: "sha256:fc7e6a2e498f87b08112cbbf9fcc6a4f9228971aa96f14d7713285cd7312c343",
+  },
+  "effects.effect.resolved": {
+    id: "heniochos/effect-resolved@1",
+    digest: "sha256:f9e463176bfb04953fab91bbfa3a97eb0ba5176e57af34142bafe339f8f33784",
+  },
 } as const satisfies Record<string, SchemaRef>);
 type EffectKind = keyof typeof EFFECT_EVENT_SCHEMAS;
 
-const draft = (kind: EffectKind, effect: number, payload: unknown): EventDraft => ({ kind, schema: EFFECT_EVENT_SCHEMAS[kind], scope: { effect }, payload }) as unknown as EventDraft;
+const draft = (kind: EffectKind, effect: number, payload: unknown): EventDraft =>
+  ({
+    kind,
+    schema: EFFECT_EVENT_SCHEMAS[kind],
+    scope: { effect },
+    payload,
+  }) as unknown as EventDraft;
 /** The text form of an effect's ordinal, the key of its intent, settle and resolve. */
 export const effectSlot = (effect: number) => `e${effect}`;
 
 /** CG-1's intent: the authoritative arguments by reference, the tool, and the delivery record with its recovery plan. */
-export function intendedDraft(effect: number, proposal: EffectProposal, delivery: EffectDelivery): EventDraft {
+export function intendedDraft(
+  effect: number,
+  proposal: EffectProposal,
+  delivery: EffectDelivery,
+): EventDraft {
   const body: EffectIntendedBody = {
     correlationId: effectSlot(effect),
     tool: proposal.tool,
@@ -39,15 +72,42 @@ export function intendedDraft(effect: number, proposal: EffectProposal, delivery
 }
 
 /** CG-2's marker of one attempt under the writer's fence, round 0 at C0; an edit's pre-image rides on it as content. */
-export function markerDraft(effect: number, marker: { readonly attempt: number; readonly fence: number; readonly deadline: string; readonly precondition?: { readonly pre: Digest; readonly post?: Digest }; readonly preimage?: ContentRef }): EventDraft {
+export function markerDraft(
+  effect: number,
+  marker: {
+    readonly attempt: number;
+    readonly fence: number;
+    readonly deadline: string;
+    readonly precondition?: { readonly pre: Digest; readonly post?: Digest };
+    readonly preimage?: ContentRef;
+  },
+): EventDraft {
   const { attempt, fence, deadline, precondition, preimage } = marker;
-  const body = { correlationId: `${effectSlot(effect)}.a${attempt}`, attempt, fence, round: 0, deadline, ...(precondition ? { precondition } : {}), ...(preimage ? { preimage } : {}) } as EffectDispatchedBody;
+  const body = {
+    correlationId: `${effectSlot(effect)}.a${attempt}`,
+    attempt,
+    fence,
+    round: 0,
+    deadline,
+    ...(precondition ? { precondition } : {}),
+    ...(preimage ? { preimage } : {}),
+  } as EffectDispatchedBody;
   return draft("effects.effect.dispatched", effect, body);
 }
 
 /** CG-4's one settle; `mediation` is `reconstructed` when recovery writes it about an earlier writer's attempt. */
-export function settledDraft(effect: number, outcome: EffectOutcome, mediation: Mediation, attempt?: number): EventDraft {
-  const body: EffectSettledBody = { correlationId: effectSlot(effect), ...(attempt === undefined ? {} : { attempt: attempt as EffectSettledBody["attempt"] & number }), outcome, mediation };
+export function settledDraft(
+  effect: number,
+  outcome: EffectOutcome,
+  mediation: Mediation,
+  attempt?: number,
+): EventDraft {
+  const body: EffectSettledBody = {
+    correlationId: effectSlot(effect),
+    ...(attempt === undefined ? {} : { attempt: attempt as EffectSettledBody["attempt"] & number }),
+    outcome,
+    mediation,
+  };
   return draft(SETTLED_KIND, effect, body);
 }
 

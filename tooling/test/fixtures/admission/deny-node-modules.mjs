@@ -5,7 +5,8 @@ import { registerHooks } from "node:module";
 registerHooks({
   resolve(specifier, context, next) {
     const r = next(specifier, context);
-    if (r.url.includes("/node_modules/")) throw new Error("a dependency was loaded before admission");
+    if (r.url.includes("/node_modules/"))
+      throw new Error("a dependency was loaded before admission");
     return r;
   },
 });

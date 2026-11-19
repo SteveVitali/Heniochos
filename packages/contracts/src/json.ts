@@ -7,7 +7,8 @@
 import { type Issue, type Result, err, ok } from "./result.js";
 
 export type JsonPrimitive = string | number | boolean | null;
-export type JsonValue = JsonPrimitive | readonly JsonValue[] | { readonly [key: string]: JsonValue };
+export type JsonValue =
+  JsonPrimitive | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 export type JsonObject = { readonly [key: string]: JsonValue };
 /** A JSON Schema 2020-12 document as plain data: the public schema currency. */
 export type JsonSchema = JsonObject;
@@ -29,7 +30,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
 /** Checks a boundary record; the issues locate every violation and quote none of the record. */
 export function checkIJson(value: unknown): Result<JsonValue, Issue[]> {
   const issues: Issue[] = [];
-  const add = (code: string, path: readonly (string | number)[]) => issues.push({ code, path: [...path], message: MESSAGES[code] ?? code });
+  const add = (code: string, path: readonly (string | number)[]) =>
+    issues.push({ code, path: [...path], message: MESSAGES[code] ?? code });
   const ancestors = new Set<object>();
   const visit = (v: unknown, path: (string | number)[]): void => {
     switch (typeof v) {
@@ -54,8 +56,17 @@ export function checkIJson(value: unknown): Result<JsonValue, Issue[]> {
     const o = v as object;
     if (ancestors.has(o)) return void add("cycle", path);
     const proto: unknown = Object.getPrototypeOf(o);
-    if (Array.isArray(o) ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) {
-      return void add(o instanceof Date ? "date" : o instanceof Map || o instanceof Set ? "map" : "class_instance", path);
+    if (
+      Array.isArray(o) ? proto !== Array.prototype : proto !== Object.prototype && proto !== null
+    ) {
+      return void add(
+        o instanceof Date
+          ? "date"
+          : o instanceof Map || o instanceof Set
+            ? "map"
+            : "class_instance",
+        path,
+      );
     }
     if (Object.getOwnPropertySymbols(o).length > 0) add("symbol_key", path);
     ancestors.add(o);

@@ -5,9 +5,17 @@
  * values pass through unchanged. The assembly guards component calls with it, and the census
  * counts seam calls with it.
  */
-export type OnCall = (method: string, fn: (...args: unknown[]) => unknown, self: unknown, args: unknown[]) => unknown;
+export type OnCall = (
+  method: string,
+  fn: (...args: unknown[]) => unknown,
+  self: unknown,
+  args: unknown[],
+) => unknown;
 
-export const isThenable = (v: unknown): v is PromiseLike<unknown> => (typeof v === "object" || typeof v === "function") && v !== null && typeof (v as { then?: unknown }).then === "function";
+export const isThenable = (v: unknown): v is PromiseLike<unknown> =>
+  (typeof v === "object" || typeof v === "function") &&
+  v !== null &&
+  typeof (v as { then?: unknown }).then === "function";
 
 export function intercept<T>(value: T, on: OnCall): T {
   if (typeof value === "function") {
@@ -21,7 +29,9 @@ export function intercept<T>(value: T, on: OnCall): T {
   return new Proxy(Object.create(null) as object, {
     get(_t, p) {
       const v: unknown = Reflect.get(target, p, target);
-      return typeof v === "function" && typeof p === "string" ? (...args: unknown[]) => on(p, v as (...a: unknown[]) => unknown, target, args) : v;
+      return typeof v === "function" && typeof p === "string"
+        ? (...args: unknown[]) => on(p, v as (...a: unknown[]) => unknown, target, args)
+        : v;
     },
     has: (_t, p) => p in target,
     ownKeys: () => Reflect.ownKeys(target),

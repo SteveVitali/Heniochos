@@ -10,20 +10,71 @@ import { join } from "node:path";
 import type { EventEnvelope, Head, KindSpec, RecordRef, StreamRef } from "@heniochos/contracts";
 import type { AppendReceipt, EventDraft, EventSink, RunHeader } from "@heniochos/contracts/run";
 import { type AccountingJournal, createLedgerJournal } from "@heniochos/budget";
-import { AppendFailed, type LedgerWriter, type RunLedger, type StoreAdapter, type StreamGroup, createLedger, createMemoryStore, emptyHead, loadKindRegistry } from "@heniochos/ledger";
+import {
+  AppendFailed,
+  type LedgerWriter,
+  type RunLedger,
+  type StoreAdapter,
+  type StreamGroup,
+  createLedger,
+  createMemoryStore,
+  emptyHead,
+  loadKindRegistry,
+} from "@heniochos/ledger";
 import { openSqliteStore } from "@heniochos/ledger/sqlite";
 import { afterAll, describe, expect, it } from "vitest";
 import { type JournalRig, journalCases } from "./cases.js";
-import { ACCOUNT, ACCOUNTING, H, OWNER, SCOPE, advance, meterOver, op, reservation } from "./fixtures/meter.fixture.js";
+import {
+  ACCOUNT,
+  ACCOUNTING,
+  H,
+  OWNER,
+  SCOPE,
+  advance,
+  meterOver,
+  op,
+  reservation,
+} from "./fixtures/meter.fixture.js";
 
 const LOOP = "_t36";
 const NOTE = `${LOOP}.usage.noted`;
-const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started", run: OWNER.run } as unknown as RunHeader;
-const CONTEXT = { producers: [{ part: "budget" }, { part: LOOP }], conversation: HEADER.conversation };
-const note = (n: number): EventDraft => ({ kind: NOTE, schema: { id: "heniochos/t36/usage-noted@1", digest: H("9") }, payload: { n } }) as EventDraft;
+const HEADER = {
+  conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+  principal: "unknown",
+  participantClass: "native",
+  start: "started",
+  run: OWNER.run,
+} as unknown as RunHeader;
+const CONTEXT = {
+  producers: [{ part: "budget" }, { part: LOOP }],
+  conversation: HEADER.conversation,
+};
+const note = (n: number): EventDraft =>
+  ({
+    kind: NOTE,
+    schema: { id: "heniochos/t36/usage-noted@1", digest: H("9") },
+    payload: { n },
+  }) as EventDraft;
 const registry = () =>
   loadKindRegistry({
-    extensions: [{ kind: NOTE, prefix: LOOP, owner: LOOP, category: "durable-event", durability: "durable", streams: ["run"], status: "adopter-registered", versions: [1], retention: "eval", contentSlots: [], maxBodyBytes: 1024, tier: "C0", intent: false, sources: ["packages/budget/test/ledger-journal.test.ts:1"] } as unknown as KindSpec],
+    extensions: [
+      {
+        kind: NOTE,
+        prefix: LOOP,
+        owner: LOOP,
+        category: "durable-event",
+        durability: "durable",
+        streams: ["run"],
+        status: "adopter-registered",
+        versions: [1],
+        retention: "eval",
+        contentSlots: [],
+        maxBodyBytes: 1024,
+        tier: "C0",
+        intent: false,
+        sources: ["packages/budget/test/ledger-journal.test.ts:1"],
+      } as unknown as KindSpec,
+    ],
   });
 const dirs: string[] = [];
 afterAll(() => {
@@ -53,11 +104,18 @@ const headOf = (events: readonly EventEnvelope[], stream: StreamRef): Head => {
  * The composer's accounting sink: each group commits on the accounting control stream, conditional on
  * the head it last saw, in one ledger transaction with any run-stream groups `joint` hands it.
  */
-function accountingSink(ledger: RunLedger, start: Head, joint: () => readonly StreamGroup[] = () => []): EventSink {
+function accountingSink(
+  ledger: RunLedger,
+  start: Head,
+  joint: () => readonly StreamGroup[] = () => [],
+): EventSink {
   let expected = start;
   return {
     async append(group) {
-      const r = await ledger.transact([...joint(), { to: { stream: ACCOUNTING, expected }, group }], CONTEXT);
+      const r = await ledger.transact(
+        [...joint(), { to: { stream: ACCOUNTING, expected }, group }],
+        CONTEXT,
+      );
       if (!r.ok) throw new AppendFailed(r.error.error);
       const receipt = r.value.at(-1) as AppendReceipt;
       expected = receipt.head;
@@ -82,12 +140,17 @@ const STORES: readonly Store[] = [
   },
 ];
 
-async function ledgerRig(store: Store): Promise<JournalRig & { readonly ledger: RunLedger; readonly writer: LedgerWriter }> {
+async function ledgerRig(
+  store: Store,
+): Promise<JournalRig & { readonly ledger: RunLedger; readonly writer: LedgerWriter }> {
   const ledger = createLedger({}, { store: store.open(), registry: registry() });
   const created = await ledger.createRun(HEADER, [{ part: LOOP }]);
   if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
   const writer = created.value;
-  const journal = createLedgerJournal({ stream: ACCOUNTING }, { sink: accountingSink(ledger, emptyHead(ACCOUNTING)), store: ledger, reader: ledger.reader });
+  const journal = createLedgerJournal(
+    { stream: ACCOUNTING },
+    { sink: accountingSink(ledger, emptyHead(ACCOUNTING)), store: ledger, reader: ledger.reader },
+  );
   let given = 0;
   return {
     ledger,
@@ -103,7 +166,15 @@ async function ledgerRig(store: Store): Promise<JournalRig & { readonly ledger: 
     },
     async reopen() {
       const history = await all(ledger, ACCOUNTING);
-      return createLedgerJournal({ stream: ACCOUNTING }, { sink: accountingSink(ledger, headOf(history, ACCOUNTING)), store: ledger, reader: ledger.reader, history });
+      return createLedgerJournal(
+        { stream: ACCOUNTING },
+        {
+          sink: accountingSink(ledger, headOf(history, ACCOUNTING)),
+          store: ledger,
+          reader: ledger.reader,
+          history,
+        },
+      );
     },
   };
 }
@@ -111,10 +182,14 @@ async function ledgerRig(store: Store): Promise<JournalRig & { readonly ledger: 
 for (const store of STORES) {
   describe(`the parity cases over the ledger-backed journal (${store.name} store)`, () => {
     for (const c of journalCases(() => ledgerRig(store))) {
-      it(c.id, async () => {
-        const checks = await c.run(undefined as never);
-        for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
-      }, 30_000);
+      it(
+        c.id,
+        async () => {
+          const checks = await c.run(undefined as never);
+          for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+        },
+        30_000,
+      );
     }
   });
 
@@ -128,12 +203,24 @@ for (const store of STORES) {
       await m.account(advance(refs, undefined, { input_tokens: "3" }, 1), op(2));
       const control = await all(r.ledger, ACCOUNTING);
       const run = await all(r.ledger, { kind: "run", ref: OWNER });
-      expect(control.map((e) => e.kind)).toEqual(["budget.account.opened", "budget.account.reconciled", "budget.account.reconciled"]);
+      expect(control.map((e) => e.kind)).toEqual([
+        "budget.account.opened",
+        "budget.account.reconciled",
+        "budget.account.reconciled",
+      ]);
       expect(control.every((e) => e.producer.part === "budget")).toBe(true);
       expect(run.some((e) => e.kind.startsWith("budget."))).toBe(false);
-      expect(r.journal.entries().map((e) => e.record)).toEqual(control.map((e) => ({ stream: e.stream, seq: e.seq, hash: e.hash })));
+      expect(r.journal.entries().map((e) => e.record)).toEqual(
+        control.map((e) => ({ stream: e.stream, seq: e.seq, hash: e.hash })),
+      );
       const caps = r.journal.capabilities();
-      expect(caps).toMatchObject({ fencedCAS: true, atomicCursorAndBalance: true, atomicTransfer: false, postTerminalEvidence: false, durable: r.ledger.describe().capabilities.durableCommit });
+      expect(caps).toMatchObject({
+        fencedCAS: true,
+        atomicCursorAndBalance: true,
+        atomicTransfer: false,
+        postTerminalEvidence: false,
+        durable: r.ledger.describe().capabilities.durableCommit,
+      });
       expect(caps.limits).toEqual(r.ledger.describe().capabilities.limits);
     }, 30_000);
 
@@ -141,12 +228,22 @@ for (const store of STORES) {
       const r = await ledgerRig(store);
       const pending: EventDraft[] = [];
       const joint = () => (pending.length ? [{ to: r.writer, group: pending.splice(0) }] : []);
-      const journal = createLedgerJournal({ stream: ACCOUNTING }, { sink: accountingSink(r.ledger, emptyHead(ACCOUNTING), joint), store: r.ledger, reader: r.ledger.reader });
+      const journal = createLedgerJournal(
+        { stream: ACCOUNTING },
+        {
+          sink: accountingSink(r.ledger, emptyHead(ACCOUNTING), joint),
+          store: r.ledger,
+          reader: r.ledger.reader,
+        },
+      );
       const m = meterOver(journal, r.reader);
       await m.open(op(0));
       pending.push(note(1));
       await m.reserve(reservation("res-1", { input_tokens: "10" }, 0), op(1));
-      const [control, run] = [await all(r.ledger, ACCOUNTING), await all(r.ledger, { kind: "run", ref: OWNER })];
+      const [control, run] = [
+        await all(r.ledger, ACCOUNTING),
+        await all(r.ledger, { kind: "run", ref: OWNER }),
+      ];
       const reserved = control.at(-1) as EventEnvelope;
       expect(run.find((e) => e.kind === NOTE)?.commit).toBe(reserved.commit);
       // A failed joint commit writes neither stream, and the meter reports the outcome unknown, never accepted.
@@ -160,15 +257,42 @@ for (const store of STORES) {
 
     it("refuses a stream outside the run store's accounting domain, and a history that is not its own", async () => {
       const r = await ledgerRig(store);
-      const deps = { sink: accountingSink(r.ledger, emptyHead(ACCOUNTING)), store: r.ledger, reader: r.ledger.reader };
-      const other = { ...ACCOUNTING, ref: { ...ACCOUNTING.ref, scope: { ...SCOPE, store: "store-other" } } } as StreamRef;
-      const authority = { ...ACCOUNTING, ref: { ...ACCOUNTING.ref, domain: "authority" } } as StreamRef;
-      for (const stream of [other, authority, { kind: "run", ref: OWNER } as StreamRef]) expect(thrown(() => createLedgerJournal({ stream }, deps))).toBe("budget/journal_stream_invalid");
+      const deps = {
+        sink: accountingSink(r.ledger, emptyHead(ACCOUNTING)),
+        store: r.ledger,
+        reader: r.ledger.reader,
+      };
+      const other = {
+        ...ACCOUNTING,
+        ref: { ...ACCOUNTING.ref, scope: { ...SCOPE, store: "store-other" } },
+      } as StreamRef;
+      const authority = {
+        ...ACCOUNTING,
+        ref: { ...ACCOUNTING.ref, domain: "authority" },
+      } as StreamRef;
+      for (const stream of [other, authority, { kind: "run", ref: OWNER } as StreamRef])
+        expect(thrown(() => createLedgerJournal({ stream }, deps))).toBe(
+          "budget/journal_stream_invalid",
+        );
       const run = await all(r.ledger, { kind: "run", ref: OWNER });
-      expect(thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, history: run }))).toBe("budget/journal_history_invalid");
-      const lacking = { describe: () => ({ ...r.ledger.describe(), capabilities: { ...r.ledger.describe().capabilities, conditionalControlAppend: false } }), admit: r.ledger.admit };
-      expect(thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, store: lacking }))).toBe("budget/journal_cas_unavailable");
-      expect(thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, sink: undefined as never }))).toBe("budget/seam_missing");
+      expect(
+        thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, history: run })),
+      ).toBe("budget/journal_history_invalid");
+      const lacking = {
+        describe: () => ({
+          ...r.ledger.describe(),
+          capabilities: { ...r.ledger.describe().capabilities, conditionalControlAppend: false },
+        }),
+        admit: r.ledger.admit,
+      };
+      expect(
+        thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, store: lacking })),
+      ).toBe("budget/journal_cas_unavailable");
+      expect(
+        thrown(() =>
+          createLedgerJournal({ stream: ACCOUNTING }, { ...deps, sink: undefined as never }),
+        ),
+      ).toBe("budget/seam_missing");
     }, 30_000);
 
     it("stops at once when another writer reached its stream", async () => {
@@ -187,8 +311,19 @@ for (const store of STORES) {
       expect((await all(r.ledger, ACCOUNTING)).length).toBe(2);
       // A sink that does not condition on its head lets a stale commit land past the next position: the journal detects it and stops.
       const opened = (await all(r.ledger, ACCOUNTING)).slice(0, 1);
-      const loose: EventSink = { append: async (group) => accountingSink(r.ledger, headOf(await all(r.ledger, ACCOUNTING), ACCOUNTING)).append(group) };
-      const behind = meterOver(createLedgerJournal({ stream: ACCOUNTING }, { sink: loose, store: r.ledger, reader: r.ledger.reader, history: opened }), r.reader);
+      const loose: EventSink = {
+        append: async (group) =>
+          accountingSink(r.ledger, headOf(await all(r.ledger, ACCOUNTING), ACCOUNTING)).append(
+            group,
+          ),
+      };
+      const behind = meterOver(
+        createLedgerJournal(
+          { stream: ACCOUNTING },
+          { sink: loose, store: r.ledger, reader: r.ledger.reader, history: opened },
+        ),
+        r.reader,
+      );
       const landed = await behind.reserve(reservation("res-3", { input_tokens: "1" }, 0), op(3));
       const stopped = await behind.reserve(reservation("res-4", { input_tokens: "1" }, 1), op(4));
       expect(landed.kind).toBe("accepted");
@@ -207,7 +342,14 @@ describe("the ledger-backed journal over a fresh process (memory store)", () => 
     const next = await taken.reserve(reservation("res-2", { model_calls: "1" }, 1), op(2));
     const replay = await taken.reserve(reservation("res-1", { model_calls: "1" }, 0), op(1));
     expect(next.kind).toBe("accepted");
-    expect(replay.kind === "accepted" && first.kind === "accepted" && replay.receipt.replayed && replay.receipt.accepted.seq === first.receipt.accepted.seq).toBe(true);
-    expect(((await taken.view(ACCOUNT)) as { reserved: Record<string, string> }).reserved.model_calls).toBe("2");
+    expect(
+      replay.kind === "accepted" &&
+        first.kind === "accepted" &&
+        replay.receipt.replayed &&
+        replay.receipt.accepted.seq === first.receipt.accepted.seq,
+    ).toBe(true);
+    expect(
+      ((await taken.view(ACCOUNT)) as { reserved: Record<string, string> }).reserved.model_calls,
+    ).toBe("2");
   }, 30_000);
 });

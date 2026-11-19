@@ -17,9 +17,24 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { REPO_ROOT, escapeRegExp, finding, formatFinding, positionOf, runCli } from "../lib/common.mjs";
+import {
+  REPO_ROOT,
+  escapeRegExp,
+  finding,
+  formatFinding,
+  positionOf,
+  runCli,
+} from "../lib/common.mjs";
 import { archiveKind, expandArchive } from "../lib/archive.mjs";
-import { candidatePaths, commits, git, historyBlobs, readCandidate, stagedAdditions, topLevel } from "../lib/git.mjs";
+import {
+  candidatePaths,
+  commits,
+  git,
+  historyBlobs,
+  readCandidate,
+  stagedAdditions,
+  topLevel,
+} from "../lib/git.mjs";
 
 const RULE = "REQ-SCOPE-107";
 export const EXAMPLE_FILE = ".env.example";
@@ -31,40 +46,76 @@ const slug = (name) => name.toLowerCase().replace(/_/g, "-");
 /** The credential names `.env.example` declares (names only; the file holds no values). */
 export function credentialNames(root) {
   const file = join(root, EXAMPLE_FILE);
-  return existsSync(file) ? [...readFileSync(file, "utf8").matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map((m) => m[1]) : [];
+  return existsSync(file)
+    ? [...readFileSync(file, "utf8").matchAll(/^([A-Z][A-Z0-9_]*)=/gm)].map((m) => m[1])
+    : [];
 }
 
 /** The scan: { status: "clean" | "findings" | "setup", findings, credentials: [{ name, provided }], blobs (history blobs read) }. */
-export async function scanSecrets({ root, env = process.env, staged = false, history = !staged, contracts = join(REPO_ROOT, "packages", "contracts") }) {
+export async function scanSecrets({
+  root,
+  env = process.env,
+  staged = false,
+  history = !staged,
+  contracts = join(REPO_ROOT, "packages", "contracts"),
+}) {
   const entry = join(contracts, "dist", "index.js");
-  if (!existsSync(entry)) return { status: "setup", findings: [finding("SD-009", "patterns-not-built", "packages/contracts")], credentials: [], blobs: 0 };
+  if (!existsSync(entry))
+    return {
+      status: "setup",
+      findings: [finding("SD-009", "patterns-not-built", "packages/contracts")],
+      credentials: [],
+      blobs: 0,
+    };
   const { findCredentials } = await import(pathToFileURL(entry).href);
   const names = credentialNames(root);
-  const credentials = names.map((name) => ({ name, provided: typeof env[name] === "string" && env[name] !== "" ? "yes" : "no" }));
-  const values = names.filter((n) => typeof env[n] === "string" && env[n].length >= MIN_VALUE).map((n) => [n, env[n]]);
+  const credentials = names.map((name) => ({
+    name,
+    provided: typeof env[name] === "string" && env[name] !== "" ? "yes" : "no",
+  }));
+  const values = names
+    .filter((n) => typeof env[n] === "string" && env[n].length >= MIN_VALUE)
+    .map((n) => [n, env[n]]);
   const out = [];
   const seen = new Set();
   const report = (code, path, line, column) => {
     const key = `${code} ${path}:${line}`;
-    if (!seen.has(key)) { seen.add(key); out.push(finding(RULE, code, path, line, column)); }
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(finding(RULE, code, path, line, column));
+    }
   };
   /** Every pattern span and every literal env value in `text`, located from `line0` (for a diff line). */
   const scan = (text, path, line0 = null) => {
     let at = null;
-    const hit = (code, i) => { at ??= positionOf(text); const p = at(i); report(code, path, line0 ?? p.line, p.column); };
+    const hit = (code, i) => {
+      at ??= positionOf(text);
+      const p = at(i);
+      report(code, path, line0 ?? p.line, p.column);
+    };
     for (const s of findCredentials(text)) hit(`credential.${s.pattern}`, s.start);
-    for (const [n, v] of values) for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) hit(`credential-value.${slug(n)}`, i);
+    for (const [n, v] of values)
+      for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1))
+        hit(`credential-value.${slug(n)}`, i);
   };
-  const recordRule = names.length ? new RegExp(`\\b(${names.map(escapeRegExp).join("|")})\\b[\`'"*]*\\s*[=:]\\s*(\\S.*)$`, "gm") : null;
+  const recordRule = names.length
+    ? new RegExp(`\\b(${names.map(escapeRegExp).join("|")})\\b[\`'"*]*\\s*[=:]\\s*(\\S.*)$`, "gm")
+    : null;
 
   for (const path of candidatePaths(root)) {
-    if (ENV_FILE.test(path) && !path.endsWith(EXAMPLE_FILE)) report("env-file-committable", path, null, null);
+    if (ENV_FILE.test(path) && !path.endsWith(EXAMPLE_FILE))
+      report("env-file-committable", path, null, null);
     const body = readCandidate(root, path);
     if (!body) continue;
     const text = body.toString("utf8");
     scan(text, path);
     if (archiveKind(body)) {
-      try { for (const m of expandArchive(body, path)) scan(m.body.toString("utf8"), `${path}!${m.name}`); } catch { report("archive-unreadable", path, null, null); }
+      try {
+        for (const m of expandArchive(body, path))
+          scan(m.body.toString("utf8"), `${path}!${m.name}`);
+      } catch {
+        report("archive-unreadable", path, null, null);
+      }
     }
     if (recordRule && RECORDS.test(path)) {
       let at = null;
@@ -100,11 +151,18 @@ export const secretScanCheck = {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await runCli(async () => {
-    const { values } = parseArgs({ options: { staged: { type: "boolean" }, root: { type: "string" } } });
-    const r = await scanSecrets({ root: values.root ?? topLevel(process.cwd()), staged: values.staged ?? false });
+    const { values } = parseArgs({
+      options: { staged: { type: "boolean" }, root: { type: "string" } },
+    });
+    const r = await scanSecrets({
+      root: values.root ?? topLevel(process.cwd()),
+      staged: values.staged ?? false,
+    });
     for (const f of r.findings) console.log(formatFinding(f));
     for (const c of r.credentials) console.log(`credential ${c.name} provided: ${c.provided}`);
-    console.log(`secrets: ${r.status === "setup" ? "setup error (no pass)" : r.status === "clean" ? "clean" : `${r.findings.length} finding(s)`} (${values.staged ? "pre-commit" : `pre-push; ${r.blobs} history blobs`})`);
+    console.log(
+      `secrets: ${r.status === "setup" ? "setup error (no pass)" : r.status === "clean" ? "clean" : `${r.findings.length} finding(s)`} (${values.staged ? "pre-commit" : `pre-push; ${r.blobs} history blobs`})`,
+    );
     return r.status === "clean" ? 0 : r.status === "findings" ? 1 : 2;
   });
 }

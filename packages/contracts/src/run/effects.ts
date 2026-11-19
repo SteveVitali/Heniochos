@@ -42,7 +42,11 @@ import type {
  * approval request. The gate commits them in the decide group with the intent, each appended under
  * its own kind owner's producer (ADR-103); it never writes an authority body itself.
  */
-export type DecisionDrafts = (decision: Decision, effect: ProposedEffect, context: DecisionContext) => readonly EventDraft[];
+export type DecisionDrafts = (
+  decision: Decision,
+  effect: ProposedEffect,
+  context: DecisionContext,
+) => readonly EventDraft[];
 
 /** One attempt's marker as the stage-C hook sees it, before it commits. */
 export interface MarkerSlot {
@@ -57,14 +61,21 @@ export interface MarkerSlot {
  * A refusal, a throw or a failed append writes neither, and the attempt is never dispatched.
  */
 export interface MarkerHook {
-  stageC(marker: MarkerSlot, options?: CallOptions): Promise<Result<readonly EventDraft[], Refusal>>;
+  stageC(
+    marker: MarkerSlot,
+    options?: CallOptions,
+  ): Promise<Result<readonly EventDraft[], Refusal>>;
 }
 
 /** The re-check of a previously approved call at dispatch (REQ-POS-806): its authorization, and the input as presented now. */
 export interface EffectRecheck {
   readonly authorization: Authorization;
   /** The presented arguments, their keyed digest, and the tool's input schema (JSON Schema 2020-12). */
-  readonly input: { readonly value: unknown; readonly digest: ContentDigest; readonly schema: unknown };
+  readonly input: {
+    readonly value: unknown;
+    readonly digest: ContentDigest;
+    readonly schema: unknown;
+  };
 }
 
 /** What a dispatch prepared: the precondition read, an edit's pre-image already captured as content, the re-check and the stage-C hook. */
@@ -102,9 +113,14 @@ export interface HelperEffect<V> {
   run(permit: DispatchPermit, options?: CallOptions): Promise<V>;
 }
 /** A probe's answer about the probed attempt; `applied` carries the outcome the effect settles with. */
-export type ProbeVerdict = { readonly verdict: "applied"; readonly outcome: EffectOutcome } | { readonly verdict: "not_applied" | "indeterminate" };
+export type ProbeVerdict =
+  | { readonly verdict: "applied"; readonly outcome: EffectOutcome }
+  | { readonly verdict: "not_applied" | "indeterminate" };
 /** A declared probe, an `observe` helper: its own outcome and its verdict. An `eventual` probe's `not_applied` counts as `indeterminate`. */
-export interface ProbeAction extends HelperEffect<{ readonly outcome: EffectOutcome; readonly verdict: ProbeVerdict }> {
+export interface ProbeAction extends HelperEffect<{
+  readonly outcome: EffectOutcome;
+  readonly verdict: ProbeVerdict;
+}> {
   readonly consistency: "read-your-writes" | "eventual";
 }
 /** What the caller supplies for the effects recovery acts on, from each effect's durable proposing step. */
@@ -116,7 +132,11 @@ export interface RecoveryActions {
    */
   propose(effect: RecoveringEffect): ProposedEffect;
   /** One new attempt (a recompute, a re-execution or a re-dispatch) under its permit, which carries the effect's stable key and the first marker's precondition. */
-  execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;
+  execute(
+    effect: RecoveringEffect,
+    permit: DispatchPermit,
+    options?: CallOptions,
+  ): Promise<EffectOutcome>;
   /** The effect's declared probe, an `observe` helper effect. */
   probe?(effect: RecoveringEffect): ProbeAction | undefined;
   /** The effect's absence-safe compensation, a new decided effect. */
@@ -124,7 +144,11 @@ export interface RecoveryActions {
 }
 /** Keeps one effect's unknown-delivery reservation held for reconciliation: there is no release, refund or success path here (REQ-SEC-717). */
 export interface ReservationHold {
-  hold(effect: EffectRef, evidence: readonly RecordRef[], options?: CallOptions): Promise<Result<void, Refusal>>;
+  hold(
+    effect: EffectRef,
+    evidence: readonly RecordRef[],
+    options?: CallOptions,
+  ): Promise<Result<void, Refusal>>;
 }
 /** One recovery's inputs: the takeover it follows, the placements its fence stops, the current decision context and the actions. */
 export interface RecoveryRequest {
@@ -145,9 +169,17 @@ export interface RecoveryRequest {
 
 export interface EffectGate {
   /** CG-1: assigns the ordinal, asks the decision point, and commits the intent with its decision (a deny settles in that group). */
-  begin(proposal: EffectProposal, context: DecisionContext, options?: CallOptions & { readonly immediate?: boolean }): Promise<Result<EffectTicket, Refusal>>;
+  begin(
+    proposal: EffectProposal,
+    context: DecisionContext,
+    options?: CallOptions & { readonly immediate?: boolean },
+  ): Promise<Result<EffectTicket, Refusal>>;
   /** CG-2: after the lease and cancellation re-checks, commits the attempt's marker and hands out its permit; a wave of one. */
-  dispatch(ticket: EffectTicket, preparation?: EffectPreparation, options?: CallOptions): Promise<Result<DispatchPermit, Refusal>>;
+  dispatch(
+    ticket: EffectTicket,
+    preparation?: EffectPreparation,
+    options?: CallOptions,
+  ): Promise<Result<DispatchPermit, Refusal>>;
   /**
    * One wave of dispatch markers (REQ-RUN-335; a K3 batch): each entry is prepared as `dispatch`
    * prepares it, the run's cancellation is re-read once after every wait, and the wave's markers
@@ -155,11 +187,22 @@ export interface EffectGate {
    * `abandoned{cancelled}` in one group instead, with no marker and no permit. One result per entry,
    * in order.
    */
-  wave(entries: readonly { readonly ticket: EffectTicket; readonly preparation?: EffectPreparation }[], options?: CallOptions): Promise<Result<readonly Result<DispatchPermit, Refusal>[], Refusal>>;
+  wave(
+    entries: readonly { readonly ticket: EffectTicket; readonly preparation?: EffectPreparation }[],
+    options?: CallOptions,
+  ): Promise<Result<readonly Result<DispatchPermit, Refusal>[], Refusal>>;
   /** CG-4: the effect's one settle; its outcome is visible once this resolves. */
-  settle(effect: number, outcome: EffectOutcome, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  settle(
+    effect: number,
+    outcome: EffectOutcome,
+    options?: CallOptions,
+  ): Promise<Result<EffectView, Refusal>>;
   /** CG-5: the one resolution of a settled `unknown`. */
-  resolve(effect: number, resolution: EffectResolution, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  resolve(
+    effect: number,
+    resolution: EffectResolution,
+    options?: CallOptions,
+  ): Promise<Result<EffectView, Refusal>>;
   /**
    * `begin`, `dispatch`, the executor and `settle`; a `pure` effect that completes before any other is
    * intended commits in one group (CG-6). `prepare` reads the preparation between the decide group
@@ -167,13 +210,23 @@ export interface EffectGate {
    * unacknowledged is re-executed here as attempt n+1, under its own key or the first marker's
    * precondition, and settles with that attempt's outcome, never handed to the model (REQ-RUN-317).
    */
-  run(proposal: EffectProposal, context: DecisionContext, exec: (permit: DispatchPermit) => Promise<EffectOutcome>, options?: CallOptions & { readonly prepare?: (ticket: EffectTicket) => Promise<EffectPreparation> }): Promise<Result<EffectView, Refusal>>;
+  run(
+    proposal: EffectProposal,
+    context: DecisionContext,
+    exec: (permit: DispatchPermit) => Promise<EffectOutcome>,
+    options?: CallOptions & {
+      readonly prepare?: (ticket: EffectTicket) => Promise<EffectPreparation>;
+    },
+  ): Promise<Result<EffectView, Refusal>>;
   /**
    * The in-doubt procedure (REQ-RUN-340): confirm the takeover's lease, fence the previous holder's
    * compute, refold, act on each effect per its recorded plan and the action table, then report. An
    * at-most-once effect is probed, compensated or re-dispatched only after recorded stop evidence.
    */
-  recover(request: RecoveryRequest, options?: CallOptions): Promise<Result<RecoveryReport, Refusal>>;
+  recover(
+    request: RecoveryRequest,
+    options?: CallOptions,
+  ): Promise<Result<RecoveryReport, Refusal>>;
   /**
    * Resolves a `pending_approval` effect from the run's own record (REQ-POS-805; T42): from any
    * surface, after any process loss, with no client-carried history. Current authority comes only
@@ -181,7 +234,11 @@ export interface EffectGate {
    * `denied`); a `permit` dispatches it under the recorded arguments, which the call presented again
    * must match, and settles it. At or past the recorded deadline it takes the typed default deny.
    */
-  answer(effect: number, request: Pick<RecoveryRequest, "context" | "actions">, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
+  answer(
+    effect: number,
+    request: Pick<RecoveryRequest, "context" | "actions">,
+    options?: CallOptions,
+  ): Promise<Result<EffectView, Refusal>>;
   /**
    * The closing group (REQ-RUN-342): every still-dispatched effect settles `unknown{run_closed}`, every
    * never-dispatched one `abandoned{run_ended}`, and every `unknown` nobody resolved resolves
@@ -189,7 +246,10 @@ export interface EffectGate {
    * the same group. Resolves with the views of the effects it closed. Afterwards the gate writes
    * nothing more to the run: a reconciliation goes to the subject's recovery stream (REQ-ARCH-802).
    */
-  close(terminal: readonly EventDraft[], options?: CallOptions): Promise<Result<readonly EffectView[], Refusal>>;
+  close(
+    terminal: readonly EventDraft[],
+    options?: CallOptions,
+  ): Promise<Result<readonly EffectView[], Refusal>>;
   /** The fold's view of one effect, from committed facts only. */
   view(effect: number, options?: CallOptions): Promise<Result<EffectView, Refusal>>;
   /** Why the gate stopped driving the run after its lease was lost; it appends nothing more. */

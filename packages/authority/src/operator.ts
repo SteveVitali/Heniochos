@@ -9,7 +9,16 @@
  * `LocalIdentity`, and recorded on the run through the existing admission record: the grant table's
  * bound record carries the layer and its digest. A change during a run is refused, whoever asks.
  */
-import { type Digest, type Refusal, type Result, digest, err, findCredentials, ok, refusal } from "@heniochos/contracts";
+import {
+  type Digest,
+  type Refusal,
+  type Result,
+  digest,
+  err,
+  findCredentials,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
 import type { BoundFloor } from "./floor.js";
 
 /** The machine operator, as the trusted host designates it: an opaque id, never a principal's. */
@@ -34,32 +43,101 @@ export interface OperatorLayer {
 }
 
 /** An absolute, resolved path: no empty, `.` or `..` segment and no NUL. */
-const absolute = (p: string): boolean => p.startsWith("/") && p.length > 1 && !p.includes("\u0000") && p.slice(1).split("/").every((seg) => seg !== "" && seg !== "." && seg !== "..");
+const absolute = (p: string): boolean =>
+  p.startsWith("/") &&
+  p.length > 1 &&
+  !p.includes("\u0000") &&
+  p
+    .slice(1)
+    .split("/")
+    .every((seg) => seg !== "" && seg !== "." && seg !== "..");
 const HANDLE = /^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/u;
-const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isPlain = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
 const names = (v: unknown, valid: (s: string) => boolean): string[] | null =>
-  v === undefined ? [] : Array.isArray(v) && v.every((x) => typeof x === "string" && valid(x)) ? [...new Set(v as string[])].sort() : null;
+  v === undefined
+    ? []
+    : Array.isArray(v) && v.every((x) => typeof x === "string" && valid(x))
+      ? [...new Set(v as string[])].sort()
+      : null;
 
 /** Binds the operator layer for one admission; `LocalIdentity.bindOperatorLayer` is its only caller, so the holder is the host's. */
-export function bindOperatorLayer(holder: OperatorScopeHolder, floor: BoundFloor, settings: OperatorSettings | undefined): Result<OperatorLayer, Refusal> {
+export function bindOperatorLayer(
+  holder: OperatorScopeHolder,
+  floor: BoundFloor,
+  settings: OperatorSettings | undefined,
+): Result<OperatorLayer, Refusal> {
   const s: unknown = settings ?? {};
-  if (!isPlain(s) || Object.keys(s).some((k) => k !== "workspaceInclude" && k !== "direct")) return err(refusal("config_invalid", "the operator layer's settings are workspaceInclude and direct", ["settings"]));
-  if (!isPlain(floor) || typeof floor.digest !== "string" || !Array.isArray(floor.lifted)) return err(refusal("config_invalid", "the operator layer binds over the admission's bound floor", ["floor"]));
+  if (!isPlain(s) || Object.keys(s).some((k) => k !== "workspaceInclude" && k !== "direct"))
+    return err(
+      refusal("config_invalid", "the operator layer's settings are workspaceInclude and direct", [
+        "settings",
+      ]),
+    );
+  if (!isPlain(floor) || typeof floor.digest !== "string" || !Array.isArray(floor.lifted))
+    return err(
+      refusal("config_invalid", "the operator layer binds over the admission's bound floor", [
+        "floor",
+      ]),
+    );
   const include = names(s["workspaceInclude"], absolute);
-  if (!include) return err(refusal("config_invalid", "workspace.include names absolute, resolved paths", ["settings", "workspaceInclude"]));
+  if (!include)
+    return err(
+      refusal("config_invalid", "workspace.include names absolute, resolved paths", [
+        "settings",
+        "workspaceInclude",
+      ]),
+    );
   const direct = names(s["direct"], (n) => HANDLE.test(n) && findCredentials(n).length === 0);
-  if (!direct) return err(refusal("config_invalid", "a direct credential handle is named, never given as a value", ["settings", "direct"]));
-  const body = { holder: { kind: holder.kind, id: holder.id }, floor: { digest: floor.digest, lifted: floor.lifted.map((l) => ({ ...l })) }, workspaceInclude: include, direct };
+  if (!direct)
+    return err(
+      refusal("config_invalid", "a direct credential handle is named, never given as a value", [
+        "settings",
+        "direct",
+      ]),
+    );
+  const body = {
+    holder: { kind: holder.kind, id: holder.id },
+    floor: { digest: floor.digest, lifted: floor.lifted.map((l) => ({ ...l })) },
+    workspaceInclude: include,
+    direct,
+  };
   const d = digest(body);
-  if (!d.ok) return err(refusal("config_invalid", "the operator layer has no canonical form", ["settings"]));
-  return ok(Object.freeze({ holder: Object.freeze(body.holder), floor: Object.freeze({ digest: body.floor.digest, lifted: Object.freeze(body.floor.lifted.map((l) => Object.freeze(l))) }), workspaceInclude: Object.freeze(include), direct: Object.freeze(direct), digest: d.value }));
+  if (!d.ok)
+    return err(refusal("config_invalid", "the operator layer has no canonical form", ["settings"]));
+  return ok(
+    Object.freeze({
+      holder: Object.freeze(body.holder),
+      floor: Object.freeze({
+        digest: body.floor.digest,
+        lifted: Object.freeze(body.floor.lifted.map((l) => Object.freeze(l))),
+      }),
+      workspaceInclude: Object.freeze(include),
+      direct: Object.freeze(direct),
+      digest: d.value,
+    }),
+  );
 }
 
 /**
  * A change to an operator-layer setting after admission: refused `operator_setting_mid_run`, whatever
  * the change and whoever asks. The setting stays as bound and recorded; the next admission takes a new one.
  */
-export function changeOperatorLayer(_layer: OperatorLayer, change: unknown): Result<never, Refusal> {
-  const setting = isPlain(change) && typeof change["setting"] === "string" && ["floor", "workspaceInclude", "direct"].includes(change["setting"]) ? change["setting"] : "settings";
-  return err(refusal("operator_setting_mid_run", "operator-layer settings are taken only at admission; the run's layer stays as bound and recorded", ["change", setting]));
+export function changeOperatorLayer(
+  _layer: OperatorLayer,
+  change: unknown,
+): Result<never, Refusal> {
+  const setting =
+    isPlain(change) &&
+    typeof change["setting"] === "string" &&
+    ["floor", "workspaceInclude", "direct"].includes(change["setting"])
+      ? change["setting"]
+      : "settings";
+  return err(
+    refusal(
+      "operator_setting_mid_run",
+      "operator-layer settings are taken only at admission; the run's layer stays as bound and recorded",
+      ["change", setting],
+    ),
+  );
 }

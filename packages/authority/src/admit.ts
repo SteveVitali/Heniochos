@@ -20,16 +20,61 @@
  * `heniochos/grant-preset@1` schema and the document's digest) beside the egress preset documents,
  * within `GRANTS_BOUND_LIMITS.presets`.
  */
-import { type Digest, type RecordRef, type Refusal, type Result, type SchemaRef, type StoreScope, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
-import { type EgressPreset, GRANTS_BOUND_LIMITS, type GrantIssued, type GrantsBoundBodyV4, type ProtectedRoot, type STANDING_IMPORT_REFUSALS } from "@heniochos/contracts/authority";
+import {
+  type Digest,
+  type RecordRef,
+  type Refusal,
+  type Result,
+  type SchemaRef,
+  type StoreScope,
+  digest,
+  err,
+  ok,
+  refusal,
+  unwrap,
+} from "@heniochos/contracts";
+import {
+  type EgressPreset,
+  GRANTS_BOUND_LIMITS,
+  type GrantIssued,
+  type GrantsBoundBodyV4,
+  type ProtectedRoot,
+  type STANDING_IMPORT_REFUSALS,
+} from "@heniochos/contracts/authority";
 import type { EventDraft, LongHitlRefusal } from "@heniochos/contracts/run";
-import { type BrokerEndpoint, type CompiledAuthority, PLACEMENT_KINDS, type PlacementInput, compileAuthority } from "./compile.js";
+import {
+  type BrokerEndpoint,
+  type CompiledAuthority,
+  PLACEMENT_KINDS,
+  type PlacementInput,
+  compileAuthority,
+} from "./compile.js";
 import { CUSTODY_PURPOSES } from "./custody.js";
-import { type EgressCheck, type EnforceabilityIssue, type EnforcementBackend, checkEnforceability, causeOf } from "./enforce.js";
-import { type Grant, type GrantChange, type GrantSetView, type GrantTable, type NarrowingProposal, type RevocationCause, openGrantTable } from "./grants.js";
+import {
+  type EgressCheck,
+  type EnforceabilityIssue,
+  type EnforcementBackend,
+  checkEnforceability,
+  causeOf,
+} from "./enforce.js";
+import {
+  type Grant,
+  type GrantChange,
+  type GrantSetView,
+  type GrantTable,
+  type NarrowingProposal,
+  type RevocationCause,
+  openGrantTable,
+} from "./grants.js";
 import { ADMISSION_SCHEMAS, grantRevokedDraft } from "./kinds.js";
 import type { OperatorLayer, OperatorSettings } from "./operator.js";
-import { type AdmissionFacts, type PolicyLayerInput, type PolicyResolution, parsePolicy, resolvePolicy } from "./policy.js";
+import {
+  type AdmissionFacts,
+  type PolicyLayerInput,
+  type PolicyResolution,
+  parsePolicy,
+  resolvePolicy,
+} from "./policy.js";
 import { verifierNotAdmitted } from "./presence.js";
 import { GRANT_PRESETS, type HitlCheck, type ModeRequest, selectMode } from "./presets.js";
 
@@ -44,11 +89,19 @@ export interface AuthorityDeps {
   readonly store: StoreScope;
   readonly ids: () => string;
   /** Places `authority.grants.bound` in the run's header group (`RunHeader.grantsBound`) and returns its committed record. */
-  readonly header: (grantsBound: { readonly schema: SchemaRef; readonly payload: GrantsBoundBodyV4 }) => Promise<RecordRef>;
+  readonly header: (grantsBound: {
+    readonly schema: SchemaRef;
+    readonly payload: GrantsBoundBodyV4;
+  }) => Promise<RecordRef>;
   /** Appends a mid-run grant change's draft, such as `authority.grant.revoked`, and returns its committed record. */
   readonly append?: (draft: EventDraft) => Promise<RecordRef>;
   /** The trusted host's operator-layer binder (`LocalIdentity.bindOperatorLayer`). */
-  readonly identity?: { bindOperatorLayer(floor: PolicyResolution["floor"], settings?: OperatorSettings): Result<OperatorLayer, Refusal> };
+  readonly identity?: {
+    bindOperatorLayer(
+      floor: PolicyResolution["floor"],
+      settings?: OperatorSettings,
+    ): Result<OperatorLayer, Refusal>;
+  };
   /** The egress half of the check, which the composition binds to its enforcer (egress's `checkEnforceability`). */
   readonly egress?: EgressCheck;
   /** SD-199's long-HITL check over the run's execution envelope, which a selection's approval wait is judged by (`ledger`'s `longHitl` with the policy bound). */
@@ -70,7 +123,8 @@ export interface RunAdmission {
 /** Why admission refused: the typed refusal, its K1 reason (S3 §3.7) and every enforceability issue. */
 export interface AdmissionRefusal {
   readonly refusal: Refusal;
-  readonly cause: "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
+  readonly cause:
+    "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
   readonly issues: readonly EnforceabilityIssue[];
   /** SD-199's value, unchanged, when a long-HITL wait was refused (OQ-12 A). */
   readonly hitl?: LongHitlRefusal;
@@ -96,88 +150,266 @@ export interface Authority {
 const TABLES = new WeakMap<RunAuthority, GrantTable>();
 export const tableOf = (run: RunAuthority): GrantTable | undefined => TABLES.get(run);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
-const absolute = (p: unknown): p is string => typeof p === "string" && p.startsWith("/") && !p.includes("\u0000") && (p === "/" || p.slice(1).split("/").every((s) => s !== "" && s !== "." && s !== ".."));
-const refused = (r: Refusal, cause: AdmissionRefusal["cause"] = "definition_invalid", issues: readonly EnforceabilityIssue[] = []): AdmissionRefusal => Object.freeze({ refusal: r, cause, issues });
+const absolute = (p: unknown): p is string =>
+  typeof p === "string" &&
+  p.startsWith("/") &&
+  !p.includes("\u0000") &&
+  (p === "/" ||
+    p
+      .slice(1)
+      .split("/")
+      .every((s) => s !== "" && s !== "." && s !== ".."));
+const refused = (
+  r: Refusal,
+  cause: AdmissionRefusal["cause"] = "definition_invalid",
+  issues: readonly EnforceabilityIssue[] = [],
+): AdmissionRefusal => Object.freeze({ refusal: r, cause, issues });
 const fromIssues = (issues: readonly EnforceabilityIssue[]): AdmissionRefusal => {
   const first = issues[0] as EnforceabilityIssue;
-  return refused(refusal(first.code, `${issues.length} enforceability issue(s); the first: ${first.reason}`, ["issues", 0]), causeOf(first.code), issues);
+  return refused(
+    refusal(first.code, `${issues.length} enforceability issue(s); the first: ${first.reason}`, [
+      "issues",
+      0,
+    ]),
+    causeOf(first.code),
+    issues,
+  );
 };
 
 /** Checks the host's configuration; a policy that does not parse, a missing custody or keystore root, or a malformed seam refuses here. */
 function checkConfig(config: AuthorityConfig, deps: AuthorityDeps): Refusal | null {
-  if (!deps || typeof deps.header !== "function" || typeof deps.ids !== "function" || typeof deps.store !== "object") return refusal("config_invalid", "authority takes the store, an id source and the header seam", ["deps"]);
+  if (
+    !deps ||
+    typeof deps.header !== "function" ||
+    typeof deps.ids !== "function" ||
+    typeof deps.store !== "object"
+  )
+    return refusal(
+      "config_invalid",
+      "authority takes the store, an id source and the header seam",
+      ["deps"],
+    );
   for (const [i, l] of (config?.policies ?? []).entries()) {
-    if (l?.layer !== "operator" && l?.layer !== "user") return refusal("config_invalid", "the host configures the operator and user layers; a run brings its definition and repository layers", ["policies", i, "layer"]);
+    if (l?.layer !== "operator" && l?.layer !== "user")
+      return refusal(
+        "config_invalid",
+        "the host configures the operator and user layers; a run brings its definition and repository layers",
+        ["policies", i, "layer"],
+      );
     const doc = parsePolicy(l.document);
-    if (!doc.ok) return refusal(doc.error.code, doc.error.reason, ["policies", i, "document", ...(doc.error.path ?? [])]);
+    if (!doc.ok)
+      return refusal(doc.error.code, doc.error.reason, [
+        "policies",
+        i,
+        "document",
+        ...(doc.error.path ?? []),
+      ]);
   }
   const roots = Array.isArray(config?.roots) ? config.roots : [];
-  for (const [i, r] of roots.entries()) if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose)) return refusal("config_invalid", "a protected root is an absolute, resolved path of purpose keystore, custody or secrets", ["roots", i]);
-  for (const purpose of CUSTODY_PURPOSES) if (!roots.some((r) => r.purpose === purpose)) return refusal("config_invalid", `every profile denies the ${purpose} root, so the host configures it; it is never guessed`, ["roots"]);
+  for (const [i, r] of roots.entries())
+    if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose))
+      return refusal(
+        "config_invalid",
+        "a protected root is an absolute, resolved path of purpose keystore, custody or secrets",
+        ["roots", i],
+      );
+  for (const purpose of CUSTODY_PURPOSES)
+    if (!roots.some((r) => r.purpose === purpose))
+      return refusal(
+        "config_invalid",
+        `every profile denies the ${purpose} root, so the host configures it; it is never guessed`,
+        ["roots"],
+      );
   return null;
 }
 
 /** Checks the run's placements: unique ids, C0 kinds, absolute workspace roots and forbids. */
 function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
   for (const [i, p] of ps.entries()) {
-    if (!ID.test(p?.id ?? "")) return refusal("config_invalid", "a placement is named by an identifier", ["placements", i, "id"]);
-    if (!(PLACEMENT_KINDS as readonly unknown[]).includes(p.kind)) return refusal("feature_unavailable", "C0 compiles exec, mcp-stdio and browser placements; a component host and a hosted participant are refused at C0", ["placements", i, "kind"]);
-    if (!(p.workspace ?? []).every(absolute) || !(p.forbids ?? []).every((f) => absolute(f?.path))) return refusal("config_invalid", "workspace roots and forbids are absolute, resolved paths", ["placements", i]);
+    if (!ID.test(p?.id ?? ""))
+      return refusal("config_invalid", "a placement is named by an identifier", [
+        "placements",
+        i,
+        "id",
+      ]);
+    if (!(PLACEMENT_KINDS as readonly unknown[]).includes(p.kind))
+      return refusal(
+        "feature_unavailable",
+        "C0 compiles exec, mcp-stdio and browser placements; a component host and a hosted participant are refused at C0",
+        ["placements", i, "kind"],
+      );
+    if (!(p.workspace ?? []).every(absolute) || !(p.forbids ?? []).every((f) => absolute(f?.path)))
+      return refusal("config_invalid", "workspace roots and forbids are absolute, resolved paths", [
+        "placements",
+        i,
+      ]);
   }
   return null;
 }
 
 /** The v4 body of `authority.grants.bound` for the bound change, with the enforcement admission judged (D-T30-5, D-T31-4). */
-function boundBody(change: Extract<GrantChange, { op: "bound" }>, resolution: PolicyResolution, compiled: CompiledAuthority, probe: Digest, presets: readonly EgressPreset[]): GrantsBoundBodyV4 {
-  const grantPresets = resolution.presets.map((id) => ({ schema: { ...ADMISSION_SCHEMAS.grantPreset }, digest: (GRANT_PRESETS[id] as { digest: Digest }).digest }));
-  const grantOf = (q: PolicyResolution["outcomes"][number]["request"]) => change.grants.find((g: Grant) => g.origin === "definition-request" && JSON.stringify({ kind: g.kind, scope: g.scope }) === JSON.stringify(q.capability));
+function boundBody(
+  change: Extract<GrantChange, { op: "bound" }>,
+  resolution: PolicyResolution,
+  compiled: CompiledAuthority,
+  probe: Digest,
+  presets: readonly EgressPreset[],
+): GrantsBoundBodyV4 {
+  const grantPresets = resolution.presets.map((id) => ({
+    schema: { ...ADMISSION_SCHEMAS.grantPreset },
+    digest: (GRANT_PRESETS[id] as { digest: Digest }).digest,
+  }));
+  const grantOf = (q: PolicyResolution["outcomes"][number]["request"]) =>
+    change.grants.find(
+      (g: Grant) =>
+        g.origin === "definition-request" &&
+        JSON.stringify({ kind: g.kind, scope: g.scope }) === JSON.stringify(q.capability),
+    );
   return {
     grantSetDigest: change.digest,
     version: 1,
-    vocabularies: { capability: "heniochos/capability@2", policy: "heniochos/policy@1", floor: "heniochos/floor@1" },
+    vocabularies: {
+      capability: "heniochos/capability@2",
+      policy: "heniochos/policy@1",
+      floor: "heniochos/floor@1",
+    },
     floorDigest: change.floorDigest,
-    policyDigests: [...change.policyDigests.map((p) => p.digest), ...(change.operator ? [change.operator.digest] : [])],
-    presets: [...grantPresets, ...presets.map((p) => ({ schema: { ...ADMISSION_SCHEMAS.preset }, digest: p.digest }))],
+    policyDigests: [
+      ...change.policyDigests.map((p) => p.digest),
+      ...(change.operator ? [change.operator.digest] : []),
+    ],
+    presets: [
+      ...grantPresets,
+      ...presets.map((p) => ({ schema: { ...ADMISSION_SCHEMAS.preset }, digest: p.digest })),
+    ],
     admissionOutcomes: change.outcomes.map((o) => {
-      const g = o.outcome === "granted-permit" || o.outcome === "granted-ask" ? grantOf(o.request) : undefined;
-      return { request: { ...o.request.capability, required: o.request.required }, outcome: o.outcome, ...(g ? { grant: g.id } : {}) };
+      const g =
+        o.outcome === "granted-permit" || o.outcome === "granted-ask"
+          ? grantOf(o.request)
+          : undefined;
+      return {
+        request: { ...o.request.capability, required: o.request.required },
+        outcome: o.outcome,
+        ...(g ? { grant: g.id } : {}),
+      };
     }),
-    enforcement: { probe: { schema: { ...ADMISSION_SCHEMAS.probe }, digest: probe }, profileDigest: compiled.profileDigest, egressDigest: compiled.egressDigest },
+    enforcement: {
+      probe: { schema: { ...ADMISSION_SCHEMAS.probe }, digest: probe },
+      profileDigest: compiled.profileDigest,
+      egressDigest: compiled.egressDigest,
+    },
     mode: resolution.mode,
     standingImports: [],
   } as unknown as GrantsBoundBodyV4;
 }
 
 /** The authority part for one host configuration; refuses a configuration that fails to parse or validate. */
-export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): Result<Authority, Refusal> {
+export function createAuthority(
+  config: AuthorityConfig,
+  deps: AuthorityDeps,
+): Result<Authority, Refusal> {
   const bad = checkConfig(config, deps);
   if (bad) return err(bad);
   const roots = [...config.roots];
   const broker = [...(config.broker ?? [])];
   const approvedSockets = broker.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
   const admit = async (r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>> => {
-    if (r?.fallback === "human-interactive") return err(refused(verifierNotAdmitted("the per-call human-interactive sandbox.weaken fallback", ["fallback"]), "unsupported_requirement"));
+    if (r?.fallback === "human-interactive")
+      return err(
+        refused(
+          verifierNotAdmitted("the per-call human-interactive sandbox.weaken fallback", [
+            "fallback",
+          ]),
+          "unsupported_requirement",
+        ),
+      );
     // OQ-09: a standing grant stays in its minting run; this backend cannot authenticate another run's digests, so nothing is recorded.
     if (r?.standing !== undefined && (!Array.isArray(r.standing) || r.standing.length > 0))
-      return err(Object.freeze({ ...refused(refusal("standing_import_unavailable", "a standing grant is used only in the run that minted it at C0; cross-run import is round 2's", ["standing"]), "unsupported_requirement"), standing: "standing-import-unavailable" as const }));
-    if (r?.fallback !== undefined) return err(refused(refusal("feature_unavailable", "the remote (C1) and local VM (C2) fallbacks are not built at C0; there is no unsandboxed fallback", ["fallback"]), "unsupported_requirement"));
+      return err(
+        Object.freeze({
+          ...refused(
+            refusal(
+              "standing_import_unavailable",
+              "a standing grant is used only in the run that minted it at C0; cross-run import is round 2's",
+              ["standing"],
+            ),
+            "unsupported_requirement",
+          ),
+          standing: "standing-import-unavailable" as const,
+        }),
+      );
+    if (r?.fallback !== undefined)
+      return err(
+        refused(
+          refusal(
+            "feature_unavailable",
+            "the remote (C1) and local VM (C2) fallbacks are not built at C0; there is no unsandboxed fallback",
+            ["fallback"],
+          ),
+          "unsupported_requirement",
+        ),
+      );
     const layers = r?.layers ?? [];
     const own = layers.findIndex((l) => l?.layer !== "definition" && l?.layer !== "repository");
-    if (own >= 0) return err(refused(refusal("layer_unknown", "a run brings only its definition and repository layers; the operator and user layers are the host's", ["layers", own, "layer"])));
+    if (own >= 0)
+      return err(
+        refused(
+          refusal(
+            "layer_unknown",
+            "a run brings only its definition and repository layers; the operator and user layers are the host's",
+            ["layers", own, "layer"],
+          ),
+        ),
+      );
     const selection = r.selection === undefined ? undefined : selectMode(r.selection, deps.hitl);
     if (selection && !selection.ok) {
       const { refusal: why, hitl } = selection.error;
-      return err(Object.freeze({ ...refused(why, ["invalid_params", "preset_unknown"].includes(why.code) ? "definition_invalid" : "unsupported_requirement"), ...(hitl ? { hitl } : {}) }));
+      return err(
+        Object.freeze({
+          ...refused(
+            why,
+            ["invalid_params", "preset_unknown"].includes(why.code)
+              ? "definition_invalid"
+              : "unsupported_requirement",
+          ),
+          ...(hitl ? { hitl } : {}),
+        }),
+      );
     }
-    const resolution = resolvePolicy([...(config.policies ?? []), ...layers], r.facts, selection?.ok ? selection.value.presets : []);
+    const resolution = resolvePolicy(
+      [...(config.policies ?? []), ...layers],
+      r.facts,
+      selection?.ok ? selection.value.presets : [],
+    );
     if (!resolution.ok) {
       const e = resolution.error;
-      return err(refused(e, e.code === "admission_denied" ? "denied" : "definition_invalid", e.code === "widening_layer" ? [{ code: "widening_layer", rule: (e.path ?? []).join("/"), reason: e.reason }] : []));
+      return err(
+        refused(
+          e,
+          e.code === "admission_denied" ? "denied" : "definition_invalid",
+          e.code === "widening_layer"
+            ? [{ code: "widening_layer", rule: (e.path ?? []).join("/"), reason: e.reason }]
+            : [],
+        ),
+      );
     }
     const placements = [...(r.placements ?? [])];
     const placementBad = checkPlacements(placements);
     if (placementBad) return err(refused(placementBad));
-    if (resolution.value.presets.length + placements.reduce((n, p) => n + (p.presets ?? []).length, 0) > GRANTS_BOUND_LIMITS.presets) return err(refused(refusal("bounds_exceeded", `authority.grants.bound names at most ${GRANTS_BOUND_LIMITS.presets} presets`, ["presets"])));
+    if (
+      resolution.value.presets.length +
+        placements.reduce((n, p) => n + (p.presets ?? []).length, 0) >
+      GRANTS_BOUND_LIMITS.presets
+    )
+      return err(
+        refused(
+          refusal(
+            "bounds_exceeded",
+            `authority.grants.bound names at most ${GRANTS_BOUND_LIMITS.presets} presets`,
+            ["presets"],
+          ),
+        ),
+      );
     let operator: OperatorLayer | undefined;
     if (deps.identity) {
       const layer = deps.identity.bindOperatorLayer(resolution.value.floor, config.operator);
@@ -187,7 +419,13 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
     let backend: EnforcementBackend | undefined;
     try {
       const b = typeof r.backend === "function" ? await r.backend() : r.backend;
-      backend = b && typeof b === "object" && typeof b.capabilities === "object" && typeof b.probe === "function" ? b : undefined;
+      backend =
+        b &&
+        typeof b === "object" &&
+        typeof b.capabilities === "object" &&
+        typeof b.probe === "function"
+          ? b
+          : undefined;
     } catch {
       backend = undefined;
     }
@@ -201,7 +439,9 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
       const hit = cache.get(key);
       if (hit) return ok(hit.compiled);
       const c = compileAuthority(v, { placements, roots, broker });
-      if (c.ok) (compiles += 1), cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") });
+      if (c.ok)
+        ((compiles += 1),
+          cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") }));
       return c;
     };
     const check = async (pending: GrantSetView, change: GrantChange): Promise<Refusal | null> => {
@@ -220,21 +460,42 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
           }
         }
       }
-      const found = checkEnforceability(c.value, pending, { ...(backend ? { backend: { capabilities: backend.capabilities, reports } } : {}), roots, approvedSockets, ...(deps.egress ? { egress: deps.egress } : {}), ...(ceiling ? { ceiling } : {}) });
+      const found = checkEnforceability(c.value, pending, {
+        ...(backend ? { backend: { capabilities: backend.capabilities, reports } } : {}),
+        roots,
+        approvedSockets,
+        ...(deps.egress ? { egress: deps.egress } : {}),
+        ...(ceiling ? { ceiling } : {}),
+      });
       if (found.length > 0) {
         issues = found;
         return fromIssues(found).refusal;
       }
-      (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = unwrap(digest(c.value.placements.map((p) => reports[p.placement] ?? null)), "authority");
+      (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = unwrap(
+        digest(c.value.placements.map((p) => reports[p.placement] ?? null)),
+        "authority",
+      );
       // Only an approval's mint has a record body at C0: stage B commits it with its issuance result (T58; ADR-209). A derivation or a narrowing's replacement still has none.
-      return change.op === "issued" && change.grant.origin !== "approval" ? refusal("feature_unavailable", "a mid-run issued grant other than an approval's mint has no record body at C0", ["change"]) : null;
+      return change.op === "issued" && change.grant.origin !== "approval"
+        ? refusal(
+            "feature_unavailable",
+            "a mid-run issued grant other than an approval's mint has no record body at C0",
+            ["change"],
+          )
+        : null;
     };
     const record = async (change: GrantChange): Promise<RecordRef> => {
       if (change.op === "bound") {
-        const hit = [...cache.values()].find((x) => x.compiled.version === 1 && x.compiled.grantSet === change.digest) as { compiled: CompiledAuthority; probe: Digest };
-        return deps.header({ schema: { ...ADMISSION_SCHEMAS["authority.grants.bound"] }, payload: boundBody(change, resolution.value, hit.compiled, hit.probe, presets) });
+        const hit = [...cache.values()].find(
+          (x) => x.compiled.version === 1 && x.compiled.grantSet === change.digest,
+        ) as { compiled: CompiledAuthority; probe: Digest };
+        return deps.header({
+          schema: { ...ADMISSION_SCHEMAS["authority.grants.bound"] },
+          payload: boundBody(change, resolution.value, hit.compiled, hit.probe, presets),
+        });
       }
-      if (change.op === "revoked" && deps.append) return deps.append(grantRevokedDraft(change.body));
+      if (change.op === "revoked" && deps.append)
+        return deps.append(grantRevokedDraft(change.body));
       throw new Error("unrecorded");
     };
     let bound: RecordRef | undefined;
@@ -253,7 +514,9 @@ export function createAuthority(config: AuthorityConfig, deps: AuthorityDeps): R
     if (!table.ok) return err(issues.length > 0 ? fromIssues(issues) : refused(table.error));
     ceiling = table.value.view().grants();
     const t: GrantTable = table.value;
-    const judged = async <T>(run: () => Promise<Result<T, Refusal>>): Promise<Result<T, AdmissionRefusal>> => {
+    const judged = async <T>(
+      run: () => Promise<Result<T, Refusal>>,
+    ): Promise<Result<T, AdmissionRefusal>> => {
       const out = await run();
       return out.ok ? out : err(issues.length > 0 ? fromIssues(issues) : refused(out.error));
     };

@@ -9,12 +9,33 @@
  *   plan holds except a hosted participant's reported version. Price tables and capability
  *   snapshots are not in the plan; they are recorded beside the digest.
  */
-import { type Digest, type JsonObject, type JsonValue, type Refusal, type Result, canonicalize, digest } from "@heniochos/contracts";
-import { type ComponentDeclaration, type ResolvedPlan, type SlotKey, behaviorProjection } from "@heniochos/contracts/compose";
+import {
+  type Digest,
+  type JsonObject,
+  type JsonValue,
+  type Refusal,
+  type Result,
+  canonicalize,
+  digest,
+} from "@heniochos/contracts";
+import {
+  type ComponentDeclaration,
+  type ResolvedPlan,
+  type SlotKey,
+  behaviorProjection,
+} from "@heniochos/contracts/compose";
 
 /** Every declared knob of `declaration` with its value: the one `config` sets, else its default. Undeclared names are not carried. */
-export function resolveKnobs(declaration: ComponentDeclaration, config: JsonObject = {}): JsonObject {
-  return Object.fromEntries(declaration.knobs.map((k) => [k.name, Object.hasOwn(config, k.name) ? (config[k.name] as JsonValue) : (k.default as JsonValue)]));
+export function resolveKnobs(
+  declaration: ComponentDeclaration,
+  config: JsonObject = {},
+): JsonObject {
+  return Object.fromEntries(
+    declaration.knobs.map((k) => [
+      k.name,
+      Object.hasOwn(config, k.name) ? (config[k.name] as JsonValue) : (k.default as JsonValue),
+    ]),
+  );
 }
 
 /** The canonical digest of resolved knob values; a value outside I-JSON is refused. */
@@ -32,11 +53,19 @@ export interface InstanceIdInput {
 /** The instance id: the digest of its kind, code digest when known, slot key with major, configuration digest and ordinal in the slot. */
 export function componentInstanceId(input: InstanceIdInput): Result<Digest, Refusal> {
   const { kind, implDigest, slot, configDigest: config, ordinal } = input;
-  return digest({ domain: "heniochos/component-instance@1", kind, ...(implDigest === undefined ? {} : { implDigest }), slot, configDigest: config, ordinal });
+  return digest({
+    domain: "heniochos/component-instance@1",
+    kind,
+    ...(implDigest === undefined ? {} : { implDigest }),
+    slot,
+    configDigest: config,
+    ordinal,
+  });
 }
 
 /** The plan digest: the canonical digest of the plan's behaviour projection. */
-export const planDigest = (plan: ResolvedPlan): Result<Digest, Refusal> => digest(behaviorProjection(plan));
+export const planDigest = (plan: ResolvedPlan): Result<Digest, Refusal> =>
+  digest(behaviorProjection(plan));
 
 /** Whether two JSON values are the same canonical value. */
 export const sameValue = (a: unknown, b: unknown): boolean => {

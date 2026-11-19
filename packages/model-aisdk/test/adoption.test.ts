@@ -31,12 +31,40 @@ process.stdout.write(JSON.stringify({ loaded, terminal: t.type, input: t.usage.i
 
 describe("standalone adoption with an in-memory sink (AC5, AC9; REQ-KRN-318)", () => {
   it("loads no ledger, kernel or composer module and no ai core package, and returns typed usage and cost", () => {
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", CHILD], { cwd: DIR, encoding: "utf8", timeout: 60_000 });
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", CHILD], {
+      cwd: DIR,
+      encoding: "utf8",
+      timeout: 60_000,
+    });
     expect(r.status, r.stderr).toBe(0);
-    const out = JSON.parse(r.stdout) as { loaded: string[]; terminal: string; input: { state: string; basis?: string; value?: string }; output: { state: string; basis?: string; value?: string }; cost: { state: string } };
-    expect(out.loaded.some((u) => u.includes("/packages/model-aisdk/dist/")) && out.loaded.some((u) => u.includes("/packages/model/dist/")) && out.loaded.some((u) => u.includes("@ai-sdk+anthropic@4.0.81"))).toBe(true);
-    expect(out.loaded.filter((u) => /\/packages\/(ledger|kernel|compose|server|sdk)\/|\/node_modules\/(\.pnpm\/)?ai[@/]|node:(async_hooks|diagnostics_channel)/u.test(u))).toEqual([]);
-    expect([out.terminal, out.input, out.output.state, out.output.basis, out.output.value]).toEqual(["finish", expect.objectContaining({ state: "known", basis: "reported", value: "9" }), "known", "reported", "2"]);
+    const out = JSON.parse(r.stdout) as {
+      loaded: string[];
+      terminal: string;
+      input: { state: string; basis?: string; value?: string };
+      output: { state: string; basis?: string; value?: string };
+      cost: { state: string };
+    };
+    expect(
+      out.loaded.some((u) => u.includes("/packages/model-aisdk/dist/")) &&
+        out.loaded.some((u) => u.includes("/packages/model/dist/")) &&
+        out.loaded.some((u) => u.includes("@ai-sdk+anthropic@4.0.81")),
+    ).toBe(true);
+    expect(
+      out.loaded.filter((u) =>
+        /\/packages\/(ledger|kernel|compose|server|sdk)\/|\/node_modules\/(\.pnpm\/)?ai[@/]|node:(async_hooks|diagnostics_channel)/u.test(
+          u,
+        ),
+      ),
+    ).toEqual([]);
+    expect([out.terminal, out.input, out.output.state, out.output.basis, out.output.value]).toEqual(
+      [
+        "finish",
+        expect.objectContaining({ state: "known", basis: "reported", value: "9" }),
+        "known",
+        "reported",
+        "2",
+      ],
+    );
     expect(["unpriced", "priced", "free"]).toContain(out.cost.state);
   });
 });

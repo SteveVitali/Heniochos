@@ -6,9 +6,27 @@
  * a grant it cannot enforce at configuration time; only the probe, run at admission under the run's
  * real profile, can admit one, and only for the dimensions it reports enforced.
  */
-import { type CallOptions, type Digest, type EventStream, type Id, type Refusal, type RunRef, digest, unwrap } from "@heniochos/contracts";
+import {
+  type CallOptions,
+  type Digest,
+  type EventStream,
+  type Id,
+  type Refusal,
+  type RunRef,
+  digest,
+  unwrap,
+} from "@heniochos/contracts";
 import type { SandboxProfile } from "@heniochos/contracts/authority";
-import { type ComputeFence, type ExecHandle, type HolderGeneration, PREREQUISITES, PROBE_DIMENSIONS, type ProbeDimension, type ProbeReport, type SandboxCapabilities } from "@heniochos/contracts/compute";
+import {
+  type ComputeFence,
+  type ExecHandle,
+  type HolderGeneration,
+  PREREQUISITES,
+  PROBE_DIMENSIONS,
+  type ProbeDimension,
+  type ProbeReport,
+  type SandboxCapabilities,
+} from "@heniochos/contracts/compute";
 import { refuse } from "./refusals.js";
 
 /**
@@ -16,7 +34,12 @@ import { refuse } from "./refusals.js";
  * prerequisite) are `contracts/compute` records since T49 (ADR-188), so that `authority` reads a probe
  * at admission without importing `sandbox`; they are re-exported here unchanged in meaning.
  */
-export { PROBE_DIMENSIONS, type DimensionProbe, type ProbeDimension, type ProbeReport } from "@heniochos/contracts/compute";
+export {
+  PROBE_DIMENSIONS,
+  type DimensionProbe,
+  type ProbeDimension,
+  type ProbeReport,
+} from "@heniochos/contracts/compute";
 
 /** A placement as its backend knows it: the provider's id and what it serves. It never holds a credential. */
 export interface SandboxSessionRef {
@@ -45,8 +68,15 @@ export interface SandboxProvider {
   readonly capabilities: SandboxCapabilities;
   readonly access: "file-only" | "execution-capable";
   probe(profile: SandboxProfile, options?: CallOptions): Promise<ProbeReport>;
-  create(request: SandboxCreateRequest, options?: CallOptions): Promise<SandboxSessionRef | Refusal>;
-  setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<ExecHandle | Refusal>;
+  create(
+    request: SandboxCreateRequest,
+    options?: CallOptions,
+  ): Promise<SandboxSessionRef | Refusal>;
+  setup(
+    reference: SandboxSessionRef,
+    request: SandboxCreateRequest,
+    options?: CallOptions,
+  ): Promise<ExecHandle | Refusal>;
   resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;
   list(by: { readonly run: RunRef }, options?: CallOptions): EventStream<SandboxSessionRef>;
   readonly fence: ComputeFence;
@@ -59,7 +89,9 @@ export interface BackendPolicy {
 }
 
 /** Whether the record claims each dimension in full; a partial claim is no claim. */
-const claims = (e: SandboxCapabilities["enforcement"]): Readonly<Record<ProbeDimension, boolean>> => ({
+const claims = (
+  e: SandboxCapabilities["enforcement"],
+): Readonly<Record<ProbeDimension, boolean>> => ({
   fsRead: e.fsRead.roots && e.fsRead.denyBelowRoot,
   fsWrite: e.fsWrite.roots && e.fsWrite.protectedPaths,
   net: e.net.denyAll,
@@ -67,8 +99,10 @@ const claims = (e: SandboxCapabilities["enforcement"]): Readonly<Record<ProbeDim
   env: e.env.allowlistOnly,
 });
 
-export const capabilitiesDigest = (record: SandboxCapabilities): Digest => unwrap(digest(record), "sandbox");
-export const profileDigest = (profile: SandboxProfile): Digest => unwrap(digest(profile), "sandbox");
+export const capabilitiesDigest = (record: SandboxCapabilities): Digest =>
+  unwrap(digest(record), "sandbox");
+export const profileDigest = (profile: SandboxProfile): Digest =>
+  unwrap(digest(profile), "sandbox");
 
 /**
  * Refuses a backend from its record alone, before anything starts (REQ-POS-604, -605; REQ-ARCH-1005):
@@ -76,13 +110,36 @@ export const profileDigest = (profile: SandboxProfile): Digest => unwrap(digest(
  * policy's isolation classes bind, and a dimension the record does not claim cannot be enforced,
  * because at C0 every profile uses all five (an absent member is deny, and the credential forbids are in every profile).
  */
-export function checkBackend(record: SandboxCapabilities, policy: BackendPolicy = {}): Refusal | null {
-  if (record.isolation === "none") return refuse("unconfined_backend", "an executor without OS-level confinement is never presented as a sandbox", ["isolation"]);
-  if (record.backend.location !== "local") return refuse("remote_backend_unplaced", "no remote backend is placed at C0", ["backend", "location"]);
-  if (policy.isolation && !policy.isolation.includes(record.isolation)) return refuse("backend_refused_by_policy", "the backend's isolation class is not one the policy accepts", ["policy", "isolation"]);
+export function checkBackend(
+  record: SandboxCapabilities,
+  policy: BackendPolicy = {},
+): Refusal | null {
+  if (record.isolation === "none")
+    return refuse(
+      "unconfined_backend",
+      "an executor without OS-level confinement is never presented as a sandbox",
+      ["isolation"],
+    );
+  if (record.backend.location !== "local")
+    return refuse("remote_backend_unplaced", "no remote backend is placed at C0", [
+      "backend",
+      "location",
+    ]);
+  if (policy.isolation && !policy.isolation.includes(record.isolation))
+    return refuse(
+      "backend_refused_by_policy",
+      "the backend's isolation class is not one the policy accepts",
+      ["policy", "isolation"],
+    );
   const claimed = claims(record.enforcement);
   const missing = PROBE_DIMENSIONS.find((d) => !claimed[d]);
-  return missing ? refuse("dimension_unclaimed", `the backend does not claim the ${missing} dimension, which every profile needs`, ["enforcement", missing]) : null;
+  return missing
+    ? refuse(
+        "dimension_unclaimed",
+        `the backend does not claim the ${missing} dimension, which every profile needs`,
+        ["enforcement", missing],
+      )
+    : null;
 }
 
 /**
@@ -94,9 +151,22 @@ export function checkProfile(record: SandboxCapabilities, profile: SandboxProfil
   const net = profile.net;
   if (net?.mode !== "broker") return null;
   const hop = record.enforcement.net.brokerHop;
-  if (hop === "none") return refuse("grant_unenforceable", "a network allow-list needs a broker hop, and this backend's network is all-or-nothing", ["net"]);
-  const i = net.endpoints.findIndex((e) => (e.kind === "unix" ? hop !== "unix" : hop !== "loopback"));
-  return i < 0 ? null : refuse("grant_unenforceable", "the backend's broker hop cannot carry this endpoint kind", ["net", "endpoints", i]);
+  if (hop === "none")
+    return refuse(
+      "grant_unenforceable",
+      "a network allow-list needs a broker hop, and this backend's network is all-or-nothing",
+      ["net"],
+    );
+  const i = net.endpoints.findIndex((e) =>
+    e.kind === "unix" ? hop !== "unix" : hop !== "loopback",
+  );
+  return i < 0
+    ? null
+    : refuse("grant_unenforceable", "the backend's broker hop cannot carry this endpoint kind", [
+        "net",
+        "endpoints",
+        i,
+      ]);
 }
 
 /**
@@ -105,13 +175,46 @@ export function checkProfile(record: SandboxCapabilities, profile: SandboxProfil
  * dimension that is not names the prerequisite that failed, and one that names none of REQ-SEC-101's
  * is a report this check cannot read.
  */
-export function checkProbe(record: SandboxCapabilities, profile: SandboxProfile, report: ProbeReport): Refusal | null {
-  if (report?.backend !== record.backend.id || report.capabilities !== capabilitiesDigest(record) || report.profile !== profileDigest(profile)) return refuse("capability_probe_mismatch", "the probe report is not for this backend, record and profile", ["probe"]);
+export function checkProbe(
+  record: SandboxCapabilities,
+  profile: SandboxProfile,
+  report: ProbeReport,
+): Refusal | null {
+  if (
+    report?.backend !== record.backend.id ||
+    report.capabilities !== capabilitiesDigest(record) ||
+    report.profile !== profileDigest(profile)
+  )
+    return refuse(
+      "capability_probe_mismatch",
+      "the probe report is not for this backend, record and profile",
+      ["probe"],
+    );
   for (const d of PROBE_DIMENSIONS) {
     const p = report.dimensions?.[d];
     if (p?.state === "enforced") continue;
-    if (p && (p.state === "partial" || p.state === "none") && (PREREQUISITES as readonly unknown[]).includes(p.prerequisite)) return refuse("enforcement_unavailable", `the probe could not establish ${d}: ${p.prerequisite}; the record's claim is not authority`, ["probe", d, p.prerequisite]);
-    return refuse("capability_probe_mismatch", p ? `the probe reports ${d} unenforced without naming a REQ-SEC-101 prerequisite` : `the probe reports nothing for ${d}, which the record claims`, ["probe", d]);
+    if (
+      p &&
+      (p.state === "partial" || p.state === "none") &&
+      (PREREQUISITES as readonly unknown[]).includes(p.prerequisite)
+    )
+      return refuse(
+        "enforcement_unavailable",
+        `the probe could not establish ${d}: ${p.prerequisite}; the record's claim is not authority`,
+        ["probe", d, p.prerequisite],
+      );
+    return refuse(
+      "capability_probe_mismatch",
+      p
+        ? `the probe reports ${d} unenforced without naming a REQ-SEC-101 prerequisite`
+        : `the probe reports nothing for ${d}, which the record claims`,
+      ["probe", d],
+    );
   }
-  return report.level === "none" ? refuse("capability_probe_mismatch", "the probe reports no enforcement level", ["probe", "level"]) : null;
+  return report.level === "none"
+    ? refuse("capability_probe_mismatch", "the probe reports no enforcement level", [
+        "probe",
+        "level",
+      ])
+    : null;
 }

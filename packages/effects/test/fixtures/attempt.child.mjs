@@ -11,11 +11,19 @@ const [path, scopeJson, runId] = process.argv.slice(2);
 const scope = JSON.parse(scopeJson);
 const say = (o) => process.stdout.write(`${JSON.stringify(o)}\n`);
 const PRODUCERS = [{ part: "_t28" }, { part: "effects" }];
-const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" };
+const HEADER = {
+  conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+  principal: "unknown",
+  participantClass: "native",
+  start: "started",
+};
 
 const store = openSqliteStore({ scope, path });
 const ledger = createLedger({}, { store, host: localHost() });
-const opened = runId === "new" ? await ledger.createRun(HEADER, PRODUCERS) : await ledger.acquire({ scope, run: runId }, PRODUCERS);
+const opened =
+  runId === "new"
+    ? await ledger.createRun(HEADER, PRODUCERS)
+    : await ledger.acquire({ scope, run: runId }, PRODUCERS);
 if (!opened.ok) {
   say({ refused: opened.error.code });
   process.exit(1);
@@ -28,13 +36,22 @@ if (verdict.kind === "capped") {
   process.exit(0);
 }
 // The marker as T37's gate drafts it, on the kind's stated fields (D-T28-1).
-const marker = markerDraft(1, { attempt: verdict.attempt, fence: writer.fence.fence, deadline: new Date(Date.now() + 60_000).toISOString() });
+const marker = markerDraft(1, {
+  attempt: verdict.attempt,
+  fence: writer.fence.fence,
+  deadline: new Date(Date.now() + 60_000).toISOString(),
+});
 const appended = await writer.tryAppend([marker]);
 if (!appended.ok) {
   say({ refused: appended.error.code });
   process.exit(1);
 }
 const key = effectKey({ runId: writer.run.run, effect: 1 });
-say({ run: writer.run.run, attempt: verdict.attempt, fence: writer.fence.fence, key: key.ok ? key.value : null });
+say({
+  run: writer.run.run,
+  attempt: verdict.attempt,
+  fence: writer.fence.fence,
+  key: key.ok ? key.value : null,
+});
 // The attempt's external action, which never returns: the parent kills this process here.
 setInterval(() => {}, 1 << 30);

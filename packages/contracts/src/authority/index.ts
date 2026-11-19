@@ -39,7 +39,12 @@ export type {
   TrustWrapper,
 } from "./seams.js";
 export { freezeAdvances, proofCoversFreeze } from "./rules.js";
-export { type ExposureFact, joinFlowLabels, joinIntegrity, untrustedSinceTrustedInput } from "./labels.js";
+export {
+  type ExposureFact,
+  joinFlowLabels,
+  joinIntegrity,
+  untrustedSinceTrustedInput,
+} from "./labels.js";
 export {
   ADMISSION_STATES,
   APPROVAL_CLASSES,

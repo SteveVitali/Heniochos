@@ -13,15 +13,71 @@
  * credential value or code anywhere in a plan is refused at compile (SD-053, SD-201) (T27). It depends
  * on `contracts` alone, and nothing runs at import.
  */
-export { ASSEMBLY_REFUSAL_CODES, type AssemblyRefusalCode, type ComposeIssueCode, COMPOSE_ISSUE_CODES } from "./issues.js";
-export { type InstanceIdInput, componentInstanceId, configDigest, planDigest, resolveKnobs } from "./identity.js";
+export {
+  ASSEMBLY_REFUSAL_CODES,
+  type AssemblyRefusalCode,
+  type ComposeIssueCode,
+  COMPOSE_ISSUE_CODES,
+} from "./issues.js";
+export {
+  type InstanceIdInput,
+  componentInstanceId,
+  configDigest,
+  planDigest,
+  resolveKnobs,
+} from "./identity.js";
 export { C0_PLACEMENTS } from "./placement.js";
 export { resolvePlan, toPlan } from "./resolve.js";
 export { namesRunSeam } from "./slots.js";
-export type { CodePlan, CompileOptions, ComponentKind, ComponentOrigin, PlacementAdmission, PlanBindings, PlanComponent, PlanOverlay, PlanResolution, ResolveContext } from "./source.js";
+export type {
+  CodePlan,
+  CompileOptions,
+  ComponentKind,
+  ComponentOrigin,
+  PlacementAdmission,
+  PlanBindings,
+  PlanComponent,
+  PlanOverlay,
+  PlanResolution,
+  ResolveContext,
+} from "./source.js";
 export { COMPOSE_KNOBS, type DormantKnob, type SandboxedExecRequest } from "./knobs.js";
 export { type CredentialCheck, credentialIssues } from "./secrets.js";
-export { type ExecutionEnvelopeResolver, bindExecutionEnvelope, checkEffectiveExecutionEnvelope, childExecutionEnvelope } from "./envelope.js";
-export { type BoundPlan, COMPOSE_EVENT_SCHEMAS, type ComposeEventKind, type PlanBinder, type PlanBinderDeps, type PlanStore, type StoredPlan, createPlanBinder, planBoundDraft, planResolvedBody } from "./bind.js";
-export { type AssembleDeps, type AssemblySinks, type RunAssembly, assemble, componentProducer } from "./assemble.js";
-export { type CensusEntry, type CensusEvidence, type CensusFixture, type CensusReport, type CensusResult, type CensusRow, type CensusSubject, type Invariant, type MissingBinder, checkCensus, runCensus } from "./census.js";
+export {
+  type ExecutionEnvelopeResolver,
+  bindExecutionEnvelope,
+  checkEffectiveExecutionEnvelope,
+  childExecutionEnvelope,
+} from "./envelope.js";
+export {
+  type BoundPlan,
+  COMPOSE_EVENT_SCHEMAS,
+  type ComposeEventKind,
+  type PlanBinder,
+  type PlanBinderDeps,
+  type PlanStore,
+  type StoredPlan,
+  createPlanBinder,
+  planBoundDraft,
+  planResolvedBody,
+} from "./bind.js";
+export {
+  type AssembleDeps,
+  type AssemblySinks,
+  type RunAssembly,
+  assemble,
+  componentProducer,
+} from "./assemble.js";
+export {
+  type CensusEntry,
+  type CensusEvidence,
+  type CensusFixture,
+  type CensusReport,
+  type CensusResult,
+  type CensusRow,
+  type CensusSubject,
+  type Invariant,
+  type MissingBinder,
+  checkCensus,
+  runCensus,
+} from "./census.js";

@@ -7,7 +7,10 @@
  * captured content (prompts, tool arguments or outputs, command lines, file contents), so error
  * text is safe to log; captured content travels by reference, never inside an error.
  */
-import type { HeniochosErrorJson as GeneratedErrorJson, Refusal as GeneratedRefusal } from "./generated/types.js";
+import type {
+  HeniochosErrorJson as GeneratedErrorJson,
+  Refusal as GeneratedRefusal,
+} from "./generated/types.js";
 import { identifierPatterns } from "./identifiers.js";
 import type { Result } from "./result.js";
 
@@ -19,8 +22,14 @@ export type ErrorCode = `${PartId}/${string}`;
 /** A typed construction refusal (K7's shape): a snake_case code, a content-free reason, and where. Derived from `heniochos/refusal@1`. */
 export type Refusal = GeneratedRefusal;
 
-export const refusal = (code: string, reason: string, path?: readonly (string | number)[]): Refusal =>
-  path === undefined ? { kind: "refused", code, reason } : { kind: "refused", code, reason, path: [...path] };
+export const refusal = (
+  code: string,
+  reason: string,
+  path?: readonly (string | number)[],
+): Refusal =>
+  path === undefined
+    ? { kind: "refused", code, reason }
+    : { kind: "refused", code, reason, path: [...path] };
 
 /** A cause outside this family keeps only its error type name: its message may hold captured content. */
 export interface ForeignCauseJson {
@@ -48,12 +57,19 @@ const typeName = (x: unknown): string => {
 
 export class HeniochosError extends Error {
   static {
-    Object.defineProperty(this.prototype, "name", { value: "HeniochosError", writable: true, configurable: true });
+    Object.defineProperty(this.prototype, "name", {
+      value: "HeniochosError",
+      writable: true,
+      configurable: true,
+    });
     Object.defineProperty(this.prototype, BRAND, { value: true });
     // Console and util.inspect render the stack, the code and the cause's type, never the cause's text.
     Object.defineProperty(this.prototype, INSPECT, {
       value(this: HeniochosError): string {
-        const cause = this.cause === undefined ? "" : `\n  cause: ${HeniochosError.is(this.cause) ? this.cause.code : typeName(this.cause)}`;
+        const cause =
+          this.cause === undefined
+            ? ""
+            : `\n  cause: ${HeniochosError.is(this.cause) ? this.cause.code : typeName(this.cause)}`;
         return `${this.stack ?? `${this.name}: ${this.message}`}\n  code: ${this.code}${cause}`;
       },
     });
@@ -66,7 +82,12 @@ export class HeniochosError extends Error {
 
   constructor(code: ErrorCode, message: string, options: HeniochosErrorOptions = {}) {
     super(message, "cause" in options ? { cause: options.cause } : undefined);
-    if (!ERROR_CODE.test(code)) throw new ContractViolation("contracts/invalid_error_code", "error-code-grammar", "an error code follows <part>/<code>");
+    if (!ERROR_CODE.test(code))
+      throw new ContractViolation(
+        "contracts/invalid_error_code",
+        "error-code-grammar",
+        "an error code follows <part>/<code>",
+      );
     this.code = code;
     this.part = code.slice(0, code.indexOf("/"));
     this.retryable = options.retryable === true;
@@ -84,19 +105,37 @@ export class HeniochosError extends Error {
   /** Rebuilds an error from its JSON form; `toJSON()` of the result equals the input. */
   static fromJSON(json: HeniochosErrorJson): HeniochosError {
     const cause = json.cause ? { cause: causeFromJson(json.cause) } : {};
-    if (json.name === "RefusedError" && json.refusal) return new RefusedError(json.part, json.refusal, cause);
+    if (json.name === "RefusedError" && json.refusal)
+      return new RefusedError(json.part, json.refusal, cause);
     const options = { retryable: json.retryable === true, ...cause };
-    if (json.name === "ContractViolation" && typeof json.rule === "string") return new ContractViolation(json.code, json.rule, json.message, options);
+    if (json.name === "ContractViolation" && typeof json.rule === "string")
+      return new ContractViolation(json.code, json.rule, json.message, options);
     return new HeniochosError(json.code, json.message, options);
   }
 }
 
 function toJson(e: HeniochosError, seen: Set<unknown>): HeniochosErrorJson {
   seen.add(e);
-  const extra = e instanceof RefusedError ? { refusal: e.refusal } : e instanceof ContractViolation ? { rule: e.rule } : {};
+  const extra =
+    e instanceof RefusedError
+      ? { refusal: e.refusal }
+      : e instanceof ContractViolation
+        ? { rule: e.rule }
+        : {};
   const c = e.cause;
-  const cause = c === undefined || seen.has(c) ? {} : { cause: HeniochosError.is(c) ? toJson(c, seen) : { name: typeName(c) } };
-  return { name: e.name, code: e.code, part: e.part, message: e.message, retryable: e.retryable, ...extra, ...cause };
+  const cause =
+    c === undefined || seen.has(c)
+      ? {}
+      : { cause: HeniochosError.is(c) ? toJson(c, seen) : { name: typeName(c) } };
+  return {
+    name: e.name,
+    code: e.code,
+    part: e.part,
+    message: e.message,
+    retryable: e.retryable,
+    ...extra,
+    ...cause,
+  };
 }
 
 function causeFromJson(json: HeniochosErrorJson | ForeignCauseJson): unknown {
@@ -109,7 +148,11 @@ function causeFromJson(json: HeniochosErrorJson | ForeignCauseJson): unknown {
 /** A construction refusal: invalid configuration or a missing seam (REQ-DX-131), never retryable. */
 export class RefusedError extends HeniochosError {
   static {
-    Object.defineProperty(this.prototype, "name", { value: "RefusedError", writable: true, configurable: true });
+    Object.defineProperty(this.prototype, "name", {
+      value: "RefusedError",
+      writable: true,
+      configurable: true,
+    });
   }
 
   readonly refusal: Refusal;
@@ -123,7 +166,11 @@ export class RefusedError extends HeniochosError {
 /** A caller broke a documented precondition; `rule` names it. */
 export class ContractViolation extends HeniochosError {
   static {
-    Object.defineProperty(this.prototype, "name", { value: "ContractViolation", writable: true, configurable: true });
+    Object.defineProperty(this.prototype, "name", {
+      value: "ContractViolation",
+      writable: true,
+      configurable: true,
+    });
   }
 
   readonly rule: string;

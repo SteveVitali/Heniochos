@@ -6,8 +6,21 @@
  * mechanically to `exec` plus `sandbox.weaken{mode:'none', placement:'exec'}`; every other `@1`
  * kind maps unchanged.
  */
-import { type Digest, type Refusal, type Result, admitValue, err, ok, refusal } from "@heniochos/contracts";
-import { CAPABILITY_KINDS, type CapabilityKind, type CapabilityRequirement, GRANT_SET_VOCABULARIES } from "@heniochos/contracts/authority";
+import {
+  type Digest,
+  type Refusal,
+  type Result,
+  admitValue,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import {
+  CAPABILITY_KINDS,
+  type CapabilityKind,
+  type CapabilityRequirement,
+  GRANT_SET_VOCABULARIES,
+} from "@heniochos/contracts/authority";
 import type { ResolvedPlan } from "@heniochos/contracts/compose";
 import { normalizeCapability } from "./scopes.js";
 
@@ -21,7 +34,10 @@ const DOMAIN = "capability@2";
 const ADDED_IN_V2: readonly CapabilityKind[] = ["sandbox.weaken", "net.connect", "budget.extend"];
 
 /** `capability@1`'s kinds: `@2`'s sixteen less the three it added, plus `exec.unsandboxed`, which `@2` replaced. */
-export const CAPABILITY_V1_KINDS: readonly string[] = Object.freeze([...CAPABILITY_KINDS.filter((k) => !ADDED_IN_V2.includes(k)), "exec.unsandboxed"]);
+export const CAPABILITY_V1_KINDS: readonly string[] = Object.freeze([
+  ...CAPABILITY_KINDS.filter((k) => !ADDED_IN_V2.includes(k)),
+  "exec.unsandboxed",
+]);
 
 /**
  * Admits `kind` when it is an exact entry of `capability@2`. Anything else is refused
@@ -29,7 +45,14 @@ export const CAPABILITY_V1_KINDS: readonly string[] = Object.freeze([...CAPABILI
  */
 export function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refusal> {
   const entry = admitValue(DOMAIN, kind);
-  if (!entry.ok || !(CAPABILITY_KINDS as readonly unknown[]).includes(kind)) return err(refusal("capability_kind_unknown", "the kind is not an exact entry of heniochos/capability@2, so it is denied", ["kind"]));
+  if (!entry.ok || !(CAPABILITY_KINDS as readonly unknown[]).includes(kind))
+    return err(
+      refusal(
+        "capability_kind_unknown",
+        "the kind is not an exact entry of heniochos/capability@2, so it is denied",
+        ["kind"],
+      ),
+    );
   return ok(kind as CapabilityKind);
 }
 
@@ -40,15 +63,27 @@ export function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refus
  * scope fields `@1` lacked (`commands`, `destination`, `bindings`) come from the `requires`
  * functions that derive a call's requirements, so the input carries them.
  */
-export function fromCapabilityV1(value: unknown): Result<readonly CapabilityRequirement[], Refusal> {
-  const kind = typeof value === "object" && value !== null ? Object.getOwnPropertyDescriptor(value, "kind")?.value : undefined;
-  if (typeof kind !== "string" || !CAPABILITY_V1_KINDS.includes(kind)) return err(refusal("capability_kind_unknown", "the kind is not a heniochos/capability@1 kind", ["kind"]));
+export function fromCapabilityV1(
+  value: unknown,
+): Result<readonly CapabilityRequirement[], Refusal> {
+  const kind =
+    typeof value === "object" && value !== null
+      ? Object.getOwnPropertyDescriptor(value, "kind")?.value
+      : undefined;
+  if (typeof kind !== "string" || !CAPABILITY_V1_KINDS.includes(kind))
+    return err(
+      refusal("capability_kind_unknown", "the kind is not a heniochos/capability@1 kind", ["kind"]),
+    );
   if (kind !== "exec.unsandboxed") {
     const one = normalizeCapability(value);
     return one.ok ? ok([one.value]) : one;
   }
-  if (Reflect.ownKeys(value as object).some((k) => k !== "kind" && k !== "scope")) return err(refusal("capability_invalid", "a capability has only its kind and scope"));
-  const exec = normalizeCapability({ kind: "exec", scope: Object.getOwnPropertyDescriptor(value, "scope")?.value });
+  if (Reflect.ownKeys(value as object).some((k) => k !== "kind" && k !== "scope"))
+    return err(refusal("capability_invalid", "a capability has only its kind and scope"));
+  const exec = normalizeCapability({
+    kind: "exec",
+    scope: Object.getOwnPropertyDescriptor(value, "scope")?.value,
+  });
   if (!exec.ok) return exec;
   return ok([exec.value, { kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" } }]);
 }

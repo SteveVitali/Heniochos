@@ -38,7 +38,10 @@ function segments(pointer: string, value: unknown): (string | number)[] {
     const key = raw.replaceAll("~1", "/").replaceAll("~0", "~");
     const index = Array.isArray(at) && /^(0|[1-9][0-9]*)$/u.test(key) ? Number(key) : key;
     out.push(index);
-    at = at !== null && typeof at === "object" ? (at as Record<string | number, unknown>)[index] : undefined;
+    at =
+      at !== null && typeof at === "object"
+        ? (at as Record<string | number, unknown>)[index]
+        : undefined;
   }
   return out;
 }
@@ -50,7 +53,12 @@ function segments(pointer: string, value: unknown): (string | number)[] {
  * 2020-12 document: normalise first.
  */
 export function validator(schema: JsonSchema): Validate {
-  if (!isSchema2020(schema)) throw new ContractViolation("contracts/schema_invalid", "validator-takes-a-normalised-schema", "the validator takes a valid JSON Schema 2020-12 document; normalise it first");
+  if (!isSchema2020(schema))
+    throw new ContractViolation(
+      "contracts/schema_invalid",
+      "validator-takes-a-normalised-schema",
+      "the validator takes a valid JSON Schema 2020-12 document; normalise it first",
+    );
   const s = schema as unknown as Engine;
   return (value) => {
     try {
@@ -58,12 +66,24 @@ export function validator(schema: JsonSchema): Validate {
       const issues = Errors(s, value)[1].map((e) => {
         const path = segments(e.instancePath, value);
         // TypeBox reports a `false` subschema (additionalProperties: false, say) as keyword "boolean".
-        return e.keyword === "boolean" ? { code: "false_schema", path, message: "no value is allowed here" } : { code: e.keyword, path, message: `the value fails the ${e.keyword} keyword` };
+        return e.keyword === "boolean"
+          ? { code: "false_schema", path, message: "no value is allowed here" }
+          : { code: e.keyword, path, message: `the value fails the ${e.keyword} keyword` };
       });
-      return err(issues.length > 0 ? issues : [{ code: "schema", path: [], message: "the value fails the schema" }]);
+      return err(
+        issues.length > 0
+          ? issues
+          : [{ code: "schema", path: [], message: "the value fails the schema" }],
+      );
     } catch {
       // A degenerate schema (an unproductive $ref cycle, say) exhausts the engine; the result stays a value.
-      return err([{ code: "schema_unevaluable", path: [], message: "the schema cannot be evaluated against the value" }]);
+      return err([
+        {
+          code: "schema_unevaluable",
+          path: [],
+          message: "the schema cannot be evaluated against the value",
+        },
+      ]);
     }
   };
 }

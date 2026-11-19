@@ -25,7 +25,8 @@ export function twoSpellings(members) {
   return false;
 }
 
-const stringConst = (s) => (s && typeof s === "object" && typeof s.const === "string" ? s.const : undefined);
+const stringConst = (s) =>
+  s && typeof s === "object" && typeof s.const === "string" ? s.const : undefined;
 
 /** The closed sums of one JSON Schema document: arrays of string members. */
 export function schemaSums(schema) {
@@ -56,9 +57,16 @@ export function sourceSums(text, file) {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out = [];
   const visit = (n) => {
-    if (ts.isUnionTypeNode(n) && n.types.every((t) => ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal))) {
+    if (
+      ts.isUnionTypeNode(n) &&
+      n.types.every((t) => ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal))
+    ) {
       const { line, character } = sf.getLineAndCharacterOfPosition(n.getStart(sf));
-      out.push({ members: n.types.map((t) => t.literal.text), line: line + 1, column: character + 1 });
+      out.push({
+        members: n.types.map((t) => t.literal.text),
+        line: line + 1,
+        column: character + 1,
+      });
     }
     ts.forEachChild(n, visit);
   };
@@ -72,12 +80,20 @@ export function checkClosedSums(root) {
     if (existsSync(join(m.dir, "schemas"))) {
       for (const file of walk(join(m.dir, "schemas")).filter((f) => f.endsWith(".json"))) {
         let schema;
-        try { schema = JSON.parse(readFileSync(file, "utf8")); } catch { out.push(finding(R, "schema-file-unparseable", rel(root, file))); continue; }
-        if (schemaSums(schema).some(twoSpellings)) out.push(finding(R, "closed-sum-two-spellings", rel(root, file)));
+        try {
+          schema = JSON.parse(readFileSync(file, "utf8"));
+        } catch {
+          out.push(finding(R, "schema-file-unparseable", rel(root, file)));
+          continue;
+        }
+        if (schemaSums(schema).some(twoSpellings))
+          out.push(finding(R, "closed-sum-two-spellings", rel(root, file)));
       }
     }
     for (const file of walk(join(m.dir, "src")).filter((f) => CODE_FILE.test(f))) {
-      for (const sum of sourceSums(readFileSync(file, "utf8"), file)) if (twoSpellings(sum.members)) out.push(finding(R, "closed-sum-two-spellings", rel(root, file), sum.line, sum.column));
+      for (const sum of sourceSums(readFileSync(file, "utf8"), file))
+        if (twoSpellings(sum.members))
+          out.push(finding(R, "closed-sum-two-spellings", rel(root, file), sum.line, sum.column));
     }
   }
   return out;

@@ -11,8 +11,10 @@ import { gateInputs } from "../graph/gate.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
 
 const MODULE = readFileSync(join(REPO_ROOT, "tooling/test/fixtures/census/census.ts"), "utf8");
-const SRC = 'import { codingTools } from "@heniochos/tools";\nimport { progress } from "@heniochos/trace";\nimport { wire } from "./wire.js";\nexport const compose = () => wire(codingTools);\nexport { progress };\n';
-const WIRE = 'import { progress } from "@heniochos/trace";\nexport const wire = (t: unknown) => [t, progress];\n';
+const SRC =
+  'import { codingTools } from "@heniochos/tools";\nimport { progress } from "@heniochos/trace";\nimport { wire } from "./wire.js";\nexport const compose = () => wire(codingTools);\nexport { progress };\n';
+const WIRE =
+  'import { progress } from "@heniochos/trace";\nexport const wire = (t: unknown) => [t, progress];\n';
 /**
  * The census fixture with its mode set. The declaration is found exactly once, whatever its layout and
  * whether or not it carries its `: string` annotation, so a mutation never runs vacuously (T65a).
@@ -26,7 +28,17 @@ const withMode = (mode) => {
 const tree = ({ mode = "pass", census = true, src = SRC } = {}) =>
   workspace({
     contracts: {},
-    "reference-agent": { manifest: manifest("reference-agent", { peerDependencies: undefined, devDependencies: undefined }), files: { "src/index.ts": src, "src/wire.ts": WIRE, ...(census ? { [CENSUS]: withMode(mode) } : {}) } },
+    "reference-agent": {
+      manifest: manifest("reference-agent", {
+        peerDependencies: undefined,
+        devDependencies: undefined,
+      }),
+      files: {
+        "src/index.ts": src,
+        "src/wire.ts": WIRE,
+        ...(census ? { [CENSUS]: withMode(mode) } : {}),
+      },
+    },
   });
 const check = (root) => compositionCensusCheck.run({ root, workspace: REPO_ROOT });
 const codes = (r) => r.findings?.map((f) => `${f.rule} ${f.code}`) ?? [`not-run ${r.notRun}`];
@@ -47,25 +59,61 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
   it("passes a synthetic composition whose census passes, whose every mutant fails and whose entries have production call sites", async () => {
     const r = await check(tree());
     expect(r.findings).toEqual([]);
-    expect(r.details["@heniochos/reference-agent"]).toEqual({ composition: "synthetic", passed: true, mutants: 8, entries: [{ entry: "codingTools", class: "tool", callSites: 1 }, { entry: "progress", class: "surface", callSites: 1 }] });
+    expect(r.details["@heniochos/reference-agent"]).toEqual({
+      composition: "synthetic",
+      passed: true,
+      mutants: 8,
+      entries: [
+        { entry: "codingTools", class: "tool", callSites: 1 },
+        { entry: "progress", class: "surface", callSites: 1 },
+      ],
+    });
   });
 
   it("fails a composition with no census, a failing census, a surviving mutant, or a registered entry with no call site", async () => {
     expect(codes(await check(tree({ census: false })))).toEqual(["REQ-ARCH-917 census-missing"]);
     // An unpublished composition may land before its census: never run or passed, the gate is not-run (ADR-193).
-    const unpublished = workspace({ contracts: {}, "reference-agent": { manifest: { ...manifest("reference-agent", { peerDependencies: undefined, devDependencies: undefined }), private: true }, files: { "src/index.ts": SRC, "src/wire.ts": WIRE } } });
+    const unpublished = workspace({
+      contracts: {},
+      "reference-agent": {
+        manifest: {
+          ...manifest("reference-agent", {
+            peerDependencies: undefined,
+            devDependencies: undefined,
+          }),
+          private: true,
+        },
+        files: { "src/index.ts": SRC, "src/wire.ts": WIRE },
+      },
+    });
     expect(codes(await check(unpublished))).toEqual(["not-run census-not-landed"]);
     expect(NOT_RUN_CLASSES["census-not-landed"]).toBe("blocked");
     expect(codes(await check(tree({ mode: "gap" })))).toEqual(["REQ-KRN-224 census-failed"]);
     expect(codes(await check(tree({ mode: "forged" })))).toEqual(["REQ-ARCH-917 mutant-survived"]);
-    expect(codes(await check(tree({ src: 'import { codingTools } from "@heniochos/tools";\nexport const compose = () => codingTools;\n' })))).toEqual(["REQ-SCOPE-301 entry-without-call-site"]);
+    expect(
+      codes(
+        await check(
+          tree({
+            src: 'import { codingTools } from "@heniochos/tools";\nexport const compose = () => codingTools;\n',
+          }),
+        ),
+      ),
+    ).toEqual(["REQ-SCOPE-301 entry-without-call-site"]);
   });
 
   it("counts a call site only for a value use of an imported export in a file reachable from src/index.ts: never a type-only import, a re-export, a property name or an unreachable file", () => {
-    const root = tree({ src: 'import { codingTools as t } from "@heniochos/tools";\nimport type { progress } from "@heniochos/trace";\nexport const compose = (o: { progress: unknown }) => [t, o.progress, { progress: 1 }];\nexport type P = typeof progress;\nexport { t as codingTools };\n' });
+    const root = tree({
+      src: 'import { codingTools as t } from "@heniochos/tools";\nimport type { progress } from "@heniochos/trace";\nexport const compose = (o: { progress: unknown }) => [t, o.progress, { progress: 1 }];\nexport type P = typeof progress;\nexport { t as codingTools };\n',
+    });
     const [m] = compositionsOf(gateInputs(root));
-    const sites = callSites(root, m.dir, [{ entry: "codingTools", module: "@heniochos/tools", export: "codingTools" }, { entry: "progress", module: "@heniochos/trace", export: "progress" }]);
-    expect(sites.map((s) => s.callSites)).toEqual([["packages/reference-agent/src/index.ts:3"], []]);
+    const sites = callSites(root, m.dir, [
+      { entry: "codingTools", module: "@heniochos/tools", export: "codingTools" },
+      { entry: "progress", module: "@heniochos/trace", export: "progress" },
+    ]);
+    expect(sites.map((s) => s.callSites)).toEqual([
+      ["packages/reference-agent/src/index.ts:3"],
+      [],
+    ]);
   });
 });
 
@@ -77,25 +125,119 @@ describe("compose.plan.bound in the ledger's header group (AC4; T23's order)", (
     const ids = L.runIds(L.uuidv7());
     const run = { scope, run: ids.run() };
     const H = (c) => `sha256:${c.repeat(64)}`;
-    const decl = (kind, slot) => ({ declaration: { kind, version: "0.1.0", fills: [slot], knobs: [], needs: [], emits: [], placement: "in-process" }, implDigest: H("1") });
-    const envelope = { profile: "fixture@1", budget: { steps: 4, model_calls: 8, input_tokens: 1, output_tokens: 1, total_tokens: 2, cost_usd: "not-enforced", turn_wall_ms: 1, run_wall_ms: 1, sandbox_ms: 1, tool_calls: 1, spawns: 0, recursion_depth: 1, ledger_events: "not-enforced" }, onExhausted: "end", guards: { maxConsecutiveMalformed: 1, maxConsecutiveToolErrors: 1, maxIdenticalToolErrors: 1, noProgressMs: 1, maxParallelCalls: 1 }, timeouts: { modelFirstChunkMs: 1, modelCallMs: 1, toolCallMs: 1, stepMs: 1, approvalDeadlineMs: 1 }, retry: { retryable: [], maxAttempts: 1, backoff: { initialMs: 1, factor: 1, capMs: 1, jitter: false, honorRetryAfter: false } }, validation: { maxRepairAttempts: 0 }, steering: { maxQueued: 0, followUpWhenIdle: false }, streamRecovery: "retry_step" };
-    const resolved = C.toPlan({ components: [decl("@heniochos/context#a", "context/assemble@1"), decl("@heniochos/tools#o", "tools/output@1")], bindings: { model: { ref: { endpoint: "e", model: "m" }, adapter: { kind: "@heniochos/model#a", version: "0.1.0", implDigest: H("2") } }, authority: { policyDigest: H("3"), vocabulary: "heniochos/capability@2" }, sandbox: { backend: "local", configDigest: H("4") }, envelope, effects: { policyDigest: H("5") }, secrets: [] } });
+    const decl = (kind, slot) => ({
+      declaration: {
+        kind,
+        version: "0.1.0",
+        fills: [slot],
+        knobs: [],
+        needs: [],
+        emits: [],
+        placement: "in-process",
+      },
+      implDigest: H("1"),
+    });
+    const envelope = {
+      profile: "fixture@1",
+      budget: {
+        steps: 4,
+        model_calls: 8,
+        input_tokens: 1,
+        output_tokens: 1,
+        total_tokens: 2,
+        cost_usd: "not-enforced",
+        turn_wall_ms: 1,
+        run_wall_ms: 1,
+        sandbox_ms: 1,
+        tool_calls: 1,
+        spawns: 0,
+        recursion_depth: 1,
+        ledger_events: "not-enforced",
+      },
+      onExhausted: "end",
+      guards: {
+        maxConsecutiveMalformed: 1,
+        maxConsecutiveToolErrors: 1,
+        maxIdenticalToolErrors: 1,
+        noProgressMs: 1,
+        maxParallelCalls: 1,
+      },
+      timeouts: {
+        modelFirstChunkMs: 1,
+        modelCallMs: 1,
+        toolCallMs: 1,
+        stepMs: 1,
+        approvalDeadlineMs: 1,
+      },
+      retry: {
+        retryable: [],
+        maxAttempts: 1,
+        backoff: { initialMs: 1, factor: 1, capMs: 1, jitter: false, honorRetryAfter: false },
+      },
+      validation: { maxRepairAttempts: 0 },
+      steering: { maxQueued: 0, followUpWhenIdle: false },
+      streamRecovery: "retry_step",
+    };
+    const resolved = C.toPlan({
+      components: [
+        decl("@heniochos/context#a", "context/assemble@1"),
+        decl("@heniochos/tools#o", "tools/output@1"),
+      ],
+      bindings: {
+        model: {
+          ref: { endpoint: "e", model: "m" },
+          adapter: { kind: "@heniochos/model#a", version: "0.1.0", implDigest: H("2") },
+        },
+        authority: { policyDigest: H("3"), vocabulary: "heniochos/capability@2" },
+        sandbox: { backend: "local", configDigest: H("4") },
+        envelope,
+        effects: { policyDigest: H("5") },
+        secrets: [],
+      },
+    });
     expect(resolved.ok).toBe(true);
     const texts = new Map();
-    const plans = { put: async (p) => (texts.set(p.planDigest, p.canonical), { origin: scope, erasureScope: "plans", epoch: 0, digest: `hmac-sha256:${p.planDigest.slice(7)}`, digestDomain: "keyed-content@1", byteLength: p.canonical.length }), get: async (d) => texts.get(d) };
+    const plans = {
+      put: async (p) => (
+        texts.set(p.planDigest, p.canonical),
+        {
+          origin: scope,
+          erasureScope: "plans",
+          epoch: 0,
+          digest: `hmac-sha256:${p.planDigest.slice(7)}`,
+          digestDomain: "keyed-content@1",
+          byteLength: p.canonical.length,
+        }
+      ),
+      get: async (d) => texts.get(d),
+    };
     const bound = await C.createPlanBinder({}, { plans }).bind(run, resolved.value);
     const ledger = L.createLedger({}, { store: L.createMemoryStore({ scope }) });
-    const header = { run: run.run, conversation: ids.conversation(), principal: "unknown", participantClass: "native", plan: bound.value.binding, start: "started" };
+    const header = {
+      run: run.run,
+      conversation: ids.conversation(),
+      principal: "unknown",
+      participantClass: "native",
+      plan: bound.value.binding,
+      start: "started",
+    };
     const writer = await ledger.createRun(header, [{ part: "_fixture" }, { part: "compose" }]);
     expect(writer.ok ? "ok" : JSON.stringify(writer.error)).toBe("ok");
     const events = [];
     for await (const e of ledger.reader.events(run)) events.push(e);
-    expect(events.map((e) => e.kind)).toEqual(["ledger.run.created", "compose.plan.bound", "ledger.run.started"]);
+    expect(events.map((e) => e.kind)).toEqual([
+      "ledger.run.created",
+      "compose.plan.bound",
+      "ledger.run.started",
+    ]);
     expect(events[1].producer.part).toBe("compose");
     expect(events[1].payload).toEqual({ run, binding: bound.value.binding });
     expect(events[1].schema).toEqual(C.COMPOSE_EVENT_SCHEMAS["compose.plan.bound"]);
     expect(await texts.get(events[1].payload.binding.planDigest)).toBeDefined();
     const later = await writer.value.tryAppend([C.planBoundDraft(bound.value)]);
-    expect(later.ok ? null : later.error).toMatchObject({ code: "refused", reason: "header_order" });
+    expect(later.ok ? null : later.error).toMatchObject({
+      code: "refused",
+      reason: "header_order",
+    });
   });
 });

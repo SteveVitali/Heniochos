@@ -28,7 +28,15 @@ export function declarations(text, file) {
     out.push({ name: id.text, line: line + 1, column: character + 1 });
   };
   for (const st of sf.statements) {
-    if ((ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st) || ts.isEnumDeclaration(st) || ts.isFunctionDeclaration(st)) && st.name) add(st.name);
+    if (
+      (ts.isInterfaceDeclaration(st) ||
+        ts.isTypeAliasDeclaration(st) ||
+        ts.isClassDeclaration(st) ||
+        ts.isEnumDeclaration(st) ||
+        ts.isFunctionDeclaration(st)) &&
+      st.name
+    )
+      add(st.name);
     else if (ts.isVariableStatement(st)) {
       for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) add(d.name);
     } else if (ts.isModuleDeclaration(st) && ts.isIdentifier(st.name)) add(st.name);
@@ -36,7 +44,8 @@ export function declarations(text, file) {
   return out;
 }
 
-const productFiles = (dir) => walk(join(dir, "src")).filter((f) => CODE_FILE.test(f) && !TEST_FILE.test(f));
+const productFiles = (dir) =>
+  walk(join(dir, "src")).filter((f) => CODE_FILE.test(f) && !TEST_FILE.test(f));
 
 /** The subpath a contracts source file sits in: `./<first segment>` for `src/<seg>/…`, else `.`. */
 const subpathOf = (dir, file) => {
@@ -55,22 +64,34 @@ export function checkContractsBoundary(root, { subpaths, homes }) {
       const text = readFileSync(file, "utf8");
       for (const d of declarations(text, file)) {
         if (!Object.hasOwn(homes, d.name)) continue;
-        if (!isContracts) out.push(finding(R, "seam-type-outside-contracts", path, d.line, d.column));
-        else if (subpathOf(m.dir, file) !== homes[d.name]) out.push(finding(R, "seam-type-outside-home-subpath", path, d.line, d.column));
+        if (!isContracts)
+          out.push(finding(R, "seam-type-outside-contracts", path, d.line, d.column));
+        else if (subpathOf(m.dir, file) !== homes[d.name])
+          out.push(finding(R, "seam-type-outside-home-subpath", path, d.line, d.column));
       }
       if (!isContracts) continue;
       for (const imp of scanSource(text, file).imports) {
         const s = imp.specifier;
-        if (s != null && s.startsWith(".") ? isInside(m.dir, resolve(dirname(file), s)) : s != null && ALLOWED.test(s)) continue;
+        if (
+          s != null && s.startsWith(".")
+            ? isInside(m.dir, resolve(dirname(file), s))
+            : s != null && ALLOWED.test(s)
+        )
+          continue;
         out.push(finding(R, "contracts-io-import", path, imp.line, imp.column));
       }
     }
     if (!isContracts) continue;
     const manifest = join(m.dir, "package.json");
-    const exportsMap = existsSync(manifest) ? readJson(manifest).exports ?? {} : {};
+    const exportsMap = existsSync(manifest) ? (readJson(manifest).exports ?? {}) : {};
     // A string or a conditions-only map exports the root alone; otherwise its keys are the subpaths.
-    const keys = typeof exportsMap === "string" || !Object.keys(exportsMap).some((k) => k.startsWith(".")) ? ["."] : Object.keys(exportsMap);
-    for (const k of keys) if (k !== "./package.json" && !listed.has(k)) out.push(finding(R, "unlisted-contracts-subpath", rel(root, manifest)));
+    const keys =
+      typeof exportsMap === "string" || !Object.keys(exportsMap).some((k) => k.startsWith("."))
+        ? ["."]
+        : Object.keys(exportsMap);
+    for (const k of keys)
+      if (k !== "./package.json" && !listed.has(k))
+        out.push(finding(R, "unlisted-contracts-subpath", rel(root, manifest)));
   }
   return out;
 }
@@ -80,6 +101,8 @@ export const contractsBoundaryCheck = {
     const entry = join(root, "packages", "contracts", "dist", "index.js");
     if (!existsSync(entry)) throw new Error("contracts is not built");
     const { contractsSubpaths, seamTypeHomes } = await import(pathToFileURL(entry).href);
-    return { findings: checkContractsBoundary(root, { subpaths: contractsSubpaths, homes: seamTypeHomes }) };
+    return {
+      findings: checkContractsBoundary(root, { subpaths: contractsSubpaths, homes: seamTypeHomes }),
+    };
   },
 };

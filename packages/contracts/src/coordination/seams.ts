@@ -8,7 +8,11 @@ import type { OperationRef, Refusal, RunRef, SpawnRequest } from "../generated/t
 import type { RunHandle } from "../harness/seams.js";
 
 export interface Spawner {
-  spawn(request: SpawnRequest, operation: OperationRef, options?: CommonCallOptions): Promise<RunHandle | Refusal>;
+  spawn(
+    request: SpawnRequest,
+    operation: OperationRef,
+    options?: CommonCallOptions,
+  ): Promise<RunHandle | Refusal>;
   /** Re-attaches to a child after the parent resumes. */
   attach(child: RunRef, options?: CommonCallOptions): Promise<RunHandle | Refusal>;
 }

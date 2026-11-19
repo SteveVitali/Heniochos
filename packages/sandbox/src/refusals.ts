@@ -59,12 +59,25 @@ export const SANDBOX_REFUSALS = Object.freeze({
 export type SandboxRefusalCode = keyof typeof SANDBOX_REFUSALS;
 
 /** Whether a refusal may succeed on retry: only a code the table marks transient. */
-export const refusalClass = (r: Pick<Refusal, "code">): "transient" | "permanent" => (Object.hasOwn(SANDBOX_REFUSALS, r.code) ? SANDBOX_REFUSALS[r.code as SandboxRefusalCode] : "permanent");
+export const refusalClass = (r: Pick<Refusal, "code">): "transient" | "permanent" =>
+  Object.hasOwn(SANDBOX_REFUSALS, r.code)
+    ? SANDBOX_REFUSALS[r.code as SandboxRefusalCode]
+    : "permanent";
 
 /** The refusal code vocabulary as a schema reference, for a `Reason` built from a sandbox code. */
-export const SANDBOX_REASONS = Object.freeze({ id: "heniochos/sandbox/refusal-codes@1", digest: unwrap(digest(Object.keys(SANDBOX_REFUSALS)), "sandbox") });
+export const SANDBOX_REASONS = Object.freeze({
+  id: "heniochos/sandbox/refusal-codes@1",
+  digest: unwrap(digest(Object.keys(SANDBOX_REFUSALS)), "sandbox"),
+});
 
-export const refuse = (code: SandboxRefusalCode, reason: string, path: readonly (string | number)[] = []): Refusal => refusal(code, reason, path);
+export const refuse = (
+  code: SandboxRefusalCode,
+  reason: string,
+  path: readonly (string | number)[] = [],
+): Refusal => refusal(code, reason, path);
 
 /** Freezes a record and everything in it, so an admitted or stated fact cannot change after it is recorded. */
-export const deepFreeze = <T>(v: T): T => (typeof v === "object" && v !== null ? (Object.values(v).forEach(deepFreeze), Object.freeze(v)) : v);
+export const deepFreeze = <T>(v: T): T =>
+  typeof v === "object" && v !== null
+    ? (Object.values(v).forEach(deepFreeze), Object.freeze(v))
+    : v;

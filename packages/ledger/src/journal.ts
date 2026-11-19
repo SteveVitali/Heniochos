@@ -11,7 +11,10 @@ import type { ScopeGroup, ScopeJournal } from "@heniochos/contracts/run";
 import type { LedgerWriter, RunLedger, StreamGroup, WriterContext } from "./ledger.js";
 import { emptyHead } from "./store.js";
 
-const target = (to: ScopeGroup["to"]): StreamGroup["to"] => ("stream" in to && "expected" in to ? { stream: to.stream, expected: to.expected } : (to as LedgerWriter));
+const target = (to: ScopeGroup["to"]): StreamGroup["to"] =>
+  "stream" in to && "expected" in to
+    ? { stream: to.stream, expected: to.expected }
+    : (to as LedgerWriter);
 
 /** `ledger`'s `ScopeJournal` for one writer context: the producers its drafts are attributed to and the run's conversation. */
 export function scopeJournal(ledger: RunLedger, context: WriterContext): ScopeJournal {
@@ -35,8 +38,11 @@ export function scopeJournal(ledger: RunLedger, context: WriterContext): ScopeJo
         options?.signal?.throwIfAborted();
         last = e;
       }
-      return last ? ({ kind: "committed", seq: last.seq, hash: last.hash } as Head) : emptyHead(stream);
+      return last
+        ? ({ kind: "committed", seq: last.seq, hash: last.hash } as Head)
+        : emptyHead(stream);
     },
-    read: (stream, options) => ledger.reader.stream(stream, options?.after === undefined ? {} : { after: options.after }),
+    read: (stream, options) =>
+      ledger.reader.stream(stream, options?.after === undefined ? {} : { after: options.after }),
   };
 }

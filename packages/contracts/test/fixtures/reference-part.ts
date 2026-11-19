@@ -55,7 +55,9 @@ export type GetOutcome =
   | { readonly kind: "missing" }
   | { readonly kind: "cancelled"; readonly reason: unknown };
 
-export type KvEvent = { readonly kind: "entry"; readonly key: string } | { readonly kind: "end"; readonly count: number };
+export type KvEvent =
+  | { readonly kind: "entry"; readonly key: string }
+  | { readonly kind: "end"; readonly count: number };
 
 export interface Kv {
   get(key: string, options?: CallOptions): Promise<GetOutcome>;
@@ -73,7 +75,8 @@ export interface Kv {
 }
 
 /** The part's fold: synchronous, total and pure. */
-export const countEntries = (count: number, event: KvEvent): number => (event.kind === "entry" ? count + 1 : count);
+export const countEntries = (count: number, event: KvEvent): number =>
+  event.kind === "entry" ? count + 1 : count;
 
 export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = "0.29"): Kv {
   requireContractsMajor(PART, builtAgainstContracts);
@@ -87,23 +90,43 @@ export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = 
   });
 
   const get = async (key: string, options: CallOptions = {}): Promise<GetOutcome> => {
-    if (typeof key !== "string") throw new ContractViolation("ref-kv/key_not_string", "get-takes-a-string-key", "get takes a string key");
+    if (typeof key !== "string")
+      throw new ContractViolation(
+        "ref-kv/key_not_string",
+        "get-takes-a-string-key",
+        "get takes a string key",
+      );
     const signal = callSignal(options);
-    const read = deps.store.read(`${c.prefix ?? ""}${key}`, signal).then((value): GetOutcome => (value === undefined ? { kind: "missing" } : { kind: "found", value, at: clock.now(), id: ids.next() }));
+    const read = deps.store
+      .read(`${c.prefix ?? ""}${key}`, signal)
+      .then((value): GetOutcome =>
+        value === undefined
+          ? { kind: "missing" }
+          : { kind: "found", value, at: clock.now(), id: ids.next() },
+      );
     return settleOnAbort(read, signal, (reason): GetOutcome => ({ kind: "cancelled", reason }));
   };
 
   return {
     get,
     async put(key, value, options = {}) {
-      if (size >= c.capacity) report(deps.diagnostics, { code: "ref-kv/capacity_reached", part: PART, level: "warn", message: "the store is at capacity" });
+      if (size >= c.capacity)
+        report(deps.diagnostics, {
+          code: "ref-kv/capacity_reached",
+          part: PART,
+          level: "warn",
+          message: "the store is at capacity",
+        });
       const signal = callSignal(options);
       try {
         await abortable(deps.store.write(key, value, signal), signal);
         size += 1;
       } catch (e) {
         if (signal?.aborted && e === signal.reason) throw e;
-        throw new HeniochosError("ref-kv/store_unavailable", "the store write failed", { retryable: true, cause: e });
+        throw new HeniochosError("ref-kv/store_unavailable", "the store write failed", {
+          retryable: true,
+          cause: e,
+        });
       }
     },
     async *entries(keys) {
@@ -135,7 +158,9 @@ export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = 
 }
 
 /** A store over a Map, with an optional failure on write. */
-export function memoryStore(failWrite?: (key: string, value: string) => Error): KvStore & { readonly data: Map<string, string> } {
+export function memoryStore(
+  failWrite?: (key: string, value: string) => Error,
+): KvStore & { readonly data: Map<string, string> } {
   const data = new Map<string, string>();
   return {
     data,

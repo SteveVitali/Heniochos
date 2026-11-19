@@ -17,12 +17,30 @@ export const DEFAULT_LEASE_MS = 30_000;
 
 /** The committed schema of each kind T25 and T41 state, named by its canonical digest; a test holds each equal to the committed file. */
 export const LEASE_SCHEMAS = {
-  "ledger.run.resumed": { id: "heniochos/ledger/run-resumed@1", digest: "sha256:70509359d8ba100ed62ac5a6ae5a9a33fe0e7b538c4992e3e9203bb4e13e8a44" },
-  "ledger.run.unparked": { id: "heniochos/ledger/run-unparked@1", digest: "sha256:812851514e0962222255df51281148ebf1a02421e08a9eb3ae8e35cd9d9fa692" },
-  "ledger.run.parked": { id: "heniochos/ledger/run-parked@1", digest: "sha256:6ba1b0ffcf97724d647a6babb33feb00b04d87d6f58b1d02408bca766bca5dc5" },
-  "ledger.maintenance.fence_taken": { id: "heniochos/ledger/maintenance-fence-taken@1", digest: "sha256:65dfe719d18faf12045151b2e562ae6a5ae97525f40bfa48eaab7d07171f4dcc" },
-  "ledger.maintenance.fence_released": { id: "heniochos/ledger/maintenance-fence-released@1", digest: "sha256:7b2263b6fc7f8c79963f1ce53e48596429705fa397f129c30c742b68b11dde65" },
-  "ledger.migration.step_applied": { id: "heniochos/ledger/migration-step-applied@1", digest: "sha256:5b3f1edcb1d6828280e3b324c2005df9e3be8d8c232e7094a6abda6fc8f93b1f" },
+  "ledger.run.resumed": {
+    id: "heniochos/ledger/run-resumed@1",
+    digest: "sha256:70509359d8ba100ed62ac5a6ae5a9a33fe0e7b538c4992e3e9203bb4e13e8a44",
+  },
+  "ledger.run.unparked": {
+    id: "heniochos/ledger/run-unparked@1",
+    digest: "sha256:812851514e0962222255df51281148ebf1a02421e08a9eb3ae8e35cd9d9fa692",
+  },
+  "ledger.run.parked": {
+    id: "heniochos/ledger/run-parked@1",
+    digest: "sha256:6ba1b0ffcf97724d647a6babb33feb00b04d87d6f58b1d02408bca766bca5dc5",
+  },
+  "ledger.maintenance.fence_taken": {
+    id: "heniochos/ledger/maintenance-fence-taken@1",
+    digest: "sha256:65dfe719d18faf12045151b2e562ae6a5ae97525f40bfa48eaab7d07171f4dcc",
+  },
+  "ledger.maintenance.fence_released": {
+    id: "heniochos/ledger/maintenance-fence-released@1",
+    digest: "sha256:7b2263b6fc7f8c79963f1ce53e48596429705fa397f129c30c742b68b11dde65",
+  },
+  "ledger.migration.step_applied": {
+    id: "heniochos/ledger/migration-step-applied@1",
+    digest: "sha256:5b3f1edcb1d6828280e3b324c2005df9e3be8d8c232e7094a6abda6fc8f93b1f",
+  },
 } as const satisfies Record<string, SchemaRef>;
 
 /** A repeating timer: `every(ms, tick)` calls `tick` every `ms` until the function it returns is called; a tick may return the work it started. */
@@ -39,7 +57,10 @@ export const systemTimers: LeaseTimers = {
 };
 
 /** What a host can observe of a holder's process: gone, running (with its start time where readable), or nothing. */
-export type ProcessProbe = { readonly kind: "gone" } | { readonly kind: "running"; readonly processStart?: Instant } | { readonly kind: "unknown" };
+export type ProcessProbe =
+  | { readonly kind: "gone" }
+  | { readonly kind: "running"; readonly processStart?: Instant }
+  | { readonly kind: "unknown" };
 /** The host lease holders run on: the holding process, and a probe of another holder's process on this host. */
 export interface LeaseHost {
   readonly process: Omit<LeaseHolder, "instance">;
@@ -59,7 +80,12 @@ export const opaqueHost: LeaseHost = {
 export function holderDead(host: LeaseHost, holder: LeaseHolder): boolean {
   if (host.process.host === "unknown" || holder.host !== host.process.host) return false;
   const seen = host.probe(holder);
-  return seen.kind === "gone" || (seen.kind === "running" && seen.processStart !== undefined && seen.processStart !== holder.processStart);
+  return (
+    seen.kind === "gone" ||
+    (seen.kind === "running" &&
+      seen.processStart !== undefined &&
+      seen.processStart !== holder.processStart)
+  );
 }
 
 /** A lease this process holds, as its writer sees it. */
@@ -75,13 +101,24 @@ export interface HeldLease extends RunLease {
 const iso = (ms: number) => new Date(ms).toISOString() as Instant;
 
 /** Holds the lease `holder` has on `stream` at `fence` until `expiresAt` (store-clock milliseconds), renewing it on `timers`. */
-export function holdLease(o: { readonly store: StoreAdapter; readonly stream: StreamRef; readonly fence: WriterFence; readonly holder: LeaseHolder; readonly leaseMs: number; readonly expiresAt: number; readonly timers: LeaseTimers }): HeldLease {
+export function holdLease(o: {
+  readonly store: StoreAdapter;
+  readonly stream: StreamRef;
+  readonly fence: WriterFence;
+  readonly holder: LeaseHolder;
+  readonly leaseMs: number;
+  readonly expiresAt: number;
+  readonly timers: LeaseTimers;
+}): HeldLease {
   let expiresAt = o.expiresAt;
   let lost: HeldLease["lost"];
   let renewing: Promise<LeaseStatus> | undefined;
   const observers = new Set<(why: "superseded" | "unavailable") => void>();
   // A released lease reads as superseded: the next holder may take the run over at once.
-  const gone = (): LeaseStatus => ({ kind: "lost", why: lost === "unavailable" ? "unavailable" : "superseded" });
+  const gone = (): LeaseStatus => ({
+    kind: "lost",
+    why: lost === "unavailable" ? "unavailable" : "superseded",
+  });
   const lose = (why: "superseded" | "unavailable") => {
     if (lost) return;
     lost = why;
@@ -95,12 +132,15 @@ export function holdLease(o: { readonly store: StoreAdapter; readonly stream: St
     }
   };
   async function renewal(): Promise<LeaseStatus> {
-    const r = await o.store.keep(o.stream, { fence: o.fence.fence, instance: o.holder.instance, leaseMs: o.leaseMs }).catch(() => ({ kind: "refused" as const, code: "store_error" }));
+    const r = await o.store
+      .keep(o.stream, { fence: o.fence.fence, instance: o.holder.instance, leaseMs: o.leaseMs })
+      .catch(() => ({ kind: "refused" as const, code: "store_error" }));
     if (lost) return gone();
-    if (r.kind === "kept") return (expiresAt = r.lease.expiresAt), { kind: "held", expiresAt: iso(expiresAt) };
-    if (r.kind === "superseded") return lose("superseded"), gone();
+    if (r.kind === "kept")
+      return ((expiresAt = r.lease.expiresAt), { kind: "held", expiresAt: iso(expiresAt) });
+    if (r.kind === "superseded") return (lose("superseded"), gone());
     // A failed renewal keeps the lease until it expires on the store's clock; after that the holder stops.
-    if (o.store.now() >= expiresAt) return lose("unavailable"), gone();
+    if (o.store.now() >= expiresAt) return (lose("unavailable"), gone());
     return { kind: "expiring", expiresAt: iso(expiresAt) };
   }
   const lease: HeldLease = {
@@ -123,7 +163,9 @@ export function holdLease(o: { readonly store: StoreAdapter; readonly stream: St
       if (lost) return;
       lost = "released";
       cancel();
-      await o.store.keep(o.stream, { fence: o.fence.fence, instance: o.holder.instance, release: true }).catch(() => undefined);
+      await o.store
+        .keep(o.stream, { fence: o.fence.fence, instance: o.holder.instance, release: true })
+        .catch(() => undefined);
     },
     onLost(observer) {
       observers.add(observer);
@@ -134,7 +176,9 @@ export function holdLease(o: { readonly store: StoreAdapter; readonly stream: St
       const left = () => expiresAt - o.store.now();
       if (left() >= minRemainingMs) return { kind: "held", expiresAt: iso(expiresAt) };
       const r = await lease.renew();
-      return r.kind === "held" && left() < minRemainingMs ? { kind: "expiring", expiresAt: r.expiresAt } : r;
+      return r.kind === "held" && left() < minRemainingMs
+        ? { kind: "expiring", expiresAt: r.expiresAt }
+        : r;
     },
     lose,
     stop: () => cancel(),

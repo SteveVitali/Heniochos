@@ -13,8 +13,15 @@ import { KIT, runKit } from "./standalone.mjs";
 
 /** The kit cases each requirement's admission needs, by S3 scenario id. */
 export const PARSER_ADMISSION = Object.freeze({
-  "REQ-PLAT-229": ["parser-admission.differential", "parser-admission.adversarial", "parser-admission.forbid-through-opacity"],
-  "REQ-PLAT-228": ["decomposes-word-only-commands", "interpreters-and-wrappers-need-a-naming-grant"],
+  "REQ-PLAT-229": [
+    "parser-admission.differential",
+    "parser-admission.adversarial",
+    "parser-admission.forbid-through-opacity",
+  ],
+  "REQ-PLAT-228": [
+    "decomposes-word-only-commands",
+    "interpreters-and-wrappers-need-a-naming-grant",
+  ],
 });
 const PACKAGE = "packages/authority";
 
@@ -23,17 +30,28 @@ export const parserAdmissionCheck = {
     const file = `${PACKAGE}/${KIT}`;
     if (!existsSync(join(root, file))) return { notRun: "parser-not-landed" };
     const dist = join(root, PACKAGE, "dist/index.js");
-    if (!existsSync(dist)) return { findings: [finding("REQ-PLAT-229", "parser-not-built", `${PACKAGE}/dist/index.js`)] };
+    if (!existsSync(dist))
+      return {
+        findings: [finding("REQ-PLAT-229", "parser-not-built", `${PACKAGE}/dist/index.js`)],
+      };
     const { EXEC_PARSER_VERSION: parser } = await import(pathToFileURL(dist).href);
     const result = runKit({ root, part: "authority", file, workspace });
-    if (result.status !== "ran") return { findings: [finding("REQ-PLAT-229", result.reason, file)] };
+    if (result.status !== "ran")
+      return { findings: [finding("REQ-PLAT-229", result.reason, file)] };
     const s3 = result.report.stages.S3.details;
     const cases = {};
     const findings = [];
     for (const [rule, ids] of Object.entries(PARSER_ADMISSION)) {
       for (const id of ids) {
         cases[id] = s3.find((d) => d.name === id)?.outcome ?? "missing";
-        if (cases[id] !== "passed") findings.push(finding(rule, cases[id] === "missing" ? "parser-case-missing" : "parser-case-failed", file));
+        if (cases[id] !== "passed")
+          findings.push(
+            finding(
+              rule,
+              cases[id] === "missing" ? "parser-case-missing" : "parser-case-failed",
+              file,
+            ),
+          );
       }
     }
     return { findings, details: { parser: typeof parser === "string" ? parser : null, cases } };

@@ -16,7 +16,12 @@ export const EXEC_PARSER_VERSION = "heniochos/exec-parser@1";
 export const EXEC_JOINERS = ["&&", "||", ";", "|"] as const;
 export type ExecJoiner = (typeof EXEC_JOINERS)[number];
 /** Inputs past these are opaque (`limit`). A word fits an argv pattern token (4 096 characters). */
-export const EXEC_LIMITS = Object.freeze({ maxLength: 16_384, maxWords: 1_024, maxCommands: 64, maxWordLength: 4_096 });
+export const EXEC_LIMITS = Object.freeze({
+  maxLength: 16_384,
+  maxWords: 1_024,
+  maxCommands: 64,
+  maxWordLength: 4_096,
+});
 export const OPAQUE_CAUSES = ["unsupported", "error", "limit"] as const;
 /** An opaque argv keeps at most this many words as its source, enough for literal extraction to reach its own limit. */
 const SOURCE_WORDS = 65_537;
@@ -24,11 +29,43 @@ export type OpaqueCause = (typeof OPAQUE_CAUSES)[number];
 
 /** A decomposition: word-only commands and their joiners, or `opaque` with its cause and source. */
 export type ExecDecomposition =
-  | { readonly kind: "commands"; readonly parser: typeof EXEC_PARSER_VERSION; readonly commands: readonly (readonly string[])[]; readonly joiners: readonly ExecJoiner[] }
-  | { readonly kind: "opaque"; readonly parser: typeof EXEC_PARSER_VERSION; readonly cause: OpaqueCause; readonly detail: string; readonly at: number; readonly source: string | readonly string[] };
+  | {
+      readonly kind: "commands";
+      readonly parser: typeof EXEC_PARSER_VERSION;
+      readonly commands: readonly (readonly string[])[];
+      readonly joiners: readonly ExecJoiner[];
+    }
+  | {
+      readonly kind: "opaque";
+      readonly parser: typeof EXEC_PARSER_VERSION;
+      readonly cause: OpaqueCause;
+      readonly detail: string;
+      readonly at: number;
+      readonly source: string | readonly string[];
+    };
 
 /** Words that are reserved in command position (POSIX and bash). */
-const RESERVED = new Set(["if", "then", "else", "elif", "fi", "case", "esac", "for", "select", "while", "until", "do", "done", "in", "function", "time", "coproc", "[[", "]]"]);
+const RESERVED = new Set([
+  "if",
+  "then",
+  "else",
+  "elif",
+  "fi",
+  "case",
+  "esac",
+  "for",
+  "select",
+  "while",
+  "until",
+  "do",
+  "done",
+  "in",
+  "function",
+  "time",
+  "coproc",
+  "[[",
+  "]]",
+]);
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/u;
 /** Characters that are opaque wherever they appear: C0 and C1 controls but tab, format characters, and space separators other than U+0020. */
 const FORBIDDEN = /[\u0000-\u0008\u000A-\u001F\u007F-\u009F\p{Cf}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u;
@@ -44,11 +81,29 @@ const unsupported = (detail: string, at: number) => new Opaque("unsupported", de
 
 /** Decomposes a command string as `sh -c` and `bash -c` would read it, or classes it `opaque`. Never throws. */
 export function decomposeCommand(script: string): ExecDecomposition {
-  const opaque = (o: Opaque): ExecDecomposition => ({ kind: "opaque", parser: EXEC_PARSER_VERSION, cause: o.cause, detail: o.detail, at: o.at, source: typeof script === "string" ? script : "" });
+  const opaque = (o: Opaque): ExecDecomposition => ({
+    kind: "opaque",
+    parser: EXEC_PARSER_VERSION,
+    cause: o.cause,
+    detail: o.detail,
+    at: o.at,
+    source: typeof script === "string" ? script : "",
+  });
   if (typeof script !== "string") return opaque(new Opaque("error", "not-a-string", 0));
-  if (script.length > EXEC_LIMITS.maxLength) return opaque(new Opaque("limit", "length", EXEC_LIMITS.maxLength));
+  if (script.length > EXEC_LIMITS.maxLength)
+    return opaque(new Opaque("limit", "length", EXEC_LIMITS.maxLength));
   const bad = FORBIDDEN.exec(script);
-  if (bad) return opaque(unsupported(bad[0] === "\n" ? "newline" : /\p{Cc}/u.test(bad[0]) ? "control-character" : "format-character", bad.index));
+  if (bad)
+    return opaque(
+      unsupported(
+        bad[0] === "\n"
+          ? "newline"
+          : /\p{Cc}/u.test(bad[0])
+            ? "control-character"
+            : "format-character",
+        bad.index,
+      ),
+    );
   try {
     const { commands, joiners } = parse(script);
     return { kind: "commands", parser: EXEC_PARSER_VERSION, commands, joiners };
@@ -60,8 +115,19 @@ export function decomposeCommand(script: string): ExecDecomposition {
 
 /** An argv call (no shell) is one command, word for word; only an empty or oversized argv is opaque. */
 export function decomposeArgv(argv: readonly string[]): ExecDecomposition {
-  const source = Array.isArray(argv) ? Array.from({ length: Math.min(argv.length, SOURCE_WORDS) }, (_, i) => (typeof argv[i] === "string" ? (argv[i] as string) : "")) : [];
-  const opaque = (cause: OpaqueCause, detail: string): ExecDecomposition => ({ kind: "opaque", parser: EXEC_PARSER_VERSION, cause, detail, at: 0, source });
+  const source = Array.isArray(argv)
+    ? Array.from({ length: Math.min(argv.length, SOURCE_WORDS) }, (_, i) =>
+        typeof argv[i] === "string" ? (argv[i] as string) : "",
+      )
+    : [];
+  const opaque = (cause: OpaqueCause, detail: string): ExecDecomposition => ({
+    kind: "opaque",
+    parser: EXEC_PARSER_VERSION,
+    cause,
+    detail,
+    at: 0,
+    source,
+  });
   if (!Array.isArray(argv) || argv.length === 0) return opaque("error", "empty-input");
   if (argv.length > EXEC_LIMITS.maxWords) return opaque("limit", "words");
   for (const w of argv) {
@@ -97,8 +163,14 @@ function parse(s: string): { commands: string[][]; joiners: ExecJoiner[] } {
   };
   const endCommand = (at: number, joiner?: ExecJoiner) => {
     endWord(at);
-    if (words.length === 0 && joiner === undefined && joiners.at(-1) === ";") throw unsupported("trailing-separator", at);
-    if (words.length === 0) throw new Opaque("error", commands.length === 0 && joiner === undefined ? "empty-input" : "empty-command", at);
+    if (words.length === 0 && joiner === undefined && joiners.at(-1) === ";")
+      throw unsupported("trailing-separator", at);
+    if (words.length === 0)
+      throw new Opaque(
+        "error",
+        commands.length === 0 && joiner === undefined ? "empty-input" : "empty-command",
+        at,
+      );
     commands.push(words);
     if (commands.length > EXEC_LIMITS.maxCommands) throw new Opaque("limit", "commands", at);
     if (joiner) joiners.push(joiner);
@@ -125,14 +197,16 @@ function parse(s: string): { commands: string[][]; joiners: ExecJoiner[] } {
       i += 1;
     } else if (c === "&") throw unsupported("background", i);
     else if (c === "(" || c === ")") throw unsupported("subshell", i);
-    else if (c === "<" || c === ">") throw unsupported(pair === "<<" ? "heredoc" : "redirection", i);
+    else if (c === "<" || c === ">")
+      throw unsupported(pair === "<<" ? "heredoc" : "redirection", i);
     else if (c === "`") throw unsupported("substitution", i);
     else if (c === "$") throw unsupported(s[i + 1] === "(" ? "substitution" : "expansion", i);
     else if (c === "*" || c === "?" || c === "[") throw unsupported("glob", i);
     else if (c === "{" || c === "}") throw unsupported("brace", i);
     else if (c === "!") throw unsupported("negation", i);
     else if (c === "#" && word === null) throw unsupported("comment", i);
-    else if (c === "~" && (word === null || last === "=" || last === ":")) throw unsupported("tilde", i);
+    else if (c === "~" && (word === null || last === "=" || last === ":"))
+      throw unsupported("tilde", i);
     else if (c === "\\") {
       const next = s.codePointAt(i + 1);
       if (next === undefined) throw new Opaque("error", "trailing-escape", i);

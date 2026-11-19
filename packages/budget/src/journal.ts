@@ -10,16 +10,49 @@
  *   the `LedgerReader` whose scope the stream must be in. It never imports the `ledger` part.
  * Each entry is one commit group of one record, so a cursor and its balance transfer commit together.
  */
-import { type CallOptions, type EventEnvelope, HeniochosError, callSignal, type RecordRef, type Refusal, type StreamRef, canonicalize, digest, refusal, RefusedError, requireSeams, unwrap, validateConfig } from "@heniochos/contracts";
-import type { BudgetAccountOpenedBody, BudgetAccountReconciledBody, BudgetReservationHeldBody, EventDraft, EventSink, JournalLimits, LedgerReader, StoreProfile } from "@heniochos/contracts/run";
+import {
+  type CallOptions,
+  type EventEnvelope,
+  HeniochosError,
+  callSignal,
+  type RecordRef,
+  type Refusal,
+  type StreamRef,
+  canonicalize,
+  digest,
+  refusal,
+  RefusedError,
+  requireSeams,
+  unwrap,
+  validateConfig,
+} from "@heniochos/contracts";
+import type {
+  BudgetAccountOpenedBody,
+  BudgetAccountReconciledBody,
+  BudgetReservationHeldBody,
+  EventDraft,
+  EventSink,
+  JournalLimits,
+  LedgerReader,
+  StoreProfile,
+} from "@heniochos/contracts/run";
 
 const PART = "budget";
 
 /** The committed body schemas of the journal's three kinds, by id and the digest of the committed file; a test holds each equal to its file in `packages/contracts/schemas/`. */
 export const BUDGET_EVENT_SCHEMAS = Object.freeze({
-  "budget.account.opened": { id: "heniochos/budget-account-opened@1", digest: "sha256:17854ddc9214798f95cd587a238979797e2a690ed4fafac9d201c6c901aa87bd" },
-  "budget.account.reconciled": { id: "heniochos/budget-account-reconciled@1", digest: "sha256:32aa4049ba97e365b4171d76e6e3107ebef773c2b983c9bf53782b9f36bc423e" },
-  "budget.reservation.held": { id: "heniochos/budget-reservation-held@1", digest: "sha256:e4046837c97c82a45232d132045c89b18a899cc368ee14baa9c60465e50ae0eb" },
+  "budget.account.opened": {
+    id: "heniochos/budget-account-opened@1",
+    digest: "sha256:17854ddc9214798f95cd587a238979797e2a690ed4fafac9d201c6c901aa87bd",
+  },
+  "budget.account.reconciled": {
+    id: "heniochos/budget-account-reconciled@1",
+    digest: "sha256:32aa4049ba97e365b4171d76e6e3107ebef773c2b983c9bf53782b9f36bc423e",
+  },
+  "budget.reservation.held": {
+    id: "heniochos/budget-reservation-held@1",
+    digest: "sha256:e4046837c97c82a45232d132045c89b18a899cc368ee14baa9c60465e50ae0eb",
+  },
 } as const);
 export type JournalKind = keyof typeof BUDGET_EVENT_SCHEMAS;
 
@@ -80,8 +113,11 @@ function revisions(entries: readonly CommittedEntry[]): Map<string, number> {
 /** The compare-and-set rule both journals share: an opening needs an unopened account, every other step the revision it names, moving it by one. */
 function conflict(current: Map<string, number>, e: JournalEntry): JournalOutcome | undefined {
   const at = current.get(accountOf(e));
-  if (e.kind === "budget.account.opened") return at === undefined ? undefined : { kind: "conflict", revision: at };
-  return at !== undefined && e.body.before === at && e.body.revision === at + 1 ? undefined : { kind: "conflict", revision: at };
+  if (e.kind === "budget.account.opened")
+    return at === undefined ? undefined : { kind: "conflict", revision: at };
+  return at !== undefined && e.body.before === at && e.body.revision === at + 1
+    ? undefined
+    : { kind: "conflict", revision: at };
 }
 
 /** One transaction at a time per journal, so the revision check and the commit are one step in this process. */
@@ -94,17 +130,44 @@ function serial(): <T>(f: () => Promise<T>) => Promise<T> {
   };
 }
 
-const isAccountingStream = (s: StreamRef): boolean => s?.kind === "control" && s.ref?.domain === "accounting";
+const isAccountingStream = (s: StreamRef): boolean =>
+  s?.kind === "control" && s.ref?.domain === "accounting";
 
 /** The volatile journal: fixture-only, in this process's memory. It never claims a durable commit. */
-export function createMemoryJournal(config: { readonly stream: StreamRef; readonly limits?: JournalLimits }): AccountingJournal {
-  const c = validateConfig<{ readonly stream: StreamRef; readonly limits?: JournalLimits }>(PART, { type: "object", required: ["stream"], additionalProperties: false, properties: { stream: { type: "object" }, limits: { type: "object" } } }, config);
-  if (!isAccountingStream(c.stream)) throw new RefusedError(PART, refusal("journal_stream_invalid", "a journal writes an accounting control stream", ["config", "stream"]));
+export function createMemoryJournal(config: {
+  readonly stream: StreamRef;
+  readonly limits?: JournalLimits;
+}): AccountingJournal {
+  const c = validateConfig<{ readonly stream: StreamRef; readonly limits?: JournalLimits }>(
+    PART,
+    {
+      type: "object",
+      required: ["stream"],
+      additionalProperties: false,
+      properties: { stream: { type: "object" }, limits: { type: "object" } },
+    },
+    config,
+  );
+  if (!isAccountingStream(c.stream))
+    throw new RefusedError(
+      PART,
+      refusal("journal_stream_invalid", "a journal writes an accounting control stream", [
+        "config",
+        "stream",
+      ]),
+    );
   const committed: CommittedEntry[] = [];
   const queue = serial();
   return {
     stream: c.stream,
-    capabilities: () => ({ durable: false, fencedCAS: true, atomicCursorAndBalance: true, atomicTransfer: false, postTerminalEvidence: false, limits: c.limits ?? "unknown" }),
+    capabilities: () => ({
+      durable: false,
+      fencedCAS: true,
+      atomicCursorAndBalance: true,
+      atomicTransfer: false,
+      postTerminalEvidence: false,
+      limits: c.limits ?? "unknown",
+    }),
     entries: () => committed.slice(),
     transact: (entry, options) =>
       queue(async () => {
@@ -112,7 +175,11 @@ export function createMemoryJournal(config: { readonly stream: StreamRef; readon
         const refused = conflict(revisions(committed), entry);
         if (refused) return refused;
         const previous = committed.at(-1)?.record.hash ?? null;
-        const record: RecordRef = { stream: c.stream, seq: (committed.length + 1) as RecordRef["seq"], hash: unwrap(digest({ previous, entry }), PART) };
+        const record: RecordRef = {
+          stream: c.stream,
+          seq: (committed.length + 1) as RecordRef["seq"],
+          hash: unwrap(digest({ previous, entry }), PART),
+        };
         committed.push({ entry, record });
         return { kind: "committed", record };
       }),
@@ -137,38 +204,104 @@ export interface LedgerJournalDeps {
  * lands anywhere but the next position means another writer reached the stream: the entry is kept and
  * every later transaction fails `journal_diverged`, so the meter stops rather than act on a stale view.
  */
-export function createLedgerJournal(config: { readonly stream: StreamRef }, deps: LedgerJournalDeps): AccountingJournal {
-  const c = validateConfig<{ readonly stream: StreamRef }>(PART, { type: "object", required: ["stream"], additionalProperties: false, properties: { stream: { type: "object" } } }, config);
+export function createLedgerJournal(
+  config: { readonly stream: StreamRef },
+  deps: LedgerJournalDeps,
+): AccountingJournal {
+  const c = validateConfig<{ readonly stream: StreamRef }>(
+    PART,
+    {
+      type: "object",
+      required: ["stream"],
+      additionalProperties: false,
+      properties: { stream: { type: "object" } },
+    },
+    config,
+  );
   requireSeams(PART, deps, ["sink", "store", "reader"]);
   if (!isAccountingStream(c.stream) || key(c.stream.ref.scope) !== key(deps.reader.scope)) {
-    throw new RefusedError(PART, refusal("journal_stream_invalid", "the journal writes an accounting control stream of the run store's own scope", ["config", "stream"]));
+    throw new RefusedError(
+      PART,
+      refusal(
+        "journal_stream_invalid",
+        "the journal writes an accounting control stream of the run store's own scope",
+        ["config", "stream"],
+      ),
+    );
   }
   const store = deps.store.describe().capabilities;
-  if (!store.conditionalControlAppend || !store.atomicFencedAppend) throw new RefusedError(PART, refusal("journal_cas_unavailable", "a durable journal needs the store's conditional control append", ["deps", "store"]));
+  if (!store.conditionalControlAppend || !store.atomicFencedAppend)
+    throw new RefusedError(
+      PART,
+      refusal(
+        "journal_cas_unavailable",
+        "a durable journal needs the store's conditional control append",
+        ["deps", "store"],
+      ),
+    );
   const committed: CommittedEntry[] = [];
   for (const [i, e] of (deps.history ?? []).entries()) {
-    if (key(e.stream) !== key(c.stream) || e.seq !== i + 1 || !KINDS.includes(e.kind as JournalKind)) {
-      throw new RefusedError(PART, refusal("journal_history_invalid", "the history is this stream's own budget records, from its first, in order", ["deps", "history", i]));
+    if (
+      key(e.stream) !== key(c.stream) ||
+      e.seq !== i + 1 ||
+      !KINDS.includes(e.kind as JournalKind)
+    ) {
+      throw new RefusedError(
+        PART,
+        refusal(
+          "journal_history_invalid",
+          "the history is this stream's own budget records, from its first, in order",
+          ["deps", "history", i],
+        ),
+      );
     }
-    committed.push({ entry: { kind: e.kind, body: e.payload } as JournalEntry, record: { stream: e.stream, seq: e.seq, hash: e.hash } });
+    committed.push({
+      entry: { kind: e.kind, body: e.payload } as JournalEntry,
+      record: { stream: e.stream, seq: e.seq, hash: e.hash },
+    });
   }
   let diverged = false;
   const queue = serial();
   return {
     stream: c.stream,
-    capabilities: () => ({ durable: store.durableCommit, fencedCAS: true, atomicCursorAndBalance: true, atomicTransfer: false, postTerminalEvidence: false, limits: store.limits }),
+    capabilities: () => ({
+      durable: store.durableCommit,
+      fencedCAS: true,
+      atomicCursorAndBalance: true,
+      atomicTransfer: false,
+      postTerminalEvidence: false,
+      limits: store.limits,
+    }),
     entries: () => committed.slice(),
     transact: (entry, options) =>
       queue(async (): Promise<JournalOutcome> => {
-        if (diverged) return { kind: "failed", refusal: refusal("journal_diverged", "another writer reached the journal's stream; take the journal over from its history") };
+        if (diverged)
+          return {
+            kind: "failed",
+            refusal: refusal(
+              "journal_diverged",
+              "another writer reached the journal's stream; take the journal over from its history",
+            ),
+          };
         const refused = conflict(revisions(committed), entry);
         if (refused) return refused;
-        const draft = { kind: entry.kind, schema: BUDGET_EVENT_SCHEMAS[entry.kind], payload: entry.body } as unknown as EventDraft;
+        const draft = {
+          kind: entry.kind,
+          schema: BUDGET_EVENT_SCHEMAS[entry.kind],
+          payload: entry.body,
+        } as unknown as EventDraft;
         let receipt;
         try {
           receipt = await deps.sink.append([draft], options);
         } catch (e) {
-          if (e instanceof HeniochosError) return { kind: "failed", refusal: refusal("journal_append_failed", `the accounting append wrote nothing (${e.code})`) };
+          if (e instanceof HeniochosError)
+            return {
+              kind: "failed",
+              refusal: refusal(
+                "journal_append_failed",
+                `the accounting append wrote nothing (${e.code})`,
+              ),
+            };
           throw e;
         }
         const record: RecordRef = { stream: c.stream, seq: receipt.last, hash: receipt.head.hash };

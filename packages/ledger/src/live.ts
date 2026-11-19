@@ -11,20 +11,41 @@
  *   kept nowhere, so a resumed view never sees one again.
  * Cross-process delivery (a wake-up followed by a cursor read on Postgres) is C1.
  */
-import { type EventEnvelope, type EventSeq, type JsonValue, type Refusal, type Result, type RunRef, err, ok, refusal } from "@heniochos/contracts";
+import {
+  type EventEnvelope,
+  type EventSeq,
+  type JsonValue,
+  type Refusal,
+  type Result,
+  type RunRef,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
 import type { LedgerReader, ProjectionDeclaration } from "@heniochos/contracts/run";
 import type { Wake } from "./ledger.js";
 import type { KindRegistry } from "./registry.js";
 
 /** P-live's declaration: every committed kind plus ephemeral deltas, no rows, delivered after commit. */
-export const LIVE_DECLARATION: ProjectionDeclaration = Object.freeze({ id: "P-live", schemaVersion: 1, sources: "all", ephemeral: true, drops: Object.freeze([]), maxLagMs: 100, rows: "none", update: "after-commit" } as const);
+export const LIVE_DECLARATION: ProjectionDeclaration = Object.freeze({
+  id: "P-live",
+  schemaVersion: 1,
+  sources: "all",
+  ephemeral: true,
+  drops: Object.freeze([]),
+  maxLagMs: 100,
+  rows: "none",
+  update: "after-commit",
+} as const);
 /** An ephemeral delta: a kind the registry declares ephemeral, and its body. */
 export interface LiveDelta {
   readonly kind: string;
   readonly payload: JsonValue;
 }
 /** What a view receives: a committed event, or a delta tagged with the committed position it follows. */
-export type LiveItem = { readonly kind: "event"; readonly event: EventEnvelope } | { readonly kind: "delta"; readonly after: number; readonly delta: LiveDelta };
+export type LiveItem =
+  | { readonly kind: "event"; readonly event: EventEnvelope }
+  | { readonly kind: "delta"; readonly after: number; readonly delta: LiveDelta };
 /** The ledger P-live serves: its reader, its registry and its commit wake-ups. */
 export interface LiveSource {
   readonly reader: LedgerReader;
@@ -34,7 +55,11 @@ export interface LiveSource {
 export interface Live {
   readonly declaration: ProjectionDeclaration;
   /** Delivers `run`'s committed events after `from` (default 0), then each later commit and delta in order; returns the unsubscribe function. */
-  subscribe(run: RunRef, listener: (item: LiveItem) => void, options?: { readonly from?: number }): () => void;
+  subscribe(
+    run: RunRef,
+    listener: (item: LiveItem) => void,
+    options?: { readonly from?: number },
+  ): () => void;
   /** Delivers an ephemeral delta to the run's current views, tagged with the run's committed head, and keeps it nowhere. */
   publish(run: RunRef, delta: LiveDelta): Promise<Result<{ readonly after: number }, Refusal>>;
   /** Resolves once every delivery queued so far has run. */
@@ -60,7 +85,10 @@ export function createLive(source: LiveSource): Live {
     }
   };
   const drain = async (v: View, until?: number) => {
-    for await (const event of source.reader.events(v.run, { after: v.cursor as EventSeq, ...(until === undefined ? {} : { until: until as EventSeq }) })) {
+    for await (const event of source.reader.events(v.run, {
+      after: v.cursor as EventSeq,
+      ...(until === undefined ? {} : { until: until as EventSeq }),
+    })) {
       v.cursor = event.seq;
       send(v, { kind: "event", event });
     }
@@ -77,7 +105,12 @@ export function createLive(source: LiveSource): Live {
   return {
     declaration: LIVE_DECLARATION,
     subscribe(run, listener, options = {}) {
-      const v: View = { run, listener, cursor: Math.max(0, Math.floor(options.from ?? 0)), queue: Promise.resolve() };
+      const v: View = {
+        run,
+        listener,
+        cursor: Math.max(0, Math.floor(options.from ?? 0)),
+        queue: Promise.resolve(),
+      };
       const set = views.get(run.run) ?? views.set(run.run, new Set()).get(run.run)!;
       set.add(v);
       enqueue(v, () => drain(v));
@@ -85,8 +118,16 @@ export function createLive(source: LiveSource): Live {
     },
     async publish(run, delta) {
       const kind = source.registry.get(delta?.kind);
-      if (!kind) return err(refusal("kind_unknown", "a delta's kind is a registered kind", ["kind"]));
-      if (kind.durability !== "ephemeral") return err(refusal("kind_not_ephemeral", `${delta.kind} is durable: it is appended to the ledger, never published as a delta`, ["kind"]));
+      if (!kind)
+        return err(refusal("kind_unknown", "a delta's kind is a registered kind", ["kind"]));
+      if (kind.durability !== "ephemeral")
+        return err(
+          refusal(
+            "kind_not_ephemeral",
+            `${delta.kind} is durable: it is appended to the ledger, never published as a delta`,
+            ["kind"],
+          ),
+        );
       const after = Math.max(heads.get(run.run) ?? 0, (await source.reader.head(run)).seq);
       heads.set(run.run, after);
       for (const v of views.get(run.run) ?? []) {
@@ -97,7 +138,8 @@ export function createLive(source: LiveSource): Live {
       }
       return ok({ after });
     },
-    idle: async () => void (await Promise.all([...views.values()].flatMap((s) => [...s].map((v) => v.queue)))),
+    idle: async () =>
+      void (await Promise.all([...views.values()].flatMap((s) => [...s].map((v) => v.queue)))),
     close: () => {
       unsubscribe();
       views.clear();

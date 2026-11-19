@@ -9,9 +9,27 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const SRC = new URL("../../src/macos/", import.meta.url).pathname;
-const PROCESS_MODULES = new Set(["node:child_process", "child_process", "node:cluster", "cluster", "node:worker_threads", "worker_threads"]);
-const STARTERS = new Set(["spawn", "spawnSync", "exec", "execSync", "execFile", "execFileSync", "fork"]);
-const FIXED: Readonly<Record<string, string>> = { SANDBOX_EXEC: "/usr/bin/sandbox-exec", PROCESS_TABLE: "/bin/ps" };
+const PROCESS_MODULES = new Set([
+  "node:child_process",
+  "child_process",
+  "node:cluster",
+  "cluster",
+  "node:worker_threads",
+  "worker_threads",
+]);
+const STARTERS = new Set([
+  "spawn",
+  "spawnSync",
+  "exec",
+  "execSync",
+  "execFile",
+  "execFileSync",
+  "fork",
+]);
+const FIXED: Readonly<Record<string, string>> = {
+  SANDBOX_EXEC: "/usr/bin/sandbox-exec",
+  PROCESS_TABLE: "/bin/ps",
+};
 
 /** The findings over a set of source files, by file name. */
 export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
@@ -21,24 +39,67 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
     const starters = new Set<string>();
     const constants = new Map<string, string>();
     const visit = (n: ts.Node): void => {
-      if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && PROCESS_MODULES.has(n.moduleSpecifier.text)) {
+      if (
+        ts.isImportDeclaration(n) &&
+        ts.isStringLiteral(n.moduleSpecifier) &&
+        PROCESS_MODULES.has(n.moduleSpecifier.text)
+      ) {
         if (name !== "spawn.ts") out.push(`${name}: imports ${n.moduleSpecifier.text}`);
         const b = n.importClause?.namedBindings;
-        if (!b || !ts.isNamedImports(b) || n.importClause?.name) out.push(`${name}: a whole-module process import`);
-        else for (const e of b.elements) (e.propertyName ?? e.name).text === "spawn" || (e.propertyName ?? e.name).text === "execFile" ? starters.add(e.name.text) : out.push(`${name}: imports ${(e.propertyName ?? e.name).text}`);
+        if (!b || !ts.isNamedImports(b) || n.importClause?.name)
+          out.push(`${name}: a whole-module process import`);
+        else
+          for (const e of b.elements)
+            (e.propertyName ?? e.name).text === "spawn" ||
+            (e.propertyName ?? e.name).text === "execFile"
+              ? starters.add(e.name.text)
+              : out.push(`${name}: imports ${(e.propertyName ?? e.name).text}`);
       }
-      if (ts.isCallExpression(n) && (n.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(n.expression) && n.expression.text === "require"))) out.push(`${name}: a computed or required import`);
-      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isStringLiteral(n.initializer)) constants.set(n.name.text, n.initializer.text);
-      if (ts.isPropertyAssignment(n) && ts.isIdentifier(n.name) && n.name.text === "shell" && n.initializer.kind !== ts.SyntaxKind.FalseKeyword) out.push(`${name}: a shell option that is not false`);
-      if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "process" && ["binding", "dlopen"].includes(n.name.text)) out.push(`${name}: process.${n.name.text}`);
+      if (
+        ts.isCallExpression(n) &&
+        (n.expression.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(n.expression) && n.expression.text === "require"))
+      )
+        out.push(`${name}: a computed or required import`);
+      if (
+        ts.isVariableDeclaration(n) &&
+        ts.isIdentifier(n.name) &&
+        n.initializer &&
+        ts.isStringLiteral(n.initializer)
+      )
+        constants.set(n.name.text, n.initializer.text);
+      if (
+        ts.isPropertyAssignment(n) &&
+        ts.isIdentifier(n.name) &&
+        n.name.text === "shell" &&
+        n.initializer.kind !== ts.SyntaxKind.FalseKeyword
+      )
+        out.push(`${name}: a shell option that is not false`);
+      if (
+        ts.isPropertyAccessExpression(n) &&
+        ts.isIdentifier(n.expression) &&
+        n.expression.text === "process" &&
+        ["binding", "dlopen"].includes(n.name.text)
+      )
+        out.push(`${name}: process.${n.name.text}`);
       ts.forEachChild(n, visit);
     };
     visit(sf);
     const calls = (n: ts.Node): void => {
-      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && (starters.has(n.expression.text) || STARTERS.has(n.expression.text)) && (starters.has(n.expression.text) || name === "spawn.ts")) {
+      if (
+        ts.isCallExpression(n) &&
+        ts.isIdentifier(n.expression) &&
+        (starters.has(n.expression.text) || STARTERS.has(n.expression.text)) &&
+        (starters.has(n.expression.text) || name === "spawn.ts")
+      ) {
         const first = n.arguments[0];
-        const fixed = first && ts.isIdentifier(first) && Object.hasOwn(FIXED, first.text) && constants.get(first.text) === FIXED[first.text];
-        if (!fixed) out.push(`${name}: a process started from ${first ? first.getText(sf) : "nothing"}`);
+        const fixed =
+          first &&
+          ts.isIdentifier(first) &&
+          Object.hasOwn(FIXED, first.text) &&
+          constants.get(first.text) === FIXED[first.text];
+        if (!fixed)
+          out.push(`${name}: a process started from ${first ? first.getText(sf) : "nothing"}`);
       }
       ts.forEachChild(n, calls);
     };
@@ -47,7 +108,12 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
   return out;
 }
 
-const sources = (): Map<string, string> => new Map(readdirSync(SRC).filter((f) => f.endsWith(".ts")).map((f) => [f, readFileSync(join(SRC, f), "utf8")]));
+const sources = (): Map<string, string> =>
+  new Map(
+    readdirSync(SRC)
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => [f, readFileSync(join(SRC, f), "utf8")]),
+  );
 
 /**
  * `text` without its whitespace and its trailing commas (a comma before `)`, `]` or `}`), with each kept
@@ -87,7 +153,9 @@ describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
   it("runs every placement command through runSandboxed with the rendered profile, and the probe's no-op too", () => {
     const backend = sources().get("backend.ts") as string;
     expect(backend.match(/runSandboxed\(/gu)?.length).toBe(2);
-    expect(squeeze(sources().get("spawn.ts") ?? "").text).toContain(squeeze('spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv]').text);
+    expect(squeeze(sources().get("spawn.ts") ?? "").text).toContain(
+      squeeze('spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv]').text,
+    );
   });
   const mutate = (file: string, from: string, to: string) => {
     const files = sources();
@@ -97,13 +165,43 @@ describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
     return spawnFindings(files);
   };
   it.each([
-    ["backend.ts", 'import { runSandboxed } from "./spawn.js";', 'import { runSandboxed } from "./spawn.js";\nimport { spawn } from "node:child_process";', "backend.ts: imports node:child_process"],
-    ["spawn.ts", "spawn(SANDBOX_EXEC,", 'spawn("/bin/sh",', 'spawn.ts: a process started from "/bin/sh"'],
-    ["spawn.ts", 'export const SANDBOX_EXEC = "/usr/bin/sandbox-exec";', 'export const SANDBOX_EXEC = "sandbox-exec";', "spawn.ts: a process started from SANDBOX_EXEC"],
-    ["spawn.ts", "execFile(PROCESS_TABLE,", "execFile(run,", "spawn.ts: a process started from run"],
+    [
+      "backend.ts",
+      'import { runSandboxed } from "./spawn.js";',
+      'import { runSandboxed } from "./spawn.js";\nimport { spawn } from "node:child_process";',
+      "backend.ts: imports node:child_process",
+    ],
+    [
+      "spawn.ts",
+      "spawn(SANDBOX_EXEC,",
+      'spawn("/bin/sh",',
+      'spawn.ts: a process started from "/bin/sh"',
+    ],
+    [
+      "spawn.ts",
+      'export const SANDBOX_EXEC = "/usr/bin/sandbox-exec";',
+      'export const SANDBOX_EXEC = "sandbox-exec";',
+      "spawn.ts: a process started from SANDBOX_EXEC",
+    ],
+    [
+      "spawn.ts",
+      "execFile(PROCESS_TABLE,",
+      "execFile(run,",
+      "spawn.ts: a process started from run",
+    ],
     ["spawn.ts", "shell: false", "shell: true", "spawn.ts: a shell option that is not false"],
-    ["spawn.ts", 'import { execFile, spawn } from "node:child_process";', 'import { execFile, fork, spawn } from "node:child_process";', "spawn.ts: imports fork"],
-    ["host.ts", 'import { readFileSync, statSync } from "node:fs";', 'import { readFileSync, statSync } from "node:fs";\nconst cp = await import("node:child_process");', "host.ts: a computed or required import"],
+    [
+      "spawn.ts",
+      'import { execFile, spawn } from "node:child_process";',
+      'import { execFile, fork, spawn } from "node:child_process";',
+      "spawn.ts: imports fork",
+    ],
+    [
+      "host.ts",
+      'import { readFileSync, statSync } from "node:fs";',
+      'import { readFileSync, statSync } from "node:fs";\nconst cp = await import("node:child_process");',
+      "host.ts: a computed or required import",
+    ],
   ])("%s mutated (%s) fails", (file, from, to, finding) => {
     expect(mutate(file, from, to)).toContain(finding);
   });

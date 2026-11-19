@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import { ACCOUNTING_CASES, METER_CASES } from "./cases.js";
 import { GUARD_CASES } from "./guard-cases.js";
 
-for (const [set, cases] of [["T34", ACCOUNTING_CASES], ["T36 meter (memory journal)", METER_CASES], ["T43 guard", GUARD_CASES]] as const) {
+for (const [set, cases] of [
+  ["T34", ACCOUNTING_CASES],
+  ["T36 meter (memory journal)", METER_CASES],
+  ["T43 guard", GUARD_CASES],
+] as const) {
   describe(`the budget kit's ${set} cases`, () => {
     it("names each case once", () => {
       expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);

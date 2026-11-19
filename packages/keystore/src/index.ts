@@ -8,8 +8,28 @@
  * the `ledger.erasure.applied` body; the purpose-tagged MAC masters with mint and verify in custody;
  * and the backup export and restore that regenerate the masters.
  */
-export { BACKUP_PROFILES, type BackupProfile, CUSTODY_PROVIDERS, type CustodyProvider, KEY_CLASSES, type KeyClass, type KeystoreConfig, MAC_PURPOSES, MAX_MAC_BYTES, MAX_SECRET_BYTES, type MacPurpose } from "./config.js";
-export { type BackupExclusion, type CustodyReport, type DestructionReceipt, type ErasureResidual, RECEIPT_STATUSES, type RatchetEvidence, type ReceiptStatus } from "./custody.js";
+export {
+  BACKUP_PROFILES,
+  type BackupProfile,
+  CUSTODY_PROVIDERS,
+  type CustodyProvider,
+  KEY_CLASSES,
+  type KeyClass,
+  type KeystoreConfig,
+  MAC_PURPOSES,
+  MAX_MAC_BYTES,
+  MAX_SECRET_BYTES,
+  type MacPurpose,
+} from "./config.js";
+export {
+  type BackupExclusion,
+  type CustodyReport,
+  type DestructionReceipt,
+  type ErasureResidual,
+  RECEIPT_STATUSES,
+  type RatchetEvidence,
+  type ReceiptStatus,
+} from "./custody.js";
 export { SEALED_FORMAT } from "./hierarchy.js";
 export { type CustodyChannel, type CustodyServer, KEYSTORE_CHANNEL, serveCustody } from "./ipc.js";
 export {

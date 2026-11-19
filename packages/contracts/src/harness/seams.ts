@@ -55,8 +55,16 @@ export interface RunHandle {
   readonly run: RunRef;
   /** Settles with the run's terminal outcome; it never rejects for a run-level reason, which is an outcome. */
   readonly done: Promise<TerminalOutcome>;
-  send(input: PrincipalInput, operation: OperationRef, options?: CommonCallOptions & { readonly whenBusy?: "steer" | "follow_up" }): Promise<ControlOutcome>;
-  cancel(reason: string, by: "principal" | "parent" | "operator", options?: CommonCallOptions): Promise<void>;
+  send(
+    input: PrincipalInput,
+    operation: OperationRef,
+    options?: CommonCallOptions & { readonly whenBusy?: "steer" | "follow_up" },
+  ): Promise<ControlOutcome>;
+  cancel(
+    reason: string,
+    by: "principal" | "parent" | "operator",
+    options?: CommonCallOptions,
+  ): Promise<void>;
   events(after?: EventSeq, options?: CommonCallOptions): EventStream<EventEnvelope>;
 }
 
@@ -69,14 +77,26 @@ export interface Participant {
 
 /** The C0 subset of X1's context-control port: replace and refresh always, rewind and omit never at C0. */
 export interface ContextControl {
-  capabilities(): { readonly replace: true; readonly refreshPrefix: true; readonly rewind: false; readonly omit: false };
+  capabilities(): {
+    readonly replace: true;
+    readonly refreshPrefix: true;
+    readonly rewind: false;
+    readonly omit: false;
+  };
   /** One atomic commit of the edit, its epoch and its receipt; an expected-head mismatch refuses. */
   apply(
     operation: OperationRef,
     at: ContextPosition,
     edit: ContextEdit,
     options?: CommonCallOptions,
-  ): Promise<{ readonly kind: "accepted"; readonly receipt: OperationReceipt; readonly edit: ContextEditReceipt } | Exclude<ControlOutcome, { readonly kind: "accepted" }>>;
+  ): Promise<
+    | {
+        readonly kind: "accepted";
+        readonly receipt: OperationReceipt;
+        readonly edit: ContextEditReceipt;
+      }
+    | Exclude<ControlOutcome, { readonly kind: "accepted" }>
+  >;
 }
 
 /**

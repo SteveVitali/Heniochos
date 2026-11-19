@@ -9,7 +9,12 @@ import { eventRef, id, immutableRef, object, recordRef, runRef, scope } from "./
 
 export const ScoringSubjectSchema = object(
   {
-    trial: object({ scope: scope(), trial: id("trial"), subject: runRef(), scoring: Type.Array(object({ run: runRef(), causedBy: eventRef() })) }),
+    trial: object({
+      scope: scope(),
+      trial: id("trial"),
+      subject: runRef(),
+      scoring: Type.Array(object({ run: runRef(), causedBy: eventRef() })),
+    }),
     case: immutableRef(),
     subject: object({ run: runRef(), terminal: eventRef() }),
     evidence: Type.Array(recordRef()),

@@ -25,10 +25,29 @@ const DEP_FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "
 const TS_SOURCE = /\.(ts|mts|cts|tsx|json)$/;
 const NATIVE_BUILD_FILE = /^(binding\.gyp|.+\.gypi?|Cargo\.(toml|lock)|CMakeLists\.txt)$/;
 const NATIVE_SOURCE = /\.(c|cc|cpp|cxx|h|hh|hpp|hxx|rs|zig|go|m|mm|swift|s|asm)$/i;
-const PYTHON_FILE = /\.(py|pyi|pyw|pyx|pxd|ipynb)$|^(pyproject\.toml|setup\.cfg|Pipfile(\.lock)?|poetry\.lock|requirements[\w.-]*\.txt)$/;
-const NATIVE_DEPS = new Set(["node-gyp", "node-gyp-build", "node-pre-gyp", "@mapbox/node-pre-gyp", "prebuild", "prebuild-install", "prebuildify", "node-addon-api", "nan", "bindings", "cmake-js", "@napi-rs/cli", "neon-cli", "@neon-rs/cli", "cargo-cp-artifact"]);
+const PYTHON_FILE =
+  /\.(py|pyi|pyw|pyx|pxd|ipynb)$|^(pyproject\.toml|setup\.cfg|Pipfile(\.lock)?|poetry\.lock|requirements[\w.-]*\.txt)$/;
+const NATIVE_DEPS = new Set([
+  "node-gyp",
+  "node-gyp-build",
+  "node-pre-gyp",
+  "@mapbox/node-pre-gyp",
+  "prebuild",
+  "prebuild-install",
+  "prebuildify",
+  "node-addon-api",
+  "nan",
+  "bindings",
+  "cmake-js",
+  "@napi-rs/cli",
+  "neon-cli",
+  "@neon-rs/cli",
+  "cargo-cp-artifact",
+]);
 const word = (alternatives) => new RegExp(`(^|[\\s;&|(])(${alternatives})(?=$|[\\s;&|)])`);
-const NATIVE_SCRIPT = word("node-gyp|node-pre-gyp|prebuild|prebuild-install|prebuildify|cmake-js|napi|neon|cargo|rustc|gcc|g\\+\\+|clang|clang\\+\\+");
+const NATIVE_SCRIPT = word(
+  "node-gyp|node-pre-gyp|prebuild|prebuild-install|prebuildify|cmake-js|napi|neon|cargo|rustc|gcc|g\\+\\+|clang|clang\\+\\+",
+);
 const PYTHON_SCRIPT = word("python|python[23](\\.\\d+)?|pip|pip[23]");
 /** ELF, Mach-O (both byte orders, 32 and 64 bit, and universal) magic numbers. */
 const MAGIC = ["7f454c46", "feedface", "feedfacf", "cefaedfe", "cffaedfe", "cafebabe"];
@@ -51,33 +70,59 @@ export const readAdmissions = (root) => readJson(join(root, ADMISSIONS));
 /** The file of an ADR id under docs/adr, or null. */
 function adrFile(root, id) {
   const dir = join(root, "docs", "adr");
-  const name = existsSync(dir) ? readdirSync(dir).find((f) => f.startsWith(`${id}-`) && f.endsWith(".md")) : undefined;
+  const name = existsSync(dir)
+    ? readdirSync(dir).find((f) => f.startsWith(`${id}-`) && f.endsWith(".md"))
+    : undefined;
   return name ? join(dir, name) : null;
 }
 
 /** Each admission entry's validity: an Accepted ADR naming the package; a helper in a satellite row; an interop edge never at C0. */
 export function checkAdmissions(root, admissions, rows) {
-  const text = existsSync(join(root, ADMISSIONS)) ? readFileSync(join(root, ADMISSIONS), "utf8") : "";
+  const text = existsSync(join(root, ADMISSIONS))
+    ? readFileSync(join(root, ADMISSIONS), "utf8")
+    : "";
   const findings = [];
   const valid = { nativeHelpers: [], interopEdges: [] };
   for (const kind of ["nativeHelpers", "interopEdges"]) {
     for (const e of Array.isArray(admissions?.[kind]) ? admissions[kind] : []) {
-      const F = (code) => findings.push(finding(R, code, ADMISSIONS, typeof e?.package === "string" ? lineOf(text, `"${e.package}"`) : null));
-      const shaped = typeof e?.package === "string" && ADR_ID.test(e?.adr ?? "") && (kind === "interopEdges" || (Array.isArray(e.paths) && e.paths.length > 0 && e.paths.every((p) => typeof p === "string")));
-      if (!shaped) { F("admission-malformed"); continue; }
+      const F = (code) =>
+        findings.push(
+          finding(
+            R,
+            code,
+            ADMISSIONS,
+            typeof e?.package === "string" ? lineOf(text, `"${e.package}"`) : null,
+          ),
+        );
+      const shaped =
+        typeof e?.package === "string" &&
+        ADR_ID.test(e?.adr ?? "") &&
+        (kind === "interopEdges" ||
+          (Array.isArray(e.paths) &&
+            e.paths.length > 0 &&
+            e.paths.every((p) => typeof p === "string")));
+      if (!shaped) {
+        F("admission-malformed");
+        continue;
+      }
       const adr = adrFile(root, e.adr);
       const body = adr ? readFileSync(adr, "utf8") : "";
       const row = rows.get(e.package);
-      const code = !/^- \*\*Status:\*\* Accepted\b/m.test(body) ? "admission-adr-missing"
-        : !body.includes(e.package) ? "admission-adr-unbound"
-        : kind === "nativeHelpers" && row?.kind !== "satellite" ? "admission-not-satellite"
-        : kind === "interopEdges" && row?.tier === "C0" ? "interop-edge-at-c0"
-        : null;
+      const code = !/^- \*\*Status:\*\* Accepted\b/m.test(body)
+        ? "admission-adr-missing"
+        : !body.includes(e.package)
+          ? "admission-adr-unbound"
+          : kind === "nativeHelpers" && row?.kind !== "satellite"
+            ? "admission-not-satellite"
+            : kind === "interopEdges" && row?.tier === "C0"
+              ? "interop-edge-at-c0"
+              : null;
       if (code) F(code);
       else valid[kind].push(e);
     }
   }
-  if (!Array.isArray(admissions?.nativeHelpers) || !Array.isArray(admissions?.interopEdges)) findings.push(finding(R, "admission-malformed", ADMISSIONS));
+  if (!Array.isArray(admissions?.nativeHelpers) || !Array.isArray(admissions?.interopEdges))
+    findings.push(finding(R, "admission-malformed", ADMISSIONS));
   return { findings, valid };
 }
 
@@ -105,21 +150,33 @@ export function checkLanguage(root, admissions = readAdmissions(root)) {
     const admitted = (p) => helpers.some((e) => e.paths.some((g) => globToRegExp(g).test(p)));
     const edge = valid.interopEdges.some((e) => e.package === m.name);
     const man = m.manifest;
-    if (!/^tsc(\s|$)/.test(man.scripts?.build ?? "")) F("build-not-typescript", "package.json", lineOf(manifestText, '"scripts"'));
-    if (!nodeLines(man.engines?.node).has(reference)) F("reference-runtime-not-admitted", "package.json", lineOf(manifestText, '"engines"'));
-    if (man.gypfile === true && !admitted("package.json")) F("native-build-config", "package.json", lineOf(manifestText, '"gypfile"'));
+    if (!/^tsc(\s|$)/.test(man.scripts?.build ?? ""))
+      F("build-not-typescript", "package.json", lineOf(manifestText, '"scripts"'));
+    if (!nodeLines(man.engines?.node).has(reference))
+      F("reference-runtime-not-admitted", "package.json", lineOf(manifestText, '"engines"'));
+    if (man.gypfile === true && !admitted("package.json"))
+      F("native-build-config", "package.json", lineOf(manifestText, '"gypfile"'));
     for (const field of DEP_FIELDS) {
-      for (const name of Object.keys(man[field] ?? {})) if (NATIVE_DEPS.has(name) && !admitted("package.json")) F("native-build-dependency", "package.json", lineOf(manifestText, `"${name}"`));
+      for (const name of Object.keys(man[field] ?? {}))
+        if (NATIVE_DEPS.has(name) && !admitted("package.json"))
+          F("native-build-dependency", "package.json", lineOf(manifestText, `"${name}"`));
     }
     for (const [name, script] of Object.entries(man.scripts ?? {})) {
       if (typeof script !== "string") continue;
-      if (NATIVE_SCRIPT.test(script) && !admitted("package.json")) F("native-build-script", "package.json", lineOf(manifestText, `"${name}"`));
-      if (PYTHON_SCRIPT.test(script) && !edge) F("python-outside-interop-edge", "package.json", lineOf(manifestText, `"${name}"`));
+      if (NATIVE_SCRIPT.test(script) && !admitted("package.json"))
+        F("native-build-script", "package.json", lineOf(manifestText, `"${name}"`));
+      if (PYTHON_SCRIPT.test(script) && !edge)
+        F("python-outside-interop-edge", "package.json", lineOf(manifestText, `"${name}"`));
     }
     for (const file of walk(m.dir, SKIP)) {
       const p = relative(m.dir, file).split(sep).join("/");
       const code = fileCode(p, file);
-      const allowed = code === "python-outside-interop-edge" ? edge : code?.startsWith("native-") && code !== "native-addon" ? admitted(p) : false;
+      const allowed =
+        code === "python-outside-interop-edge"
+          ? edge
+          : code?.startsWith("native-") && code !== "native-addon"
+            ? admitted(p)
+            : false;
       if (code && !allowed) F(code, p);
     }
   }
@@ -129,6 +186,12 @@ export function checkLanguage(root, admissions = readAdmissions(root)) {
 export const languageAdmissionCheck = {
   run({ root }) {
     const admissions = readAdmissions(root);
-    return { findings: checkLanguage(root, admissions), details: { nativeHelpers: admissions.nativeHelpers?.length ?? 0, interopEdges: admissions.interopEdges?.length ?? 0 } };
+    return {
+      findings: checkLanguage(root, admissions),
+      details: {
+        nativeHelpers: admissions.nativeHelpers?.length ?? 0,
+        interopEdges: admissions.interopEdges?.length ?? 0,
+      },
+    };
   },
 };

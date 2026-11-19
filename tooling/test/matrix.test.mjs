@@ -11,15 +11,25 @@ const without = (major) => ({ lines: def.lines.filter((l) => l.major !== major) 
 
 describe("Node-line matrix (REQ-PLAT-100)", () => {
   it("lists the v24 floor and the v26 reference, and the definition check passes", () => {
-    expect(def.lines.map((l) => [l.major, l.role])).toEqual(expect.arrayContaining([[24, "floor"], [26, "reference"]]));
+    expect(def.lines.map((l) => [l.major, l.role])).toEqual(
+      expect.arrayContaining([
+        [24, "floor"],
+        [26, "reference"],
+      ]),
+    );
     expect(checkDefinition(def)).toEqual([]);
   });
 
   it("fails when either supported line is missing or loses its role", () => {
     expect(checkDefinition(without(24)).map((f) => f.code)).toEqual(["line-missing"]);
     expect(checkDefinition(without(26)).map((f) => f.code)).toEqual(["line-missing"]);
-    const swapped = { lines: def.lines.map((l) => ({ ...l, role: l.major === 24 ? "reference" : "floor" })) };
-    expect(checkDefinition(swapped).map((f) => f.code)).toEqual(["line-role-mismatch", "line-role-mismatch"]);
+    const swapped = {
+      lines: def.lines.map((l) => ({ ...l, role: l.major === 24 ? "reference" : "floor" })),
+    };
+    expect(checkDefinition(swapped).map((f) => f.code)).toEqual([
+      "line-role-mismatch",
+      "line-role-mismatch",
+    ]);
   });
 
   it("keeps v24 required until its end-of-life date, and v26 after it", () => {
@@ -28,9 +38,15 @@ describe("Node-line matrix (REQ-PLAT-100)", () => {
   });
 
   it("resolves a line only to its toolchain binary, and only when it reports that major", () => {
-    const root = writeTree(tempDir(), { ".toolchain/a/bin/node": "#!/bin/sh\necho v22.1.0\n", ".toolchain/b/bin/node": "#!/bin/sh\necho v26.1.0\n" });
+    const root = writeTree(tempDir(), {
+      ".toolchain/a/bin/node": "#!/bin/sh\necho v22.1.0\n",
+      ".toolchain/b/bin/node": "#!/bin/sh\necho v26.1.0\n",
+    });
     for (const d of ["a", "b"]) chmodSync(join(root, ".toolchain", d, "bin", "node"), 0o755);
-    expect(resolveLine(root, { major: 26, binary: { toolchain: "b" } })).toEqual({ node: join(root, ".toolchain/b/bin/node"), version: "v26.1.0" });
+    expect(resolveLine(root, { major: 26, binary: { toolchain: "b" } })).toEqual({
+      node: join(root, ".toolchain/b/bin/node"),
+      version: "v26.1.0",
+    });
     expect(resolveLine(root, { major: 26, binary: { toolchain: "a" } })).toBeNull();
     expect(resolveLine(root, { major: 24, binary: { toolchain: "node-v24" } })).toBeNull();
     expect(resolveLine(root, { major: 26, binary: {} })).toBeNull();

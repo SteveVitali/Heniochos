@@ -9,11 +9,25 @@ import { Type } from "typebox";
 import { vector } from "./accounting.js";
 import { byKind } from "./authority.js";
 import { runSpec } from "./harness.js";
-import { contentDigest, contentRef, digest, eventRef, id, immutableRef, instant, object, runRef, safeUInt } from "./identity.js";
+import {
+  contentDigest,
+  contentRef,
+  digest,
+  eventRef,
+  id,
+  immutableRef,
+  instant,
+  object,
+  runRef,
+  safeUInt,
+} from "./identity.js";
 import { effectRef, operationRef } from "./run.js";
 
 /** A child run to start: its spec, the capabilities it may hold (each covered by the parent's) and the budget carved for it. */
-export const SpawnRequestSchema = object({ child: runSpec(), capabilities: Type.Array(byKind()), budget: vector() }, "heniochos/spawn-request@1");
+export const SpawnRequestSchema = object(
+  { child: runSpec(), capabilities: Type.Array(byKind()), budget: vector() },
+  "heniochos/spawn-request@1",
+);
 /** W4's immutable delegated work contract: an assignment with its parentage, funding and limits. A task is not a run. */
 export const DelegationTaskContractSchema = object(
   {
@@ -30,11 +44,20 @@ export const DelegationTaskContractSchema = object(
     authorityCeiling: digest(),
     derivation: eventRef(),
     funding: id("reservation"),
-    limits: object({ expiry: instant(), attended: Type.Boolean(), depthLeft: safeUInt(), spawnsLeft: safeUInt(), concurrencyPermit: id("permit") }),
+    limits: object({
+      expiry: instant(),
+      attended: Type.Boolean(),
+      depthLeft: safeUInt(),
+      spawnsLeft: safeUInt(),
+      concurrencyPermit: id("permit"),
+    }),
     placement: immutableRef(),
     operation: operationRef(),
   },
   "heniochos/coordination/delegation-task-contract@1",
 );
 
-export const coordinationSources = { SpawnRequest: SpawnRequestSchema, DelegationTaskContract: DelegationTaskContractSchema } as const;
+export const coordinationSources = {
+  SpawnRequest: SpawnRequestSchema,
+  DelegationTaskContract: DelegationTaskContractSchema,
+} as const;

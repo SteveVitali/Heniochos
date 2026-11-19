@@ -3,4 +3,5 @@
 // and each run settles its exit once. Cancellation propagated to the stream, tools and children is the
 // loop-control slice (T65), which adds the first scenario.
 export const abortScenarios = [];
-export const noAbortScenario = "T51 slice: the driver core takes no caller signal; RunHandle.cancel refuses feature_unavailable until T65";
+export const noAbortScenario =
+  "T51 slice: the driver core takes no caller signal; RunHandle.cancel refuses feature_unavailable until T65";

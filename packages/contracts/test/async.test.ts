@@ -2,11 +2,20 @@
 // AC6 (REQ-DX-130, REQ-DX-129): one terminal event, early-exit release, web byte streams, idempotent close.
 import { describe, expect, it } from "vitest";
 import { HeniochosError, abortable, callSignal, closable, settleOnAbort } from "../src/index.js";
-import { type KvEvent, type KvStore, countEntries, createKv, memoryStore } from "./fixtures/reference-part.js";
+import {
+  type KvEvent,
+  type KvStore,
+  countEntries,
+  createKv,
+  memoryStore,
+} from "./fixtures/reference-part.js";
 
 /** A store whose calls wait until their signal aborts. */
 const hangingStore = (): KvStore => {
-  const wait = (signal?: AbortSignal) => new Promise<never>((_, reject) => signal?.addEventListener("abort", () => reject(new Error("store saw the abort"))));
+  const wait = (signal?: AbortSignal) =>
+    new Promise<never>((_, reject) =>
+      signal?.addEventListener("abort", () => reject(new Error("store saw the abort"))),
+    );
   return { read: (_k, signal) => wait(signal), write: (_k, _v, signal) => wait(signal) };
 };
 
@@ -19,7 +28,10 @@ describe("cancellation (REQ-DX-128)", () => {
     controller.abort(reason);
     await expect(pending).resolves.toEqual({ kind: "cancelled", reason });
     const already = AbortSignal.abort();
-    await expect(kv.get("k", { signal: already })).resolves.toMatchObject({ kind: "cancelled", reason: already.reason });
+    await expect(kv.get("k", { signal: already })).resolves.toMatchObject({
+      kind: "cancelled",
+      reason: already.reason,
+    });
   });
 
   it("an operation without one rejects with the caller's signal.reason unchanged, never a HeniochosError", async () => {
@@ -27,7 +39,10 @@ describe("cancellation (REQ-DX-128)", () => {
     const controller = new AbortController();
     const pending = kv.put("k", "v", { signal: controller.signal });
     controller.abort();
-    const thrown = await pending.then(() => null, (e: unknown) => e);
+    const thrown = await pending.then(
+      () => null,
+      (e: unknown) => e,
+    );
     expect(thrown).toBe(controller.signal.reason);
     expect((thrown as DOMException).name).toBe("AbortError");
     expect(HeniochosError.is(thrown)).toBe(false);
@@ -35,14 +50,20 @@ describe("cancellation (REQ-DX-128)", () => {
 
   it("combines the caller's signal with timeoutMs, and settles normally when nothing aborts", async () => {
     const timed = callSignal({ timeoutMs: 5 });
-    await expect(abortable(new Promise(() => {}), timed)).rejects.toMatchObject({ name: "TimeoutError" });
+    await expect(abortable(new Promise(() => {}), timed)).rejects.toMatchObject({
+      name: "TimeoutError",
+    });
     const caller = new AbortController();
     const both = callSignal({ signal: caller.signal, timeoutMs: 60_000 });
     caller.abort("mine");
     expect(both?.reason).toBe("mine");
     expect(callSignal()).toBeUndefined();
-    await expect(settleOnAbort(Promise.resolve(1), new AbortController().signal, () => "cancelled")).resolves.toBe(1);
-    await expect(abortable(Promise.reject(new Error("own failure")), undefined)).rejects.toThrow("own failure");
+    await expect(
+      settleOnAbort(Promise.resolve(1), new AbortController().signal, () => "cancelled"),
+    ).resolves.toBe(1);
+    await expect(abortable(Promise.reject(new Error("own failure")), undefined)).rejects.toThrow(
+      "own failure",
+    );
   });
 });
 
@@ -87,14 +108,19 @@ describe("streams and handles (REQ-DX-130, REQ-DX-129)", () => {
     expect(handle.close()).toBe(first);
     await Promise.all([first, handle.close()]);
     expect(released).toBe(1);
-    await (handle as unknown as { [Symbol.asyncDispose]: () => Promise<void> })[Symbol.asyncDispose]();
+    await (handle as unknown as { [Symbol.asyncDispose]: () => Promise<void> })[
+      Symbol.asyncDispose
+    ]();
     expect(released).toBe(1);
     await expect(kv.close()).resolves.toBeUndefined();
     await expect(kv.close()).resolves.toBeUndefined();
   });
 
   it("decisions and folds are synchronous and pure", () => {
-    const events: KvEvent[] = [{ kind: "entry", key: "a" }, { kind: "end", count: 1 }];
+    const events: KvEvent[] = [
+      { kind: "entry", key: "a" },
+      { kind: "end", count: 1 },
+    ];
     const once = events.reduce(countEntries, 0);
     expect(once).toBe(1);
     expect(events.reduce(countEntries, 0)).toBe(once);

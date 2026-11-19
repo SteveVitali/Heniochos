@@ -33,9 +33,19 @@ export const EGRESS_REFUSALS = Object.freeze({
 export type EgressRefusalCode = keyof typeof EGRESS_REFUSALS;
 
 /** Whether a refusal may succeed on retry: only `egress_unavailable` and `custody_locked`, and a code this table does not know reads as permanent. */
-export const refusalClass = (r: Pick<Refusal, "code">): "transient" | "permanent" => (Object.hasOwn(EGRESS_REFUSALS, r.code) ? EGRESS_REFUSALS[r.code as EgressRefusalCode] : "permanent");
+export const refusalClass = (r: Pick<Refusal, "code">): "transient" | "permanent" =>
+  Object.hasOwn(EGRESS_REFUSALS, r.code)
+    ? EGRESS_REFUSALS[r.code as EgressRefusalCode]
+    : "permanent";
 
-export const refuse = (code: EgressRefusalCode, reason: string, path: readonly (string | number)[] = []): Refusal => refusal(code, reason, path);
+export const refuse = (
+  code: EgressRefusalCode,
+  reason: string,
+  path: readonly (string | number)[] = [],
+): Refusal => refusal(code, reason, path);
 
 /** Freezes a record and everything in it. */
-export const deepFreeze = <T>(v: T): T => (typeof v === "object" && v !== null ? (Object.values(v).forEach(deepFreeze), Object.freeze(v)) : v);
+export const deepFreeze = <T>(v: T): T =>
+  typeof v === "object" && v !== null
+    ? (Object.values(v).forEach(deepFreeze), Object.freeze(v))
+    : v;

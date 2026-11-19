@@ -7,19 +7,56 @@
  * their canonical bytes for the content store beside the draft, so the body stays bounded. Every
  * usage and cost record carries the call's purpose, and the two must agree.
  */
-import { type ContentRef, type Refusal, type Result, canonicalize, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
+import {
+  type ContentRef,
+  type Refusal,
+  type Result,
+  canonicalize,
+  digest,
+  err,
+  ok,
+  refusal,
+  unwrap,
+} from "@heniochos/contracts";
 import type { ComponentIdentity } from "@heniochos/contracts/compose";
-import { type CallEstimate, type CallMetadata, type CostRecord, type CredentialMode, type ModelCallTiming, type ModelError, type ModelRequest, type UsageRecord, checkPurpose } from "@heniochos/contracts/model";
-import type { ContentInput, EffectClass, EventDraft, StructuralRef } from "@heniochos/contracts/run";
+import {
+  type CallEstimate,
+  type CallMetadata,
+  type CostRecord,
+  type CredentialMode,
+  type ModelCallTiming,
+  type ModelError,
+  type ModelRequest,
+  type UsageRecord,
+  checkPurpose,
+} from "@heniochos/contracts/model";
+import type {
+  ContentInput,
+  EffectClass,
+  EventDraft,
+  StructuralRef,
+} from "@heniochos/contracts/run";
 import type { CapabilityCheck } from "./capabilities.js";
 import type { MappedStop, ModelDialect } from "./dialects.js";
 
 /** The committed body schemas of the four `model.call.*` kinds, by id and the digest of the committed file; a test holds each equal to `packages/contracts/schemas/model/`. */
 export const MODEL_EVENT_SCHEMAS = Object.freeze({
-  "model.call.requested": { id: "heniochos/model/call-requested@1", digest: "sha256:382b985e20671a86c709266d81eb05eea1838c060bb8f6246ca72e3b7c5b8501" },
-  "model.call.completed": { id: "heniochos/model/call-completed@1", digest: "sha256:cc68490584000fd6cab4d972221eac353986c65afb9ceebf4ca6193ef6f52754" },
-  "model.call.failed": { id: "heniochos/model/call-failed@1", digest: "sha256:63cab41e6e3772fea67b65a67eea38be7ae009889fde612d571cc9cfd14aeeeb" },
-  "model.call.delta": { id: "heniochos/model/call-delta@1", digest: "sha256:63cf1f65dac2d33e32f567cf3d6c2ea7577e87c76588e50ae03dcd34df3aef41" },
+  "model.call.requested": {
+    id: "heniochos/model/call-requested@1",
+    digest: "sha256:382b985e20671a86c709266d81eb05eea1838c060bb8f6246ca72e3b7c5b8501",
+  },
+  "model.call.completed": {
+    id: "heniochos/model/call-completed@1",
+    digest: "sha256:cc68490584000fd6cab4d972221eac353986c65afb9ceebf4ca6193ef6f52754",
+  },
+  "model.call.failed": {
+    id: "heniochos/model/call-failed@1",
+    digest: "sha256:63cab41e6e3772fea67b65a67eea38be7ae009889fde612d571cc9cfd14aeeeb",
+  },
+  "model.call.delta": {
+    id: "heniochos/model/call-delta@1",
+    digest: "sha256:63cf1f65dac2d33e32f567cf3d6c2ea7577e87c76588e50ae03dcd34df3aef41",
+  },
 } as const);
 export type ModelKind = keyof typeof MODEL_EVENT_SCHEMAS;
 
@@ -39,23 +76,55 @@ export function structuralArtifact(value: unknown): Result<StructuralArtifact, R
   const text = canonicalize(value);
   if (!text.ok) return text;
   const bytes = new TextEncoder().encode(text.value);
-  return ok({ ref: { digest: unwrap(digest(value), "model"), digestDomain: "structural@1", byteLength: bytes.length } as StructuralRef, input: { bytes, mediaType: "application/json", class: "structural" } });
+  return ok({
+    ref: {
+      digest: unwrap(digest(value), "model"),
+      digestDomain: "structural@1",
+      byteLength: bytes.length,
+    } as StructuralRef,
+    input: { bytes, mediaType: "application/json", class: "structural" },
+  });
 }
 
-const draft = (kind: ModelKind, payload: object, step?: number): EventDraft => ({ kind, schema: MODEL_EVENT_SCHEMAS[kind], ...(step !== undefined ? { scope: { step } } : {}), payload }) as unknown as EventDraft;
-const purposeOf = (r: UsageRecord | CostRecord): unknown => (r.attribution.kind === "attempt" ? r.attribution.purpose : r.attribution.kind === "aggregate" ? "aggregate" : undefined);
-const bounded = (s: string | undefined, max: number) => s === undefined || (s.length >= 1 && s.length <= max && !/\s/u.test(s));
+const draft = (kind: ModelKind, payload: object, step?: number): EventDraft =>
+  ({
+    kind,
+    schema: MODEL_EVENT_SCHEMAS[kind],
+    ...(step !== undefined ? { scope: { step } } : {}),
+    payload,
+  }) as unknown as EventDraft;
+const purposeOf = (r: UsageRecord | CostRecord): unknown =>
+  r.attribution.kind === "attempt"
+    ? r.attribution.purpose
+    : r.attribution.kind === "aggregate"
+      ? "aggregate"
+      : undefined;
+const bounded = (s: string | undefined, max: number) =>
+  s === undefined || (s.length >= 1 && s.length <= max && !/\s/u.test(s));
 
 /** The usage and cost of one attempt, checked to carry the same known purpose (REQ-KRN-331), as artifacts. */
-function accounting(usage: UsageRecord | undefined, cost: CostRecord | undefined): Result<{ usage?: StructuralArtifact; cost?: StructuralArtifact }, Refusal> {
+function accounting(
+  usage: UsageRecord | undefined,
+  cost: CostRecord | undefined,
+): Result<{ usage?: StructuralArtifact; cost?: StructuralArtifact }, Refusal> {
   if (usage) {
     const p = purposeOf(usage);
     if (p !== "aggregate") {
       const checked = checkPurpose(p);
       if (!checked.ok) return checked;
     }
-    if (cost && purposeOf(cost) !== p) return err(refusal("purpose_mismatch", "a call's cost carries its usage's purpose", ["cost", "attribution", "purpose"]));
-  } else if (cost) return err(refusal("usage_missing", "a cost record is recorded with the usage it prices", ["cost"]));
+    if (cost && purposeOf(cost) !== p)
+      return err(
+        refusal("purpose_mismatch", "a call's cost carries its usage's purpose", [
+          "cost",
+          "attribution",
+          "purpose",
+        ]),
+      );
+  } else if (cost)
+    return err(
+      refusal("usage_missing", "a cost record is recorded with the usage it prices", ["cost"]),
+    );
   const u = usage ? structuralArtifact(usage) : undefined;
   const c = cost ? structuralArtifact(cost) : undefined;
   if (u && !u.ok) return u;
@@ -68,7 +137,11 @@ export interface RequestedInput {
   readonly request: Pick<ModelRequest, "call" | "attempt" | "purpose" | "model">;
   /** T34's `callMetadata`: the bounded request parameters and the endpoint's host and port. */
   readonly metadata: Pick<CallMetadata, "params" | "endpoint">;
-  readonly route: { readonly endpointClass: "provider" | "gateway" | "local"; readonly product?: string; readonly dialect: ModelDialect };
+  readonly route: {
+    readonly endpointClass: "provider" | "gateway" | "local";
+    readonly product?: string;
+    readonly dialect: ModelDialect;
+  };
   /** The adapter's identity; its implementation digest is required (REQ-KRN-317). */
   readonly adapter: ComponentIdentity;
   readonly estimate: CallEstimate;
@@ -88,8 +161,15 @@ export function requestedDraft(input: RequestedInput): Result<EventDraft, Refusa
   const purpose = checkPurpose(input.request.purpose);
   if (!purpose.ok) return purpose;
   const { kind, version, implDigest } = input.adapter;
-  if (implDigest === undefined) return err(refusal("adapter_digest_missing", "every call records its adapter's implementation digest", ["adapter", "implDigest"]));
-  if (!bounded(input.route.product, 64)) return err(refusal("metadata_out_of_bound", "the product is a bounded label", ["product"]));
+  if (implDigest === undefined)
+    return err(
+      refusal("adapter_digest_missing", "every call records its adapter's implementation digest", [
+        "adapter",
+        "implDigest",
+      ]),
+    );
+  if (!bounded(input.route.product, 64))
+    return err(refusal("metadata_out_of_bound", "the product is a bounded label", ["product"]));
   return ok(
     draft(
       "model.call.requested",
@@ -135,8 +215,18 @@ export interface CompletedInput {
 
 /** `model.call.completed`: the stop and its raw value, the response model and routed upstream as reported, and the usage and cost records. */
 export function completedDraft(input: CompletedInput): Result<TerminalRecord, Refusal> {
-  if (!bounded(input.stop.raw, 128)) return err(refusal("metadata_out_of_bound", "a raw stop value is a bounded label", ["rawStop"]));
-  if (!bounded(input.responseModel, 256) || !bounded(input.routedUpstream, 256)) return err(refusal("metadata_out_of_bound", "the response model and routed upstream are bounded labels", ["responseModel"]));
+  if (!bounded(input.stop.raw, 128))
+    return err(
+      refusal("metadata_out_of_bound", "a raw stop value is a bounded label", ["rawStop"]),
+    );
+  if (!bounded(input.responseModel, 256) || !bounded(input.routedUpstream, 256))
+    return err(
+      refusal(
+        "metadata_out_of_bound",
+        "the response model and routed upstream are bounded labels",
+        ["responseModel"],
+      ),
+    );
   const acc = accounting(input.usage, input.cost);
   if (!acc.ok) return acc;
   const { usage, cost } = acc.value as { usage: StructuralArtifact; cost: StructuralArtifact };
@@ -154,7 +244,10 @@ export function completedDraft(input: CompletedInput): Result<TerminalRecord, Re
     timing: input.timing,
     response: input.responseRef,
   };
-  return ok({ draft: draft("model.call.completed", payload, input.step), artifacts: [usage, cost] });
+  return ok({
+    draft: draft("model.call.completed", payload, input.step),
+    artifacts: [usage, cost],
+  });
 }
 
 /** What a failed, aborted or reconstructed call left. */
@@ -174,8 +267,21 @@ export interface FailedInput {
 
 /** `model.call.failed`: the classified error and the partial accounting; an abort is this kind with class `aborted` (REQ-KRN-319). */
 export function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal> {
-  if (input.reconstructed !== undefined && input.error.class !== "aborted") return err(refusal("reconstruction_invalid", "a reconstructed call is closed as aborted", ["error", "class"]));
-  if (input.providerEffects !== undefined && input.reconstructed === undefined) return err(refusal("reconstruction_invalid", "only a reconstruction says the provider may have run its tools", ["providerEffects"]));
+  if (input.reconstructed !== undefined && input.error.class !== "aborted")
+    return err(
+      refusal("reconstruction_invalid", "a reconstructed call is closed as aborted", [
+        "error",
+        "class",
+      ]),
+    );
+  if (input.providerEffects !== undefined && input.reconstructed === undefined)
+    return err(
+      refusal(
+        "reconstruction_invalid",
+        "only a reconstruction says the provider may have run its tools",
+        ["providerEffects"],
+      ),
+    );
   const acc = accounting(input.usage, input.cost);
   if (!acc.ok) return acc;
   const payload = {
@@ -187,7 +293,12 @@ export function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal>
     ...(input.reconstructed ? { reconstructed: { reason: input.reconstructed } } : {}),
     ...(input.providerEffects ? { providerEffects: input.providerEffects } : {}),
   };
-  return ok({ draft: draft("model.call.failed", payload, input.step), artifacts: [acc.value.usage, acc.value.cost].filter((a): a is StructuralArtifact => a !== undefined) });
+  return ok({
+    draft: draft("model.call.failed", payload, input.step),
+    artifacts: [acc.value.usage, acc.value.cost].filter(
+      (a): a is StructuralArtifact => a !== undefined,
+    ),
+  });
 }
 
 /** The error of an aborted call: never retried by default, and never a separate kind. */
@@ -197,9 +308,21 @@ export const abortedError = (): ModelError => ({ class: "aborted", retryable: fa
 export interface DeltaFrame {
   readonly kind: "model.call.delta";
   readonly schema: (typeof MODEL_EVENT_SCHEMAS)["model.call.delta"];
-  readonly payload: { readonly call: number; readonly after: number; readonly part: "text" | "reasoning" | "tool_input"; readonly block?: number; readonly toolCall?: string; readonly delta: string };
+  readonly payload: {
+    readonly call: number;
+    readonly after: number;
+    readonly part: "text" | "reasoning" | "tool_input";
+    readonly block?: number;
+    readonly toolCall?: string;
+    readonly delta: string;
+  };
 }
 export function deltaFrame(payload: DeltaFrame["payload"]): Result<DeltaFrame, Refusal> {
-  if (payload.delta.length > 16_384) return err(refusal("metadata_out_of_bound", "a delta frame carries at most 16384 characters; split it", ["delta"]));
+  if (payload.delta.length > 16_384)
+    return err(
+      refusal("metadata_out_of_bound", "a delta frame carries at most 16384 characters; split it", [
+        "delta",
+      ]),
+    );
   return ok({ kind: "model.call.delta", schema: MODEL_EVENT_SCHEMAS["model.call.delta"], payload });
 }

@@ -6,14 +6,41 @@
  * `kernel` produce and read them (T66, T68, T69, T51). Off the export map (ADR-023).
  */
 import { type TSchema, Type } from "typebox";
-import { CALL_REJECTIONS, COMPACTION_REASONS, CONTENT_SOURCES, STOP_KINDS, STRUCTURAL_SOURCES, TIERS, TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
+import {
+  CALL_REJECTIONS,
+  COMPACTION_REASONS,
+  CONTENT_SOURCES,
+  STOP_KINDS,
+  STRUCTURAL_SOURCES,
+  TIERS,
+  TOOL_ERROR_CLASSES,
+} from "../harness/vocabulary.js";
 import { componentIdentity } from "./compose.js";
 import { FlowIntegritySchema, labeledRef } from "./flow.js";
-import { contentDigest, contentRef, digest, eventRef, id, immutableRef, literals, object, recordRef, safeUInt } from "./identity.js";
+import {
+  contentDigest,
+  contentRef,
+  digest,
+  eventRef,
+  id,
+  immutableRef,
+  literals,
+  object,
+  recordRef,
+  safeUInt,
+} from "./identity.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 const route = () => literals(["native", "submit"] as const);
-const argError = ($id?: string) => object({ pointer: Type.String({ pattern: "^(?:/[^/]*)*$", maxLength: 1024 }), expected: label(), received: label() }, $id);
+const argError = ($id?: string) =>
+  object(
+    {
+      pointer: Type.String({ pattern: "^(?:/[^/]*)*$", maxLength: 1024 }),
+      expected: label(),
+      received: label(),
+    },
+    $id,
+  );
 /** One argument error: a JSON pointer with the expected and received kinds (REQ-KRN-414). */
 export const ArgErrorSchema = argError("heniochos/arg-error@1");
 /** At most five argument errors; never a generic retry string. */
@@ -23,9 +50,15 @@ const count = ($id?: string) => object({ value: safeUInt(), method: literals(MET
 /** A token count with the method that produced it (K4's `Count`). */
 export const TokenCountSchema = count("heniochos/token-count@1");
 
-export const CallRejectionSchema = Type.Union(literals(CALL_REJECTIONS).anyOf, { $id: "heniochos/call-rejection@1" });
-export const ToolErrorClassSchema = Type.Union(literals(TOOL_ERROR_CLASSES).anyOf, { $id: "heniochos/tool-error-class@1" });
-export const StopKindSchema = Type.Union(literals(STOP_KINDS).anyOf, { $id: "heniochos/stop-kind@1" });
+export const CallRejectionSchema = Type.Union(literals(CALL_REJECTIONS).anyOf, {
+  $id: "heniochos/call-rejection@1",
+});
+export const ToolErrorClassSchema = Type.Union(literals(TOOL_ERROR_CLASSES).anyOf, {
+  $id: "heniochos/tool-error-class@1",
+});
+export const StopKindSchema = Type.Union(literals(STOP_KINDS).anyOf, {
+  $id: "heniochos/stop-kind@1",
+});
 const stop = () => Type.Union(StopKindSchema.anyOf);
 const tool = () => id("tool");
 /**
@@ -35,11 +68,27 @@ const tool = () => id("tool");
  */
 export const CallOutcomeSchema = Type.Union(
   [
-    object({ kind: Type.Literal("rejected"), tool: Type.Optional(tool()), rejection: Type.Union(CallRejectionSchema.anyOf), errors: argErrors() }),
+    object({
+      kind: Type.Literal("rejected"),
+      tool: Type.Optional(tool()),
+      rejection: Type.Union(CallRejectionSchema.anyOf),
+      errors: argErrors(),
+    }),
     object({ kind: Type.Literal("denied"), tool: tool(), decision: recordRef() }),
     object({ kind: Type.Literal("ok"), tool: tool(), result: labeledRef() }),
-    object({ kind: Type.Literal("tool_error"), tool: tool(), errorClass: Type.Union(ToolErrorClassSchema.anyOf), message: contentRef(), result: Type.Optional(labeledRef()) }),
-    object({ kind: Type.Literal("timeout"), tool: tool(), stop: stop(), acknowledged: Type.Boolean() }),
+    object({
+      kind: Type.Literal("tool_error"),
+      tool: tool(),
+      errorClass: Type.Union(ToolErrorClassSchema.anyOf),
+      message: contentRef(),
+      result: Type.Optional(labeledRef()),
+    }),
+    object({
+      kind: Type.Literal("timeout"),
+      tool: tool(),
+      stop: stop(),
+      acknowledged: Type.Boolean(),
+    }),
     object({ kind: Type.Literal("cancelled"), tool: tool(), stop: stop() }),
     object({ kind: Type.Literal("unknown"), tool: tool() }),
   ],
@@ -47,7 +96,17 @@ export const CallOutcomeSchema = Type.Union(
 );
 /** K3 §4.6's classification, never model-visible: an absent or failing classifier means `exclusive`. */
 export const CallConcurrencySchema = object(
-  { mode: literals(["shared", "exclusive"] as const), keys: Type.Optional(Type.Array(Type.String({ pattern: "^(?:\\*(?:-read)?|(?:fs|proc|mcp|browser):\\S.*)$", maxLength: 4096 }))) },
+  {
+    mode: literals(["shared", "exclusive"] as const),
+    keys: Type.Optional(
+      Type.Array(
+        Type.String({
+          pattern: "^(?:\\*(?:-read)?|(?:fs|proc|mcp|browser):\\S.*)$",
+          maxLength: 4096,
+        }),
+      ),
+    ),
+  },
   "heniochos/call-concurrency@1",
 );
 /**
@@ -56,8 +115,20 @@ export const CallConcurrencySchema = object(
  */
 export const FinalOutputSchema = Type.Union(
   [
-    object({ kind: Type.Literal("valid"), route: route(), result: contentRef(), repairs: Type.Array(label()), strict: literals(["enforced", "downgraded", "unrepresentable"] as const) }),
-    object({ kind: Type.Literal("invalid"), route: route(), rejection: literals(["unparseable", "invalid_arguments"] as const), errors: argErrors(), repairs: Type.Array(label()) }),
+    object({
+      kind: Type.Literal("valid"),
+      route: route(),
+      result: contentRef(),
+      repairs: Type.Array(label()),
+      strict: literals(["enforced", "downgraded", "unrepresentable"] as const),
+    }),
+    object({
+      kind: Type.Literal("invalid"),
+      route: route(),
+      rejection: literals(["unparseable", "invalid_arguments"] as const),
+      errors: argErrors(),
+      repairs: Type.Array(label()),
+    }),
     object({ kind: Type.Literal("truncated"), route: route() }),
   ],
   { $id: "heniochos/final-output@1" },
@@ -65,14 +136,19 @@ export const FinalOutputSchema = Type.Union(
 
 // ---- Assembly (SD-179; K2 §3.4) ----
 
-export const CompactionReasonSchema = Type.Union(literals(COMPACTION_REASONS).anyOf, { $id: "heniochos/compaction-reason@1" });
+export const CompactionReasonSchema = Type.Union(literals(COMPACTION_REASONS).anyOf, {
+  $id: "heniochos/compaction-reason@1",
+});
 /** K1's `model_step.need`, C0 views: the full transcript, a fresh prompt, or K2's own summariser request. */
 export const contextNeed = ($id?: string) =>
   Type.Union(
     [
       object({ view: Type.Literal("full") }),
       object({ view: Type.Literal("fresh"), prompt: contentRef() }),
-      object({ view: Type.Literal("summarize"), span: object({ from: eventRef(), through: eventRef() }) }),
+      object({
+        view: Type.Literal("summarize"),
+        span: object({ from: eventRef(), through: eventRef() }),
+      }),
     ],
     $id ? { $id } : {},
   );
@@ -89,10 +165,17 @@ const segment = <S extends TSchema, C extends TSchema>(source: S, cls: C) =>
     tokens: count(),
   });
 /** One request segment's provenance (REQ-KRN-504): only a `plan` or `framework` segment can be structural. */
-export const AssemblySegmentSchema = Type.Union([segment(literals(STRUCTURAL_SOURCES), literals(["structural", "content"] as const)), segment(literals(CONTENT_SOURCES), literals(["content"] as const))], {
-  $id: "heniochos/assembly-segment@1",
-});
-const range = ($id?: string) => object({ first: safeUInt(), chunks: safeUInt(), tokens: count() }, $id);
+export const AssemblySegmentSchema = Type.Union(
+  [
+    segment(literals(STRUCTURAL_SOURCES), literals(["structural", "content"] as const)),
+    segment(literals(CONTENT_SOURCES), literals(["content"] as const)),
+  ],
+  {
+    $id: "heniochos/assembly-segment@1",
+  },
+);
+const range = ($id?: string) =>
+  object({ first: safeUInt(), chunks: safeUInt(), tokens: count() }, $id);
 /** One tier's chunk range in the request record, and its tokens. */
 export const TierRangeSchema = range("heniochos/tier-range@1");
 /**
@@ -106,12 +189,30 @@ export const AssemblyRecordSchema = object(
     need: literals(["full", "fresh", "summarize"] as const),
     epoch: safeUInt(),
     tiers: object({ stable: range(), context: range(), history: range(), volatile: range() }),
-    boundaries: object({ stable: safeUInt(), context: safeUInt(), history: safeUInt(), lookbackGuard: Type.Optional(safeUInt()) }),
-    bySource: Type.Record(Type.String({ pattern: `^(?:${[...STRUCTURAL_SOURCES, ...CONTENT_SOURCES].join("|")})$` }), count(), { additionalProperties: false }),
+    boundaries: object({
+      stable: safeUInt(),
+      context: safeUInt(),
+      history: safeUInt(),
+      lookbackGuard: Type.Optional(safeUInt()),
+    }),
+    bySource: Type.Record(
+      Type.String({ pattern: `^(?:${[...STRUCTURAL_SOURCES, ...CONTENT_SOURCES].join("|")})$` }),
+      count(),
+      { additionalProperties: false },
+    ),
     notices: Type.Array(object({ provider: id("component-instance"), key: label() })),
-    prefixReuse: Type.Optional(object({ from: eventRef(), chunks: safeUInt(), renderMismatch: Type.Boolean() })),
-    window: object({ tokens: safeUInt(), provenance: literals(["capability", "fallback", "declared"] as const) }),
-    estimate: object({ inputTokens: safeUInt(), method: literals(METHODS), errorBound: safeUInt() }),
+    prefixReuse: Type.Optional(
+      object({ from: eventRef(), chunks: safeUInt(), renderMismatch: Type.Boolean() }),
+    ),
+    window: object({
+      tokens: safeUInt(),
+      provenance: literals(["capability", "fallback", "declared"] as const),
+    }),
+    estimate: object({
+      inputTokens: safeUInt(),
+      method: literals(METHODS),
+      errorBound: safeUInt(),
+    }),
   },
   "heniochos/assembly-record@1",
 );

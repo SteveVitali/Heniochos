@@ -3,4 +3,5 @@
 // its timeout; `secrets.put` consumes the caller's stream and zero-fills what it read. A later slice that
 // returns a stream (T50's backup export) adds the first scenario.
 export const abortScenarios = [];
-export const noAbortScenario = "T32 slice: no cancellable stream or handle; every call settles once through abortable";
+export const noAbortScenario =
+  "T32 slice: no cancellable stream or handle; every call settles once through abortable";

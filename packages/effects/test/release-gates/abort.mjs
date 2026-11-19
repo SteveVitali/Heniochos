@@ -5,4 +5,5 @@
 // call once. A permit's `signal` and `kill` are the gate's to abort (on cancellation or a lost lease),
 // never a stream the caller iterates.
 export const abortScenarios = [];
-export const noAbortScenario = "T37 slice: the gate's calls check their signal before any write and settle once; no stream or handle";
+export const noAbortScenario =
+  "T37 slice: the gate's calls check their signal before any write and settle once; no stream or handle";

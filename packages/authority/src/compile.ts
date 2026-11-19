@@ -8,8 +8,26 @@
  * read or write rule, no network and no egress rule. Issues it can see without a backend are returned
  * with the artifacts, and the enforceability check adds the backend's (enforce.ts).
  */
-import { type Digest, type Refusal, type Result, digest, err, ok, refusal, unwrap } from "@heniochos/contracts";
-import { CREDENTIAL_LISTS, type CapabilityKind, type EgressDestinationRule, type EgressPolicy, type EgressPreset, type EgressRouteRule, type ProtectedRoot, type SandboxProfile } from "@heniochos/contracts/authority";
+import {
+  type Digest,
+  type Refusal,
+  type Result,
+  digest,
+  err,
+  ok,
+  refusal,
+  unwrap,
+} from "@heniochos/contracts";
+import {
+  CREDENTIAL_LISTS,
+  type CapabilityKind,
+  type EgressDestinationRule,
+  type EgressPolicy,
+  type EgressPreset,
+  type EgressRouteRule,
+  type ProtectedRoot,
+  type SandboxProfile,
+} from "@heniochos/contracts/authority";
 import type { ForbidRule, Grant, GrantSetView } from "./grants.js";
 import { MONITOR_VERSION_PARTS, monitorVersionDigest } from "./monitor.js";
 
@@ -17,7 +35,10 @@ import { MONITOR_VERSION_PARTS, monitorVersionDigest } from "./monitor.js";
 export const PLACEMENT_KINDS = ["exec", "mcp-stdio", "browser"] as const;
 export type PlacementKind = (typeof PLACEMENT_KINDS)[number];
 type PathRule = { readonly path: string; readonly match: "exact" | "subtree" };
-export type BrokerEndpoint = Extract<NonNullable<SandboxProfile["net"]>, { readonly mode: "broker" }>["endpoints"][number];
+export type BrokerEndpoint = Extract<
+  NonNullable<SandboxProfile["net"]>,
+  { readonly mode: "broker" }
+>["endpoints"][number];
 /** One placement of the run as the composition states it: its id and kind, its workspace roots, the bound workspace's read forbids (D-T48-4) and the egress preset documents bound to it. */
 export interface PlacementInput {
   readonly id: string;
@@ -73,11 +94,26 @@ const freeze = <T>(v: T): T => {
   return v;
 };
 const scopeOf = (g: { readonly scope: unknown }) => g.scope as Readonly<Record<string, unknown>>;
-const pathSet = (g: { readonly scope: unknown }) => (scopeOf(g)["paths"] ?? { include: [], except: [] }) as { readonly include: readonly string[]; readonly except: readonly string[] };
+const pathSet = (g: { readonly scope: unknown }) =>
+  (scopeOf(g)["paths"] ?? { include: [], except: [] }) as {
+    readonly include: readonly string[];
+    readonly except: readonly string[];
+  };
 /** A path pattern as profile rules: `dir/**` a subtree, an exact path itself; `dir/*` has no rule form, so an allow drops it (narrower) and a deny takes the subtree (wider). */
 const rulesOf = (patterns: readonly string[], deny: boolean): PathRule[] =>
-  patterns.flatMap((p): PathRule[] => (p.endsWith("/**") ? [{ path: p.slice(0, -3) || "/", match: "subtree" }] : p.endsWith("/*") ? (deny ? [{ path: p.slice(0, -2) || "/", match: "subtree" }] : []) : [{ path: p, match: "exact" }]));
-const unique = (rules: readonly PathRule[]): PathRule[] => [...new Map(rules.map((r) => [`${r.match}:${r.path}`, r])).values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.match < b.match ? -1 : 1));
+  patterns.flatMap((p): PathRule[] =>
+    p.endsWith("/**")
+      ? [{ path: p.slice(0, -3) || "/", match: "subtree" }]
+      : p.endsWith("/*")
+        ? deny
+          ? [{ path: p.slice(0, -2) || "/", match: "subtree" }]
+          : []
+        : [{ path: p, match: "exact" }],
+  );
+const unique = (rules: readonly PathRule[]): PathRule[] =>
+  [...new Map(rules.map((r) => [`${r.match}:${r.path}`, r])).values()].sort((a, b) =>
+    a.path < b.path ? -1 : a.path > b.path ? 1 : a.match < b.match ? -1 : 1,
+  );
 const subtree = (path: string): PathRule => ({ path, match: "subtree" });
 const sealedBody = (p: EgressPreset) => {
   const { digest: _d, ...body } = p;
@@ -85,52 +121,122 @@ const sealedBody = (p: EgressPreset) => {
 };
 const IP = /^(?:\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/u;
 /** A host egress-policy@1 can name: an exact name, an IP literal, or `*.domain` of two or more labels. */
-const expressible = (host: string) => !host.startsWith("*.") || host.slice(2).split(".").length >= 2;
+const expressible = (host: string) =>
+  !host.startsWith("*.") || host.slice(2).split(".").length >= 2;
 
 /** The profile of one placement under `view`'s permits (S3 §4.8's base): reads, writes for an exec placement, the credential lists, and a network only with egress rules. */
-function profileFor(view: GrantSetView, p: PlacementInput, ctx: CompileContext, egress: EgressPolicy): SandboxProfile {
+function profileFor(
+  view: GrantSetView,
+  p: PlacementInput,
+  ctx: CompileContext,
+  egress: EgressPolicy,
+): SandboxProfile {
   const permits = view.grants().filter((g) => g.mode === "permit");
   const forbids = view.forbids();
   const roots = ctx.roots.map((r) => subtree(r.root));
   const workspace = (p.workspace ?? []).map(subtree);
   const of = (kind: CapabilityKind) => permits.filter((g) => g.kind === kind);
-  const forbidden = (kind: CapabilityKind) => forbids.filter((f) => f.kind === kind && f.capability).flatMap((f) => rulesOf(pathSet(f.capability as never).include, true));
+  const forbidden = (kind: CapabilityKind) =>
+    forbids
+      .filter((f) => f.kind === kind && f.capability)
+      .flatMap((f) => rulesOf(pathSet(f.capability as never).include, true));
   const bound = p.forbids ?? [];
   const read = {
-    allow: unique([...workspace, ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).include, false))]),
-    deny: unique([...roots, ...forbidden("fs.read"), ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).except, true)), ...bound]),
+    allow: unique([
+      ...workspace,
+      ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).include, false)),
+    ]),
+    deny: unique([
+      ...roots,
+      ...forbidden("fs.read"),
+      ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).except, true)),
+      ...bound,
+    ]),
     unmatched: "deny" as const,
   };
-  const writeAllow = p.kind === "exec" ? unique([...workspace, ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).include, false))]) : [];
+  const writeAllow =
+    p.kind === "exec"
+      ? unique([...workspace, ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).include, false))])
+      : [];
   const protectedPaths = view.floor.protected.flatMap((c) => rulesOf(pathSet(c).include, true));
-  const write = { allow: writeAllow, deny: unique([...roots, ...protectedPaths, ...forbidden("fs.write"), ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).except, true)), ...bound]) };
-  const networked = [...egress.destinations, ...egress.routes].some((r) => r.verdict === "permit" || r.verdict === "ask");
+  const write = {
+    allow: writeAllow,
+    deny: unique([
+      ...roots,
+      ...protectedPaths,
+      ...forbidden("fs.write"),
+      ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).except, true)),
+      ...bound,
+    ]),
+  };
+  const networked = [...egress.destinations, ...egress.routes].some(
+    (r) => r.verdict === "permit" || r.verdict === "ask",
+  );
   return {
     placement: p.id,
     grantSet: view.digest,
     fs: { read, ...(writeAllow.length > 0 ? { write } : {}), forbid: [...CREDENTIAL_LISTS] },
-    net: networked && (ctx.broker ?? []).length > 0 ? { mode: "broker", endpoints: [...(ctx.broker as BrokerEndpoint[])] } : { mode: "none" },
+    net:
+      networked && (ctx.broker ?? []).length > 0
+        ? { mode: "broker", endpoints: [...(ctx.broker as BrokerEndpoint[])] }
+        : { mode: "none" },
   } as unknown as SandboxProfile;
 }
 
 /** The egress policy of one placement: tunnel destinations from `net.connect` and `net.fetch` grants, and the rules of its bound presets; only an exec placement has any. */
-function egressFor(view: GrantSetView, p: PlacementInput, issues: CompileIssue[]): Result<EgressPolicy, Refusal> {
+function egressFor(
+  view: GrantSetView,
+  p: PlacementInput,
+  issues: CompileIssue[],
+): Result<EgressPolicy, Refusal> {
   const destinations: EgressDestinationRule[] = [];
   const routes: EgressRouteRule[] = [];
   const literals = new Set<string>();
   const presets: { id: string; digest: Digest }[] = [];
-  const add = (g: Grant, i: number | null, host: string, port: number, protocol: "https" | "http" | "tcp") => {
+  const add = (
+    g: Grant,
+    i: number | null,
+    host: string,
+    port: number,
+    protocol: "https" | "http" | "tcp",
+  ) => {
     const id = i === null ? g.id.id : `${g.id.id}:${i}`;
-    if (!expressible(host)) return void issues.push({ code: "unenforceable_bound", rule: g.id.id, placement: p.id, reason: "egress-policy@1 names a wildcard only over two or more labels, so this host's bound cannot be held" });
+    if (!expressible(host))
+      return void issues.push({
+        code: "unenforceable_bound",
+        rule: g.id.id,
+        placement: p.id,
+        reason:
+          "egress-policy@1 names a wildcard only over two or more labels, so this host's bound cannot be held",
+      });
     if (IP.test(host)) literals.add(host);
-    destinations.push({ id, from: { grant: g.id.id }, match: { host, port, protocol }, verdict: g.mode, mode: "tunnel" } as EgressDestinationRule);
+    destinations.push({
+      id,
+      from: { grant: g.id.id },
+      match: { host, port, protocol },
+      verdict: g.mode,
+      mode: "tunnel",
+    } as EgressDestinationRule);
   };
   if (p.kind === "exec") {
     for (const g of view.grants()) {
       const s = scopeOf(g);
       if (g.kind === "net.connect") {
-        if (s["sni"] !== undefined && s["sni"] !== s["host"]) issues.push({ code: "unenforceable_bound", rule: g.id.id, placement: p.id, reason: "a tunnel pins the TLS server name to its CONNECT host, so a different server name cannot be held" });
-        add(g, null, s["host"] as string, s["port"] as number, s["protocol"] as "https" | "http" | "tcp");
+        if (s["sni"] !== undefined && s["sni"] !== s["host"])
+          issues.push({
+            code: "unenforceable_bound",
+            rule: g.id.id,
+            placement: p.id,
+            reason:
+              "a tunnel pins the TLS server name to its CONNECT host, so a different server name cannot be held",
+          });
+        add(
+          g,
+          null,
+          s["host"] as string,
+          s["port"] as number,
+          s["protocol"] as "https" | "http" | "tcp",
+        );
       } else if (g.kind === "net.fetch") {
         for (const [i, entry] of (s["hosts"] as readonly string[]).entries()) {
           const at = entry.lastIndexOf(":");
@@ -140,13 +246,32 @@ function egressFor(view: GrantSetView, p: PlacementInput, issues: CompileIssue[]
     }
     for (const [i, doc] of (p.presets ?? []).entries()) {
       const d = digest(sealedBody(doc));
-      if (!d.ok || d.value !== doc.digest) return err(refusal("digest_mismatch", "an egress preset document's digest is computed from its body", ["placements", p.id, "presets", i]));
+      if (!d.ok || d.value !== doc.digest)
+        return err(
+          refusal(
+            "digest_mismatch",
+            "an egress preset document's digest is computed from its body",
+            ["placements", p.id, "presets", i],
+          ),
+        );
       presets.push({ id: doc.id, digest: doc.digest });
-      for (const r of doc.destinations) destinations.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
-      for (const r of doc.routes) routes.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
+      for (const r of doc.destinations)
+        destinations.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
+      for (const r of doc.routes)
+        routes.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
     }
   }
-  return ok({ schema: "heniochos/egress-policy@1", placement: p.id, grantSet: view.digest, version: view.version, default: "deny", destinations, routes, addresses: { literals: [...literals].sort() }, presets } as EgressPolicy);
+  return ok({
+    schema: "heniochos/egress-policy@1",
+    placement: p.id,
+    grantSet: view.digest,
+    version: view.version,
+    default: "deny",
+    destinations,
+    routes,
+    addresses: { literals: [...literals].sort() },
+    presets,
+  } as EgressPolicy);
 }
 
 /** The monitor table: the version's grants and forbids indexed by kind, with the floor, the unmatched default and the monitor's version. */
@@ -155,23 +280,59 @@ function monitorFor(view: GrantSetView): MonitorTable {
   for (const g of view.grants()) (grants[g.kind] ??= []).push(g);
   const forbids: Partial<Record<CapabilityKind | "*", ForbidRule[]>> = {};
   for (const f of view.forbids()) (forbids[f.kind] ??= []).push(f);
-  return { grantSet: view.digest, version: view.version, monitorVersion: unwrap(monitorVersionDigest(MONITOR_VERSION_PARTS), "authority"), floor: view.floor.digest, unmatched: view.unmatched, grants, forbids };
+  return {
+    grantSet: view.digest,
+    version: view.version,
+    monitorVersion: unwrap(monitorVersionDigest(MONITOR_VERSION_PARTS), "authority"),
+    floor: view.floor.digest,
+    unmatched: view.unmatched,
+    grants,
+    forbids,
+  };
 }
 
 /** Compiles one version; a placement id given twice or a preset whose digest is not its body's refuses. */
-export function compileAuthority(view: GrantSetView, ctx: CompileContext): Result<CompiledAuthority, Refusal> {
+export function compileAuthority(
+  view: GrantSetView,
+  ctx: CompileContext,
+): Result<CompiledAuthority, Refusal> {
   const ids = ctx.placements.map((p) => p.id);
-  if (new Set(ids).size !== ids.length) return err(refusal("config_invalid", "each placement is compiled once", ["placements"]));
+  if (new Set(ids).size !== ids.length)
+    return err(refusal("config_invalid", "each placement is compiled once", ["placements"]));
   const issues: CompileIssue[] = [];
   const placements: PlacementCompile[] = [];
   for (const p of ctx.placements) {
     const egress = egressFor(view, p, issues);
     if (!egress.ok) return egress;
-    const networked = [...egress.value.destinations, ...egress.value.routes].some((r) => r.verdict === "permit" || r.verdict === "ask");
-    if (networked && (ctx.broker ?? []).length === 0) issues.push({ code: "unenforceable_bound", rule: "broker", placement: p.id, reason: "the placement has egress rules and no broker endpoint is configured, so its network bound cannot be held" });
-    placements.push({ placement: p.id, kind: p.kind, profile: profileFor(view, p, ctx, egress.value), egress: egress.value });
+    const networked = [...egress.value.destinations, ...egress.value.routes].some(
+      (r) => r.verdict === "permit" || r.verdict === "ask",
+    );
+    if (networked && (ctx.broker ?? []).length === 0)
+      issues.push({
+        code: "unenforceable_bound",
+        rule: "broker",
+        placement: p.id,
+        reason:
+          "the placement has egress rules and no broker endpoint is configured, so its network bound cannot be held",
+      });
+    placements.push({
+      placement: p.id,
+      kind: p.kind,
+      profile: profileFor(view, p, ctx, egress.value),
+      egress: egress.value,
+    });
   }
   const profileDigest = unwrap(digest(placements.map((c) => c.profile)), "authority");
   const egressDigest = unwrap(digest(placements.map((c) => c.egress)), "authority");
-  return ok(freeze({ grantSet: view.digest, version: view.version, monitor: monitorFor(view), placements, profileDigest, egressDigest, issues }));
+  return ok(
+    freeze({
+      grantSet: view.digest,
+      version: view.version,
+      monitor: monitorFor(view),
+      placements,
+      profileDigest,
+      egressDigest,
+      issues,
+    }),
+  );
 }

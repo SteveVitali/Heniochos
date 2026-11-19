@@ -30,7 +30,9 @@ function adopt(): KitAdoption {
         kept.push(sealed);
       },
       onEnd: async () => {
-        for (const k of kept) if ((await keystore.open(k.ref, k.ciphertext)).kind !== "opened") throw new Error("a captured output does not open");
+        for (const k of kept)
+          if ((await keystore.open(k.ref, k.ciphertext)).kind !== "opened")
+            throw new Error("a captured output does not open");
       },
     },
     dispose: async () => {
@@ -47,7 +49,11 @@ const placesFiles =
   async (_ctx, value) => {
     const roots = tempRoots("knob");
     try {
-      const ks = createKeystore({ dir: roots.dir, custodyDir: roots.custodyDir, [key]: join(roots.root, String(value)) });
+      const ks = createKeystore({
+        dir: roots.dir,
+        custodyDir: roots.custodyDir,
+        [key]: join(roots.root, String(value)),
+      });
       await ks.seal(scopeOf("conv-knob"), 0, text("knob"));
       await ks.close();
       return readdirSync(roots.root).sort();
@@ -55,12 +61,18 @@ const placesFiles =
       roots.remove();
     }
   };
-const constructs = (key: "backup" | "provider"): Observe => async (_ctx, value) => refusedAs({ [key]: String(value) }) ?? "constructed";
+const constructs =
+  (key: "backup" | "provider"): Observe =>
+  async (_ctx, value) =>
+    refusedAs({ [key]: String(value) }) ?? "constructed";
 
 export const kit: StandaloneKit<KeystoreConfig, KeystoreDeps> = {
   part: "keystore",
   tier: "C0",
-  config: { dir: "/var/empty/heniochos-keystore-kit/keys", custodyDir: "/var/empty/heniochos-keystore-kit/custody" },
+  config: {
+    dir: "/var/empty/heniochos-keystore-kit/keys",
+    custodyDir: "/var/empty/heniochos-keystore-kit/custody",
+  },
   deps: () => ({}),
   construct: (config, deps) => createKeystore(config, deps),
   required: { config: ["dir", "custodyDir"], seams: [] },

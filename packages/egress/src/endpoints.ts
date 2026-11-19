@@ -25,21 +25,57 @@ export interface CompiledEndpoint {
   readonly literals: readonly string[];
 }
 
-const ROUTE_PRESETS: Readonly<Record<string, string>> = { "anthropic-messages": EGRESS_PRESET_IDS.anthropicMessages };
+const ROUTE_PRESETS: Readonly<Record<string, string>> = {
+  "anthropic-messages": EGRESS_PRESET_IDS.anthropicMessages,
+};
 
 /** Compiles one endpoint; `grant` is the explicit route grant, which a local runtime needs to be reachable. */
-export function compileEndpoint(endpoint: EgressEndpoint, grant?: string): Result<CompiledEndpoint, Refusal> {
-  const m = /^(https?:\/\/[^/]+)(\/[^?#]*)?$/u.exec(typeof endpoint?.baseUrl === "string" ? endpoint.baseUrl : "");
+export function compileEndpoint(
+  endpoint: EgressEndpoint,
+  grant?: string,
+): Result<CompiledEndpoint, Refusal> {
+  const m = /^(https?:\/\/[^/]+)(\/[^?#]*)?$/u.exec(
+    typeof endpoint?.baseUrl === "string" ? endpoint.baseUrl : "",
+  );
   const origin = m ? originOf(m[1]) : null;
   const base = (m?.[2] ?? "").replace(/\/$/u, "");
-  if (!origin || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base)) return err(refuse("config_invalid", "an endpoint's base URL is scheme://host[:port] with a canonical host and a plain base path", ["endpoint", "baseUrl"]));
+  if (!origin || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base))
+    return err(
+      refuse(
+        "config_invalid",
+        "an endpoint's base URL is scheme://host[:port] with a canonical host and a plain base path",
+        ["endpoint", "baseUrl"],
+      ),
+    );
   const presetId = ROUTE_PRESETS[endpoint.dialect];
   const preset = presetId ? EGRESS_PRESETS[presetId]?.routes[0] : undefined;
-  if (!preset) return err(refuse("feature_unavailable", "only the anthropic-messages dialect has a route preset at C0", ["endpoint", "dialect"]));
+  if (!preset)
+    return err(
+      refuse(
+        "feature_unavailable",
+        "only the anthropic-messages dialect has a route preset at C0",
+        ["endpoint", "dialect"],
+      ),
+    );
   const host = canonicalHost(origin.host);
-  const loopback = host?.kind === "ip" && addressClass(host.host.replace(/^\[|\]$/gu, "")) === "loopback";
-  if (endpoint.class === "local" ? !loopback : origin.protocol !== "https") return err(refuse("config_invalid", endpoint.class === "local" ? "a local runtime's base URL names a loopback IP literal" : "a provider or gateway is reached over verified TLS", ["endpoint", "baseUrl"]));
-  const prefixed = (h: EgressHttpRules): EgressHttpRules => ({ ...h, paths: Object.fromEntries(Object.entries(h.paths).map(([k, v]) => [k, (v as string[]).map((p) => `${base}${p}`)])) });
+  const loopback =
+    host?.kind === "ip" && addressClass(host.host.replace(/^\[|\]$/gu, "")) === "loopback";
+  if (endpoint.class === "local" ? !loopback : origin.protocol !== "https")
+    return err(
+      refuse(
+        "config_invalid",
+        endpoint.class === "local"
+          ? "a local runtime's base URL names a loopback IP literal"
+          : "a provider or gateway is reached over verified TLS",
+        ["endpoint", "baseUrl"],
+      ),
+    );
+  const prefixed = (h: EgressHttpRules): EgressHttpRules => ({
+    ...h,
+    paths: Object.fromEntries(
+      Object.entries(h.paths).map(([k, v]) => [k, (v as string[]).map((p) => `${base}${p}`)]),
+    ),
+  });
   const local = endpoint.class === "local";
   const route: EgressRouteRule = {
     id: `model:${endpoint.id}`,

@@ -19,14 +19,22 @@ describe("the tools part's surface", () => {
   it("imports contracts and node built-ins only, and follows the package template", () => {
     const m = JSON.parse(read("packages/tools/package.json"));
     // The peer covers exactly contracts' compatibility unit, 0.y before 1.0 (ADR-052), derived from its version, never pinned.
-    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string).split(".").slice(0, 2).join(".");
+    const unit = (JSON.parse(read("packages/contracts/package.json")).version as string)
+      .split(".")
+      .slice(0, 2)
+      .join(".");
     expect(m.peerDependencies).toEqual({ "@heniochos/contracts": `^${unit}.0` });
     expect(m.dependencies).toBeUndefined();
-    expect(Object.keys(m.devDependencies).sort()).toEqual(["@heniochos/contracts", "@heniochos/testkit"]);
+    expect(Object.keys(m.devDependencies).sort()).toEqual([
+      "@heniochos/contracts",
+      "@heniochos/testkit",
+    ]);
     expect(m.scripts.test).toBe("vitest run");
     expect(m.private).toBe(true);
     expect(m.files).toEqual(expect.arrayContaining(["LICENSE", "NOTICE"]));
-    for (const f of sources) for (const [, spec] of read(`packages/tools/src/${f}`).matchAll(/from "([^"]+)"/gu)) expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
+    for (const f of sources)
+      for (const [, spec] of read(`packages/tools/src/${f}`).matchAll(/from "([^"]+)"/gu))
+        expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
   });
 
   it("keeps no state outside a call: no module-level variable or collection", () => {
@@ -43,36 +51,76 @@ describe("the tools part's surface", () => {
     expect(owned.find((k) => k.kind === "tools.task.status")?.maxBodyBytes).toBe("unknown");
     for (const kind of TOOLS_KINDS) {
       const spec = kindTable.find((k) => k.kind === kind);
-      expect(spec, kind).toMatchObject({ durability: "durable", streams: ["run"], versions: [1], tier: "C0", intent: false, maxBodyBytes: expect.any(Number) });
+      expect(spec, kind).toMatchObject({
+        durability: "durable",
+        streams: ["run"],
+        versions: [1],
+        tier: "C0",
+        intent: false,
+        maxBodyBytes: expect.any(Number),
+      });
       expect((spec?.maxBodyBytes as number) <= 65_536, kind).toBe(true);
     }
-    for (const [kind, ref] of Object.entries(TOOLS_SCHEMAS)) expect(digest(committedSchema(ref.id) as never), kind).toEqual({ ok: true, value: ref.digest });
-    const surface = committedSchema("heniochos/tools/surface-recorded@1") as { properties: Record<string, { maxItems?: number }> };
-    for (const field of ["tools", "added", "removed"]) expect(surface.properties[field]?.maxItems, field).toBe(SURFACE_TOOL_LIMIT);
+    for (const [kind, ref] of Object.entries(TOOLS_SCHEMAS))
+      expect(digest(committedSchema(ref.id) as never), kind).toEqual({
+        ok: true,
+        value: ref.digest,
+      });
+    const surface = committedSchema("heniochos/tools/surface-recorded@1") as {
+      properties: Record<string, { maxItems?: number }>;
+    };
+    for (const field of ["tools", "added", "removed"])
+      expect(surface.properties[field]?.maxItems, field).toBe(SURFACE_TOOL_LIMIT);
   });
 
   it("composes K3's otelType per declared tool in the surface record (REQ-OBS-118; D-T21-5)", () => {
-    const s = committedSchema("heniochos/tools/surface-recorded@1") as { properties: { tools: { items: { required: string[]; properties: { observability: unknown } } } } };
+    const s = committedSchema("heniochos/tools/surface-recorded@1") as {
+      properties: {
+        tools: { items: { required: string[]; properties: { observability: unknown } } };
+      };
+    };
     const tool = s.properties.tools.items;
     expect(tool.required).toContain("observability");
-    const { $schema: _s, $id: _i, ...shape } = committedSchema("heniochos/tools/observability@1") as Record<string, unknown>;
+    const {
+      $schema: _s,
+      $id: _i,
+      ...shape
+    } = committedSchema("heniochos/tools/observability@1") as Record<string, unknown>;
     expect(tool.properties.observability).toEqual(shape);
   });
 
   it("writes no tools.* kind but the four C0 ones (AC6)", () => {
-    const named = sources.flatMap((f) => [...read(`packages/tools/src/${f}`).matchAll(/"(tools\.[a-z_]+\.[a-z_]+)"/gu)].map((m) => m[1]));
+    const named = sources.flatMap((f) =>
+      [...read(`packages/tools/src/${f}`).matchAll(/"(tools\.[a-z_]+\.[a-z_]+)"/gu)].map(
+        (m) => m[1],
+      ),
+    );
     expect(named.length).toBeGreaterThan(0);
     for (const k of named) expect(TOOLS_KINDS as readonly string[], k).toContain(k);
   });
 
   it("names its refusals in snake_case", () => {
-    for (const code of Object.keys(TOOLS_REFUSALS)) expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    for (const code of Object.keys(TOOLS_REFUSALS))
+      expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
   });
 
   it("runs every test file behind the no-network guard", () => {
-    expect(GUARDED).toEqual(["request", "get", "request", "get", "connect", "createConnection", "connect"]);
+    expect(GUARDED).toEqual([
+      "request",
+      "get",
+      "request",
+      "get",
+      "connect",
+      "createConnection",
+      "connect",
+    ]);
     expect(() => http.get("http://example.invalid")).toThrow(NETWORK_BLOCKED);
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
-    for (const file of readdirSync(root("packages/tools/test")).filter((f) => f.endsWith(".test.ts"))) expect(read(`packages/tools/test/${file}`).split("\n")[0], file).toMatch(/^import .*"\.\/no-network\.js";$/u);
+    for (const file of readdirSync(root("packages/tools/test")).filter((f) =>
+      f.endsWith(".test.ts"),
+    ))
+      expect(read(`packages/tools/test/${file}`).split("\n")[0], file).toMatch(
+        /^import .*"\.\/no-network\.js";$/u,
+      );
   });
 });

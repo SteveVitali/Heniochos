@@ -28,21 +28,60 @@ export type SearchRow = {
 };
 
 const RESUMED = "ledger.run.resumed";
-const SOURCES = [CREATED, STARTED, RESUMED, "model.call.requested", "model.call.failed", "effects.effect.intended", ...TERMINAL_KINDS];
+const SOURCES = [
+  CREATED,
+  STARTED,
+  RESUMED,
+  "model.call.requested",
+  "model.call.failed",
+  "effects.effect.intended",
+  ...TERMINAL_KINDS,
+];
 const text = (v: unknown): string | null => (typeof v === "string" ? v : null);
 
 /** P-search's reducer and declaration: after commit, at most a second behind on the local tier (measured by the leg, not asserted here). */
 export const SEARCH_PROJECTION: Projection<SearchRow> = Object.freeze({
-  declaration: Object.freeze({ id: "P-search", schemaVersion: 1, sources: Object.freeze(SOURCES), ephemeral: false, drops: Object.freeze(["evidence", "attrs", "causes", "producer"] as const), maxLagMs: 1000, rows: "per-run", update: "after-commit" } as const),
+  declaration: Object.freeze({
+    id: "P-search",
+    schemaVersion: 1,
+    sources: Object.freeze(SOURCES),
+    ephemeral: false,
+    drops: Object.freeze(["evidence", "attrs", "causes", "producer"] as const),
+    maxLagMs: 1000,
+    rows: "per-run",
+    update: "after-commit",
+  } as const),
   apply(e: EventEnvelope, cur: SearchRow | undefined): SearchRow {
     const p = (e.payload ?? {}) as Record<string, unknown>;
-    const row: SearchRow = cur ?? { run: e.stream.kind === "run" ? e.stream.ref.run : "", conversation: null, status: "created", createdAt: null, startedAt: null, endedAt: null, outcome: null, cause: null, reason: null, modelCalls: 0, modelFailures: 0, effects: 0, resumes: 0 };
-    if (e.kind === CREATED) return { ...row, conversation: text(p["conversation"]), createdAt: e.at };
+    const row: SearchRow = cur ?? {
+      run: e.stream.kind === "run" ? e.stream.ref.run : "",
+      conversation: null,
+      status: "created",
+      createdAt: null,
+      startedAt: null,
+      endedAt: null,
+      outcome: null,
+      cause: null,
+      reason: null,
+      modelCalls: 0,
+      modelFailures: 0,
+      effects: 0,
+      resumes: 0,
+    };
+    if (e.kind === CREATED)
+      return { ...row, conversation: text(p["conversation"]), createdAt: e.at };
     if (e.kind === STARTED) return { ...row, status: "running", startedAt: e.at };
     if (e.kind === RESUMED) return { ...row, resumes: row.resumes + 1 };
     if (e.kind === "model.call.requested") return { ...row, modelCalls: row.modelCalls + 1 };
     if (e.kind === "model.call.failed") return { ...row, modelFailures: row.modelFailures + 1 };
     if (e.kind === "effects.effect.intended") return { ...row, effects: row.effects + 1 };
-    return { ...row, status: "ended", endedAt: e.at, outcome: text(p["kind"]), cause: text(p["cause"]), reason: text(p["reason"]) };
+    return {
+      ...row,
+      status: "ended",
+      endedAt: e.at,
+      outcome: text(p["kind"]),
+      cause: text(p["cause"]),
+      reason: text(p["reason"]),
+    };
   },
 });

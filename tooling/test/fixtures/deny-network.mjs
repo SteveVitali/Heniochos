@@ -11,10 +11,25 @@ import net from "node:net";
 import tls from "node:tls";
 
 const attempts = (globalThis.__network = []);
-const deny = (label) => function denied() { attempts.push(label); throw new Error(`network denied: ${label}`); };
-for (const [mod, name] of [[net, "net"], [tls, "tls"], [http, "http"], [https, "https"], [http2, "http2"], [dns, "dns"], [dns.promises, "dns.promises"], [dgram, "dgram"]]) {
-  for (const key of Object.keys(mod)) if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) mod[key] = deny(`${name}.${key}`);
+const deny = (label) =>
+  function denied() {
+    attempts.push(label);
+    throw new Error(`network denied: ${label}`);
+  };
+for (const [mod, name] of [
+  [net, "net"],
+  [tls, "tls"],
+  [http, "http"],
+  [https, "https"],
+  [http2, "http2"],
+  [dns, "dns"],
+  [dns.promises, "dns.promises"],
+  [dgram, "dgram"],
+]) {
+  for (const key of Object.keys(mod))
+    if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) mod[key] = deny(`${name}.${key}`);
 }
 net.Socket.prototype.connect = deny("net.Socket.connect");
 syncBuiltinESMExports();
-for (const key of ["fetch", "WebSocket", "EventSource"]) if (key in globalThis) globalThis[key] = deny(key);
+for (const key of ["fetch", "WebSocket", "EventSource"])
+  if (key in globalThis) globalThis[key] = deny(key);

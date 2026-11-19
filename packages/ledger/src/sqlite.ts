@@ -25,11 +25,40 @@
  */
 import { hostname } from "node:os";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { type AmbientDeps, type Digest, type EventEnvelope, type Head, HeniochosError, type ImmutableRef, type JsonValue, type RunRef, RefusedError, type StoreScope, type StreamRef, ambient, canonicalize, digest, refusal, unwrap, validateConfig } from "@heniochos/contracts";
+import {
+  type AmbientDeps,
+  type Digest,
+  type EventEnvelope,
+  type Head,
+  HeniochosError,
+  type ImmutableRef,
+  type JsonValue,
+  type RunRef,
+  RefusedError,
+  type StoreScope,
+  type StreamRef,
+  ambient,
+  canonicalize,
+  digest,
+  refusal,
+  unwrap,
+  validateConfig,
+} from "@heniochos/contracts";
 import type { JournalLimits, StoreCapabilities, StoreDescriptor } from "@heniochos/contracts/run";
 import type { LeaseHost } from "./lease.js";
 import type { ProjectionStore, StoredRow } from "./projection.js";
-import { type CommitOutcome, type LeaseRecord, type MaintenanceState, type StoreAdapter, type StoreMigration, type StreamState, emptyHead, movesMaintenance, sameLease, streamKey } from "./store.js";
+import {
+  type CommitOutcome,
+  type LeaseRecord,
+  type MaintenanceState,
+  type StoreAdapter,
+  type StoreMigration,
+  type StreamState,
+  emptyHead,
+  movesMaintenance,
+  sameLease,
+  streamKey,
+} from "./store.js";
 
 const PART = "ledger";
 /** The physical schema's version, in `PRAGMA user_version` (forward-only migrations, R2 §7.5). */
@@ -37,7 +66,12 @@ export const SQLITE_SCHEMA_VERSION = 1;
 /** The default busy timeout: how long a writer waits for another process's write lock before `store_busy`. */
 export const DEFAULT_BUSY_TIMEOUT_MS = 5000;
 /** The SQLite store's per-group limits, equal to the memory store's so both stores take the same groups. */
-export const SQLITE_JOURNAL_LIMITS: JournalLimits = { maxEventsPerGroup: 64, maxMetadataBytesPerGroup: 262_144, maxEncryptedContentBytesPerGroup: 16_777_216, maxRecordBytes: 65_536 } as JournalLimits;
+export const SQLITE_JOURNAL_LIMITS: JournalLimits = {
+  maxEventsPerGroup: 64,
+  maxMetadataBytesPerGroup: 262_144,
+  maxEncryptedContentBytesPerGroup: 16_777_216,
+  maxRecordBytes: 65_536,
+} as JournalLimits;
 
 export interface SqliteStoreConfig {
   readonly scope: StoreScope;
@@ -92,7 +126,14 @@ export interface SqliteStore extends StoreAdapter {
 export function localHost(): LeaseHost {
   const processStart = new Date(Math.round(Date.now() - process.uptime() * 1000)).toISOString();
   return {
-    process: { host: hostname().replace(/[^A-Za-z0-9._-]/gu, "-").slice(0, 253) || "localhost", pid: process.pid, processStart },
+    process: {
+      host:
+        hostname()
+          .replace(/[^A-Za-z0-9._-]/gu, "-")
+          .slice(0, 253) || "localhost",
+      pid: process.pid,
+      processStart,
+    },
     probe(holder) {
       try {
         process.kill(holder.pid, 0);
@@ -109,10 +150,20 @@ export function localHost(): LeaseHost {
  * The durability a read-back gives on `platform` (REQ-PLAT-303): its mode, and whether it is a durable
  * profile, which needs WAL, FULL or EXTRA, foreign keys, and on macOS `fullfsync`.
  */
-export function durabilityOf(s: SqliteSettings, platform: string): { readonly mode: StoreCapabilities["durability"]["mode"]; readonly durableCommit: boolean } {
+export function durabilityOf(
+  s: SqliteSettings,
+  platform: string,
+): { readonly mode: StoreCapabilities["durability"]["mode"]; readonly durableCommit: boolean } {
   const full = s.synchronous === "FULL" || s.synchronous === "EXTRA";
   const darwin = platform === "darwin";
-  return { mode: !full ? "sqlite-wal-normal" : darwin && s.fullfsync ? "sqlite-wal-full-fullfsync" : "sqlite-wal-full", durableCommit: s.journalMode === "wal" && full && s.foreignKeys && (!darwin || s.fullfsync) };
+  return {
+    mode: !full
+      ? "sqlite-wal-normal"
+      : darwin && s.fullfsync
+        ? "sqlite-wal-full-fullfsync"
+        : "sqlite-wal-full",
+    durableCommit: s.journalMode === "wal" && full && s.foreignKeys && (!darwin || s.fullfsync),
+  };
 }
 
 const ID = { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$" };
@@ -122,12 +173,35 @@ const CONFIG_SCHEMA = {
   additionalProperties: false,
   required: ["scope", "path"],
   properties: {
-    scope: { type: "object", additionalProperties: false, required: ["deployment", "tenant", "store", "storeEpoch"], properties: { deployment: ID, tenant: ID, store: ID, storeEpoch: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER } } },
+    scope: {
+      type: "object",
+      additionalProperties: false,
+      required: ["deployment", "tenant", "store", "storeEpoch"],
+      properties: {
+        deployment: ID,
+        tenant: ID,
+        store: ID,
+        storeEpoch: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+      },
+    },
     path: { type: "string", minLength: 1, maxLength: 4096 },
     durability: { enum: ["durable", "process"] },
-    deployment: { type: "object", additionalProperties: false, properties: { processDurability: { type: "boolean" } } },
+    deployment: {
+      type: "object",
+      additionalProperties: false,
+      properties: { processDurability: { type: "boolean" } },
+    },
     busyTimeoutMs: { type: "integer", minimum: 1, maximum: 60_000 },
-    limits: { type: "object", additionalProperties: false, properties: { maxEventsPerGroup: LIMIT, maxMetadataBytesPerGroup: LIMIT, maxEncryptedContentBytesPerGroup: LIMIT, maxRecordBytes: LIMIT } },
+    limits: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        maxEventsPerGroup: LIMIT,
+        maxMetadataBytesPerGroup: LIMIT,
+        maxEncryptedContentBytesPerGroup: LIMIT,
+        maxRecordBytes: LIMIT,
+      },
+    },
   },
 } as const;
 
@@ -161,26 +235,60 @@ CREATE TABLE IF NOT EXISTS blobs (tenant TEXT NOT NULL, store TEXT NOT NULL, dig
   PRIMARY KEY (tenant, store, digest), FOREIGN KEY (tenant, store) REFERENCES stores (tenant, store)) STRICT;
 `;
 /** The built-in schema steps: step 1 creates every table. */
-export const SQLITE_MIGRATIONS: readonly StoreMigration[] = Object.freeze([{ version: 1, minWriter: 1, minReader: 1, change: SCHEMA }]);
+export const SQLITE_MIGRATIONS: readonly StoreMigration[] = Object.freeze([
+  { version: 1, minWriter: 1, minReader: 1, change: SCHEMA },
+]);
 const SYNCHRONOUS = ["OFF", "NORMAL", "FULL", "EXTRA"] as const;
 type Row = Record<string, SQLInputValue>;
-const refuse = (code: string, why: string, path: readonly (string | number)[] = []): RefusedError => new RefusedError(PART, refusal(code, why, path));
+const refuse = (code: string, why: string, path: readonly (string | number)[] = []): RefusedError =>
+  new RefusedError(PART, refusal(code, why, path));
 const json = (v: unknown): string | null => (v === undefined ? null : JSON.stringify(v));
 const deepFreeze = <T>(v: T): T => {
-  if (typeof v === "object" && v !== null && !Object.isFrozen(v)) for (const x of Object.values(Object.freeze(v))) deepFreeze(x);
+  if (typeof v === "object" && v !== null && !Object.isFrozen(v))
+    for (const x of Object.values(Object.freeze(v))) deepFreeze(x);
   return v;
 };
-const busy = (e: unknown): boolean => ((e as { errcode?: number } | null)?.errcode ?? 0) % 256 === 5;
-const ref = (id: string, value: unknown): ImmutableRef => ({ schema: { id, digest: unwrap(digest(id), PART) }, digest: unwrap(digest(value), PART) }) as ImmutableRef;
+const busy = (e: unknown): boolean =>
+  ((e as { errcode?: number } | null)?.errcode ?? 0) % 256 === 5;
+const ref = (id: string, value: unknown): ImmutableRef =>
+  ({
+    schema: { id, digest: unwrap(digest(id), PART) },
+    digest: unwrap(digest(value), PART),
+  }) as ImmutableRef;
 
 /** Opens (creating when absent) the SQLite store of `config.scope` at `config.path`. */
-export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps = {}): SqliteStore {
+export function openSqliteStore(
+  config: SqliteStoreConfig,
+  deps: SqliteStoreDeps = {},
+): SqliteStore {
   const c = validateConfig<SqliteStoreConfig>(PART, CONFIG_SCHEMA, config);
   const durability = c.durability ?? "durable";
-  if (durability === "process" && c.deployment?.processDurability !== true) throw refuse("process_durability_not_configured", "durability 'process' (synchronous=NORMAL) is allowed only where the deployment grants it", ["config", "durability"]);
+  if (durability === "process" && c.deployment?.processDurability !== true)
+    throw refuse(
+      "process_durability_not_configured",
+      "durability 'process' (synchronous=NORMAL) is allowed only where the deployment grants it",
+      ["config", "durability"],
+    );
   const busyTimeoutMs = c.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS;
   const steps = deps.migrations ?? SQLITE_MIGRATIONS;
-  if (!steps.length || steps.some((m, i) => m.version !== i + 1 || !(m.minWriter >= 1 && m.minWriter <= m.version && m.minReader >= 1 && m.minReader <= m.version))) throw refuse("migrations_invalid", "the schema steps are numbered from 1, each with minimums it meets itself", ["deps", "migrations"]);
+  if (
+    !steps.length ||
+    steps.some(
+      (m, i) =>
+        m.version !== i + 1 ||
+        !(
+          m.minWriter >= 1 &&
+          m.minWriter <= m.version &&
+          m.minReader >= 1 &&
+          m.minReader <= m.version
+        ),
+    )
+  )
+    throw refuse(
+      "migrations_invalid",
+      "the schema steps are numbered from 1, each with minimums it meets itself",
+      ["deps", "migrations"],
+    );
   const writer = (steps.at(-1) as StoreMigration).version;
   const { tenant, store: storeId, deployment, storeEpoch } = c.scope;
   const scope = c.scope;
@@ -190,7 +298,8 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
   } catch {
     throw refuse("store_open_failed", "the database file could not be opened", ["config", "path"]);
   }
-  const pragma = (name: string): unknown => Object.values(db.prepare(`PRAGMA ${name}`).get() ?? {})[0];
+  const pragma = (name: string): unknown =>
+    Object.values(db.prepare(`PRAGMA ${name}`).get() ?? {})[0];
   const settings = (): SqliteSettings => ({
     sqliteVersion: String(db.prepare("SELECT sqlite_version() AS v").get()?.["v"]),
     journalMode: String(pragma("journal_mode")),
@@ -202,10 +311,17 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
   });
   let createdAt: string;
   try {
-    db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=${durability === "process" ? "NORMAL" : "FULL"}; PRAGMA fullfsync=ON; PRAGMA foreign_keys=ON;`);
+    db.exec(
+      `PRAGMA journal_mode=WAL; PRAGMA synchronous=${durability === "process" ? "NORMAL" : "FULL"}; PRAGMA fullfsync=ON; PRAGMA foreign_keys=ON;`,
+    );
     const opened = settings();
     // A store opens only with settings a durability mode describes; anything else would claim a mode it lacks.
-    if (opened.journalMode !== "wal" || opened.synchronous === "OFF" || !opened.foreignKeys) throw refuse("store_settings_unmet", "the database did not open with WAL, a synchronous level and foreign keys", ["config", "path"]);
+    if (opened.journalMode !== "wal" || opened.synchronous === "OFF" || !opened.foreignKeys)
+      throw refuse(
+        "store_settings_unmet",
+        "the database did not open with WAL, a synchronous level and foreign keys",
+        ["config", "path"],
+      );
     db.exec("BEGIN IMMEDIATE");
     try {
       const version = Number(pragma("user_version"));
@@ -221,13 +337,35 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         } catch {
           minReader = undefined;
         }
-        if (!(typeof minReader === "number" && writer >= minReader)) throw refuse("store_schema_newer", "the database was written by a newer store schema whose minimum reader this code is below", ["config", "path"]);
+        if (!(typeof minReader === "number" && writer >= minReader))
+          throw refuse(
+            "store_schema_newer",
+            "the database was written by a newer store schema whose minimum reader this code is below",
+            ["config", "path"],
+          );
       }
-      db.prepare("INSERT OR IGNORE INTO stores (tenant, store, deployment, epoch, created_at) VALUES (?, ?, ?, ?, ?)").run(tenant, storeId, deployment, storeEpoch, new Date(ambient(deps).clock.now()).toISOString());
+      db.prepare(
+        "INSERT OR IGNORE INTO stores (tenant, store, deployment, epoch, created_at) VALUES (?, ?, ?, ?, ?)",
+      ).run(
+        tenant,
+        storeId,
+        deployment,
+        storeEpoch,
+        new Date(ambient(deps).clock.now()).toISOString(),
+      );
       const rows = db.prepare("SELECT * FROM stores").all() as Row[];
       // One file is one StoreScope: a file of another tenant, store, epoch or deployment is never opened as this one.
-      if (rows.length !== 1 || rows[0]?.["tenant"] !== tenant || rows[0]?.["store"] !== storeId || rows[0]?.["epoch"] !== storeEpoch || rows[0]?.["deployment"] !== deployment) {
-        throw refuse("store_scope_mismatch", "the database holds another store scope", ["config", "scope"]);
+      if (
+        rows.length !== 1 ||
+        rows[0]?.["tenant"] !== tenant ||
+        rows[0]?.["store"] !== storeId ||
+        rows[0]?.["epoch"] !== storeEpoch ||
+        rows[0]?.["deployment"] !== deployment
+      ) {
+        throw refuse("store_scope_mismatch", "the database holds another store scope", [
+          "config",
+          "scope",
+        ]);
       }
       createdAt = String(rows[0]?.["created_at"]);
       db.exec("COMMIT");
@@ -237,58 +375,126 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     }
   } catch (e) {
     db.close();
-    throw e instanceof RefusedError ? e : refuse(busy(e) ? "store_busy" : "store_open_failed", "the database could not be prepared", ["config", "path"]);
+    throw e instanceof RefusedError
+      ? e
+      : refuse(busy(e) ? "store_busy" : "store_open_failed", "the database could not be prepared", [
+          "config",
+          "path",
+        ]);
   }
 
   const q = (sql: string) => db.prepare(sql);
   const { clock } = ambient(deps);
   const S = {
-    stream: q(`SELECT s.*, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM streams s
+    stream:
+      q(`SELECT s.*, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM streams s
       LEFT JOIN runs r ON r.tenant = s.tenant AND r.store = s.store AND r.stream = s.id WHERE s.tenant = ? AND s.store = ? AND s.ref = ?`),
-    leases: q(`SELECT s.stream, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM runs r
+    leases:
+      q(`SELECT s.stream, r.lease_host, r.lease_pid, r.lease_process_start, r.lease_instance, r.lease_expires_at, r.lease_released FROM runs r
       JOIN streams s ON s.tenant = r.tenant AND s.store = r.store AND s.id = r.stream WHERE r.tenant = ? AND r.store = ? AND s.terminal IS NULL AND r.lease_instance IS NOT NULL`),
-    setLease: q("UPDATE runs SET lease_host = ?, lease_pid = ?, lease_process_start = ?, lease_instance = ?, lease_expires_at = ?, lease_released = ? WHERE tenant = ? AND store = ? AND stream = ?"),
-    gate: q("SELECT min_writer, min_reader, maintenance_generation, maintenance_fenced FROM stores WHERE tenant = ? AND store = ?"),
-    setMaintenance: q("UPDATE stores SET maintenance_generation = ?, maintenance_fenced = ? WHERE tenant = ? AND store = ?"),
-    setMinimums: q("UPDATE stores SET min_writer = max(min_writer, ?), min_reader = max(min_reader, ?) WHERE tenant = ? AND store = ?"),
-    newStream: q("INSERT INTO streams VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM streams WHERE tenant = ? AND store = ?), ?, ?, ?, 0, ?, NULL, NULL) RETURNING id"),
+    setLease: q(
+      "UPDATE runs SET lease_host = ?, lease_pid = ?, lease_process_start = ?, lease_instance = ?, lease_expires_at = ?, lease_released = ? WHERE tenant = ? AND store = ? AND stream = ?",
+    ),
+    gate: q(
+      "SELECT min_writer, min_reader, maintenance_generation, maintenance_fenced FROM stores WHERE tenant = ? AND store = ?",
+    ),
+    setMaintenance: q(
+      "UPDATE stores SET maintenance_generation = ?, maintenance_fenced = ? WHERE tenant = ? AND store = ?",
+    ),
+    setMinimums: q(
+      "UPDATE stores SET min_writer = max(min_writer, ?), min_reader = max(min_reader, ?) WHERE tenant = ? AND store = ?",
+    ),
+    newStream: q(
+      "INSERT INTO streams VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM streams WHERE tenant = ? AND store = ?), ?, ?, ?, 0, ?, NULL, NULL) RETURNING id",
+    ),
     fence: q("UPDATE streams SET fence = ? WHERE tenant = ? AND store = ? AND id = ?"),
-    head: q("UPDATE streams SET head = ?, head_hash = ?, terminal = ?, terminal_hash = ? WHERE tenant = ? AND store = ? AND id = ?"),
+    head: q(
+      "UPDATE streams SET head = ?, head_hash = ?, terminal = ?, terminal_hash = ? WHERE tenant = ? AND store = ? AND id = ?",
+    ),
     intent: q("SELECT seq FROM intents WHERE tenant = ? AND store = ? AND stream = ? AND key = ?"),
     addIntent: q("INSERT INTO intents VALUES (?, ?, ?, ?, ?)"),
     blob: q("SELECT bytes FROM blobs WHERE tenant = ? AND store = ? AND digest = ?"),
     addBlob: q("INSERT OR IGNORE INTO blobs VALUES (?, ?, ?, ?)"),
-    producer: q("SELECT id FROM producers WHERE tenant = ? AND store = ? AND part = ? AND instance IS ? AND version IS ? AND participant IS ?"),
-    addProducer: q("INSERT INTO producers VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM producers WHERE tenant = ? AND store = ?), ?, ?, ?, ?) RETURNING id"),
-    context: q("SELECT id FROM contexts WHERE tenant = ? AND store = ? AND conversation = ? AND correlate IS ?"),
-    addContext: q("INSERT INTO contexts VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM contexts WHERE tenant = ? AND store = ?), ?, ?) RETURNING id"),
+    producer: q(
+      "SELECT id FROM producers WHERE tenant = ? AND store = ? AND part = ? AND instance IS ? AND version IS ? AND participant IS ?",
+    ),
+    addProducer: q(
+      "INSERT INTO producers VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM producers WHERE tenant = ? AND store = ?), ?, ?, ?, ?) RETURNING id",
+    ),
+    context: q(
+      "SELECT id FROM contexts WHERE tenant = ? AND store = ? AND conversation = ? AND correlate IS ?",
+    ),
+    addContext: q(
+      "INSERT INTO contexts VALUES (?, ?, (SELECT ifnull(max(id), 0) + 1 FROM contexts WHERE tenant = ? AND store = ?), ?, ?) RETURNING id",
+    ),
     run: q("SELECT * FROM runs WHERE tenant = ? AND store = ? AND run = ?"),
-    runOf: q("SELECT conversation, correlate FROM runs WHERE tenant = ? AND store = ? AND stream = ?"),
-    addRun: q("INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)"),
-    addEvent: q("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
+    runOf: q(
+      "SELECT conversation, correlate FROM runs WHERE tenant = ? AND store = ? AND stream = ?",
+    ),
+    addRun: q(
+      "INSERT INTO runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
+    ),
+    addEvent: q(
+      "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ),
     hashAt: q("SELECT hash FROM events WHERE tenant = ? AND store = ? AND stream = ? AND seq = ?"),
-    events: q(`SELECT e.*, p.part, p.instance, p.version, p.participant, c.conversation AS c_conversation, c.correlate AS c_correlate
+    events:
+      q(`SELECT e.*, p.part, p.instance, p.version, p.participant, c.conversation AS c_conversation, c.correlate AS c_correlate
       FROM events e JOIN producers p ON p.tenant = e.tenant AND p.store = e.store AND p.id = e.producer
       LEFT JOIN contexts c ON c.tenant = e.tenant AND c.store = e.store AND c.id = e.context
       WHERE e.tenant = ? AND e.store = ? AND e.stream = ? AND e.seq > ? AND e.seq <= ? ORDER BY e.seq`),
   };
   const Q = [tenant, storeId] as const;
-  const streamRow = (s: StreamRef): Row | undefined => S.stream.get(...Q, streamKey(s)) as Row | undefined;
+  const streamRow = (s: StreamRef): Row | undefined =>
+    S.stream.get(...Q, streamKey(s)) as Row | undefined;
   const leaseOf = (row: Row | undefined): LeaseRecord | undefined =>
-    row?.["lease_instance"] == null ? undefined : { holder: { host: row["lease_host"], pid: row["lease_pid"], processStart: row["lease_process_start"], instance: row["lease_instance"] } as LeaseRecord["holder"], expiresAt: row["lease_expires_at"] as number, released: row["lease_released"] === 1 };
+    row?.["lease_instance"] == null
+      ? undefined
+      : {
+          holder: {
+            host: row["lease_host"],
+            pid: row["lease_pid"],
+            processStart: row["lease_process_start"],
+            instance: row["lease_instance"],
+          } as LeaseRecord["holder"],
+          expiresAt: row["lease_expires_at"] as number,
+          released: row["lease_released"] === 1,
+        };
   const stateOf = (s: StreamRef, row = streamRow(s)): StreamState => {
     const lease = leaseOf(row);
     return {
-      head: row && (row["head"] as number) > 0 ? ({ kind: "committed", seq: row["head"], hash: row["head_hash"] } as Head) : emptyHead(s),
+      head:
+        row && (row["head"] as number) > 0
+          ? ({ kind: "committed", seq: row["head"], hash: row["head_hash"] } as Head)
+          : emptyHead(s),
       fence: (row?.["fence"] as number | undefined) ?? 1,
-      ...(row?.["terminal"] != null ? { terminal: { seq: row["terminal"] as number, hash: row["terminal_hash"] as Digest } } : {}),
+      ...(row?.["terminal"] != null
+        ? { terminal: { seq: row["terminal"] as number, hash: row["terminal_hash"] as Digest } }
+        : {}),
       ...(lease ? { lease } : {}),
     };
   };
-  const writeLease = (stream: number, l: LeaseRecord) => S.setLease.run(l.holder.host, l.holder.pid, l.holder.processStart, l.holder.instance, l.expiresAt, l.released ? 1 : 0, ...Q, stream);
+  const writeLease = (stream: number, l: LeaseRecord) =>
+    S.setLease.run(
+      l.holder.host,
+      l.holder.pid,
+      l.holder.processStart,
+      l.holder.instance,
+      l.expiresAt,
+      l.released ? 1 : 0,
+      ...Q,
+      stream,
+    );
   const gate = () => {
     const g = S.gate.get(...Q) as Row;
-    return { minWriter: g["min_writer"] as number, minReader: g["min_reader"] as number, maintenance: { generation: g["maintenance_generation"] as number, fenced: g["maintenance_fenced"] === 1 } as MaintenanceState };
+    return {
+      minWriter: g["min_writer"] as number,
+      minReader: g["min_reader"] as number,
+      maintenance: {
+        generation: g["maintenance_generation"] as number,
+        fenced: g["maintenance_fenced"] === 1,
+      } as MaintenanceState,
+    };
   };
   /** Why this store code may not write now, if it may not: below the store's minimum writer version, or fenced out by maintenance. */
   const writeBlock = (m?: MaintenanceState): string | undefined => {
@@ -298,12 +504,25 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     const next = movesMaintenance(g.maintenance, m);
     return typeof next === "string" ? next : undefined;
   };
-  const ensureStream = (s: StreamRef, row = streamRow(s)): number => (row ? (row["id"] as number) : (S.newStream.get(...Q, ...Q, streamKey(s), JSON.stringify(s), 1, emptyHead(s).hash)?.["id"] as number));
-  const intern = (find: { get(...a: SQLInputValue[]): unknown }, add: { get(...a: SQLInputValue[]): unknown }, values: SQLInputValue[]): number =>
-    ((find.get(...Q, ...values) as Row | undefined)?.["id"] as number | undefined) ?? ((add.get(...Q, ...Q, ...values) as Row)["id"] as number);
+  const ensureStream = (s: StreamRef, row = streamRow(s)): number =>
+    row
+      ? (row["id"] as number)
+      : (S.newStream.get(...Q, ...Q, streamKey(s), JSON.stringify(s), 1, emptyHead(s).hash)?.[
+          "id"
+        ] as number);
+  const intern = (
+    find: { get(...a: SQLInputValue[]): unknown },
+    add: { get(...a: SQLInputValue[]): unknown },
+    values: SQLInputValue[],
+  ): number =>
+    ((find.get(...Q, ...values) as Row | undefined)?.["id"] as number | undefined) ??
+    ((add.get(...Q, ...Q, ...values) as Row)["id"] as number);
   const rollback = (outcome: CommitOutcome): CommitOutcome => (db.exec("ROLLBACK"), outcome);
 
-  const schemaRef = (n: number) => ({ id: `heniochos/ledger/sqlite-store@${n}`, digest: unwrap(digest(`heniochos/ledger/sqlite-store@${n}`), PART) });
+  const schemaRef = (n: number) => ({
+    id: `heniochos/ledger/sqlite-store@${n}`,
+    digest: unwrap(digest(`heniochos/ledger/sqlite-store@${n}`), PART),
+  });
   const descriptor = (): StoreDescriptor => {
     const now = settings();
     const g = gate();
@@ -324,13 +543,20 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         durableCommit,
         durability: { mode, evidence: ref("heniochos/ledger/sqlite-settings@1", now) },
         limits: { ...SQLITE_JOURNAL_LIMITS, ...c.limits },
-        migration: { mode: "maintenance-fence-drain", minWriter: schemaRef(g.minWriter), minReader: schemaRef(g.minReader) },
+        migration: {
+          mode: "maintenance-fence-drain",
+          minWriter: schemaRef(g.minWriter),
+          minReader: schemaRef(g.minReader),
+        },
         content: { inline: true },
       },
     } as StoreDescriptor;
   };
 
-  async function* read(stream: StreamRef, range: { readonly after?: number; readonly until?: number } = {}): AsyncGenerator<EventEnvelope> {
+  async function* read(
+    stream: StreamRef,
+    range: { readonly after?: number; readonly until?: number } = {},
+  ): AsyncGenerator<EventEnvelope> {
     const row = streamRow(stream);
     if (!row) return;
     const id = row["id"] as number;
@@ -338,12 +564,33 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     const stored = JSON.parse(row["stream"] as string) as StreamRef;
     const after = range.after ?? 0;
     const run = S.runOf.get(...Q, id) as Row | undefined;
-    let previous = (after === 0 ? emptyHead(stored).hash : (S.hashAt.get(...Q, id, after) as Row | undefined)?.["hash"]) as Digest;
-    for (const e of S.events.all(...Q, id, after, range.until ?? Number.MAX_SAFE_INTEGER) as Row[]) {
+    let previous = (
+      after === 0
+        ? emptyHead(stored).hash
+        : (S.hashAt.get(...Q, id, after) as Row | undefined)?.["hash"]
+    ) as Digest;
+    for (const e of S.events.all(
+      ...Q,
+      id,
+      after,
+      range.until ?? Number.MAX_SAFE_INTEGER,
+    ) as Row[]) {
       const conversation = (e["c_conversation"] ?? run?.["conversation"]) as string;
-      const correlate = (e["context"] == null ? run?.["correlate"] : e["c_correlate"]) as string | null;
-      const producer = { part: e["part"], ...(e["instance"] != null ? { instance: e["instance"] } : {}), ...(e["version"] != null ? { version: e["version"] } : {}), ...(e["participant"] != null ? { participant: e["participant"] } : {}) };
-      const scope = { conversation, ...Object.fromEntries((["turn", "step", "effect"] as const).filter((k) => e[k] != null).map((k) => [k, e[k]])), ...(e["child_run"] != null ? { childRun: e["child_run"] } : {}) };
+      const correlate = (e["context"] == null ? run?.["correlate"] : e["c_correlate"]) as
+        string | null;
+      const producer = {
+        part: e["part"],
+        ...(e["instance"] != null ? { instance: e["instance"] } : {}),
+        ...(e["version"] != null ? { version: e["version"] } : {}),
+        ...(e["participant"] != null ? { participant: e["participant"] } : {}),
+      };
+      const scope = {
+        conversation,
+        ...Object.fromEntries(
+          (["turn", "step", "effect"] as const).filter((k) => e[k] != null).map((k) => [k, e[k]]),
+        ),
+        ...(e["child_run"] != null ? { childRun: e["child_run"] } : {}),
+      };
       const envelope = {
         schema: { id: e["schema_id"], digest: e["schema_digest"] },
         kind: e["kind"],
@@ -374,7 +621,10 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
     read,
     async intent(stream, key) {
       const row = streamRow(stream);
-      const seq = row ? ((S.intent.get(...Q, row["id"] as number, key) as Row | undefined)?.["seq"] as number | undefined) : undefined;
+      const seq = row
+        ? ((S.intent.get(...Q, row["id"] as number, key) as Row | undefined)?.["seq"] as
+            number | undefined)
+        : undefined;
       if (seq === undefined) return undefined;
       for await (const e of read(stream, { after: seq - 1, until: seq })) return e;
       return undefined;
@@ -396,9 +646,20 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         if (step) {
           const g = gate();
           const known = steps[step.version - 1];
-          if (!known || known.change !== step.change || known.minWriter !== step.minWriter || known.minReader !== step.minReader || step.version !== Number(pragma("user_version")) + 1) return rollback({ kind: "refused", code: "migration_out_of_order" });
+          if (
+            !known ||
+            known.change !== step.change ||
+            known.minWriter !== step.minWriter ||
+            known.minReader !== step.minReader ||
+            step.version !== Number(pragma("user_version")) + 1
+          )
+            return rollback({ kind: "refused", code: "migration_out_of_order" });
           // A step that raises a minimum excludes an admitted older writer, so it runs only under the held maintenance fence.
-          if ((step.minWriter > g.minWriter || step.minReader > g.minReader) && !(request.maintenance?.fenced && g.maintenance.fenced)) return rollback({ kind: "refused", code: "maintenance_fence_required" });
+          if (
+            (step.minWriter > g.minWriter || step.minReader > g.minReader) &&
+            !(request.maintenance?.fenced && g.maintenance.fenced)
+          )
+            return rollback({ kind: "refused", code: "maintenance_fence_required" });
         }
         // Check every write against the committed state before anything is written, in the memory store's order.
         const rows = request.writes.map((w) => streamRow(w.stream));
@@ -406,42 +667,115 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
           const { head, fence, terminal, lease } = stateOf(w.stream, rows[index]);
           if (fence > w.fence) return rollback({ kind: "superseded", index, current: fence });
           if (terminal) return rollback({ kind: "closed", index, terminal: terminal.seq });
-          if (head.seq !== w.expected.seq || head.hash !== w.expected.hash) return rollback({ kind: "conflict", index, actual: head });
-          if (w.lease && (fence !== w.lease.from || (!w.lease.force && !sameLease(lease, w.lease.expected)))) return rollback({ kind: "lease_changed", index });
+          if (head.seq !== w.expected.seq || head.hash !== w.expected.hash)
+            return rollback({ kind: "conflict", index, actual: head });
+          if (
+            w.lease &&
+            (fence !== w.lease.from || (!w.lease.force && !sameLease(lease, w.lease.expected)))
+          )
+            return rollback({ kind: "lease_changed", index });
           const id = rows[index]?.["id"] as number | undefined;
-          for (const i of w.intents) if (id !== undefined && S.intent.get(...Q, id, i.key)) return rollback({ kind: "intent_duplicate", index, record: i.index });
+          for (const i of w.intents)
+            if (id !== undefined && S.intent.get(...Q, id, i.key))
+              return rollback({ kind: "intent_duplicate", index, record: i.index });
         }
         let point = 0;
-        for (const b of request.blobs) deps.fault?.(point++), S.addBlob.run(...Q, b.digest, b.bytes);
+        for (const b of request.blobs)
+          (deps.fault?.(point++), S.addBlob.run(...Q, b.digest, b.bytes));
         const heads: Head[] = [];
         for (const [index, w] of request.writes.entries()) {
           const id = ensureStream(w.stream, rows[index]);
           const first = w.records[0];
           if (w.stream.kind === "run" && w.expected.seq === 0 && first) {
-            const p = (first.kind === "ledger.run.created" ? first.payload : {}) as { principal?: string; participantClass?: string };
+            const p = (first.kind === "ledger.run.created" ? first.payload : {}) as {
+              principal?: string;
+              participantClass?: string;
+            };
             const now = settings();
-            S.addRun.run(...Q, w.stream.ref.run, id, first.scope.conversation, p.principal ?? null, p.participantClass ?? null, json(first.correlate), now.sqliteVersion, now.journalMode, now.synchronous, now.fullfsync ? 1 : 0, now.durability);
+            S.addRun.run(
+              ...Q,
+              w.stream.ref.run,
+              id,
+              first.scope.conversation,
+              p.principal ?? null,
+              p.participantClass ?? null,
+              json(first.correlate),
+              now.sqliteVersion,
+              now.journalMode,
+              now.synchronous,
+              now.fullfsync ? 1 : 0,
+              now.durability,
+            );
           }
           const run = S.runOf.get(...Q, id) as Row | undefined;
           for (const r of w.records) {
             deps.fault?.(point++);
-            const own = run !== undefined && run["conversation"] === r.scope.conversation && run["correlate"] === json(r.correlate);
-            const context = own ? null : intern(S.context, S.addContext, [r.scope.conversation, json(r.correlate)]);
-            const producer = intern(S.producer, S.addProducer, [r.producer.part, r.producer.instance ?? null, r.producer.version ?? null, r.producer.participant ?? null]);
+            const own =
+              run !== undefined &&
+              run["conversation"] === r.scope.conversation &&
+              run["correlate"] === json(r.correlate);
+            const context = own
+              ? null
+              : intern(S.context, S.addContext, [r.scope.conversation, json(r.correlate)]);
+            const producer = intern(S.producer, S.addProducer, [
+              r.producer.part,
+              r.producer.instance ?? null,
+              r.producer.version ?? null,
+              r.producer.participant ?? null,
+            ]);
             const s = r.scope;
-            S.addEvent.run(...Q, id, r.seq, r.kind, r.schema.id, r.schema.digest, r.commit, r.at, producer, context, s.turn ?? null, s.step ?? null, s.effect ?? null, s.childRun ?? null, JSON.stringify(r.causes), JSON.stringify(r.evidence), JSON.stringify(r.attrs), JSON.stringify(r.payload), r.hash);
+            S.addEvent.run(
+              ...Q,
+              id,
+              r.seq,
+              r.kind,
+              r.schema.id,
+              r.schema.digest,
+              r.commit,
+              r.at,
+              producer,
+              context,
+              s.turn ?? null,
+              s.step ?? null,
+              s.effect ?? null,
+              s.childRun ?? null,
+              JSON.stringify(r.causes),
+              JSON.stringify(r.evidence),
+              JSON.stringify(r.attrs),
+              JSON.stringify(r.payload),
+              r.hash,
+            );
           }
-          for (const i of w.intents) S.addIntent.run(...Q, id, i.key, (w.records[i.index] as EventEnvelope).seq);
+          for (const i of w.intents)
+            S.addIntent.run(...Q, id, i.key, (w.records[i.index] as EventEnvelope).seq);
           if (w.lease) {
             S.fence.run(w.fence, ...Q, id);
-            writeLease(id, { holder: w.lease.holder, expiresAt: clock.now() + w.lease.leaseMs, released: false });
+            writeLease(id, {
+              holder: w.lease.holder,
+              expiresAt: clock.now() + w.lease.leaseMs,
+              released: false,
+            });
           }
           const last = w.records.at(-1);
-          const head = last ? ({ kind: "committed", seq: last.seq, hash: last.hash } as Head) : w.expected;
-          S.head.run(head.seq, head.hash, w.closes && last ? last.seq : null, w.closes && last ? last.hash : null, ...Q, id);
+          const head = last
+            ? ({ kind: "committed", seq: last.seq, hash: last.hash } as Head)
+            : w.expected;
+          S.head.run(
+            head.seq,
+            head.hash,
+            w.closes && last ? last.seq : null,
+            w.closes && last ? last.hash : null,
+            ...Q,
+            id,
+          );
           heads.push(head);
         }
-        if (request.maintenance) S.setMaintenance.run(request.maintenance.generation, request.maintenance.fenced ? 1 : 0, ...Q);
+        if (request.maintenance)
+          S.setMaintenance.run(
+            request.maintenance.generation,
+            request.maintenance.fenced ? 1 : 0,
+            ...Q,
+          );
         if (step) {
           db.exec(step.change);
           db.exec(`PRAGMA user_version=${step.version}`);
@@ -465,7 +799,11 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         return { kind: "raised", fence: expected + 1 };
       } catch (e) {
         if (db.isTransaction) db.exec("ROLLBACK");
-        throw new HeniochosError(busy(e) ? "ledger/store_busy" : "ledger/store_error", "the fence was not raised: the store is unavailable", { retryable: busy(e), cause: e });
+        throw new HeniochosError(
+          busy(e) ? "ledger/store_busy" : "ledger/store_error",
+          "the fence was not raised: the store is unavailable",
+          { retryable: busy(e), cause: e },
+        );
       }
     },
     now: () => clock.now(),
@@ -481,8 +819,18 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         const row = streamRow(stream);
         const { fence, lease } = stateOf(stream, row);
         const release = "release" in request;
-        if (!row || !lease || fence !== request.fence || lease.holder.instance !== request.instance || (lease.released && !release)) return (db.exec("ROLLBACK"), { kind: "superseded", current: fence });
-        const kept = { ...lease, ...(release ? { released: true } : { expiresAt: clock.now() + request.leaseMs }) };
+        if (
+          !row ||
+          !lease ||
+          fence !== request.fence ||
+          lease.holder.instance !== request.instance ||
+          (lease.released && !release)
+        )
+          return (db.exec("ROLLBACK"), { kind: "superseded", current: fence });
+        const kept = {
+          ...lease,
+          ...(release ? { released: true } : { expiresAt: clock.now() + request.leaseMs }),
+        };
         writeLease(row["id"] as number, kept);
         db.exec("COMMIT");
         return { kind: "kept", lease: kept };
@@ -491,24 +839,45 @@ export function openSqliteStore(config: SqliteStoreConfig, deps: SqliteStoreDeps
         return { kind: "refused", code: busy(e) ? "store_busy" : "store_error" };
       }
     },
-    leases: async () => (S.leases.all(...Q) as Row[]).map((r) => ({ stream: JSON.parse(r["stream"] as string) as StreamRef, lease: leaseOf(r) as LeaseRecord })),
+    leases: async () =>
+      (S.leases.all(...Q) as Row[]).map((r) => ({
+        stream: JSON.parse(r["stream"] as string) as StreamRef,
+        lease: leaseOf(r) as LeaseRecord,
+      })),
     maintenance: async () => gate().maintenance,
     versions() {
       const g = gate();
       const schema = Number(pragma("user_version"));
-      return { current: { schema, minWriter: g.minWriter, minReader: g.minReader, writer }, pending: steps.filter((m) => m.version > schema) };
+      return {
+        current: { schema, minWriter: g.minWriter, minReader: g.minReader, writer },
+        pending: steps.filter((m) => m.version > schema),
+      };
     },
     runMetadata(run) {
-      if (run.scope.tenant !== tenant || run.scope.store !== storeId || run.scope.storeEpoch !== storeEpoch || run.scope.deployment !== deployment) return undefined;
+      if (
+        run.scope.tenant !== tenant ||
+        run.scope.store !== storeId ||
+        run.scope.storeEpoch !== storeEpoch ||
+        run.scope.deployment !== deployment
+      )
+        return undefined;
       const r = S.run.get(...Q, run.run) as Row | undefined;
       if (!r) return undefined;
       return deepFreeze({
         run: r["run"] as string,
         conversation: r["conversation"] as string,
         ...(r["principal"] != null ? { principal: r["principal"] as string } : {}),
-        ...(r["participant_class"] != null ? { participantClass: r["participant_class"] as string } : {}),
+        ...(r["participant_class"] != null
+          ? { participantClass: r["participant_class"] as string }
+          : {}),
         ...(r["correlate"] != null ? { correlate: JSON.parse(r["correlate"] as string) } : {}),
-        settings: { sqliteVersion: r["sqlite_version"] as string, journalMode: r["journal_mode"] as string, synchronous: r["synchronous"] as SqliteSettings["synchronous"], fullfsync: r["fullfsync"] === 1, durability: r["durability"] as SqliteSettings["durability"] },
+        settings: {
+          sqliteVersion: r["sqlite_version"] as string,
+          journalMode: r["journal_mode"] as string,
+          synchronous: r["synchronous"] as SqliteSettings["synchronous"],
+          fullfsync: r["fullfsync"] === 1,
+          durability: r["durability"] as SqliteSettings["durability"],
+        },
       });
     },
     close: () => db.close(),
@@ -527,14 +896,24 @@ CREATE TABLE IF NOT EXISTS projection_rows (projection TEXT NOT NULL, run TEXT N
  * A projection is rebuilt, never migrated, so this file has no schema steps and never touches the
  * store's numbered migration list. Each `apply` is one `BEGIN IMMEDIATE` transaction.
  */
-export function openSqliteProjectionStore(config: { readonly path: string; readonly busyTimeoutMs?: number }): ProjectionStore & { close(): void } {
+export function openSqliteProjectionStore(config: {
+  readonly path: string;
+  readonly busyTimeoutMs?: number;
+}): ProjectionStore & { close(): void } {
   let db: DatabaseSync;
   let open = true;
   try {
-    db = new DatabaseSync(config.path, { timeout: config.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS });
-    db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA fullfsync=ON; ${PROJECTION_SCHEMA}`);
+    db = new DatabaseSync(config.path, {
+      timeout: config.busyTimeoutMs ?? DEFAULT_BUSY_TIMEOUT_MS,
+    });
+    db.exec(
+      `PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA fullfsync=ON; ${PROJECTION_SCHEMA}`,
+    );
   } catch {
-    throw refuse("store_open_failed", "the projection database could not be opened", ["config", "path"]);
+    throw refuse("store_open_failed", "the projection database could not be opened", [
+      "config",
+      "path",
+    ]);
   }
   const tx = <T>(f: () => T): T => {
     db.exec("BEGIN IMMEDIATE");
@@ -547,21 +926,56 @@ export function openSqliteProjectionStore(config: { readonly path: string; reado
       throw e;
     }
   };
-  const cursor = (p: string, run: string): number => Number(db.prepare("SELECT seq FROM projection_cursors WHERE projection = ? AND run = ?").get(p, run)?.["seq"] ?? 0);
-  const setVersion = (p: string, v: number) => db.prepare("INSERT INTO projections (projection, schema_version) VALUES (?, ?) ON CONFLICT (projection) DO UPDATE SET schema_version = excluded.schema_version").run(p, v);
+  const cursor = (p: string, run: string): number =>
+    Number(
+      db
+        .prepare("SELECT seq FROM projection_cursors WHERE projection = ? AND run = ?")
+        .get(p, run)?.["seq"] ?? 0,
+    );
+  const setVersion = (p: string, v: number) =>
+    db
+      .prepare(
+        "INSERT INTO projections (projection, schema_version) VALUES (?, ?) ON CONFLICT (projection) DO UPDATE SET schema_version = excluded.schema_version",
+      )
+      .run(p, v);
   return {
-    schema: async (p) => db.prepare("SELECT schema_version AS v FROM projections WHERE projection = ?").get(p)?.["v"] as number | undefined,
+    schema: async (p) =>
+      db.prepare("SELECT schema_version AS v FROM projections WHERE projection = ?").get(p)?.[
+        "v"
+      ] as number | undefined,
     cursor: async (p, run) => cursor(p, run),
     async rows(p, run) {
-      const all = (run === undefined ? db.prepare("SELECT run, key, seq, row FROM projection_rows WHERE projection = ? ORDER BY run, key").all(p) : db.prepare("SELECT run, key, seq, row FROM projection_rows WHERE projection = ? AND run = ? ORDER BY key").all(p, run)) as Row[];
-      return all.map((r): StoredRow => ({ run: String(r["run"]), key: String(r["key"]), seq: Number(r["seq"]), row: JSON.parse(String(r["row"])) as JsonValue }));
+      const all = (
+        run === undefined
+          ? db
+              .prepare(
+                "SELECT run, key, seq, row FROM projection_rows WHERE projection = ? ORDER BY run, key",
+              )
+              .all(p)
+          : db
+              .prepare(
+                "SELECT run, key, seq, row FROM projection_rows WHERE projection = ? AND run = ? ORDER BY key",
+              )
+              .all(p, run)
+      ) as Row[];
+      return all.map((r): StoredRow => ({
+        run: String(r["run"]),
+        key: String(r["key"]),
+        seq: Number(r["seq"]),
+        row: JSON.parse(String(r["row"])) as JsonValue,
+      }));
     },
     async apply(p, version, run, seq, rows) {
       const texts = rows.map((r) => [r.key, unwrap(canonicalize(r.row), PART)] as const);
       return tx(() => {
         if (seq <= cursor(p, run)) return false;
-        for (const [key, text] of texts) db.prepare("INSERT INTO projection_rows (projection, run, key, seq, row) VALUES (?, ?, ?, ?, ?) ON CONFLICT (projection, run, key) DO UPDATE SET seq = excluded.seq, row = excluded.row").run(p, run, key, seq, text);
-        db.prepare("INSERT INTO projection_cursors (projection, run, seq) VALUES (?, ?, ?) ON CONFLICT (projection, run) DO UPDATE SET seq = excluded.seq").run(p, run, seq);
+        for (const [key, text] of texts)
+          db.prepare(
+            "INSERT INTO projection_rows (projection, run, key, seq, row) VALUES (?, ?, ?, ?, ?) ON CONFLICT (projection, run, key) DO UPDATE SET seq = excluded.seq, row = excluded.row",
+          ).run(p, run, key, seq, text);
+        db.prepare(
+          "INSERT INTO projection_cursors (projection, run, seq) VALUES (?, ?, ?) ON CONFLICT (projection, run) DO UPDATE SET seq = excluded.seq",
+        ).run(p, run, seq);
         setVersion(p, version);
         return true;
       });

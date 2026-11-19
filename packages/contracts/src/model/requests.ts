@@ -9,7 +9,13 @@
 import type { Value } from "../accounting.js";
 import { canonicalize } from "../canonical.js";
 import { refusal } from "../errors.js";
-import type { ModelCallParams, ModelCallTiming, ModelEndpoint, Refusal, UInt } from "../generated/types.js";
+import type {
+  ModelCallParams,
+  ModelCallTiming,
+  ModelEndpoint,
+  Refusal,
+  UInt,
+} from "../generated/types.js";
 import type { JsonValue } from "../json.js";
 import { type Result, err, ok } from "../result.js";
 import type { ContentInput } from "../run/content.js";
@@ -37,8 +43,10 @@ export interface CallMetadata {
 
 const LABEL = /^\S{1,256}$/u;
 const HOST = /^[A-Za-z0-9.:[\]-]{1,253}$/u;
-const bounded = (n: unknown, max: number): boolean => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max;
-const out = (what: string): Result<never, Refusal> => err(refusal("metadata_out_of_bound", `${what} is outside its metadata bound`));
+const bounded = (n: unknown, max: number): boolean =>
+  typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max;
+const out = (what: string): Result<never, Refusal> =>
+  err(refusal("metadata_out_of_bound", `${what} is outside its metadata bound`));
 const json = (v: JsonValue, mediaType = "application/json"): Result<ContentInput, Refusal> => {
   const c = canonicalize(v);
   return c.ok ? ok({ bytes: new TextEncoder().encode(c.value), mediaType, class: "content" }) : c;
@@ -52,14 +60,28 @@ const json = (v: JsonValue, mediaType = "application/json"): Result<ContentInput
  */
 export function callMetadata(input: CallMetadataInput): Result<CallMetadata, Refusal> {
   const { maxTokens, temperature, topP, stop, reasoningLevel, stream, endpoint } = input;
-  if (maxTokens !== undefined && !(Number.isSafeInteger(maxTokens) && maxTokens >= 0)) return out("maxTokens");
+  if (maxTokens !== undefined && !(Number.isSafeInteger(maxTokens) && maxTokens >= 0))
+    return out("maxTokens");
   if (temperature !== undefined && !bounded(temperature, 2)) return out("temperature");
   if (topP !== undefined && !bounded(topP, 1)) return out("topP");
   if (typeof stream !== "boolean") return out("stream");
-  if (reasoningLevel !== undefined && typeof reasoningLevel !== "string") return out("reasoningLevel");
-  if (stop !== undefined && !(Array.isArray(stop) && stop.every((s) => typeof s === "string" && s.length > 0))) return out("a stop sequence");
-  if (typeof endpoint?.host !== "string" || !HOST.test(endpoint.host) || !(Number.isInteger(endpoint.port) && endpoint.port >= 1 && endpoint.port <= 65535)) return out("the endpoint");
-  const declared = reasoningLevel !== undefined && LABEL.test(reasoningLevel) && (input.declaredLevels ?? []).includes(reasoningLevel);
+  if (reasoningLevel !== undefined && typeof reasoningLevel !== "string")
+    return out("reasoningLevel");
+  if (
+    stop !== undefined &&
+    !(Array.isArray(stop) && stop.every((s) => typeof s === "string" && s.length > 0))
+  )
+    return out("a stop sequence");
+  if (
+    typeof endpoint?.host !== "string" ||
+    !HOST.test(endpoint.host) ||
+    !(Number.isInteger(endpoint.port) && endpoint.port >= 1 && endpoint.port <= 65535)
+  )
+    return out("the endpoint");
+  const declared =
+    reasoningLevel !== undefined &&
+    LABEL.test(reasoningLevel) &&
+    (input.declaredLevels ?? []).includes(reasoningLevel);
   const params: ModelCallParams = {
     stream,
     ...(maxTokens !== undefined ? { maxTokens } : {}),
@@ -79,8 +101,12 @@ export function callMetadata(input: CallMetadataInput): Result<CallMetadata, Ref
 }
 
 /** A raw provider receipt (usage, billing or response) as captured content, never structural metadata: JSON as its canonical text, bytes as they are. */
-export function captureReceipt(raw: JsonValue | Uint8Array, mediaType?: string): Result<ContentInput, Refusal> {
-  if (raw instanceof Uint8Array) return ok({ bytes: raw, mediaType: mediaType ?? "application/octet-stream", class: "content" });
+export function captureReceipt(
+  raw: JsonValue | Uint8Array,
+  mediaType?: string,
+): Result<ContentInput, Refusal> {
+  if (raw instanceof Uint8Array)
+    return ok({ bytes: raw, mediaType: mediaType ?? "application/octet-stream", class: "content" });
   return json(raw, mediaType);
 }
 

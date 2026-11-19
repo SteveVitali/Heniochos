@@ -18,7 +18,8 @@ export const consumerClass = (c: unknown): EffectClass => (known(c) ? c : "irrev
 export const cautionRank = (c: unknown): number => EFFECT_CLASSES.indexOf(consumerClass(c));
 
 /** Why a classifier's answer was not taken. */
-export type ClassifierWarning = "classifier_threw" | "classifier_unknown_class" | "classifier_above_ceiling";
+export type ClassifierWarning =
+  "classifier_threw" | "classifier_unknown_class" | "classifier_above_ceiling";
 /** One call's class: the vocabulary it is recorded under, the class taken, the declared ceiling, and why a classifier's answer was set aside. */
 export interface CallClass {
   readonly classVocabulary: typeof EFFECT_CLASS_VOCABULARY;
@@ -28,9 +29,16 @@ export interface CallClass {
 }
 
 /** The lower-only clamp: `returned` when it is a registered class at or below `declared` in caution order, otherwise `declared`. */
-export function clampClass(declared: EffectClass, returned: unknown): Pick<CallClass, "class" | "warning"> {
+export function clampClass(
+  declared: EffectClass,
+  returned: unknown,
+): Pick<CallClass, "class" | "warning"> {
   if (!known(returned)) return { class: declared, warning: { code: "classifier_unknown_class" } };
-  if (cautionRank(returned) > cautionRank(declared)) return { class: declared, warning: { code: "classifier_above_ceiling", detail: { returned, declared } } };
+  if (cautionRank(returned) > cautionRank(declared))
+    return {
+      class: declared,
+      warning: { code: "classifier_above_ceiling", detail: { returned, declared } },
+    };
   return { class: returned };
 }
 
@@ -55,6 +63,11 @@ export function classifyCall(tool: RegisteredTool, args: JsonObject): CallClass 
  * minimal C0 read-only and plan mode filters the tool set with (A-11; T64). A classifier never adds a
  * tool, since a call is never above its declared class.
  */
-export function effectClassToolset(registry: ToolRegistry, ceiling: EffectClass): readonly string[] {
-  return registry.tools.filter((t) => cautionRank(t.effect.class) <= cautionRank(ceiling)).map((t) => t.definition.id);
+export function effectClassToolset(
+  registry: ToolRegistry,
+  ceiling: EffectClass,
+): readonly string[] {
+  return registry.tools
+    .filter((t) => cautionRank(t.effect.class) <= cautionRank(ceiling))
+    .map((t) => t.definition.id);
 }

@@ -18,7 +18,12 @@ import { contentRef, digest, id, literals, object } from "./identity.js";
 /** At most this many tools in one surface: a larger set is a compile refusal, so every surface body fits one record. */
 const SURFACE_TOOL_LIMIT = 48;
 const surfaceName = () => Type.String({ pattern: "^[A-Za-z0-9_-]{1,64}$" });
-const version = () => Type.String({ pattern: "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$", maxLength: 64 });
+const version = () =>
+  Type.String({
+    pattern:
+      "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+    maxLength: 64,
+  });
 const code = () => Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
 const label = () => Type.String({ minLength: 1, maxLength: 128, pattern: "^\\S+$" });
 const names = () => Type.Array(surfaceName(), { maxItems: SURFACE_TOOL_LIMIT, uniqueItems: true });
@@ -28,9 +33,16 @@ const server = () => Type.String({ pattern: "^[a-z0-9][a-z0-9.-]{0,31}$" });
 const revision = () => Type.String({ pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" });
 
 /** The strict mode a surface requested for one tool (REQ-KRN-417): requested, not requested, or not representable and so sent non-strict. */
-export const StrictStateSchema = Type.Union(literals(["requested", "not-requested", "unrepresentable"] as const).anyOf, { $id: "heniochos/tools/strict-state@1" });
+export const StrictStateSchema = Type.Union(
+  literals(["requested", "not-requested", "unrepresentable"] as const).anyOf,
+  { $id: "heniochos/tools/strict-state@1" },
+);
 /** Why a surface was recorded (K3 §3.7). */
-export const SurfaceReasonSchema = Type.Union(literals(["initial", "hydrated", "list_changed", "model_changed", "toolset_changed"] as const).anyOf, { $id: "heniochos/tools/surface-reason@1" });
+export const SurfaceReasonSchema = Type.Union(
+  literals(["initial", "hydrated", "list_changed", "model_changed", "toolset_changed"] as const)
+    .anyOf,
+  { $id: "heniochos/tools/surface-reason@1" },
+);
 /** One declared tool of a surface: its id and version, its surface name, K3's `otelType`, and its requested strict state. */
 const surfaceTool = () =>
   object({
@@ -73,7 +85,9 @@ export const ToolsCallRejectedBodySchema = object(
     surfaceName: Type.Optional(surfaceName()),
     tool: Type.Optional(id("tool")),
     rejection: Type.Union(CallRejectionSchema.anyOf),
-    errors: Type.Array(Type.Object(ArgErrorSchema.properties, { additionalProperties: false }), { maxItems: 5 }),
+    errors: Type.Array(Type.Object(ArgErrorSchema.properties, { additionalProperties: false }), {
+      maxItems: 5,
+    }),
     repairsTried: Type.Array(label(), { maxItems: 16 }),
     call: contentRef(),
   },
@@ -93,7 +107,9 @@ export const ToolsMcpConnectedBodySchema = object(
     serverInfo: contentRef(),
     capabilities: digest(),
     listDigest: digest(),
-    excluded: Type.Array(object({ tool: label(), reason: code() }), { maxItems: SURFACE_TOOL_LIMIT }),
+    excluded: Type.Array(object({ tool: label(), reason: code() }), {
+      maxItems: SURFACE_TOOL_LIMIT,
+    }),
   },
   "heniochos/tools/mcp-connected@1",
 );

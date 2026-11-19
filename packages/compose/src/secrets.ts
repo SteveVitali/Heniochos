@@ -22,7 +22,11 @@ export interface CredentialCheck {
  * Issues for every credential value and every code value in `data`, walked whole: each string and
  * member name is matched against the credential-pattern set and then against each of `checks`.
  */
-export function credentialIssues(data: unknown, checks: readonly CredentialCheck[] = [], at: Path = []): Issue[] {
+export function credentialIssues(
+  data: unknown,
+  checks: readonly CredentialCheck[] = [],
+  at: Path = [],
+): Issue[] {
   const out: Issue[] = [];
   const seen = new WeakSet<object>();
   /** The pattern or check `s` matches, named, or null. */
@@ -34,18 +38,33 @@ export function credentialIssues(data: unknown, checks: readonly CredentialCheck
   };
   const text = (s: string, path: Path, what: string): boolean => {
     const m = matched(s);
-    if (m !== null) out.push(issue("credential_value", path, `a plan holds secrets only as reference names: ${what} matches the credential ${m}`));
+    if (m !== null)
+      out.push(
+        issue(
+          "credential_value",
+          path,
+          `a plan holds secrets only as reference names: ${what} matches the credential ${m}`,
+        ),
+      );
     return m !== null;
   };
   const visit = (v: unknown, path: Path): void => {
     if (typeof v === "string") return void text(v, path, "a value");
     if (v === null || typeof v === "boolean" || typeof v === "number" || v === undefined) return;
-    if (typeof v !== "object") return void out.push(issue("plan_not_data", path, "a plan is data: it holds no function, symbol or other code value"));
+    if (typeof v !== "object")
+      return void out.push(
+        issue(
+          "plan_not_data",
+          path,
+          "a plan is data: it holds no function, symbol or other code value",
+        ),
+      );
     if (seen.has(v)) return;
     seen.add(v);
     if (Array.isArray(v)) return v.forEach((x, i) => visit(x, [...path, i]));
     // A member name that matches is reported at its object, never in a path, and not descended into.
-    for (const [key, x] of Object.entries(v)) if (!text(key, path, "a member name")) visit(x, [...path, key]);
+    for (const [key, x] of Object.entries(v))
+      if (!text(key, path, "a member name")) visit(x, [...path, key]);
   };
   visit(data, at);
   return out;

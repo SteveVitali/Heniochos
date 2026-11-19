@@ -23,10 +23,19 @@ export interface Projection<Row = unknown> {
  * not consume changes nothing, and its declared drops are removed before the reducer sees it, so a
  * dropped field reads as absent. Returns the row key and the new row, or `undefined` for no change.
  */
-export function projectEvent<Row>(projection: Projection<Row>, event: EventEnvelope, current: (key: string) => Row | undefined): { readonly key: string; readonly row: Row } | undefined {
+export function projectEvent<Row>(
+  projection: Projection<Row>,
+  event: EventEnvelope,
+  current: (key: string) => Row | undefined,
+): { readonly key: string; readonly row: Row } | undefined {
   const { sources, drops } = projection.declaration;
   if (sources !== "all" && !sources.includes(event.kind)) return undefined;
-  const seen = drops.length === 0 ? event : (Object.fromEntries(Object.entries(event).filter(([field]) => !(drops as readonly string[]).includes(field))) as EventEnvelope);
+  const seen =
+    drops.length === 0
+      ? event
+      : (Object.fromEntries(
+          Object.entries(event).filter(([field]) => !(drops as readonly string[]).includes(field)),
+        ) as EventEnvelope);
   const key = projection.key?.(seen) ?? "";
   const row = projection.apply(seen, current(key));
   return row === undefined ? undefined : { key, row };

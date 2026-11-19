@@ -9,7 +9,8 @@ import { type TSchema, Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
 import { literals, object, safeUInt } from "./identity.js";
 
-const sources = () => Type.Array(Type.String({ pattern: "^[^\\s:]+:[1-9][0-9]*$" }), { minItems: 1 });
+const sources = () =>
+  Type.Array(Type.String({ pattern: "^[^\\s:]+:[1-9][0-9]*$" }), { minItems: 1 });
 const text = () => Type.String({ minLength: 1 });
 const unknownOr = <T extends TSchema>(t: T) => Type.Union([t, Type.Literal("unknown")]);
 
@@ -19,11 +20,18 @@ export const KindSpecSchema = object(
     kind: Type.String({ pattern: identifierPatterns.eventKind }),
     prefix: text(),
     owner: text(),
-    category: literals(["durable-event", "ephemeral-delta", "durability-discriminated", "historical-projection"] as const),
+    category: literals([
+      "durable-event",
+      "ephemeral-delta",
+      "durability-discriminated",
+      "historical-projection",
+    ] as const),
     durability: literals(["durable", "ephemeral", "unknown"] as const),
     streams: unknownOr(Type.Array(literals(["run", "control", "recovery"] as const))),
     status: text(),
-    versions: unknownOr(Type.Array(Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), { minItems: 1 })),
+    versions: unknownOr(
+      Type.Array(Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }), { minItems: 1 }),
+    ),
     retention: literals(["replay", "audit", "eval", "debug", "none", "unknown"] as const),
     contentSlots: unknownOr(Type.Array(text())),
     maxBodyBytes: unknownOr(safeUInt()),
@@ -36,7 +44,12 @@ export const KindSpecSchema = object(
      * wildcard `*` for one array index. Only REQ-SEC-223's six authority kinds state it; a kind without
      * it has none. The binary, inline-media and slot checks still run on each member's value.
      */
-    structuralPositions: Type.Optional(Type.Array(Type.String({ pattern: "^(?:/(?:[^~/]|~[01])+)+$" }), { minItems: 1, uniqueItems: true })),
+    structuralPositions: Type.Optional(
+      Type.Array(Type.String({ pattern: "^(?:/(?:[^~/]|~[01])+)+$" }), {
+        minItems: 1,
+        uniqueItems: true,
+      }),
+    ),
   },
   "heniochos/kind-spec@1",
 );
@@ -45,7 +58,15 @@ export const KindSpecSchema = object(
 export const KindMigrationSchema = object(
   {
     spelling: text(),
-    classification: literals(["payload-path", "legacy-shorthand", "legacy-alias", "rejected-event", "principal-action", "unregistered-display-term", "public-method"] as const),
+    classification: literals([
+      "payload-path",
+      "legacy-shorthand",
+      "legacy-alias",
+      "rejected-event",
+      "principal-action",
+      "unregistered-display-term",
+      "public-method",
+    ] as const),
     mapping: text(),
     sources: sources(),
   },
@@ -54,17 +75,37 @@ export const KindMigrationSchema = object(
 
 /** One value of a closed domain, kept with the note that declares it (`qualifier`, the note id). */
 export const ValueEntrySchema = object(
-  { domain: text(), value: text(), role: literals(["reason", "action", "value"] as const), qualifier: text(), source: text(), sources: sources() },
+  {
+    domain: text(),
+    value: text(),
+    role: literals(["reason", "action", "value"] as const),
+    qualifier: text(),
+    source: text(),
+    sources: sources(),
+  },
   "heniochos/value-entry@1",
 );
 
 /** One registered action, method or feature name. */
-export const RegistryEntrySchema = object({ name: text(), registry: literals(["action", "method", "feature"] as const), sources: sources() }, "heniochos/registry-entry@1");
+export const RegistryEntrySchema = object(
+  {
+    name: text(),
+    registry: literals(["action", "method", "feature"] as const),
+    sources: sources(),
+  },
+  "heniochos/registry-entry@1",
+);
 
 /** A glossary term and its definition (spec D.1, A3 §7.1). */
-export const GlossaryTermSchema = object({ term: text(), definition: text(), owner: text(), sources: sources() }, "heniochos/glossary-term@1");
+export const GlossaryTermSchema = object(
+  { term: text(), definition: text(), owner: text(), sources: sources() },
+  "heniochos/glossary-term@1",
+);
 /** A banned, qualified or rejected form (spec D.1, A3 §7.2 and §7.4), with its rule as the source states it. */
-export const GlossaryFormSchema = object({ form: text(), rule: text(), useInstead: Type.String(), sources: sources() }, "heniochos/glossary-form@1");
+export const GlossaryFormSchema = object(
+  { form: text(), rule: text(), useInstead: Type.String(), sources: sources() },
+  "heniochos/glossary-form@1",
+);
 
 export const registrySources = {
   KindSpec: KindSpecSchema,

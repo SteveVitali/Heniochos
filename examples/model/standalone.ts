@@ -7,13 +7,28 @@
 // empty, so the cost reads `unpriced`. An adopter injects its own `fetch`, credential handle and price
 // data. The model kit (`packages/model-aisdk/test/kit.ts`) runs this same adoption in its S2 stage.
 import type { ModelClient, ModelEvent, PriceTable } from "@heniochos/contracts/model";
-import { type CallIdentity, EXCHANGE_FORMAT, createModelClient, effectiveCost, eventChunks, priceTableDigest, replayExchanges } from "@heniochos/model";
+import {
+  type CallIdentity,
+  EXCHANGE_FORMAT,
+  createModelClient,
+  effectiveCost,
+  eventChunks,
+  priceTableDigest,
+  replayExchanges,
+} from "@heniochos/model";
 import { createAiSdkBackend } from "@heniochos/model-aisdk";
 
 /** One synthetic Anthropic Messages answer (fictitious model, counts and text). */
 const ANSWER = eventChunks(
   [
-    { type: "message_start", message: { id: "msg-example", model: "example-model", usage: { input_tokens: 9, output_tokens: 1 } } },
+    {
+      type: "message_start",
+      message: {
+        id: "msg-example",
+        model: "example-model",
+        usage: { input_tokens: 9, output_tokens: 1 },
+      },
+    },
     { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
     { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Done." } },
     { type: "content_block_stop", index: 0 },
@@ -26,23 +41,67 @@ const ANSWER = eventChunks(
 const SCOPE = { deployment: "fixture", tenant: "fixture", store: "fixture", storeEpoch: 0 };
 const RUN = { scope: SCOPE, run: "run-1" };
 const RECORD = { stream: { kind: "run", ref: RUN }, seq: 1, hash: `sha256:${"1".repeat(64)}` };
-const IDENTITY = { run: RUN, charge: { scope: SCOPE, id: "charge-1" }, observation: RECORD, enforcement: RECORD, observer: "example" } as unknown as CallIdentity;
+const IDENTITY = {
+  run: RUN,
+  charge: { scope: SCOPE, id: "charge-1" },
+  observation: RECORD,
+  enforcement: RECORD,
+  observer: "example",
+} as unknown as CallIdentity;
 
 /** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop). */
-export async function adopt(_seams: unknown): Promise<{ readonly model: ModelClient; readonly attach: { afterModel(events: readonly ModelEvent[]): Promise<void> }; costs(): readonly string[] }> {
-  const replay = replayExchanges(Array.from({ length: 4 }, () => ({ format: EXCHANGE_FORMAT, dialect: "anthropic-messages", provenance: { kind: "synthetic", basis: "example" }, request: { method: "POST", path: "/v1/messages", headers: {} }, response: { status: 200, headers: { "content-type": "text/event-stream" }, chunks: ANSWER } }) as const));
+export async function adopt(
+  _seams: unknown,
+): Promise<{
+  readonly model: ModelClient;
+  readonly attach: { afterModel(events: readonly ModelEvent[]): Promise<void> };
+  costs(): readonly string[];
+}> {
+  const replay = replayExchanges(
+    Array.from(
+      { length: 4 },
+      () =>
+        ({
+          format: EXCHANGE_FORMAT,
+          dialect: "anthropic-messages",
+          provenance: { kind: "synthetic", basis: "example" },
+          request: { method: "POST", path: "/v1/messages", headers: {} },
+          response: {
+            status: 200,
+            headers: { "content-type": "text/event-stream" },
+            chunks: ANSWER,
+          },
+        }) as const,
+    ),
+  );
   const client = createModelClient(
-    { endpoint: { id: "anthropic", class: "provider", baseUrl: "https://provider.example.test" }, backend: createAiSdkBackend(), prices: { entries: [], digest: priceTableDigest([]) } as unknown as PriceTable },
+    {
+      endpoint: { id: "anthropic", class: "provider", baseUrl: "https://provider.example.test" },
+      backend: createAiSdkBackend(),
+      prices: { entries: [], digest: priceTableDigest([]) } as unknown as PriceTable,
+    },
     { fetch: replay.fetch, identify: () => IDENTITY },
   );
-  const credentials = { kind: "direct", mode: "standalone", source: { resolve: async () => new TextEncoder().encode("example-only-not-a-key") } } as const;
+  const credentials = {
+    kind: "direct",
+    mode: "standalone",
+    source: { resolve: async () => new TextEncoder().encode("example-only-not-a-key") },
+  } as const;
   const costs: string[] = [];
   return {
-    model: { ...client, stream: (request, options, common) => client.stream(request, { ...options, credentials }, common) },
+    model: {
+      ...client,
+      stream: (request, options, common) =>
+        client.stream(request, { ...options, credentials }, common),
+    },
     attach: {
       afterModel: async (events) => {
         const end = events[events.length - 1];
-        if ((end?.type === "finish" || end?.type === "error" || end?.type === "aborted") && end.cost) costs.push(effectiveCost(end.cost).state);
+        if (
+          (end?.type === "finish" || end?.type === "error" || end?.type === "aborted") &&
+          end.cost
+        )
+          costs.push(effectiveCost(end.cost).state);
       },
     },
     costs: () => [...costs],

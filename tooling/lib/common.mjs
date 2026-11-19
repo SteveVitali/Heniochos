@@ -22,29 +22,53 @@ export function isInside(dir, path) {
 }
 
 /** A finding is a rule, a stable code and a location. It never carries matched text (SD-173). */
-export const finding = (rule, code, path, line = null, column = null) => ({ rule, code, path, line, column });
+export const finding = (rule, code, path, line = null, column = null) => ({
+  rule,
+  code,
+  path,
+  line,
+  column,
+});
 
 /** An error by type and throw site only: its message may quote what a check read (SD-173). */
-export const errorSite = (e) => `${e?.name ?? "Error"} at ${e?.stack?.split("\n").find((l) => l.includes("file://"))?.trim().replace(/^at /, "") ?? "an unknown location"}`;
+export const errorSite = (e) =>
+  `${e?.name ?? "Error"} at ${
+    e?.stack
+      ?.split("\n")
+      .find((l) => l.includes("file://"))
+      ?.trim()
+      .replace(/^at /, "") ?? "an unknown location"
+  }`;
 
 /** Runs a sweep command-line `main`, exiting with its code; a throw exits 2 (an error is never a pass) and prints only its site. */
 export async function runCli(main) {
-  try { process.exitCode = await main(); } catch (e) { console.error(`error: ${errorSite(e)}`); process.exitCode = 2; }
+  try {
+    process.exitCode = await main();
+  } catch (e) {
+    console.error(`error: ${errorSite(e)}`);
+    process.exitCode = 2;
+  }
 }
 
 /** `s` as a regular-expression source that matches it literally. */
 export const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A finding as one line of text: rule, code and location. */
-export const formatFinding = (f) => `${f.rule} ${f.code} ${f.path ?? "-"}${f.line ? `:${f.line}` : ""}${f.column ? `:${f.column}` : ""}`;
+export const formatFinding = (f) =>
+  `${f.rule} ${f.code} ${f.path ?? "-"}${f.line ? `:${f.line}` : ""}${f.column ? `:${f.column}` : ""}`;
 
 /** A function from a UTF-16 index of `text` to its 1-based { line, column }. */
 export function positionOf(text) {
   const starts = [0];
   for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
   return (index) => {
-    let lo = 0, hi = starts.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= index) lo = mid; else hi = mid - 1; }
+    let lo = 0,
+      hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= index) lo = mid;
+      else hi = mid - 1;
+    }
     return { line: lo + 1, column: index - starts[lo] + 1 };
   };
 }
@@ -76,22 +100,34 @@ export function walk(dir, skip = new Set(["node_modules", "dist", ".git", ".turb
 /** RFC 4180 CSV to [{ line, row }]: each record keyed by the header, with the 1-based line it starts on. */
 export function parseCsvRecords(text) {
   const rows = [{ line: 1, fields: [] }];
-  let field = "", quoted = false, line = 1;
+  let field = "",
+    quoted = false,
+    line = 1;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (c === "\n") line++;
     if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") { rows.at(-1).fields.push(field); field = ""; }
-    else if (c === "\n") { rows.at(-1).fields.push(field.replace(/\r$/, "")); field = ""; rows.push({ line, fields: [] }); }
-    else field += c;
+    else if (c === ",") {
+      rows.at(-1).fields.push(field);
+      field = "";
+    } else if (c === "\n") {
+      rows.at(-1).fields.push(field.replace(/\r$/, ""));
+      field = "";
+      rows.push({ line, fields: [] });
+    } else field += c;
   }
   if (field !== "" || rows.at(-1).fields.length) rows.at(-1).fields.push(field);
   const [header, ...body] = rows.filter((r) => r.fields.length > 1 || r.fields[0]);
-  return body.map((r) => ({ line: r.line, row: Object.fromEntries(header.fields.map((h, i) => [h, r.fields[i] ?? ""])) }));
+  return body.map((r) => ({
+    line: r.line,
+    row: Object.fromEntries(header.fields.map((h, i) => [h, r.fields[i] ?? ""])),
+  }));
 }
 
 /** RFC 4180 CSV to an array of row objects keyed by the header. */

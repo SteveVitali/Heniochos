@@ -6,10 +6,17 @@
 import { YAML_DEFAULTS, type YamlParserConfig } from "@heniochos/documents-yaml";
 
 /** The declared defaults with an ample deadline, inside the deadline knob's maximum of 60,000 ms. */
-export const TEST_BOUNDS: YamlParserConfig = Object.freeze({ ...YAML_DEFAULTS, deadlineMs: 30_000 });
+export const TEST_BOUNDS: YamlParserConfig = Object.freeze({
+  ...YAML_DEFAULTS,
+  deadlineMs: 30_000,
+});
 
 /** A case's own size, nesting or node bounds. */
 export type CaseBounds = Partial<Omit<YamlParserConfig, "deadlineMs">>;
 
 /** The test bound set with a case's own bounds: its deadline is always the test bound's. */
-export const withTestDeadline = (bounds: CaseBounds): YamlParserConfig => ({ ...TEST_BOUNDS, ...bounds, deadlineMs: TEST_BOUNDS.deadlineMs });
+export const withTestDeadline = (bounds: CaseBounds): YamlParserConfig => ({
+  ...TEST_BOUNDS,
+  ...bounds,
+  deadlineMs: TEST_BOUNDS.deadlineMs,
+});

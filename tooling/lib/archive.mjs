@@ -11,7 +11,11 @@ export const MAX_EXPANDED_BYTES = 256 * 1024 * 1024;
 const MAX_DEPTH = 3;
 
 const isGzip = (b) => b.length >= 2 && b[0] === 0x1f && b[1] === 0x8b;
-const isZip = (b) => b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && ((b[2] === 3 && b[3] === 4) || (b[2] === 5 && b[3] === 6));
+const isZip = (b) =>
+  b.length >= 4 &&
+  b[0] === 0x50 &&
+  b[1] === 0x4b &&
+  ((b[2] === 3 && b[3] === 4) || (b[2] === 5 && b[3] === 6));
 const isTar = (b) => b.length >= 512 && b.subarray(257, 262).toString("latin1") === "ustar";
 
 /** The archive kind of a buffer, or null when it is not one this module expands. */
@@ -19,7 +23,11 @@ export const archiveKind = (b) => (isGzip(b) ? "gzip" : isZip(b) ? "zip" : isTar
 
 function parseZip(buf) {
   let end = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 0xffff); i--) if (buf.readUInt32LE(i) === 0x06054b50) { end = i; break; }
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 0xffff); i--)
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      end = i;
+      break;
+    }
   if (end < 0) throw new Error("zip without an end record");
   const count = buf.readUInt16LE(end + 10);
   let p = buf.readUInt32LE(end + 16);
@@ -27,8 +35,11 @@ function parseZip(buf) {
   const members = [];
   for (let k = 0; k < count; k++) {
     if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error("corrupt zip directory");
-    const flags = buf.readUInt16LE(p + 8), method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20);
-    const nameLength = buf.readUInt16LE(p + 28), local = buf.readUInt32LE(p + 42);
+    const flags = buf.readUInt16LE(p + 8),
+      method = buf.readUInt16LE(p + 10),
+      size = buf.readUInt32LE(p + 20);
+    const nameLength = buf.readUInt16LE(p + 28),
+      local = buf.readUInt32LE(p + 42);
     const name = buf.subarray(p + 46, p + 46 + nameLength).toString("utf8");
     p += 46 + nameLength + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
     if (flags & 1) throw new Error("encrypted zip member");
@@ -36,7 +47,8 @@ function parseZip(buf) {
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     const data = buf.subarray(start, start + size);
     if (method === 0) members.push({ name, body: data });
-    else if (method === 8) members.push({ name, body: inflateRawSync(data, { maxOutputLength: MAX_EXPANDED_BYTES }) });
+    else if (method === 8)
+      members.push({ name, body: inflateRawSync(data, { maxOutputLength: MAX_EXPANDED_BYTES }) });
     else throw new Error("unsupported zip compression");
   }
   return members;
@@ -52,7 +64,9 @@ export function expandArchive(buf, name, depth = 0) {
   let members;
   if (kind === "gzip") {
     const inner = gunzipSync(buf, { maxOutputLength: MAX_EXPANDED_BYTES });
-    members = isTar(inner) ? parseTar(inner) : [{ name: basename(name).replace(/\.gz$/i, "") || "member", body: inner }];
+    members = isTar(inner)
+      ? parseTar(inner)
+      : [{ name: basename(name).replace(/\.gz$/i, "") || "member", body: inner }];
   } else if (kind === "zip") members = parseZip(buf);
   else if (kind === "tar") members = parseTar(buf);
   else return [];

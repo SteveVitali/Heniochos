@@ -7,7 +7,11 @@
  * effective execution envelope is the kernel's (T64). Pure.
  */
 import { type Decimal, RefusedError, refusal } from "@heniochos/contracts";
-import { BUDGET_DIMENSIONS, type ExecutionEnvelopeOverrides, type ExecutionEnvelopePolicy } from "@heniochos/contracts/run";
+import {
+  BUDGET_DIMENSIONS,
+  type ExecutionEnvelopeOverrides,
+  type ExecutionEnvelopePolicy,
+} from "@heniochos/contracts/run";
 
 const PART = "budget";
 const MINUTE = 60_000;
@@ -35,21 +39,53 @@ export const DEFAULT_EXECUTION_ENVELOPE: ExecutionEnvelopePolicy = Object.freeze
     ledger_events: "not-enforced",
   }),
   onExhausted: "end",
-  guards: Object.freeze({ maxConsecutiveMalformed: 3, maxConsecutiveToolErrors: 5, maxIdenticalToolErrors: 3, noProgressMs: 10 * MINUTE, maxParallelCalls: 4 }),
-  timeouts: Object.freeze({ modelFirstChunkMs: MINUTE, modelCallMs: 10 * MINUTE, toolCallMs: 2 * MINUTE, stepMs: 15 * MINUTE, approvalDeadlineMs: 15 * MINUTE }),
-  retry: Object.freeze({ retryable: Object.freeze(["rate_limited", "overloaded", "transport", "timeout"] as const), maxAttempts: 3, backoff: Object.freeze({ initialMs: 1000, factor: 2, capMs: MINUTE, jitter: true, honorRetryAfter: true }) }),
+  guards: Object.freeze({
+    maxConsecutiveMalformed: 3,
+    maxConsecutiveToolErrors: 5,
+    maxIdenticalToolErrors: 3,
+    noProgressMs: 10 * MINUTE,
+    maxParallelCalls: 4,
+  }),
+  timeouts: Object.freeze({
+    modelFirstChunkMs: MINUTE,
+    modelCallMs: 10 * MINUTE,
+    toolCallMs: 2 * MINUTE,
+    stepMs: 15 * MINUTE,
+    approvalDeadlineMs: 15 * MINUTE,
+  }),
+  retry: Object.freeze({
+    retryable: Object.freeze(["rate_limited", "overloaded", "transport", "timeout"] as const),
+    maxAttempts: 3,
+    backoff: Object.freeze({
+      initialMs: 1000,
+      factor: 2,
+      capMs: MINUTE,
+      jitter: true,
+      honorRetryAfter: true,
+    }),
+  }),
   validation: Object.freeze({ maxRepairAttempts: 1 }),
   steering: Object.freeze({ maxQueued: 16, followUpWhenIdle: true }),
   streamRecovery: "retry_step",
 }) as ExecutionEnvelopePolicy;
 
 /** The published profiles, by name. */
-export const EXECUTION_ENVELOPE_PROFILES: Readonly<Record<string, ExecutionEnvelopePolicy>> = Object.freeze({ "default@1": DEFAULT_EXECUTION_ENVELOPE });
+export const EXECUTION_ENVELOPE_PROFILES: Readonly<Record<string, ExecutionEnvelopePolicy>> =
+  Object.freeze({ "default@1": DEFAULT_EXECUTION_ENVELOPE });
 
 const MEMBERS = ["guards", "timeouts", "retry", "validation", "steering"] as const;
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isDecimal = (v: unknown): boolean => isRecord(v) && typeof v["coefficient"] === "string" && /^(?:0|[1-9][0-9]{0,127})$/u.test(v["coefficient"]) && Number.isInteger(v["scale"]) && (v["scale"] as number) >= 0 && (v["scale"] as number) <= 18;
-const isBound = (dimension: string, v: unknown): boolean => v === "not-enforced" || (dimension === "cost_usd" ? isDecimal(v) : Number.isSafeInteger(v) && (v as number) >= 0);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isDecimal = (v: unknown): boolean =>
+  isRecord(v) &&
+  typeof v["coefficient"] === "string" &&
+  /^(?:0|[1-9][0-9]{0,127})$/u.test(v["coefficient"]) &&
+  Number.isInteger(v["scale"]) &&
+  (v["scale"] as number) >= 0 &&
+  (v["scale"] as number) <= 18;
+const isBound = (dimension: string, v: unknown): boolean =>
+  v === "not-enforced" ||
+  (dimension === "cost_usd" ? isDecimal(v) : Number.isSafeInteger(v) && (v as number) >= 0);
 const refuse = (code: string, reason: string, path: readonly (string | number)[]): never => {
   throw new RefusedError(PART, refusal(code, reason, [...path]));
 };
@@ -62,16 +98,34 @@ const refuse = (code: string, reason: string, path: readonly (string | number)[]
  * `RefusedError` (`profile_unknown`, `override_invalid`), which a compiling `compose` reports as
  * `envelope_unresolved`.
  */
-export function resolveExecutionEnvelope(profile: string, set?: ExecutionEnvelopeOverrides): ExecutionEnvelopePolicy {
-  const base = Object.hasOwn(EXECUTION_ENVELOPE_PROFILES, profile) ? EXECUTION_ENVELOPE_PROFILES[profile] : undefined;
-  if (!base) return refuse("profile_unknown", "the execution envelope profile is not a published profile", ["profile"]);
+export function resolveExecutionEnvelope(
+  profile: string,
+  set?: ExecutionEnvelopeOverrides,
+): ExecutionEnvelopePolicy {
+  const base = Object.hasOwn(EXECUTION_ENVELOPE_PROFILES, profile)
+    ? EXECUTION_ENVELOPE_PROFILES[profile]
+    : undefined;
+  if (!base)
+    return refuse("profile_unknown", "the execution envelope profile is not a published profile", [
+      "profile",
+    ]);
   if (set === undefined) return structuredClone(base);
   if (!isRecord(set)) return refuse("override_invalid", "the overrides are an object", ["set"]);
   const known = new Set<string>(["budget", "onExhausted", "streamRecovery", ...MEMBERS]);
-  for (const k of Object.keys(set)) if (!known.has(k)) refuse("override_invalid", "an override names a member of the execution envelope", ["set", k]);
+  for (const k of Object.keys(set))
+    if (!known.has(k))
+      refuse("override_invalid", "an override names a member of the execution envelope", [
+        "set",
+        k,
+      ]);
   const budget = { ...base.budget } as Record<string, unknown>;
   for (const [d, v] of Object.entries((set.budget ?? {}) as Record<string, unknown>)) {
-    if (!(BUDGET_DIMENSIONS as readonly string[]).includes(d) || !isBound(d, v)) refuse("override_invalid", "a budget override is a known dimension's number, exact decimal or not-enforced", ["set", "budget", d]);
+    if (!(BUDGET_DIMENSIONS as readonly string[]).includes(d) || !isBound(d, v))
+      refuse(
+        "override_invalid",
+        "a budget override is a known dimension's number, exact decimal or not-enforced",
+        ["set", "budget", d],
+      );
     budget[d] = v;
   }
   const merged: Record<string, unknown> = { ...structuredClone(base), budget };
@@ -80,7 +134,9 @@ export function resolveExecutionEnvelope(profile: string, set?: ExecutionEnvelop
     if (over === undefined) continue;
     if (!isRecord(over)) refuse("override_invalid", "a member override is an object", ["set", m]);
     const current = merged[m] as Record<string, unknown>;
-    for (const k of Object.keys(over)) if (!Object.hasOwn(current, k) && !(m === "validation" && k === "finalOutput")) refuse("override_invalid", "an override names a field of its member", ["set", m, k]);
+    for (const k of Object.keys(over))
+      if (!Object.hasOwn(current, k) && !(m === "validation" && k === "finalOutput"))
+        refuse("override_invalid", "an override names a field of its member", ["set", m, k]);
     merged[m] = { ...current, ...structuredClone(over) };
   }
   if (set.onExhausted !== undefined) merged["onExhausted"] = set.onExhausted;

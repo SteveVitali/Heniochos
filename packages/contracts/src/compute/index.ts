@@ -13,8 +13,26 @@ import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
 
 export type { FenceTarget, HolderGeneration } from "../generated/types.js";
-export type { ExecHandle, ExecResult, ReadFileResult, SpawnGuard, SpawnGuardContext, WriteFileResult } from "./seams.js";
-export { CUSTODY_TARGETS, type CustodyTarget, PREREQUISITES, PROBE_DIMENSIONS, type Prerequisite, type ProbeDimension, SECRET_CLASSES, SECRET_CUSTODY_KINDS, SECRET_LIMITS, SECRET_NAME_PATTERN } from "./vocabulary.js";
+export type {
+  ExecHandle,
+  ExecResult,
+  ReadFileResult,
+  SpawnGuard,
+  SpawnGuardContext,
+  WriteFileResult,
+} from "./seams.js";
+export {
+  CUSTODY_TARGETS,
+  type CustodyTarget,
+  PREREQUISITES,
+  PROBE_DIMENSIONS,
+  type Prerequisite,
+  type ProbeDimension,
+  SECRET_CLASSES,
+  SECRET_CUSTODY_KINDS,
+  SECRET_LIMITS,
+  SECRET_NAME_PATTERN,
+} from "./vocabulary.js";
 export type {
   Command,
   CredentialBinding,

@@ -11,9 +11,51 @@
  * helper's native binary is the `sandbox-linux` satellite's, behind `sandbox-local` (T108, T109); Windows is
  * refused by the core.
  */
-export { MACOS_BACKEND_ID, MACOS_BACKEND_VERSION, MACOS_CAPABILITIES, type MacosBackend, type MacosBackendConfig, type MacosBackendDeps, canonical, createMacosBackend } from "./backend.js";
-export { type BuiltEnvironment, type OrchestratorEnvironment, buildEnvironment, importedPresent, spawnGuard, takeImportedSecrets } from "./environment.js";
-export { type Execution, FENCE_REASONS, FENCE_RESIDUALS, type FenceDeps, type FenceRecorder, FenceRegistry, type FenceResidual, createProcessGroupFence } from "./fence.js";
-export { type HelperState, type MacosFacts, type MacosSupportEntry, type StartupWarning, checkHelper, macosFacts, startupWarnings, supportEntry } from "./host.js";
-export { KEYCHAIN_SERVICES, type LocalRoots, PROFILE_VARIANTS, type ProfileVariant, type RenderOptions, SYSTEM_READ_PATHS, renderProfile } from "./profile.js";
+export {
+  MACOS_BACKEND_ID,
+  MACOS_BACKEND_VERSION,
+  MACOS_CAPABILITIES,
+  type MacosBackend,
+  type MacosBackendConfig,
+  type MacosBackendDeps,
+  canonical,
+  createMacosBackend,
+} from "./backend.js";
+export {
+  type BuiltEnvironment,
+  type OrchestratorEnvironment,
+  buildEnvironment,
+  importedPresent,
+  spawnGuard,
+  takeImportedSecrets,
+} from "./environment.js";
+export {
+  type Execution,
+  FENCE_REASONS,
+  FENCE_RESIDUALS,
+  type FenceDeps,
+  type FenceRecorder,
+  FenceRegistry,
+  type FenceResidual,
+  createProcessGroupFence,
+} from "./fence.js";
+export {
+  type HelperState,
+  type MacosFacts,
+  type MacosSupportEntry,
+  type StartupWarning,
+  checkHelper,
+  macosFacts,
+  startupWarnings,
+  supportEntry,
+} from "./host.js";
+export {
+  KEYCHAIN_SERVICES,
+  type LocalRoots,
+  PROFILE_VARIANTS,
+  type ProfileVariant,
+  type RenderOptions,
+  SYSTEM_READ_PATHS,
+  renderProfile,
+} from "./profile.js";
 export { OUTPUT_LIMIT, PROCESS_TABLE, type ProcessRow, SANDBOX_EXEC } from "./spawn.js";

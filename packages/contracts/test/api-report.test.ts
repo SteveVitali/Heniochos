@@ -14,7 +14,19 @@ describe("the public API report of contracts (REQ-DX-129, REQ-DX-124)", () => {
   const report = apiReport(fileURLToPath(DIST.replace(/\.js$/, ".d.ts")));
 
   it("covers the whole export map entry", () => {
-    expect(report.exports).toEqual(expect.arrayContaining(["HeniochosError", "RefusedError", "normalizeSchema", "validator", "checkIJson", "validateIdentifier", "emitDeprecation", "closable", "StandardJSONSchemaV1"]));
+    expect(report.exports).toEqual(
+      expect.arrayContaining([
+        "HeniochosError",
+        "RefusedError",
+        "normalizeSchema",
+        "validator",
+        "checkIJson",
+        "validateIdentifier",
+        "emitDeprecation",
+        "closable",
+        "StandardJSONSchemaV1",
+      ]),
+    );
   });
 
   it("has no TypeBox, zod, Effect, effect-system or Node-stream type in a public signature", () => {
@@ -27,7 +39,9 @@ describe("the public API report of contracts (REQ-DX-129, REQ-DX-124)", () => {
 
   it("the report catches each kind of leak, and an asynchronous decision, in a leaky fixture", () => {
     const leaky = apiReport(fixture("api-leaky.d.ts"));
-    expect(new Set(leaky.leaks.map((l) => l.export))).toEqual(new Set(["toolSchema", "body", "Bus", "parse", "run"]));
+    expect(new Set(leaky.leaks.map((l) => l.export))).toEqual(
+      new Set(["toolSchema", "body", "Bus", "parse", "run"]),
+    );
     expect(leaky.asyncs).toEqual(["decide"]);
   });
 });

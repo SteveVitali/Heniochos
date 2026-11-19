@@ -7,7 +7,13 @@
  */
 import type { Digest, JsonObject, RunRef } from "@heniochos/contracts";
 import type { AdmittedSubject } from "@heniochos/contracts/authority";
-import type { ComponentDeclaration, ComponentPlacement, ResolvedPlan, RunSettings, SlotKey } from "@heniochos/contracts/compose";
+import type {
+  ComponentDeclaration,
+  ComponentPlacement,
+  ResolvedPlan,
+  RunSettings,
+  SlotKey,
+} from "@heniochos/contracts/compose";
 import type { PlanBinding } from "@heniochos/contracts/run";
 import type { ExecutionEnvelopeResolver } from "./envelope.js";
 import type { DormantKnob, SandboxedExecRequest } from "./knobs.js";
@@ -22,7 +28,8 @@ export type ComponentKind = ComponentDeclaration["kind"];
  * decides: an artifact an installed Heniochos release lists is first-party, and any other code is a
  * third-party or promoted package, placed only under an active admission (REQ-SEC-301).
  */
-export type ComponentOrigin = { readonly kind: "application" } | { readonly kind: "model-authored"; readonly run: RunRef };
+export type ComponentOrigin =
+  { readonly kind: "application" } | { readonly kind: "model-authored"; readonly run: RunRef };
 
 /** One use of a component in a code-built plan. */
 export interface PlanComponent {
@@ -55,7 +62,9 @@ export interface PlanOverlay {
  * The bound seams' records as a code-built plan holds them: the execution envelope either resolved,
  * or as `RunSettings` carries it, a profile plus overrides that compiling resolves (REQ-DX-140).
  */
-export type PlanBindings = Omit<ResolvedPlan["bindings"], "envelope"> & { readonly envelope: ResolvedPlan["bindings"]["envelope"] | RunSettings["envelope"] };
+export type PlanBindings = Omit<ResolvedPlan["bindings"], "envelope"> & {
+  readonly envelope: ResolvedPlan["bindings"]["envelope"] | RunSettings["envelope"];
+};
 
 /**
  * What compiling may call and how strict it is: the injected envelope resolver, `budget`'s

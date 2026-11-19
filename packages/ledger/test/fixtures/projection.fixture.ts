@@ -5,15 +5,55 @@ import type { EventDraft, RunHeader } from "@heniochos/contracts/run";
 import type { LedgerWriter, RunLedger } from "@heniochos/ledger";
 import { STATED_DRAFTS } from "./drafts.fixture.js";
 
-export const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-t38", storeEpoch: 0 } as StoreScope;
-export const HEADER = { conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", principal: "unknown", participantClass: "native", start: "started" } as RunHeader;
+export const SCOPE = {
+  deployment: "dep-1",
+  tenant: "ten-1",
+  store: "store-t38",
+  storeEpoch: 0,
+} as StoreScope;
+export const HEADER = {
+  conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+  principal: "unknown",
+  participantClass: "native",
+  start: "started",
+} as RunHeader;
 /** A hand-rolled loop's producer, which may append the standard kinds (ADR-103). */
 export const PRODUCERS = [{ part: "_t38" }] as const;
-export const COMPLETED = { kind: "completed", reason: "answered", cause: "subject", verification: { required: false, status: "not-run" } };
-export const requested = (call: number) => ({ ...STATED_DRAFTS["model.call.requested"], payload: { ...STATED_DRAFTS["model.call.requested"].payload, call } }) as unknown as EventDraft;
-export const completed = (call: number) => ({ ...STATED_DRAFTS["model.call.completed"], payload: { ...STATED_DRAFTS["model.call.completed"].payload, call } }) as unknown as EventDraft;
-export const failed = (call: number) => ({ kind: "model.call.failed", schema: { id: "heniochos/model/call-failed@1", digest: STATED_DRAFTS["model.call.completed"].schema.digest }, scope: { turn: 1, step: 1 }, payload: { call, attempt: 1, error: { class: "aborted", retryable: true } } }) as unknown as EventDraft;
-export const terminal = (): EventDraft => ({ kind: "ledger.run.completed", schema: { id: "heniochos/terminal-outcome@1", digest: STATED_DRAFTS["model.call.completed"].schema.digest }, payload: COMPLETED }) as EventDraft;
+export const COMPLETED = {
+  kind: "completed",
+  reason: "answered",
+  cause: "subject",
+  verification: { required: false, status: "not-run" },
+};
+export const requested = (call: number) =>
+  ({
+    ...STATED_DRAFTS["model.call.requested"],
+    payload: { ...STATED_DRAFTS["model.call.requested"].payload, call },
+  }) as unknown as EventDraft;
+export const completed = (call: number) =>
+  ({
+    ...STATED_DRAFTS["model.call.completed"],
+    payload: { ...STATED_DRAFTS["model.call.completed"].payload, call },
+  }) as unknown as EventDraft;
+export const failed = (call: number) =>
+  ({
+    kind: "model.call.failed",
+    schema: {
+      id: "heniochos/model/call-failed@1",
+      digest: STATED_DRAFTS["model.call.completed"].schema.digest,
+    },
+    scope: { turn: 1, step: 1 },
+    payload: { call, attempt: 1, error: { class: "aborted", retryable: true } },
+  }) as unknown as EventDraft;
+export const terminal = (): EventDraft =>
+  ({
+    kind: "ledger.run.completed",
+    schema: {
+      id: "heniochos/terminal-outcome@1",
+      digest: STATED_DRAFTS["model.call.completed"].schema.digest,
+    },
+    payload: COMPLETED,
+  }) as EventDraft;
 
 export async function open(ledger: RunLedger): Promise<LedgerWriter> {
   const w = await ledger.createRun(HEADER, PRODUCERS);
@@ -22,7 +62,10 @@ export async function open(ledger: RunLedger): Promise<LedgerWriter> {
 }
 export async function append(w: LedgerWriter, group: readonly EventDraft[]): Promise<void> {
   const r = await w.tryAppend(group);
-  if (!r.ok) throw new Error(`append refused: ${r.error.code}${"reason" in r.error ? ` ${String(r.error.reason)}` : ""}`);
+  if (!r.ok)
+    throw new Error(
+      `append refused: ${r.error.code}${"reason" in r.error ? ` ${String(r.error.reason)}` : ""}`,
+    );
 }
 
 /** Two runs, their commits interleaved: A makes two calls (one fails) and completes; B makes one call and stays open. */

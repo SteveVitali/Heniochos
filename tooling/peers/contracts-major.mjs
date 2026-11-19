@@ -40,7 +40,12 @@ export function isCaretCompatible(range, version) {
 /** Findings over [{ manifest, where }]: the manifests of one install set (a workspace or a composed build). */
 export function checkPeerRanges(entries, graph) {
   const rows = new Map(graph.map((r) => [`${SCOPE}/${r.package}`, r]));
-  const versions = new Map(entries.map((e) => [e.manifest.name, VERSION.test(e.manifest.version ?? "") ? e.manifest.version : null]));
+  const versions = new Map(
+    entries.map((e) => [
+      e.manifest.name,
+      VERSION.test(e.manifest.version ?? "") ? e.manifest.version : null,
+    ]),
+  );
   const out = [];
   const requirePeer = (e, target, prefix) => {
     const F = (code) => out.push(finding("REQ-DX-108", `${prefix}-${code}`, e.where));
@@ -56,16 +61,25 @@ export function checkPeerRanges(entries, graph) {
     if (!row || e.manifest.name === CONTRACTS) continue;
     requirePeer(e, CONTRACTS, "contracts");
     const core = row.kind === "satellite" ? rows.get(`${SCOPE}/${row.part}`) : undefined;
-    if (core?.kind === "core" && row.deps.split(";").includes(core.package)) requirePeer(e, `${SCOPE}/${core.package}`, "core");
+    if (core?.kind === "core" && row.deps.split(";").includes(core.package))
+      requirePeer(e, `${SCOPE}/${core.package}`, "core");
   }
   return out;
 }
 
 export function checkContractsPeers(root, artifacts = []) {
   const graph = readGraph(root);
-  const workspace = listMembers(root).map((m) => ({ manifest: m.manifest, where: `${m.rel}/package.json` }));
+  const workspace = listMembers(root).map((m) => ({
+    manifest: m.manifest,
+    where: `${m.rel}/package.json`,
+  }));
   const packed = artifacts.map((a) => ({ manifest: a.manifest, where: a.file }));
-  return [...checkPeerRanges(workspace, graph), ...(packed.length ? checkPeerRanges(packed, graph) : [])];
+  return [
+    ...checkPeerRanges(workspace, graph),
+    ...(packed.length ? checkPeerRanges(packed, graph) : []),
+  ];
 }
 
-export const contractsPeersCheck = { run: ({ root, artifacts }) => ({ findings: checkContractsPeers(root, artifacts) }) };
+export const contractsPeersCheck = {
+  run: ({ root, artifacts }) => ({ findings: checkContractsPeers(root, artifacts) }),
+};

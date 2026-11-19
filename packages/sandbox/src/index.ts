@@ -10,10 +10,38 @@
  * process-group fence are the `./macos` subpath (T61; ADR-215), outside these modules; the Linux helper is a
  * satellite (T108, T109).
  */
-export { CREDENTIAL_PATH_LISTS, type CredentialListId, type CredentialRoots, HENIOCHOS_STORES, matchesCredentialList } from "./credentials.js";
-export { type ExecFault, type InjectedExecHandle, type InjectedFault, KILL_BOUNDARIES, injectExecFaults } from "./inject.js";
-export { MATERIALIZE_SPEC, MATERIALIZE_TOOL, type MaterializeDeps, type MaterializeIntent, type MaterializeRequest, materializationKey, materializeWorkspace, rematerialize } from "./materialize.js";
-export { SETTINGS_SCOPES, type SandboxSettings, type SettingsInput, type SettingsLayer, narrowProfile, resolveSettings } from "./layers.js";
+export {
+  CREDENTIAL_PATH_LISTS,
+  type CredentialListId,
+  type CredentialRoots,
+  HENIOCHOS_STORES,
+  matchesCredentialList,
+} from "./credentials.js";
+export {
+  type ExecFault,
+  type InjectedExecHandle,
+  type InjectedFault,
+  KILL_BOUNDARIES,
+  injectExecFaults,
+} from "./inject.js";
+export {
+  MATERIALIZE_SPEC,
+  MATERIALIZE_TOOL,
+  type MaterializeDeps,
+  type MaterializeIntent,
+  type MaterializeRequest,
+  materializationKey,
+  materializeWorkspace,
+  rematerialize,
+} from "./materialize.js";
+export {
+  SETTINGS_SCOPES,
+  type SandboxSettings,
+  type SettingsInput,
+  type SettingsLayer,
+  narrowProfile,
+  resolveSettings,
+} from "./layers.js";
 export {
   type BackendPolicy,
   type DimensionProbe,
@@ -29,7 +57,14 @@ export {
   checkProfile,
   profileDigest,
 } from "./provider.js";
-export { PREREQUISITES, type Prerequisite, SANDBOX_REASONS, SANDBOX_REFUSALS, type SandboxRefusalCode, refusalClass } from "./refusals.js";
+export {
+  PREREQUISITES,
+  type Prerequisite,
+  SANDBOX_REASONS,
+  SANDBOX_REFUSALS,
+  type SandboxRefusalCode,
+  refusalClass,
+} from "./refusals.js";
 export {
   type AdmitOptions,
   type FeatureAnswer,
@@ -44,7 +79,15 @@ export {
   type SandboxRecorder,
   createSandbox,
 } from "./sandbox.js";
-export { type LegEvidence, type PlatformFacts, type PlatformSupport, type SupportStatement, dispatchPlatform, platformsClaimed, supportStatement } from "./support.js";
+export {
+  type LegEvidence,
+  type PlatformFacts,
+  type PlatformSupport,
+  type SupportStatement,
+  dispatchPlatform,
+  platformsClaimed,
+  supportStatement,
+} from "./support.js";
 export {
   C0_ENTRY_KINDS,
   type LoadedWorkspace,

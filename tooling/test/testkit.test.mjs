@@ -6,10 +6,24 @@ import { REPO_ROOT } from "../lib/common.mjs";
 import { checkTestkitDirection } from "../kits/contracts-s0.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
 
-const contracts = { name: "@heniochos/contracts", version: "0.0.0", dependencies: { typebox: "1.4.4" } };
-const testkit = { name: "@heniochos/testkit", version: "0.0.0", peerDependencies: { "@heniochos/contracts": "^0" }, devDependencies: { "@heniochos/contracts": "workspace:*", vitest: "5.1.0" } };
-const tree = ({ c = contracts, t = testkit } = {}) => fixtureWorkspace({ "packages/contracts/package.json": c, ...(t ? { "packages/testkit/package.json": t } : {}) });
-const codes = (root) => checkTestkitDirection(root).map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+const contracts = {
+  name: "@heniochos/contracts",
+  version: "0.0.0",
+  dependencies: { typebox: "1.4.4" },
+};
+const testkit = {
+  name: "@heniochos/testkit",
+  version: "0.0.0",
+  peerDependencies: { "@heniochos/contracts": "^0" },
+  devDependencies: { "@heniochos/contracts": "workspace:*", vitest: "5.1.0" },
+};
+const tree = ({ c = contracts, t = testkit } = {}) =>
+  fixtureWorkspace({
+    "packages/contracts/package.json": c,
+    ...(t ? { "packages/testkit/package.json": t } : {}),
+  });
+const codes = (root) =>
+  checkTestkitDirection(root).map((f) => `${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
 
 describe("the testkit dependency direction (REQ-ARCH-913)", () => {
   it("holds on the tree", () => {
@@ -21,14 +35,49 @@ describe("the testkit dependency direction (REQ-ARCH-913)", () => {
   });
 
   it("fails when contracts depends on testkit, in any dependency field (the devDependency cycle)", () => {
-    for (const field of ["devDependencies", "dependencies", "peerDependencies", "optionalDependencies"]) {
-      expect(codes(tree({ c: { ...contracts, [field]: { ...contracts[field], "@heniochos/testkit": "workspace:*" } } }))).toEqual([expect.stringMatching(/^testkit-dependency-cycle packages\/contracts\/package\.json:\d+$/)]);
+    for (const field of [
+      "devDependencies",
+      "dependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
+      expect(
+        codes(
+          tree({
+            c: {
+              ...contracts,
+              [field]: { ...contracts[field], "@heniochos/testkit": "workspace:*" },
+            },
+          }),
+        ),
+      ).toEqual([
+        expect.stringMatching(/^testkit-dependency-cycle packages\/contracts\/package\.json:\d+$/),
+      ]);
     }
   });
 
   it("fails when testkit names a first-party package outside its graph deps, or a third-party runtime dependency", () => {
-    expect(codes(tree({ t: { ...testkit, devDependencies: { ...testkit.devDependencies, "@heniochos/ledger": "workspace:*" } } }))).toEqual(["testkit-undeclared-edge packages/testkit/package.json:10"]);
-    expect(codes(tree({ t: { ...testkit, dependencies: { zod: "4.0.0" }, peerDependencies: { ...testkit.peerDependencies, vitest: "5.1.0" } } }))).toEqual([
+    expect(
+      codes(
+        tree({
+          t: {
+            ...testkit,
+            devDependencies: { ...testkit.devDependencies, "@heniochos/ledger": "workspace:*" },
+          },
+        }),
+      ),
+    ).toEqual(["testkit-undeclared-edge packages/testkit/package.json:10"]);
+    expect(
+      codes(
+        tree({
+          t: {
+            ...testkit,
+            dependencies: { zod: "4.0.0" },
+            peerDependencies: { ...testkit.peerDependencies, vitest: "5.1.0" },
+          },
+        }),
+      ),
+    ).toEqual([
       "testkit-third-party-runtime packages/testkit/package.json:13",
       "testkit-third-party-runtime packages/testkit/package.json:6",
     ]);
@@ -44,9 +93,16 @@ describe("the testkit dependency direction (REQ-ARCH-913)", () => {
     ].join("\n");
     const root = fixtureWorkspace({
       "docs/2_canonical_spec_artifacts/package-graph.csv": graph,
-      "packages/contracts/package.json": { ...contracts, devDependencies: { "@heniochos/testkit": "workspace:*" } },
+      "packages/contracts/package.json": {
+        ...contracts,
+        devDependencies: { "@heniochos/testkit": "workspace:*" },
+      },
       "packages/budget/package.json": { name: "@heniochos/budget", version: "0.0.0" },
-      "packages/testkit/package.json": { ...testkit, peerDependencies: { "@heniochos/budget": "^0" }, devDependencies: {} },
+      "packages/testkit/package.json": {
+        ...testkit,
+        peerDependencies: { "@heniochos/budget": "^0" },
+        devDependencies: {},
+      },
     });
     expect(codes(root)).toEqual(["testkit-dependency-cycle packages/contracts/package.json:8"]);
   });

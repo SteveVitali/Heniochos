@@ -8,11 +8,21 @@
 // transpiled copy, so it imports only public entry points (S1).
 import { type JsonObject, type RunRef, keyedDigest, refusal } from "@heniochos/contracts";
 import type { EffectSpec } from "@heniochos/contracts/run";
-import { type AttemptCapConfig, type AttemptCapDeps, admitAttempt, createAttemptCap, effectDelivery, keyForwarding } from "@heniochos/effects";
+import {
+  type AttemptCapConfig,
+  type AttemptCapDeps,
+  admitAttempt,
+  createAttemptCap,
+  effectDelivery,
+  keyForwarding,
+} from "@heniochos/effects";
 import type { KitAdoption, LoopSeams, StandaloneKit } from "@heniochos/testkit";
 import { EFFECTS_CASES } from "./cases.js";
 
-const RUN = { scope: { deployment: "local", tenant: "local", store: "local", storeEpoch: 0 }, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a61" } as RunRef;
+const RUN = {
+  scope: { deployment: "local", tenant: "local", store: "local", storeEpoch: 0 },
+  run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a61",
+} as RunRef;
 const SPEC = { class: "idempotent", idempotency: "key", boundary: "external" } as EffectSpec;
 
 /** The smallest adopter: each call is admitted with its key and plan, at the attempt its durable count allows. */
@@ -23,11 +33,16 @@ function adopt(seams: LoopSeams): KitAdoption {
       beforeTool: async (call) => {
         ordinal += 1;
         const args = keyedDigest(new Uint8Array(32).fill(7), call.args);
-        const delivery = args.ok ? effectDelivery({ runId: RUN.run, effect: ordinal, argsDigest: args.value, spec: SPEC }) : args;
+        const delivery = args.ok
+          ? effectDelivery({ runId: RUN.run, effect: ordinal, argsDigest: args.value, spec: SPEC })
+          : args;
         if (!delivery.ok) return delivery.error;
         const next = await admitAttempt(seams.reader, RUN, ordinal, delivery.value.recovery);
-        if (next.kind === "capped") return refusal("attempt_cap_reached", "the effect's durable attempts reached its cap");
-        return keyForwarding(SPEC) === "required" ? { ...call, args: { ...call.args, idempotencyKey: delivery.value.key } as JsonObject } : call;
+        if (next.kind === "capped")
+          return refusal("attempt_cap_reached", "the effect's durable attempts reached its cap");
+        return keyForwarding(SPEC) === "required"
+          ? { ...call, args: { ...call.args, idempotencyKey: delivery.value.key } as JsonObject }
+          : call;
       },
     },
   };

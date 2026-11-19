@@ -46,11 +46,18 @@ export const ambient = (deps: AmbientDeps): Required<AmbientDeps> => ({
 });
 
 /** Refuses `seam_missing` for the first named seam of `deps` that is not an object or function. */
-export function requireSeams<D extends object>(part: PartId, deps: D, names: readonly (keyof D & string)[]): void {
+export function requireSeams<D extends object>(
+  part: PartId,
+  deps: D,
+  names: readonly (keyof D & string)[],
+): void {
   for (const name of names) {
     const seam: unknown = (deps as Partial<D> | undefined)?.[name];
     if ((typeof seam !== "object" && typeof seam !== "function") || seam === null) {
-      throw new RefusedError(part, refusal("seam_missing", `the ${name} seam is required`, ["deps", name]));
+      throw new RefusedError(
+        part,
+        refusal("seam_missing", `the ${name} seam is required`, ["deps", name]),
+      );
     }
   }
 }
@@ -64,7 +71,13 @@ export function validateConfig<C>(part: PartId, schema: JsonSchema, config: unkn
   const result = json.ok ? validator(schema)(config) : json;
   if (!result.ok) {
     const [first] = result.error;
-    throw new RefusedError(part, refusal("config_invalid", `the configuration is invalid: ${first?.message ?? "rejected"}`, ["config", ...(first?.path ?? [])]));
+    throw new RefusedError(
+      part,
+      refusal("config_invalid", `the configuration is invalid: ${first?.message ?? "rejected"}`, [
+        "config",
+        ...(first?.path ?? []),
+      ]),
+    );
   }
   return config as C;
 }
@@ -93,6 +106,13 @@ const unitOf = (version: unknown): string | null => {
  */
 export function requireContractsMajor(part: PartId, builtAgainst: string): void {
   if (unitOf(builtAgainst) !== CONTRACTS_MAJOR) {
-    throw new RefusedError("contracts", refusal("version_mismatch", `${part} was built against contracts ${String(builtAgainst)}, and this is contracts ${CONTRACTS_MAJOR}`, ["contracts"]));
+    throw new RefusedError(
+      "contracts",
+      refusal(
+        "version_mismatch",
+        `${part} was built against contracts ${String(builtAgainst)}, and this is contracts ${CONTRACTS_MAJOR}`,
+        ["contracts"],
+      ),
+    );
   }
 }

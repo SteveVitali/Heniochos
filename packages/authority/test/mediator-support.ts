@@ -6,18 +6,38 @@
 import type { EventEnvelope, RecordRef, StreamRef } from "@heniochos/contracts";
 import type { ProposedEffect } from "@heniochos/contracts/authority";
 import type { EventSink, LedgerReader, ScopeJournal } from "@heniochos/contracts/run";
-import { type ApprovalMediator, type ApprovalMediatorDeps, type LocalIdentity, bootstrapLocalIdentity, createApprovalMediator } from "@heniochos/authority";
+import {
+  type ApprovalMediator,
+  type ApprovalMediatorDeps,
+  type LocalIdentity,
+  bootstrapLocalIdentity,
+  createApprovalMediator,
+} from "@heniochos/authority";
 import { effect } from "./decide-support.js";
 import { type StageWorld, STAGE_DEPS, rig } from "./stage-support.js";
 
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 /** The prior revision's body schema a patched record names: an approval written under the v3 contract. */
-export const PRIOR_SCHEMA = Object.freeze({ id: "heniochos/approval-continuation/approval-v3@1", digest: H("3") });
+export const PRIOR_SCHEMA = Object.freeze({
+  id: "heniochos/approval-continuation/approval-v3@1",
+  digest: H("3"),
+});
 
 /** The local identity whose owner is `p-1`; `session` is its owner's authenticated auth session. */
 export function localIdentity(): { readonly identity: LocalIdentity; readonly session: unknown } {
   const ids = ["dep-m", "ten-m", "p-1", "dev-m", "s-1", "s-2", "s-3", "s-4"];
-  const made = bootstrapLocalIdentity({ channel: "in-process", installation: H("1"), operator: "op-m", ids: () => ids.shift() ?? "none" }, { stores: [{ store: "store-t49", storeEpoch: 0 }], reader: () => ({ run: async () => undefined, receipt: async () => undefined }) });
+  const made = bootstrapLocalIdentity(
+    {
+      channel: "in-process",
+      installation: H("1"),
+      operator: "op-m",
+      ids: () => ids.shift() ?? "none",
+    },
+    {
+      stores: [{ store: "store-t49", storeEpoch: 0 }],
+      reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
+    },
+  );
   if (!made.ok) throw new Error(made.error.code);
   const s = made.value.openAuthSession();
   if (!s.ok) throw new Error(s.error.code);
@@ -27,16 +47,30 @@ export function localIdentity(): { readonly identity: LocalIdentity; readonly se
 /** Whether an envelope belongs to `approval`'s records: its request, decision or resolution. */
 const ofApproval = (e: EventEnvelope, approval: string) => {
   const p = e.payload as { approval?: unknown } | null;
-  return p?.approval === approval || (typeof p?.approval === "object" && (p.approval as { id?: unknown } | null)?.id === approval);
+  return (
+    p?.approval === approval ||
+    (typeof p?.approval === "object" && (p.approval as { id?: unknown } | null)?.id === approval)
+  );
 };
 /** A reader over `ledger` whose records of `approval` (of the given kinds) name `PRIOR_SCHEMA`. */
-export function patchedReader(ledger: LedgerReader, approval: string, kinds: readonly string[] = ["authority.approval.requested", "authority.decision.recorded", "authority.approval.resolved"]): LedgerReader {
+export function patchedReader(
+  ledger: LedgerReader,
+  approval: string,
+  kinds: readonly string[] = [
+    "authority.approval.requested",
+    "authority.decision.recorded",
+    "authority.approval.resolved",
+  ],
+): LedgerReader {
   return {
     scope: ledger.scope,
     head: (run, o) => ledger.head(run, o),
     get: (ref, o) => ledger.get(ref, o),
     async *events(run, o) {
-      for await (const e of ledger.events(run, o)) yield kinds.includes(e.kind) && ofApproval(e, approval) ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope) : e;
+      for await (const e of ledger.events(run, o))
+        yield kinds.includes(e.kind) && ofApproval(e, approval)
+          ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope)
+          : e;
     },
   };
 }
@@ -47,7 +81,8 @@ export function patchedJournal(journal: ScopeJournal, kinds: readonly string[]):
     commit: (groups, o) => journal.commit(groups, o),
     head: (s: StreamRef, o) => journal.head(s, o),
     async *read(s, o) {
-      for await (const e of journal.read(s, o)) yield kinds.includes(e.kind) ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope) : e;
+      for await (const e of journal.read(s, o))
+        yield kinds.includes(e.kind) ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope) : e;
     },
   };
 }
@@ -64,14 +99,23 @@ export interface MediatorRig {
   restart(over?: Partial<ApprovalMediatorDeps>): ApprovalMediator;
 }
 /** A mediator over a fresh stage rig; `over` replaces any of its deps (a sink, a reader or a hold). */
-export async function mediatorRig(over: Partial<ApprovalMediatorDeps> & { readonly wrapSink?: (s: EventSink) => EventSink } = {}): Promise<MediatorRig> {
+export async function mediatorRig(
+  over: Partial<ApprovalMediatorDeps> & { readonly wrapSink?: (s: EventSink) => EventSink } = {},
+): Promise<MediatorRig> {
   const world = await rig();
   const { approver: _approver, ...stage } = STAGE_DEPS(world);
   const { identity, session } = localIdentity();
   const proposals = new Map<number, ProposedEffect>();
   const { wrapSink, ...rest } = over;
   const build = (more: Partial<ApprovalMediatorDeps> = {}) => {
-    const m = createApprovalMediator({ ...stage, ...(wrapSink ? { sink: wrapSink(stage.sink) } : {}), identity, proposed: (n) => proposals.get(n), ...rest, ...more });
+    const m = createApprovalMediator({
+      ...stage,
+      ...(wrapSink ? { sink: wrapSink(stage.sink) } : {}),
+      identity,
+      proposed: (n) => proposals.get(n),
+      ...rest,
+      ...more,
+    });
     if (!m.ok) throw new Error(m.error.code);
     return m.value;
   };
@@ -90,6 +134,11 @@ export async function mediatorRig(over: Partial<ApprovalMediatorDeps> & { readon
   };
 }
 /** An observe read of `/fixture/data/a.txt` as effect `n`, which run-1's ask grant over `/fixture/data/**` asks for. */
-export const readAt = (n: number, path = "/fixture/data/a.txt") => effect([{ kind: "fs.read", scope: { paths: { include: [path], except: [] } } } as never], "observe", n);
+export const readAt = (n: number, path = "/fixture/data/a.txt") =>
+  effect(
+    [{ kind: "fs.read", scope: { paths: { include: [path], except: [] } } } as never],
+    "observe",
+    n,
+  );
 /** A record reference's sequence number, for asserting order. */
 export const seqOf = (r: RecordRef) => (r as unknown as { seq: number }).seq;

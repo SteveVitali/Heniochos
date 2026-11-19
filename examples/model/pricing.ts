@@ -11,7 +11,10 @@ import { bindSnapshots, effectiveCost, estimate, priceTableDigest } from "@henio
 
 /** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop). */
 export async function adopt(_seams: unknown): Promise<{
-  readonly attach: { beforeModel(request: ModelRequest): Promise<ModelRequest | Refusal>; afterModel(events: readonly ModelEvent[]): Promise<void> };
+  readonly attach: {
+    beforeModel(request: ModelRequest): Promise<ModelRequest | Refusal>;
+    afterModel(events: readonly ModelEvent[]): Promise<void>;
+  };
   /** The digests the run recorded before its first call, and each call's effective cost so far. */
   readonly bindings: { readonly priceTable: string; readonly capabilities: string };
   costs(): readonly ReturnType<typeof effectiveCost>[];
@@ -26,7 +29,16 @@ export async function adopt(_seams: unknown): Promise<{
     return request;
   };
   const afterModel = async (events: readonly ModelEvent[]): Promise<void> => {
-    for (const e of events) if ((e.type === "finish" || e.type === "aborted" || e.type === "error") && e.cost !== undefined) costs.push(effectiveCost(e.cost));
+    for (const e of events)
+      if (
+        (e.type === "finish" || e.type === "aborted" || e.type === "error") &&
+        e.cost !== undefined
+      )
+        costs.push(effectiveCost(e.cost));
   };
-  return { attach: { beforeModel, afterModel }, bindings: snapshots.bindings, costs: () => [...costs] };
+  return {
+    attach: { beforeModel, afterModel },
+    bindings: snapshots.bindings,
+    costs: () => [...costs],
+  };
 }

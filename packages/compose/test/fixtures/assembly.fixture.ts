@@ -2,11 +2,32 @@
 // event under the producer of the sink it came through, an in-memory plan store, components that
 // log their creates, calls and disposals and fail on request, and a synthetic composition for the
 // census. Kinds, knobs and digests are illustrative; nothing here names a real package's code.
-import { type ContentRef, type Digest, type EventEnvelope, type ProducerRef, type RunRef, unwrap } from "@heniochos/contracts";
-import { type Component, type ComponentDeclaration, type ComponentInstance, SLOT_KEYS } from "@heniochos/contracts/compose";
+import {
+  type ContentRef,
+  type Digest,
+  type EventEnvelope,
+  type ProducerRef,
+  type RunRef,
+  unwrap,
+} from "@heniochos/contracts";
+import {
+  type Component,
+  type ComponentDeclaration,
+  type ComponentInstance,
+  SLOT_KEYS,
+} from "@heniochos/contracts/compose";
 import type { RunEnv } from "@heniochos/contracts/harness";
 import type { EventDraft, EventSink } from "@heniochos/contracts/run";
-import { type AssemblySinks, type BoundPlan, type CensusSubject, type CodePlan, type PlanStore, componentProducer, createPlanBinder, toPlan } from "@heniochos/compose";
+import {
+  type AssemblySinks,
+  type BoundPlan,
+  type CensusSubject,
+  type CodePlan,
+  type PlanStore,
+  componentProducer,
+  createPlanBinder,
+  toPlan,
+} from "@heniochos/compose";
 import { ASSEMBLE, OUTPUT, RUN, declare, plan, use } from "./plans.fixture.js";
 
 export type Logged = Pick<EventEnvelope, "kind" | "seq" | "producer" | "payload">;
@@ -18,13 +39,35 @@ export function runLog() {
     async append(group: readonly EventDraft[]) {
       if (producer.part === "compose" && state.failCompose) throw new Error("store unavailable");
       const first = events.length + 1;
-      for (const d of group) events.push({ kind: d.kind, seq: (events.length + 1) as Logged["seq"], producer, payload: d.payload });
-      return { commit: `c-${first}`, first, last: events.length, head: { kind: "committed", seq: events.length, hash: `sha256:${"0".repeat(64)}` } } as unknown as Awaited<ReturnType<EventSink["append"]>>;
+      for (const d of group)
+        events.push({
+          kind: d.kind,
+          seq: (events.length + 1) as Logged["seq"],
+          producer,
+          payload: d.payload,
+        });
+      return {
+        commit: `c-${first}`,
+        first,
+        last: events.length,
+        head: { kind: "committed", seq: events.length, hash: `sha256:${"0".repeat(64)}` },
+      } as unknown as Awaited<ReturnType<EventSink["append"]>>;
     },
   });
-  const partOf = (i: ComponentInstance): string => i.identity.kind.slice(i.identity.kind.indexOf("/") + 1, i.identity.kind.indexOf("#"));
-  const sinks: AssemblySinks = { compose: sinkAs({ part: "compose" }), component: (i) => sinkAs(componentProducer(i, partOf(i))) };
-  return { events, state, sinks, runSink: sinkAs({ part: "kernel" }), sinkAs, kinds: () => events.map((e) => e.kind) };
+  const partOf = (i: ComponentInstance): string =>
+    i.identity.kind.slice(i.identity.kind.indexOf("/") + 1, i.identity.kind.indexOf("#"));
+  const sinks: AssemblySinks = {
+    compose: sinkAs({ part: "compose" }),
+    component: (i) => sinkAs(componentProducer(i, partOf(i))),
+  };
+  return {
+    events,
+    state,
+    sinks,
+    runSink: sinkAs({ part: "kernel" }),
+    sinkAs,
+    kinds: () => events.map((e) => e.kind),
+  };
 }
 
 /** An in-memory plan store, keyed by plan digest; `tamper` rewrites a stored text. */
@@ -34,7 +77,14 @@ export function planStore(): PlanStore & { readonly texts: Map<string, string> }
     texts,
     async put(p) {
       texts.set(p.planDigest, p.canonical);
-      return { origin: RUN.scope, erasureScope: "plans", epoch: 0, digest: `hmac-sha256:${p.planDigest.slice(7)}`, digestDomain: "keyed-content@1", byteLength: p.canonical.length } as ContentRef;
+      return {
+        origin: RUN.scope,
+        erasureScope: "plans",
+        epoch: 0,
+        digest: `hmac-sha256:${p.planDigest.slice(7)}`,
+        digestDomain: "keyed-content@1",
+        byteLength: p.canonical.length,
+      } as ContentRef;
     },
     async get(d: Digest) {
       return texts.get(d);
@@ -56,14 +106,21 @@ export interface Behaviour {
 }
 const name = (d: ComponentDeclaration): string => d.kind.slice(d.kind.indexOf("#") + 1);
 /** A fixture component over `declaration` that journals its lifecycle and behaves as `b` asks. */
-export function component(declaration: ComponentDeclaration, journal: Journal, b: Behaviour = {}): Component<unknown> {
+export function component(
+  declaration: ComponentDeclaration,
+  journal: Journal,
+  b: Behaviour = {},
+): Component<unknown> {
   const n = name(declaration);
   const call = (...args: unknown[]): unknown => {
     journal.push(`call ${n}`);
     if (b.onCall === "throw") throw new RangeError("fixture failure");
     if (b.onCall === "reject") return Promise.reject(new RangeError("fixture failure"));
     if (b.onCall === "hang") return new Promise(() => undefined);
-    return declaration.fills[0] === SLOT_KEYS.toolsArgs || declaration.fills[0] === SLOT_KEYS.modelRequest ? `${String(args[0])}>${n}` : "ok";
+    return declaration.fills[0] === SLOT_KEYS.toolsArgs ||
+      declaration.fills[0] === SLOT_KEYS.modelRequest
+      ? `${String(args[0])}>${n}`
+      : "ok";
   };
   return {
     declaration,
@@ -89,25 +146,52 @@ export function component(declaration: ComponentDeclaration, journal: Journal, b
 }
 
 /** A plan resolved and bound for `run` over a fresh store. */
-export async function bindFor(source: CodePlan, run: RunRef = RUN): Promise<{ readonly bound: BoundPlan; readonly store: ReturnType<typeof planStore> }> {
+export async function bindFor(
+  source: CodePlan,
+  run: RunRef = RUN,
+): Promise<{ readonly bound: BoundPlan; readonly store: ReturnType<typeof planStore> }> {
   const store = planStore();
   const resolved = toPlan(source);
   if (!resolved.ok) throw new Error("the fixture plan resolves");
-  const bound = unwrap(await createPlanBinder({}, { plans: store }).bind(run, resolved.value), "compose");
+  const bound = unwrap(
+    await createPlanBinder({}, { plans: store }).bind(run, resolved.value),
+    "compose",
+  );
   return { bound, store };
 }
 
 /** Required slots plus a tool provider, an argument stage and an observer: a small native plan. */
-export const TOOLS = declare("@heniochos/tools#codingTools", SLOT_KEYS.toolsProvider, { needs: ["sink"] });
+export const TOOLS = declare("@heniochos/tools#codingTools", SLOT_KEYS.toolsProvider, {
+  needs: ["sink"],
+});
 export const ARGS = declare("@heniochos/tools#repairArgs", SLOT_KEYS.toolsArgs);
 export const WATCH = declare("@heniochos/trace#progress", SLOT_KEYS.observeOutcome);
-export const SMALL: CodePlan = plan([use(ASSEMBLE), use(OUTPUT), use(TOOLS), use(ARGS), use(WATCH)]);
+export const SMALL: CodePlan = plan([
+  use(ASSEMBLE),
+  use(OUTPUT),
+  use(TOOLS),
+  use(ARGS),
+  use(WATCH),
+]);
 
 /** Seams that record each call by name, for a census run. */
 export function fixtureSeams(calls: string[]): Partial<RunEnv> {
   const seam = (n: string) =>
-    new Proxy({}, { get: (_t, m) => (typeof m === "string" && m !== "then" ? (...args: unknown[]) => (calls.push(`${n}.${m}`), Promise.resolve(args[0] ?? null)) : undefined) });
-  return { decide: seam("decide"), budget: seam("budget"), model: seam("model"), exec: seam("exec") } as unknown as Partial<RunEnv>;
+    new Proxy(
+      {},
+      {
+        get: (_t, m) =>
+          typeof m === "string" && m !== "then"
+            ? (...args: unknown[]) => (calls.push(`${n}.${m}`), Promise.resolve(args[0] ?? null))
+            : undefined,
+      },
+    );
+  return {
+    decide: seam("decide"),
+    budget: seam("budget"),
+    model: seam("model"),
+    exec: seam("exec"),
+  } as unknown as Partial<RunEnv>;
 }
 
 /**
@@ -115,12 +199,40 @@ export function fixtureSeams(calls: string[]): Partial<RunEnv> {
  * checkpoints before its exec call, reads every slot it binds, and its components append under their
  * own sinks (or declare `silent`). `gap` injects one of the census gaps.
  */
-export function censusSubject(bound: BoundPlan, gap?: "seam-unexercised" | "not-producing" | "no-call-site" | "budget" | "decision" | "checkpoint" | "unawaited-checkpoint" | "unstamped"): CensusSubject {
+export function censusSubject(
+  bound: BoundPlan,
+  gap?:
+    | "seam-unexercised"
+    | "not-producing"
+    | "no-call-site"
+    | "budget"
+    | "decision"
+    | "checkpoint"
+    | "unawaited-checkpoint"
+    | "unstamped",
+): CensusSubject {
   const journal: Journal = [];
-  const append = (deps: Partial<RunEnv>, kind: string) => (deps.sink as EventSink).append([{ kind, schema: { id: "heniochos/fixture@1", digest: `sha256:${"f".repeat(64)}` }, payload: {} } as EventDraft]);
-  const producing = (kind: string): NonNullable<Behaviour["value"]> => (_j, deps) => async (input: unknown) => (gap === "not-producing" && kind === "tools.call.completed" ? undefined : await append(deps, kind), input ?? "ok");
+  const append = (deps: Partial<RunEnv>, kind: string) =>
+    (deps.sink as EventSink).append([
+      {
+        kind,
+        schema: { id: "heniochos/fixture@1", digest: `sha256:${"f".repeat(64)}` },
+        payload: {},
+      } as EventDraft,
+    ]);
+  const producing =
+    (kind: string): NonNullable<Behaviour["value"]> =>
+    (_j, deps) =>
+    async (input: unknown) => (
+      gap === "not-producing" && kind === "tools.call.completed"
+        ? undefined
+        : await append(deps, kind),
+      input ?? "ok"
+    );
   const components = [
-    component({ ...ASSEMBLE, needs: ["sink"] }, journal, { value: producing("context.assemble.completed") }),
+    component({ ...ASSEMBLE, needs: ["sink"] }, journal, {
+      value: producing("context.assemble.completed"),
+    }),
     component({ ...OUTPUT, silent: { reason: "it shapes output and records nothing" } }, journal),
     component(TOOLS, journal, { value: producing("tools.call.completed") }),
     component({ ...ARGS, needs: ["sink"] }, journal, { value: producing("tools.args.repaired") }),
@@ -132,22 +244,45 @@ export function censusSubject(bound: BoundPlan, gap?: "seam-unexercised" | "not-
     components,
     fixture() {
       const log = runLog();
-      const sinks: AssemblySinks = gap === "unstamped" ? { compose: log.sinks.compose, component: () => log.sinkAs({ part: "tools" }) } : log.sinks;
-      return { seams: { ...fixtureSeams([]), sink: log.runSink }, sinks, events: async () => log.events };
+      const sinks: AssemblySinks =
+        gap === "unstamped"
+          ? { compose: log.sinks.compose, component: () => log.sinkAs({ part: "tools" }) }
+          : log.sinks;
+      return {
+        seams: { ...fixtureSeams([]), sink: log.runSink },
+        sinks,
+        events: async () => log.events,
+      };
     },
     async run(assembly, seams) {
       const s = seams as Required<Pick<RunEnv, "decide" | "budget" | "model" | "exec" | "sink">>;
-      const ask = (seam: object, method: string) => (seam as Record<string, (x: unknown) => Promise<unknown>>)[method]?.(null);
-      const checkpoint = () => s.sink.append([{ kind: "kernel.step.checkpointed", schema: { id: "heniochos/fixture@1", digest: `sha256:${"f".repeat(64)}` }, payload: {} } as EventDraft]);
+      const ask = (seam: object, method: string) =>
+        (seam as Record<string, (x: unknown) => Promise<unknown>>)[method]?.(null);
+      const checkpoint = () =>
+        s.sink.append([
+          {
+            kind: "kernel.step.checkpointed",
+            schema: { id: "heniochos/fixture@1", digest: `sha256:${"f".repeat(64)}` },
+            payload: {},
+          } as EventDraft,
+        ]);
       // Each invariant gap moves its call after the call it must precede, so only that invariant breaks.
       if (gap !== "budget") await ask(s.budget, "reserve");
       await ask(s.model, "call");
       if (gap === "budget") await ask(s.budget, "reserve");
-      await (assembly.slot<() => Promise<unknown>>(SLOT_KEYS.contextAssemble) as () => Promise<unknown>)();
+      await (
+        assembly.slot<() => Promise<unknown>>(SLOT_KEYS.contextAssemble) as () => Promise<unknown>
+      )();
       await (assembly.slot<() => unknown>(SLOT_KEYS.toolsOutput) as () => unknown)();
-      for (const t of assembly.slot<() => Promise<unknown>>(SLOT_KEYS.toolsProvider) as readonly (() => Promise<unknown>)[]) await t();
+      for (const t of assembly.slot<() => Promise<unknown>>(
+        SLOT_KEYS.toolsProvider,
+      ) as readonly (() => Promise<unknown>)[])
+        await t();
       await assembly.chain<string, string>(SLOT_KEYS.toolsArgs)("args");
-      for (const w of assembly.slot<() => unknown>(SLOT_KEYS.observeOutcome) as readonly (() => unknown)[]) w();
+      for (const w of assembly.slot<() => unknown>(
+        SLOT_KEYS.observeOutcome,
+      ) as readonly (() => unknown)[])
+        w();
       if (gap !== "decision") await ask(s.decide, "decide");
       // An append not yet durable is no checkpoint: its exec call starts before the append resolves.
       const pending = gap === "unawaited-checkpoint" ? checkpoint() : undefined;
@@ -160,7 +295,11 @@ export function censusSubject(bound: BoundPlan, gap?: "seam-unexercised" | "not-
     oracles: Object.fromEntries(components.map((c) => [c.declaration.kind, () => true])),
     entries: [
       { entry: "codingTools", class: "tool", callSites: ["src/compose.ts:12"] },
-      { entry: "progress", class: "surface", callSites: gap === "no-call-site" ? [] : ["src/compose.ts:14"] },
+      {
+        entry: "progress",
+        class: "surface",
+        callSites: gap === "no-call-site" ? [] : ["src/compose.ts:14"],
+      },
     ],
   };
 }

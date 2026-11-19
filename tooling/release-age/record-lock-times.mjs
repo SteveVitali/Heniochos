@@ -18,7 +18,13 @@ for (const key of keys) {
 }
 const published = {};
 for (const [name, entries] of byName) {
-  const r = run("npm", ["view", name, "time", "--json"], { env: { ...process.env, npm_config_cache: join(REPO_ROOT, ".npm-cache"), npm_config_update_notifier: "false" } });
+  const r = run("npm", ["view", name, "time", "--json"], {
+    env: {
+      ...process.env,
+      npm_config_cache: join(REPO_ROOT, ".npm-cache"),
+      npm_config_update_notifier: "false",
+    },
+  });
   if (r.status !== 0) throw new Error(`npm view failed for a locked package (exit ${r.status})`);
   const time = JSON.parse(r.stdout);
   for (const key of entries) published[key] = time[key.slice(name.length + 1)] ?? null;

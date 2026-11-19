@@ -38,7 +38,16 @@ export const CREDENTIAL_PATH_LISTS = Object.freeze({
   }),
   "heniochos/credential-files@1": Object.freeze({
     root: "workspace",
-    patterns: Object.freeze(["**/.env", "**/.env.*", "**/.npmrc", "**/.pypirc", "**/.netrc", "**/.git-credentials", "**/*.pem", "**/id_*"]),
+    patterns: Object.freeze([
+      "**/.env",
+      "**/.env.*",
+      "**/.npmrc",
+      "**/.pypirc",
+      "**/.netrc",
+      "**/.git-credentials",
+      "**/*.pem",
+      "**/id_*",
+    ]),
   }),
 } as const);
 
@@ -51,9 +60,23 @@ export interface CredentialRoots {
 const escape = (s: string): string => s.replace(/[.+?^${}()|[\]\\]/gu, "\\$&");
 /** One pattern as a whole-path expression: a leading double-star segment is any leading directories, a trailing one the directory and all below, and a single star stays within one segment. A workspace manifest's own exclusions read the same way. */
 export const compile = (pattern: string): RegExp =>
-  new RegExp(`^${pattern.split(/(\*\*\/|\/\*\*$|\*)/u).map((t) => (t === "**/" ? "(?:[^/]+/)*" : t === "/**" ? "(?:/.*)?" : t === "*" ? "[^/]*" : escape(t))).join("")}$`, "iu");
-const COMPILED = new Map(Object.values(CREDENTIAL_PATH_LISTS).flatMap((l) => l.patterns.map((p) => [p, compile(p)] as const)));
-const under = (path: string, dir: string): boolean => path.toLowerCase() === dir.toLowerCase() || path.toLowerCase().startsWith(`${dir.toLowerCase().replace(/\/$/u, "")}/`);
+  new RegExp(
+    `^${pattern
+      .split(/(\*\*\/|\/\*\*$|\*)/u)
+      .map((t) =>
+        t === "**/" ? "(?:[^/]+/)*" : t === "/**" ? "(?:/.*)?" : t === "*" ? "[^/]*" : escape(t),
+      )
+      .join("")}$`,
+    "iu",
+  );
+const COMPILED = new Map(
+  Object.values(CREDENTIAL_PATH_LISTS).flatMap((l) =>
+    l.patterns.map((p) => [p, compile(p)] as const),
+  ),
+);
+const under = (path: string, dir: string): boolean =>
+  path.toLowerCase() === dir.toLowerCase() ||
+  path.toLowerCase().startsWith(`${dir.toLowerCase().replace(/\/$/u, "")}/`);
 /** The path with empty and `.` segments dropped and each `..` resolved, never above the root, so no other spelling of a path escapes its pattern. */
 export const normal = (path: string): string => {
   const out: string[] = [];
@@ -69,11 +92,26 @@ export const normal = (path: string): string => {
  * path; a store pattern reads an absolute path against `roots.home`, and the Heniochos directories
  * against their configured paths. With a root it needs absent, a store pattern matches nothing.
  */
-export function matchesCredentialList(list: CredentialListId, path: string, roots: CredentialRoots = {}): boolean {
+export function matchesCredentialList(
+  list: CredentialListId,
+  path: string,
+  roots: CredentialRoots = {},
+): boolean {
   const p = normal(path);
-  if (list === "heniochos/credential-files@1") return CREDENTIAL_PATH_LISTS[list].patterns.some((x) => COMPILED.get(x)?.test(p.replace(/^\//u, "")) === true);
-  if (HENIOCHOS_STORES.some((s) => typeof roots.heniochos?.[s] === "string" && under(p, normal(roots.heniochos[s] as string)))) return true;
+  if (list === "heniochos/credential-files@1")
+    return CREDENTIAL_PATH_LISTS[list].patterns.some(
+      (x) => COMPILED.get(x)?.test(p.replace(/^\//u, "")) === true,
+    );
+  if (
+    HENIOCHOS_STORES.some(
+      (s) =>
+        typeof roots.heniochos?.[s] === "string" && under(p, normal(roots.heniochos[s] as string)),
+    )
+  )
+    return true;
   const home = typeof roots.home === "string" ? normal(roots.home) : "";
   if (home.length < 2 || !under(p, home) || p.length === home.length) return false;
-  return CREDENTIAL_PATH_LISTS[list].patterns.some((x) => COMPILED.get(x)?.test(`~${p.slice(home.length)}`) === true);
+  return CREDENTIAL_PATH_LISTS[list].patterns.some(
+    (x) => COMPILED.get(x)?.test(`~${p.slice(home.length)}`) === true,
+  );
 }

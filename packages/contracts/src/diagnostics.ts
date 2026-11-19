@@ -33,7 +33,12 @@ const EMITTED = Symbol.for("heniochos.deprecations.emitted");
  * true when this call emitted it.
  */
 export function emitDeprecation(code: DeprecationCode, message: string): boolean {
-  if (!DEPRECATION_CODE.test(code)) throw new ContractViolation("contracts/invalid_deprecation_code", "deprecation-code-grammar", "a deprecation code follows HENIOCHOS_DEP_<nnnn>");
+  if (!DEPRECATION_CODE.test(code))
+    throw new ContractViolation(
+      "contracts/invalid_deprecation_code",
+      "deprecation-code-grammar",
+      "a deprecation code follows HENIOCHOS_DEP_<nnnn>",
+    );
   const store = globalThis as { [EMITTED]?: Set<string> };
   const emitted = (store[EMITTED] ??= new Set<string>());
   if (emitted.has(code)) return false;

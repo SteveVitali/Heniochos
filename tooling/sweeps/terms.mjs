@@ -26,15 +26,33 @@ export const FLOOR_ENV = "CONF_TERMS_FLOOR";
 export function loadTerms({ root, env = process.env }) {
   const declared = env[TERMS_ENV];
   const lists = declared ? declared.split(":") : [join(root, DEFAULT_TERMS)];
-  const fail = (code, i) => ({ ok: false, setup: [finding("SD-007", code, i == null ? null : declared ? `${TERMS_ENV}#${i + 1}` : DEFAULT_TERMS)] });
+  const fail = (code, i) => ({
+    ok: false,
+    setup: [
+      finding(
+        "SD-007",
+        code,
+        i == null ? null : declared ? `${TERMS_ENV}#${i + 1}` : DEFAULT_TERMS,
+      ),
+    ],
+  });
   const terms = [];
   const digests = [];
   for (const [i, path] of lists.entries()) {
     if (declared && !isAbsolute(path)) return fail("term-list-path-not-absolute", i);
     let bytes;
-    try { bytes = readFileSync(path); } catch { return fail("term-list-unreadable", i); }
+    try {
+      bytes = readFileSync(path);
+    } catch {
+      return fail("term-list-unreadable", i);
+    }
     digests.push(createHash("sha256").update(bytes).digest("hex"));
-    const own = bytes.toString("utf8").replace(/^\uFEFF/, "").split("\n").filter((l) => !/^\s*$/.test(l) && !l.startsWith("#")).map((l) => l.trim());
+    const own = bytes
+      .toString("utf8")
+      .replace(/^\uFEFF/, "")
+      .split("\n")
+      .filter((l) => !/^\s*$/.test(l) && !l.startsWith("#"))
+      .map((l) => l.trim());
     if (!own.length) return fail("term-list-empty", i);
     terms.push(...own);
   }
@@ -49,7 +67,9 @@ export function loadTerms({ root, env = process.env }) {
 /** A matcher over `terms`: every hit in a text as { start, end }, overlapping hits included. */
 export function termMatcher(terms) {
   if (!terms.length) throw new Error("no terms to match");
-  const unique = [...new Set(terms.map((t) => t.toLowerCase()))].sort((a, b) => b.length - a.length);
+  const unique = [...new Set(terms.map((t) => t.toLowerCase()))].sort(
+    (a, b) => b.length - a.length,
+  );
   const re = new RegExp(unique.map(escapeRegExp).join("|"), "giu");
   return (text) => {
     const hits = [];
@@ -71,8 +91,15 @@ export function pathReporter(paths, match) {
 // The operator's lockfile ruling (DECISIONS, Q-23 2026-11-12 build rulings on T1, item 1): integrity and
 // checksum hashes are computed values, so in lockfiles only a hit lying wholly inside one is a chance
 // match and is ignored. Package names, versions, URLs and every other file and surface stay fully swept.
-export const LOCKFILE = /(^|[/!])(pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|Cargo\.lock)$/;
-const HASH_TOKENS = [/(?:sha1|sha256|sha384|sha512)-([A-Za-z0-9+/]{16,}={0,2})/dg, /"([0-9a-f]{40,128})"/dg, /'([0-9a-f]{40,128})'/dg, /#([0-9a-f]{40,128})/dg];
+export const LOCKFILE =
+  /(^|[/!])(pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|Cargo\.lock)$/;
+const HASH_TOKENS = [
+  /(?:sha1|sha256|sha384|sha512)-([A-Za-z0-9+/]{16,}={0,2})/dg,
+  /"([0-9a-f]{40,128})"/dg,
+  /'([0-9a-f]{40,128})'/dg,
+  /#([0-9a-f]{40,128})/dg,
+];
 
 /** The spans of the integrity and checksum hash values in a lockfile's text. */
-export const hashSpans = (text) => HASH_TOKENS.flatMap((re) => [...text.matchAll(re)].map((m) => m.indices[1]));
+export const hashSpans = (text) =>
+  HASH_TOKENS.flatMap((re) => [...text.matchAll(re)].map((m) => m.indices[1]));

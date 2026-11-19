@@ -31,43 +31,180 @@
  *   An `ask` closes the turn `awaiting_decision` and suspends the run with stage A's wait; only the
  *   decision point answers it, and nothing before it runs again.
  */
-import { type AmbientDeps, type ContentRef, type EventSeq, type JsonValue, type RecordRef, type Refusal, RefusedError, type RequestCommitment, type Result, type RunRef, ambient, canonicalize, digest, err, kindTable, ok, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
+import {
+  type AmbientDeps,
+  type ContentRef,
+  type EventSeq,
+  type JsonValue,
+  type RecordRef,
+  type Refusal,
+  RefusedError,
+  type RequestCommitment,
+  type Result,
+  type RunRef,
+  ambient,
+  canonicalize,
+  digest,
+  err,
+  kindTable,
+  ok,
+  refusal,
+  requireSeams,
+  validateConfig,
+} from "@heniochos/contracts";
 import { type Decision, PRESENCE_VERIFIER_NOT_ADMITTED } from "@heniochos/contracts/authority";
 import type { Spawner } from "@heniochos/contracts/coordination";
-import type { CallOutcome, ControlStrategy, Directive, Observation, Participant, PrincipalInput, RunEnv, RunHandle, RunSpec, StepOpenedBody, StrategyBinding, StrategyBoundBody } from "@heniochos/contracts/harness";
-import { type CredentialHandle, type ModelEvent, type ModelRef, type ModelRequest, checkPurpose } from "@heniochos/contracts/model";
-import type { AppendError, AttemptInfo, BudgetMeter, ControlOutcome, DriverStop, EventDraft, EventSink, ExecutionEnvelopePolicy, Ledger, OperationRef, PlanBinding, RunHeader, RunWriter, TerminalOutcome, TurnOutcome } from "@heniochos/contracts/run";
+import type {
+  CallOutcome,
+  ControlStrategy,
+  Directive,
+  Observation,
+  Participant,
+  PrincipalInput,
+  RunEnv,
+  RunHandle,
+  RunSpec,
+  StepOpenedBody,
+  StrategyBinding,
+  StrategyBoundBody,
+} from "@heniochos/contracts/harness";
+import {
+  type CredentialHandle,
+  type ModelEvent,
+  type ModelRef,
+  type ModelRequest,
+  checkPurpose,
+} from "@heniochos/contracts/model";
+import type {
+  AppendError,
+  AttemptInfo,
+  BudgetMeter,
+  ControlOutcome,
+  DriverStop,
+  EventDraft,
+  EventSink,
+  ExecutionEnvelopePolicy,
+  Ledger,
+  OperationRef,
+  PlanBinding,
+  RunHeader,
+  RunWriter,
+  TerminalOutcome,
+  TurnOutcome,
+} from "@heniochos/contracts/run";
 import type { Admission, CallBound, ExecutionGuard, TariffBound } from "@heniochos/budget";
 import { type ToolRegistry, mangle } from "@heniochos/tools";
-import { type ClosureReserve, admitClosure, effectiveEnvelope, envelopeIssue, unmetRequirement } from "./admission.js";
-import { type ApprovalWaits, type Ask, type InputPort, type OutputCheck, type Timer, bounded, hostTimer } from "./control.js";
+import {
+  type ClosureReserve,
+  admitClosure,
+  effectiveEnvelope,
+  envelopeIssue,
+  unmetRequirement,
+} from "./admission.js";
+import {
+  type ApprovalWaits,
+  type Ask,
+  type InputPort,
+  type OutputCheck,
+  type Timer,
+  bounded,
+  hostTimer,
+} from "./control.js";
 import { type HostSeams, type SeamResult, callSeam, defaultSeams, policyRetry } from "./seams.js";
-import { type FactClass, type Handling, directiveFact, errorFact, handle, stopFact } from "./table.js";
-import { type AdmissionAnswer, type DecisionInputs, type KernelAdmission, type Materialize, type PlaneCall, type Proposal, RUN_MODES, type RunMode, type ToolPlane, grantsBoundIssue, modeTools, permitExec, probeIssue } from "./wiring.js";
+import {
+  type FactClass,
+  type Handling,
+  directiveFact,
+  errorFact,
+  handle,
+  stopFact,
+} from "./table.js";
+import {
+  type AdmissionAnswer,
+  type DecisionInputs,
+  type KernelAdmission,
+  type Materialize,
+  type PlaneCall,
+  type Proposal,
+  RUN_MODES,
+  type RunMode,
+  type ToolPlane,
+  grantsBoundIssue,
+  modeTools,
+  permitExec,
+  probeIssue,
+} from "./wiring.js";
 
 const PART = "kernel";
 const schema = (id: string, hex: string) => ({ id, digest: `sha256:${hex}` as const });
 /** Each draft's committed body schema, by kind; a test holds each digest equal to the committed file. */
 export const KERNEL_SCHEMAS = Object.freeze({
-  "kernel.strategy.bound": schema("heniochos/kernel/strategy-bound@1", "002451062017133262a98b86409bed8b75bfb2da1e819baedef608459ac78d41"),
-  "kernel.seam.faulted": schema("heniochos/kernel/seam-faulted@1", "b27b42af8d8c9ff05710637489cc3b1f1e82c33fbdfd7f732a438856cdbbda50"),
-  "kernel.retry.scheduled": schema("heniochos/kernel/retry-scheduled@2", "348009681d430fe37644643a88457c4528c07ec7e569d5b0aa1fdb270343a501"),
-  "kernel.retry.abandoned": schema("heniochos/kernel/retry-abandoned@2", "a54aa43c19558c4f4a84ca3f9fca05d90108397e2c09808f20af7479d12a6898"),
-  "kernel.interrupt.applied": schema("heniochos/kernel/interrupt-applied@1", "a4e3eba92edac78ca9490d59bf67bf2fce93c16db0ea4b3bcd6fb0f5a3b79fb8"),
-  "ledger.input.received": schema("heniochos/ledger/input-received@1", "c793a16a6e57217ed253211ef0eade78a0b0a139c32d00227e155a50cd4e883a"),
-  "ledger.input.steered": schema("heniochos/ledger/input-steered@1", "e240a8f72a414db942f03887605547e1770f15c17f2eecc839a9a172fb04c2da"),
-  "ledger.turn.opened": schema("heniochos/ledger/turn-opened@1", "02a63bf78488029fd62030499af844ad2968e9e6db7e5447a15df0a904da81ed"),
-  "ledger.turn.closed": schema("heniochos/ledger/turn-closed@1", "2f24df45f0e6332e84f6c11529d1911aa2108709c146e8325e8d006843012c20"),
-  "ledger.step.opened": schema("heniochos/ledger/step-opened@1", "ca8a4c4697344a4cb56ff745f48cc6992d13e7505f8a6585a8992b5189a64ee5"),
-  "ledger.step.closed": schema("heniochos/ledger/step-closed@1", "137abd4ff764b634da42f930ba5327ab1bda9b9f6aba88de1c3966b8f8c9abfc"),
-  terminal: schema("heniochos/terminal-outcome@1", "8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4"),
+  "kernel.strategy.bound": schema(
+    "heniochos/kernel/strategy-bound@1",
+    "002451062017133262a98b86409bed8b75bfb2da1e819baedef608459ac78d41",
+  ),
+  "kernel.seam.faulted": schema(
+    "heniochos/kernel/seam-faulted@1",
+    "b27b42af8d8c9ff05710637489cc3b1f1e82c33fbdfd7f732a438856cdbbda50",
+  ),
+  "kernel.retry.scheduled": schema(
+    "heniochos/kernel/retry-scheduled@2",
+    "348009681d430fe37644643a88457c4528c07ec7e569d5b0aa1fdb270343a501",
+  ),
+  "kernel.retry.abandoned": schema(
+    "heniochos/kernel/retry-abandoned@2",
+    "a54aa43c19558c4f4a84ca3f9fca05d90108397e2c09808f20af7479d12a6898",
+  ),
+  "kernel.interrupt.applied": schema(
+    "heniochos/kernel/interrupt-applied@1",
+    "a4e3eba92edac78ca9490d59bf67bf2fce93c16db0ea4b3bcd6fb0f5a3b79fb8",
+  ),
+  "ledger.input.received": schema(
+    "heniochos/ledger/input-received@1",
+    "c793a16a6e57217ed253211ef0eade78a0b0a139c32d00227e155a50cd4e883a",
+  ),
+  "ledger.input.steered": schema(
+    "heniochos/ledger/input-steered@1",
+    "e240a8f72a414db942f03887605547e1770f15c17f2eecc839a9a172fb04c2da",
+  ),
+  "ledger.turn.opened": schema(
+    "heniochos/ledger/turn-opened@1",
+    "02a63bf78488029fd62030499af844ad2968e9e6db7e5447a15df0a904da81ed",
+  ),
+  "ledger.turn.closed": schema(
+    "heniochos/ledger/turn-closed@1",
+    "2f24df45f0e6332e84f6c11529d1911aa2108709c146e8325e8d006843012c20",
+  ),
+  "ledger.step.opened": schema(
+    "heniochos/ledger/step-opened@1",
+    "ca8a4c4697344a4cb56ff745f48cc6992d13e7505f8a6585a8992b5189a64ee5",
+  ),
+  "ledger.step.closed": schema(
+    "heniochos/ledger/step-closed@1",
+    "137abd4ff764b634da42f930ba5327ab1bda9b9f6aba88de1c3966b8f8c9abfc",
+  ),
+  terminal: schema(
+    "heniochos/terminal-outcome@1",
+    "8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4",
+  ),
 });
 /** The request schema an input's receipt binds (`runs.send`'s `PrincipalInput`). */
-const INPUT_SCHEMA = schema("heniochos/principal-input@1", "795882a4524dc3096c6b529d8d14f0a7bb52fa669197276a1446198039d5257e");
+const INPUT_SCHEMA = schema(
+  "heniochos/principal-input@1",
+  "795882a4524dc3096c6b529d8d14f0a7bb52fa669197276a1446198039d5257e",
+);
 /** How long a stopped tool, stream or child has to acknowledge before the kernel moves to the next stop (K1 §5.10; ADR-225). */
 export const STOP_GRACE_MS = 5_000;
 /** The producers a kernel run's writer appends under, one per owning part of the kinds the run carries (ADR-103). */
-export const KERNEL_PRODUCERS = Object.freeze([{ part: "ledger" }, { part: "compose" }, { part: "kernel" }, { part: "model" }, { part: "budget" }, { part: "authority" }, { part: "sandbox" }] as const);
+export const KERNEL_PRODUCERS = Object.freeze([
+  { part: "ledger" },
+  { part: "compose" },
+  { part: "kernel" },
+  { part: "model" },
+  { part: "budget" },
+  { part: "authority" },
+  { part: "sandbox" },
+] as const);
 /** The `RunEnv` seams a kernel run requires; a run missing one is refused, naming it. */
 export const REQUIRED_SEAMS = Object.freeze(["sink", "decide", "budget", "model"] as const);
 
@@ -112,14 +249,29 @@ export interface AppliedInput {
   readonly whenBusy: "steer" | "follow_up";
   readonly input: ContentRef;
 }
-export type MessageProjection = (view: ProjectionView) => Pick<ModelRequest, "system" | "messages"> & Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>;
+export type MessageProjection = (
+  view: ProjectionView,
+) => Pick<ModelRequest, "system" | "messages"> &
+  Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>;
 /** The model plane's builders of its own records (ADR-103: `model` is the sole writer of model attempts); `model`'s payload builders, bound by the composition. */
 export interface CallRecorder {
-  requested(request: ModelRequest, start: Extract<ModelEvent, { type: "start" }>, credentialMode?: CredentialHandle["kind"]): Promise<Result<EventDraft, Refusal>>;
+  requested(
+    request: ModelRequest,
+    start: Extract<ModelEvent, { type: "start" }>,
+    credentialMode?: CredentialHandle["kind"],
+  ): Promise<Result<EventDraft, Refusal>>;
   ended(request: ModelRequest, end: ModelEnd): Promise<Result<EventDraft, Refusal>>;
 }
 /** A run's execution guard, over its writer, the run's meter and the envelope the run was admitted under (`policy`, with any recorded unpriced override); the composition binds the account and reader. */
-export type GuardFactory = (run: RunRef, seams: { readonly sink: EventSink; readonly meter: BudgetMeter; readonly policy: ExecutionEnvelopePolicy; readonly unpricedOverride?: RecordRef }) => ExecutionGuard;
+export type GuardFactory = (
+  run: RunRef,
+  seams: {
+    readonly sink: EventSink;
+    readonly meter: BudgetMeter;
+    readonly policy: ExecutionEnvelopePolicy;
+    readonly unpricedOverride?: RecordRef;
+  },
+) => ExecutionGuard;
 export interface KernelDeps extends AmbientDeps {
   /** The Run plane's ledger: the kernel admits each run's closure against its store, opens the run through it and reads its committed facts back. */
   readonly ledger: Pick<Ledger, "createRun" | "reader" | "describe">;
@@ -140,7 +292,9 @@ export interface KernelDeps extends AmbientDeps {
   /** The run's tool registry, which a read-only or plan run's tool set is filtered from by effect class (A-11). */
   readonly registry?: ToolRegistry;
   /** The rendered request's admission bound: its token estimate, tariff and route enforcement (T64 binds the conservative estimate); without it, an enforced token or cost ceiling refuses the call. */
-  readonly bound?: (request: ModelRequest) => Pick<CallBound, "request" | "tariff" | "supported" | "contextWindow">;
+  readonly bound?: (
+    request: ModelRequest,
+  ) => Pick<CallBound, "request" | "tariff" | "supported" | "contextWindow">;
   /** The bound model's tariff, from the run's price table; without one, a cost ceiling with no recorded override is refused at admission (REQ-KRN-114). */
   readonly tariff?: (model: ModelRef) => TariffBound | undefined;
   readonly credentials?: CredentialHandle;
@@ -172,53 +326,163 @@ const CONFIG = {
   type: "object",
   required: ["plan", "strategy", "envelope", "model", "maxOutputTokens", "closure"],
   additionalProperties: false,
-  properties: { plan: { type: "object", required: ["planDigest"] }, strategy: { type: "object", required: ["id", "version", "knobs"] }, envelope: { type: "object", required: ["retry"] }, model: { type: "object" }, maxOutputTokens: { type: "integer", minimum: 1 }, closure: { type: "object", required: ["identity", "serializer", "terminalClasses", "protected"] }, unpricedOverride: { type: "object" }, mode: { enum: [...RUN_MODES] }, stopGraceMs: { type: "integer", minimum: 0 } },
+  properties: {
+    plan: { type: "object", required: ["planDigest"] },
+    strategy: { type: "object", required: ["id", "version", "knobs"] },
+    envelope: { type: "object", required: ["retry"] },
+    model: { type: "object" },
+    maxOutputTokens: { type: "integer", minimum: 1 },
+    closure: {
+      type: "object",
+      required: ["identity", "serializer", "terminalClasses", "protected"],
+    },
+    unpricedOverride: { type: "object" },
+    mode: { enum: [...RUN_MODES] },
+    stopGraceMs: { type: "integer", minimum: 0 },
+  },
 };
 const KNOB = /^_?[a-z][a-zA-Z0-9]{0,63}$/u;
 const LABEL64 = /^\S{1,64}$/u;
-const scalar = (v: unknown) => v === null || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v)) || (typeof v === "string" && v.length <= 128);
+const scalar = (v: unknown) =>
+  v === null ||
+  typeof v === "boolean" ||
+  (typeof v === "number" && Number.isFinite(v)) ||
+  (typeof v === "string" && v.length <= 128);
 /** The strategy binding's recorded body, or null when it is not the bound strategy's or its knobs are not bounded scalars (`refused/definition_invalid`). */
-function strategyBody(binding: StrategyBinding, strategy: ControlStrategy<unknown>, mode?: RunMode): StrategyBoundBody | null {
+function strategyBody(
+  binding: StrategyBinding,
+  strategy: ControlStrategy<unknown>,
+  mode?: RunMode,
+): StrategyBoundBody | null {
   const knobs = Object.entries(binding.knobs);
-  if (binding.id !== strategy.id || binding.version !== strategy.version || knobs.length > 32 || !knobs.every(([k, v]) => KNOB.test(k) && scalar(v))) return null;
+  if (
+    binding.id !== strategy.id ||
+    binding.version !== strategy.version ||
+    knobs.length > 32 ||
+    !knobs.every(([k, v]) => KNOB.test(k) && scalar(v))
+  )
+    return null;
   const h = digest(binding.knobs as JsonValue);
-  return h.ok ? ({ id: binding.id, version: binding.version, family: strategy.family, knobsHash: h.value, knobs: binding.knobs, ...(mode ? { mode } : {}) } as StrategyBoundBody) : null;
+  return h.ok
+    ? ({
+        id: binding.id,
+        version: binding.version,
+        family: strategy.family,
+        knobsHash: h.value,
+        knobs: binding.knobs,
+        ...(mode ? { mode } : {}),
+      } as StrategyBoundBody)
+    : null;
 }
 /** A strategy's directive is executable as recorded: a known kind, a model step with a closed purpose, a bounded tool set and no declared final output at C0. */
 function wellFormed(d: unknown): d is Directive {
   if (typeof d !== "object" || d === null) return false;
   const x = d as Record<string, unknown>;
-  if (x["kind"] === "finish") return ["answered", "submitted", "plan_complete"].includes(x["reason"] as string);
-  if (x["kind"] === "dispatch") return Array.isArray(x["calls"]) && x["calls"].length > 0 && x["calls"].every((n) => Number.isSafeInteger(n) && n >= 1);
-  if (x["kind"] === "give_up") return typeof (x["reason"] as { code?: unknown } | undefined)?.code === "string";
-  if (x["kind"] === "invoke") return typeof (x["call"] as { tool?: unknown } | undefined)?.tool === "string" && typeof (x["call"] as { args?: unknown }).args === "object";
-  if (x["kind"] !== "model_step") return typeof x["kind"] === "string" && Object.hasOwn(STRATEGY_KINDS, x["kind"]);
+  if (x["kind"] === "finish")
+    return ["answered", "submitted", "plan_complete"].includes(x["reason"] as string);
+  if (x["kind"] === "dispatch")
+    return (
+      Array.isArray(x["calls"]) &&
+      x["calls"].length > 0 &&
+      x["calls"].every((n) => Number.isSafeInteger(n) && n >= 1)
+    );
+  if (x["kind"] === "give_up")
+    return typeof (x["reason"] as { code?: unknown } | undefined)?.code === "string";
+  if (x["kind"] === "invoke")
+    return (
+      typeof (x["call"] as { tool?: unknown } | undefined)?.tool === "string" &&
+      typeof (x["call"] as { args?: unknown }).args === "object"
+    );
+  if (x["kind"] !== "model_step")
+    return typeof x["kind"] === "string" && Object.hasOwn(STRATEGY_KINDS, x["kind"]);
   const t = x["toolset"];
-  return checkPurpose(x["purpose"]).ok && typeof x["need"] === "object" && x["output"] === undefined && (t === "all" || t === "none" || (Array.isArray(t) && t.length >= 1 && t.length <= 64 && t.every((n) => typeof n === "string" && LABEL64.test(n))));
+  return (
+    checkPurpose(x["purpose"]).ok &&
+    typeof x["need"] === "object" &&
+    x["output"] === undefined &&
+    (t === "all" ||
+      t === "none" ||
+      (Array.isArray(t) &&
+        t.length >= 1 &&
+        t.length <= 64 &&
+        t.every((n) => typeof n === "string" && LABEL64.test(n))))
+  );
 }
-const STRATEGY_KINDS = { dispatch: 1, invoke: 1, validate: 1, compact: 1, await_input: 1, yield_turn: 1, finish: 1, give_up: 1 };
-const draft = (kind: Exclude<keyof typeof KERNEL_SCHEMAS, "terminal">, payload: object, scope?: { turn: number; step?: number }): EventDraft => ({ kind, schema: KERNEL_SCHEMAS[kind], ...(scope ? { scope } : {}), payload }) as EventDraft;
-const terminalDraft = (o: TerminalOutcome): EventDraft => ({ kind: `ledger.run.${o.kind}`, schema: KERNEL_SCHEMAS.terminal, payload: o }) as EventDraft;
-const withDetail = (o: TerminalOutcome, detail: { errorClass?: string; seam?: string }): TerminalOutcome => (o.kind === "failed" ? ({ ...o, ...(o.errorClass ? {} : detail.errorClass ? { errorClass: detail.errorClass } : {}), ...(detail.seam ? { seam: detail.seam } : {}) } as TerminalOutcome) : o);
+const STRATEGY_KINDS = {
+  dispatch: 1,
+  invoke: 1,
+  validate: 1,
+  compact: 1,
+  await_input: 1,
+  yield_turn: 1,
+  finish: 1,
+  give_up: 1,
+};
+const draft = (
+  kind: Exclude<keyof typeof KERNEL_SCHEMAS, "terminal">,
+  payload: object,
+  scope?: { turn: number; step?: number },
+): EventDraft =>
+  ({ kind, schema: KERNEL_SCHEMAS[kind], ...(scope ? { scope } : {}), payload }) as EventDraft;
+const terminalDraft = (o: TerminalOutcome): EventDraft =>
+  ({ kind: `ledger.run.${o.kind}`, schema: KERNEL_SCHEMAS.terminal, payload: o }) as EventDraft;
+const withDetail = (
+  o: TerminalOutcome,
+  detail: { errorClass?: string; seam?: string },
+): TerminalOutcome =>
+  o.kind === "failed"
+    ? ({
+        ...o,
+        ...(o.errorClass ? {} : detail.errorClass ? { errorClass: detail.errorClass } : {}),
+        ...(detail.seam ? { seam: detail.seam } : {}),
+      } as TerminalOutcome)
+    : o;
 type LoopEnv = RunEnv & Required<Pick<RunEnv, (typeof REQUIRED_SEAMS)[number]>>;
 /** A usage record's purpose tag: an attempt's own, or an aggregate's single known purpose. */
-const purposeOf = (u: NonNullable<ModelEnd["usage"]>): unknown => (u.attribution.kind === "attempt" ? u.attribution.purpose : u.attribution.kind === "aggregate" && u.attribution.purposes.kind === "known" && u.attribution.purposes.values.length === 1 ? u.attribution.purposes.values[0] : undefined);
-const failure = (reason: string, errorClass: string): TerminalOutcome => ({ kind: "failed", reason, cause: "unknown", errorClass }) as TerminalOutcome;
+const purposeOf = (u: NonNullable<ModelEnd["usage"]>): unknown =>
+  u.attribution.kind === "attempt"
+    ? u.attribution.purpose
+    : u.attribution.kind === "aggregate" &&
+        u.attribution.purposes.kind === "known" &&
+        u.attribution.purposes.values.length === 1
+      ? u.attribution.purposes.values[0]
+      : undefined;
+const failure = (reason: string, errorClass: string): TerminalOutcome =>
+  ({ kind: "failed", reason, cause: "unknown", errorClass }) as TerminalOutcome;
 /** A model step's toolset within the mode's tools (A-11): `none` when nothing is left. */
-const narrowed = (toolset: ModelStep["toolset"], ids: ReadonlySet<string>): ModelStep["toolset"] => {
-  const left = toolset === "none" ? [] : toolset === "all" ? [...ids] : toolset.filter((t) => ids.has(t));
+const narrowed = (
+  toolset: ModelStep["toolset"],
+  ids: ReadonlySet<string>,
+): ModelStep["toolset"] => {
+  const left =
+    toolset === "none" ? [] : toolset === "all" ? [...ids] : toolset.filter((t) => ids.has(t));
   return left.length ? (left as unknown as ModelStep["toolset"]) : "none";
 };
 /** The request with only the kept tools, and no tool choice naming one it lost. */
 const onlyKept = (request: ModelRequest, names: ReadonlySet<string>): ModelRequest => {
   const { toolChoice, ...rest } = request;
-  const keep = toolChoice !== undefined && (typeof toolChoice === "string" || names.has(toolChoice.tool));
-  return { ...rest, ...(request.tools ? { tools: request.tools.filter((t) => names.has(t.surfaceName)) } : {}), ...(keep ? { toolChoice } : {}) } as ModelRequest;
+  const keep =
+    toolChoice !== undefined && (typeof toolChoice === "string" || names.has(toolChoice.tool));
+  return {
+    ...rest,
+    ...(request.tools ? { tools: request.tools.filter((t) => names.has(t.surfaceName)) } : {}),
+    ...(keep ? { toolChoice } : {}),
+  } as ModelRequest;
 };
 
 /** A stop of the drive: a terminal outcome with the drafts recorded before it, a driver stop, a durable approval wait, or a cancellation to drain. */
 class Stop {
-  constructor(readonly exit: { readonly outcome: TerminalOutcome; readonly before: readonly EventDraft[]; readonly refusal?: Refusal } | { readonly suspended: DriverStop; readonly error?: AppendError } | { readonly awaiting: string } | { readonly cancel: true }) {}
+  constructor(
+    readonly exit:
+      | {
+          readonly outcome: TerminalOutcome;
+          readonly before: readonly EventDraft[];
+          readonly refusal?: Refusal;
+        }
+      | { readonly suspended: DriverStop; readonly error?: AppendError }
+      | { readonly awaiting: string }
+      | { readonly cancel: true },
+  ) {}
 }
 const CANCEL = new Stop({ cancel: true });
 /** One admitted input, as its committed record holds it. */
@@ -233,7 +497,11 @@ interface Received {
 /** A run's live control: its cancellation, its writer once the header commits, its children, and whether it still drives. */
 interface Control {
   readonly cancel: AbortController;
-  cancelled?: { readonly by: "principal" | "parent" | "operator"; readonly reason: string; readonly ref: Promise<ContentRef> };
+  cancelled?: {
+    readonly by: "principal" | "parent" | "operator";
+    readonly reason: string;
+    readonly ref: Promise<ContentRef>;
+  };
   readonly opened: Promise<RunWriter | undefined>;
   open(w: RunWriter | undefined): void;
   stopped: boolean;
@@ -267,11 +535,31 @@ const canon = (v: unknown): string | undefined => {
 };
 /** A `principal-input@1` record, closed: text or captured content parts, nothing else (no input carries an envelope, strategy, tool set or authority). */
 const isInput = (v: unknown): v is PrincipalInput =>
-  typeof v === "object" && v !== null && Object.keys(v).length === 1 && Array.isArray((v as { parts?: unknown }).parts) && (v as PrincipalInput).parts.length > 0 &&
-  (v as PrincipalInput).parts.every((p) => typeof p === "object" && p !== null && Object.keys(p).length === 2 && (p.kind === "text" ? typeof p.text === "string" && p.text.length > 0 : p.kind === "content" && typeof p.ref === "object" && p.ref !== null));
-const ended = (outcome: TerminalOutcome, before: readonly EventDraft[] = []) => new Stop({ outcome, before });
+  typeof v === "object" &&
+  v !== null &&
+  Object.keys(v).length === 1 &&
+  Array.isArray((v as { parts?: unknown }).parts) &&
+  (v as PrincipalInput).parts.length > 0 &&
+  (v as PrincipalInput).parts.every(
+    (p) =>
+      typeof p === "object" &&
+      p !== null &&
+      Object.keys(p).length === 2 &&
+      (p.kind === "text"
+        ? typeof p.text === "string" && p.text.length > 0
+        : p.kind === "content" && typeof p.ref === "object" && p.ref !== null),
+  );
+const ended = (outcome: TerminalOutcome, before: readonly EventDraft[] = []) =>
+  new Stop({ outcome, before });
 /** The outcome a handling row gives a fact, or the stop it implies. */
-const ending = (h: Handling, detail: { errorClass?: string; seam?: string } = {}, before: readonly EventDraft[] = []) => ("end" in h ? ended(withDetail(h.end, detail), before) : ended(failure("internal", "unhandled_transition"), before));
+const ending = (
+  h: Handling,
+  detail: { errorClass?: string; seam?: string } = {},
+  before: readonly EventDraft[] = [],
+) =>
+  "end" in h
+    ? ended(withDetail(h.end, detail), before)
+    : ended(failure("internal", "unhandled_transition"), before);
 
 export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel {
   const def = validateConfig<KernelDefinition>(PART, CONFIG, config);
@@ -285,48 +573,99 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
   const strategy = deps.strategy;
   const requiresExec = strategy.requires?.tools === "exec";
   type Refused = { readonly outcome: Handling; readonly refusal: Refusal };
-  const refusing = (fact: FactClass, r: Refusal): Refused => ({ outcome: handle(fact), refusal: r });
+  const refusing = (fact: FactClass, r: Refusal): Refused => ({
+    outcome: handle(fact),
+    refusal: r,
+  });
   /** Authority's K1 reasons (S3 §3.7) as the handling table's admission facts. */
-  const ANSWERED = new Map<string, FactClass>([["denied", "authority.denied_at_admission"], ["enforcement_unavailable", "sandbox.probe_none"], ["definition_invalid", "admission.definition_invalid"], ["unsupported_requirement", "admission.unsupported_requirement"]]);
+  const ANSWERED = new Map<string, FactClass>([
+    ["denied", "authority.denied_at_admission"],
+    ["enforcement_unavailable", "sandbox.probe_none"],
+    ["definition_invalid", "admission.definition_invalid"],
+    ["unsupported_requirement", "admission.unsupported_requirement"],
+  ]);
 
   /** The admission seam's step (D-T49-4; REQ-KRN-126): one call and one probe; its refusal, a command-requiring run's probe reporting none, or grants past their bounds. */
-  async function admission(run: RunRef, spec: RunSpec, sink: EventSink): Promise<{ readonly refused?: Refused; readonly grantsBound?: RunHeader["grantsBound"]; readonly offered?: boolean }> {
-    if (!deps.admission) return requiresExec ? { refused: refusing("sandbox.probe_none", probeIssue(undefined) as Refusal) } : {};
+  async function admission(
+    run: RunRef,
+    spec: RunSpec,
+    sink: EventSink,
+  ): Promise<{
+    readonly refused?: Refused;
+    readonly grantsBound?: RunHeader["grantsBound"];
+    readonly offered?: boolean;
+  }> {
+    if (!deps.admission)
+      return requiresExec
+        ? { refused: refusing("sandbox.probe_none", probeIssue(undefined) as Refusal) }
+        : {};
     let a: AdmissionAnswer | undefined;
     try {
       a = await deps.admission.admit({ run, spec, ...(def.mode ? { mode: def.mode } : {}), sink });
     } catch {
       a = undefined;
     }
-    if (a?.kind === "refused") return { refused: refusing(ANSWERED.get(a.cause) ?? "admission.definition_invalid", a.refusal) };
-    if (a?.kind !== "admitted") return { refused: refusing("sandbox.probe_none", refusal("enforcement_unavailable", "the admission seam failed, so enforcement cannot be established", ["admission"])) };
+    if (a?.kind === "refused")
+      return {
+        refused: refusing(ANSWERED.get(a.cause) ?? "admission.definition_invalid", a.refusal),
+      };
+    if (a?.kind !== "admitted")
+      return {
+        refused: refusing(
+          "sandbox.probe_none",
+          refusal(
+            "enforcement_unavailable",
+            "the admission seam failed, so enforcement cannot be established",
+            ["admission"],
+          ),
+        ),
+      };
     const none = requiresExec ? probeIssue(a.probes) : undefined;
     const over = a.grantsBound ? grantsBoundIssue(a.grantsBound.payload) : undefined;
     const offered = a.grantsBound !== undefined;
-    if (none || over) return { offered, refused: none ? refusing("sandbox.probe_none", none) : refusing("admission.definition_invalid", over as Refusal) };
+    if (none || over)
+      return {
+        offered,
+        refused: none
+          ? refusing("sandbox.probe_none", none)
+          : refusing("admission.definition_invalid", over as Refusal),
+      };
     return a.grantsBound ? { offered, grantsBound: a.grantsBound as RunHeader["grantsBound"] } : {};
   }
   /** The committed `authority.grants.bound`, read back from the run's header group. */
   async function boundRecord(run: RunRef): Promise<Result<RecordRef, Refusal>> {
     try {
-      for await (const e of deps.ledger.reader.events(run, { kinds: ["authority.grants.bound"] })) return ok({ stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef);
+      for await (const e of deps.ledger.reader.events(run, { kinds: ["authority.grants.bound"] }))
+        return ok({ stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef);
     } catch {
       // Unreadable: reported as not committed below.
     }
-    return err(refusal("ledger_unavailable", "the committed authority.grants.bound could not be read back", ["header"]));
+    return err(
+      refusal("ledger_unavailable", "the committed authority.grants.bound could not be read back", [
+        "header",
+      ]),
+    );
   }
 
   /** The run's admitted inputs and those not yet applied, from its committed records alone (REQ-POS-400): a steer leaves at its `ledger.input.steered`, a follow-up when a turn opens for input. */
-  async function readInputs(run: RunRef): Promise<{ readonly received: readonly Received[]; readonly pending: readonly Received[] }> {
+  async function readInputs(
+    run: RunRef,
+  ): Promise<{ readonly received: readonly Received[]; readonly pending: readonly Received[] }> {
     const received: Received[] = [];
     let pending: Received[] = [];
-    for await (const e of deps.ledger.reader.events(run, { kinds: ["ledger.input.received", "ledger.input.steered", "ledger.turn.opened"] })) {
+    for await (const e of deps.ledger.reader.events(run, {
+      kinds: ["ledger.input.received", "ledger.input.steered", "ledger.turn.opened"],
+    })) {
       const p = e.payload as Record<string, unknown>;
       if (e.kind === "ledger.input.received") {
-        const r = { ...(p as unknown as Received), at: { stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef };
+        const r = {
+          ...(p as unknown as Received),
+          at: { stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef,
+        };
         received.push(r);
         pending.push(r);
-      } else if (e.kind === "ledger.input.steered") pending = pending.filter((x) => x.operationId !== p["operationId"]);
+      } else if (e.kind === "ledger.input.steered")
+        pending = pending.filter((x) => x.operationId !== p["operationId"]);
       else if (p["trigger"] === "input") pending = pending.filter((x) => x.whenBusy === "steer");
     }
     return { received, pending };
@@ -336,8 +675,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     const missing = REQUIRED_SEAMS.find((n) => env[n] == null);
     const body = strategyBody(def.strategy, strategy, def.mode);
     const invalid = envelopeIssue(def.envelope);
-    const unmet = unmetRequirement(strategy.requires, { tools: deps.tools !== undefined && deps.decisions !== undefined, exec: env.exec != null });
-    const unpriced = () => def.envelope.budget.cost_usd !== "not-enforced" && def.unpricedOverride === undefined && deps.tariff?.(def.model) === undefined;
+    const unmet = unmetRequirement(strategy.requires, {
+      tools: deps.tools !== undefined && deps.decisions !== undefined,
+      exec: env.exec != null,
+    });
+    const unpriced = () =>
+      def.envelope.budget.cost_usd !== "not-enforced" &&
+      def.unpricedOverride === undefined &&
+      deps.tariff?.(def.model) === undefined;
     const closure = () => {
       try {
         return admitClosure(def.closure, deps.ledger.describe().capabilities, KERNEL_SCHEMAS);
@@ -350,26 +695,72 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     const sink: EventSink = {
       async append(group, options) {
         const w = writer;
-        if (!w || ctl.ended) throw new RefusedError(PART, ctl.ended ? refusal("after_terminal", "a terminal run takes no later fact", ["sink"]) : refusal("header_order", "a part's record follows the run's header group", ["sink"]));
-        const foreign = group.findIndex((d) => kindTable.find((k) => k.kind === d?.kind)?.owner !== "sandbox");
-        if (group.length === 0 || foreign >= 0) throw new RefusedError(PART, refusal("owner_mismatch", "the run's part sink takes the sandbox's own kinds only", ["group", Math.max(0, foreign)]));
+        if (!w || ctl.ended)
+          throw new RefusedError(
+            PART,
+            ctl.ended
+              ? refusal("after_terminal", "a terminal run takes no later fact", ["sink"])
+              : refusal("header_order", "a part's record follows the run's header group", ["sink"]),
+          );
+        const foreign = group.findIndex(
+          (d) => kindTable.find((k) => k.kind === d?.kind)?.owner !== "sandbox",
+        );
+        if (group.length === 0 || foreign >= 0)
+          throw new RefusedError(
+            PART,
+            refusal("owner_mismatch", "the run's part sink takes the sandbox's own kinds only", [
+              "group",
+              Math.max(0, foreign),
+            ]),
+          );
         return ctl.serial(() => w.append(group, options));
       },
     };
     // In order, each checked only when the ones before it pass: the closure is evaluated once, last.
     let refusedBy: Refused | undefined = missing
-      ? refusing("admission.unsupported_requirement", refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]))
+      ? refusing(
+          "admission.unsupported_requirement",
+          refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]),
+        )
       : body === null
-        ? refusing("admission.definition_invalid", refusal("definition_invalid", "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar", ["strategy"]))
+        ? refusing(
+            "admission.definition_invalid",
+            refusal(
+              "definition_invalid",
+              "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar",
+              ["strategy"],
+            ),
+          )
         : invalid
           ? refusing("admission.definition_invalid", invalid)
           : unmet
-            ? refusing("admission.unsupported_requirement", refusal("unsupported_requirement", `the bound parts cannot meet the strategy's ${unmet} requirement, and no other strategy is tried`, ["strategy", "requires", unmet]))
+            ? refusing(
+                "admission.unsupported_requirement",
+                refusal(
+                  "unsupported_requirement",
+                  `the bound parts cannot meet the strategy's ${unmet} requirement, and no other strategy is tried`,
+                  ["strategy", "requires", unmet],
+                ),
+              )
             : def.envelope.validation.finalOutput !== undefined && !deps.output
-              ? refusing("admission.unsupported_requirement", refusal("unsupported_requirement", "a declared final output needs the output check bound", ["envelope", "validation", "finalOutput"]))
+              ? refusing(
+                  "admission.unsupported_requirement",
+                  refusal(
+                    "unsupported_requirement",
+                    "a declared final output needs the output check bound",
+                    ["envelope", "validation", "finalOutput"],
+                  ),
+                )
               : unpriced()
-              ? refusing("admission.budget_unpriced", refusal("tariff_bound_missing", "a cost ceiling over a model with no tariff, and no operator override recorded", ["model"]))
-              : undefined;
+                ? refusing(
+                    "admission.budget_unpriced",
+                    refusal(
+                      "tariff_bound_missing",
+                      "a cost ceiling over a model with no tariff, and no operator override recorded",
+                      ["model"],
+                    ),
+                  )
+                : undefined;
     let grantsBound: RunHeader["grantsBound"];
     let offered = false;
     if (!refusedBy) {
@@ -379,9 +770,16 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     if (!refusedBy) {
       const fit = closure();
       if (!fit) return { kind: "suspended", stop: "ledger_unavailable" };
-      if (fit.kind === "refused") refusedBy = refusing("admission.budget_insufficient", refusal(fit.code, fit.reason, fit.path ?? ["closure"]));
+      if (fit.kind === "refused")
+        refusedBy = refusing(
+          "admission.budget_insufficient",
+          refusal(fit.code, fit.reason, fit.path ?? ["closure"]),
+        );
     }
-    const outcome = refusedBy && "end" in refusedBy.outcome ? (refusedBy.outcome.end as Extract<TerminalOutcome, { kind: "refused" }>) : undefined;
+    const outcome =
+      refusedBy && "end" in refusedBy.outcome
+        ? (refusedBy.outcome.end as Extract<TerminalOutcome, { kind: "refused" }>)
+        : undefined;
     const header: RunHeader = {
       run: run.run as NonNullable<RunHeader["run"]>,
       conversation: spec.conversation.conversation,
@@ -390,7 +788,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       plan: def.plan,
       ...(invalid ? {} : { effectiveEnvelope: effectiveEnvelope(def.envelope) }),
       ...(grantsBound && !outcome ? { grantsBound } : {}),
-      ...(body ? { strategy: { schema: KERNEL_SCHEMAS["kernel.strategy.bound"], payload: body } } : {}),
+      ...(body
+        ? { strategy: { schema: KERNEL_SCHEMAS["kernel.strategy.bound"], payload: body } }
+        : {}),
       start: outcome ? { refused: outcome } : "started",
     };
     // Authority's header seam settles once, with the committed record or why there is none.
@@ -405,14 +805,25 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     try {
       // The task is captured content, sealed into the run's erasure scope in the header's own commit (T33; ADR-142).
       const task = spec.task ? canonicalize(spec.task as JsonValue) : undefined;
-      opened = await deps.ledger.createRun(header, KERNEL_PRODUCERS, undefined, task?.ok ? { task: { bytes: new TextEncoder().encode(task.value), mediaType: "application/json" } } : undefined);
+      opened = await deps.ledger.createRun(
+        header,
+        KERNEL_PRODUCERS,
+        undefined,
+        task?.ok
+          ? { task: { bytes: new TextEncoder().encode(task.value), mediaType: "application/json" } }
+          : undefined,
+      );
     } catch {
       settle(err(refusal("ledger_unavailable", "the header group was not committed", ["header"])));
       return { kind: "suspended", stop: "ledger_unavailable" };
     }
     if (!opened.ok) {
       settle(err(refusal("ledger_unavailable", "the header group was not committed", ["header"])));
-      return { kind: "suspended", stop: opened.error.code === "superseded" ? "superseded" : "ledger_unavailable", error: opened.error };
+      return {
+        kind: "suspended",
+        stop: opened.error.code === "superseded" ? "superseded" : "ledger_unavailable",
+        error: opened.error,
+      };
     }
     if (outcome && refusedBy) {
       ctl.ended = true;
@@ -427,14 +838,30 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     return exit;
   }
 
-  async function loop(run: RunRef, spec: RunSpec, env: LoopEnv, w: RunWriter, ctl: Control): Promise<KernelExit> {
+  async function loop(
+    run: RunRef,
+    spec: RunSpec,
+    env: LoopEnv,
+    w: RunWriter,
+    ctl: Control,
+  ): Promise<KernelExit> {
     let guard: ExecutionGuard;
     let judge: ExecutionGuard | undefined;
     try {
-      guard = deps.guard(run, { sink: w, meter: env.budget, policy: def.envelope, ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}) });
+      guard = deps.guard(run, {
+        sink: w,
+        meter: env.budget,
+        policy: def.envelope,
+        ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}),
+      });
       judge = deps.judge?.(run);
     } catch {
-      return close(w, ctl, ending(handle("guard.meter_unavailable"), { errorClass: "guard_unbuilt" }), false);
+      return close(
+        w,
+        ctl,
+        ending(handle("guard.meter_unavailable"), { errorClass: "guard_unbuilt" }),
+        false,
+      );
     }
     let cursor: EventSeq | undefined = w.head.kind === "committed" ? w.head.seq : undefined;
     let state: unknown;
@@ -455,7 +882,19 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     const kept = def.mode ? modeTools(deps.registry) : undefined;
     // The materialise hook, called once before the placement's first command (D-T48-3); a fault holds every command.
     let materialized: Promise<Refusal | null> | undefined;
-    const ready = () => (materialized ??= env.exec && deps.materialize ? deps.materialize(env.exec.placement).then((r) => r ?? null, () => refusal("recovery_required", "the placement's workspace materialisation is in doubt", ["materialize"])) : Promise.resolve(null));
+    const ready = () =>
+      (materialized ??=
+        env.exec && deps.materialize
+          ? deps.materialize(env.exec.placement).then(
+              (r) => r ?? null,
+              () =>
+                refusal(
+                  "recovery_required",
+                  "the placement's workspace materialisation is in doubt",
+                  ["materialize"],
+                ),
+            )
+          : Promise.resolve(null));
     // The run's spawner, tracked so a cancellation reaches every child it started (REQ-KRN-122).
     const spawner: Spawner | undefined = env.spawn && {
       async spawn(q, o, options) {
@@ -471,11 +910,18 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         await ctl.serial(() => w.append(group));
       } catch (e) {
         const error = (e as { error?: AppendError }).error;
-        throw new Stop({ suspended: error?.code === "superseded" ? "superseded" : "ledger_unavailable", ...(error ? { error } : {}) });
+        throw new Stop({
+          suspended: error?.code === "superseded" ? "superseded" : "ledger_unavailable",
+          ...(error ? { error } : {}),
+        });
       }
       const facts = [];
       try {
-        for await (const e of deps.ledger.reader.events(run, cursor === undefined ? {} : { after: cursor })) facts.push(e);
+        for await (const e of deps.ledger.reader.events(
+          run,
+          cursor === undefined ? {} : { after: cursor },
+        ))
+          facts.push(e);
       } catch {
         throw new Stop({ suspended: "ledger_unavailable" });
       }
@@ -488,7 +934,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
       }
     };
-    const guarded = async (g: ExecutionGuard, f: (g: ExecutionGuard) => Promise<Admission>, before: readonly EventDraft[] = []): Promise<void> => {
+    const guarded = async (
+      g: ExecutionGuard,
+      f: (g: ExecutionGuard) => Promise<Admission>,
+      before: readonly EventDraft[] = [],
+    ): Promise<void> => {
       let a: Admission;
       try {
         a = await f(g);
@@ -498,11 +948,21 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (a.verdict === "stop") throw ended(a.outcome, before);
       if (a.verdict !== "admit") throw ending(handle(`guard.${a.verdict}`), {}, before);
     };
-    const seam = async <T>(r: Promise<SeamResult<T>>, before: readonly EventDraft[] = []): Promise<T> => {
+    const seam = async <T>(
+      r: Promise<SeamResult<T>>,
+      before: readonly EventDraft[] = [],
+    ): Promise<T> => {
       const v = await r;
       if (v.ok) return v.value;
-      const faulted = draft("kernel.seam.faulted", { seam: v.seam, fault: v.fault, errorClass: v.errorClass }, { turn });
-      throw ending(handle("seam.fault"), { seam: v.seam, errorClass: v.errorClass }, [...before, faulted]);
+      const faulted = draft(
+        "kernel.seam.faulted",
+        { seam: v.seam, fault: v.fault, errorClass: v.errorClass },
+        { turn },
+      );
+      throw ending(handle("seam.fault"), { seam: v.seam, errorClass: v.errorClass }, [
+        ...before,
+        faulted,
+      ]);
     };
     const remaining = async () => {
       try {
@@ -525,8 +985,27 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     };
     const turnOutcome = (kind: TurnOutcome["kind"]): TurnOutcome => ({ kind, maxTokensHit });
     const closeTurn = (kind: TurnOutcome["kind"], d?: Directive): EventDraft => {
-      const reason = d?.kind === "finish" ? d.reason : d?.kind === "give_up" ? d.reason.code.slice(0, 256).replace(/\s/gu, "_") : undefined;
-      return draft("ledger.turn.closed", { turn, outcome: turnOutcome(kind), ...(d && (d.kind === "finish" || d.kind === "give_up" || d.kind === "yield_turn" || d.kind === "await_input") ? { directive: { kind: d.kind, ...(reason ? { reason } : {}) } } : {}) }, { turn });
+      const reason =
+        d?.kind === "finish"
+          ? d.reason
+          : d?.kind === "give_up"
+            ? d.reason.code.slice(0, 256).replace(/\s/gu, "_")
+            : undefined;
+      return draft(
+        "ledger.turn.closed",
+        {
+          turn,
+          outcome: turnOutcome(kind),
+          ...(d &&
+          (d.kind === "finish" ||
+            d.kind === "give_up" ||
+            d.kind === "yield_turn" ||
+            d.kind === "await_input")
+            ? { directive: { kind: d.kind, ...(reason ? { reason } : {}) } }
+            : {}),
+        },
+        { turn },
+      );
     };
     const openTurn = async (trigger: "task" | "input" | "continue") => {
       await guarded(guard, (x) => x.admit({ kind: "turn" }));
@@ -535,7 +1014,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       await commit([draft("ledger.turn.opened", { turn, trigger }, { turn })]);
       open = true;
     };
-    const interrupted = (target: "stream" | "tool" | "child", stop: "hard" | "cooperative") => draft("kernel.interrupt.applied", { target, stop }, turn > 0 ? { turn } : undefined);
+    const interrupted = (target: "stream" | "tool" | "child", stop: "hard" | "cooperative") =>
+      draft("kernel.interrupt.applied", { target, stop }, turn > 0 ? { turn } : undefined);
     /**
      * The directive boundary (K1 §3.3 B.1): a cancellation stops the loop here; each pending steer is recorded
      * as `ledger.input.steered` and applied before the next model request, with the follow-ups that opened
@@ -545,34 +1025,80 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (ctl.cancel.signal.aborted) throw CANCEL;
       if (!deps.inputs) return [];
       const steers = (await pendingInputs()).filter((x) => x.whenBusy === "steer");
-      if (steers.length) await commit(steers.map((x) => draft("ledger.input.steered", { operationId: x.operationId, turn, step: step + 1 }, { turn })));
+      if (steers.length)
+        await commit(
+          steers.map((x) =>
+            draft(
+              "ledger.input.steered",
+              { operationId: x.operationId, turn, step: step + 1 },
+              { turn },
+            ),
+          ),
+        );
       const delivered = [...opening, ...steers];
       opening = [];
-      applied.push(...delivered.map((x) => ({ turn, step: step + 1, whenBusy: x.whenBusy, input: x.input })));
-      return delivered.map((x) => ({ parts: [{ kind: "content", ref: x.input }] }) as PrincipalInput);
+      applied.push(
+        ...delivered.map((x) => ({ turn, step: step + 1, whenBusy: x.whenBusy, input: x.input })),
+      );
+      return delivered.map(
+        (x) => ({ parts: [{ kind: "content", ref: x.input }] }) as PrincipalInput,
+      );
     }
 
     /** One model step (K1 §3.6): admitted, opened with its directive, called with retries the retry seam decides under the envelope's deadlines, closed. */
     async function modelStep(d: ModelStep): Promise<void> {
       const g = d.purpose === "judge" ? judge : guard;
-      if (!g) throw ending(handle("strategy.invalid_directive"), { errorClass: "judge_budget_unbound" });
+      if (!g)
+        throw ending(handle("strategy.invalid_directive"), { errorClass: "judge_budget_unbound" });
       await guarded(g, (x) => x.admit({ kind: "step" }));
       step += 1;
       call += 1;
-      const directive: StepOpenedBody["directive"] = { kind: "model_step", purpose: d.purpose, need: d.need, toolset: d.toolset, ...(d.modelRole ? { modelRole: d.modelRole } : {}) };
+      const directive: StepOpenedBody["directive"] = {
+        kind: "model_step",
+        purpose: d.purpose,
+        need: d.need,
+        toolset: d.toolset,
+        ...(d.modelRole ? { modelRole: d.modelRole } : {}),
+      };
       await commit([draft("ledger.step.opened", { turn, step, directive }, { turn, step })]);
       const startedAt = clock.now();
       let timeouts = 0;
       for (let attempt = 1; ; attempt += 1) {
         if (ctl.cancel.signal.aborted) throw CANCEL;
         const purpose = attempt > 1 ? "retry" : d.purpose;
-        const base: ModelRequest = { call, attempt, model: def.model, purpose, output: { maxTokens: def.maxOutputTokens }, ...deps.project({ run, spec, turn, step, directive: kept ? { ...d, toolset: narrowed(d.toolset, kept.ids) } : d, history: [...history], inputs: [...applied] }) } as ModelRequest;
+        const base: ModelRequest = {
+          call,
+          attempt,
+          model: def.model,
+          purpose,
+          output: { maxTokens: def.maxOutputTokens },
+          ...deps.project({
+            run,
+            spec,
+            turn,
+            step,
+            directive: kept ? { ...d, toolset: narrowed(d.toolset, kept.ids) } : d,
+            history: [...history],
+            inputs: [...applied],
+          }),
+        } as ModelRequest;
         const prepared = await seam(callSeam(seams, "prepareRequest", base, { run, turn, step }));
         // The mode removes write tools from the request itself, after every seam (A-11): never prompt text.
-        const request = kept ? onlyKept(prepared === "use" ? base : prepared.replace, kept.names) : prepared === "use" ? base : prepared.replace;
+        const request = kept
+          ? onlyKept(prepared === "use" ? base : prepared.replace, kept.names)
+          : prepared === "use"
+            ? base
+            : prepared.replace;
         // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt.
         const attemptId = `${run.run}:${call}:${attempt}`;
-        await guarded(g, (x) => x.beforeModelCall({ ...deps.bound?.(request), attempt: attemptId, purpose, output: request.output.maxTokens }));
+        await guarded(g, (x) =>
+          x.beforeModelCall({
+            ...deps.bound?.(request),
+            attempt: attemptId,
+            purpose,
+            output: request.output.maxTokens,
+          }),
+        );
         const events: ModelEvent[] = [];
         let sent = false;
         let dispatchedAt = 0;
@@ -582,15 +1108,31 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         let drainBy = 0;
         const stop = new AbortController();
         try {
-          const it = env.model.stream(request, { capture: { requestBody: "digest", raw: false }, ...(deps.credentials ? { credentials: deps.credentials } : {}) }, { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) })[Symbol.asyncIterator]();
+          const it = env.model
+            .stream(
+              request,
+              {
+                capture: { requestBody: "digest", raw: false },
+                ...(deps.credentials ? { credentials: deps.credentials } : {}),
+              },
+              { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
+            )
+            [Symbol.asyncIterator]();
           // A pull that lost its race to a deadline or the cancellation stays the one the drain waits on.
           let pull: Promise<IteratorResult<ModelEvent>> | undefined;
           for (;;) {
             const now = clock.now();
             let which: NonNullable<typeof fired> = "step";
             let ms = fired ? drainBy - now : T.stepMs - (now - startedAt);
-            if (!fired && sent && T.modelCallMs - (now - dispatchedAt) < ms) [which, ms] = ["call", T.modelCallMs - (now - dispatchedAt)];
-            if (!fired && sent && events.length === 1 && T.modelFirstChunkMs - (now - dispatchedAt) < ms) [which, ms] = ["chunk", T.modelFirstChunkMs - (now - dispatchedAt)];
+            if (!fired && sent && T.modelCallMs - (now - dispatchedAt) < ms)
+              [which, ms] = ["call", T.modelCallMs - (now - dispatchedAt)];
+            if (
+              !fired &&
+              sent &&
+              events.length === 1 &&
+              T.modelFirstChunkMs - (now - dispatchedAt) < ms
+            )
+              [which, ms] = ["chunk", T.modelFirstChunkMs - (now - dispatchedAt)];
             pull ??= it.next();
             const r = await bounded(timer, pull, ms, fired ? undefined : ctl.cancel.signal);
             if (r.kind !== "done" && fired) {
@@ -624,11 +1166,22 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         let end = events.at(-1) as ModelEnd | undefined;
         const timedOut = fired !== undefined && fired !== "cancelled";
         // A stopped stream that ended without its terminal is closed by the kernel; an abort the kernel's deadline caused is a timeout (K1 §5.8).
-        if (fired && (!end || !["finish", "error", "aborted"].includes(end.type))) events.push((end = { type: "error", error: timedOut ? { class: "timeout", retryable: true } : { class: "aborted", retryable: false } }));
-        else if (timedOut && end?.type === "aborted") events[events.length - 1] = end = { ...end, by: "timeout" };
-        if (!end || !["finish", "error", "aborted"].includes(end.type)) throw ending(handle("model.stream_unterminated"));
+        if (fired && (!end || !["finish", "error", "aborted"].includes(end.type)))
+          events.push(
+            (end = {
+              type: "error",
+              error: timedOut
+                ? { class: "timeout", retryable: true }
+                : { class: "aborted", retryable: false },
+            }),
+          );
+        else if (timedOut && end?.type === "aborted")
+          events[events.length - 1] = end = { ...end, by: "timeout" };
+        if (!end || !["finish", "error", "aborted"].includes(end.type))
+          throw ending(handle("model.stream_unterminated"));
         // Every usage record carries a closed purpose tag (REQ-KRN-133); an untagged one is a fact no row maps.
-        if (end.usage && !checkPurpose(purposeOf(end.usage)).ok) throw ending(handle("model.usage_untagged"));
+        if (end.usage && !checkPurpose(purposeOf(end.usage)).ok)
+          throw ending(handle("model.usage_untagged"));
         const rec = await deps.calls.ended(request, end);
         if (!rec.ok) throw ending(handle("model.record_refused"));
         await commit([rec.value]);
@@ -636,19 +1189,34 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         if (end.type === "finish" && !fired) {
           const calls = events.filter((e): e is ToolCall => e.type === "tool_call");
           const truncated = end.stop === "max_tokens";
-          const closed = draft("ledger.step.closed", { turn, step, stop: end.stop, proposed: calls.length, truncated }, { turn, step });
+          const closed = draft(
+            "ledger.step.closed",
+            { turn, step, stop: end.stop, proposed: calls.length, truncated },
+            { turn, step },
+          );
           const h = handle(stopFact(end.stop));
           if ("end" in h) throw ending(h, { errorClass: end.stop }, [closed]);
           await commit([closed]);
           last = { stop: end.stop, proposed: calls.length, truncated };
           proposed = h.next === "truncate" ? [] : calls;
-          outcomes = h.next === "truncate" ? calls.map((): CallOutcome => ({ kind: "rejected", rejection: "truncated_arguments", errors: [] })) : [];
+          outcomes =
+            h.next === "truncate"
+              ? calls.map((): CallOutcome => ({
+                  kind: "rejected",
+                  rejection: "truncated_arguments",
+                  errors: [],
+                }))
+              : [];
           if (h.next === "truncate") maxTokensHit = true;
           history.push({ response: events, outcomes });
           for (const o of outcomes) await observe(o, g);
           return;
         }
-        const closed = draft("ledger.step.closed", { turn, step, stop: "error", proposed: 0, truncated: false }, { turn, step });
+        const closed = draft(
+          "ledger.step.closed",
+          { turn, step, stop: "error", proposed: 0, truncated: false },
+          { turn, step },
+        );
         if (fired === "cancelled") {
           await commit([interrupted("stream", cut ? "hard" : "cooperative"), closed]);
           throw CANCEL;
@@ -662,15 +1230,53 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           history.push({ response: events, outcomes });
           return;
         }
-        const error = timedOut ? ({ class: "timeout", retryable: true } as const) : end.type === "error" ? end.error : ({ class: "aborted", retryable: false } as const);
+        const error = timedOut
+          ? ({ class: "timeout", retryable: true } as const)
+          : end.type === "error"
+            ? end.error
+            : ({ class: "aborted", retryable: false } as const);
         const fact = errorFact(error, def.envelope.retry);
-        if (fact !== "model.error.retryable") throw ending(handle(fact), { errorClass: error.class }, [closed]);
-        const failure = { class: error.class, ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}), dispatch: sent ? "sent" : "not-sent" } as const;
-        const info = { attempt: attempt as AttemptInfo["attempt"], elapsedMs: clock.now() - startedAt, jitter: Math.min(random.next(), 0.999999) };
-        const decision = await seam(callSeam(seams, "decideRetry", failure, info, { timeouts }), [closed]);
-        const decided = ownRetry ? { by: "hook", policy: ownRetry(failure, info, { timeouts }) } : { by: "policy" };
-        if (decision.kind === "give_up") throw ending(handle("model.retry.abandoned"), { errorClass: error.class }, [draft("kernel.retry.abandoned", { call, attempt, errorClass: error.class, decision: decided }, { turn, step }), closed]);
-        await commit([draft("kernel.retry.scheduled", { call, attempt: attempt + 1, delayMs: decision.delayMs, errorClass: error.class, ...(failure.retryAfterMs !== undefined ? { retryAfterMs: failure.retryAfterMs } : {}), decision: decided }, { turn, step })]);
+        if (fact !== "model.error.retryable")
+          throw ending(handle(fact), { errorClass: error.class }, [closed]);
+        const failure = {
+          class: error.class,
+          ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
+          dispatch: sent ? "sent" : "not-sent",
+        } as const;
+        const info = {
+          attempt: attempt as AttemptInfo["attempt"],
+          elapsedMs: clock.now() - startedAt,
+          jitter: Math.min(random.next(), 0.999999),
+        };
+        const decision = await seam(callSeam(seams, "decideRetry", failure, info, { timeouts }), [
+          closed,
+        ]);
+        const decided = ownRetry
+          ? { by: "hook", policy: ownRetry(failure, info, { timeouts }) }
+          : { by: "policy" };
+        if (decision.kind === "give_up")
+          throw ending(handle("model.retry.abandoned"), { errorClass: error.class }, [
+            draft(
+              "kernel.retry.abandoned",
+              { call, attempt, errorClass: error.class, decision: decided },
+              { turn, step },
+            ),
+            closed,
+          ]);
+        await commit([
+          draft(
+            "kernel.retry.scheduled",
+            {
+              call,
+              attempt: attempt + 1,
+              delayMs: decision.delayMs,
+              errorClass: error.class,
+              ...(failure.retryAfterMs !== undefined ? { retryAfterMs: failure.retryAfterMs } : {}),
+              decision: decided,
+            },
+            { turn, step },
+          ),
+        ]);
         if (error.class === "timeout") timeouts += 1;
         if (decision.delayMs > 0) await timer.sleep(decision.delayMs, ctl.cancel.signal);
       }
@@ -692,7 +1298,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       } catch {
         throw ending(handle("authority.fault"), { errorClass: "decision_point_threw" });
       }
-      const ok = d?.verdict === "permit" ? typeof d.authorization === "object" && d.authorization !== null : d?.verdict === "deny" ? typeof d.record === "object" && d.record !== null : d?.verdict === "ask" && typeof d.approval === "string";
+      const ok =
+        d?.verdict === "permit"
+          ? typeof d.authorization === "object" && d.authorization !== null
+          : d?.verdict === "deny"
+            ? typeof d.record === "object" && d.record !== null
+            : d?.verdict === "ask" && typeof d.approval === "string";
       if (!ok) throw ending(handle("authority.fault"), { errorClass: "decision_malformed" });
       return d;
     }
@@ -702,29 +1313,55 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       decided(async () => {
         const inputs = deps.decisions as DecisionInputs;
         const context = await inputs.context(run, p.effect);
-        const command = p.command ? (p.command.kind === "argv" ? p.command.argv : p.command.script) : undefined;
+        const command = p.command
+          ? p.command.kind === "argv"
+            ? p.command.argv
+            : p.command.script
+          : undefined;
         inputs.facts?.(p.effect, { ...p.facts, ...(command !== undefined ? { command } : {}) });
         return env.decide.decide(p.effect, context);
       });
     type Ran = { readonly outcome: CallOutcome; readonly sandboxMs: number };
     /** A call's own deadline: its registry tool's declared timeout, else the envelope's `toolCallMs` (K1 §5.8). */
-    const toolMs = (tool: string) => deps.registry?.tools.find((t) => t.definition.id === tool || mangle(t.definition.model.name) === tool)?.definition.execution.timeoutMs.default ?? T.toolCallMs;
+    const toolMs = (tool: string) =>
+      deps.registry?.tools.find(
+        (t) => t.definition.id === tool || mangle(t.definition.model.name) === tool,
+      )?.definition.execution.timeoutMs.default ?? T.toolCallMs;
     /** One call: proposed, decided, and run only on a permit (K1 rows 20–24, 28). An ask is returned to the batch, which waits on it. */
-    async function effect(c: PlaneCall, batchAt: number): Promise<Ran | { readonly ask: Ask; readonly p: Effectful }> {
+    async function effect(
+      c: PlaneCall,
+      batchAt: number,
+    ): Promise<Ran | { readonly ask: Ask; readonly p: Effectful }> {
       const plane = deps.tools as ToolPlane;
       const none = (outcome: CallOutcome) => ({ outcome, sandboxMs: 0 });
       // Outside a read-only or plan run's tool set: an unknown tool, never proposed, decided or run.
-      if (kept && !(c.proposed ? kept.names : kept.ids).has(c.tool)) return none({ kind: "rejected", rejection: "unknown_tool", errors: [] });
+      if (kept && !(c.proposed ? kept.names : kept.ids).has(c.tool))
+        return none({ kind: "rejected", rejection: "unknown_tool", errors: [] });
       // Malformed output: an unparseable call reaches the model as its typed error, never proposed (REQ-KRN-120).
-      if (c.proposed && "malformed" in c.proposed.parsed) return none({ kind: "rejected", rejection: "unparseable", errors: [] });
+      if (c.proposed && "malformed" in c.proposed.parsed)
+        return none({ kind: "rejected", rejection: "unparseable", errors: [] });
       const p = await planed(() => plane.propose(c));
       if ("outcome" in p) return none(p.outcome);
-      if (typeof p.tool !== "string" || p.effect?.effect?.run?.run !== run.run) throw ending(handle("tools.proposal_invalid"));
+      if (typeof p.tool !== "string" || p.effect?.effect?.run?.run !== run.run)
+        throw ending(handle("tools.proposal_invalid"));
       const d = await decide(p);
       const h = handle(`authority.${d.verdict}`);
       // C0 admits no weaker sandbox mode, acknowledged or granted, and the kernel has no exec path outside `ExecHandle` (REQ-ARCH-1500; INJ-04f).
-      if (d.verdict !== "deny" && p.effect.requirements.some((r) => r.kind === "sandbox.weaken")) return none(await planed(() => plane.refused(c, refusal(PRESENCE_VERIFIER_NOT_ADMITTED, "a command outside the sandbox, or under any weaker mode, needs an admitted presence verifier, and C0 admits none", ["requirements"]))));
-      if (d.verdict === "deny") return none({ kind: "denied", tool: p.tool, decision: d.record } as CallOutcome);
+      if (d.verdict !== "deny" && p.effect.requirements.some((r) => r.kind === "sandbox.weaken"))
+        return none(
+          await planed(() =>
+            plane.refused(
+              c,
+              refusal(
+                PRESENCE_VERIFIER_NOT_ADMITTED,
+                "a command outside the sandbox, or under any weaker mode, needs an admitted presence verifier, and C0 admits none",
+                ["requirements"],
+              ),
+            ),
+          ),
+        );
+      if (d.verdict === "deny")
+        return none({ kind: "denied", tool: p.tool, decision: d.record } as CallOutcome);
       if ("next" in h && h.next === "await_decision" && d.verdict === "ask") return { ask: d, p };
       if (d.verdict !== "permit") throw ending(h);
       return execute(c, p, d, batchAt);
@@ -734,16 +1371,34 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
      * cancellation the plane is stopped cooperatively, then, past the grace, its commands are killed through
      * `ExecHandle`; the stop is recorded, and the call's outcome is the typed `timeout` or `cancelled` with it.
      */
-    async function execute(c: PlaneCall, p: Effectful, d: Extract<Decision, { verdict: "permit" }>, batchAt: number): Promise<Ran> {
+    async function execute(
+      c: PlaneCall,
+      p: Effectful,
+      d: Extract<Decision, { verdict: "permit" }>,
+      batchAt: number,
+    ): Promise<Ran> {
       const meter = { ms: 0, lost: false, killed: false };
       const coop = new AbortController();
       const kill = new AbortController();
-      const exec = env.exec && requiresExec ? permitExec(env.exec, d.authorization, ready, meter, kill.signal) : undefined;
-      const permit = { effect: p.effect, authorization: d.authorization, ...(exec ? { exec } : {}), ...(spawner ? { spawn: spawner } : {}) };
+      const exec =
+        env.exec && requiresExec
+          ? permitExec(env.exec, d.authorization, ready, meter, kill.signal)
+          : undefined;
+      const permit = {
+        effect: p.effect,
+        authorization: d.authorization,
+        ...(exec ? { exec } : {}),
+        ...(spawner ? { spawn: spawner } : {}),
+      };
       const running = Promise.resolve()
         .then(() => (deps.tools as ToolPlane).execute(c, permit, { signal: coop.signal }))
         .catch(() => undefined);
-      const r = await bounded(timer, running, Math.min(toolMs(c.tool), T.stepMs - (clock.now() - batchAt)), ctl.cancel.signal);
+      const r = await bounded(
+        timer,
+        running,
+        Math.min(toolMs(c.tool), T.stepMs - (clock.now() - batchAt)),
+        ctl.cancel.signal,
+      );
       let outcome = r.kind === "done" ? r.value : undefined;
       if (r.kind !== "done") {
         coop.abort();
@@ -754,7 +1409,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         const stop = acked ? "cooperative" : "hard";
         await commit([interrupted("tool", stop)]);
-        outcome = (r.kind === "timeout" ? { kind: "timeout", tool: p.tool, stop, acknowledged: acked } : { kind: "cancelled", tool: p.tool, stop }) as CallOutcome;
+        outcome = (
+          r.kind === "timeout"
+            ? { kind: "timeout", tool: p.tool, stop, acknowledged: acked }
+            : { kind: "cancelled", tool: p.tool, stop }
+        ) as CallOutcome;
       }
       if (meter.lost) throw ending(handle("sandbox.lost"));
       if (!outcome) throw ending(handle("tools.dispatch_threw"));
@@ -764,13 +1423,26 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     async function recordOf(approval: string): Promise<RecordRef> {
       const found = new Map<string, RecordRef>();
       try {
-        for await (const e of deps.ledger.reader.events(run, { kinds: ["authority.approval.requested", "authority.grants.bound", "ledger.run.created"] })) {
-          if (e.kind !== "authority.approval.requested" || (e.payload as { approval?: unknown } | null)?.approval === approval) found.set(e.kind, { stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef);
+        for await (const e of deps.ledger.reader.events(run, {
+          kinds: ["authority.approval.requested", "authority.grants.bound", "ledger.run.created"],
+        })) {
+          if (
+            e.kind !== "authority.approval.requested" ||
+            (e.payload as { approval?: unknown } | null)?.approval === approval
+          )
+            found.set(e.kind, {
+              stream: { kind: "run", ref: run },
+              seq: e.seq,
+              hash: e.hash,
+            } as RecordRef);
         }
       } catch {
         // Unreadable: the run cannot name the record, so it stops as a driver stop below.
       }
-      const ref = found.get("authority.approval.requested") ?? found.get("authority.grants.bound") ?? found.get("ledger.run.created");
+      const ref =
+        found.get("authority.approval.requested") ??
+        found.get("authority.grants.bound") ??
+        found.get("ledger.run.created");
       if (!ref) throw new Stop({ suspended: "ledger_unavailable" });
       return ref;
     }
@@ -783,38 +1455,87 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
      */
     async function awaited(c: PlaneCall, ask: Ask, p: Effectful): Promise<Ran> {
       const waits = deps.approvals;
-      const denied = async (): Promise<Ran> => ({ outcome: { kind: "denied", tool: p.tool, decision: await recordOf(ask.approval) } as CallOutcome, sandboxMs: 0 });
+      const denied = async (): Promise<Ran> => ({
+        outcome: {
+          kind: "denied",
+          tool: p.tool,
+          decision: await recordOf(ask.approval),
+        } as CallOutcome,
+        sandboxMs: 0,
+      });
       const suspension = waits ? await waits.suspend(run, ask).catch(() => undefined) : undefined;
       if (!waits || !suspension?.ok) return denied();
       await commit([closeTurn("awaiting_decision"), suspension.value]);
       open = false;
       if (!waits.answered) throw new Stop({ awaiting: ask.approval });
-      const request = { purpose: "resume", effect: p.effect.effect, recorded: { kind: "pending-approval", approval: ask.approval, binding: ask.binding, deadline: ask.deadline } } as const;
+      const request = {
+        purpose: "resume",
+        effect: p.effect.effect,
+        recorded: {
+          kind: "pending-approval",
+          approval: ask.approval,
+          binding: ask.binding,
+          deadline: ask.deadline,
+        },
+      } as const;
       for (;;) {
-        const woken = waits.answered(run, ask.approval, { signal: ctl.cancel.signal }).catch(() => undefined);
-        const r = await bounded(timer, woken, Date.parse(ask.deadline) - clock.now(), ctl.cancel.signal);
+        const woken = waits
+          .answered(run, ask.approval, { signal: ctl.cancel.signal })
+          .catch(() => undefined);
+        const r = await bounded(
+          timer,
+          woken,
+          Date.parse(ask.deadline) - clock.now(),
+          ctl.cancel.signal,
+        );
         if (r.kind === "cancelled") throw CANCEL;
-        const d = await decided(async () => waits.revalidator.revalidate(request as never, p.effect, await (deps.decisions as DecisionInputs).context(run, p.effect)));
-        if (d.verdict === "ask" && r.kind === "timeout") throw ending(handle("authority.fault"), { errorClass: "approval_unresolved" });
+        const d = await decided(async () =>
+          waits.revalidator.revalidate(
+            request as never,
+            p.effect,
+            await (deps.decisions as DecisionInputs).context(run, p.effect),
+          ),
+        );
+        if (d.verdict === "ask" && r.kind === "timeout")
+          throw ending(handle("authority.fault"), { errorClass: "approval_unresolved" });
         if (d.verdict === "ask") continue;
         await openTurn("continue");
-        return d.verdict === "permit" ? execute(c, p, d, clock.now()) : { outcome: { kind: "denied", tool: p.tool, decision: d.record } as CallOutcome, sandboxMs: 0 };
+        return d.verdict === "permit"
+          ? execute(c, p, d, clock.now())
+          : {
+              outcome: { kind: "denied", tool: p.tool, decision: d.record } as CallOutcome,
+              sandboxMs: 0,
+            };
       }
     }
     /** A dispatch or invoke directive, call by call through the plane and the decision point; each outcome observed. */
     async function dispatch(d: Extract<Directive, { kind: "dispatch" | "invoke" }>): Promise<void> {
       const calls = d.kind === "dispatch" ? d.calls.map((n) => proposed[n - 1]) : [];
-      if (!deps.tools || !deps.decisions || calls.some((c) => c === undefined)) throw ending(handle("strategy.invalid_directive"), { errorClass: deps.tools && deps.decisions ? "call_not_proposed" : "tools_unbound" });
+      if (!deps.tools || !deps.decisions || calls.some((c) => c === undefined))
+        throw ending(handle("strategy.invalid_directive"), {
+          errorClass: deps.tools && deps.decisions ? "call_not_proposed" : "tools_unbound",
+        });
       // The tool-call ceiling is checked before the batch (LIMIT_CHECKS): a batch that would pass it never starts.
-      const tools = d.kind === "dispatch" ? (calls as ToolCall[]).map((c) => c.name) : [d.call.tool];
+      const tools =
+        d.kind === "dispatch" ? (calls as ToolCall[]).map((c) => c.name) : [d.call.tool];
       const ceiling = def.envelope.budget.tool_calls;
       const left = (await remaining()).tool_calls;
       if (typeof ceiling === "number" && left !== undefined && tools.length > left) {
-        throw ended({ kind: "budget_exhausted", dimension: "tool_calls", limit: ceiling, observed: ceiling - left, overshoot: { value: 0, provenance: "measured" }, cause: "subject" } as TerminalOutcome);
+        throw ended({
+          kind: "budget_exhausted",
+          dimension: "tool_calls",
+          limit: ceiling,
+          observed: ceiling - left,
+          overshoot: { value: 0, provenance: "measured" },
+          cause: "subject",
+        } as TerminalOutcome);
       }
       for (const tool of tools) await guarded(guard, (x) => x.admit({ kind: "tool", tool }));
       const at = { run, turn, step };
-      const sites: PlaneCall[] = d.kind === "dispatch" ? (calls as ToolCall[]).map((c) => ({ directive: d, proposed: c, tool: c.name, at })) : [{ directive: d, tool: d.call.tool, at }];
+      const sites: PlaneCall[] =
+        d.kind === "dispatch"
+          ? (calls as ToolCall[]).map((c) => ({ directive: d, proposed: c, tool: c.name, at }))
+          : [{ directive: d, tool: d.call.tool, at }];
       outcomes = [];
       last = undefined;
       proposed = [];
@@ -822,7 +1543,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       const settle = async (batch: readonly Ran[]) => {
         outcomes = [...outcomes, ...batch.map((g) => g.outcome)];
         const prior = history.at(-1);
-        if (prior) history[history.length - 1] = { response: prior.response, outcomes: [...prior.outcomes, ...batch.map((g) => g.outcome)] };
+        if (prior)
+          history[history.length - 1] = {
+            response: prior.response,
+            outcomes: [...prior.outcomes, ...batch.map((g) => g.outcome)],
+          };
         for (const g of batch) await observe(g.outcome, guard, g.sandboxMs);
       };
       let got: Ran[] = [];
@@ -851,47 +1576,91 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           throw ending(handle("verify.unavailable"), { errorClass: "output_check_threw" });
         }
         if (v?.kind === "valid") return v.result;
-        const rejected: CallOutcome = { kind: "rejected", rejection: v?.kind === "invalid" ? v.rejection : "truncated_arguments", errors: v?.kind === "invalid" ? v.errors : [] };
+        const rejected: CallOutcome = {
+          kind: "rejected",
+          rejection: v?.kind === "invalid" ? v.rejection : "truncated_arguments",
+          errors: v?.kind === "invalid" ? v.errors : [],
+        };
         outcomes = [rejected];
         const prior = history.at(-1);
-        if (prior) history[history.length - 1] = { response: prior.response, outcomes: [...prior.outcomes, rejected] };
+        if (prior)
+          history[history.length - 1] = {
+            response: prior.response,
+            outcomes: [...prior.outcomes, rejected],
+          };
         await observe(rejected, guard);
         // A truncated output is never repaired (K3 §9.3); past the bound, the finish is refused and the strategy decides.
-        if (v?.kind !== "invalid" || repairs >= def.envelope.validation.maxRepairAttempts) return null;
-        await modelStep({ kind: "model_step", purpose: "validation", need: { view: "full" }, toolset: "none" } as ModelStep);
+        if (v?.kind !== "invalid" || repairs >= def.envelope.validation.maxRepairAttempts)
+          return null;
+        await modelStep({
+          kind: "model_step",
+          purpose: "validation",
+          need: { view: "full" },
+          toolset: "none",
+        } as ModelStep);
       }
     }
 
     try {
       const budget = await remaining();
       try {
-        state = strategy.init({ ...(spec.task ? { task: spec.task } : {}), tools: [], knobs: def.strategy.knobs, budget });
+        state = strategy.init({
+          ...(spec.task ? { task: spec.task } : {}),
+          tools: [],
+          knobs: def.strategy.knobs,
+          budget,
+        });
       } catch {
         throw ending(handle("strategy.threw"), { errorClass: "init_threw" });
       }
-      for (let trigger: "task" | "input" | "continue" = "task"; ; ) {
+      for (let trigger: "task" | "input" | "continue" = "task"; ;) {
         if (ctl.cancel.signal.aborted) throw CANCEL;
         await openTurn(trigger);
         for (;;) {
           const inputs = await boundary();
           // The wall clocks and the no-progress window, before each decision: so after each tool batch, tool time included.
           await guarded(guard, (x) => x.tick());
-          const observation = { ...(last ? { last } : {}), outcomes, validations: [], budget: await remaining(), turn: { turn, step: step + 1 }, inputs } as unknown as Observation;
+          const observation = {
+            ...(last ? { last } : {}),
+            outcomes,
+            validations: [],
+            budget: await remaining(),
+            turn: { turn, step: step + 1 },
+            inputs,
+          } as unknown as Observation;
           let d: unknown;
           try {
             d = strategy.decide(state, observation);
           } catch {
             throw ending(handle("strategy.threw"), { errorClass: "decide_threw" });
           }
-          if (!wellFormed(d)) throw ending(handle("strategy.invalid_directive"), { errorClass: "directive_malformed" });
+          if (!wellFormed(d))
+            throw ending(handle("strategy.invalid_directive"), {
+              errorClass: "directive_malformed",
+            });
           const h = handle(directiveFact(d));
-          if ("end" in h) throw ending(h, { errorClass: d.kind === "give_up" ? d.reason.code.slice(0, 256).replace(/\s/gu, "_") : d.kind }, [closeTurn("run_ended", d)]);
+          if ("end" in h)
+            throw ending(
+              h,
+              {
+                errorClass:
+                  d.kind === "give_up" ? d.reason.code.slice(0, 256).replace(/\s/gu, "_") : d.kind,
+              },
+              [closeTurn("run_ended", d)],
+            );
           if (h.next === "step") await modelStep(d as ModelStep);
-          else if (h.next === "dispatch") await dispatch(d as Extract<Directive, { kind: "dispatch" | "invoke" }>);
+          else if (h.next === "dispatch")
+            await dispatch(d as Extract<Directive, { kind: "dispatch" | "invoke" }>);
           else if (h.next === "finish" && d.kind === "finish") {
             const result = await finalOutput();
             if (result === null) continue;
-            const done: TerminalOutcome = { kind: "completed", reason: d.reason, cause: "subject", verification: { required: false, status: "not-run" }, ...(result ? { result } : d.result ? { result: d.result } : {}) };
+            const done: TerminalOutcome = {
+              kind: "completed",
+              reason: d.reason,
+              cause: "subject",
+              verification: { required: false, status: "not-run" },
+              ...(result ? { result } : d.result ? { result: d.result } : {}),
+            };
             throw ended(done, [closeTurn("run_ended", d)]);
           } else if (h.next === "close_turn") {
             const kind = d.kind === "await_input" ? "awaiting_input" : "idle";
@@ -904,13 +1673,25 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
               trigger = "input";
               break;
             }
-            const next = await seam(callSeam(seams, "finishTurn", { run, turn, steps: step, outcome: turnOutcome(kind) }));
-            if (next === "end") throw ended({ kind: "completed", reason: "answered", cause: "subject", verification: { required: false, status: "not-run" } }, [closeTurn("run_ended", d)]);
+            const next = await seam(
+              callSeam(seams, "finishTurn", { run, turn, steps: step, outcome: turnOutcome(kind) }),
+            );
+            if (next === "end")
+              throw ended(
+                {
+                  kind: "completed",
+                  reason: "answered",
+                  cause: "subject",
+                  verification: { required: false, status: "not-run" },
+                },
+                [closeTurn("run_ended", d)],
+              );
             await commit([closeTurn(kind, d)]);
             open = false;
             trigger = "continue";
             break;
-          } else throw ending(handle("strategy.invalid_directive"), { errorClass: `${d.kind}_unbound` });
+          } else
+            throw ending(handle("strategy.invalid_directive"), { errorClass: `${d.kind}_unbound` });
         }
       }
     } catch (e) {
@@ -923,7 +1704,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
       }
       if ("awaiting" in stop.exit) return close(w, ctl, stop, []);
-      return close(w, ctl, stop, open && !("outcome" in stop.exit && stop.exit.before.some((x) => x.kind === "ledger.turn.closed")) ? [closeTurn("run_ended")] : []);
+      return close(
+        w,
+        ctl,
+        stop,
+        open &&
+          !("outcome" in stop.exit && stop.exit.before.some((x) => x.kind === "ledger.turn.closed"))
+          ? [closeTurn("run_ended")]
+          : [],
+      );
     }
 
     /** The cancellation's last steps (K1 §5.10; REQ-POS-322): every child cancelled bottom-up and given the grace to end before the parent's own terminal, each step recorded. */
@@ -948,57 +1737,156 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
   }
 
   /** Records a stop: the drafts before it, the open turn's close, and the run's one terminal event, in one group; or the driver stop, or the durable wait already committed. */
-  async function close(w: RunWriter, ctl: Control, stop: Stop, closing: readonly EventDraft[] | false): Promise<KernelExit> {
-    if ("suspended" in stop.exit) return { kind: "suspended", stop: stop.exit.suspended, ...(stop.exit.error ? { error: stop.exit.error } : {}) };
+  async function close(
+    w: RunWriter,
+    ctl: Control,
+    stop: Stop,
+    closing: readonly EventDraft[] | false,
+  ): Promise<KernelExit> {
+    if ("suspended" in stop.exit)
+      return {
+        kind: "suspended",
+        stop: stop.exit.suspended,
+        ...(stop.exit.error ? { error: stop.exit.error } : {}),
+      };
     if ("awaiting" in stop.exit) return { kind: "awaiting_decision", approval: stop.exit.awaiting };
     const { outcome, before } = stop.exit as Extract<Stop["exit"], { outcome: unknown }>;
     try {
       await ctl.serial(() => w.append([...before, ...(closing || []), terminalDraft(outcome)]));
     } catch (x) {
       const error = (x as { error?: AppendError }).error;
-      return { kind: "suspended", stop: error?.code === "superseded" ? "superseded" : "ledger_unavailable", ...(error ? { error } : {}) };
+      return {
+        kind: "suspended",
+        stop: error?.code === "superseded" ? "superseded" : "ledger_unavailable",
+        ...(error ? { error } : {}),
+      };
     }
     return { kind: "ended", outcome };
   }
 
-  const no = (code: string, why: string, path: readonly (string | number)[] = []) => new RefusedError(PART, refusal(code, why, path));
+  const no = (code: string, why: string, path: readonly (string | number)[] = []) =>
+    new RefusedError(PART, refusal(code, why, path));
   /** An admitted input's receipt, from its committed record: replayed for a resubmission (REQ-DX-204's in-process half). */
   const receiptOf = (run: RunRef, r: Received, replayed: boolean): ControlOutcome =>
-    ({ kind: "accepted", receipt: { operation: { scope: r.request.scope, principal: r.principal, id: r.operationId }, binding: { method: "runs.send", schema: INPUT_SCHEMA, target: { kind: "run", ref: run }, requestDigest: r.request }, accepted: r.at, targets: [], result: { whenBusy: r.whenBusy }, replayed } }) as unknown as ControlOutcome;
+    ({
+      kind: "accepted",
+      receipt: {
+        operation: { scope: r.request.scope, principal: r.principal, id: r.operationId },
+        binding: {
+          method: "runs.send",
+          schema: INPUT_SCHEMA,
+          target: { kind: "run", ref: run },
+          requestDigest: r.request,
+        },
+        accepted: r.at,
+        targets: [],
+        result: { whenBusy: r.whenBusy },
+        replayed,
+      },
+    }) as unknown as ControlOutcome;
   /**
    * Principal input (SD-130; REQ-KRN-121, REQ-POS-400): admitted once per operation id, the first admission
    * winning, as `ledger.input.received` with the input captured by reference. A steer is applied at the next
    * step boundary, a follow-up opens the next turn; the loop reads both from the record and is only woken.
    */
-  async function send(run: RunRef, ctl: Control, input: PrincipalInput, operation: OperationRef, options?: { readonly whenBusy?: "steer" | "follow_up" }): Promise<ControlOutcome> {
+  async function send(
+    run: RunRef,
+    ctl: Control,
+    input: PrincipalInput,
+    operation: OperationRef,
+    options?: { readonly whenBusy?: "steer" | "follow_up" },
+  ): Promise<ControlOutcome> {
     const port = deps.inputs;
     if (!port) throw no("seam_missing", "principal input needs the run's input port", ["inputs"]);
     const whenBusy = options?.whenBusy ?? "follow_up";
-    if (!isInput(input) || (whenBusy !== "steer" && whenBusy !== "follow_up") || typeof operation?.id !== "string" || typeof operation.principal !== "string") throw no("input_invalid", "an input is a principal-input@1 record sent with its operation and a whenBusy of steer or follow_up; it carries nothing else", ["input"]);
-    if (whenBusy === "follow_up" && !def.envelope.steering.followUpWhenIdle) throw no("follow_up_disabled", "the envelope's steering takes no follow-up", ["envelope", "steering", "followUpWhenIdle"]);
+    if (
+      !isInput(input) ||
+      (whenBusy !== "steer" && whenBusy !== "follow_up") ||
+      typeof operation?.id !== "string" ||
+      typeof operation.principal !== "string"
+    )
+      throw no(
+        "input_invalid",
+        "an input is a principal-input@1 record sent with its operation and a whenBusy of steer or follow_up; it carries nothing else",
+        ["input"],
+      );
+    if (whenBusy === "follow_up" && !def.envelope.steering.followUpWhenIdle)
+      throw no("follow_up_disabled", "the envelope's steering takes no follow-up", [
+        "envelope",
+        "steering",
+        "followUpWhenIdle",
+      ]);
     const w = await ctl.opened;
-    if (!w || ctl.stopped) throw no(ctl.ended ? "after_terminal" : "run_not_driven", "the run is not being driven: a terminal run takes no input, and a suspended one takes it through its resume");
+    if (!w || ctl.stopped)
+      throw no(
+        ctl.ended ? "after_terminal" : "run_not_driven",
+        "the run is not being driven: a terminal run takes no input, and a suspended one takes it through its resume",
+      );
     const request = port.commit(run.scope, { input, whenBusy });
     return ctl.serial(async () => {
       const { received, pending } = await readInputs(run);
       const prior = received.find((x) => x.operationId === operation.id);
       if (prior) {
-        if (canon(prior.request) !== canon(request)) throw no("operation_conflict", "the operation id was admitted with another request", ["operation", "id"]);
+        if (canon(prior.request) !== canon(request))
+          throw no("operation_conflict", "the operation id was admitted with another request", [
+            "operation",
+            "id",
+          ]);
         return receiptOf(run, prior, true);
       }
-      if (pending.length >= def.envelope.steering.maxQueued) throw no("bounds_exceeded", `at most ${def.envelope.steering.maxQueued} inputs wait to be applied`, ["envelope", "steering", "maxQueued"]);
-      const ref = await port.capture(run, { bytes: encode(canon(input) ?? ""), mediaType: "application/json" });
-      const body = { operationId: operation.id, principal: operation.principal, whenBusy, input: ref, request };
+      if (pending.length >= def.envelope.steering.maxQueued)
+        throw no(
+          "bounds_exceeded",
+          `at most ${def.envelope.steering.maxQueued} inputs wait to be applied`,
+          ["envelope", "steering", "maxQueued"],
+        );
+      const ref = await port.capture(run, {
+        bytes: encode(canon(input) ?? ""),
+        mediaType: "application/json",
+      });
+      const body = {
+        operationId: operation.id,
+        principal: operation.principal,
+        whenBusy,
+        input: ref,
+        request,
+      };
       const receipt = await w.append([draft("ledger.input.received", body)]);
-      return receiptOf(run, { ...body, at: { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash } as RecordRef }, false);
+      return receiptOf(
+        run,
+        {
+          ...body,
+          at: {
+            stream: { kind: "run", ref: run },
+            seq: receipt.last,
+            hash: receipt.head.hash,
+          } as RecordRef,
+        },
+        false,
+      );
     });
   }
   /** Cancellation (K1 §5.10; REQ-KRN-122): signalled at once and drained by the loop at its next directive boundary or in-flight stop; idempotent, and inert after the terminal. */
-  async function cancel(run: RunRef, ctl: Control, reason: string, by: "principal" | "parent" | "operator"): Promise<void> {
+  async function cancel(
+    run: RunRef,
+    ctl: Control,
+    reason: string,
+    by: "principal" | "parent" | "operator",
+  ): Promise<void> {
     if (ctl.ended || ctl.cancelled) return;
     if (ctl.stopped) throw no("run_not_driven", "a suspended run is cancelled through its resume");
-    if (!deps.inputs) throw no("seam_missing", "a cancellation's reason is captured content and needs the run's input port", ["inputs"]);
-    if (typeof reason !== "string" || !["principal", "parent", "operator"].includes(by)) throw no("input_invalid", "a cancellation names its reason and one of principal, parent or operator", ["by"]);
+    if (!deps.inputs)
+      throw no(
+        "seam_missing",
+        "a cancellation's reason is captured content and needs the run's input port",
+        ["inputs"],
+      );
+    if (typeof reason !== "string" || !["principal", "parent", "operator"].includes(by))
+      throw no(
+        "input_invalid",
+        "a cancellation names its reason and one of principal, parent or operator",
+        ["by"],
+      );
     const ref = deps.inputs.capture(run, { bytes: encode(reason), mediaType: "text/plain" });
     ref.catch(() => undefined);
     ctl.cancelled = { by, reason, ref };
@@ -1012,18 +1900,26 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       const ctl = control();
       const exit = drive(run, spec, env, ctl)
         .catch((): KernelExit => ({ kind: "suspended", stop: "crashed" }))
-        .then((x) => ((ctl.stopped = true), (ctl.ended ||= x.kind === "ended"), ctl.open(undefined), x));
+        .then(
+          (x) => ((ctl.stopped = true), (ctl.ended ||= x.kind === "ended"), ctl.open(undefined), x),
+        );
       return {
         run,
         exit,
-        done: exit.then((x) => (x.kind === "ended" ? x.outcome : new Promise<TerminalOutcome>(() => undefined))),
+        done: exit.then((x) =>
+          x.kind === "ended" ? x.outcome : new Promise<TerminalOutcome>(() => undefined),
+        ),
         send: (input, operation, options) => send(run, ctl, input, operation, options),
         cancel: (reason, by) => cancel(run, ctl, reason, by),
-        events: (after, options) => deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
+        events: (after, options) =>
+          deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
       };
     },
     resume() {
-      throw new RefusedError(PART, refusal("feature_unavailable", "resume is the durability slice (T78)"));
+      throw new RefusedError(
+        PART,
+        refusal("feature_unavailable", "resume is the durability slice (T78)"),
+      );
     },
   };
 }

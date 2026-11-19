@@ -14,7 +14,10 @@ import { canonicalHost, hostWithin, ruleHost } from "@heniochos/egress";
 import { HOST_VECTORS } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 
-const split = (e: string) => ({ host: e.slice(0, e.lastIndexOf(":")), port: Number(e.slice(e.lastIndexOf(":") + 1)) });
+const split = (e: string) => ({
+  host: e.slice(0, e.lastIndexOf(":")),
+  port: Number(e.slice(e.lastIndexOf(":") + 1)),
+});
 
 describe("host semantics", () => {
   it("agree with authority's contains on the shared host vectors, an IP literal by its own grant", () => {
@@ -35,14 +38,18 @@ describe("the no-network guard", () => {
   it("is imported first by every test file of the package", () => {
     const dir = import.meta.dirname;
     for (const f of readdirSync(dir).filter((x) => x.endsWith(".test.ts"))) {
-      const first = readFileSync(join(dir, f), "utf8").split("\n").find((l) => l.startsWith("import "));
+      const first = readFileSync(join(dir, f), "utf8")
+        .split("\n")
+        .find((l) => l.startsWith("import "));
       expect(first, f).toMatch(/^import (?:\{ [A-Za-z_, ]+ \} from )?"\.\/no-network\.js";$/u);
     }
   });
   it("makes every connection to a non-loopback target, and every name lookup, throw", async () => {
     expect(() => net.connect(443, "198.51.100.7")).toThrow(NETWORK_BLOCKED);
     expect(() => net.connect({ port: 443, host: "localhost" })).toThrow(NETWORK_BLOCKED);
-    expect(() => net.createConnection({ path: "/var/run/elsewhere.sock" })).toThrow(NETWORK_BLOCKED);
+    expect(() => net.createConnection({ path: "/var/run/elsewhere.sock" })).toThrow(
+      NETWORK_BLOCKED,
+    );
     expect(() => tls.connect(443, "api.example.com")).toThrow(NETWORK_BLOCKED);
     expect(() => http.request("http://api.example.com/")).toThrow(NETWORK_BLOCKED);
     expect(() => http.get({ hostname: "10.0.0.1", port: 80 })).toThrow(NETWORK_BLOCKED);
@@ -62,7 +69,10 @@ describe("the no-network guard", () => {
         const socket = typeof a === "string" ? net.connect(a) : net.connect(a!.port, "127.0.0.1");
         const text = await new Promise<string>((resolve, reject) => {
           let got = "";
-          socket.on("data", (d) => (got += d)).on("end", () => resolve(got)).on("error", reject);
+          socket
+            .on("data", (d) => (got += d))
+            .on("end", () => resolve(got))
+            .on("error", reject);
         });
         expect(text).toBe("ok");
         await new Promise((resolve) => server.close(resolve));

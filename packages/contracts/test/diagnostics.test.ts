@@ -24,7 +24,10 @@ describe("output channels (REQ-DX-134)", () => {
     vi.spyOn(process, "emitWarning").mockImplementation(() => {});
     const seen: Diagnostic[] = [];
     await withoutStdio(async () => {
-      const kv = createKv({ capacity: 1 }, { store: memoryStore(), diagnostics: (d) => seen.push(d) });
+      const kv = createKv(
+        { capacity: 1 },
+        { store: memoryStore(), diagnostics: (d) => seen.push(d) },
+      );
       await kv.put("a", "1");
       await kv.put("b", "2");
       await kv.get("a");
@@ -32,26 +35,52 @@ describe("output channels (REQ-DX-134)", () => {
       for await (const _ of kv.entries(["a"]));
       await kv.close();
     });
-    expect(seen).toEqual([{ code: "ref-kv/capacity_reached", part: "ref-kv", level: "warn", message: "the store is at capacity" }]);
+    expect(seen).toEqual([
+      {
+        code: "ref-kv/capacity_reached",
+        part: "ref-kv",
+        level: "warn",
+        message: "the store is at capacity",
+      },
+    ]);
   });
 
   it("a throwing diagnostics callback never changes the reporting operation", () => {
-    expect(() => report(() => { throw new Error("observer fault"); }, { code: "ref-kv/x", part: "ref-kv", level: "info", message: "m" })).not.toThrow();
-    expect(() => report(undefined, { code: "ref-kv/x", part: "ref-kv", level: "info", message: "m" })).not.toThrow();
+    expect(() =>
+      report(
+        () => {
+          throw new Error("observer fault");
+        },
+        { code: "ref-kv/x", part: "ref-kv", level: "info", message: "m" },
+      ),
+    ).not.toThrow();
+    expect(() =>
+      report(undefined, { code: "ref-kv/x", part: "ref-kv", level: "info", message: "m" }),
+    ).not.toThrow();
   });
 
   it("a deprecation code is emitted once per process, as a DeprecationWarning with its code, however often it fires", () => {
     const emit = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
-    const fired = [1, 2, 3].map(() => emitDeprecation("HENIOCHOS_DEP_9001", "old api; use the new one"));
+    const fired = [1, 2, 3].map(() =>
+      emitDeprecation("HENIOCHOS_DEP_9001", "old api; use the new one"),
+    );
     expect(fired).toEqual([true, false, false]);
-    expect(emit.mock.calls).toEqual([["old api; use the new one", { type: "DeprecationWarning", code: "HENIOCHOS_DEP_9001" }]]);
+    expect(emit.mock.calls).toEqual([
+      ["old api; use the new one", { type: "DeprecationWarning", code: "HENIOCHOS_DEP_9001" }],
+    ]);
     expect(emitDeprecation("HENIOCHOS_DEP_9002", "another")).toBe(true);
-    expect(() => emitDeprecation("HENIOCHOS_DEP_12" as never, "bad code")).toThrow(ContractViolation);
+    expect(() => emitDeprecation("HENIOCHOS_DEP_12" as never, "bad code")).toThrow(
+      ContractViolation,
+    );
   });
 
   it("the once-per-process record holds across two loaded copies of the module", () => {
-    for (const c of ["a", "b"]) for (const f of ["diagnostics.js", "errors.js", "identifiers.js", "result.js"]) cpSync(join(PACKAGE_DIR, "dist", f), join(copies, c, f));
-    const [a, b] = ["a", "b"].map((c) => JSON.stringify(new URL(`file://${join(copies, c, "diagnostics.js")}`).href));
+    for (const c of ["a", "b"])
+      for (const f of ["diagnostics.js", "errors.js", "identifiers.js", "result.js"])
+        cpSync(join(PACKAGE_DIR, "dist", f), join(copies, c, f));
+    const [a, b] = ["a", "b"].map((c) =>
+      JSON.stringify(new URL(`file://${join(copies, c, "diagnostics.js")}`).href),
+    );
     const r = runNode(`const A = await import(${a}); const B = await import(${b}); const codes = [];
       process.on("warning", (w) => codes.push(w.code));
       const fired = [A.emitDeprecation("HENIOCHOS_DEP_9003", "m"), B.emitDeprecation("HENIOCHOS_DEP_9003", "m")];

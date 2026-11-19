@@ -37,12 +37,17 @@ const isDecision = (e: EventEnvelope): Effect | undefined => {
   return p?.subject === "effect" && Number.isSafeInteger(p.effect) ? (p as Effect) : undefined;
 };
 const markerEffect = (e: EventEnvelope): number | undefined => {
-  const slot = /^e([1-9][0-9]*)\.a[1-9][0-9]*$/u.exec(String((e.payload as { correlationId?: unknown })?.correlationId ?? ""));
+  const slot = /^e([1-9][0-9]*)\.a[1-9][0-9]*$/u.exec(
+    String((e.payload as { correlationId?: unknown })?.correlationId ?? ""),
+  );
   return slot ? Number(slot[1]) : e.scope?.effect;
 };
 
 /** The census over one run's committed records, in stream order; empty when every dispatch and proxied connection traces to a permit. */
-export function census(events: readonly EventEnvelope[], options: CensusOptions = {}): readonly CensusFinding[] {
+export function census(
+  events: readonly EventEnvelope[],
+  options: CensusOptions = {},
+): readonly CensusFinding[] {
   const latest = new Map<number, Effect>();
   const egress = new Set<number>();
   const out: CensusFinding[] = [];
@@ -50,17 +55,28 @@ export function census(events: readonly EventEnvelope[], options: CensusOptions 
     const d = isDecision(e);
     if (d) {
       latest.set(d.effect, d);
-      if (d.verdict === "permit" && d.origin === "egress" && d.kinds.includes("net.connect")) egress.add(d.effect);
+      if (d.verdict === "permit" && d.origin === "egress" && d.kinds.includes("net.connect"))
+        egress.add(d.effect);
       continue;
     }
     if (e.kind === "effects.effect.dispatched") {
       const effect = markerEffect(e);
       const p = effect === undefined ? undefined : latest.get(effect);
-      if (effect === undefined || p?.verdict !== "permit" || (p.basis === "grant" && p.grantIds.length === 0)) out.push({ code: "dispatch_without_permit", seq: e.seq, effect: effect ?? 0 });
+      if (
+        effect === undefined ||
+        p?.verdict !== "permit" ||
+        (p.basis === "grant" && p.grantIds.length === 0)
+      )
+        out.push({ code: "dispatch_without_permit", seq: e.seq, effect: effect ?? 0 });
       continue;
     }
     const c = options.connection?.(e);
-    if (c && !(c.rule !== undefined && (options.rules ?? []).includes(c.rule)) && !egress.has(c.effect)) out.push({ code: "connection_without_permit", seq: e.seq, effect: c.effect });
+    if (
+      c &&
+      !(c.rule !== undefined && (options.rules ?? []).includes(c.rule)) &&
+      !egress.has(c.effect)
+    )
+      out.push({ code: "connection_without_permit", seq: e.seq, effect: c.effect });
   }
   return out;
 }
@@ -74,8 +90,36 @@ export interface RecomputeFinding {
   readonly effect: number;
   readonly code: "input_mismatch" | "decision_mismatch" | "monitor_changed";
 }
-const essence = (o: Pick<DecisionOutcome, "verdict" | "basis" | "effectClass" | "kinds" | "requirementDigest" | "grantIds" | "consumed" | "ruleIds" | "code" | "integrity"> & { readonly approval?: { readonly class: string; readonly offeredScopes: readonly string[] } }) =>
-  ((c) => (c.ok ? c.value : "")) (canonicalize([o.verdict, o.basis, o.effectClass, o.kinds, o.requirementDigest, o.grantIds, o.consumed, o.ruleIds, o.code ?? null, o.integrity, o.approval ? [o.approval.class, o.approval.offeredScopes] : null]));
+const essence = (
+  o: Pick<
+    DecisionOutcome,
+    | "verdict"
+    | "basis"
+    | "effectClass"
+    | "kinds"
+    | "requirementDigest"
+    | "grantIds"
+    | "consumed"
+    | "ruleIds"
+    | "code"
+    | "integrity"
+  > & { readonly approval?: { readonly class: string; readonly offeredScopes: readonly string[] } },
+) =>
+  ((c) => (c.ok ? c.value : ""))(
+    canonicalize([
+      o.verdict,
+      o.basis,
+      o.effectClass,
+      o.kinds,
+      o.requirementDigest,
+      o.grantIds,
+      o.consumed,
+      o.ruleIds,
+      o.code ?? null,
+      o.integrity,
+      o.approval ? [o.approval.class, o.approval.offeredScopes] : null,
+    ]),
+  );
 
 /** Re-runs `decide` over every recorded decision; an empty answer means each was reproduced. A re-validation reproduces as its permit or its failure. */
 export function recompute(records: readonly RecordedDecision[]): readonly RecomputeFinding[] {
@@ -94,8 +138,20 @@ export function recompute(records: readonly RecordedDecision[]): readonly Recomp
     }
     // A failed re-validation may rest on the authorization presented, which is not a decide input: its inputs are what reproduce.
     if (body.basis === "revalidation-failed") continue;
-    const again = body.basis === "revalidated" && o.verdict === "permit" ? { ...o, basis: "revalidated" as const } : o;
-    if (essence(again) !== essence({ ...body, ...(body.approval ? { approval: { class: body.approval.class, offeredScopes: body.approval.offeredScopes } } : {}) } as never)) out.push({ effect: body.effect, code: "decision_mismatch" });
+    const again =
+      body.basis === "revalidated" && o.verdict === "permit"
+        ? { ...o, basis: "revalidated" as const }
+        : o;
+    if (
+      essence(again) !==
+      essence({
+        ...body,
+        ...(body.approval
+          ? { approval: { class: body.approval.class, offeredScopes: body.approval.offeredScopes } }
+          : {}),
+      } as never)
+    )
+      out.push({ effect: body.effect, code: "decision_mismatch" });
   }
   return out;
 }

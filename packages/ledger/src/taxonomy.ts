@@ -51,4 +51,7 @@ export function taxonomyOf(kind: string): Family | null {
  * retention. Retention durations are deployment policy (R2 §7, L6), so no other class is known to
  * keep a record at least as long as `audit`.
  */
-export const mustAudit = (kind: string): boolean => /^(?:authority\.(?:decision|approval)\.|approval\.|effects\.effect\.(?:settled|resolved)$)/u.test(kind);
+export const mustAudit = (kind: string): boolean =>
+  /^(?:authority\.(?:decision|approval)\.|approval\.|effects\.effect\.(?:settled|resolved)$)/u.test(
+    kind,
+  );

@@ -2,19 +2,29 @@
 // frozen-lock gate runs before any dependency executes (REQ-PLAT-208; ADR-079). Block mappings and
 // sequences, quoted and plain scalars, one-level flow collections and full-line comments. Anything
 // else (anchors, tags, block scalars, tabs) throws: the gate fails closed rather than guess.
-const unsupported = (n) => { throw new SyntaxError(`yaml-unsupported at line ${n}`); };
+const unsupported = (n) => {
+  throw new SyntaxError(`yaml-unsupported at line ${n}`);
+};
 
 /** Top-level comma split of a flow body, outside quotes and brackets. */
 function splitFlow(s, n) {
   const parts = [];
-  let depth = 0, quote = null, start = 0;
+  let depth = 0,
+    quote = null,
+    start = 0;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
-    if (quote) { if (c === quote) quote = null; continue; }
+    if (quote) {
+      if (c === quote) quote = null;
+      continue;
+    }
     if (c === "'" || c === '"') quote = c;
     else if (c === "{" || c === "[") depth++;
     else if (c === "}" || c === "]") depth--;
-    else if (c === "," && depth === 0) { parts.push(s.slice(start, i)); start = i + 1; }
+    else if (c === "," && depth === 0) {
+      parts.push(s.slice(start, i));
+      start = i + 1;
+    }
   }
   if (quote || depth) unsupported(n);
   const last = s.slice(start);
@@ -34,13 +44,26 @@ function keyEnd(s) {
 
 function scalar(raw, n) {
   const s = raw.trim();
-  if (s[0] === "'") return s.length > 1 && s.endsWith("'") ? s.slice(1, -1).replace(/''/g, "'") : unsupported(n);
-  if (s[0] === '"') { try { return JSON.parse(s); } catch { return unsupported(n); } }
+  if (s[0] === "'")
+    return s.length > 1 && s.endsWith("'") ? s.slice(1, -1).replace(/''/g, "'") : unsupported(n);
+  if (s[0] === '"') {
+    try {
+      return JSON.parse(s);
+    } catch {
+      return unsupported(n);
+    }
+  }
   if (s[0] === "{" || s[0] === "[") {
     if (!s.endsWith(s[0] === "{" ? "}" : "]")) unsupported(n);
     const items = splitFlow(s.slice(1, -1), n);
     if (s[0] === "[") return items.map((x) => scalar(x, n));
-    return Object.fromEntries(items.map((x) => { const t = x.trim(), k = keyEnd(t); return k < 0 ? unsupported(n) : [scalar(t.slice(0, k), n), scalar(t.slice(k + 1), n)]; }));
+    return Object.fromEntries(
+      items.map((x) => {
+        const t = x.trim(),
+          k = keyEnd(t);
+        return k < 0 ? unsupported(n) : [scalar(t.slice(0, k), n), scalar(t.slice(k + 1), n)];
+      }),
+    );
   }
   if (/^[&*!|>%@`]/.test(s) || /\s#/.test(s)) unsupported(n);
   if (s === "" || s === "null" || s === "~") return null;
@@ -54,7 +77,8 @@ export function parseYaml(text) {
   text.split("\n").forEach((raw, i) => {
     if (raw.includes("\t")) unsupported(i + 1);
     const body = raw.trimEnd();
-    if (body.trim() && !body.trim().startsWith("#") && body !== "---") lines.push({ indent: body.length - body.trimStart().length, text: body.trim(), n: i + 1 });
+    if (body.trim() && !body.trim().startsWith("#") && body !== "---")
+      lines.push({ indent: body.length - body.trimStart().length, text: body.trim(), n: i + 1 });
   });
   let at = 0;
   function node(indent) {
@@ -77,7 +101,11 @@ export function parseYaml(text) {
       const key = String(scalar(t.slice(0, k), n));
       if (Object.hasOwn(out, key) || key === "__proto__") unsupported(n);
       const rest = t.slice(k + 1).trim();
-      out[key] = rest ? scalar(rest, n) : (at < lines.length && lines[at].indent > own ? node(lines[at].indent) : null);
+      out[key] = rest
+        ? scalar(rest, n)
+        : at < lines.length && lines[at].indent > own
+          ? node(lines[at].indent)
+          : null;
     }
     if (at < lines.length && lines[at].indent > own) unsupported(lines[at].n);
     return out;

@@ -9,17 +9,29 @@ import { EFFECTS_RESUME_CASES } from "./resume-cases.js";
 import { EFFECTS_SETTLEMENT_CASES } from "./settlement-cases.js";
 import { EFFECTS_WAIT_CASES } from "./wait-cases.js";
 
-const CASES = [...EFFECTS_CASES, ...EFFECTS_LEDGER_CASES, ...EFFECTS_GATE_CASES, ...EFFECTS_RECOVERY_CASES, ...EFFECTS_SETTLEMENT_CASES, ...EFFECTS_RESUME_CASES, ...EFFECTS_WAIT_CASES];
+const CASES = [
+  ...EFFECTS_CASES,
+  ...EFFECTS_LEDGER_CASES,
+  ...EFFECTS_GATE_CASES,
+  ...EFFECTS_RECOVERY_CASES,
+  ...EFFECTS_SETTLEMENT_CASES,
+  ...EFFECTS_RESUME_CASES,
+  ...EFFECTS_WAIT_CASES,
+];
 
 describe("the effects kit's T28, T37, T39, T40, T41 and T42 cases", () => {
   it("names each case once", () => {
     expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
   });
   for (const c of CASES) {
-    it(c.id, async () => {
-      const checks = await c.run(undefined as never);
-      expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
-    }, 30_000);
+    it(
+      c.id,
+      async () => {
+        const checks = await c.run(undefined as never);
+        expect(checks.length).toBeGreaterThan(0);
+        for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      },
+      30_000,
+    );
   }
 });

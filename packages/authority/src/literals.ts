@@ -8,16 +8,91 @@
  * wrapper. Such a first token is never prefix-allowable without a rule that names it: matching is
  * on exact tokens, and a permit never unwraps a wrapper or an interpreter's script.
  */
-import { type JsonSchema, RefusedError, type Refusal, type Result, err, ok, refusal, validateConfig } from "@heniochos/contracts";
+import {
+  type JsonSchema,
+  RefusedError,
+  type Refusal,
+  type Result,
+  err,
+  ok,
+  refusal,
+  validateConfig,
+} from "@heniochos/contracts";
 import { type ExecDecomposition, decomposeArgv, decomposeCommand } from "./exec.js";
 import { type ArgvPattern, type ExecCommands, normalizeCommands, prefixMatches } from "./scopes.js";
 
 /** First tokens whose arguments are code. */
-export const EXEC_INTERPRETERS = Object.freeze(["sh", "bash", "zsh", "dash", "ksh", "mksh", "fish", "csh", "tcsh", "pwsh", "powershell", "python", "pypy", "node", "nodejs", "deno", "bun", "perl", "ruby", "php", "lua", "tclsh", "osascript", "awk", "gawk", "mawk", "nawk", "eval", "source", "."]);
+export const EXEC_INTERPRETERS = Object.freeze([
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "fish",
+  "csh",
+  "tcsh",
+  "pwsh",
+  "powershell",
+  "python",
+  "pypy",
+  "node",
+  "nodejs",
+  "deno",
+  "bun",
+  "perl",
+  "ruby",
+  "php",
+  "lua",
+  "tclsh",
+  "osascript",
+  "awk",
+  "gawk",
+  "mawk",
+  "nawk",
+  "eval",
+  "source",
+  ".",
+]);
 /** First tokens that run another command their arguments name. */
-export const EXEC_WRAPPERS = Object.freeze(["env", "sudo", "doas", "su", "xargs", "exec", "nohup", "nice", "ionice", "timeout", "time", "command", "builtin", "stdbuf", "chroot", "setsid", "unshare", "nsenter", "flock", "watch", "strace", "ltrace", "find", "parallel", "ssh", "npx", "pnpx", "bunx", "uvx", "pipx"]);
+export const EXEC_WRAPPERS = Object.freeze([
+  "env",
+  "sudo",
+  "doas",
+  "su",
+  "xargs",
+  "exec",
+  "nohup",
+  "nice",
+  "ionice",
+  "timeout",
+  "time",
+  "command",
+  "builtin",
+  "stdbuf",
+  "chroot",
+  "setsid",
+  "unshare",
+  "nsenter",
+  "flock",
+  "watch",
+  "strace",
+  "ltrace",
+  "find",
+  "parallel",
+  "ssh",
+  "npx",
+  "pnpx",
+  "bunx",
+  "uvx",
+  "pipx",
+]);
 /** Literal extraction stops past these, and a deny then fails closed. */
-export const LITERAL_LIMITS = Object.freeze({ maxLength: 1_048_576, maxWords: 65_536, maxDepth: 4 });
+export const LITERAL_LIMITS = Object.freeze({
+  maxLength: 1_048_576,
+  maxWords: 65_536,
+  maxDepth: 4,
+});
 export const EXEC_VERDICTS = ["permit", "ask", "deny"] as const;
 export type ExecVerdict = (typeof EXEC_VERDICTS)[number];
 export interface ExecRule {
@@ -26,17 +101,42 @@ export interface ExecRule {
 }
 /** A match: the winning verdict, how it matched and the rules that gave it; or the commands no rule matched. */
 export type ExecRuleMatch =
-  | { readonly kind: "matched"; readonly verdict: ExecVerdict; readonly via: "prefix" | "opaque" | "literal" | "limit"; readonly rules: readonly number[] }
+  | {
+      readonly kind: "matched";
+      readonly verdict: ExecVerdict;
+      readonly via: "prefix" | "opaque" | "literal" | "limit";
+      readonly rules: readonly number[];
+    }
   | { readonly kind: "unmatched"; readonly commands: readonly number[] | "opaque" };
 
 /** Whether `token` is an interpreter or a wrapper, by its base name with any version suffix (`/usr/bin/python3.12` is `python`). */
 export function indirectionOf(token: string): "interpreter" | "wrapper" | null {
   const base = token.slice(token.lastIndexOf("/") + 1);
   const name = base === "." ? base : base.replace(/[0-9]+(?:\.[0-9]+)*$/u, "");
-  return EXEC_INTERPRETERS.includes(name) ? "interpreter" : EXEC_WRAPPERS.includes(name) ? "wrapper" : null;
+  return EXEC_INTERPRETERS.includes(name)
+    ? "interpreter"
+    : EXEC_WRAPPERS.includes(name)
+      ? "wrapper"
+      : null;
 }
 
-const RUN_BREAK = new Set(["\n", "\r", ";", "&", "|", "(", ")", "<", ">", "`", "{", "}", "[", "]", ","]);
+const RUN_BREAK = new Set([
+  "\n",
+  "\r",
+  ";",
+  "&",
+  "|",
+  "(",
+  ")",
+  "<",
+  ">",
+  "`",
+  "{",
+  "}",
+  "[",
+  "]",
+  ",",
+]);
 interface Lexed {
   readonly runs: string[][];
   words: number;
@@ -91,7 +191,10 @@ function lex(s: string, depth: number, st: Lexed): void {
 }
 
 /** The runs of literal words in `script` (each quoted string also read as a script), and whether extraction stopped at a limit. Only a deny may rely on them. */
-export function literalWords(script: string): { readonly runs: readonly (readonly string[])[]; readonly truncated: boolean } {
+export function literalWords(script: string): {
+  readonly runs: readonly (readonly string[])[];
+  readonly truncated: boolean;
+} {
   const st: Lexed = { runs: [], words: 0, truncated: false };
   lex(typeof script === "string" ? script : "", 0, st);
   return { runs: st.runs, truncated: st.truncated };
@@ -102,7 +205,11 @@ export function literalWords(script: string): { readonly runs: readonly (readonl
  * behind opacity and indirection (`through`), and whether extraction stopped at a limit, in which case
  * a deny fails closed. The `floor@1` exec rules read the same views (T30).
  */
-export function denyViews(d: ExecDecomposition): { readonly direct: readonly (readonly string[])[]; readonly through: readonly (readonly string[])[]; readonly truncated: boolean } {
+export function denyViews(d: ExecDecomposition): {
+  readonly direct: readonly (readonly string[])[];
+  readonly through: readonly (readonly string[])[];
+  readonly truncated: boolean;
+} {
   const st: Lexed = { runs: [], words: 0, truncated: false };
   const through: (readonly string[])[] = [];
   const behind = (argv: readonly string[]) => {
@@ -110,23 +217,37 @@ export function denyViews(d: ExecDecomposition): { readonly direct: readonly (re
     if ((st.words += argv.length) > LITERAL_LIMITS.maxWords) st.truncated = true;
     for (const a of argv.slice(1)) if (!st.truncated) lex(a, 1, st);
   };
-  if (d.kind === "commands") for (const c of d.commands) if (indirectionOf(c[0] ?? "") !== null) behind(c);
+  if (d.kind === "commands")
+    for (const c of d.commands) if (indirectionOf(c[0] ?? "") !== null) behind(c);
   if (d.kind === "opaque") typeof d.source === "string" ? lex(d.source, 0, st) : behind(d.source);
-  return { direct: d.kind === "commands" ? d.commands : [], through: [...through, ...st.runs], truncated: st.truncated };
+  return {
+    direct: d.kind === "commands" ? d.commands : [],
+    through: [...through, ...st.runs],
+    truncated: st.truncated,
+  };
 }
 /** Whether pattern `p` matches `run` starting at any word. */
 const anywhere = (p: ArgvPattern, run: readonly string[]) => {
-  for (let k = 0; k + p.length <= run.length; k++) if (p.every((alts, i) => alts.includes(run[k + i] as string))) return true;
+  for (let k = 0; k + p.length <= run.length; k++)
+    if (p.every((alts, i) => alts.includes(run[k + i] as string))) return true;
   return false;
 };
-const strictest = (vs: readonly ExecVerdict[]) => EXEC_VERDICTS[Math.max(...vs.map((v) => EXEC_VERDICTS.indexOf(v)))] as ExecVerdict;
+const strictest = (vs: readonly ExecVerdict[]) =>
+  EXEC_VERDICTS[Math.max(...vs.map((v) => EXEC_VERDICTS.indexOf(v)))] as ExecVerdict;
 
 /** Each rule with its commands in normal form, or `exec_rule_invalid` at the first malformed one. */
 function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Refusal> {
   const out: ExecRule[] = [];
   for (const [n, r] of (Array.isArray(rules) ? rules : [null]).entries()) {
     const commands = normalizeCommands(r?.commands);
-    if (!commands.ok || !EXEC_VERDICTS.includes(r?.verdict)) return err(refusal("exec_rule_invalid", "an exec rule is its commands in a closed form and a verdict", [n]));
+    if (!commands.ok || !EXEC_VERDICTS.includes(r?.verdict))
+      return err(
+        refusal(
+          "exec_rule_invalid",
+          "an exec rule is its commands in a closed form and a verdict",
+          [n],
+        ),
+      );
     out.push(Object.freeze({ commands: commands.value, verdict: r.verdict }));
   }
   return ok(out);
@@ -138,33 +259,69 @@ function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Ref
  * through opacity, wins; when extraction stopped at a limit and a deny pattern exists, the match
  * fails closed to deny.
  */
-export function matchExecRules(d: ExecDecomposition, rules: readonly ExecRule[]): Result<ExecRuleMatch, Refusal> {
+export function matchExecRules(
+  d: ExecDecomposition,
+  rules: readonly ExecRule[],
+): Result<ExecRuleMatch, Refusal> {
   const normal = checkRules(rules);
   if (!normal.ok) return normal;
   const checked = normal.value;
   const denies = [...checked.keys()].filter((n) => checked[n]?.verdict === "deny");
   if (denies.length > 0) {
     const v = denyViews(d);
-    const how = (r: ExecRule) => (r.commands === "opaque" ? "opaque" : r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c))) ? "prefix" : r.commands.some((p) => v.through.some((run) => anywhere(p, run))) ? "literal" : null);
+    const how = (r: ExecRule) =>
+      r.commands === "opaque"
+        ? "opaque"
+        : r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c)))
+          ? "prefix"
+          : r.commands.some((p) => v.through.some((run) => anywhere(p, run)))
+            ? "literal"
+            : null;
     const hits: { readonly n: number; readonly via: "opaque" | "prefix" | "literal" }[] = [];
     for (const n of denies) {
       const via = how(checked[n] as ExecRule);
       if (via) hits.push({ n, via });
     }
-    if (hits[0]) return ok({ kind: "matched", verdict: "deny", via: hits[0].via, rules: hits.map((h) => h.n) });
-    if (v.truncated && denies.some((n) => checked[n]?.commands !== "opaque")) return ok({ kind: "matched", verdict: "deny", via: "limit", rules: denies });
+    if (hits[0])
+      return ok({
+        kind: "matched",
+        verdict: "deny",
+        via: hits[0].via,
+        rules: hits.map((h) => h.n),
+      });
+    if (v.truncated && denies.some((n) => checked[n]?.commands !== "opaque"))
+      return ok({ kind: "matched", verdict: "deny", via: "limit", rules: denies });
   }
   if (d.kind === "opaque") {
     const opaque = [...checked.keys()].filter((n) => checked[n]?.commands === "opaque");
     if (opaque.length === 0) return ok({ kind: "unmatched", commands: "opaque" });
     const verdict = strictest(opaque.map((n) => (checked[n] as ExecRule).verdict));
-    return ok({ kind: "matched", verdict, via: "opaque", rules: opaque.filter((n) => checked[n]?.verdict === verdict) });
+    return ok({
+      kind: "matched",
+      verdict,
+      via: "opaque",
+      rules: opaque.filter((n) => checked[n]?.verdict === verdict),
+    });
   }
-  const per = d.commands.map((c) => [...checked.keys()].filter((n) => { const r = checked[n] as ExecRule; return r.commands === "opaque" || r.commands.some((p) => prefixMatches(p, c)); }));
+  const per = d.commands.map((c) =>
+    [...checked.keys()].filter((n) => {
+      const r = checked[n] as ExecRule;
+      return r.commands === "opaque" || r.commands.some((p) => prefixMatches(p, c));
+    }),
+  );
   const unmatched = [...per.keys()].filter((i) => per[i]?.length === 0);
   if (unmatched.length > 0) return ok({ kind: "unmatched", commands: unmatched });
-  const verdict = strictest(per.map((ns) => strictest(ns.map((n) => (checked[n] as ExecRule).verdict))));
-  return ok({ kind: "matched", verdict, via: "prefix", rules: [...new Set(per.flat())].filter((n) => checked[n]?.verdict === verdict).sort((a, b) => a - b) });
+  const verdict = strictest(
+    per.map((ns) => strictest(ns.map((n) => (checked[n] as ExecRule).verdict))),
+  );
+  return ok({
+    kind: "matched",
+    verdict,
+    via: "prefix",
+    rules: [...new Set(per.flat())]
+      .filter((n) => checked[n]?.verdict === verdict)
+      .sort((a, b) => a - b),
+  });
 }
 
 export interface ExecMatcherConfig {
@@ -179,7 +336,17 @@ const MATCHER_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["rules"],
-  properties: { rules: { type: "array", items: { type: "object", additionalProperties: false, required: ["commands", "verdict"], properties: { commands: {}, verdict: { enum: [...EXEC_VERDICTS] } } } } },
+  properties: {
+    rules: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["commands", "verdict"],
+        properties: { commands: {}, verdict: { enum: [...EXEC_VERDICTS] } },
+      },
+    },
+  },
 } as const satisfies JsonSchema;
 
 /**
@@ -187,11 +354,24 @@ const MATCHER_SCHEMA = {
  * `config_invalid` for a missing or malformed rule set, and normalises every rule once.
  */
 export function createExecMatcher(config: ExecMatcherConfig, _deps: object = {}): ExecMatcher {
-  const checked = checkRules(validateConfig<ExecMatcherConfig>("authority", MATCHER_SCHEMA, config).rules);
-  if (!checked.ok) throw new RefusedError("authority", refusal("config_invalid", "the configuration is invalid: an exec rule is its commands in a closed form and a verdict", ["config", "rules", ...(checked.error.path ?? [])]));
+  const checked = checkRules(
+    validateConfig<ExecMatcherConfig>("authority", MATCHER_SCHEMA, config).rules,
+  );
+  if (!checked.ok)
+    throw new RefusedError(
+      "authority",
+      refusal(
+        "config_invalid",
+        "the configuration is invalid: an exec rule is its commands in a closed form and a verdict",
+        ["config", "rules", ...(checked.error.path ?? [])],
+      ),
+    );
   const rules = Object.freeze([...checked.value]);
   const match = (command: string | readonly string[]): ExecRuleMatch => {
-    const m = matchExecRules(typeof command === "string" ? decomposeCommand(command) : decomposeArgv(command), rules);
+    const m = matchExecRules(
+      typeof command === "string" ? decomposeCommand(command) : decomposeArgv(command),
+      rules,
+    );
     return m.ok ? m.value : { kind: "unmatched", commands: "opaque" };
   };
   return Object.freeze({ rules, match });

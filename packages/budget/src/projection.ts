@@ -8,14 +8,39 @@
  * `unknown` or `missing` total, never a number, beside its exact known subtotal and the unresolved
  * coverage count. A projection is a view: it authorizes no spend.
  */
-import { type ChargeRef, type Refusal, type Result, type RunRef, type UInt, type Value, canonicalize, err, ok, sumCounts, unwrap } from "@heniochos/contracts";
-import { type CostRecord, type UsageCharge, type UsageProvenance, type UsageRecord, purposeLines, usageCharge, usageProvenance } from "@heniochos/contracts/model";
+import {
+  type ChargeRef,
+  type Refusal,
+  type Result,
+  type RunRef,
+  type UInt,
+  type Value,
+  canonicalize,
+  err,
+  ok,
+  sumCounts,
+  unwrap,
+} from "@heniochos/contracts";
+import {
+  type CostRecord,
+  type UsageCharge,
+  type UsageProvenance,
+  type UsageRecord,
+  purposeLines,
+  usageCharge,
+  usageProvenance,
+} from "@heniochos/contracts/model";
 import type { FundingState, HeldExposure, InFlightBound } from "@heniochos/contracts/run";
 import { type Balances, balances } from "./meter.js";
 
 const PART = "budget";
 /** The charge quantities a projection totals: one model call and its tokens per original charge (T34's `usageCharge`). */
-export const PROJECTED_DIMENSIONS = ["model_calls", "input_tokens", "output_tokens", "total_tokens"] as const;
+export const PROJECTED_DIMENSIONS = [
+  "model_calls",
+  "input_tokens",
+  "output_tokens",
+  "total_tokens",
+] as const;
 export type ProjectedDimension = (typeof PROJECTED_DIMENSIONS)[number];
 
 /** One original charge in a scope: its identity, the served identity when a served call carried it, its purpose, run, per-field basis and coverage. */
@@ -46,7 +71,12 @@ export interface AccountingProjection {
   readonly revision: number;
   readonly state: FundingState["state"];
   readonly balances: Balances;
-  readonly reservations: { readonly reserved: FundingState["reserved"]; readonly closure: FundingState["closureReserve"]; readonly held: readonly HeldExposure[]; readonly bound: InFlightBound["bound"] };
+  readonly reservations: {
+    readonly reserved: FundingState["reserved"];
+    readonly closure: FundingState["closureReserve"];
+    readonly held: readonly HeldExposure[];
+    readonly bound: InFlightBound["bound"];
+  };
   readonly exclusive: ScopeView;
   readonly inclusive: ScopeView;
 }
@@ -62,7 +92,11 @@ export interface ProjectionInput {
 
 const key = (v: unknown): string => unwrap(canonicalize(v), PART);
 
-function scopeView(runs: readonly RunRef[], lines: readonly { readonly charge: UsageCharge; readonly line: ChargeLine }[], unattributed: number): ScopeView {
+function scopeView(
+  runs: readonly RunRef[],
+  lines: readonly { readonly charge: UsageCharge; readonly line: ChargeLine }[],
+  unattributed: number,
+): ScopeView {
   const inScope = new Set(runs.map(key));
   const seen = new Set<string>();
   const mine = lines.filter(({ line }) => {
@@ -77,11 +111,23 @@ function scopeView(runs: readonly RunRef[], lines: readonly { readonly charge: U
   for (const d of PROJECTED_DIMENSIONS) {
     const values = mine.map(({ charge }) => charge.quantities[d] as unknown as Value<UInt>);
     const [first, ...rest] = values;
-    totals[d] = first ? sumCounts([first, ...rest]) : { state: "known", value: "0", basis: "derived", evidence: [] };
-    known[d] = values.reduce((n, v) => (v.state === "known" ? n + BigInt(v.value) : n), 0n).toString();
+    totals[d] = first
+      ? sumCounts([first, ...rest])
+      : { state: "known", value: "0", basis: "derived", evidence: [] };
+    known[d] = values
+      .reduce((n, v) => (v.state === "known" ? n + BigInt(v.value) : n), 0n)
+      .toString();
     unresolved[d] = values.filter((v) => v.state !== "known").length;
   }
-  return { runs, charges: mine.map(({ line }) => line), totals, known, unresolved, purposes: purposeLines(mine.map(({ charge }) => charge)), unattributed };
+  return {
+    runs,
+    charges: mine.map(({ line }) => line),
+    totals,
+    known,
+    unresolved,
+    purposes: purposeLines(mine.map(({ charge }) => charge)),
+    unattributed,
+  };
 }
 
 /**
@@ -89,7 +135,9 @@ function scopeView(runs: readonly RunRef[], lines: readonly { readonly charge: U
  * closed domain is refused, as T34's `usageCharge` refuses it; an aggregate observation posts to no
  * charge and is counted as unattributed evidence in the scopes of its observing run.
  */
-export function accountingProjection(input: ProjectionInput): Result<AccountingProjection, Refusal> {
+export function accountingProjection(
+  input: ProjectionInput,
+): Result<AccountingProjection, Refusal> {
   const lines: { readonly charge: UsageCharge; readonly line: ChargeLine }[] = [];
   let unattributed = 0;
   for (const { record, cost } of input.usage) {
@@ -100,9 +148,24 @@ export function accountingProjection(input: ProjectionInput): Result<AccountingP
     const charge = usageCharge(record);
     if (!charge.ok) return err(charge.error);
     const provenance = usageProvenance(record);
-    const run = (record.attribution as Extract<UsageRecord["attribution"], { readonly kind: "attempt" }>).attempt.run;
-    const served = cost?.service === "served" ? (cost as Extract<CostRecord, { readonly service: "served" }>).servedFrom.charge : undefined;
-    lines.push({ charge: charge.value, line: { charge: charge.value.originalCharge, ...(served ? { served } : {}), purpose: charge.value.purpose, run, basis: provenance.basis, coverage: record.coverage } });
+    const run = (
+      record.attribution as Extract<UsageRecord["attribution"], { readonly kind: "attempt" }>
+    ).attempt.run;
+    const served =
+      cost?.service === "served"
+        ? (cost as Extract<CostRecord, { readonly service: "served" }>).servedFrom.charge
+        : undefined;
+    lines.push({
+      charge: charge.value,
+      line: {
+        charge: charge.value.originalCharge,
+        ...(served ? { served } : {}),
+        purpose: charge.value.purpose,
+        run,
+        basis: provenance.basis,
+        coverage: record.coverage,
+      },
+    });
   }
   const f = input.funding;
   return ok({
@@ -110,7 +173,12 @@ export function accountingProjection(input: ProjectionInput): Result<AccountingP
     revision: f.revision,
     state: f.state,
     balances: balances(f),
-    reservations: { reserved: f.reserved, closure: f.closureReserve, held: input.exposure.exposures.filter((e) => e.cause !== "dispatched"), bound: input.exposure.bound },
+    reservations: {
+      reserved: f.reserved,
+      closure: f.closureReserve,
+      held: input.exposure.exposures.filter((e) => e.cause !== "dispatched"),
+      bound: input.exposure.bound,
+    },
     exclusive: scopeView([input.run], lines, unattributed),
     inclusive: scopeView([input.run, ...(input.descendants ?? [])], lines, unattributed),
   });

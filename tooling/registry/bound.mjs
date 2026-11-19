@@ -15,14 +15,23 @@ const NUMBER_TEXT = 25;
 const utf8 = (v) => Buffer.byteLength(JSON.stringify(v), "utf8");
 
 /** The longest text a JSON number between `min` and `max` can print as. */
-const numberBytes = (s) => (Number.isFinite(s.minimum) && Number.isFinite(s.maximum) && Number.isInteger(s.minimum) && Number.isInteger(s.maximum) && s.type === "integer" ? Math.max(String(s.minimum).length, String(s.maximum).length) : NUMBER_TEXT);
+const numberBytes = (s) =>
+  Number.isFinite(s.minimum) &&
+  Number.isFinite(s.maximum) &&
+  Number.isInteger(s.minimum) &&
+  Number.isInteger(s.maximum) &&
+  s.type === "integer"
+    ? Math.max(String(s.minimum).length, String(s.maximum).length)
+    : NUMBER_TEXT;
 
 /** The bytes one character of `cls` (a character-class body or a single atom) can encode as inside a JSON string. */
 function charBytes(cls) {
   if (cls === ".") return 6;
   if (cls.startsWith("^")) return 6;
   // An escape class or literal: \d \w are ASCII; \s and anything else may be a control or non-ASCII character.
-  const body = cls.replace(/\\[dw]/g, "a").replace(/\\[-.\\^$*+?()[\]{}|/]/g, (m) => (m === "\\\\" ? "\\" : m[1]));
+  const body = cls
+    .replace(/\\[dw]/g, "a")
+    .replace(/\\[-.\\^$*+?()[\]{}|/]/g, (m) => (m === "\\\\" ? "\\" : m[1]));
   if (/\\/.test(body)) return 6;
   let max = 1;
   for (const ch of body) {
@@ -46,7 +55,7 @@ export function patternBytes(pattern) {
     if (c === "(") {
       i += src.startsWith("(?:", i) ? 3 : 1;
       const alts = [seq()];
-      while (src[i] === "|") (i += 1), alts.push(seq());
+      while (src[i] === "|") ((i += 1), alts.push(seq()));
       if (src[i] !== ")") throw new Error("group");
       i += 1;
       return alts.includes(null) ? null : Math.max(...alts);
@@ -73,8 +82,8 @@ export function patternBytes(pattern) {
   const quantified = () => {
     const one = atom();
     const q = src[i];
-    if (q === "*" || q === "+") return (i += 1), null;
-    if (q === "?") return (i += 1), one;
+    if (q === "*" || q === "+") return ((i += 1), null);
+    if (q === "?") return ((i += 1), one);
     if (q === "{") {
       const m = /^\{(\d+)(,(\d*))?\}/.exec(src.slice(i));
       if (!m) throw new Error("quantifier");
@@ -106,7 +115,8 @@ export function patternBytes(pattern) {
 /** `{ bound }` in bytes for `schema` (resolving local `$ref`s against `root`), or `{ bound: null, at }`. */
 export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
   const no = (where = at) => ({ bound: null, at: where });
-  if (schema === true || schema === undefined || schema === null || typeof schema !== "object") return no();
+  if (schema === true || schema === undefined || schema === null || typeof schema !== "object")
+    return no();
   if (schema === false) return { bound: 0 };
   if (Object.hasOwn(schema, "const")) return { bound: utf8(schema.const) };
   if (Array.isArray(schema.enum)) return { bound: Math.max(...schema.enum.map(utf8)) };
@@ -114,7 +124,10 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
     if (stack.includes(schema.$ref)) return no();
     // A pointer, or (T55) the factored form's (ADR-057) bare name of an embedded resource: the `$defs` member whose `$id` it is.
     const target = schema.$ref.startsWith("#/")
-      ? schema.$ref.slice(2).split("/").reduce((o, k) => o?.[k.replaceAll("~1", "/").replaceAll("~0", "~")], root)
+      ? schema.$ref
+          .slice(2)
+          .split("/")
+          .reduce((o, k) => o?.[k.replaceAll("~1", "/").replaceAll("~0", "~")], root)
       : Object.values(root?.$defs ?? {}).find((d) => d?.$id === schema.$ref);
     return maxEncodedBytes(target, root, schema.$ref, [...stack, schema.$ref]);
   }
@@ -129,7 +142,9 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
     return { bound: max };
   }
   if (Array.isArray(schema.allOf)) {
-    const bounded = schema.allOf.map((b, k) => maxEncodedBytes(b, root, `${at}/allOf/${k}`, stack)).filter((r) => r.bound !== null);
+    const bounded = schema.allOf
+      .map((b, k) => maxEncodedBytes(b, root, `${at}/allOf/${k}`, stack))
+      .filter((r) => r.bound !== null);
     return bounded.length ? { bound: Math.min(...bounded.map((r) => r.bound)) } : no();
   }
   switch (schema.type) {
@@ -143,14 +158,21 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
     case "string": {
       const byLength = Number.isInteger(schema.maxLength) ? 6 * schema.maxLength : null;
       const byPattern = typeof schema.pattern === "string" ? patternBytes(schema.pattern) : null;
-      const inner = byLength === null ? byPattern : byPattern === null ? byLength : Math.min(byLength, byPattern);
+      const inner =
+        byLength === null
+          ? byPattern
+          : byPattern === null
+            ? byLength
+            : Math.min(byLength, byPattern);
       return inner === null ? no() : { bound: inner + 2 };
     }
     case "array": {
       if (!Number.isInteger(schema.maxItems)) return no();
       if (schema.maxItems === 0) return { bound: 2 };
       const item = maxEncodedBytes(schema.items, root, `${at}/items`, stack);
-      return item.bound === null ? item : { bound: 2 + schema.maxItems * item.bound + (schema.maxItems - 1) };
+      return item.bound === null
+        ? item
+        : { bound: 2 + schema.maxItems * item.bound + (schema.maxItems - 1) };
     }
     case "object": {
       const props = Object.entries(schema.properties ?? {});
@@ -162,7 +184,8 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
       }
       const patterns = Object.entries(schema.patternProperties ?? {});
       if (patterns.length) {
-        if (!Number.isInteger(schema.maxProperties) || props.length) return no(`${at}/patternProperties`);
+        if (!Number.isInteger(schema.maxProperties) || props.length)
+          return no(`${at}/patternProperties`);
         let entry = 0;
         for (const [key, value] of patterns) {
           const k = patternBytes(key);

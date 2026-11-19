@@ -8,7 +8,10 @@ import { DIST, fixture, runNode } from "./support/node.js";
 const CRAFTED = {
   $id: "urn:x:');globalThis.pwned=1;('",
   type: "object",
-  properties: { "a'); globalThis.pwned = 1; //": { type: "string", pattern: "^[a-z]+$" }, ["__proto__"]: { const: "constructor" } },
+  properties: {
+    "a'); globalThis.pwned = 1; //": { type: "string", pattern: "^[a-z]+$" },
+    ["__proto__"]: { const: "constructor" },
+  },
   required: ["a'); globalThis.pwned = 1; //"],
   patternProperties: { "^x-": { enum: ["`${globalThis.pwned = 1}`", "\\u0000"] } },
   $defs: { node: { type: "array", prefixItems: [{ $ref: "#/$defs/node" }] } },
@@ -29,7 +32,12 @@ describe("untrusted schemas are validated without generating code (REQ-DX-125)",
       const key = "a'); globalThis.pwned = 1; //";
       const results = [v({ [key]: "ok" }).ok, v({ [key]: "NO" }).ok, v({ [key]: "ok", "x-1": "\`\${globalThis.pwned = 1}\`" }).ok, v({}).ok, v({ [key]: "ok", other: [[[]]] }).ok];
       console.log(JSON.stringify({ normalised: n.ok, results, reached: globalThis.__codegen, pwned: globalThis.pwned ?? null }));`);
-    expect(out).toEqual({ normalised: true, results: [true, false, true, false, true], reached: [], pwned: null });
+    expect(out).toEqual({
+      normalised: true,
+      results: [true, false, true, false, true],
+      reached: [],
+      pwned: null,
+    });
   });
 
   it("the trap is live: TypeBox's compiler under it reaches the Function constructor and is recorded", () => {
