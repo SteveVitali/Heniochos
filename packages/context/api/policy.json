@@ -1,4 +1,12 @@
 {
-  "asyncExports": ["prepareHistory", "readHandle", "resolveHandle", "resumeContext"],
+  "asyncExports": [
+    "assemble",
+    "lastRequest",
+    "prepareHistory",
+    "readHandle",
+    "readRequest",
+    "resolveHandle",
+    "resumeContext"
+  ],
   "runtimes": ["node"]
 }

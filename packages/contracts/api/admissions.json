@@ -242,6 +242,7 @@
     {"name": "ModelCallOptions", "users": ["model", "kernel"], "use": "seam"},
     {"name": "ModelCallParams", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ModelCallRequestedBody", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
+    {"name": "ModelCallRequestedBodyV2", "users": ["model", "context", "trace"], "use": "ledger-payload"},
     {"name": "ModelCallTiming", "users": ["model", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ModelCapabilities", "users": ["model", "kernel", "profiles"], "use": "seam"},
     {"name": "ModelClient", "users": ["model", "kernel", "hosting"], "use": "seam"},

@@ -3,6 +3,80 @@
   "package": "@heniochos/context",
   "entry": ".",
   "exports": {
+    "ASSEMBLY_ARTIFACT": {
+      "kind": "const",
+      "signature": [
+        "const ASSEMBLY_ARTIFACT = \"heniochos/context/assembly@1\";"
+      ],
+      "doc": "d383076428301530"
+    },
+    "Assembled": {
+      "kind": "interface",
+      "signature": [
+        "interface Assembled {",
+        "    readonly parts: RequestParts;",
+        "    readonly chunks: readonly Chunk[];",
+        "    readonly record: AssemblyRecord;",
+        "    readonly artifact: {",
+        "        readonly bytes: Uint8Array;",
+        "        readonly ref: StructuralRef;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblerConfig {",
+        "    readonly assembler: ComponentIdentity;",
+        "    readonly instance: string;",
+        "    readonly layout: DialectLayout;",
+        "    readonly notices?: readonly NoticeProvider[];",
+        "    readonly stepTime?: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblerDeps extends PrepareDeps {",
+        "    readonly counter: ChunkCounter;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblyArtifact": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblyArtifact {",
+        "    readonly v: typeof ASSEMBLY_ARTIFACT;",
+        "    readonly record: AssemblyRecord;",
+        "    readonly segments: readonly AssemblySegment[];",
+        "    readonly allowedTools?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "AssemblyInput": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblyInput {",
+        "    readonly view: TranscriptView;",
+        "    readonly stable: StablePlan;",
+        "    readonly surfaces: readonly RecordedSurface[];",
+        "    readonly context: RunContext;",
+        "    readonly step: StepView;",
+        "    readonly window: AssemblyRecord[\"window\"];",
+        "    readonly need?: {",
+        "        readonly view: string;",
+        "    };",
+        "    readonly prior?: RecordedRequest;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "BINDING_SITES": {
       "kind": "const",
       "signature": [
@@ -40,6 +114,13 @@
       ],
       "doc": "55eed5f10c12f6ef"
     },
+    "CONTEXT_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const CONTEXT_KNOBS: KnobRegistration;"
+      ],
+      "doc": "767fa6902024381c"
+    },
     "CONTEXT_REASONS": {
       "kind": "const",
       "signature": [
@@ -63,7 +144,12 @@
         "    content_corrupt: \"a referenced blob fails its authentication or digest, so assembly is refused\";",
         "    content_unavailable: \"the content read was refused (for example, the keystore is unavailable)\";",
         "    content_ref_invalid: \"a placeholder is captured content, referenced by a keyed content reference\";",
-        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles\";",
+        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, assembly views other than `full`\";",
+        "    edits_pending: \"a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first\";",
+        "    prefix_unstable: \"within an epoch a request's non-volatile chunks extend the last request's; any other change needs a recorded compaction or edit\";",
+        "    surface_unbound: \"no recorded tool surface is the one the stable tier renders\";",
+        "    tool_change_unrecorded: \"a tool-set change this dialect cannot render append-only needs a recorded `refresh_prefix` edit first\";",
+        "    request_unreadable: \"a recorded request's assembly or request-body chunks do not read back as the segments name them\";",
         "}>;"
       ],
       "doc": "92107af51afa64c4"
@@ -77,6 +163,27 @@
         "}>;"
       ],
       "doc": "77021f91959f281c"
+    },
+    "Chunk": {
+      "kind": "interface",
+      "signature": [
+        "interface Chunk {",
+        "    readonly segment: AssemblySegment;",
+        "    readonly bytes: Uint8Array;",
+        "}"
+      ],
+      "doc": "b12d004256e44c86"
+    },
+    "ChunkCounter": {
+      "kind": "interface",
+      "signature": [
+        "interface ChunkCounter {",
+        "    readonly method: TokenCount[\"method\"];",
+        "    readonly errorBound: number;",
+        "    count(bytes: Uint8Array): number;",
+        "}"
+      ],
+      "doc": "6a61c9f964d794b6"
     },
     "ContextFold": {
       "kind": "interface",
@@ -116,6 +223,17 @@
         "}"
       ],
       "doc": "4d9153393d0b0bb7"
+    },
+    "DialectLayout": {
+      "kind": "interface",
+      "signature": [
+        "interface DialectLayout {",
+        "    readonly systemBlocks: \"hierarchical\" | \"flat\" | \"unknown\";",
+        "    readonly lookback?: number;",
+        "    readonly toolAppend: boolean;",
+        "}"
+      ],
+      "doc": "19a1bb2c65fb9dbf"
     },
     "EMPTY_TABLE": {
       "kind": "const",
@@ -190,6 +308,19 @@
       ],
       "doc": "f28310d6efd0e17d"
     },
+    "HostSnapshot": {
+      "kind": "interface",
+      "signature": [
+        "interface HostSnapshot {",
+        "    readonly workspaceRoot: string;",
+        "    readonly sandbox: string;",
+        "    readonly network: string;",
+        "    readonly platform: string;",
+        "    readonly secretNames: readonly string[];",
+        "}"
+      ],
+      "doc": "8922663e1856a3fc"
+    },
     "LiveResolution": {
       "kind": "interface",
       "signature": [
@@ -199,6 +330,19 @@
         "}"
       ],
       "doc": "3d956dcc53d5318c"
+    },
+    "NoticeProvider": {
+      "kind": "interface",
+      "signature": [
+        "interface NoticeProvider {",
+        "    readonly id: string;",
+        "    render(view: TranscriptView, step: StepView): {",
+        "        readonly key: string;",
+        "        readonly text: string;",
+        "    } | null;",
+        "}"
+      ],
+      "doc": "988193bbdd529cad"
     },
     "Placeholder": {
       "kind": "type",
@@ -213,6 +357,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "PrefixFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface PrefixFinding {",
+        "    readonly request: EventRef;",
+        "    readonly code: \"prefix_changed_without_record\" | \"epoch_unrecorded\" | \"content_after_boundary\" | \"tool_result_recapped\";",
+        "}"
+      ],
+      "doc": "ab29ae9d6b394392"
+    },
     "PrepareDeps": {
       "kind": "interface",
       "signature": [
@@ -226,16 +380,66 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "REQUESTED_WITH_ASSEMBLY": {
+      "kind": "const",
+      "signature": [
+        "const REQUESTED_WITH_ASSEMBLY = \"heniochos/model/call-requested@2\";"
+      ],
+      "doc": "423e670d9a2665c5"
+    },
+    "RecordedRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedRequest {",
+        "    readonly from: EventRef;",
+        "    readonly record: AssemblyRecord;",
+        "    readonly chunks: readonly Chunk[];",
+        "    readonly allowedTools?: readonly string[];",
+        "}"
+      ],
+      "doc": "45419db1107978ca"
+    },
+    "RecordedSurface": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedSurface {",
+        "    readonly event: EventRef;",
+        "    readonly schema: ImmutableRef[\"schema\"];",
+        "    readonly surface: Digest;",
+        "    readonly declarations: readonly ToolDeclaration[];",
+        "}"
+      ],
+      "doc": "9b1e688641acdc28"
+    },
     "RenderedItem": {
       "kind": "interface",
       "signature": [
         "interface RenderedItem {",
         "    readonly item: TranscriptItem;",
         "    readonly text: string;",
+        "    readonly bytes: Uint8Array;",
+        "    readonly ref: ArtifactRef;",
         "    readonly placeholder?: Placeholder[\"reason\"];",
         "}"
       ],
       "doc": "2021079127cf25aa"
+    },
+    "RequestParts": {
+      "kind": "type",
+      "signature": [
+        "type RequestParts = Pick<ModelRequest, \"system\" | \"messages\"> & {",
+        "    readonly tools: readonly ToolDeclaration[];",
+        "    readonly allowedTools?: readonly string[];",
+        "};"
+      ],
+      "doc": "94431041008976af"
+    },
+    "RequestReader": {
+      "kind": "type",
+      "signature": [
+        "type RequestReader = Pick<PrepareDeps, \"content\">;"
+      ],
+      "doc": "a2505e1d6b6d9c74"
     },
     "ResolveDeps": {
       "kind": "interface",
@@ -246,6 +450,39 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RunContext": {
+      "kind": "interface",
+      "signature": [
+        "interface RunContext {",
+        "    readonly at: EventRef;",
+        "    readonly instructions?: InstructionSet;",
+        "    readonly skills?: readonly SkillIndexItem[];",
+        "    readonly host?: HostSnapshot;",
+        "}"
+      ],
+      "doc": "2674dae9e31389b4"
+    },
+    "StablePlan": {
+      "kind": "interface",
+      "signature": [
+        "interface StablePlan {",
+        "    readonly plan: ImmutableRef;",
+        "    readonly system: string;",
+        "    readonly framework: readonly string[];",
+        "}"
+      ],
+      "doc": "5cfe437d318cf96c"
+    },
+    "StepView": {
+      "kind": "interface",
+      "signature": [
+        "interface StepView {",
+        "    readonly event: EventRef;",
+        "    readonly at: Instant;",
+        "}"
+      ],
+      "doc": "2a6b526a9c366b22"
     },
     "TRANSCRIPT": {
       "kind": "const",
@@ -321,6 +558,14 @@
       ],
       "doc": "5d2b7453b4c488b6"
     },
+    "assemble": {
+      "kind": "function",
+      "signature": [
+        "function assemble(config: AssemblerConfig, deps: AssemblerDeps, input: AssemblyInput, options?: CallOptions): Promise<Result<Assembled, Refusal>>;"
+      ],
+      "doc": "88b6469dd246f545",
+      "async": true
+    },
     "bindHandles": {
       "kind": "function",
       "signature": [
@@ -341,6 +586,13 @@
         "function checkBindings(table: HandleTable | undefined, bindings: readonly HandleBinding[]): Result<true, Refusal>;"
       ],
       "doc": "63ba11856d1b478c"
+    },
+    "checkPrefixStability": {
+      "kind": "function",
+      "signature": [
+        "function checkPrefixStability(requests: readonly RecordedRequest[], lineage: readonly EventEnvelope[]): readonly PrefixFinding[];"
+      ],
+      "doc": "cfe74d396fc8b5d4"
     },
     "checkPrinted": {
       "kind": "function",
@@ -372,6 +624,14 @@
         "function handleKinds(extensions?: HandleKinds): Result<HandleKinds, Refusal>;"
       ],
       "doc": "f7fac1ef0d9a208b"
+    },
+    "lastRequest": {
+      "kind": "function",
+      "signature": [
+        "function lastRequest(reader: Pick<LedgerReader, \"events\"> & RequestReader, run: RunRef, options?: CallOptions): Promise<Result<RecordedRequest | undefined, Refusal>>;"
+      ],
+      "doc": "27b028ba1ed9bab9",
+      "async": true
     },
     "liveContent": {
       "kind": "const",
@@ -446,6 +706,21 @@
       "doc": "9744615345421159",
       "async": true
     },
+    "readRequest": {
+      "kind": "function",
+      "signature": [
+        "function readRequest(reader: Reader, event: EventEnvelope, options?: CallOptions): Promise<Result<RecordedRequest, Refusal>>;"
+      ],
+      "doc": "a9259767bc693762",
+      "async": true
+    },
+    "requestParts": {
+      "kind": "function",
+      "signature": [
+        "function requestParts(chunks: readonly Chunk[], allowedTools?: readonly string[]): Result<RequestParts, Refusal>;"
+      ],
+      "doc": "a13f58f7042cc96b"
+    },
     "resolveHandle": {
       "kind": "function",
       "signature": [
@@ -461,7 +736,18 @@
       ],
       "doc": "6fa52b30d660bc46",
       "async": true
+    },
+    "toolSetChange": {
+      "kind": "function",
+      "signature": [
+        "function toolSetChange(view: TranscriptView, surface: RecordedSurface, layout: DialectLayout): Result<readonly EventDraft[], Refusal>;"
+      ],
+      "doc": "ce46ced44b127096"
     }
   },
-  "internal": {}
+  "internal": {
+    "Reader": [
+      "type Reader = RequestReader;"
+    ]
+  }
 }

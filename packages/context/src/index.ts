@@ -4,8 +4,11 @@
  * lineage-monotonic ordinals and the handle table; the C0 edits `replace` and `refresh_prefix`; typed
  * placeholders for credential-pattern segments and for erased, redacted or expired content; and the
  * P-transcript projection on the `contracts/run` contract, re-folded with the rest on resume. It imports
- * `contracts` only. The assembler (T66), the assembly budgets and notices (T67), tool-output offloading
- * (T68), compaction (T75) and the summariser, state block and kit (T76) build on it.
+ * `contracts` only. The assembler (T66; SD-133; ADR-232) renders the stable, context, history and
+ * volatile tiers as provenance-tagged chunks with the `AssemblyRecord`, keeps each epoch's prefix stable,
+ * reuses recorded chunks by reference on resume and rebuilds a request from the ledger alone. The
+ * assembly budgets and notices (T67), tool-output offloading (T68), compaction (T75) and the summariser,
+ * state block and kit (T76) build on it.
  */
 export {
   CONTEXT_KINDS,
@@ -62,3 +65,34 @@ export {
   placeholderText,
   prepareHistory,
 } from "./edits.js";
+export {
+  ASSEMBLY_ARTIFACT,
+  type Assembled,
+  type AssemblerConfig,
+  type AssemblerDeps,
+  type AssemblyArtifact,
+  type AssemblyInput,
+  CONTEXT_KNOBS,
+  type Chunk,
+  type ChunkCounter,
+  type DialectLayout,
+  type NoticeProvider,
+  type RecordedRequest,
+  type RecordedSurface,
+  type RequestParts,
+  type RunContext,
+  type HostSnapshot,
+  type StablePlan,
+  type StepView,
+  assemble,
+  requestParts,
+} from "./assemble.js";
+export {
+  type PrefixFinding,
+  REQUESTED_WITH_ASSEMBLY,
+  type RequestReader,
+  checkPrefixStability,
+  lastRequest,
+  readRequest,
+  toolSetChange,
+} from "./requests.js";
