@@ -110,16 +110,10 @@ export function checkCensus(evidence: CensusEvidence): CensusReport {
   const rows: CensusRow[] = evidence.instances.map((i) => {
     const firstEvent = evidence.events.find((e) => e.producer.instance === i.id)?.seq;
     const oracle = i.oracle === undefined ? "missing" : i.oracle ? "passed" : "failed";
-    const verdict =
-      i.calls === 0
-        ? "unexercised"
-        : firstEvent === undefined && i.silent === undefined
-          ? "no-event"
-          : oracle === "missing"
-            ? "oracle-missing"
-            : oracle === "failed"
-              ? "oracle-failed"
-              : "passed";
+    const isUnobserved = firstEvent === undefined && i.silent === undefined;
+    const checked =
+      oracle === "missing" ? "oracle-missing" : oracle === "failed" ? "oracle-failed" : "passed";
+    const verdict = i.calls === 0 ? "unexercised" : isUnobserved ? "no-event" : checked;
     return {
       instance: i.id,
       kind: i.kind,

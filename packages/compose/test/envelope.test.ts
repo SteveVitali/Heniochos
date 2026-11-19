@@ -182,7 +182,9 @@ describe("admission's effective envelope", () => {
   });
 
   it("compose names no budget import: the resolver is injected (T8's graph gate checks the package edges)", () => {
-    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    const pkg = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    ) as Record<string, Record<string, string> | undefined>;
     for (const field of [
       "dependencies",
       "peerDependencies",
