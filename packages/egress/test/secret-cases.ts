@@ -447,7 +447,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       routes: [svc(), httpRoute("other", "https://other.example.com")],
     });
     const pl2 = await w.place("pl-2", 2);
-    const other = await w.handle.routeBase("pl-1", "other");
+    const other = w.handle.routeBase("pl-1", "other");
     const ph2 = Object.values(pl2.routes.svc!.placeholderHeaders)[0]!;
     const good = await w.call("/v1/messages", {
       "x-api-key": w.ph,

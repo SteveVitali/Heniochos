@@ -145,6 +145,7 @@ export function compileBindings(
     );
   }
   const routes = checked.value.routes.map((r) => ({ ...r }));
+  type Route = (typeof routes)[number];
   const bindings: CredentialBinding[] = [];
   for (const [i, g] of grants.entries()) {
     const no = (code: Parameters<typeof refuse>[0], reason: string, ...path: string[]) =>
@@ -180,24 +181,25 @@ export function compileBindings(
         "exposure",
       );
     }
-    if (!Array.isArray(g.destination) || g.destination.length === 0) {
+    const destinations: readonly string[] = Array.isArray(g.destination) ? g.destination : [];
+    const dest = destinations[0];
+    if (dest === undefined) {
       return no(
         "secret_unbound",
         "a secret without a destination binding is refused",
         "destination",
       );
     }
-    if (g.destination.length > 1) {
+    if (destinations.length > 1) {
       return no(
         "binding_spans_destinations",
         "one binding never spans two destinations, so a grant names one",
         "destination",
       );
     }
-    const dest = g.destination[0]!;
     const on = routes.filter(
-      (r) =>
-        r.credential &&
+      (r): r is Route & { credential: NonNullable<Route["credential"]> } =>
+        Boolean(r.credential) &&
         ((o) => o !== null && `${o.host}:${o.port}` === dest)(originOf(r.upstream.origin)),
     );
     const [host, port] = [
@@ -209,8 +211,10 @@ export function compileBindings(
         d.verdict !== "deny" &&
         hostWithin(d.match, { host, port }, checked.value.addresses.literals),
     );
-    if (on.length === 0 || (reach[dest] && !reach[dest]!.includes("route"))) {
-      return tunnelled || reach[dest]
+    const [first] = on;
+    const reached = reach[dest];
+    if (first === undefined || (reached && !reached.includes("route"))) {
+      return tunnelled || reached
         ? no(
             "unenforceable_bound",
             "the placement reaches this destination only by tunnel, where the broker cannot inject",
@@ -223,12 +227,12 @@ export function compileBindings(
           );
     }
     const id = `bnd-${unwrap(digest({ grant: g.id, destination: dest }), "egress").slice(7, 39)}`;
-    const slot = on[0]!.credential!.slot;
+    const slot = first.credential.slot;
     if (
       on.some(
         (r) =>
-          r.credential!.slot !== slot ||
-          (r.credential!.binding !== undefined && r.credential!.binding !== id),
+          r.credential.slot !== slot ||
+          (r.credential.binding !== undefined && r.credential.binding !== id),
       )
     ) {
       return no("config_invalid", "a route carries one binding in one slot", "destination");
@@ -243,7 +247,7 @@ export function compileBindings(
       id,
       grant: g.id,
       secret: { name: g.secret.name, class: g.secret.class },
-      destination: { origin: on[0]!.upstream.origin, port, pathPrefix: pathPrefix(on), methods },
+      destination: { origin: first.upstream.origin, port, pathPrefix: pathPrefix(on), methods },
       slot: { header: slot, scheme: slot === "authorization" ? "bearer" : "raw" },
       exposure: "header",
     } as unknown as CredentialBinding);
@@ -346,7 +350,9 @@ export function credentialPlan(
     headers: {
       ...headers,
       "accept-encoding": "identity",
-      [slot!]: injected.binding.slot.scheme === "bearer" ? `Bearer ${value}` : value,
+      // `injected` is the live binding, whose slot is this route's (`live`).
+      [injected.binding.slot.header]:
+        injected.binding.slot.scheme === "bearer" ? `Bearer ${value}` : value,
     },
     injected,
   };
@@ -366,7 +372,9 @@ export function createScrubber(value: Uint8Array): Scrubber {
     const out: Buffer[] = [];
     let i = 0;
     for (let j = b.indexOf(needle, i); j >= 0 && needle.length > 0; j = b.indexOf(needle, i)) {
-      (out.push(b.subarray(i, j), mark), (i = j + needle.length), count++);
+      out.push(b.subarray(i, j), mark);
+      i = j + needle.length;
+      count++;
     }
     const keep = last ? 0 : Math.max(0, Math.min(needle.length - 1, b.length - i));
     out.push(b.subarray(i, b.length - keep));
@@ -505,15 +513,18 @@ export function credentialCensus(input: {
   const bound = new Map<string, string>(
     input.bound.flatMap((b) => b.bindings.map((x) => [x.id, x.grant] as [string, string])),
   );
-  return input.decided.flatMap((d) =>
-    d.binding === undefined
+  return input.decided.flatMap((d) => {
+    if (d.binding === undefined) {
+      return [];
+    }
+    const grant = bound.get(d.binding);
+    if (grant === undefined) {
+      return [`seq ${d.seq}: binding ${d.binding} is in no secrets.bindings.bound record`];
+    }
+    return uses.has(grant)
       ? []
-      : !bound.has(d.binding)
-        ? [`seq ${d.seq}: binding ${d.binding} is in no secrets.bindings.bound record`]
-        : uses.has(bound.get(d.binding)!)
-          ? []
-          : [
-              `seq ${d.seq}: binding ${d.binding} traces to grant ${bound.get(d.binding)}, which is no secret.use grant`,
-            ],
-  );
+      : [
+          `seq ${d.seq}: binding ${d.binding} traces to grant ${grant}, which is no secret.use grant`,
+        ];
+  });
 }
