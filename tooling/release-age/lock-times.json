@@ -1,7 +1,7 @@
 {
   "record": "release-age.lock-times",
   "schemaVersion": 1,
-  "resolvedAt": "2026-11-16T11:25:06.558Z",
+  "resolvedAt": "2026-11-19T02:47:23.789Z",
   "lockfileSha256": "cc270e9336bf881c48e53497832609038fb509a2836c639789a51e1bc8951aa9",
   "source": "npm registry time field (npm view <name> time), unauthenticated",
   "published": {
