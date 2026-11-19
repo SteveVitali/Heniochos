@@ -177,7 +177,8 @@ export function createMemoryStore(
       let point = 0;
       try {
         for (const b of request.blobs) {
-          (deps.fault?.(point++), stagedBlobs.push([b.digest, b.bytes]));
+          deps.fault?.(point++);
+          stagedBlobs.push([b.digest, b.bytes]);
         }
         for (const [index, w] of request.writes.entries()) {
           const key = keys[index] as string;
@@ -194,7 +195,8 @@ export function createMemoryStore(
             ...(lease ? { lease } : {}),
           };
           for (const r of w.records) {
-            (deps.fault?.(point++), copy.records.push(r));
+            deps.fault?.(point++);
+            copy.records.push(r);
           }
           for (const i of w.intents) {
             copy.intents.set(i.key, (w.records[i.index] as EventEnvelope).seq);

@@ -39,6 +39,13 @@ const SCOPE = {
   store: "store-1",
   storeEpoch: 0,
 } as StoreScope;
+/** A created run's writer: a refusal fails the test with an error that carries it. */
+const writerOf = <T>(r: { ok: true; value: T } | { ok: false; error: unknown }): T => {
+  if (!r.ok) {
+    throw new Error("the run was not created", { cause: r.error });
+  }
+  return r.value;
+};
 const KINDS = [
   { kind: "_acme.note.recorded", contentSlots: [] },
   { kind: "_acme.content.attached", contentSlots: ["content"] },
@@ -157,13 +164,10 @@ describe("open settings, recorded on every run (AC1; REQ-PLAT-102, REQ-RUN-205)"
   it("records sqlite_version() and the opened settings in every run's metadata", async () => {
     const s = open();
     const l = ledgerOver(s);
-    const runs = [];
+    const writers = [];
     for (let i = 0; i < 3; i += 1) {
-      runs.push(
-        ((r) => (r.ok ? r.value : Promise.reject(r.error)))(await l.createRun(HEADER, PRODUCERS)),
-      );
+      writers.push(writerOf(await l.createRun(HEADER, PRODUCERS)));
     }
-    const writers = await Promise.all(runs);
     const { sqliteVersion } = s.settings();
     for (const w of writers) {
       expect(s.runMetadata(w.run)).toEqual({
@@ -410,10 +414,7 @@ describe("normalized rows and one logical schema (AC3; REQ-RUN-209, REQ-RUN-245)
   it("reads back the same logical envelopes as the memory store for the same appends", async () => {
     const script = async (store: StoreAdapter) => {
       const l = ledgerOver(store, true);
-      const w = ((r) => (r.ok ? r.value : Promise.reject(r.error)))(
-        await l.createRun(HEADER, PRODUCERS),
-      );
-      const writer = await w;
+      const writer = writerOf(await l.createRun(HEADER, PRODUCERS));
       await writer.append([
         note(1, { scope: { turn: 1, step: 1 } } as never),
         note(2, {
@@ -601,16 +602,11 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
       "hash",
     ]) {
       const before = value(col, 3);
+      const swap = (c: string) => (before === other(c) ? 1 : other(c));
       set(
         col,
         3,
-        col === "seq"
-          ? 99
-          : col === "producer" || col === "context"
-            ? before === other(col)
-              ? 1
-              : other(col)
-            : flip(before),
+        col === "seq" ? 99 : col === "producer" || col === "context" ? swap(col) : flip(before),
       );
       const report = await l.verify(s1);
       results[col] = report.kind === "broken" && report.firstBad === 3 ? "first-bad" : report;
@@ -676,7 +672,7 @@ describe("the maintenance fence and the writer fence never share a record (T25 A
         ),
         "utf8",
       ),
-    );
+    ) as { properties?: object; anyOf?: unknown[] };
   const members = (x: { properties?: object; anyOf?: unknown[] }): string[] => [
     ...Object.keys(x.properties ?? {}),
     ...(x.anyOf ?? []).flatMap((m) => members(m as never)),

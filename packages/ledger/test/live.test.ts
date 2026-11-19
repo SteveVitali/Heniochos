@@ -64,8 +64,9 @@ const seqs = (items: readonly LiveItem[]) =>
 describe.each(STORES)("P-live in process on the $name store (AC3)", ({ open: openStore }) => {
   it("delivers nothing while a commit is held open, and the event once the commit returns", async () => {
     const inner = openStore();
-    let release = () => {};
-    let held: Promise<void> | undefined;
+    let release = (): void => undefined;
+    // The store reads it before the first hold is set, so it starts `undefined`.
+    let held: Promise<void> | undefined = undefined;
     const store: StoreAdapter = {
       ...inner,
       commit: async (request) => (await held, inner.commit(request)),

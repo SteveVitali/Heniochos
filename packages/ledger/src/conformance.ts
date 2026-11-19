@@ -288,7 +288,7 @@ const text1 = (b: Uint8Array) => Array.from(b, (x) => String.fromCharCode(x)).jo
 const has = (hay: Uint8Array | undefined, needle: Uint8Array) =>
   hay !== undefined && text1(hay).includes(text1(needle));
 const same = (a: Uint8Array | undefined, b: Uint8Array) =>
-  a !== undefined && a.byteLength === b.byteLength && a.every((x, i) => x === b[i]);
+  a?.byteLength === b.byteLength && a.every((x, i) => x === b[i]);
 /** A rig with the test-only keystore whose commits' blob digests are recorded in `sent`, one list per commit request. */
 async function contentRig(open: OpenStore) {
   const keystore = testKeystore();
@@ -443,7 +443,8 @@ export const STORE_CASES: readonly StoreCase[] = [
         delegate(s, {
           async commit(request) {
             if (race) {
-              ((race = false), await s.raiseFence(request.writes[0]?.stream as StreamRef, 1));
+              race = false;
+              await s.raiseFence(request.writes[0]?.stream as StreamRef, 1);
             }
             return s.commit(request);
           },
@@ -1687,7 +1688,7 @@ export const STORE_CASES: readonly StoreCase[] = [
         mediaType: "text/plain",
       });
       const deduped = await w.tryAppend([attach(again.ok ? again.value.ref : undefined)]);
-      const y = await w.content.capture({
+      await w.content.capture({
         bytes: utf8("conformance fixture blob y, never appended"),
         mediaType: "text/plain",
       });

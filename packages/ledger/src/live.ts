@@ -115,7 +115,8 @@ export function createLive(source: LiveSource): Live {
         cursor: Math.max(0, Math.floor(options.from ?? 0)),
         queue: Promise.resolve(),
       };
-      const set = views.get(run.run) ?? views.set(run.run, new Set()).get(run.run)!;
+      const set = views.get(run.run) ?? new Set<View>();
+      views.set(run.run, set);
       set.add(v);
       enqueue(v, () => drain(v));
       return () => void set.delete(v);

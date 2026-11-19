@@ -220,16 +220,16 @@ export function checkMetadataBody(
                 at,
               ),
             );
+          } else if ((isContentRef(value) || isMediaRef(value)) && !slots.includes(key)) {
+            out.push(
+              refusal(
+                "slot_undeclared",
+                "content is referenced only from the kind's declared content slots",
+                at,
+              ),
+            );
           } else if (isContentRef(value) || isMediaRef(value)) {
-            if (!slots.includes(key)) {
-              out.push(
-                refusal(
-                  "slot_undeclared",
-                  "content is referenced only from the kind's declared content slots",
-                  at,
-                ),
-              );
-            }
+            // A reference in a declared slot is what the kind allows; it is not visited.
           } else if (slots.includes(key)) {
             out.push(
               refusal(

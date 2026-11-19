@@ -374,7 +374,8 @@ export function openSqliteStore(
           "scope",
         ]);
       }
-      createdAt = String(rows[0]?.created_at);
+      // The stores table declares `created_at` TEXT.
+      createdAt = String(rows[0]?.created_at as string | undefined);
       db.exec("COMMIT");
     } catch (e) {
       db.exec("ROLLBACK");
@@ -611,11 +612,11 @@ export function openSqliteStore(
         at: e.at,
         producer,
         scope,
-        ...(correlate != null ? { correlate: JSON.parse(correlate) } : {}),
-        causes: JSON.parse(e.causes as string),
-        evidence: JSON.parse(e.evidence as string),
-        attrs: JSON.parse(e.attrs as string),
-        payload: JSON.parse(e.body as string),
+        ...(correlate != null ? { correlate: JSON.parse(correlate) as unknown } : {}),
+        causes: JSON.parse(e.causes as string) as unknown,
+        evidence: JSON.parse(e.evidence as string) as unknown,
+        attrs: JSON.parse(e.attrs as string) as unknown,
+        payload: JSON.parse(e.body as string) as unknown,
         previous,
         hash: e.hash,
       };
@@ -664,8 +665,7 @@ export function openSqliteStore(
           const g = gate();
           const known = steps[step.version - 1];
           if (
-            !known ||
-            known.change !== step.change ||
+            known?.change !== step.change ||
             known.minWriter !== step.minWriter ||
             known.minReader !== step.minReader ||
             step.version !== Number(pragma("user_version")) + 1
@@ -708,7 +708,8 @@ export function openSqliteStore(
         }
         let point = 0;
         for (const b of request.blobs) {
-          (deps.fault?.(point++), S.addBlob.run(...Q, b.digest, b.bytes));
+          deps.fault?.(point++);
+          S.addBlob.run(...Q, b.digest, b.bytes);
         }
         const heads: Head[] = [];
         for (const [index, w] of request.writes.entries()) {
@@ -739,9 +740,7 @@ export function openSqliteStore(
           for (const r of w.records) {
             deps.fault?.(point++);
             const own =
-              run !== undefined &&
-              run.conversation === r.scope.conversation &&
-              run.correlate === json(r.correlate);
+              run?.conversation === r.scope.conversation && run.correlate === json(r.correlate);
             const context = own
               ? null
               : intern(S.context, S.addContext, [r.scope.conversation, json(r.correlate)]);
@@ -912,7 +911,9 @@ export function openSqliteStore(
         conversation: r.conversation as string,
         ...(r.principal != null ? { principal: r.principal as string } : {}),
         ...(r.participant_class != null ? { participantClass: r.participant_class as string } : {}),
-        ...(r.correlate != null ? { correlate: JSON.parse(r.correlate as string) } : {}),
+        ...(r.correlate != null
+          ? { correlate: JSON.parse(r.correlate as string) as EventEnvelope["correlate"] }
+          : {}),
         settings: {
           sqliteVersion: r.sqlite_version as string,
           journalMode: r.journal_mode as string,
@@ -997,7 +998,7 @@ export function openSqliteProjectionStore(config: {
                 "SELECT run, key, seq, row FROM projection_rows WHERE projection = ? AND run = ? ORDER BY key",
               )
               .all(p, run)
-      ) as Row[];
+      ) as { run: string; key: string; seq: number; row: string }[];
       return all.map((r): StoredRow => ({
         run: String(r.run),
         key: String(r.key),
