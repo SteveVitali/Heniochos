@@ -30,7 +30,7 @@ export function resolvePath(root: string, path: string): string {
   if (!root.startsWith("/")) {
     fail("a workspace root is an absolute path", ["root"]);
   }
-  if (/[\u0000*]/u.test(path) || path.length > 4096) {
+  if (path.includes("\u0000") || path.includes("*") || path.length > 4096) {
     fail("a path with `*` or NUL, or longer than 4096, is no capability@2 path", ["paths"]);
   }
   const out: string[] = [];

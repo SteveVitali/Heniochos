@@ -47,14 +47,14 @@ describe("one reading with effects and authority, by testkit's shared vectors", 
   it("states each shared requirement exactly as authority's normal form reads it", () => {
     expect(CAPABILITY_VECTORS.length).toBeGreaterThan(10);
     for (const { derive: d, requirement } of CAPABILITY_VECTORS) {
-      const built =
-        d.kind === "fs.read"
-          ? fsRead(d.root, d.paths)
-          : d.kind === "fs.write"
-            ? fsWrite(d.root, d.paths, d.mode)
-            : d.kind === "net.fetch"
-              ? netFetch(d.hosts, d.methods)
-              : mcpCall(d.server, d.tool);
+      let built: ReturnType<typeof fsRead>;
+      if (d.kind === "fs.read") {
+        built = fsRead(d.root, d.paths);
+      } else if (d.kind === "fs.write") {
+        built = fsWrite(d.root, d.paths, d.mode);
+      } else {
+        built = d.kind === "net.fetch" ? netFetch(d.hosts, d.methods) : mcpCall(d.server, d.tool);
+      }
       expect(built, JSON.stringify(d)).toEqual(requirement);
     }
   });

@@ -400,8 +400,11 @@ export function createToolRegistry(sources: readonly ToolSource[]): Result<ToolR
   }
   const lint = Object.fromEntries(
     tools
-      .map((t) => [t.definition.id, Object.freeze(lintToolSchema(t.definition.model.input.schema))])
-      .filter(([, w]) => (w as Issue[]).length > 0),
+      .map((t): [string, readonly Issue[]] => [
+        t.definition.id,
+        Object.freeze(lintToolSchema(t.definition.model.input.schema)),
+      ])
+      .filter(([, w]) => w.length > 0),
   );
   return ok(
     Object.freeze({

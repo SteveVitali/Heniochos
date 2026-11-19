@@ -93,7 +93,7 @@ const compile = (over: Partial<SurfaceRequest> = {}): ToolSurface => {
   }
   return r.value;
 };
-const with_ = (
+const amend = (
   d: ToolDefinition,
   over: Partial<ToolDefinition> | Record<string, unknown>,
 ): ToolDefinition => ({ ...d, ...over }) as ToolDefinition;
@@ -238,16 +238,16 @@ export const TOOLS_CASES: readonly Scenario[] = [
     const at = (d: ToolDefinition) => registry([{ provider: "p", tools: [d] }]).digest;
     const base = at(READ);
     const changed = [
-      with_(READ, {
+      amend(READ, {
         model: {
           ...READ.model,
           input: { form: "json", schema: { type: "object", properties: {} } },
         },
       }),
-      with_(READ, { effect: { ...READ.effect, class: "idempotent" } }),
-      with_(READ, { effect: { ...READ.effect, classifier: "v2" } }),
-      with_(READ, { authority: { ...READ.authority, version: "2" } }),
-      with_(READ, {
+      amend(READ, { effect: { ...READ.effect, class: "idempotent" } }),
+      amend(READ, { effect: { ...READ.effect, classifier: "v2" } }),
+      amend(READ, { authority: { ...READ.authority, version: "2" } }),
+      amend(READ, {
         knobs: [
           {
             name: "limit",
@@ -268,7 +268,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
       c(
         "a new function body alone does not",
         at(
-          with_(READ, { authority: { ...READ.authority, requires: () => [fsRead("/w", ["x"])] } }),
+          amend(READ, { authority: { ...READ.authority, requires: () => [fsRead("/w", ["x"])] } }),
         ) === base,
       ),
     ];
@@ -310,7 +310,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
     const high = registry([
       {
         provider: "p",
-        tools: [with_(READ, { effect: { ...READ.effect, classify: () => "irreversible" } })],
+        tools: [amend(READ, { effect: { ...READ.effect, classify: () => "irreversible" } })],
       },
     ]);
     const ls = classifyCall(tool(reg, "shell"), { argv: ["ls", "."] });
@@ -356,7 +356,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
           createToolRegistry([
             {
               provider: "p",
-              tools: [with_(WRITE, { effect: { ...WRITE.effect, idempotency: "none" } })],
+              tools: [amend(WRITE, { effect: { ...WRITE.effect, idempotency: "none" } })],
             },
           ]),
         ) === "idempotency_mode_required",
@@ -371,7 +371,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
       {
         provider: "p",
         tools: [
-          with_(mcpSource(FS_SERVER).tools[0] as ToolDefinition, {
+          amend(mcpSource(FS_SERVER).tools[0] as ToolDefinition, {
             provenance: {
               ...(mcpSource(FS_SERVER).tools[0] as ToolDefinition).provenance,
               trust: "admitted",
@@ -410,7 +410,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
               {
                 provider: "p",
                 tools: [
-                  with_(LINT, {
+                  amend(LINT, {
                     provenance: { kind: p.kind, package: p.package, implDigest: p.implDigest },
                     effect: { ...LINT.effect, classify: () => "pure" },
                   }),
@@ -450,7 +450,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
       {
         provider: "p",
         tools: [
-          with_(READ, {
+          amend(READ, {
             authority: {
               ...READ.authority,
               requires: () => {
@@ -464,14 +464,14 @@ export const TOOLS_CASES: readonly Scenario[] = [
     const empty = registry([
       {
         provider: "p",
-        tools: [with_(READ, { authority: { ...READ.authority, requires: () => [] } })],
+        tools: [amend(READ, { authority: { ...READ.authority, requires: () => [] } })],
       },
     ]);
     const unknownKind = registry([
       {
         provider: "p",
         tools: [
-          with_(READ, {
+          amend(READ, {
             authority: {
               ...READ.authority,
               requires: () => [{ kind: "exec.unsandboxed", scope: {} }],
@@ -501,14 +501,15 @@ export const TOOLS_CASES: readonly Scenario[] = [
     ];
   }),
   scenario("tools/requirements-agree-with-contains-vectors", () => {
-    const build = (d: (typeof CAPABILITY_VECTORS)[number]["derive"]) =>
-      d.kind === "fs.read"
-        ? fsRead(d.root, d.paths)
-        : d.kind === "fs.write"
-          ? fsWrite(d.root, d.paths, d.mode)
-          : d.kind === "net.fetch"
-            ? netFetch(d.hosts, d.methods)
-            : mcpCall(d.server, d.tool);
+    const build = (d: (typeof CAPABILITY_VECTORS)[number]["derive"]) => {
+      if (d.kind === "fs.read") {
+        return fsRead(d.root, d.paths);
+      }
+      if (d.kind === "fs.write") {
+        return fsWrite(d.root, d.paths, d.mode);
+      }
+      return d.kind === "net.fetch" ? netFetch(d.hosts, d.methods) : mcpCall(d.server, d.tool);
+    };
     return [
       c(
         "every builder states testkit's shared requirement exactly (ADR-202)",
@@ -578,7 +579,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
         "a name that is an Object.prototype member is a name like any other",
         (() => {
           const odd = ["constructor", "__proto__", "toString"].map((n, i) =>
-            with_(READ, { id: `odd-${i}`, model: { ...READ.model, name: n } }),
+            amend(READ, { id: `odd-${i}`, model: { ...READ.model, name: n } }),
           );
           const s = compile({ registry: registry([{ provider: "p", tools: odd }]) });
           return ["constructor", "__proto__", "toString"].every(
@@ -712,8 +713,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
     );
     const replayed = sentUnder.map(
       ([digest, body]) =>
-        body !== undefined &&
-        body.surface === digest &&
+        body?.surface === digest &&
         readSurfaceArtifact(body, stored.get(body.declarations.digest) as Uint8Array),
     );
     return [
@@ -842,7 +842,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
       {
         provider: "p",
         tools: [
-          with_(READ, { model: { ...READ.model, input: { form: "json", schema: branchy } } }),
+          amend(READ, { model: { ...READ.model, input: { form: "json", schema: branchy } } }),
         ],
       },
     ]);

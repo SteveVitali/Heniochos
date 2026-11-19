@@ -138,7 +138,7 @@ const authority = (
   risk: "low" | "medium" | "high" = "low",
 ) => ({ requires, version: "1", risk, openWorld: false, outputTrust: "trusted" as const });
 const builtin = { kind: "builtin", package: "@heniochos/tools" } as const;
-const str = (a: JsonObject, k: string) => String(a[k]);
+const str = (a: JsonObject, k: string) => String(a[k] as string);
 const READ_ONLY = ["ls", "cat", "pwd"];
 
 /** The built-in fixtures (T69 builds the real ones): read, write, shell, a tool whose classifier throws (HOST-01j) and submit. */
