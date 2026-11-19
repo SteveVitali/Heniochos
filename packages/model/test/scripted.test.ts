@@ -55,7 +55,7 @@ describe("the scripted-response wrapper (AC8; SD-188)", () => {
       call: "call-scripted-1",
       name: "edit_file",
       argumentsJson: EDIT,
-      parsed: JSON.parse(EDIT),
+      parsed: JSON.parse(EDIT) as unknown,
     });
     expect(edit.at(-1)).toMatchObject({ type: "finish", stop: "tool_use", toolCalls: 1 });
     expect(call(malformed)).toMatchObject({

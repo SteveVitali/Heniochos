@@ -120,7 +120,9 @@ export function scriptModelClient(
     async *stream(request, call, options): AsyncGenerator<ModelEvent> {
       const step = stepFor(request);
       if (!step) {
-        return yield* real.stream(request, call, options);
+        // The real stream returns nothing, so neither does this one.
+        yield* real.stream(request, call, options);
+        return;
       }
       const scripted = createModelClient(config, {
         ...deps,

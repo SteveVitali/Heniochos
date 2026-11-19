@@ -70,7 +70,7 @@ describe("the no-network guard", () => {
         const text = await new Promise<string>((resolve, reject) => {
           let got = "";
           socket
-            .on("data", (d) => (got += d))
+            .on("data", (d) => (got += d.toString()))
             .on("end", () => resolve(got))
             .on("error", reject);
         });

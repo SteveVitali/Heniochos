@@ -77,7 +77,8 @@ export function callMetadata(input: CallMetadataInput): Result<CallMetadata, Ref
   }
   if (
     stop !== undefined &&
-    !(Array.isArray(stop) && stop.every((s) => typeof s === "string" && s.length > 0))
+    // A guard on untyped input; `as unknown` keeps the declared type rather than `any[]`.
+    !(Array.isArray(stop as unknown) && stop.every((s) => typeof s === "string" && s.length > 0))
   ) {
     return out("a stop sequence");
   }

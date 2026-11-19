@@ -10,7 +10,6 @@
 import type { Refusal, Result } from "@heniochos/contracts";
 import { err, ok } from "@heniochos/contracts";
 import type {
-  EgressDestinationRule,
   EgressHttpRules,
   EgressPolicy,
   EgressRouteRule,
@@ -95,15 +94,17 @@ export function originOf(
       ? /^(https?):\/\/([^/:[\]]+|\[[0-9a-f:.]+\])(?::([1-9][0-9]{0,4}))?$/u.exec(origin)
       : null;
   const protocol = m?.[1] as "https" | "http" | undefined;
+  const host = m?.[2];
   const port = m?.[3] ? Number(m[3]) : protocol === "https" ? 443 : 80;
-  return m && protocol && canonicalHost(m[2]) && port <= 65535
-    ? { host: m[2]!, port, protocol }
+  return host !== undefined && protocol && canonicalHost(host) && port <= 65535
+    ? { host, port, protocol }
     : null;
 }
 
 /** A path spelling the broker refuses rather than normalizes: `.` or `..` segments, `//`, `\`, controls, and any `%` but `%2F`, which only a template may admit. */
 export const pathRefused = (p: string): boolean =>
   !p.startsWith("/") ||
+  // eslint-disable-next-line no-control-regex -- a path's control characters are refused, so the pattern names them
   /\/\.\.?(?:\/|$)|\/\/|\\|[\u0000-\u0020\u007f?#]/u.test(p) ||
   /%(?!2F)/u.test(p);
 const PLACEHOLDER = "[A-Za-z0-9][A-Za-z0-9._~-]{0,213}";

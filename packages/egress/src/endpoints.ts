@@ -37,9 +37,10 @@ export function compileEndpoint(
   const m = /^(https?:\/\/[^/]+)(\/[^?#]*)?$/u.exec(
     typeof endpoint?.baseUrl === "string" ? endpoint.baseUrl : "",
   );
-  const origin = m ? originOf(m[1]) : null;
+  const originText = m?.[1];
+  const origin = originText === undefined ? null : originOf(originText);
   const base = (m?.[2] ?? "").replace(/\/$/u, "");
-  if (!origin || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base)) {
+  if (!origin || originText === undefined || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base)) {
     return err(
       refuse(
         "config_invalid",
@@ -50,7 +51,7 @@ export function compileEndpoint(
   }
   const presetId = ROUTE_PRESETS[endpoint.dialect];
   const preset = presetId ? EGRESS_PRESETS[presetId]?.routes[0] : undefined;
-  if (!preset) {
+  if (!presetId || !preset) {
     return err(
       refuse(
         "feature_unavailable",
@@ -82,11 +83,15 @@ export function compileEndpoint(
   const local = endpoint.class === "local";
   const route: EgressRouteRule = {
     id: `model:${endpoint.id}`,
-    from: { ...(grant ? { grant } : {}), preset: presetId! },
-    upstream: { origin: m![1]!, tls: origin.protocol === "https" ? "verify" : "loopback-plain" },
+    from: { ...(grant ? { grant } : {}), preset: presetId },
+    upstream: {
+      origin: originText,
+      tls: origin.protocol === "https" ? "verify" : "loopback-plain",
+    },
     verdict: "permit",
     http: preset.http.map(prefixed),
     ...(local || !preset.credential ? {} : { credential: preset.credential }),
   };
-  return ok(deepFreeze({ route, literals: local && grant ? [host!.host] : [] }));
+  // A local endpoint passed the loopback check above, so its host is an IP literal.
+  return ok(deepFreeze({ route, literals: local && grant && host ? [host.host] : [] }));
 }

@@ -117,12 +117,16 @@ const start = (usage?: JsonObject) =>
     type: "message_start",
     message: { model: `${MODEL_ID}-snapshot`, ...(usage ? { usage } : {}) },
   });
-const block = (index: number, content_block: JsonObject) =>
-  ev({ type: "content_block_start", index, content_block });
+const block = (index: number, contentBlock: JsonObject) =>
+  ev({ type: "content_block_start", index, content_block: contentBlock });
 const delta = (index: number, d: JsonObject) =>
   ev({ type: "content_block_delta", index, delta: d });
-const stop = (stop_reason: string | null, usage?: JsonObject, extra: JsonObject = {}) =>
-  ev({ type: "message_delta", delta: { stop_reason, ...extra }, ...(usage ? { usage } : {}) });
+const stop = (stopReason: string | null, usage?: JsonObject, extra: JsonObject = {}) =>
+  ev({
+    type: "message_delta",
+    delta: { stop_reason: stopReason, ...extra },
+    ...(usage ? { usage } : {}),
+  });
 const START_USAGE = {
   input_tokens: 12,
   cache_read_input_tokens: 0,

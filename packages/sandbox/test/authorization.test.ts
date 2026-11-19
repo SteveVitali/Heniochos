@@ -68,15 +68,13 @@ describe("the ExecHandle with the authorization guard wired (AC4, REQ-SEC-202)",
           ...execRequest(),
           authorization: authority.present(p, EFFECT, CONTEXT),
         } as never);
-        answers.push(
-          r.kind === "completed"
-            ? null
-            : r.kind === "refused" && r.code === "unauthorized"
-              ? p === "none"
-                ? "absent"
-                : r.path?.at(-1)
-              : r.kind,
-        );
+        if (r.kind === "completed") {
+          answers.push(null);
+        } else if (r.kind === "refused" && r.code === "unauthorized") {
+          answers.push(p === "none" ? "absent" : r.path?.at(-1));
+        } else {
+          answers.push(r.kind);
+        }
       }
       expect(answers).toEqual(v.expect);
       expect(backend.spawns()).toBe(v.expect.filter((x) => x === null).length);

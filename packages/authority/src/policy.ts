@@ -99,7 +99,7 @@ const isPlain = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
   v !== null &&
   !Array.isArray(v) &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(v));
+  [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null);
 const own = (o: object, k: string | number): unknown =>
   (Object.getOwnPropertyDescriptor(o, k) as PropertyDescriptor | undefined)?.value;
 
@@ -198,6 +198,12 @@ function inert(root: unknown): Refusal | null {
   }
   return null;
 }
+
+/** An approval class's approvers: a non-empty list of approver kinds. */
+const isApproverList = (v: unknown): boolean =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.every((x) => ["human", "human-interactive", "policy", "reviewer"].includes(x as string));
 
 /** Checks `v` as a record with exactly these members (optional ones marked `?`); an undeclared member is `policy_unknown_field`. */
 function members(
@@ -441,23 +447,18 @@ export function parsePolicy(value: unknown): Result<PolicyDocument, Refusal> {
         if (!c.ok) {
           return c;
         }
-        out.classes = {};
-        for (const [k, v] of Object.entries(c.value)) {
-          if (
-            !Array.isArray(v) ||
-            v.length === 0 ||
-            !v.every((x) =>
-              ["human", "human-interactive", "policy", "reviewer"].includes(x as string),
-            )
-          ) {
-            return fail("policy_invalid", "an approval class lists approver kinds", [
-              "approvals",
-              "classes",
-              k,
-            ]);
-          }
-          out.classes[k as ApprovalClass] = [...new Set(v as string[])].sort();
+        const classes = Object.entries(c.value);
+        const malformed = classes.find(([, v]) => !isApproverList(v));
+        if (malformed) {
+          return fail("policy_invalid", "an approval class lists approver kinds", [
+            "approvals",
+            "classes",
+            malformed[0],
+          ]);
         }
+        out.classes = Object.fromEntries(
+          classes.map(([k, v]) => [k, [...new Set(v as string[])].sort()]),
+        );
       }
       if (own(a.value, "standing") !== undefined) {
         const s = members(

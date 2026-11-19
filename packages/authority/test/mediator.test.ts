@@ -186,11 +186,11 @@ describe("approvals through list, watch and answer, as the authenticated princip
       get: m.world.ledger.get.bind(m.world.ledger),
       async *events(run: never, o?: { kinds?: readonly string[] }) {
         if (o?.kinds?.length === 2 && !raced) {
-          ((raced = true),
-            await m.world.stage.answer(
-              op("op-x"),
-              submission(d.approval, d.binding, { approve: false }),
-            ));
+          raced = true;
+          await m.world.stage.answer(
+            op("op-x"),
+            submission(d.approval, d.binding, { approve: false }),
+          );
         }
         yield* m.world.ledger.events(run, o as never);
       },
@@ -369,7 +369,7 @@ describe("history apart from a current refusal, and reconciliation without a sec
       reader: w.ledger,
       route: ROUTE as never,
       point: w.decisions.point,
-      current: w.ctx,
+      current: () => w.ctx(),
       wait: waitStandIn,
       clock: { now: () => w.clock.now },
       identity,

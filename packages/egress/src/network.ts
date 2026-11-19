@@ -28,13 +28,13 @@ export interface BrokerNetwork {
 /** The host's own resolver and sockets. */
 export const systemNetwork: BrokerNetwork = {
   resolve: async (host) =>
-    (await dns.promises.lookup(host, { all: true, verbatim: true })).map((a) => a.address),
+    (await dns.promises.lookup(host, { all: true, order: "verbatim" })).map((a) => a.address),
   connect: (address, port) => net.connect({ host: address, port }),
 };
 /** SD-190's resolver stub: each name's addresses from `table`, an unknown name resolving to none; it never calls DNS. */
 export const resolverStub =
   (table: Readonly<Record<string, readonly string[]>>): BrokerNetwork["resolve"] =>
-  async (host) => [...(Object.hasOwn(table, host) ? table[host]! : [])];
+  async (host) => [...(Object.hasOwn(table, host) ? (table[host] ?? []) : [])];
 
 /** One scripted upstream answer: a status (529 with `retry-after`, say), headers and a body, optionally cut after `cut` body bytes. */
 export interface UpstreamScript {
@@ -139,9 +139,9 @@ export function clientHelloServerName(b: Buffer): string | null | undefined {
     if (b[5] !== 0x01) {
       return null;
     }
-    p += 1 + b[p]!;
+    p += 1 + b.readUInt8(p);
     p += 2 + b.readUInt16BE(p);
-    p += 1 + b[p]!;
+    p += 1 + b.readUInt8(p);
     const last = p + 2 + b.readUInt16BE(p);
     for (p += 2; p + 4 <= Math.min(last, end); p += 4 + b.readUInt16BE(p + 2)) {
       if (b.readUInt16BE(p) !== 0) {

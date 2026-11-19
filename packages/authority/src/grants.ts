@@ -367,7 +367,8 @@ export async function openGrantTable(
     const walk = (p: string) => {
       for (const g of all) {
         if (g.parent?.id === p && !out.includes(g)) {
-          (out.push(g), walk(g.id.id));
+          out.push(g);
+          walk(g.id.id);
         }
       }
     };
@@ -469,7 +470,7 @@ export async function openGrantTable(
         }
         const ask = find(m?.ask);
         const c = normalizeCapability(m?.capability);
-        if (!ask || ask.mode !== "ask") {
+        if (ask?.mode !== "ask") {
           return err(
             refusal(
               "mint_without_ask",
@@ -554,7 +555,8 @@ export async function openGrantTable(
         }
         const children: Grant[] = [];
         const dropped: PolicyRequest[] = [];
-        for (const [i, q] of (Array.isArray(c.requests) ? c.requests : []).entries()) {
+        const requests: readonly PolicyRequest[] = Array.isArray(c.requests) ? c.requests : [];
+        for (const [i, q] of requests.entries()) {
           const parents = active.filter((g) => contains(capOf(g), q.capability));
           if (parents.length === 0) {
             if (q.required) {
@@ -630,7 +632,7 @@ export async function openGrantTable(
         }
         for (const id of p.lower ?? []) {
           const g = find(id);
-          if (!g || g.mode !== "permit") {
+          if (g?.mode !== "permit") {
             return err(
               refusal(
                 g ? "narrowing_widens" : "grant_unknown",

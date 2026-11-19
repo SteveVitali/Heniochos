@@ -128,7 +128,7 @@ describe("stages B and C over prior-revision records (AC5; REQ-ARCH-815)", () =>
         authority: () => w.live,
         decisions: w.decisions,
         approver: (x) => APPROVERS[x.principal],
-        current: w.ctx,
+        current: () => w.ctx(),
         proposed: (n) => w.proposals.get(n),
         dispatch: (c, hook) => w.gate(c, hook),
       },

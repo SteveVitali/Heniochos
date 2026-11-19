@@ -58,14 +58,18 @@ export interface CredentialRoots {
 }
 
 const escape = (s: string): string => s.replace(/[.+?^${}()|[\]\\]/gu, "\\$&");
+/** The glob tokens and their expressions; any other text is escaped. */
+const GLOB_TOKENS: ReadonlyMap<string, string> = new Map([
+  ["**/", "(?:[^/]+/)*"],
+  ["/**", "(?:/.*)?"],
+  ["*", "[^/]*"],
+]);
 /** One pattern as a whole-path expression: a leading double-star segment is any leading directories, a trailing one the directory and all below, and a single star stays within one segment. A workspace manifest's own exclusions read the same way. */
 export const compile = (pattern: string): RegExp =>
   new RegExp(
     `^${pattern
       .split(/(\*\*\/|\/\*\*$|\*)/u)
-      .map((t) =>
-        t === "**/" ? "(?:[^/]+/)*" : t === "/**" ? "(?:/.*)?" : t === "*" ? "[^/]*" : escape(t),
-      )
+      .map((t) => GLOB_TOKENS.get(t) ?? escape(t))
       .join("")}$`,
     "iu",
   );

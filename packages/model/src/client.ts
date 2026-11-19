@@ -278,6 +278,19 @@ type Block =
     }
   | { readonly kind: "other" };
 
+/** The state a block part opens: a tool block needs its call id and name, or it is `other`. */
+function openBlock(p: Extract<BackendPart, { type: "block" }>): Block {
+  if (p.kind === "text") {
+    return { kind: "text" };
+  }
+  if (p.kind === "reasoning") {
+    return { kind: "reasoning", text: "", continuation: "" };
+  }
+  return p.kind === "tool" && p.call && p.name
+    ? { kind: "tool", call: p.call, name: p.name, json: "", input: p.input }
+    : { kind: "other" };
+}
+
 /** The exact argument string's parse: an object, or a typed `malformed` value (REQ-KRN-311). */
 export function parseToolArguments(
   argumentsJson: string,
@@ -450,7 +463,7 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
       kind: "error" | "aborted",
       error?: ModelError,
       code?: string,
-    ): AsyncGenerator<ModelEvent> {
+    ): AsyncGenerator<ModelEvent, void> {
       if (code) {
         yield { type: "warning", warning: { code } };
       }
@@ -650,16 +663,7 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
           }
           Object.assign(st.usage, p.usage ?? {});
         } else if (p.type === "block") {
-          blocks.set(
-            p.block,
-            p.kind === "text"
-              ? { kind: "text" }
-              : p.kind === "reasoning"
-                ? { kind: "reasoning", text: "", continuation: "" }
-                : p.kind === "tool" && p.call && p.name
-                  ? { kind: "tool", call: p.call, name: p.name, json: "", input: p.input }
-                  : { kind: "other" },
-          );
+          blocks.set(p.block, openBlock(p));
           if (p.kind === "other" || (p.kind === "tool" && !(p.call && p.name))) {
             yield {
               type: "warning",

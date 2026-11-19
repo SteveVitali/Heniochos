@@ -15,9 +15,11 @@ import {
 import { ANTHROPIC_WIRE_EVENTS } from "@heniochos/model/wire";
 import { describe, expect, it } from "vitest";
 import {
+  BASE,
   MODEL_ID,
   NOT_FOUND,
   REASONING,
+  STALL,
   TEXT,
   TOOL,
   UNLISTED_STOP,
@@ -89,6 +91,25 @@ describe("the wire recorder and injected-fetch replay (AC6; REQ-KRN-314)", () =>
       replay.fetch("https://provider.test/v1/messages", { method: "POST" }),
     ).rejects.toThrow("no recorded exchange left");
     expect(replay.mismatches).toEqual(["request 0: body digest", "request 1: no exchange left"]);
+  });
+
+  it("rejects a stalled body, aborted with a reason that is not an error, with an error that carries the reason", async () => {
+    const replay = replayExchanges([STALL]);
+    const ac = new AbortController();
+    const response = await replay.fetch(`${BASE}/v1/messages`, {
+      method: "POST",
+      signal: ac.signal,
+    });
+    const read = response.text().then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    // Reading the recorded chunks takes microtasks only, so the body has stalled by the timer.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    ac.abort("stop");
+    const rejection = await read;
+    expect(rejection).toBeInstanceOf(Error);
+    expect((rejection as Error).cause).toBe("stop");
   });
 });
 

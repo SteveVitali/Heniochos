@@ -11,7 +11,6 @@ import type {
   Conversation,
   OriginBytes,
   ReadOnlyIndex,
-  RecoveryRef,
   RunRef,
   StorageConnection,
   StoreScope,

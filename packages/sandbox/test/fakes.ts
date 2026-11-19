@@ -178,16 +178,15 @@ const text = (s: string) =>
   new ReadableStream<Uint8Array>({
     start: (c) => (s && c.enqueue(new TextEncoder().encode(s)), c.close()),
   });
+/** The scripted programs' exit codes; `exit` takes its own, and any other program is not found. */
+const EXIT_CODES: ReadonlyMap<string, number> = new Map([
+  ["echo", 0],
+  ["true", 0],
+  ["false", 1],
+]);
 export const scripted: Spawner = async (command, request) => {
   const [program = "", ...args] = command.kind === "argv" ? command.argv : ["(shell)"];
-  const code =
-    program === "echo" || program === "true"
-      ? 0
-      : program === "false"
-        ? 1
-        : program === "exit"
-          ? Number(args[0])
-          : 127;
+  const code = program === "exit" ? Number(args[0]) : (EXIT_CODES.get(program) ?? 127);
   const environment = {
     placement: "placement-1" as Id<"placement">,
     names: Object.keys(request.environment.allowlist).sort(),

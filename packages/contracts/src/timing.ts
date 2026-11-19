@@ -65,11 +65,12 @@ export function timingOf(
   const out = {} as Record<TimingIntervalKind, Value<UInt>>;
   for (const kind of TIMING_INTERVALS) {
     const of = intervals.filter((i) => i?.kind === kind);
+    // A guard on untyped input; `as unknown` keeps the declared type rather than `any[]`.
     out[kind] =
       of.length > 1
         ? unknownValue(
             "inconsistent",
-            of.flatMap((i) => (Array.isArray(i.evidence) ? i.evidence : [])),
+            of.flatMap((i) => (Array.isArray(i.evidence as unknown) ? i.evidence : [])),
           )
         : intervalDuration(of[0]);
   }
@@ -85,7 +86,8 @@ export function elapsedTotal(
   intervals: readonly [TimingInterval | undefined, ...(TimingInterval | undefined)[]],
 ): Value<UInt> {
   const present = intervals.filter((i): i is TimingInterval => i !== undefined);
-  const evidence = present.flatMap((i) => (Array.isArray(i.evidence) ? i.evidence : []));
+  // A guard on untyped input; `as unknown` keeps the declared type rather than `any[]`.
+  const evidence = present.flatMap((i) => (Array.isArray(i.evidence as unknown) ? i.evidence : []));
   if (present.some((i) => !wellFormed(i) || BigInt(i.toMs) < BigInt(i.fromMs))) {
     return unknownValue("inconsistent", evidence);
   }

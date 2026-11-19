@@ -46,14 +46,18 @@ export interface RecordedExchange {
 
 const sha256 = (bytes: Uint8Array): Digest =>
   `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
-const bytesOf = (body: unknown): Uint8Array =>
-  typeof body === "string"
-    ? new TextEncoder().encode(body)
-    : body instanceof Uint8Array
-      ? body
-      : body instanceof ArrayBuffer
-        ? new Uint8Array(body)
-        : new Uint8Array();
+const bytesOf = (body: unknown): Uint8Array => {
+  if (typeof body === "string") {
+    return new TextEncoder().encode(body);
+  }
+  if (body instanceof Uint8Array) {
+    return body;
+  }
+  return body instanceof ArrayBuffer ? new Uint8Array(body) : new Uint8Array();
+};
+/** A stalled body's rejection: the abort reason when it is an error, as fetch gives it, else an error that carries it. */
+const abortError = (reason: unknown): Error =>
+  reason instanceof Error ? reason : new Error("the request was aborted", { cause: reason });
 const urlOf = (input: string | URL | Request) =>
   new URL(input instanceof Request ? input.url : String(input));
 /** Text with every credential-pattern match replaced (SD-175's set), so no recorded text holds a credential shape. */
@@ -191,7 +195,9 @@ export function replayExchanges(exchanges: readonly RecordedExchange[]): ReplayF
         }
         if (x.response.end === "stall") {
           return new Promise<void>((_, reject) =>
-            signal?.addEventListener("abort", () => reject(signal.reason), { once: true }),
+            signal?.addEventListener("abort", () => reject(abortError(signal.reason)), {
+              once: true,
+            }),
           );
         }
         return c.close();
@@ -253,7 +259,8 @@ export function recordExchanges(
           if (r.done) {
             break;
           }
-          chunks.push(scrub(decoder.decode(r.value, { stream: true })));
+          // A response body's chunks are bytes.
+          chunks.push(scrub(decoder.decode(r.value as Uint8Array, { stream: true })));
         }
         done(chunks, "complete");
       } catch {

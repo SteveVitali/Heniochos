@@ -23,7 +23,11 @@ const sources = readdirSync(root("packages/sandbox/src/macos")).filter((f) => f.
 
 describe("the macOS backend's surface", () => {
   it("is the core's ./macos subpath, importing contracts, the core's modules and Node's built-ins only", () => {
-    const m = JSON.parse(read("packages/sandbox/package.json"));
+    const m = JSON.parse(read("packages/sandbox/package.json")) as {
+      readonly exports: Record<string, unknown>;
+      readonly dependencies?: unknown;
+      readonly version: string;
+    };
     expect(m.exports["./macos"]).toEqual({
       types: "./dist/macos/index.d.ts",
       default: "./dist/macos/index.js",

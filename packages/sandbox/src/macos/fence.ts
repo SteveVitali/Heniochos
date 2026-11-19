@@ -141,7 +141,9 @@ const descendants = (rows: readonly ProcessRow[], roots: ReadonlySet<number>): P
     grew = false;
     for (const r of rows) {
       if (!seen.has(r.pid) && seen.has(r.ppid)) {
-        (seen.add(r.pid), out.push(r), (grew = true));
+        seen.add(r.pid);
+        out.push(r);
+        grew = true;
       }
     }
   }

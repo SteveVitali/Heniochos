@@ -21,6 +21,20 @@ export interface ApiReport {
 const thenable = (t: ts.Type): boolean =>
   t.isUnion() ? t.types.some(thenable) : t.getProperty("then") !== undefined;
 
+/** The name a type reference, a heritage expression, a type query or an import type refers through. */
+function referenceName(node: ts.Node): ts.Node | undefined {
+  if (ts.isTypeReferenceNode(node)) {
+    return node.typeName;
+  }
+  if (ts.isExpressionWithTypeArguments(node)) {
+    return node.expression;
+  }
+  if (ts.isTypeQueryNode(node)) {
+    return node.exprName;
+  }
+  return ts.isImportTypeNode(node) ? node : undefined;
+}
+
 export function apiReport(entry: string): ApiReport {
   const program = ts.createProgram([entry], {
     module: ts.ModuleKind.NodeNext,
@@ -62,30 +76,17 @@ export function apiReport(entry: string): ApiReport {
       ) {
         leaks.push({ export: name, via: node.getText() });
       }
-      if (
-        ts.isTypeReferenceNode(node) ||
-        ts.isExpressionWithTypeArguments(node) ||
-        ts.isTypeQueryNode(node) ||
-        ts.isImportTypeNode(node)
-      ) {
-        const at = ts.isTypeReferenceNode(node)
-          ? node.typeName
-          : ts.isExpressionWithTypeArguments(node)
-            ? node.expression
-            : ts.isTypeQueryNode(node)
-              ? node.exprName
-              : node;
-        const target = checker.getSymbolAtLocation(at);
-        for (const d of target ? (resolve(target).declarations ?? []) : []) {
-          const file = d.getSourceFile().fileName;
-          if (FORBIDDEN_FILE.test(file)) {
-            leaks.push({
-              export: name,
-              via: `${at.getText()} (${file.slice(file.lastIndexOf("node_modules/") + 13)})`,
-            });
-          } else if (own(file)) {
-            queue.push(d);
-          }
+      const at = referenceName(node);
+      const target = at === undefined ? undefined : checker.getSymbolAtLocation(at);
+      for (const d of target ? (resolve(target).declarations ?? []) : []) {
+        const file = d.getSourceFile().fileName;
+        if (FORBIDDEN_FILE.test(file)) {
+          leaks.push({
+            export: name,
+            via: `${at?.getText()} (${file.slice(file.lastIndexOf("node_modules/") + 13)})`,
+          });
+        } else if (own(file)) {
+          queue.push(d);
         }
       }
       ts.forEachChild(node, (child) => void queue.push(child));

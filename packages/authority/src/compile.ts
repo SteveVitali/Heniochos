@@ -101,21 +101,27 @@ const pathSet = (g: { readonly scope: unknown }) =>
     readonly include: readonly string[];
     readonly except: readonly string[];
   };
+const ruleOf = (p: string, deny: boolean): PathRule[] => {
+  if (p.endsWith("/**")) {
+    return [{ path: p.slice(0, -3) || "/", match: "subtree" }];
+  }
+  if (p.endsWith("/*")) {
+    return deny ? [{ path: p.slice(0, -2) || "/", match: "subtree" }] : [];
+  }
+  return [{ path: p, match: "exact" }];
+};
 /** A path pattern as profile rules: `dir/**` a subtree, an exact path itself; `dir/*` has no rule form, so an allow drops it (narrower) and a deny takes the subtree (wider). */
 const rulesOf = (patterns: readonly string[], deny: boolean): PathRule[] =>
-  patterns.flatMap((p): PathRule[] =>
-    p.endsWith("/**")
-      ? [{ path: p.slice(0, -3) || "/", match: "subtree" }]
-      : p.endsWith("/*")
-        ? deny
-          ? [{ path: p.slice(0, -2) || "/", match: "subtree" }]
-          : []
-        : [{ path: p, match: "exact" }],
-  );
+  patterns.flatMap((p) => ruleOf(p, deny));
+/** Path order, then `exact` before `subtree`. */
+const byRule = (a: PathRule, b: PathRule): number => {
+  if (a.path !== b.path) {
+    return a.path < b.path ? -1 : 1;
+  }
+  return a.match < b.match ? -1 : 1;
+};
 const unique = (rules: readonly PathRule[]): PathRule[] =>
-  [...new Map(rules.map((r) => [`${r.match}:${r.path}`, r])).values()].sort((a, b) =>
-    a.path < b.path ? -1 : a.path > b.path ? 1 : a.match < b.match ? -1 : 1,
-  );
+  [...new Map(rules.map((r) => [`${r.match}:${r.path}`, r])).values()].sort(byRule);
 const subtree = (path: string): PathRule => ({ path, match: "subtree" });
 const sealedBody = (p: EgressPreset) => {
   const { digest: _d, ...body } = p;

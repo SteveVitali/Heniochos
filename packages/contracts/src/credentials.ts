@@ -147,6 +147,16 @@ export function matchFingerprint(
 const FILL = "FAKEfake0123456789";
 
 /** A value of `pattern`'s shape for a test fixture, built from the subset of regular expressions the set uses. */
+/** How often a sampled atom repeats: a bounded quantifier's minimum, once for `+` or no quantifier, none for `*` and `?`. */
+const repeatsOf = (q: RegExpExecArray | null): number => {
+  if (!q) {
+    return 1;
+  }
+  if (q[1] !== undefined) {
+    return Number(q[1]);
+  }
+  return q[0] === "+" ? 1 : 0;
+};
 function shaped(source: string, seed: number): string {
   let i = 0;
   const charClass = (): string[] => {
@@ -184,7 +194,8 @@ function shaped(source: string, seed: number): string {
         i += source.startsWith("(?:", i) ? 3 : 1;
         const first = sequence();
         while (source[i] === "|") {
-          ((i += 1), sequence());
+          i += 1;
+          sequence();
         }
         i += 1;
         atom = (n) => first.repeat(n);
@@ -196,7 +207,7 @@ function shaped(source: string, seed: number): string {
       }
       const q = /^(?:\{(\d+)(?:,\d*)?\}|[+*?])/u.exec(source.slice(i));
       i += q ? q[0].length : 0;
-      out += atom(!q ? 1 : q[1] !== undefined ? Number(q[1]) : q[0] === "+" ? 1 : 0);
+      out += atom(repeatsOf(q));
     }
     return out;
   };

@@ -386,10 +386,12 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     const bare = host.replace(/^\[|\]$/gu, "");
     const addresses = literal ? [bare] : await network.resolve(host).catch(() => []);
     const checked = checkAddresses(policy, addresses, own);
-    if (checked.verdict !== "permit") {
+    // `checkAddresses` refuses an empty list, so a permitted one has a first address.
+    const first = addresses[0];
+    if (checked.verdict !== "permit" || first === undefined) {
       return checked.basis;
     }
-    const raw = track(network.connect(addresses[0]!, port) as Duplex);
+    const raw = track(network.connect(first, port) as Duplex);
     if (!(await settled(raw, "connect"))) {
       return "upstream_unreachable";
     }
@@ -447,7 +449,12 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         (l) => ((p.renewing = false), typeof l === "string" && (p.next = l)),
       );
     }
-    return { id: p.lease!, attempt, amount };
+    // A reservation held, so the placement has a lease; without one the guard's answer is unavailable.
+    const id = p.lease;
+    if (id === undefined) {
+      return "budget_unavailable";
+    }
+    return { id, attempt, amount };
   };
   const placementFields = (p: Placement | undefined) =>
     p
@@ -471,7 +478,8 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       (resolve) => (req.on("end", resolve), req.on("close", resolve)),
     );
     const m = /^\/([^/?#]+)\/([^/?#]+)(\/[^?#]*)?(?:\?([^#]*))?$/u.exec(req.url ?? "");
-    const p = m ? byToken.get(m[1]!) : undefined;
+    const token = m?.[1];
+    const p = token === undefined ? undefined : byToken.get(token);
     const method = (METHODS as readonly string[]).includes(req.method ?? "")
       ? (req.method as (typeof METHODS)[number])
       : undefined;
@@ -520,7 +528,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     if (!p || !policy) {
       return refuse("proxy_auth_required");
     }
-    const keys = query === "" ? [] : query.split("&").map((kv) => kv.split("=")[0]!);
+    const keys = query === "" ? [] : query.split("&").map((kv) => kv.split("=")[0] ?? "");
     const d = decide(policy, {
       mode: "route",
       route: routeId,
@@ -647,12 +655,13 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
             inj.revoked || inj.reflections + 1 >= SECRET_LIMITS.reflections,
           ];
         }
+        // `s` is the body scrubber, made exactly when `inj` is.
         const reflection =
-          inj && n > 0
+          inj && s && n > 0
             ? {
                 reflection: {
                   headers: scrubbed.count,
-                  body: s!.count,
+                  body: s.count,
                   ordinal: Math.min(inj.reflections, SECRET_LIMITS.reflections),
                   ...(inj.revoked ? { revoked: true as const } : {}),
                 },
@@ -823,11 +832,15 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
           return refusal("egress_unavailable", "the broker's listener could not be opened");
         }
         const a = s.address();
+        // A listening server has an address; without one the listener is not open.
+        if (a === null) {
+          return refusal("egress_unavailable", "the broker's listener could not be opened");
+        }
         lifecycle("ready");
         const endpoint: BrokerEndpoint =
           typeof a === "string"
             ? { kind: "unix", path: a }
-            : { kind: "loopback", host: "127.0.0.1", port: a!.port };
+            : { kind: "loopback", host: "127.0.0.1", port: a.port };
         return {
           kind: "started",
           endpoint,
@@ -994,7 +1007,8 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       case "revoke": {
         const p = placements.get(r.placement);
         if (p) {
-          (placements.delete(p.id), byToken.delete(p.token));
+          placements.delete(p.id);
+          byToken.delete(p.token);
         }
         return { kind: "ok" };
       }

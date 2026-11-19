@@ -13,10 +13,10 @@ export type CanonicalHost =
   | { readonly kind: "name"; readonly host: string }
   | { readonly kind: "ip"; readonly host: string; readonly bytes: readonly number[] };
 
-function v4(s: string): number[] | null {
+function v4(s: string): [number, number, number, number] | null {
   const p = s.split(".");
   return p.length === 4 && p.every((x) => /^(?:0|[1-9][0-9]{0,2})$/u.test(x) && Number(x) <= 255)
-    ? p.map(Number)
+    ? (p.map(Number) as [number, number, number, number]) // four parts, each checked above
     : null;
 }
 /** The 16 bytes of an IPv6 text (lower-case hex groups, `::` and a trailing dotted quad), or null. */
@@ -30,7 +30,7 @@ function v6(s: string): number[] | null {
     for (const [i, p] of (h === "" ? [] : h.split(":")).entries()) {
       const quad = i === h.split(":").length - 1 && p.includes(".") ? v4(p) : null;
       if (quad) {
-        out.push((quad[0]! << 8) | quad[1]!, (quad[2]! << 8) | quad[3]!);
+        out.push((quad[0] << 8) | quad[1], (quad[2] << 8) | quad[3]);
       } else if (/^[0-9a-f]{1,4}$/u.test(p)) {
         out.push(Number.parseInt(p, 16));
       } else {
@@ -39,7 +39,7 @@ function v6(s: string): number[] | null {
     }
     return out;
   };
-  const [head, tail] = [read(halves[0]!), halves.length === 2 ? read(halves[1]!) : []];
+  const [head, tail] = [read(halves[0] ?? ""), halves.length === 2 ? read(halves[1] ?? "") : []];
   if (!head || !tail) {
     return null;
   }
@@ -51,7 +51,10 @@ function v6(s: string): number[] | null {
 }
 /** RFC 5952's text of 16 bytes: no leading zeros, the first longest run of two or more zero groups as `::`. */
 function format6(b: readonly number[]): string {
-  const g = Array.from({ length: 8 }, (_, i) => ((b[2 * i]! << 8) | b[2 * i + 1]!).toString(16));
+  // A bitwise operator reads a missing byte as 0, so `?? 0` keeps every result.
+  const g = Array.from({ length: 8 }, (_, i) =>
+    (((b[2 * i] ?? 0) << 8) | (b[2 * i + 1] ?? 0)).toString(16),
+  );
   let [at, len] = [-1, 1];
   for (let i = 0; i < 8; i++) {
     for (let j = i; j < 8 && g[j] === "0"; j++) {
@@ -146,7 +149,7 @@ const inRange = (b: readonly number[], base: readonly number[], bits: number) =>
       ? b[i] === x
       : bits <= 8 * i
         ? true
-        : ((b[i]! ^ x) & (0xff << (8 - (bits - 8 * i)))) === 0,
+        : (((b[i] ?? 0) ^ x) & (0xff << (8 - (bits - 8 * i)))) === 0,
   );
 
 /** The refused class of a resolved address (an IPv4-mapped IPv6 address is classed by its IPv4 address), `unreadable` for text that is not an address, or null. */
@@ -161,7 +164,11 @@ export function addressClass(
   if (b.length === 16 && b.slice(0, 10).every((x) => x === 0) && b[10] === 255 && b[11] === 255) {
     b = b.slice(12);
   }
-  const hit = RANGES.find(([, base, bits]) => inRange(b, bytesOf(base)!, bits));
+  // Every range's base is a literal address, so it always parses.
+  const hit = RANGES.find(([, text, bits]) => {
+    const base = bytesOf(text);
+    return base !== null && inRange(b, base, bits);
+  });
   if (hit) {
     return hit[0];
   }

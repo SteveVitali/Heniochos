@@ -172,7 +172,7 @@ function annotationOnly(s: unknown): unknown {
     return s;
   }
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(s)) {
+  for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
     if (k === "format") {
       continue;
     }

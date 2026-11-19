@@ -212,7 +212,7 @@ type ScopeMembers<T extends readonly Kind[]> = {
 };
 
 /** One capability@2 member: its kind and that kind's scope; `extra` adds the same members to every kind; `bounded` bounds the scope (`SCOPE_BOUNDS`). */
-export const capabilityOf = <K extends Kind, X extends TProperties = {}>(
+export const capabilityOf = <K extends Kind, X extends TProperties = Record<never, never>>(
   kind: K,
   extra?: X,
   bounded = false,
@@ -223,7 +223,11 @@ export const capabilityOf = <K extends Kind, X extends TProperties = {}>(
     ...(extra as X),
   });
 /** A union with one member per capability@2 kind, in registry order; `bounded` bounds every scope (`SCOPE_BOUNDS`). */
-export const byKind = <X extends TProperties = {}>(extra?: X, $id?: string, bounded = false) =>
+export const byKind = <X extends TProperties = Record<never, never>>(
+  extra?: X,
+  $id?: string,
+  bounded = false,
+) =>
   Type.Union(
     CAPABILITY_KINDS.map((k) => capabilityOf(k, extra, bounded)),
     $id ? { $id } : {},

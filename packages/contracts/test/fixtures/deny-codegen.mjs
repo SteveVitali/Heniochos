@@ -10,14 +10,37 @@ const trap = (label) => {
     reached.push(label);
     throw new EvalError(`code generation refused: ${label}`);
   };
-  return new Proxy(function () {}, { apply: refuse, construct: refuse });
+  const target = function () {
+    // Only callable: the traps refuse every call.
+  };
+  return new Proxy(target, { apply: refuse, construct: refuse });
 };
 globalThis.Function = trap("Function");
 for (const [fn, label] of [
-  [function () {}, "Function"],
-  [async function () {}, "AsyncFunction"],
-  [function* () {}, "GeneratorFunction"],
-  [async function* () {}, "AsyncGeneratorFunction"],
+  [
+    function () {
+      // Read only for its constructor.
+    },
+    "Function",
+  ],
+  [
+    async function () {
+      // Read only for its constructor.
+    },
+    "AsyncFunction",
+  ],
+  [
+    function* () {
+      // Read only for its constructor.
+    },
+    "GeneratorFunction",
+  ],
+  [
+    async function* () {
+      // Read only for its constructor.
+    },
+    "AsyncGeneratorFunction",
+  ],
 ]) {
   Object.defineProperty(Object.getPrototypeOf(fn), "constructor", { value: trap(label) });
 }

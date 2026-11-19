@@ -113,7 +113,12 @@ function build(): Program {
   const config = ts.getParsedCommandLineOfConfigFile(
     join(PACKAGE_DIR, "tsconfig.json"),
     {},
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} },
+    {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic() {
+        // The config's diagnostics are read from the parse's result.
+      },
+    },
   );
   const adoptedPath = join(PACKAGE_DIR, "test", "__adopted__.ts");
   const probePath = join(PACKAGE_DIR, "test", "__generated__.ts");
@@ -122,12 +127,13 @@ function build(): Program {
     [probePath, probeText],
   ]);
   const host = ts.createCompilerHost(config!.options);
-  const { getSourceFile, fileExists } = host;
+  const getSourceFile = host.getSourceFile.bind(host);
+  const fileExists = host.fileExists.bind(host);
   host.getSourceFile = (f, ...a) =>
     virtual.has(f)
       ? ts.createSourceFile(f, virtual.get(f) as string, ts.ScriptTarget.Latest, true)
-      : getSourceFile.call(host, f, ...a);
-  host.fileExists = (f) => virtual.has(f) || fileExists.call(host, f);
+      : getSourceFile(f, ...a);
+  host.fileExists = (f) => virtual.has(f) || fileExists(f);
   const p = ts.createProgram([adoptedPath, probePath], { ...config!.options, noEmit: true }, host);
   const checker = p.getTypeChecker();
   const aliases = (path: string, prefix: string) =>

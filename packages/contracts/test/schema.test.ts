@@ -197,7 +197,13 @@ describe("the I-JSON boundary rule (REQ-DX-133)", () => {
     ["a set", [new Set()], "map", [0]],
     ["a bigint", { n: 1n }, "bigint", ["n"]],
     ["implicit absence (undefined)", { a: undefined }, "implicit_absence", ["a"]],
-    ["implicit absence (an array hole)", { list: [1, , 3] }, "implicit_absence", ["list", 1]],
+    // Index 1 is a hole: only 0 and 2 are assigned.
+    [
+      "implicit absence (an array hole)",
+      { list: Object.assign(Array<number>(3), { 0: 1, 2: 3 }) },
+      "implicit_absence",
+      ["list", 1],
+    ],
     ["the integer 2^53", { seq: 2 ** 53 }, "unsafe_integer", ["seq"]],
     ["an integer above 2^53", { seq: 1e300 }, "unsafe_integer", ["seq"]],
     ["an integer at or below -2^53", { seq: -(2 ** 53) }, "unsafe_integer", ["seq"]],
@@ -217,7 +223,7 @@ describe("the I-JSON boundary rule (REQ-DX-133)", () => {
       cost: "unknown",
       parent: null,
       tags: ["a"],
-      nested: Object.assign(Object.create(null), { ok: true }),
+      nested: Object.assign(Object.create(null) as object, { ok: true }),
     };
     expect(checkIJson(record)).toEqual({ ok: true, value: record });
   });

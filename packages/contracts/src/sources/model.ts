@@ -19,7 +19,7 @@ import {
   money,
   uint,
   unknownFields,
-  valueOf,
+  type valueOf,
 } from "./accounting.js";
 import { MODEL_ERROR_CLASSES, STOP_REASONS, USAGE_PURPOSES } from "../model/vocabulary.js";
 import { QuantitySchema } from "./pairs.js";
@@ -94,14 +94,15 @@ interface Parts {
   aggregate(): TSchema;
   quantity(): TSchema;
 }
-const inline = {
-  recordRef: () => recordRef(),
-  tokens: () => valueOf(uint()),
-  cash: () => valueOf(money()),
-  attempt: attemptDef,
-  aggregate: aggregateDef,
-  quantity: () => Type.Union(QuantitySchema.anyOf),
-} satisfies Parts;
+/** The inline parts, by type alone: only their types are read, to derive the public types. */
+interface InlineParts extends Parts {
+  recordRef(): ReturnType<typeof recordRef>;
+  tokens(): ReturnType<typeof valueOf<ReturnType<typeof uint>>>;
+  cash(): ReturnType<typeof valueOf<ReturnType<typeof money>>>;
+  attempt(): ReturnType<typeof attemptDef>;
+  aggregate(): ReturnType<typeof aggregateDef>;
+  quantity(): ReturnType<typeof Type.Union<(typeof QuantitySchema)["anyOf"]>>;
+}
 const refValue = <V extends TSchema>(v: V) => {
   const evidence = () => Type.Array(Type.Ref("RecordRef"));
   return Type.Union([
@@ -210,7 +211,7 @@ const usageRecord = <P extends Parts>(p: P) =>
       posting: Type.Literal("evidence-only"),
     }),
   ]);
-export const UsageRecordSchema = Type.Unsafe<Static<ReturnType<typeof usageRecord<typeof inline>>>>(
+export const UsageRecordSchema = Type.Unsafe<Static<ReturnType<typeof usageRecord<InlineParts>>>>(
   Type.Cyclic({ ...definitions(), UsageRecord: usageRecord(refs) }, "UsageRecord", {
     $id: "heniochos/usage@1",
   }),
@@ -287,7 +288,7 @@ const costRecord = <P extends Parts>(p: P) => {
     }),
   ]);
 };
-export const CostRecordSchema = Type.Unsafe<Static<ReturnType<typeof costRecord<typeof inline>>>>(
+export const CostRecordSchema = Type.Unsafe<Static<ReturnType<typeof costRecord<InlineParts>>>>(
   Type.Cyclic(
     { ...definitions(), Quantity: Type.Union(QuantitySchema.anyOf), CostRecord: costRecord(refs) },
     "CostRecord",

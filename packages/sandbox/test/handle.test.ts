@@ -254,7 +254,7 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
     const features = handle.features();
     expect(Object.keys(features).sort()).toEqual([...SANDBOX_FEATURES].sort());
     for (const f of ["start", "snapshot", "pty", "ports"] as const) {
-      expect(features[f]).toEqual({ kind: "n/a", reason: expect.any(String) });
+      expect(features[f]).toEqual({ kind: "n/a", reason: expect.any(String) as unknown });
     }
     expect(features.resume).toEqual({ kind: "supported" });
     for (const r of [

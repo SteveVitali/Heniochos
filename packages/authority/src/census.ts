@@ -37,9 +37,8 @@ const isDecision = (e: EventEnvelope): Effect | undefined => {
   return p?.subject === "effect" && Number.isSafeInteger(p.effect) ? (p as Effect) : undefined;
 };
 const markerEffect = (e: EventEnvelope): number | undefined => {
-  const slot = /^e([1-9][0-9]*)\.a[1-9][0-9]*$/u.exec(
-    String((e.payload as { correlationId?: unknown })?.correlationId ?? ""),
-  );
+  const id = (e.payload as { correlationId?: unknown })?.correlationId;
+  const slot = /^e([1-9][0-9]*)\.a[1-9][0-9]*$/u.exec(typeof id === "string" ? id : "");
   return slot ? Number(slot[1]) : e.scope?.effect;
 };
 

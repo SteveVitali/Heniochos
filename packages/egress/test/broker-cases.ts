@@ -798,7 +798,7 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     const overloaded = await route(a.base("svc"), "/v1/items");
     const cut = await route(a.base("svc"), "/v1/items").then(
       () => "completed",
-      (e: Error) => e.message,
+      (e: unknown) => (e as Error).message,
     );
     const unresolved = await route(a.base("gone"), "/v1/items");
     await w.handle.flush();

@@ -141,12 +141,12 @@ describe("stream normalization and the terminal invariant (AC1; REQ-KRN-300)", (
 
   it("yields start before dispatch: nothing is sent until the consumer pulls past it, and nothing at all if it stops there", async () => {
     const replay = replayExchanges([TEXT]);
-    const it1 = createModelClient(config(), deps(replay.fetch))
-      .stream(request(), CALL)
-      [Symbol.asyncIterator]();
-    expect((await it1.next()).value?.type).toBe("start");
+    const stream = createModelClient(config(), deps(replay.fetch)).stream(request(), CALL);
+    const it1 = stream[Symbol.asyncIterator]();
+    const typeOf = (r: IteratorResult<ModelEvent>) => (r.done ? undefined : r.value.type);
+    expect(typeOf(await it1.next())).toBe("start");
     expect(replay.received.length).toBe(0);
-    expect((await it1.next()).value?.type).toBe("text_delta");
+    expect(typeOf(await it1.next())).toBe("text_delta");
     expect(replay.received.length).toBe(1);
     await it1.return?.(undefined);
     const quiet = replayExchanges([TEXT]);

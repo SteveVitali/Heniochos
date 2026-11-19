@@ -83,8 +83,8 @@ const BASE = {
   cache_creation_input_tokens: 30,
   output_tokens: 5,
 };
-const price = (u: UsageRecord, ref_: ModelRef = MODEL, over: object = {}) =>
-  priceCall(u, PRICES, ref_, { at: AT, enforcement: ref(2), ...over });
+const price = (u: UsageRecord, model: ModelRef = MODEL, over: object = {}) =>
+  priceCall(u, PRICES, model, { at: AT, enforcement: ref(2), ...over });
 const amountOf = (c: ReturnType<typeof price>) =>
   (c.estimated.state === "known" ? c.estimated.value.amount : undefined) as Decimal;
 

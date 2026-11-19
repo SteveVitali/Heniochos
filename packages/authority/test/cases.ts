@@ -113,13 +113,13 @@ const exec = (commands: ReturnType<typeof execCommands>) =>
   }) as const;
 const verdictOf = (s: string, rules: readonly ExecRule[]) => {
   const m = matchExecRules(decomposeCommand(s), rules);
-  return !m.ok
-    ? "refused"
-    : m.value.kind === "unmatched"
-      ? "unmatched"
-      : m.value.verdict === "deny"
-        ? `deny/${m.value.via}`
-        : m.value.verdict;
+  if (!m.ok) {
+    return "refused";
+  }
+  if (m.value.kind === "unmatched") {
+    return "unmatched";
+  }
+  return m.value.verdict === "deny" ? `deny/${m.value.via}` : m.value.verdict;
 };
 const flat = (d: { commands: readonly (readonly string[])[]; joiners: readonly string[] }) =>
   d.commands.flatMap((c, i) => (i < d.joiners.length ? [...c, d.joiners[i] as string] : [...c]));
@@ -280,13 +280,9 @@ export function decidePush(input: { readonly via: string; readonly document: unk
   }
   const requirement = exec(execCommands(decomposeCommand(PUSH)));
   const grants = r.value.grants.filter((g) => contains(g.capability, requirement));
-  const verdict = matchFloor(r.value.floor, { requirement, command: PUSH })
-    ? "deny"
-    : grants.length === 0
-      ? r.value.unmatched
-      : grants.some((g) => g.mode === "ask")
-        ? "ask"
-        : "permit";
+  const isFloorDenied = matchFloor(r.value.floor, { requirement, command: PUSH });
+  const granted = grants.some((g) => g.mode === "ask") ? "ask" : "permit";
+  const verdict = isFloorDenied ? "deny" : grants.length === 0 ? r.value.unmatched : granted;
   return {
     verdict,
     admitted: withInput?.ok === true,

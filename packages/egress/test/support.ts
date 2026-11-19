@@ -30,7 +30,6 @@ import {
   type BrokerClientDeps,
   type BrokerDeps,
   type BrokerLeases,
-  type EgressBrokerHandle,
   type SecretSource,
   connectBroker,
   serveBroker,
@@ -389,7 +388,7 @@ export function tunnel(
         ca: opts.ca,
         servername: opts.serverName ?? target.split(":")[0]!,
       });
-      t.on("error", (e) => (resolve({ status, error: e.message }), socket.destroy()));
+      t.on("error", (e: Error) => (resolve({ status, error: e.message }), socket.destroy()));
       t.on("secureConnect", () =>
         t.write(`GET /tunnelled HTTP/1.1\r\nhost: ${target}\r\nconnection: close\r\n\r\n`),
       );

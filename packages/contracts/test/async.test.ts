@@ -30,7 +30,7 @@ describe("cancellation (REQ-DX-128)", () => {
     const already = AbortSignal.abort();
     await expect(kv.get("k", { signal: already })).resolves.toMatchObject({
       kind: "cancelled",
-      reason: already.reason,
+      reason: already.reason as unknown,
     });
   });
 
@@ -50,7 +50,10 @@ describe("cancellation (REQ-DX-128)", () => {
 
   it("combines the caller's signal with timeoutMs, and settles normally when nothing aborts", async () => {
     const timed = callSignal({ timeoutMs: 5 });
-    await expect(abortable(new Promise(() => {}), timed)).rejects.toMatchObject({
+    const never = new Promise(() => {
+      // It never settles, so only the signal ends the wait.
+    });
+    await expect(abortable(never, timed)).rejects.toMatchObject({
       name: "TimeoutError",
     });
     const caller = new AbortController();

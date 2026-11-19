@@ -75,6 +75,7 @@ const refuse = (
 /** An absolute, normal path SBPL can quote: no empty, `.` or `..` segment, no quote, backslash or control character. */
 export const plainPath = (p: unknown): p is string =>
   typeof p === "string" &&
+  // eslint-disable-next-line no-control-regex -- SBPL cannot quote a control character, so the pattern refuses them
   /^\/(?:[^/\u0000-\u001f"\\\u007f]+(?:\/[^/\u0000-\u001f"\\\u007f]+)*)?$/u.test(p) &&
   !p.split("/").some((s) => s === "." || s === "..");
 export const within = (path: string, root: string): boolean =>
@@ -87,10 +88,16 @@ const META = /[.^$*+?()[\]{}|\\]/gu;
 const ci = (s: string): string =>
   s.replace(META, "\\$&").replace(/[A-Za-z]/gu, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
 /** A credential pattern as an expression after its root, with `compile`'s reading: `**\/` any leading directories, a trailing `/**` the entry and all below, `*` within one segment. */
+/** The glob tokens and their SBPL expressions; any other text matches case-insensitively. */
+const SBPL_GLOB_TOKENS: ReadonlyMap<string, string> = new Map([
+  ["**/", "([^/]+/)*"],
+  ["/**", "(/.*)?"],
+  ["*", "[^/]*"],
+]);
 const glob = (pattern: string): string =>
   pattern
     .split(/(\*\*\/|\/\*\*$|\*)/u)
-    .map((t) => (t === "**/" ? "([^/]+/)*" : t === "/**" ? "(/.*)?" : t === "*" ? "[^/]*" : ci(t)))
+    .map((t) => SBPL_GLOB_TOKENS.get(t) ?? ci(t))
     .join("");
 const regex = (root: string, rest: string) => `(regex #"^${ci(root)}/${rest}$")`;
 

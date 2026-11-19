@@ -180,7 +180,7 @@ describe("enforcement unavailable (AC3, runtime)", () => {
     const warned: StartupWarning[] = [];
     const b = backend(w, {}, { helper: missing, warn: (x) => warned.push(x) }).backend;
     expect(warned).toEqual([
-      { code: "helper_missing", message: expect.stringContaining("refused") },
+      { code: "helper_missing", message: expect.stringContaining("refused") as unknown },
     ]);
     expect(b.warnings).toEqual(warned);
     const r = await b.probe(profileOf(w));

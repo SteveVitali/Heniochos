@@ -142,7 +142,9 @@ export function bindFloor(
   context: FloorContext,
   change?: FloorChange,
 ): Result<BoundFloor, Refusal> {
-  const roots = Array.isArray(context?.writableRoots) ? context.writableRoots : null;
+  const roots: readonly string[] | null = Array.isArray(context?.writableRoots)
+    ? context.writableRoots
+    : null;
   if (
     !roots ||
     typeof context.principal !== "string" ||

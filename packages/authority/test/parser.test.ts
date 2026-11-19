@@ -39,13 +39,13 @@ const shape = (s: string) => {
 };
 const verdict = (s: string, rules: readonly ExecRule[]) => {
   const m = matchExecRules(decomposeCommand(s), rules);
-  return !m.ok
-    ? m.error.code
-    : m.value.kind === "unmatched"
-      ? "unmatched"
-      : m.value.verdict === "deny"
-        ? `deny/${m.value.via}`
-        : m.value.verdict;
+  if (!m.ok) {
+    return m.error.code;
+  }
+  if (m.value.kind === "unmatched") {
+    return "unmatched";
+  }
+  return m.value.verdict === "deny" ? `deny/${m.value.via}` : m.value.verdict;
 };
 const exec = (commands: ReturnType<typeof execCommands>) =>
   ({

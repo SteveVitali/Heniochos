@@ -298,11 +298,12 @@ export async function connectBroker(
   };
   /** One batch as one group, after the earlier ones: a gap in the counter first, then each record with an unmatched target digested. */
   const drain = (records: readonly BrokerObservation[]) => {
-    if (records.length === 0) {
+    const [head, tail] = [records[0], records.at(-1)];
+    if (head === undefined || tail === undefined) {
       return;
     }
     const build = async () => {
-      const [first, last] = [records[0]!.seq, records.at(-1)!.seq];
+      const [first, last] = [head.seq, tail.seq];
       const gap =
         first > appended + 1
           ? [
@@ -360,17 +361,19 @@ export async function connectBroker(
       return void (pending.get(f.id)?.(f.result), pending.delete(f.id));
     }
     if (f.id !== undefined && f.ask?.op === "decide" && f.ask.facts) {
+      const id = f.id;
       const decider = deps.decider;
       return void (
         decider
           ? decider.decide(f.ask.facts)
           : Promise.resolve<EgressVerdict>({ verdict: "deny", basis: "default_deny" })
-      ).then((v) => reply(f.id!, v));
+      ).then((v) => reply(id, v));
     }
     if (f.id !== undefined && f.ask?.op === "renew") {
+      const id = f.id;
       return void (deps.renew?.(String(f.ask.placement)) ?? Promise.resolve(null)).then(
-        (l) => reply(f.id!, l),
-        () => reply(f.id!, null),
+        (l) => reply(id, l),
+        () => reply(id, null),
       );
     }
     if (f.event === "records") {
@@ -388,7 +391,9 @@ export async function connectBroker(
       });
     }
   };
-  let started: { readonly implementation: string; readonly version: string } | undefined;
+  // `lost` reads it before the broker starts, so it starts undefined.
+  let started: { readonly implementation: string; readonly version: string } | undefined =
+    undefined;
   const lost = () => {
     if (state === "unavailable") {
       return;
@@ -498,7 +503,8 @@ export async function connectBroker(
         digest: v.digest,
       }));
       if (out.ok) {
-        (tokens.set(placement.id, token), policies.set(placement.id, checked.value));
+        tokens.set(placement.id, token);
+        policies.set(placement.id, checked.value);
       }
       return out;
     },
@@ -541,7 +547,8 @@ export async function connectBroker(
           ),
         );
       }
-      if (!deps.content) {
+      const content = deps.content;
+      if (!content) {
         return err(
           refusal(
             "config_invalid",
@@ -562,7 +569,7 @@ export async function connectBroker(
           ...b,
           destination: {
             ...b.destination,
-            pathPrefix: await deps.content!(b.destination.pathPrefix),
+            pathPrefix: await content(b.destination.pathPrefix),
           },
           ...(r.resolved[i]?.custody ? { custody: r.resolved[i].custody } : {}),
           outcome: r.resolved[i]?.outcome ?? "secret_unavailable",
@@ -576,11 +583,12 @@ export async function connectBroker(
         return err(unrecorded());
       }
       const missing = entries.findIndex((e) => e.outcome !== "resolved");
-      if (missing >= 0) {
+      const [entry, binding] = [entries[missing], bindings[missing]];
+      if (entry && binding) {
         return err(
           refusal(
-            entries[missing]!.outcome,
-            `the bound secret ${bindings[missing]!.secret.name} could not be resolved, so the run is not admitted`,
+            entry.outcome,
+            `the bound secret ${binding.secret.name} could not be resolved, so the run is not admitted`,
             ["bindings", missing],
           ),
         );
@@ -613,19 +621,17 @@ export async function connectBroker(
       if (!token || !loaded) {
         return err(refusal("config_invalid", "the placement has no loaded policy", ["placement"]));
       }
-      const routes = loaded.routes.filter(
-        (r) => r.credential?.binding !== undefined && bound.has(r.credential.binding),
-      );
       const bySecret = new Map<string, string>();
-      const entries = routes.map((r) =>
-        ((b) => ({
-          route: r,
-          b,
-          ph:
-            bySecret.get(b.secret.name) ??
-            (bySecret.set(b.secret.name, mintPlaceholder()), bySecret.get(b.secret.name)!),
-        }))(bound.get(r.credential!.binding!)!),
-      );
+      const entries = loaded.routes.flatMap((r) => {
+        const id = r.credential?.binding;
+        const b = id === undefined ? undefined : bound.get(id);
+        if (b === undefined) {
+          return [];
+        }
+        const ph = bySecret.get(b.secret.name) ?? mintPlaceholder();
+        bySecret.set(b.secret.name, ph);
+        return [{ route: r, b, ph }];
+      });
       const origin = placement.origin === undefined ? {} : { origin: placement.origin };
       if (
         !(await commit([
@@ -677,7 +683,8 @@ export async function connectBroker(
       if ((r as { kind?: string }).kind !== "ok") {
         return err(r as Refusal);
       }
-      (tokens.delete(placement), policies.delete(placement));
+      tokens.delete(placement);
+      policies.delete(placement);
       return (await commit([placementRevokedDraft({ placement, cause } as never, effect)]))
         ? ok(undefined)
         : err(unrecorded());

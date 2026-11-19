@@ -71,7 +71,7 @@ const isRecord = (v: Raw): v is object =>
   typeof v === "object" &&
   v !== null &&
   !Array.isArray(v) &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(v));
+  [Object.prototype, null].includes(Object.getPrototypeOf(v) as object | null);
 const own = (o: object, k: string | number): Raw => {
   const d = Object.getOwnPropertyDescriptor(o, k);
   return d && "value" in d ? d.value : undefined;
@@ -176,6 +176,7 @@ const ordered = <T>(values: readonly T[]): Form => ({
 
 // ---- PathSet (absolute; `dir/**` a subtree, `dir/*` one level; `except` removes) ----
 
+// eslint-disable-next-line no-control-regex -- a path refuses the NUL character, which this pattern names
 const PATH = /^\/(?:[^/\u0000*]+\/)*(?:[^/\u0000*]+|\*\*|\*)?$/u;
 interface PathPattern {
   readonly base: readonly string[];
@@ -285,7 +286,7 @@ const ipv4 = (s: string): string | null => {
 };
 /** RFC 5952's form of an IPv6 literal (lower case, no leading zeros, the longest zero run as `::`), or null. */
 function ipv6(s: string): string | null {
-  let groups: number[] = [];
+  let groups: number[];
   const halves = s.split("::");
   if (halves.length > 2) {
     return null;
@@ -542,6 +543,16 @@ const bound: Form = {
   },
 };
 type Version = readonly [number, number, number];
+/** A range's exclusive upper bound: `^` the next release that may break, `~` the next minor, none the next patch. */
+function upperOf(op: string | undefined, v: Version): Version {
+  if (op === "^") {
+    if (v[0] > 0) {
+      return [v[0] + 1, 0, 0];
+    }
+    return v[1] > 0 ? [0, v[1] + 1, 0] : [0, 0, v[2] + 1];
+  }
+  return op === "~" ? [v[0], v[1] + 1, 0] : [v[0], v[1], v[2] + 1];
+}
 const VERSION = "(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})";
 const cmp = (a: Version, b: Version) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 /** A closed version range's half-open interval: `*`, `x.y.z`, `^x.y.z`, `~x.y.z`, `>=a` or `>=a <b`. */
@@ -554,18 +565,7 @@ function versionRange(v: Raw): Result<{ readonly lo: Version; readonly hi: Versi
   }
   const one = at(new RegExp(`^([\\^~]?)${VERSION}$`, "u").exec(s), 2);
   if (one) {
-    const op = s[0];
-    const hi: Version =
-      op === "^"
-        ? one[0] > 0
-          ? [one[0] + 1, 0, 0]
-          : one[1] > 0
-            ? [0, one[1] + 1, 0]
-            : [0, 0, one[2] + 1]
-        : op === "~"
-          ? [one[0], one[1] + 1, 0]
-          : [one[0], one[1], one[2] + 1];
-    return ok({ lo: one, hi });
+    return ok({ lo: one, hi: upperOf(s[0], one) });
   }
   const m = new RegExp(`^>=${VERSION}(?: <${VERSION})?$`, "u").exec(s);
   const [lo, hi] = [at(m, 1), m?.[4] === undefined ? null : at(m, 4)];
