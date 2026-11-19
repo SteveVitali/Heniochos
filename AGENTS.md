@@ -54,7 +54,7 @@ pnpm lint:fix; pnpm format    # ESLint's automatic fixes, then the format again 
 5. **Stamps** come from `date -u +%FT%TZ` at the moment of writing. History is append-only: accepted notes are frozen and amended by dated addenda.
 6. **Never** hand-edit generated files, run `decompose-spec`/`orchestrate-build`/`implement-spec`, push, publish, or open accounts or purchases without the operator's instruction.
 7. **Code style.** `docs/contributing/style.md` is the guide.
-   - `pnpm format:check` passes before every commit that changes code, and before any PR. From T66 on, `pnpm lint` passes too. Until then, the lint scope that T65b and T65c each name applies.
+   - `pnpm format:check` and `pnpm lint` pass before every commit that changes code, and before any PR. `pnpm lint` covers the whole tree: every package, the tooling and the examples. From T66 on, both are part of every ticket's final gate and of the coordinator's boundary.
    - The only ESLint directive allowed is `// eslint-disable-next-line <rule> -- <reason>`, never for the async and error-handling rules, and each one is listed in the PR body under `## Lint and format exceptions`.
    - The style config is `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.editorconfig`, `tooling/eslint/**`, `tooling/test/style-gate.test.mjs` and `tooling/test/eslint-rules.test.mjs`. A change that loosens it (a rule off or downgraded, a new ignore or override, a width change) needs the operator's own answer in GATE DECISIONS. A change that tightens it needs a contract that names it.
 

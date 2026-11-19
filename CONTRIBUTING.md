@@ -39,8 +39,8 @@ These are the terms every contribution to Heniochos is made under. Nothing is pu
 - **The guide.** `docs/contributing/style.md` is the code style guide. It covers layout, functions, naming, types, errors, comments and tests.
 - **The commands.**
   - `pnpm format` formats every code file with Prettier at a width of 100, and `pnpm format:check` checks it.
-  - `pnpm lint` runs ESLint with typescript-eslint over every package and the tooling, and `pnpm lint:fix; pnpm format` applies its automatic fixes.
-  - `pnpm format:check` passes before every commit that changes code, and `pnpm lint` passes before a pull request opens.
+  - `pnpm lint` runs ESLint with typescript-eslint over the whole tree: every package, the tooling and the examples. `pnpm lint:fix; pnpm format` applies its automatic fixes.
+  - `pnpm format:check` and `pnpm lint` both pass before every commit that changes code, and before a pull request opens.
 - **Exceptions.**
   - The only ESLint directive allowed is a line comment, `// eslint-disable-next-line <rule> -- <reason>`. It never names a rule of the async and error-handling class, and it is never inline rule configuration.
   - A `// prettier-ignore` is allowed only above an aligned table, with its reason.

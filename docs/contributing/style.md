@@ -14,7 +14,7 @@ half, and review holds the rest. The toolchain and its rule set are recorded in 
 - **What is formatted.** Code only: `.ts`, `.mts`, `.cts`, `.mjs`, `.cjs` and `.js` under `packages/`, `tooling/` and `examples/`, and the root config modules. JSON, Markdown, YAML and CSV are never formatted.
 - **What neither tool reads.** The generated sources in `packages/contracts/src/generated/`, the vendored `packages/contracts/src/standard-schema.ts`, `docs/` and `spikes/`.
 - **Fixing a finding.** Run `pnpm format`, then `pnpm lint:fix; pnpm format`. `lint:fix` exits non-zero while a finding it cannot fix remains. Fix the rest in the code, as the sections below describe.
-- **Before a commit.** `pnpm format:check` passes before every commit that changes code, and before any pull request. `pnpm lint` passes too from T66 on. Until then, T65b and T65c each name the lint scope that applies.
+- **Before a commit.** `pnpm format:check` and `pnpm lint` pass before every commit that changes code, and before any pull request. `pnpm lint` covers the whole tree: every package, the tooling and the examples. From T66 on, both are part of every ticket's final gate and of the coordinator's boundary.
 
 ### The rule set in brief
 
