@@ -139,7 +139,10 @@ export const FinalOutputSchema = Type.Union(
 export const CompactionReasonSchema = Type.Union(literals(COMPACTION_REASONS).anyOf, {
   $id: "heniochos/compaction-reason@1",
 });
-/** K1's `model_step.need`, C0 views: the full transcript, a fresh prompt, or K2's own summariser request. */
+/**
+ * K1's `model_step.need` as a C0 directive carries it: the full transcript, a fresh prompt, or K2's
+ * own summariser request. A directive's `metadata_only` is C1, with code mode (K2 §3.4).
+ */
 export const contextNeed = ($id?: string) =>
   Type.Union(
     [
@@ -152,7 +155,24 @@ export const contextNeed = ($id?: string) =>
     ],
     $id ? { $id } : {},
   );
-export const ContextNeedSchema = contextNeed("heniochos/context-need@1");
+/** The need a C0 step directive carries (`Directive`, `ledger.step.opened@1`). */
+export const StepNeedSchema = contextNeed("heniochos/step-need@1");
+/**
+ * K2's `ContextNeed` (REQ-KRN-510): the directive's views and `metadata_only`, the stable and
+ * context tiers with a descriptor of history spans and handles whose previews are at most
+ * `previewBytes`.
+ */
+export const ContextNeedSchema = Type.Union(
+  [
+    ...contextNeed().anyOf,
+    object({
+      view: Type.Literal("metadata_only"),
+      previewBytes: Type.Integer({ minimum: 0, maximum: 4096 }),
+    }),
+  ],
+  { $id: "heniochos/context-need@1" },
+);
+const VIEWS = ["full", "fresh", "metadata_only", "summarize"] as const;
 const segment = <S extends TSchema, C extends TSchema>(source: S, cls: C) =>
   object({
     tier: literals(TIERS),
@@ -186,7 +206,7 @@ export const TierRangeSchema = range("heniochos/tier-range@1");
 export const AssemblyRecordSchema = object(
   {
     assembler: componentIdentity(),
-    need: literals(["full", "fresh", "summarize"] as const),
+    need: literals(VIEWS),
     epoch: safeUInt(),
     tiers: object({ stable: range(), context: range(), history: range(), volatile: range() }),
     boundaries: object({
@@ -226,6 +246,7 @@ export const callSources = {
   CallConcurrency: CallConcurrencySchema,
   FinalOutput: FinalOutputSchema,
   CompactionReason: CompactionReasonSchema,
+  StepNeed: StepNeedSchema,
   ContextNeed: ContextNeedSchema,
   TokenCount: TokenCountSchema,
   AssemblySegment: AssemblySegmentSchema,

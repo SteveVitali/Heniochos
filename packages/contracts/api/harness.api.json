@@ -31,7 +31,7 @@
         "        readonly volatile: TierRange;",
         "    };",
         "    readonly assembler: ComponentIdentity;",
-        "    readonly need: \"fresh\" | \"full\" | \"summarize\";",
+        "    readonly need: \"fresh\" | \"full\" | \"metadata_only\" | \"summarize\";",
         "    readonly boundaries: {",
         "        readonly lookbackGuard?: number;",
         "        readonly stable: number;",
@@ -346,6 +346,9 @@
         "} | {",
         "    readonly view: \"full\";",
         "} | {",
+        "    readonly view: \"metadata_only\";",
+        "    readonly previewBytes: number;",
+        "} | {",
         "    readonly view: \"summarize\";",
         "    readonly span: {",
         "        readonly from: EventRef;",
@@ -443,7 +446,7 @@
         "    readonly modelRole?: string;",
         "    readonly kind: \"model_step\";",
         "    readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
-        "    readonly need: ContextNeed;",
+        "    readonly need: StepNeed;",
         "    readonly toolset: \"all\" | \"none\" | readonly string[];",
         "} | {",
         "    readonly result?: ContentRef;",
@@ -1052,6 +1055,24 @@
       ],
       "doc": "eabb5b6778f0accf"
     },
+    "StepNeed": {
+      "kind": "type",
+      "signature": [
+        "type StepNeed = {",
+        "    readonly prompt: ContentRef;",
+        "    readonly view: \"fresh\";",
+        "} | {",
+        "    readonly view: \"full\";",
+        "} | {",
+        "    readonly view: \"summarize\";",
+        "    readonly span: {",
+        "        readonly from: EventRef;",
+        "        readonly through: EventRef;",
+        "    };",
+        "};"
+      ],
+      "doc": "b31a94918265963e"
+    },
     "StepOpenedBody": {
       "kind": "type",
       "signature": [
@@ -1062,7 +1083,7 @@
         "        readonly modelRole?: string;",
         "        readonly kind: \"model_step\";",
         "        readonly purpose: \"compaction\" | \"judge\" | \"main\" | \"plan\" | \"retry\" | \"subcall\" | \"tool\" | \"validation\";",
-        "        readonly need: ContextNeed;",
+        "        readonly need: StepNeed;",
         "        readonly toolset: \"all\" | \"none\" | readonly string[];",
         "    };",
         "};"

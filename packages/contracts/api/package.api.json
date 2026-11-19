@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.29.2",
+  "version": "0.30.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -79,7 +79,7 @@
     "heniochos/approval-continuation/winning-approval@1": "64b26d09a9c755ca",
     "heniochos/arg-error@1": "c20272f8df4fb463",
     "heniochos/artifact-ref@1": "554dd0b73f2f1c7e",
-    "heniochos/assembly-record@1": "2bb3dcd3f4ce6ad3",
+    "heniochos/assembly-record@1": "74dc5ccd06f098ae",
     "heniochos/assembly-segment@1": "5a729d5bac50360a",
     "heniochos/attempt-info@1": "d77a60f90e8ad807",
     "heniochos/attempt-ref@1": "f3a1559aa6f008f2",
@@ -137,7 +137,7 @@
     "heniochos/context-edit-receipt@1": "a5555807542bd90f",
     "heniochos/context-edit@1": "8d28ccbb0751b9ba",
     "heniochos/context-item-ref@1": "62890d627e174f8c",
-    "heniochos/context-need@1": "c29c6d25092a558c",
+    "heniochos/context-need@1": "c5c076e6b236ec70",
     "heniochos/context-position@1": "d52930eab249c48a",
     "heniochos/context-rewind-receipt@1": "8920e31430d23d0e",
     "heniochos/context/edit-recorded@1": "d304169ac23cfcfa",
@@ -379,6 +379,7 @@
     "heniochos/spawn-guard-verdict@1": "77e43a260371c496",
     "heniochos/spawn-request@1": "206e27e7cf9f3eb7",
     "heniochos/step-failure@1": "e35b8cf4dab78a78",
+    "heniochos/step-need@1": "96af166b88debd72",
     "heniochos/step@1": "e5d9825882adf1ba",
     "heniochos/stop-evidence@1": "89669737fa459b82",
     "heniochos/stop-kind@1": "97da9b329256014b",
@@ -3208,6 +3209,7 @@
     "heniochos/assembly-record@1#/properties/need": [
       "fresh",
       "full",
+      "metadata_only",
       "summarize"
     ],
     "heniochos/assembly-record@1#/properties/tiers/properties/context/properties/tokens/properties/method": [

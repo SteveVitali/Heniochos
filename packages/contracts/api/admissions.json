@@ -394,6 +394,7 @@
     {"name": "StreamAt", "users": ["ledger", "authority"], "use": "seam"},
     {"name": "SubmissionRefusal", "users": ["authority", "effects", "identity"], "use": "seam"},
     {"name": "StepFailure", "users": ["kernel", "budget", "model"], "use": "seam"},
+    {"name": "StepNeed", "users": ["strategies", "context", "trace"], "use": "ledger-payload"},
     {"name": "StepOpenedBody", "users": ["kernel", "trace"], "use": "ledger-payload"},
     {"name": "StopEvidence", "users": ["sandbox", "hosting", "effects"], "use": "seam"},
     {"name": "StopKind", "users": ["tools", "budget", "kernel"], "use": "ledger-payload"},

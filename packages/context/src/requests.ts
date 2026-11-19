@@ -127,16 +127,17 @@ export async function readRequest(
 }
 
 /**
- * The lineage's last recorded request, read back through `reader` alone, for reuse on resume
- * (REQ-KRN-507): `undefined` before the first. A fork's reuse of its parent's chunks is C1's, so a
- * forked lineage is refused `feature_unavailable`.
+ * The lineage's last recorded `full` request, read back through `reader` alone, for reuse on resume
+ * (REQ-KRN-507) and the prefix rule: `undefined` before the first. Another view's request renders a
+ * different prompt in place of history, so it lends no prefix (T67). A fork's reuse of its parent's
+ * chunks is C1's, so a forked lineage is refused `feature_unavailable`.
  */
 export async function lastRequest(
   reader: Pick<LedgerReader, "events"> & RequestReader,
   run: RunRef,
   options: CallOptions = {},
 ): Promise<Result<RecordedRequest | undefined, Refusal>> {
-  let last: EventEnvelope | undefined;
+  const requests: EventEnvelope[] = [];
   for await (const e of reader.events(run, options.signal ? { signal: options.signal } : {})) {
     const isFork =
       e.kind === "ledger.run.created" && (e.payload as { forkOf?: unknown }).forkOf !== undefined;
@@ -144,10 +145,16 @@ export async function lastRequest(
       return err(refuse("feature_unavailable", "a fork's reuse of its parent's chunks is C1's"));
     }
     if (e.kind === "model.call.requested" && e.schema.id === REQUESTED_WITH_ASSEMBLY) {
-      last = e;
+      requests.push(e);
     }
   }
-  return last ? readRequest(reader, last, options) : ok(undefined);
+  for (const e of requests.reverse()) {
+    const read = await readRequest(reader, e, options);
+    if (!read.ok || read.value.record.need === "full") {
+      return read;
+    }
+  }
+  return ok(undefined);
 }
 
 /** One violation the conformance check found, by the request it found it in. */
@@ -166,9 +173,10 @@ const isOutOfPlace = (r: RecordedRequest): boolean =>
   r.chunks.some((c, i) => (c.segment.tier === "volatile") !== i >= r.record.boundaries.history);
 
 /**
- * The kernel conformance check over a run's recorded requests, in order, and its lineage (REQ-POS-324;
- * REQ-KRN-503, REQ-KRN-505). Within an epoch each request's non-volatile chunks are a prefix of the
- * next's; a new epoch coincides with a recorded compaction or edit opening it between the two; only
+ * The kernel conformance check over a run's recorded requests, in order, and its lineage
+ * (REQ-POS-324; REQ-KRN-503, REQ-KRN-505). Within an epoch each `full` request's non-volatile
+ * chunks are a prefix of the next `full` request's (another view's request is a different prompt);
+ * a new epoch coincides with a recorded compaction or edit opening it between the two; only
  * volatile notices follow the last boundary; and each tool result renders as its persisted blob, so
  * its cap is the one applied before persistence. Returns every violation; none means it holds.
  */
@@ -194,8 +202,9 @@ export function checkPrefixStability(
     if (isRecapped) {
       flag("tool_result_recapped");
     }
-    const prev = requests[i - 1];
-    if (!prev) {
+    // The prefix rule holds between `full` requests; another view's request is a different prompt.
+    const prev = requests.slice(0, i).findLast((p) => p.record.need === "full");
+    if (!prev || r.record.need !== "full") {
       continue;
     }
     if (r.record.epoch === prev.record.epoch) {

@@ -104,6 +104,29 @@ describe("the context part's surface", () => {
     expect(new Set(Object.values(HANDLE_KIND_OWNERS))).toEqual(new Set(["tools", "context"]));
   });
 
+  it("holds no static-prefix × iterations computation: SD-198's injected helper decides (D-T53-4)", () => {
+    // T53's census line rule (instructions' surface.test.ts), over this part's sources and tests.
+    const hits: string[] = [];
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(root(dir), { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) {
+          walk(p);
+          continue;
+        }
+        for (const [i, line] of read(p).split("\n").entries()) {
+          const isCode = !/^\s*(?:\*|\/\/|\/\*)/u.test(line);
+          if (isCode && /\s\*\s/u.test(line) && /prefix|iteration/iu.test(line)) {
+            hits.push(`${p}:${i + 1}`);
+          }
+        }
+      }
+    };
+    walk("packages/context/src");
+    walk("packages/context/test");
+    expect(hits).toEqual([]);
+  });
+
   it("runs every test file behind the no-network guard", () => {
     expect(GUARDED).toEqual([
       "request",

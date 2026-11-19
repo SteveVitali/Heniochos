@@ -74,6 +74,7 @@ export type {
   SeamFaultedBody,
   SelectedImport,
   SkillIndexItem,
+  StepNeed,
   StepOpenedBody,
   StopKind,
   StrategyBinding,

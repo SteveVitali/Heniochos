@@ -7,6 +7,9 @@
  *   once at run start (REQ-KRN-501, REQ-KRN-533);
  * - history: recorded bytes only, never re-truncated (REQ-POS-324);
  * - volatile: notices after the last history chunk, never in history (REQ-KRN-502).
+ * K1's need picks the view (ADR-234): `full` renders all four tiers; `fresh` puts one prompt in
+ * place of history; `metadata_only` puts a descriptor of the history spans and their handles there,
+ * each with a bounded preview; `summarize` is the stable tier with tools disabled and the span.
  * One chunk per segment. The `AssemblyRecord` and the segments are a structural artifact that
  * `model.call.requested@2` references, and the chunks are the request's request-body chunks, so the
  * request rebuilds from the ledger alone (REQ-POS-204). A recorded request's stable and context chunks
@@ -30,13 +33,14 @@ import type { ComponentIdentity, KnobRegistration, KnobSpec } from "@heniochos/c
 import type {
   AssemblyRecord,
   AssemblySegment,
+  ContextNeed,
   InstructionSet,
   SkillIndexItem,
   TokenCount,
 } from "@heniochos/contracts/harness";
 import type { ModelRequest, ToolDeclaration } from "@heniochos/contracts/model";
 import type { ArtifactRef, StructuralRef } from "@heniochos/contracts/run";
-import { type PrepareDeps, prepareHistory } from "./edits.js";
+import { type PrepareDeps, type RenderedItem, prepareHistory } from "./edits.js";
 import { refuse } from "./kinds.js";
 import type { TranscriptView } from "./transcript.js";
 
@@ -104,6 +108,11 @@ export interface ChunkCounter {
   readonly errorBound: number;
   count(bytes: Uint8Array): number;
 }
+/** Declared token budgets of the static tiers, enforced at admission by `admitContext`. */
+export interface StaticBudgets {
+  readonly stable?: number;
+  readonly context?: number;
+}
 export interface AssemblerConfig {
   readonly assembler: ComponentIdentity;
   /** The assembler's component instance id: the provider of its own step-time notice. */
@@ -112,6 +121,8 @@ export interface AssemblerConfig {
   readonly notices?: readonly NoticeProvider[];
   /** The `stepTime` knob (`CONTEXT_KNOBS`, default off): a notice of the step's recorded time. */
   readonly stepTime?: boolean;
+  /** The static tiers' declared budgets, in tokens; a tier with none is not capped. */
+  readonly budgets?: StaticBudgets;
 }
 export interface AssemblerDeps extends PrepareDeps {
   readonly counter: ChunkCounter;
@@ -136,8 +147,8 @@ export interface AssemblyInput {
   readonly context: RunContext;
   readonly step: StepView;
   readonly window: AssemblyRecord["window"];
-  /** K1's need; C0's assembler serves `full` only (the other views are T67's). */
-  readonly need?: { readonly view: string };
+  /** K1's need (default `full`). */
+  readonly need?: ContextNeed;
   /** The lineage's last recorded request: its stable and context chunks are reused by reference. */
   readonly prior?: RecordedRequest;
 }
@@ -178,7 +189,7 @@ export const CONTEXT_KNOBS: KnobRegistration = Object.freeze({
 });
 
 /** A chunk before it is sealed: its segment's fields and bytes, and its digest when already known. */
-interface Draft {
+export interface Draft {
   readonly tier: Tier;
   readonly source: Source;
   readonly ref: EventRef | ImmutableRef;
@@ -230,7 +241,7 @@ const content = (
 ): Draft => ({ tier, source, ref, trust, role, bytes: encoder.encode(text) });
 
 /** The stable tier (K2 T1): the surface's tool declarations in its order, the plan's system prompt, then framework text. */
-function renderStable(
+export function renderStable(
   plan: StablePlan,
   surface: RecordedSurface,
 ): Result<readonly Draft[], Refusal> {
@@ -262,7 +273,7 @@ const READ_CODES = Object.freeze({
 } as const);
 /** Each blob's text in order, or the refusal of the first that does not read `ok`. */
 async function readTexts(
-  deps: PrepareDeps,
+  deps: Pick<PrepareDeps, "content">,
   refs: readonly ArtifactRef[],
   options: CallOptions,
 ): Promise<Result<readonly string[], Refusal>> {
@@ -302,10 +313,10 @@ const hostText = (r: HostSnapshot): string =>
  * tagged with its path, scope and digest; the skills index; the host snapshot. A file K5 excluded
  * is not rendered (its record is K5's).
  */
-async function renderContext(
+export async function renderContext(
   ctx: RunContext,
   role: Role,
-  deps: PrepareDeps,
+  deps: Pick<PrepareDeps, "content">,
   options: CallOptions,
 ): Promise<Result<readonly Draft[], Refusal>> {
   const out: Draft[] = [];
@@ -435,6 +446,75 @@ async function renderHistory(
   return ok([...items, ...appended].sort((a, b) => seqOf(a) - seqOf(b)));
 }
 
+/** At most `max` bytes of `bytes`, cut back to a character boundary so no partial one decodes. */
+function previewOf(bytes: Uint8Array, max: number): string {
+  let end = Math.min(max, bytes.length);
+  while (end < bytes.length && end > 0 && ((bytes[end] ?? 0) & 0xc0) === 0x80) {
+    end -= 1;
+  }
+  return decoder.decode(bytes.subarray(0, end));
+}
+/**
+ * The `metadata_only` descriptor (K2 §3.4): every live history span with its handle (or its item
+ * when none is bound), kind, size and a preview of at most `previewBytes` bytes, never its content.
+ */
+function descriptorText(items: readonly RenderedItem[], previewBytes: number): string {
+  const lines = items.map((r) => {
+    const { item } = r.item;
+    const label = r.item.handle ?? `item ${item.event.seq}.${item.item}`;
+    const preview = JSON.stringify(previewOf(r.bytes, previewBytes));
+    const kind = `${r.item.source} ${r.item.role}`;
+    return `- ${label}: ${kind}, ${r.bytes.length} bytes; preview ${preview}`;
+  });
+  return [`History (metadata only; ${items.length} spans):`, ...lines].join("\n");
+}
+/**
+ * The history tier of a view other than `full`: the appended tool declarations, then the prompt,
+ * the descriptor or the span.
+ */
+async function renderView(
+  need: Exclude<ContextNeed, { readonly view: "full" }>,
+  input: AssemblyInput,
+  appended: readonly Draft[],
+  deps: PrepareDeps,
+  options: CallOptions,
+): Promise<Result<readonly Draft[], Refusal>> {
+  const at = input.step.event;
+  if (need.view === "fresh") {
+    const prompt = await readTexts(deps, [need.prompt], options);
+    return prompt.ok
+      ? ok([
+          ...appended,
+          content("history", "context", at, "unknown", "user", prompt.value.join("")),
+        ])
+      : prompt;
+  }
+  if (need.view === "summarize") {
+    const history = await renderHistory(input, [], deps, options);
+    if (!history.ok) {
+      return history;
+    }
+    const { from, through } = need.span;
+    const span = history.value.filter((d) => {
+      // Every history draft names the event that recorded its item.
+      const { seq } = d.ref as EventRef;
+      return seq >= from.seq && seq <= through.seq;
+    });
+    return span.length > 0
+      ? ok(span)
+      : err(refuse("span_unknown", "the span covers no live history item"));
+  }
+  const prepared = await prepareHistory(input.view, deps, options);
+  if (!prepared.ok) {
+    return prepared;
+  }
+  if (prepared.value.edits.length > 0) {
+    return err(refuse("edits_pending", "commit `prepareHistory`'s edits and re-fold first"));
+  }
+  const text = descriptorText(prepared.value.items, need.previewBytes);
+  return ok([...appended, content("history", "context", at, "untrusted", "user", text)]);
+}
+
 /** The volatile notices (K2 T6, T7): the providers' notices, then the step's recorded time when the knob is on. */
 function renderNotices(
   config: AssemblerConfig,
@@ -534,7 +614,9 @@ async function reuseOrRender(
     view.prefix !== null &&
     view.prefix.epoch > prior.record.epoch &&
     view.prefix.tiers.includes(name);
-  if (!prior || isRefreshed) {
+  // A prior that rendered no context tier (a summariser request) has none to lend.
+  const isLacking = name === "context" && prior?.record.need === "summarize";
+  if (!prior || isRefreshed || isLacking) {
     return ok({ drafts: rendered.value });
   }
   const kept = tierChunks(prior, name);
@@ -586,9 +668,12 @@ function buildRecord(
   const b3 = b2 + history.length;
   const prior = input.prior?.record;
   const lookback = config.layout.lookback;
+  const need = input.need?.view ?? "full";
   const guarded =
     lookback !== undefined &&
-    prior?.epoch === input.view.epoch &&
+    need === "full" &&
+    prior?.need === "full" &&
+    prior.epoch === input.view.epoch &&
     b3 - prior.boundaries.history > lookback - 1;
   const all = [...stable, ...context, ...history, ...volatile];
   const bySource: Record<string, TokenCount> = {};
@@ -599,7 +684,7 @@ function buildRecord(
   const total = all.reduce((n, c) => n + c.segment.tokens.value, 0);
   return {
     assembler: config.assembler,
-    need: "full",
+    need,
     epoch: input.view.epoch,
     tiers: {
       stable: range(0, stable, counter.method),
@@ -670,13 +755,24 @@ export function requestParts(
   return ok({ system, messages, tools, ...(allowedTools ? { allowedTools } : {}) });
 }
 
+const VIEWS: readonly string[] = ["full", "fresh", "metadata_only", "summarize"];
 /**
- * Assembles one request (K2 §3.3). The stable and context tiers come from `input.prior` by reference
- * when it can be reused (no `refresh_prefix` of that tier since), each re-rendered only to check, a
- * mismatch recorded as `prefixReuse.renderMismatch` without changing the bytes sent. Refused: a need
- * other than `full` (`feature_unavailable`), pending placeholder edits (`edits_pending`), a tool-set
- * change this dialect cannot append with no refresh recorded (`tool_change_unrecorded`), and a request
- * whose non-volatile chunks do not extend the prior's within one epoch (`prefix_unstable`).
+ * The context tier's placement (K2 T2): a second system block on a hierarchical dialect, else a
+ * leading user message.
+ */
+export const roleOf = (layout: DialectLayout): Role =>
+  layout.systemBlocks === "hierarchical" ? "system" : "user";
+
+/**
+ * Assembles one request (K2 §3.3) for `input.need` (default `full`). The stable and context tiers
+ * come from `input.prior` by reference when it can be reused (no `refresh_prefix` of that tier
+ * since), each re-rendered only to check, a mismatch recorded as `prefixReuse.renderMismatch`
+ * without changing the bytes sent. A `summarize` request has no context tier and no notices, and an
+ * empty allowed-tools restriction disables its tools. Refused: a view outside `ContextNeed`
+ * (`feature_unavailable`), pending placeholder edits (`edits_pending`), a `summarize` span with no
+ * live item (`span_unknown`), a tool-set change this dialect cannot append with no refresh recorded
+ * (`tool_change_unrecorded`), and a `full` request whose non-volatile chunks do not extend a prior
+ * `full` one's within one epoch (`prefix_unstable`).
  */
 export async function assemble(
   config: AssemblerConfig,
@@ -684,31 +780,37 @@ export async function assemble(
   input: AssemblyInput,
   options: CallOptions = {},
 ): Promise<Result<Assembled, Refusal>> {
-  if (input.need !== undefined && input.need.view !== "full") {
-    return err(refuse("feature_unavailable", "the assembler's other views are T67's"));
+  const need: ContextNeed = input.need ?? { view: "full" };
+  if (!VIEWS.includes(need.view)) {
+    return err(refuse("feature_unavailable", "the view is not one of `ContextNeed`'s"));
   }
   const tools = toolPlan(input, config.layout);
   if (!tools.ok) {
     return tools;
   }
-  const role: Role = config.layout.systemBlocks === "hierarchical" ? "system" : "user";
+  const isSummary = need.view === "summarize";
   const stable = await reuseOrRender("stable", input, () =>
     Promise.resolve(renderStable(input.stable, tools.value.bound)),
   );
   if (!stable.ok) {
     return stable;
   }
-  const context = await reuseOrRender("context", input, () =>
-    renderContext(input.context, role, deps, options),
-  );
+  const context = isSummary
+    ? ok({ drafts: [] })
+    : await reuseOrRender("context", input, () =>
+        renderContext(input.context, roleOf(config.layout), deps, options),
+      );
   if (!context.ok) {
     return context;
   }
-  const history = await renderHistory(input, tools.value.appended, deps, options);
+  const history =
+    need.view === "full"
+      ? await renderHistory(input, tools.value.appended, deps, options)
+      : await renderView(need, input, tools.value.appended, deps, options);
   if (!history.ok) {
     return history;
   }
-  const notices = renderNotices(config, input);
+  const notices = isSummary ? { drafts: [], notices: [] } : renderNotices(config, input);
 
   const tiers: Record<Tier, readonly Chunk[]> = {
     stable: [],
@@ -741,14 +843,16 @@ export async function assemble(
 
   const prior = input.prior;
   const isUnstable =
-    prior?.record.epoch === input.view.epoch &&
+    need.view === "full" &&
+    prior?.record.need === "full" &&
+    prior.record.epoch === input.view.epoch &&
     !isPrefix(prefixOf(prior), prefixOf({ chunks, record }));
   if (isUnstable) {
     return err(
       refuse("prefix_unstable", "within an epoch a request extends the last one's chunks"),
     );
   }
-  return finish(chunks, record, tools.value.allowed);
+  return finish(chunks, record, isSummary ? [] : tools.value.allowed);
 }
 
 function finish(

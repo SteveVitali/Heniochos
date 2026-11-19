@@ -48,6 +48,10 @@
         },
         {
           "type": "string",
+          "const": "metadata_only"
+        },
+        {
+          "type": "string",
           "const": "summarize"
         }
       ]

@@ -49,7 +49,7 @@ export const CONTEXT_REFUSALS = Object.freeze({
   content_unavailable: "the content read was refused (for example, the keystore is unavailable)",
   content_ref_invalid: "a placeholder is captured content, referenced by a keyed content reference",
   feature_unavailable:
-    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, assembly views other than `full`",
+    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles; or a view outside `ContextNeed`",
   edits_pending:
     "a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first",
   prefix_unstable:
@@ -57,6 +57,9 @@ export const CONTEXT_REFUSALS = Object.freeze({
   surface_unbound: "no recorded tool surface is the one the stable tier renders",
   tool_change_unrecorded:
     "a tool-set change this dialect cannot render append-only needs a recorded `refresh_prefix` edit first",
+  span_unknown: "a `summarize` view's span covers no live history item",
+  static_budget_exceeded:
+    "a static tier's tokens exceed its declared budget, so admission is refused (REQ-KRN-508)",
   request_unreadable:
     "a recorded request's assembly or request-body chunks do not read back as the segments name them",
 });

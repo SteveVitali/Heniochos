@@ -238,3 +238,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-230](ADR-230-documents-yaml-error-family-and-abort-rejection.md) | documents-yaml's parse stop is a HeniochosError, and an abort rejects with an Error | T65c | Accepted |
 | [ADR-231](ADR-231-keystore-custody-stop.md) | The keystore ratchet unwinds its transaction with a HeniochosError | T65c | Accepted |
 | [ADR-232](ADR-232-the-context-assembler.md) | SD-133, the context assembler over the `AssemblyRecord` | T66 | Accepted |
+| [ADR-233](ADR-233-a-09-static-prefix-admission-refuses.md) | Amendment 1 item A-09, the static-prefix admission refuses and has no warn branch | T67 | Accepted |
+| [ADR-234](ADR-234-context-views-static-budgets-and-the-budget-notice.md) | The four `ContextNeed` views, static-tier budgets and the budget notice | T67 | Accepted |
