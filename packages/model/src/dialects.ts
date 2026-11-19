@@ -209,7 +209,7 @@ export function classifyError(
   failure: RawFailure,
   options: { readonly gateway?: GatewayErrorTable; readonly now?: number } = {},
 ): ModelError {
-  let cls: ModelErrorClass = "unknown";
+  let cls: ModelErrorClass;
   if (failure.kind !== "http") {
     cls = failure.kind;
   } else {

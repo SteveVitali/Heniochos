@@ -27,7 +27,7 @@ import {
   unanswered,
 } from "./fixtures/exchanges.fixture.js";
 import { AT } from "./fixtures/model.fixture.js";
-import { CALL, collect, config, deps, recordsOf } from "./support.js";
+import { collect, config, deps, recordsOf } from "./support.js";
 
 const SRC = join(import.meta.dirname, "..", "src");
 

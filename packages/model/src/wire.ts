@@ -415,7 +415,10 @@ export function createWireBackend(): ModelBackend {
   } satisfies ModelBackend);
 }
 
-async function* openWire(request: ModelRequest, ctx: BackendContext): AsyncGenerator<BackendPart> {
+async function* openWire(
+  request: ModelRequest,
+  ctx: BackendContext,
+): AsyncGenerator<BackendPart, void, undefined> {
   // Continuation data is read back and sent unchanged (REQ-KRN-310): the bytes as stored, as UTF-8 text.
   const signatures: string[] = [];
   for (const m of request.messages) {
