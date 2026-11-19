@@ -31,7 +31,9 @@ describe("slots (AC1; REQ-KRN-202)", () => {
   it("resolves a plan with components in all five slot kinds, each in its catalogue slot", () => {
     const r = toPlan(plan(FIVE_KINDS));
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     const kinds = new Set(
       r.value.plan.instances.map((i) => SLOT_CATALOGUE.find((s) => s.key === i.slot)?.kind),
     );
@@ -249,7 +251,9 @@ describe("run seams are bound, not slots (AC4; REQ-KRN-220)", () => {
 
   it("keeps the run seams' records in the plan's bindings, where no component reaches them", () => {
     const r = toPlan(plan(FIVE_KINDS));
-    if (!r.ok) throw new Error("the fixture plan compiles");
+    if (!r.ok) {
+      throw new Error("the fixture plan compiles");
+    }
     expect(Object.keys(r.value.plan.bindings).sort()).toEqual([
       "authority",
       "effects",

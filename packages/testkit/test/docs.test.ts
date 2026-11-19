@@ -32,16 +32,18 @@ describe("the testkit docs page: the bare loop and the fakes (AC6)", () => {
       "seededRandom",
       "checkPlainLibrary",
       "adopt(seams)",
-    ])
+    ]) {
       expect(SECTION, name).toContain(`\`${name}`);
+    }
     for (const lookup of [
       "environment-variable",
       "global",
       "registry",
       "container",
       "context-object",
-    ])
+    ]) {
       expect(SECTION, lookup).toContain(`\`${lookup}\``);
+    }
   });
 
   it(
@@ -101,8 +103,9 @@ describe("the testkit docs page and its conformance-kit section (T19 AC9)", () =
       "not-applicable",
       "knob_inert",
       "stage_not_run",
-    ])
+    ]) {
       expect(KITS, name).toContain(`\`${name}`);
+    }
   });
 
   it(
@@ -172,8 +175,9 @@ describe("the testkit docs page: fixtures, oracles and timing (T20 AC9)", () => 
       "checkTimingClaim",
       "TIMING_MIN_SAMPLES",
       "timingHost",
-    ])
+    ]) {
       expect(PART, name).toContain(`\`${name}`);
+    }
   });
 
   it(

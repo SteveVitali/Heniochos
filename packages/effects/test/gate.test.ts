@@ -14,12 +14,16 @@ const DECISION = "authority.decision.recorded";
 const ok = (tool = "acme-send"): EffectOutcome =>
   ({ kind: "ok", tool, result: { content: cref("7"), label: cref("8") } }) as EffectOutcome;
 const value = <T>(r: { ok: boolean; value?: T; error?: { code: string } }): T => {
-  if (!r.ok) throw new Error(`refused: ${r.error?.code}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error?.code}`);
+  }
   return r.value as T;
 };
 const code = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? "ok" : r.error?.code);
 const turns = async (n = 20) => {
-  for (let i = 0; i < n; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+  for (let i = 0; i < n; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
 };
 
 describe("begin: one decision point before dispatch, intent with decision (AC1, REQ-ARCH-103, REQ-RUN-300, REQ-RUN-305)", () => {
@@ -180,17 +184,21 @@ describe("dispatch: the marker before the action, after the re-checks (AC3, AC11
         );
         await exec();
         value(await gate.settle(p.effect, ok()));
-      } else value(await gate.run(proposal(k.s), r.context, exec));
+      } else {
+        value(await gate.run(proposal(k.s), r.context, exec));
+      }
       const groups = await r.groups();
       // CG-6: a pure computation changes nothing outside the run, so its one group commits after it runs.
       expect(durable).toBe(k.s.class === "pure" ? 0 : 1);
-      if (k.s.class === "pure") expect(groups).toEqual([[INTENDED, DECISION, DISPATCHED, SETTLED]]);
-      else
+      if (k.s.class === "pure") {
+        expect(groups).toEqual([[INTENDED, DECISION, DISPATCHED, SETTLED]]);
+      } else {
         expect(groups).toEqual(
           k.folded
             ? [[INTENDED, DECISION, DISPATCHED], [SETTLED]]
             : [[INTENDED, DECISION], [DISPATCHED], [SETTLED]],
         );
+      }
     });
   }
 

@@ -38,10 +38,18 @@ export const NOT_RUN_CLASSES = Object.freeze({
 
 /** One check-result entry as an evidence outcome, or `{ refused }` when its status or not-run reason has no mapping (never guessed). */
 export function checkResultEvidence(entry) {
-  if (entry?.status === "pass") return { outcome: "passed" };
-  if (entry?.status === "fail") return { outcome: "failed" };
-  if (entry?.status === "error") return { outcome: "failed", reason: "check-error" };
-  if (entry?.status !== "not-run") return { refused: "check-status-unknown" };
+  if (entry?.status === "pass") {
+    return { outcome: "passed" };
+  }
+  if (entry?.status === "fail") {
+    return { outcome: "failed" };
+  }
+  if (entry?.status === "error") {
+    return { outcome: "failed", reason: "check-error" };
+  }
+  if (entry?.status !== "not-run") {
+    return { refused: "check-status-unknown" };
+  }
   const notRun = Object.hasOwn(NOT_RUN_CLASSES, entry.reason)
     ? NOT_RUN_CLASSES[entry.reason]
     : undefined;
@@ -86,7 +94,9 @@ export function pathCountFindings(counts, text) {
       ],
     ],
   ];
-  if (!kinds || pairs.some(([s]) => !s)) return [finding(R, "path-counts-unreadable", PATH_COUNTS)];
+  if (!kinds || pairs.some(([s]) => !s)) {
+    return [finding(R, "path-counts-unreadable", PATH_COUNTS)];
+  }
   const out = [];
   let stated;
   try {
@@ -94,22 +104,28 @@ export function pathCountFindings(counts, text) {
   } catch {
     return [finding(R, "path-counts-unreadable", PATH_COUNTS, kinds.line)];
   }
-  for (const k of ["COMPOSED", "HOST", "CI", "NONE"])
-    if (stated[k] !== counts.kinds[k])
+  for (const k of ["COMPOSED", "HOST", "CI", "NONE"]) {
+    if (stated[k] !== counts.kinds[k]) {
       out.push(finding(R, "path-count-mismatch", PATH_COUNTS, kinds.line));
-  for (const [s, actual] of pairs)
-    if (s.values.map(Number).join() !== actual().join())
+    }
+  }
+  for (const [s, actual] of pairs) {
+    if (s.values.map(Number).join() !== actual().join()) {
       out.push(finding(R, "path-count-mismatch", PATH_COUNTS, s.line));
+    }
+  }
   return out;
 }
 
 export const coverageJoinCheck = {
   async run({ root }) {
     const T = await loadTestkit(root);
-    if (!T) return { findings: [finding("REQ-PLAT-401", "testkit-not-built", DIST)] };
+    if (!T) {
+      return { findings: [finding("REQ-PLAT-401", "testkit-not-built", DIST)] };
+    }
     const spec = readFileSync(join(root, SPEC), "utf8");
     const index = T.parseRequirementIndex(spec);
-    if (!index.ok)
+    if (!index.ok) {
       return {
         findings: index.error.map((i) =>
           finding(
@@ -120,6 +136,7 @@ export const coverageJoinCheck = {
           ),
         ),
       };
+    }
     const report = T.joinCoverage(index.value);
     const findings = [
       ...report.gaps.map((g) => finding("REQ-PLAT-401", kebab(g.code), SPEC, g.line)),
@@ -279,7 +296,9 @@ const PROBES = [
 export const evidenceRulesCheck = {
   async run({ root }) {
     const T = await loadTestkit(root);
-    if (!T) return { findings: [finding("REQ-PLAT-402", "testkit-not-built", DIST)] };
+    if (!T) {
+      return { findings: [finding("REQ-PLAT-402", "testkit-not-built", DIST)] };
+    }
     return {
       findings: PROBES.filter(([, , holds]) => !holds(T)).map(([rule, code]) =>
         finding(rule, code, DIST),

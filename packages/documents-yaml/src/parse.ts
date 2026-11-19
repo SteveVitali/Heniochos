@@ -71,9 +71,12 @@ const segment = (key: string, index: number): string | number =>
 /** The parse: `text` as JSON data, or the refusal of the first rule it breaks. */
 export function parseYaml(text: string, limits: YamlLimits): Result<JsonValue, Refusal> {
   try {
-    if (typeof text !== "string") refuse("yaml_syntax", "the input is text");
-    if (text.length > limits.maxBytes || new TextEncoder().encode(text).length > limits.maxBytes)
+    if (typeof text !== "string") {
+      refuse("yaml_syntax", "the input is text");
+    }
+    if (text.length > limits.maxBytes || new TextEncoder().encode(text).length > limits.maxBytes) {
       refuse("yaml_too_large", "the input is larger than the size cap");
+    }
     let docs: Document.Parsed[];
     try {
       docs = parseAllDocuments(text, OPTIONS) as unknown as Document.Parsed[];
@@ -86,33 +89,44 @@ export function parseYaml(text: string, limits: YamlLimits): Result<JsonValue, R
       );
     }
     const list = Array.isArray(docs) ? docs : [];
-    if (list.length === 0) return ok(null);
-    if (list.length > 1) refuse("yaml_multiple_documents", "the input holds one YAML document");
+    if (list.length === 0) {
+      return ok(null);
+    }
+    if (list.length > 1) {
+      refuse("yaml_multiple_documents", "the input holds one YAML document");
+    }
     const doc = list[0] as Document.Parsed;
     const first = doc.errors[0];
-    if (first !== undefined)
+    if (first !== undefined) {
       refuse(
         first.code === "DUPLICATE_KEY" ? "yaml_duplicate_key" : "yaml_syntax",
         first.code === "DUPLICATE_KEY"
           ? "a mapping has each key once"
           : "the input is not one well-formed YAML document",
       );
+    }
     let nodes = 0;
     const visit = (node: unknown, path: Path): JsonValue => {
-      if ((nodes += 1) > limits.maxNodes)
+      if ((nodes += 1) > limits.maxNodes) {
         refuse("yaml_too_many_nodes", "the input holds more nodes than the node cap", path);
-      if (node === null || node === undefined) return null;
-      if (isAlias(node))
+      }
+      if (node === null || node === undefined) {
+        return null;
+      }
+      if (isAlias(node)) {
         refuse("yaml_alias", "aliases are refused: a document is read without expansion", path);
+      }
       const n = node as { anchor?: string; tag?: string };
-      if (n.anchor !== undefined)
+      if (n.anchor !== undefined) {
         refuse("yaml_anchor", "anchors are refused: a document is read without expansion", path);
-      if (n.tag !== undefined)
+      }
+      if (n.tag !== undefined) {
         refuse(
           "yaml_tag",
           "tags are refused: the core schema resolves every plain value, and nothing is constructed",
           path,
         );
+      }
       if (isScalar(node)) {
         const v: unknown = node.value;
         if (
@@ -120,8 +134,9 @@ export function parseYaml(text: string, limits: YamlLimits): Result<JsonValue, R
           typeof v === "boolean" ||
           typeof v === "string" ||
           (typeof v === "number" && Number.isFinite(v))
-        )
+        ) {
           return v as JsonValue;
+        }
         return refuse(
           "yaml_value_not_literal",
           "a value is a literal: null, a boolean, a finite number or a string",
@@ -129,21 +144,28 @@ export function parseYaml(text: string, limits: YamlLimits): Result<JsonValue, R
         );
       }
       if (isSeq(node) || isMap(node)) {
-        if (path.length >= limits.maxDepth)
+        if (path.length >= limits.maxDepth) {
           refuse("yaml_too_deep", "the input nests deeper than the nesting cap", path);
-        if (isSeq(node)) return node.items.map((item, i) => visit(item, [...path, i]));
+        }
+        if (isSeq(node)) {
+          return node.items.map((item, i) => visit(item, [...path, i]));
+        }
         const entries: [string, JsonValue][] = [];
         node.items.forEach((pair, i) => {
-          if (!isPair(pair)) refuse("yaml_syntax", "a mapping holds key-value pairs", path);
+          if (!isPair(pair)) {
+            refuse("yaml_syntax", "a mapping holds key-value pairs", path);
+          }
           const key = visit(pair.key, [...path, i]);
-          if (typeof key !== "string")
+          if (typeof key !== "string") {
             refuse("yaml_key_not_string", "a mapping key is a string", [...path, i]);
-          if (key === "<<" && isScalar(pair.key) && pair.key.type === "PLAIN")
+          }
+          if (key === "<<" && isScalar(pair.key) && pair.key.type === "PLAIN") {
             refuse(
               "yaml_merge_key",
               "merge keys are refused: a document is read without expansion",
               [...path, i],
             );
+          }
           entries.push([key as string, visit(pair.value, [...path, segment(key as string, i)])]);
         });
         return Object.fromEntries(entries);
@@ -152,7 +174,9 @@ export function parseYaml(text: string, limits: YamlLimits): Result<JsonValue, R
     };
     return ok(visit(doc.contents, []));
   } catch (e) {
-    if (isStop(e)) return err(e.stop);
+    if (isStop(e)) {
+      return err(e.stop);
+    }
     return err(
       refusal(
         e instanceof RangeError ? "yaml_too_deep" : "yaml_syntax",

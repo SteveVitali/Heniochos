@@ -30,7 +30,9 @@ function adopt(): KitAdoption {
   return {
     attach: {
       beforeTool: async (call: ToolCall) => {
-        if (call.name !== "exec") return call;
+        if (call.name !== "exec") {
+          return call;
+        }
         const { argv, command } = call.args;
         const m = matcher.match(
           typeof command === "string" ? command : Array.isArray(argv) ? (argv as string[]) : [],

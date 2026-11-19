@@ -87,16 +87,22 @@ if (input.mode === "start") {
     { ...input.header, plan: input.plan, strategy: input.strategy },
     PRODUCERS,
   );
-  if (!created.ok) fail(created);
+  if (!created.ok) {
+    fail(created);
+  }
   const writer = created.value;
   const gate = createEffectGate(
     { maxAttempts: 10 },
     { writer, reader: ledger.reader, lease: writer.lease, decide, decisionDrafts },
   );
   const begun = await gate.begin(input.proposal, { ...input.context, run: writer.run });
-  if (!begun.ok) fail(begun);
+  if (!begun.ok) {
+    fail(begun);
+  }
   const permit = await gate.dispatch(begun.value);
-  if (!permit.ok) fail(permit);
+  if (!permit.ok) {
+    fail(permit);
+  }
   say({ run: writer.run.run, attempt: permit.value.attempt });
   await hang();
 }
@@ -115,8 +121,9 @@ const fenceOf = (writer) => ({
       },
     ]);
     let ref;
-    for await (const e of ledger.reader.events(target.run, { kinds: ["sandbox.fence.applied"] }))
+    for await (const e of ledger.reader.events(target.run, { kinds: ["sandbox.fence.applied"] })) {
       ref = { stream: e.stream, seq: e.seq, hash: e.hash };
+    }
     return {
       kind: "confirmed",
       evidence: {
@@ -193,8 +200,12 @@ const actions = {
   async execute(s, permit) {
     // Killed inside its re-execution: the attempt's marker is durable, its outcome never recorded.
     say({ attempt: permit.attempt });
-    if (input.hang !== false) return hang();
-    if (!applied().includes(permit.key)) appendFileSync(worldPath, `${permit.key}\n`);
+    if (input.hang !== false) {
+      return hang();
+    }
+    if (!applied().includes(permit.key)) {
+      appendFileSync(worldPath, `${permit.key}\n`);
+    }
     return ok(s.intent.tool.id);
   },
 };
@@ -204,7 +215,9 @@ const out = await resumer.resume(run, {
   context: { ...input.context, run },
   actions,
 });
-if (!out.ok) fail(out);
+if (!out.ok) {
+  fail(out);
+}
 say(
   "resumed" in out.value ? { resumed: out.value.resumed.facts.resumesWithoutProgress } : out.value,
 );

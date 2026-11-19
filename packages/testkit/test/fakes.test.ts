@@ -52,11 +52,12 @@ const compiled = new Map<string, ReturnType<typeof validator>>();
 /** The issues of `value` against the committed `contracts` schema `<name>.1.json` (empty when it validates). */
 function issues(name: string, value: unknown): string[] {
   let v = compiled.get(name);
-  if (!v)
+  if (!v) {
     compiled.set(
       name,
       (v = validator(JSON.parse(readFileSync(new URL(`${name}.1.json`, SCHEMAS), "utf8")))),
     );
+  }
   const r = v(JSON.parse(JSON.stringify(value)));
   return r.ok ? [] : r.error.map((i) => `${i.code} ${i.path.join(".")}`);
 }
@@ -76,7 +77,9 @@ const draft = (kind: string, payload = {}) => ({
 });
 const all = async <T>(it: AsyncIterable<T>): Promise<T[]> => {
   const out: T[] = [];
-  for await (const x of it) out.push(x);
+  for await (const x of it) {
+    out.push(x);
+  }
   return out;
 };
 const refused = (r: unknown): string | undefined =>
@@ -118,8 +121,9 @@ describe("each fake is its contracts seam (type test)", () => {
             ts.isClassDeclaration(node)) &&
           node.name !== undefined &&
           SEAMS.has(node.name.text)
-        )
+        ) {
           declared.push(node.name.text);
+        }
         ts.forEachChild(node, visit);
       };
       visit(source);
@@ -171,7 +175,9 @@ describe("the fake ledger: EventSink and LedgerReader", () => {
           (e) => e.seq,
         ),
       ).toEqual([3]);
-      for (const e of events) expect(issues("event-envelope", e)).toEqual([]);
+      for (const e of events) {
+        expect(issues("event-envelope", e)).toEqual([]);
+      }
       expect(issues("append-receipt", first)).toEqual([]);
       expect(issues("head", await ledger.head(run))).toEqual([]);
     },
@@ -219,10 +225,11 @@ describe("the fake model client", () => {
     async () => {
       const model = createFakeModel({ scope, turns }, deps());
       const streams: ModelEvent[][] = [];
-      for (let n = 1; n <= 4; n += 1)
+      for (let n = 1; n <= 4; n += 1) {
         streams.push(
           await all(model.stream(request(n), { capture: { requestBody: "digest", raw: false } })),
         );
+      }
       expect(streams[0]?.map((e) => e.type)).toEqual([
         "start",
         "text_delta",
@@ -251,8 +258,9 @@ describe("the fake model client", () => {
         evidence: [],
       });
       expect(model.requests).toHaveLength(4);
-      for (const s of streams)
+      for (const s of streams) {
         expect(s.filter((e) => ["finish", "error", "aborted"].includes(e.type))).toHaveLength(1);
+      }
     },
     HEAVY,
   );
@@ -307,7 +315,9 @@ describe("the fake ExecHandle", () => {
         deps(),
       );
       const r = await exec.exec({ kind: "argv", argv: ["echo", "a", "b"] }, req());
-      if (r.kind !== "completed") throw new Error("expected a completion");
+      if (r.kind !== "completed") {
+        throw new Error("expected a completion");
+      }
       expect([await text(r.stdout), r.completion.exit, r.completion.environment.names]).toEqual([
         "a b\n",
         { kind: "code", code: 0 },
@@ -351,7 +361,9 @@ describe("the fake ExecHandle", () => {
       ).toEqual(["on", true]);
       const listed = await all(exec.list("", { recursive: true, digests: true }));
       expect(listed.map((e) => e.path)).toEqual(["a.txt", "d/b.txt"]);
-      for (const e of listed) expect(issues("file-entry", e)).toEqual([]);
+      for (const e of listed) {
+        expect(issues("file-entry", e)).toEqual([]);
+      }
       expect((await all(exec.list(""))).map((e) => e.path)).toEqual(["a.txt"]);
       const pre = listed[0]?.digest;
       expect(
@@ -365,8 +377,9 @@ describe("the fake ExecHandle", () => {
         await exec.writeFile("a.txt", new TextEncoder().encode("x"), pre ? { expectPre: pre } : {}),
       ).toMatchObject({ kind: "written" });
       expect(new TextDecoder().decode(exec.files.get("a.txt"))).toBe("x");
-      for (const p of ["../x", "/etc/x", ""])
+      for (const p of ["../x", "/etc/x", ""]) {
         expect(refused(await exec.readFile(p)), p).toBe("path_outside_workspace");
+      }
       await exec.close();
       await exec.close();
       expect(refused(await exec.exec({ kind: "argv", argv: ["echo"] }, req()))).toBe(
@@ -477,7 +490,9 @@ describe("the fake DecisionPoint", () => {
       const dp = createFakeDecisionPoint({ permit: ["exec"], ask: ["state.write"] }, deps());
       const permit = await dp.decide(effect(["exec"]), context);
       expect(permit.verdict).toBe("permit");
-      if (permit.verdict !== "permit") throw new Error("expected a permit");
+      if (permit.verdict !== "permit") {
+        throw new Error("expected a permit");
+      }
       expect(dp.verify(permit.authorization, { effect: effect(["exec"]), generation })).toBe(true);
       expect(dp.verify(permit.authorization, { effect: effect(["exec"], "2"), generation })).toBe(
         false,
@@ -496,8 +511,9 @@ describe("the fake DecisionPoint", () => {
       ];
       expect(denials.map((d) => d.verdict)).toEqual(["deny", "deny", "deny"]);
       expect(denials[0]).toMatchObject({ reason: { code: "no_policy" } });
-      for (const d of [permit, ...denials, ...dp.journal])
+      for (const d of [permit, ...denials, ...dp.journal]) {
         expect(issues("decision", d)).toEqual([]);
+      }
       expect(dp.journal).toHaveLength(5);
     },
     HEAVY,
@@ -509,7 +525,9 @@ describe("the fake DecisionPoint", () => {
       { ...deps(), clock: steppedClock(0, 1000) },
     );
     const permit = await dp.decide(effect(["exec"]), context);
-    if (permit.verdict !== "permit") throw new Error("expected a permit");
+    if (permit.verdict !== "permit") {
+      throw new Error("expected a permit");
+    }
     expect((await dp.revalidate(permit.authorization, effect(["exec"]), "dispatch")).verdict).toBe(
       "permit",
     );
@@ -575,7 +593,9 @@ describe("the fake BudgetMeter", () => {
       ).toMatchObject({ kind: "accepted" });
       const view = await meter.view(account);
       expect(view).toMatchObject({ revision: 2, committed: { model_calls: "2" }, reserved: {} });
-      for (const r of [a, past]) expect(issues("control-outcome", r)).toEqual([]);
+      for (const r of [a, past]) {
+        expect(issues("control-outcome", r)).toEqual([]);
+      }
       expect(issues("funding-state", view)).toEqual([]);
       expect(issues("in-flight-bound", exposure)).toEqual([]);
       expect(refused(await meter.view({ ...account, id: "nope" } as never))).toBe(
@@ -602,11 +622,12 @@ describe("the fake BudgetMeter", () => {
       kind: "refused",
       reason: { code: "operation_conflict" },
     });
-    for (const m of ["transfer", "account", "correct"] as const)
+    for (const m of ["transfer", "account", "correct"] as const) {
       expect(await meter[m]({} as never, op())).toMatchObject({
         kind: "refused",
         reason: { code: "fake_unsupported" },
       });
+    }
   });
 });
 
@@ -665,8 +686,9 @@ describe("the fake Scorer", () => {
       );
       const errored = await broken.score(subject());
       expect(errored).toMatchObject({ kind: "errored", cause: "infrastructure" });
-      for (const o of [scored, missing, noVerdict, errored])
+      for (const o of [scored, missing, noVerdict, errored]) {
         expect(issues("outcome", o)).toEqual([]);
+      }
     },
     HEAVY,
   );
@@ -725,7 +747,9 @@ describe("the records the bare loop sends through the seams", () => {
           "scoring-subject",
         ]),
       );
-      for (const [name, value] of seen) expect(issues(name, value), name).toEqual([]);
+      for (const [name, value] of seen) {
+        expect(issues(name, value), name).toEqual([]);
+      }
     },
     HEAVY,
   );

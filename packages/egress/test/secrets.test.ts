@@ -26,7 +26,9 @@ describe("the egress kit's T60 secret broker cases", () => {
     it(c.id, async () => {
       const checks = await c.run(undefined);
       expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      for (const r of checks) {
+        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
     });
   }
 });

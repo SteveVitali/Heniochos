@@ -41,8 +41,14 @@ const FAMILIES: readonly (readonly [RegExp, string, boolean])[] = [
 
 /** The family of `kind` and its C0 admission, or null for an extension kind or one outside R1's families. */
 export function taxonomyOf(kind: string): Family | null {
-  if (kind.startsWith("_")) return null;
-  for (const [pattern, family, c0] of FAMILIES) if (pattern.test(kind)) return { family, c0 };
+  if (kind.startsWith("_")) {
+    return null;
+  }
+  for (const [pattern, family, c0] of FAMILIES) {
+    if (pattern.test(kind)) {
+      return { family, c0 };
+    }
+  }
   return null;
 }
 

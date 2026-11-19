@@ -44,7 +44,9 @@ const HEADER = {
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t50-erasure-"));
 const closers: { close(): void }[] = [];
 afterAll(() => {
-  for (const c of closers) c.close();
+  for (const c of closers) {
+    c.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const canonical = (v: unknown) => Buffer.from((canonicalize(v) as { value: string }).value, "utf8");
@@ -61,9 +63,12 @@ function destroyableKeystore(): Keystore & {
   return {
     async seal(scope, epoch, plaintext): Promise<SealResult> {
       const id = at(scope, epoch);
-      if (destroyed.has(id))
+      if (destroyed.has(id)) {
         return refusal("scope_destroyed", "the scope epoch's key is destroyed");
-      if (!keys.has(id)) keys.set(id, { dek: randomBytes(32), mac: randomBytes(32) });
+      }
+      if (!keys.has(id)) {
+        keys.set(id, { dek: randomBytes(32), mac: randomBytes(32) });
+      }
       const k = keys.get(id) as { dek: Buffer; mac: Buffer };
       const ref = {
         origin: scope.scope,
@@ -93,11 +98,12 @@ function destroyableKeystore(): Keystore & {
         ref.epoch,
       );
       const k = keys.get(id);
-      if (!k)
+      if (!k) {
         return refusal(
           destroyed.has(id) ? "scope_destroyed" : "content_open_failed",
           "no key opens this scope epoch",
         );
+      }
       const b = Buffer.from(ciphertext);
       const d = createDecipheriv("aes-256-gcm", k.dek, b.subarray(1, 13)).setAAD(aad(ref));
       d.setAuthTag(b.subarray(b.byteLength - 16));
@@ -111,7 +117,9 @@ function destroyableKeystore(): Keystore & {
     destroyKeys(scope, epoch) {
       const id = at(scope, epoch);
       const k = keys.get(id);
-      if (k) [k.dek, k.mac].forEach((b) => b.fill(0));
+      if (k) {
+        [k.dek, k.mac].forEach((b) => b.fill(0));
+      }
       keys.delete(id);
       destroyed.add(id);
     },
@@ -129,10 +137,14 @@ describe("crypto-erasure keyed apart from the envelopes (T50 AC6; REQ-SCOPE-108)
     const created = await ledger.createRun(HEADER, [{ part: "_t50" }], undefined, {
       task: { bytes: new TextEncoder().encode(task), mediaType: "text/plain" },
     });
-    if (!created.ok) throw new Error(created.error.code);
+    if (!created.ok) {
+      throw new Error(created.error.code);
+    }
     const w = created.value;
     const events: EventEnvelope[] = [];
-    for await (const e of ledger.reader.events(w.run)) events.push(e);
+    for await (const e of ledger.reader.events(w.run)) {
+      events.push(e);
+    }
     const ref = (events[0]?.payload as { task: ContentRef }).task;
     const stream = { kind: "run", ref: w.run } as StreamRef;
     expect([ref.digestDomain, JSON.stringify(events).includes(task)]).toEqual([
@@ -154,7 +166,9 @@ describe("crypto-erasure keyed apart from the envelopes (T50 AC6; REQ-SCOPE-108)
     });
     expect(await ledger.verify(stream)).toEqual(before);
     const after: EventEnvelope[] = [];
-    for await (const e of ledger.reader.events(w.run)) after.push(e);
+    for await (const e of ledger.reader.events(w.run)) {
+      after.push(e);
+    }
     expect(after.map((e) => e.hash)).toEqual(events.map((e) => e.hash));
     const files = readdirSync(dir)
       .map((f) => readFileSync(join(dir, f)).toString("latin1"))

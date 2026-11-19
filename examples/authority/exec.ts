@@ -40,9 +40,13 @@ export async function adopt(
 ): Promise<{ readonly attach: { beforeTool(call: Call): Promise<Call | Refusal> } }> {
   const matcher = createExecMatcher({ rules: RULES });
   const floor = bindFloor({ writableRoots: ["/work"], principal: "local", mode: "interactive" });
-  if (!floor.ok) throw new Error(floor.error.code);
+  if (!floor.ok) {
+    throw new Error(floor.error.code);
+  }
   const beforeTool = async (call: Call): Promise<Call | Refusal> => {
-    if (call.name !== "exec") return call;
+    if (call.name !== "exec") {
+      return call;
+    }
     const { argv, command } = call.args;
     const given =
       typeof command === "string" ? command : Array.isArray(argv) ? (argv as string[]) : [];
@@ -60,10 +64,13 @@ export async function adopt(
       },
     } as const;
     const denied = matchFloor(floor.value, { requirement, command: given });
-    if (denied)
+    if (denied) {
       return refusal("exec_floor_denied", `heniochos/floor@1 denies this call (${denied.rule})`);
+    }
     const m = matcher.match(given);
-    if (m.kind === "matched" && m.verdict === "permit") return call;
+    if (m.kind === "matched" && m.verdict === "permit") {
+      return call;
+    }
     return refusal(
       "exec_not_permitted",
       m.kind === "matched"
@@ -86,7 +93,8 @@ export async function adopt(
     name: "exec",
     args: { argv: ["git", "-C", "/work", "push", "--force"] },
   });
-  if (!("code" in hidden) || "code" in plain || !("code" in forced))
+  if (!("code" in hidden) || "code" in plain || !("code" in forced)) {
     throw new Error("a floor word behind an interpreter is denied, and permitted commands run");
+  }
   return { attach: { beforeTool } };
 }

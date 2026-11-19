@@ -81,8 +81,11 @@ const under = (path: string, dir: string): boolean =>
 export const normal = (path: string): string => {
   const out: string[] = [];
   for (const s of path.split("/")) {
-    if (s === "..") out.pop();
-    else if (s !== "" && s !== ".") out.push(s);
+    if (s === "..") {
+      out.pop();
+    } else if (s !== "" && s !== ".") {
+      out.push(s);
+    }
   }
   return `${path.startsWith("/") ? "/" : ""}${out.join("/")}`;
 };
@@ -98,19 +101,23 @@ export function matchesCredentialList(
   roots: CredentialRoots = {},
 ): boolean {
   const p = normal(path);
-  if (list === "heniochos/credential-files@1")
+  if (list === "heniochos/credential-files@1") {
     return CREDENTIAL_PATH_LISTS[list].patterns.some(
       (x) => COMPILED.get(x)?.test(p.replace(/^\//u, "")) === true,
     );
+  }
   if (
     HENIOCHOS_STORES.some(
       (s) =>
         typeof roots.heniochos?.[s] === "string" && under(p, normal(roots.heniochos[s] as string)),
     )
-  )
+  ) {
     return true;
+  }
   const home = typeof roots.home === "string" ? normal(roots.home) : "";
-  if (home.length < 2 || !under(p, home) || p.length === home.length) return false;
+  if (home.length < 2 || !under(p, home) || p.length === home.length) {
+    return false;
+  }
   return CREDENTIAL_PATH_LISTS[list].patterns.some(
     (x) => COMPILED.get(x)?.test(`~${p.slice(home.length)}`) === true,
   );

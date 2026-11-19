@@ -217,7 +217,8 @@ export async function records(
   run: RunRef = RUN,
 ): Promise<Record<string, unknown>[]> {
   const out: Record<string, unknown>[] = [];
-  for await (const e of ledger.events(run, { kinds: ["budget.usage.consumed"] }))
+  for await (const e of ledger.events(run, { kinds: ["budget.usage.consumed"] })) {
     out.push(e.payload as Record<string, unknown>);
+  }
   return out;
 }

@@ -209,7 +209,9 @@ const same = (a: unknown, b: unknown): boolean =>
 /** Money in the account's quantum, rounded up so a reservation is never short. */
 const quanta = (d: Decimal, scale: number): bigint => {
   const c = BigInt(d.coefficient);
-  if (d.scale <= scale) return c * 10n ** BigInt(scale - d.scale);
+  if (d.scale <= scale) {
+    return c * 10n ** BigInt(scale - d.scale);
+  }
   const p = 10n ** BigInt(d.scale - scale);
   return (c + p - 1n) / p;
 };
@@ -257,35 +259,44 @@ export function createExecutionGuard(
     if (!(
       v === "not-enforced" ||
       (d === "cost_usd" ? isDecimal(v) : Number.isSafeInteger(v) && (v as number) >= 0)
-    ))
+    )) {
       fail(
         ["policy", "budget", d],
         "config_invalid",
         "every budget dimension is a value or not-enforced",
       );
+    }
   }
-  for (const d of C0_FINITE_DIMENSIONS)
-    if (p.budget[d] === "not-enforced")
+  for (const d of C0_FINITE_DIMENSIONS) {
+    if (p.budget[d] === "not-enforced") {
       fail(["policy", "budget", d], "limit_not_finite", "a C0-required dimension is finite");
-  if (p.budget.ledger_events !== "not-enforced")
+    }
+  }
+  if (p.budget.ledger_events !== "not-enforced") {
     fail(
       ["policy", "budget", "ledger_events"],
       "limit_unsupported",
       "the ledger_events dimension is C1; enforcing it at C0 would be inert",
     );
-  if (p.onExhausted !== "end")
+  }
+  if (p.onExhausted !== "end") {
     fail(["policy", "onExhausted"], "limit_unsupported", "yield_to_principal is C1");
-  if (p.streamRecovery !== "retry_step")
+  }
+  if (p.streamRecovery !== "retry_step") {
     fail(["policy", "streamRecovery"], "limit_unsupported", "continue_from_partial is C1");
-  for (const [k, v] of Object.entries(p.guards))
-    if (!Number.isSafeInteger(v) || v < (k === "noProgressMs" ? 0 : 1))
+  }
+  for (const [k, v] of Object.entries(p.guards)) {
+    if (!Number.isSafeInteger(v) || v < (k === "noProgressMs" ? 0 : 1)) {
       fail(["policy", "guards", k], "config_invalid", "every guard threshold is a safe integer");
-  if (c.hostedExposure !== undefined && !isDecimal(c.hostedExposure))
+    }
+  }
+  if (c.hostedExposure !== undefined && !isDecimal(c.hostedExposure)) {
     fail(
       ["hostedExposure"],
       "config_invalid",
       "the hosted exposure is an exact non-negative decimal",
     );
+  }
   const { meter, sink, reader } = deps;
   const { clock, ids } = ambient(deps);
   const scale = c.moneyScale ?? 9;
@@ -332,20 +343,28 @@ export function createExecutionGuard(
       kinds: ["budget.usage.consumed"],
     })) {
       cursor = e.seq;
-      if (e.kind !== "budget.usage.consumed") continue;
+      if (e.kind !== "budget.usage.consumed") {
+        continue;
+      }
       const b = e.payload as unknown as BudgetUsageConsumedBody;
       consumed.model_calls += b.charged.model_calls;
-      for (const d of TOKENS) consumed[d] += b.charged[d];
-      if (b.charged.cost_usd === "unpriced") consumed.unpriced = true;
-      else consumed.cost = plus(consumed.cost, b.charged.cost_usd);
+      for (const d of TOKENS) {
+        consumed[d] += b.charged[d];
+      }
+      if (b.charged.cost_usd === "unpriced") {
+        consumed.unpriced = true;
+      } else {
+        consumed.cost = plus(consumed.cost, b.charged.cost_usd);
+      }
       const { identical, ...rest } = b.counters;
       Object.assign(counters, rest);
       counters.identical = new Map(identical.map((x) => [`${x.tool}\u0000${x.error}`, { ...x }]));
-      if (b.cumulative)
+      if (b.cumulative) {
         cumulative.set(b.cumulative.scope, {
           input: b.cumulative.input_tokens,
           output: b.cumulative.output_tokens,
         });
+      }
     }
   }
 
@@ -394,23 +413,27 @@ export function createExecutionGuard(
   function wall(now: number): Admission | undefined {
     const turn = limit("turn_wall_ms");
     const run = limit("run_wall_ms");
-    if (turn !== "not-enforced" && now - turnStart > turn)
+    if (turn !== "not-enforced" && now - turnStart > turn) {
       return exhausted("turn_wall_ms", turn, now - turnStart, {
         value: now - turnStart - turn,
         provenance: "measured",
       });
-    if (run !== "not-enforced" && now - startedAt > run)
+    }
+    if (run !== "not-enforced" && now - startedAt > run) {
       return exhausted("run_wall_ms", run, now - startedAt, {
         value: now - startedAt - run,
         provenance: "measured",
       });
-    if (now - lastProgress > p.guards.noProgressMs) return failed("no_progress", "subject");
+    }
+    if (now - lastProgress > p.guards.noProgressMs) {
+      return failed("no_progress", "subject");
+    }
     return undefined;
   }
   /** The typed outcome of an admission-bound refusal: before any call it refuses the run; after one, it fails it. */
   function refusedFor(r: Refusal): Admission {
     const unpriced = r.code === "tariff_bound_missing" || r.code === "tariff_unbounded";
-    if (consumed.model_calls === 0 && inFlight.size === 0)
+    if (consumed.model_calls === 0 && inFlight.size === 0) {
       return {
         verdict: "stop",
         outcome: {
@@ -420,6 +443,7 @@ export function createExecutionGuard(
           cause: "policy",
         },
       };
+    }
     return unpriced
       ? failed("budget_unpriced", "policy")
       : failed("invariant_violated", "subject", { invariant: "INV-3" });
@@ -431,25 +455,34 @@ export function createExecutionGuard(
   /** Accounts the run's records since the meter's cursor with what the settled attempts consumed, then settles each of their reservations. */
   async function reconcileMeter(through: AppendReceipt): Promise<boolean> {
     const f = await funding();
-    if (!f) return false;
+    if (!f) {
+      return false;
+    }
     const stream = { kind: "run" as const, ref: c.run };
     const at = f.cursors.find((x) => same(x.stream, stream))?.head;
     const suffix: RecordRef[] = [];
     for await (const e of reader.events(c.run, {
       after: (at?.seq ?? 0) as never,
       until: through.last,
-    }))
+    })) {
       suffix.push({ stream: e.stream, seq: e.seq, hash: e.hash });
+    }
     const total = new Map<string, bigint>();
-    for (const s of settled)
-      for (const [k, n] of Object.entries(s.charged))
+    for (const s of settled) {
+      for (const [k, n] of Object.entries(s.charged)) {
         total.set(k, (total.get(k) ?? 0n) + BigInt(n));
+      }
+    }
     const used: Record<string, string> = {};
     const overrun: Record<string, string> = {};
     for (const [k, n] of total) {
       const held = BigInt(f.reserved[k] ?? "0");
-      if (n > 0n) used[k] = (n < held ? n : held).toString();
-      if (n > held) overrun[k] = (n - held).toString();
+      if (n > 0n) {
+        used[k] = (n < held ? n : held).toString();
+      }
+      if (n > held) {
+        overrun[k] = (n - held).toString();
+      }
     }
     const head = at ?? { kind: "empty" as const, seq: 0, hash: ZERO_HASH };
     const accounted = await meter.account(
@@ -464,7 +497,9 @@ export function createExecutionGuard(
       } as never,
       operation(),
     );
-    if (accounted.kind !== "accepted") return false;
+    if (accounted.kind !== "accepted") {
+      return false;
+    }
     let revision = f.revision + 1;
     for (const s of settled.splice(0)) {
       const r = await meter.settle(
@@ -476,7 +511,9 @@ export function createExecutionGuard(
         },
         operation(),
       );
-      if (r.kind !== "accepted") return false;
+      if (r.kind !== "accepted") {
+        return false;
+      }
       revision += 1;
     }
     return true;
@@ -509,18 +546,20 @@ export function createExecutionGuard(
   function overshot(estimated: boolean): Admission | undefined {
     for (const d of TOKENS) {
       const ceiling = limit(d);
-      if (ceiling !== "not-enforced" && consumed[d] > ceiling)
+      if (ceiling !== "not-enforced" && consumed[d] > ceiling) {
         return exhausted(d, ceiling, consumed[d], {
           value: consumed[d] - ceiling,
           provenance: estimated ? "estimated" : "measured",
         });
+      }
     }
     const cost = limit("cost_usd");
-    if (cost !== "not-enforced" && above(consumed.cost, cost))
+    if (cost !== "not-enforced" && above(consumed.cost, cost)) {
       return exhausted("cost_usd", cost, consumed.cost, {
         value: minus(consumed.cost, cost),
         provenance: estimated ? "estimated" : "measured",
       });
+    }
     return undefined;
   }
   function remaining(now: number): BudgetVector {
@@ -549,8 +588,9 @@ export function createExecutionGuard(
       recursion_depth: left("recursion_depth", depth),
     };
     const cost = limit("cost_usd");
-    if (cost !== "not-enforced")
-      out["cost_usd"] = positive(minus(minus(cost, consumed.cost), inFlightCost()));
+    if (cost !== "not-enforced") {
+      out.cost_usd = positive(minus(minus(cost, consumed.cost), inFlightCost()));
+    }
     return Object.fromEntries(
       Object.entries(out).filter(([, v]) => v !== undefined),
     ) as BudgetVector;
@@ -561,32 +601,43 @@ export function createExecutionGuard(
       serial(async () => {
         await sync();
         const now = clock.now();
-        if (d.kind === "turn") turnStart = now;
+        if (d.kind === "turn") {
+          turnStart = now;
+        }
         const w = wall(now);
-        if (w) return w;
+        if (w) {
+          return w;
+        }
         const steps = limit("steps");
         const tools = limit("tool_calls");
         if (d.kind === "step") {
-          if (steps !== "not-enforced" && counters.steps + 1 > steps)
+          if (steps !== "not-enforced" && counters.steps + 1 > steps) {
             return exhausted("steps", steps, counters.steps);
+          }
           counters.steps += 1;
         }
-        if (d.kind === "tool" && tools !== "not-enforced" && counters.tool_calls + 1 > tools)
+        if (d.kind === "tool" && tools !== "not-enforced" && counters.tool_calls + 1 > tools) {
           return exhausted("tool_calls", tools, counters.tool_calls);
+        }
         return admit;
       }),
     beforeModelCall: (call) =>
       serial(async () => {
         await sync();
         const w = wall(clock.now());
-        if (w) return w;
-        if (inFlight.has(call.attempt))
+        if (w) {
+          return w;
+        }
+        if (inFlight.has(call.attempt)) {
           return failed("invariant_violated", "subject", { invariant: "INV-3" });
-        if (inFlight.size >= p.guards.maxParallelCalls)
+        }
+        if (inFlight.size >= p.guards.maxParallelCalls) {
           return { verdict: "wait", guard: "maxParallelCalls" } as const;
+        }
         const calls = limit("model_calls");
-        if (calls !== "not-enforced" && consumed.model_calls + inFlight.size + 1 > calls)
+        if (calls !== "not-enforced" && consumed.model_calls + inFlight.size + 1 > calls) {
           return exhausted("model_calls", calls, consumed.model_calls);
+        }
         const priced = limit("cost_usd") !== "not-enforced" && c.unpricedOverride === undefined;
         const required = [
           ...TOKENS.filter((d) => limit(d) !== "not-enforced"),
@@ -600,7 +651,9 @@ export function createExecutionGuard(
           supported: call.supported ?? BUDGET_DIMENSIONS,
           ...(call.contextWindow !== undefined ? { contextWindow: call.contextWindow } : {}),
         });
-        if (!b.ok) return refusedFor(b.error);
+        if (!b.ok) {
+          return refusedFor(b.error);
+        }
         const bound = b.value;
         const flight = {
           input_tokens: inFlightSum((a) => a.bound.inputTokens),
@@ -614,19 +667,23 @@ export function createExecutionGuard(
         };
         for (const d of TOKENS) {
           const ceiling = limit(d);
-          if (ceiling !== "not-enforced" && consumed[d] + flight[d] + want[d] > ceiling)
+          if (ceiling !== "not-enforced" && consumed[d] + flight[d] + want[d] > ceiling) {
             return exhausted(d, ceiling, consumed[d]);
+          }
         }
         const cost = limit("cost_usd");
         if (
           cost !== "not-enforced" &&
           bound.cost !== "unpriced" &&
           above(plus(plus(plus(consumed.cost, inFlightCost()), maxOvershoot()), bound.cost), cost)
-        )
+        ) {
           return exhausted("cost_usd", cost, consumed.cost);
+        }
         // INV-3: no model call without a successful reservation, of every key the account funds.
         const f = await funding().catch(() => undefined);
-        if (!f) return failed("budget_meter_unavailable", "infrastructure");
+        if (!f) {
+          return failed("budget_meter_unavailable", "infrastructure");
+        }
         const amount: Record<string, string> = {
           model_calls: "1",
           input_tokens: String(bound.inputTokens),
@@ -653,13 +710,16 @@ export function createExecutionGuard(
             operation(),
           )
           .catch(() => undefined);
-        if (r?.kind === "refused" && r.reason.code === "budget_exhausted")
+        if (r?.kind === "refused" && r.reason.code === "budget_exhausted") {
           return exhausted(
             meterDimension(funded, amount, f),
             meterLimit(funded, amount, f),
             meterObserved(funded, amount, f),
           );
-        if (r?.kind !== "accepted") return failed("budget_meter_unavailable", "infrastructure");
+        }
+        if (r?.kind !== "accepted") {
+          return failed("budget_meter_unavailable", "infrastructure");
+        }
         inFlight.set(call.attempt, {
           attempt: call.attempt,
           reservation,
@@ -674,7 +734,9 @@ export function createExecutionGuard(
       serial(async () => {
         await sync();
         const a = inFlight.get(attempt);
-        if (!a) return failed("invariant_violated", "subject", { invariant: "INV-3" });
+        if (!a) {
+          return failed("invariant_violated", "subject", { invariant: "INV-3" });
+        }
         const count = (v: UsageRecord["input"]["total"] | undefined, bound: number) =>
           v?.state === "known" && Number.isSafeInteger(Number(v.value))
             ? { n: Number(v.value), basis: v.basis }
@@ -745,14 +807,16 @@ export function createExecutionGuard(
           } as RecordRef,
           charged: Object.fromEntries(a.funded.map((k) => [k, vec[k] ?? "0"])),
         });
-        if (inFlight.size === 0 && !(await reconcileMeter(receipt).catch(() => false)))
+        if (inFlight.size === 0 && !(await reconcileMeter(receipt).catch(() => false))) {
           return failed("budget_meter_unavailable", "infrastructure");
+        }
         if (
           cost === "unpriced" &&
           limit("cost_usd") !== "not-enforced" &&
           c.unpricedOverride === undefined
-        )
+        ) {
           return failed("budget_unpriced", "policy");
+        }
         return overshot(estimated) ?? admit;
       }),
     onToolOutcome: (o, measured) =>
@@ -761,10 +825,18 @@ export function createExecutionGuard(
         counters.tool_calls += 1;
         counters.sandbox_ms += Math.max(0, Math.trunc(measured?.sandboxMs ?? 0));
         const m = CALL_OUTCOME_GUARDS[o.kind];
-        if (m.resets.includes("maxConsecutiveMalformed")) counters.malformed = 0;
-        if (m.resets.includes("maxConsecutiveToolErrors")) counters.toolErrors = 0;
-        if (m.counts.includes("maxConsecutiveMalformed")) counters.malformed += 1;
-        if (m.counts.includes("maxConsecutiveToolErrors")) counters.toolErrors += 1;
+        if (m.resets.includes("maxConsecutiveMalformed")) {
+          counters.malformed = 0;
+        }
+        if (m.resets.includes("maxConsecutiveToolErrors")) {
+          counters.toolErrors = 0;
+        }
+        if (m.counts.includes("maxConsecutiveMalformed")) {
+          counters.malformed += 1;
+        }
+        if (m.counts.includes("maxConsecutiveToolErrors")) {
+          counters.toolErrors += 1;
+        }
         let identical = 0;
         if (m.counts.includes("maxIdenticalToolErrors") && o.tool !== undefined) {
           const error =
@@ -775,19 +847,25 @@ export function createExecutionGuard(
           counters.identical.set(k, hit);
           identical = hit.count;
         }
-        if (o.kind === "ok") lastProgress = clock.now();
-        if (counters.malformed >= p.guards.maxConsecutiveMalformed)
+        if (o.kind === "ok") {
+          lastProgress = clock.now();
+        }
+        if (counters.malformed >= p.guards.maxConsecutiveMalformed) {
           return failed("malformed_output_limit", "subject", { guard: "maxConsecutiveMalformed" });
-        if (counters.toolErrors >= p.guards.maxConsecutiveToolErrors)
+        }
+        if (counters.toolErrors >= p.guards.maxConsecutiveToolErrors) {
           return failed("tool_error_limit", "subject", { guard: "maxConsecutiveToolErrors" });
-        if (identical >= p.guards.maxIdenticalToolErrors)
+        }
+        if (identical >= p.guards.maxIdenticalToolErrors) {
           return failed("tool_error_limit", "subject", { guard: "maxIdenticalToolErrors" });
+        }
         const sandbox = limit("sandbox_ms");
-        if (sandbox !== "not-enforced" && counters.sandbox_ms > sandbox)
+        if (sandbox !== "not-enforced" && counters.sandbox_ms > sandbox) {
           return exhausted("sandbox_ms", sandbox, counters.sandbox_ms, {
             value: counters.sandbox_ms - sandbox,
             provenance: "measured",
           });
+        }
         return admit;
       }),
     onSpawn: (request) =>
@@ -795,22 +873,27 @@ export function createExecutionGuard(
         await sync();
         const spawns = limit("spawns");
         const depthLimit = limit("recursion_depth");
-        if (spawns !== "not-enforced" && counters.spawns + 1 > spawns)
+        if (spawns !== "not-enforced" && counters.spawns + 1 > spawns) {
           return refusal("spawn_refused", "the spawn ceiling is reached", ["spawns"]);
-        if (depthLimit !== "not-enforced" && depth + 1 > depthLimit)
+        }
+        if (depthLimit !== "not-enforced" && depth + 1 > depthLimit) {
           return refusal("spawn_refused", "a child would pass the recursion depth ceiling", [
             "recursion_depth",
           ]);
+        }
         const left = remaining(clock.now()) as Record<string, number | Decimal | undefined>;
         for (const [d, v] of Object.entries(request)) {
           const r = left[d];
-          if (v === undefined || r === undefined) continue;
-          if (typeof v === "number" ? v > (r as number) : above(v, r as Decimal))
+          if (v === undefined || r === undefined) {
+            continue;
+          }
+          if (typeof v === "number" ? v > (r as number) : above(v, r as Decimal)) {
             return refusal(
               "budget_insufficient",
               "a carve is never larger than the parent's remainder",
               [d],
             );
+          }
         }
         counters.spawns += 1;
         return { carve: { ...request } };
@@ -843,8 +926,9 @@ export function createExecutionGuard(
           cost === "unpriced" &&
           limit("cost_usd") !== "not-enforced" &&
           c.unpricedOverride === undefined
-        )
+        ) {
           return failed("budget_unpriced", "policy");
+        }
         return overshot(false) ?? admit;
       }),
     tick: (now) =>

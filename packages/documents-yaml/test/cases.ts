@@ -32,15 +32,15 @@ export const DOCUMENTS_CASES: readonly Scenario[] = [
           name: "literals, a typed reference, a binding and a parameter placeholder read as plain data",
           holds:
             forms.ok &&
-            value["count"] === 3 &&
-            value["enabled"] === true &&
-            value["nothing"] === null &&
-            JSON.stringify(value["model"]) === '{"ref":"binding:model.default"}' &&
-            value["root"] === "${params.repo_root}",
+            value.count === 3 &&
+            value.enabled === true &&
+            value.nothing === null &&
+            JSON.stringify(value.model) === '{"ref":"binding:model.default"}' &&
+            value.root === "${params.repo_root}",
         },
         {
           name: "nothing is coerced or constructed: a date stays a string",
-          holds: value["when"] === "2026-01-01",
+          holds: value.when === "2026-01-01",
         },
         {
           name: "loading evaluates nothing: an executable tag is refused and runs no code",
@@ -56,7 +56,9 @@ export const DOCUMENTS_CASES: readonly Scenario[] = [
     run: async () => {
       // The subject is the set of refusal codes, not concurrency: one input after another (T34a).
       const got: string[] = [];
-      for (const [text] of REFUSED) got.push(code(await parser.parse(text)));
+      for (const [text] of REFUSED) {
+        got.push(code(await parser.parse(text)));
+      }
       const secret = await parser.parse(
         `token: !opaque sk-not-a-real-value-0000\n${fakeCredential("github-token", 4)}: {inner: !opaque x}`,
       );

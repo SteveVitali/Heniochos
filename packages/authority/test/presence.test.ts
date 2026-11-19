@@ -131,7 +131,9 @@ describe("weaker modes, unsandboxed commands and provenance exceptions (AC6; REQ
   it("refuses every weaker sandbox mode, an unsandboxed command and both provenance exceptions with the missing-verifier code, recorded, never asked", async () => {
     const { log, record } = recorder();
     const v1 = fromCapabilityV1({ kind: "exec.unsandboxed", scope: EXEC.scope });
-    if (!v1.ok) throw new Error(v1.error.code);
+    if (!v1.ok) {
+      throw new Error(v1.error.code);
+    }
     const requests = [
       ...WEAKER_MODES.map((m) => ({ kind: "weaker-mode", requirement: weaken(m) })),
       { kind: "unsandboxed-command", execution: { exec: v1.value[0], weaken: v1.value[1] } },
@@ -164,8 +166,9 @@ describe("weaker modes, unsandboxed commands and provenance exceptions (AC6; REQ
       { kind: "approval-disable", backend: "host-shell", acknowledgement: "unsafe" },
       record,
     );
-    for (const out of [without, withAck])
+    for (const out of [without, withAck]) {
       expect(out.refusal).toMatchObject({ kind: "refused", code: "approval_disable_refused" });
+    }
     expect(log.map((f) => [f.request, f.acknowledged, f.refusal.code])).toEqual([
       ["approval-disable", false, "approval_disable_refused"],
       ["approval-disable", true, "approval_disable_refused"],
@@ -201,12 +204,14 @@ describe("weaker modes, unsandboxed commands and provenance exceptions (AC6; REQ
       layer: "operator",
       document: { schema: POLICY_SCHEMA, grants },
     });
-    for (const m of WEAKER_MODES)
-      for (const mode of ["permit", "ask"])
+    for (const m of WEAKER_MODES) {
+      for (const mode of ["permit", "ask"]) {
         expect(refusedAt([op([{ ...weaken(m), mode }])]), `${m} ${mode}`).toEqual({
           code: PRESENCE_VERIFIER_NOT_ADMITTED,
           path: ["layers", 0, "document", "grants", 0],
         });
+      }
+    }
     expect(
       refusedAt([
         op([{ ...EXEC, mode: "permit" }]),

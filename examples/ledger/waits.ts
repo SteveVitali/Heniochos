@@ -41,7 +41,9 @@ export async function timerWait(): Promise<{
     start: "started",
   } as Parameters<typeof ledger.createRun>[0];
   const run = await ledger.createRun(header, producers);
-  if (!run.ok) throw new Error(`the run's header was refused: ${run.error.code}`);
+  if (!run.ok) {
+    throw new Error(`the run's header was refused: ${run.error.code}`);
+  }
   // The loop's boundary: one timer, due in an hour, and the counters it has spent so far.
   const due = new Date(now + 3_600_000).toISOString();
   const wait = suspendedDraft(
@@ -58,7 +60,9 @@ export async function timerWait(): Promise<{
     },
     { clock },
   );
-  if (!wait.ok) throw new Error(`the wait was refused: ${wait.error.code}`);
+  if (!wait.ok) {
+    throw new Error(`the wait was refused: ${wait.error.code}`);
+  }
   await run.value.append([wait.value]);
   await run.value.lease.release();
   // A later process: the store alone says what the run waits on, and the sweep resumes it once due.
@@ -87,8 +91,9 @@ export async function adopt<S>(loop: {
     attach: {
       async onEnd() {
         const r = await timerWait();
-        if (r.before !== "pending" || r.after !== "due" || r.resumed !== 1)
+        if (r.before !== "pending" || r.after !== "due" || r.resumed !== 1) {
           throw new Error(`the persisted wait did not resume once: ${JSON.stringify(r)}`);
+        }
       },
     },
   };

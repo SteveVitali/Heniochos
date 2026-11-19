@@ -23,18 +23,20 @@ describe("the sandbox's static boundary", () => {
       expect(c, f).not.toMatch(
         /\bDecisionPoint\b|\.decide\s*\(|\bapprov\w*\s*\(|\.ask\s*\(|\banswer\s*\(/u,
       );
-      for (const m of c.matchAll(/from\s+"([^"]+)"/gu))
+      for (const m of c.matchAll(/from\s+"([^"]+)"/gu)) {
         expect(m[1], f).toMatch(
           /^(?:\.\/[a-z-]+\.js|@heniochos\/contracts(?:\/(?:authority|compute|run))?|node:(?:os|crypto|path|fs\/promises))$/u,
         );
+      }
     }
   });
 
   it("implements no local process-group fence and starts or signals no process (AC9; T61, SD-097)", () => {
-    for (const { f, text } of sources)
+    for (const { f, text } of sources) {
       expect(code(text), f).not.toMatch(
         /child_process|\.kill\s*\(|process\.kill|killpg|process-group|setpgid|\bspawn\s*\(|\bexec(?:File)?Sync\b/u,
       );
+    }
   });
 
   it("has its docs page, naming the support statement, the refusals and the backends that are not here", () => {
@@ -48,7 +50,8 @@ describe("the sandbox's static boundary", () => {
       "injectExecFaults",
       "heniochos/credential-files@1",
       "T61",
-    ])
+    ]) {
       expect(readme, s).toContain(s);
+    }
   });
 });

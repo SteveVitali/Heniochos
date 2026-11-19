@@ -29,7 +29,9 @@ const PRODUCERS = [{ part: "_t30" }, { part: "authority" }];
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t30-erasure-"));
 const opened: { close(): void }[] = [];
 afterAll(() => {
-  for (const s of opened) s.close();
+  for (const s of opened) {
+    s.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -61,7 +63,9 @@ describe("authority events over the chain (AC6, REQ-SEC-223)", () => {
     opened.push(store);
     const ledger = createLedger({}, { store, registry: loadKindRegistry() });
     const created = await ledger.createRun(HEADER, PRODUCERS);
-    if (!created.ok) throw new Error(created.error.code);
+    if (!created.ok) {
+      throw new Error(created.error.code);
+    }
     const w = created.value;
     const content = contentWriter();
     const scopeText = JSON.stringify({
@@ -117,8 +121,9 @@ describe("authority events over the chain (AC6, REQ-SEC-223)", () => {
     const events: EventEnvelope[] = [];
     for await (const e of ledger.reader.events(w.run, {
       kinds: ["authority.approval.requested", "authority.grant.revoked"],
-    }))
+    })) {
       events.push(e);
+    }
     expect(events.map((e) => e.kind)).toEqual([
       "authority.approval.requested",
       "authority.grant.revoked",

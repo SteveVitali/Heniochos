@@ -20,15 +20,17 @@ const refused = (code, reason, path) => ({
 
 /** Writes `record` once under `root`; an identical record already present is not rewritten. */
 export function writeAudit(root, record) {
-  if (!KNOWN.has(record?.schema))
+  if (!KNOWN.has(record?.schema)) {
     return refused("record-schema-unknown", "only a registered supply-chain record is persisted");
+  }
   const i = (record.attachments ?? []).findIndex((a) => a?.classification !== "public");
-  if (i >= 0)
+  if (i >= 0) {
     return refused(
       "attachment-confidential",
       "a confidential captured attachment needs first-write encryption under a separate keystore, which C0 does not provide",
       ["attachments", i],
     );
+  }
   let text;
   try {
     text = canonicalJson(record);
@@ -36,15 +38,16 @@ export function writeAudit(root, record) {
     return refused("record-not-i-json", `the record is not I-JSON (${e.code})`, e.path);
   }
   const digest = jsonDigest(record);
-  const dir = join(root, AUDIT_DIR),
-    file = join(dir, `${digest.slice(7)}.json`);
-  if (existsSync(file))
+  const dir = join(root, AUDIT_DIR);
+  const file = join(dir, `${digest.slice(7)}.json`);
+  if (existsSync(file)) {
     return readFileSync(file, "utf8") === `${text}\n`
       ? {
           ok: true,
           value: { digest, path: `${AUDIT_DIR}/${digest.slice(7)}.json`, written: false },
         }
       : refused("audit-collision", "a different file holds this record's name");
+  }
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, `${text}\n`, { flag: "wx" });
   return {
@@ -56,8 +59,8 @@ export function writeAudit(root, record) {
 /** Every audit file's record, with its name and any location-only findings (rewritten, not canonical, unknown type, confidential attachment). */
 export function readAuditStore(root) {
   const dir = join(root, AUDIT_DIR);
-  const records = [],
-    findings = [];
+  const records = [];
+  const findings = [];
   for (const name of existsSync(dir) ? readdirSync(dir).sort() : []) {
     const path = `${AUDIT_DIR}/${name}`;
     const F = (code) => findings.push(finding("REQ-PLAT-233", code, path));
@@ -74,7 +77,9 @@ export function readAuditStore(root) {
     let record;
     try {
       record = JSON.parse(body);
-      if (`${canonicalJson(record)}\n` !== text) throw new Error();
+      if (`${canonicalJson(record)}\n` !== text) {
+        throw new Error();
+      }
     } catch {
       F("audit-file-not-canonical");
       continue;

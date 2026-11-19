@@ -35,8 +35,8 @@ const POSITIONAL =
 
 /** The registry with `extensions` added: each a `_`-prefixed kind with an owner; a first-party kind is never re-registered. */
 export function handleKinds(extensions: HandleKinds = {}): Result<HandleKinds, Refusal> {
-  for (const [kind, owner] of Object.entries(extensions))
-    if (!EXTENSION.test(kind) || typeof owner !== "string" || owner === "")
+  for (const [kind, owner] of Object.entries(extensions)) {
+    if (!EXTENSION.test(kind) || typeof owner !== "string" || owner === "") {
       return err(
         refuse(
           "handle_kind_unregistered",
@@ -44,6 +44,8 @@ export function handleKinds(extensions: HandleKinds = {}): Result<HandleKinds, R
           ["extensions", kind],
         ),
       );
+    }
+  }
   return ok(Object.freeze({ ...extensions, ...HANDLE_KIND_OWNERS }));
 }
 
@@ -58,17 +60,20 @@ export function parseHandle(
 ): Result<{ readonly kind: string; readonly ordinal: number }, Refusal> {
   const t = typeof text === "string" ? text.trim() : "";
   const m = GRAMMAR.exec(t);
-  if (POSITIONAL.test(t) || (m && POSITIONAL.test(`${m[1]} ${m[2]}`)))
+  if (POSITIONAL.test(t) || (m && POSITIONAL.test(`${m[1]} ${m[2]}`))) {
     return err(
       refuse(
         "handle_positional",
         "an artifact is addressed by a registered handle, never by position",
       ),
     );
-  if (!m || !Number.isSafeInteger(Number(m[2])))
+  }
+  if (!m || !Number.isSafeInteger(Number(m[2]))) {
     return err(refuse("handle_malformed", "a handle is `<kind>:<n>`, n a positive integer"));
-  if (!Object.hasOwn(kinds, m[1] as string))
+  }
+  if (!Object.hasOwn(kinds, m[1] as string)) {
     return err(refuse("handle_kind_unregistered", `${m[1]} is not registered to an owning part`));
+  }
   return ok({ kind: m[1] as string, ordinal: Number(m[2]) });
 }
 
@@ -106,9 +111,9 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isBinding = (v: unknown): v is HandleBinding =>
   isObject(v) &&
-  isObject(v["id"]) &&
-  typeof (v["id"] as Record<string, unknown>)["kind"] === "string" &&
-  Number.isSafeInteger((v["id"] as Record<string, unknown>)["ordinal"]);
+  isObject(v.id) &&
+  typeof (v.id as Record<string, unknown>).kind === "string" &&
+  Number.isSafeInteger((v.id as Record<string, unknown>).ordinal);
 /** The bindings `event` carries inline, in order. */
 export function bindingsOf(event: EventEnvelope): readonly HandleBinding[] {
   const site = BINDING_SITES[event.kind];
@@ -133,16 +138,24 @@ export const HANDLE_TABLE: Projection<HandleTable> = Object.freeze({
   } as const),
   apply(e: EventEnvelope, cur: HandleTable | undefined): HandleTable | undefined {
     const t = cur ?? EMPTY_TABLE;
-    if (e.kind === "ledger.run.resumed") return { ...t, resumedAt: e.seq };
+    if (e.kind === "ledger.run.resumed") {
+      return { ...t, resumedAt: e.seq };
+    }
     const found = bindingsOf(e);
-    if (found.length === 0) return undefined;
+    if (found.length === 0) {
+      return undefined;
+    }
     const max = { ...t.max };
     const bound = { ...t.bound };
     const conflicts = [...t.conflicts];
     for (const b of found) {
       const key = printHandle(b.id);
-      if (b.id.ordinal !== (max[b.id.kind] ?? 0) + 1) conflicts.push(key);
-      if (!Object.hasOwn(bound, key)) bound[key] = { binding: b, origin: eventRefOf(e) };
+      if (b.id.ordinal !== (max[b.id.kind] ?? 0) + 1) {
+        conflicts.push(key);
+      }
+      if (!Object.hasOwn(bound, key)) {
+        bound[key] = { binding: b, origin: eventRefOf(e) };
+      }
       max[b.id.kind] = Math.max(max[b.id.kind] ?? 0, b.id.ordinal);
     }
     return { ...t, max, bound, conflicts };
@@ -167,7 +180,7 @@ export function bindHandles(
   const max: Record<string, number> = { ...table?.max };
   const out: HandleBinding[] = [];
   for (const [i, { kind, ...rest }] of specs.entries()) {
-    if (!(HANDLE_KINDS as readonly string[]).includes(kind))
+    if (!(HANDLE_KINDS as readonly string[]).includes(kind)) {
       return err(
         refuse(
           EXTENSION.test(kind) ? "feature_unavailable" : "handle_kind_unregistered",
@@ -175,7 +188,8 @@ export function bindHandles(
           [i, "kind"],
         ),
       );
-    if ((kind === "proc") !== (rest.content === undefined))
+    }
+    if ((kind === "proc") !== (rest.content === undefined)) {
       return err(
         refuse(
           "handle_binding_invalid",
@@ -183,6 +197,7 @@ export function bindHandles(
           [i, "content"],
         ),
       );
+    }
     max[kind] = (max[kind] ?? 0) + 1;
     out.push({
       ...rest,
@@ -199,7 +214,7 @@ export function checkBindings(
   const max: Record<string, number> = { ...table?.max };
   for (const [i, b] of bindings.entries()) {
     const want = (max[b.id.kind] ?? 0) + 1;
-    if (b.id.ordinal !== want)
+    if (b.id.ordinal !== want) {
       return err(
         refuse(
           "handle_ordinal_invalid",
@@ -207,6 +222,7 @@ export function checkBindings(
           [i, "id"],
         ),
       );
+    }
     max[b.id.kind] = want;
   }
   return ok(true);
@@ -224,12 +240,15 @@ export function checkPrinted(
 ): Result<readonly string[], Refusal> {
   const printed: string[] = [];
   for (const m of text.matchAll(HANDLE_TEXT)) {
-    if (!Object.hasOwn(kinds, m[1] as string)) continue;
+    if (!Object.hasOwn(kinds, m[1] as string)) {
+      continue;
+    }
     const key = `${m[1]}:${m[2]}`;
-    if (!Object.hasOwn(table?.bound ?? {}, key))
+    if (!Object.hasOwn(table?.bound ?? {}, key)) {
       return err(
         refuse("handle_unbound", `${key} is printed before its binding committed`, [m.index]),
       );
+    }
     printed.push(key);
   }
   return ok(printed);
@@ -274,13 +293,18 @@ async function resolve(
 > {
   options.signal?.throwIfAborted();
   const id = parseHandle(text);
-  if (!id.ok) return ok({ resolution: unavailable("unknown", id.error.code) });
+  if (!id.ok) {
+    return ok({ resolution: unavailable("unknown", id.error.code) });
+  }
   const key = printHandle(id.value);
   const entry = table?.bound[key];
-  if (!entry) return ok({ resolution: unavailable("unknown", "handle_unbound") });
+  if (!entry) {
+    return ok({ resolution: unavailable("unknown", "handle_unbound") });
+  }
   if (id.value.kind === "proc") {
-    if ((table as HandleTable).resumedAt > entry.origin.seq)
+    if ((table as HandleTable).resumedAt > entry.origin.seq) {
       return ok({ resolution: unavailable("ended", "resumed") });
+    }
     return ok({
       resolution:
         deps.live?.(key) === true
@@ -288,10 +312,11 @@ async function resolve(
           : unavailable("ended", "sandbox_session_ended"),
     });
   }
-  if (entry.binding.content === undefined)
+  if (entry.binding.content === undefined) {
     return ok({ resolution: unavailable("missing", "content_missing") });
+  }
   const read = await deps.content(entry.binding.content as ArtifactRef, options);
-  if (read.state === "ok")
+  if (read.state === "ok") {
     return ok({
       resolution: {
         kind: "available",
@@ -300,14 +325,16 @@ async function resolve(
       } as HandleResolution,
       read,
     });
+  }
   const refused = READ_REFUSALS[read.state];
-  if (refused)
+  if (refused) {
     return err(
       refuse(
         refused,
         `${key}'s blob read ${read.state}${read.state === "unavailable" ? ` (${read.refusal.code})` : ""}`,
       ),
     );
+  }
   return ok({
     resolution: unavailable(
       read.state as "erased" | "redacted" | "expired" | "missing",
@@ -352,16 +379,20 @@ export async function readHandle(
   options: CallOptions & { readonly offset?: number; readonly limit?: number } = {},
 ): Promise<Result<HandleRead, Refusal>> {
   const id = parseHandle(text);
-  if (id.ok && id.value.kind !== "out" && id.value.kind !== "hist")
+  if (id.ok && id.value.kind !== "out" && id.value.kind !== "hist") {
     return err(
       refuse("feature_unavailable", `${id.value.kind} handles are not read through \`read\` at C0`),
     );
+  }
   const r = await resolve(table, text, deps, options);
-  if (!r.ok) return r;
+  if (!r.ok) {
+    return r;
+  }
   const { resolution, read } = r.value;
   const handle = id.ok ? printHandle(id.value) : text;
-  if (resolution.kind !== "available" || !read)
+  if (resolution.kind !== "available" || !read) {
     return ok({ ...(resolution as Extract<HandleResolution, { kind: "unavailable" }>), handle });
+  }
   const offset = Math.max(0, Math.trunc(options.offset ?? 0));
   const end =
     options.limit === undefined

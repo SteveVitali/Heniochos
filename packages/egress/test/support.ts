@@ -45,7 +45,9 @@ export const keyed = (t: string): `hmac-sha256:${string}` =>
 const cleanups: (() => unknown)[] = [];
 /** Runs every registered teardown: listeners closed, sockets destroyed, temporary directories removed. */
 export const teardown = async () => {
-  for (const c of cleanups.splice(0).reverse()) await c();
+  for (const c of cleanups.splice(0).reverse()) {
+    await c();
+  }
 };
 export const onTeardown = (c: () => unknown) => void cleanups.push(c);
 export function tempDir(label: string): string {
@@ -141,7 +143,9 @@ export function channelPair(): readonly [
   const end = (self: EventEmitter, other: EventEmitter) =>
     Object.assign(self, {
       send: (m: unknown, cb?: (e: Error | null) => void) => {
-        if (!open) throw new Error("channel closed");
+        if (!open) {
+          throw new Error("channel closed");
+        }
         const copy = structuredClone(m);
         setImmediate(() => other.emit("message", copy));
         cb?.(null);
@@ -186,7 +190,7 @@ export function standInPoint(
     async decide(effect) {
       proposed.push(effect);
       const v = answer(effect);
-      if (v === "ask")
+      if (v === "ask") {
         return {
           verdict: "ask",
           approval: "ap-0001",
@@ -194,8 +198,10 @@ export function standInPoint(
           class: "principal",
           deadline: "2030-01-01T00:00:00.000Z",
         } as unknown as Decision;
-      if (v === "deny")
+      }
+      if (v === "deny") {
         return { verdict: "deny", reason: { code: "default_deny" }, record } as unknown as Decision;
+      }
       return { verdict: "permit", authorization: {} } as unknown as Decision;
     },
     revalidate: async () =>
@@ -205,18 +211,19 @@ export function standInPoint(
 }
 
 /** A stand-in with the exact signature of `reserve`, `settle` and `hold` on budget's `LeaseBroker` (T43): leases by id, each a vector less its attempts. */
-export function standInLeases(
-  grants: Record<string, AccountVector>,
-): BrokerLeases & {
+export function standInLeases(grants: Record<string, AccountVector>): BrokerLeases & {
   readonly log: { lease: string; attempt: string; kind: string; amount: AccountVector }[];
 } {
   const log: { lease: string; attempt: string; kind: string; amount: AccountVector }[] = [];
-  const calls = (v: AccountVector) => BigInt(v["model_calls"] ?? "0");
+  const calls = (v: AccountVector) => BigInt(v.model_calls ?? "0");
   /** A lease's vector less each attempt's reservation, or its settled consumption. */
   const avail = (lease: string): AccountVector => {
     const by = new Map<string, bigint>();
-    for (const e of log)
-      if (e.lease === lease && e.kind !== "held") by.set(e.attempt, calls(e.amount));
+    for (const e of log) {
+      if (e.lease === lease && e.kind !== "held") {
+        by.set(e.attempt, calls(e.amount));
+      }
+    }
     return {
       model_calls: String(
         calls(grants[lease] ?? {}) - [...by.values()].reduce((a, b) => a + b, 0n),
@@ -226,14 +233,16 @@ export function standInLeases(
   return {
     log,
     reserve(lease, attempt, amount): Result<{ readonly available: AccountVector }, Refusal> {
-      if (!grants[lease])
+      if (!grants[lease]) {
         return err(refusal("lease_unknown", "the lease is not in this broker's log", ["lease"]));
-      if (calls(amount) > calls(avail(lease)))
+      }
+      if (calls(amount) > calls(avail(lease))) {
         return err(
           refusal("lease_exhausted", "the attempt's declared bound does not fit the lease", [
             "amount",
           ]),
         );
+      }
       log.push({ lease, attempt, kind: "reserved", amount });
       return ok({ available: avail(lease) });
     },
@@ -296,7 +305,9 @@ export async function inProcess(
     { listen: listen ?? { kind: "loopback" } },
     { append, keyed: async (t) => keyed(t), ...client },
   );
-  if (!r.ok) throw new Error(r.error.reason);
+  if (!r.ok) {
+    throw new Error(r.error.reason);
+  }
   onTeardown(() => (r.value.close(), server.close()));
   const drafts = () => groups.flat();
   return {
@@ -359,17 +370,20 @@ export function tunnel(
     let head = "";
     const onData = (d: Buffer) => {
       head += d.toString("latin1");
-      if (!head.includes("\r\n\r\n")) return;
+      if (!head.includes("\r\n\r\n")) {
+        return;
+      }
       socket.off("data", onData);
       const status = Number(/^HTTP\/1\.1 (\d{3})/u.exec(head)?.[1] ?? 0);
       const header = (n: string) => new RegExp(`\r\n${n}: ([^\r]*)`, "u").exec(head)?.[1];
       const refusal = header("heniochos-refusal");
       const approval = header("heniochos-approval");
-      if (status !== 200 || !opts.ca)
+      if (status !== 200 || !opts.ca) {
         return (
           resolve({ status, ...(refusal ? { refusal } : {}), ...(approval ? { approval } : {}) }),
           socket.destroy()
         );
+      }
       const t = tls.connect({
         socket,
         ca: opts.ca,
@@ -400,11 +414,12 @@ export function standInCustody(
     reads,
     async resolve(ref) {
       reads.push(ref);
-      if (!Object.hasOwn(values, ref.name))
+      if (!Object.hasOwn(values, ref.name)) {
         return refusal(
           ref.name === "LOCKED" ? "custody_locked" : "secret_unavailable",
           "no such secret in the stand-in custody",
         );
+      }
       const value = new Uint8Array(Buffer.from(values[ref.name]!, "latin1"));
       issued.push(value);
       return { value, custody: "keystore" };

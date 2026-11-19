@@ -63,12 +63,16 @@ export function workspace(packages, { lock = (x) => x, files = {} } = {}) {
   for (const [dir, p] of Object.entries(packages)) {
     const m = p.manifest ?? manifest(dir);
     tree[`packages/${dir}/package.json`] = m;
-    for (const [f, text] of Object.entries({ ...BUILT, ...p.files }))
-      if (text != null) tree[`packages/${dir}/${f}`] = text;
+    for (const [f, text] of Object.entries({ ...BUILT, ...p.files })) {
+      if (text != null) {
+        tree[`packages/${dir}/${f}`] = text;
+      }
+    }
     importers[`packages/${dir}`] = importer(m);
   }
-  if (lock)
+  if (lock) {
     tree["pnpm-lock.yaml"] = YAML.stringify({ lockfileVersion: "9.0", importers: lock(importers) });
+  }
   return fixtureWorkspace({ ...tree, ...files });
 }
 

@@ -37,30 +37,35 @@ export function nonLocal(schema: unknown, maxNodes: number): Refusal | null {
   const stack: [unknown, (string | number)[]][] = [[schema, []]];
   while (stack.length > 0) {
     const [v, path] = stack.pop() as [unknown, (string | number)[]];
-    if ((nodes += 1) > maxNodes)
+    if ((nodes += 1) > maxNodes) {
       return refusal(
         "schema_too_large",
         "the schema holds more values than the check allows",
         path,
       );
-    if (v === null || typeof v !== "object") continue;
+    }
+    if (v === null || typeof v !== "object") {
+      continue;
+    }
     for (const [k, x] of Object.entries(v)) {
-      if (REFS.has(k) && !Array.isArray(v) && (typeof x !== "string" || !x.startsWith("#")))
+      if (REFS.has(k) && !Array.isArray(v) && (typeof x !== "string" || !x.startsWith("#"))) {
         return refusal(
           "schema_ref_not_local",
           "a reference resolves inside the schema: remote and registry references are refused",
           [...path, k],
         );
+      }
       if (
         k === "$schema" &&
         !Array.isArray(v) &&
         (typeof x !== "string" || !TRUSTED_DIALECTS.has(x))
-      )
+      ) {
         return refusal(
           "schema_registry_untrusted",
           "the schema names a meta-schema outside the trusted registry",
           [...path, k],
         );
+      }
       stack.push([x, [...path, Array.isArray(v) ? Number(k) : k]]);
     }
   }
@@ -69,7 +74,9 @@ export function nonLocal(schema: unknown, maxNodes: number): Refusal | null {
 
 /** Runs `job` in the current thread. */
 export function runJob(job: Job): JobResult {
-  if (job.op === "yaml") return parseYaml(job.text, job.limits);
+  if (job.op === "yaml") {
+    return parseYaml(job.text, job.limits);
+  }
   const outside = nonLocal(job.schema, job.bounds.maxNodes);
   return outside === null ? check(job.schema, job.value, job.bounds) : err(outside);
 }

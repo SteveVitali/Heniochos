@@ -42,7 +42,9 @@ export function runBounded<F = Refusal>(
   options: CallOptions = {},
 ): Promise<Result<JsonValue, F | Refusal>> {
   const signal = callSignal(options);
-  if (signal?.aborted) return Promise.reject(signal.reason);
+  if (signal?.aborted) {
+    return Promise.reject(signal.reason);
+  }
   return new Promise((resolve, reject) => {
     // A clean start: no inherited execution flags or preloads, an empty environment, its output captured.
     let worker: Worker;
@@ -62,7 +64,9 @@ export function runBounded<F = Refusal>(
     let timer: ReturnType<typeof setTimeout> | undefined;
     let settled = false;
     const finish = (settle: () => void) => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
       clearTimeout(timer);
       signal?.removeEventListener("abort", aborted);

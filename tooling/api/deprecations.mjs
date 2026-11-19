@@ -34,7 +34,9 @@ export function parseDeprecation(text) {
     if (FIELDS.includes(word) && !(word in out)) {
       key = word;
       out[key] = "";
-    } else if (key) out[key] = out[key] ? `${out[key]} ${word}` : word;
+    } else if (key) {
+      out[key] = out[key] ? `${out[key]} ${word}` : word;
+    }
   }
   return out;
 }
@@ -61,16 +63,20 @@ const isCallable = (n) =>
 function emits(node, code) {
   let found = false;
   const visit = (n) => {
-    if (found) return;
+    if (found) {
+      return;
+    }
     if (
       ts.isCallExpression(n) &&
       /(^|\.)emitDeprecation$/.test(n.expression.getText()) &&
       n.arguments[0] &&
       ts.isStringLiteralLike(n.arguments[0]) &&
       n.arguments[0].text === code
-    )
+    ) {
       found = true;
-    else ts.forEachChild(n, visit);
+    } else {
+      ts.forEachChild(n, visit);
+    }
   };
   visit(node);
   return found;
@@ -83,7 +89,9 @@ export function collectDeprecations(root, dir) {
     (f) => CODE_FILE.test(f) && !f.endsWith(".d.ts") && !TEST_FILE.test(f),
   )) {
     const text = readFileSync(file, "utf8");
-    if (!text.includes("@deprecated")) continue;
+    if (!text.includes("@deprecated")) {
+      continue;
+    }
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
     const visit = (n) => {
       const tag = n.name && ts.getJSDocTags(n).find((t) => t.tagName.text === "deprecated");
@@ -137,20 +145,31 @@ export function lintDeprecations(packages, { now = new Date(), codePattern }) {
     for (const r of records) {
       const F = (code) => out.push(finding(R, code, r.path, r.line));
       for (const f of FIELDS) {
-        if (!(f in r.fields) || r.fields[f] === "") F(`deprecation-${f}-missing`);
-        else if (!VALID[f](r.fields[f], codePattern)) F(`deprecation-${f}-invalid`);
+        if (!(f in r.fields) || r.fields[f] === "") {
+          F(`deprecation-${f}-missing`);
+        } else if (!VALID[f](r.fields[f], codePattern)) {
+          F(`deprecation-${f}-invalid`);
+        }
       }
       const { since, removal, code } = r.fields;
       if (VALID.removal(removal ?? "")) {
         const released = VALID.removal(releases[since] ?? "") ? releases[since] : today;
-        if (removal < addMonths(released, 6)) F("deprecation-window-short");
-        if (today > removal) F("deprecation-past-due");
+        if (removal < addMonths(released, 6)) {
+          F("deprecation-window-short");
+        }
+        if (today > removal) {
+          F("deprecation-past-due");
+        }
       }
       if (code) {
-        if (codes.has(code)) F("deprecation-code-duplicate");
+        if (codes.has(code)) {
+          F("deprecation-code-duplicate");
+        }
         codes.set(code, r);
       }
-      if (r.callable && code && !r.emits) F("deprecation-not-emitted");
+      if (r.callable && code && !r.emits) {
+        F("deprecation-not-emitted");
+      }
     }
   }
   return out;

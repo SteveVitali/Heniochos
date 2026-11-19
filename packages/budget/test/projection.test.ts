@@ -108,7 +108,9 @@ describe("the public accounting projection (AC7)", () => {
     ];
     const p = accountingProjection({ ...a, run: OWNER, descendants: [runOf(1)], usage: lines });
     expect(p.ok).toBe(true);
-    if (!p.ok) return;
+    if (!p.ok) {
+      return;
+    }
     const v = p.value;
     expect(Object.keys(v).sort()).toEqual([
       "account",
@@ -221,7 +223,9 @@ describe("the public accounting projection (AC7)", () => {
         usage: lines,
       });
       expect(p.ok).toBe(true);
-      if (!p.ok) continue;
+      if (!p.ok) {
+        continue;
+      }
       for (const [scope, runs] of [
         [p.value.exclusive, [0]],
         [p.value.inclusive, [0, 1, 2]],
@@ -229,9 +233,11 @@ describe("the public accounting projection (AC7)", () => {
         const ids = scope.charges.map((c) => c.charge.id);
         expect(new Set(ids).size).toBe(ids.length);
         const first = new Map<number, Value<UInt>>();
-        for (const c of charges)
-          if ((runs as readonly number[]).includes(c.id % 4) && !first.has(c.id))
+        for (const c of charges) {
+          if ((runs as readonly number[]).includes(c.id % 4) && !first.has(c.id)) {
             first.set(c.id, c.input);
+          }
+        }
         expect(ids.sort()).toEqual([...first.keys()].map((id) => `c-${id}`).sort());
         const known = [...first.values()].reduce(
           (n, v) => (v.state === "known" ? n + BigInt(v.value) : n),

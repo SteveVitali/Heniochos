@@ -49,7 +49,9 @@ if (mode === "lease") {
     HEADER,
     [{ part: "_t24" }],
   );
-  if (!writer.ok) throw new Error(`header refused: ${writer.error.code}`);
+  if (!writer.ok) {
+    throw new Error(`header refused: ${writer.error.code}`);
+  }
   say({ run: writer.value.run.run, pid: process.pid });
   await signal();
   await writer.value.lease.release();
@@ -68,7 +70,9 @@ if (mode === "lease") {
   const writer = await createLedger({ extensions: [NOTE] }, { store }).createRun(HEADER, [
     { part: "_t24" },
   ]);
-  if (!writer.ok) throw new Error(`header refused: ${writer.error.code}`);
+  if (!writer.ok) {
+    throw new Error(`header refused: ${writer.error.code}`);
+  }
   say({ ready: true, run: writer.value.run.run });
   await signal();
   const latencies = [];
@@ -77,7 +81,9 @@ if (mode === "lease") {
     const started = performance.now();
     const r = await writer.value.tryAppend([note(g, 0), note(g, 1), note(g, 2)]);
     latencies.push(performance.now() - started);
-    if (!r.ok) failures.push(r.error.code);
+    if (!r.ok) {
+      failures.push(r.error.code);
+    }
   }
   store.close();
   say({ done: true, latencies, failures });

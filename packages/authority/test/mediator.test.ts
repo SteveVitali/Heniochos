@@ -36,8 +36,12 @@ const lostAck: (s: EventSink) => EventSink = (s) => ({
   append: async (g, o) => (await s.append(g, o), Promise.reject(new Error("acknowledgement lost"))),
 });
 const hasFunction = (v: unknown, seen = new Set<unknown>()): boolean => {
-  if (typeof v === "function") return true;
-  if (typeof v !== "object" || v === null || seen.has(v)) return false;
+  if (typeof v === "function") {
+    return true;
+  }
+  if (typeof v !== "object" || v === null || seen.has(v)) {
+    return false;
+  }
   seen.add(v);
   return Reflect.ownKeys(v).some((k) =>
     hasFunction((v as Record<string | symbol, unknown>)[k], seen),
@@ -181,12 +185,13 @@ describe("approvals through list, watch and answer, as the authenticated princip
       head: m.world.ledger.head.bind(m.world.ledger),
       get: m.world.ledger.get.bind(m.world.ledger),
       async *events(run: never, o?: { kinds?: readonly string[] }) {
-        if (o?.kinds?.length === 2 && !raced)
+        if (o?.kinds?.length === 2 && !raced) {
           ((raced = true),
             await m.world.stage.answer(
               op("op-x"),
               submission(d.approval, d.binding, { approve: false }),
             ));
+        }
         yield* m.world.ledger.events(run, o as never);
       },
     };
@@ -222,10 +227,11 @@ describe("approvals through list, watch and answer, as the authenticated princip
     const files = readdirSync(SRC).filter((f) => f.endsWith(".ts"));
     const sources = files.map((f) => readFileSync(`${SRC}${f}`, "utf8"));
     expect(files.length).toBeGreaterThan(20);
-    for (const [i, s] of sources.entries())
+    for (const [i, s] of sources.entries()) {
       expect(s, files[i]).not.toMatch(
         /jsonrpc|request_?permission|requestPermission|session\/request|permission\/request/iu,
       );
+    }
     const mediator = readFileSync(`${SRC}mediator.ts`, "utf8");
     const deps =
       /export interface ApprovalMediatorDeps[^{]*\{([\s\S]*?)\n\}/u.exec(mediator)?.[1] ?? "";
@@ -370,7 +376,9 @@ describe("history apart from a current refusal, and reconciliation without a sec
       proposed: (n) => w.proposals.get(n),
       issuance: w.stage,
     });
-    if (!m.ok) throw new Error(m.error.code);
+    if (!m.ok) {
+      throw new Error(m.error.code);
+    }
     const d = await w.ask(readEffect(1));
     const a = await m.value.answer(session, "op-1", submission(d.approval, d.binding));
     const key =

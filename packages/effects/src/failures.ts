@@ -33,7 +33,9 @@ export const TOOL_ERROR_FAILURES: { readonly [K in ToolErrorClass]: FailureClass
 
 /** The failure class of one failed attempt: total, with an unregistered tool-error class `fatal`. A stated retry-after makes a non-fatal tool error retryable after that delay. */
 export function classifyFailure(failure: EffectFailure): FailureClass {
-  if (failure.kind !== "tool_error") return "transient";
+  if (failure.kind !== "tool_error") {
+    return "transient";
+  }
   const c =
     (TOOL_ERROR_FAILURES as Record<string, FailureClass | undefined>)[failure.errorClass] ??
     "fatal";

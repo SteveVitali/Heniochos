@@ -57,13 +57,14 @@ const isBound = (dimension: string, v: unknown): boolean =>
 
 /** The issues of a resolved envelope at `at`: a missing member, or a dimension that is neither a value nor `not-enforced`. */
 function envelopeIssues(policy: unknown, at: Path): Issue[] {
-  if (typeof policy !== "object" || policy === null)
+  if (typeof policy !== "object" || policy === null) {
     return [issue("envelope_unresolved", at, "the resolver returns an execution envelope")];
+  }
   const p = policy as Record<string, unknown>;
   const missing = MEMBERS.filter((m) => !Object.hasOwn(p, m)).map((m) =>
     issue("envelope_incomplete", [...at, m], "every member of the execution envelope is resolved"),
   );
-  const budget = (p["budget"] ?? {}) as Record<string, unknown>;
+  const budget = (p.budget ?? {}) as Record<string, unknown>;
   const bad = BUDGET_DIMENSIONS.filter((d) => !isBound(d, budget[d])).map((d) =>
     issue(
       "envelope_incomplete",
@@ -96,7 +97,7 @@ export function bindExecutionEnvelope(
     ]);
   }
   const issues = envelopeIssues(policy, at);
-  if (issues.length === 0 && (policy as ExecutionEnvelopePolicy).profile !== envelope.profile)
+  if (issues.length === 0 && (policy as ExecutionEnvelopePolicy).profile !== envelope.profile) {
     issues.push(
       issue(
         "envelope_unresolved",
@@ -104,9 +105,11 @@ export function bindExecutionEnvelope(
         "the envelope names the profile it was resolved from",
       ),
     );
+  }
   const text = issues.length === 0 ? canonicalize(policy) : null;
-  if (text && !text.ok)
+  if (text && !text.ok) {
     issues.push(issue("envelope_unresolved", at, "the resolved envelope is I-JSON"));
+  }
   return issues.length > 0 || !text?.ok
     ? err(issues)
     : ok(JSON.parse(text.value) as ExecutionEnvelopePolicy);
@@ -121,9 +124,15 @@ function compareDecimal(a: DecimalBound, b: DecimalBound): number {
 }
 /** The tighter of a plan's bound and a carve's value; `not-enforced` is no bound, and an absent carve value carves nothing. */
 function tighter(plan: Bound, carve: number | DecimalBound | undefined): Bound {
-  if (carve === undefined) return plan;
-  if (plan === "not-enforced") return carve as Bound;
-  if (typeof plan === "number" && typeof carve === "number") return Math.min(plan, carve);
+  if (carve === undefined) {
+    return plan;
+  }
+  if (plan === "not-enforced") {
+    return carve as Bound;
+  }
+  if (typeof plan === "number" && typeof carve === "number") {
+    return Math.min(plan, carve);
+  }
   return compareDecimal(plan as DecimalBound, carve as DecimalBound) <= 0 ? plan : (carve as Bound);
 }
 

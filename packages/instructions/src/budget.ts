@@ -89,15 +89,17 @@ export function selectWithinBudget(
       (counter.bound === "exact" || counter.bound === "conservative") &&
       counter.fullRequest
     )
-  )
+  ) {
     return err(
       refuse(
         "estimate_not_hard",
         "only an exact or conservative full-request bound admits a hard limit",
       ),
     );
-  if (budget.tokens !== undefined && !counter)
+  }
+  if (budget.tokens !== undefined && !counter) {
     return err(refuse("seam_missing", "a token budget needs a token counter; no count is guessed"));
+  }
   const tokenCap = budget.tokens ?? (counter ? C0_CAPS.tokens : undefined);
   const rows = candidates.map((c) => {
     const wrapper = enc.encode(c.wrapper);
@@ -110,10 +112,18 @@ export function selectWithinBudget(
   let usedBytes = 0;
   let usedTokens = 0;
   const fits = (r: (typeof rows)[number]): boolean => {
-    if ((r.c.size ?? r.c.bytes.length) > (budget.fileBytes ?? C0_CAPS.fileBytes)) return false;
-    if (budget.bytes !== undefined && usedBytes + r.c.bytes.length + r.wrapper.bytes > budget.bytes)
+    if ((r.c.size ?? r.c.bytes.length) > (budget.fileBytes ?? C0_CAPS.fileBytes)) {
       return false;
-    if (tokenCap === undefined) return true;
+    }
+    if (
+      budget.bytes !== undefined &&
+      usedBytes + r.c.bytes.length + r.wrapper.bytes > budget.bytes
+    ) {
+      return false;
+    }
+    if (tokenCap === undefined) {
+      return true;
+    }
     return (
       r.tokens !== "unknown" &&
       r.wrapper.tokens !== "unknown" &&
@@ -131,7 +141,7 @@ export function selectWithinBudget(
   };
   // Required sources first, in set order: one that does not fit refuses the whole set.
   for (const r of rows.filter((x) => x.c.required)) {
-    if (!fits(r))
+    if (!fits(r)) {
       return err(
         refuse(
           "required_over_budget",
@@ -139,9 +149,14 @@ export function selectWithinBudget(
           [r.c.source],
         ),
       );
+    }
     take(r);
   }
-  for (const r of rows.filter((x) => !x.c.required)) if (fits(r)) take(r);
+  for (const r of rows.filter((x) => !x.c.required)) {
+    if (fits(r)) {
+      take(r);
+    }
+  }
   const kept = rows.filter((r) => included.has(r.c.source));
   const segments = rows.map(({ c, tokens }): SegmentAccount => ({
     source: c.source,
@@ -204,19 +219,22 @@ export function checkStaticAssets(
   assets: readonly StaticAsset[],
   counter: TokenCounter | undefined,
 ): Result<readonly { readonly name: string; readonly tokens: TokenCount }[], Refusal> {
-  if (!counter)
+  if (!counter) {
     return err(refuse("seam_missing", "a static asset budget is checked with a token counter"));
+  }
   const out: { readonly name: string; readonly tokens: TokenCount }[] = [];
   for (const a of assets) {
     const tokens = counter.count(enc.encode(a.text));
-    if (tokens === "unknown")
+    if (tokens === "unknown") {
       return err(refuse("token_count_unknown", "a static asset's count is unknown", [a.name]));
-    if (tokens.value > a.budget.tokens)
+    }
+    if (tokens.value > a.budget.tokens) {
       return err(
         refuse("static_asset_over_budget", "a static asset counts more tokens than its budget", [
           a.name,
         ]),
       );
+    }
     out.push({ name: a.name, tokens });
   }
   return ok(out);
@@ -245,14 +263,17 @@ export function checkStaticPrefix(
     staticPrefixTokens,
     inputTokens: ceilings.input_tokens ?? "unbounded",
   };
-  if (report.iterations === "unbounded" || report.inputTokens === "unbounded") return ok(report);
-  if (staticPrefixTokens === "unknown")
+  if (report.iterations === "unbounded" || report.inputTokens === "unbounded") {
+    return ok(report);
+  }
+  if (staticPrefixTokens === "unknown") {
     return err(
       refuse(
         "token_count_unknown",
         "the static prefix has no count, so its consistency with the ceilings cannot be shown",
       ),
     );
+  }
   const need = BigInt(report.iterations) * BigInt(staticPrefixTokens.value);
   return need > BigInt(report.inputTokens)
     ? err(

@@ -35,7 +35,9 @@ describe("the coverage join over the amended spec's Appendix A (AC6; REQ-PLAT-40
     for (const r of report.rows) {
       expect(r.fixture?.kit, r.requirement).toBeTruthy();
       expect(Boolean(r.live) !== Boolean(r.noLive), r.requirement).toBe(true);
-      if (r.layer === "live-executed") expect(r.live?.kind, r.requirement).toBe("COMPOSED");
+      if (r.layer === "live-executed") {
+        expect(r.live?.kind, r.requirement).toBe("COMPOSED");
+      }
     }
   });
 
@@ -161,12 +163,18 @@ describe("the LV-11 check-result record in the evidence vocabulary (ADR-096)", (
     const literals = new Set();
     for (const f of walk(join(REPO_ROOT, "tooling")).filter(
       (p) => p.endsWith(".mjs") && !p.includes("/test/"),
-    ))
-      for (const m of readFileSync(f, "utf8").matchAll(/notRun: "([a-z0-9][a-z0-9.-]*)"/gu))
+    )) {
+      for (const m of readFileSync(f, "utf8").matchAll(/notRun: "([a-z0-9][a-z0-9.-]*)"/gu)) {
         literals.add(m[1]);
+      }
+    }
     expect(literals.size).toBeGreaterThan(0);
-    for (const reason of literals) expect(Object.keys(NOT_RUN_CLASSES), reason).toContain(reason);
-    for (const cls of Object.values(NOT_RUN_CLASSES)) expect(T.NOT_RUN).toContain(cls);
+    for (const reason of literals) {
+      expect(Object.keys(NOT_RUN_CLASSES), reason).toContain(reason);
+    }
+    for (const cls of Object.values(NOT_RUN_CLASSES)) {
+      expect(T.NOT_RUN).toContain(cls);
+    }
   });
 
   it("gives a lifted not-run entry an attempt testkit validates", () => {

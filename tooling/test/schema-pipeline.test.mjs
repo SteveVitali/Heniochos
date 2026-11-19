@@ -72,8 +72,16 @@ describe("schema pipeline and drift gate (REQ-DX-122)", () => {
       expect([schema.$schema, schema.$id, isSchema2020(schema)]).toEqual([DIALECT, id, true]);
     }
     const types = readFileSync(join(REPO_ROOT, C, "src", "generated", "types.ts"), "utf8");
-    for (const name of ["Refusal", "Issue", "HeniochosErrorJson", "Diagnostic", "RunRef", "Trial"])
+    for (const name of [
+      "Refusal",
+      "Issue",
+      "HeniochosErrorJson",
+      "Diagnostic",
+      "RunRef",
+      "Trial",
+    ]) {
       expect(types).toMatch(new RegExp(`^export type ${name} = `, "mu"));
+    }
     expect(types).not.toMatch(/typebox/u);
   });
 

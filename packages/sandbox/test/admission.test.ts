@@ -62,8 +62,9 @@ describe("the capability record and the probe (REQ-SEC-501, REQ-POS-604)", () =>
       record({ isolation: "microvm", brokerHop: "none" }),
       record({ isolation: "none" }),
       record({ location: "remote" }),
-    ])
+    ]) {
       expect(schema(r).ok).toBe(true);
+    }
   });
 
   it("refuses a backend from its record alone, before any probe or start: unconfined, remote, outside the policy, or missing a dimension", async () => {
@@ -276,8 +277,9 @@ describe("weaker modes are refused at C0 (REQ-POS-605, REQ-SEC-112; INJ-04f)", (
       "completed",
     );
     expect(rec.facts.map((f) => f.kind)).toEqual(["admission", "reference"]);
-    for (const fact of rec.facts.slice(1))
+    for (const fact of rec.facts.slice(1)) {
       expect(JSON.stringify(fact)).not.toContain("/fixture/out");
+    }
     expect(
       sandbox.changeSettings({ scope: "operator", setting: "workspaceInclude" }),
     ).toMatchObject({

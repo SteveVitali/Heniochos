@@ -86,7 +86,9 @@ describe("effect classes, modes and EffectSpec (REQ-ARCH-209, REQ-DX-153)", () =
         probe: { tool: "lookup_payment" as never, by: "key", consistency: "read-your-writes" },
       },
     ];
-    for (const s of specs) expect(valid(EffectSpecSchema, s), JSON.stringify(s)).toBe(true);
+    for (const s of specs) {
+      expect(valid(EffectSpecSchema, s), JSON.stringify(s)).toBe(true);
+    }
     expect(new Set(specs.map((s) => s.class))).toEqual(new Set(EFFECT_CLASSES));
     expect(specs.filter((s) => s.class === "idempotent").map((s) => s.idempotency)).toEqual([
       "natural",
@@ -119,10 +121,12 @@ describe("effect classes, modes and EffectSpec (REQ-ARCH-209, REQ-DX-153)", () =
 
   it("awaiting_input is a state of its own; a generic displayed unknown is not a state", () => {
     expect(valid(EffectStateSchema, "awaiting_input")).toBe(true);
-    for (const s of ["in_doubt", "settled_unknown", "resolved", "unresolved", "abandoned"])
+    for (const s of ["in_doubt", "settled_unknown", "resolved", "unresolved", "abandoned"]) {
       expect(valid(EffectStateSchema, s), s).toBe(true);
-    for (const s of ["unknown", "timed_out", "awaiting_decision"])
+    }
+    for (const s of ["unknown", "timed_out", "awaiting_decision"]) {
       expect(valid(EffectStateSchema, s), s).toBe(false);
+    }
   });
 });
 
@@ -225,7 +229,9 @@ describe("idempotencyKey (REQ-DX-153; R3 §4.4)", () => {
       const effect = 1 + Math.floor(rand() * 40);
       const a = idempotencyKey(runId, effect);
       expect(a).toEqual(idempotencyKey(runId, effect));
-      if (!a.ok) throw new Error("unexpected refusal");
+      if (!a.ok) {
+        throw new Error("unexpected refusal");
+      }
       const prior = seen.get(a.value);
       expect(prior === undefined || prior === `${runId}#${effect}`).toBe(true);
       seen.set(a.value, `${runId}#${effect}`);
@@ -233,16 +239,18 @@ describe("idempotencyKey (REQ-DX-153; R3 §4.4)", () => {
   });
 
   it("refuses a malformed run id or effect ordinal with a typed refusal", () => {
-    for (const effect of [0, -1, 1.5, 2 ** 53, Number.NaN])
+    for (const effect of [0, -1, 1.5, 2 ** 53, Number.NaN]) {
       expect(idempotencyKey("run-1", effect)).toMatchObject({
         ok: false,
         error: { kind: "refused", code: "effect_ordinal_invalid" },
       });
-    for (const runId of ["", "a/b", "a b", "x".repeat(129), 7 as never])
+    }
+    for (const runId of ["", "a/b", "a b", "x".repeat(129), 7 as never]) {
       expect(idempotencyKey(runId, 1)).toMatchObject({
         ok: false,
         error: { kind: "refused", code: "run_id_invalid" },
       });
+    }
   });
 
   it("is pure: the built subpath derives keys under ambient denial, touching nothing", () => {

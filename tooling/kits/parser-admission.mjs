@@ -28,23 +28,27 @@ const PACKAGE = "packages/authority";
 export const parserAdmissionCheck = {
   async run({ root, workspace = root }) {
     const file = `${PACKAGE}/${KIT}`;
-    if (!existsSync(join(root, file))) return { notRun: "parser-not-landed" };
+    if (!existsSync(join(root, file))) {
+      return { notRun: "parser-not-landed" };
+    }
     const dist = join(root, PACKAGE, "dist/index.js");
-    if (!existsSync(dist))
+    if (!existsSync(dist)) {
       return {
         findings: [finding("REQ-PLAT-229", "parser-not-built", `${PACKAGE}/dist/index.js`)],
       };
+    }
     const { EXEC_PARSER_VERSION: parser } = await import(pathToFileURL(dist).href);
     const result = runKit({ root, part: "authority", file, workspace });
-    if (result.status !== "ran")
+    if (result.status !== "ran") {
       return { findings: [finding("REQ-PLAT-229", result.reason, file)] };
+    }
     const s3 = result.report.stages.S3.details;
     const cases = {};
     const findings = [];
     for (const [rule, ids] of Object.entries(PARSER_ADMISSION)) {
       for (const id of ids) {
         cases[id] = s3.find((d) => d.name === id)?.outcome ?? "missing";
-        if (cases[id] !== "passed")
+        if (cases[id] !== "passed") {
           findings.push(
             finding(
               rule,
@@ -52,6 +56,7 @@ export const parserAdmissionCheck = {
               file,
             ),
           );
+        }
       }
     }
     return { findings, details: { parser: typeof parser === "string" ? parser : null, cases } };

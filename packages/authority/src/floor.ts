@@ -124,7 +124,9 @@ export interface FloorMatch {
 
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
@@ -146,7 +148,7 @@ export function bindFloor(
     typeof context.principal !== "string" ||
     context.principal === "" ||
     !["interactive", "unattended"].includes(context.mode)
-  )
+  ) {
     return err(
       refusal(
         "floor_context_invalid",
@@ -154,6 +156,7 @@ export function bindFloor(
         ["context"],
       ),
     );
+  }
   const include: string[] = [];
   for (const [i, root] of roots.entries()) {
     const r = normalizeCapability({
@@ -163,7 +166,7 @@ export function bindFloor(
     const at = r.ok
       ? (r.value.scope as unknown as { paths: { include: string[] } }).paths.include[0]
       : undefined;
-    if (!at || at !== root || /[*]/u.test(root))
+    if (!at || at !== root || /[*]/u.test(root)) {
       return err(
         refusal("floor_context_invalid", "a writable root is an absolute, resolved path", [
           "context",
@@ -171,12 +174,14 @@ export function bindFloor(
           i,
         ]),
       );
-    for (const p of Object.values(PROTECTED_PATHS).flat())
+    }
+    for (const p of Object.values(PROTECTED_PATHS).flat()) {
       include.push(`${root === "/" ? "" : root}/${p}`);
+    }
   }
   const lifted: BoundFloor["lifted"][number][] = [];
   if (change !== undefined) {
-    if (change.layer !== "operator")
+    if (change.layer !== "operator") {
       return err(
         refusal(
           "floor_change_unauthorized",
@@ -184,17 +189,20 @@ export function bindFloor(
           ["floor"],
         ),
       );
+    }
     for (const [i, rule] of (Array.isArray(change.lift) ? change.lift : [null]).entries()) {
-      if (!(FLOOR_RULES as readonly unknown[]).includes(rule))
+      if (!(FLOOR_RULES as readonly unknown[]).includes(rule)) {
         return err(
           refusal("floor_rule_unknown", "a lift names a floor@1 rule", ["floor", "lift", i]),
         );
-      if (!lifted.some((l) => l.rule === rule))
+      }
+      if (!lifted.some((l) => l.rule === rule)) {
         lifted.push({
           rule: rule as FloorRuleId,
           by: "operator",
           policyDigest: change.policyDigest,
         });
+      }
     }
   }
   const rules = FLOOR_RULES.filter((r) => !lifted.some((l) => l.rule === r));
@@ -216,8 +224,9 @@ export function bindFloor(
     protected: protectedCaps,
   };
   const d = digest(bound);
-  if (!d.ok)
+  if (!d.ok) {
     return err(refusal("floor_context_invalid", "the floor has no canonical form", ["context"]));
+  }
   return ok(freeze({ ...bound, digest: d.value }));
 }
 
@@ -239,25 +248,34 @@ function overlaps(p: string, req: CapabilityRequirement): boolean {
   const set = (req.scope as unknown as { paths: { include: string[]; except: string[] } }).paths;
   const mode = (req.scope as unknown as { mode: unknown }).mode;
   const bases = [p, ...set.include, ...set.except].map(baseOf);
-  if (!set.include.some((i) => related(baseOf(i), baseOf(p)))) return false;
+  if (!set.include.some((i) => related(baseOf(i), baseOf(p)))) {
+    return false;
+  }
   const named = new Set(bases.flat());
   let fresh = "\u0001";
-  while (named.has(fresh)) fresh += "\u0001";
+  while (named.has(fresh)) {
+    fresh += "\u0001";
+  }
   const floor = {
     kind: "fs.write",
     scope: { paths: { include: [p], except: [] }, mode },
   } as CapabilityRequirement;
   const witnesses = new Set<string>();
-  for (const base of bases)
-    for (let n = 0; n <= base.length; n++)
-      for (const tail of [[], [fresh], [fresh, fresh]])
+  for (const base of bases) {
+    for (let n = 0; n <= base.length; n++) {
+      for (const tail of [[], [fresh], [fresh, fresh]]) {
         witnesses.add(`/${[...base.slice(0, n), ...tail].join("/")}`);
+      }
+    }
+  }
   for (const w of witnesses) {
     const at = {
       kind: "fs.write",
       scope: { paths: { include: [w], except: [] }, mode },
     } as CapabilityRequirement;
-    if (contains(req, at) && contains(floor, at)) return true;
+    if (contains(req, at) && contains(floor, at)) {
+      return true;
+    }
   }
   return false;
 }
@@ -269,10 +287,17 @@ function gitSubcommand(
 ): { readonly sub: string; readonly at: number } | null {
   for (let i = k + 1; i < run.length; i++) {
     const w = run[i] as string;
-    if (w === "-c" && (run[i + 1] ?? "").startsWith("alias.")) return { sub: "alias", at: i };
-    if (w.startsWith("-c") && w.slice(2).startsWith("alias.")) return { sub: "alias", at: i };
-    if (GIT_VALUED.has(w)) i += 1;
-    else if (!w.startsWith("-")) return { sub: w, at: i };
+    if (w === "-c" && (run[i + 1] ?? "").startsWith("alias.")) {
+      return { sub: "alias", at: i };
+    }
+    if (w.startsWith("-c") && w.slice(2).startsWith("alias.")) {
+      return { sub: "alias", at: i };
+    }
+    if (GIT_VALUED.has(w)) {
+      i += 1;
+    } else if (!w.startsWith("-")) {
+      return { sub: w, at: i };
+    }
   }
   return null;
 }
@@ -280,34 +305,46 @@ function gitSubcommand(
 function gitRule(run: readonly string[], rules: readonly FloorRuleId[]): FloorRuleId | null {
   for (let k = 0; k < run.length; k++) {
     const base = (run[k] as string).slice((run[k] as string).lastIndexOf("/") + 1);
-    if (base !== "git") continue;
+    if (base !== "git") {
+      continue;
+    }
     const s = gitSubcommand(run, k);
-    if (!s) continue;
+    if (!s) {
+      continue;
+    }
     const rest = run.slice(s.at + 1);
-    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(s.sub) || s.sub === "alias"))
+    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(s.sub) || s.sub === "alias")) {
       return "floor/git-push";
+    }
     const flag = GIT_REWRITE.flagged[s.sub];
     if (
       rules.includes("floor/history-rewrite") &&
       (GIT_REWRITE.commands.includes(s.sub) || (flag !== undefined && rest.includes(flag)))
-    )
+    ) {
       return "floor/history-rewrite";
+    }
   }
   return null;
 }
 
 /** The argv runs an exec requirement's patterns name, or null past the combination bound. */
 function patternRuns(commands: unknown): (readonly string[])[] | null {
-  if (!Array.isArray(commands)) return null;
+  if (!Array.isArray(commands)) {
+    return null;
+  }
   const out: string[][] = [];
   for (const p of commands as readonly (readonly string[])[][]) {
     let runs: string[][] = [[]];
     for (const alts of p) {
       runs = runs.flatMap((r) => alts.map((t) => [...r, t]));
-      if (runs.length > MAX_COMBINATIONS) return null;
+      if (runs.length > MAX_COMBINATIONS) {
+        return null;
+      }
     }
     out.push(...runs);
-    if (out.length > MAX_COMBINATIONS) return null;
+    if (out.length > MAX_COMBINATIONS) {
+      return null;
+    }
   }
   return out;
 }
@@ -317,7 +354,9 @@ function execFloor(d: ExecDecomposition, rules: readonly FloorRuleId[]): FloorMa
   const v = denyViews(d);
   for (const run of [...v.direct, ...v.through]) {
     const rule = gitRule(run, rules);
-    if (rule) return { rule, via: "literal" };
+    if (rule) {
+      return { rule, via: "literal" };
+    }
   }
   return v.truncated
     ? {
@@ -335,16 +374,20 @@ function execFloor(d: ExecDecomposition, rules: readonly FloorRuleId[]): FloorMa
  */
 export function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | null {
   const r = normalizeCapability(probe?.requirement);
-  if (!r.ok) return null;
+  if (!r.ok) {
+    return null;
+  }
   const req = r.value;
   const rules = floor.rules;
   const scope = req.scope as Record<string, unknown>;
   switch (req.kind) {
     case "fs.write":
-      if (!rules.includes("floor/protected-paths")) return null;
+      if (!rules.includes("floor/protected-paths")) {
+        return null;
+      }
       return floor.protected.some(
         (p) =>
-          (p.scope as unknown as { mode: unknown }).mode === scope["mode"] &&
+          (p.scope as unknown as { mode: unknown }).mode === scope.mode &&
           (p.scope as unknown as { paths: { include: string[] } }).paths.include.some((x) =>
             overlaps(x, req),
           ),
@@ -352,8 +395,9 @@ export function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | n
         ? { rule: "floor/protected-paths", via: "contains" }
         : null;
     case "exec": {
-      if (!rules.includes("floor/git-push") && !rules.includes("floor/history-rewrite"))
+      if (!rules.includes("floor/git-push") && !rules.includes("floor/history-rewrite")) {
         return null;
+      }
       if (probe.command !== undefined) {
         const m = execFloor(
           typeof probe.command === "string"
@@ -361,34 +405,39 @@ export function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | n
             : decomposeArgv(probe.command),
           rules,
         );
-        if (m) return m;
+        if (m) {
+          return m;
+        }
       }
-      const runs = patternRuns(scope["commands"]);
-      if (runs === null)
+      const runs = patternRuns(scope.commands);
+      if (runs === null) {
         return probe.command === undefined
           ? {
               rule: rules.includes("floor/git-push") ? "floor/git-push" : "floor/history-rewrite",
               via: "limit",
             }
           : null;
+      }
       for (const run of runs) {
         const rule = gitRule(run, rules);
-        if (rule) return { rule, via: "literal" };
+        if (rule) {
+          return { rule, via: "literal" };
+        }
       }
       return null;
     }
     case "secret.use":
-      return rules.includes("floor/secret-unbound") && scope["exposure"] === "process-env"
+      return rules.includes("floor/secret-unbound") && scope.exposure === "process-env"
         ? { rule: "floor/secret-unbound", via: "member" }
         : null;
     case "state.write":
-      return rules.includes("floor/foreign-store") && scope["owner"] !== floor.context.principal
+      return rules.includes("floor/foreign-store") && scope.owner !== floor.context.principal
         ? { rule: "floor/foreign-store", via: "member" }
         : null;
     case "sandbox.weaken":
       return rules.includes("floor/unattended-unsandboxed") &&
         floor.context.mode === "unattended" &&
-        scope["mode"] === "none"
+        scope.mode === "none"
         ? { rule: "floor/unattended-unsandboxed", via: "member" }
         : null;
     default:

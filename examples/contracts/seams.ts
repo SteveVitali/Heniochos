@@ -57,7 +57,9 @@ export function adopt(loop: { readonly model: ModelClient }): {
     model: countingClient(loop.model, seen),
     attach: {
       async onEnd() {
-        if (seen.length === 0) throw new Error("no model request reached the wrapped client");
+        if (seen.length === 0) {
+          throw new Error("no model request reached the wrapped client");
+        }
       },
     },
   };

@@ -5,7 +5,7 @@
  * its parent's). Only consumable counters are additive: they alone enter an account's conservation
  * sum `available = A − C − R`, so only they are reserved. Pure and exact over integer amounts.
  */
-import { RESOURCE_DIMENSIONS } from "@heniochos/contracts";
+import type { RESOURCE_DIMENSIONS } from "@heniochos/contracts";
 
 export type ResourceDimensionName = keyof typeof RESOURCE_DIMENSIONS;
 /** The four dimension kinds: a consumable counter, an acquired gauge or permit, a path depth, a deadline. */
@@ -50,8 +50,12 @@ export const DIMENSION_LAWS: Readonly<Record<ResourceDimensionName, DimensionKin
  */
 export function combine(dimension: ResourceDimensionName, a: bigint, b: bigint): bigint {
   const kind = DIMENSION_LAWS[dimension];
-  if (kind === "counter") return a + b;
-  if (kind === "deadline") return a < b ? a : b;
+  if (kind === "counter") {
+    return a + b;
+  }
+  if (kind === "deadline") {
+    return a < b ? a : b;
+  }
   return a > b ? a : b;
 }
 

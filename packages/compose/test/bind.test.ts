@@ -43,7 +43,9 @@ const SRC = new URL("../src/", import.meta.url);
 const NEW_RUN = { scope: SCOPE, run: "run-9" } as RunRef;
 const resolved = (p = SMALL) => {
   const r = toPlan(p);
-  if (!r.ok) throw new Error("the fixture plan resolves");
+  if (!r.ok) {
+    throw new Error("the fixture plan resolves");
+  }
   return r.value;
 };
 const CHANGED = plan([...SMALL.components, use(COMPACT)]);
@@ -205,7 +207,9 @@ describe("compose's C0 events (AC5)", () => {
       seams: {},
       sinks: log.sinks,
     });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     await (
       r.value.slot<() => Promise<unknown>>(
         SLOT_KEYS.toolsProvider,

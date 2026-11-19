@@ -130,10 +130,10 @@ const isObject = (v: unknown): v is Readonly<Record<string, unknown>> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const sameScope = (a: unknown, b: StoreScope): boolean =>
   isObject(a) &&
-  a["deployment"] === b.deployment &&
-  a["tenant"] === b.tenant &&
-  a["store"] === b.store &&
-  a["storeEpoch"] === b.storeEpoch;
+  a.deployment === b.deployment &&
+  a.tenant === b.tenant &&
+  a.store === b.store &&
+  a.storeEpoch === b.storeEpoch;
 const config = (reason: string, path: readonly (string | number)[]) =>
   err(refusal("config_invalid", reason, path));
 
@@ -142,7 +142,7 @@ export function bootstrapLocalIdentity(
   host: TrustedLocalHost,
   options: LocalIdentityOptions,
 ): Result<LocalIdentity, Refusal> {
-  if (!isObject(host) || (host["channel"] !== "in-process" && host["channel"] !== "trusted-stdio"))
+  if (!isObject(host) || (host.channel !== "in-process" && host.channel !== "trusted-stdio")) {
     return err(
       refusal(
         "not_authenticated",
@@ -150,37 +150,47 @@ export function bootstrapLocalIdentity(
         ["host", "channel"],
       ),
     );
-  if (typeof host.ids !== "function" || !DIGEST.test(host.installation) || !ID.test(host.operator))
+  }
+  if (
+    typeof host.ids !== "function" ||
+    !DIGEST.test(host.installation) ||
+    !ID.test(host.operator)
+  ) {
     return config(
       "the host supplies an id source, its installation binding and the operator's designation",
       ["host"],
     );
+  }
   if (
     !isObject(options) ||
     !Array.isArray(options.stores) ||
     options.stores.length === 0 ||
     typeof options.reader !== "function"
-  )
+  ) {
     return config("the identity takes the tenant's stores and a store reader", ["options"]);
+  }
   const minted = new Set<string>([host.operator]);
   const fresh = (): string | null => {
     const v = host.ids();
-    if (typeof v !== "string" || !ID.test(v) || minted.has(v)) return null;
+    if (typeof v !== "string" || !ID.test(v) || minted.has(v)) {
+      return null;
+    }
     minted.add(v);
     return v;
   };
   const [d, t, p, dev] = [fresh(), fresh(), fresh(), fresh()];
-  if (!d || !t || !p || !dev)
+  if (!d || !t || !p || !dev) {
     return config(
       "the id source gives a fresh, content-free identifier for each identity, none the operator's",
       ["host", "ids"],
     );
+  }
   const tenant: TenantRef = Object.freeze({ deployment: d, tenant: t } as TenantRef);
   const owner: PrincipalRef = Object.freeze({ ...tenant, principal: p } as PrincipalRef);
   const stores: StoreScope[] = [];
   for (const [i, s] of (options.stores as readonly unknown[]).entries()) {
-    const store = isObject(s) ? s["store"] : undefined;
-    const epoch = isObject(s) ? s["storeEpoch"] : undefined;
+    const store = isObject(s) ? s.store : undefined;
+    const epoch = isObject(s) ? s.storeEpoch : undefined;
     if (
       typeof store !== "string" ||
       !ID.test(store) ||
@@ -188,12 +198,13 @@ export function bootstrapLocalIdentity(
       !Number.isSafeInteger(epoch) ||
       epoch < 0 ||
       stores.some((x) => x.store === store)
-    )
+    ) {
       return config("each store is a distinct id with a non-negative epoch", [
         "options",
         "stores",
         i,
       ]);
+    }
     stores.push(Object.freeze({ ...tenant, store, storeEpoch: epoch } as StoreScope));
   }
   const records: IdentityRecord[] = [
@@ -209,7 +220,7 @@ export function bootstrapLocalIdentity(
   const opened = new WeakSet<object>();
 
   const authenticated = (c: unknown): Result<PrincipalAuthSession, Refusal> => {
-    if (isObject(c) && c["kind"] === "run")
+    if (isObject(c) && c.kind === "run") {
       return err(
         refusal(
           "forbidden",
@@ -217,6 +228,7 @@ export function bootstrapLocalIdentity(
           ["credential"],
         ),
       );
+    }
     return isObject(c) && opened.has(c)
       ? ok(c as unknown as PrincipalAuthSession)
       : err(
@@ -233,7 +245,9 @@ export function bootstrapLocalIdentity(
       visible: boolean,
       read: () => Promise<unknown>,
     ): Promise<ScopedLookup<T>> => {
-      if (!visible) return NOT_VISIBLE;
+      if (!visible) {
+        return NOT_VISIBLE;
+      }
       const v = await read();
       return v === undefined ? NOT_VISIBLE : Object.freeze({ kind: "visible", value: v as T });
     };
@@ -264,7 +278,7 @@ export function bootstrapLocalIdentity(
               ceiling.every((a) => (REGISTERED as readonly unknown[]).includes(a))
             ? REGISTERED.filter((a) => ceiling.includes(a))
             : null;
-      if (!want)
+      if (!want) {
         return err(
           refusal(
             "invalid_params",
@@ -272,12 +286,14 @@ export function bootstrapLocalIdentity(
             ["ceiling"],
           ),
         );
+      }
       const id = fresh();
-      if (!id)
+      if (!id) {
         return config("the id source gives a fresh identifier for the auth session", [
           "host",
           "ids",
         ]);
+      }
       const session = Object.freeze({
         subject: owner,
         session: id,
@@ -301,8 +317,10 @@ export function bootstrapLocalIdentity(
     },
     scope: (credential, store) => {
       const s = authenticated(credential);
-      if (!s.ok) return s;
-      if (typeof store !== "string")
+      if (!s.ok) {
+        return s;
+      }
+      if (typeof store !== "string") {
         return err(
           refusal(
             "invalid_params",
@@ -310,6 +328,7 @@ export function bootstrapLocalIdentity(
             ["store"],
           ),
         );
+      }
       const chosen = stores.find((x) => x.store === store);
       return chosen
         ? ok(port(s.value, chosen))
@@ -317,13 +336,15 @@ export function bootstrapLocalIdentity(
     },
     authorize: (credential, call) => {
       const s = authenticated(credential);
-      if (!s.ok) return s;
+      if (!s.ok) {
+        return s;
+      }
       const m = isObject(call) && typeof call.method === "string" ? METHOD.exec(call.method) : null;
       const actions: readonly string[] | undefined =
         m && Object.hasOwn(PRINCIPAL_METHODS, m[1] as string)
           ? PRINCIPAL_METHODS[m[1] as keyof typeof PRINCIPAL_METHODS]
           : undefined;
-      if (!m || !actions || !actions.includes(call.action))
+      if (!m || !actions?.includes(call.action)) {
         return err(
           refusal(
             "method_not_found",
@@ -331,10 +352,12 @@ export function bootstrapLocalIdentity(
             ["method"],
           ),
         );
-      if (!(s.value.ceiling as readonly string[]).includes(call.action))
+      }
+      if (!(s.value.ceiling as readonly string[]).includes(call.action)) {
         return err(
           refusal("forbidden", "the auth session's ceiling does not reach this action", ["action"]),
         );
+      }
       return ok(
         Object.freeze({
           subject: s.value.subject,

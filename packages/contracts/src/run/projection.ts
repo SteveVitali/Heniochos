@@ -29,7 +29,9 @@ export function projectEvent<Row>(
   current: (key: string) => Row | undefined,
 ): { readonly key: string; readonly row: Row } | undefined {
   const { sources, drops } = projection.declaration;
-  if (sources !== "all" && !sources.includes(event.kind)) return undefined;
+  if (sources !== "all" && !sources.includes(event.kind)) {
+    return undefined;
+  }
   const seen =
     drops.length === 0
       ? event

@@ -119,9 +119,11 @@ export function createMemoryStore(
     describe: () => descriptor,
     state: async (stream) => stateOf(stream),
     async *read(stream, range = {}) {
-      for (const r of [...at(streamKey(stream)).records])
-        if (r.seq > (range.after ?? 0) && r.seq <= (range.until ?? Number.MAX_SAFE_INTEGER))
+      for (const r of [...at(streamKey(stream)).records]) {
+        if (r.seq > (range.after ?? 0) && r.seq <= (range.until ?? Number.MAX_SAFE_INTEGER)) {
           yield r;
+        }
+      }
     },
     async intent(stream, key) {
       const s = at(streamKey(stream));
@@ -137,32 +139,46 @@ export function createMemoryStore(
         : maintenance.fenced
           ? "store_maintenance"
           : maintenance;
-      if (typeof next === "string") return { kind: "refused", code: next };
-      if (request.migration) return { kind: "refused", code: "migration_unsupported" };
+      if (typeof next === "string") {
+        return { kind: "refused", code: next };
+      }
+      if (request.migration) {
+        return { kind: "refused", code: "migration_unsupported" };
+      }
       // Check every write against the committed state before anything is staged.
       const keys = request.writes.map((w) => streamKey(w.stream));
       for (const [index, w] of request.writes.entries()) {
         const s = at(keys[index] as string);
         const head = stateOf(w.stream).head;
-        if (s.fence > w.fence) return { kind: "superseded", index, current: s.fence };
-        if (s.terminal) return { kind: "closed", index, terminal: s.terminal.seq };
-        if (head.seq !== w.expected.seq || head.hash !== w.expected.hash)
+        if (s.fence > w.fence) {
+          return { kind: "superseded", index, current: s.fence };
+        }
+        if (s.terminal) {
+          return { kind: "closed", index, terminal: s.terminal.seq };
+        }
+        if (head.seq !== w.expected.seq || head.hash !== w.expected.hash) {
           return { kind: "conflict", index, actual: head };
+        }
         if (
           w.lease &&
           (s.fence !== w.lease.from || (!w.lease.force && !sameLease(s.lease, w.lease.expected)))
-        )
+        ) {
           return { kind: "lease_changed", index };
-        for (const i of w.intents)
-          if (s.intents.has(i.key)) return { kind: "intent_duplicate", index, record: i.index };
+        }
+        for (const i of w.intents) {
+          if (s.intents.has(i.key)) {
+            return { kind: "intent_duplicate", index, record: i.index };
+          }
+        }
       }
       // Stage: copies of every touched stream, then one swap. A fault discards the copies.
       const staged = new Map<string, Stream>();
       const stagedBlobs: (readonly [string, Uint8Array])[] = [];
       let point = 0;
       try {
-        for (const b of request.blobs)
+        for (const b of request.blobs) {
           (deps.fault?.(point++), stagedBlobs.push([b.digest, b.bytes]));
+        }
         for (const [index, w] of request.writes.entries()) {
           const key = keys[index] as string;
           const s = staged.get(key) ?? at(key);
@@ -177,31 +193,44 @@ export function createMemoryStore(
             ...(s.terminal ? { terminal: s.terminal } : {}),
             ...(lease ? { lease } : {}),
           };
-          for (const r of w.records) (deps.fault?.(point++), copy.records.push(r));
-          for (const i of w.intents)
+          for (const r of w.records) {
+            (deps.fault?.(point++), copy.records.push(r));
+          }
+          for (const i of w.intents) {
             copy.intents.set(i.key, (w.records[i.index] as EventEnvelope).seq);
+          }
           const last = w.records.at(-1);
-          if (w.closes && last) copy.terminal = { seq: last.seq, hash: last.hash };
+          if (w.closes && last) {
+            copy.terminal = { seq: last.seq, hash: last.hash };
+          }
           staged.set(key, copy);
         }
       } catch {
         return { kind: "unavailable", cause: "write_failed" };
       }
-      for (const [key, s] of staged) streams.set(key, s);
-      for (const [d, b] of stagedBlobs) blobs.set(d, b);
+      for (const [key, s] of staged) {
+        streams.set(key, s);
+      }
+      for (const [d, b] of stagedBlobs) {
+        blobs.set(d, b);
+      }
       maintenance = next;
       return { kind: "committed", heads: request.writes.map((w) => stateOf(w.stream).head) };
     },
     async raiseFence(stream, expected) {
       const key = streamKey(stream);
       const s = at(key);
-      if (s.fence !== expected) return { kind: "conflict", current: s.fence };
+      if (s.fence !== expected) {
+        return { kind: "conflict", current: s.fence };
+      }
       streams.set(key, { ...s, fence: expected + 1 });
       return { kind: "raised", fence: expected + 1 };
     },
     now: () => clock.now(),
     async keep(stream, request) {
-      if (maintenance.fenced) return { kind: "refused", code: "store_maintenance" };
+      if (maintenance.fenced) {
+        return { kind: "refused", code: "store_maintenance" };
+      }
       const key = streamKey(stream);
       const s = at(key);
       const release = "release" in request;
@@ -210,8 +239,9 @@ export function createMemoryStore(
         s.fence !== request.fence ||
         s.lease.holder.instance !== request.instance ||
         (s.lease.released && !release)
-      )
+      ) {
         return { kind: "superseded", current: s.fence };
+      }
       const lease = {
         ...s.lease,
         ...(release ? { released: true } : { expiresAt: clock.now() + request.leaseMs }),

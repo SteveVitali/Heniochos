@@ -68,7 +68,9 @@ const FLOAT_MISSES: Record<string, (exact: string) => boolean> = {
 };
 const D = (text: string): Decimal => {
   const r = parseDecimal(text);
-  if (!r.ok) throw new Error(`fixture decimal ${text}`);
+  if (!r.ok) {
+    throw new Error(`fixture decimal ${text}`);
+  }
   return r.value;
 };
 const text = (r: Result<Decimal, { code: string }>): string =>
@@ -94,11 +96,14 @@ describe("golden decimal vectors, exact at their precision (AC2; D-T10-1)", () =
       it(`${op} ${row.a} ${row.b} = ${row.is}`, () => {
         const r = OPS[op](D(row.a as string), D(row.b as string));
         expect(text(r)).toBe(row.is);
-        if (r.ok) expect(valid(DecimalSchema, r.value)).toBe(true);
-        if (row.float)
+        if (r.ok) {
+          expect(valid(DecimalSchema, r.value)).toBe(true);
+        }
+        if (row.float) {
           expect(FLOAT_MISSES[row.float]?.(row.is as string), `${row.float} would round`).toBe(
             true,
           );
+        }
       });
     }
   }
@@ -115,7 +120,9 @@ describe("golden decimal vectors, exact at their precision (AC2; D-T10-1)", () =
       expect(
         text(roundDecimal(D(row.d as string), row.scale as number, row.mode as RoundingMode)),
       ).toBe(row.is);
-      if (row.float) expect(FLOAT_MISSES[row.float]?.(row.is as string)).toBe(true);
+      if (row.float) {
+        expect(FLOAT_MISSES[row.float]?.(row.is as string)).toBe(true);
+      }
     });
   }
   it("every rounding mode is covered by a vector", () => {
@@ -166,8 +173,9 @@ describe("malformed decimals are refused with a typed error (AC2)", () => {
       "",
       "0x10",
       "١",
-    ])
+    ]) {
       expect(code(parseDecimal(t)), t).toBe("decimal_malformed");
+    }
     expect(code(parseDecimal(`1.${"0".repeat(19)}`))).toBe("decimal_out_of_range");
     expect(code(parseDecimal("1".repeat(129)))).toBe("decimal_out_of_range");
     expect(code(parseDecimal(0.1 as unknown as string))).toBe("decimal_malformed");
@@ -276,15 +284,18 @@ describe("the runtime guard across T10's dimensions (AC2; D-T10-1)", () => {
       let pairs = 0;
       for (const a of DIMENSIONS) {
         for (const b of DIMENSIONS) {
-          if (a === b) continue;
+          if (a === b) {
+            continue;
+          }
           pairs += 1;
           const [x, y] = [sample(a), sample(b)] as [QuantityOf<typeof a>, QuantityOf<typeof a>];
           for (const op of [
             () => addQuantity(x, y),
             () => subtractQuantity(x, y),
             () => compareQuantity(x, y),
-          ])
+          ]) {
             expect(thrown(op), `${a} with ${b}`).toBe("contracts/dimension_mismatch");
+          }
         }
       }
       expect(pairs).toBe(24 * 23);

@@ -103,16 +103,16 @@ type Body = Record<string, unknown>;
 const isObject = (v: unknown): v is Body =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isRef = (v: unknown): v is ArtifactRef =>
-  isObject(v) && typeof v["digest"] === "string" && Number.isSafeInteger(v["byteLength"]);
+  isObject(v) && typeof v.digest === "string" && Number.isSafeInteger(v.byteLength);
 const at = (e: EventEnvelope, item = 1): ContextItemRef =>
   ({ event: eventRefOf(e), item }) as ContextItemRef;
 const sameItem = (a: ContextItemRef, b: unknown): boolean =>
   isObject(b) &&
-  isObject(b["event"]) &&
-  a.item === b["item"] &&
-  a.event.seq === b["event"]["seq"] &&
-  a.event.hash === b["event"]["hash"] &&
-  a.event.run.run === (b["event"]["run"] as Body | undefined)?.["run"];
+  isObject(b.event) &&
+  a.item === b.item &&
+  a.event.seq === b.event.seq &&
+  a.event.hash === b.event.hash &&
+  a.event.run.run === (b.event.run as Body | undefined)?.run;
 
 function replaceItem(
   view: TranscriptView,
@@ -127,34 +127,38 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
   const p = (isObject(e.payload) ? e.payload : {}) as Body;
   switch (e.kind) {
     case "ledger.run.created": {
-      if (!isRef(p["task"])) return undefined;
+      if (!isRef(p.task)) {
+        return undefined;
+      }
       const item = at(e);
       return {
         ...view,
-        items: [...view.items, { item, source: "principal", role: "user", content: p["task"] }],
+        items: [...view.items, { item, source: "principal", role: "user", content: p.task }],
         state: { ...view.state, task: item },
       };
     }
     case "model.call.requested": {
-      if (!Number.isSafeInteger(p["call"]) || typeof p["purpose"] !== "string") return undefined;
-      const call = String(p["call"]);
+      if (!Number.isSafeInteger(p.call) || typeof p.purpose !== "string") {
+        return undefined;
+      }
+      const call = String(p.call);
       // A retried attempt is tagged `retry` (budget's purpose); the call keeps its first attempt's purpose.
       const purpose =
-        view.calls[call] && p["purpose"] === "retry"
+        view.calls[call] && p.purpose === "retry"
           ? (view.calls[call]?.purpose as string)
-          : p["purpose"];
+          : p.purpose;
       return { ...view, calls: { ...view.calls, [call]: { purpose, open: true } } };
     }
     case "model.call.failed":
     case "model.call.completed": {
-      const call = String(p["call"]);
+      const call = String(p.call);
       const known = view.calls[call];
       // A completion whose request is not in the lineage cannot show it is not a judge call: it never enters.
       const enters =
         e.kind === "model.call.completed" &&
         known !== undefined &&
         (TRANSCRIPT_PURPOSES as readonly string[]).includes(known.purpose) &&
-        isRef(p["response"]);
+        isRef(p.response);
       return {
         ...view,
         calls: known ? { ...view.calls, [call]: { ...known, open: false } } : view.calls,
@@ -165,20 +169,20 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
                 item: at(e),
                 source: "model",
                 role: "assistant",
-                content: p["response"] as ArtifactRef,
-                call: Number(p["call"]),
+                content: p.response as ArtifactRef,
+                call: Number(p.call),
               },
             ]
           : view.items,
       };
     }
     case "effects.effect.settled": {
-      const outcome = isObject(p["outcome"]) ? p["outcome"] : {};
-      const result = isObject(outcome["result"])
-        ? outcome["result"]["content"]
-        : outcome["message"];
+      const outcome = isObject(p.outcome) ? p.outcome : {};
+      const result = isObject(outcome.result) ? outcome.result.content : outcome.message;
       const spill = bindingsOf(e)[0];
-      if (!isRef(result)) return undefined;
+      if (!isRef(result)) {
+        return undefined;
+      }
       const effect = (e.scope as { readonly effect?: number } | undefined)?.effect;
       return {
         ...view,
@@ -196,28 +200,32 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
       };
     }
     case "context.message.appended": {
-      if (!isRef(p["ref"]) || typeof p["role"] !== "string") return undefined;
+      if (!isRef(p.ref) || typeof p.role !== "string") {
+        return undefined;
+      }
       const item = at(e);
       const state =
-        p["purpose"] === "pin"
+        p.purpose === "pin"
           ? { ...view.state, pins: [...view.state.pins, item] }
-          : p["purpose"] === "deployment_facts"
+          : p.purpose === "deployment_facts"
             ? { ...view.state, facts: [...view.state.facts, item] }
             : view.state;
       return {
         ...view,
         items: [
           ...view.items,
-          { item, source: "context", role: p["role"] as TranscriptRole, content: p["ref"] },
+          { item, source: "context", role: p.role as TranscriptRole, content: p.ref },
         ],
         state,
       };
     }
     case "context.edit.recorded": {
-      const edit = p["edit"] as ContextEdit | undefined;
-      const epoch = Number(p["epoch"]);
-      if (!isObject(edit) || !Number.isSafeInteger(epoch)) return undefined;
-      if (edit.op === "replace")
+      const edit = p.edit as ContextEdit | undefined;
+      const epoch = Number(p.epoch);
+      if (!isObject(edit) || !Number.isSafeInteger(epoch)) {
+        return undefined;
+      }
+      if (edit.op === "replace") {
         return {
           ...view,
           epoch,
@@ -231,45 +239,50 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
             },
           })),
         };
+      }
       return edit.op === "refresh_prefix" && Array.isArray(edit.tiers)
         ? { ...view, epoch, prefix: { epoch, tiers: [...edit.tiers], binding: edit.binding } }
         : undefined;
     }
     case "context.compaction.recorded": {
       // T75 owns this body (D-T52-1); the fold reads K2 §4.9's overlay fields of an applied compaction only.
-      const epoch = Number(p["epoch"]);
-      if (p["outcome"] !== "applied" || !Number.isSafeInteger(epoch)) return undefined;
-      const covered = Array.isArray(p["covered"]) ? p["covered"] : [];
-      const cleared = (Array.isArray(p["cleared"]) ? p["cleared"] : []).filter(isObject);
+      const epoch = Number(p.epoch);
+      if (p.outcome !== "applied" || !Number.isSafeInteger(epoch)) {
+        return undefined;
+      }
+      const covered = Array.isArray(p.covered) ? p.covered : [];
+      const cleared = (Array.isArray(p.cleared) ? p.cleared : []).filter(isObject);
       let items = view.items.map((i) =>
         covered.some((c) => sameItem(i.item, c)) ? { ...i, covered: epoch } : i,
       );
-      for (const c of cleared)
-        if (isRef(c["placeholder"]))
+      for (const c of cleared) {
+        if (isRef(c.placeholder)) {
           items = items.map((i) =>
-            sameItem(i.item, c["item"])
+            sameItem(i.item, c.item)
               ? {
                   ...i,
                   replaced: {
                     by: eventRefOf(e),
                     epoch,
-                    replacement: c["placeholder"] as ArtifactRef,
+                    replacement: c.placeholder as ArtifactRef,
                     reason: "cleared",
                   },
                 }
               : i,
           );
-      const added = (Array.isArray(p["replacement"]) ? p["replacement"] : [])
-        .filter((r): r is Body => isObject(r) && isRef(r["ref"]))
+        }
+      }
+      const added = (Array.isArray(p.replacement) ? p.replacement : [])
+        .filter((r): r is Body => isObject(r) && isRef(r.ref))
         .map((r, n): TranscriptItem => ({
           item: at(e, n + 1),
           source: "compaction",
-          role: (typeof r["role"] === "string" ? r["role"] : "user") as TranscriptRole,
-          content: r["ref"] as ArtifactRef,
+          role: (typeof r.role === "string" ? r.role : "user") as TranscriptRole,
+          content: r.ref as ArtifactRef,
         }));
       const state =
-        isObject(p["state"]) && typeof p["state"]["manifestDigest"] === "string"
-          ? { ...view.state, recorded: p["state"]["manifestDigest"] as Digest }
+        isObject(p.state) && typeof p.state.manifestDigest === "string"
+          ? { ...view.state, recorded: p.state.manifestDigest as Digest }
           : view.state;
       return { ...view, epoch, items: [...items, ...added], state };
     }
@@ -329,8 +342,9 @@ export async function resumeContext(
 ): Promise<Result<ContextFold, Refusal>> {
   const lineage: EventEnvelope[] = [];
   for await (const e of reader.events(run, options.signal ? { signal: options.signal } : {})) {
-    if (e.kind === "ledger.run.created" && isObject(e.payload) && e.payload["forkOf"] !== undefined)
+    if (e.kind === "ledger.run.created" && isObject(e.payload) && e.payload.forkOf !== undefined) {
       return err(refuse("feature_unavailable", "folding a fork's parent lineage is C1's"));
+    }
     lineage.push(e);
   }
   return ok(foldLineage(lineage));

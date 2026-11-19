@@ -244,8 +244,9 @@ export function fakeProvider(options: FakeProviderOptions = {}): FakeProvider {
         : { kind: "refused", code: "not_found", reason: "no file at the path" },
     writeFile: async (path, bytes) => (files.set(path, bytes), { kind: "written", post: sha("e") }),
     async *list() {
-      for (const [path, bytes] of files)
+      for (const [path, bytes] of files) {
         yield { path, kind: "file", size: bytes.length, digest: sha("f") } as FileEntry;
+      }
     },
     close: async () => void calls.push("close"),
   });
@@ -356,8 +357,11 @@ export function treeOf(dir: string): Record<string, string> {
   const walk = (rel: string) => {
     for (const name of readdirSync(join(dir, rel)).sort()) {
       const p = rel ? `${rel}/${name}` : name;
-      if (statSync(join(dir, p)).isDirectory()) walk(p);
-      else out[p] = readFileSync(join(dir, p), "utf8");
+      if (statSync(join(dir, p)).isDirectory()) {
+        walk(p);
+      } else {
+        out[p] = readFileSync(join(dir, p), "utf8");
+      }
     }
   };
   walk("");
@@ -410,7 +414,9 @@ export function standInGate(
     const attempt = attempts(e) + 1;
     log.markers.push({ effect: e, attempt });
     const stop = new AbortController();
-    if (kill) stop.abort(new Error("killed after the marker"));
+    if (kill) {
+      stop.abort(new Error("killed after the marker"));
+    }
     return {
       effect: e,
       attempt,
@@ -453,7 +459,9 @@ export function standInGate(
     ) {
       const e = begin(proposal);
       const outcome = await exec(mark(e, options.crash === true)).catch(() => failed(e));
-      if (options.crash) throw new Error("the process was lost between the marker and the settle");
+      if (options.crash) {
+        throw new Error("the process was lost between the marker and the settle");
+      }
       return settle(e, outcome);
     },
     async recover(request: {
@@ -462,20 +470,21 @@ export function standInGate(
       for (const { effect: e } of log.intents.filter(
         (i) => !settled(i.effect) && attempts(i.effect) > 0,
       )) {
-        if (attempts(e) >= plan.maxAttempts)
+        if (attempts(e) >= plan.maxAttempts) {
           settle(e, {
             kind: "tool_error",
             tool: tool(e),
             errorClass: "resource_limit",
             reason: "crash_loop",
           });
-        else
+        } else {
           settle(
             e,
             await request.actions
               .execute({ effect: e, attempt: attempts(e) } as never, mark(e, false))
               .catch(() => failed(e)),
           );
+        }
       }
       return ok({} as RecoveryReport);
     },

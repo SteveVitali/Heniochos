@@ -30,7 +30,9 @@ import { LEDGER_PROJECTION_CASES } from "./projection-cases.js";
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t38-projection-"));
 const closers: (() => void)[] = [];
 afterAll(() => {
-  for (const c of closers) c();
+  for (const c of closers) {
+    c();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 let files = 0;
@@ -173,7 +175,9 @@ describe("the projection contract (AC1, AC2)", () => {
       "rows",
     ]);
     const real: EventEnvelope[] = [];
-    for await (const e of ledgerFeed(ledger.reader, runs)) real.push(e);
+    for await (const e of ledgerFeed(ledger.reader, runs)) {
+      real.push(e);
+    }
     const forged = real.map(
       (e) => ({ ...e, kind: "model.call.requested", payload: { call: 99 } }) as EventEnvelope,
     );
@@ -233,7 +237,11 @@ describe("the projection contract (AC1, AC2)", () => {
       expect(
         d.maxLagMs === "synchronous" || (Number.isInteger(d.maxLagMs) && d.maxLagMs >= 0),
       ).toBe(true);
-      if (d.sources !== "all") for (const k of d.sources) expect(registry.get(k), k).toBeDefined();
+      if (d.sources !== "all") {
+        for (const k of d.sources) {
+          expect(registry.get(k), k).toBeDefined();
+        }
+      }
     }
     expect(check(schema, { ...LIVE_DECLARATION, drops: ["seq"] }).ok).toBe(false);
     expect(check(schema, { ...LIVE_DECLARATION, maxLagMs: undefined }).ok).toBe(false);
@@ -289,7 +297,9 @@ describe("the ledger kit's T38 cases", () => {
     it(c.id, async () => {
       const checks = await c.run(undefined as never);
       expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      for (const r of checks) {
+        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
     });
   }
 });

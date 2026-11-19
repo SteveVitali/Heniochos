@@ -166,9 +166,13 @@ export function mapStopReason(
   raw: string | undefined,
   context: { readonly providerCompaction?: boolean } = {},
 ): MappedStop {
-  if (raw === undefined) return { stop: "unknown", raw };
+  if (raw === undefined) {
+    return { stop: "unknown", raw };
+  }
   const own = Object.hasOwn(table.stops, raw) ? table.stops[raw] : undefined;
-  if (own) return { stop: own, raw };
+  if (own) {
+    return { stop: own, raw };
+  }
   const gated = Object.hasOwn(table.gatedStops, raw) ? table.gatedStops[raw] : undefined;
   return { stop: gated && context[gated.when] === true ? gated.stop : "unknown", raw };
 }
@@ -177,9 +181,13 @@ const label = (s: string | undefined): s is string => s !== undefined && /^\S{1,
 
 /** `retry-after` in delta-seconds, or as an HTTP date against `now` (epoch ms); anything else is absent. */
 function retryAfterMs(value: string | undefined, now: number | undefined): number | undefined {
-  if (value === undefined) return undefined;
+  if (value === undefined) {
+    return undefined;
+  }
   const v = value.trim();
-  if (/^[0-9]{1,9}$/u.test(v)) return Number(v) * 1000;
+  if (/^[0-9]{1,9}$/u.test(v)) {
+    return Number(v) * 1000;
+  }
   const at =
     /^[A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT$/u.test(v)
       ? Date.parse(v)
@@ -202,8 +210,9 @@ export function classifyError(
   options: { readonly gateway?: GatewayErrorTable; readonly now?: number } = {},
 ): ModelError {
   let cls: ModelErrorClass = "unknown";
-  if (failure.kind !== "http") cls = failure.kind;
-  else {
+  if (failure.kind !== "http") {
+    cls = failure.kind;
+  } else {
     const code = failure.gateway?.code;
     const gw =
       options.gateway &&
@@ -230,20 +239,28 @@ export function classifyError(
   };
   if (failure.kind === "http") {
     const wait = retryAfterMs(failure.retryAfter, options.now);
-    if (wait !== undefined) error.retryAfterMs = wait;
-    if (Number.isInteger(failure.status) && failure.status >= 100 && failure.status <= 599)
+    if (wait !== undefined) {
+      error.retryAfterMs = wait;
+    }
+    if (Number.isInteger(failure.status) && failure.status >= 100 && failure.status <= 599) {
       error.status = failure.status;
-    if (label(failure.providerType)) error.providerType = failure.providerType;
+    }
+    if (label(failure.providerType)) {
+      error.providerType = failure.providerType;
+    }
     const g = failure.gateway;
-    if (g && label(g.product))
+    if (g && label(g.product)) {
       error.gateway = {
         product: g.product,
         ...(label(g.upstream) ? { upstream: g.upstream } : {}),
         ...(label(g.code) ? { code: g.code } : {}),
         ...(label(g.limitSource) ? { limitSource: g.limitSource } : {}),
       };
+    }
   }
-  if (failure.body) error.body = failure.body;
+  if (failure.body) {
+    error.body = failure.body;
+  }
   return error;
 }
 
@@ -280,14 +297,19 @@ export function usageFromRaw(
   facts: RawCallFacts,
   context: UsageContext,
 ): Result<UsageRecord, Refusal> {
-  if (facts.dialect !== table.dialect)
+  if (facts.dialect !== table.dialect) {
     return err(
       refusal("dialect_mismatch", "the facts are mapped by their own dialect's table", ["dialect"]),
     );
+  }
   const purpose = checkPurpose(context.purpose);
-  if (!purpose.ok) return purpose;
+  if (!purpose.ok) {
+    return purpose;
+  }
   const modifiers = digest(context.modifiers ?? {});
-  if (!modifiers.ok) return modifiers;
+  if (!modifiers.ok) {
+    return modifiers;
+  }
   const raw = facts.usage ?? {};
   const ev = [context.observation];
   const produced =
@@ -354,7 +376,9 @@ export function usageFromRaw(
     ["output.total", output.total],
   ];
   const missing = fields.filter(([, v]) => v.state !== "known").map(([n]) => n);
-  if (iterations) missing.push("iterations");
+  if (iterations) {
+    missing.push("iterations");
+  }
   return ok({
     schema: schemaRef("heniochos/usage@1"),
     observationId: context.observation,
@@ -391,9 +415,7 @@ export function usageFromRaw(
  * `model/request` component placed, in order, each with its TTL class. With none, there are none: an
  * adapter adds no marker of its own. The wire rendering is the backend's (T44, T45).
  */
-export function cacheMarkers(
-  request: Pick<ModelRequest, "cache">,
-): readonly {
+export function cacheMarkers(request: Pick<ModelRequest, "cache">): readonly {
   readonly at: NonNullable<ModelRequest["cache"]>[number]["at"];
   readonly ttl: "5m" | "1h" | "provider";
 }[] {

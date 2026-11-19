@@ -51,7 +51,9 @@ function fixture() {
       app: { kind: "local", src: join(t.dir, "src"), select: "all" },
     },
   });
-  if (!r.ok) throw new Error(r.error.code);
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
   const request = (root = "ws", mode: MaterializeRequest["mode"] = "copy"): MaterializeRequest => ({
     workspace: r.value as LoadedWorkspace,
     session: SESSION,
@@ -198,7 +200,9 @@ describe("workspace.include and the floor (AC3)", () => {
       schema: "heniochos/workspace-manifest@1",
       entries: { ".env": { kind: "local", src: join(t.dir, "project", ".env"), select: "all" } },
     });
-    if (!w.ok) throw new Error(w.error.code);
+    if (!w.ok) {
+      throw new Error(w.error.code);
+    }
     return {
       src: join(t.dir, "project", ".env"),
       request: {

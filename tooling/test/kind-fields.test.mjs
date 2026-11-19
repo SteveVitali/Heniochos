@@ -30,8 +30,9 @@ describe("the serialized-size bound of a schema", () => {
     expect(bound({ type: "string", pattern: "^sha256:[0-9a-f]{64}$" })).toBe(73);
     expect(bound({ type: "string", pattern: ID, maxLength: 8 })).toBe(50);
     expect(bound({ type: "string", pattern: "^(?:ab|cde)?x$" })).toBe(6);
-    for (const pattern of ["^a+$", "^a*$", "^a{2,}$", "a{3}", "^a|b$", "^(a)\\1$", "^\\p{L}{3}$"])
+    for (const pattern of ["^a+$", "^a*$", "^a{2,}$", "a{3}", "^a|b$", "^(a)\\1$", "^\\p{L}{3}$"]) {
       expect(patternBytes(pattern), pattern).toBeNull();
+    }
     expect(bound({ type: "string" })).toBeNull();
     expect(patternBytes('^["]{2}$')).toBe(4);
     expect(patternBytes("^[^a]{2}$")).toBe(12);
@@ -186,7 +187,9 @@ describe("the build-side input of stated kind fields", () => {
       ]);
       expect(Object.hasOwn(e, "maxBodyBytes")).toBe(false);
       // Streams are stated only for a D.3 spelling, whose table row has none (T25).
-      if (e.streams) expect([k.streams, k.status]).toEqual([e.streams, "proposed-at-synthesis"]);
+      if (e.streams) {
+        expect([k.streams, k.status]).toEqual([e.streams, "proposed-at-synthesis"]);
+      }
     }
     expect(input.kinds.map((e) => e.kind)).toEqual(input.kinds.map((e) => e.kind).sort());
   });
@@ -275,8 +278,9 @@ describe("the build-side input of stated kind fields", () => {
     expect(attempt({ basis: " " })).toBe("kind-fields basis-missing");
     expect(attempt({ streams: ["recovery", "control"] }).streams).toEqual(["control", "recovery"]);
     expect(attempt({}).streams).toBe("unknown");
-    for (const streams of [[], ["system"], ["run", "run"], "control"])
+    for (const streams of [[], ["system"], ["run", "run"], "control"]) {
       expect(attempt({ streams }), JSON.stringify(streams)).toBe("kind-fields streams-invalid");
+    }
     expect(attempt({ streams: ["control"] }, [], ["run"])).toBe("kind-fields streams-invalid");
   });
 });
@@ -333,8 +337,9 @@ describe("the structural positions of a kind", () => {
       `structural-position-not-scope /standingImports/*/importedGrant/scope/paths ${v4[0].id}`,
     );
     expect(parsePosition("/a~1b/*/c~0d")).toEqual(["a/b", "*", "c~d"]);
-    for (const bad of ["", "/", "a/b", "/a//b", "/a/", "/a/~2", 7])
+    for (const bad of ["", "/", "a/b", "/a//b", "/a/", "/a/~2", 7]) {
       expect(parsePosition(bad), String(bad)).toBeNull();
+    }
   });
 
   it("refuses a list on any kind outside the six, a malformed, empty or duplicate pointer, a content-slot segment, and a pointer that does not resolve to a capability scope's path set", () => {
@@ -456,20 +461,24 @@ describe("the structural positions of a kind", () => {
     expect(Object.hasOwn(attempt({ structuralPositions: undefined }), "structuralPositions")).toBe(
       false,
     );
-    for (const kind of AUTHORITY_EVENT_KINDS)
+    for (const kind of AUTHORITY_EVENT_KINDS) {
       expect(attempt({}, kind).structuralPositions, kind).toEqual([P, C]);
-    for (const kind of ["ledger.run.created", "authority.issuance.issued", "_acme.plan.noted"])
+    }
+    for (const kind of ["ledger.run.created", "authority.issuance.issued", "_acme.plan.noted"]) {
       expect(attempt({}, kind), kind).toBe("kind-fields structural-positions-kind");
-    for (const list of [[], "/outcomes", [null]])
+    }
+    for (const list of [[], "/outcomes", [null]]) {
       expect(attempt({ structuralPositions: list }), JSON.stringify(list)).toBe(
         list[0] === null
           ? "kind-fields structural-position-malformed null"
           : "kind-fields structural-positions-invalid",
       );
-    for (const bad of ["", "outcomes/*/request/scope/paths", "/outcomes//paths", "/outcomes/~2"])
+    }
+    for (const bad of ["", "outcomes/*/request/scope/paths", "/outcomes//paths", "/outcomes/~2"]) {
       expect(attempt({ structuralPositions: [P, bad] }), bad).toBe(
         `kind-fields structural-position-malformed ${JSON.stringify(bad)}`,
       );
+    }
     expect(attempt({ structuralPositions: [P, P] })).toBe(
       `kind-fields structural-position-duplicate ${P}`,
     );

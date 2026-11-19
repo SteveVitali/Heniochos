@@ -78,7 +78,9 @@ const usageFor = (purpose: "main" | "judge", n: number): UsageRecord => {
       observer: "model.test",
     },
   );
-  if (!r.ok) throw new Error(r.error.code);
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
   return r.value;
 };
 const requested = (over: object = {}) => {
@@ -97,7 +99,9 @@ const requested = (over: object = {}) => {
     stream: true,
     endpoint: { host: "api.test.invalid", port: 443 },
   });
-  if (!caps.ok || !meta.ok) throw new Error("fixture");
+  if (!caps.ok || !meta.ok) {
+    throw new Error("fixture");
+  }
   return requestedDraft({
     request: req,
     metadata: meta.value,
@@ -134,7 +138,7 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
       { id: string; digest: string },
     ][]) {
       const committed = bodySchema(kind);
-      expect([committed["$id"], (digest(committed) as { value: string }).value], kind).toEqual([
+      expect([committed.$id, (digest(committed) as { value: string }).value], kind).toEqual([
         s.id,
         s.digest,
       ]);
@@ -157,7 +161,9 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
     const r = requested({
       route: { endpointClass: "gateway", product: "test-gateway", dialect: "anthropic-messages" },
     });
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     expect(check(bodySchema("model.call.requested"), r.value.payload).ok).toBe(true);
     expect(r.value).toMatchObject({
       kind: "model.call.requested",
@@ -180,10 +186,12 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
   });
   it("records the normalized and raw stop, response model, routed upstream and the usage and cost records by structural reference", () => {
     const r = completed("pause_turn", { routedUpstream: "test-upstream" });
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     const p = r.value.draft.payload as Record<string, unknown>;
     expect(check(bodySchema("model.call.completed"), p).ok).toBe(true);
-    expect([p["stop"], p["rawStop"], p["responseModel"], p["routedUpstream"]]).toEqual([
+    expect([p.stop, p.rawStop, p.responseModel, p.routedUpstream]).toEqual([
       "paused",
       "pause_turn",
       "test-model-alpha-snapshot",
@@ -199,8 +207,8 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
     const unknown = completed("_novel_stop");
     expect(
       unknown.ok && [
-        (unknown.value.draft.payload as Record<string, unknown>)["stop"],
-        (unknown.value.draft.payload as Record<string, unknown>)["rawStop"],
+        (unknown.value.draft.payload as Record<string, unknown>).stop,
+        (unknown.value.draft.payload as Record<string, unknown>).rawStop,
       ],
     ).toEqual(["unknown", "_novel_stop"]);
     expect(
@@ -217,7 +225,9 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
       usage,
       cost: priceCall(usage, PRICES, MODEL, { at: AT, enforcement: ref(2) }),
     });
-    if (!aborted.ok) throw new Error(aborted.error.code);
+    if (!aborted.ok) {
+      throw new Error(aborted.error.code);
+    }
     expect(aborted.value.draft.kind).toBe("model.call.failed");
     expect(check(bodySchema("model.call.failed"), aborted.value.draft.payload).ok).toBe(true);
     expect((aborted.value.draft.payload as { error: unknown }).error).toEqual({
@@ -271,7 +281,9 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
   it("records the effect ceiling of a request that enables provider-executed tools, and none otherwise (T41; REQ-ARCH-918, REQ-RUN-318)", () => {
     const above = requested({ effectCeiling: "irreversible" });
     const none = requested();
-    if (!above.ok || !none.ok) throw new Error("fixture");
+    if (!above.ok || !none.ok) {
+      throw new Error("fixture");
+    }
     expect([
       (above.value.payload as { effectCeiling?: string }).effectCeiling,
       check(bodySchema("model.call.requested"), above.value.payload).ok,

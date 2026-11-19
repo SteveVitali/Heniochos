@@ -23,7 +23,9 @@ const compiled = new Map<object, (value: unknown) => boolean>();
 const valid = (schema: object, value: unknown): boolean => {
   if (!compiled.has(schema)) {
     const n = normalizeSchema(JSON.parse(JSON.stringify(schema)) as JsonSchema);
-    if (!n.ok) throw new Error("the schema does not normalise");
+    if (!n.ok) {
+      throw new Error("the schema does not normalise");
+    }
     const v = validator(n.value);
     compiled.set(schema, (x) => v(JSON.parse(JSON.stringify(x))).ok);
   }
@@ -130,11 +132,17 @@ describe("the operation lookup rule (REQ-ARCH-202)", () => {
         for (const disclosed of [true, false]) {
           const open = resolveOperation(stored[record], q(request, disclosed, "open"));
           const terminal = resolveOperation(stored[record], q(request, disclosed, "terminal"));
-          if (record === "absent" && request !== "lookup")
+          if (record === "absent" && request !== "lookup") {
             expect([open.kind, terminal.kind]).toEqual(["new", "subject-terminal"]);
-          else expect(terminal).toEqual(open);
-          if (record !== "absent") expect(open.kind).not.toBe("new");
-          if (open.kind === "not-found") expect(open.definitive).toBe(false);
+          } else {
+            expect(terminal).toEqual(open);
+          }
+          if (record !== "absent") {
+            expect(open.kind).not.toBe("new");
+          }
+          if (open.kind === "not-found") {
+            expect(open.definitive).toBe(false);
+          }
         }
       }
     }
@@ -142,7 +150,11 @@ describe("the operation lookup rule (REQ-ARCH-202)", () => {
 
   it("is pure: frozen inputs, the same answer each time, nothing touched when run from the build", () => {
     const deep = <T>(o: T): T => {
-      if (o && typeof o === "object") for (const v of Object.values(o)) deep(v);
+      if (o && typeof o === "object") {
+        for (const v of Object.values(o)) {
+          deep(v);
+        }
+      }
       return o && typeof o === "object" ? Object.freeze(o) : o;
     };
     const before = JSON.stringify(stored.accepted);
@@ -168,8 +180,9 @@ describe("the operation lookup rule (REQ-ARCH-202)", () => {
   it("every lookup answer the rule gives is a valid OperationLookup; absence and refusal keep their fixed members", () => {
     for (const [record, request, disclosed, subject] of TABLE) {
       const r = resolveOperation(stored[record], q(request, disclosed, subject));
-      if (!["conflict", "new", "subject-terminal"].includes(r.kind))
+      if (!["conflict", "new", "subject-terminal"].includes(r.kind)) {
         expect(valid(OperationLookupSchema, r), r.kind).toBe(true);
+      }
     }
     expect(valid(OperationReceiptSchema, receipt)).toBe(true);
     expect(valid(OperationLookupSchema, { kind: "not-found", definitive: true })).toBe(false);

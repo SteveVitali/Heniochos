@@ -14,7 +14,9 @@ describe("the egress kit's T47 cases", () => {
     it(c.id, async () => {
       const checks = await c.run(undefined);
       expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      for (const r of checks) {
+        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
     });
   }
   it("records egress.basis@1 on every decision, and EGRESS_BASES is the registered domain exactly", () => {
@@ -23,6 +25,8 @@ describe("the egress kit's T47 cases", () => {
       .map((v) => v.value);
     expect([...EGRESS_BASES]).toEqual(registered);
     expect(DECISIONS.length).toBeGreaterThan(60);
-    for (const d of DECISIONS) expect(registered, JSON.stringify(d)).toContain(d.basis);
+    for (const d of DECISIONS) {
+      expect(registered, JSON.stringify(d)).toContain(d.basis);
+    }
   });
 });

@@ -154,8 +154,9 @@ describe("the run and compute subpaths (AC1)", () => {
       "LedgerReader",
       "RunLease",
       "StoreProfile",
-    ])
+    ]) {
       expect(seamTypeHomes[name], name).toBe("./run");
+    }
     expect(seamTypeHomes.ComputeFence).toBe("./compute");
     expect(Object.keys(report("run").exports)).toEqual(
       expect.arrayContaining([
@@ -180,7 +181,9 @@ describe("the run and compute subpaths (AC1)", () => {
     const sources = schemaSources as unknown as Record<string, { $id: string }>;
     for (const entry of ["run", "compute"]) {
       for (const [name, e] of Object.entries(report(entry).exports)) {
-        if (!["type", "interface"].includes(e.kind) || DECLARED.has(name)) continue;
+        if (!["type", "interface"].includes(e.kind) || DECLARED.has(name)) {
+          continue;
+        }
         const id = sources[name]?.$id;
         expect(id, name).toMatch(/^heniochos\/[a-z-]+@1$/);
         expect(
@@ -321,9 +324,11 @@ describe("acceptance, performance and stop are three records (AC2; REQ-ARCH-800)
   ] as const;
 
   it("each fixture validates under its own schema only", () => {
-    for (const [name, schema] of records)
-      for (const [other, , value] of records)
+    for (const [name, schema] of records) {
+      for (const [other, , value] of records) {
         expect(valid(schema, value), `${other} as ${name}`).toBe(name === other);
+      }
+    }
   });
 
   it("a settlement of a never-dispatched effect carries no attempt, and a dispatched one must", () => {

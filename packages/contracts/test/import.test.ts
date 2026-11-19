@@ -36,8 +36,9 @@ describe("contracts at import", () => {
       ["Date.now()", "Date.now"],
       ["Math.random()", "Math.random"],
       ['process.stdout.write("x")', "process.stdout.write"],
-    ] as const)
+    ] as const) {
       expect(underDenial(`${probe};`).touched).toEqual([label]);
+    }
     expect(underDenial("globalThis.registered = 1;").added).toEqual(["registered"]);
   });
 
@@ -52,8 +53,9 @@ describe("contracts at import", () => {
       "peerDependencies",
       "bundleDependencies",
       "bundledDependencies",
-    ])
+    ]) {
       expect(manifest[key]).toBeUndefined();
+    }
     expect(manifest.sideEffects).toBe(false);
   });
 });

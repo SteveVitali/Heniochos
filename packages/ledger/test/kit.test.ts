@@ -29,20 +29,22 @@ describe("the ledger kit", () => {
       "passed",
     ]);
     expect(report.stages.S3.details.filter((d) => d.outcome !== "passed")).toEqual([]);
-    for (const c of [...LEDGER_CASES.map((x) => x.id), "s3.refusal deps.store"])
+    for (const c of [...LEDGER_CASES.map((x) => x.id), "s3.refusal deps.store"]) {
       expect(
         report.stages.S3.details.some((d) => d.name.startsWith(c) && d.outcome === "passed"),
         c,
       ).toBe(true);
+    }
     // The one suite, over the memory store and over SQLite, each its own passing scenario.
     for (const c of [
       "passes-the-store-conformance-suite",
       "passes-the-store-conformance-suite-on-sqlite",
-    ])
+    ]) {
       expect(
         report.stages.S3.details.some((d) => d.name === c && d.outcome === "passed"),
         c,
       ).toBe(true);
+    }
     expect(report.knobs.map((k) => `${k.kind} ${k.name} ${k.outcome}`).sort()).toEqual([
       "knob extensions passed",
       "knob workers passed",
@@ -64,7 +66,7 @@ describe("the ledger kit", () => {
       "refuses-a-long-hitl-profile-with-sd-199",
       "lists-parked-lineage-live-and-unproven-runs-without-advancing-them",
     ]);
-    for (const c of WAIT_CASES)
+    for (const c of WAIT_CASES) {
       expect(
         report.stages.S3.details
           .filter((d) => d.name.startsWith(c.id))
@@ -72,5 +74,6 @@ describe("the ledger kit", () => {
           report.stages.S3.details.some((d) => d.name.startsWith(c.id)),
         c.id,
       ).toBe(true);
+    }
   }, 30_000);
 });

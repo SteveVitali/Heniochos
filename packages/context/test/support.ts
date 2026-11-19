@@ -41,8 +41,10 @@ const schemaCache = new Map<string, unknown>();
 /** The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`). */
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
-  if (!m) throw new Error(`not a schema id: ${id}`);
-  if (!schemaCache.has(id))
+  if (!m) {
+    throw new Error(`not a schema id: ${id}`);
+  }
+  if (!schemaCache.has(id)) {
     schemaCache.set(
       id,
       JSON.parse(
@@ -52,6 +54,7 @@ export function committedSchema(id: string): unknown {
         ),
       ),
     );
+  }
   return schemaCache.get(id);
 }
 
@@ -93,21 +96,30 @@ export function contentStore() {
     /** Confirms every blob a committed payload references. */
     confirm(payload: unknown): void {
       const walk = (v: unknown): void => {
-        if (typeof v !== "object" || v === null) return;
+        if (typeof v !== "object" || v === null) {
+          return;
+        }
         const d = (v as { digest?: unknown }).digest;
-        if (typeof d === "string" && blobs.has(d))
+        if (typeof d === "string" && blobs.has(d)) {
           (blobs.get(d) as { committed: boolean }).committed = true;
-        for (const x of Object.values(v)) walk(x);
+        }
+        for (const x of Object.values(v)) {
+          walk(x);
+        }
       };
       walk(payload);
     },
     set(ref: ArtifactRef, state: BlobState): void {
       const b = blobs.get(ref.digest);
-      if (b) b.state = state;
+      if (b) {
+        b.state = state;
+      }
     },
     async content(ref: ArtifactRef): Promise<ContentResult> {
       const b = blobs.get(ref.digest);
-      if (!b || !b.committed) return { state: "missing" };
+      if (!b?.committed) {
+        return { state: "missing" };
+      }
       switch (b.state) {
         case "ok":
           return { state: "ok", bytes: b.bytes, mediaType: b.mediaType, losses: [] };
@@ -153,29 +165,42 @@ export function rig() {
     async append(group: readonly EventDraft[]) {
       for (const d of group) {
         const spec = owner(d.kind);
-        if (!spec || spec.maxBodyBytes === "unknown") throw new Error(`kind_unloaded ${d.kind}`);
+        if (!spec || spec.maxBodyBytes === "unknown") {
+          throw new Error(`kind_unloaded ${d.kind}`);
+        }
         const c = check(committedSchema(d.schema.id), d.payload);
-        if (!c.ok) throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        if (!c.ok) {
+          throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        }
         const text = canonicalize(d.payload);
-        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes)
+        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) {
           throw new Error(`body_too_large ${d.kind}`);
+        }
       }
       await sink.append(group);
-      for (const d of group) (self.written.push(d.kind), store.confirm(d.payload));
+      for (const d of group) {
+        (self.written.push(d.kind), store.confirm(d.payload));
+      }
     },
     async fixture(group: readonly EventDraft[]) {
       await sink.append(group);
-      for (const d of group) store.confirm(d.payload);
+      for (const d of group) {
+        store.confirm(d.payload);
+      }
     },
     async events(): Promise<EventEnvelope[]> {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.events(RUN)) out.push(e);
+      for await (const e of ledger.events(RUN)) {
+        out.push(e);
+      }
       return out;
     },
     /** A fresh process's re-fold: nothing but the ledger is read. */
     async fold(): Promise<ContextFold> {
       const r = await resumeContext(ledger, RUN);
-      if (!r.ok) throw new Error(r.error.code);
+      if (!r.ok) {
+        throw new Error(r.error.code);
+      }
       return r.value;
     },
     async text(s: string): Promise<ArtifactRef> {
@@ -251,9 +276,13 @@ export function incremental<Row>(projection: Projection<Row>) {
     seq: 0,
     async catchUp(r: Rig) {
       for (const e of await r.events()) {
-        if (e.seq <= self.seq) continue;
+        if (e.seq <= self.seq) {
+          continue;
+        }
         const out = projectEvent(projection, e, () => self.row);
-        if (out) self.row = out.row;
+        if (out) {
+          self.row = out.row;
+        }
         self.seq = e.seq;
       }
     },

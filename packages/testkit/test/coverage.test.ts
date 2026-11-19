@@ -42,7 +42,9 @@ const index = (rows: readonly string[]) => {
   const r = parseRequirementIndex(
     `# Appendix A\n\nprose\n\n${HEADER}\n${rows.join("\n")}\n\nafter the table`,
   );
-  if (!r.ok) throw new Error(r.error.map((i) => i.code).join());
+  if (!r.ok) {
+    throw new Error(r.error.map((i) => i.code).join());
+  }
   return r.value;
 };
 const gaps = (rows: readonly string[]) =>

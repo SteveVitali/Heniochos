@@ -66,9 +66,12 @@ function collaborator(value: unknown): boolean {
     Array.isArray(value) ||
     ArrayBuffer.isView(value) ||
     typeof (value as { then?: unknown }).then === "function"
-  )
+  ) {
     return false;
-  if (Object.values(value).some((v) => typeof v === "function")) return true;
+  }
+  if (Object.values(value).some((v) => typeof v === "function")) {
+    return true;
+  }
   const proto = Object.getPrototypeOf(value) as { constructor?: unknown } | null;
   return (
     proto !== null &&
@@ -94,8 +97,9 @@ function trapAmbient(note: Note, undo: (() => void)[]): void {
       !d.enumerable ||
       !("value" in d) ||
       (typeof k === "string" && NODE_GLOBALS.has(k))
-    )
+    ) {
       continue;
+    }
     let value: unknown = d.value;
     Object.defineProperty(g, k, {
       configurable: true,
@@ -149,13 +153,19 @@ function membrane(note: Note): (value: unknown, at: string) => unknown {
   const raw = new WeakMap<object, object>();
   const made = new WeakMap<object, object>();
   const wrap = (value: unknown, at: string): unknown => {
-    if ((typeof value !== "object" && typeof value !== "function") || value === null) return value;
+    if ((typeof value !== "object" && typeof value !== "function") || value === null) {
+      return value;
+    }
     const known = made.get(value);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const proxy = new Proxy(value, {
       get(t, k) {
         const v: unknown = Reflect.get(t, k);
-        if (collaborator(v)) note("context-object", `${at}.${keyName(k)}`);
+        if (collaborator(v)) {
+          note("context-object", `${at}.${keyName(k)}`);
+        }
         const d = Reflect.getOwnPropertyDescriptor(t, k);
         return d && !d.configurable && !d.writable ? v : wrap(v, `${at}.${keyName(k)}`);
       },
@@ -168,7 +178,9 @@ function membrane(note: Note): (value: unknown, at: string) => unknown {
             self,
           args,
         );
-        if (collaborator(r)) note("container", `${at}()`);
+        if (collaborator(r)) {
+          note("container", `${at}()`);
+        }
         return r;
       },
     });
@@ -188,13 +200,16 @@ export async function checkPlainLibrary<C, D extends object>(
   config: C,
   deps: D,
 ): Promise<AdoptionCheck> {
-  if (!checkIJson(config).ok) return { outcome: "failed", reason: "config-not-data", findings: [] };
+  if (!checkIJson(config).ok) {
+    return { outcome: "failed", reason: "config-not-data", findings: [] };
+  }
   if (
     Object.values(deps).some(
       (v) => (typeof v !== "object" && typeof v !== "function") || v === null,
     )
-  )
+  ) {
     return { outcome: "failed", reason: "deps-not-seams", findings: [] };
+  }
   const found = new Map<string, LookupFinding>();
   let watching = true;
   const note: Note = (lookup, at) =>
@@ -214,10 +229,14 @@ export async function checkPlainLibrary<C, D extends object>(
     }
   } finally {
     watching = false;
-    for (const u of undo.reverse()) u();
+    for (const u of undo.reverse()) {
+      u();
+    }
   }
   const findings = [...found.values()];
-  if (findings.length) return { outcome: "failed", reason: "forbidden-lookup", findings };
+  if (findings.length) {
+    return { outcome: "failed", reason: "forbidden-lookup", findings };
+  }
   return threw
     ? { outcome: "failed", reason: "construction-threw", findings }
     : { outcome: "passed", findings };

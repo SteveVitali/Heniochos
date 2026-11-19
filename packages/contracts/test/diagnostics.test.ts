@@ -32,7 +32,8 @@ describe("output channels (REQ-DX-134)", () => {
       await kv.put("b", "2");
       await kv.get("a");
       await kv.legacyGet("a");
-      for await (const _ of kv.entries(["a"]));
+      for await (const _ of kv.entries(["a"])) {
+      }
       await kv.close();
     });
     expect(seen).toEqual([
@@ -75,9 +76,11 @@ describe("output channels (REQ-DX-134)", () => {
   });
 
   it("the once-per-process record holds across two loaded copies of the module", () => {
-    for (const c of ["a", "b"])
-      for (const f of ["diagnostics.js", "errors.js", "identifiers.js", "result.js"])
+    for (const c of ["a", "b"]) {
+      for (const f of ["diagnostics.js", "errors.js", "identifiers.js", "result.js"]) {
         cpSync(join(PACKAGE_DIR, "dist", f), join(copies, c, f));
+      }
+    }
     const [a, b] = ["a", "b"].map((c) =>
       JSON.stringify(new URL(`file://${join(copies, c, "diagnostics.js")}`).href),
     );

@@ -22,7 +22,9 @@ import { describe, expect, it } from "vitest";
 const H = (c: string) => `sha256:${c.repeat(64)}` as Digest;
 const norm = (v: object) => {
   const n = normalizeCapability(v);
-  if (!n.ok) throw new Error(n.error.code);
+  if (!n.ok) {
+    throw new Error(n.error.code);
+  }
   return n.value;
 };
 const paths = (include: string[], except: string[] = []) => ({ include, except });
@@ -157,7 +159,9 @@ describe("one canonical display per scope form (AC1; REQ-SEC-602)", () => {
 describe("a policy's display shows deny-overrides and exclusions (AC1; REQ-SEC-602)", () => {
   it("lists the presets, the floor, each forbid and, under each grant, how each forbid of its kind overrides it", () => {
     const doc = parsePolicy(DOC);
-    if (!doc.ok) throw new Error(doc.error.code);
+    if (!doc.ok) {
+      throw new Error(doc.error.code);
+    }
     const preset = GRANT_PRESETS["heniochos/preset/read-only@1"] as { digest: Digest };
     expect(
       displayPolicy(doc.value, [{ id: "heniochos/preset/read-only@1", digest: preset.digest }]),
@@ -187,7 +191,9 @@ describe("a policy's display shows deny-overrides and exclusions (AC1; REQ-SEC-6
 
   it("names a floor rule an operator layer lifts", () => {
     const doc = parsePolicy({ schema: POLICY_SCHEMA, floor: { lift: ["floor/git-push"] } });
-    if (!doc.ok) throw new Error(doc.error.code);
+    if (!doc.ok) {
+      throw new Error(doc.error.code);
+    }
     expect(displayPolicy(doc.value)).toContain(
       "floor/git-push: lifted by the operator layer for this run",
     );
@@ -213,9 +219,13 @@ describe("a preview binds five digests and a moved one is refused before commit 
         ok({ stream: { kind: "control" }, seq: writes.length, hash: H("e") } as never)
       ),
     });
-    if (!made.ok) throw new Error(made.error.code);
+    if (!made.ok) {
+      throw new Error(made.error.code);
+    }
     const preview = made.value.preview(DOC);
-    if (!preview.ok) throw new Error(preview.error.code);
+    if (!preview.ok) {
+      throw new Error(preview.error.code);
+    }
     return { a: made.value, now, writes, preview: preview.value };
   }
 

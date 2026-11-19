@@ -45,9 +45,9 @@ import { childEnv } from "./repo.mjs";
 
 const C = await import(join(REPO_ROOT, "packages/contracts/dist/index.js"));
 const DAY = 86_400_000;
-const RUNTIME = byName("fixture-runtime"),
-  DEV = byName("fixture-dev"),
-  PEER = byName("fixture-peer");
+const RUNTIME = byName("fixture-runtime");
+const DEV = byName("fixture-dev");
+const PEER = byName("fixture-peer");
 const decision = (r) => r.value.admission.decision;
 const result = (r, kind, a) =>
   r.value.supply.results.find((x) => x.kind === kind && x.artifact === a.id);
@@ -114,8 +114,9 @@ describe("AC1 — expected provenance, absence waivers and re-consent (REQ-PLAT-
       { subject: subject(RUNTIME, { integrity: `sha512:${"ab".repeat(64)}` }) },
       { subject: subject(RUNTIME, { version: "1.0.1" }) },
       { subject: subject(DEV) },
-    ])
+    ]) {
       expect(decision(absent([waiver(RUNTIME, x)]))).toBe("reject");
+    }
     // An incomplete or unreferenced waiver is not applied.
     expect(decision(absent([waiver(RUNTIME, { replacementPlan: " " })]))).toBe("reject");
     const unreferenced = admitSupply(
@@ -188,8 +189,9 @@ describe("AC1 — expected provenance, absence waivers and re-consent (REQ-PLAT-
       { expectationsDigest: D("9") },
       { subject: subject(DEV) },
       { review: { ...human, interactive: false } },
-    ])
+    ]) {
       expect(decision(run(other, [consent(x)]))).toBe("reject");
+    }
     expect(checkReconsent(consent({ changes: [] }))).toEqual(["changes"]);
     // Losing an attestation that existed is a downgrade too: it needs the re-consent and an absence waiver.
     const lost = [
@@ -224,8 +226,9 @@ describe("AC1 — expected provenance, absence waivers and re-consent (REQ-PLAT-
         statement(RUNTIME, { predicateType: "https://example.invalid/other" }),
       ),
       provenanceReading(RUNTIME, statement(RUNTIME, { workflow: null })),
-    ])
+    ]) {
       expect(bad(r)).toMatchObject({ result: "fail", code: "provenance-unverified" });
+    }
     expect(
       bad(
         provenanceReading(RUNTIME, statement(RUNTIME), { error: "unavailable", statement: null }),
@@ -238,8 +241,8 @@ describe("AC1 — expected provenance, absence waivers and re-consent (REQ-PLAT-
 function recorded() {
   const b64 = (hex) => Buffer.from(hex, "hex").toString("base64");
   const npmKeyid = `SHA256:${b64(KEYID.slice(7)).replace(/=+$/, "")}`;
-  const docs = new Map(),
-    bodies = {};
+  const docs = new Map();
+  const bodies = {};
   for (const a of closure.artifacts.filter((x) => x.ecosystem === "npm")) {
     const doc = docs.get(a.name) ?? { name: a.name, versions: {} };
     const attested = DIRECT.includes(a.id) && a !== DEV;
@@ -270,7 +273,7 @@ function recorded() {
         runDetails: { builder: { id: identity(a).builder } },
       },
     };
-    if (attested)
+    if (attested) {
       bodies[url] = JSON.stringify({
         attestations: [
           {
@@ -285,6 +288,7 @@ function recorded() {
           },
         ],
       });
+    }
   }
   bodies["https://registry.npmjs.org/-/npm/v1/keys"] = JSON.stringify({
     keys: [{ keyid: npmKeyid, key: b64(KEY), expires: null }],
@@ -324,12 +328,14 @@ describe("AC2 — registry signatures, the malware feed and the scoped vulnerabi
       ],
       "signature-digest-mismatch": [sig({ integrity: DEV.integrity })],
     };
-    for (const [code, readings] of Object.entries(cases))
-      for (const r of readings)
+    for (const [code, readings] of Object.entries(cases)) {
+      for (const r of readings) {
         expect(
           result(one(swap(IDS.signatureReading, RUNTIME, r)), "signature", RUNTIME),
           code,
         ).toMatchObject({ result: "fail", code });
+      }
+    }
     expect(
       result(one(swap(IDS.signatureReading, RUNTIME, null)), "signature", RUNTIME),
     ).toMatchObject({ result: "absent", code: "signature-evidence-missing" });
@@ -440,16 +446,18 @@ describe("AC2 — registry signatures, the malware feed and the scoped vulnerabi
         null,
         snapshot({ [RUNTIME.id]: [{ id: "GHSA-0000-0000-0001", severity }] }),
       );
-    for (const s of ["HIGH", "critical", "UNKNOWN"])
+    for (const s of ["HIGH", "critical", "UNKNOWN"]) {
       expect(result(one(advisory(s)), "vulnerability", RUNTIME), s).toMatchObject({
         result: "fail",
         code: "vulnerability-unreviewed",
       });
-    for (const s of ["MODERATE", "LOW"])
+    }
+    for (const s of ["MODERATE", "LOW"]) {
       expect(result(one(advisory(s)), "vulnerability", RUNTIME), s).toMatchObject({
         result: "pass",
         code: "vulnerability-clear",
       });
+    }
     const review = (x = {}) => ({
       schema: IDS.vulnerabilityReview,
       closureDigest: jsonDigest(closure),
@@ -479,10 +487,11 @@ describe("AC2 — registry signatures, the malware feed and the scoped vulnerabi
       { expiresAt: AT },
       { decision: "low-severity" },
       { rationale: "" },
-    ])
+    ]) {
       expect(decision(one(advisory("HIGH"), { records: [review(x)] })), JSON.stringify(x)).toBe(
         "reject",
       );
+    }
   });
 
   it("collects keys, signatures, provenance statements and one OSV snapshot from recorded responses, read-only, with one POST to the feed", async () => {
@@ -507,7 +516,9 @@ describe("AC2 — registry signatures, the malware feed and the scoped vulnerabi
       fetchImpl,
       now: () => new Date(Date.parse(before(3_600_000))),
     });
-    for (const r of supply) expect(C.validator(SCHEMAS[r.schema])(r).ok, r.schema).toBe(true);
+    for (const r of supply) {
+      expect(C.validator(SCHEMAS[r.schema])(r).ok, r.schema).toBe(true);
+    }
     expect(supply.find((r) => r.schema === IDS.registryKeys).keys).toEqual([
       { keyid: KEYID, publicKey: KEY, expiresAt: null },
     ]);
@@ -710,8 +721,9 @@ describe("AC3 — CI consent, stale required evidence and an unknown critical sc
       1,
       "release: release-blocked (no evidence bundle for this closure; collect it first)",
     ]);
-    for (const r of [closure, supplyBundle({ policyDigest: TRUSTED_POLICY_DIGEST })])
+    for (const r of [closure, supplyBundle({ policyDigest: TRUSTED_POLICY_DIGEST })]) {
       expect(writeAudit(root, r).ok).toBe(true);
+    }
     expect([cli().status, cli().stdout.split(";")[0]]).toEqual([
       1,
       "release: release-blocked (evidence-stale supply-chain/evidence-older-than-bound)",

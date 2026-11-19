@@ -77,14 +77,18 @@ describe("the recorded ask and awaiting_decision (AC1; REQ-ARCH-119, REQ-SEC-217
     const d = askOf(await r.ask());
     expect(d.verdict).toBe("ask");
     const kinds: string[] = [];
-    for await (const e of r.ledger.events(RUN)) kinds.push(e.kind);
+    for await (const e of r.ledger.events(RUN)) {
+      kinds.push(e.kind);
+    }
     expect(kinds).toEqual([
       "effects.effect.intended",
       "authority.decision.recorded",
       "authority.approval.requested",
     ]);
     const pending = await r.stage.pending();
-    if (!pending.ok) throw new Error(pending.error.code);
+    if (!pending.ok) {
+      throw new Error(pending.error.code);
+    }
     const [p] = pending.value;
     expect(p?.request).toMatchObject({
       approval: d.approval,
@@ -149,14 +153,14 @@ describe("the recorded ask and awaiting_decision (AC1; REQ-ARCH-119, REQ-SEC-217
       slots: [],
     });
     expect([
-      RESOLVED["$id"],
+      RESOLVED.$id,
       digest(RESOLVED).ok && (digest(RESOLVED) as { value: string }).value,
     ]).toEqual([
       AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"].id,
       AUTHORITY_EVENT_SCHEMAS["authority.approval.resolved"].digest,
     ]);
     expect([
-      REFUSALS["$id"],
+      REFUSALS.$id,
       digest(REFUSALS).ok && (digest(REFUSALS) as { value: string }).value,
     ]).toEqual([SUBMISSION_REFUSAL_SCHEMA.id, SUBMISSION_REFUSAL_SCHEMA.digest]);
   });
@@ -192,12 +196,15 @@ describe("bindingDigest (AC2; REQ-SEC-610; SD-117)", () => {
   ];
   const of = (f: ApprovalBindingFields) => {
     const d = approvalBinding(f);
-    if (!d.ok) throw new Error(d.error.code);
+    if (!d.ok) {
+      throw new Error(d.error.code);
+    }
     return d.value;
   };
-  for (const [name, change] of changes)
+  for (const [name, change] of changes) {
     it(`changes when the ${name} changes`, () =>
       expect(of({ ...base, ...change })).not.toBe(of(base)));
+  }
   it("gives each change its own digest, and is deterministic", () => {
     expect(new Set([of(base), ...changes.map(([, c]) => of({ ...base, ...c }))]).size).toBe(
       changes.length + 1,
@@ -209,7 +216,9 @@ describe("bindingDigest (AC2; REQ-SEC-610; SD-117)", () => {
     const d = askOf(await r.ask());
     const p = await r.stage.pending();
     const q = p.ok ? p.value[0]?.request : undefined;
-    if (!q) throw new Error("no pending approval");
+    if (!q) {
+      throw new Error("no pending approval");
+    }
     expect(
       of({
         approval: q.approval,
@@ -267,13 +276,14 @@ describe("approval classes and eligibility (AC3; REQ-SEC-218)", () => {
     );
     return e.ok ? "ok" : e.error.code;
   };
-  for (const cls of classes)
+  for (const cls of classes) {
     for (const kind of kinds) {
       it(`${kind} approving a ${cls} ask: ${expected[cls]?.[kind]}; denying it: accepted`, () => {
         expect(answer(cls, kind, true)).toBe(expected[cls]?.[kind]);
         expect(answer(cls, kind, false)).toBe("ok");
       });
     }
+  }
   it("holds the table: automated reviewers and policy rules approve routine only, and only a verified-presence human approves human-interactive", () => {
     expect(APPROVER_ELIGIBILITY).toEqual({
       routine: ["human", "human-interactive", "policy", "reviewer"],
@@ -391,7 +401,7 @@ describe("answers, the answer-stage refusal and re-validation (AC4; REQ-SEC-219,
       operation: op("op-2"),
       reason: { code: "answer-binding-mismatch", schema: SUBMISSION_REFUSAL_SCHEMA },
     });
-    const values = (REFUSALS["anyOf"] as { const: string }[]).map((m) => m.const);
+    const values = (REFUSALS.anyOf as { const: string }[]).map((m) => m.const);
     const useValues = JSON.stringify(USE_REFUSAL);
     expect([values.sort(), [...SUBMISSION_REFUSALS].sort()]).toEqual([
       [...SUBMISSION_REFUSALS].sort(),
@@ -443,8 +453,9 @@ describe("answers, the answer-stage refusal and re-validation (AC4; REQ-SEC-219,
         "malformed-submission",
       ],
     ] as const;
-    for (const [i, [sub, want]] of cases.entries())
+    for (const [i, [sub, want]] of cases.entries()) {
       expect(refusalOf(await r.stage.answer(op(`op-${i}`), sub as never)), want).toBe(want);
+    }
     expect((await r.resolutions()).length).toBe(0);
     expect(
       (await r.stage.answer(op("op-run"), submission(d.approval, d.binding, { scope: "run" })))
@@ -462,7 +473,9 @@ describe("answers, the answer-stage refusal and re-validation (AC4; REQ-SEC-219,
           Promise.reject(new RefusedError("ledger", refusal("run_closed", "the run is closed"))),
       },
     });
-    if (!shut.ok) throw new Error(shut.error.code);
+    if (!shut.ok) {
+      throw new Error(shut.error.code);
+    }
     expect(await shut.value.answer(op("op-1"), submission(d.approval, d.binding))).toMatchObject({
       kind: "unavailable",
       reason: { code: "run_closed" },
@@ -533,13 +546,15 @@ describe("serialization and races (AC5; REQ-SEC-611, REQ-RUN-625, REQ-HST-218)",
   const SEED = 57;
   const TRIALS = 30;
   const spin = async (k: number) => {
-    for (let i = 0; i < k; i += 1) await Promise.resolve();
+    for (let i = 0; i < k; i += 1) {
+      await Promise.resolve();
+    }
   };
   const mix = (seed: number) => {
     let t = seed >>> 0;
     return () => ((t = (Math.imul(t, 1_103_515_245) + 12_345) >>> 0), (t >>> 8) % 61);
   };
-  for (const race of ["two answers", "an answer and expiry", "an answer and cancel"] as const)
+  for (const race of ["two answers", "an answer and expiry", "an answer and cancel"] as const) {
     it(`resolves one pending wait exactly once: ${race} (seed ${SEED}, ${TRIALS} trials)`, async () => {
       const seen = new Set<string>();
       const admitted = await rig();
@@ -563,15 +578,18 @@ describe("serialization and races (AC5; REQ-SEC-611, REQ-RUN-625, REQ-HST-218)",
         expect(done.length, `trial ${trial}`).toBe(1);
         const b = done[0]?.payload as ApprovalResolved;
         seen.add(b.resolution);
-        if (b.resolution === "system-denied" && b.decider.kind === "deadline")
+        if (b.resolution === "system-denied" && b.decider.kind === "deadline") {
           expect(Date.parse(b.processedAt)).toBeGreaterThanOrEqual(DEADLINE);
-        else expect(Date.parse(b.processedAt)).toBeLessThan(DEADLINE);
+        } else {
+          expect(Date.parse(b.processedAt)).toBeLessThan(DEADLINE);
+        }
         expect(valid(RESOLVED, b)).toBe(true);
       }
       expect([...seen].sort(), "both orders were seen").toEqual(
         race === "two answers" ? ["approved", "denied"] : ["approved", "system-denied"],
       );
     });
+  }
 
   it("rejects a positive answer at expiry, recording the deadline's typed deny, and records processing apart from the due time", async () => {
     const r = await rig();

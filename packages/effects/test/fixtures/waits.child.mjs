@@ -92,11 +92,15 @@ const created = await ledger.createRun(
   { ...input.header, plan: input.plan, strategy: input.strategy },
   PRODUCERS,
 );
-if (!created.ok) fail(created.error.code);
+if (!created.ok) {
+  fail(created.error.code);
+}
 const writer = created.value;
 const capture = async (text, mediaType = "text/plain") => {
   const c = await writer.content.capture({ bytes: utf8(text), mediaType });
-  if (!c.ok) fail(c.error.code);
+  if (!c.ok) {
+    fail(c.error.code);
+  }
   return c.value.ref;
 };
 const args = await capture(JSON.stringify(input.args), "application/json");
@@ -110,12 +114,19 @@ const begun = await gate.begin(
   { ...input.proposal, args, preview },
   { ...input.context, run: writer.run },
 );
-if (!begun.ok) fail(begun.error.code);
+if (!begun.ok) {
+  fail(begun.error.code);
+}
 let request;
-for await (const e of ledger.reader.events(writer.run, { kinds: ["authority.approval.requested"] }))
+for await (const e of ledger.reader.events(writer.run, {
+  kinds: ["authority.approval.requested"],
+})) {
   request = e;
+}
 const approval = approvalWait(request, "w-approval", note);
-if (!approval.ok) fail(approval.error.code);
+if (!approval.ok) {
+  fail(approval.error.code);
+}
 const timer = {
   id: "w-timer",
   source: { kind: "timer", at: input.timerAt },
@@ -124,7 +135,9 @@ const timer = {
   content: note,
 };
 const draft = suspendedDraft({ waits: [approval.value, timer], counters: input.counters });
-if (!draft.ok) fail(draft.error.code);
+if (!draft.ok) {
+  fail(draft.error.code);
+}
 await writer.append([draft.value]);
 say({
   run: writer.run.run,

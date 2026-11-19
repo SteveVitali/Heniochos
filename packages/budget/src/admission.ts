@@ -36,11 +36,11 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const label = (v: unknown): boolean => typeof v === "string" && v.length > 0 && v.length <= 256;
 const isDecimal = (v: unknown): v is Decimal =>
   isRecord(v) &&
-  typeof v["coefficient"] === "string" &&
-  UINT.test(v["coefficient"]) &&
-  Number.isInteger(v["scale"]) &&
-  (v["scale"] as number) >= 0 &&
-  (v["scale"] as number) <= 18;
+  typeof v.coefficient === "string" &&
+  UINT.test(v.coefficient) &&
+  Number.isInteger(v.scale) &&
+  (v.scale as number) >= 0 &&
+  (v.scale as number) <= 18;
 const dec = (n: bigint | number | string): Decimal => ({
   coefficient: BigInt(n).toString(),
   scale: 0,
@@ -98,29 +98,34 @@ export const ADMISSION_REFUSAL_CODES = [
 export function checkEstimate(e: unknown): Result<TokenEstimate, Refusal> {
   const bad = (path: string, reason: string) =>
     err(refusal("estimate_unlabelled", reason, ["estimate", ...path.split(".")]));
-  if (!isRecord(e)) return bad("method", "an estimate is a labelled record");
-  if (!label(e["method"])) return bad("method", "an estimate names its method");
-  if (!label(e["version"])) return bad("version", "an estimate names its method's version");
-  const d = e["domain"];
-  if (
-    !isRecord(d) ||
-    typeof d["request"] !== "string" ||
-    !label(d["model"]) ||
-    !label(d["dialect"])
-  )
+  if (!isRecord(e)) {
+    return bad("method", "an estimate is a labelled record");
+  }
+  if (!label(e.method)) {
+    return bad("method", "an estimate names its method");
+  }
+  if (!label(e.version)) {
+    return bad("version", "an estimate names its method's version");
+  }
+  const d = e.domain;
+  if (!isRecord(d) || typeof d.request !== "string" || !label(d.model) || !label(d.dialect)) {
     return bad("domain", "an estimate names its request, model and dialect domain");
-  if (typeof e["tokens"] !== "string" || !UINT.test(e["tokens"]))
+  }
+  if (typeof e.tokens !== "string" || !UINT.test(e.tokens)) {
     return bad("tokens", "an estimate's tokens are a canonical non-negative integer");
-  const b = e["bound"];
-  const kind = isRecord(b) ? b["kind"] : undefined;
-  if (!(ESTIMATE_BOUNDS as readonly unknown[]).includes(kind))
+  }
+  const b = e.bound;
+  const kind = isRecord(b) ? b.kind : undefined;
+  if (!(ESTIMATE_BOUNDS as readonly unknown[]).includes(kind)) {
     return bad("bound", "an estimate declares its bound kind");
+  }
   if (
     kind === "conservative" &&
-    (typeof (b as Record<string, unknown>)["maxError"] !== "string" ||
-      !UINT.test((b as Record<string, string>)["maxError"] as string))
-  )
+    (typeof (b as Record<string, unknown>).maxError !== "string" ||
+      !UINT.test((b as Record<string, string>).maxError as string))
+  ) {
     return bad("bound.maxError", "a conservative bound states its finite maximum error");
+  }
   return ok(e as unknown as TokenEstimate);
 }
 
@@ -160,21 +165,27 @@ export function reportedPlusDelta(
 ): Result<TokenEstimate, Refusal> {
   const invalid = (code: (typeof ADMISSION_REFUSAL_CODES)[number], reason: string) =>
     err(refusal(code, reason, ["anchor"]));
-  if (anchor.report !== "complete")
+  if (anchor.report !== "complete") {
     return invalid("anchor_report_suspect", "a suspect or incomplete report anchors nothing");
-  if (now.compacted)
+  }
+  if (now.compacted) {
     return invalid("anchor_compacted", "a compaction invalidates the unchanged-prefix anchor");
-  if (now.prefix !== anchor.prefix)
+  }
+  if (now.prefix !== anchor.prefix) {
     return invalid("anchor_prefix_edited", "an edited prefix invalidates the anchor");
-  if (now.model !== anchor.model || now.dialect !== anchor.dialect)
+  }
+  if (now.model !== anchor.model || now.dialect !== anchor.dialect) {
     return invalid("anchor_model_changed", "a different model or dialect invalidates the anchor");
-  if (now.rendering !== anchor.rendering)
+  }
+  if (now.rendering !== anchor.rendering) {
     return invalid(
       "anchor_rendering_changed",
       "a changed rendering or tool schema invalidates the anchor",
     );
-  if (!UINT.test(anchor.reportedInput) || !now.appended.every((t) => UINT.test(t)))
+  }
+  if (!UINT.test(anchor.reportedInput) || !now.appended.every((t) => UINT.test(t))) {
     return invalid("anchor_report_suspect", "every count is a canonical non-negative integer");
+  }
   const tokens = now.appended.reduce((s, t) => s + BigInt(t), BigInt(anchor.reportedInput));
   return ok({
     method: "reported_plus_delta",
@@ -217,7 +228,9 @@ export interface HardBound {
 /** The USD cost of `input` and `output` tokens at the tariff's highest reachable rate for each class, exact. */
 export function priceTokens(tariff: TariffBound, input: number, output: number): Decimal {
   const [first, ...rest] = tariff.rates;
-  if (!first) return ZERO;
+  if (!first) {
+    return ZERO;
+  }
   const top = rest.reduce(
     (m, r) => ({ input: max(m.input, r.input), output: max(m.output, r.output) }),
     first,
@@ -235,7 +248,7 @@ export function priceTokens(tariff: TariffBound, input: number, output: number):
  */
 export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound, Refusal> {
   const unsupported = input.required.find((d) => !input.supported.includes(d));
-  if (unsupported)
+  if (unsupported) {
     return err(
       refusal(
         "unsupported_enforcement",
@@ -243,7 +256,8 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["required", unsupported],
       ),
     );
-  if (input.request === undefined)
+  }
+  if (input.request === undefined) {
     return err(
       refusal(
         "request_bound_missing",
@@ -251,10 +265,13 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["request"],
       ),
     );
+  }
   const e = checkEstimate(input.request);
-  if (!e.ok) return e;
+  if (!e.ok) {
+    return e;
+  }
   const b = e.value.bound;
-  if (b.kind !== "exact" && b.kind !== "conservative")
+  if (b.kind !== "exact" && b.kind !== "conservative") {
     return err(
       refusal(
         "estimate_not_hard",
@@ -262,19 +279,22 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["request", "bound"],
       ),
     );
-  if (input.output === undefined || !Number.isSafeInteger(input.output) || input.output < 0)
+  }
+  if (input.output === undefined || !Number.isSafeInteger(input.output) || input.output < 0) {
     return err(
       refusal("output_bound_missing", "hard admission needs the declared output bound", ["output"]),
     );
+  }
   const inputTokens = Number(
     BigInt(e.value.tokens) + (b.kind === "conservative" ? BigInt(b.maxError) : 0n),
   );
-  if (!Number.isSafeInteger(inputTokens))
+  if (!Number.isSafeInteger(inputTokens)) {
     return err(
       refusal("estimate_not_hard", "the input bound is a safe integer", ["request", "tokens"]),
     );
+  }
   const totalTokens = inputTokens + input.output;
-  if (input.contextWindow !== undefined && totalTokens > input.contextWindow)
+  if (input.contextWindow !== undefined && totalTokens > input.contextWindow) {
     return err(
       refusal(
         "context_exceeded",
@@ -282,8 +302,9 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["contextWindow"],
       ),
     );
+  }
   const priced = input.required.includes("cost_usd");
-  if (input.tariff === undefined)
+  if (input.tariff === undefined) {
     return priced
       ? err(
           refusal("tariff_bound_missing", "a cost ceiling needs a valid finite tariff bound", [
@@ -291,8 +312,9 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
           ]),
         )
       : ok({ inputTokens, outputTokens: input.output, totalTokens, cost: "unpriced" });
+  }
   const t = input.tariff;
-  if (t.change.kind === "unbounded")
+  if (t.change.kind === "unbounded") {
     return err(
       refusal(
         "tariff_unbounded",
@@ -300,7 +322,8 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["tariff", "change"],
       ),
     );
-  if (t.rates.length === 0 || !t.rates.every((r) => isDecimal(r.input) && isDecimal(r.output)))
+  }
+  if (t.rates.length === 0 || !t.rates.every((r) => isDecimal(r.input) && isDecimal(r.output))) {
     return err(
       refusal(
         "tariff_bound_missing",
@@ -308,13 +331,15 @@ export function hardAdmissionBound(input: HardAdmissionInput): Result<HardBound,
         ["tariff", "rates"],
       ),
     );
-  if (t.change.kind === "bounded" && !isDecimal(t.change.fraction))
+  }
+  if (t.change.kind === "bounded" && !isDecimal(t.change.fraction)) {
     return err(
       refusal("tariff_unbounded", "a price-change bound is a finite non-negative fraction", [
         "tariff",
         "change",
       ]),
     );
+  }
   const base = priceTokens(t, inputTokens, input.output);
   const cost = t.change.kind === "bounded" ? mul(base, add(dec(1), t.change.fraction)) : base;
   return ok({ inputTokens, outputTokens: input.output, totalTokens, cost });
@@ -338,13 +363,14 @@ export function residualExposure(
   const unique = new Map(attempts.map((a) => [a.attempt, a.unreserved]));
   let total = hosted;
   for (const [attempt, u] of unique) {
-    if (u === "unbounded" || !isDecimal(u))
+    if (u === "unbounded" || !isDecimal(u)) {
       return err(
         refusal("exposure_unbounded", "an unbounded attempt gives no finite overshoot guarantee", [
           "attempts",
           attempt,
         ]),
       );
+    }
     total = add(total, u);
   }
   return ok(total);

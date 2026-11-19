@@ -141,7 +141,9 @@ describe("request-parameter provenance (AC7; REQ-OBS-329)", () => {
         endpoint: { host: "api.example.test", port: 443 },
       },
     });
-    if (!m.ok) return;
+    if (!m.ok) {
+      return;
+    }
     expect(valid(ModelCallParamsSchema, m.value.params)).toBe(true);
     expect(valid(ModelEndpointSchema, m.value.endpoint)).toBe(true);
   });
@@ -153,7 +155,9 @@ describe("request-parameter provenance (AC7; REQ-OBS-329)", () => {
       declaredLevels: ["low", "high"],
     });
     expect(m.ok).toBe(true);
-    if (!m.ok) return;
+    if (!m.ok) {
+      return;
+    }
     expect(m.value.params).toEqual({
       stream: true,
       maxTokens: 1024,

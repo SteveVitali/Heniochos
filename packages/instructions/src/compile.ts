@@ -166,16 +166,22 @@ export async function inventory(
   for (let dir = queue.shift(); dir; dir = queue.shift()) {
     options.signal?.throwIfAborted();
     const listed = await files.list(root.real, dir);
-    if (!listed.ok) return listed;
-    if (!listed.value)
+    if (!listed.ok) {
+      return listed;
+    }
+    if (!listed.value) {
       return err(refuse("source_changed", "a selected directory disappeared", [root.id]));
-    if (dir.length > 0 && listed.value.some((e) => e.name === ".git")) continue; // a nested repository is never traversed
-    if ((entries += listed.value.length) > C0_CAPS.entries)
+    }
+    if (dir.length > 0 && listed.value.some((e) => e.name === ".git")) {
+      continue;
+    } // a nested repository is never traversed
+    if ((entries += listed.value.length) > C0_CAPS.entries) {
       return err(refuse("bounds_exceeded", "too many entries under a root", [root.id]));
+    }
     const folded = new Set<string>();
     for (const e of listed.value) {
       const key = foldName(e.name);
-      if (folded.has(key))
+      if (folded.has(key)) {
         return err(
           refuse(
             "path_ambiguous",
@@ -183,9 +189,10 @@ export async function inventory(
             [root.id],
           ),
         );
+      }
       folded.add(key);
       if (key === "agents.md") {
-        if (e.kind === "link")
+        if (e.kind === "link") {
           return err(
             e.inside
               ? refuse("path_ambiguous", "an AGENTS.md link inside the root names another file", [
@@ -193,7 +200,8 @@ export async function inventory(
                 ])
               : refuse("path_escape", "an AGENTS.md link leaves its root", [root.id]),
           );
-        if (e.name !== "AGENTS.md" || e.kind !== "file")
+        }
+        if (e.name !== "AGENTS.md" || e.kind !== "file") {
           return err(
             refuse(
               "path_ambiguous",
@@ -201,12 +209,14 @@ export async function inventory(
               [root.id],
             ),
           );
+        }
         found.push({ root, dir, entry: e });
       } else if (e.kind === "directory" && e.name !== ".git") {
-        if (dir.length >= C0_CAPS.depth)
+        if (dir.length >= C0_CAPS.depth) {
           return err(
             refuse("bounds_exceeded", "a directory is deeper than the C0 depth cap", [root.id]),
           );
+        }
         queue.push([...dir, e.name]);
       }
     }
@@ -223,9 +233,12 @@ async function captureAll(
   const out: ContentRef[] = [];
   for (const bytes of inputs) {
     const c = await content.capture({ bytes, mediaType, class: "content" }, options);
-    if (!c.ok) return c;
-    if ((c.value.ref as { digestDomain?: string }).digestDomain !== "keyed-content@1")
+    if (!c.ok) {
+      return c;
+    }
+    if ((c.value.ref as { digestDomain?: string }).digestDomain !== "keyed-content@1") {
       return err(refuse("content_ref_invalid", "instruction content is captured as keyed content"));
+    }
     out.push(c.value.ref as ContentRef);
   }
   return ok(out);
@@ -246,38 +259,48 @@ export async function compileInstructions(
     Refusal
   >
 > {
-  if (!deps?.files || !deps.content)
+  if (!deps?.files || !deps.content) {
     return err(refuse("seam_missing", "compile needs the file and content ports"));
+  }
   const principal = selection.principal ?? [];
   const versions = selection.versions ?? [];
   if (
     selection.roots.length > C0_CAPS.roots ||
     principal.length > C0_CAPS.principal ||
     versions.length > C0_CAPS.bindings
-  )
+  ) {
     return err(refuse("bounds_exceeded", "too many roots, principal sources or version bindings"));
-  if (versions.length > 0 && !deps.channels)
+  }
+  if (versions.length > 0 && !deps.channels) {
     return err(refuse("seam_missing", "a version binding needs a channel resolver"));
+  }
   const roots: Found["root"][] = [];
   for (const r of selection.roots) {
-    if (!ROOT_ID.test(r.id) || r.id === PRINCIPAL_ROOT)
+    if (!ROOT_ID.test(r.id) || r.id === PRINCIPAL_ROOT) {
       return err(refuse("root_ambiguous", "a root id is an opaque id other than `principal`"));
+    }
     const real = await deps.files.root(r.path);
-    if (!real.ok) return real;
+    if (!real.ok) {
+      return real;
+    }
     if (
       roots.some((x) => x.id === r.id || within(x.real, real.value) || within(real.value, x.real))
-    )
+    ) {
       return err(refuse("root_ambiguous", "roots repeat an id or overlap", [r.id]));
+    }
     roots.push({ id: r.id, real: real.value, required: r.required ?? true });
   }
   const found: Found[] = [];
   for (const r of roots) {
     const f = await inventory(deps.files, r, options);
-    if (!f.ok) return f;
+    if (!f.ok) {
+      return f;
+    }
     found.push(...f.value);
   }
-  if (found.length > C0_CAPS.files)
+  if (found.length > C0_CAPS.files) {
     return err(refuse("bounds_exceeded", "more AGENTS.md files than the C0 cap"));
+  }
   found.sort(
     (a, b) =>
       roots.indexOf(a.root) - roots.indexOf(b.root) ||
@@ -295,7 +318,7 @@ export async function compileInstructions(
     readonly required: boolean;
   }[] = [];
   for (const f of found) {
-    if (f.entry.size > fileCap && f.root.required)
+    if (f.entry.size > fileCap && f.root.required) {
       return err(
         refuse(
           "required_over_budget",
@@ -303,11 +326,14 @@ export async function compileInstructions(
           [f.root.id],
         ),
       );
+    }
     const read =
       f.entry.size > fileCap
         ? ok(new Uint8Array(0))
         : await deps.files.read(f.root.real, [...f.dir, f.entry.name], f.entry.identity);
-    if (!read.ok) return err({ ...read.error, path: [f.root.id] });
+    if (!read.ok) {
+      return err({ ...read.error, path: [f.root.id] });
+    }
     raw.push({
       dir: f.dir,
       root: f.root.id,
@@ -333,23 +359,31 @@ export async function compileInstructions(
     "text/plain",
     options,
   );
-  if (!paths.ok) return paths;
+  if (!paths.ok) {
+    return paths;
+  }
   const bases = await captureAll(
     deps.content,
     raw.map((r) => enc.encode(r.dir?.join("/") ?? "")),
     "text/plain",
     options,
   );
-  if (!bases.ok) return bases;
+  if (!bases.ok) {
+    return bases;
+  }
   const bodies = await captureAll(
     deps.content,
     raw.map((r) => r.bytes),
     "text/markdown",
     options,
   );
-  if (!bodies.ok) return bodies;
+  if (!bodies.ok) {
+    return bodies;
+  }
   const targets = await captureAll(deps.content, [enc.encode("**")], "text/plain", options);
-  if (!targets.ok) return targets;
+  if (!targets.ok) {
+    return targets;
+  }
   const integrity = (r: (typeof raw)[number]) =>
     r.root === PRINCIPAL_ROOT ? "endorsed" : "untrusted";
   const labels = await captureAll(
@@ -371,7 +405,9 @@ export async function compileInstructions(
     "application/json",
     options,
   );
-  if (!labels.ok) return labels;
+  if (!labels.ok) {
+    return labels;
+  }
   const ids = paths.value.map(sourceId);
   const versionOf = (i: number) =>
     (
@@ -397,7 +433,9 @@ export async function compileInstructions(
     selection.budget ?? {},
     deps.counter,
   );
-  if (!accounting.ok) return accounting;
+  if (!accounting.ok) {
+    return accounting;
+  }
   const sources: BoundSource[] = raw.map((r, i) => {
     const excluded = r.size > fileCap || accounting.value.segments[i]?.inclusion === "excluded";
     const item: InstructionItem = {
@@ -437,13 +475,15 @@ export async function compileInstructions(
   });
   const bindings: InstructionSet["bindings"][number][] = [];
   for (const v of versions) {
-    if (!CHANNEL.test(v.channel))
+    if (!CHANNEL.test(v.channel)) {
       return err(refuse("bounds_exceeded", "a channel name is a bounded lower-case name"));
+    }
     const resolved = await deps.channels?.resolve(v, options);
-    if (!resolved?.ok)
+    if (!resolved?.ok) {
       return err(
         resolved?.error ?? refuse("seam_missing", "a version binding needs a channel resolver"),
       );
+    }
     bindings.push({ subject: v.subject, channel: v.channel, version: resolved.value });
   }
   const set = {
@@ -453,14 +493,18 @@ export async function compileInstructions(
     bindings,
   } as InstructionSet;
   const setDigest = digest(set);
-  if (!setDigest.ok) return setDigest;
+  if (!setDigest.ok) {
+    return setDigest;
+  }
   const stored = await captureAll(
     deps.content,
     [enc.encode((canonicalize(set) as { value: string }).value)],
     "application/json",
     options,
   );
-  if (!stored.ok) return stored;
+  if (!stored.ok) {
+    return stored;
+  }
   const loaded = sources.map(({ entry: { item, origin } }) => ({
     id: item.id,
     version: item.version.digest,

@@ -28,8 +28,9 @@ import {
 
 const compiled = (p: CodePlan): PlanResolution => {
   const r = toPlan(p);
-  if (!r.ok)
+  if (!r.ok) {
     throw new Error(`expected the plan to compile: ${r.error.map((i) => i.code).join(", ")}`);
+  }
   return r.value;
 };
 const issues = (p: CodePlan): readonly Issue[] => ((r) => (r.ok ? [] : r.error))(toPlan(p));
@@ -269,10 +270,11 @@ describe("the named, ordered stack and its loop bound (AC3; REQ-POS-512, propert
       "PlanComponent",
       "PlanOverlay",
       "COMPOSE_ISSUE_CODES",
-    ])
+    ]) {
       expect(Object.keys(report.exports), name).toContain(name);
-    expect(JSON.stringify(report.exports["PlanOverlay"])).toContain("exclude");
-    expect(JSON.stringify(report.exports["PlanComponent"])).toContain("name");
+    }
+    expect(JSON.stringify(report.exports.PlanOverlay)).toContain("exclude");
+    expect(JSON.stringify(report.exports.PlanComponent)).toContain("name");
     expect(COMPOSE_ISSUE_CODES).toContain("recursion_only_bound");
   });
 });

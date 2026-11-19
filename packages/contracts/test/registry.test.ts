@@ -66,7 +66,9 @@ describe("the generated registry (SD-029, SD-177)", () => {
   it("every generated entry validates against its schema (conformance)", () => {
     const check = (s: object, items: readonly unknown[]) => {
       const v = validator(s as unknown as JsonSchema);
-      for (const i of items) expect(v(i).ok, JSON.stringify(i)).toBe(true);
+      for (const i of items) {
+        expect(v(i).ok, JSON.stringify(i)).toBe(true);
+      }
     };
     check(KindSpecSchema, kindTable);
     check(KindMigrationSchema, kindMigrations);
@@ -86,15 +88,18 @@ describe("the generated registry (SD-029, SD-177)", () => {
       expect(admitKind(k.kind)).toEqual({ ok: true, value: k });
     }
     expect(partIds).toContain("contracts");
-    for (const m of kindMigrations) expect(kinds, m.spelling).not.toContain(m.spelling);
+    for (const m of kindMigrations) {
+      expect(kinds, m.spelling).not.toContain(m.spelling);
+    }
   });
 
   it("admits each of the five D.3 spellings, each exactly once", () => {
-    for (const d of cases.generation.d3)
+    for (const d of cases.generation.d3) {
       expect(
         kindTable.filter((k) => k.kind === d).map((k) => k.status),
         d,
       ).toEqual(["proposed-at-synthesis"]);
+    }
     expect(
       kindTable
         .filter((k) => k.status === "proposed-at-synthesis")
@@ -107,7 +112,9 @@ describe("the generated registry (SD-029, SD-177)", () => {
     const domain = valueEntries.filter((v) => v.domain === cases.generation.notScorableDomain);
     expect(domain).toHaveLength(18);
     const byQualifier: Record<string, number> = {};
-    for (const v of domain) byQualifier[v.qualifier] = (byQualifier[v.qualifier] ?? 0) + 1;
+    for (const v of domain) {
+      byQualifier[v.qualifier] = (byQualifier[v.qualifier] ?? 0) + 1;
+    }
     expect(byQualifier).toEqual(cases.generation.notScorableQualifiers);
     expect(
       domain.every(
@@ -128,16 +135,18 @@ describe("the generated registry (SD-029, SD-177)", () => {
 
 describe("exact-entry admission (REQ-ARCH-121)", () => {
   it("kinds: exact entries admitted; namespaces, wildcards, patterns, naming-rule breaks and migrated spellings refused with typed reasons", () => {
-    for (const c of cases.kinds)
+    for (const c of cases.kinds) {
       expect(outcome(admitKind(c.kind)), String(c.kind)).toBe(expected(c));
+    }
     for (const c of cases.kinds.filter((c) => c.refuse && String(c.kind).length > 2)) {
       const r = admitKind(c.kind);
-      if (!r.ok)
+      if (!r.ok) {
         expect(r.error).toMatchObject({
           kind: "refused",
           code: c.refuse,
           reason: expect.not.stringContaining(String(c.kind)),
         });
+      }
     }
   });
 
@@ -165,15 +174,17 @@ describe("exact-entry admission (REQ-ARCH-121)", () => {
   });
 
   it("values and reasons: exact domain entries, source qualifiers for a spelling two notes declare", () => {
-    for (const c of cases.values)
+    for (const c of cases.values) {
       expect(
         outcome(admitValue(c.domain, c.value, c.qualifier)),
         `${c.domain} ${c.value} ${c.qualifier ?? ""}`,
       ).toBe(expected(c));
-    for (const c of cases.reasons)
+    }
+    for (const c of cases.reasons) {
       expect(outcome(admitReason(c.domain, c.value, c.qualifier)), `${c.domain} ${c.value}`).toBe(
         expected(c),
       );
+    }
     const k6 = admitValue("outcome.not-scorable-reason@1", "verifier_timeout", "K6");
     const e3 = admitValue("outcome.not-scorable-reason@1", "verifier_timeout", "E3");
     expect(k6.ok && e3.ok && k6.value !== e3.value && k6.value.source !== e3.value.source).toBe(
@@ -183,10 +194,11 @@ describe("exact-entry admission (REQ-ARCH-121)", () => {
 
   it("actions, methods and features: exact entries only", () => {
     const admit = { action: admitAction, method: admitMethod, feature: admitFeature } as const;
-    for (const c of cases.entries)
+    for (const c of cases.entries) {
       expect(
         outcome(admit[c.registry as keyof typeof admit](c.name)),
         `${c.registry} ${c.name}`,
       ).toBe(expected(c));
+    }
   });
 });

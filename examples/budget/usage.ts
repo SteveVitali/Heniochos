@@ -106,7 +106,9 @@ export async function adopt(seams: {
   let attempt = "";
   const beforeModel = async (request: ModelRequest): Promise<ModelRequest | Refusal> => {
     const purpose = checkPurpose(request.purpose);
-    if (!purpose.ok) return purpose.error;
+    if (!purpose.ok) {
+      return purpose.error;
+    }
     attempt = `call-${request.call}`;
     // A byte-level tokenizer encodes at least one byte a token, so the request's UTF-8 bytes bound its tokens.
     const bytes = new TextEncoder().encode(JSON.stringify(request)).length;
@@ -148,8 +150,9 @@ export async function adopt(seams: {
     await boundary.after(attempt, end?.usage);
   };
   const refused = await beforeModel({ purpose: "review" } as unknown as ModelRequest);
-  if (!("code" in refused) || refused.code !== "purpose_unknown")
+  if (!("code" in refused) || refused.code !== "purpose_unknown") {
     throw new Error("a purpose outside the closed domain is refused before dispatch");
+  }
   return {
     attach: { beforeModel, afterModel },
     totals: () => ({ ...totals }),

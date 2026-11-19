@@ -34,8 +34,9 @@ describe("the handling table (SD-126; AC3)", () => {
     (fact, row) => {
       expect(handle(fact)).toBe(row);
       expect(row.rows.every((n) => Number.isInteger(n) && n >= 1 && n <= 41)).toBe(true);
-      if ("next" in row) expect(TRANSITIONS).toContain(row.next);
-      else {
+      if ("next" in row) {
+        expect(TRANSITIONS).toContain(row.next);
+      } else {
         expect(check(TERMINAL, row.end), fact).toMatchObject({ ok: true });
         expect(RUN_OUTCOMES).toContain(row.end.kind);
         expect(RUN_CAUSES).toContain(row.end.cause);
@@ -50,11 +51,15 @@ describe("the handling table (SD-126; AC3)", () => {
   });
 
   it("classifies every stop reason, model error class and directive kind into a mapped class", () => {
-    for (const stop of STOP_REASONS) expect(FACT_CLASSES, stop).toContain(stopFact(stop));
-    for (const c of MODEL_ERROR_CLASSES)
+    for (const stop of STOP_REASONS) {
+      expect(FACT_CLASSES, stop).toContain(stopFact(stop));
+    }
+    for (const c of MODEL_ERROR_CLASSES) {
       expect(FACT_CLASSES, c).toContain(errorFact({ class: c, retryable: false }, POLICY.retry));
-    for (const kind of DIRECTIVE_KINDS)
+    }
+    for (const kind of DIRECTIVE_KINDS) {
       expect(FACT_CLASSES, kind).toContain(directiveFact({ kind } as never));
+    }
     expect(errorFact({ class: "overloaded", retryable: true }, POLICY.retry)).toBe(
       "model.error.retryable",
     );
@@ -70,7 +75,9 @@ describe("the handling table (SD-126; AC3)", () => {
         rows: [],
         end: { kind: "failed", reason: "internal", cause: "unknown" },
       });
-      if ("end" in h && h.end.kind === "failed") expect(h.end.errorClass).toBe(fact || "unmapped");
+      if ("end" in h && h.end.kind === "failed") {
+        expect(h.end.errorClass).toBe(fact || "unmapped");
+      }
       expect(check(TERMINAL, "end" in h ? h.end : null)).toMatchObject({ ok: true });
     }
   });

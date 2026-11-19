@@ -24,7 +24,9 @@ export function intercept<T>(value: T, on: OnCall): T {
       return on("call", fn, this, args);
     } as unknown as T;
   }
-  if (typeof value !== "object" || value === null) return value;
+  if (typeof value !== "object" || value === null) {
+    return value;
+  }
   const target = value as object;
   return new Proxy(Object.create(null) as object, {
     get(_t, p) {

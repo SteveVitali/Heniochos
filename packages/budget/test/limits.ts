@@ -145,7 +145,9 @@ async function fires(name: string, value: number, wrap?: GuardWrap): Promise<boo
     load.value ? load.value(value) : value,
   );
   const r = await rig(policy, wrap ? { wrap } : {});
-  if (load.drive) return load.drive(r.guard);
+  if (load.drive) {
+    return load.drive(r.guard);
+  }
   const exit = await runHandLoop(r.guard, script(r.clock, load.tools));
   return exit.kind === "stopped" && stoppedOn(exit.outcome, name);
 }

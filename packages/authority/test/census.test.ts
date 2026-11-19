@@ -22,7 +22,9 @@ async function fixtureRun() {
     bound: BOUND,
     requirements: () => cref("9"),
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const { point, drafts } = made.value;
   const events: EventEnvelope[] = [];
   const records: RecordedDecision[] = [];
@@ -47,15 +49,18 @@ async function fixtureRun() {
     push("effects.effect.intended", { correlationId: `e${n}` }, n);
     for (const g of drafts(d, e, context())) {
       push(g.kind, g.payload, n);
-      if (g.kind === "authority.decision.recorded")
+      if (g.kind === "authority.decision.recorded") {
         records.push({
           body: g.payload as DecisionRecorded,
           input: { effect: e, context: context(), grants: run.view(), facts: {} },
         });
+      }
     }
-    if (d.verdict === "permit") push("effects.effect.dispatched", { correlationId: `e${n}.a1` }, n);
-    else if (d.verdict === "deny")
+    if (d.verdict === "permit") {
+      push("effects.effect.dispatched", { correlationId: `e${n}.a1` }, n);
+    } else if (d.verdict === "deny") {
       push("effects.effect.settled", { correlationId: `e${n}`, outcome: { kind: "denied" } }, n);
+    }
   }
   return { run, events, records };
 }

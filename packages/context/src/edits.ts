@@ -54,9 +54,11 @@ export function editDrafts(
   options: { readonly table?: HandleTable; readonly handles?: readonly HandleBinding[] } = {},
 ): Result<readonly EventDraft[], Refusal> {
   const open = Object.entries(view.calls).find(([, c]) => c.open);
-  if (open) return err(refuse("edit_not_on_boundary", `model call ${open[0]} has an attempt open`));
+  if (open) {
+    return err(refuse("edit_not_on_boundary", `model call ${open[0]} has an attempt open`));
+  }
   if (options.handles?.length) {
-    if (options.handles.length > 8)
+    if (options.handles.length > 8) {
       return err(
         refuse(
           "handle_binding_invalid",
@@ -64,12 +66,15 @@ export function editDrafts(
           ["handles"],
         ),
       );
+    }
     const checked = checkBindings(options.table, options.handles);
-    if (!checked.ok) return checked;
+    if (!checked.ok) {
+      return checked;
+    }
   }
   const out: EventDraft[] = [];
   for (const [i, edit] of edits.entries()) {
-    if (edit.op === "rewind" || edit.op === "omit")
+    if (edit.op === "rewind" || edit.op === "omit") {
       return err(
         refuse(
           "feature_unavailable",
@@ -77,14 +82,17 @@ export function editDrafts(
           [i, "op"],
         ),
       );
-    if (edit.op === "replace" && !view.items.some((t) => sameItem(t.item, edit.item)))
+    }
+    if (edit.op === "replace" && !view.items.some((t) => sameItem(t.item, edit.item))) {
       return err(
         refuse("edit_target_unknown", "the replace names no item of the transcript", [i, "item"]),
       );
-    if (edit.op !== "replace" && edit.op !== "refresh_prefix")
+    }
+    if (edit.op !== "replace" && edit.op !== "refresh_prefix") {
       return err(
         refuse("feature_unavailable", "C0 edits are replace and refresh_prefix", [i, "op"]),
       );
+    }
     const body: ContextEditRecordedBody = {
       edit,
       epoch: view.epoch + i + 1,
@@ -168,9 +176,12 @@ export async function prepareHistory(
       { bytes: new TextEncoder().encode(text), mediaType: "text/plain", class: "content" },
       options,
     );
-    if (!captured.ok) return captured;
-    if (captured.value.ref.digestDomain !== "keyed-content@1")
+    if (!captured.ok) {
+      return captured;
+    }
+    if (captured.value.ref.digestDomain !== "keyed-content@1") {
       return err(refuse("content_ref_invalid", "a placeholder is captured content"));
+    }
     edits.push({
       op: "replace",
       item: item.item,
@@ -187,12 +198,15 @@ export async function prepareHistory(
     if (read.state === "ok") {
       const text = decoder.decode(read.bytes);
       const spans = findCredentials(text, deps.patterns ?? credentialPatterns);
-      if (spans.length === 0) items.push({ item, text });
-      else {
+      if (spans.length === 0) {
+        items.push({ item, text });
+      } else {
         let out = "";
         let from = 0;
         for (const s of spans) {
-          if (s.start < from) continue;
+          if (s.start < from) {
+            continue;
+          }
           out +=
             text.slice(from, s.start) +
             placeholderText({ reason: "credential_pattern", pattern: s.pattern });
@@ -200,13 +214,13 @@ export async function prepareHistory(
         }
         placed = await place(item, out + text.slice(from), "credential_pattern");
       }
-    } else if (read.state === "erased" || read.state === "redacted" || read.state === "expired")
+    } else if (read.state === "erased" || read.state === "redacted" || read.state === "expired") {
       placed = await place(
         item,
         placeholderText({ reason: "content_state", state: read.state }),
         "content_state",
       );
-    else
+    } else {
       return err(
         refuse(
           READ_REFUSALS[read.state],
@@ -214,7 +228,10 @@ export async function prepareHistory(
           ["items", items.length],
         ),
       );
-    if (!placed.ok) return placed;
+    }
+    if (!placed.ok) {
+      return placed;
+    }
   }
   const drafts = editDrafts(view, edits);
   return drafts.ok ? ok({ items, edits: drafts.value }) : drafts;

@@ -50,7 +50,11 @@ export const isRefusal = (v: unknown): v is Refusal =>
 /** Zero-fills the released key bytes a result carries. */
 export const scrub = (result: unknown): void => {
   const r = result as { dek?: unknown; mac?: unknown } | null;
-  for (const b of [r?.dek, r?.mac]) if (b instanceof Uint8Array) zeroize(b);
+  for (const b of [r?.dek, r?.mac]) {
+    if (b instanceof Uint8Array) {
+      zeroize(b);
+    }
+  }
 };
 const refusalOf = (e: unknown): Refusal =>
   e instanceof RefusedError
@@ -75,16 +79,18 @@ export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): C
   let done!: () => void;
   const closed = new Promise<void>((resolve) => (done = resolve));
   const answer = (req: CustodyRequest): unknown => {
-    if (req.op !== "open")
+    if (req.op !== "open") {
       return custody
         ? custody.core.handle(req)
         : refusal("custody_unavailable", "custody is not open");
+    }
     try {
-      const config = admitConfig(req["config"] as KeystoreConfig);
-      if (custody)
+      const config = admitConfig(req.config as KeystoreConfig);
+      if (custody) {
         return sameRoots(custody.config, config)
           ? { kind: "opened" }
           : refusal("custody_config_conflict", "this custody module is open over other roots");
+      }
       custody = { config, core: openCustody(config, deps, "sidecar") };
       return { kind: "opened" };
     } catch (e) {
@@ -92,7 +98,9 @@ export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): C
     }
   };
   const onMessage = (m: unknown) => {
-    if (!isFrame(m) || m.request === undefined) return;
+    if (!isFrame(m) || m.request === undefined) {
+      return;
+    }
     const result = answer(m.request);
     try {
       channel.send({ channel: KEYSTORE_CHANNEL, id: m.id, result }, () => scrub(result));
@@ -146,22 +154,29 @@ export function channelTransport(
   let state: "idle" | "attached" | "gone" = "idle";
   let opened: Promise<unknown> | undefined;
   const onMessage = (m: unknown) => {
-    if (!isFrame(m) || !Object.hasOwn(m, "result")) return;
+    if (!isFrame(m) || !Object.hasOwn(m, "result")) {
+      return;
+    }
     const settle = pending.get(m.id);
-    if (settle) settle(m.result);
-    else if (abandoned.delete(m.id)) scrub(m.result);
+    if (settle) {
+      settle(m.result);
+    } else if (abandoned.delete(m.id)) {
+      scrub(m.result);
+    }
   };
   const gone = () => {
     state = "gone";
     channel.off("message", onMessage);
     channel.off("disconnect", gone);
-    for (const settle of [...pending.values()])
+    for (const settle of [...pending.values()]) {
       settle(refusal("custody_unavailable", "the custody child is gone"));
+    }
     onGone();
   };
   const send = (request: CustodyRequest): Promise<unknown> => {
-    if (state === "gone")
+    if (state === "gone") {
       return Promise.resolve(refusal("custody_unavailable", "the custody child is gone"));
+    }
     if (state === "idle") {
       channel.on("message", onMessage);
       channel.on("disconnect", gone);
@@ -189,14 +204,18 @@ export function channelTransport(
   return {
     async call(req) {
       opened ??= send({ op: "open", config }).then((r) => {
-        if (isRefusal(r)) opened = undefined;
+        if (isRefusal(r)) {
+          opened = undefined;
+        }
         return r;
       });
       const r = await opened;
       return isRefusal(r) ? r : send(req);
     },
     close() {
-      if (state !== "gone") gone();
+      if (state !== "gone") {
+        gone();
+      }
     },
   };
 }

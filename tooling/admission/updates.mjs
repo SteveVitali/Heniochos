@@ -54,15 +54,22 @@ export function checkRollback(
   { trustedPolicyDigest },
 ) {
   const out = [];
-  if (!retained.some((r) => r.id === target.id && r.integrity === target.integrity))
+  if (!retained.some((r) => r.id === target.id && r.integrity === target.integrity)) {
     out.push("rollback-not-retained");
-  if (revoked.includes(target.integrity)) out.push("rollback-revoked");
-  if (target.source !== current.source) out.push("rollback-source-changed");
-  if (admission?.policyDigest !== trustedPolicyDigest) out.push("rollback-policy-not-current");
-  else if (
+  }
+  if (revoked.includes(target.integrity)) {
+    out.push("rollback-revoked");
+  }
+  if (target.source !== current.source) {
+    out.push("rollback-source-changed");
+  }
+  if (admission?.policyDigest !== trustedPolicyDigest) {
+    out.push("rollback-policy-not-current");
+  } else if (
     admission.decision !== "admit" ||
     !admission.artifacts.some((r) => r.artifact === target.id && r.result === "pass")
-  )
+  ) {
     out.push("rollback-policy-fail");
+  }
   return out;
 }

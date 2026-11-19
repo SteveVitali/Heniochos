@@ -27,7 +27,9 @@ export async function waitAdoption(): Promise<boolean> {
   const r = rig();
   const w = await r.run(1);
   const d = suspendedDraft({ waits: [held("t")], counters: COUNTERS }, { clock: r.time.clock });
-  if (!d.ok) return false;
+  if (!d.ok) {
+    return false;
+  }
   await w.append([d.value]);
   await w.lease.release();
   const before = (await readWaits(r.process(2).reader, w.run, r.time.clock.now())).waits[0]?.state;
@@ -88,8 +90,9 @@ export const WAIT_CASES: readonly Scenario[] = [
       let request;
       for await (const e of r
         .process(1)
-        .reader.events(w.run, { kinds: ["authority.approval.requested"] }))
+        .reader.events(w.run, { kinds: ["authority.approval.requested"] })) {
         request = e;
+      }
       const a = request ? approvalWait(request, "w-a") : undefined;
       const d = a?.ok
         ? suspendedDraft({
@@ -105,7 +108,9 @@ export const WAIT_CASES: readonly Scenario[] = [
             counters: COUNTERS,
           })
         : undefined;
-      if (d?.ok) await w.append([d.value]);
+      if (d?.ok) {
+        await w.append([d.value]);
+      }
       const at = async (iso: string) =>
         (await readWaits(r.process(2).reader, w.run, Date.parse(iso))).waits
           .map((x) => x.state)

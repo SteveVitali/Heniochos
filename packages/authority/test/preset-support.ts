@@ -98,7 +98,9 @@ export async function admitPresets(o: PresetAdmission = {}) {
       ...(o.hitl ? { hitl: o.hitl } : {}),
     },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   const result = await a.value.admit({
     runId: "run-1",
     facts: { ...FACTS, ...o.facts },
@@ -112,7 +114,9 @@ export async function admitPresets(o: PresetAdmission = {}) {
 /** The admitted run, or a throw naming the refusal. */
 export async function ran(o: PresetAdmission = {}): Promise<RunAuthority> {
   const { result } = await admitPresets(o);
-  if (!result.ok) throw new Error(result.error.refusal.code);
+  if (!result.ok) {
+    throw new Error(result.error.refusal.code);
+  }
   return result.value;
 }
 /** Each compiled profile without its grant-set stamp, so two versions' sandbox boundaries compare as data. */

@@ -25,8 +25,9 @@ export function installSteps(manifest, files, hooks) {
   const steps = hooks
     .filter((h) => typeof manifest?.scripts?.[h] === "string")
     .map((hook) => ({ kind: "lifecycle-script", hook }));
-  if (manifest?.gypfile === true || files.includes("binding.gyp"))
+  if (manifest?.gypfile === true || files.includes("binding.gyp")) {
     steps.push({ kind: "native-build", hook: "binding.gyp" });
+  }
   return steps;
 }
 
@@ -48,8 +49,9 @@ export function checkInstaller(installer, rules) {
   if (
     rules.installers.conformant.includes(installer?.name) &&
     /^\d+\.\d+\.\d+$/.test(installer?.version ?? "")
-  )
+  ) {
     return null;
+  }
   return {
     ok: false,
     error: {
@@ -64,7 +66,9 @@ export function checkInstaller(installer, rules) {
 /** REQ-SEC-308 over an extension's closure (`packages`: { id, manifest, files }): any package needing a build or native step refuses the install. */
 export function admitExtensionInstall({ installer, packages }, rules) {
   const bad = checkInstaller(installer, rules);
-  if (bad) return bad;
+  if (bad) {
+    return bad;
+  }
   const refusals = packages.flatMap((p) =>
     installSteps(p.manifest, p.files, rules.installHooks).map(
       (s) => decideInstallStep({ ...s, package: p.id }).error,
@@ -85,7 +89,9 @@ export function admitExtensionInstall({ installer, packages }, rules) {
 /** The packages pnpm installed under `root`: each virtual-store entry's own directory (never a symlinked dependency), with its manifest and top-level files. */
 export function installedPackages(root) {
   const store = join(root, "node_modules", ".pnpm");
-  if (!existsSync(store)) return null;
+  if (!existsSync(store)) {
+    return null;
+  }
   const out = [];
   for (const entry of readdirSync(store).filter(
     (d) => d !== "node_modules" && lstatSync(join(store, d)).isDirectory(),
@@ -114,15 +120,15 @@ export function installedPackages(root) {
 const hookLine = (text, hook) => lineOf(text, `"${hook}":`);
 /** REQ-PLAT-213: no Heniochos package manifest (each workspace member and the root) and no packed artifact declares an install hook. */
 export function checkInstallHooks(root, artifacts, rules) {
-  const out = [],
-    own = [...rules.installHooks, ...rules.sourceInstallHooks];
+  const out = [];
+  const own = [...rules.installHooks, ...rules.sourceInstallHooks];
   for (const path of [
     join(root, "package.json"),
     ...listMembers(root).map((m) => join(m.dir, "package.json")),
   ]) {
-    const text = readFileSync(path, "utf8"),
-      dir = join(path, "..");
-    for (const s of installSteps(JSON.parse(text), readdirSync(dir), own))
+    const text = readFileSync(path, "utf8");
+    const dir = join(path, "..");
+    for (const s of installSteps(JSON.parse(text), readdirSync(dir), own)) {
       out.push(
         finding(
           "REQ-PLAT-213",
@@ -131,16 +137,19 @@ export function checkInstallHooks(root, artifacts, rules) {
           s.kind === "native-build" ? null : hookLine(text, s.hook),
         ),
       );
+    }
   }
-  for (const a of artifacts)
+  for (const a of artifacts) {
     if (
       installSteps(
         a.manifest,
         a.entries.map((e) => e.replace(/^package\//, "")),
         own,
       ).length
-    )
+    ) {
       out.push(finding("REQ-PLAT-213", "packed-install-hook", a.file));
+    }
+  }
   return out;
 }
 
@@ -148,49 +157,62 @@ export function checkInstallHooks(root, artifacts, rules) {
 export function checkPmIsolation(root, rules) {
   const iso = rules.isolation;
   const text = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
-  const wsText = text("pnpm-workspace.yaml"),
-    ws = parseYaml(wsText) ?? {},
-    rc = text(".npmrc");
-  const pkg = JSON.parse(text("package.json") || "{}"),
-    turbo = JSON.parse(text("turbo.json") || "{}");
+  const wsText = text("pnpm-workspace.yaml");
+  const ws = parseYaml(wsText) ?? {};
+  const rc = text(".npmrc");
+  const pkg = JSON.parse(text("package.json") || "{}");
+  const turbo = JSON.parse(text("turbo.json") || "{}");
   const F = (code, path = "pnpm-workspace.yaml", line = null) =>
     finding("REQ-PLAT-214", code, path, line);
   const out = [];
   const codes = { ignorePnpmfile: "pm-hooks-not-ignored", sideEffectsCache: "build-cache-enabled" };
-  for (const [k, v] of Object.entries(iso.workspaceSettings))
-    if (ws[k] !== v)
+  for (const [k, v] of Object.entries(iso.workspaceSettings)) {
+    if (ws[k] !== v) {
       out.push(
         F(codes[k] ?? "pm-setting-not-isolated", "pnpm-workspace.yaml", lineOf(wsText, `${k}:`)),
       );
-  if (ws.sideEffectsCacheReadonly === true)
+    }
+  }
+  if (ws.sideEffectsCacheReadonly === true) {
     out.push(
       F("build-cache-enabled", "pnpm-workspace.yaml", lineOf(wsText, "sideEffectsCacheReadonly:")),
     );
-  if (turbo.remoteCache?.enabled !== false)
+  }
+  if (turbo.remoteCache?.enabled !== false) {
     out.push(F("build-cache-enabled", "turbo.json", lineOf(text("turbo.json"), '"remoteCache"')));
+  }
   const reviewed = (path) =>
     iso.reviewedHooks.some((h) => h.path === path && h.sha256 === sha256(text(path)));
-  for (const f of iso.hookFiles)
-    if (existsSync(join(root, f)) && !reviewed(f)) out.push(F("pm-hook-unreviewed", f));
+  for (const f of iso.hookFiles) {
+    if (existsSync(join(root, f)) && !reviewed(f)) {
+      out.push(F("pm-hook-unreviewed", f));
+    }
+  }
   for (const s of iso.hookSettings) {
-    if (s in ws) out.push(F("pm-hook-unreviewed", "pnpm-workspace.yaml", lineOf(wsText, `${s}:`)));
+    if (s in ws) {
+      out.push(F("pm-hook-unreviewed", "pnpm-workspace.yaml", lineOf(wsText, `${s}:`)));
+    }
     const key = s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    if (new RegExp(`^\\s*${key}\\s*=`, "m").test(rc))
+    if (new RegExp(`^\\s*${key}\\s*=`, "m").test(rc)) {
       out.push(F("pm-hook-unreviewed", ".npmrc", lineOf(rc, key)));
-    if (s in (pkg.pnpm ?? {})) out.push(F("pm-hook-unreviewed", "package.json"));
+    }
+    if (s in (pkg.pnpm ?? {})) {
+      out.push(F("pm-hook-unreviewed", "package.json"));
+    }
   }
   for (const [name, pin] of Object.entries(ws.configDependencies ?? {})) {
-    const i = String(pin).indexOf("+"),
-      version = String(pin).slice(0, i < 0 ? undefined : i),
-      integrity = i < 0 ? null : hexIntegrity(String(pin).slice(i + 1));
+    const i = String(pin).indexOf("+");
+    const version = String(pin).slice(0, i < 0 ? undefined : i);
+    const integrity = i < 0 ? null : hexIntegrity(String(pin).slice(i + 1));
     if (
       !iso.reviewedConfigDependencies.some(
         (r) => r.name === name && r.version === version && r.integrity === integrity,
       )
-    )
+    ) {
       out.push(
         F("config-dependency-unreviewed", "pnpm-workspace.yaml", lineOf(wsText, `${name}:`)),
       );
+    }
   }
   return out;
 }

@@ -90,8 +90,9 @@ describe("content and erasure (AC6; REQ-ARCH-210)", () => {
       residual: [],
     };
     expect(valid(ErasureStatusSchema, status)).toBe(true);
-    for (const phase of ["active", "unfrozen", "thawed"])
+    for (const phase of ["active", "unfrozen", "thawed"]) {
       expect(valid(ErasureStatusSchema, { ...status, phase }), phase).toBe(false);
+    }
   });
 
   it("the proof shape requires every holder's stop and key release, every key path's destruction and the observed root exclusion", () => {
@@ -279,10 +280,15 @@ describe("the cross-custody copy candidates (AC7; REQ-ARCH-211, C0 slice)", () =
   it("no authority, approval or custody record has a member that rewrites or replaces a hash chain", () => {
     const keys = new Set<string>();
     const walk = (node: unknown): void => {
-      if (Array.isArray(node)) node.forEach(walk);
-      else if (node !== null && typeof node === "object") {
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+      } else if (node !== null && typeof node === "object") {
         const properties = (node as { properties?: Record<string, unknown> }).properties;
-        if (properties) for (const k of Object.keys(properties)) keys.add(k);
+        if (properties) {
+          for (const k of Object.keys(properties)) {
+            keys.add(k);
+          }
+        }
         Object.values(node).forEach(walk);
       }
     };

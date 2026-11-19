@@ -179,7 +179,9 @@ const canon = (v: unknown): string | undefined => {
 };
 const sure = (v: unknown): Digest => {
   const d = digest(v);
-  if (!d.ok) throw new Error(d.error.reason);
+  if (!d.ok) {
+    throw new Error(d.error.reason);
+  }
   return d.value;
 };
 const refOf = (e: EventEnvelope): RecordRef =>
@@ -190,24 +192,25 @@ const KEYED = /^hmac-sha256:[0-9a-f]{64}$/u;
 function wellFormed(s: unknown): s is AuthenticatedSubmission {
   if (
     !isObject(s) ||
-    !isObject(s["approval"]) ||
-    !isObject(s["request"]) ||
-    !isObject(s["choice"]) ||
-    typeof s["binding"] !== "string" ||
-    !DIGEST.test(s["binding"])
-  )
+    !isObject(s.approval) ||
+    !isObject(s.request) ||
+    !isObject(s.choice) ||
+    typeof s.binding !== "string" ||
+    !DIGEST.test(s.binding)
+  ) {
     return false;
-  const r = s["request"];
-  const c = s["choice"];
+  }
+  const r = s.request;
+  const c = s.choice;
   return (
-    r["domain"] === "scoped-request@1" &&
-    isObject(r["scope"]) &&
-    Number.isSafeInteger(r["epoch"]) &&
-    typeof r["digest"] === "string" &&
-    KEYED.test(r["digest"]) &&
-    typeof s["approval"]["id"] === "string" &&
-    typeof c["approve"] === "boolean" &&
-    (APPROVAL_SCOPES as readonly unknown[]).includes(c["scope"])
+    r.domain === "scoped-request@1" &&
+    isObject(r.scope) &&
+    Number.isSafeInteger(r.epoch) &&
+    typeof r.digest === "string" &&
+    KEYED.test(r.digest) &&
+    typeof s.approval.id === "string" &&
+    typeof c.approve === "boolean" &&
+    (APPROVAL_SCOPES as readonly unknown[]).includes(c.scope)
   );
 }
 
@@ -223,7 +226,9 @@ export function answerReceiptFrom(
   intent: EventEnvelope | undefined,
 ): AnswerReceipt | undefined {
   const b = a.resolved?.body as Answered | undefined;
-  if (!b || !d || !intent || !a.resolved) return undefined;
+  if (!b || !d || !intent || !a.resolved) {
+    return undefined;
+  }
   const r = a.request;
   const q = (id: string) => ({ scope: run.scope, id });
   const target = {
@@ -245,9 +250,11 @@ export function answerReceiptFrom(
     b.resolution === "denied"
       ? ok({ kind: "not-required", eligibility })
       : resolvePresence({ approvalClass: b.class, eligibility });
-  if (!presence.ok) return undefined;
+  if (!presence.ok) {
+    return undefined;
+  }
   const committed = { kind: RESOLVED, record: a.resolved.record };
-  if (b.resolution === "denied")
+  if (b.resolution === "denied") {
     return {
       schema: APPROVAL_REVISION,
       result: "denied",
@@ -262,6 +269,7 @@ export function answerReceiptFrom(
       denial: why(b.code),
       committed,
     } as unknown as AnswerReceipt;
+  }
   const reqs = r.requirements;
   const tool = {
     schema: intent.schema,
@@ -319,7 +327,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     typeof deps.current !== "function" ||
     typeof deps.wait !== "function" ||
     need.some((k) => !isObject(deps[k]))
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -327,6 +335,7 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         ["deps"],
       ),
     );
+  }
   const { clock } = ambient(deps);
   const run = deps.run;
   const store = canon(run.scope);
@@ -370,37 +379,44 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
   function fold(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
     if (!currentRevision(e)) {
-      const id = isObject(p?.["approval"]) ? p["approval"]["id"] : p?.["approval"];
-      if (typeof id === "string") priorRevision.add(id);
-      if (isObject(p?.["operation"]))
-        priorOps.add(opKey(p["operation"] as unknown as OperationRef));
+      const id = isObject(p?.approval) ? p.approval.id : p?.approval;
+      if (typeof id === "string") {
+        priorRevision.add(id);
+      }
+      if (isObject(p?.operation)) {
+        priorOps.add(opKey(p.operation as unknown as OperationRef));
+      }
       return;
     }
-    if (e.kind === INTENDED && e.scope.effect !== undefined) intents.set(e.scope.effect, e);
-    else if (e.kind === DECIDED && p?.["subject"] === "effect" && isObject(p["approval"]))
-      decided.set(p["approval"]["id"] as string, {
-        binding: p["approval"]["binding"] as Digest,
-        effectClass: p["effectClass"] as EffectBinding["effectClass"],
-        weaken: Array.isArray(p["kinds"]) && p["kinds"].includes("sandbox.weaken"),
+    if (e.kind === INTENDED && e.scope.effect !== undefined) {
+      intents.set(e.scope.effect, e);
+    } else if (e.kind === DECIDED && p?.subject === "effect" && isObject(p.approval)) {
+      decided.set(p.approval.id as string, {
+        binding: p.approval.binding as Digest,
+        effectClass: p.effectClass as EffectBinding["effectClass"],
+        weaken: Array.isArray(p.kinds) && p.kinds.includes("sandbox.weaken"),
       });
-    else if (
+    } else if (
       e.kind === REQUESTED &&
-      typeof p?.["approval"] === "string" &&
-      !approvals.has(p["approval"])
-    )
-      approvals.set(p["approval"], {
-        approval: p["approval"],
+      typeof p?.approval === "string" &&
+      !approvals.has(p.approval)
+    ) {
+      approvals.set(p.approval, {
+        approval: p.approval,
         envelope: e,
         request: p as unknown as ApprovalRequested,
         requested: refOf(e),
       });
-    else if (e.kind === RESOLVED && typeof p?.["approval"] === "string") {
-      const a = approvals.get(p["approval"]);
+    } else if (e.kind === RESOLVED && typeof p?.approval === "string") {
+      const a = approvals.get(p.approval);
       // The first committed resolution is the approval's one resolution; a re-read of one already applied is the same record.
-      if (!a || a.resolved) return;
+      if (!a || a.resolved) {
+        return;
+      }
       a.resolved = { body: p as unknown as ApprovalResolved, record: refOf(e) };
-      if (isObject(p["operation"]))
-        operations.set(opKey(p["operation"] as unknown as OperationRef), a);
+      if (isObject(p.operation)) {
+        operations.set(opKey(p.operation as unknown as OperationRef), a);
+      }
     }
   }
   async function refresh(options?: CallOptions): Promise<void> {
@@ -457,7 +473,9 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         hash: r.head.hash,
       } as unknown as RecordRef;
       a.resolved = { body, record };
-      if ("operation" in body) operations.set(opKey(body.operation), a);
+      if ("operation" in body) {
+        operations.set(opKey(body.operation), a);
+      }
       return ok(record);
     } catch (e) {
       // The store's own refusal code when it gave one (a closed run, a superseded writer, a refused draft).
@@ -471,15 +489,18 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     decider: SystemDecider,
     options?: CallOptions,
   ): Promise<Result<SystemResolution, Refusal>> {
-    if (a.resolved) return ok({ kind: "already-resolved", resolution: resolutionOf(a) });
+    if (a.resolved) {
+      return ok({ kind: "already-resolved", resolution: resolutionOf(a) });
+    }
     const r = a.request;
     const digestOf = decided.get(a.approval)?.binding ?? recompute(a);
-    if (!digestOf)
+    if (!digestOf) {
       return err(
         refusal("approval_unbound", "the approval's binding cannot be derived from its request", [
           "approval",
         ]),
       );
+    }
     const body = {
       resolution: "system-denied",
       approval: a.approval,
@@ -520,21 +541,26 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     options?: CallOptions,
   ): Promise<AnswerCallResult> {
     options?.signal?.throwIfAborted();
-    if (!(await load(options)).ok)
+    if (!(await load(options)).ok) {
       return {
         kind: "unavailable",
         operation,
         reason: why("ledger_unavailable"),
       } as AnswerCallResult;
+    }
     const who = authenticate(operation);
-    if (!who) return refused(operation, "ineligible-answerer");
-    if (priorRevision.has(submission?.approval?.id) || priorOps.has(opKey(operation)))
+    if (!who) {
+      return refused(operation, "ineligible-answerer");
+    }
+    if (priorRevision.has(submission?.approval?.id) || priorOps.has(opKey(operation))) {
       return { kind: "submission-refused", operation, reason: "unsupported-revision" };
+    }
     // REQ-SEC-612: a retry is answered from its committed receipt before any current mutable check.
     const prior = operations.get(opKey(operation));
     if (prior) {
-      if (canon((prior.resolved?.body as Answered).request) !== canon(submission?.request))
+      if (canon((prior.resolved?.body as Answered).request) !== canon(submission?.request)) {
         return refused(operation, "operation-conflict");
+      }
       const receipt = receiptOf(prior);
       return receipt
         ? ({ kind: "committed", receipt } as AnswerCallResult)
@@ -548,10 +574,11 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
       !wellFormed(submission) ||
       canon(operation.scope) !== store ||
       canon(submission.approval.scope) !== store
-    )
+    ) {
       return refused(operation, "malformed-submission");
+    }
     const at = submission.request.scope as RunRef["scope"];
-    if (canon(at) !== store)
+    if (canon(at) !== store) {
       return refused(
         operation,
         canon({ ...at, storeEpoch: run.scope.storeEpoch }) === store &&
@@ -559,13 +586,18 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
           ? "stale-submission"
           : "malformed-submission",
       );
+    }
     const a = approvals.get(submission.approval.id);
-    if (!a) return refused(operation, "malformed-submission");
-    if (a.resolved)
+    if (!a) {
+      return refused(operation, "malformed-submission");
+    }
+    if (a.resolved) {
       return { kind: "already-resolved", resolution: resolutionOf(a) } as AnswerCallResult;
+    }
     const binding = bindingOf(a);
-    if (!binding || !intents.has(a.request.effect.ordinal))
+    if (!binding || !intents.has(a.request.effect.ordinal)) {
       return refused(operation, "stale-submission");
+    }
     const r = a.request;
     const choice = submission.choice;
     if (
@@ -576,12 +608,19 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         deps.route,
         decided.get(a.approval)?.weaken ?? false,
       ).ok
-    )
+    ) {
       return refused(operation, "ineligible-answerer");
-    if (submission.binding !== binding) return refused(operation, "answer-binding-mismatch");
+    }
+    if (submission.binding !== binding) {
+      return refused(operation, "answer-binding-mismatch");
+    }
     // C0 offers no argument pattern, and an approval selects one of the scopes it offered.
-    if (choice.pattern !== undefined || (choice.approve && !r.offeredScopes.includes(choice.scope)))
+    if (
+      choice.pattern !== undefined ||
+      (choice.approve && !r.offeredScopes.includes(choice.scope))
+    ) {
       return refused(operation, "malformed-submission");
+    }
     const now = clock.now();
     // The original deadline, at the authoritative clock: at or after it no answer wins, and the expiry is the resolution.
     if (now >= Date.parse(r.deadline)) {
@@ -625,7 +664,9 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
           code: "approval_denied",
         }) as unknown as ApprovalResolved;
     const c = await commit(a, body, options);
-    if (!c.ok) return { kind: "unavailable", operation, reason: why(c.error) } as AnswerCallResult;
+    if (!c.ok) {
+      return { kind: "unavailable", operation, reason: why(c.error) } as AnswerCallResult;
+    }
     const receipt = receiptOf(a);
     return receipt
       ? ({ kind: "committed", receipt } as AnswerCallResult)
@@ -641,15 +682,19 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     request: AuthenticatedSubmission["request"],
     options?: CallOptions,
   ): Promise<ScopedLookup<AnswerReceipt>> {
-    if (!(await load(options)).ok)
+    if (!(await load(options)).ok) {
       return {
         kind: "unavailable",
         reason: why("ledger_unavailable"),
       } as ScopedLookup<AnswerReceipt>;
+    }
     // Current rights first: a receipt is never disclosed to a principal who no longer holds them.
-    if (!authenticate(operation)) return { kind: "not-visible" };
-    if (priorOps.has(opKey(operation)))
+    if (!authenticate(operation)) {
+      return { kind: "not-visible" };
+    }
+    if (priorOps.has(opKey(operation))) {
       return { kind: "unsupported-revision", required: APPROVAL_REVISION };
+    }
     const prior = operations.get(opKey(operation));
     if (!prior) {
       const head = await deps.reader.head(run, options);
@@ -658,8 +703,9 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
         proof: { schema: { ...AUTHORITY_EVENT_SCHEMAS[RESOLVED] }, digest: sure({ run, head }) },
       } as ScopedLookup<AnswerReceipt>;
     }
-    if (canon((prior.resolved?.body as Answered).request) !== canon(request))
+    if (canon((prior.resolved?.body as Answered).request) !== canon(request)) {
       return { kind: "binding-conflict" };
+    }
     const receipt = receiptOf(prior);
     return receipt
       ? { kind: "visible", value: receipt }
@@ -677,13 +723,19 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     pending: (options) =>
       serial(async () => {
         const loaded = await load(options);
-        if (!loaded.ok) return loaded;
+        if (!loaded.ok) {
+          return loaded;
+        }
         const out: PendingApproval[] = [];
         for (const a of approvals.values()) {
           const binding = bindingOf(a);
-          if (a.resolved || !binding) continue;
+          if (a.resolved || !binding) {
+            continue;
+          }
           const w = deps.wait(a.envelope, `wait-${a.approval}`);
-          if (!w.ok) return w;
+          if (!w.ok) {
+            return w;
+          }
           out.push({ approval: a.approval, request: a.request, binding, wait: w.value });
         }
         return ok(out);
@@ -695,9 +747,11 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
     expire: (approval, options) =>
       serial(async () => {
         const loaded = await load(options);
-        if (!loaded.ok) return loaded;
+        if (!loaded.ok) {
+          return loaded;
+        }
         const a = approvals.get(approval);
-        if (!a)
+        if (!a) {
           return err(
             refusal(
               priorRevision.has(approval) ? "unsupported_revision" : "approval_unknown",
@@ -705,18 +759,22 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
               ["approval"],
             ),
           );
-        if (!a.resolved && clock.now() < Date.parse(a.request.deadline))
+        }
+        if (!a.resolved && clock.now() < Date.parse(a.request.deadline)) {
           return err(
             refusal("not_due", "the approval's original deadline has not passed", ["approval"]),
           );
+        }
         return system(a, "deadline", options);
       }),
     cancel: (approval, decider, options) =>
       serial(async () => {
         const loaded = await load(options);
-        if (!loaded.ok) return loaded;
+        if (!loaded.ok) {
+          return loaded;
+        }
         const a = approvals.get(approval);
-        if (!a || !(decider in SYSTEM_CODES) || decider === ("deadline" as SystemDecider))
+        if (!a || !(decider in SYSTEM_CODES) || decider === ("deadline" as SystemDecider)) {
           return err(
             refusal(
               a ? "invalid_params" : "approval_unknown",
@@ -724,32 +782,40 @@ export function createApprovalStage(deps: ApprovalStageDeps): Result<ApprovalSta
               ["approval"],
             ),
           );
+        }
         return system(a, decider, options);
       }),
     revalidate: (approval, effect, context, options) =>
       serial(async (): Promise<Revalidation> => {
-        if (!(await load(options)).ok) return { kind: "refused", code: "ledger_unavailable" };
+        if (!(await load(options)).ok) {
+          return { kind: "refused", code: "ledger_unavailable" };
+        }
         const a = approvals.get(approval);
         const r = a?.request;
-        if (!a || !r || a.resolved?.body.resolution !== "approved")
+        if (!a || !r || a.resolved?.body.resolution !== "approved") {
           return {
             kind: "refused",
             code: priorRevision.has(approval) ? "unsupported_revision" : "not_approved",
           };
-        if (Date.parse(context.evaluatedAt) >= Date.parse(r.deadline))
+        }
+        if (Date.parse(context.evaluatedAt) >= Date.parse(r.deadline)) {
           return { kind: "refused", code: "approval_expired" };
-        if (canon(effect.effect) !== canon(r.effect) || effect.argsDigest !== r.argsDigest)
+        }
+        if (canon(effect.effect) !== canon(r.effect) || effect.argsDigest !== r.argsDigest) {
           return { kind: "refused", code: "binding_changed" };
+        }
         const decision = await deps.point.decide(effect, context, options);
-        if (decision.verdict === "deny")
+        if (decision.verdict === "deny") {
           return { kind: "refused", code: decision.reason.code, decision };
+        }
         // The approval covers the same ask (its id digests the run, effect, arguments and requirements) at no higher class.
         if (
           decision.verdict === "ask" &&
           (decision.approval !== approval ||
             CLASS_RANK[decision.class] > CLASS_RANK[r.approvalClass])
-        )
+        ) {
           return { kind: "refused", code: "binding_changed", decision };
+        }
         return { kind: "revalidated", decision };
       }),
   };

@@ -19,8 +19,12 @@ import { type Result, err, ok } from "./result.js";
 export const MIN_KEY_BYTES = 32;
 
 function serialize(v: unknown): string {
-  if (v === null || typeof v !== "object") return JSON.stringify(v); // string, finite number, boolean or null (checked)
-  if (Array.isArray(v)) return `[${v.map(serialize).join(",")}]`;
+  if (v === null || typeof v !== "object") {
+    return JSON.stringify(v);
+  } // string, finite number, boolean or null (checked)
+  if (Array.isArray(v)) {
+    return `[${v.map(serialize).join(",")}]`;
+  }
   const o = v as Record<string, unknown>;
   // The default sort compares UTF-16 code units, as RFC 8785 §3.2.3 requires.
   return `{${Object.keys(o)
@@ -39,8 +43,9 @@ export function canonicalize(value: unknown): Result<string, Refusal> {
     }
     return ok(serialize(value));
   } catch (e) {
-    if (e instanceof RangeError)
+    if (e instanceof RangeError) {
       return err(refusal("too_deep", "the value nests too deeply to canonicalise"));
+    }
     throw e;
   }
 }
@@ -55,10 +60,11 @@ export function digest(value: unknown): Result<Digest, Refusal> {
 
 /** `hmac-sha256:<hex>` of the canonical form of `value` under `key`, at least `MIN_KEY_BYTES` long. */
 export function keyedDigest(key: Uint8Array, value: unknown): Result<ContentDigest, Refusal> {
-  if (!(key instanceof Uint8Array) || key.byteLength < MIN_KEY_BYTES)
+  if (!(key instanceof Uint8Array) || key.byteLength < MIN_KEY_BYTES) {
     return err(
       refusal("key_too_short", `a digest key is a Uint8Array of at least ${MIN_KEY_BYTES} bytes`),
     );
+  }
   const c = canonicalize(value);
   return c.ok
     ? ok(`hmac-sha256:${createHmac("sha256", key).update(c.value, "utf8").digest("hex")}` as const)

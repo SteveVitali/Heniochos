@@ -43,7 +43,9 @@ const doc = (over: Record<string, unknown> = {}) => ({
 });
 const loaded = (d: unknown): LoadedWorkspace => {
   const r = loadWorkspaceManifest(d);
-  if (!r.ok) throw new Error(`refused: ${r.error.code}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error.code}`);
+  }
   return r.value;
 };
 const drops: (() => void)[] = [];
@@ -171,9 +173,7 @@ describe("heniochos/workspace-manifest@1, the C0 slice (AC1)", () => {
     expect(new Set(digests).size).toBe(digests.length);
     expect(loaded(JSON.parse(JSON.stringify(base))).digest).toBe(digests[0]);
 
-    const slot = committed("plan.1.json").properties["bindings"]?.properties[
-      "sandbox"
-    ] as JsonSchema;
+    const slot = committed("plan.1.json").properties.bindings?.properties.sandbox as JsonSchema;
     const sandbox = (w: LoadedWorkspace) => ({
       backend: "local",
       configDigest: `sha256:${"5".repeat(64)}`,
@@ -240,7 +240,9 @@ describe("definition and repository layers only narrow and exclude (AC2)", () =>
         },
       }),
     ]);
-    if (!ro.ok) throw new Error(ro.error.code);
+    if (!ro.ok) {
+      throw new Error(ro.error.code);
+    }
     const widening = [
       [
         base,
@@ -265,11 +267,12 @@ describe("definition and repository layers only narrow and exclude (AC2)", () =>
       ],
       [base, { root: "/fixture/elsewhere" }, ["root"]],
     ] as const;
-    for (const [from, over, path] of widening)
+    for (const [from, over, path] of widening) {
       expect(narrowWorkspace(from, [layer("repository", over)])).toMatchObject({
         ok: false,
         error: { code: "widening_layer", path: ["layers", 0, "workspace", ...path] },
       });
+    }
     expect(
       narrowWorkspace(base, [{ scope: "user", workspace: doc() } as unknown as WorkspaceLayer]),
     ).toMatchObject({ ok: false, error: { code: "layer_unknown" } });

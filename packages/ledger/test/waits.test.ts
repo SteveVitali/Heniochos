@@ -49,7 +49,11 @@ const lastOf = async (
   kind: string,
 ) => {
   let e: EventEnvelope | undefined;
-  for await (const x of l.reader.events(run)) if (x.kind === kind) e = x;
+  for await (const x of l.reader.events(run)) {
+    if (x.kind === kind) {
+      e = x;
+    }
+  }
   return e as EventEnvelope;
 };
 const dirs: string[] = [];
@@ -67,23 +71,27 @@ describe("C0 trigger admission (REQ-RUN-603, REQ-ARCH-220)", () => {
       },
       { kind: "input", operation: "op-1" },
     ];
-    for (const s of c0)
-      for (const tier of ["wait", "manual"])
+    for (const s of c0) {
+      for (const tier of ["wait", "manual"]) {
         expect(admitTrigger(trigger(s, tier), RUN).ok).toBe(true);
+      }
+    }
     for (const s of [
       { kind: "cron", expression: "*/5 * * * *" },
       { kind: "interval", everyMs: 60_000 },
       { kind: "source", source: "webhook-1" },
-    ])
+    ]) {
       expect(admitTrigger(trigger(s), RUN)).toMatchObject({
         ok: false,
         error: { code: "unsupported_source" },
       });
-    for (const tier of ["deadline", "scheduler"])
+    }
+    for (const tier of ["deadline", "scheduler"]) {
       expect(admitTrigger(trigger(c0[0], tier), RUN)).toMatchObject({
         ok: false,
         error: { code: "tier_unsupported" },
       });
+    }
     expect(
       admitTrigger(
         trigger(c0[0], "wait", { ...RUN, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5d" } as RunRef),
@@ -143,7 +151,9 @@ describe("the wait record and its TTL (REQ-RUN-601, REQ-ARCH-220; Amendment 1, A
         },
       },
     });
-    if (!approval.ok) return;
+    if (!approval.ok) {
+      return;
+    }
     // A wait record cannot move its approval's deadline: a later TTL in the record is read as the request's.
     const forged = {
       ...approval.value,
@@ -157,7 +167,9 @@ describe("the wait record and its TTL (REQ-RUN-601, REQ-ARCH-220; Amendment 1, A
       { clock: r.time.clock },
     );
     expect(draft.ok).toBe(true);
-    if (draft.ok) await w.append([draft.value]);
+    if (draft.ok) {
+      await w.append([draft.value]);
+    }
     const at = (ms: number) =>
       readWaits(r.process(2).reader, w.run, Date.parse("2026-11-01T00:00:00.000Z") + ms);
     expect((await at(0)).waits.map((x) => x.state)).toEqual(["pending", "pending", "pending"]);
@@ -251,7 +263,9 @@ describe("captured content in waits (REQ-RUN-615)", () => {
     const PREVIEW = "PREVIEW-T42-plaintext-approve-transfer-to-acct-0042";
     const TRIGGER = "TRIGGER-T42-plaintext-resume-when-the-report-lands";
     const created = await ledger.createRun(HEADER, PRODUCERS);
-    if (!created.ok) throw new Error(created.error.code);
+    if (!created.ok) {
+      throw new Error(created.error.code);
+    }
     const w = created.value;
     const preview = await w.content.capture({
       bytes: new TextEncoder().encode(PREVIEW),
@@ -261,7 +275,9 @@ describe("captured content in waits (REQ-RUN-615)", () => {
       bytes: new TextEncoder().encode(TRIGGER),
       mediaType: "text/plain",
     });
-    if (!preview.ok || !content.ok) throw new Error("capture refused");
+    if (!preview.ok || !content.ok) {
+      throw new Error("capture refused");
+    }
     await w.append([
       approvalDraft(w.run, 1, "2026-11-20T00:00:00.000Z", preview.value.ref as never),
     ]);
@@ -269,7 +285,9 @@ describe("captured content in waits (REQ-RUN-615)", () => {
       waits: [{ ...input("w-1"), content: content.value.ref } as unknown as WaitRecord],
       counters: COUNTERS,
     });
-    if (!draft.ok) throw new Error(draft.error.code);
+    if (!draft.ok) {
+      throw new Error(draft.error.code);
+    }
     await w.append([draft.value]);
     const waits = await readWaits(ledger.reader, w.run, Date.now());
     expect(waits.waits[0]?.record.content).toEqual(content.value.ref);
@@ -279,11 +297,14 @@ describe("captured content in waits (REQ-RUN-615)", () => {
     store.close();
     for (const f of readdirSync(dir)) {
       const bytes = readFileSync(join(dir, f)).toString("latin1");
-      for (const p of [PREVIEW, TRIGGER, "PREVIEW-T42", "TRIGGER-T42"])
+      for (const p of [PREVIEW, TRIGGER, "PREVIEW-T42", "TRIGGER-T42"]) {
         expect(bytes.includes(p), `${f} ${p}`).toBe(false);
+      }
     }
     expect(wakes.length).toBeGreaterThan(0);
-    for (const k of wakes) expect(Object.keys(k as object).sort()).toEqual(["head", "stream"]);
+    for (const k of wakes) {
+      expect(Object.keys(k as object).sort()).toEqual(["head", "stream"]);
+    }
     expect(JSON.stringify(wakes)).not.toMatch(/PREVIEW-T42|TRIGGER-T42/);
   }, 20_000);
 });
@@ -340,7 +361,9 @@ describe("the long-HITL C0 slice (REQ-RUN-624; SD-199, OQ-12 A)", () => {
       { waits: [input("w-1")], counters: COUNTERS },
       { clock: r.time.clock },
     );
-    if (!draft.ok) throw new Error(draft.error.code);
+    if (!draft.ok) {
+      throw new Error(draft.error.code);
+    }
     await w.append([draft.value]);
     r.time.advance(1_000);
     await w.append([approvalDraft(w.run, 1, "2026-11-02T00:00:00.000Z")]);
@@ -348,7 +371,9 @@ describe("the long-HITL C0 slice (REQ-RUN-624; SD-199, OQ-12 A)", () => {
     r.dead.add(1);
     r.time.advance(45_000);
     const taken = await r.process(2).acquire(w.run, PRODUCERS);
-    if (!taken.ok) throw new Error(taken.error.code);
+    if (!taken.ok) {
+      throw new Error(taken.error.code);
+    }
     const stop = await recordStop(taken.value.writer, r.process(2).reader);
     expect(stop.ok && stop.value?.seq).toBe(await r.head(w.run));
     const body = (await lastOf(r.process(2), w.run, "ledger.run.suspended")).payload;
@@ -363,7 +388,9 @@ describe("the long-HITL C0 slice (REQ-RUN-624; SD-199, OQ-12 A)", () => {
     // A second takeover right after a recorded stop, and a clean release, reconstruct nothing.
     await taken.value.lease.release();
     const again = await r.process(3).acquire(w.run, PRODUCERS);
-    if (!again.ok) throw new Error(again.error.code);
+    if (!again.ok) {
+      throw new Error(again.error.code);
+    }
     const head = await r.head(w.run);
     expect(await recordStop(again.value.writer, r.process(3).reader)).toEqual({
       ok: true,

@@ -62,11 +62,14 @@ export function createStepGuard(config: StepGuardConfig, deps: StepGuardDeps): K
     attach: {
       async beforeModel(request) {
         seen += 1;
-        if (seen > c.limit) return refusal("step_limit", "the step limit is reached");
-        if (c.record)
+        if (seen > c.limit) {
+          return refusal("step_limit", "the step limit is reached");
+        }
+        if (c.record) {
           await deps.sink.append([
             { kind: "_stepguard.request.passed", schema: EVENT, payload: { label: c.label, seen } },
           ]);
+        }
         return request;
       },
     },
@@ -85,8 +88,11 @@ export async function guarded(
     ...createStepGuard(config, { sink }),
   }).run(f.task, { maxSteps: 4 });
   const events: JsonObject[] = [];
-  for await (const e of f.ledger.events(f.config.run))
-    if (e.kind.startsWith("_stepguard.")) events.push(e.payload as JsonObject);
+  for await (const e of f.ledger.events(f.config.run)) {
+    if (e.kind.startsWith("_stepguard.")) {
+      events.push(e.payload as JsonObject);
+    }
+  }
   return { outcome: result.outcome, events };
 }
 
@@ -165,7 +171,7 @@ export function boundedPartKit(
         name: "label",
         values: ["kit", "other"],
         observe: async (f, v) =>
-          (await guarded(f, { ...GUARD, label: String(v) })).events.map((p) => p["label"] ?? null),
+          (await guarded(f, { ...GUARD, label: String(v) })).events.map((p) => p.label ?? null),
       },
       {
         name: "record",
@@ -203,7 +209,9 @@ export async function transcript(f: LoopFixture = createLoopFixture()): Promise<
     maxSteps: 4,
   });
   const events = [];
-  for await (const e of f.ledger.events(f.config.run)) events.push(e);
+  for await (const e of f.ledger.events(f.config.run)) {
+    events.push(e);
+  }
   const record = {
     result,
     events,

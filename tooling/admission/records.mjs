@@ -31,7 +31,9 @@ export const FLOOR_REVIEW_BINDINGS = {
 
 /** The bindings a floor exception lacks (empty when complete); a record of another type lacks its type. */
 export function checkFloorReview(r) {
-  if (r?.schema !== IDS.floorReview) return ["record-type"];
+  if (r?.schema !== IDS.floorReview) {
+    return ["record-type"];
+  }
   return Object.entries(FLOOR_REVIEW_BINDINGS)
     .filter(([, ok]) => !ok(r))
     .map(([b]) => b);
@@ -39,7 +41,9 @@ export function checkFloorReview(r) {
 
 /** The fields a provenance-absence decision lacks: the exact artifact, a human review, the explanation and the replacement plan. */
 export function checkProvenanceAbsence(r) {
-  if (r?.schema !== IDS.provenanceAbsence) return ["record-type"];
+  if (r?.schema !== IDS.provenanceAbsence) {
+    return ["record-type"];
+  }
   const checks = {
     "exact-artifact": exactSubject(r.subject),
     "human-review": humanReview(r.review),
@@ -59,7 +63,9 @@ const missing = (checks) =>
 
 /** The fields a provenance re-consent lacks: the exact artifact, the expectations it departs from, the changes it names, a human review. */
 export function checkReconsent(r) {
-  if (r?.schema !== IDS.reconsent) return ["record-type"];
+  if (r?.schema !== IDS.reconsent) {
+    return ["record-type"];
+  }
   const changes =
     Array.isArray(r.changes) && r.changes.length > 0 && r.changes.every((c) => text(c?.field));
   return missing({
@@ -72,7 +78,9 @@ export function checkReconsent(r) {
 
 /** The fields a vulnerability review lacks: one closure, artifact and advisory, a reachability or mitigation decision with its rationale, a human review, an expiry. */
 export function checkVulnerabilityReview(r) {
-  if (r?.schema !== IDS.vulnerabilityReview) return ["record-type"];
+  if (r?.schema !== IDS.vulnerabilityReview) {
+    return ["record-type"];
+  }
   return missing({
     closure: DIGEST.test(r.closureDigest ?? ""),
     artifact: text(r.artifact),

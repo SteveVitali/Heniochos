@@ -78,7 +78,9 @@ export const opaqueHost: LeaseHost = {
 
 /** Whether `holder` is a dead process on this host (R3 §5.3): its pid is gone, or belongs now to a process with another start time. */
 export function holderDead(host: LeaseHost, holder: LeaseHolder): boolean {
-  if (host.process.host === "unknown" || holder.host !== host.process.host) return false;
+  if (host.process.host === "unknown" || holder.host !== host.process.host) {
+    return false;
+  }
   const seen = host.probe(holder);
   return (
     seen.kind === "gone" ||
@@ -120,7 +122,9 @@ export function holdLease(o: {
     why: lost === "unavailable" ? "unavailable" : "superseded",
   });
   const lose = (why: "superseded" | "unavailable") => {
-    if (lost) return;
+    if (lost) {
+      return;
+    }
     lost = why;
     cancel();
     for (const f of observers) {
@@ -135,12 +139,19 @@ export function holdLease(o: {
     const r = await o.store
       .keep(o.stream, { fence: o.fence.fence, instance: o.holder.instance, leaseMs: o.leaseMs })
       .catch(() => ({ kind: "refused" as const, code: "store_error" }));
-    if (lost) return gone();
-    if (r.kind === "kept")
+    if (lost) {
+      return gone();
+    }
+    if (r.kind === "kept") {
       return ((expiresAt = r.lease.expiresAt), { kind: "held", expiresAt: iso(expiresAt) });
-    if (r.kind === "superseded") return (lose("superseded"), gone());
+    }
+    if (r.kind === "superseded") {
+      return (lose("superseded"), gone());
+    }
     // A failed renewal keeps the lease until it expires on the store's clock; after that the holder stops.
-    if (o.store.now() >= expiresAt) return (lose("unavailable"), gone());
+    if (o.store.now() >= expiresAt) {
+      return (lose("unavailable"), gone());
+    }
     return { kind: "expiring", expiresAt: iso(expiresAt) };
   }
   const lease: HeldLease = {
@@ -154,13 +165,17 @@ export function holdLease(o: {
       return lost;
     },
     renew() {
-      if (lost) return Promise.resolve(gone());
+      if (lost) {
+        return Promise.resolve(gone());
+      }
       // One renewal at a time: a tick that lands during a slow renewal joins it.
       renewing ??= renewal().finally(() => (renewing = undefined));
       return renewing;
     },
     async release() {
-      if (lost) return;
+      if (lost) {
+        return;
+      }
       lost = "released";
       cancel();
       await o.store
@@ -172,9 +187,13 @@ export function holdLease(o: {
       return () => void observers.delete(observer);
     },
     async assertDispatchable(minRemainingMs) {
-      if (lost) return gone();
+      if (lost) {
+        return gone();
+      }
       const left = () => expiresAt - o.store.now();
-      if (left() >= minRemainingMs) return { kind: "held", expiresAt: iso(expiresAt) };
+      if (left() >= minRemainingMs) {
+        return { kind: "held", expiresAt: iso(expiresAt) };
+      }
       const r = await lease.renew();
       return r.kind === "held" && left() < minRemainingMs
         ? { kind: "expiring", expiresAt: r.expiresAt }

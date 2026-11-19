@@ -26,7 +26,9 @@ export const childEnv = (extra = {}) => ({
 export function gitIn(root) {
   return (...args) => {
     const r = run("git", args, { cwd: root, env: childEnv() });
-    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    if (r.status !== 0) {
+      throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    }
     return r.stdout.trim();
   };
 }
@@ -59,9 +61,12 @@ export function snapshot(dir, skip = () => false) {
   const visit = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
-      if (skip(p)) continue;
-      if (e.isDirectory()) visit(p);
-      else {
+      if (skip(p)) {
+        continue;
+      }
+      if (e.isDirectory()) {
+        visit(p);
+      } else {
         const s = statSync(p);
         out.push(`${p} ${s.size} ${s.mtimeMs}`);
       }
@@ -73,13 +78,13 @@ export function snapshot(dir, skip = () => false) {
 
 /** A zip of { name: text or Buffer } members, the first stored and the rest deflated. */
 export function zip(members) {
-  const local = [],
-    central = [];
+  const local = [];
+  const central = [];
   let offset = 0;
   Object.entries(members).forEach(([name, text], i) => {
-    const raw = Buffer.isBuffer(text) ? text : Buffer.from(text),
-      body = i === 0 ? raw : deflateRawSync(raw),
-      n = Buffer.from(name);
+    const raw = Buffer.isBuffer(text) ? text : Buffer.from(text);
+    const body = i === 0 ? raw : deflateRawSync(raw);
+    const n = Buffer.from(name);
     const head = Buffer.alloc(30);
     head.writeUInt32LE(0x04034b50, 0);
     head.writeUInt16LE(20, 4);
@@ -102,8 +107,8 @@ export function zip(members) {
     central.push(dir, n);
     offset += head.length + n.length + body.length;
   });
-  const size = central.reduce((a, b) => a + b.length, 0),
-    end = Buffer.alloc(22);
+  const size = central.reduce((a, b) => a + b.length, 0);
+  const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
   end.writeUInt16LE(central.length / 2, 8);
   end.writeUInt16LE(central.length / 2, 10);
@@ -117,6 +122,8 @@ export function tgz(dir, entry, out) {
   const r = run("tar", ["-czf", out, "-C", dir, entry], {
     env: childEnv({ COPYFILE_DISABLE: "1" }),
   });
-  if (r.status !== 0) throw new Error("tar failed");
+  if (r.status !== 0) {
+    throw new Error("tar failed");
+  }
   return out;
 }

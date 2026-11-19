@@ -44,10 +44,11 @@ describe("the egress schemas", () => {
   it("have no allow-all value, no global wildcard and no default but deny", () => {
     const text = JSON.stringify(schema("policy"));
     expect(
-      (schema("policy") as { properties: Record<string, unknown> }).properties["default"],
+      (schema("policy") as { properties: Record<string, unknown> }).properties.default,
     ).toMatchObject({ const: "deny" });
-    for (const word of ["allow-all", "allowAll", '"const":"*"', '"const":"any"', '"const":"all"'])
+    for (const word of ["allow-all", "allowAll", '"const":"*"', '"const":"any"', '"const":"all"']) {
       expect(text, word).not.toContain(word);
+    }
     for (const host of [
       "*",
       "*.com",
@@ -57,11 +58,13 @@ describe("the egress schemas", () => {
       "Example.com",
       "api.example.com.",
       "bücher.example",
-    ])
+    ]) {
       expect(destOk(rule(host)).ok, host).toBe(false);
-    for (const host of ["api.example.com", "*.example.com", "localhost", "198.51.100.7", "[::1]"])
+    }
+    for (const host of ["api.example.com", "*.example.com", "localhost", "198.51.100.7", "[::1]"]) {
       expect(destOk(rule(host)).ok, host).toBe(true);
-    for (const method of ["*", "ANY", "TRACE", "TRACK", "CONNECT"])
+    }
+    for (const method of ["*", "ANY", "TRACE", "TRACK", "CONNECT"]) {
       expect(
         routeOk({
           ...(EGRESS_PRESETS["heniochos/egress-preset/registry-readonly@1"]?.routes[0] as object),
@@ -69,13 +72,15 @@ describe("the egress schemas", () => {
         }).ok,
         method,
       ).toBe(false);
+    }
     expect(policyOk({ ...policy(), default: "permit" }).ok).toBe(false);
     expect(policyOk(policy()).ok).toBe(true);
   });
 
   it("admit every served preset and every compiled endpoint route", () => {
-    for (const p of Object.values(EGRESS_PRESETS))
+    for (const p of Object.values(EGRESS_PRESETS)) {
       expect(presetOk(JSON.parse(JSON.stringify(p))).ok, p.id).toBe(true);
+    }
     for (const e of [
       { id: "a", class: "provider", baseUrl: "https://api.anthropic.com" },
       { id: "g", class: "gateway", baseUrl: "https://gateway.example.com/x" },
@@ -97,7 +102,7 @@ describe("the egress schemas", () => {
           "utf8",
         ),
       ) as Record<string, unknown>;
-      expect([file["$id"], (digest(file) as { value: string }).value], k).toEqual([s.id, s.digest]);
+      expect([file.$id, (digest(file) as { value: string }).value], k).toEqual([s.id, s.digest]);
     }
     const decided = JSON.parse(
       readFileSync(

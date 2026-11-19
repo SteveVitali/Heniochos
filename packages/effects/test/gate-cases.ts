@@ -66,7 +66,9 @@ export const EFFECTS_GATE_CASES: readonly Scenario[] = [
       const r = await gateRig();
       const before = r.gate();
       const begun = await before.begin(proposal(spec()), r.context);
-      if (!begun.ok) throw new Error(begun.error.code);
+      if (!begun.ok) {
+        throw new Error(begun.error.code);
+      }
       await before.dispatch(begun.value);
       const w2 = await r.takeOver(2);
       const after = r.gate({}, { lease: w2.lease }, w2);

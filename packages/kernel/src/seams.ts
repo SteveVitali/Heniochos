@@ -84,10 +84,12 @@ export function policyRetry(
     if (
       !(policy.retryable as readonly string[]).includes(f.class) ||
       a.attempt >= policy.maxAttempts
-    )
+    ) {
       return { kind: "give_up" };
-    if (f.class === "timeout" && (counts?.timeouts ?? 0) >= limits.maxTimeoutRetries)
+    }
+    if (f.class === "timeout" && (counts?.timeouts ?? 0) >= limits.maxTimeoutRetries) {
       return { kind: "give_up" };
+    }
     const b = policy.backoff;
     const base = Math.min(b.capMs, b.initialMs * b.factor ** (a.attempt - 1));
     const delay = Math.floor(b.jitter ? base * (0.5 + a.jitter / 2) : base);
@@ -122,27 +124,29 @@ const WELL_FORMED: {
   readonly [K in SeamName]: (v: unknown, args: Parameters<HostSeams[K]>) => boolean;
 } = {
   prepareRequest: (v, [request]) => {
-    if (v === "use") return true;
-    const r = isObject(v) && Object.keys(v).length === 1 ? v["replace"] : undefined;
+    if (v === "use") {
+      return true;
+    }
+    const r = isObject(v) && Object.keys(v).length === 1 ? v.replace : undefined;
     return (
       isObject(r) &&
-      r["call"] === request.call &&
-      r["attempt"] === request.attempt &&
-      r["purpose"] === request.purpose &&
-      isObject(r["model"]) &&
-      isObject(r["output"]) &&
-      Array.isArray(r["system"]) &&
-      Array.isArray(r["messages"])
+      r.call === request.call &&
+      r.attempt === request.attempt &&
+      r.purpose === request.purpose &&
+      isObject(r.model) &&
+      isObject(r.output) &&
+      Array.isArray(r.system) &&
+      Array.isArray(r.messages)
     );
   },
   finishTurn: (v) => v === "end" || v === "continue",
   decideRetry: (v) =>
     isObject(v) &&
-    (v["kind"] === "give_up"
+    (v.kind === "give_up"
       ? Object.keys(v).length === 1
-      : v["kind"] === "retry" &&
-        Number.isSafeInteger(v["delayMs"]) &&
-        (v["delayMs"] as number) >= 0 &&
+      : v.kind === "retry" &&
+        Number.isSafeInteger(v.delayMs) &&
+        (v.delayMs as number) >= 0 &&
         Object.keys(v).length === 2),
   afterOutcome: (v) => v === undefined,
 };

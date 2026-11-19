@@ -293,8 +293,8 @@ export const SCHEMAS = {
 };
 
 function licenceSchemas() {
-  const scope = oneOf(DISTRIBUTION_SCOPES),
-    obligations = list(oneOf(OBLIGATIONS), { uniqueItems: true });
+  const scope = oneOf(DISTRIBUTION_SCOPES);
+  const obligations = list(oneOf(OBLIGATIONS), { uniqueItems: true });
   const hex64 = { type: "string", pattern: "^[0-9a-f]{64}$" };
   return {
     [IDS.licenceSubject]: record(IDS.licenceSubject, {

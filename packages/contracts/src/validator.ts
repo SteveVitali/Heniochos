@@ -21,7 +21,9 @@ const metaSchema = (): Engine => Meta[JSON_SCHEMA_2020_12] as unknown as Engine;
 
 /** True when `schema` is a valid JSON Schema 2020-12 document, judged by the same engine against the 2020-12 meta-schema. */
 export function isSchema2020(schema: unknown): boolean {
-  if ((typeof schema !== "object" || schema === null) && typeof schema !== "boolean") return false;
+  if ((typeof schema !== "object" || schema === null) && typeof schema !== "boolean") {
+    return false;
+  }
   try {
     return Check(metaSchema(), schema);
   } catch {
@@ -31,7 +33,9 @@ export function isSchema2020(schema: unknown): boolean {
 
 /** A JSON Pointer instance path to path segments: indexes where the value holds an array there. */
 function segments(pointer: string, value: unknown): (string | number)[] {
-  if (pointer === "") return [];
+  if (pointer === "") {
+    return [];
+  }
   const out: (string | number)[] = [];
   let at: unknown = value;
   for (const raw of pointer.slice(1).split("/")) {
@@ -53,16 +57,19 @@ function segments(pointer: string, value: unknown): (string | number)[] {
  * 2020-12 document: normalise first.
  */
 export function validator(schema: JsonSchema): Validate {
-  if (!isSchema2020(schema))
+  if (!isSchema2020(schema)) {
     throw new ContractViolation(
       "contracts/schema_invalid",
       "validator-takes-a-normalised-schema",
       "the validator takes a valid JSON Schema 2020-12 document; normalise it first",
     );
+  }
   const s = schema as unknown as Engine;
   return (value) => {
     try {
-      if (Check(s, value)) return ok(value);
+      if (Check(s, value)) {
+        return ok(value);
+      }
       const issues = Errors(s, value)[1].map((e) => {
         const path = segments(e.instancePath, value);
         // TypeBox reports a `false` subschema (additionalProperties: false, say) as keyword "boolean".

@@ -185,7 +185,9 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
     for (const r of rows) {
       const primary = [...r.split("|")[3].matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
       expect(primary.length, r).toBeGreaterThan(0);
-      for (const p of primary) expect(byPart.has(p), p).toBe(true);
+      for (const p of primary) {
+        expect(byPart.has(p), p).toBe(true);
+      }
     }
   });
 
@@ -267,8 +269,8 @@ describe("the AdoptionGraph gate over the workspace", () => {
         ledger: { manifest: manifest("ledger", { dependencies: dep("effects") }) },
         effects: { manifest: manifest("effects", { dependencies: dep("ledger") }) },
       });
-      const l = at(root, "ledger", "dependencies", S("effects")),
-        e = at(root, "effects", "dependencies", S("ledger"));
+      const l = at(root, "ledger", "dependencies", S("effects"));
+      const e = at(root, "effects", "dependencies", S("ledger"));
       expect(codes(root).sort()).toEqual([
         `lease-outside-seam ${e}`,
         `r0.edge-not-in-graph ${e}`,
@@ -654,12 +656,11 @@ describe("the AdoptionGraph gate over the workspace", () => {
           }),
         },
       );
-      const lockAt =
-        "pnpm-lock.yaml:" +
-        (readFileSync(join(drift, "pnpm-lock.yaml"), "utf8")
+      const lockAt = `pnpm-lock.yaml:${
+        readFileSync(join(drift, "pnpm-lock.yaml"), "utf8")
           .split("\n")
-          .findIndex((l) => l.includes(S("effects"))) +
-          1);
+          .findIndex((l) => l.includes(S("effects"))) + 1
+      }`;
       expect(codes(drift)).toEqual([
         `resolved-install-drift ${lockAt}`,
         `r0.edge-not-in-graph ${lockAt}`,
@@ -725,8 +726,9 @@ describe("the AdoptionGraph gate over the workspace", () => {
       const removeAboveAndBuild = (root) => {
         const out = tempDir();
         mkdirSync(join(out, "packages"));
-        for (const dir of ["contracts", "ledger"])
+        for (const dir of ["contracts", "ledger"]) {
           cpSync(join(root, "packages", dir), join(out, "packages", dir), { recursive: true });
+        }
         const dir = join(out, "packages", "ledger");
         return (
           run(process.execPath, [tsc, "-p", dir]).status === 0 &&

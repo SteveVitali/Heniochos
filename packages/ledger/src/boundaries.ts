@@ -48,15 +48,17 @@ export function checkActionBoundaries(trace: readonly ActionStep[]): readonly Re
   for (const [i, s] of trace.entries()) {
     if (s.kind === "append") {
       pending.add(s.group);
-      if ((since += 1) > 1)
+      if ((since += 1) > 1) {
         out.push(
           refusal("group_split", "the events between two external actions are one commit group", [
             i,
           ]),
         );
-    } else if (s.kind === "durable") pending.delete(s.group);
-    else {
-      if (pending.size)
+      }
+    } else if (s.kind === "durable") {
+      pending.delete(s.group);
+    } else {
+      if (pending.size) {
         out.push(
           refusal(
             "action_before_durable",
@@ -64,6 +66,7 @@ export function checkActionBoundaries(trace: readonly ActionStep[]): readonly Re
             [i],
           ),
         );
+      }
       since = 0;
     }
   }

@@ -142,7 +142,9 @@ describe("API reports (REQ-DX-167, REQ-DX-113)", () => {
     const dir = join(root, "packages/contracts");
     const pack = (name, parts = ["package.json", "dist", "api"]) => {
       const stage = join(root, "stage", name);
-      for (const p of parts) cpSync(join(dir, p), join(stage, "package", p), { recursive: true });
+      for (const p of parts) {
+        cpSync(join(dir, p), join(stage, "package", p), { recursive: true });
+      }
       expect(run("tar", ["-czf", join(root, `${name}.tgz`), "-C", stage, "package"]).status).toBe(
         0,
       );

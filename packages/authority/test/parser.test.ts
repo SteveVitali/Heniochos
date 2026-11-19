@@ -104,7 +104,9 @@ describe("the decomposition table (AC3)", () => {
       ["ls &&", "error/empty-command"],
       ["", "error/empty-input"],
     ];
-    for (const [s, want] of table) expect(shape(s), JSON.stringify(s)).toEqual({ opaque: want });
+    for (const [s, want] of table) {
+      expect(shape(s), JSON.stringify(s)).toEqual({ opaque: want });
+    }
     expect(decomposeCommand(42 as never)).toMatchObject({
       kind: "opaque",
       cause: "error",
@@ -177,7 +179,9 @@ describe("the decomposition table (AC3)", () => {
       const s = Array.from({ length: 1 + r.int(14) }, () => r.pick(alphabet)).join("");
       const d = decomposeCommand(s);
       expect(d.parser).toBe(EXEC_PARSER_VERSION);
-      if (d.kind === "opaque") continue;
+      if (d.kind === "opaque") {
+        continue;
+      }
       decomposed += 1;
       expect(d.commands.every((c) => c.length > 0 && c.every((w) => w.length > 0))).toBe(true);
       expect(d.joiners).toHaveLength(d.commands.length - 1);
@@ -249,11 +253,12 @@ describe("matching decomposed commands (AC3)", () => {
       { commands: [[["git"]]], verdict: "allow" },
       { commands: [[]], verdict: "deny" },
       null,
-    ])
+    ]) {
       expect(matchExecRules(decomposeCommand("ls"), [bad as never])).toMatchObject({
         ok: false,
         error: { code: "exec_rule_invalid" },
       });
+    }
   });
 });
 
@@ -307,8 +312,9 @@ describe("opaque literals and first tokens (AC4)", () => {
       "sudo -u x git push",
       'bash -lc "cd x && git push"',
       "bash <<'EOF'\ngit push\nEOF",
-    ])
+    ]) {
       expect(verdict(s, floor), s).toBe("deny/literal");
+    }
     expect(
       verdict("echo git push", floor),
       "a decomposed command that is not indirection is matched by prefix only",
@@ -326,8 +332,9 @@ describe("opaque literals and first tokens (AC4)", () => {
       { commands: "opaque", verdict: "permit" },
     ];
     let nested = "git push";
-    for (let n = 0; n <= LITERAL_LIMITS.maxDepth; n++)
+    for (let n = 0; n <= LITERAL_LIMITS.maxDepth; n++) {
       nested = `sh -c ${JSON.stringify(nested.replaceAll("git push", "ok"))}`;
+    }
     expect(literalWords(nested).truncated).toBe(true);
     expect(verdict(nested, floor)).toBe("deny/limit");
     expect(
@@ -402,16 +409,21 @@ describe("parser admission (AC5)", () => {
     }
   };
   it("agrees with the recorded reference tokenizer wherever it decomposes (differential set)", () => {
-    for (const c of DIFFERENTIAL_CASES) check(c);
+    for (const c of DIFFERENTIAL_CASES) {
+      check(c);
+    }
     expect(DIFFERENTIAL_CASES.filter((c) => "commands" in c.expect).length).toBeGreaterThan(40);
     expect(DIFFERENTIAL_CASES.filter((c) => "opaque" in c.expect).length).toBeGreaterThan(30);
   });
   it("gives every quoting and escaping edge case its labelled result (adversarial set)", () => {
-    for (const c of ADVERSARIAL_CASES) check(c);
+    for (const c of ADVERSARIAL_CASES) {
+      check(c);
+    }
   });
   it("denies every floor word hidden behind opacity, an interpreter or a wrapper, and only those (forbid-through-opacity set)", () => {
-    for (const c of FORBID_CASES)
+    for (const c of FORBID_CASES) {
       expect(verdict(c.input, FORBID_RULES), JSON.stringify(c.input)).toBe(c.expect);
+    }
     expect(FORBID_CASES.some((c) => !c.expect.startsWith("deny"))).toBe(true);
   });
 });

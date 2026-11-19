@@ -80,15 +80,15 @@ const safeParse = (text: string): unknown => {
 /** The provider's error type in an error envelope `{ type: "error", error: { type } }` or a bare stream error `{ type, message }`. */
 const errorType = (v: unknown): string | undefined =>
   isObject(v)
-    ? isObject(v["error"])
-      ? str(v["error"]["type"])
-      : v["type"] !== "error"
-        ? str(v["type"])
+    ? isObject(v.error)
+      ? str(v.error.type)
+      : v.type !== "error"
+        ? str(v.type)
         : undefined
     : undefined;
 const anthropic = (p: { readonly providerMetadata?: unknown }): JsonObject =>
-  isObject(p.providerMetadata) && isObject(p.providerMetadata["anthropic"])
-    ? p.providerMetadata["anthropic"]
+  isObject(p.providerMetadata) && isObject(p.providerMetadata.anthropic)
+    ? p.providerMetadata.anthropic
     : {};
 
 /**
@@ -143,8 +143,9 @@ function promptOf(request: ModelRequest, signatures: readonly string[]): Languag
     }
     const content: AssistantContent = [];
     for (const p of m.content) {
-      if (p.type === "text") content.push({ type: "text", text: p.text });
-      else if (p.type === "tool_call") {
+      if (p.type === "text") {
+        content.push({ type: "text", text: p.text });
+      } else if (p.type === "tool_call") {
         names.set(p.call, p.name);
         content.push({
           type: "tool-call",
@@ -152,12 +153,13 @@ function promptOf(request: ModelRequest, signatures: readonly string[]): Languag
           toolName: p.name,
           input: safeParse(p.argumentsJson),
         });
-      } else if (p.type === "reasoning")
+      } else if (p.type === "reasoning") {
         content.push({
           type: "reasoning",
           text: p.block.text,
           providerOptions: { anthropic: { signature: signatures[s++] ?? "" } },
         });
+      }
     }
     prompt.push(
       m.role === "user"
@@ -202,13 +204,16 @@ function optionsOf(
 function expectedBody(request: ModelRequest, signatures: readonly string[]): string | undefined {
   const body = renderAnthropicRequest(request, signatures);
   const turns: { role: JsonValue; content: JsonValue[] }[] = [];
-  for (const m of body["messages"] as readonly {
+  for (const m of body.messages as readonly {
     readonly role: JsonValue;
     readonly content: readonly JsonValue[];
   }[]) {
     const last = turns[turns.length - 1];
-    if (last && last.role === m.role) last.content.push(...m.content);
-    else turns.push({ role: m.role, content: [...m.content] });
+    if (last && last.role === m.role) {
+      last.content.push(...m.content);
+    } else {
+      turns.push({ role: m.role, content: [...m.content] });
+    }
   }
   const c = canonicalize({ ...body, messages: turns });
   return c.ok ? c.value : undefined;
@@ -244,16 +249,18 @@ async function* openAiSdk(
 ): AsyncGenerator<BackendPart> {
   // Continuation data is read back and handed on unchanged (REQ-KRN-310), as the wire backend does.
   const signatures: string[] = [];
-  for (const m of request.messages)
+  for (const m of request.messages) {
     for (const part of m.content) {
-      if (part.type !== "reasoning") continue;
+      if (part.type !== "reasoning") {
+        continue;
+      }
       const read =
         part.block.continuation && ctx.content
           ? await ctx.content
               .content(part.block.continuation.ref, { signal: ctx.signal })
               .catch(() => undefined)
           : undefined;
-      if (read?.state !== "ok")
+      if (read?.state !== "ok") {
         return yield {
           type: "refused",
           refusal: refusal(
@@ -261,11 +268,15 @@ async function* openAiSdk(
             "a replayed reasoning block's continuation data reads back from the content store",
           ),
         };
+      }
       signatures.push(new TextDecoder().decode(read.bytes));
     }
-  for (const t of request.tools ?? [])
-    if (t.input.form === "json" && t.input.strict)
+  }
+  for (const t of request.tools ?? []) {
+    if (t.input.form === "json" && t.input.strict) {
       ctx.warn("strict_not_applied", { tool: t.surfaceName.slice(0, 64) });
+    }
+  }
   const target = new URL(ANTHROPIC_WIRE.path, ctx.baseUrl).href;
   const expected = expectedBody(request, signatures);
   // The provider layer's one transport call: its rendering is checked against the oracle's before the gate sees it; the transport's status and retry-after are kept raw.
@@ -277,14 +288,21 @@ async function* openAiSdk(
   ): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input);
     const body = typeof init.body === "string" ? canonicalize(safeParse(init.body)) : undefined;
-    if (url !== target) seen.diverged = "destination";
-    else if (!body?.ok || expected === undefined || body.value !== expected) seen.diverged = "body";
-    if (seen.diverged) throw new TypeError("model-aisdk/request_rendering_diverged");
+    if (url !== target) {
+      seen.diverged = "destination";
+    } else if (!body?.ok || expected === undefined || body.value !== expected) {
+      seen.diverged = "body";
+    }
+    if (seen.diverged) {
+      throw new TypeError("model-aisdk/request_rendering_diverged");
+    }
     seen.dispatched = true;
     const res = await ctx.fetch(url, { ...init, body: body?.ok ? body.value : "" });
     seen.status = res.status;
     const retryAfter = res.headers.get("retry-after");
-    if (retryAfter !== null) seen.retryAfter = retryAfter;
+    if (retryAfter !== null) {
+      seen.retryAfter = retryAfter;
+    }
     return res;
   };
   let model: LanguageModelV4;
@@ -303,7 +321,7 @@ async function* openAiSdk(
       ),
     };
   }
-  if (model?.specificationVersion !== AISDK_ADOPTION.specificationVersion)
+  if (model?.specificationVersion !== AISDK_ADOPTION.specificationVersion) {
     return yield {
       type: "refused",
       refusal: refusal(
@@ -312,11 +330,12 @@ async function* openAiSdk(
         ["backend"],
       ),
     };
+  }
   let stream: ReadableStream<LanguageModelV4StreamPart>;
   try {
     stream = (await model.doStream(optionsOf(request, signatures, ctx.signal))).stream;
   } catch (e) {
-    if (seen.diverged)
+    if (seen.diverged) {
       return yield {
         type: "refused",
         refusal: refusal(
@@ -325,7 +344,8 @@ async function* openAiSdk(
           [seen.diverged],
         ),
       };
-    if (!seen.dispatched)
+    }
+    if (!seen.dispatched) {
       return yield {
         type: "refused",
         refusal: refusal(
@@ -333,12 +353,14 @@ async function* openAiSdk(
           "the provider layer renders the request before anything is sent",
         ),
       };
+    }
     // No answer, or one the provider layer could not read (a chunk outside its schema): a transport failure, as an unreadable answer is on the wire.
-    if (seen.status === undefined || !APICallError.isInstance(e))
+    if (seen.status === undefined || !APICallError.isInstance(e)) {
       return yield {
         type: "failure",
         failure: { kind: ctx.signal.aborted ? "aborted" : "transport" },
       };
+    }
     const text =
       typeof e.responseBody === "string" ? e.responseBody.slice(0, ERROR_TEXT_LIMIT) : undefined;
     const providerType = text === undefined ? undefined : errorType(safeParse(text));
@@ -378,29 +400,35 @@ async function* partsOf(
           failure: { kind: ctx.signal.aborted ? "aborted" : "transport" },
         };
       }
-      if (r.done) return;
+      if (r.done) {
+        return;
+      }
       const p = r.value;
       switch (p.type) {
         case "raw":
           lastRaw = p.rawValue;
-          if (isObject(p.rawValue)) yield { type: "raw", value: p.rawValue };
+          if (isObject(p.rawValue)) {
+            yield { type: "raw", value: p.rawValue };
+          }
           break;
         case "stream-start":
-          for (const w of p.warnings)
+          for (const w of p.warnings) {
             ctx.warn("provider_layer_warning", {
               type: String(w.type).slice(0, 64),
               ...("feature" in w ? { feature: String(w.feature).slice(0, 128) } : {}),
             });
+          }
           break;
         case "custom": {
           // The message-start usage and model, as the provider sent them (anthropic/dist/index.js:5091–5098).
           const md = anthropic(p);
-          if (p.kind === "anthropic.message_start")
+          if (p.kind === "anthropic.message_start") {
             yield {
               type: "message",
-              ...(str(md["model"]) !== undefined ? { responseModel: md["model"] as string } : {}),
-              ...(isObject(md["usage"]) ? { usage: md["usage"] } : {}),
+              ...(str(md.model) !== undefined ? { responseModel: md.model as string } : {}),
+              ...(isObject(md.usage) ? { usage: md.usage } : {}),
             };
+          }
           break;
         }
         case "text-start":
@@ -412,12 +440,12 @@ async function* partsOf(
           break;
         case "reasoning-start":
           next = Math.max(next, at(p.id) + 1);
-          yield anthropic(p)["redactedData"] !== undefined
+          yield anthropic(p).redactedData !== undefined
             ? { type: "block", block: at(p.id), kind: "other", label: "redacted_thinking" }
             : { type: "block", block: at(p.id), kind: "reasoning" };
           break;
         case "reasoning-delta": {
-          const signature = str(anthropic(p)["signature"]);
+          const signature = str(anthropic(p).signature);
           yield signature !== undefined
             ? { type: "continuation", block: at(p.id), delta: signature }
             : { type: "reasoning", block: at(p.id), delta: p.delta };
@@ -442,13 +470,15 @@ async function* partsOf(
           const e = p.error as { readonly type?: unknown; readonly data?: unknown } | undefined;
           const providerType = errorType(e?.data) ?? str(e?.type);
           // A provider stream error keeps the raw event as its body; a chunk the provider layer cannot parse is a transport failure, as an unparseable event is on the wire.
-          if (providerType !== undefined && isObject(e?.data))
+          if (providerType !== undefined && isObject(e?.data)) {
             yield {
               type: "failure",
               failure: { kind: "http", status: seen.status ?? 200, providerType },
               ...(isObject(lastRaw) ? { body: JSON.stringify(lastRaw) } : {}),
             };
-          else yield { type: "failure", failure: { kind: "transport" } };
+          } else {
+            yield { type: "failure", failure: { kind: "transport" } };
+          }
           break;
         }
         default:

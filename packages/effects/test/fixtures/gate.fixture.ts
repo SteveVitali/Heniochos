@@ -167,7 +167,7 @@ export function decisions(verdict: Decision["verdict"] = "permit"): ScriptedDeci
 export const decisionDrafts: DecisionDrafts = standInDecisionDrafts(cref("9"));
 
 /** The decision context of the rig's principal on `run`. */
-export const contextOf = (run: RunRef | LedgerWriter["run"]): DecisionContext =>
+export const contextOf = (run: RunRef): DecisionContext =>
   ({
     run,
     principal: "principal-1",
@@ -239,7 +239,9 @@ export async function gateRig(
       {
         clock: time.clock,
         fault: (p) => {
-          if (o.fault && p === o.fault.point) throw new Error("injected fault");
+          if (o.fault && p === o.fault.point) {
+            throw new Error("injected fault");
+          }
         },
       },
     );
@@ -252,14 +254,17 @@ export async function gateRig(
     );
   const first = ledgerOf(1);
   const created = await first.createRun(HEADER, o.producers ?? PRODUCERS);
-  if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
+  if (!created.ok) {
+    throw new Error(`createRun refused: ${created.error.code}`);
+  }
   const writer = created.value;
   const decide = decisions(o.verdict);
   const context = contextOf(writer.run);
   const events = async (kinds?: readonly string[]) => {
     const out: EventEnvelope[] = [];
-    for await (const e of first.reader.events(writer.run as RunRef, kinds ? { kinds } : {}))
+    for await (const e of first.reader.events(writer.run as RunRef, kinds ? { kinds } : {})) {
       out.push(e);
+    }
     return out;
   };
   return {
@@ -282,17 +287,23 @@ export async function gateRig(
     events,
     async groups() {
       const out = new Map<string, string[]>();
-      for (const e of await events()) out.set(e.commit, [...(out.get(e.commit) ?? []), e.kind]);
+      for (const e of await events()) {
+        out.set(e.commit, [...(out.get(e.commit) ?? []), e.kind]);
+      }
       return [...out.values()].slice(1);
     },
     async takeOver(pid) {
       const r = await ledgerOf(pid).acquire(writer.run, PRODUCERS);
-      if (!r.ok) throw new Error(`takeover refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`takeover refused: ${r.error.code}`);
+      }
       return r.value.writer as LedgerWriter;
     },
     async acquire(pid, producers = PRODUCERS) {
       const r = await ledgerOf(pid).acquire(writer.run, producers);
-      if (!r.ok) throw new Error(`takeover refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`takeover refused: ${r.error.code}`);
+      }
       return r.value as LeasedRun & { readonly writer: LedgerWriter };
     },
   };

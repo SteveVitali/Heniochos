@@ -30,12 +30,13 @@ const ARGS_DIGEST = /^hmac-sha256:[0-9a-f]{64}$/u;
  * attempt or fence can never enter a key.
  */
 export function effectKey(input: KeyInput): Result<Digest, Refusal> {
-  if (input === null || typeof input !== "object" || Array.isArray(input))
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
     return err(refusal("key_input_invalid", "a key input is an object { runId, effect }", []));
+  }
   const extra = Reflect.ownKeys(input).find(
     (k) => typeof k !== "string" || !(KEY_INPUT_MEMBERS as readonly string[]).includes(k),
   );
-  if (extra !== undefined)
+  if (extra !== undefined) {
     return err(
       refusal(
         "key_input_excluded",
@@ -43,6 +44,7 @@ export function effectKey(input: KeyInput): Result<Digest, Refusal> {
         [String(extra)],
       ),
     );
+  }
   return idempotencyKey(input.runId, input.effect);
 }
 
@@ -51,7 +53,7 @@ export type KeyBinding = Pick<EffectDelivery, "key" | "argsDigest">;
 
 /** The key of `input`, bound to `argsDigest` (a keyed content digest, `hmac-sha256:`). */
 export function bindKey(input: KeyInput, argsDigest: ContentDigest): Result<KeyBinding, Refusal> {
-  if (typeof argsDigest !== "string" || !ARGS_DIGEST.test(argsDigest))
+  if (typeof argsDigest !== "string" || !ARGS_DIGEST.test(argsDigest)) {
     return err(
       refusal(
         "args_digest_invalid",
@@ -59,6 +61,7 @@ export function bindKey(input: KeyInput, argsDigest: ContentDigest): Result<KeyB
         ["argsDigest"],
       ),
     );
+  }
   const key = effectKey(input);
   return key.ok ? ok(Object.freeze({ key: key.value, argsDigest })) : key;
 }
@@ -74,14 +77,17 @@ export function checkKeyBinding(
   presented: KeyInput & { readonly argsDigest: ContentDigest },
 ): Result<KeyBinding, Refusal> {
   const now = bindKey({ runId: presented.runId, effect: presented.effect }, presented.argsDigest);
-  if (!now.ok) return now;
-  if (now.value.key !== recorded.key)
+  if (!now.ok) {
+    return now;
+  }
+  if (now.value.key !== recorded.key) {
     return err(
       refusal("key_mismatch", "the presented effect derives another key than the recorded one", [
         "key",
       ]),
     );
-  if (now.value.argsDigest !== recorded.argsDigest)
+  }
+  if (now.value.argsDigest !== recorded.argsDigest) {
     return err(
       refusal(
         "key_args_mismatch",
@@ -89,5 +95,6 @@ export function checkKeyBinding(
         ["argsDigest"],
       ),
     );
+  }
   return ok(recorded);
 }

@@ -108,8 +108,9 @@ describe("the compute records and seams (AC5)", () => {
       expect(Object.keys(report("index").exports), name).not.toContain(name);
     }
     expect(sources.SandboxCapabilities?.$id).toBe("heniochos/sandbox-capabilities@1");
-    for (const name of ["ExecHandle", "ExecResult", "SpawnGuard", "SpawnGuardContext"])
+    for (const name of ["ExecHandle", "ExecResult", "SpawnGuard", "SpawnGuardContext"]) {
       expect(Object.keys(report("compute").exports), name).toContain(name);
+    }
     expect(seamTypeHomes.ExecHandle).toBe("./compute");
   });
 
@@ -121,7 +122,7 @@ describe("the compute records and seams (AC5)", () => {
       // T11's `./authority.js` is the record source of `ExecRequest.authorization` (D-T10-4): records, not an implementation.
       // T49's compute vocabulary module holds the probe report's literal lists only (ADR-188).
       // T61's `./run.js` is the record source of T9's `HolderGeneration`, which the fence body composes (ADR-217): records, not an implementation.
-      for (const s of specifiers)
+      for (const s of specifiers) {
         expect(
           [
             "typebox",
@@ -138,6 +139,7 @@ describe("the compute records and seams (AC5)", () => {
           ],
           `${file} ${s}`,
         ).toContain(s);
+      }
     }
   });
 
@@ -181,11 +183,12 @@ describe("the spawn-environment contract and PlacementCredentials (AC5; SD-176)"
   it("an environment is an explicit allowlist by name plus the placement's credentials, the one merge point", () => {
     expect(valid(SpawnEnvironmentSchema, environment)).toBe(true);
     expect(valid(SpawnEnvironmentSchema, { ...environment, credentials: undefined })).toBe(true);
-    for (const extra of [{ inherit: true }, { parent: "process.env" }, { patterns: ["*_KEY"] }])
+    for (const extra of [{ inherit: true }, { parent: "process.env" }, { patterns: ["*_KEY"] }]) {
       expect(
         valid(SpawnEnvironmentSchema, { ...environment, ...extra }),
         JSON.stringify(extra),
       ).toBe(false);
+    }
     expect(valid(SpawnEnvironmentSchema, { ...environment, allowlist: { "BAD-NAME": "1" } })).toBe(
       false,
     );
@@ -278,8 +281,9 @@ describe("the spawn-environment contract and PlacementCredentials (AC5; SD-176)"
   });
 
   it("a workspace path is relative and stays inside the workspace", () => {
-    for (const p of [".", "src/a.ts", "a/b/c", ".github/x", "a..b", "..a/b"])
+    for (const p of [".", "src/a.ts", "a/b/c", ".github/x", "a..b", "..a/b"]) {
       expect(valid(WorkspacePathSchema, p), p).toBe(true);
+    }
     for (const p of [
       "",
       "/etc/passwd",
@@ -292,7 +296,8 @@ describe("the spawn-environment contract and PlacementCredentials (AC5; SD-176)"
       "./a",
       "a/./b",
       "a\u0000b",
-    ])
+    ]) {
       expect(valid(WorkspacePathSchema, p), JSON.stringify(p)).toBe(false);
+    }
   });
 });

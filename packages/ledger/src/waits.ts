@@ -68,31 +68,36 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 /** The C0 source and tier check a trigger and a wait share. */
 function admitC0(kind: unknown, tier: unknown): Result<void, Refusal> {
-  if (!(C0_TRIGGER_SOURCES as readonly unknown[]).includes(kind))
+  if (!(C0_TRIGGER_SOURCES as readonly unknown[]).includes(kind)) {
     return no(
       "unsupported_source",
       "cron, interval and source triggers are C2; C0 admits a timer, a HITL response or an input",
       ["source", "kind"],
     );
-  if (!(C0_WAIT_TIERS as readonly unknown[]).includes(tier))
+  }
+  if (!(C0_WAIT_TIERS as readonly unknown[]).includes(tier)) {
     return no(
       "tier_unsupported",
       "the deadline waker is C1 and the full scheduler C2; C0 has the wait and manual tiers only",
       ["tier"],
     );
+  }
   return ok(undefined);
 }
 /** C0 trigger admission (REQ-RUN-603, REQ-ARCH-220): a run-local source on the wait or manual tier, targeting the run itself. */
 export function admitTrigger(spec: TriggerSpec, run?: RunRef): Result<TriggerSpec, Refusal> {
   const c0 = admitC0(spec?.source?.kind, spec?.tier);
-  if (!c0.ok) return c0;
+  if (!c0.ok) {
+    return c0;
+  }
   if (
     spec.target?.kind !== "run" ||
     (run && (spec.target.run.run !== run.run || spec.target.run.scope.store !== run.scope.store))
-  )
+  ) {
     return no("target_unsupported", "a C0 trigger is run-local: its target is the run that waits", [
       "target",
     ]);
+  }
   return ok(spec);
 }
 
@@ -111,10 +116,11 @@ export function approvalWait(
     request?.kind !== APPROVAL_REQUESTED ||
     typeof p?.deadline !== "string" ||
     typeof p.approval !== "string"
-  )
+  ) {
     return no("binding_invalid", "an approval wait binds a committed approval request", [
       "request",
     ]);
+  }
   const effect = request.scope.effect ?? p.effect?.ordinal;
   return ok({
     id,
@@ -139,25 +145,29 @@ export interface Suspension {
 /** The `ledger.run.suspended` draft (REQ-RUN-601), each wait admitted at C0; its clock is confirmed now. */
 export function suspendedDraft(s: Suspension, deps: AmbientDeps = {}): Result<EventDraft, Refusal> {
   const waits = s?.waits ?? [];
-  if (waits.length > MAX_WAITS)
+  if (waits.length > MAX_WAITS) {
     return no("waits_over_limit", `a suspension records at most ${MAX_WAITS} waits`, ["waits"]);
-  if (new Set(waits.map((w) => w.id)).size !== waits.length)
+  }
+  if (new Set(waits.map((w) => w.id)).size !== waits.length) {
     return no("wait_duplicate", "each wait has its own identity", ["waits"]);
+  }
   for (const [i, w] of waits.entries()) {
     const admitted = admitC0(w?.source?.kind, w?.tier);
-    if (!admitted.ok)
+    if (!admitted.ok) {
       return no(admitted.error.code, admitted.error.reason, [
         "waits",
         i,
         ...(admitted.error.path ?? []),
       ]);
+    }
     // Amendment 1, A-17: only an approval has a target acceptance TTL, its deadline; every other wait is held.
-    if ((w.source.kind === "hitl_response") !== (w.ttl.kind === "deadline"))
+    if ((w.source.kind === "hitl_response") !== (w.ttl.kind === "deadline")) {
       return no(
         "ttl_unsupported",
         "an approval wait's TTL is its request's deadline, and any other wait is held",
         ["waits", i, "ttl"],
       );
+    }
   }
   const body: RunSuspendedBody = {
     waits,
@@ -211,10 +221,10 @@ export async function readWaits(
   now: number,
   options?: CallOptions,
 ): Promise<WaitFacts> {
-  let head: Position | undefined,
-    terminal: Position | undefined,
-    parked: Position | undefined,
-    parent: string | undefined;
+  let head: Position | undefined;
+  let terminal: Position | undefined;
+  let parked: Position | undefined;
+  let parent: string | undefined;
   let last:
     { at: Position; body: RunSuspendedBody; seq: number; resumedSince: boolean } | undefined;
   const deadlines = new Map<string, string>();
@@ -223,40 +233,51 @@ export async function readWaits(
   for await (const e of reader.events(run, options)) {
     head = pos(e);
     const p = e.payload as Record<string, unknown> | null;
-    if (e.kind === CREATED) parent = (p?.["parent"] as { run?: string } | undefined)?.run;
-    else if (TERMINAL_KINDS.includes(e.kind)) terminal = pos(e);
-    else if (e.kind === "ledger.run.parked") parked = pos(e);
-    else if (e.kind === "ledger.run.unparked") parked = undefined;
-    else if (e.kind === SUSPENDED_KIND)
+    if (e.kind === CREATED) {
+      parent = (p?.parent as { run?: string } | undefined)?.run;
+    } else if (TERMINAL_KINDS.includes(e.kind)) {
+      terminal = pos(e);
+    } else if (e.kind === "ledger.run.parked") {
+      parked = pos(e);
+    } else if (e.kind === "ledger.run.unparked") {
+      parked = undefined;
+    } else if (e.kind === SUSPENDED_KIND) {
       last = { at: pos(e), body: e.payload as RunSuspendedBody, seq: e.seq, resumedSince: false };
-    else if (e.kind === "ledger.run.resumed" && last) last.resumedSince = true;
-    else if (
+    } else if (e.kind === "ledger.run.resumed" && last) {
+      last.resumedSince = true;
+    } else if (
       e.kind === APPROVAL_REQUESTED &&
-      typeof p?.["approval"] === "string" &&
-      typeof p["deadline"] === "string"
-    )
-      deadlines.set(p["approval"], p["deadline"]);
-    else if (
+      typeof p?.approval === "string" &&
+      typeof p.deadline === "string"
+    ) {
+      deadlines.set(p.approval, p.deadline);
+    } else if (
       (e.kind === "effects.effect.settled" || e.kind === "effects.effect.dispatched") &&
       e.scope.effect !== undefined
-    )
+    ) {
       left.add(e.scope.effect);
-    if (e.kind === "ledger.input.received" && typeof p?.["operationId"] === "string")
-      inputs.set(p["operationId"], e.seq);
+    }
+    if (e.kind === "ledger.input.received" && typeof p?.operationId === "string") {
+      inputs.set(p.operationId, e.seq);
+    }
     const settled =
       e.kind === "effects.effect.settled" &&
-      (p?.["outcome"] as { kind?: string } | undefined)?.kind !== "unknown";
-    if (PROGRESS.includes(e.kind) || settled) parked = undefined;
+      (p?.outcome as { kind?: string } | undefined)?.kind !== "unknown";
+    if (PROGRESS.includes(e.kind) || settled) {
+      parked = undefined;
+    }
   }
   const waits = (last?.body.waits ?? []).map((w): WaitView => {
     const s = w.source;
-    if (s.kind === "timer")
+    if (s.kind === "timer") {
       return { record: w, state: now >= Date.parse(s.at) ? "due" : "pending", at: s.at };
-    if (s.kind === "input")
+    }
+    if (s.kind === "input") {
       return {
         record: w,
         state: (inputs.get(s.operation) ?? 0) > (last?.seq ?? 0) ? "resolved" : "pending",
       };
+    }
     // The request's recorded deadline is the TTL; a wait record can neither move nor extend it (R5 §4.1).
     const at = deadlines.get(s.approval) ?? (w.ttl.kind === "deadline" ? w.ttl.at : undefined);
     return {
@@ -295,18 +316,23 @@ export async function recordStop(
   reader: LedgerReader,
   options?: CallOptions,
 ): Promise<Result<Position | undefined, Refusal>> {
-  let takeover: EventEnvelope | undefined,
-    before: EventEnvelope | undefined,
-    previous: EventEnvelope | undefined,
-    suspension: RunSuspendedBody | undefined;
+  let takeover: EventEnvelope | undefined;
+  let before: EventEnvelope | undefined;
+  let previous: EventEnvelope | undefined;
+  let suspension: RunSuspendedBody | undefined;
   for await (const e of reader.events(writer.run, options)) {
-    if (e.kind === SUSPENDED_KIND) suspension = e.payload as RunSuspendedBody;
-    if (e.kind === "ledger.run.resumed") [takeover, before] = [e, previous];
+    if (e.kind === SUSPENDED_KIND) {
+      suspension = e.payload as RunSuspendedBody;
+    }
+    if (e.kind === "ledger.run.resumed") {
+      [takeover, before] = [e, previous];
+    }
     previous = e;
   }
   const reason = (takeover?.payload as { reason?: string } | undefined)?.reason;
-  if (!takeover || !before || before.kind === SUSPENDED_KIND || reason === "released")
+  if (!takeover || !before || before.kind === SUSPENDED_KIND || reason === "released") {
     return ok(undefined);
+  }
   const body: RunSuspendedBody = {
     waits: suspension?.waits ?? [],
     counters: suspension?.counters ?? { activeMs: 0, steps: 0, modelCalls: 0, effects: 0 },
@@ -357,7 +383,8 @@ export function longHitl(
     ...(request.profile !== undefined ? { profile: request.profile } : {}),
     ...(request.waitMs !== undefined ? { waitMs: request.waitMs } : {}),
   };
-  if (request.profile !== undefined || (request.waitMs ?? 0) > earliest.ms)
+  if (request.profile !== undefined || (request.waitMs ?? 0) > earliest.ms) {
     return err({ code: LONG_HITL_REFUSAL, earliest, requested } as LongHitlRefusal);
+  }
   return ok({ earliest });
 }

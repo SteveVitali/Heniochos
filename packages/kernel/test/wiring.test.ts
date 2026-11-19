@@ -84,7 +84,9 @@ function sandboxStandIn(ms = 0, throws = false) {
   const handle: ExecHandle = {
     ...fake,
     async exec(command, request, options) {
-      if (throws) throw new Error("backend lost");
+      if (throws) {
+        throw new Error("backend lost");
+      }
       seen.push(request);
       const r = await fake.exec(command, request, options);
       return r.kind === "completed" ? { ...r, completion: { ...r.completion, ms } } : r;
@@ -95,10 +97,11 @@ function sandboxStandIn(ms = 0, throws = false) {
 /** A plane whose every call runs `commands` commands through its permit's handle, keeping each result. */
 const commanding = (commands = 1, results: ExecResult[] = []) =>
   plane(async (tool, permit) => {
-    for (let i = 0; i < commands; i += 1)
+    for (let i = 0; i < commands; i += 1) {
       results.push(
         await (permit.exec as ExecHandle).exec({ kind: "argv", argv: ["echo", tool] }, REQUEST()),
       );
+    }
     return okOutcome(tool);
   });
 /** The admission seam over testkit's probe fake: one probe per run, then the grants to record. */
@@ -372,12 +375,14 @@ describe("every effect through the decision point, every command through ExecHan
         admission: admitting("full").admission,
       });
       const { exit } = await runKernel(r, DEFINITION, { ...r.env, decide: point, exec: guarded });
-      if (v.presented[0] === "none")
+      if (v.presented[0] === "none") {
         expect([exit, uses]).toMatchObject([
           failedBy("seam_fault", "infrastructure", "decision_malformed"),
           [],
         ]);
-      else expect(uses).toEqual([...v.expect]);
+      } else {
+        expect(uses).toEqual([...v.expect]);
+      }
     },
   );
 
@@ -592,19 +597,23 @@ describe("the sandbox's kernel half (AC4, AC5; REQ-POS-106, REQ-POS-209, REQ-POS
     const out: string[] = [];
     for (const [name, text] of files) {
       const visit = (n: ts.Node): void => {
-        if (ts.isIdentifier(n) && NAMES.has(n.text)) out.push(`${name}: names ${n.text}`);
+        if (ts.isIdentifier(n) && NAMES.has(n.text)) {
+          out.push(`${name}: names ${n.text}`);
+        }
         if (
           (ts.isPropertyAccessExpression(n) || ts.isPropertyAssignment(n)) &&
           ts.isIdentifier(n.name) &&
           FIELDS.has(n.name.text)
-        )
+        ) {
           out.push(`${name}: a profile's ${n.name.text}`);
+        }
         if (
           ts.isImportDeclaration(n) &&
           ts.isStringLiteral(n.moduleSpecifier) &&
           n.moduleSpecifier.text.startsWith("node:")
-        )
+        ) {
           out.push(`${name}: imports ${n.moduleSpecifier.text}`);
+        }
         ts.forEachChild(n, visit);
       };
       visit(ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true));
@@ -623,8 +632,9 @@ describe("the sandbox's kernel half (AC4, AC5; REQ-POS-106, REQ-POS-209, REQ-POS
       'import { spawn } from "node:child_process";',
       "const s = resolveSettings([]);",
       "const n = { net: { mode: 'none' } };",
-    ])
+    ]) {
       expect(holdings(new Map([["seeded.ts", line]])), line).not.toEqual([]);
+    }
   });
 });
 
@@ -677,7 +687,9 @@ describe("the minimal C0 read-only and plan mode (AC7; REQ-POS-1306; A-11; HOST-
     const tools = plane();
     const toolsets: unknown[] = [];
     const a = admitting("full");
-    if (!registry.ok) throw new Error(registry.error.code);
+    if (!registry.ok) {
+      throw new Error(registry.error.code);
+    }
     const r = await rig([{ calls: ["write", "shell", "read"] }, { text: "done" }], {
       tools,
       admission: a.admission,
@@ -703,8 +715,9 @@ describe("the minimal C0 read-only and plan mode (AC7; REQ-POS-1306; A-11; HOST-
     async (mode) => {
       const { r, exit, tools, toolsets, outcomes, requests } = await run(mode);
       expect(exit).toMatchObject({ outcome: { kind: "completed" } });
-      for (const q of r.model.requests)
+      for (const q of r.model.requests) {
         expect(q.tools?.map((t) => t.surfaceName)).toEqual(["read"]);
+      }
       expect(toolsets).toEqual([["read"], ["read"]]);
       expect(tools.proposedEffects).toHaveLength(1);
       expect(outcomes).toEqual([

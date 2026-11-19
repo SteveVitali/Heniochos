@@ -75,8 +75,11 @@ const request = {
 function propertyNames(s: unknown, out = new Set<string>()): Set<string> {
   if (s && typeof s === "object") {
     for (const [k, v] of Object.entries(s)) {
-      if (k === "properties" && v && typeof v === "object")
-        for (const p of Object.keys(v)) out.add(p);
+      if (k === "properties" && v && typeof v === "object") {
+        for (const p of Object.keys(v)) {
+          out.add(p);
+        }
+      }
       propertyNames(v, out);
     }
   }
@@ -111,16 +114,18 @@ describe("per-model facts (AC1; REQ-ARCH-214)", () => {
       { ...facts, context: {} },
       { ...facts, prompt: { midConversationSystem: null } },
       { ...facts, tools: { ...facts.tools, parallel: undefined } },
-    ])
+    ]) {
       expect(valid(ModelCapabilitiesSchema, bad)).toBe(false);
+    }
     const { context: _absent, ...withoutContext } = facts;
     expect(valid(ModelCapabilitiesSchema, withoutContext)).toBe(false);
   });
 
   it("no capability is derived from a vendor or dialect string: the record has no such member, refuses one, and the lookup takes a model reference", () => {
     const names = propertyNames(ModelCapabilitiesSchema);
-    for (const n of ["vendor", "dialect", "provider", "family"])
+    for (const n of ["vendor", "dialect", "provider", "family"]) {
       expect(names.has(n), n).toBe(false);
+    }
     expect(
       valid(ModelCapabilitiesSchema, { ...facts, source: { dialect: "anthropic-messages" } }),
     ).toBe(false);
@@ -154,8 +159,9 @@ describe("per-model facts (AC1; REQ-ARCH-214)", () => {
       { ...request, purpose: "chat" },
       { ...request, output: { maxTokens: 0 } },
       { ...request, credentials: "key" },
-    ])
+    ]) {
       expect(valid(ModelRequestSchema, bad)).toBe(false);
+    }
   });
 
   it("the event union has K4's 13 kinds and three terminals, each terminal with usage", () => {
@@ -196,9 +202,12 @@ describe("ModelError and ModelErrorClass@1 (AC2; REQ-KRN-302)", () => {
   });
 
   it("an unknown or extension class is refused; the error records status, provider type, gateway and a redacted body reference", () => {
-    for (const c of MODEL_ERROR_CLASSES) expect(check(ModelErrorClassSchema, c).ok).toBe(true);
-    for (const c of ["_custom", "server_error", "", "RATE_LIMITED"])
+    for (const c of MODEL_ERROR_CLASSES) {
+      expect(check(ModelErrorClassSchema, c).ok).toBe(true);
+    }
+    for (const c of ["_custom", "server_error", "", "RATE_LIMITED"]) {
       expect(check(ModelErrorClassSchema, c).ok).toBe(false);
+    }
     const body = {
       origin: scope,
       erasureScope: "es-1",
@@ -240,8 +249,9 @@ describe("ModelError and ModelErrorClass@1 (AC2; REQ-KRN-302)", () => {
         "harness",
         "coordination",
         "measurement",
-      ])
+      ]) {
         expect(Object.keys(report(other).exports), `${other} ${name}`).not.toContain(name);
+      }
     }
     expect(seamTypeHomes.ModelClient).toBe("./model");
   });

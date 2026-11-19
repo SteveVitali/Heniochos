@@ -125,7 +125,9 @@ const refOf = (e: EventEnvelope): RecordRef =>
   ({ stream: e.stream, seq: e.seq, hash: e.hash }) as unknown as RecordRef;
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
@@ -140,7 +142,7 @@ export function createApprovalMediator(
     typeof deps.identity?.authorize !== "function" ||
     typeof deps.proposed !== "function" ||
     !isObject(deps.reader)
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -148,10 +150,13 @@ export function createApprovalMediator(
         ["deps"],
       ),
     );
+  }
   const sessions = new Map<string, unknown>();
   const approver = (operation: OperationRef): Approver | undefined => {
     const s = sessions.get(operation?.principal);
-    if (!s || !deps.identity.authorize(s, CALLS.answer).ok) return undefined;
+    if (!s || !deps.identity.authorize(s, CALLS.answer).ok) {
+      return undefined;
+    }
     const kind = KINDS[(s as PrincipalAuthSession).kind];
     return kind ? Object.freeze({ kind, principal: operation.principal }) : undefined;
   };
@@ -169,14 +174,18 @@ export function createApprovalMediator(
     ...(random ? { random } : {}),
     approver,
   });
-  if (!made.ok) return made;
+  if (!made.ok) {
+    return made;
+  }
   const stage = made.value;
   const now = () => (clock ?? { now: () => Date.now() }).now();
 
   /** The boundary's verdict on `credential` for `call`; an authorized session is the one the stage's `approver` answers from. */
   function authorize(credential: unknown, call: (typeof CALLS)[keyof typeof CALLS]) {
     const a = deps.identity.authorize(credential, call);
-    if (a.ok) sessions.set(a.value.subject.principal, credential);
+    if (a.ok) {
+      sessions.set(a.value.subject.principal, credential);
+    }
     return a;
   }
   const opOf = (principal: string, id: string) =>
@@ -184,17 +193,22 @@ export function createApprovalMediator(
   /** The run's current approvals: the stage's pending ones, then each committed resolution at the current revision. */
   async function entries(options?: CallOptions): Promise<Result<readonly Entry[], Refusal>> {
     const pending = await stage.pending(options);
-    if (!pending.ok) return pending;
+    if (!pending.ok) {
+      return pending;
+    }
     const requests = new Map<string, ApprovalRequested>();
     const resolved = new Map<string, NonNullable<Entry["resolved"]>>();
     try {
       for await (const e of reader.events(run, { ...options, kinds: [REQUESTED, RESOLVED] })) {
         const p = e.payload as { readonly approval?: unknown } | null;
-        if (!currentRevision(e) || typeof p?.approval !== "string") continue;
-        if (e.kind === REQUESTED && !requests.has(p.approval))
+        if (!currentRevision(e) || typeof p?.approval !== "string") {
+          continue;
+        }
+        if (e.kind === REQUESTED && !requests.has(p.approval)) {
           requests.set(p.approval, p as unknown as ApprovalRequested);
-        else if (e.kind === RESOLVED && requests.has(p.approval) && !resolved.has(p.approval))
+        } else if (e.kind === RESOLVED && requests.has(p.approval) && !resolved.has(p.approval)) {
           resolved.set(p.approval, { body: p as unknown as ApprovalResolved, record: refOf(e) });
+        }
       }
     } catch {
       return err(refusal("ledger_unavailable", "the run's record could not be read", ["reader"]));
@@ -203,13 +217,14 @@ export function createApprovalMediator(
     const out: Entry[] = pending.value
       .filter((p) => !resolved.has(p.approval))
       .map((p) => ({ approval: p.approval, request: p.request, binding: p.binding }));
-    for (const [approval, r] of resolved)
+    for (const [approval, r] of resolved) {
       out.push({
         approval,
         request: requests.get(approval) as ApprovalRequested,
         binding: r.body.bindingDigest,
         resolved: r,
       });
+    }
     return ok(
       out.sort(
         (a, b) =>
@@ -231,14 +246,23 @@ export function createApprovalMediator(
       approve: false,
       reason,
     });
-    if (a.resolved) return off("already_resolved");
-    if (deps.channel?.() === false) return off("route_unavailable");
-    if (!bound) return off("scope_unbound", true);
-    if (deps.enforcement?.(a.request.effect.ordinal) === false)
+    if (a.resolved) {
+      return off("already_resolved");
+    }
+    if (deps.channel?.() === false) {
+      return off("route_unavailable");
+    }
+    if (!bound) {
+      return off("scope_unbound", true);
+    }
+    if (deps.enforcement?.(a.request.effect.ordinal) === false) {
       return off("enforcement_unavailable", true);
+    }
     const [u, at, deadline] = [deps.uncertainty?.() ?? 0, now(), Date.parse(a.request.deadline)];
     // An uncertain clock near the deadline holds an approval: the true time may already be past it.
-    if (!(u >= 0) || (at < deadline && at + u >= deadline)) return off("clock_uncertain", true);
+    if (!(u >= 0) || (at < deadline && at + u >= deadline)) {
+      return off("clock_uncertain", true);
+    }
     return { deny: true, approve: true };
   }
   async function historyOf(
@@ -246,7 +270,9 @@ export function createApprovalMediator(
     options?: CallOptions,
   ): Promise<readonly ApprovalHistoryItem[]> {
     const r = a.resolved;
-    if (!r) return [];
+    if (!r) {
+      return [];
+    }
     const b = r.body as ApprovalResolved & {
       readonly decider: { readonly kind: string; readonly id?: string };
       readonly answerId?: string;
@@ -259,7 +285,9 @@ export function createApprovalMediator(
         record: r.record,
       },
     ];
-    if (b.resolution !== "approved" || !deps.issuance) return out;
+    if (b.resolution !== "approved" || !deps.issuance) {
+      return out;
+    }
     const q = (id: string) => ({ scope: run.scope, id });
     const l = await deps.issuance.lookup(
       { approval: q(a.approval), winningAnswer: q(b.answerId as string), ordinal: 1 } as never,
@@ -275,14 +303,15 @@ export function createApprovalMediator(
             };
           })
         : undefined;
-    if (v?.state === "issued" && v.result)
+    if (v?.state === "issued" && v.result) {
       out.push({ kind: "issued", record: v.result.resultRef.record });
-    else if (v?.state === "refused" && v.result)
+    } else if (v?.state === "refused" && v.result) {
       out.push({
         kind: "dispatch-refused",
         code: v.result.reason?.code ?? "issuance_refused",
         record: v.result.resultRef.record,
       });
+    }
     return out;
   }
   async function views(
@@ -290,7 +319,9 @@ export function createApprovalMediator(
     options?: CallOptions,
   ): Promise<Result<readonly ApprovalView[], Refusal>> {
     const all = await entries(options);
-    if (!all.ok) return all;
+    if (!all.ok) {
+      return all;
+    }
     const out: ApprovalView[] = [];
     for (const a of all.value) {
       const r = a.request;
@@ -328,11 +359,17 @@ export function createApprovalMediator(
     async *watch(credential, options) {
       let last: string | undefined;
       for (;;) {
-        if (options?.signal?.aborted) return;
+        if (options?.signal?.aborted) {
+          return;
+        }
         const l = await list(credential, CALLS.watch, options);
         const text = l.ok ? (canonicalize(l.value) as { value?: string }).value : undefined;
-        if (!l.ok || text !== last) yield l;
-        if (!l.ok || !deps.wake) return;
+        if (!l.ok || text !== last) {
+          yield l;
+        }
+        if (!l.ok || !deps.wake) {
+          return;
+        }
         last = text;
         try {
           await deps.wake(options);
@@ -343,13 +380,16 @@ export function createApprovalMediator(
     },
     async answer(credential, operation, submission, options) {
       const who = authorize(credential, CALLS.answer);
-      if (!who.ok) return who;
-      if (typeof operation !== "string" || !ID.test(operation))
+      if (!who.ok) {
+        return who;
+      }
+      if (typeof operation !== "string" || !ID.test(operation)) {
         return err(
           refusal("invalid_params", "an operation id is a short identifier the client chose", [
             "operation",
           ]),
         );
+      }
       const op = opOf(who.value.subject.principal, operation);
       const s = submission as Partial<AuthenticatedSubmission> | undefined;
       const choice = s?.choice;
@@ -365,31 +405,36 @@ export function createApprovalMediator(
         },
       } as unknown as AuthenticatedSubmission;
       const all = await entries(options);
-      if (!all.ok)
+      if (!all.ok) {
         return ok({
           kind: "unavailable",
           operation: op,
           reason: why(all.error.code),
         } as AnswerCallResult);
+      }
       const a = all.value.find((x) => x.approval === typed.approval.id && !x.resolved);
       const controls = a ? controlsOf(a, scopeOf(a.request) !== undefined) : undefined;
-      if (controls && !(choice?.approve === true ? controls.approve : controls.deny))
+      if (controls && !(choice?.approve === true ? controls.approve : controls.deny)) {
         return ok({
           kind: "unavailable",
           operation: op,
           reason: why(controls.reason as string),
         } as AnswerCallResult);
+      }
       return ok(await stage.answer(op, typed, options));
     },
     async reconcile(credential, operation, request, options) {
       const who = authorize(credential, CALLS.answer);
-      if (!who.ok) return who;
-      if (typeof operation !== "string" || !ID.test(operation))
+      if (!who.ok) {
+        return who;
+      }
+      if (typeof operation !== "string" || !ID.test(operation)) {
         return err(
           refusal("invalid_params", "an operation id is a short identifier the client chose", [
             "operation",
           ]),
         );
+      }
       return ok(
         await stage.lookupAnswer(opOf(who.value.subject.principal, operation), request, options),
       );

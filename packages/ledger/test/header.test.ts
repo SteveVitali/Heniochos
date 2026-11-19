@@ -71,8 +71,9 @@ describe("authority.grants.bound in the header group (T49 AC1; REQ-ARCH-1008)", 
       [C, P, G, S, R],
       [C, G, S, R],
       [C, P, S, R],
-    ])
+    ]) {
       expect(headerOrderBreak(ok, true), ok.join()).toBe(-1);
+    }
     expect(headerOrderBreak([C, G, P, R], true)).toBe(2);
     expect(headerOrderBreak([C, S, G, R], true)).toBe(2);
     expect(headerOrderBreak([C, G, G, R], true)).toBe(2);
@@ -97,9 +98,13 @@ describe("authority.grants.bound in the header group (T49 AC1; REQ-ARCH-1008)", 
       { store: createMemoryStore({ scope: SCOPE }), registry: registry() },
     );
     const w = await ledger.createRun(HEADER, [{ part: "authority" }]);
-    if (!w.ok) throw new Error(JSON.stringify(w.error));
+    if (!w.ok) {
+      throw new Error(JSON.stringify(w.error));
+    }
     const events = [];
-    for await (const e of ledger.reader.events(w.value.run)) events.push(e);
+    for await (const e of ledger.reader.events(w.value.run)) {
+      events.push(e);
+    }
     expect(events.map((e) => [e.seq, e.kind])).toEqual([
       [1, C],
       [2, G],
@@ -136,9 +141,13 @@ describe("authority.grants.bound in the header group (T49 AC1; REQ-ARCH-1008)", 
       for (const store of [createMemoryStore({ scope: SCOPE }), sqlite] as StoreAdapter[]) {
         const ledger = createLedger({}, { store, registry: registry() });
         const w = await ledger.createRun(HEADER, [{ part: "authority" }]);
-        if (!w.ok) throw new Error(JSON.stringify(w.error));
+        if (!w.ok) {
+          throw new Error(JSON.stringify(w.error));
+        }
         const events = [];
-        for await (const e of ledger.reader.events(w.value.run)) events.push(e);
+        for await (const e of ledger.reader.events(w.value.run)) {
+          events.push(e);
+        }
         expect(events[1]?.kind).toBe(G);
         expect(events[1]?.payload).toEqual(BODY);
         await w.value.lease.release();
@@ -266,9 +275,13 @@ describe("effectiveEnvelope on ledger.run.created (T64 AC3)", () => {
           } as unknown as RunHeader,
           [{ part: "ledger" }],
         );
-        if (!w.ok) throw new Error(JSON.stringify(w.error));
+        if (!w.ok) {
+          throw new Error(JSON.stringify(w.error));
+        }
         const events = [];
-        for await (const e of ledger.reader.events(w.value.run)) events.push(e);
+        for await (const e of ledger.reader.events(w.value.run)) {
+          events.push(e);
+        }
         expect(events.map((e) => e.kind)).toEqual([C, R]);
         expect((events[0]?.payload as { effectiveEnvelope?: unknown }).effectiveEnvelope).toEqual(
           effectiveEnvelope,

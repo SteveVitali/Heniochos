@@ -74,7 +74,9 @@ describe("streams and handles (REQ-DX-130, REQ-DX-129)", () => {
     const events: KvEvent[] = [];
     const stream = kv.entries(["a", "b"]);
     expect(typeof stream[Symbol.asyncIterator]).toBe("function");
-    for await (const e of stream) events.push(e);
+    for await (const e of stream) {
+      events.push(e);
+    }
     expect(events.filter((e) => e.kind === "end")).toEqual([{ kind: "end", count: 2 }]);
     expect(events.at(-1)?.kind).toBe("end");
     expect(events.reduce(countEntries, 0)).toBe(2);
@@ -83,7 +85,9 @@ describe("streams and handles (REQ-DX-130, REQ-DX-129)", () => {
   it("ending iteration early releases what the stream owns", async () => {
     for await (const e of kv.entries(["a", "b", "c"])) {
       expect(kv.held()).toBe(1);
-      if (e.kind === "entry") break;
+      if (e.kind === "entry") {
+        break;
+      }
     }
     expect(kv.held()).toBe(0);
     const it = kv.entries(["a"])[Symbol.asyncIterator]();
@@ -96,7 +100,9 @@ describe("streams and handles (REQ-DX-130, REQ-DX-129)", () => {
     const bytes = kv.bytes("héllo");
     expect(bytes).toBeInstanceOf(ReadableStream);
     const chunks: Uint8Array[] = [];
-    for await (const chunk of bytes) chunks.push(chunk);
+    for await (const chunk of bytes) {
+      chunks.push(chunk);
+    }
     expect(chunks.every((c) => c instanceof Uint8Array)).toBe(true);
     expect(new TextDecoder().decode(Buffer.concat(chunks))).toBe("héllo");
   });

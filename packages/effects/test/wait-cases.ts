@@ -28,14 +28,18 @@ function answering(verdict: "permit" | "deny" | "ask") {
 /** Process 2 takes the run over through the resumer and hands back its gate. */
 async function takeover(r: ResumeRig, rv: Revalidator): Promise<EffectGate> {
   const out = await r.resumer(2, {}, {}, { deps: { revalidator: rv } }).resume(r.run, r.options());
-  if (!out.ok || !("resumed" in out.value)) throw new Error("the takeover did not resume");
+  if (!out.ok || !("resumed" in out.value)) {
+    throw new Error("the takeover did not resume");
+  }
   return out.value.gate;
 }
 const sweepResume =
   (resumer: Resumer, r: ResumeRig, code = CODE) =>
   async (run: RunRef): Promise<SweepOutcome> => {
     const o = await resumer.resume(run, r.options({ code }));
-    if (!o.ok) return { kind: "refused", code: o.error.code };
+    if (!o.ok) {
+      return { kind: "refused", code: o.error.code };
+    }
     const v = o.value;
     return "resumed" in v
       ? { kind: "resumed", writer: v.writer }

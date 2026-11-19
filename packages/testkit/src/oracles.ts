@@ -74,15 +74,22 @@ export async function crashOracle(c: CrashCase): Promise<readonly KitAssertion[]
       let injected: InjectedCrash | null = null;
       const r = await settle(
         s.run(async (b) => {
-          if (b === barrier && !injected) throw (injected = new InjectedCrash(b));
+          if (b === barrier && !injected) {
+            throw (injected = new InjectedCrash(b));
+          }
         }),
       );
-      if (barrier === null && !r.ok) out.push(failed(name, "subject-threw"));
-      else if (barrier !== null && !injected) out.push(failed(name, "crash-point-unreached"));
-      else if (barrier !== null && r.error !== injected) out.push(failed(name, "crash-swallowed"));
-      else if (barrier !== null && !(await settle(s.recover())).ok)
+      if (barrier === null && !r.ok) {
+        out.push(failed(name, "subject-threw"));
+      } else if (barrier !== null && !injected) {
+        out.push(failed(name, "crash-point-unreached"));
+      } else if (barrier !== null && r.error !== injected) {
+        out.push(failed(name, "crash-swallowed"));
+      } else if (barrier !== null && !(await settle(s.recover())).ok) {
         out.push(failed(name, "recovery-threw"));
-      else out.push(verdict(name, await s.check(), "crash-invariant-broken"));
+      } else {
+        out.push(verdict(name, await s.check(), "crash-invariant-broken"));
+      }
     } catch {
       out.push(failed(name, "oracle-case-threw"));
     }
@@ -112,8 +119,8 @@ function latch(): { readonly promise: Promise<void>; readonly open: () => void }
 
 /** Starts one contender: it runs until it reaches its gate, and waits there until released. */
 function contend(run: (gate: () => Promise<void>) => Promise<unknown>) {
-  const arrived = latch(),
-    release = latch();
+  const arrived = latch();
+  const release = latch();
   const c = {
     reached: false,
     arrived: arrived.promise,
@@ -133,8 +140,8 @@ export async function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]> 
     const name = `race ${order}`;
     try {
       const s = await c.fresh();
-      const a = contend(s.contenders[0]),
-        b = contend(s.contenders[1]);
+      const a = contend(s.contenders[0]);
+      const b = contend(s.contenders[1]);
       await Promise.all([a, b].map((x) => Promise.race([x.arrived, x.done])));
       if (!(a.reached && b.reached)) {
         (a.release(), b.release());
@@ -144,7 +151,9 @@ export async function raceOracle(c: RaceCase): Promise<readonly KitAssertion[]> 
       }
       const [x, y] = order === "second-then-first" ? [b, a] : [a, b];
       x.release();
-      if (order !== "together") await x.done;
+      if (order !== "together") {
+        await x.done;
+      }
       y.release();
       await Promise.all([a.done, b.done]);
       out.push(verdict(name, await s.check(), "race-invariant-broken"));
@@ -233,7 +242,9 @@ export async function ledgerFacts(
   const out: Record<string, number> = {};
   for await (const e of reader.events(run)) {
     const k = classify(e);
-    if (k !== null) out[k] = (out[k] ?? 0) + 1;
+    if (k !== null) {
+      out[k] = (out[k] ?? 0) + 1;
+    }
   }
   return out;
 }
@@ -241,8 +252,9 @@ export async function ledgerFacts(
 /** One assertion per fact either side names: failed `world-ledger-divergence` where the world and the ledger disagree. */
 export function crossCheck(world: Facts, ledger: Facts): readonly KitAssertion[] {
   const keys = [...new Set([...Object.keys(world), ...Object.keys(ledger)])].sort();
-  if (keys.length === 0)
+  if (keys.length === 0) {
     return [{ name: "world-ledger", outcome: "not-run", notRun: "blocked", reason: "no-facts" }];
+  }
   return keys.map((k) =>
     (world[k] ?? 0) === (ledger[k] ?? 0)
       ? passed(`world-ledger ${k}`)

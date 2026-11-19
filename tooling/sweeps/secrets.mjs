@@ -60,13 +60,14 @@ export async function scanSecrets({
   contracts = join(REPO_ROOT, "packages", "contracts"),
 }) {
   const entry = join(contracts, "dist", "index.js");
-  if (!existsSync(entry))
+  if (!existsSync(entry)) {
     return {
       status: "setup",
       findings: [finding("SD-009", "patterns-not-built", "packages/contracts")],
       credentials: [],
       blobs: 0,
     };
+  }
   const { findCredentials } = await import(pathToFileURL(entry).href);
   const names = credentialNames(root);
   const credentials = names.map((name) => ({
@@ -93,26 +94,34 @@ export async function scanSecrets({
       const p = at(i);
       report(code, path, line0 ?? p.line, p.column);
     };
-    for (const s of findCredentials(text)) hit(`credential.${s.pattern}`, s.start);
-    for (const [n, v] of values)
-      for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1))
+    for (const s of findCredentials(text)) {
+      hit(`credential.${s.pattern}`, s.start);
+    }
+    for (const [n, v] of values) {
+      for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) {
         hit(`credential-value.${slug(n)}`, i);
+      }
+    }
   };
   const recordRule = names.length
     ? new RegExp(`\\b(${names.map(escapeRegExp).join("|")})\\b[\`'"*]*\\s*[=:]\\s*(\\S.*)$`, "gm")
     : null;
 
   for (const path of candidatePaths(root)) {
-    if (ENV_FILE.test(path) && !path.endsWith(EXAMPLE_FILE))
+    if (ENV_FILE.test(path) && !path.endsWith(EXAMPLE_FILE)) {
       report("env-file-committable", path, null, null);
+    }
     const body = readCandidate(root, path);
-    if (!body) continue;
+    if (!body) {
+      continue;
+    }
     const text = body.toString("utf8");
     scan(text, path);
     if (archiveKind(body)) {
       try {
-        for (const m of expandArchive(body, path))
+        for (const m of expandArchive(body, path)) {
           scan(m.body.toString("utf8"), `${path}!${m.name}`);
+        }
       } catch {
         report("archive-unreadable", path, null, null);
       }
@@ -120,7 +129,9 @@ export async function scanSecrets({
     if (recordRule && RECORDS.test(path)) {
       let at = null;
       for (const m of text.matchAll(recordRule)) {
-        if (/^[`'"*]*provided:\s*(yes|no)\b/.test(m[2])) continue;
+        if (/^[`'"*]*provided:\s*(yes|no)\b/.test(m[2])) {
+          continue;
+        }
         at ??= positionOf(text);
         const p = at(m.index);
         report("record-not-provided-form", path, p.line, p.column);
@@ -130,14 +141,22 @@ export async function scanSecrets({
   const hasRefs = git(root, ["for-each-ref", "--count=1", "--format=%(refname)"]).trim() !== "";
   let blobs = 0;
   if (hasRefs) {
-    for (const c of commits(root)) scan(c.message, `commit:${c.sha}`);
+    for (const c of commits(root)) {
+      scan(c.message, `commit:${c.sha}`);
+    }
     if (history) {
       const reachable = historyBlobs(root);
-      for (const b of reachable) scan(b.body.toString("utf8"), `blob:${b.sha}`);
+      for (const b of reachable) {
+        scan(b.body.toString("utf8"), `blob:${b.sha}`);
+      }
       blobs = reachable.length;
     }
   }
-  if (staged) for (const a of stagedAdditions(root)) scan(a.text, a.path, a.line);
+  if (staged) {
+    for (const a of stagedAdditions(root)) {
+      scan(a.text, a.path, a.line);
+    }
+  }
   return { status: out.length ? "findings" : "clean", findings: out, credentials, blobs };
 }
 
@@ -158,8 +177,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       root: values.root ?? topLevel(process.cwd()),
       staged: values.staged ?? false,
     });
-    for (const f of r.findings) console.log(formatFinding(f));
-    for (const c of r.credentials) console.log(`credential ${c.name} provided: ${c.provided}`);
+    for (const f of r.findings) {
+      console.log(formatFinding(f));
+    }
+    for (const c of r.credentials) {
+      console.log(`credential ${c.name} provided: ${c.provided}`);
+    }
     console.log(
       `secrets: ${r.status === "setup" ? "setup error (no pass)" : r.status === "clean" ? "clean" : `${r.findings.length} finding(s)`} (${values.staged ? "pre-commit" : `pre-push; ${r.blobs} history blobs`})`,
     );

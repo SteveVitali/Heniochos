@@ -46,12 +46,18 @@ const live = new Map();
 async function supplied(root) {
   let g;
   if (process.env.ADMISSION_LIVE === "1") {
-    if (!live.has(root)) live.set(root, collectAndAdmit(root));
+    if (!live.has(root)) {
+      live.set(root, collectAndAdmit(root));
+    }
     g = { evidence: "live", ...(await live.get(root)) };
-    if (!g.bundle) return { evidence: "live", collectorFindings: g.findings };
+    if (!g.bundle) {
+      return { evidence: "live", collectorFindings: g.findings };
+    }
   } else {
     g = { evidence: "committed", ...committedEvidence(root) };
-    if (!g.bundle || !g.bundle.evidence.some((r) => r.schema !== IDS.reading)) return null;
+    if (!g.bundle || !g.bundle.evidence.some((r) => r.schema !== IDS.reading)) {
+      return null;
+    }
     g.result = admitDistribution(g.bundle, g.policy, { ...g.opts, supply: true });
   }
   return { ...g, gate: releaseGate(g.bundle, g.policy, { ...g.opts, at: g.bundle.evaluatedAt }) };
@@ -61,18 +67,24 @@ async function supplied(root) {
 const supplyCheck = (rule, kinds) => ({
   async run({ root }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const s = await supplied(root);
-    if (!s) return { notRun: "evidence-not-collected" };
-    if (s.collectorFindings)
+    if (!s) {
+      return { notRun: "evidence-not-collected" };
+    }
+    if (s.collectorFindings) {
       return { findings: s.collectorFindings, details: { evidence: s.evidence } };
-    if (!s.result.ok)
+    }
+    if (!s.result.ok) {
       return {
         findings: [
           finding(rule, s.result.error.code.replace("supply-chain/", "admission."), POLICY_FILE),
         ],
         details: { evidence: s.evidence },
       };
+    }
     const where = expectedArtifacts(s.inputs);
     const results = s.result.value.supply.results.filter((r) => kinds.includes(r.kind));
     return {
@@ -101,11 +113,16 @@ export const signaturesFeedsCheck = supplyCheck("REQ-PLAT-212", [
 export const releaseOutcomeCheck = {
   async run({ root }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const s = await supplied(root);
-    if (!s) return { notRun: "evidence-not-collected" };
-    if (s.collectorFindings)
+    if (!s) {
+      return { notRun: "evidence-not-collected" };
+    }
+    if (s.collectorFindings) {
       return { findings: s.collectorFindings, details: { evidence: s.evidence } };
+    }
     const { outcome, cause } = s.gate;
     return {
       findings:
@@ -120,10 +137,14 @@ export const releaseOutcomeCheck = {
 export const installExecutionCheck = {
   run({ root, artifacts = [] }) {
     const t = trusted(root);
-    if (t.findings) return { findings: t.findings };
+    if (t.findings) {
+      return { findings: t.findings };
+    }
     const rules = t.policy.rules.install;
     const installed = installedPackages(root);
-    if (!installed) return { notRun: "closure-not-installed" };
+    if (!installed) {
+      return { notRun: "closure-not-installed" };
+    }
     // Every install step in the installed closure is refused with trust/install_script; none is run.
     const refused = installed.flatMap((p) =>
       installSteps(p.manifest, p.files, rules.installHooks).map((s) => ({

@@ -88,14 +88,16 @@ export interface CompiledAuthority {
 
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
 };
 const scopeOf = (g: { readonly scope: unknown }) => g.scope as Readonly<Record<string, unknown>>;
 const pathSet = (g: { readonly scope: unknown }) =>
-  (scopeOf(g)["paths"] ?? { include: [], except: [] }) as {
+  (scopeOf(g).paths ?? { include: [], except: [] }) as {
     readonly include: readonly string[];
     readonly except: readonly string[];
   };
@@ -201,7 +203,7 @@ function egressFor(
     protocol: "https" | "http" | "tcp",
   ) => {
     const id = i === null ? g.id.id : `${g.id.id}:${i}`;
-    if (!expressible(host))
+    if (!expressible(host)) {
       return void issues.push({
         code: "unenforceable_bound",
         rule: g.id.id,
@@ -209,7 +211,10 @@ function egressFor(
         reason:
           "egress-policy@1 names a wildcard only over two or more labels, so this host's bound cannot be held",
       });
-    if (IP.test(host)) literals.add(host);
+    }
+    if (IP.test(host)) {
+      literals.add(host);
+    }
     destinations.push({
       id,
       from: { grant: g.id.id },
@@ -222,7 +227,7 @@ function egressFor(
     for (const g of view.grants()) {
       const s = scopeOf(g);
       if (g.kind === "net.connect") {
-        if (s["sni"] !== undefined && s["sni"] !== s["host"])
+        if (s.sni !== undefined && s.sni !== s.host) {
           issues.push({
             code: "unenforceable_bound",
             rule: g.id.id,
@@ -230,15 +235,10 @@ function egressFor(
             reason:
               "a tunnel pins the TLS server name to its CONNECT host, so a different server name cannot be held",
           });
-        add(
-          g,
-          null,
-          s["host"] as string,
-          s["port"] as number,
-          s["protocol"] as "https" | "http" | "tcp",
-        );
+        }
+        add(g, null, s.host as string, s.port as number, s.protocol as "https" | "http" | "tcp");
       } else if (g.kind === "net.fetch") {
-        for (const [i, entry] of (s["hosts"] as readonly string[]).entries()) {
+        for (const [i, entry] of (s.hosts as readonly string[]).entries()) {
           const at = entry.lastIndexOf(":");
           add(g, i, entry.slice(0, at), Number(entry.slice(at + 1)), "https");
         }
@@ -246,7 +246,7 @@ function egressFor(
     }
     for (const [i, doc] of (p.presets ?? []).entries()) {
       const d = digest(sealedBody(doc));
-      if (!d.ok || d.value !== doc.digest)
+      if (!d.ok || d.value !== doc.digest) {
         return err(
           refusal(
             "digest_mismatch",
@@ -254,11 +254,14 @@ function egressFor(
             ["placements", p.id, "presets", i],
           ),
         );
+      }
       presets.push({ id: doc.id, digest: doc.digest });
-      for (const r of doc.destinations)
+      for (const r of doc.destinations) {
         destinations.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
-      for (const r of doc.routes)
+      }
+      for (const r of doc.routes) {
         routes.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
+      }
     }
   }
   return ok({
@@ -277,9 +280,13 @@ function egressFor(
 /** The monitor table: the version's grants and forbids indexed by kind, with the floor, the unmatched default and the monitor's version. */
 function monitorFor(view: GrantSetView): MonitorTable {
   const grants: Partial<Record<CapabilityKind, Grant[]>> = {};
-  for (const g of view.grants()) (grants[g.kind] ??= []).push(g);
+  for (const g of view.grants()) {
+    (grants[g.kind] ??= []).push(g);
+  }
   const forbids: Partial<Record<CapabilityKind | "*", ForbidRule[]>> = {};
-  for (const f of view.forbids()) (forbids[f.kind] ??= []).push(f);
+  for (const f of view.forbids()) {
+    (forbids[f.kind] ??= []).push(f);
+  }
   return {
     grantSet: view.digest,
     version: view.version,
@@ -297,17 +304,20 @@ export function compileAuthority(
   ctx: CompileContext,
 ): Result<CompiledAuthority, Refusal> {
   const ids = ctx.placements.map((p) => p.id);
-  if (new Set(ids).size !== ids.length)
+  if (new Set(ids).size !== ids.length) {
     return err(refusal("config_invalid", "each placement is compiled once", ["placements"]));
+  }
   const issues: CompileIssue[] = [];
   const placements: PlacementCompile[] = [];
   for (const p of ctx.placements) {
     const egress = egressFor(view, p, issues);
-    if (!egress.ok) return egress;
+    if (!egress.ok) {
+      return egress;
+    }
     const networked = [...egress.value.destinations, ...egress.value.routes].some(
       (r) => r.verdict === "permit" || r.verdict === "ask",
     );
-    if (networked && (ctx.broker ?? []).length === 0)
+    if (networked && (ctx.broker ?? []).length === 0) {
       issues.push({
         code: "unenforceable_bound",
         rule: "broker",
@@ -315,6 +325,7 @@ export function compileAuthority(
         reason:
           "the placement has egress rules and no broker endpoint is configured, so its network bound cannot be held",
       });
+    }
     placements.push({
       placement: p.id,
       kind: p.kind,

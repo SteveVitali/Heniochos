@@ -134,20 +134,23 @@ describe("the envelope's reserved attributes (REQ-ARCH-107)", () => {
         },
       },
     ];
-    for (const resource of zeroes)
+    for (const resource of zeroes) {
       expect(
         valid(ReservedAttributesSchema, { ...known, resource }),
         JSON.stringify(resource),
       ).toBe(false);
-    for (const provenance of [0, "", null, { sources: [] }])
+    }
+    for (const provenance of [0, "", null, { sources: [] }]) {
       expect(
         valid(ReservedAttributesSchema, { ...known, provenance }),
         JSON.stringify(provenance),
       ).toBe(false);
-    for (const profile of [0, "", null, {}])
+    }
+    for (const profile of [0, "", null, {}]) {
       expect(valid(ReservedAttributesSchema, { ...known, profile }), JSON.stringify(profile)).toBe(
         false,
       );
+    }
     // A measured zero is a known value, stated with its basis and evidence: not an absence.
     expect(
       valid(ReservedAttributesSchema, {
@@ -167,12 +170,17 @@ describe("the envelope's reserved attributes (REQ-ARCH-107)", () => {
     };
     for (let i = 0; i < 300; i++) {
       const given: Record<string, unknown> = {};
-      for (const a of RESERVED_ATTRIBUTES)
-        if (rand() < 0.5) given[a] = (choices[a] as unknown[])[Math.floor(rand() * 2)];
+      for (const a of RESERVED_ATTRIBUTES) {
+        if (rand() < 0.5) {
+          given[a] = (choices[a] as unknown[])[Math.floor(rand() * 2)];
+        }
+      }
       const out = reserveAttributes(given as Partial<ReservedAttributes>);
       for (const a of RESERVED_ATTRIBUTES) {
         expect(out[a]).toEqual(a in given ? given[a] : "unknown");
-        if (!(a in given)) expect([0, "0", "", null, "not-applicable"]).not.toContainEqual(out[a]);
+        if (!(a in given)) {
+          expect([0, "0", "", null, "not-applicable"]).not.toContainEqual(out[a]);
+        }
       }
       expect(attributes(JSON.parse(JSON.stringify(out))).ok).toBe(true);
     }

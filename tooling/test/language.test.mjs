@@ -44,11 +44,12 @@ const none = { nativeHelpers: [], interopEdges: [] };
 function tree(files = {}) {
   const text = Object.fromEntries(Object.entries(files).filter(([, v]) => !Buffer.isBuffer(v)));
   const root = fixtureWorkspace({ ...base, ...text });
-  for (const [p, v] of Object.entries(files))
+  for (const [p, v] of Object.entries(files)) {
     if (Buffer.isBuffer(v)) {
       mkdirSync(dirname(join(root, p)), { recursive: true });
       writeFileSync(join(root, p), v);
     }
+  }
   return root;
 }
 const codes = (root, admissions = none) =>

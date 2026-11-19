@@ -97,10 +97,10 @@ describe("the breaking-change classifier (REQ-DX-161)", () => {
         [surface("x", { safetyDefaults: { sandbox: { value: "off", ladder } } })],
       ),
     ).toEqual([["x", "major", "safety-default-loosened"]]);
-    const core = surface("model"),
-      satellite = surface("model-aisdk", {
-        graph: { part: "model", kind: "satellite", tier: "C0" },
-      });
+    const core = surface("model");
+    const satellite = surface("model-aisdk", {
+      graph: { part: "model", kind: "satellite", tier: "C0" },
+    });
     expect(sized([core, satellite], [core])).toEqual([["model", "major", "satellite-removed"]]);
     const foo = { Foo: fn("function Foo(): void;") };
     expect(

@@ -42,8 +42,9 @@ describe("canonical JSON and the YAML subset, dependency-free", () => {
     });
     expect(canonicalJson(sample)).toBe(C.canonicalize(sample).value);
     expect(jsonDigest(sample)).toBe(C.digest(sample).value);
-    for (const bad of [2 ** 53, Number.NaN, { a: undefined }, [1, , 2], new Date(0), "\ud800"])
+    for (const bad of [2 ** 53, Number.NaN, { a: undefined }, [1, , 2], new Date(0), "\ud800"]) {
       expect(() => canonicalJson(bad)).toThrow(TypeError);
+    }
   });
 
   it("parses the committed lockfile and workspace exactly as the yaml package does, and refuses what it does not know", () => {
@@ -66,8 +67,9 @@ describe("canonical JSON and the YAML subset, dependency-free", () => {
       "a: [b\n",
       "  a: 1\nb: 2\n",
       "__proto__:\n  a: 1\n",
-    ])
+    ]) {
       expect(() => parseYaml(bad), JSON.stringify(bad)).toThrow(SyntaxError);
+    }
   });
 });
 
@@ -77,8 +79,9 @@ describe("AC4 — the independent frozen-lock gate runs before any dependency (R
     const root = fixtureRoot();
     const closure = resolveClosure(root);
     const runtime = closure.artifacts.find((a) => a.name === "fixture-runtime");
-    for (const r of [closure, bundle(closure, { [runtime.id]: [reading(runtime, before(age))] })])
+    for (const r of [closure, bundle(closure, { [runtime.id]: [reading(runtime, before(age))] })]) {
       expect(writeAudit(root, r).ok).toBe(true);
+    }
     return root;
   }
   const gate = (root, preload = []) =>
@@ -121,16 +124,21 @@ describe("AC4 — the independent frozen-lock gate runs before any dependency (R
   });
 
   it("imports only node: built-ins and tooling files, and loads no installed dependency when run", () => {
-    const seen = new Set(),
-      stack = [join(REPO_ROOT, "tooling/admission/admit.mjs")],
-      bare = [];
+    const seen = new Set();
+    const stack = [join(REPO_ROOT, "tooling/admission/admit.mjs")];
+    const bare = [];
     while (stack.length) {
       const file = stack.pop();
-      if (seen.has(file)) continue;
+      if (seen.has(file)) {
+        continue;
+      }
       seen.add(file);
       for (const { specifier: s } of scanSource(readFileSync(file, "utf8"), file).imports) {
-        if (/^\.\.?\//.test(s)) stack.push(resolve(dirname(file), s));
-        else if (!s.startsWith("node:")) bare.push(`${file}: ${s}`);
+        if (/^\.\.?\//.test(s)) {
+          stack.push(resolve(dirname(file), s));
+        } else if (!s.startsWith("node:")) {
+          bare.push(`${file}: ${s}`);
+        }
       }
     }
     expect(bare).toEqual([]);
@@ -169,16 +177,20 @@ function recorded(closure, { overrides = {}, calls = [] } = {}) {
     doc.time[a.version] = before(30 * DAY);
     bodies.set(url, doc);
   }
-  for (const t of toolchain.filter((x) => x.kind !== "pnpm"))
+  for (const t of toolchain.filter((x) => x.kind !== "pnpm")) {
     bodies.set(t.checksumsUrl, `${t.checksum}  ${t.archive}\n`);
+  }
   const fetchImpl = async (url, init) => {
     calls.push({ url, ...init });
-    if (overrides[url]) return overrides[url]();
-    if (init.method === "HEAD")
+    if (overrides[url]) {
+      return overrides[url]();
+    }
+    if (init.method === "HEAD") {
       return new Response(null, {
         status: 200,
         headers: { "last-modified": new Date(Date.parse(before(30 * DAY))).toUTCString() },
       });
+    }
     const body = bodies.get(url);
     return body === undefined
       ? new Response("not found", { status: 404 })
@@ -194,7 +206,7 @@ describe("AC6 — bounded read-only collectors, apart from the offline wrapper (
     const r = await collectReadings(closure, recorded(closure, { calls }));
     expect(r.ok).toBe(true);
     expect(r.value).toHaveLength(closure.artifacts.length);
-    for (const x of r.value)
+    for (const x of r.value) {
       expect(x).toMatchObject({
         schema: IDS.reading,
         basis: "origin-tls",
@@ -202,6 +214,7 @@ describe("AC6 — bounded read-only collectors, apart from the offline wrapper (
         sourceDigest: expect.stringMatching(/^sha256:/),
         collectedAt: before(3_600_000),
       });
+    }
     expect(
       calls.every(
         (c) =>
@@ -482,8 +495,9 @@ describe("the T11 contract types and the record schemas", () => {
     const b = bundle(resolveClosure(fixtureRoot()), {}, {});
     const m = materialize(b, p);
     expect(valid(contractsSchema("trust-materialization.1.json"), m)).toBe(true);
-    for (const e of m.evidence)
+    for (const e of m.evidence) {
       expect(valid(contractsSchema("verification-evidence.1.json"), e)).toBe(true);
+    }
     // Each release-age item cites its reading by content digest, and its subject is the artifact's identity.
     const [a] = b.closure.artifacts;
     expect(m.evidence[0]).toMatchObject({
@@ -508,7 +522,9 @@ describe("the T11 contract types and the record schemas", () => {
   });
 
   it("gives each record a valid 2020-12 schema that its fixtures satisfy", () => {
-    for (const s of Object.values(SCHEMAS)) expect(C.isSchema2020(s), s.$id).toBe(true);
+    for (const s of Object.values(SCHEMAS)) {
+      expect(C.isSchema2020(s), s.$id).toBe(true);
+    }
     const closure = resolveClosure(fixtureRoot());
     const b = bundle(closure);
     const r = admitDistribution(b, policy(), { trustedPolicyDigest: TRUSTED_POLICY_DIGEST }).value
@@ -518,8 +534,9 @@ describe("the T11 contract types and the record schemas", () => {
       [IDS.bundle, b],
       [IDS.admission, r],
       [IDS.reading, b.evidence[0]],
-    ])
+    ]) {
       expect(valid(SCHEMAS[id], value), id).toBe(true);
+    }
     expect(valid(SCHEMAS[IDS.bundle], { ...b, unknownCritical: 1 })).toBe(false);
   });
 });
@@ -532,8 +549,9 @@ describe("LV-11 registration", () => {
       "plat-207.release-age",
       "plat-233.audit-store",
       "plat-218.evaluator-placement",
-    ])
+    ]) {
       expect(ids).toContain(id);
+    }
     expect(
       registry
         .filter((e) => e.module === "../admission/checks.mjs")

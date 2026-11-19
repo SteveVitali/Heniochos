@@ -96,9 +96,11 @@ describe("HeniochosError (REQ-DX-127)", () => {
   });
 
   it("is recognised by its brand across two loaded copies of the module, where instanceof is not", () => {
-    for (const c of ["a", "b"])
-      for (const f of ["errors.js", "identifiers.js", "result.js"])
+    for (const c of ["a", "b"]) {
+      for (const f of ["errors.js", "identifiers.js", "result.js"]) {
         cpSync(join(PACKAGE_DIR, "dist", f), join(copies, c, f));
+      }
+    }
     const [a, b] = ["a", "b"].map((c) =>
       JSON.stringify(new URL(`file://${join(copies, c, "errors.js")}`).href),
     );
@@ -128,8 +130,9 @@ describe("HeniochosError (REQ-DX-127)", () => {
       inspect(e),
       inspect(e, { depth: 10, showHidden: true }),
       e.stack ?? "",
-    ])
+    ]) {
       expect(text).not.toContain(CAPTURED);
+    }
     expect(String((e.cause as Error).message)).toContain(CAPTURED); // the in-memory cause is kept, for the process only
   });
 });

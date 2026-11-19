@@ -31,18 +31,21 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
   const out: Issue[] = [];
   const byId = new Map<string, number>();
   contract.requirements.forEach((r, i) => {
-    if (byId.has(r.id))
+    if (byId.has(r.id)) {
       out.push(
         issue("requirement_duplicate", ["requirements", i, "id"], "a requirement id appears twice"),
       );
-    else byId.set(r.id, i);
+    } else {
+      byId.set(r.id, i);
+    }
   });
   const required = contract.acceptance.required;
-  if (new Set(required).size !== required.length)
+  if (new Set(required).size !== required.length) {
     out.push(
       issue("required_duplicate", ["acceptance", "required"], "a required id appears twice"),
     );
-  if (contract.acceptance.class === "verified" && required.length === 0)
+  }
+  if (contract.acceptance.class === "verified" && required.length === 0) {
     out.push(
       issue(
         "required_empty",
@@ -50,10 +53,11 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
         "a verified task needs a nonempty required set",
       ),
     );
+  }
   const bound = new Set<string>();
   required.forEach((id, i) => {
     const at = byId.get(id);
-    if (at === undefined)
+    if (at === undefined) {
       out.push(
         issue(
           "required_unknown",
@@ -61,15 +65,18 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
           "a required id names no requirement",
         ),
       );
-    else bound.add(contract.requirements[at]!.oracle.instance);
+    } else {
+      bound.add(contract.requirements[at]!.oracle.instance);
+    }
   });
   const stopOn = contract.binding.stopOn;
-  if (new Set(stopOn).size !== stopOn.length)
+  if (new Set(stopOn).size !== stopOn.length) {
     out.push(
       issue("binder_duplicate", ["binding", "stopOn"], "a validator instance appears twice"),
     );
+  }
   stopOn.forEach((instance, i) => {
-    if (!bound.has(instance))
+    if (!bound.has(instance)) {
       out.push(
         issue(
           "binder_unbound",
@@ -77,10 +84,11 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
           "a stopOn instance is bound to no required requirement",
         ),
       );
+    }
   });
   const listed = new Set<string>(stopOn);
-  for (const instance of bound)
-    if (!listed.has(instance))
+  for (const instance of bound) {
+    if (!listed.has(instance)) {
       out.push(
         issue(
           "binder_missing",
@@ -88,6 +96,8 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
           "a required requirement's oracle is missing from stopOn",
         ),
       );
+    }
+  }
   return out.length === 0 ? ok(contract) : err(out);
 }
 
@@ -126,13 +136,14 @@ export function checkRewindReceipt(
   ];
   for (const [effect, path] of named) {
     const k = key(effect);
-    if (seen.has(k))
+    if (seen.has(k)) {
       out.push(
         issue("rewind_effect_duplicate", path, "an effect of the suffix is named twice", "context"),
       );
+    }
     seen.add(k);
   }
-  if (seen.size !== receipt.suffix.effects)
+  if (seen.size !== receipt.suffix.effects) {
     out.push(
       issue(
         "rewind_receipt_incomplete",
@@ -141,9 +152,10 @@ export function checkRewindReceipt(
         "context",
       ),
     );
+  }
   const removed = new Set<string>();
   receipt.removed.forEach((r, i) => {
-    if (removed.has(key(r.item)))
+    if (removed.has(key(r.item))) {
       out.push(
         issue(
           "rewind_removal_duplicate",
@@ -152,6 +164,7 @@ export function checkRewindReceipt(
           "context",
         ),
       );
+    }
     removed.add(key(r.item));
   });
   return out.length === 0 ? ok(receipt) : err(out);

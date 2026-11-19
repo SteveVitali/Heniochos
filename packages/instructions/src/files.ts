@@ -41,12 +41,15 @@ export interface InstructionFiles {
 export const foldName = (name: string): string => name.normalize("NFKC").toLowerCase();
 /** A root-relative path's segments: never absolute, never an empty, `.` or `..` segment, a backslash or a NUL. */
 export function segments(path: string): Result<readonly string[], Refusal> {
-  if (path === "") return ok([]);
+  if (path === "") {
+    return ok([]);
+  }
   const parts = path.split("/");
-  if (parts.some((s) => s === "" || s === "." || s === ".." || /[\\\0]/u.test(s)))
+  if (parts.some((s) => s === "" || s === "." || s === ".." || /[\\\0]/u.test(s))) {
     return err(
       refuse("path_escape", "a target is a root-relative path with no empty, `.` or `..` segment"),
     );
+  }
   return ok(parts);
 }
 const bytes = (a: string, b: string) => Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -80,10 +83,11 @@ export function nodeFiles(): InstructionFiles {
       const out: ListedEntry[] = [];
       for (const name of names) {
         const s = await lstat(join(at, name), { bigint: true }).catch(() => undefined);
-        if (!s)
+        if (!s) {
           return err(
             refuse("source_changed", "a listed entry disappeared before it was inspected"),
           );
+        }
         const kind: EntryKind = s.isSymbolicLink()
           ? "link"
           : s.isDirectory()
@@ -113,14 +117,16 @@ export function nodeFiles(): InstructionFiles {
         join(root, ...path),
         constants.O_RDONLY | constants.O_NOFOLLOW,
       ).catch(() => undefined);
-      if (!handle)
+      if (!handle) {
         return err(
           refuse("source_changed", "the selected file could not be opened as a regular file"),
         );
+      }
       try {
         const s = await handle.stat({ bigint: true });
-        if (identityOf(s) !== identity)
+        if (identityOf(s) !== identity) {
           return err(refuse("source_changed", "the file read is not the file selected"));
+        }
         const data = await handle.readFile();
         return BigInt(data.length) === s.size
           ? ok(new Uint8Array(data))

@@ -61,7 +61,9 @@ const scrub = (text: string): string => {
   let out = "";
   let at = 0;
   for (const s of findCredentials(text)) {
-    if (s.start < at) continue;
+    if (s.start < at) {
+      continue;
+    }
     out += `${text.slice(at, s.start)}[credential]`;
     at = s.end;
   }
@@ -84,28 +86,33 @@ export function eventChunks(
 
 /** A structural check of one exchange: its format, provenance, status, and that it holds no credential header or credential-shaped text. */
 export function checkExchange(x: RecordedExchange): Refusal | undefined {
-  if (x?.format !== EXCHANGE_FORMAT)
+  if (x?.format !== EXCHANGE_FORMAT) {
     return refusal("exchange_format_unknown", "an exchange names heniochos/model/exchange@1", [
       "format",
     ]);
-  if (x.provenance?.kind !== "synthetic" && x.provenance?.kind !== "recorded")
+  }
+  if (x.provenance?.kind !== "synthetic" && x.provenance?.kind !== "recorded") {
     return refusal("exchange_provenance_missing", "an exchange is synthetic or recorded", [
       "provenance",
     ]);
-  if (!Number.isInteger(x.response?.status) || x.response.status < 200 || x.response.status > 599)
+  }
+  if (!Number.isInteger(x.response?.status) || x.response.status < 200 || x.response.status > 599) {
     return refusal("exchange_status_invalid", "a response status is 200 to 599", [
       "response",
       "status",
     ]);
+  }
   if (
     Object.keys(x.request?.headers ?? {}).some((h) => CREDENTIAL_HEADERS.includes(h.toLowerCase()))
-  )
+  ) {
     return refusal("exchange_holds_credential", "an exchange records no credential header", [
       "request",
       "headers",
     ]);
-  if (findCredentials(JSON.stringify(x)).length > 0)
+  }
+  if (findCredentials(JSON.stringify(x)).length > 0) {
     return refusal("exchange_holds_credential", "an exchange holds no credential-shaped text", []);
+  }
   return undefined;
 }
 
@@ -149,12 +156,16 @@ export function replayExchanges(exchanges: readonly RecordedExchange[]): ReplayF
       mismatches.push(`request ${n}: no exchange left`);
       throw new TypeError("replay: no recorded exchange left");
     }
-    if ((init.method ?? "GET") !== x.request.method || url.pathname !== x.request.path)
+    if ((init.method ?? "GET") !== x.request.method || url.pathname !== x.request.path) {
       mismatches.push(`request ${n}: method or path`);
-    if (x.request.bodyDigest !== undefined && sha256(body) !== x.request.bodyDigest)
+    }
+    if (x.request.bodyDigest !== undefined && sha256(body) !== x.request.bodyDigest) {
       mismatches.push(`request ${n}: body digest`);
+    }
     const signal = init.signal ?? undefined;
-    if (signal?.aborted) throw signal.reason;
+    if (signal?.aborted) {
+      throw signal.reason;
+    }
     const encoder = new TextEncoder();
     let i = 0;
     let ctrl!: ReadableStreamDefaultController<Uint8Array>;
@@ -171,14 +182,18 @@ export function replayExchanges(exchanges: readonly RecordedExchange[]): ReplayF
         signal?.addEventListener("abort", onAbort, { once: true });
       },
       pull: (c) => {
-        if (i < x.response.chunks.length)
+        if (i < x.response.chunks.length) {
           return c.enqueue(encoder.encode(x.response.chunks[i++] as string));
+        }
         signal?.removeEventListener("abort", onAbort);
-        if (x.response.end === "cut") return c.error(new TypeError("terminated"));
-        if (x.response.end === "stall")
+        if (x.response.end === "cut") {
+          return c.error(new TypeError("terminated"));
+        }
+        if (x.response.end === "stall") {
           return new Promise<void>((_, reject) =>
             signal?.addEventListener("abort", () => reject(signal.reason), { once: true }),
           );
+        }
         return c.close();
       },
     });
@@ -235,7 +250,9 @@ export function recordExchanges(
       try {
         for (;;) {
           const r = await reader.read();
-          if (r.done) break;
+          if (r.done) {
+            break;
+          }
           chunks.push(scrub(decoder.decode(r.value, { stream: true })));
         }
         done(chunks, "complete");
@@ -291,8 +308,10 @@ export function tableGaps(
     Object.keys(obj(u) ?? {}).forEach((k) => usageKnown.has(k) || fields.add(k));
   for (const x of exchanges) {
     const errorType = (d: unknown): boolean => {
-      const t = obj(obj(d)?.["error"])?.["type"];
-      if (typeof t === "string" && !Object.hasOwn(table.errorTypes, t)) types.add(t);
+      const t = obj(obj(d)?.error)?.type;
+      if (typeof t === "string" && !Object.hasOwn(table.errorTypes, t)) {
+        types.add(t);
+      }
       return typeof t === "string";
     };
     if (x.response.status >= 400) {
@@ -303,8 +322,9 @@ export function tableGaps(
         // an error body that is not JSON carries no type
       }
       // The status decides only an answer with no type (classifyError), so only then is an unlisted status a gap.
-      if (!typed && !Object.hasOwn(table.statuses, x.response.status))
+      if (!typed && !Object.hasOwn(table.statuses, x.response.status)) {
         statuses.add(x.response.status);
+      }
       continue;
     }
     for (const block of x.response.chunks.join("").split("\n\n")) {
@@ -313,25 +333,32 @@ export function tableGaps(
         .filter((l) => l.startsWith("data:"))
         .map((l) => l.slice(5).trimStart())
         .join("\n");
-      if (!data) continue;
+      if (!data) {
+        continue;
+      }
       let d: Record<string, unknown> | undefined;
       try {
         d = obj(JSON.parse(data));
       } catch {
         continue;
       }
-      const kind = typeof d?.["type"] === "string" ? (d["type"] as string) : "";
-      if (!events.includes(kind)) kinds.add(kind);
-      usage(obj(d?.["message"])?.["usage"]);
-      usage(d?.["usage"]);
-      const stop = obj(d?.["delta"])?.["stop_reason"];
+      const kind = typeof d?.type === "string" ? (d.type as string) : "";
+      if (!events.includes(kind)) {
+        kinds.add(kind);
+      }
+      usage(obj(d?.message)?.usage);
+      usage(d?.usage);
+      const stop = obj(d?.delta)?.stop_reason;
       if (
         typeof stop === "string" &&
         !Object.hasOwn(table.stops, stop) &&
         !Object.hasOwn(table.gatedStops, stop)
-      )
+      ) {
         stops.add(stop);
-      if (kind === "error") errorType(d);
+      }
+      if (kind === "error") {
+        errorType(d);
+      }
     }
   }
   const sorted = <T>(s: Set<T>) => [...s].sort();

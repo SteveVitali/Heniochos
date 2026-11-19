@@ -100,14 +100,17 @@ const T36 = [
 describe("budget re-exports the accounting values unchanged (AC8)", () => {
   it("each export is the identical contracts value, and nothing else is exported", () => {
     const b = budget as Record<string, unknown>;
-    for (const name of T34.contracts)
+    for (const name of T34.contracts) {
       expect(b[name], name).toBe((contracts as Record<string, unknown>)[name]);
-    for (const name of T34.model)
+    }
+    for (const name of T34.model) {
       expect(b[name], name).toBe((model as Record<string, unknown>)[name]);
+    }
     expect(Object.keys(budget).sort()).toEqual(
       [...T34.contracts, ...T34.model, ...T36, ...T43].sort(),
     );
-    for (const name of [...T36, ...T43])
+    for (const name of [...T36, ...T43]) {
       expect((contracts as Record<string, unknown>)[name], name).toBeUndefined();
+    }
   });
 });

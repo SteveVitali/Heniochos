@@ -30,14 +30,17 @@ type Opts = Record<string, unknown>;
 /** Whether a `net`/`tls` connect call reaches only an allowed target: `(port[, host])`, `(path)` or `(options)`. */
 function socketTarget(args: readonly unknown[]): boolean {
   const [a, b] = args;
-  if (typeof a === "number" || (typeof a === "string" && /^\d+$/u.test(a)))
+  if (typeof a === "number" || (typeof a === "string" && /^\d+$/u.test(a))) {
     return loopback(typeof b === "string" ? b : "localhost");
-  if (typeof a === "string") return socketAllowed(a);
+  }
+  if (typeof a === "string") {
+    return socketAllowed(a);
+  }
   const o = (a ?? {}) as Opts;
-  if (o["socket"] !== undefined) return true;
-  return typeof o["path"] === "string"
-    ? socketAllowed(o["path"])
-    : loopback(o["host"] ?? "localhost");
+  if (o.socket !== undefined) {
+    return true;
+  }
+  return typeof o.path === "string" ? socketAllowed(o.path) : loopback(o.host ?? "localhost");
 }
 /** Whether an `http`/`https` request reaches only an allowed target: a URL, options, or a delegated connection. */
 function requestTarget(args: readonly unknown[]): boolean {
@@ -48,10 +51,12 @@ function requestTarget(args: readonly unknown[]): boolean {
       : (a as Opts)),
     ...(typeof b === "object" && b !== null && typeof b !== "function" ? (b as Opts) : {}),
   };
-  if (typeof o["createConnection"] === "function") return true;
-  return typeof o["socketPath"] === "string"
-    ? socketAllowed(o["socketPath"])
-    : loopback(o["hostname"] ?? o["host"] ?? "localhost");
+  if (typeof o.createConnection === "function") {
+    return true;
+  }
+  return typeof o.socketPath === "string"
+    ? socketAllowed(o.socketPath)
+    : loopback(o.hostname ?? o.host ?? "localhost");
 }
 const wrap = (module: object, name: string, allowed: (args: readonly unknown[]) => boolean) => {
   const original = (module as Record<string, (...args: unknown[]) => unknown>)[name]!;
@@ -70,14 +75,19 @@ const targets: readonly [object, string, (args: readonly unknown[]) => boolean][
   [net, "createConnection", socketTarget],
   [tls, "connect", socketTarget],
 ];
-for (const [module, name, allowed] of targets) wrap(module, name, allowed);
+for (const [module, name, allowed] of targets) {
+  wrap(module, name, allowed);
+}
 // An IP literal is not a name: `lookup` returns it without a resolver (a listener's bind looks its address up so).
 const RESOLVERS = /^(?:lookup|lookupService|resolve[A-Za-z0-9]*|reverse)$/u;
-for (const module of [dns, dns.promises])
+for (const module of [dns, dns.promises]) {
   for (const name of Object.keys(module).filter((n) => RESOLVERS.test(n))) {
-    if (name === "lookup") wrap(module, name, (args) => net.isIP(String(args[0])) !== 0);
-    else
+    if (name === "lookup") {
+      wrap(module, name, (args) => net.isIP(String(args[0])) !== 0);
+    } else {
       Object.defineProperty(module, name, { value: blocked, configurable: true, writable: true });
+    }
   }
+}
 globalThis.fetch = (async () => blocked()) as typeof fetch;
 export const GUARDED = [...targets.map(([, name]) => name), "dns.lookup", "dns.resolve*", "fetch"];

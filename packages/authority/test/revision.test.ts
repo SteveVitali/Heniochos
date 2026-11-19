@@ -52,7 +52,9 @@ describe("stage A over a prior-revision approval (AC5; REQ-ARCH-815)", () => {
     const d = askOf(await r.ask());
     const { reader: _r, ...deps } = STAGE_DEPS(r);
     const s = createApprovalStage({ ...deps, reader: patchedReader(r.ledger, d.approval) });
-    if (!s.ok) throw new Error(s.error.code);
+    if (!s.ok) {
+      throw new Error(s.error.code);
+    }
     expect([await s.value.pending(), await s.value.outcome()]).toEqual([
       { ok: true, value: [] },
       { ok: true, value: undefined },
@@ -85,7 +87,9 @@ describe("stage A over a prior-revision approval (AC5; REQ-ARCH-815)", () => {
       ...deps,
       reader: patchedReader(r.ledger, d.approval, ["authority.approval.resolved"]),
     });
-    if (!s.ok) throw new Error(s.error.code);
+    if (!s.ok) {
+      throw new Error(s.error.code);
+    }
     expect(await s.value.lookupAnswer(op("op-1"), commitment())).toEqual(UNSUPPORTED);
     expect(await s.value.answer(op("op-1"), submission(d.approval, d.binding))).toMatchObject({
       kind: "submission-refused",
@@ -99,7 +103,9 @@ describe("stages B and C over prior-revision records (AC5; REQ-ARCH-815)", () =>
     const w = await world();
     const e = readEffect(1);
     const key = await w.approve(e, "run");
-    if (patch === "journal") await w.stage.continue(key);
+    if (patch === "journal") {
+      await w.stage.continue(key);
+    }
     const d = (await w.runEvents(["authority.approval.requested"]))[0]?.payload as {
       approval: string;
     };
@@ -127,7 +133,9 @@ describe("stages B and C over prior-revision records (AC5; REQ-ARCH-815)", () =>
         dispatch: (c, hook) => w.gate(c, hook),
       },
     );
-    if (!s.ok) throw new Error(s.error.code);
+    if (!s.ok) {
+      throw new Error(s.error.code);
+    }
     return { w, e, key, s: s.value, grantsBefore: w.live.view().grants().length };
   }
 
@@ -150,14 +158,12 @@ describe("stages B and C over prior-revision records (AC5; REQ-ARCH-815)", () =>
         refusal: { stage: "pre-use", reason: "unsupported-revision" },
       });
       expect(
-        await s
-          .hook(command)
-          .stageC({
-            effect: 1,
-            attempt: 1,
-            fence: { stream: { kind: "run", ref: RUN }, fence: 1 },
-            key: `sha256:${"5".repeat(64)}`,
-          } as never),
+        await s.hook(command).stageC({
+          effect: 1,
+          attempt: 1,
+          fence: { stream: { kind: "run", ref: RUN }, fence: 1 },
+          key: `sha256:${"5".repeat(64)}`,
+        } as never),
       ).toMatchObject({ ok: false, error: { code: "unsupported_revision" } });
       expect([
         w.live.view().grants().length,

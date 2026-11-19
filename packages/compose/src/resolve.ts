@@ -78,7 +78,9 @@ const declaredSlot = (use: PlanComponent): string | undefined =>
 const deepFreeze = <T>(v: T): T => {
   if (v !== null && typeof v === "object" && !Object.isFrozen(v)) {
     Object.freeze(v);
-    for (const x of Object.values(v)) deepFreeze(x);
+    for (const x of Object.values(v)) {
+      deepFreeze(x);
+    }
   }
   return v;
 };
@@ -92,7 +94,7 @@ function stackOf(source: CodePlan, issues: Issue[]): Member[] {
       const m: Member = { use, path: [...at, i], name: nameOf(use) };
       const where =
         use.name === undefined ? [...m.path, "declaration", "kind"] : [...m.path, "name"];
-      if (namesRunSeam(m.name))
+      if (namesRunSeam(m.name)) {
         issues.push(
           issue(
             "run_seam_slotted",
@@ -100,15 +102,19 @@ function stackOf(source: CodePlan, issues: Issue[]): Member[] {
             "a component is never named as a run seam: run seams are bound",
           ),
         );
-      if (seen.has(m.name))
+      }
+      if (seen.has(m.name)) {
         return void issues.push(
           issue("duplicate_instance", where, "each component of a plan has its own instance name"),
         );
+      }
       seen.add(m.name);
       const j = replace ? stack.findIndex((s) => s.name === m.name) : -1;
-      if (j < 0) return void stack.push(m);
+      if (j < 0) {
+        return void stack.push(m);
+      }
       const [was, now] = [declaredSlot((stack[j] as Member).use), declaredSlot(use)];
-      if (was !== undefined && now !== undefined && was !== now)
+      if (was !== undefined && now !== undefined && was !== now) {
         return void issues.push(
           issue(
             "replace_slot_mismatch",
@@ -116,6 +122,7 @@ function stackOf(source: CodePlan, issues: Issue[]): Member[] {
             "a replacement fills the slot of the component it replaces",
           ),
         );
+      }
       stack[j] = m;
     });
   };
@@ -124,17 +131,19 @@ function stackOf(source: CodePlan, issues: Issue[]): Member[] {
     place(o.components ?? [], ["overlays", k, "components"], true);
     (o.exclude ?? []).forEach((name, i) => {
       const at = ["overlays", k, "exclude", i];
-      if (namesRunSeam(name))
+      if (namesRunSeam(name)) {
         return void issues.push(
           issue("run_seam_removed", at, "a run seam is bound and is never removed"),
         );
+      }
       const j = stack.findIndex((s) => s.name === name);
-      if (j < 0)
+      if (j < 0) {
         return void issues.push(
           issue("exclude_unknown", at, "an exclusion names a component of the plan"),
         );
+      }
       const slot = declaredSlot((stack[j] as Member).use);
-      if (slot !== undefined && CATALOGUE.get(slot)?.removable === false)
+      if (slot !== undefined && CATALOGUE.get(slot)?.removable === false) {
         return void issues.push(
           issue(
             "exclude_non_removable",
@@ -142,6 +151,7 @@ function stackOf(source: CodePlan, issues: Issue[]): Member[] {
             "a component of a non-removable slot is never excluded",
           ),
         );
+      }
       stack.splice(j, 1);
     });
   });
@@ -155,7 +165,7 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
   const { slot, issues: slotIssues } = slotOf(m.use, m.path);
   issues.push(...slotIssues);
   const placement = m.use.placement ?? d.placement;
-  if (!(COMPONENT_PLACEMENTS as readonly string[]).includes(placement))
+  if (!(COMPONENT_PLACEMENTS as readonly string[]).includes(placement)) {
     issues.push(
       issue(
         "placement_unknown",
@@ -163,9 +173,10 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
         "a placement is one of contracts' four classes; no language-level class exists",
       ),
     );
+  }
   const config = m.use.config ?? {};
-  for (const key of Object.keys(config))
-    if (!d.knobs.some((k) => k.name === key))
+  for (const key of Object.keys(config)) {
+    if (!d.knobs.some((k) => k.name === key)) {
       issues.push(
         issue(
           "knob_undeclared",
@@ -173,6 +184,8 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
           "a component is configured only through its declared knobs",
         ),
       );
+    }
+  }
   const specs = knobSpecIssues(d.knobs, [...m.path, "declaration", "knobs"]);
   issues.push(
     ...specs,
@@ -182,7 +195,7 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
   for (const field of ["wraps", "wrappedBy", "requires"] as const) {
     (d.ordering?.[field] ?? []).forEach((ref, i) => {
       const at = [...m.path, "declaration", "ordering", field, i];
-      if (namesRunSeam(ref))
+      if (namesRunSeam(ref)) {
         issues.push(
           issue(
             field === "wraps" ? "run_seam_wrapped" : "run_seam_reordered",
@@ -190,12 +203,14 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
             "a run seam is bound and is never wrapped or reordered",
           ),
         );
-      else if (field === "requires" && !kinds.has(ref))
+      } else if (field === "requires" && !kinds.has(ref)) {
         issues.push(issue("requires_missing", at, "a required component kind is in the plan"));
+      }
     });
   }
-  if (slot !== undefined && CATALOGUE.get(slot)?.kind === "observer")
+  if (slot !== undefined && CATALOGUE.get(slot)?.kind === "observer") {
     issues.push(...observerIssues(m.use, m.path));
+  }
   return issues.length === before && slot !== undefined
     ? { ...m, slot, placement, knobs: resolveKnobs(d, config) }
     : null;
@@ -205,20 +220,23 @@ function check(m: Member, stack: readonly Member[], issues: Issue[]): Placed | n
 function cardinality(placed: readonly Placed[], native: boolean, issues: Issue[]): void {
   for (const [key, contract] of CATALOGUE) {
     const members = placed.filter((p) => p.slot === key);
-    if (contract.cardinality.max === 1)
-      for (const extra of members.slice(1))
+    if (contract.cardinality.max === 1) {
+      for (const extra of members.slice(1)) {
         issues.push(
           issue("slot_cardinality", [...extra.path, "slot"], "the slot takes one filler"),
         );
+      }
+    }
     if (
       native &&
       members.length === 0 &&
       contract.cardinality.min === 1 &&
       contract.default === undefined
-    )
+    ) {
       issues.push(
         issue("slot_unfilled", ["components"], `the slot ${key} has no default and needs a filler`),
       );
+    }
   }
 }
 
@@ -238,7 +256,7 @@ function sortSlots(placed: readonly Placed[], issues: Issue[]): Placed[] {
       members.length,
       chainEdges(members.map((m) => m.use.declaration)),
     );
-    for (const i of cyclic)
+    for (const i of cyclic) {
       issues.push(
         issue(
           "ordering_cycle",
@@ -246,6 +264,7 @@ function sortSlots(placed: readonly Placed[], issues: Issue[]): Placed[] {
           "the chain's ordering constraints form a cycle",
         ),
       );
+    }
     out.push(...order.map((i) => members[i] as Placed));
   }
   return out;
@@ -272,8 +291,10 @@ function envelopeOf(
   issues: Issue[],
 ): ResolvedPlan["bindings"]["envelope"] | undefined {
   const e = source.bindings.envelope;
-  if ("budget" in e) return e;
-  if (options.resolveEnvelope === undefined)
+  if ("budget" in e) {
+    return e;
+  }
+  if (options.resolveEnvelope === undefined) {
     return void issues.push(
       issue(
         "envelope_unresolved",
@@ -281,6 +302,7 @@ function envelopeOf(
         "a profile with overrides is resolved through the injected envelope resolver",
       ),
     );
+  }
   const r = bindExecutionEnvelope(e, options.resolveEnvelope);
   return r.ok ? r.value : void issues.push(...r.error);
 }
@@ -292,19 +314,25 @@ function compile(
 ): Result<{ readonly resolution: PlanResolution; readonly members: readonly Placed[] }, Issue[]> {
   // A credential value or code anywhere in the plan is refused before anything is resolved, digested or stored (SD-201).
   const leaked = credentialIssues(source, options.credentialChecks);
-  if (leaked.length > 0) return err(leaked);
+  if (leaked.length > 0) {
+    return err(leaked);
+  }
   // compose's own knob, read through its registered reader and checked against its schema (ADR-125).
   const own = (
     options.production === undefined ? {} : { production: options.production }
   ) as JsonObject;
   const misconfigured = knobValueIssues(COMPOSE_KNOBS.knobs, own, ["options"]);
-  if (misconfigured.length > 0) return err(misconfigured);
-  const production = readKnobs(COMPOSE_KNOBS, own)["production"] === true;
+  if (misconfigured.length > 0) {
+    return err(misconfigured);
+  }
+  const production = readKnobs(COMPOSE_KNOBS, own).production === true;
   const issues: Issue[] = [];
   const envelope = envelopeOf(source, options, issues);
   const stack = stackOf(source, issues);
   const placed = stack.flatMap((m) => check(m, stack, issues) ?? []);
-  if (issues.length > 0 || envelope === undefined) return err(issues);
+  if (issues.length > 0 || envelope === undefined) {
+    return err(issues);
+  }
   const native = source.hosted === undefined;
   cardinality(placed, native, issues);
   const budget = Object.entries(envelope.budget);
@@ -313,7 +341,7 @@ function compile(
     !budget.some(
       ([dimension, bound]) => dimension !== "recursion_depth" && bound !== "not-enforced",
     )
-  )
+  ) {
     issues.push(
       issue(
         "recursion_only_bound",
@@ -321,12 +349,13 @@ function compile(
         "a recursion count is never a loop's only bound",
       ),
     );
+  }
   const sorted = sortSlots(placed, issues);
   const creation = stableTopoSort(
     sorted.length,
     creationEdges(sorted.map((p) => p.use.declaration)),
   );
-  for (const i of creation.cyclic)
+  for (const i of creation.cyclic) {
     issues.push(
       issue(
         "ordering_cycle",
@@ -334,7 +363,10 @@ function compile(
         "the components' requires constraints form a cycle",
       ),
     );
-  if (issues.length > 0) return err(issues);
+  }
+  if (issues.length > 0) {
+    return err(issues);
+  }
   const ordinals = new Map<string, number>();
   const instances: ComponentInstance[] = [];
   for (const p of sorted) {
@@ -388,20 +420,24 @@ function compile(
   );
   const { hosted } = source;
   const bindings: ResolvedPlan["bindings"] = { ...source.bindings, envelope };
-  if (!canonicalize(bindings).ok)
+  if (!canonicalize(bindings).ok) {
     issues.push(issue("bindings_not_json", ["bindings"], "the bound seams' records are I-JSON"));
-  if (hosted !== undefined && !canonicalize(hosted).ok)
+  }
+  if (hosted !== undefined && !canonicalize(hosted).ok) {
     issues.push(
       issue("bindings_not_json", ["hosted"], "the hosted participant's record is I-JSON"),
     );
-  if (issues.length > 0) return err(issues);
+  }
+  if (issues.length > 0) {
+    return err(issues);
+  }
   const research = sorted.flatMap((p) =>
     p.use.declaration.knobs
       .filter((k) => k.researchOnly === true && !sameValue(p.knobs[k.name], k.default))
       .map((k) => [...p.path, "config", k.name]),
   );
   const researchOnly = research.length > 0;
-  if (production && researchOnly)
+  if (production && researchOnly) {
     return err(
       research.map((at) =>
         issue(
@@ -411,6 +447,7 @@ function compile(
         ),
       ),
     );
+  }
   const identified =
     instances.every((i) => i.identity.implDigest !== undefined) &&
     bindings.model.adapter.implDigest !== undefined &&
@@ -499,7 +536,9 @@ export function resolvePlan(
   context: ResolveContext,
 ): Result<PlanResolution, readonly Issue[]> {
   const r = compile(source, context);
-  if (!r.ok) return err(r.error);
+  if (!r.ok) {
+    return err(r.error);
+  }
   const { resolution, members } = r.value;
   const issues: Issue[] = [];
   const admissions: PlacementAdmission[] = [];
@@ -515,11 +554,12 @@ export function resolvePlan(
       context,
     );
     issues.push(...refused);
-    if (admission !== undefined)
+    if (admission !== undefined) {
       admissions.push({
         instance: (resolution.plan.instances[i] as ComponentInstance).id,
         admission,
       });
+    }
   });
   return issues.length > 0
     ? err(issues)

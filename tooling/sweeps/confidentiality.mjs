@@ -40,14 +40,20 @@ const RULE = "REQ-SCOPE-103";
 /** One { line, column } per line of `text` that holds a hit (in a lockfile, outside its hash values). */
 function hitLines(text, match, lockfile = false) {
   const hits = match(text);
-  if (!hits.length) return [];
+  if (!hits.length) {
+    return [];
+  }
   const spans = lockfile ? hashSpans(text) : [];
   const at = positionOf(text);
   const lines = new Map();
   for (const h of hits) {
-    if (spans.some(([s, e]) => s <= h.start && h.end <= e)) continue;
+    if (spans.some(([s, e]) => s <= h.start && h.end <= e)) {
+      continue;
+    }
     const p = at(h.start);
-    if (!lines.has(p.line)) lines.set(p.line, p);
+    if (!lines.has(p.line)) {
+      lines.set(p.line, p);
+    }
   }
   return [...lines.values()];
 }
@@ -62,8 +68,10 @@ function sweepMembers(out, buf, label, surface, match) {
   }
   members.forEach((m, k) => {
     const hidden = match(m.name).length > 0;
-    if (hidden) out.push(finding(RULE, `term-in-${surface}-path`, `${label}!#${k + 1}`));
-    for (const h of hitLines(m.body.toString("utf8"), match, LOCKFILE.test(m.name)))
+    if (hidden) {
+      out.push(finding(RULE, `term-in-${surface}-path`, `${label}!#${k + 1}`));
+    }
+    for (const h of hitLines(m.body.toString("utf8"), match, LOCKFILE.test(m.name))) {
       out.push(
         finding(
           RULE,
@@ -73,6 +81,7 @@ function sweepMembers(out, buf, label, surface, match) {
           h.column,
         ),
       );
+    }
   });
 }
 
@@ -81,7 +90,9 @@ export function sweepPacked(files, match) {
   const out = [];
   files.forEach((f, i) => {
     const label = match(basename(f)).length ? `packed#${i + 1}` : basename(f);
-    if (label !== basename(f)) out.push(finding(RULE, "term-in-packed-path", label));
+    if (label !== basename(f)) {
+      out.push(finding(RULE, "term-in-packed-path", label));
+    }
     let buf;
     try {
       buf = readFileSync(f);
@@ -105,57 +116,81 @@ export function sweepRepository({ root, match, staged = false }) {
     out.push(finding(RULE, `term-in-${surface}`, path, line, column));
   const paths = candidatePaths(root);
   const safePath = pathReporter(paths, match);
-  for (const p of paths) if (safePath(p) !== p) F("path", safePath(p));
+  for (const p of paths) {
+    if (safePath(p) !== p) {
+      F("path", safePath(p));
+    }
+  }
   for (const p of paths) {
     const body = readCandidate(root, p);
-    if (!body) continue;
-    for (const h of hitLines(body.toString("utf8"), match, LOCKFILE.test(p)))
+    if (!body) {
+      continue;
+    }
+    for (const h of hitLines(body.toString("utf8"), match, LOCKFILE.test(p))) {
       F("content", safePath(p), h.line, h.column);
-    if (archiveKind(body)) sweepMembers(out, body, safePath(p), "archive", match);
+    }
+    if (archiveKind(body)) {
+      sweepMembers(out, body, safePath(p), "archive", match);
+    }
   }
   const hasRefs = git(root, ["for-each-ref", "--count=1", "--format=%(refname)"]).trim() !== "";
   if (hasRefs) {
     for (const c of commits(root)) {
       const merge = c.parents.length > 1;
-      for (const h of hitLines(c.message, match))
+      for (const h of hitLines(c.message, match)) {
         F(merge ? "merge-commit" : "commit-message", `commit:${c.sha}`, h.line, h.column);
+      }
       if (merge) {
         for (const a of mergeResolution(root, c.sha)) {
           const [h] = hitLines(a.text, match, LOCKFILE.test(a.path));
-          if (h) F("merge-resolution", `commit:${c.sha}:${safePath(a.path)}`, a.line, h.column);
+          if (h) {
+            F("merge-resolution", `commit:${c.sha}:${safePath(a.path)}`, a.line, h.column);
+          }
         }
       }
     }
     refNames(root).forEach((r, i) => {
-      if (match(r).length) F("ref-name", `refs#${i + 1}`);
+      if (match(r).length) {
+        F("ref-name", `refs#${i + 1}`);
+      }
     });
-    for (const t of tagMessages(root))
-      for (const h of hitLines(t.message, match))
+    for (const t of tagMessages(root)) {
+      for (const h of hitLines(t.message, match)) {
         F("tag-message", `tag:${t.sha}`, h.line, h.column);
-    if (git(root, ["log", "--all", "-1", "--format=%H", "--", "local-only-docs"]).trim())
+      }
+    }
+    if (git(root, ["log", "--all", "-1", "--format=%H", "--", "local-only-docs"]).trim()) {
       out.push(finding(RULE, "local-only-docs-in-history", "local-only-docs"));
+    }
   }
   if (staged) {
     for (const a of stagedAdditions(root)) {
       const [h] = hitLines(a.text, match, LOCKFILE.test(a.path));
-      if (h) F("staged-diff", safePath(a.path), a.line, h.column);
+      if (h) {
+        F("staged-diff", safePath(a.path), a.line, h.column);
+      }
     }
   }
-  if (git(root, ["ls-files", "--", "local-only-docs"]).trim())
+  if (git(root, ["ls-files", "--", "local-only-docs"]).trim()) {
     out.push(finding(RULE, "local-only-docs-tracked", "local-only-docs"));
+  }
   return { findings: out, paths, safePath };
 }
 
 /** The whole sweep for one mode: { status: "clean" | "findings" | "setup", findings, terms?, floor? }. */
 export function sweep({ root, env = process.env, mode = "pre-push", stdin = "", packs = [] }) {
   const t = loadTerms({ root, env });
-  if (!t.ok) return { status: "setup", findings: t.setup };
+  if (!t.ok) {
+    return { status: "setup", findings: t.setup };
+  }
   const match = termMatcher(t.terms);
   let findings;
-  if (mode === "stdin") findings = sweepText(stdin, match);
-  else if (mode === "pack") {
-    if (!packs.length)
+  if (mode === "stdin") {
+    findings = sweepText(stdin, match);
+  } else if (mode === "pack") {
+    if (!packs.length) {
       return { status: "setup", findings: [finding(RULE, "no-tarball-named", null)] };
+    }
     findings = sweepPacked(packs, match);
   } else {
     const repo = sweepRepository({ root, match, staged: mode === "pre-commit" });
@@ -177,7 +212,9 @@ export function sweep({ root, env = process.env, mode = "pre-push", stdin = "", 
 export const confidentialitySweepCheck = {
   run({ root, artifacts = [], env = process.env }) {
     const t = loadTerms({ root, env });
-    if (!t.ok) return { findings: t.setup };
+    if (!t.ok) {
+      return { findings: t.setup };
+    }
     const match = termMatcher(t.terms);
     return {
       findings: [
@@ -210,8 +247,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         : values.staged
           ? "pre-commit"
           : "pre-push";
-    if (positionals.length && mode !== "pack")
+    if (positionals.length && mode !== "pack") {
       throw new TypeError("tarballs are named only after --pack");
+    }
     const root = values.root ? resolve(values.root) : topLevel(process.cwd());
     const r = sweep({
       root,
@@ -219,12 +257,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       stdin: mode === "stdin" ? readFileSync(0, "utf8") : "",
       packs: positionals.map((p) => resolve(p)),
     });
-    for (const f of r.findings) console.log(formatFinding(f));
-    if (r.status === "setup") console.log("confidentiality: setup error (no pass)");
-    else
+    for (const f of r.findings) {
+      console.log(formatFinding(f));
+    }
+    if (r.status === "setup") {
+      console.log("confidentiality: setup error (no pass)");
+    } else {
       console.log(
         `confidentiality: ${r.status === "clean" ? "clean" : `${r.findings.length} finding(s)`} (${r.terms} terms, floor ${r.floor}; ${mode})`,
       );
+    }
     return r.status === "clean" ? 0 : r.status === "findings" ? 1 : 2;
   });
 }

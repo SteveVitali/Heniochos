@@ -76,8 +76,10 @@ export const priceRecordDigest = (record: PriceRecord): Digest => unwrap(digest(
 /** A table whose digest is its entries' and whose keys are unambiguous: no two records share a key and a `validFrom`. */
 export function checkPriceTable(table: PriceTable): Result<PriceTable, Refusal> {
   const own = digest(table.entries);
-  if (!own.ok) return own;
-  if (own.value !== table.digest)
+  if (!own.ok) {
+    return own;
+  }
+  if (own.value !== table.digest) {
     return err(
       refusal(
         "price_table_digest_mismatch",
@@ -85,21 +87,24 @@ export function checkPriceTable(table: PriceTable): Result<PriceTable, Refusal> 
         ["digest"],
       ),
     );
+  }
   const seen = new Set<string>();
   for (const [i, e] of table.entries.entries()) {
     const k = unwrap(
       digest([e.key.endpoint, e.key.model, e.key.upstream ?? null, instantKey(e.validFrom)]),
       "model",
     );
-    if (seen.has(k))
+    if (seen.has(k)) {
       return err(
         refusal("price_table_ambiguous", "two records share a key and a validFrom", ["entries", i]),
       );
+    }
     seen.add(k);
-    if (e.validUntil !== undefined && !before(e.validFrom, e.validUntil))
+    if (e.validUntil !== undefined && !before(e.validFrom, e.validUntil)) {
       return err(
         refusal("price_record_invalid", "a record's validity ends after it starts", ["entries", i]),
       );
+    }
   }
   return ok(table);
 }
@@ -121,7 +126,9 @@ export function selectPrice(
     (e) => !before(at, e.validFrom) && (e.validUntil === undefined || before(at, e.validUntil)),
   );
   const record = valid.sort((a, b) => (before(a.validFrom, b.validFrom) ? 1 : -1))[0];
-  if (record) return { state: "found", record, digest: priceRecordDigest(record) };
+  if (record) {
+    return { state: "found", record, digest: priceRecordDigest(record) };
+  }
   return {
     state: "unpriced",
     reason: keyed.some((e) => e.validUntil !== undefined && !before(at, e.validUntil))
@@ -152,29 +159,37 @@ function modifierFactor(
   for (const [given, map] of maps) {
     if (given !== undefined) {
       const v = map && Object.hasOwn(map, given) ? map[given] : undefined;
-      if (!v) return undefined;
+      if (!v) {
+        return undefined;
+      }
       factors.push(v);
-    } else if (upperBound && map)
+    } else if (upperBound && map) {
       factors.push(
         Object.values(map).reduce((x, y) => (compareDecimal(x, y) === "less" ? y : x), ONE),
       );
+    }
   }
   const batch = record.modifiers?.batch;
   if (m.batch === true) {
-    if (!batch) return undefined;
+    if (!batch) {
+      return undefined;
+    }
     factors.push(batch);
   } else if (
     upperBound &&
     m.batch === undefined &&
     batch &&
     compareDecimal(batch, ONE) === "greater"
-  )
+  ) {
     factors.push(batch);
+  }
   let f: Decimal | undefined = ONE;
   for (const x of factors) {
     const r = multiplyDecimal(f, x);
     f = r.ok ? r.value : undefined;
-    if (!f) return undefined;
+    if (!f) {
+      return undefined;
+    }
   }
   return f;
 }
@@ -188,9 +203,13 @@ function amount(
   mode: "half-even" | "ceiling" = "half-even",
 ): Result<Decimal, Refusal> {
   const product = multiplyDecimal(tokens, rate);
-  if (!product.ok) return product;
+  if (!product.ok) {
+    return product;
+  }
   const scaled = multiplyDecimal(product.value, factor);
-  if (!scaled.ok) return scaled;
+  if (!scaled.ok) {
+    return scaled;
+  }
   const exact = divideDecimal(scaled.value, dec(denominator));
   return exact.ok
     ? exact
@@ -257,17 +276,19 @@ export function priceCall(
       ...attributed,
     }) as unknown as CostRecord;
   const found = selectPrice(table, ref, options.at, options.upstream);
-  if (found.state === "unpriced")
+  if (found.state === "unpriced") {
     return record(unknownValue("unsupported", ev), [], unpricedCoverage(found.reason));
+  }
   const price = found.record;
   const currency = price.currency;
-  if (price.kind === "free")
+  if (price.kind === "free") {
     return record(
       knownValue("derived", { currency, amount: ZERO } as Money, ev),
       [],
       { complete: true, missing: [] },
       "declared_free",
     );
+  }
   const unpriced = (
     reason: UnpricedReason,
     why: "unsupported" | "unresolved" | "inconsistent" = reason === "usage_unknown"
@@ -275,10 +296,14 @@ export function priceCall(
       : "unsupported",
   ) => record(unknownValue(why, ev), [], unpricedCoverage(reason));
   const total = usage.input.total;
-  if (total.state !== "known" && (price.tiers ?? []).length > 0) return unpriced("usage_unknown");
+  if (total.state !== "known" && (price.tiers ?? []).length > 0) {
+    return unpriced("usage_unknown");
+  }
   const rates = ratesFor(price, BigInt(total.state === "known" ? total.value : "0"));
   const factor = modifierFactor(price, options.modifiers ?? {});
-  if (!factor) return unpriced("no_price_record");
+  if (!factor) {
+    return unpriced("no_price_record");
+  }
   const parts: {
     name: string;
     dimension: "input_tokens" | "output_tokens";
@@ -316,12 +341,16 @@ export function priceCall(
   }
   const components: CostRecord["rateComponents"][number][] = [];
   for (const p of parts) {
-    if (p.tokens.state === "known" && p.tokens.value === "0" && p.rate === undefined) continue;
-    if (p.rate === undefined)
+    if (p.tokens.state === "known" && p.tokens.value === "0" && p.rate === undefined) {
+      continue;
+    }
+    if (p.rate === undefined) {
       return p.tokens.state === "known" ? unpriced("no_price_record") : unpriced("usage_unknown");
+    }
     let value: Value<Money>;
-    if (p.tokens.state !== "known") value = unknownValue("unresolved", ev);
-    else {
+    if (p.tokens.state !== "known") {
+      value = unknownValue("unresolved", ev);
+    } else {
       const a = amount(dec(p.tokens.value), p.rate, factor, price.denominator);
       value = a.ok
         ? knownValue("estimated", { currency, amount: a.value } as Money, ev)
@@ -341,13 +370,16 @@ export function priceCall(
   const sum = components.length
     ? sumMoney(components.map((c) => c.amount) as [Value<Money>, ...Value<Money>[]])
     : ok(unknownValue("unresolved", ev));
-  if (!sum.ok) return unpriced("no_price_record", "inconsistent");
+  if (!sum.ok) {
+    return unpriced("no_price_record", "inconsistent");
+  }
   const estimated =
     sum.value.state === "known" && compareDecimal(sum.value.value.amount, ZERO) === "equal"
       ? unknownValue("suspect_zero", ev)
       : sum.value;
-  if (estimated.state !== "known")
+  if (estimated.state !== "known") {
     return record(estimated, components, unpricedCoverage("usage_unknown"));
+  }
   return record(knownValue("estimated", estimated.value, ev), components, {
     complete: true,
     missing: [],
@@ -361,11 +393,15 @@ export function effectiveCost(
   | { readonly state: "priced"; readonly basis: "reported" | "estimated"; readonly amount: Money }
   | { readonly state: "free" }
   | { readonly state: "unpriced"; readonly reason: UnpricedReason } {
-  if (cost.reported.state === "known")
+  if (cost.reported.state === "known") {
     return { state: "priced", basis: "reported", amount: cost.reported.value };
-  if ("service" in cost && cost.service === "declared_free") return { state: "free" };
-  if (cost.estimated.state === "known")
+  }
+  if ("service" in cost && cost.service === "declared_free") {
+    return { state: "free" };
+  }
+  if (cost.estimated.state === "known") {
     return { state: "priced", basis: "estimated", amount: cost.estimated.value };
+  }
   const label = cost.coverage.missing
     .find((m) => m.startsWith("unpriced:"))
     ?.slice("unpriced:".length);
@@ -385,17 +421,21 @@ export function costDivergence(
 ): Result<{ readonly difference: Money; readonly relative: Decimal }, Refusal> {
   const r = cost.reported;
   const e = cost.estimated;
-  if (r.state !== "known" || e.state !== "known")
+  if (r.state !== "known" || e.state !== "known") {
     return err(
       refusal(
         "divergence_unavailable",
         "a divergence needs both a known reported and a known estimated cost",
       ),
     );
-  if (r.value.currency !== e.value.currency)
+  }
+  if (r.value.currency !== e.value.currency) {
     return err(refusal("conversion_unsupported", "C0 converts no currency"));
+  }
   const difference = subtractDecimal(e.value.amount, r.value.amount);
-  if (!difference.ok) return difference;
+  if (!difference.ok) {
+    return difference;
+  }
   const relative = divideDecimal(difference.value, r.value.amount, rounding);
   return relative.ok
     ? ok({
@@ -442,9 +482,13 @@ export function estimate(
   const inputTokens = options.inputTokens ?? heuristicTokens(request);
   const outputCap = String(request.output.maxTokens) as CallEstimate["outputCap"];
   const found = selectPrice(table, request.model, options.at, options.upstream);
-  if (found.state === "unpriced") return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  if (found.state === "unpriced") {
+    return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  }
   const price = found.record;
-  if (price.kind === "free") return { inputTokens, outputCap, cost: { state: "free" } };
+  if (price.kind === "free") {
+    return { inputTokens, outputCap, cost: { state: "free" } };
+  }
   const maxInput = BigInt(inputTokens.value) + BigInt(inputTokens.errorBound);
   const rates = ratesFor(price, maxInput);
   const inputSide = [
@@ -453,10 +497,14 @@ export function estimate(
     ...Object.values(rates.cacheWrite ?? {}),
   ].reduce((x, y) => (compareDecimal(x, y) === "less" ? y : x));
   const factor = modifierFactor(price, options.modifiers ?? {}, true);
-  if (!factor) return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  if (!factor) {
+    return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  }
   const a = amount(dec(maxInput.toString()), inputSide, factor, price.denominator, "ceiling");
   const b = amount(dec(outputCap), rates.output, factor, price.denominator, "ceiling");
-  if (!a.ok || !b.ok) return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  if (!a.ok || !b.ok) {
+    return { inputTokens, outputCap, cost: { state: "unpriced" } };
+  }
   const sum = unwrap(
     sumMoney([
       knownValue("estimated", { currency: price.currency, amount: a.value } as Money, []),

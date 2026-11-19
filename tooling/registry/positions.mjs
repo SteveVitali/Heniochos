@@ -19,7 +19,9 @@ export const PATH_PATTERN = "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$
 
 /** The unescaped reference tokens of `pointer`, or null when it is malformed: not a string, empty (the whole body), without a leading `/`, with an empty token, or with a `~` not followed by 0 or 1. */
 export function parsePosition(pointer) {
-  if (typeof pointer !== "string" || !/^(?:\/(?:[^~/]|~[01])+)+$/.test(pointer)) return null;
+  if (typeof pointer !== "string" || !/^(?:\/(?:[^~/]|~[01])+)+$/.test(pointer)) {
+    return null;
+  }
   return pointer
     .slice(1)
     .split("/")
@@ -35,11 +37,14 @@ const deref = (ref, root) =>
     : Object.values(root?.$defs ?? {}).find((d) => d?.$id === ref);
 /** The concrete branches a schema node stands for: a local `$ref` resolved (a pointer, or the factored form's bare `$defs` name, ADR-057) and every `anyOf` and `oneOf` member split. */
 function branches(node, root, stack = []) {
-  if (node === null || typeof node !== "object") return [];
-  if (typeof node.$ref === "string")
+  if (node === null || typeof node !== "object") {
+    return [];
+  }
+  if (typeof node.$ref === "string") {
     return stack.includes(node.$ref)
       ? []
       : branches(deref(node.$ref, root), root, [...stack, node.$ref]);
+  }
   const alts = [...(node.anyOf ?? []), ...(node.oneOf ?? [])];
   return alts.length ? alts.flatMap((b) => branches(b, root, stack)) : [node];
 }
@@ -91,19 +96,30 @@ const kindOf = (branch, root, kinds) => kinds.includes(only(branch.properties?.k
  */
 export function checkStructuralPositions(entry, schemas, kinds) {
   const list = entry.structuralPositions;
-  if (!AUTHORITY_EVENT_KINDS.includes(entry.kind)) return "structural-positions-kind";
-  if (!Array.isArray(list) || list.length === 0) return "structural-positions-invalid";
+  if (!AUTHORITY_EVENT_KINDS.includes(entry.kind)) {
+    return "structural-positions-kind";
+  }
+  if (!Array.isArray(list) || list.length === 0) {
+    return "structural-positions-invalid";
+  }
   const seen = new Set();
   for (const pointer of list) {
     const tokens = parsePosition(pointer);
-    if (!tokens) return `structural-position-malformed ${JSON.stringify(pointer)}`;
-    if (seen.has(pointer)) return `structural-position-duplicate ${pointer}`;
+    if (!tokens) {
+      return `structural-position-malformed ${JSON.stringify(pointer)}`;
+    }
+    if (seen.has(pointer)) {
+      return `structural-position-duplicate ${pointer}`;
+    }
     seen.add(pointer);
-    if (tokens.some((t) => (entry.contentSlots ?? []).includes(t)))
+    if (tokens.some((t) => (entry.contentSlots ?? []).includes(t))) {
       return `structural-position-slot ${pointer}`;
+    }
     for (const { id, schema } of schemas) {
       const landed = land(schema, tokens);
-      if (!landed.length) return `structural-position-unresolved ${pointer} ${id}`;
+      if (!landed.length) {
+        return `structural-position-unresolved ${pointer} ${id}`;
+      }
       for (const { node, trail } of landed) {
         const [owner, parent] = [trail.at(-2), trail.at(-1)];
         if (
@@ -111,9 +127,12 @@ export function checkStructuralPositions(entry, schemas, kinds) {
           owner.token !== "scope" ||
           parent.token === "*" ||
           !kindOf(owner.from, schema, kinds)
-        )
+        ) {
           return `structural-position-not-scope ${pointer} ${id}`;
-        if (!isPathSet(node, schema)) return `structural-position-not-path-set ${pointer} ${id}`;
+        }
+        if (!isPathSet(node, schema)) {
+          return `structural-position-not-path-set ${pointer} ${id}`;
+        }
       }
     }
   }

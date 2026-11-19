@@ -45,7 +45,9 @@ const NOT_RUN = new Set([
 /** A concurrency as turbo 2.11 resolves it: an integer of at least 1, or a percentage of the logical CPUs, floored and at least 1. Null where turbo refuses the value. */
 export function resolveConcurrency(value, parallelism = availableParallelism()) {
   const s = String(value);
-  if (/^\d+$/.test(s)) return Number(s) >= 1 ? Number(s) : null;
+  if (/^\d+$/.test(s)) {
+    return Number(s) >= 1 ? Number(s) : null;
+  }
   const pct = /^(\d+(?:\.\d+)?)%$/.exec(s);
   return pct && Number(pct[1]) > 0
     ? Math.max(1, Math.floor((parallelism * Number(pct[1])) / 100))
@@ -95,7 +97,9 @@ export function namedTasks(head) {
   const out = [];
   for (let i = 0; i < head.length; i++) {
     if (head[i].startsWith("-")) {
-      if (!head[i].includes("=") && VALUE_FLAGS.has(head[i])) i += 1;
+      if (!head[i].includes("=") && VALUE_FLAGS.has(head[i])) {
+        i += 1;
+      }
       continue;
     }
     out.push(head[i]);
@@ -108,8 +112,9 @@ export function namedTasks(head) {
  */
 export function timeoutArgs(head, tail) {
   const tasks = namedTasks(head);
-  if (tasks.length === 0 || !tasks.every((t) => VITEST_TASKS.has(t.slice(t.indexOf("#") + 1))))
+  if (tasks.length === 0 || !tasks.every((t) => VITEST_TASKS.has(t.slice(t.indexOf("#") + 1)))) {
     return [];
+  }
   const given = (name) =>
     tail.some((a) =>
       new RegExp(
@@ -137,9 +142,12 @@ export function boundInvocation(
   const end = argv.includes("--") ? argv.indexOf("--") : argv.length;
   const head = argv.slice(0, end);
   const word = head.find((a) => !a.startsWith("-"));
-  if (word === undefined || NOT_RUN.has(word)) return { args: argv, env: {} };
-  if (head.some((a) => /^--parallel(=|$)/.test(a)))
+  if (word === undefined || NOT_RUN.has(word)) {
+    return { args: argv, env: {} };
+  }
+  if (head.some((a) => /^--parallel(=|$)/.test(a))) {
     return { refused: "--parallel runs every task at once and turbo then ignores --concurrency" };
+  }
   const at = head.findIndex((a) => /^--concurrency(=|$)/.test(a));
   const raw =
     at >= 0
@@ -148,8 +156,9 @@ export function boundInvocation(
         : (head[at + 1] ?? "")
       : env.TURBO_CONCURRENCY || (config.concurrency ?? config.global?.concurrency);
   const concurrency = raw === undefined ? null : resolveConcurrency(raw, parallelism);
-  if (raw !== undefined && concurrency === null)
+  if (raw !== undefined && concurrency === null) {
     return { refused: "the caller's concurrency is not one turbo resolves" };
+  }
   const workers =
     /^\d+$/.test(env.VITEST_MAX_WORKERS ?? "") && Number(env.VITEST_MAX_WORKERS) >= 1
       ? Number(env.VITEST_MAX_WORKERS)

@@ -52,44 +52,54 @@ const exact = (s, a) =>
 /** The supply inputs a bundle needs before its evidence is assessed; a refusal when any fails. */
 export function checkSupplyInputs(bundle, policy, expectations) {
   const s = policy.rules?.supply;
-  if (!s?.provenance || !s.signatures || !s.feed || !s.release)
+  if (!s?.provenance || !s.signatures || !s.feed || !s.release) {
     return refused(
       "policy-supply-rules-missing",
       "the policy states no provenance, signature, feed or release rules",
     );
+  }
   if (
     (expectations ? jsonDigest(expectations) : null) !== bundle.expectationsDigest ||
     (expectations && expectations.schema !== IDS.expectations)
-  )
+  ) {
     return refused(
       "expectations-mismatch",
       "the expectations supplied are not the ones the bundle names",
     );
+  }
   const at = ms(bundle.evaluatedAt);
   const supply = bundle.evidence.filter((r) => r.schema !== IDS.reading);
-  if (supply.some((r) => !INSTANT.test(r.collectedAt ?? "") || ms(r.collectedAt) > at))
+  if (supply.some((r) => !INSTANT.test(r.collectedAt ?? "") || ms(r.collectedAt) > at)) {
     return refused(
       "reading-after-instant",
       "a supply reading has no valid collection instant at or before the evaluation instant",
     );
-  for (const id of [IDS.registryKeys, IDS.feedSnapshot])
-    if (supply.filter((r) => r.schema === id).length > 1)
+  }
+  for (const id of [IDS.registryKeys, IDS.feedSnapshot]) {
+    if (supply.filter((r) => r.schema === id).length > 1) {
       return refused("supply-reading-duplicate", `the bundle holds more than one ${id} reading`);
-  for (const id of [IDS.provenanceReading, IDS.signatureReading])
+    }
+  }
+  for (const id of [IDS.provenanceReading, IDS.signatureReading]) {
     if (
       new Set(supply.filter((r) => r.schema === id).map((r) => r.artifact)).size !==
       supply.filter((r) => r.schema === id).length
-    )
+    ) {
       return refused("supply-reading-duplicate", `an artifact has more than one ${id} reading`);
+    }
+  }
   return null;
 }
 
 /** REQ-PLAT-211 for one direct dependency: verified expected provenance, or an exact-artifact absence waiver, and a re-consent for any downgrade. */
 function provenance(a, r, expected, ctx) {
   const rules = ctx.rules.provenance;
-  if (!r) return { result: "absent", code: "provenance-evidence-missing" };
-  if (r.error === "unavailable" || r.error === "over-bound")
+  if (!r) {
+    return { result: "absent", code: "provenance-evidence-missing" };
+  }
+  if (r.error === "unavailable" || r.error === "over-bound") {
     return { result: "unavailable", code: "provenance-unavailable", source: r };
+  }
   const st = r.error === "absent" ? null : r.statement;
   if (
     st &&
@@ -99,8 +109,9 @@ function provenance(a, r, expected, ctx) {
       st.subjectDigest === a.integrity &&
       FIELDS.every((f) => typeof st[f] === "string" && st[f].length)
     )
-  )
+  ) {
     return { result: "fail", code: "provenance-unverified", source: r };
+  }
   const now = st ? Object.fromEntries(FIELDS.map((f) => [f, st[f]])) : null;
   const prior = expected?.provenance ?? null;
   // A missing attestation where one existed, or a different source, workflow or builder, is a downgrade (S6 REQ-SEC-306).
@@ -121,8 +132,9 @@ function provenance(a, r, expected, ctx) {
         x.expectationsDigest === ctx.bundle.expectationsDigest &&
         jsonDigest(x.changes) === jsonDigest(changes),
     );
-    if (!c)
+    if (!c) {
       return { result: "fail", code: "provenance-downgrade", source: r, details: { changes } };
+    }
     applied.push(c);
   }
   if (!now) {
@@ -130,7 +142,9 @@ function provenance(a, r, expected, ctx) {
       IDS.provenanceAbsence,
       (x) => checkProvenanceAbsence(x).length === 0 && exact(x.subject, a),
     );
-    if (!w) return { result: "fail", code: "provenance-absent", source: r };
+    if (!w) {
+      return { result: "fail", code: "provenance-absent", source: r };
+    }
     applied.push(w);
   }
   const code = !now
@@ -151,14 +165,24 @@ function provenance(a, r, expected, ctx) {
 
 /** REQ-PLAT-212's signature rule for one artifact: a valid signature over its exact identity by a pinned, matching, unexpired registry key. */
 function signature(a, r, keys, ctx) {
-  if (!r) return { result: "absent", code: "signature-evidence-missing" };
-  if (r.error === "absent") return { result: "fail", code: "signature-missing", source: r };
-  if (r.error) return { result: "unavailable", code: "signature-unavailable", source: r };
-  if (!keys || keys.error)
+  if (!r) {
+    return { result: "absent", code: "signature-evidence-missing" };
+  }
+  if (r.error === "absent") {
+    return { result: "fail", code: "signature-missing", source: r };
+  }
+  if (r.error) {
+    return { result: "unavailable", code: "signature-unavailable", source: r };
+  }
+  if (!keys || keys.error) {
     return { result: "unavailable", code: "registry-keys-unavailable", source: keys ?? r };
-  if (r.integrity !== a.integrity)
+  }
+  if (r.integrity !== a.integrity) {
     return { result: "fail", code: "signature-digest-mismatch", source: r };
-  if (!r.signatures.length) return { result: "fail", code: "signature-missing", source: r };
+  }
+  if (!r.signatures.length) {
+    return { result: "fail", code: "signature-missing", source: r };
+  }
   const published = ctx.publishedAt.get(a.id);
   const good = r.signatures.some((s) =>
     keys.keys.some(
@@ -190,7 +214,9 @@ function feed(a, f, ctx) {
         : !entry
           ? { result: "absent", code: "feed-not-covering", source: f }
           : null;
-  if (bad) return { malware: bad, vulnerability: scoped ? bad : null };
+  if (bad) {
+    return { malware: bad, vulnerability: scoped ? bad : null };
+  }
   const out = {};
   const mal = entry.advisories.filter((x) => x.id.startsWith("MAL-"));
   out.malware = mal.length
@@ -265,12 +291,14 @@ export function assessSupply(
       .filter((d) => !d.version.startsWith("link:"))
       .map((d) => `npm:${d.name}@${d.version.split("(")[0]}`),
   );
-  const results = [],
-    evidence = [],
-    applied = new Map(),
-    fixed = [];
+  const results = [];
+  const evidence = [];
+  const applied = new Map();
+  const fixed = [];
   const add = (a, kind, x) => {
-    if (!x) return;
+    if (!x) {
+      return;
+    }
     results.push({ artifact: a.id, kind, result: x.result, code: x.code });
     const source = x.source ? ref(x.source.schema, x.source) : ref(IDS.closure, bundle.closure);
     evidence.push({
@@ -302,9 +330,11 @@ export function assessSupply(
         ctx,
       );
       add(a, "provenance", p);
-      if (p.fixed) fixed.push(p.fixed);
+      if (p.fixed) {
+        fixed.push(p.fixed);
+      }
     }
-    if (rules.signatures.ecosystems.includes(a.ecosystem))
+    if (rules.signatures.ecosystems.includes(a.ecosystem)) {
       add(
         a,
         "signature",
@@ -315,6 +345,7 @@ export function assessSupply(
           ctx,
         ),
       );
+    }
     if (rules.feed.ecosystems.includes(a.ecosystem)) {
       const f = feed(a, snapshot, ctx);
       add(a, "malware", f.malware);
@@ -326,7 +357,9 @@ export function assessSupply(
     (e) =>
       !prior.has(e.name) || jsonDigest(e.provenance) !== jsonDigest(prior.get(e.name).provenance),
   );
-  for (const e of changed) prior.set(e.name, e);
+  for (const e of changed) {
+    prior.set(e.name, e);
+  }
   const next = changed.length
     ? {
         schema: IDS.expectations,

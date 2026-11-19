@@ -68,34 +68,38 @@ export function bindOperatorLayer(
   settings: OperatorSettings | undefined,
 ): Result<OperatorLayer, Refusal> {
   const s: unknown = settings ?? {};
-  if (!isPlain(s) || Object.keys(s).some((k) => k !== "workspaceInclude" && k !== "direct"))
+  if (!isPlain(s) || Object.keys(s).some((k) => k !== "workspaceInclude" && k !== "direct")) {
     return err(
       refusal("config_invalid", "the operator layer's settings are workspaceInclude and direct", [
         "settings",
       ]),
     );
-  if (!isPlain(floor) || typeof floor.digest !== "string" || !Array.isArray(floor.lifted))
+  }
+  if (!isPlain(floor) || typeof floor.digest !== "string" || !Array.isArray(floor.lifted)) {
     return err(
       refusal("config_invalid", "the operator layer binds over the admission's bound floor", [
         "floor",
       ]),
     );
-  const include = names(s["workspaceInclude"], absolute);
-  if (!include)
+  }
+  const include = names(s.workspaceInclude, absolute);
+  if (!include) {
     return err(
       refusal("config_invalid", "workspace.include names absolute, resolved paths", [
         "settings",
         "workspaceInclude",
       ]),
     );
-  const direct = names(s["direct"], (n) => HANDLE.test(n) && findCredentials(n).length === 0);
-  if (!direct)
+  }
+  const direct = names(s.direct, (n) => HANDLE.test(n) && findCredentials(n).length === 0);
+  if (!direct) {
     return err(
       refusal("config_invalid", "a direct credential handle is named, never given as a value", [
         "settings",
         "direct",
       ]),
     );
+  }
   const body = {
     holder: { kind: holder.kind, id: holder.id },
     floor: { digest: floor.digest, lifted: floor.lifted.map((l) => ({ ...l })) },
@@ -103,8 +107,9 @@ export function bindOperatorLayer(
     direct,
   };
   const d = digest(body);
-  if (!d.ok)
+  if (!d.ok) {
     return err(refusal("config_invalid", "the operator layer has no canonical form", ["settings"]));
+  }
   return ok(
     Object.freeze({
       holder: Object.freeze(body.holder),
@@ -129,9 +134,9 @@ export function changeOperatorLayer(
 ): Result<never, Refusal> {
   const setting =
     isPlain(change) &&
-    typeof change["setting"] === "string" &&
-    ["floor", "workspaceInclude", "direct"].includes(change["setting"])
-      ? change["setting"]
+    typeof change.setting === "string" &&
+    ["floor", "workspaceInclude", "direct"].includes(change.setting)
+      ? change.setting
       : "settings";
   return err(
     refusal(

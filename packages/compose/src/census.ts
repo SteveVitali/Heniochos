@@ -83,8 +83,12 @@ function invariants(log: readonly string[]): CensusReport["invariants"] {
   let budgeted = false;
   let budget = true;
   for (const e of log) {
-    if (seam(e) === "budget") budgeted = true;
-    if (seam(e) === "model") [budget, budgeted] = [budget && budgeted, false];
+    if (seam(e) === "budget") {
+      budgeted = true;
+    }
+    if (seam(e) === "model") {
+      [budget, budgeted] = [budget && budgeted, false];
+    }
   }
   const firstExec = log.findIndex((e) => seam(e) === "exec");
   const before = firstExec < 0 ? log : log.slice(0, firstExec);
@@ -195,8 +199,9 @@ function instrument(
         log.push(`${name}.${method}`);
         counts.set(name, (counts.get(name) ?? 0) + 1);
         const r = fn.apply(self, args);
-        if (name === "sink" && isThenable(r))
+        if (name === "sink" && isThenable(r)) {
           return Promise.resolve(r).then((v) => (log.push("sink.durable"), v));
+        }
         return r;
       }),
     ]),
@@ -256,7 +261,7 @@ async function censusRun(subject: CensusSubject, removed?: MissingBinder): Promi
   const declared = new Map(
     subject.components.map((c) => [c.declaration.kind as string, c.declaration]),
   );
-  if (!assembled.ok)
+  if (!assembled.ok) {
     return checkCensus({
       ...base,
       instances: [],
@@ -264,6 +269,7 @@ async function censusRun(subject: CensusSubject, removed?: MissingBinder): Promi
       events: [],
       error: "assembly-refused",
     });
+  }
   const assembly = assembled.value;
   let error: CensusEvidence["error"];
   try {
@@ -305,8 +311,9 @@ export async function runCensus(subject: CensusSubject): Promise<CensusResult> {
     ...boundSeams(subject.fixture().seams).map((seam) => ({ seam })),
   ];
   const mutants = [];
-  for (const removed of binders)
+  for (const removed of binders) {
     mutants.push({ removed, failed: !(await censusRun(subject, removed)).passed });
+  }
   return {
     report,
     mutants,

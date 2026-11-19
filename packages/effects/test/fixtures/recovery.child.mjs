@@ -85,21 +85,33 @@ const fail = (r) => {
 };
 for (const { variant, proposal } of input.effects) {
   const begun = await gate.begin(proposal, { ...input.context, run: writer.run });
-  if (!begun.ok) fail(begun);
-  if (input.boundary === "B1b") continue;
+  if (!begun.ok) {
+    fail(begun);
+  }
+  if (input.boundary === "B1b") {
+    continue;
+  }
   const permit = await gate.dispatch(
     begun.value,
     variant === "Ip" ? { precondition: input.pre } : undefined,
   );
-  if (!permit.ok) fail(permit);
-  if (input.boundary === "B2") continue;
+  if (!permit.ok) {
+    fail(permit);
+  }
+  if (input.boundary === "B2") {
+    continue;
+  }
   appendFileSync(
     worldPath,
     `${JSON.stringify({ effect: begun.value.effect.ordinal, key: permit.value.key })}\n`,
   );
-  if (input.boundary === "B4") continue;
+  if (input.boundary === "B4") {
+    continue;
+  }
   const settled = await gate.settle(begun.value.effect.ordinal, ok);
-  if (!settled.ok) fail(settled);
+  if (!settled.ok) {
+    fail(settled);
+  }
 }
 say({ run: writer.run.run, fence: writer.fence.fence });
 // The attempts' external action, which never returns: the parent kills this process here.

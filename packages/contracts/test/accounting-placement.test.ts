@@ -56,19 +56,23 @@ function scan(file: string): { imports: string[]; ambient: string[]; dynamic: nu
       (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
       n.moduleSpecifier &&
       ts.isStringLiteral(n.moduleSpecifier)
-    )
+    ) {
       out.imports.push(n.moduleSpecifier.text);
-    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword)
+    }
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) {
       out.dynamic += 1;
+    }
     if (
       ts.isIdentifier(n) &&
       AMBIENT.has(n.text) &&
       !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
       !(ts.isPropertyAssignment(n.parent) && n.parent.name === n)
-    )
+    ) {
       out.ambient.push(n.text);
-    if (ts.isPropertyAccessExpression(n) && n.getText(sf) === "Math.random")
+    }
+    if (ts.isPropertyAccessExpression(n) && n.getText(sf) === "Math.random") {
       out.ambient.push("Math.random");
+    }
     ts.forEachChild(n, visit);
   };
   visit(sf);
@@ -84,11 +88,12 @@ describe("the accounting functions are pure contract functions in contracts (AC8
         expect(spec === "typebox" || spec.startsWith("./") || spec.startsWith("../"), spec).toBe(
           true,
         );
-        if (spec !== "typebox")
+        if (spec !== "typebox") {
           expect(
             resolve(dirname(`${PACKAGE_DIR}${file}`), spec).startsWith(`${PACKAGE_DIR}src/`),
             spec,
           ).toBe(true);
+        }
       }
       expect(ambient).toEqual([]);
       expect(dynamic).toBe(0);
@@ -100,11 +105,15 @@ describe("the accounting functions are pure contract functions in contracts (AC8
       const sf = ts.createSourceFile("probe.ts", text, ts.ScriptTarget.Latest, true);
       const found: string[] = [];
       const visit = (n: ts.Node): void => {
-        if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier))
+        if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
           found.push(n.moduleSpecifier.text);
-        if (ts.isIdentifier(n) && AMBIENT.has(n.text)) found.push(n.text);
-        if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword)
+        }
+        if (ts.isIdentifier(n) && AMBIENT.has(n.text)) {
+          found.push(n.text);
+        }
+        if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) {
           found.push("import()");
+        }
         ts.forEachChild(n, visit);
       };
       visit(sf);

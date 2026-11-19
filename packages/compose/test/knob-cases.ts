@@ -45,7 +45,9 @@ import { COMPACT, FIVE_KINDS, RUN, plan, use } from "./fixtures/plans.fixture.js
 const codes = (r: ReturnType<typeof toPlan>): string[] => (r.ok ? [] : r.error.map((i) => i.code));
 const resolved = (p: CodePlan) => {
   const r = toPlan(p);
-  if (!r.ok) throw new Error("the fixture plan compiles");
+  if (!r.ok) {
+    throw new Error("the fixture plan compiles");
+  }
   return r.value;
 };
 const at = (k: unknown) => plan([...FIVE_KINDS, use(withKnob(k))]);
@@ -55,7 +57,9 @@ async function hostRun(source: CodePlan) {
   const store = planStore();
   const log = runLog();
   const compiled = toPlan(source);
-  if (!compiled.ok) return { compiled, store, log, header: [] as unknown[] };
+  if (!compiled.ok) {
+    return { compiled, store, log, header: [] as unknown[] };
+  }
   const bound = unwrap(
     await createPlanBinder({}, { plans: store }).bind(RUN, compiled.value),
     "compose",
@@ -67,7 +71,9 @@ async function hostRun(source: CodePlan) {
     seams: fixtureSeams([]),
     sinks: log.sinks,
   });
-  if (r.ok) await r.value.stop();
+  if (r.ok) {
+    await r.value.stop();
+  }
   return {
     compiled,
     store,
@@ -136,7 +142,7 @@ export const KNOB_CASES: readonly Scenario[] = [
     run: async () => {
       const registration: KnobRegistration = {
         knobs: [GOOD_KNOB],
-        readers: { level: (c) => c["level"] },
+        readers: { level: (c) => c.level },
         effectTests: [GOOD_KNOB.effectTest],
       };
       const parity = (r: KnobRegistration) =>
@@ -162,7 +168,7 @@ export const KNOB_CASES: readonly Scenario[] = [
           holds:
             parity({
               ...registration,
-              readers: { ...registration.readers, hidden: (c) => c["hidden"] },
+              readers: { ...registration.readers, hidden: (c) => c.hidden },
             }) === "knob_reader_undeclared",
         },
         {
@@ -331,7 +337,7 @@ export const KNOB_CASES: readonly Scenario[] = [
         bound.planDigest,
         text.replace(
           `"header":""`,
-          `"header":"${leakedPlan().components.at(-1)?.config?.["header"] as string}"`,
+          `"header":"${leakedPlan().components.at(-1)?.config?.header as string}"`,
         ),
       );
       const back = await createPlanBinder({}, { plans: store }).resume(RUN, bound.binding);

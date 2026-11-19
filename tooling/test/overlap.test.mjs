@@ -84,8 +84,9 @@ describe("the REQ-SCOPE-104 overlap scan (AC4)", () => {
         .map((l) => l.replace(/^REQ-SCOPE-104 (\S+) (\S+?):(\d+):\d+$/, "$1 $2:$3"))
         .sort(),
     ).toEqual(EXPECTED);
-    for (const leak of [corpus, IDENT, "5bd1e995", "1597334677", "7f3a9c2e41b8d6x1zq", "quorum"])
+    for (const leak of [corpus, IDENT, "5bd1e995", "1597334677", "7f3a9c2e41b8d6x1zq", "quorum"]) {
       expect(output.toLowerCase()).not.toContain(leak.toLowerCase());
+    }
     expect([snapshot(root, (p) => p.includes("/.git/")), snapshot(corpus), snapshot(tmp)]).toEqual(
       before,
     );
@@ -120,7 +121,9 @@ describe("the REQ-SCOPE-104 overlap scan (AC4)", () => {
   it("imports no network module, directly or through the modules it loads", () => {
     const seen = new Set();
     const visit = (file) => {
-      if (seen.has(file)) return;
+      if (seen.has(file)) {
+        return;
+      }
       seen.add(file);
       for (const { specifier } of scanSource(readFileSync(file, "utf8"), file).imports) {
         expect(specifier, file).toBeTypeOf("string");
@@ -131,7 +134,9 @@ describe("the REQ-SCOPE-104 overlap scan (AC4)", () => {
           specifier.startsWith(".") || specifier.startsWith("node:"),
           `${file}: ${specifier}`,
         ).toBe(true);
-        if (specifier.startsWith(".")) visit(resolve(dirname(file), specifier));
+        if (specifier.startsWith(".")) {
+          visit(resolve(dirname(file), specifier));
+        }
       }
     };
     visit(join(REPO_ROOT, "tooling/sweeps/overlap.mjs"));
@@ -152,10 +157,11 @@ describe("the REQ-SCOPE-104 overlap scan (AC4)", () => {
         },
       ],
     });
-    for (const p of ["relative/corpus", join(tempDir(), "absent")])
+    for (const p of ["relative/corpus", join(tempDir(), "absent")]) {
       expect(scanOverlap({ root, env: { CONF_CORPUS: p } }).findings[0].code).toBe(
         "corpus-unreadable",
       );
+    }
     const empty = writeTree(tempDir(), {
       "image.bin": Buffer.from([0, 1, 2]).toString("latin1"),
       "node_modules/x.js": "const a = 1;\n",

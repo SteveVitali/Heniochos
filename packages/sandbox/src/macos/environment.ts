@@ -52,7 +52,9 @@ function leaked(
   const secrets = fingerprints
     ? names.filter((n) => matchFingerprint(env[n] as string, fingerprints) !== null)
     : [];
-  if (secrets.length) return { code: "secret_in_environment", names: secrets };
+  if (secrets.length) {
+    return { code: "secret_in_environment", names: secrets };
+  }
   const shaped = names.filter((n) => findCredentials(env[n] as string).length > 0);
   return shaped.length ? { code: "credential_pattern_in_environment", names: shaped } : null;
 }
@@ -64,41 +66,45 @@ export function buildEnvironment(
   fingerprints?: RegisteredFingerprints,
 ): BuiltEnvironment | Refusal {
   const allowlist: unknown = environment?.allowlist;
-  if (!isMap(allowlist))
+  if (!isMap(allowlist)) {
     return refuse("invalid_params", "a spawn environment carries an explicit allowlist", [
       "environment",
       "allowlist",
     ]);
+  }
   const credentials = environment.credentials;
   const credentialEnv: unknown = credentials === undefined ? {} : credentials.env;
-  if (!isMap(credentialEnv) || (credentials !== undefined && credentials.placement !== placement))
+  if (!isMap(credentialEnv) || (credentials !== undefined && credentials.placement !== placement)) {
     return refuse("invalid_params", "the credential environment is this placement's own", [
       "environment",
       "credentials",
     ]);
+  }
   const env: Record<string, string> = {};
   for (const [from, map] of [
     ["allowlist", allowlist],
     ["credentials", credentialEnv],
   ] as const) {
     for (const [name, value] of Object.entries(map)) {
-      if (!NAME.test(name) || typeof value !== "string" || value.includes("\u0000"))
+      if (!NAME.test(name) || typeof value !== "string" || value.includes("\u0000")) {
         return refuse(
           "invalid_params",
           `${name} is not a portable variable name with a string value`,
           ["environment", from, name],
         );
-      if (Object.hasOwn(env, name))
+      }
+      if (Object.hasOwn(env, name)) {
         return refuse(
           "env_name_conflict",
           `the allowlist and the placement's credential environment both name ${name}`,
           ["environment", name],
         );
+      }
       env[name] = value;
     }
   }
   const leak = leaked(env, fingerprints);
-  if (leak)
+  if (leak) {
     return refuse(
       leak.code,
       leak.code === "secret_in_environment"
@@ -106,12 +112,14 @@ export function buildEnvironment(
         : `${leak.names.join(", ")} holds a credential-shaped value`,
       ["environment", ...leak.names],
     );
-  if (Array.isArray(environment.exposures) && environment.exposures.length > 0)
+  }
+  if (Array.isArray(environment.exposures) && environment.exposures.length > 0) {
     return refuse(
       "feature_unavailable",
       "a process-env exposure is the C1 weaker mode (REQ-SEC-412); C0 exports no secret to a command, so no exposure grant is honoured",
       ["environment", "exposures"],
     );
+  }
   const record: SpawnEnvironmentRecord = {
     placement: placement as SpawnEnvironmentRecord["placement"],
     names: Object.keys(allowlist).sort(),
@@ -128,7 +136,7 @@ export function buildEnvironment(
 export function spawnGuard(fingerprints?: () => RegisteredFingerprints | undefined): SpawnGuard {
   return (env, context): SpawnGuardVerdict => {
     const leak = leaked(env, fingerprints?.());
-    if (leak)
+    if (leak) {
       return {
         kind: "refused",
         code: leak.code,
@@ -138,6 +146,7 @@ export function spawnGuard(fingerprints?: () => RegisteredFingerprints | undefin
             : "a variable holds a credential-shaped value",
         names: leak.names,
       };
+    }
     return {
       kind: "admitted",
       record: {
@@ -162,7 +171,9 @@ export function takeImportedSecrets(
   const taken = new Map<string, string>();
   for (const name of names) {
     const value = environment[name];
-    if (typeof value === "string") taken.set(name, value);
+    if (typeof value === "string") {
+      taken.set(name, value);
+    }
     delete environment[name];
   }
   return taken;

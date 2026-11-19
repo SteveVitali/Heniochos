@@ -33,9 +33,13 @@ export const globToRegExp = (glob) =>
 
 function packageDirs(root, dir = root, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || SKIP.test(entry.name)) continue;
+    if (!entry.isDirectory() || SKIP.test(entry.name)) {
+      continue;
+    }
     const p = join(dir, entry.name);
-    if (existsSync(join(p, "package.json"))) out.push(p);
+    if (existsSync(join(p, "package.json"))) {
+      out.push(p);
+    }
     packageDirs(root, p, out);
   }
   return out;

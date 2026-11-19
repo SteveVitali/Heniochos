@@ -90,12 +90,13 @@ export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = 
   });
 
   const get = async (key: string, options: CallOptions = {}): Promise<GetOutcome> => {
-    if (typeof key !== "string")
+    if (typeof key !== "string") {
       throw new ContractViolation(
         "ref-kv/key_not_string",
         "get-takes-a-string-key",
         "get takes a string key",
       );
+    }
     const signal = callSignal(options);
     const read = deps.store
       .read(`${c.prefix ?? ""}${key}`, signal)
@@ -110,19 +111,22 @@ export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = 
   return {
     get,
     async put(key, value, options = {}) {
-      if (size >= c.capacity)
+      if (size >= c.capacity) {
         report(deps.diagnostics, {
           code: "ref-kv/capacity_reached",
           part: PART,
           level: "warn",
           message: "the store is at capacity",
         });
+      }
       const signal = callSignal(options);
       try {
         await abortable(deps.store.write(key, value, signal), signal);
         size += 1;
       } catch (e) {
-        if (signal?.aborted && e === signal.reason) throw e;
+        if (signal?.aborted && e === signal.reason) {
+          throw e;
+        }
         throw new HeniochosError("ref-kv/store_unavailable", "the store write failed", {
           retryable: true,
           cause: e,
@@ -166,7 +170,9 @@ export function memoryStore(
     data,
     read: async (key) => data.get(key),
     async write(key, value) {
-      if (failWrite) throw failWrite(key, value);
+      if (failWrite) {
+        throw failWrite(key, value);
+      }
       data.set(key, value);
     },
   };

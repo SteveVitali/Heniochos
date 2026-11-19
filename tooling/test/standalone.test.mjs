@@ -47,8 +47,9 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
       expect(r.status).toBe("ran");
       expect(T.validateConformanceReport(r.report).ok).toBe(true);
       expect(r.report.summary).toEqual({ status: "passed", required: ["S0", "S1"] });
-      for (const s of ["S0", "S1", "S2", "S3"])
+      for (const s of ["S0", "S1", "S2", "S3"]) {
         expect(r.report.stages[s].outcome, s).toBe("passed");
+      }
       expect(r.report.stages.S2.details.at(-1)).toEqual({
         name: "s2.module-load",
         outcome: "passed",
@@ -69,8 +70,9 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
       expect(parts.testkit.plan).toEqual({
         digest: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
       });
-      for (const [p, s] of Object.entries(parts))
+      for (const [p, s] of Object.entries(parts)) {
         expect(["passed", "not-run", "blocked", "unavailable", "skipped"], p).toContain(s.status);
+      }
       expect(result.notRun).toBe(
         Object.values(parts).every((s) => s.status === "passed") ? undefined : "kit-not-run",
       );
@@ -280,8 +282,9 @@ describe("the standalone-set check (AC6)", () => {
       });
       const real = await standaloneSetCheck.run({ root: REPO_ROOT });
       expect(real.findings ?? []).toEqual([]);
-      for (const [p, s] of Object.entries(real.details.parts))
+      for (const [p, s] of Object.entries(real.details.parts)) {
         expect(["pass", "not-landed"], p).toContain(s);
+      }
     },
     WHOLE_TREE_TIMEOUT_MS,
   );

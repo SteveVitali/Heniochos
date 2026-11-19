@@ -45,7 +45,9 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
           argsDigest: ARGS(String(i)),
           spec: spec({ class: c, idempotency: "none" }),
         });
-        if (!d.ok) throw new Error(d.error.code);
+        if (!d.ok) {
+          throw new Error(d.error.code);
+        }
         await append(w, [intended(i + 1, d.value)]);
       }
       const recorded = (await r.events(w.run, [INTENDED])).map(
@@ -94,7 +96,9 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
       for (let pid = 2; pid <= 5; pid += 1) {
         const v = await admitAttempt(r.process(pid).reader, run, 1, { maxAttempts: 3 });
         verdicts.push(v.kind === "attempt" ? `#${v.attempt}` : `capped:${v.attempts}`);
-        if (v.kind === "attempt") await append(w, [marker(1, v.attempt, w.fence.fence)]);
+        if (v.kind === "attempt") {
+          await append(w, [marker(1, v.attempt, w.fence.fence)]);
+        }
         w = await r.takeOver(run, pid);
       }
       const other = await attemptCount(r.process(9).reader, run, 2);
@@ -133,7 +137,9 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
       const w = await r.run();
       const s = spec({ class: "irreversible", idempotency: "none", probe: PROBE });
       const d = effectDelivery({ runId: w.run.run, effect: 1, argsDigest: ARGS("b"), spec: s });
-      if (!d.ok) throw new Error(d.error.code);
+      if (!d.ok) {
+        throw new Error(d.error.code);
+      }
       await append(w, [intended(1, d.value)]);
       const back = (
         (await r.events(w.run, [INTENDED]))[0]?.payload as { delivery: { recovery: RecoveryPlan } }
@@ -189,7 +195,9 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
       const second = key();
       const w2 = await r.takeOver(run, 2);
       const recovered = key();
-      if (!first.ok) throw new Error(first.error.code);
+      if (!first.ok) {
+        throw new Error(first.error.code);
+      }
       const binding = { key: first.value, argsDigest: ARGS("c") };
       const excluded = [
         { providerCallId: "call_1" },

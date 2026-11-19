@@ -66,7 +66,7 @@ describe("the presets as part data (AC2; SD-116)", () => {
   it("runs behind the no-network guard", () => expect(GUARDED).toContain("connect"));
 
   it("ships each preset sealed by its digest and valid against the committed heniochos/grant-preset@1, which admission names", () => {
-    expect([schema["$id"], (digest(schema) as { value: string }).value]).toEqual([
+    expect([schema.$id, (digest(schema) as { value: string }).value]).toEqual([
       ADMISSION_SCHEMAS.grantPreset.id,
       ADMISSION_SCHEMAS.grantPreset.digest,
     ]);
@@ -160,7 +160,9 @@ describe("the presets as part data (AC2; SD-116)", () => {
     ]) {
       const { result, seam } = await admitPresets({ selection });
       expect(result.ok).toBe(false);
-      if (result.ok) return;
+      if (result.ok) {
+        return;
+      }
       expect([result.error.refusal.code, result.error.cause, seam.log.length]).toEqual([
         PRESENCE_VERIFIER_NOT_ADMITTED,
         "unsupported_requirement",
@@ -185,8 +187,9 @@ describe("the presets as part data (AC2; SD-116)", () => {
       READONLY_COMMAND_FORMS.filter((f) => !f.without).map(() => ["permit", "routine", "exec"]),
     );
     const run = await ran({ operator: { presets: [P.commands], defaults: { unmatched: "deny" } } });
-    for (const f of READONLY_COMMAND_FORMS.filter((x) => !x.without))
+    for (const f of READONLY_COMMAND_FORMS.filter((x) => !x.without)) {
       expect(verdict(decide(run, argv([...f.argv, "x"]))), f.argv.join(" ")).toBe("permit/grant");
+    }
     for (const words of [
       ["rm", "-rf", "x"],
       ["git", "push"],
@@ -194,8 +197,9 @@ describe("the presets as part data (AC2; SD-116)", () => {
       ["find", ".", "-delete"],
       ["find", "."],
       ["git", "-C", "x", "status"],
-    ])
+    ]) {
       expect(decide(run, argv(words)).verdict, words.join(" ")).toBe("deny");
+    }
     expect([
       verdict(decide(run, argv(["ls"], "/bin/ls"))),
       verdict(decide(run, shell(), "observe", {}, { command: "ls" })),
@@ -316,7 +320,9 @@ describe("the three axes (AC1; REQ-POS-612, REQ-SEC-600)", () => {
       selection: { ...SELECT, mediation: "unattended" },
       layers: definition,
     });
-    if (!result.ok) throw new Error(result.error.refusal.code);
+    if (!result.ok) {
+      throw new Error(result.error.refusal.code);
+    }
     const key = (g: { kind: string; scope: unknown; mode: string }) =>
       JSON.stringify([g.kind, g.scope, g.mode]);
     const wide = new Set(attended.view().grants().map(key));
@@ -329,7 +335,7 @@ describe("the three axes (AC1; REQ-POS-612, REQ-SEC-600)", () => {
     expect(result.value.view().grants().length).toBeLessThan(attended.view().grants().length);
     expect([
       unstamped(result.value),
-      seam.log[0]?.payload["mode"],
+      seam.log[0]?.payload.mode,
       result.value.view().unmatched,
     ]).toEqual([unstamped(attended), "unattended", "deny"]);
   });
@@ -338,7 +344,9 @@ describe("the three axes (AC1; REQ-POS-612, REQ-SEC-600)", () => {
 describe("opaque exec and the writable-workspace residual (AC3; REQ-SEC-605)", () => {
   it("permits an opaque sh -c only in the admitted coding sandbox, records the coding preset by reference and exposes the residual", async () => {
     const { result, seam } = await admitPresets({ selection: SELECT });
-    if (!result.ok) throw new Error(result.error.refusal.code);
+    if (!result.ok) {
+      throw new Error(result.error.refusal.code);
+    }
     const compiled = result.value.compile();
     expect(verdict(decide(result.value, shell(), "irreversible", {}, { command: SH_WRITE }))).toBe(
       "permit/grant",
@@ -445,7 +453,9 @@ describe("the C0 default preset's bound on an injected agent (AC4; REQ-SEC-238)"
         reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
       },
     );
-    if (!host.ok) throw new Error(host.error.code);
+    if (!host.ok) {
+      throw new Error(host.error.code);
+    }
     const runCredential = {
       kind: "run",
       run: { scope: host.value.stores[0], run: "run-1" } as unknown as RunRef,
@@ -476,7 +486,9 @@ describe("unattended asks and the long-HITL refusal (AC5; REQ-SEC-607, REQ-SEC-6
       ({ kind: "fs.read", scope: { paths: { include: [p], except: [] } } }) as never;
     const under = (contract?: { classes: string[] }) => {
       const m = mediationContext("unattended", contract);
-      if (!m.ok) throw new Error(m.error.code);
+      if (!m.ok) {
+        throw new Error(m.error.code);
+      }
       return ["/fixture/ask/a", "/fixture/principal/a"].map((p) =>
         verdict(decide(run, read(p), "observe", m.value)),
       );
@@ -508,7 +520,9 @@ describe("unattended asks and the long-HITL refusal (AC5; REQ-SEC-607, REQ-SEC-6
         selection: { ...SELECT, ...asked },
         hitl: hitlStandIn,
       });
-      if (result.ok) throw new Error("admitted");
+      if (result.ok) {
+        throw new Error("admitted");
+      }
       expect([result.error.refusal.code, result.error.hitl?.earliest, seam.log.length]).toEqual([
         LONG_HITL_REFUSAL,
         EARLIEST,

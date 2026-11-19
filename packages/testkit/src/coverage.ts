@@ -49,7 +49,7 @@ export function parseRequirementIndex(
 ): Result<readonly IndexRow[], readonly Issue[]> {
   const lines = markdown.split("\n");
   const start = lines.findIndex((l) => cellsOf(l)?.join("|") === INDEX_COLUMNS.join("|"));
-  if (start < 0)
+  if (start < 0) {
     return err([
       {
         code: "index_table_missing",
@@ -57,18 +57,21 @@ export function parseRequirementIndex(
         message: "the index has a table with the Appendix A columns",
       },
     ]);
+  }
   const rows: IndexRow[] = [];
   const issues: Issue[] = [];
   for (let i = start + 2; i < lines.length; i++) {
     const c = cellsOf(lines[i] as string);
-    if (!c) break;
-    if (c.length !== INDEX_COLUMNS.length)
+    if (!c) {
+      break;
+    }
+    if (c.length !== INDEX_COLUMNS.length) {
       issues.push({
         code: "index_row_malformed",
         path: [i + 1],
         message: "an index row has every Appendix A column",
       });
-    else
+    } else {
       rows.push({
         id: c[0] as string,
         hook: c[2] as string,
@@ -78,6 +81,7 @@ export function parseRequirementIndex(
         layer: c[6] as string,
         line: i + 1,
       });
+    }
   }
   return issues.length ? err(issues) : ok(rows);
 }
@@ -154,16 +158,21 @@ const NAMED_CELLS = /\b(?:INJ|HOST|CELL|CI|G0)-[0-9]{2}[a-z]\b/gu;
 /** A C0 hook as a live cell, a no-live statement, or null when it names neither. */
 export function parseHook(hook: string): LiveCell | NoLiveStatement | null {
   const none = NONE_HOOK.exec(hook);
-  if (none)
+  if (none) {
     return (NONE_GROUPS as readonly string[]).includes(none[1] as string) && (none[2] ?? "").trim()
       ? { group: none[1] as NoneGroup, statement: (none[2] as string).trim() }
       : null;
+  }
   const live = LIVE_HOOK.exec(hook);
-  if (!live) return null;
+  if (!live) {
+    return null;
+  }
   const gates = [
     ...new Set([...hook.matchAll(GATES)].map((m) => `GATE-LIVE-${m[1]}` as GateName)),
   ].sort();
-  if (!gates.length) return null;
+  if (!gates.length) {
+    return null;
+  }
   const kind = live[2] as CellKind;
   const binding: LiveBinding =
     kind === "COMPOSED"
@@ -192,22 +201,34 @@ export function joinCoverage(index: readonly IndexRow[]): CoverageReport {
   for (const r of index) {
     const gap = (code: CoverageGapCode) =>
       void gaps.push({ requirement: r.id, code, line: r.line });
-    if (seen.has(r.id)) gap("duplicate_id");
+    if (seen.has(r.id)) {
+      gap("duplicate_id");
+    }
     seen.add(r.id);
-    if (r.tier !== "C0") continue;
+    if (r.tier !== "C0") {
+      continue;
+    }
     const fixture = r.part && r.round ? { kit: r.part, round: r.round } : null;
-    if (!fixture) gap("fixture_cell_missing");
+    if (!fixture) {
+      gap("fixture_cell_missing");
+    }
     const parsed = parseHook(r.hook);
     const noLive = parsed && "group" in parsed ? parsed : null;
     const live = parsed && "leg" in parsed ? parsed : null;
-    if (!parsed) gap(r.hook.startsWith("NONE") ? "no_live_statement_missing" : "live_cell_missing");
-    if (r.layer === "live-executed" && live?.kind !== "COMPOSED")
+    if (!parsed) {
+      gap(r.hook.startsWith("NONE") ? "no_live_statement_missing" : "live_cell_missing");
+    }
+    if (r.layer === "live-executed" && live?.kind !== "COMPOSED") {
       gap("live_layer_without_composed_cell");
-    if (noLive) ((kinds.NONE += 1), (noneGroups[noLive.group] += 1));
-    if (live)
+    }
+    if (noLive) {
+      ((kinds.NONE += 1), (noneGroups[noLive.group] += 1));
+    }
+    if (live) {
       ((kinds[live.kind] += 1),
         (bindings[live.binding] += 1),
         (legs[live.leg] = (legs[live.leg] ?? 0) + 1));
+    }
     rows.push({ requirement: r.id, layer: r.layer, fixture, live, noLive });
   }
   return {

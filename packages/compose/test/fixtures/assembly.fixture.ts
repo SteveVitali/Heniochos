@@ -37,15 +37,18 @@ export function runLog() {
   const state = { failCompose: false };
   const sinkAs = (producer: ProducerRef): EventSink => ({
     async append(group: readonly EventDraft[]) {
-      if (producer.part === "compose" && state.failCompose) throw new Error("store unavailable");
+      if (producer.part === "compose" && state.failCompose) {
+        throw new Error("store unavailable");
+      }
       const first = events.length + 1;
-      for (const d of group)
+      for (const d of group) {
         events.push({
           kind: d.kind,
           seq: (events.length + 1) as Logged["seq"],
           producer,
           payload: d.payload,
         });
+      }
       return {
         commit: `c-${first}`,
         first,
@@ -114,9 +117,15 @@ export function component(
   const n = name(declaration);
   const call = (...args: unknown[]): unknown => {
     journal.push(`call ${n}`);
-    if (b.onCall === "throw") throw new RangeError("fixture failure");
-    if (b.onCall === "reject") return Promise.reject(new RangeError("fixture failure"));
-    if (b.onCall === "hang") return new Promise(() => undefined);
+    if (b.onCall === "throw") {
+      throw new RangeError("fixture failure");
+    }
+    if (b.onCall === "reject") {
+      return Promise.reject(new RangeError("fixture failure"));
+    }
+    if (b.onCall === "hang") {
+      return new Promise(() => undefined);
+    }
     return declaration.fills[0] === SLOT_KEYS.toolsArgs ||
       declaration.fills[0] === SLOT_KEYS.modelRequest
       ? `${String(args[0])}>${n}`
@@ -126,7 +135,9 @@ export function component(
     declaration,
     create(_config, deps) {
       journal.push(`create ${n}`);
-      if (b.onCreate === "throw") throw new TypeError("fixture create failure");
+      if (b.onCreate === "throw") {
+        throw new TypeError("fixture create failure");
+      }
       return {
         value: b.value ? b.value(journal, deps) : call,
         dispose() {
@@ -135,9 +146,13 @@ export function component(
             throw new RangeError("fixture dispose failure");
           }
           return (async () => {
-            for (let t = 0; t < (b.disposeTurns ?? 0); t++) await Promise.resolve();
+            for (let t = 0; t < (b.disposeTurns ?? 0); t++) {
+              await Promise.resolve();
+            }
             journal.push(`dispose ${n}`);
-            if (b.onDispose === "reject") throw new RangeError("fixture dispose failure");
+            if (b.onDispose === "reject") {
+              throw new RangeError("fixture dispose failure");
+            }
           })();
         },
       };
@@ -152,7 +167,9 @@ export async function bindFor(
 ): Promise<{ readonly bound: BoundPlan; readonly store: ReturnType<typeof planStore> }> {
   const store = planStore();
   const resolved = toPlan(source);
-  if (!resolved.ok) throw new Error("the fixture plan resolves");
+  if (!resolved.ok) {
+    throw new Error("the fixture plan resolves");
+  }
   const bound = unwrap(
     await createPlanBinder({}, { plans: store }).bind(run, resolved.value),
     "compose",
@@ -267,30 +284,46 @@ export function censusSubject(
           } as EventDraft,
         ]);
       // Each invariant gap moves its call after the call it must precede, so only that invariant breaks.
-      if (gap !== "budget") await ask(s.budget, "reserve");
+      if (gap !== "budget") {
+        await ask(s.budget, "reserve");
+      }
       await ask(s.model, "call");
-      if (gap === "budget") await ask(s.budget, "reserve");
+      if (gap === "budget") {
+        await ask(s.budget, "reserve");
+      }
       await (
         assembly.slot<() => Promise<unknown>>(SLOT_KEYS.contextAssemble) as () => Promise<unknown>
       )();
       await (assembly.slot<() => unknown>(SLOT_KEYS.toolsOutput) as () => unknown)();
       for (const t of assembly.slot<() => Promise<unknown>>(
         SLOT_KEYS.toolsProvider,
-      ) as readonly (() => Promise<unknown>)[])
+      ) as readonly (() => Promise<unknown>)[]) {
         await t();
+      }
       await assembly.chain<string, string>(SLOT_KEYS.toolsArgs)("args");
       for (const w of assembly.slot<() => unknown>(
         SLOT_KEYS.observeOutcome,
-      ) as readonly (() => unknown)[])
+      ) as readonly (() => unknown)[]) {
         w();
-      if (gap !== "decision") await ask(s.decide, "decide");
+      }
+      if (gap !== "decision") {
+        await ask(s.decide, "decide");
+      }
       // An append not yet durable is no checkpoint: its exec call starts before the append resolves.
       const pending = gap === "unawaited-checkpoint" ? checkpoint() : undefined;
-      if (gap !== "checkpoint" && gap !== "unawaited-checkpoint") await checkpoint();
-      if (gap !== "seam-unexercised") await ask(s.exec, "run");
+      if (gap !== "checkpoint" && gap !== "unawaited-checkpoint") {
+        await checkpoint();
+      }
+      if (gap !== "seam-unexercised") {
+        await ask(s.exec, "run");
+      }
       await pending;
-      if (gap === "decision") await ask(s.decide, "decide");
-      if (gap === "checkpoint") await checkpoint();
+      if (gap === "decision") {
+        await ask(s.decide, "decide");
+      }
+      if (gap === "checkpoint") {
+        await checkpoint();
+      }
     },
     oracles: Object.fromEntries(components.map((c) => [c.declaration.kind, () => true])),
     entries: [

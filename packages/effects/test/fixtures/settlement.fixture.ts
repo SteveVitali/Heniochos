@@ -49,13 +49,16 @@ export function recoverySink(
         producers: CLOSING,
         conversation: HEADER.conversation,
       });
-      if (!done.ok)
+      if (!done.ok) {
         throw Object.assign(new Error("recovery append refused"), { code: done.error.error.code });
+      }
       return done.value[0] as never;
     },
     async read() {
       const out: EventEnvelope[] = [];
-      for await (const e of r.store.read(stream, {})) out.push(e);
+      for await (const e of r.store.read(stream, {})) {
+        out.push(e);
+      }
       return out;
     },
   };

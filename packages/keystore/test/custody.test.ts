@@ -27,7 +27,9 @@ import { type Roots, filesUnder, holders, scopeOf, stream, tempRoots, text } fro
 
 const all: Roots[] = [];
 afterAll(() => {
-  for (const r of all) r.remove();
+  for (const r of all) {
+    r.remove();
+  }
 });
 const roots = (label: string) => ((r) => (all.push(r), r))(tempRoots(label));
 const A = scopeOf("conv-a");
@@ -64,7 +66,7 @@ describe("the kek-file provider and keys.db (AC2, AC3, AC4)", () => {
           "SELECT id, class, subject, scope_epoch, kek_epoch, wrapped FROM keys ORDER BY class",
         )
         .all();
-      expect(rows.map((x) => [x["class"], x["kek_epoch"]])).toEqual([
+      expect(rows.map((x) => [x.class, x.kek_epoch])).toEqual([
         ["master", 0],
         ["master", 0],
         ["scope-key", 0],
@@ -72,15 +74,15 @@ describe("the kek-file provider and keys.db (AC2, AC3, AC4)", () => {
       ]);
       const row = rows[2] as Record<string, unknown>;
       const place = {
-        id: String(row["id"]),
+        id: String(row.id),
         class: "scope-key",
         subject: scopeSubject(A),
         epoch: 0,
       };
-      expect(row["subject"]).toBe(scopeSubject(A));
-      expect(unwrapKey(kek, place, row["wrapped"] as Uint8Array)?.byteLength).toBe(32);
-      expect(unwrapKey(newKey(), place, row["wrapped"] as Uint8Array)).toBeNull();
-      expect(unwrapKey(kek, { ...place, epoch: 1 }, row["wrapped"] as Uint8Array)).toBeNull();
+      expect(row.subject).toBe(scopeSubject(A));
+      expect(unwrapKey(kek, place, row.wrapped as Uint8Array)?.byteLength).toBe(32);
+      expect(unwrapKey(newKey(), place, row.wrapped as Uint8Array)).toBeNull();
+      expect(unwrapKey(kek, { ...place, epoch: 1 }, row.wrapped as Uint8Array)).toBeNull();
     } finally {
       db.close();
     }
@@ -203,15 +205,17 @@ describe("the class rule on raw requests (AC5)", () => {
           value: text(fakeCredential("github-token", 5)),
         }),
       ).toEqual({ kind: "stored" });
-      for (const cls of ["kek", "secret", "master", undefined])
+      for (const cls of ["kek", "secret", "master", undefined]) {
         expect(
           core.handle({ op: "keys", class: cls, scope: A, epoch: 0, writer: "w-1", create: true }),
           String(cls),
         ).toMatchObject({ code: "key_class_not_releasable" });
-      for (const op of ["secret.get", "kek", "export", "unwrap"])
+      }
+      for (const op of ["secret.get", "kek", "export", "unwrap"]) {
         expect(core.handle({ op, name: "provider-key" }), op).toMatchObject({
           code: "custody_op_unknown",
         });
+      }
       expect(core.handle({ op: "keys", class: "scope-key", scope: A, epoch: 0 })).toMatchObject({
         code: "request_invalid",
       });
@@ -300,7 +304,9 @@ describe("durable metadata of a fixture capture (AC7; REQ-SEC-708)", () => {
     for (const c of contents) {
       const evidence = firstWriteEvidence(await ks.seal(A, 0, c));
       expect(evidence.ok).toBe(true);
-      if (evidence.ok) metadata.push(evidence.value);
+      if (evidence.ok) {
+        metadata.push(evidence.value);
+      }
     }
     await ks.close();
     const file = join(r.root, "metadata.json");

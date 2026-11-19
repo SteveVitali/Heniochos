@@ -194,7 +194,9 @@ export const SANDBOX_CASES: readonly Scenario[] = [
           schema: "heniochos/workspace-manifest@1",
           entries: { app: { kind: "local", src: join(t.dir, "src"), select: "all" } },
         });
-        if (!w.ok) return [{ name: "the manifest loads", holds: false }];
+        if (!w.ok) {
+          return [{ name: "the manifest loads", holds: false }];
+        }
         const log = gateLog();
         const m = await materializeDeps({ log });
         const request = {
@@ -239,7 +241,9 @@ export const SANDBOX_CASES: readonly Scenario[] = [
           schema: "heniochos/workspace-manifest@1",
           entries: { ".": { kind: "local", src: join(t.dir, "home"), select: "all" } },
         });
-        if (!w.ok) return [{ name: "the manifest loads", holds: false }];
+        if (!w.ok) {
+          return [{ name: "the manifest loads", holds: false }];
+        }
         const m = await materializeDeps({ log: gateLog(), home: join(t.dir, "home") });
         const r = await materializeWorkspace(
           { workspace: w.value, session: SESSION, root: join(t.dir, "ws"), mode: "copy" },

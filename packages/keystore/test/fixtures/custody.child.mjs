@@ -6,7 +6,8 @@ import { serveCustody } from "@heniochos/keystore";
 
 const server = serveCustody(process);
 process.on("message", (m) => {
-  if (m?.probe === "argv")
+  if (m?.probe === "argv") {
     process.send({ probe: "argv", argv: process.argv, execArgv: process.execArgv });
+  }
 });
 await server.closed;

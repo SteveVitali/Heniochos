@@ -35,9 +35,11 @@ describe("the context part's surface", () => {
     ]);
     expect(m.scripts.test).toBe("vitest run");
     expect(m.files).toEqual(expect.arrayContaining(["LICENSE", "NOTICE"]));
-    for (const f of sources)
-      for (const [, spec] of read(`packages/context/src/${f}`).matchAll(/from "([^"]+)"/gu))
+    for (const f of sources) {
+      for (const [, spec] of read(`packages/context/src/${f}`).matchAll(/from "([^"]+)"/gu)) {
         expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
+      }
+    }
   });
 
   it("keeps no state outside its folds: no module-level variable or collection", () => {
@@ -55,11 +57,12 @@ describe("the context part's surface", () => {
         .map((k) => k.kind)
         .sort(),
     ).toEqual([...CONTEXT_KINDS].sort());
-    for (const kind of CONTEXT_KINDS)
+    for (const kind of CONTEXT_KINDS) {
       expect(
         kindTable.find((k) => k.kind === kind),
         kind,
       ).toMatchObject({ durability: "durable", streams: ["run"] });
+    }
     for (const [kind, ref] of Object.entries(CONTEXT_SCHEMAS)) {
       expect(digest(committedSchema(ref.id) as never), kind).toEqual({
         ok: true,
@@ -82,8 +85,9 @@ describe("the context part's surface", () => {
   });
 
   it("names its refusals in snake_case and registers each first-party handle kind to an owning part", () => {
-    for (const code of Object.keys(CONTEXT_REFUSALS))
+    for (const code of Object.keys(CONTEXT_REFUSALS)) {
       expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    }
     expect(Object.keys(HANDLE_KIND_OWNERS).sort()).toEqual(["hist", "in", "out", "proc"]);
     expect(new Set(Object.values(HANDLE_KIND_OWNERS))).toEqual(new Set(["tools", "context"]));
   });
@@ -102,9 +106,10 @@ describe("the context part's surface", () => {
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
     for (const file of readdirSync(root("packages/context/test")).filter((f) =>
       f.endsWith(".test.ts"),
-    ))
+    )) {
       expect(read(`packages/context/test/${file}`).split("\n")[0], file).toMatch(
         /^import .*"\.\/no-network\.js";$/u,
       );
+    }
   });
 });

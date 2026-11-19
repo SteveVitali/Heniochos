@@ -88,14 +88,21 @@ export function checkExamples(root) {
       for (const imp of scanSource(readFileSync(file, "utf8"), file).imports) {
         const F = (code) => findings.push(finding(R, code, rel(root, file), imp.line, imp.column));
         const s = imp.specifier;
-        if (s == null) F("example-import-unresolvable");
-        else if (s.startsWith(".") || s.startsWith("/") || s.startsWith("file:")) {
-          if (!isInside(dir, s.startsWith("file:") ? fileURLToPath(s) : resolve(dirname(file), s)))
+        if (s == null) {
+          F("example-import-unresolvable");
+        } else if (s.startsWith(".") || s.startsWith("/") || s.startsWith("file:")) {
+          if (
+            !isInside(dir, s.startsWith("file:") ? fileURLToPath(s) : resolve(dirname(file), s))
+          ) {
             F("example-relative-import");
+          }
         } else if (packageOf(s)?.startsWith(`${SCOPE}/`)) {
           const pkg = packageOf(s);
-          if (!members.has(pkg)) F("example-package-unknown");
-          else if (!members.get(pkg).has(`.${s.slice(pkg.length)}`)) F("example-non-public-import");
+          if (!members.has(pkg)) {
+            F("example-package-unknown");
+          } else if (!members.get(pkg).has(`.${s.slice(pkg.length)}`)) {
+            F("example-non-public-import");
+          }
         }
       }
     }
@@ -137,7 +144,9 @@ export function checkErrorBrands(root) {
         const base = n.heritageClauses
           ?.find((h) => h.token === ts.SyntaxKind.ExtendsKeyword)
           ?.types[0]?.expression.getText(p.sf);
-        if (base) classes.push({ ...p, name: n.name.text, base, node: n });
+        if (base) {
+          classes.push({ ...p, name: n.name.text, base, node: n });
+        }
       }
       ts.forEachChild(n, visit);
     };
@@ -145,11 +154,12 @@ export function checkErrorBrands(root) {
   }
   for (let grew = true; grew;) {
     grew = false;
-    for (const c of classes)
+    for (const c of classes) {
       if (!family.has(c.name) && family.has(c.base)) {
         family.add(c.name);
         grew = true;
       }
+    }
   }
   const findings = [];
   const at = (p, node, code) => {
@@ -158,9 +168,11 @@ export function checkErrorBrands(root) {
   };
   const isContractsErrors = (p) =>
     p.m.name === CONTRACTS && rel(p.m.dir, p.file) === "src/errors.ts";
-  for (const c of classes)
-    if (BUILTIN_ERRORS.has(c.base) && !(isContractsErrors(c) && c.name === "HeniochosError"))
+  for (const c of classes) {
+    if (BUILTIN_ERRORS.has(c.base) && !(isContractsErrors(c) && c.name === "HeniochosError")) {
       at(c, c.node, "error-class-outside-family");
+    }
+  }
   const codes = new Map();
   for (const p of parsed) {
     const visit = (n) => {
@@ -169,8 +181,9 @@ export function checkErrorBrands(root) {
         n.expression.getText(p.sf) === "Symbol.for" &&
         /error/i.test(literal(n.arguments[0]) ?? "") &&
         !isContractsErrors(p)
-      )
+      ) {
         at(p, n, "second-error-brand");
+      }
       if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && family.has(n.expression.text)) {
         const [a0, a1] = n.arguments ?? [];
         const code =
@@ -186,7 +199,9 @@ export function checkErrorBrands(root) {
         if (code) {
           const brands = codes.get(code) ?? codes.set(code, new Set()).get(code);
           brands.add(n.expression.text);
-          if (brands.size > 1) at(p, n, "duplicate-error-brand");
+          if (brands.size > 1) {
+            at(p, n, "duplicate-error-brand");
+          }
         }
       }
       ts.forEachChild(n, visit);
@@ -224,17 +239,25 @@ export async function runAbortScenario(scenario, { pullMs = 1000, maxPulls = 16 
   await within(it.next(), pullMs);
   ac.abort();
   for (let i = 0; ; i++) {
-    if (i >= maxPulls) return "stream-open-after-abort";
+    if (i >= maxPulls) {
+      return "stream-open-after-abort";
+    }
     const r = await within(it.next(), pullMs);
-    if (r.timeout) return "stream-open-after-abort";
-    if (r.e !== undefined || r.v.done) break;
+    if (r.timeout) {
+      return "stream-open-after-abort";
+    }
+    if (r.e !== undefined || r.v.done) {
+      break;
+    }
   }
   return (await opened.released()) === true ? null : "resource-held-after-abort";
 }
 
 export async function checkAbortCleanup(root) {
   const covered = abortCovered(root);
-  if (!covered.length) return { notRun: "no-covered-package-landed", details: { covered: 0 } };
+  if (!covered.length) {
+    return { notRun: "no-covered-package-landed", details: { covered: 0 } };
+  }
   const findings = [];
   let scenarios = 0;
   for (const m of covered) {
@@ -246,12 +269,16 @@ export async function checkAbortCleanup(root) {
     }
     const mod = await import(pathToFileURL(path).href);
     const list = mod.abortScenarios ?? [];
-    if (!list.length && typeof mod.noAbortScenario !== "string") F("abort-scenarios-empty");
+    if (!list.length && typeof mod.noAbortScenario !== "string") {
+      F("abort-scenarios-empty");
+    }
     for (const s of list) {
       scenarios += 1;
       try {
         const code = await runAbortScenario(s);
-        if (code) F(code);
+        if (code) {
+          F(code);
+        }
       } catch {
         F("abort-scenario-error");
       }
@@ -313,7 +340,9 @@ export function runSchemaScenarios(
 
 export function checkUntrustedSchemas(root) {
   const covered = schemaCovered(root);
-  if (!covered.length) return { notRun: "no-covered-package-landed", details: { covered: 0 } };
+  if (!covered.length) {
+    return { notRun: "no-covered-package-landed", details: { covered: 0 } };
+  }
   const findings = [];
   let scenarios = 0;
   for (const m of covered) {
@@ -324,11 +353,16 @@ export function checkUntrustedSchemas(root) {
       continue;
     }
     const out = runSchemaScenarios(path);
-    if (!out || !Array.isArray(out.reached)) F("untrusted-schema-scenario-error");
-    else {
+    if (!out || !Array.isArray(out.reached)) {
+      F("untrusted-schema-scenario-error");
+    } else {
       scenarios += out.scenarios;
-      if (!out.scenarios) F("untrusted-schema-scenarios-empty");
-      if (out.reached.length || out.pwned !== null) F("untrusted-schema-codegen");
+      if (!out.scenarios) {
+        F("untrusted-schema-scenarios-empty");
+      }
+      if (out.reached.length || out.pwned !== null) {
+        F("untrusted-schema-codegen");
+      }
     }
   }
   return { findings, details: { covered: covered.length, scenarios } };

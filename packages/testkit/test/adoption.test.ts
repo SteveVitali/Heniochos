@@ -53,7 +53,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
 
   it("fails a part that reads an environment variable at construction", async () => {
     const r = await checkPlainLibrary(
-      finds(() => process.env["HENIOCHOS_COUNTER_SINK"]),
+      finds(() => process.env.HENIOCHOS_COUNTER_SINK),
       { label: "c" },
       seams,
     );
@@ -66,24 +66,24 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
 
   it("fails a part that reads a global, present or absent, by property or by bare name", async () => {
     const g = globalThis as Any;
-    g["counterSink"] = fixture.seams.sink;
+    g.counterSink = fixture.seams.sink;
     try {
       expect(
         (
           await checkPlainLibrary(
-            finds(() => g["counterSink"]),
+            finds(() => g.counterSink),
             { label: "c" },
             seams,
           )
         ).findings,
       ).toEqual([{ lookup: "global", at: "globalThis.counterSink" }]);
     } finally {
-      delete g["counterSink"];
+      delete g.counterSink;
     }
     expect(
       (
         await checkPlainLibrary(
-          finds(() => g["counterAbsent"]),
+          finds(() => g.counterAbsent),
           { label: "c" },
           seams,
         )
@@ -127,7 +127,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
       resolve: (name: string) => (name === "sink" ? fixture.seams.sink : undefined),
     };
     const r = await checkPlainLibrary(
-      finds((d) => (d["container"] as typeof container).resolve("sink")),
+      finds((d) => (d.container as typeof container).resolve("sink")),
       { label: "c" },
       { ...seams, container },
     );
@@ -141,7 +141,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
   it("fails a part that reads its seam from an injected context object", async () => {
     const context = { services: { sink: fixture.seams.sink } };
     const r = await checkPlainLibrary(
-      finds((d) => (d["context"] as typeof context).services.sink),
+      finds((d) => (d.context as typeof context).services.sink),
       { label: "c" },
       { ...seams, context },
     );
@@ -200,7 +200,7 @@ describe("the plain-library adoption check (REQ-KRN-200)", () => {
       {},
     );
     await checkPlainLibrary(
-      finds(() => g["counterAbsent"]),
+      finds(() => g.counterAbsent),
       { label: "c" },
       seams,
     );

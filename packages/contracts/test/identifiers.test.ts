@@ -152,7 +152,8 @@ describe("identifier grammars (REQ-DX-132)", () => {
   });
 
   it("each grammar is also a valid JSON Schema pattern (ECMAScript, unicode mode)", () => {
-    for (const p of Object.values(identifierPatterns))
+    for (const p of Object.values(identifierPatterns)) {
       expect(() => new RegExp(p, "u")).not.toThrow();
+    }
   });
 });

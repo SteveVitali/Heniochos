@@ -89,15 +89,23 @@ const isContentRef = (v: unknown) =>
   (v as { digestDomain?: unknown }).digestDomain === "keyed-content@1";
 /** A store's metadata check, simplified: a content slot holds a content reference, content sits only in a slot, and no content-field name is inline. */
 function metadataFinding(body: unknown, slots: readonly string[]): string | undefined {
-  if (typeof body !== "object" || body === null) return undefined;
+  if (typeof body !== "object" || body === null) {
+    return undefined;
+  }
   for (const [k, v] of Object.entries(body)) {
     if (isContentRef(v)) {
-      if (!Array.isArray(body) && !slots.includes(k)) return "slot_undeclared";
-    } else if (!Array.isArray(body) && slots.includes(k)) return "slot_inline";
-    else if (!Array.isArray(body) && CONTENT_FIELDS.includes(k)) return "content_field_inline";
-    else {
+      if (!Array.isArray(body) && !slots.includes(k)) {
+        return "slot_undeclared";
+      }
+    } else if (!Array.isArray(body) && slots.includes(k)) {
+      return "slot_inline";
+    } else if (!Array.isArray(body) && CONTENT_FIELDS.includes(k)) {
+      return "content_field_inline";
+    } else {
       const f = metadataFinding(v, slots);
-      if (f) return f;
+      if (f) {
+        return f;
+      }
     }
   }
   return undefined;
@@ -142,17 +150,19 @@ export function journalStandIn(
       const heads: Head[] = [];
       for (const [at, g] of groups.entries()) {
         const to = g.to as StreamAt;
-        if (!("stream" in to))
+        if (!("stream" in to)) {
           return err({
             at,
             error: { code: "unavailable", cause: "store_capability_missing" },
           } as never);
+        }
         const head = headOf(to.stream);
-        if (head.seq !== to.expected.seq || head.hash !== to.expected.hash)
+        if (head.seq !== to.expected.seq || head.hash !== to.expected.hash) {
           return err({
             at,
             error: { code: "conflict", expected: to.expected.seq, actual: head.seq },
           } as never);
+        }
         const log = [...(streams.get(keyOf(to.stream)) ?? [])];
         for (const [index, d] of g.group.entries()) {
           const spec = kindTable.find((k) => k.kind === d.kind);
@@ -166,19 +176,24 @@ export function journalStandIn(
                 detail: refusal(code, `the stand-in store refuses this draft: ${code}`),
               },
             } as never);
-          if (!spec || !(spec.streams as readonly string[]).includes(to.stream.kind))
+          if (!spec || !(spec.streams as readonly string[]).includes(to.stream.kind)) {
             return no("stream_not_allowed");
-          if (schema && OWN.has(d.schema.id) && !check(schema(d.schema.id), d.payload).ok)
+          }
+          if (schema && OWN.has(d.schema.id) && !check(schema(d.schema.id), d.payload).ok) {
             return no("schema_invalid");
+          }
           const found = metadataFinding(
             d.payload,
             (spec.contentSlots as readonly string[] | "unknown") === "unknown"
               ? []
               : (spec.contentSlots as readonly string[]),
           );
-          if (found) return no(found);
-          if (fault.point === point++)
+          if (found) {
+            return no(found);
+          }
+          if (fault.point === point++) {
             return err({ at, error: { code: "unavailable", cause: "store_error" } } as never);
+          }
           const body = {
             kind: d.kind,
             schema: d.schema,
@@ -201,12 +216,18 @@ export function journalStandIn(
           hash: (log.at(-1) as EventEnvelope).hash,
         } as Head);
       }
-      for (const [k, log] of staged) streams.set(k, log);
+      for (const [k, log] of staged) {
+        streams.set(k, log);
+      }
       return ok(heads.map((head) => ({ commit, first: 1, last: head.seq, head }) as never));
     },
     head: async (s) => headOf(s),
     async *read(s, o = {}) {
-      for (const e of streams.get(keyOf(s)) ?? []) if (e.seq > (o.after ?? 0)) yield e;
+      for (const e of streams.get(keyOf(s)) ?? []) {
+        if (e.seq > (o.after ?? 0)) {
+          yield e;
+        }
+      }
     },
   };
 }
@@ -225,17 +246,17 @@ export async function admitInto(
   const header = async (g: { schema: unknown; payload: unknown }): Promise<RecordRef> => {
     log.push(g);
     // A kill during the header group: the group never commits, so nothing of it exists (INJ-04r).
-    if (o.kill) throw new Error("killed during the header group");
-    const r = await ledger
-      .sink(RUN)
-      .append([
-        {
-          kind: "ledger.run.created",
-          schema: { id: "heniochos/ledger/run-created@1", digest: H("1") },
-          payload: {},
-        } as unknown as EventDraft,
-        { kind: "authority.grants.bound", ...g } as unknown as EventDraft,
-      ]);
+    if (o.kill) {
+      throw new Error("killed during the header group");
+    }
+    const r = await ledger.sink(RUN).append([
+      {
+        kind: "ledger.run.created",
+        schema: { id: "heniochos/ledger/run-created@1", digest: H("1") },
+        payload: {},
+      } as unknown as EventDraft,
+      { kind: "authority.grants.bound", ...g } as unknown as EventDraft,
+    ]);
     return {
       stream: { kind: "run", ref: RUN },
       seq: r.last,
@@ -259,7 +280,9 @@ export async function admitInto(
       egress: () => [],
     },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   return {
     admitted: await a.value.admit({
       runId: "run-1",
@@ -342,7 +365,9 @@ export async function world(
   const ledger = createFakeLedger({ scope: STORE });
   await o.before?.(ledger);
   const { admitted } = await admitInto(ledger, o.grants ?? [READ_ASK]);
-  if (!admitted.ok) throw new Error(admitted.error.refusal.code);
+  if (!admitted.ok) {
+    throw new Error(admitted.error.refusal.code);
+  }
   const fault = { point: -1 };
   const journal = journalStandIn(fault, o.schema);
   const clock = { now: ASKED + 60_000 };
@@ -354,7 +379,9 @@ export async function world(
   const base = ledger.sink(RUN);
   const sink: EventSink = {
     append: async (group, options) => {
-      if (armed) throw ((armed = false), new Error("store fault"));
+      if (armed) {
+        throw ((armed = false), new Error("store fault"));
+      }
       return base.append(group, options);
     },
   };
@@ -374,7 +401,9 @@ export async function world(
     requirements: () => cref("9"),
     current: () => ctx(),
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const approver = (x: OperationRef) =>
     revoked.has(x.principal) ? undefined : APPROVERS[x.principal];
   const stageA = createApprovalStage({
@@ -388,7 +417,9 @@ export async function world(
     wait: waitStandIn,
     clock: { now: () => clock.now },
   });
-  if (!stageA.ok) throw new Error(stageA.error.code);
+  if (!stageA.ok) {
+    throw new Error(stageA.error.code);
+  }
   const build = () => {
     const s = createApprovalContinuation(
       { standingTtlMs: STANDING_TTL },
@@ -406,7 +437,9 @@ export async function world(
         clock: { now: () => clock.now },
       },
     );
-    if (!s.ok) throw new Error(s.error.code);
+    if (!s.ok) {
+      throw new Error(s.error.code);
+    }
     return s.value;
   };
   let answers = 0;
@@ -429,7 +462,9 @@ export async function world(
       proposals.set(e.effect.ordinal, e);
       const c = ctx();
       const d = await made.value.point.decide(e, c);
-      if (d.verdict !== "ask") throw new Error(`not an ask: ${d.verdict}`);
+      if (d.verdict !== "ask") {
+        throw new Error(`not an ask: ${d.verdict}`);
+      }
       await base.append([intentDraft(e.effect.ordinal, tool), ...made.value.drafts(d, e, c)]);
       return d;
     },
@@ -439,7 +474,9 @@ export async function world(
         op(`o-${(answers += 1)}`),
         submission(d.approval, d.binding, { scope }),
       );
-      if (r.kind !== "committed") throw new Error(`not answered: ${r.kind}`);
+      if (r.kind !== "committed") {
+        throw new Error(`not answered: ${r.kind}`);
+      }
       return (r.receipt as Extract<AnswerReceipt, { readonly result: "approved" }>).issuance;
     },
     command(
@@ -479,7 +516,9 @@ export async function world(
         key: H("5"),
       } as never;
       const h = await hook.stageC(slot);
-      if (!h.ok) return h;
+      if (!h.ok) {
+        return h;
+      }
       const marker = {
         kind: DISPATCHED,
         schema: { id: "heniochos/effect-dispatched@1", digest: H("8") },
@@ -507,7 +546,9 @@ export async function world(
     restart: build,
     async runEvents(kinds?: readonly string[]) {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.events(RUN, kinds ? { kinds } : {})) out.push(e);
+      for await (const e of ledger.events(RUN, kinds ? { kinds } : {})) {
+        out.push(e);
+      }
       return out;
     },
   });

@@ -43,7 +43,11 @@ const CHILD = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "recover
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t39-recovery-"));
 const children: ChildProcess[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 type Boundary = "B1b" | "B2" | "B4" | "B5";
@@ -89,8 +93,8 @@ async function crashChild(db: string, world: string, boundary: Boundary): Promis
   );
   c.kill("SIGKILL");
   await exited;
-  expect([line["refused"], c.signalCode]).toEqual([undefined, "SIGKILL"]);
-  return String(line["run"]);
+  expect([line.refused, c.signalCode]).toEqual([undefined, "SIGKILL"]);
+  return String(line.run);
 }
 
 /** Takes the killed child's run over and recovers it under a fence of `mode`. */
@@ -110,7 +114,9 @@ async function recoverRun(
       ...PRODUCERS,
       { part: "sandbox" },
     ]);
-    if (!leased.ok) throw new Error(`takeover refused: ${leased.error.code}`);
+    if (!leased.ok) {
+      throw new Error(`takeover refused: ${leased.error.code}`);
+    }
     expect(leased.value.resumed.reason).toBe("holder_dead");
     const { writer, lease } = leased.value;
     const gate = createEffectGate(
@@ -132,7 +138,9 @@ async function recoverRun(
       context: contextOf(writer.run),
       actions: actions(world, (e) => VARIANT_NAMES[e - 1] as Variant),
     });
-    if (!report.ok) throw new Error(`recovery refused: ${report.error.code}`);
+    if (!report.ok) {
+      throw new Error(`recovery refused: ${report.error.code}`);
+    }
     await lease.release();
     return report.value;
   } finally {
@@ -142,9 +150,15 @@ async function recoverRun(
 
 /** The table's (action, state) per cell: B2 and B4 have the same ledger evidence and differ only in the world. */
 function expected(v: Variant, boundary: Boundary, fenced: boolean): [string, string] {
-  if (boundary === "B5") return ["none", "settled"];
-  if (boundary === "B1b") return v === "Ip" ? ["dispatch", "permitted"] : ["dispatch", "settled"];
-  if (!fenced && (v === "C" || v === "Cp" || v === "Xp")) return ["quarantine", "in_doubt"];
+  if (boundary === "B5") {
+    return ["none", "settled"];
+  }
+  if (boundary === "B1b") {
+    return v === "Ip" ? ["dispatch", "permitted"] : ["dispatch", "settled"];
+  }
+  if (!fenced && (v === "C" || v === "Cp" || v === "Xp")) {
+    return ["quarantine", "in_doubt"];
+  }
   const action = {
     P: "recompute",
     O: "reexecute",
@@ -177,21 +191,24 @@ describe("recovery after a real SIGKILL at every boundary, for every class (AC1â
             v,
             ...expected(v, boundary, mode === "confirmed"),
           ]);
-          if (VARIANTS[v].class === "compensable" || VARIANTS[v].class === "irreversible")
+          if (VARIANTS[v].class === "compensable" || VARIANTS[v].class === "irreversible") {
             expect([mode, boundary, v, world.applied(i + 1) <= 1]).toEqual([
               mode,
               boundary,
               v,
               true,
             ]);
+          }
         }
         expect(report.interrupted.map((x) => x.effect)).toEqual(
           boundary === "B2" || boundary === "B4" ? VARIANT_NAMES.map((_, i) => i + 1) : [],
         );
         // The unfenced arm never touches an at-most-once effect it would have to probe or compensate.
-        if (mode === "cooperative" && boundary !== "B1b")
-          for (const v of ["C", "Cp", "Xp"] as const)
+        if (mode === "cooperative" && boundary !== "B1b") {
+          for (const v of ["C", "Cp", "Xp"] as const) {
             expect(world.applied(VARIANT_NAMES.indexOf(v) + 1)).toBe(boundary === "B2" ? 0 : 1);
+          }
+        }
       }
     }
   }, 120_000);

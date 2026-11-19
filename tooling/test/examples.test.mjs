@@ -72,8 +72,9 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
       );
       for (const [part, s] of Object.entries(parts)) {
         expect(s.status, part).not.toBe("fail");
-        if (!landedParts.has(part))
+        if (!landedParts.has(part)) {
           expect(s, part).toEqual({ status: "not-run", reason: "example-not-landed" });
+        }
       }
       expect(Object.keys(parts)).toEqual(
         expect.arrayContaining([

@@ -5,7 +5,7 @@
 // retry-after is offered: that is the egress fault hop's (SD-190, T59).
 import "./no-network.js";
 import { RefusedError } from "@heniochos/contracts";
-import { type ModelEvent } from "@heniochos/contracts/model";
+import type { ModelEvent } from "@heniochos/contracts/model";
 import {
   checkEventStream,
   replayExchanges,
@@ -46,8 +46,9 @@ describe("the scripted-response wrapper (AC8; SD-188)", () => {
     const malformed = await collect(client.stream(request({ call: 2 as never }), CALL));
     const failed = await collect(client.stream(request({ call: 3 as never }), CALL));
     const real = await collect(client.stream(request({ call: 4 as never }), CALL));
-    for (const events of [edit, malformed, failed, real])
+    for (const events of [edit, malformed, failed, real]) {
       expect(checkEventStream(events)).toBeUndefined();
+    }
     const call = (events: readonly ModelEvent[]) => events.find((e) => e.type === "tool_call");
     expect(call(edit)).toEqual({
       type: "tool_call",
@@ -65,8 +66,9 @@ describe("the scripted-response wrapper (AC8; SD-188)", () => {
       type: "error",
       error: { class: "not_found", status: 404, providerType: "not_found_error" },
     });
-    for (const events of [edit, malformed, failed])
+    for (const events of [edit, malformed, failed]) {
       expect([events[0]?.type, warningCodes(events)[0]]).toEqual(["start", "scripted_response"]);
+    }
     expect(warningCodes(real)).toEqual([]);
     expect(transport.received.length).toBe(1);
   });

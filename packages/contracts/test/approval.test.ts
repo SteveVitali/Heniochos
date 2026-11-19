@@ -83,8 +83,9 @@ function build(): Program {
     .map((s) => s.name.text);
   const used = new Map<string, boolean>();
   const visit = (n: ts.Node): void => {
-    if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName))
+    if (ts.isTypeReferenceNode(n) && ts.isIdentifier(n.typeName)) {
       used.set(n.typeName.text, (used.get(n.typeName.text) ?? false) || !!n.typeArguments);
+    }
     ts.forEachChild(n, visit);
   };
   visit(sf);
@@ -138,8 +139,9 @@ function build(): Program {
         .map((s) => [s.name.text.slice(prefix.length), checker.getTypeAtLocation(s.name)]),
     );
   const errors = ts.getPreEmitDiagnostics(p, p.getSourceFile(probePath));
-  if (errors.length > 0)
+  if (errors.length > 0) {
     throw new Error(ts.flattenDiagnosticMessageText(errors[0]!.messageText, " "));
+  }
   return {
     checker,
     adopted: aliases(adoptedPath, "Adopted_"),
@@ -173,15 +175,19 @@ function compare(c: ts.TypeChecker, a: ts.Type, g: ts.Type, path: string, out: s
       .sort();
   const al = literals(a);
   const gl = literals(g);
-  if (al.length > 0 && JSON.stringify(al) !== JSON.stringify(gl))
+  if (al.length > 0 && JSON.stringify(al) !== JSON.stringify(gl)) {
     out.push(`${path}: literals ${al.join("|")} != ${gl.join("|")}`);
+  }
   const objects = (t: ts.Type) =>
     members(t).filter((m) => (m.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) !== 0);
   const ao = objects(a);
   const go = objects(g);
-  if (ao.length === 0) return;
-  if (ao.length !== go.length)
+  if (ao.length === 0) {
+    return;
+  }
+  if (ao.length !== go.length) {
     return void out.push(`${path}: ${ao.length} branches != ${go.length}`);
+  }
   const key = (t: ts.Type) =>
     c
       .getPropertiesOfType(t)
@@ -198,20 +204,27 @@ function compare(c: ts.TypeChecker, a: ts.Type, g: ts.Type, path: string, out: s
       out.push(`${path}: no generated branch {${k}}`);
       continue;
     }
-    if (branch.aliasSymbol && path !== "") continue; // a named type of the body: compared on its own
+    if (branch.aliasSymbol && path !== "") {
+      continue;
+    } // a named type of the body: compared on its own
     const shape = (t: ts.Type) =>
       c
         .getPropertiesOfType(t)
         .map((p) => `${p.name}${p.flags & ts.SymbolFlags.Optional ? "?" : ""}`)
         .sort();
-    if (JSON.stringify(shape(branch)) !== JSON.stringify(shape(match)))
+    if (JSON.stringify(shape(branch)) !== JSON.stringify(shape(match))) {
       out.push(`${path}{${k}}: members ${shape(branch).join(",")} != ${shape(match).join(",")}`);
+    }
     for (const p of c.getPropertiesOfType(branch)) {
       const gp = match.getProperty(p.name);
-      if (!gp) continue;
+      if (!gp) {
+        continue;
+      }
       const at = c.getTypeOfSymbol(p);
       const gt = c.getTypeOfSymbol(gp);
-      if (literals(at).length > 0 || anonymous(at)) compare(c, at, gt, `${path}.${p.name}`, out);
+      if (literals(at).length > 0 || anonymous(at)) {
+        compare(c, at, gt, `${path}.${p.name}`, out);
+      }
     }
   }
 }
@@ -245,8 +258,11 @@ describe("the approval schemas equal the adopted body and overlays (AC3; REQ-ARC
     const out: string[] = [];
     for (const name of declared.filter((n) => !FRAGMENTS.has(n))) {
       const g = generated.get(name);
-      if (!g) out.push(`${name}: not generated`);
-      else compare(checker, adopted.get(name) as ts.Type, g, name, out);
+      if (!g) {
+        out.push(`${name}: not generated`);
+      } else {
+        compare(checker, adopted.get(name) as ts.Type, g, name, out);
+      }
     }
     expect(out).toEqual([]);
   }, 120_000);
@@ -299,21 +315,25 @@ describe("the approval schemas equal the adopted body and overlays (AC3; REQ-ARC
   it("every typed event reference names a registered event kind", () => {
     const kinds = new Set<string>();
     const walk = (node: unknown): void => {
-      if (Array.isArray(node)) node.forEach(walk);
-      else if (node !== null && typeof node === "object") {
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+      } else if (node !== null && typeof node === "object") {
         const p = (node as { properties?: { kind?: { const?: unknown }; record?: unknown } })
           .properties;
-        if (p?.record && typeof p.kind?.const === "string") kinds.add(p.kind.const);
+        if (p?.record && typeof p.kind?.const === "string") {
+          kinds.add(p.kind.const);
+        }
         Object.values(node).forEach(walk);
       }
     };
     walk(JSON.parse(JSON.stringify(approvalSources)));
     expect(kinds.size).toBeGreaterThan(10);
-    for (const k of kinds)
+    for (const k of kinds) {
       expect(
         kindTable.some((e) => e.kind === k),
         k,
       ).toBe(true);
+    }
   });
 });
 

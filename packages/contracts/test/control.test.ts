@@ -94,9 +94,12 @@ describe("the loop-control domains (AC1; SD-042)", () => {
       expect(registry(domain).length, domain).toBeGreaterThan(0);
       expect([...values].sort(), domain).toEqual(registry(domain));
       expect(consts(schema), domain).toEqual(registry(domain));
-      for (const v of values) expect(check(schema, v).ok).toBe(true);
-      for (const bad of ["_custom", "", "UNKNOWN"])
+      for (const v of values) {
+        expect(check(schema, v).ok).toBe(true);
+      }
+      for (const bad of ["_custom", "", "UNKNOWN"]) {
         expect(check(schema, bad).ok, `${domain} ${bad}`).toBe(false);
+      }
     }
   });
 
@@ -135,8 +138,11 @@ describe("the loop-control domains (AC1; SD-042)", () => {
     expect(equal.map((s) => (s as unknown as { $id: string }).$id)).toEqual([
       "heniochos/run-outcome@1",
     ]);
-    for (const [name, value] of Object.entries(contracts))
-      if (Array.isArray(value) && sameSet(value, RUN_OUTCOMES)) expect(name).toBe("RUN_OUTCOMES");
+    for (const [name, value] of Object.entries(contracts)) {
+      if (Array.isArray(value) && sameSet(value, RUN_OUTCOMES)) {
+        expect(name).toBe("RUN_OUTCOMES");
+      }
+    }
   });
 
   it("a terminal outcome keeps K1's rules: a required verification has passed, and each kind keeps its causes", () => {
@@ -185,8 +191,9 @@ describe("the loop-control domains (AC1; SD-042)", () => {
     for (const bad of [
       { kind: "cancelled", by: "principal", reason: content, cause: "subject" },
       { kind: "cancelled", by: "principal", reason: "stop now", cause: "operator" },
-    ])
+    ]) {
       expect(valid(sources.TerminalOutcomeSchema, bad)).toBe(false);
+    }
     const exhausted = {
       kind: "budget_exhausted",
       dimension: "cost_usd",
@@ -206,11 +213,12 @@ describe("the loop-control domains (AC1; SD-042)", () => {
       "heniochos/directive@1",
       "heniochos/control-strategy@1",
       "heniochos/strategy-binding@1",
-    ])
+    ]) {
       expect(
         Object.values(schemaSources).filter((s) => (s as { $id?: string }).$id === id),
         id,
       ).toHaveLength(1);
+    }
     for (const name of [
       "Directive",
       "ControlStrategy",
@@ -219,8 +227,9 @@ describe("the loop-control domains (AC1; SD-042)", () => {
       "Observation",
     ]) {
       expect(Object.keys(report("harness").exports), name).toContain(name);
-      for (const other of ENTRIES.filter((e) => e !== "harness"))
+      for (const other of ENTRIES.filter((e) => e !== "harness")) {
         expect(Object.keys(report(other).exports), `${other} ${name}`).not.toContain(name);
+      }
     }
     expectTypeOf<ControlStrategy<number>>().toMatchTypeOf<StrategyDeclaration>();
     expectTypeOf<ReturnType<ControlStrategy<number>["decide"]>>().toEqualTypeOf<Directive>();
@@ -239,7 +248,9 @@ describe("the loop-control domains (AC1; SD-042)", () => {
       },
       { kind: "yield_turn" },
     ];
-    for (const d of ok) expect(valid(DirectiveSchema, d), d.kind).toBe(true);
+    for (const d of ok) {
+      expect(valid(DirectiveSchema, d), d.kind).toBe(true);
+    }
     for (const d of [
       { kind: "spawn", carve: {} },
       { kind: "exec_code" },
@@ -250,8 +261,9 @@ describe("the loop-control domains (AC1; SD-042)", () => {
         need: { view: "metadata_only", previewBytes: 1 },
         toolset: "all",
       },
-    ])
+    ]) {
       expect(valid(DirectiveSchema, d), d.kind).toBe(false);
+    }
   });
 });
 
@@ -268,8 +280,9 @@ describe("the execution envelope and retry policy (AC2; SD-191)", () => {
       "TerminalOutcome",
     ]) {
       expect(Object.keys(report("run").exports), name).toContain(name);
-      for (const other of ENTRIES.filter((e) => e !== "run"))
+      for (const other of ENTRIES.filter((e) => e !== "run")) {
         expect(Object.keys(report(other).exports), `${other} ${name}`).not.toContain(name);
+      }
     }
     expect(report("run").exports.DecideRetry?.kind).toBe("type");
     expectTypeOf<DecideRetry>().toEqualTypeOf<
@@ -286,10 +299,11 @@ describe("the execution envelope and retry policy (AC2; SD-191)", () => {
     expect(
       valid(sources.RetryPolicySchema, { ...envelope.retry, retryable: [...MODEL_ERROR_CLASSES] }),
     ).toBe(true);
-    for (const c of ["server_error", "_custom", "RATE_LIMITED"])
+    for (const c of ["server_error", "_custom", "RATE_LIMITED"]) {
       expect(valid(sources.RetryPolicySchema, { ...envelope.retry, retryable: [c] }), c).toBe(
         false,
       );
+    }
     expect(
       valid(sources.RetryPolicySchema, { ...envelope.retry, retryable: ["timeout", "timeout"] }),
     ).toBe(false);
@@ -326,10 +340,11 @@ describe("the execution envelope and retry policy (AC2; SD-191)", () => {
     expect(
       Object.keys(sources.ExecutionEnvelopePolicySchema.properties.budget.properties).sort(),
     ).toEqual([...BUDGET_DIMENSIONS].sort());
-    for (const g of GUARD_COUNTERS)
+    for (const g of GUARD_COUNTERS) {
       expect(
         Object.keys(sources.ExecutionEnvelopePolicySchema.properties.guards.properties),
       ).toContain(g);
+    }
     expectTypeOf<Ceiling<"steps">>().toEqualTypeOf<number | "not-enforced">();
     expect(
       valid(sources.BudgetVectorSchema, { steps: 3, cost_usd: { coefficient: "5", scale: 1 } }),
@@ -352,8 +367,9 @@ describe("the execution envelope and retry policy (AC2; SD-191)", () => {
     for (const a of [
       { attempt: 0, elapsedMs: 0, jitter: 0 },
       { attempt: 1, elapsedMs: 0, jitter: 1 },
-    ])
+    ]) {
       expect(valid(sources.AttemptInfoSchema, a)).toBe(false);
+    }
     expect(valid(sources.RetryDecisionSchema, { kind: "retry", delayMs: 1000 })).toBe(true);
     expect(valid(sources.RetryDecisionSchema, { kind: "give_up" })).toBe(true);
     expect(valid(sources.RetryDecisionSchema, { kind: "retry" })).toBe(false);
@@ -410,8 +426,9 @@ describe("the hand-offs from T12 (D-T12-1, D-T12-4)", () => {
       { budget: { _custom: 1 } },
       { profile: "other@1" },
       { guards: { maxParallelCalls: 0 } },
-    ])
+    ]) {
       expect(valid(RunSettingsSchema, settings(set)), JSON.stringify(set)).toBe(false);
+    }
   });
 
   it("RunHandle.done settles with the run's terminal outcome", () => {

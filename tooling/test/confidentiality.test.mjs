@@ -33,11 +33,15 @@ function leaksNothing(output, list) {
   const bytes = readFileSync(list);
   const digest = createHash("sha256").update(bytes).digest("hex");
   const lower = output.toLowerCase();
-  for (const t of [TERM, OTHER]) expect(lower).not.toContain(t.toLowerCase());
+  for (const t of [TERM, OTHER]) {
+    expect(lower).not.toContain(t.toLowerCase());
+  }
   expect(output).not.toContain(list);
   expect(lower).not.toContain(digest.slice(0, 8));
   expect(output).not.toContain(Buffer.from(digest, "hex").toString("base64").slice(0, 12));
-  if (bytes.length >= 1000) expect(output).not.toContain(String(bytes.length));
+  if (bytes.length >= 1000) {
+    expect(output).not.toContain(String(bytes.length));
+  }
 }
 
 describe("the term-list loading contract (SD-007, AC1)", () => {

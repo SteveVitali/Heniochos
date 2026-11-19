@@ -11,7 +11,9 @@ describe("compose's kit cases (T22, T26 and T27 slices; the kit in kit.ts runs t
     for (const c of cases) {
       const results = await c.run(undefined as never);
       expect(results.length, c.id).toBeGreaterThan(0);
-      for (const r of results) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      for (const r of results) {
+        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
     }
   });
 });

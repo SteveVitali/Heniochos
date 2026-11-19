@@ -30,17 +30,18 @@ export function literalIdentifiers(text, fileName) {
       ERROR_CLASSES.has(node.expression.text) &&
       node.arguments?.[0] &&
       ts.isStringLiteralLike(node.arguments[0])
-    )
+    ) {
       add("errorCode", node.arguments[0]);
-    else if (
+    } else if (
       ts.isPropertyAssignment(node) &&
       (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
       node.name.text === "$id" &&
       ts.isStringLiteralLike(node.initializer)
-    )
+    ) {
       add("schemaId", node.initializer);
-    else if (ts.isStringLiteralLike(node) && node.text.startsWith("HENIOCHOS_DEP_"))
+    } else if (ts.isStringLiteralLike(node) && node.text.startsWith("HENIOCHOS_DEP_")) {
       add("deprecationCode", node);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -57,7 +58,7 @@ export function checkIdentifiers(root, validate) {
     )) {
       for (const id of literalIdentifiers(readFileSync(file, "utf8"), file)) {
         const r = validate(id.kind, id.value, "first-party");
-        if (!r.ok)
+        if (!r.ok) {
           out.push(
             finding(
               "REQ-DX-132",
@@ -67,6 +68,7 @@ export function checkIdentifiers(root, validate) {
               id.column,
             ),
           );
+        }
       }
     }
   }
@@ -76,7 +78,9 @@ export function checkIdentifiers(root, validate) {
 export const identifiersCheck = {
   async run({ root }) {
     const entry = join(root, "packages", "contracts", "dist", "index.js");
-    if (!existsSync(entry)) throw new Error("contracts is not built");
+    if (!existsSync(entry)) {
+      throw new Error("contracts is not built");
+    }
     const { validateIdentifier } = await import(pathToFileURL(entry).href);
     return { findings: checkIdentifiers(root, validateIdentifier) };
   },

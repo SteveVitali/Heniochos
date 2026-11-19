@@ -24,8 +24,8 @@ import { CATEGORIES, IDS, INTEGRITY_PATTERN } from "../admission/schemas.mjs";
 import { AT, D, before, bundle, fixtureRoot, policy, reading } from "./admission-fixtures.mjs";
 import { childEnv } from "./repo.mjs";
 
-const DAY = 86_400_000,
-  FLOOR = 604_800_000;
+const DAY = 86_400_000;
+const FLOOR = 604_800_000;
 const admit = (b, opts = {}) =>
   admitDistribution(b, policy(), { trustedPolicyDigest: TRUSTED_POLICY_DIGEST, ...opts });
 const resultOf = (r, id) => r.value.admission.artifacts.find((x) => x.artifact === id);
@@ -39,11 +39,12 @@ describe("AC1 — the candidate closure (REQ-PLAT-206, REQ-DX-510)", () => {
     const root = fixtureRoot();
     const inputs = readInputs(root);
     expect(checkClosure(inputs, closure)).toEqual([]);
-    for (const c of CATEGORIES)
+    for (const c of CATEGORIES) {
       expect(
         closure.artifacts.some((a) => a.categories.includes(c)),
         c,
       ).toBe(true);
+    }
     const cats = (n) => byName(n).categories;
     expect(cats("fixture-runtime")).toEqual(["runtime"]);
     expect(cats("fixture-transitive")).toEqual(["runtime"]);
@@ -55,11 +56,12 @@ describe("AC1 — the candidate closure (REQ-PLAT-206, REQ-DX-510)", () => {
       "build",
       "native",
     ]);
-    for (const a of closure.artifacts)
+    for (const a of closure.artifacts) {
       expect(
         [a.id, a.name, a.version].every(Boolean) && new RegExp(INTEGRITY_PATTERN).test(a.integrity),
         a.id,
       ).toBe(true);
+    }
     expect(canonicalJson(closure.artifacts)).not.toMatch(/sha(1|256|384|512)-/); // digests in hex only (ADR-080)
     // Target-specific: the advertised targets are darwin/arm64, so the linux glibc binary selects none.
     expect(byName("fixture-native-darwin-arm64").targets).toEqual(closure.targets.map((t) => t.id));
@@ -104,7 +106,7 @@ describe("AC1 — the candidate closure (REQ-PLAT-206, REQ-DX-510)", () => {
       lock
         .replace("specifier: 2.0.0", "specifier: ^2.0.0")
         .replace(
-          /fixture-dev@2\.0\.0:\n    resolution: \{integrity: [^}]+\}/,
+          /fixture-dev@2\.0\.0:\n {4}resolution: \{integrity: [^}]+\}/,
           "fixture-dev@2.0.0:\n    resolution: {tarball: https://example.invalid/x.tgz}",
         ),
     );
@@ -184,13 +186,14 @@ describe("AC2 — authenticated release age at the floor (REQ-PLAT-207, REQ-ARCH
       ],
       "reading-after-instant": [[reading(RUNTIME, before(30 * DAY), { collectedAt: before(-1) })]],
     };
-    for (const [code, variants] of Object.entries(cases))
+    for (const [code, variants] of Object.entries(cases)) {
       for (const readings of variants) {
         const r = one(readings);
         expect(resultOf(r, RUNTIME.id).code, code).toBe(code);
         expect(resultOf(r, RUNTIME.id).result).not.toBe("pass");
         expect(r.value.admission.decision).toBe("reject");
       }
+    }
     // Two authenticated readings within the tolerance agree; the younger one governs.
     expect(
       resultOf(
@@ -368,8 +371,9 @@ describe("AC5 — Q-47 floor exceptions and provenance-absence decisions (REQ-DX
       }),
       floorReview(RUNTIME, { unchangedProvenanceExpectations: D("9") }),
     ];
-    for (const review of unapplied)
+    for (const review of unapplied) {
       expect(resultOf(withReviews([review]), RUNTIME.id).code).toBe("inside-release-age-floor");
+    }
     // A complete review the bundle does not reference is not evidence.
     const r = admit(
       bundle(closure, { [RUNTIME.id]: young(RUNTIME) }, { expectationsDigest: D("3") }),

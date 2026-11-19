@@ -39,7 +39,9 @@ export function loadTerms({ root, env = process.env }) {
   const terms = [];
   const digests = [];
   for (const [i, path] of lists.entries()) {
-    if (declared && !isAbsolute(path)) return fail("term-list-path-not-absolute", i);
+    if (declared && !isAbsolute(path)) {
+      return fail("term-list-path-not-absolute", i);
+    }
     let bytes;
     try {
       bytes = readFileSync(path);
@@ -53,20 +55,30 @@ export function loadTerms({ root, env = process.env }) {
       .split("\n")
       .filter((l) => !/^\s*$/.test(l) && !l.startsWith("#"))
       .map((l) => l.trim());
-    if (!own.length) return fail("term-list-empty", i);
+    if (!own.length) {
+      return fail("term-list-empty", i);
+    }
     terms.push(...own);
   }
   const raw = env[FLOOR_ENV];
-  if (raw == null || raw === "") return fail("term-floor-undeclared");
-  if (!/^[1-9]\d{0,8}$/.test(raw)) return fail("term-floor-invalid");
+  if (raw == null || raw === "") {
+    return fail("term-floor-undeclared");
+  }
+  if (!/^[1-9]\d{0,8}$/.test(raw)) {
+    return fail("term-floor-invalid");
+  }
   const floor = Number(raw);
-  if (terms.length < floor) return fail("term-count-below-floor");
+  if (terms.length < floor) {
+    return fail("term-count-below-floor");
+  }
   return { ok: true, terms, count: terms.length, floor, digests };
 }
 
 /** A matcher over `terms`: every hit in a text as { start, end }, overlapping hits included. */
 export function termMatcher(terms) {
-  if (!terms.length) throw new Error("no terms to match");
+  if (!terms.length) {
+    throw new Error("no terms to match");
+  }
   const unique = [...new Set(terms.map((t) => t.toLowerCase()))].sort(
     (a, b) => b.length - a.length,
   );

@@ -94,7 +94,9 @@ export async function upstreamFaultHop(
       const s = scripts.shift() ?? options.fallback ?? DEFAULT;
       const bytes = Buffer.from(s.body ?? "");
       res.writeHead(s.status, { ...s.headers, "content-length": String(bytes.length) });
-      if (s.cut === undefined) return void res.end(bytes);
+      if (s.cut === undefined) {
+        return void res.end(bytes);
+      }
       res.write(bytes.subarray(0, s.cut), () => res.socket?.destroy());
     });
   };
@@ -122,19 +124,29 @@ export async function upstreamFaultHop(
 
 /** The server name of a TLS ClientHello at the start of `b`: the name, `null` when the bytes are not a ClientHello with one, or `undefined` while incomplete. */
 export function clientHelloServerName(b: Buffer): string | null | undefined {
-  if (b.length < 5) return undefined;
-  if (b[0] !== 0x16) return null;
+  if (b.length < 5) {
+    return undefined;
+  }
+  if (b[0] !== 0x16) {
+    return null;
+  }
   const end = 5 + b.readUInt16BE(3);
-  if (b.length < end) return end > 16_389 ? null : undefined;
+  if (b.length < end) {
+    return end > 16_389 ? null : undefined;
+  }
   try {
     let p = 5 + 4 + 2 + 32;
-    if (b[5] !== 0x01) return null;
+    if (b[5] !== 0x01) {
+      return null;
+    }
     p += 1 + b[p]!;
     p += 2 + b.readUInt16BE(p);
     p += 1 + b[p]!;
     const last = p + 2 + b.readUInt16BE(p);
     for (p += 2; p + 4 <= Math.min(last, end); p += 4 + b.readUInt16BE(p + 2)) {
-      if (b.readUInt16BE(p) !== 0) continue;
+      if (b.readUInt16BE(p) !== 0) {
+        continue;
+      }
       const len = b.readUInt16BE(p + 7);
       return b[p + 6] === 0 && p + 9 + len <= end
         ? b.subarray(p + 9, p + 9 + len).toString("latin1")

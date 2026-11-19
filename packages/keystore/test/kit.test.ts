@@ -28,11 +28,12 @@ describe("the keystore kit", () => {
         ...report.stages.S4.details,
       ].filter((d) => d.outcome === "failed"),
     ).toEqual([]);
-    for (const c of KEYSTORE_CASES)
+    for (const c of KEYSTORE_CASES) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
+    }
     for (const id of [
       "keystore.first-write-evidence",
       "keystore.secrets",
@@ -41,11 +42,12 @@ describe("the keystore kit", () => {
       "keystore.receipts",
       "keystore.masters",
       "keystore.backup-restore",
-    ])
+    ]) {
       expect(
         KEYSTORE_CASES.map((c) => c.id),
         id,
       ).toContain(id);
+    }
     expect(report.knobs.map((k) => [k.name, k.outcome])).toEqual([
       ["dir", "passed"],
       ["custodyDir", "passed"],

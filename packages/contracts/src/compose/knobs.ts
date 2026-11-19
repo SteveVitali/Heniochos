@@ -37,26 +37,30 @@ export function knobParity(registration: KnobRegistration): Issue[] {
   const declared = new Set(knobs.map((k) => k.name));
   const out: Issue[] = [];
   knobs.forEach((k, i) => {
-    if (typeof readers[k.name] !== "function" || !Object.hasOwn(readers, k.name))
+    if (typeof readers[k.name] !== "function" || !Object.hasOwn(readers, k.name)) {
       out.push({
         code: "knob_reader_missing",
         path: ["knobs", i],
         message: "a declared knob has a registered runtime reader",
       });
-    if (!effectTests.includes(k.effectTest))
+    }
+    if (!effectTests.includes(k.effectTest)) {
       out.push({
         code: "knob_effect_test_missing",
         path: ["knobs", i, "effectTest"],
         message: "a declared knob's effect test is one the kit runs",
       });
+    }
   });
-  for (const name of Object.keys(readers))
-    if (!declared.has(name))
+  for (const name of Object.keys(readers)) {
+    if (!declared.has(name)) {
       out.push({
         code: "knob_reader_undeclared",
         path: ["readers", name],
         message: "a runtime reader reads only a declared knob",
       });
+    }
+  }
   return out;
 }
 
@@ -71,12 +75,13 @@ export function readKnobs(registration: KnobRegistration, config: JsonObject): J
     const read = Object.hasOwn(registration.readers, k.name)
       ? registration.readers[k.name]
       : undefined;
-    if (typeof read !== "function")
+    if (typeof read !== "function") {
       throw new ContractViolation(
         "contracts/knob_reader_missing",
         "every-knob-has-a-reader",
         "every declared knob has a registered runtime reader",
       );
+    }
     const value = read(config);
     out[k.name] = value === undefined ? (k.default as JsonValue) : value;
   }

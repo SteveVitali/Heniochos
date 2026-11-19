@@ -13,7 +13,9 @@ function call(root, args, opts) {
     maxBuffer: 1024 * 1024 * 1024,
     ...opts,
   });
-  if (r.status !== 0) throw new Error(`git ${args[0]} failed`);
+  if (r.status !== 0) {
+    throw new Error(`git ${args[0]} failed`);
+  }
   return r.stdout;
 }
 export const git = (root, args) => call(root, args);
@@ -51,7 +53,9 @@ export function readCandidate(root, path) {
   } catch {
     return null;
   }
-  if (st.isSymbolicLink()) return Buffer.from(readlinkSync(abs));
+  if (st.isSymbolicLink()) {
+    return Buffer.from(readlinkSync(abs));
+  }
   return st.isFile() ? readFileSync(abs) : null;
 }
 
@@ -92,9 +96,9 @@ export function tagMessages(root) {
  */
 function addedLines(diff, keep) {
   const out = [];
-  let path = null,
-    n = 0,
-    line = 0;
+  let path = null;
+  let n = 0;
+  let line = 0;
   for (const l of diff.split("\n")) {
     if (l.startsWith("diff --")) {
       path = unquote(l.replace(/^diff --(?:cc|combined) /, ""));
@@ -107,10 +111,16 @@ function addedLines(diff, keep) {
       line = Number(hunk[2]);
       continue;
     }
-    if (!n || !/^[ +-]/.test(l)) continue;
+    if (!n || !/^[ +-]/.test(l)) {
+      continue;
+    }
     const prefix = l.slice(0, n);
-    if (prefix.includes("-")) continue;
-    if (keep(prefix)) out.push({ path, line, text: l.slice(n) });
+    if (prefix.includes("-")) {
+      continue;
+    }
+    if (keep(prefix)) {
+      out.push({ path, line, text: l.slice(n) });
+    }
     line++;
   }
   return out;
@@ -153,7 +163,9 @@ export function historyBlobs(root) {
     .filter(Boolean)
     .map((l) => l.split(" ")[0]);
   const blobs = [];
-  if (!objects.length) return blobs;
+  if (!objects.length) {
+    return blobs;
+  }
   const out = call(root, ["cat-file", "--batch"], {
     input: Buffer.from(`${objects.join("\n")}\n`),
     encoding: "buffer",
@@ -161,9 +173,13 @@ export function historyBlobs(root) {
   for (let off = 0; off < out.length;) {
     const nl = out.indexOf(10, off);
     const [sha, type, size] = out.subarray(off, nl).toString("latin1").split(" ");
-    if (type === "missing") throw new Error("history object missing");
+    if (type === "missing") {
+      throw new Error("history object missing");
+    }
     const len = Number(size);
-    if (type === "blob") blobs.push({ sha, body: out.subarray(nl + 1, nl + 1 + len) });
+    if (type === "blob") {
+      blobs.push({ sha, body: out.subarray(nl + 1, nl + 1 + len) });
+    }
     off = nl + 1 + len + 1;
   }
   return blobs;

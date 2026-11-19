@@ -40,17 +40,22 @@ export async function adopt(seams: {
     const spec = SPECS[call.name] ?? UNLISTED;
     ordinal += 1;
     const args = keyedDigest(ARGS_KEY, call.args);
-    if (!args.ok) return args.error;
+    if (!args.ok) {
+      return args.error;
+    }
     const delivery = effectDelivery({
       runId: RUN.run,
       effect: ordinal,
       argsDigest: args.value,
       spec,
     });
-    if (!delivery.ok) return delivery.error;
+    if (!delivery.ok) {
+      return delivery.error;
+    }
     const next = await admitAttempt(seams.reader, RUN, ordinal, delivery.value.recovery);
-    if (next.kind === "capped")
+    if (next.kind === "capped") {
       return refusal("attempt_cap_reached", "the effect's durable attempts reached its cap");
+    }
     return keyForwarding(spec) === "required"
       ? { ...call, args: { ...call.args, idempotencyKey: delivery.value.key } }
       : call;
@@ -60,7 +65,8 @@ export async function adopt(seams: {
     name: "send_email",
     args: { to: "a@example.com" },
   });
-  if ("code" in probe || probe.args["idempotencyKey"] === undefined)
+  if ("code" in probe || probe.args["idempotencyKey"] === undefined) {
     throw new Error("a key-mode call is admitted with its key");
+  }
   return { attach: { beforeTool } };
 }

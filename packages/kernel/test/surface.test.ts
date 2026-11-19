@@ -28,30 +28,35 @@ const GRAPH =
 describe("the kernel's surface (AC1, AC2)", () => {
   it("links no provider, sandbox or store: its runtime edges and its source imports lie within its package-graph.csv row", () => {
     expect(GRAPH).toContain("contracts");
-    for (const part of ["authority", "sandbox", "ledger", "effects", "model"])
+    for (const part of ["authority", "sandbox", "ledger", "effects", "model"]) {
       expect(GRAPH).not.toContain(part);
+    }
     const allowed = GRAPH.map((p) => `@heniochos/${p}`);
     for (const edge of Object.keys({
-      ...manifest["dependencies"],
-      ...manifest["peerDependencies"],
-    }))
+      ...manifest.dependencies,
+      ...manifest.peerDependencies,
+    })) {
       expect(allowed, edge).toContain(edge);
+    }
     for (const file of readdirSync(root("packages/kernel/src"))) {
       const specifiers = [...read(`packages/kernel/src/${file}`).matchAll(/from "([^"]+)"/gu)].map(
         (m) => m[1] as string,
       );
-      for (const s of specifiers)
+      for (const s of specifiers) {
         expect(
           s.startsWith("./") ||
             allowed.includes(s.replace(/^(@heniochos\/contracts)\/[a-z]+$/u, "$1")),
           `${file}: ${s}`,
         ).toBe(true);
+      }
     }
   });
 
   it("is imported by no part: no other package declares it", () => {
     for (const dir of readdirSync(root("packages"))) {
-      if (dir === "kernel") continue;
+      if (dir === "kernel") {
+        continue;
+      }
       let m: Record<string, Record<string, string> | undefined>;
       try {
         m = JSON.parse(read(`packages/${dir}/package.json`));
@@ -63,8 +68,9 @@ describe("the kernel's surface (AC1, AC2)", () => {
         "peerDependencies",
         "optionalDependencies",
         "devDependencies",
-      ])
+      ]) {
         expect(Object.keys(m[field] ?? {}), `${dir} ${field}`).not.toContain("@heniochos/kernel");
+      }
     }
   });
 
@@ -74,17 +80,23 @@ describe("the kernel's surface (AC1, AC2)", () => {
         ok: true,
         value: ref.digest,
       });
-      if (kind !== "terminal")
+      if (kind !== "terminal") {
         expect(kindTable.find((k) => k.kind === kind)?.maxBodyBytes, kind).toEqual(
           expect.any(Number),
         );
+      }
     }
-    for (const kind of ["kernel.interrupt.applied", "kernel.strategy.bound", "ledger.step.opened"])
+    for (const kind of [
+      "kernel.interrupt.applied",
+      "kernel.strategy.bound",
+      "ledger.step.opened",
+    ]) {
       expect(kindTable.find((k) => k.kind === kind)).toMatchObject({
         versions: [1],
         tier: "C0",
         intent: false,
       });
+    }
   });
 
   it("runs every test file behind the no-network guard", () => {
@@ -101,9 +113,10 @@ describe("the kernel's surface (AC1, AC2)", () => {
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
     for (const file of readdirSync(root("packages/kernel/test")).filter((f) =>
       f.endsWith(".test.ts"),
-    ))
+    )) {
       expect(read(`packages/kernel/test/${file}`).split("\n")[0], file).toMatch(
         /^import .*"\.\/no-network\.js";$/u,
       );
+    }
   });
 });

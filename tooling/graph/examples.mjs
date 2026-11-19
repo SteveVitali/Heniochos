@@ -28,13 +28,19 @@ export function exampleImports(file) {
   const stack = [file];
   while (stack.length) {
     const f = stack.pop();
-    if (seen.has(f) || !existsSync(f) || !statSync(f).isFile()) continue;
+    if (seen.has(f) || !existsSync(f) || !statSync(f).isFile()) {
+      continue;
+    }
     seen.add(f);
     for (const { specifier: s } of scanSource(readFileSync(f, "utf8"), f).imports) {
       if (s?.startsWith(".")) {
         const t = resolve(dirname(f), s);
-        if (isInside(dir, t)) stack.push(t, t.replace(/\.js$/, ".ts"));
-      } else if (s && packageOf(s)?.startsWith(`${SCOPE}/`)) out.add(unscope(packageOf(s)));
+        if (isInside(dir, t)) {
+          stack.push(t, t.replace(/\.js$/, ".ts"));
+        }
+      } else if (s && packageOf(s)?.startsWith(`${SCOPE}/`)) {
+        out.add(unscope(packageOf(s)));
+      }
     }
   }
   return out;
@@ -76,7 +82,9 @@ export function checkExampleIndex(
       F("r9.composition-row", line);
       continue;
     }
-    if (rows.has(row.part)) F("r9.duplicate-part", line);
+    if (rows.has(row.part)) {
+      F("r9.duplicate-part", line);
+    }
     rows.set(row.part, { line, row });
     const declared = new Set(
       (row.packages ?? "")
@@ -92,13 +100,20 @@ export function checkExampleIndex(
         continue;
       }
       imported = exampleImports(file);
-      if ([...imported].sort().join(";") !== [...declared].sort().join(";"))
+      if ([...imported].sort().join(";") !== [...declared].sort().join(";")) {
         F("r9.index-drift", line);
+      }
     }
     const rowsOf = [...imported].map((p) => graph.row(p));
-    if (rowsOf.some((r) => !r)) F("r9.unknown-package", line);
-    if (rowsOf.some((r) => r && isComposition(r))) F("r9.example-imports-composition", line);
-    if (!rowsOf.some((r) => r?.part === row.part)) F("r9.example-imports-no-own-package", line);
+    if (rowsOf.some((r) => !r)) {
+      F("r9.unknown-package", line);
+    }
+    if (rowsOf.some((r) => r && isComposition(r))) {
+      F("r9.example-imports-composition", line);
+    }
+    if (!rowsOf.some((r) => r?.part === row.part)) {
+      F("r9.example-imports-no-own-package", line);
+    }
   }
   const parts = {};
   for (const { part, line } of required) {
@@ -114,7 +129,9 @@ export function checkExampleIndex(
     }
     const result = runExample({ root, part, file: entry.row.example });
     parts[part] = result;
-    if (result.status === "fail") F("r9.example-run-failed", entry.line);
+    if (result.status === "fail") {
+      F("r9.example-run-failed", entry.line);
+    }
   }
   return { findings, parts };
 }
@@ -127,7 +144,9 @@ export const exampleIndexCheck = {
       {},
     );
     const details = { parts, counts };
-    if (findings.length) return { findings, details };
+    if (findings.length) {
+      return { findings, details };
+    }
     return Object.values(parts).every((s) => s.status === "pass")
       ? { findings, details }
       : { notRun: "example-not-run", details };

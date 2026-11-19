@@ -42,7 +42,11 @@ const CHILD = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "settlem
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t40-cap-"));
 const children: ChildProcess[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const PRODUCERS = [{ part: "effects" }, { part: "authority" }, { part: "sandbox" }];
@@ -77,7 +81,7 @@ async function cutOff(
   );
   c.kill("SIGKILL");
   await exited;
-  expect([line["refused"], c.signalCode]).toEqual([undefined, "SIGKILL"]);
+  expect([line.refused, c.signalCode]).toEqual([undefined, "SIGKILL"]);
   return line;
 }
 
@@ -95,13 +99,11 @@ describe("the attempt cap settles typed after three real cut-offs (AC3, REQ-RUN-
           }
         : {};
       const started = await cutOff(db, { mode: "start", proposal: proposal(VARIANTS[v]) });
-      const run = String(started["run"]);
-      const counted = [started["attempt"]];
-      counted.push((await cutOff(db, { mode: "recover", run, ...probe }))["attempt"]);
-      expect((await cutOff(db, { mode: "before-marker", run, ...probe }))["revalidating"]).toBe(
-        true,
-      );
-      counted.push((await cutOff(db, { mode: "recover", run, ...probe }))["attempt"]);
+      const run = String(started.run);
+      const counted = [started.attempt];
+      counted.push((await cutOff(db, { mode: "recover", run, ...probe })).attempt);
+      expect((await cutOff(db, { mode: "before-marker", run, ...probe })).revalidating).toBe(true);
+      counted.push((await cutOff(db, { mode: "recover", run, ...probe })).attempt);
       expect([v, counted]).toEqual([v, [1, 2, 3]]);
 
       const store = openSqliteStore({ scope: SCOPE, path: db });
@@ -113,7 +115,9 @@ describe("the attempt cap settles typed after three real cut-offs (AC3, REQ-RUN-
         const ref = { scope: SCOPE, run } as RunRef;
         expect(await attemptCount(ledger.reader, ref, 1)).toBe(3);
         const leased = await ledger.acquire(ref, PRODUCERS);
-        if (!leased.ok) throw new Error(`takeover refused: ${leased.error.code}`);
+        if (!leased.ok) {
+          throw new Error(`takeover refused: ${leased.error.code}`);
+        }
         const { writer, lease } = leased.value;
         const calls: string[] = [];
         const acts = actions(memoryWorld(), () => v, { calls });
@@ -136,11 +140,16 @@ describe("the attempt cap settles typed after three real cut-offs (AC3, REQ-RUN-
           context: contextOf(writer.run),
           actions: acts,
         });
-        if (!report.ok) throw new Error(`recovery refused: ${report.error.code}`);
+        if (!report.ok) {
+          throw new Error(`recovery refused: ${report.error.code}`);
+        }
         const row = report.value.effects.find((x) => x.effect === 1);
         const settled = [];
-        for await (const e of ledger.reader.events(ref, { kinds: ["effects.effect.settled"] }))
-          if (e.scope.effect === 1) settled.push((e.payload as { outcome: EffectOutcome }).outcome);
+        for await (const e of ledger.reader.events(ref, { kinds: ["effects.effect.settled"] })) {
+          if (e.scope.effect === 1) {
+            settled.push((e.payload as { outcome: EffectOutcome }).outcome);
+          }
+        }
         const expected =
           v === "O"
             ? {

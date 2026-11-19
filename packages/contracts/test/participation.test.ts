@@ -239,8 +239,9 @@ describe("Participant, Scorer, Spawner and the engine ports (AC7; SD-041)", () =
     expect(Object.keys(report("measurement").exports)).toEqual(
       expect.arrayContaining(["Scorer", "ScoringSubject"]),
     );
-    for (const name of ["Participant", "Spawner", "Scorer", "RunEnv"])
+    for (const name of ["Participant", "Spawner", "Scorer", "RunEnv"]) {
       expect(Object.keys(report("index").exports), name).not.toContain(name);
+    }
   });
 
   it("types: a participant declares its class; the environment injects the run seams; a spawn and a score are typed", () => {

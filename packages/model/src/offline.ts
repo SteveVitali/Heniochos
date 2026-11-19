@@ -83,11 +83,12 @@ export function bindOfflinePlan(input: {
       ]),
     );
   }
-  if (!/^\/[!-~]*$/u.test(input.inferencePath ?? ""))
+  if (!/^\/[!-~]*$/u.test(input.inferencePath ?? "")) {
     return err(
       refusal("config_invalid", "the inference path is an absolute URL path", ["inferencePath"]),
     );
-  if (input.backend?.identity?.implDigest === undefined)
+  }
+  if (input.backend?.identity?.implDigest === undefined) {
     return err(
       refusal(
         "adapter_digest_missing",
@@ -95,13 +96,16 @@ export function bindOfflinePlan(input: {
         ["backend"],
       ),
     );
+  }
   const bound = bindSnapshots(input.snapshots.prices, input.snapshots.capabilities);
-  if (!bound.ok) return bound;
+  if (!bound.ok) {
+    return bound;
+  }
   const { admitted } = input.snapshots;
   if (
     bound.value.bindings.priceTable !== admitted.priceTable ||
     bound.value.bindings.capabilities !== admitted.capabilities
-  )
+  ) {
     return err(
       refusal(
         "snapshot_digest_mismatch",
@@ -109,6 +113,7 @@ export function bindOfflinePlan(input: {
         ["snapshots"],
       ),
     );
+  }
   const body = {
     mode: "offline" as const,
     endpoint: { id: input.endpoint.id, origin, inferencePath: input.inferencePath },

@@ -80,21 +80,29 @@ const ledger = createLedger(
 );
 if (input.mode === "start") {
   const created = await ledger.createRun(input.header, PRODUCERS);
-  if (!created.ok) fail(created);
+  if (!created.ok) {
+    fail(created);
+  }
   const writer = created.value;
   const gate = createEffectGate(
     {},
     { writer, reader: ledger.reader, lease: writer.lease, decide, decisionDrafts },
   );
   const begun = await gate.begin(input.proposal, { ...input.context, run: writer.run });
-  if (!begun.ok) fail(begun);
+  if (!begun.ok) {
+    fail(begun);
+  }
   const permit = await gate.dispatch(begun.value);
-  if (!permit.ok) fail(permit);
+  if (!permit.ok) {
+    fail(permit);
+  }
   say({ run: writer.run.run, attempt: permit.value.attempt });
   await hang();
 }
 const leased = await ledger.acquire({ scope: input.scope, run: input.run }, PRODUCERS);
-if (!leased.ok) fail(leased);
+if (!leased.ok) {
+  fail(leased);
+}
 const { writer, lease, resumed } = leased.value;
 const fence = {
   async stop(previous, target) {
@@ -111,8 +119,9 @@ const fence = {
       },
     ]);
     let ref;
-    for await (const e of ledger.reader.events(target.run, { kinds: ["sandbox.fence.applied"] }))
+    for await (const e of ledger.reader.events(target.run, { kinds: ["sandbox.fence.applied"] })) {
       ref = { stream: e.stream, seq: e.seq, hash: e.hash };
+    }
     const evidence = {
       subject: {
         placement: target.placements[0],

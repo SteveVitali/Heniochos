@@ -26,13 +26,17 @@ function adopt(): KitAdoption {
     attach: {
       afterTool: async (_call, result) => {
         const sealed = await keystore.seal(scope, 0, text(JSON.stringify(result)));
-        if (sealed.kind !== "sealed") throw new Error(`capture refused: ${sealed.code}`);
+        if (sealed.kind !== "sealed") {
+          throw new Error(`capture refused: ${sealed.code}`);
+        }
         kept.push(sealed);
       },
       onEnd: async () => {
-        for (const k of kept)
-          if ((await keystore.open(k.ref, k.ciphertext)).kind !== "opened")
+        for (const k of kept) {
+          if ((await keystore.open(k.ref, k.ciphertext)).kind !== "opened") {
             throw new Error("a captured output does not open");
+          }
+        }
       },
     },
     dispose: async () => {

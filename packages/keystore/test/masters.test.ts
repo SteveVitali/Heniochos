@@ -24,7 +24,9 @@ import {
 
 const all: Roots[] = [];
 afterAll(() => {
-  for (const r of all) r.remove();
+  for (const r of all) {
+    r.remove();
+  }
 });
 const roots = (label: string) => ((r) => (all.push(r), r))(tempRoots(label));
 const config = (r: Roots) => ({
@@ -44,16 +46,16 @@ function masterKeys(r: Roots, epoch = 0): Map<string, Buffer> {
   );
   return new Map(
     rows.map((x) => [
-      String(x["subject"]),
+      String(x.subject),
       unwrapKey(
         kek,
         {
-          id: String(x["id"]),
+          id: String(x.id),
           class: "master",
-          subject: String(x["subject"]),
-          epoch: Number(x["kek_epoch"]),
+          subject: String(x.subject),
+          epoch: Number(x.kek_epoch),
         },
-        x["wrapped"] as Uint8Array,
+        x.wrapped as Uint8Array,
       ) as Buffer,
     ]),
   );
@@ -93,16 +95,17 @@ describe("the masters in custody (AC4; REQ-SEC-435, REQ-PLAT-513)", () => {
       { op: "keys", class: "master", scope: A, epoch: 0, writer: "w-1" },
       { op: "master.export", purpose: "grant-token" },
       { op: "mac.root", purpose: "grant-token", subject: "run-1" },
-    ])
+    ]) {
       expect(core.handle(op), op.op).toMatchObject({
         code: op.op === "keys" ? "key_class_not_releasable" : "custody_op_unknown",
       });
+    }
     expect(core.handle({ op: "ratchet" })).toMatchObject({ liveKeys: 2 });
     expect(masterKeys(r, 1)).toEqual(masters);
     const old = rowsOf(
       join(r.dir, "keys.db"),
       "SELECT wrapped FROM keys WHERE class = 'master' AND subject = 'grant-token'",
-    ).map((x) => x["wrapped"] as Uint8Array);
+    ).map((x) => x.wrapped as Uint8Array);
     expect(core.handle({ op: "master.rotate", purpose: "grant-token" })).toEqual({
       kind: "rotated",
       purpose: "grant-token",
@@ -112,7 +115,7 @@ describe("the masters in custody (AC4; REQ-SEC-435, REQ-PLAT-513)", () => {
       join(r.dir, "keys.db"),
       "SELECT subject, scope_epoch FROM keys WHERE class = 'master' ORDER BY subject",
     );
-    expect(now.map((x) => [x["subject"], x["scope_epoch"]])).toEqual([
+    expect(now.map((x) => [x.subject, x.scope_epoch])).toEqual([
       ["grant-token", 1],
       ["server-session", 0],
     ]);
@@ -152,7 +155,7 @@ describe("backup export and restore (AC5; REQ-PLAT-312)", () => {
       masters: "excluded",
     });
     expect([
-      rowsOf(dest, "SELECT class FROM keys").map((x) => x["class"]),
+      rowsOf(dest, "SELECT class FROM keys").map((x) => x.class),
       holders([dest], [...masterKeys(r).values(), ...mastersOf(join(r.dir, "keys.db"))]),
     ]).toEqual([["scope-key"], []]);
     expect(first.handle({ op: "backup.export", dest: join(r.dir, "inside.db") })).toMatchObject({
@@ -162,7 +165,9 @@ describe("backup export and restore (AC5; REQ-PLAT-312)", () => {
     // A crash after the destroy commits leaves its ratchet pending, so the backup's epoch is still current.
     const dying = openCustody(config(r), {}, "in-process", {
       step: (at) => {
-        if (at === "destroy.committed") throw new Error("crash");
+        if (at === "destroy.committed") {
+          throw new Error("crash");
+        }
       },
     });
     dying.handle({ op: "destroy", freeze: freezeOf(A) });
@@ -175,7 +180,7 @@ describe("backup export and restore (AC5; REQ-PLAT-312)", () => {
     });
     expect(
       rowsOf(join(r.dir, "keys.db"), "SELECT class, scope_epoch FROM keys ORDER BY class").map(
-        (x) => [x["class"], x["scope_epoch"]],
+        (x) => [x.class, x.scope_epoch],
       ),
     ).toEqual([
       ["master", 1],

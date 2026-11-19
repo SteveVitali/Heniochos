@@ -55,12 +55,20 @@ function manifestFindings(root, dir) {
     out.push(
       finding(R, "runtime-dependency-beyond-typebox", rel(root, path), keyLine(text, field, key)),
     );
-  for (const name of Object.keys(m.dependencies ?? {}))
-    if (name !== "typebox") F("dependencies", name);
+  for (const name of Object.keys(m.dependencies ?? {})) {
+    if (name !== "typebox") {
+      F("dependencies", name);
+    }
+  }
   for (const field of RUNTIME_FIELDS) {
     const v = m[field];
-    if (v === true) F(field);
-    else for (const name of Array.isArray(v) ? v : Object.keys(v ?? {})) F(field, name);
+    if (v === true) {
+      F(field);
+    } else {
+      for (const name of Array.isArray(v) ? v : Object.keys(v ?? {})) {
+        F(field, name);
+      }
+    }
   }
   return out;
 }
@@ -81,7 +89,9 @@ function importFindings(root, dir, file, text) {
             : isBuiltin(s)
               ? "io-import"
               : "dependency-import";
-    if (code) out.push(finding(R, code, rel(root, file), imp.line, imp.column));
+    if (code) {
+      out.push(finding(R, code, rel(root, file), imp.line, imp.column));
+    }
   }
   return out;
 }
@@ -101,8 +111,9 @@ const onThis = (n) => {
     ts.isElementAccessExpression(n) ||
     ts.isParenthesizedExpression(n) ||
     ts.isNonNullExpression(n)
-  )
+  ) {
     n = n.expression;
+  }
   return n.kind === ts.SyntaxKind.ThisKeyword;
 };
 
@@ -120,28 +131,44 @@ export function sideEffectFindings(root, file, text) {
     out.push(finding(R, "import-side-effect", rel(root, file), line + 1, character + 1));
   };
   const classParts = (node) => {
-    for (const h of node.heritageClauses ?? []) h.types.forEach((t) => expr(t.expression));
+    for (const h of node.heritageClauses ?? []) {
+      h.types.forEach((t) => expr(t.expression));
+    }
     for (const m of node.members) {
-      if (m.name && ts.isComputedPropertyName(m.name)) expr(m.name.expression);
-      if (ts.isPropertyDeclaration(m) && isStatic(m) && m.initializer) expr(m.initializer);
-      if (ts.isClassStaticBlockDeclaration(m)) ts.forEachChild(m.body, expr);
+      if (m.name && ts.isComputedPropertyName(m.name)) {
+        expr(m.name.expression);
+      }
+      if (ts.isPropertyDeclaration(m) && isStatic(m) && m.initializer) {
+        expr(m.initializer);
+      }
+      if (ts.isClassStaticBlockDeclaration(m)) {
+        ts.forEachChild(m.body, expr);
+      }
     }
   };
   // Evaluated at import: a function's body (and its parameters' defaults) is deferred until a call.
   function expr(node) {
-    if (ts.isFunctionLike(node)) return;
-    if (ts.isClassLike(node)) return classParts(node);
+    if (ts.isFunctionLike(node)) {
+      return;
+    }
+    if (ts.isClassLike(node)) {
+      return classParts(node);
+    }
     const writes =
       (ts.isBinaryExpression(node) && isAssignment(node.operatorToken.kind)) ||
       isUpdate(node) ||
       ts.isDeleteExpression(node);
-    if (ts.isAwaitExpression(node) || (writes && !onThis(targetOf(node)))) return F(node);
+    if (ts.isAwaitExpression(node) || (writes && !onThis(targetOf(node)))) {
+      return F(node);
+    }
     ts.forEachChild(node, expr);
   }
   function statements(list) {
     let prologue = true;
     for (const st of list) {
-      if (prologue && ts.isExpressionStatement(st) && ts.isStringLiteral(st.expression)) continue;
+      if (prologue && ts.isExpressionStatement(st) && ts.isStringLiteral(st.expression)) {
+        continue;
+      }
       prologue = false;
       if (
         ts.isImportDeclaration(st) ||
@@ -151,17 +178,28 @@ export function sideEffectFindings(root, file, text) {
         ts.isTypeAliasDeclaration(st) ||
         ts.isFunctionDeclaration(st) ||
         ts.isEmptyStatement(st)
-      )
+      ) {
         continue;
-      if (ts.isVariableStatement(st)) expr(st.declarationList);
-      else if (ts.isClassDeclaration(st)) classParts(st);
-      else if (ts.isEnumDeclaration(st)) expr(st);
-      else if (ts.isExportAssignment(st)) expr(st.expression);
-      else if (ts.isModuleDeclaration(st)) {
+      }
+      if (ts.isVariableStatement(st)) {
+        expr(st.declarationList);
+      } else if (ts.isClassDeclaration(st)) {
+        classParts(st);
+      } else if (ts.isEnumDeclaration(st)) {
+        expr(st);
+      } else if (ts.isExportAssignment(st)) {
+        expr(st.expression);
+      } else if (ts.isModuleDeclaration(st)) {
         let body = st.body;
-        while (body && ts.isModuleDeclaration(body)) body = body.body;
-        if (body) statements(body.statements);
-      } else F(st);
+        while (body && ts.isModuleDeclaration(body)) {
+          body = body.body;
+        }
+        if (body) {
+          statements(body.statements);
+        }
+      } else {
+        F(st);
+      }
     }
   }
   statements(sf.statements);
@@ -177,7 +215,9 @@ export function builtModules(dir) {
   const order = [];
   const deps = new Map();
   const visit = (f) => {
-    if (deps.has(f)) return;
+    if (deps.has(f)) {
+      return;
+    }
     deps.set(f, []);
     for (const imp of scanSource(readFileSync(f, "utf8"), f).imports) {
       const target = imp.specifier?.startsWith(".") ? resolve(dirname(f), imp.specifier) : null;
@@ -219,7 +259,9 @@ process.stdout.write(JSON.stringify(report), () => process.exit(0));
  * itself an effect; a missing preload is an error, never a pass.
  */
 export function probeImports(dir, files, { trap = AMBIENT_TRAP } = {}) {
-  if (!existsSync(trap)) throw new Error("the ambient-denial preload is missing");
+  if (!existsSync(trap)) {
+    throw new Error("the ambient-denial preload is missing");
+  }
   const r = run(
     process.execPath,
     [
@@ -250,13 +292,16 @@ export function probeImports(dir, files, { trap = AMBIENT_TRAP } = {}) {
 /** Probe findings: one probe of every module; only when it shows an effect, one probe per module to attribute it (`rule` names the requirement; T8's gate reuses it). */
 export function probeFindings(root, dir, rule = R) {
   const { order, deps } = builtModules(dir);
-  if (!order.length || !probeImports(dir, order).length)
+  if (!order.length || !probeImports(dir, order).length) {
     return { findings: [], modules: order.length };
+  }
   const effects = new Map(order.map((f) => [f, probeImports(dir, [f])]));
   const findings = [];
   for (const f of order) {
     const own = effects.get(f);
-    if (!own.length || deps.get(f).some((d) => effects.get(d).length)) continue;
+    if (!own.length || deps.get(f).some((d) => effects.get(d).length)) {
+      continue;
+    }
     const src = f
       .replace(`${join(dir, "dist")}/`, `${join(dir, "src")}/`)
       .replace(/\.(m?)js$/, ".$1ts");
@@ -294,7 +339,9 @@ export function checkTestkitDirection(root) {
   const rows = new Map(readGraph(root).map((r) => [r.package, r]));
   const members = new Map(listMembers(root).map((m) => [m.name, m]));
   const testkit = members.get(TESTKIT);
-  if (!testkit) return [finding(R, "testkit-missing", "packages/testkit/package.json")];
+  if (!testkit) {
+    return [finding(R, "testkit-missing", "packages/testkit/package.json")];
+  }
   const out = [];
   const manifestText = (m) => readFileSync(join(m.dir, "package.json"), "utf8");
   const declared = new Set(graphDeps(rows.get("testkit")).map((p) => `${SCOPE}/${p}`));
@@ -308,8 +355,9 @@ export function checkTestkitDirection(root) {
         : field === "devDependencies"
           ? null
           : "testkit-third-party-runtime";
-      if (code)
+      if (code) {
         out.push(finding(R, code, `${testkit.rel}/package.json`, keyLine(text, field, name)));
+      }
     }
   }
   const closure = new Set();
@@ -324,7 +372,7 @@ export function checkTestkitDirection(root) {
   for (const p of [...closure].sort()) {
     const m = members.get(`${SCOPE}/${p}`);
     for (const field of m ? DEP_FIELDS : []) {
-      if (m.manifest[field]?.[TESTKIT] !== undefined)
+      if (m.manifest[field]?.[TESTKIT] !== undefined) {
         out.push(
           finding(
             R,
@@ -333,6 +381,7 @@ export function checkTestkitDirection(root) {
             keyLine(manifestText(m), field, TESTKIT),
           ),
         );
+      }
     }
   }
   return out;
@@ -341,7 +390,9 @@ export function checkTestkitDirection(root) {
 export const contractsS0Check = {
   run({ root }) {
     const dir = join(root, "packages", "contracts");
-    if (!existsSync(join(dir, "dist", "index.js"))) throw new Error("contracts is not built");
+    if (!existsSync(join(dir, "dist", "index.js"))) {
+      throw new Error("contracts is not built");
+    }
     const { findings, modules } = runContractsS0(root, dir);
     return { findings, details: { stage: "S0", part: "contracts", modules } };
   },

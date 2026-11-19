@@ -26,11 +26,12 @@ describe("the effects kit (T28 slice)", () => {
         (d) => d.outcome === "failed",
       ),
     ).toEqual([]);
-    for (const c of EFFECTS_CASES)
+    for (const c of EFFECTS_CASES) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
+    }
     expect(report.stages.S3.outcome).toBe("passed");
     expect(report.summary.status).not.toBe("passed");
   }, 60_000);

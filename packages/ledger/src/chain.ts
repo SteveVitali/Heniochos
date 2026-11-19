@@ -60,16 +60,20 @@ export async function chainHash(
   record: ChainRecord,
 ): Promise<Result<Digest, Refusal>> {
   const m = DIGEST.exec(prev);
-  if (!m)
+  if (!m) {
     return err(
       refusal("chain_previous_invalid", "a chain link follows a sha256 digest", ["previous"]),
     );
+  }
   const text = canonicalize(chainRecord(record));
-  if (!text.ok) return text;
+  if (!text.ok) {
+    return text;
+  }
   const body = encoder.encode(text.value);
   const input = new Uint8Array(32 + body.length);
-  for (let i = 0; i < 32; i += 1)
+  for (let i = 0; i < 32; i += 1) {
     input[i] = Number.parseInt((m[1] as string).slice(2 * i, 2 * i + 2), 16);
+  }
   input.set(body, 32);
   return ok(
     `sha256:${hex(new Uint8Array(await crypto.subtle.digest("SHA-256", input)))}` as Digest,
@@ -127,10 +131,16 @@ export async function verifyChain(
   });
   try {
     for await (const e of records) {
-      if (e.seq !== next) return broken(Math.min(e.seq, next), "position_gap");
-      if (e.previous !== prev) return broken(e.seq, "link_broken");
+      if (e.seq !== next) {
+        return broken(Math.min(e.seq, next), "position_gap");
+      }
+      if (e.previous !== prev) {
+        return broken(e.seq, "link_broken");
+      }
       const h = await chainHash(prev, e);
-      if (!h.ok || h.value !== e.hash) return broken(e.seq, "hash_mismatch");
+      if (!h.ok || h.value !== e.hash) {
+        return broken(e.seq, "hash_mismatch");
+      }
       prev = e.hash;
       next += 1;
     }
@@ -138,8 +148,9 @@ export async function verifyChain(
     return broken(next, "record_unreadable");
   }
   const last = next - 1;
-  if (head && (head.seq !== last || head.hash !== prev))
+  if (head && (head.seq !== last || head.hash !== prev)) {
     return broken(head.seq === last ? last : Math.min(head.seq, last) + 1, "head_mismatch");
+  }
   return {
     kind: "verified",
     from,

@@ -58,14 +58,16 @@ export function namesRunSeam(ref: string): boolean {
 
 /** A key's catalogue slot, or the issue that refuses it at `path`. */
 function slotIssue(key: string, path: Path): Issue | null {
-  if (!SLOT_KEY.test(key))
+  if (!SLOT_KEY.test(key)) {
     return issue(
       "slot_key_bare",
       path,
       "a slot key is <part>/<name>@<major>, package-scoped and versioned, never a bare string",
     );
-  if (namesRunSeam(key))
+  }
+  if (namesRunSeam(key)) {
     return issue("run_seam_slotted", path, "a run seam is bound, never a slot");
+  }
   return null;
 }
 
@@ -80,8 +82,10 @@ export function slotOf(
   );
   if (use.slot !== undefined) {
     const bad = slotIssue(use.slot, [...path, "slot"]);
-    if (bad) return { issues: [...issues, bad] };
-    if (!d.fills.includes(use.slot))
+    if (bad) {
+      return { issues: [...issues, bad] };
+    }
+    if (!d.fills.includes(use.slot)) {
       return {
         issues: [
           ...issues,
@@ -92,7 +96,8 @@ export function slotOf(
           ),
         ],
       };
-  } else if (d.fills.length !== 1)
+    }
+  } else if (d.fills.length !== 1) {
     return {
       issues: [
         ...issues,
@@ -103,12 +108,17 @@ export function slotOf(
         ),
       ],
     };
+  }
   const slot = use.slot ?? d.fills[0];
-  if (issues.length > 0 || slot === undefined) return { issues };
-  if (CATALOGUE.has(slot)) return { slot, issues };
+  if (issues.length > 0 || slot === undefined) {
+    return { issues };
+  }
+  if (CATALOGUE.has(slot)) {
+    return { slot, issues };
+  }
   const at = use.slot === undefined ? [...path, "declaration", "fills", 0] : [...path, "slot"];
   const unversioned = slot.slice(0, slot.lastIndexOf("@"));
-  if (SLOT_CATALOGUE.some((s) => s.key.slice(0, s.key.lastIndexOf("@")) === unversioned))
+  if (SLOT_CATALOGUE.some((s) => s.key.slice(0, s.key.lastIndexOf("@")) === unversioned)) {
     return {
       issues: [
         issue(
@@ -118,6 +128,7 @@ export function slotOf(
         ),
       ],
     };
+  }
   return { issues: [issue("slot_unknown", at, "the slot is not in the catalogue")] };
 }
 
@@ -126,7 +137,7 @@ export function observerIssues(use: PlanComponent, path: Path): Issue[] {
   const d = use.declaration;
   const out: Issue[] = [];
   d.fills.forEach((k, i) => {
-    if (CATALOGUE.get(k)?.kind !== "observer")
+    if (CATALOGUE.get(k)?.kind !== "observer") {
       out.push(
         issue(
           "observer_alters_control_flow",
@@ -134,8 +145,9 @@ export function observerIssues(use: PlanComponent, path: Path): Issue[] {
           "an observer fills no slot but observer slots",
         ),
       );
+    }
   });
-  if (d.needs.length > 0)
+  if (d.needs.length > 0) {
     out.push(
       issue(
         "observer_alters_control_flow",
@@ -143,8 +155,9 @@ export function observerIssues(use: PlanComponent, path: Path): Issue[] {
         "an observer takes no run seam",
       ),
     );
+  }
   const o = d.ordering;
-  if (o?.position !== undefined || (o?.wraps?.length ?? 0) > 0 || (o?.wrappedBy?.length ?? 0) > 0)
+  if (o?.position !== undefined || (o?.wraps?.length ?? 0) > 0 || (o?.wrappedBy?.length ?? 0) > 0) {
     out.push(
       issue(
         "observer_blocks",
@@ -152,5 +165,6 @@ export function observerIssues(use: PlanComponent, path: Path): Issue[] {
         "an observer never wraps or is wrapped on a call path",
       ),
     );
+  }
   return out;
 }

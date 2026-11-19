@@ -69,8 +69,9 @@ describe("runStandalone over a bounded fake part kit (AC1)", () => {
         quarantines: [],
       });
       expect(r.summary).toEqual({ status: "passed", required: ["S0", "S1", "S2", "S3", "S4"] });
-      for (const s of ["S0", "S1", "S2", "S3", "S4"] as const)
+      for (const s of ["S0", "S1", "S2", "S3", "S4"] as const) {
         expect(r.stages[s].outcome, s).toBe("passed");
+      }
       expect(r.stages.S2.details.map((d) => d.name)).toEqual([
         "s2.plain-library",
         "s2.bare-loop",
@@ -96,10 +97,11 @@ describe("runStandalone over a bounded fake part kit (AC1)", () => {
         expect(
           (["passed", "failed", "not-run"] satisfies EvidenceOutcome[]).includes(rec.outcome),
         ).toBe(true);
-        if (rec.outcome === "not-run")
+        if (rec.outcome === "not-run") {
           expect(NOT_RUN.includes(rec.notRun as never) && REASON_CODE.test(rec.reason ?? "")).toBe(
             true,
           );
+        }
       }
       expect(KIT_VERSION).toBe(
         (
@@ -444,8 +446,9 @@ describe("S3: the cases every kit owes (AC4)", () => {
         });
         expect((await run(tidy)).stages.S3.outcome).toBe("passed");
       } finally {
-        while (process.listeners("beforeExit").includes(listener))
+        while (process.listeners("beforeExit").includes(listener)) {
           process.off("beforeExit", listener);
+        }
       }
     },
     HEAVY,
@@ -485,7 +488,7 @@ describe("S2: plain-library adoption and the module-load probe (AC3, in-process 
     "fails a part whose construction reads the environment or whose loop does not complete; a failing or missing probe never passes",
     async () => {
       const env = (c: StepGuardConfig, d: StepGuardDeps) => (
-        void process.env["HENIOCHOS_KIT_PROBE"],
+        void process.env.HENIOCHOS_KIT_PROBE,
         createStepGuard(c, d)
       );
       expect(reasons(await run(boundedPartKit({ construct: env })), "S2")).toEqual([
@@ -641,8 +644,9 @@ describe("the standalone-set declaration (AC6) and the 40-part stage table", () 
         )?.[0] ?? "",
       ),
     );
-    for (const p of [...STANDALONE_REQUIRED.map((x) => x.part), ...NEXT_ADOPTION_TIER])
+    for (const p of [...STANDALONE_REQUIRED.map((x) => x.part), ...NEXT_ADOPTION_TIER]) {
       expect(requiredStages(p, "C0").slice(0, 5), p).toEqual(["S0", "S1", "S2", "S3", "S4"]);
+    }
   });
 
   it("has one stage-table row per part of the 40-part map, as ownership-map.csv lists them, each with one owner record", () => {
@@ -653,9 +657,14 @@ describe("the standalone-set declaration (AC6) and the 40-part stage table", () 
       .map((l) => l.split(","));
     expect(rows.length).toBe(new Set(rows.map((r) => r[0])).size);
     expect(Object.keys(STAGE_TABLE).sort()).toEqual(rows.map((r) => r[0] as string).sort());
-    for (const r of rows) expect(r[4]?.trim().length ?? 0, r[0]).toBeGreaterThan(0);
-    for (const [part, plan] of Object.entries(STAGE_TABLE))
-      if (plan.census) expect(rows.find((r) => r[0] === part)?.[2], part).toBe("composition");
+    for (const r of rows) {
+      expect(r[4]?.trim().length ?? 0, r[0]).toBeGreaterThan(0);
+    }
+    for (const [part, plan] of Object.entries(STAGE_TABLE)) {
+      if (plan.census) {
+        expect(rows.find((r) => r[0] === part)?.[2], part).toBe("composition");
+      }
+    }
   });
 });
 

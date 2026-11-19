@@ -59,7 +59,9 @@ export function recoveryAction(
   plan: Pick<RecoveryPlan, "onDoubt">,
 ): RecoveryAction {
   const row = RECOVERY_TABLE[state];
-  if (row === undefined || typeof row === "string") return row ?? "none";
+  if (row === undefined || typeof row === "string") {
+    return row ?? "none";
+  }
   const action = row[plan.onDoubt] ?? row.surface;
   return atMostOnce(c) && (action === "recompute" || action === "reexecute") ? row.surface : action;
 }
@@ -88,8 +90,12 @@ export function stopOf(
   placements: readonly string[],
 ): StopState {
   const r = result as { kind?: unknown; evidence?: StopEvidence } | null;
-  if (r?.kind === "held") return unproven("stop_held");
-  if (r?.kind === "unsupported") return unproven("stop_unsupported");
+  if (r?.kind === "held") {
+    return unproven("stop_held");
+  }
+  if (r?.kind === "unsupported") {
+    return unproven("stop_unsupported");
+  }
   const ev = r?.kind === "confirmed" ? r.evidence : undefined;
   const proof = list(ev?.proof);
   const keys = list(ev?.keyHolders);
@@ -100,13 +106,15 @@ export function stopOf(
     list(ev.residual)?.length !== 0 ||
     !keys ||
     (keys.length > 0 && !list(ev.keyReleaseProof)?.length)
-  )
+  ) {
     return unproven("stop_evidence_invalid");
+  }
   if (
     ev.subject?.holder !== previous.holder ||
     ev.subject.generation !== previous.generation ||
     !placements.includes(ev.subject.placement)
-  )
+  ) {
     return unproven("stop_evidence_mismatch");
+  }
   return { kind: "confirmed", evidence: ev };
 }

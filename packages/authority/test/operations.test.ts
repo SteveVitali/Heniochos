@@ -42,10 +42,14 @@ async function opsWorld(grants: readonly object[] = [GR.read]) {
     revalidator: w.process.revalidator,
     current: () => context(),
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const owner = identity.openAuthSession();
   const narrow = identity.openAuthSession(["approval.answer"]);
-  if (!owner.ok || !narrow.ok) throw new Error("sessions");
+  if (!owner.ok || !narrow.ok) {
+    throw new Error("sessions");
+  }
   return { w, ops: made.value, owner: owner.value, narrow: narrow.value };
 }
 const codeOf = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? "ok" : r.error?.code);
@@ -54,7 +58,9 @@ describe("AC4: REQ-SEC-634's five operations under current authority", () => {
   it("each has its own typed request and record, appends nothing and runs no effect", async () => {
     const { w, ops, owner } = await opsWorld();
     const out = [];
-    for (const r of requests()) out.push(await ops.request(owner, r));
+    for (const r of requests()) {
+      out.push(await ops.request(owner, r));
+    }
     const left = await ops.request(owner, {
       kind: "attest",
       operation: "op-l",
@@ -92,7 +98,9 @@ describe("AC4: REQ-SEC-634's five operations under current authority", () => {
     expect(w.process.calls).toEqual({ decide: 2, revalidate: 0, verify: 0 });
     expect(w.executions.count).toBe(0);
     const events = [];
-    for await (const e of w.ledger.events(RUN)) events.push(e);
+    for await (const e of w.ledger.events(RUN)) {
+      events.push(e);
+    }
     expect(events).toHaveLength(0);
   });
 
@@ -102,9 +110,11 @@ describe("AC4: REQ-SEC-634's five operations under current authority", () => {
       [undefined, "not_authenticated"],
       [{ kind: "run", run: RUN }, "forbidden"],
       [narrow, "forbidden"],
-    ] as const)
-      for (const r of requests())
+    ] as const) {
+      for (const r of requests()) {
         expect(codeOf(await ops.request(credential, r)), `${r.kind} with ${code}`).toBe(code);
+      }
+    }
     expect(w.process.calls.decide).toBe(0);
   });
 
@@ -216,7 +226,7 @@ describe("AC4: REQ-SEC-635, a repeat after an unknown and the unattended default
 
   it("a repeat is denied until its unknown effect's last attempt is fenced", async () => {
     const grants = await view();
-    for (const cls of ["observe", "irreversible"])
+    for (const cls of ["observe", "irreversible"]) {
       expect(
         decideEffect({ effect: repeat(cls), context: context(), grants, facts: {} }),
       ).toMatchObject({
@@ -224,6 +234,7 @@ describe("AC4: REQ-SEC-635, a repeat after an unknown and the unattended default
         basis: "revalidation-failed",
         code: "stop_evidence_unrecorded",
       });
+    }
     expect(
       decideEffect({ effect: repeat("observe"), context: context(), grants, facts: fenced }),
     ).toMatchObject({ verdict: "permit", basis: "grant" });

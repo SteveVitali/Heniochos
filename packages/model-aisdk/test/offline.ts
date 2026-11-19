@@ -64,7 +64,9 @@ async function offlineRun(
   readonly refused: readonly string[];
 }> {
   const p = plan();
-  if (!p.ok) throw new Error(p.error.code);
+  if (!p.ok) {
+    throw new Error(p.error.code);
+  }
   const replay = replayExchanges(exchanges);
   const reached: string[] = [];
   const spy = (async (input: string | URL | Request, init?: RequestInit) => (
@@ -85,16 +87,18 @@ async function offlineRun(
   for await (const e of client.stream(request({ model }), {
     capture: { requestBody: "digest", raw: false },
     credentials: directHandle(testKey()),
-  }))
+  })) {
     events.push(e);
+  }
   // What an adopter's discovery, refresh, download or fallback would try through the same transport.
   for (const [url, method] of [
     ["https://catalogue.test/v1/models", "GET"],
     [`${BASE}/v1/models`, "GET"],
     ["https://weights.test/model.bin", "GET"],
     ["https://cloud-provider.test/v1/messages", "POST"],
-  ] as const)
+  ] as const) {
     await t.fetch(url, { method }).catch(() => undefined);
+  }
   return { events, reached, refused: t.refused };
 }
 

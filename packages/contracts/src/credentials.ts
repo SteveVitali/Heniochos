@@ -16,7 +16,11 @@ import type { ContentDigest, CredentialPatternSet } from "./generated/types.js";
 import type { Result } from "./result.js";
 
 const freeze = <T>(v: T): T => {
-  if (typeof v === "object" && v !== null) for (const c of Object.values(v)) freeze(c);
+  if (typeof v === "object" && v !== null) {
+    for (const c of Object.values(v)) {
+      freeze(c);
+    }
+  }
   return Object.freeze(v);
 };
 
@@ -95,7 +99,9 @@ export interface CredentialSpan {
 const compiled = new Map<string, RegExp>();
 const compile = (source: string): RegExp => {
   let re = compiled.get(source);
-  if (!re) compiled.set(source, (re = new RegExp(source, "gu")));
+  if (!re) {
+    compiled.set(source, (re = new RegExp(source, "gu")));
+  }
   return re;
 };
 
@@ -105,9 +111,11 @@ export function findCredentials(
   set: CredentialPatternSet = credentialPatterns,
 ): readonly CredentialSpan[] {
   const out: CredentialSpan[] = [];
-  for (const p of set.patterns)
-    for (const m of text.matchAll(compile(p.pattern)))
+  for (const p of set.patterns) {
+    for (const m of text.matchAll(compile(p.pattern))) {
       out.push({ pattern: p.id, start: m.index, end: m.index + m[0].length });
+    }
+  }
   return out.sort((a, b) => a.start - b.start || b.end - a.end);
 }
 
@@ -129,7 +137,9 @@ export function matchFingerprint(
   value: string,
   registered: RegisteredFingerprints,
 ): ContentDigest | null {
-  if (registered.key === undefined) return null;
+  if (registered.key === undefined) {
+    return null;
+  }
   const f = credentialFingerprint(registered.key, value);
   return f.ok && registered.fingerprints.includes(f.value) ? f.value : null;
 }
@@ -145,10 +155,17 @@ function shaped(source: string, seed: number): string {
       const c = source[i] === "\\" ? source[(i += 1)] : source[i];
       i += 1;
       if (source[i] === "-" && source[i + 1] !== "]") {
-        for (let k = (c as string).charCodeAt(0); k <= (source[i + 1] as string).charCodeAt(0); k++)
+        for (
+          let k = (c as string).charCodeAt(0);
+          k <= (source[i + 1] as string).charCodeAt(0);
+          k++
+        ) {
           members.push(String.fromCharCode(k));
+        }
         i += 2;
-      } else members.push(c as string);
+      } else {
+        members.push(c as string);
+      }
     }
     i += 1;
     return members;
@@ -166,7 +183,9 @@ function shaped(source: string, seed: number): string {
       } else if (source[i] === "(") {
         i += source.startsWith("(?:", i) ? 3 : 1;
         const first = sequence();
-        while (source[i] === "|") ((i += 1), sequence());
+        while (source[i] === "|") {
+          ((i += 1), sequence());
+        }
         i += 1;
         atom = (n) => first.repeat(n);
       } else {
@@ -191,11 +210,12 @@ export function fakeCredential(
   set: CredentialPatternSet = credentialPatterns,
 ): string {
   const p = set.patterns.find((x) => x.id === id);
-  if (!p || !Number.isSafeInteger(seed) || seed < 0)
+  if (!p || !Number.isSafeInteger(seed) || seed < 0) {
     throw new ContractViolation(
       "contracts/unknown_credential_pattern",
       "fake-credential-of-a-known-pattern",
       "a fake credential names a pattern of the set and a non-negative integer seed",
     );
+  }
   return shaped(p.pattern, seed);
 }

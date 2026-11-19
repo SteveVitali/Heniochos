@@ -33,19 +33,23 @@ export interface OutcomeTally {
  * only. A value outside the vocabulary is the caller's unchecked input and throws `ContractViolation`.
  */
 export function tallyOutcomes(records: Iterable<OutcomeRecord>): OutcomeTally {
-  let scored = 0,
-    notScorable = 0,
-    errored = 0;
+  let scored = 0;
+  let notScorable = 0;
+  let errored = 0;
   for (const r of records) {
-    if (r.kind === "scored") scored++;
-    else if (r.kind === "not-scorable") notScorable++;
-    else if (r.kind === "errored") errored++;
-    else
+    if (r.kind === "scored") {
+      scored++;
+    } else if (r.kind === "not-scorable") {
+      notScorable++;
+    } else if (r.kind === "errored") {
+      errored++;
+    } else {
       throw new ContractViolation(
         "contracts/outcome_kind_unknown",
         "outcome-records-are-checked",
         "an outcome record is scored, not-scorable or errored",
       );
+    }
   }
   return { scored, notScorable, errored };
 }

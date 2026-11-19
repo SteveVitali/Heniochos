@@ -41,7 +41,11 @@ const CHILD = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "waits.c
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t42-kill-"));
 const children: ChildProcess[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const COUNTERS = {
@@ -79,10 +83,10 @@ describe("a persisted wait outlives its process (AC1)", () => {
     );
     c.kill("SIGKILL");
     await exited;
-    expect([line["refused"], c.signalCode]).toEqual([undefined, "SIGKILL"]);
-    const run = { scope: SCOPE, run: line["run"] } as RunRef;
-    const effect = line["effect"] as number;
-    const body = line["body"] as {
+    expect([line.refused, c.signalCode]).toEqual([undefined, "SIGKILL"]);
+    const run = { scope: SCOPE, run: line.run } as RunRef;
+    const effect = line.effect as number;
+    const body = line.body as {
       waits: unknown[];
       counters: unknown;
       clock: { confirmedAt: string };
@@ -99,7 +103,7 @@ describe("a persisted wait outlives its process (AC1)", () => {
       ["w-timer", "pending", INPUT.timerAt],
     ]);
     expect(read.waits[0]?.record).toMatchObject({
-      source: { kind: "hitl_response", approval: `ap-${effect}`, effect, request: line["request"] },
+      source: { kind: "hitl_response", approval: `ap-${effect}`, effect, request: line.request },
       ttl: { kind: "deadline", at: INPUT.deadline },
     });
     expect(read.waits.every((w) => w.record.content?.digestDomain === "keyed-content@1")).toBe(
@@ -107,10 +111,12 @@ describe("a persisted wait outlives its process (AC1)", () => {
     );
     expect(read.suspended?.body.counters).toEqual(COUNTERS);
     const events: EventEnvelope[] = [];
-    for await (const e of ledger.reader.events(run)) events.push(e);
+    for await (const e of ledger.reader.events(run)) {
+      events.push(e);
+    }
     const intent = events.find((e) => e.kind === "effects.effect.intended")
       ?.payload as EffectIntendedBody;
-    expect(intent.args).toEqual(line["args"]);
+    expect(intent.args).toEqual(line.args);
 
     // The answer: the resumer takes the run from the dead holder, and the gate re-decides the call from its record.
     const seen: unknown[] = [];
@@ -171,7 +177,9 @@ describe("a persisted wait outlives its process (AC1)", () => {
       context: contextOf(run),
       actions,
     });
-    if (!out.ok || !("resumed" in out.value)) throw new Error("the takeover did not resume");
+    if (!out.ok || !("resumed" in out.value)) {
+      throw new Error("the takeover did not resume");
+    }
     expect(out.value.resumed.facts.resumesWithoutProgress).toBe(1);
     expect(out.value.resumed.approvals.pending).toBe(1);
     expect(

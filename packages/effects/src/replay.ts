@@ -201,31 +201,35 @@ const refuse = (
 
 /** C0's admission of a replay request: `inspect` and `resume` are admitted with their table entry; anything else is refused with its typed reason. Pure. */
 export function admitReplay(request: ReplayRequest): Result<ReplayModeEntry, Refusal> {
-  if (request?.restartFromStep !== undefined)
+  if (request?.restartFromStep !== undefined) {
     return refuse(
       "restart_not_served",
       "restart-from-step makes a new run linked to the source run and step, which C1's fork serves",
       ["restartFromStep"],
     );
-  if (request?.timeTravelTo !== undefined)
+  }
+  if (request?.timeTravelTo !== undefined) {
     return refuse(
       "time_travel_not_served",
       "time travel makes a new run linked to the source run and position, which C1's fork serves",
       ["timeTravelTo"],
     );
+  }
   const entry = (REPLAY_MODES as readonly unknown[]).includes(request?.mode)
     ? REPLAY_MODE_TABLE.find((e) => e.mode === request.mode)
     : undefined;
-  if (!entry)
+  if (!entry) {
     return refuse("replay_mode_unknown", "a replay mode is a value of heniochos/replay-mode@1", [
       "mode",
     ]);
-  if (entry.c0 !== "served")
+  }
+  if (entry.c0 !== "served") {
     return refuse(
       "replay_mode_not_served",
       `${entry.mode} is served from ${entry.tier}; C0 serves inspect and resume`,
       ["mode"],
     );
+  }
   return ok(entry);
 }
 
@@ -246,7 +250,9 @@ export const EFFECTS_PROJECTION: Projection<readonly EffectRecord[]> = Object.fr
     cur: readonly EffectRecord[] | undefined,
   ): readonly EffectRecord[] | undefined {
     const effect = (e.scope as { readonly effect?: number } | undefined)?.effect;
-    if (effect === undefined) return undefined;
+    if (effect === undefined) {
+      return undefined;
+    }
     const before = cur?.find((r) => r.effect === effect);
     // The fold writes into its record, so it folds into a copy: the previous row is never changed.
     const table = new Map(before ? [[effect, { ...before, markers: [...before.markers] }]] : []);
@@ -307,17 +313,24 @@ function refsIn(
   path: (string | number)[],
   out: { path: (string | number)[]; ref: ArtifactRef }[],
 ): typeof out {
-  if (isRef(value)) out.push({ path, ref: value });
-  else if (Array.isArray(value)) value.forEach((x, i) => refsIn(x, [...path, i], out));
-  else if (typeof value === "object" && value !== null)
-    for (const [k, x] of Object.entries(value)) refsIn(x, [...path, k], out);
+  if (isRef(value)) {
+    out.push({ path, ref: value });
+  } else if (Array.isArray(value)) {
+    value.forEach((x, i) => refsIn(x, [...path, i], out));
+  } else if (typeof value === "object" && value !== null) {
+    for (const [k, x] of Object.entries(value)) {
+      refsIn(x, [...path, k], out);
+    }
+  }
   return out;
 }
 const fold = (p: Projection, events: readonly EventEnvelope[]): unknown => {
   const rows = new Map<string, unknown>();
   for (const e of events) {
     const out = projectEvent(p, e, (key) => rows.get(key));
-    if (out) rows.set(out.key, out.row);
+    if (out) {
+      rows.set(out.key, out.row);
+    }
   }
   return p.declaration.rows === "per-run"
     ? rows.get("")
@@ -336,32 +349,36 @@ export async function inspect(
   options: CallOptions & { readonly at?: number; readonly content?: boolean } = {},
 ): Promise<Result<RunView, Refusal>> {
   const head = await deps.reader.head(run, options);
-  if (head.seq === 0)
+  if (head.seq === 0) {
     return refuse("run_unknown", "the store holds no committed event of the run", ["run"]);
+  }
   const at = options.at ?? head.seq;
-  if (!Number.isSafeInteger(at) || at < 1 || at > head.seq)
+  if (!Number.isSafeInteger(at) || at < 1 || at > head.seq) {
     return refuse(
       "position_unavailable",
       `a position of this run is between 1 and its head, ${head.seq}`,
       ["at"],
     );
+  }
   const chain = await deps.verify(run, options);
-  if (chain.kind !== "verified" && chain.firstBad <= at)
+  if (chain.kind !== "verified" && chain.firstBad <= at) {
     return refuse("chain_broken", `the run's chain breaks first at position ${chain.firstBad}`, [
       "chain",
       chain.firstBad,
     ]);
+  }
   const events: EventEnvelope[] = [];
   for await (const e of deps.reader.events(run, {
     until: at as EventSeq,
     ...(options.signal ? { signal: options.signal } : {}),
-  }))
+  })) {
     events.push(e);
+  }
   const records = (fold(EFFECTS_PROJECTION, events) as readonly EffectRecord[] | undefined) ?? [];
   const read = options.content === true && deps.content !== undefined;
   const content: ServedContent[] = [];
-  for (const e of events)
-    for (const { path, ref } of refsIn(e.payload, ["payload"], []))
+  for (const e of events) {
+    for (const { path, ref } of refsIn(e.payload, ["payload"], [])) {
       content.push({
         at: e.seq,
         path,
@@ -370,6 +387,8 @@ export async function inspect(
           ? await (deps.content as NonNullable<InspectDeps["content"]>)(ref, options)
           : { state: "not-read" },
       });
+    }
+  }
   const p = deps.projections ?? {};
   return ok({
     run,

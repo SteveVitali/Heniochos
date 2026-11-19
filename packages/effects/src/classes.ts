@@ -62,35 +62,40 @@ const member = (values: readonly string[], v: unknown): boolean =>
 export function checkEffectSpec(spec: EffectSpec): Result<EffectSpec, Refusal> {
   const no = (code: (typeof EFFECT_SPEC_REFUSALS)[number], reason: string, field?: string) =>
     err(refusal(code, reason, field === undefined ? [] : [field]));
-  if (spec === null || typeof spec !== "object")
+  if (spec === null || typeof spec !== "object") {
     return no(
       "effect_spec_invalid",
       "an effect spec is an object with a class, an idempotency mode and a boundary",
     );
-  if (!member(EFFECT_CLASSES, spec.class))
+  }
+  if (!member(EFFECT_CLASSES, spec.class)) {
     return no(
       "effect_class_unknown",
       "an effect class is a value of heniochos/effect-class@1",
       "class",
     );
-  if (!member(IDEMPOTENCY_MODES, spec.idempotency))
+  }
+  if (!member(IDEMPOTENCY_MODES, spec.idempotency)) {
     return no(
       "idempotency_mode_unknown",
       "an idempotency mode is natural, key, precondition or none",
       "idempotency",
     );
-  if (!member(EFFECT_BOUNDARIES, spec.boundary))
+  }
+  if (!member(EFFECT_BOUNDARIES, spec.boundary)) {
     return no(
       "effect_boundary_unknown",
       "a boundary is none, workspace, host or external",
       "boundary",
     );
-  if (spec.class === "idempotent" && spec.idempotency === "none")
+  }
+  if (spec.class === "idempotent" && spec.idempotency === "none") {
     return no(
       "idempotency_mode_required",
       "an idempotent tool declares natural, precondition or key; one whose repeat-safety rests on nothing is compensable or irreversible",
       "idempotency",
     );
+  }
   return ok(spec);
 }
 
@@ -104,9 +109,15 @@ export function keyForwarding(spec: Pick<EffectSpec, "idempotency">): "required"
  * and so is an `idempotent` spec without a mode that makes a repeat safe.
  */
 export function effectiveClass(spec: Pick<EffectSpec, "class" | "idempotency">): EffectClass {
-  if (!member(EFFECT_CLASSES, spec.class)) return "irreversible";
-  if (spec.class === "idempotent" && !member(["natural", "key", "precondition"], spec.idempotency))
+  if (!member(EFFECT_CLASSES, spec.class)) {
     return "irreversible";
+  }
+  if (
+    spec.class === "idempotent" &&
+    !member(["natural", "key", "precondition"], spec.idempotency)
+  ) {
+    return "irreversible";
+  }
   return spec.class;
 }
 

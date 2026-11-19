@@ -53,36 +53,43 @@ const refuse = (code: ComposeIssueCode, at: string, message: string): Verdict =>
 
 /** The admission check of a third-party or promoted package (REQ-SEC-301), in S6's order. */
 function admit(a: AdmittedSubject | undefined, c: PlacementCheck, ctx: ResolveContext): Verdict {
-  if (a === undefined)
+  if (a === undefined) {
     return refuse(
       "trust/not_admitted",
       "placement",
       "a third-party or promoted package is placed only under an active admission",
     );
-  if (a.state === "revoked" || a.state === "quarantined")
+  }
+  if (a.state === "revoked" || a.state === "quarantined") {
     return refuse("trust/revoked", "placement", "the admission is revoked or quarantined");
-  if (!(a.state === "admitted" || (a.state === "superseded" && ctx.resume === true)))
+  }
+  if (!(a.state === "admitted" || (a.state === "superseded" && ctx.resume === true))) {
     return refuse(
       "trust/not_admitted",
       "placement",
       "the admission is not active; a superseded one serves only a resume",
     );
-  if (a.subject.kind !== "executable")
+  }
+  if (a.subject.kind !== "executable") {
     return refuse("trust/not_admitted", "placement", "a remote-service admission admits no code");
-  if (c.implDigest === undefined || a.subject.installedTree !== c.implDigest)
+  }
+  if (c.implDigest === undefined || a.subject.installedTree !== c.implDigest) {
     return refuse(
       "trust/digest_mismatch",
       "implDigest",
       "the installed digest differs from the admitted one",
     );
-  if (!sameScope(a.scope, ctx.run.scope))
+  }
+  if (!sameScope(a.scope, ctx.run.scope)) {
     return refuse("trust/scope", "placement", "the admission's scope does not cover the run");
-  if (c.placement === "in-process" && a.tcb === undefined)
+  }
+  if (c.placement === "in-process" && a.tcb === undefined) {
     return refuse(
       "trust/not_admitted",
       "placement",
       "an in-process placement needs an admission carrying the tcb statement",
     );
+  }
   return { admission: a.admission };
 }
 
@@ -93,7 +100,7 @@ export function checkPlacement(
 ): { readonly issues: Issue[]; readonly admission?: AdmittedSubject["admission"] } {
   const issues: Issue[] = [];
   if (c.origin?.kind === "model-authored") {
-    if (c.placement === "in-process")
+    if (c.placement === "in-process") {
       issues.push(
         issue(
           "model_authored_in_process",
@@ -101,7 +108,8 @@ export function checkPlacement(
           "a model-authored component is never placed in process",
         ),
       );
-    if (sameRun(c.origin.run, ctx.run))
+    }
+    if (sameRun(c.origin.run, ctx.run)) {
       issues.push(
         issue(
           "model_authored_same_run",
@@ -109,8 +117,9 @@ export function checkPlacement(
           "a model-authored component never takes effect in the run that authored it",
         ),
       );
+    }
   }
-  if (!(C0_PLACEMENTS as readonly string[]).includes(c.placement))
+  if (!(C0_PLACEMENTS as readonly string[]).includes(c.placement)) {
     issues.push(
       issue(
         "placement_unavailable",
@@ -118,14 +127,19 @@ export function checkPlacement(
         "C0 has no component host or hosted participant; the placement is refused, never moved",
       ),
     );
+  }
   const firstParty = c.implDigest !== undefined && (ctx.firstParty ?? []).includes(c.implDigest);
-  if (firstParty || c.origin?.kind === "application") return { issues };
+  if (firstParty || c.origin?.kind === "application") {
+    return { issues };
+  }
   const admissions = ctx.admissions ?? {};
   const v = admit(
     Object.hasOwn(admissions, c.kind) ? admissions[c.kind as keyof typeof admissions] : undefined,
     c,
     ctx,
   );
-  if ("code" in v) return { issues: [...issues, issue(v.code, [...c.path, v.at], v.message)] };
+  if ("code" in v) {
+    return { issues: [...issues, issue(v.code, [...c.path, v.at], v.message)] };
+  }
   return { issues, admission: v.admission };
 }

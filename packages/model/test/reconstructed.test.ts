@@ -32,7 +32,9 @@ const cut = (over: Partial<ReconstructedCallInput> = {}): ReconstructedCallInput
 describe("the reconstructed call's writer (SD-079)", () => {
   it("builds one model.call.failed of class aborted, reason driver_stop, with no partial accounting, valid for the committed schema", () => {
     const r = builder(cut());
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     expect(r.value.artifacts).toEqual([]);
     expect(r.value.draft).toMatchObject({
       kind: "model.call.failed",
@@ -70,7 +72,7 @@ describe("the reconstructed call's writer (SD-079)", () => {
     const requested = schema("model/call-requested.1.json") as {
       properties: Record<string, { anyOf?: { const?: string }[] }>;
     };
-    expect(requested.properties["effectCeiling"]?.anyOf?.map((x) => x.const).sort()).toEqual([
+    expect(requested.properties.effectCeiling?.anyOf?.map((x) => x.const).sort()).toEqual([
       "compensable",
       "idempotent",
       "irreversible",
@@ -80,6 +82,6 @@ describe("the reconstructed call's writer (SD-079)", () => {
     const failed = schema("model/call-failed.1.json") as {
       properties: Record<string, { const?: string }>;
     };
-    expect(failed.properties["providerEffects"]?.const).toBe("may_have_run");
+    expect(failed.properties.providerEffects?.const).toBe("may_have_run");
   });
 });

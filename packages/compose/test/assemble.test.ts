@@ -115,7 +115,9 @@ describe("assembly is all or nothing, in dependency order (AC1)", () => {
       seams: SEAMS,
       sinks: log.sinks,
     });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     const a = r.value;
     const created = journal.filter((j) => j.startsWith("create")).map((j) => j.slice(7));
     const first = a.stop();
@@ -143,7 +145,9 @@ describe("a component throwing during a call (AC2)", () => {
       seams: SEAMS,
       sinks: log.sinks,
     });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     return { a: r.value, log, journal, bound };
   };
 
@@ -174,7 +178,9 @@ describe("a component throwing during a call (AC2)", () => {
       seams: SEAMS,
       sinks: runLog().sinks,
     });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     expect(await r.value.chain<string, string>(SLOT_KEYS.toolsArgs)("in")).toBe("in>strictArgs");
     expect(await r.value.chain<string, string>(SLOT_KEYS.toolsArgs)("again")).toBe(
       "again>strictArgs",
@@ -345,7 +351,7 @@ describe("revertible registration and the refusals before anything is created (A
         seen.push(Object.keys(deps)),
         {
           value: () =>
-            (deps["sink"] as { append(g: unknown[]): Promise<unknown> }).append([
+            (deps.sink as { append(g: unknown[]): Promise<unknown> }).append([
               {
                 kind: "tools.call.completed",
                 schema: { id: "heniochos/fixture@1", digest: `sha256:${"f".repeat(64)}` },
@@ -367,7 +373,9 @@ describe("revertible registration and the refusals before anything is created (A
       seams: { sink: log.runSink } as never,
       sinks: log.sinks,
     });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     await (
       r.value.slot<() => Promise<unknown>>(
         SLOT_KEYS.toolsProvider,
@@ -383,7 +391,9 @@ describe("revertible registration and the refusals before anything is created (A
     const components = parts(journal);
     const { bound } = await bindFor(SMALL);
     const r = await assemble(bound, { components, seams: SEAMS, sinks: runLog().sinks });
-    if (!r.ok) throw new Error("assembles");
+    if (!r.ok) {
+      throw new Error("assembles");
+    }
     components.push(component(declare("@acme/learned#tool", SLOT_KEYS.toolsProvider), journal));
     components[2] = component(TOOLS, journal, { onCall: "throw" });
     const tools = r.value.slot<() => unknown>(

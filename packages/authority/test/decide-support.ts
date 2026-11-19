@@ -125,21 +125,25 @@ export async function admitRun(
     { policies: [{ layer: "operator", document }], roots: ROOTS, broker: BROKER },
     { store: STORE, ids: ids(), header: seam.header, append: seam.append, egress: () => [] },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   const r = await a.value.admit({
     runId: "run-1",
     facts: FACTS,
     placements: [EXEC],
     backend: fakeBackend(),
   } as RunAdmission);
-  if (!r.ok) throw new Error(r.error.refusal.code);
+  if (!r.ok) {
+    throw new Error(r.error.refusal.code);
+  }
   return r.value;
 }
 
 /** A proposed effect of `requirements`, ordinal `n`, class `cls` and argument digest `args`. */
 export const effect = (
   requirements: readonly CapabilityRequirement[],
-  cls: string = "observe",
+  cls = "observe",
   n = 1,
   over: Partial<Record<keyof ProposedEffect, unknown>> = {},
 ): ProposedEffect =>

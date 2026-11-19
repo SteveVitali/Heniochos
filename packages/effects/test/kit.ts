@@ -36,10 +36,13 @@ function adopt(seams: LoopSeams): KitAdoption {
         const delivery = args.ok
           ? effectDelivery({ runId: RUN.run, effect: ordinal, argsDigest: args.value, spec: SPEC })
           : args;
-        if (!delivery.ok) return delivery.error;
+        if (!delivery.ok) {
+          return delivery.error;
+        }
         const next = await admitAttempt(seams.reader, RUN, ordinal, delivery.value.recovery);
-        if (next.kind === "capped")
+        if (next.kind === "capped") {
           return refusal("attempt_cap_reached", "the effect's durable attempts reached its cap");
+        }
         return keyForwarding(SPEC) === "required"
           ? { ...call, args: { ...call.args, idempotencyKey: delivery.value.key } as JsonObject }
           : call;

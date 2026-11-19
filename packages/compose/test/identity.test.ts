@@ -46,10 +46,11 @@ import {
 
 const compiled = (p: CodePlan): PlanResolution => {
   const r = toPlan(p);
-  if (!r.ok)
+  if (!r.ok) {
     throw new Error(
       `expected the plan to compile: ${r.error.map((i) => `${i.code} ${i.path.join(".")}`).join(", ")}`,
     );
+  }
   return r.value;
 };
 const digestOf = (p: CodePlan): Digest => compiled(p).planDigest;
@@ -122,7 +123,9 @@ describe("component instance ids (AC5; REQ-KRN-205)", () => {
       },
       ordinal: { ...input, ordinal: 1 },
     };
-    for (const [name, m] of Object.entries(mutants)) expect(id(m), name).not.toBe(id(input));
+    for (const [name, m] of Object.entries(mutants)) {
+      expect(id(m), name).not.toBe(id(input));
+    }
     const { implDigest: _code, ...unidentified } = input;
     expect(id(unidentified)).not.toBe(id(input));
   });
@@ -312,7 +315,7 @@ describe("unidentified plans and toPlan() (AC6, AC10a; REQ-KRN-206, REQ-KRN-228)
     (knobs: JsonObject) =>
     (r: ModelRequest): ModelRequest => ({
       ...r,
-      system: [...r.system, { type: "text", text: String(knobs["text"]) }],
+      system: [...r.system, { type: "text", text: String(knobs.text) }],
     });
   const unidentified = plan([
     ...FIVE_KINDS,
@@ -347,7 +350,9 @@ describe("unidentified plans and toPlan() (AC6, AC10a; REQ-KRN-206, REQ-KRN-228)
   it("runs the unidentified plan's component over the bare loop", async () => {
     const r = compiled(unidentified);
     const instance = r.plan.instances.find((i) => i.identity.kind === PREFIX.kind);
-    if (!instance) throw new Error("the plan holds the inline component");
+    if (!instance) {
+      throw new Error("the plan holds the inline component");
+    }
     const interceptor = createPrefix(instance.knobs as JsonObject);
     let calls = 0;
     const attach: LoopHooks = {

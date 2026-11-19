@@ -70,7 +70,9 @@ const code = <T>(r: Result<T, Refusal>) => (r.ok ? "ok" : r.error.code);
 const text = (v: unknown) => (canonicalize(v) as { value: string }).value;
 const registry = (sources = SOURCES): ToolRegistry => {
   const r = createToolRegistry(sources);
-  if (!r.ok) throw new Error(`registry refused: ${r.error.code} ${r.error.reason}`);
+  if (!r.ok) {
+    throw new Error(`registry refused: ${r.error.code} ${r.error.reason}`);
+  }
   return r.value;
 };
 const tool = (reg: ToolRegistry, id: string) =>
@@ -86,7 +88,9 @@ const request = (over: Partial<SurfaceRequest> = {}): SurfaceRequest => ({
 });
 const compile = (over: Partial<SurfaceRequest> = {}): ToolSurface => {
   const r = compileSurface(request(over));
-  if (!r.ok) throw new Error(`compile refused: ${r.error.code} ${r.error.reason}`);
+  if (!r.ok) {
+    throw new Error(`compile refused: ${r.error.code} ${r.error.reason}`);
+  }
   return r.value;
 };
 const with_ = (
@@ -104,8 +108,8 @@ export const KNOB_EFFECT_TESTS: Readonly<Record<string, (run: Compile) => boolea
     const [on, off] = [surfaceOf(run, { strict: "auto" }), surfaceOf(run, { strict: "off" })];
     const flag = (s?: ToolSurface) => s?.declarations.find((d) => d.surfaceName === "read")?.input;
     return (
-      on?.strictState["read"] === "requested" &&
-      off?.strictState["read"] === "not-requested" &&
+      on?.strictState.read === "requested" &&
+      off?.strictState.read === "not-requested" &&
       text(flag(on)) !== text(flag(off)) &&
       text(on?.tools) !== text(off?.tools)
     );
@@ -122,7 +126,7 @@ export const KNOB_EFFECT_TESTS: Readonly<Record<string, (run: Compile) => boolea
           ) as EventDraft | undefined)
         : undefined;
     return (
-      all?.nameMap["mcp__fs__read_file"] === "mcp:fs:read_file" &&
+      all?.nameMap.mcp__fs__read_file === "mcp:fs:read_file" &&
       hidden !== undefined &&
       !("mcp__fs__read_file" in hidden.nameMap) &&
       text((removed?.payload as ToolsSurfaceRecordedBody | undefined)?.removed) ===
@@ -148,11 +152,17 @@ function* argumentsFor(seed: number, n: number): Generator<[ToolDefinition, Json
   const cmd = () => ["ls", "cat", "rm", "git", "pwd", "make"][next() % 6] as string;
   for (let i = 0; i < n; i++) {
     const pick = next() % 5;
-    if (pick === 0) yield [READ, { path: path() }];
-    else if (pick === 1) yield [WRITE, { path: path(), text: "t" }];
-    else if (pick === 2) yield [SHELL, { argv: [cmd(), path()] }];
-    else if (pick === 3) yield [SUBMIT, { answer: `a${i}` }];
-    else yield [LINT, { path: path() }];
+    if (pick === 0) {
+      yield [READ, { path: path() }];
+    } else if (pick === 1) {
+      yield [WRITE, { path: path(), text: "t" }];
+    } else if (pick === 2) {
+      yield [SHELL, { argv: [cmd(), path()] }];
+    } else if (pick === 3) {
+      yield [SUBMIT, { answer: `a${i}` }];
+    } else {
+      yield [LINT, { path: path() }];
+    }
   }
 }
 
@@ -626,7 +636,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
     return [
       c(
         "a representable schema is requested strict where the record says strict schemas are supported",
-        on.strictState["read"] === "requested" && decl(on, "read")?.strict === true,
+        on.strictState.read === "requested" && decl(on, "read")?.strict === true,
       ),
       c(
         "an unrepresentable schema is recorded as such and sent non-strict",
@@ -854,7 +864,7 @@ export const TOOLS_CASES: readonly Scenario[] = [
       ),
       c(
         "the registry carries the warning by tool",
-        reg.lint["read"]?.length === 1 && Object.keys(registry().lint).length === 0,
+        reg.lint.read?.length === 1 && Object.keys(registry().lint).length === 0,
       ),
     ];
   }),

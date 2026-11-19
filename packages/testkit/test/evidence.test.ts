@@ -147,7 +147,11 @@ describe("validateReport over REQ-PLAT-400's bindings (AC1)", () => {
       report([cell("c1", { part: "", runtimeDigest: "sha256:secret-looking-value" as never })]),
     );
     expect(r.ok).toBe(false);
-    if (!r.ok) for (const i of r.error) expect(i.message).not.toContain("secret-looking-value");
+    if (!r.ok) {
+      for (const i of r.error) {
+        expect(i.message).not.toContain("secret-looking-value");
+      }
+    }
   });
 });
 
@@ -197,7 +201,9 @@ describe("redacted commands (AC5; REQ-PLAT-424)", () => {
         output: `out ${secret}`,
       });
       expect(r.ok).toBe(true);
-      if (!r.ok) continue;
+      if (!r.ok) {
+        continue;
+      }
       expect(findCredentials(JSON.stringify(r.value))).toEqual([]);
       expect(r.value.args).toEqual(["--key", `[redacted:${p.id}]`, `--header=[redacted:${p.id}]`]);
       expect(r.value.envNames).toEqual(["HOME", "TOKEN_NAME"]);

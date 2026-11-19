@@ -126,11 +126,12 @@ const binding: PlanBinding = {
 
 describe("slot keys and the catalogue (AC3; REQ-DX-143)", () => {
   it("every slot-key constant matches <part>/<name>@<major> by T2's validator, as a first-party key", () => {
-    for (const key of Object.values(SLOT_KEYS))
+    for (const key of Object.values(SLOT_KEYS)) {
       expect(validateIdentifier("slotKey", key, "first-party"), key).toEqual({
         ok: true,
         value: key,
       });
+    }
     // U1's dotted spelling is not the grammar's, so the constants carry its kebab-case form.
     expect(validateIdentifier("slotKey", "kernel/decision.prepareRequest@1").ok).toBe(false);
   });
@@ -138,8 +139,9 @@ describe("slot keys and the catalogue (AC3; REQ-DX-143)", () => {
   it("the constants live in ./compose and nowhere else", () => {
     for (const name of ["SLOT_KEYS", "SLOT_CATALOGUE", "SLOT_KINDS"]) {
       expect(Object.keys(report("compose").exports), name).toContain(name);
-      for (const other of ["index", "run", "model", "harness"])
+      for (const other of ["index", "run", "model", "harness"]) {
         expect(Object.keys(report(other).exports), `${other} ${name}`).not.toContain(name);
+      }
     }
   });
 
@@ -170,12 +172,13 @@ describe("slot keys and the catalogue (AC3; REQ-DX-143)", () => {
       expect(valid(SlotContractSchema, s), s.key).toBe(true);
       expect(s.key.startsWith(`${s.owner}/`), s.key).toBe(true);
       expect(partIds, s.key).toContain(s.owner);
-      if (s.kind === "decision")
+      if (s.kind === "decision") {
         expect(s, s.key).toMatchObject({
           removable: false,
           default: "owner-default",
           cardinality: { min: 1, max: 1 },
         });
+      }
     }
     expect(new Set(SLOT_CATALOGUE.map((s) => s.kind))).toEqual(new Set(SLOT_KINDS));
     expect(valid(SlotContractSchema, { ...SLOT_CATALOGUE[0], key: "kernel" })).toBe(false);
@@ -196,11 +199,12 @@ describe("the component model is types only (AC4; REQ-KRN-204, REQ-ARCH-213)", (
       "ComponentIdentity",
       "Assembly",
       "Component",
-    ])
+    ]) {
       expect([name, exports[name]?.kind]).toEqual([
         name,
         expect.stringMatching(/^(type|interface)$/),
       ]);
+    }
     expect(seamTypeHomes.Assembly).toBe("./compose");
   });
 
@@ -210,7 +214,9 @@ describe("the component model is types only (AC4; REQ-KRN-204, REQ-ARCH-213)", (
       const specifiers = [...readFileSync(dir + file, "utf8").matchAll(/from "([^"]+)"/g)].map(
         (m) => m[1],
       );
-      for (const s of specifiers) expect(s, `${file} ${s}`).toMatch(/^\.\.?\//);
+      for (const s of specifiers) {
+        expect(s, `${file} ${s}`).toMatch(/^\.\.?\//);
+      }
     }
   });
 

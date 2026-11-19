@@ -60,8 +60,9 @@ describe("contracts boundary (REQ-ARCH-113)", () => {
       "Participant",
       "Spawner",
       "Scorer",
-    ])
+    ]) {
       expect(contractsSubpaths).toContain(seamTypeHomes[seam]);
+    }
   });
 
   it("passes on a clean fixture: seams in their home subpaths, contracts importing only TypeBox and node:crypto, a part using a seam it does not declare", () => {

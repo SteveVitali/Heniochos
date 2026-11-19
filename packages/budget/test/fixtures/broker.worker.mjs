@@ -9,7 +9,9 @@ const { entries, flag, pause } = workerData;
 const log = createMemoryLeaseLog(entries);
 const broker = createLeaseBroker({ generation: 1 }, { log, clock: { now: () => 0 } });
 parentPort.on("message", (m) => {
-  if (m !== "settle") return;
+  if (m !== "settle") {
+    return;
+  }
   // A short stall of this thread only, so the orchestrator is already blocked when settlement runs.
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pause);
   const a = broker.settle("lease-1", "att-1", { input_tokens: "120" });

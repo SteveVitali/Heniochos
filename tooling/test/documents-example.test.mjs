@@ -51,18 +51,24 @@ function check(text) {
     more.length ||
     !ts.isVariableDeclaration(make.parent) ||
     !ts.isObjectLiteralExpression(make.arguments[0])
-  )
+  ) {
     return ["the example builds no single parser from an object literal"];
+  }
   const members = [...make.arguments[0].properties].reverse();
   const last = members.find((m) => ts.isSpreadAssignment(m) || named(m.name, "deadlineMs"));
   const deadline =
     last && !ts.isSpreadAssignment(last) && ts.isPropertyAssignment(last)
       ? ms(last.initializer)
       : undefined;
-  if (deadline === undefined) return ["the parser states no literal deadlineMs of its own"];
-  if (deadline === DEFAULT) return ["the parser's deadlineMs is the declared default"];
-  if (!(deadline >= 1 && deadline <= MAXIMUM))
+  if (deadline === undefined) {
+    return ["the parser states no literal deadlineMs of its own"];
+  }
+  if (deadline === DEFAULT) {
+    return ["the parser's deadlineMs is the declared default"];
+  }
+  if (!(deadline >= 1 && deadline <= MAXIMUM)) {
     return ["the parser's deadlineMs is outside the knob's range"];
+  }
   const parser = make.parent.name.getText();
   const parses = nodes(
     EXAMPLE,

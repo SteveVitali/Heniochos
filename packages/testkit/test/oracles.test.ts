@@ -42,12 +42,16 @@ function outbox(fault: "redispatch" | "catch-kill" | null) {
       try {
         await at("after-send");
       } catch (e) {
-        if (fault !== "catch-kill") throw e;
+        if (fault !== "catch-kill") {
+          throw e;
+        }
       }
       durable.settled = true;
     },
     async recover() {
-      if (fault === "redispatch" && durable.marker && !durable.settled) world.applied += 1;
+      if (fault === "redispatch" && durable.marker && !durable.settled) {
+        world.applied += 1;
+      }
     },
     check: async () => [
       { name: "the effect is applied at most once", holds: world.applied <= 1 },
@@ -68,9 +72,12 @@ function fence(faulty: boolean, gated = true): RaceSubject {
   const state = { generation: 0, takeovers: 0 };
   const take = async (gate: () => Promise<void>) => {
     const seen = state.generation;
-    if (gated) await gate();
-    if (faulty || state.generation === seen)
+    if (gated) {
+      await gate();
+    }
+    if (faulty || state.generation === seen) {
       ((state.generation = seen + 1), (state.takeovers += 1));
+    }
   };
   return {
     contenders: [take, take],
@@ -132,7 +139,9 @@ describe("the race oracle (AC3)", () => {
       await gate();
       const free = state.holder === 0;
       await Promise.resolve();
-      if (free) ((state.holder = me), (state.takeovers += 1));
+      if (free) {
+        ((state.holder = me), (state.takeovers += 1));
+      }
     };
     const fresh = (): RaceSubject => (
       (state.holder = 0),

@@ -179,19 +179,23 @@ export function createFakeLedger(config: FakeLedgerConfig, deps: AmbientDeps = {
     same(run.scope, c.scope) ? (streams.get(run.run) ?? []) : [];
   const genesis = (run: RunRef): Digest => hash({ genesis: run });
   const append = async (run: RunRef, group: Parameters<EventSink["append"]>[0]) => {
-    if (!same(run.scope, c.scope))
+    if (!same(run.scope, c.scope)) {
       throw new RefusedError(
         PART,
         refusal("scope_mismatch", "the run is outside this ledger's store scope"),
       );
-    if (group.length === 0)
+    }
+    if (group.length === 0) {
       throw new RefusedError(
         PART,
         refusal("empty_group", "a commit group holds at least one event"),
       );
+    }
     for (const d of group) {
       const bad = checkKindName(d.kind);
-      if (bad) throw new RefusedError(PART, bad);
+      if (bad) {
+        throw new RefusedError(PART, bad);
+      }
     }
     const log = [...read(run)];
     const before = log.length;
@@ -249,8 +253,9 @@ export function createFakeLedger(config: FakeLedgerConfig, deps: AmbientDeps = {
           e.seq > (options.after ?? 0) &&
           e.seq <= (options.until ?? Infinity) &&
           (!options.kinds || options.kinds.includes(e.kind))
-        )
+        ) {
           yield e;
+        }
       }
     },
     async get(ref, options) {
@@ -384,12 +389,13 @@ export function createFakeModel(config: FakeModelConfig, deps: AmbientDeps = {})
           warnings: [],
         },
       ];
-      if (turn?.text !== undefined)
+      if (turn?.text !== undefined) {
         out.push(
           { type: "text_delta", block: 0, delta: turn.text },
           { type: "text_end", block: 0 },
         );
-      for (const t of turn?.toolCalls ?? [])
+      }
+      for (const t of turn?.toolCalls ?? []) {
         out.push({
           type: "tool_call",
           call: ids.next(),
@@ -397,6 +403,7 @@ export function createFakeModel(config: FakeModelConfig, deps: AmbientDeps = {})
           argumentsJson: JSON.stringify(t.args),
           parsed: t.args,
         });
+      }
       const error = turn === undefined ? "invalid_request" : turn.error;
       const calls = turn?.toolCalls?.length ?? 0;
       out.push(
@@ -500,12 +507,15 @@ export function createFakeExec(config: FakeExecConfig, deps: AmbientDeps = {}): 
     files,
     async exec(command, request, options) {
       aborted(options);
-      if (closed) return refusal("handle_closed", "the handle is closed");
-      if (!same(request.fence, c.fence))
+      if (closed) {
+        return refusal("handle_closed", "the handle is closed");
+      }
+      if (!same(request.fence, c.fence)) {
         return refusal(
           "stale_fence",
           "the request's holder generation is not the placement's current one",
         );
+      }
       const [program = "", ...args] =
         command.kind === "argv" ? command.argv : ["sh", "-c", command.script];
       const scripted =
@@ -554,7 +564,9 @@ export function createFakeExec(config: FakeExecConfig, deps: AmbientDeps = {}): 
               "the file differs from the expected pre-image; nothing was written",
             )
           : null);
-      if (denied) return denied;
+      if (denied) {
+        return denied;
+      }
       files.set(path, bytes.slice());
       return { kind: "written", post: sha(bytes) };
     },
@@ -562,8 +574,9 @@ export function createFakeExec(config: FakeExecConfig, deps: AmbientDeps = {}): 
       const prefix = path === "" || path === "." ? "" : `${path.replace(/\/$/, "")}/`;
       for (const [p, bytes] of [...files].sort(([a], [b]) => (a < b ? -1 : 1))) {
         aborted(options);
-        if (!p.startsWith(prefix) || (!options.recursive && p.slice(prefix.length).includes("/")))
+        if (!p.startsWith(prefix) || (!options.recursive && p.slice(prefix.length).includes("/"))) {
           continue;
+        }
         const entry: FileEntry = { path: p, kind: "file", size: bytes.length };
         yield options.digests ? { ...entry, digest: sha(bytes) } : entry;
       }
@@ -738,8 +751,11 @@ const BUDGET_REASONS = "heniochos/testkit/fake-budget-reason@1";
 const INTEGER = /^(0|[1-9][0-9]*)$/;
 const add = (vectors: readonly Readonly<Record<string, string>>[]): Record<string, string> => {
   const out: Record<string, string> = {};
-  for (const v of vectors)
-    for (const [k, n] of Object.entries(v)) out[k] = String(BigInt(out[k] ?? "0") + BigInt(n));
+  for (const v of vectors) {
+    for (const [k, n] of Object.entries(v)) {
+      out[k] = String(BigInt(out[k] ?? "0") + BigInt(n));
+    }
+  }
   return out;
 };
 
@@ -789,10 +805,11 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
     if (prior) {
       const bound =
         prior.kind === "accepted" ? prior.receipt.binding.requestDigest : prior.requestDigest;
-      if (bound.digest === requestDigest.digest)
+      if (bound.digest === requestDigest.digest) {
         return prior.kind === "accepted"
           ? { ...prior, receipt: { ...prior.receipt, replayed: true } }
           : prior;
+      }
       return {
         kind: "refused",
         reason: reasonOf("operation_conflict", BUDGET_REASONS),
@@ -835,10 +852,16 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
     (account: AccountRef, expectedRevision: number, change: (a: AccountState) => string | null) =>
     (): string | null => {
       const a = find(account);
-      if (!a) return "account_unknown";
-      if (expectedRevision !== a.revision) return "revision_stale";
+      if (!a) {
+        return "account_unknown";
+      }
+      if (expectedRevision !== a.revision) {
+        return "revision_stale";
+      }
       const why = change(a);
-      if (!why) a.revision += 1;
+      if (!why) {
+        a.revision += 1;
+      }
       return why;
     };
   const unsupported = (method: string) => async (request: unknown, operation: OperationRef) =>
@@ -851,7 +874,9 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
         "reserve",
         request,
         mutate(request.account, request.expectedRevision, (a) => {
-          if (a.held.has(request.reservation)) return "reservation_exists";
+          if (a.held.has(request.reservation)) {
+            return "reservation_exists";
+          }
           const spent = add([a.committed, ...a.held.values()]);
           for (const [k, v] of Object.entries(request.amount)) {
             const cap = a.allocation[k];
@@ -859,8 +884,9 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
               !INTEGER.test(v) ||
               cap === undefined ||
               BigInt(spent[k] ?? "0") + BigInt(v) > BigInt(cap)
-            )
+            ) {
               return INTEGER.test(v) ? "budget_exhausted" : "amount_invalid";
+            }
           }
           a.held.set(request.reservation, request.amount);
           return null;
@@ -875,7 +901,9 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
         settlement,
         mutate(settlement.account, settlement.expectedRevision, (a) => {
           const held = a.held.get(settlement.reservation);
-          if (!held) return "reservation_unknown";
+          if (!held) {
+            return "reservation_unknown";
+          }
           a.held.delete(settlement.reservation);
           Object.assign(a.committed, add([a.committed, held]));
           return null;
@@ -888,7 +916,9 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
     async view(account, options) {
       aborted(options);
       const a = find(account);
-      if (!a) return refusal("account_unknown", "the meter holds no such account");
+      if (!a) {
+        return refusal("account_unknown", "the meter holds no such account");
+      }
       return {
         account: a.ref,
         state: "active",
@@ -904,7 +934,9 @@ export function createFakeBudget(config: FakeBudgetConfig, deps: AmbientDeps = {
     async exposure(account, options) {
       aborted(options);
       const a = find(account);
-      if (!a) return refusal("account_unknown", "the meter holds no such account");
+      if (!a) {
+        return refusal("account_unknown", "the meter holds no such account");
+      }
       const exposures = [...a.held].map(([reservation, amount]) => ({
         account: a.ref,
         reservation: id<"reservation">(reservation),
@@ -958,30 +990,33 @@ export function createFakeScorer(config: FakeScorerConfig, deps: FakeScorerDeps)
         (e) => ({ e }),
         () => null,
       );
-      if (!terminal)
+      if (!terminal) {
         return {
           kind: "errored",
           reason: reasonOf("reader_failed", "heniochos/testkit/fake-scorer-reason@1"),
           cause: "infrastructure",
           target,
         };
-      if (!terminal.e)
+      }
+      if (!terminal.e) {
         return {
           kind: "not-scorable",
           reason: reasonOf("evidence_missing", NOT_SCORABLE_REASONS),
           cause: "infrastructure",
           target,
         };
+      }
       const verdict = Object.hasOwn(c.verdicts, target.digest)
         ? c.verdicts[target.digest]
         : undefined;
-      if (!verdict)
+      if (!verdict) {
         return {
           kind: "not-scorable",
           reason: reasonOf("oracle_unavailable", NOT_SCORABLE_REASONS),
           cause: "task",
           target,
         };
+      }
       return {
         kind: "scored",
         evidence: [{ stream: terminal.e.stream, seq: terminal.e.seq, hash: terminal.e.hash }],

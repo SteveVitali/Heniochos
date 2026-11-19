@@ -56,7 +56,11 @@ const dir = mkdtempSync(join(tmpdir(), "heniochos-t24-processes-"));
 const children: ChildProcess[] = [];
 const stores: sqlite.SqliteStore[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   for (const s of stores) {
     try {
       s.close();
@@ -99,7 +103,9 @@ const runStream = (scope: StoreScope, run: string): StreamRef => ({
 });
 const events = async (s: sqlite.SqliteStore, stream: StreamRef) => {
   const out: EventEnvelope[] = [];
-  for await (const e of s.read(stream)) out.push(e);
+  for await (const e of s.read(stream)) {
+    out.push(e);
+  }
   return out;
 };
 const percentile = (xs: readonly number[], p: number) =>
@@ -118,15 +124,17 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       child(["write", other, JSON.stringify(HOME_B), String(GROUPS)]),
     ];
     const ready = await Promise.all(writers.map((w) => w.next()));
-    for (const w of writers) w.signal();
+    for (const w of writers) {
+      w.signal();
+    }
     const done = await Promise.all(writers.map((w) => w.next()));
     expect(await Promise.all(writers.map((w) => w.exited))).toEqual([0, 0, 0]);
-    expect(done.map((d) => d["failures"])).toEqual([[], [], []]);
+    expect(done.map((d) => d.failures)).toEqual([[], [], []]);
 
     const a = openStore(HOME_A, shared);
     const b = openStore(HOME_B, other);
     const ledgerA = createLedger({ extensions: [NOTE] }, { store: a });
-    const [r1, r2, r3] = ready.map((r) => r["run"] as string) as [string, string, string];
+    const [r1, r2, r3] = ready.map((r) => r.run as string) as [string, string, string];
     const commits: string[][] = [];
     for (const run of [r1, r2]) {
       const es = await events(a, runStream(HOME_A, run));
@@ -162,8 +170,8 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       "durable",
     );
 
-    const contended = done.slice(0, 2).flatMap((d) => d["latencies"] as number[]);
-    const alone = done[2]?.["latencies"] as number[];
+    const contended = done.slice(0, 2).flatMap((d) => d.latencies as number[]);
+    const alone = done[2]?.latencies as number[];
     const record = {
       measuredAt: new Date().toISOString(),
       node: process.version,
@@ -202,7 +210,9 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       } as never,
       [{ part: "_t24" }],
     );
-    if (!w.ok) throw new Error("header refused");
+    if (!w.ok) {
+      throw new Error("header refused");
+    }
     const holder = child(["hold", path]);
     expect(await holder.next()).toEqual({ held: true });
     const started = performance.now();
@@ -258,7 +268,9 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       } as never,
       producers,
     );
-    if (!own.ok) throw new Error("header refused");
+    if (!own.ok) {
+      throw new Error("header refused");
+    }
     expect((await own.value.tryAppend([note])).ok).toBe(true);
     const ref = { scope: HOME_A, run } as RunRef;
     const held = await ledger.acquire(ref, producers);
@@ -293,8 +305,11 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       own.value.lease,
       dead.ok && dead.value.lease,
       released.ok && released.value.lease,
-    ])
-      if (l) await l.release();
+    ]) {
+      if (l) {
+        await l.release();
+      }
+    }
   }, 30_000);
 
   it("ships no serving daemon: the SQLite subpath opens a file, and exports nothing that listens or serves", () => {

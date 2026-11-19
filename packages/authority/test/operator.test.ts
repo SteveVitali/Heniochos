@@ -40,7 +40,9 @@ const identity = (): LocalIdentity => {
       reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
     },
   );
-  if (!i.ok) throw new Error(i.error.code);
+  if (!i.ok) {
+    throw new Error(i.error.code);
+  }
   return i.value;
 };
 const OPERATOR = {
@@ -67,7 +69,9 @@ const admission = () => {
     principal: "fixture-id-3",
     writableRoots: ["/work"],
   });
-  if (!r.ok) throw new Error(r.error.code);
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
   return r.value;
 };
 const SETTINGS = {
@@ -80,7 +84,9 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
     const id = identity();
     const resolution = admission();
     const layer = id.bindOperatorLayer(resolution.floor, SETTINGS);
-    if (!layer.ok) throw new Error(layer.error.code);
+    if (!layer.ok) {
+      throw new Error(layer.error.code);
+    }
     const log: GrantChange[] = [];
     let n = 0;
     const table = await openGrantTable(resolution, {
@@ -118,12 +124,15 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
   it("refuses a mid-run change to each setting, and leaves the bound layer frozen", () => {
     const id = identity();
     const layer = id.bindOperatorLayer(admission().floor, SETTINGS);
-    if (!layer.ok) throw new Error(layer.error.code);
-    for (const setting of ["floor", "workspaceInclude", "direct"])
+    if (!layer.ok) {
+      throw new Error(layer.error.code);
+    }
+    for (const setting of ["floor", "workspaceInclude", "direct"]) {
       expect(changeOperatorLayer(layer.value, { setting, value: [] }), setting).toMatchObject({
         ok: false,
         error: { code: "operator_setting_mid_run", path: ["change", setting] },
       });
+    }
     expect(changeOperatorLayer(layer.value, "anything")).toMatchObject({
       ok: false,
       error: { code: "operator_setting_mid_run" },
@@ -143,9 +152,13 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
       [{ layer: "operator", document: { ...OPERATOR, floor: { lift: [] } } }],
       { mode: "interactive", channel: true, principal: "fixture-id-3", writableRoots: ["/work"] },
     );
-    if (!elsewhere.ok) throw new Error(elsewhere.error.code);
+    if (!elsewhere.ok) {
+      throw new Error(elsewhere.error.code);
+    }
     const stale = id.bindOperatorLayer(elsewhere.value.floor, SETTINGS);
-    if (!stale.ok) throw new Error(stale.error.code);
+    if (!stale.ok) {
+      throw new Error(stale.error.code);
+    }
     const log: GrantChange[] = [];
     const t = await openGrantTable(resolution, {
       runId: "run-1",
@@ -169,11 +182,12 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
       { direct: [fakeCredential("anthropic-api-key", 4)] },
       { direct: ["has space"] },
       { network: "direct" },
-    ])
+    ]) {
       expect(
         id.bindOperatorLayer(resolution.floor, bad as never),
         JSON.stringify(Object.keys(bad)),
       ).toMatchObject({ ok: false, error: { code: "config_invalid" } });
+    }
   });
 
   it("keeps the holder outside every principal, the workspace and every run credential", () => {
@@ -218,7 +232,7 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
         ),
         layer,
       ).toMatchObject({ ok: false, error: { code: "widening_layer" } });
-      for (const member of ["workspaceInclude", "direct", "operator"])
+      for (const member of ["workspaceInclude", "direct", "operator"]) {
         expect(
           resolvePolicy(
             [
@@ -229,6 +243,7 @@ describe("the operator layer, taken only at admission (AC7; REQ-ARCH-1500, OQ-07
           ),
           `${layer} ${member}`,
         ).toMatchObject({ ok: false, error: { code: "policy_unknown_field" } });
+      }
     }
   });
 });

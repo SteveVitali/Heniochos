@@ -260,21 +260,28 @@ const get = (v: Vec, k: string): bigint => v.get(k) ?? 0n;
 const add = (v: Vec, k: string, n: bigint): void => void v.set(k, get(v, k) + n);
 const sum = (vs: readonly Vec[]): Vec => {
   const out: Vec = new Map();
-  for (const v of vs) for (const [k, n] of v) add(out, k, n);
+  for (const v of vs) {
+    for (const [k, n] of v) {
+      add(out, k, n);
+    }
+  }
   return out;
 };
 /** A well-formed account vector: at most 24 keys, each a metered dimension, each amount a canonical integer. */
 function checkVec(v: unknown): Vec | undefined {
-  if (typeof v !== "object" || v === null || Array.isArray(v) || Object.keys(v).length > 24)
+  if (typeof v !== "object" || v === null || Array.isArray(v) || Object.keys(v).length > 24) {
     return undefined;
-  for (const [k, n] of Object.entries(v))
+  }
+  for (const [k, n] of Object.entries(v)) {
     if (
       dimensionOf(k) === undefined ||
       (k.startsWith("money:") && !/^money:[A-Z]{3}$/u.test(k)) ||
       typeof n !== "string" ||
       !UINT.test(n)
-    )
+    ) {
       return undefined;
+    }
+  }
   return toVec(v as AccountVector);
 }
 const open = (b: Book): Reservation[] =>
@@ -307,9 +314,13 @@ function emptyBook(): Book {
 function release(b: Book, r: Reservation, amounts: Vec): void {
   for (const [k, n] of amounts) {
     add(r.remaining, k, -n);
-    if (r.pool !== "work") add(b.pools[r.pool], k, n);
+    if (r.pool !== "work") {
+      add(b.pools[r.pool], k, n);
+    }
   }
-  if ([...r.remaining.values()].every((n) => n === 0n)) r.state = "released";
+  if ([...r.remaining.values()].every((n) => n === 0n)) {
+    r.state = "released";
+  }
 }
 
 const METHOD: Record<string, string> = {
@@ -353,7 +364,9 @@ function apply(b: Book, { entry, record }: CommittedEntry, stream: RecordRef["st
   });
   if (e.kind === "budget.account.opened") {
     Object.assign(b, { open: true, owner: e.body.owner, allocation: toVec(e.body.allocation) });
-    for (const p of CLOSURE_POOLS) b.pools[p] = toVec(e.body.closure[p]);
+    for (const p of CLOSURE_POOLS) {
+      b.pools[p] = toVec(e.body.closure[p]);
+    }
     return;
   }
   if (e.kind === "budget.reservation.held") {
@@ -364,7 +377,11 @@ function apply(b: Book, { entry, record }: CommittedEntry, stream: RecordRef["st
   const s = e.body;
   if (s.kind === "reserve") {
     const amount = toVec(s.amount);
-    if (s.pool !== "work") for (const [k, n] of amount) add(b.pools[s.pool], k, -n);
+    if (s.pool !== "work") {
+      for (const [k, n] of amount) {
+        add(b.pools[s.pool], k, -n);
+      }
+    }
     b.reservations.set(s.reservation, {
       owner: s.owner,
       pool: s.pool,
@@ -446,19 +463,21 @@ export function admitClosure(
   profile: ClosureProfile,
   demand: ClosureDemand,
 ): ClosureAdmission | Refusal {
-  if (capabilities.limits === "unknown")
+  if (capabilities.limits === "unknown") {
     return refusal(
       "journal_limits_unknown",
       "an atomic-closure claim needs the journal's public limits",
     );
+  }
   const at = profile.transitions.findIndex((t) => t.maxEncodedBytes === "unknown");
-  if (at >= 0)
+  if (at >= 0) {
     return {
       kind: "refused",
       code: "closure_maximum_unknown",
       reason: "every closure transition needs its canonical serialized maximum",
       path: ["profile", "transitions", at],
     };
+  }
   // `evaluateClosure` reads only the store's journal limits, which the journal states.
   return evaluateClosure(profile, { limits: capabilities.limits } as StoreCapabilities, demand);
 }
@@ -484,10 +503,13 @@ export function closeResult(
   limits: JournalLimits | "unknown",
 ): Result<ClosedResult, Refusal> {
   const text = canonicalize(result);
-  if (!text.ok) return err(text.error);
+  if (!text.ok) {
+    return err(text.error);
+  }
   const bytes = new TextEncoder().encode(text.value).length;
-  if (limits !== "unknown" && bytes <= limits.maxRecordBytes)
+  if (limits !== "unknown" && bytes <= limits.maxRecordBytes) {
     return ok({ kind: "inline", result, bytes });
+  }
   return ok({ kind: "reference", receipt, digest: unwrap(digest(result), PART), bytes });
 }
 
@@ -513,7 +535,7 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
   requireSeams(PART, deps, ["journal", "commit"]);
   const allocation = checkVec(c.allocation);
   const closure = CLOSURE_POOLS.map((p) => checkVec(c.closure?.[p] ?? {}));
-  if (!allocation || closure.includes(undefined) || ![...allocation.keys()].every(isAdditive))
+  if (!allocation || closure.includes(undefined) || ![...allocation.keys()].every(isAdditive)) {
     throw new RefusedError(
       PART,
       refusal(
@@ -522,8 +544,9 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
         ["config"],
       ),
     );
-  for (const [k, n] of sum(closure as Vec[]))
-    if (n > get(allocation, k))
+  }
+  for (const [k, n] of sum(closure as Vec[])) {
+    if (n > get(allocation, k)) {
       throw new RefusedError(
         PART,
         refusal("config_invalid", "the closure pools are carved out of the allocation", [
@@ -531,6 +554,8 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
           "closure",
         ]),
       );
+    }
+  }
   const account = key(c.account);
   const { journal } = deps;
   const book = emptyBook();
@@ -541,7 +566,9 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     const entries = journal.entries();
     for (; folded < entries.length; folded += 1) {
       const e = entries[folded] as CommittedEntry;
-      if (key(e.entry.body.account) === account) apply(book, e, journal.stream);
+      if (key(e.entry.body.account) === account) {
+        apply(book, e, journal.stream);
+      }
     }
     return book;
   };
@@ -558,8 +585,10 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     const requestDigest = deps.commit(operation.scope, { method, request });
     const replay = (b: Book): ControlOutcome | undefined => {
       const prior = b.operations.get(operation.id) ?? refusals.get(operation.id);
-      if (!prior) return undefined;
-      if (key(prior.request) !== key(requestDigest))
+      if (!prior) {
+        return undefined;
+      }
+      if (key(prior.request) !== key(requestDigest)) {
         return {
           kind: "refused",
           reason: reason("operation_conflict"),
@@ -571,6 +600,7 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
           requestDigest,
           definitive: true,
         };
+      }
       return prior.outcome.kind === "accepted"
         ? { kind: "accepted", receipt: { ...prior.outcome.receipt, replayed: true } }
         : prior.outcome;
@@ -589,7 +619,9 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     };
     const b = sync();
     const prior = replay(b);
-    if (prior) return prior;
+    if (prior) {
+      return prior;
+    }
     const named = (request as { readonly account?: unknown } | null)?.account;
     if (method !== "open" && (!b.open || (named !== undefined && key(named) !== account))) {
       throw new RefusedError(
@@ -601,8 +633,10 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
       );
     }
     const p = await plan(b, requestDigest);
-    if ("refuse" in p) return refuse(b, p.refuse);
-    if ("noop" in p)
+    if ("refuse" in p) {
+      return refuse(b, p.refuse);
+    }
+    if ("noop" in p) {
       return {
         kind: "accepted",
         receipt: {
@@ -619,10 +653,12 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
           replayed: false,
         },
       };
+    }
     const r = await journal.transact(p.step, options);
     const after = sync();
-    if (r.kind === "failed")
+    if (r.kind === "failed") {
       return { kind: "unknown", reason: reason(r.refusal.code), operation, requestDigest };
+    }
     // Committed: the fold recorded this operation's first receipt. A conflict: another call moved the account first.
     return r.kind === "committed"
       ? (after.operations.get(operation.id)?.outcome as ControlOutcome)
@@ -642,10 +678,16 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
   });
   /** The checks every step on an existing reservation shares. */
   const target = (b: Book, r: Revised): Code | Reservation => {
-    if (r.expectedRevision !== b.revision) return "revision_stale";
+    if (r.expectedRevision !== b.revision) {
+      return "revision_stale";
+    }
     const res = b.reservations.get(r.reservation);
-    if (!res) return "reservation_unknown";
-    if (res.state === "released") return "reservation_closed";
+    if (!res) {
+      return "reservation_unknown";
+    }
+    if (res.state === "released") {
+      return "reservation_closed";
+    }
     return Array.isArray(r.evidence) &&
       r.evidence.length >= 1 &&
       r.evidence.length <= EVIDENCE_LIMIT
@@ -655,20 +697,32 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
 
   function reservePlan(req: ReservationRequest, pool: Pool) {
     return (b: Book, request: RequestCommitment, operation: OperationRef): Plan => {
-      if (req.expectedRevision !== b.revision) return { refuse: "revision_stale" };
+      if (req.expectedRevision !== b.revision) {
+        return { refuse: "revision_stale" };
+      }
       const existing = b.reservations.get(req.reservation);
-      if (existing)
+      if (existing) {
         return {
           refuse: existing.state === "released" ? "reservation_closed" : "reservation_exists",
         };
-      if (key(req.owner) !== key(b.owner)) return { refuse: "owner_not_funded" };
+      }
+      if (key(req.owner) !== key(b.owner)) {
+        return { refuse: "owner_not_funded" };
+      }
       const amount = checkVec(req.amount);
-      if (!amount || amount.size === 0) return { refuse: "amount_invalid" };
+      if (!amount || amount.size === 0) {
+        return { refuse: "amount_invalid" };
+      }
       for (const [k, n] of amount) {
-        if (!isAdditive(k)) return { refuse: "dimension_not_additive" };
-        if (!b.allocation.has(k)) return { refuse: "dimension_unbudgeted" };
-        if (pool === "work" ? n > headroom(b, k) : n > get(b.pools[pool], k))
+        if (!isAdditive(k)) {
+          return { refuse: "dimension_not_additive" };
+        }
+        if (!b.allocation.has(k)) {
+          return { refuse: "dimension_unbudgeted" };
+        }
+        if (pool === "work" ? n > headroom(b, k) : n > get(b.pools[pool], k)) {
           return { refuse: pool === "work" ? "budget_exhausted" : "closure_capacity_exhausted" };
+        }
       }
       return reconciled({
         ...head(b, operation, request),
@@ -694,24 +748,36 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
         key(adv.from?.stream) !== key(stream) ||
         stream.kind !== "run" ||
         key(stream.ref) !== key(b.owner)
-      )
+      ) {
         return { refuse: "stream_invalid" };
+      }
       const at = b.cursors.get(key(stream));
       const cursor: { readonly seq: number; readonly hash?: string } = at?.cursor.head ?? {
         seq: 0,
       };
       const revision = b.revision;
-      if (adv.through.head.seq <= adv.from.head.seq) return { refuse: "range_empty" };
-      if (adv.through.head.seq <= cursor.seq)
+      if (adv.through.head.seq <= adv.from.head.seq) {
+        return { refuse: "range_empty" };
+      }
+      if (adv.through.head.seq <= cursor.seq) {
         return {
           noop:
             at?.ranges.find((x) => x.through >= adv.through.head.seq)?.record ??
             (b.head as RecordRef),
         };
-      if (adv.expectedRevision !== b.revision) return { refuse: "revision_stale" };
-      if (adv.from.head.seq > cursor.seq) return { refuse: "range_gap" };
-      if (adv.from.head.seq < cursor.seq) return { refuse: "cursor_stale" };
-      if (at && adv.from.head.hash !== cursor.hash) return { refuse: "cursor_mismatch" };
+      }
+      if (adv.expectedRevision !== b.revision) {
+        return { refuse: "revision_stale" };
+      }
+      if (adv.from.head.seq > cursor.seq) {
+        return { refuse: "range_gap" };
+      }
+      if (adv.from.head.seq < cursor.seq) {
+        return { refuse: "cursor_stale" };
+      }
+      if (at && adv.from.head.hash !== cursor.hash) {
+        return { refuse: "cursor_mismatch" };
+      }
       const n = adv.through.head.seq - adv.from.head.seq;
       const suffix = Array.isArray(adv.suffix) ? adv.suffix : [];
       const contiguous =
@@ -720,24 +786,39 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
           (r, i) => key(r.stream) === key(stream) && r.seq === adv.from.head.seq + 1 + i,
         ) &&
         suffix.at(-1)?.hash === adv.through.head.hash;
-      if (!contiguous) return { refuse: "range_gap" };
+      if (!contiguous) {
+        return { refuse: "range_gap" };
+      }
       if (
         deps.reader &&
         !(await committedAsNamed(deps.reader, stream.ref, suffix, adv.from.head.seq, options))
-      )
+      ) {
         return { refuse: "range_gap" };
+      }
       // The book may have moved while the store was read: a plan is made at one revision only.
-      if (b.revision !== revision) return { refuse: "revision_stale" };
+      if (b.revision !== revision) {
+        return { refuse: "revision_stale" };
+      }
       const consumed = checkVec(adv.consumed);
       const overrun = checkVec(adv.overrun);
-      if (!consumed || !overrun) return { refuse: "amount_invalid" };
+      if (!consumed || !overrun) {
+        return { refuse: "amount_invalid" };
+      }
       for (const k of new Set([...consumed.keys(), ...overrun.keys()])) {
-        if (!isAdditive(k)) return { refuse: "dimension_not_additive" };
-        if (!b.allocation.has(k)) return { refuse: "dimension_unbudgeted" };
+        if (!isAdditive(k)) {
+          return { refuse: "dimension_not_additive" };
+        }
+        if (!b.allocation.has(k)) {
+          return { refuse: "dimension_unbudgeted" };
+        }
         const reserved = get(sum(open(b).map((r) => r.remaining)), k);
         // Consumption comes out of the reservations first; only what exceeds them is overrun, so neither hides the other.
-        if (get(consumed, k) > reserved || (get(overrun, k) > 0n && get(consumed, k) !== reserved))
+        if (
+          get(consumed, k) > reserved ||
+          (get(overrun, k) > 0n && get(consumed, k) !== reserved)
+        ) {
           return { refuse: "advance_split_invalid" };
+        }
       }
       return reconciled({
         ...head(b, operation, request),
@@ -795,15 +876,20 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     settle: (s: ReservationSettlement, operation, options) =>
       run("settle", s, operation, options, (b, request) => {
         const res = target(b, { ...s, evidence: s.proof });
-        if (typeof res === "string") return { refuse: res };
-        if (res.state === "held") return { refuse: "reservation_held" };
+        if (typeof res === "string") {
+          return { refuse: res };
+        }
+        if (res.state === "held") {
+          return { refuse: "reservation_held" };
+        }
         const accounted = b.cursors.get(key({ kind: "run", ref: res.owner }))?.cursor.head.seq ?? 0;
         if (
           !s.proof.every(
             (p) => key(p.stream) === key({ kind: "run", ref: res.owner }) && p.seq <= accounted,
           )
-        )
+        ) {
           return { refuse: "settlement_unaccounted" };
+        }
         return reconciled({
           ...head(b, operation, request),
           kind: "release",
@@ -815,9 +901,15 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     hold: (h, operation, options) =>
       run("hold", h, operation, options, (b, request) => {
         const res = target(b, h);
-        if (typeof res === "string") return { refuse: res };
-        if (res.state === "held") return { refuse: "reservation_held" };
-        if (!UNCERTAIN_CAUSES.includes(h.cause)) return { refuse: "cause_unknown" };
+        if (typeof res === "string") {
+          return { refuse: res };
+        }
+        if (res.state === "held") {
+          return { refuse: "reservation_held" };
+        }
+        if (!UNCERTAIN_CAUSES.includes(h.cause)) {
+          return { refuse: "cause_unknown" };
+        }
         return {
           step: {
             kind: "budget.reservation.held",
@@ -834,15 +926,23 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     reconcile: (rq, operation, options) =>
       run("reconcile", rq, operation, options, (b, request) => {
         const res = target(b, rq);
-        if (typeof res === "string") return { refuse: res };
-        if (res.state !== "held") return { refuse: "reservation_not_held" };
+        if (typeof res === "string") {
+          return { refuse: res };
+        }
+        if (res.state !== "held") {
+          return { refuse: "reservation_not_held" };
+        }
         const consumed = checkVec(rq.consumed);
         const unused = checkVec(rq.unused);
-        if (!consumed || !unused) return { refuse: "amount_invalid" };
+        if (!consumed || !unused) {
+          return { refuse: "amount_invalid" };
+        }
         // Disjoint: the established consumption and the proved-unused capacity never overlap, so together they fit within what is held.
-        for (const k of new Set([...consumed.keys(), ...unused.keys()]))
-          if (get(consumed, k) + get(unused, k) > get(res.remaining, k))
+        for (const k of new Set([...consumed.keys(), ...unused.keys()])) {
+          if (get(consumed, k) + get(unused, k) > get(res.remaining, k)) {
             return { refuse: "reconciliation_not_disjoint" };
+          }
+        }
         return reconciled({
           ...head(b, operation, request),
           kind: "reconcile",
@@ -863,11 +963,12 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     async view(ref, options) {
       callSignal(options)?.throwIfAborted();
       const b = sync();
-      if (key(ref) !== account || !b.open)
+      if (key(ref) !== account || !b.open) {
         return refusal(
           b.open ? "account_unknown" : "account_not_open",
           "the meter answers only for the account it has opened",
         );
+      }
       const res = open(b);
       const state = [...b.allocation.keys()].some((k) => headroom(b, k) < 0n)
         ? "deficit"
@@ -889,11 +990,12 @@ export function createBudgetMeter(config: BudgetMeterConfig, deps: BudgetMeterDe
     async exposure(ref, options) {
       callSignal(options)?.throwIfAborted();
       const b = sync();
-      if (key(ref) !== account || !b.open)
+      if (key(ref) !== account || !b.open) {
         return refusal(
           b.open ? "account_unknown" : "account_not_open",
           "the meter answers only for the account it has opened",
         );
+      }
       const res = [...b.reservations].filter(([, r]) => r.state !== "released");
       const exposures = res.map(([id, r]) => ({
         account: c.account,
@@ -932,7 +1034,9 @@ async function committedAsNamed(
     until: until as never,
   })) {
     const want = suffix[i];
-    if (!want || e.seq !== want.seq || e.hash !== want.hash) return false;
+    if (!want || e.seq !== want.seq || e.hash !== want.hash) {
+      return false;
+    }
     i += 1;
   }
   return i === suffix.length;

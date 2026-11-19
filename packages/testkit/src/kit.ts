@@ -212,7 +212,9 @@ async function runLoop(ctx: KitContext, adoption: KitAdoption, ambient: object):
 async function scenario<X>(sc: Scenario<X>, ctx: X): Promise<KitAssertion> {
   try {
     const checks = await sc.run(ctx);
-    if (!checks.length) return failed(sc.id, "scenario-without-assertion");
+    if (!checks.length) {
+      return failed(sc.id, "scenario-without-assertion");
+    }
     return checks.every((c) => c.holds)
       ? passed(sc.id)
       : failed(sc.id, "scenario-assertion-failed");
@@ -239,9 +241,9 @@ async function contractStage<C extends object, D extends object>(
     !deps ||
     !required ||
     required.config.length + required.seams.length === 0
-  )
+  ) {
     out.push(failed("s3.refusal", "refusal-case-missing"));
-  else {
+  } else {
     const full = await guard(() => deps(ctx().seams));
     const refuses = async (name: string, c: C, d: D): Promise<KitAssertion> => {
       try {
@@ -251,10 +253,12 @@ async function contractStage<C extends object, D extends object>(
         return refusalOf(e) ? passed(name) : failed(name, "untyped-refusal");
       }
     };
-    for (const key of required.config)
+    for (const key of required.config) {
       out.push(await refuses(`s3.refusal config.${key}`, omit(config, key), full));
-    for (const name of required.seams)
+    }
+    for (const name of required.seams) {
       out.push(await refuses(`s3.refusal deps.${name}`, config, omit(full, name)));
+    }
   }
   for (const p of kit.policies ?? []) {
     const name = `s3.policy ${p.name}`;
@@ -291,18 +295,19 @@ async function contractStage<C extends object, D extends object>(
   }
   if (kit.part === "authority" || kit.floor) {
     const f = kit.floor;
-    if (!f || f.inputs.length === 0)
+    if (!f || f.inputs.length === 0) {
       out.push(failed("s3.authority-floor", "authority-floor-missing"));
-    else {
+    } else {
       const strictness = async (input: JsonValue | null): Promise<number> =>
         STRICT[await guard(() => f.decide(input)).catch(() => "")] ?? -1;
       const floor = await strictness(null);
-      for (const i of f.inputs)
+      for (const i of f.inputs) {
         out.push(
           floor >= 0 && (await strictness(i.input)) >= floor
             ? passed(`s3.floor ${i.name}`)
             : failed(`s3.floor ${i.name}`, "floor-lowered"),
         );
+      }
     }
   }
   for (const sc of kit.scenarios ?? []) {
@@ -337,7 +342,9 @@ async function contractStage<C extends object, D extends object>(
       if (admitted.ok) {
         result = { ...result, quarantined: true };
         quarantines.push(record);
-      } else out.push(failed(`${sc.id} quarantine`, kebab(admitted.error.code)));
+      } else {
+        out.push(failed(`${sc.id} quarantine`, kebab(admitted.error.code)));
+      }
     }
     out.push(result);
   }
@@ -350,13 +357,16 @@ async function contractStage<C extends object, D extends object>(
         : failed(name, `fixture-${kebab(admitted.error[0]?.code ?? "invalid")}`),
     );
   }
-  if (kit.mutants)
+  if (kit.mutants) {
     out.push(...(await runMutants(kit.mutants)).map((a) => ({ ...a, name: `s3.${a.name}` })));
+  }
   const ns = `${kit.namespace ?? kit.part}.`;
   const events: KitAssertion[] = [];
   for (const f of seen) {
     for await (const e of f.ledger.events(f.config.run)) {
-      if (e.kind.startsWith("_app.")) continue;
+      if (e.kind.startsWith("_app.")) {
+        continue;
+      }
       const enveloped =
         SCHEMA_ID.test(String(e.schema?.id)) &&
         isDigest(e.schema?.digest) &&
@@ -364,9 +374,11 @@ async function contractStage<C extends object, D extends object>(
         typeof e.producer?.part === "string" &&
         typeof e.scope?.conversation === "string" &&
         RESERVED_ATTRIBUTES.every((a) => typeof e.attrs === "object" && a in e.attrs);
-      if (!e.kind.startsWith(ns))
+      if (!e.kind.startsWith(ns)) {
         events.push(failed(`s3.namespace ${e.kind}`, "event-outside-namespace"));
-      else if (!enveloped) events.push(failed(`s3.envelope ${e.kind}`, "event-outside-envelope"));
+      } else if (!enveloped) {
+        events.push(failed(`s3.envelope ${e.kind}`, "event-outside-envelope"));
+      }
     }
   }
   return [...out, ...(events.length ? events : [passed("s3.namespace-and-envelope")])];
@@ -391,20 +403,22 @@ async function knobStage<C extends object, D extends object>(
     factor: result.outcome === "passed" ? "eligible" : "ineligible",
   });
   const named = new Set([...(kit.knobs ?? []), ...(kit.limits ?? [])].map((k) => k.name));
-  for (const key of Object.keys(kit.config ?? {}))
-    if (!named.has(key))
+  for (const key of Object.keys(kit.config ?? {})) {
+    if (!named.has(key)) {
       out.push(rec(key, "knob", { outcome: "failed", reason: "knob-without-effect-test" }));
+    }
+  }
   for (const k of kit.knobs ?? []) {
     try {
-      if (!k.observe)
+      if (!k.observe) {
         out.push(rec(k.name, "knob", { outcome: "failed", reason: "knob-without-effect-test" }));
-      else if (hash(k.values[0]) === hash(k.values[1]))
+      } else if (hash(k.values[0]) === hash(k.values[1])) {
         out.push(rec(k.name, "knob", { outcome: "failed", reason: "knob-values-equal" }));
-      else if (k.precondition && !(await k.precondition(fresh())))
+      } else if (k.precondition && !(await k.precondition(fresh()))) {
         out.push(
           rec(k.name, "knob", { outcome: "not-run", notRun: "blocked", reason: "knob-dormant" }),
         );
-      else {
+      } else {
         const observed = [
           hash(await k.observe(fresh(), k.values[0])),
           hash(await k.observe(fresh(), k.values[1])),
@@ -426,9 +440,9 @@ async function knobStage<C extends object, D extends object>(
   }
   for (const l of kit.limits ?? []) {
     try {
-      if (!l.fires)
+      if (!l.fires) {
         out.push(rec(l.name, "limit", { outcome: "failed", reason: "limit-without-test" }));
-      else {
+      } else {
         const [below, at, above] = [
           await l.fires(fresh(), l.boundary - 1),
           await l.fires(fresh(), l.boundary),
@@ -462,7 +476,7 @@ export async function runStandalone<C extends object, D extends object>(
   kit: StandaloneKit<C, D>,
   options: RunOptions,
 ): Promise<ConformanceReport> {
-  if (Object.hasOwn(STAGE_TABLE, kit.part) && STAGE_TABLE[kit.part]?.census)
+  if (Object.hasOwn(STAGE_TABLE, kit.part) && STAGE_TABLE[kit.part]?.census) {
     throw new RefusedError(
       "testkit",
       refusal(
@@ -471,6 +485,7 @@ export async function runStandalone<C extends object, D extends object>(
         ["part"],
       ),
     );
+  }
   const clock = options.clock ?? systemClock;
   const at = new Date(clock.now()).toISOString() as Instant;
   const fresh = options.fixture ?? (() => createLoopFixture());
@@ -485,8 +500,9 @@ export async function runStandalone<C extends object, D extends object>(
   ];
   details.S1 = options.stages?.S1 ?? [notRun("s1.public-api", "blocked", "ci-stage-not-supplied")];
   const s2: KitAssertion[] = [];
-  if (!kit.adopt) s2.push(notRun("s2.adoption", "skipped", "stage-not-in-kit"));
-  else {
+  if (!kit.adopt) {
+    s2.push(notRun("s2.adoption", "skipped", "stage-not-in-kit"));
+  } else {
     if (kit.construct && kit.config && kit.deps) {
       const { construct, config, deps } = kit;
       const check = await guard(() =>
@@ -540,15 +556,18 @@ export async function runStandalone<C extends object, D extends object>(
       ? notRun("s5.foreign-loop", "unavailable", "foreign-loop-not-landed")
       : notRun("s5.foreign-loop", "skipped", "stage-not-required"),
   ];
-  if (!backend) details.S6 = [notRun("s6.live", "skipped", "not-applicable")];
-  else if (!options.live || !kit.live?.length)
+  if (!backend) {
+    details.S6 = [notRun("s6.live", "skipped", "not-applicable")];
+  } else if (!options.live || !kit.live?.length) {
     details.S6 = [notRun("s6.live", "blocked", "live-leg-not-run")];
-  else {
+  } else {
     mode = options.live.mode;
     const live = options.live;
     const ctx = await guard(() => live.context()).catch(() => null);
     const out: KitAssertion[] = ctx ? [] : [failed("s6.live", "live-context-failed")];
-    for (const sc of ctx ? kit.live : []) out.push(await scenario(sc, ctx as KitContext));
+    for (const sc of ctx ? kit.live : []) {
+      out.push(await scenario(sc, ctx as KitContext));
+    }
     details.S6 = out;
   }
   details.S2 = kit.adopt

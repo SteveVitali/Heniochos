@@ -58,7 +58,9 @@ async function over(
   try {
     return await body((c) => ((k) => (made.push(k), k))(make(roots, c)), roots);
   } finally {
-    for (const k of made) await k.close();
+    for (const k of made) {
+      await k.close();
+    }
     roots.remove();
   }
 }
@@ -70,7 +72,9 @@ export const PORT_CASES: readonly PortCase[] = [
       over("seal", make, async (mk) => {
         const ks = mk();
         const sealed = await ks.seal(A, 0, text("captured tool output"));
-        if (sealed.kind !== "sealed") return [{ name: "sealed", holds: false }];
+        if (sealed.kind !== "sealed") {
+          return [{ name: "sealed", holds: false }];
+        }
         const opened = await ks.open(sealed.ref, sealed.ciphertext);
         const flipped = Uint8Array.from(sealed.ciphertext, (b, i) =>
           i === sealed.ciphertext.length - 1 ? b ^ 1 : b,
@@ -123,7 +127,9 @@ export const PORT_CASES: readonly PortCase[] = [
       over("keys", make, async (mk) => {
         const ks = mk();
         const r = await ks.scopeKeys({ scope: A, epoch: 0 });
-        if (r.kind !== "released") return [{ name: "released", holds: false }];
+        if (r.kind !== "released") {
+          return [{ name: "released", holds: false }];
+        }
         const { dek, mac } = r.keys;
         const distinct =
           dek.byteLength === 32 &&
@@ -134,7 +140,9 @@ export const PORT_CASES: readonly PortCase[] = [
           again.kind === "released" &&
           Buffer.from(again.keys.dek).equals(Buffer.from(dek)) &&
           Buffer.from(again.keys.mac).equals(Buffer.from(mac));
-        if (again.kind === "released") await again.keys.close();
+        if (again.kind === "released") {
+          await again.keys.close();
+        }
         await r.keys.close();
         return [
           { name: "the data and MAC keys are distinct 256-bit keys", holds: distinct },
@@ -161,7 +169,9 @@ export const PORT_CASES: readonly PortCase[] = [
       over("release", make, async (mk) => {
         const writer = mk();
         const sealed = await writer.seal(A, 0, text("for the reviewer"));
-        if (sealed.kind !== "sealed") return [{ name: "sealed", holds: false }];
+        if (sealed.kind !== "sealed") {
+          return [{ name: "sealed", holds: false }];
+        }
         const reader = mk();
         const ask = (release?: unknown, recipient = "reviewer-1", scope = A) =>
           reader.scopeKeys({
@@ -172,7 +182,9 @@ export const PORT_CASES: readonly PortCase[] = [
           } as never);
         const ok = await ask(releaseFor("reviewer-1", [sealed.ref]));
         const opens = ok.kind === "released" && Buffer.from(ok.keys.dek).length === 32;
-        if (ok.kind === "released") await ok.keys.close();
+        if (ok.kind === "released") {
+          await ok.keys.close();
+        }
         return [
           {
             name: "no decision, no release",
@@ -252,9 +264,11 @@ export const PORT_CASES: readonly PortCase[] = [
             v instanceof Uint8Array ? Buffer.from(v).toString("latin1") : v,
           ).includes(secret),
         );
-        for (const r of results)
-          if ((r as { kind?: string }).kind === "released")
+        for (const r of results) {
+          if ((r as { kind?: string }).kind === "released") {
             await (r as { keys: { close(): Promise<void> } }).keys.close();
+          }
+        }
         return [
           {
             name: "stored from a byte stream",
@@ -302,7 +316,9 @@ export const PORT_CASES: readonly PortCase[] = [
     run: (make, placement) =>
       over("report", make, async (mk) => {
         const r = await mk().custody();
-        if (code(r)) return [{ name: "reported", holds: false }];
+        if (code(r)) {
+          return [{ name: "reported", holds: false }];
+        }
         const report = r as CustodyReport;
         return [
           { name: "its placement", holds: report.placement === placement },
@@ -360,8 +376,9 @@ export const PORT_CASES: readonly PortCase[] = [
           await other.seal(B, 0, text("live content")),
         ];
         const held = await ks.scopeKeys({ scope: A, epoch: 0 });
-        if (a.kind !== "sealed" || b.kind !== "sealed" || held.kind !== "released")
+        if (a.kind !== "sealed" || b.kind !== "sealed" || held.kind !== "released") {
           return [{ name: "sealed", holds: false }];
+        }
         const wrapped = wrappedOf(roots.dir, "conv-a");
         const r = (await ks.destroyKeys(freezeOf(A))) as DestructionReceipt;
         const again = await ks.destroyKeys(freezeOf(A));
@@ -445,7 +462,9 @@ export const PORT_CASES: readonly PortCase[] = [
       over("receipts", make, async (mk, roots) => {
         const [writer, eraser] = [mk(), mk()];
         await writer.seal(A, 0, text("held"));
-        if (placement === "in-process") await writer.close();
+        if (placement === "in-process") {
+          await writer.close();
+        }
         const blocked = (await eraser.destroyKeys(freezeOf(A))) as DestructionReceipt;
         await writer.close();
         const applied = (await eraser.destroyKeys(freezeOf(A))) as DestructionReceipt;
@@ -497,7 +516,9 @@ export const PORT_CASES: readonly PortCase[] = [
           ks.mac.mint("server-session", "run-1", data),
         ]);
         const tokens = minted.flatMap((m) => (m.kind === "minted" ? [m.token] : []));
-        if (tokens.length !== 3) return [{ name: "minted", holds: false }];
+        if (tokens.length !== 3) {
+          return [{ name: "minted", holds: false }];
+        }
         const [g1, g2, s1] = tokens as [(typeof tokens)[0], (typeof tokens)[0], (typeof tokens)[0]];
         const verifies = async (t: typeof g1, d = data) =>
           (await ks.mac.verify(t, d)).kind === "verified";

@@ -33,8 +33,9 @@ export function locationOnly(f) {
     !RULE.test(f.rule) ||
     !CODE.test(f.code) ||
     (f.path != null && typeof f.path !== "string")
-  )
+  ) {
     return empty("SD-173", "malformed-finding");
+  }
   const pos = (n) => (Number.isInteger(n) && n > 0 ? n : null);
   return {
     rule: f.rule,
@@ -53,8 +54,9 @@ function compose(root) {
       cwd: root,
       stdio: ["ignore", "ignore", "inherit"],
     }).status !== 0
-  )
+  ) {
     throw new Error("build failed");
+  }
   return packAll(root, dir);
 }
 
@@ -92,20 +94,22 @@ export async function runLv11({
         details,
         notRun,
       } = await mod[entry.export ?? "check"].run({ root, now, artifacts, storeIds, apiBase });
-      if (notRun !== undefined && (!CODE.test(notRun) || findings.length))
+      if (notRun !== undefined && (!CODE.test(notRun) || findings.length)) {
         throw new Error("a not-run result needs a reason code and no findings");
-      if (notRun !== undefined)
+      }
+      if (notRun !== undefined) {
         Object.assign(
           result,
           { status: "not-run", reason: notRun, findings: [] },
           details ? { details } : {},
         );
-      else
+      } else {
         Object.assign(
           result,
           { status: findings.length ? "fail" : "pass", findings: findings.map(locationOnly) },
           details ? { details } : {},
         );
+      }
     } catch (e) {
       console.error(`${entry.id}: ${where(e)}`);
       Object.assign(result, { status: "error", findings: [empty("SD-002", "check-error")] });
@@ -162,14 +166,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const out = resolve(values.out ?? join(REPO_ROOT, "out", "lv11", "check-result.json"));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`);
-  for (const c of record.checks)
+  for (const c of record.checks) {
     console.log(
       `${c.status.toUpperCase().padEnd(5)} ${c.id}${c.findings.length ? ` (${c.findings.length} finding(s))` : ""}${c.reason ? ` (${c.reason})` : ""}`,
     );
-  for (const f of record.checks.flatMap((c) => c.findings))
+  }
+  for (const f of record.checks.flatMap((c) => c.findings)) {
     console.log(
       `  ${f.rule} ${f.code} ${f.path ?? "-"}${f.line ? `:${f.line}` : ""}${f.column ? `:${f.column}` : ""}`,
     );
+  }
   console.log(
     `lv11: ${record.summary.pass}/${record.summary.total} pass${record.summary.notRun ? `, ${record.summary.notRun} not-run` : ""}; record ${out}`,
   );

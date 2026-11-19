@@ -298,7 +298,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   const held = new Map<string, HeldBinding>();
   let server: http.Server | undefined;
   let [counter, restarts, stopped] = [0, 0, false];
-  let batch: BrokerObservation[] = [];
+  const batch: BrokerObservation[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let done!: () => void;
   const closed = new Promise<void>((resolve) => (done = resolve));
@@ -312,12 +312,17 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   const flush = () => {
     clearTimeout(timer);
     timer = undefined;
-    if (batch.length > 0) post({ event: "records", records: batch.splice(0) });
+    if (batch.length > 0) {
+      post({ event: "records", records: batch.splice(0) });
+    }
   };
   const observe = (o: Omit<BrokerObservation, "seq">) => {
     batch.push(Object.freeze({ seq: ++counter, ...o }));
-    if (batch.length >= BROKER_LIMITS.batch) flush();
-    else timer ??= setTimeout(flush, BROKER_LIMITS.batchMs).unref();
+    if (batch.length >= BROKER_LIMITS.batch) {
+      flush();
+    } else {
+      timer ??= setTimeout(flush, BROKER_LIMITS.batchMs).unref();
+    }
   };
   const lifecycle = (state: "started" | "ready" | "restarted") =>
     post({
@@ -338,7 +343,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   );
   const policyOf = (p: Placement): EgressPolicy => {
     const ext = p.origin === undefined ? [] : (extensions.get(p.origin) ?? []);
-    if (ext.length === 0) return p.policy;
+    if (ext.length === 0) {
+      return p.policy;
+    }
     const all = [p.policy, ...ext];
     return {
       ...p.policy,
@@ -355,7 +362,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     const key = `${p.turn ?? ""}\u0000${basis}`;
     const n = (p.refusals.get(key) ?? 0) + 1;
     p.refusals.set(key, n);
-    if (n !== BROKER_LIMITS.refusalLoop) return { refusals: n };
+    if (n !== BROKER_LIMITS.refusalLoop) {
+      return { refusals: n };
+    }
     post({ event: "interrupt", placement: p.id, turn: p.turn ?? null, reason: basis, count: n });
     return { refusals: n, turnInterrupted: true };
   };
@@ -377,10 +386,16 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     const bare = host.replace(/^\[|\]$/gu, "");
     const addresses = literal ? [bare] : await network.resolve(host).catch(() => []);
     const checked = checkAddresses(policy, addresses, own);
-    if (checked.verdict !== "permit") return checked.basis;
+    if (checked.verdict !== "permit") {
+      return checked.basis;
+    }
     const raw = track(network.connect(addresses[0]!, port) as Duplex);
-    if (!(await settled(raw, "connect"))) return "upstream_unreachable";
-    if (!secure) return raw;
+    if (!(await settled(raw, "connect"))) {
+      return "upstream_unreachable";
+    }
+    if (!secure) {
+      return raw;
+    }
     const t = track(
       tls.connect({
         socket: raw as net.Socket,
@@ -403,7 +418,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   > => {
     const amount = deps.estimate?.(route.id, body);
     const leases = deps.leases;
-    if (!leases || !amount) return "budget_unavailable";
+    if (!leases || !amount) {
+      return "budget_unavailable";
+    }
     const attempt = randomUUID();
     const reserve = (lease: string | undefined) =>
       lease === undefined ? undefined : leases.reserve(lease, attempt, amount);
@@ -415,12 +432,15 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     }
     if (!r?.ok) {
       const renewed = await ask({ op: "renew", placement: p.id }, BROKER_LIMITS.renewalMs);
-      if (typeof renewed === "string") r = reserve((p.lease = renewed));
+      if (typeof renewed === "string") {
+        r = reserve((p.lease = renewed));
+      }
       // No answer in time and no lease ever: the guard is unavailable; a declined or short renewal: exhausted.
-      if (!r?.ok)
+      if (!r?.ok) {
         return renewed === TIMEOUT && p.lease === undefined
           ? "budget_unavailable"
           : "budget_exhausted";
+      }
     } else if (!fits(r.value.available, amount) && !p.renewing) {
       p.renewing = true;
       void ask({ op: "renew", placement: p.id }, BROKER_LIMITS.renewalMs).then(
@@ -497,7 +517,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         ...(p ? counted(p, basis) : {}),
       });
     };
-    if (!p || !policy) return refuse("proxy_auth_required");
+    if (!p || !policy) {
+      return refuse("proxy_auth_required");
+    }
     const keys = query === "" ? [] : query.split("&").map((kv) => kv.split("=")[0]!);
     const d = decide(policy, {
       mode: "route",
@@ -522,15 +544,24 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
           ? { sni: origin.hostname }
           : {}),
       });
-      if (v.verdict === "ask")
+      if (v.verdict === "ask") {
         return refuse("approval_required", { verdict: "ask", approval: v.approval, ...rule });
-      if (v.verdict === "deny") return refuse(v.basis, rule);
+      }
+      if (v.verdict === "deny") {
+        return refuse(v.basis, rule);
+      }
       // A decider's permit carries the credential binding it permits; the route's own binding injects only when they pair.
       paired = v.binding !== undefined && v.binding === route?.credential?.binding;
-    } else if (d.verdict !== "permit") return refuse(d.basis, rule);
-    if (!route || !origin) return refuse("default_deny");
+    } else if (d.verdict !== "permit") {
+      return refuse(d.basis, rule);
+    }
+    if (!route || !origin) {
+      return refuse("default_deny");
+    }
     await ended;
-    if (inBytes > BROKER_LIMITS.bodyBytes) return refuse("body_too_large", rule);
+    if (inBytes > BROKER_LIMITS.bodyBytes) {
+      return refuse("body_too_large", rule);
+    }
     const body = Buffer.concat(chunks);
     const bound = route.credential?.binding;
     const plan = credentialPlan(
@@ -539,15 +570,21 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       bound !== undefined && paired ? held.get(bound) : undefined,
       bound === undefined ? undefined : p.placeholders.get(bound),
     );
-    if ("refused" in plan) return refuse(plan.refused, rule);
+    if ("refused" in plan) {
+      return refuse(plan.refused, rule);
+    }
     const inj = plan.injected;
     const lease = metered ? await gate(p, route, body) : undefined;
-    if (typeof lease === "string") return refuse(lease, rule);
+    if (typeof lease === "string") {
+      return refuse(lease, rule);
+    }
     const leased = lease ? { lease: { id: lease.id, amount: lease.amount } } : {};
     const port = Number(origin.port || (origin.protocol === "https:" ? 443 : 80));
     const socket = await dial(policy, origin.hostname, port, origin.protocol === "https:");
     if (typeof socket === "string") {
-      if (lease) deps.leases?.settle(lease.id, lease.attempt, {});
+      if (lease) {
+        deps.leases?.settle(lease.id, lease.attempt, {});
+      }
       return refuse(socket, rule);
     }
     const headers = Object.fromEntries(Object.entries(plan.headers).filter(([k]) => !HOP.has(k)));
@@ -558,16 +595,21 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       headers: { ...headers, host: origin.host, "content-length": String(body.length) },
     });
     up.on("error", () => {
-      if (res.headersSent) return;
-      if (lease) deps.leases?.hold(lease.id, lease.attempt);
+      if (res.headersSent) {
+        return;
+      }
+      if (lease) {
+        deps.leases?.hold(lease.id, lease.attempt);
+      }
       refuse("upstream_unreachable", rule);
     });
     up.on("response", (r) => {
       // An encoded body cannot be scrubbed, so a credentialed response that ignored `accept-encoding: identity` is not delivered.
-      if (inj && (r.headers["content-encoding"] ?? "identity") !== "identity")
+      if (inj && (r.headers["content-encoding"] ?? "identity") !== "identity") {
         return void (r.destroy(),
         lease && deps.leases?.hold(lease.id, lease.attempt),
         refuse("upstream_unreachable", rule));
+      }
       const scrubbed = inj ? scrubHeaders(r.headers, inj.value) : { headers: r.headers, count: 0 };
       res.writeHead(
         r.statusCode ?? 502,
@@ -589,18 +631,22 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       let once = false;
       // A scrubbed response is recorded once the scrubber has seen every byte, or when the response is cut.
       const settle = () => {
-        if (once) return;
+        if (once) {
+          return;
+        }
         once = true;
-        if (lease)
+        if (lease) {
           void (r.complete
             ? deps.leases?.settle(lease.id, lease.attempt, lease.amount)
             : deps.leases?.hold(lease.id, lease.attempt));
+        }
         const n = scrubbed.count + (s?.count ?? 0);
-        if (inj && n > 0)
+        if (inj && n > 0) {
           [inj.reflections, inj.revoked] = [
             inj.reflections + 1,
             inj.revoked || inj.reflections + 1 >= SECRET_LIMITS.reflections,
           ];
+        }
         const reflection =
           inj && n > 0
             ? {
@@ -672,7 +718,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         ...(p ? counted(p, basis) : {}),
       });
     };
-    if (!p) return refuse("proxy_auth_required");
+    if (!p) {
+      return refuse("proxy_auth_required");
+    }
     const policy = policyOf(p);
     const d = decide(policy, { mode: "tunnel", host, port, serverName: host });
     const rule = d.rule ? { rule: d.rule } : {};
@@ -686,12 +734,19 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         protocol: "https",
         sni: host,
       });
-      if (v.verdict === "ask")
+      if (v.verdict === "ask") {
         return refuse("approval_required", { verdict: "ask", approval: v.approval, ...rule });
-      if (v.verdict === "deny") return refuse(v.basis, rule);
-    } else if (d.verdict !== "permit") return refuse(d.basis, rule);
+      }
+      if (v.verdict === "deny") {
+        return refuse(v.basis, rule);
+      }
+    } else if (d.verdict !== "permit") {
+      return refuse(d.basis, rule);
+    }
     const upstream = await dial(policy, host, port, false);
-    if (typeof upstream === "string") return refuse(upstream, rule);
+    if (typeof upstream === "string") {
+      return refuse(upstream, rule);
+    }
     client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
     const hello = await new Promise<Buffer>((resolve) => {
       let buf = head;
@@ -707,7 +762,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         (clientHelloServerName(buf) !== undefined || buf.length > BROKER_LIMITS.helloBytes) &&
           stop()
       );
-      if (clientHelloServerName(buf) !== undefined) return resolve(buf);
+      if (clientHelloServerName(buf) !== undefined) {
+        return resolve(buf);
+      }
       client.on("data", more).on("end", stop);
     });
     const sni = clientHelloServerName(hello);
@@ -738,10 +795,14 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   };
 
   const answer = async (r: BrokerRequest): Promise<unknown> => {
-    if (stopped) return refusal("egress_unavailable", "the broker is stopped");
+    if (stopped) {
+      return refusal("egress_unavailable", "the broker is stopped");
+    }
     switch (r.op) {
       case "start": {
-        if (server) return refusal("config_invalid", "a broker serves one run's listener");
+        if (server) {
+          return refusal("config_invalid", "a broker serves one run's listener");
+        }
         [restarts, counter] = [r.restarts ?? 0, r.counter ?? 0];
         lifecycle(restarts > 0 ? "restarted" : "started");
         const s = http.createServer((q, a) => void onRequest(q, a).catch(() => a.destroy()));
@@ -758,8 +819,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
             r.listen.kind === "unix" ? s.listen(r.listen.path) : s.listen(0, "127.0.0.1")
           ),
         );
-        if (!listening)
+        if (!listening) {
           return refusal("egress_unavailable", "the broker's listener could not be opened");
+        }
         const a = s.address();
         lifecycle("ready");
         const endpoint: BrokerEndpoint =
@@ -777,29 +839,34 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       }
       case "load": {
         const checked = checkPolicy(r.policy);
-        if (!checked.ok) return checked.error;
+        if (!checked.ok) {
+          return checked.error;
+        }
         const cur = placements.get(r.placement);
-        if (![r.placement, "base"].includes(checked.value.placement))
+        if (![r.placement, "base"].includes(checked.value.placement)) {
           return refusal(
             "policy_invalid",
             "a placement's policy names that placement or the base",
             ["policy", "placement"],
           );
-        if (cur && checked.value.version <= cur.policy.version)
+        }
+        if (cur && checked.value.version <= cur.policy.version) {
           return refusal("policy_invalid", "a placement's policy versions only rise", [
             "policy",
             "version",
           ]);
+        }
         if (
           cur
             ? cur.token !== r.token
             : byToken.has(r.token) || !/^[A-Za-z0-9_-]{43,128}$/u.test(r.token)
-        )
+        ) {
           return refusal(
             "config_invalid",
             "each placement keeps its own route token of at least 256 bits",
             ["token"],
           );
+        }
         const p: Placement = cur ?? {
           id: r.placement,
           token: r.token,
@@ -820,7 +887,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       }
       case "extend": {
         const checked = checkPolicy(r.policy);
-        if (!checked.ok) return checked.error;
+        if (!checked.ok) {
+          return checked.error;
+        }
         extensions.set(r.effect, [...(extensions.get(r.effect) ?? []), checked.value]);
         return {
           kind: "loaded",
@@ -831,9 +900,12 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       case "turn":
       case "lease": {
         const p = placements.get(r.placement);
-        if (!p) return refusal("config_invalid", "no such placement", ["placement"]);
-        if (r.op === "lease") p.next = r.lease;
-        else {
+        if (!p) {
+          return refusal("config_invalid", "no such placement", ["placement"]);
+        }
+        if (r.op === "lease") {
+          p.next = r.lease;
+        } else {
           p.turn = r.turn;
           p.refusals.clear();
         }
@@ -854,7 +926,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
             held.get(b.id)?.value.fill(0);
             held.set(b.id, { binding: b, value: got.value, reflections: 0, revoked: false });
             resolved.push({ id: b.id, custody: got.custody, outcome: "resolved" });
-          } else
+          } else {
             resolved.push({
               id: b.id,
               outcome:
@@ -862,6 +934,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
                   ? "custody_locked"
                   : "secret_unavailable",
             });
+          }
         }
         return { kind: "bound", resolved };
       }
@@ -871,7 +944,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
         try {
           for (const ref of r.secrets) {
             const got = await deps.secrets?.resolve(ref).catch(() => undefined);
-            if (!got || !("value" in got))
+            if (!got || !("value" in got)) {
               return refusal(
                 got && "code" in got && got.code === "custody_locked"
                   ? "custody_locked"
@@ -879,6 +952,7 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
                 "a named secret could not be resolved",
                 ["secrets"],
               );
+            }
             const f = credentialFingerprint(
               r.key,
               Buffer.from(got.value.buffer, got.value.byteOffset, got.value.byteLength).toString(
@@ -886,7 +960,9 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
               ),
             );
             got.value.fill(0);
-            if (!f.ok) return f.error;
+            if (!f.ok) {
+              return f.error;
+            }
             fingerprints.push(f.value);
           }
         } finally {
@@ -903,18 +979,23 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
             ([b, ph]) =>
               !held.has(b) || !new RegExp(`^${PLACEHOLDER_PATTERN.source}$`, "u").test(ph),
           )
-        )
+        ) {
           return refusal(
             "config_invalid",
             "a placement's placeholders name its bound bindings, in the placeholder format",
             ["placeholders"],
           );
-        for (const [b, ph] of entries) p.placeholders.set(b, ph);
+        }
+        for (const [b, ph] of entries) {
+          p.placeholders.set(b, ph);
+        }
         return { kind: "ok" };
       }
       case "revoke": {
         const p = placements.get(r.placement);
-        if (p) (placements.delete(p.id), byToken.delete(p.token));
+        if (p) {
+          (placements.delete(p.id), byToken.delete(p.token));
+        }
         return { kind: "ok" };
       }
       case "flush":
@@ -926,15 +1007,23 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
   };
   /** Stops: hands over the batch, records `stopped`, sends `last`, and settles `closed` once those frames are written. */
   const close = (last?: Record<string, unknown>) => {
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     stopped = true;
     flush();
     channel.off("message", onMessage);
     channel.off("disconnect", close);
-    for (const s of sockets) s.destroy();
+    for (const s of sockets) {
+      s.destroy();
+    }
     server?.close();
-    for (const settle of asks.values()) settle(TIMEOUT);
-    for (const h of held.values()) h.value.fill(0);
+    for (const settle of asks.values()) {
+      settle(TIMEOUT);
+    }
+    for (const h of held.values()) {
+      h.value.fill(0);
+    }
     held.clear();
     const frames = [
       {
@@ -965,10 +1054,16 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       request?: BrokerRequest;
       answer?: unknown;
     } | null;
-    if (f?.channel !== BROKER_CHANNEL || typeof f.id !== "string") return;
-    if (Object.hasOwn(f, "answer")) return void asks.get(f.id)?.(f.answer);
+    if (f?.channel !== BROKER_CHANNEL || typeof f.id !== "string") {
+      return;
+    }
+    if (Object.hasOwn(f, "answer")) {
+      return void asks.get(f.id)?.(f.answer);
+    }
     const request = f.request;
-    if (request === undefined) return;
+    if (request === undefined) {
+      return;
+    }
     void answer(request).then((result) =>
       request.op === "stop" ? close({ id: f.id, result }) : post({ id: f.id, result }),
     );

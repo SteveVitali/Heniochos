@@ -38,7 +38,9 @@ async function suspend(
   r: Rig,
 ) {
   const d = suspendedDraft({ waits, counters: COUNTERS }, { clock: r.time.clock });
-  if (!d.ok) throw new Error(d.error.code);
+  if (!d.ok) {
+    throw new Error(d.error.code);
+  }
   await w.append([d.value]);
   await w.lease.release();
 }
@@ -46,7 +48,9 @@ function sweeper(r: Rig, over: Partial<SweeperDeps> & { refuse?: Set<string> } =
   const calls: string[] = [];
   const resume = async (run: RunRef): Promise<SweepOutcome> => {
     calls.push(run.run);
-    if (over.refuse?.has(run.run)) return { kind: "refused", code: "resume_code_mismatch" };
+    if (over.refuse?.has(run.run)) {
+      return { kind: "refused", code: "resume_code_mismatch" };
+    }
     const t = await r.process(9).acquire(run, PRODUCERS);
     return t.ok
       ? { kind: "resumed", writer: t.value.writer }
@@ -101,7 +105,9 @@ describe("listing without a client (REQ-PLAT-316)", () => {
     expect(await heads(r, runs)).toEqual(before);
     // A cancelled run is no longer open, so no listing returns it.
     const c = await r.process(5).acquire(parked.run, PRODUCERS);
-    if (!c.ok) throw new Error(c.error.code);
+    if (!c.ok) {
+      throw new Error(c.error.code);
+    }
     await c.value.writer.append([cancelledDraft()]);
     expect((await sweeper(r).s.list()).some((x) => x.run.run === parked.run.run)).toBe(false);
   });
@@ -144,12 +150,16 @@ describe("the start-up sweep (REQ-PLAT-315, REQ-RUN-610, REQ-ARCH-220)", () => {
     const root = await r.run(1);
     const mid = await r.run(1, root.run);
     const leaf = await r.run(1, mid.run);
-    for (const w of [root, leaf]) await suspend(w as never, [], r);
+    for (const w of [root, leaf]) {
+      await suspend(w as never, [], r);
+    }
     await mid.append([parkedDraft()]);
     await mid.lease.release();
     const bound = await r.run(1);
     const gated = await r.run(1);
-    for (const w of [bound, gated]) await suspend(w as never, [], r);
+    for (const w of [bound, gated]) {
+      await suspend(w as never, [], r);
+    }
     const expired = await r.run(3);
     const live = await r.run(2);
     r.time.advance(31_000);
@@ -177,12 +187,12 @@ describe("the start-up sweep (REQ-PLAT-315, REQ-RUN-610, REQ-ARCH-220)", () => {
     expect([report.advanced, calls]).toEqual([0, []]);
     expect(await heads(r, runs)).toEqual(before);
     // An authorized unpark (recorded first in its takeover group, T41) moves the park; then the lineage is eligible.
-    const u = await r
-      .process(5)
-      .acquire(mid.run, PRODUCERS, {
-        unpark: { by: { kind: "principal", id: "pr-1" }, operation: "op-unpark-1" },
-      } as never);
-    if (!u.ok) throw new Error(u.error.code);
+    const u = await r.process(5).acquire(mid.run, PRODUCERS, {
+      unpark: { by: { kind: "principal", id: "pr-1" }, operation: "op-unpark-1" },
+    } as never);
+    if (!u.ok) {
+      throw new Error(u.error.code);
+    }
     await u.value.lease.release();
     const after = await createSweeper({
       ledger: r.process(8),
@@ -200,7 +210,9 @@ describe("the start-up sweep (REQ-PLAT-315, REQ-RUN-610, REQ-ARCH-220)", () => {
     const child = await r.run(1, roots[0]?.run);
     const orphan = await r.run(1, roots[1]?.run);
     const grand = await r.run(1, orphan.run);
-    for (const w of [...roots, child, orphan, grand]) await suspend(w as never, [], r);
+    for (const w of [...roots, child, orphan, grand]) {
+      await suspend(w as never, [], r);
+    }
     const crashed = await r.run(4);
     r.dead.add(4);
     // The second root's resume is refused (its recorded code differs): its child is not advanced on its own.
@@ -209,9 +221,11 @@ describe("the start-up sweep (REQ-PLAT-315, REQ-RUN-610, REQ-ARCH-220)", () => {
     expect(bounded.advanced).toBe(2);
     expect(bounded.truncated).toBe(true);
     const order = bounded.visited.map((v) => v.run.run);
-    for (const c of [child, orphan])
-      for (const p of roots)
+    for (const c of [child, orphan]) {
+      for (const p of roots) {
         expect(order.indexOf(c.run.run)).toBeGreaterThan(order.indexOf(p.run.run));
+      }
+    }
     expect(order.indexOf(grand.run.run)).toBeGreaterThan(order.indexOf(orphan.run.run));
     expect(calls).toEqual(
       order.filter((x) => [...roots, crashed].some((w) => w.run.run === x)).slice(0, 2),
@@ -229,7 +243,9 @@ describe("the start-up sweep (REQ-PLAT-315, REQ-RUN-610, REQ-ARCH-220)", () => {
     ).toHaveLength(1);
     // The crashed holder left no boundary: its stop is reconstructed after the takeover, counters carried.
     const last = [];
-    for await (const e of r.process(8).reader.events(crashed.run)) last.push(e);
+    for await (const e of r.process(8).reader.events(crashed.run)) {
+      last.push(e);
+    }
     expect(last.map((e) => e.kind).slice(-2)).toEqual([
       "ledger.run.resumed",
       "ledger.run.suspended",

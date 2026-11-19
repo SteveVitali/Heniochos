@@ -33,8 +33,9 @@ describe("compose's docs page (T27 sections)", () => {
       "credentialIssues",
       "plan_artifact_mismatch",
       "krn-221.conformance-kits",
-    ])
+    ]) {
       expect(PAGE, name).toContain(`\`${name}`);
+    }
     expect(PAGE).toContain("This package contains no third-party proprietary material.");
     expect(PAGE).not.toMatch(/prior project|predecessor|earlier codebase/i);
   });

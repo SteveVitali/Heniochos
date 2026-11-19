@@ -52,10 +52,14 @@ export async function runHandLoop(guard: ExecutionGuard, script: LoopScript): Pr
   const exit = (steps: number): LoopExit =>
     stopped ? { kind: "stopped", outcome: stopped, steps } : { kind: "completed", steps };
   const opened = stopsOn(await guard.admit({ kind: "turn" }));
-  if (opened) return { kind: "stopped", outcome: opened, steps: 0 };
+  if (opened) {
+    return { kind: "stopped", outcome: opened, steps: 0 };
+  }
   for (let step = 1; ; step += 1) {
     const turn = script.turns[step - 1];
-    if (!turn) return exit(step - 1);
+    if (!turn) {
+      return exit(step - 1);
+    }
     const attempt = `call-${step}`;
     const request = script.request(step);
     const proceed = await boundary.before({
@@ -65,14 +69,20 @@ export async function runHandLoop(guard: ExecutionGuard, script: LoopScript): Pr
       ...(script.output !== undefined ? { output: script.output } : {}),
       ...(script.tariff ? { tariff: script.tariff } : {}),
     });
-    if (!proceed) return exit(step - 1);
+    if (!proceed) {
+      return exit(step - 1);
+    }
     script.clock.advance(turn.ms); // the model call itself
-    if (!(await boundary.after(attempt, turn.usage))) return exit(step);
+    if (!(await boundary.after(attempt, turn.usage))) {
+      return exit(step);
+    }
     for (const tool of turn.tools) {
       const before = stopsOn(
         await guard.admit({ kind: "tool", tool: tool.outcome.tool ?? "unknown" }),
       );
-      if (before) return { kind: "stopped", outcome: before, steps: step };
+      if (before) {
+        return { kind: "stopped", outcome: before, steps: step };
+      }
       script.clock.advance(tool.ms ?? 0);
       const after = stopsOn(
         await guard.onToolOutcome(
@@ -80,8 +90,12 @@ export async function runHandLoop(guard: ExecutionGuard, script: LoopScript): Pr
           tool.sandboxMs !== undefined ? { sandboxMs: tool.sandboxMs } : undefined,
         ),
       );
-      if (after) return { kind: "stopped", outcome: after, steps: step };
+      if (after) {
+        return { kind: "stopped", outcome: after, steps: step };
+      }
     }
-    if (turn.tools.length === 0) return exit(step);
+    if (turn.tools.length === 0) {
+      return exit(step);
+    }
   }
 }

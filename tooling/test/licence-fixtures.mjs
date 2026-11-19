@@ -81,7 +81,9 @@ export function tarball(name, files) {
     Object.fromEntries(Object.entries(files).map(([p, c]) => [`package/${p}`, c])),
   );
   const out = join(dir, `${name}-0.0.0.tgz`);
-  if (run("tar", ["-czf", out, "-C", dir, "package"]).status !== 0) throw new Error("tar failed");
+  if (run("tar", ["-czf", out, "-C", dir, "package"]).status !== 0) {
+    throw new Error("tar failed");
+  }
   return describeArtifact(out);
 }
 
@@ -174,7 +176,8 @@ export function templateRoot(files = {}) {
       "-p",
       join(root, "tooling/package-template/tsconfig.build.json"),
     ]).status !== 0
-  )
+  ) {
     throw new Error("template build failed");
+  }
   return root;
 }

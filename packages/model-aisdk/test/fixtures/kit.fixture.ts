@@ -216,7 +216,7 @@ const sse = (
   response: {
     status,
     headers: { "content-type": "text/event-stream" },
-    chunks: eventChunks(events.map((data) => ({ event: data["type"] as string, data }))),
+    chunks: eventChunks(events.map((data) => ({ event: data.type as string, data }))),
     ...(end ? { end } : {}),
   },
 });

@@ -45,12 +45,16 @@ const DOMAIN = {
 const utf8 = (s: string): Buffer => Buffer.from(s, "utf8");
 const jcs = (v: unknown): Buffer => {
   const c = canonicalize(v);
-  if (!c.ok) throw new TypeError("associated data is not canonical JSON");
+  if (!c.ok) {
+    throw new TypeError("associated data is not canonical JSON");
+  }
   return utf8(c.value);
 };
 /** Zero-fills each buffer in place. */
 export const zeroize = (...buffers: readonly Uint8Array[]): void => {
-  for (const b of buffers) b.fill(0);
+  for (const b of buffers) {
+    b.fill(0);
+  }
 };
 /** RFC 5869 HKDF over SHA-256. */
 export const hkdf = (ikm: Uint8Array, salt: Uint8Array, info: Uint8Array, length: number): Buffer =>
@@ -72,7 +76,9 @@ function gcm(key: Uint8Array, aad: Uint8Array, plaintext: Uint8Array): Buffer {
   return Buffer.concat([nonce, c.update(plaintext), c.final(), c.getAuthTag()]);
 }
 function ungcm(key: Uint8Array, aad: Uint8Array, sealed: Uint8Array): Buffer | null {
-  if (sealed.byteLength < NONCE_BYTES + TAG_BYTES) return null;
+  if (sealed.byteLength < NONCE_BYTES + TAG_BYTES) {
+    return null;
+  }
   const b = Buffer.from(sealed.buffer, sealed.byteOffset, sealed.byteLength);
   try {
     const d = createDecipheriv("aes-256-gcm", key, b.subarray(0, NONCE_BYTES), {
@@ -178,16 +184,18 @@ export function openContent(
   ref: ContentRef,
   ciphertext: Uint8Array,
 ): Result<Uint8Array, Refusal> {
-  if (ciphertext[0] !== SEALED_VERSION)
+  if (ciphertext[0] !== SEALED_VERSION) {
     return err(refusal("content_format_unknown", `the bytes are not ${SEALED_FORMAT}`));
+  }
   const plaintext = ungcm(keys.dek, jcs({ domain: DOMAIN.content, ref }), ciphertext.subarray(1));
-  if (!plaintext)
+  if (!plaintext) {
     return err(
       refusal(
         "content_open_failed",
         "the ciphertext does not authenticate under this scope's data key and ref",
       ),
     );
+  }
   const expected = utf8(contentDigest(keys.mac, plaintext));
   if (
     plaintext.byteLength !== ref.byteLength ||

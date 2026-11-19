@@ -43,12 +43,16 @@ beforeEach(() => {
 afterEach(async () => {
   // A group the test left running on purpose (an escaped child) is killed here, by its own group id.
   const escaped = started.splice(0);
-  for (const g of escaped.filter(alive)) process.kill(-g, "SIGKILL");
+  for (const g of escaped.filter(alive)) {
+    process.kill(-g, "SIGKILL");
+  }
   const recorded = (new FenceRegistry(join(w.roots.state, "fence")).read(RUN) ?? []).flatMap((x) =>
     x.pgid ? [x.pgid] : [],
   );
   const left = recorded.filter(alive);
-  for (const g of left) process.kill(-g, "SIGKILL");
+  for (const g of left) {
+    process.kill(-g, "SIGKILL");
+  }
   await vi.waitFor(() => expect(escaped.filter(alive)).toEqual([]), {
     timeout: 10_000,
     interval: 20,
@@ -87,7 +91,9 @@ describe("the local process-group fence (AC7)", () => {
     const takeover = backend(w);
     const result = await takeover.backend.fence.stop(FENCE, target());
     expect(result.kind).toBe("confirmed");
-    if (result.kind !== "confirmed") return;
+    if (result.kind !== "confirmed") {
+      return;
+    }
     const ev = result.evidence;
     // stopOf's reading: a stop mechanism, proof, no residual holder, no key holder, the previous generation on a target placement.
     expect(STOP_MECHANISMS).toContain(ev.mechanism);
@@ -190,7 +196,8 @@ describe("the local process-group fence (AC7)", () => {
     });
     ac.abort();
     expect((await outcome(await stopped)).code).toBe("killed:stop");
-    for (const x of registry().read(RUN) ?? [])
+    for (const x of registry().read(RUN) ?? []) {
       expect(x.exited && x.pgid !== undefined && !alive(x.pgid)).toBe(true);
+    }
   });
 });

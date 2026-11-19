@@ -396,10 +396,11 @@ export function checkWalkClaim(
   options: { readonly tier?: KitTier; readonly layer?: EvidenceLayer } = {},
 ): Result<{ readonly walk: string; readonly branches: readonly string[] }, readonly Issue[]> {
   const w = WALK_CATALOGUE.find((x) => x.walk === walk);
-  if (!w)
+  if (!w) {
     return err([
       { code: "walk_unknown", path: ["walk"], message: "a claim names a catalogued C0 walk" },
     ]);
+  }
   const tier = KIT_TIERS.indexOf(options.tier ?? "C0");
   const layer = EVIDENCE_LAYERS.indexOf(options.layer ?? "live-executed");
   const due = w.branches.filter((b) => KIT_TIERS.indexOf(b.slice) <= tier);
@@ -407,24 +408,25 @@ export function checkWalkClaim(
   for (const b of due) {
     const cell = cells.find((c) => c.id === b.id);
     const status = cell ? cellStatus(cell) : "blocked";
-    if (status === "failed")
+    if (status === "failed") {
       issues.push({
         code: "walk_branch_failed",
         path: ["branches", b.id],
         message: "an adverse branch whose run failed holds the claim",
       });
-    else if (status !== "passed")
+    } else if (status !== "passed") {
       issues.push({
         code: "walk_branch_not_run",
         path: ["branches", b.id],
         message: "an adverse branch with no passed run result holds the claim",
       });
-    else if (EVIDENCE_LAYERS.indexOf((cell as EvidenceCell).layer) < layer)
+    } else if (EVIDENCE_LAYERS.indexOf((cell as EvidenceCell).layer) < layer) {
       issues.push({
         code: "walk_branch_below_layer",
         path: ["branches", b.id],
         message: "an adverse branch runs at the claim's layer",
       });
+    }
   }
   return issues.length ? err(issues) : ok({ walk, branches: due.map((b) => b.id) });
 }

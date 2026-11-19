@@ -104,38 +104,44 @@ function refuseUnbuildable(
   registry: ReadonlyMap<string, Component<unknown>>,
   deps: AssembleDeps,
 ): Refusal | null {
-  if (plan.instances.length > PLAN_INSTANCE_LIMIT)
+  if (plan.instances.length > PLAN_INSTANCE_LIMIT) {
     return refusal("plan_too_large", "a plan has at most PLAN_INSTANCE_LIMIT instances", [
       "plan",
       "instances",
     ]);
+  }
   const seams = deps.seams as Readonly<Record<string, unknown>>;
   for (const [i, inst] of plan.instances.entries()) {
     const c = registry.get(inst.identity.kind);
-    if (c === undefined)
+    if (c === undefined) {
       return refusal(
         "component_missing",
         "the host has a component for every instance of the plan",
         at(i),
       );
-    if (c.declaration.version !== inst.identity.version)
+    }
+    if (c.declaration.version !== inst.identity.version) {
       return refusal(
         "component_version_mismatch",
         "the host's component is the version the plan resolved",
         at(i),
       );
-    if (!CATALOGUE.has(inst.slot) || !c.declaration.fills.includes(inst.slot))
+    }
+    if (!CATALOGUE.has(inst.slot) || !c.declaration.fills.includes(inst.slot)) {
       return refusal(
         "component_slot_mismatch",
         "the host's component fills the catalogue slot the plan resolved",
         [...at(i), "slot"],
       );
-    for (const need of c.declaration.needs)
-      if (need === "sink" ? deps.sinks === undefined : seams[need] === undefined)
+    }
+    for (const need of c.declaration.needs) {
+      if (need === "sink" ? deps.sinks === undefined : seams[need] === undefined) {
         return refusal("seam_missing", "every seam a component needs is bound", [
           ...at(i),
           "needs",
         ]);
+      }
+    }
   }
   return null;
 }
@@ -146,20 +152,23 @@ export async function assemble(
 ): Promise<Result<RunAssembly, Refusal>> {
   const registry = new Map<string, Component<unknown>>();
   for (const c of deps.components) {
-    if (registry.has(c.declaration.kind))
+    if (registry.has(c.declaration.kind)) {
       return err(
         refusal("component_duplicate", "the host gives one component per kind", ["components"]),
       );
+    }
     registry.set(c.declaration.kind, c);
   }
   const { plan } = bound;
   const unbuildable = refuseUnbuildable(plan, registry, deps);
-  if (unbuildable) return err(unbuildable);
+  if (unbuildable) {
+    return err(unbuildable);
+  }
   const declarations = plan.instances.map(
     (i) => (registry.get(i.identity.kind) as Component<unknown>).declaration,
   );
   const order = stableTopoSort(declarations.length, creationEdges(declarations));
-  if (order.cyclic.length > 0)
+  if (order.cyclic.length > 0) {
     return err(
       refusal(
         "dependency_cycle",
@@ -167,6 +176,7 @@ export async function assemble(
         at(order.cyclic[0] as number),
       ),
     );
+  }
 
   // compose's events, appended in order; a failed append is kept and reported by stop(), never left unhandled.
   const failures: ComponentFailed[] = [];
@@ -206,20 +216,25 @@ export async function assemble(
     args: unknown[],
     fallback: unknown,
   ): unknown => {
-    if (state === "stopped")
+    if (state === "stopped") {
       throw new ContractViolation(
         "compose/assembly_stopped",
         "no-call-after-stop",
         "a filler is called only before its assembly's stop()",
       );
-    if (l.dropped) return fallback;
+    }
+    if (l.dropped) {
+      return fallback;
+    }
     l.calls += 1;
     const observer = l.contract.kind === "observer";
     const failed = (reason: ComponentFailed["reason"], e: unknown): unknown => {
       const consequence = observer ? "dropped" : l.contract.removable ? "degraded" : "run-ended";
       record(l, "call", reason, e, consequence);
-      if (consequence !== "run-ended") return ((l.dropped = true), fallback);
-      if (outcome === undefined)
+      if (consequence !== "run-ended") {
+        return ((l.dropped = true), fallback);
+      }
+      if (outcome === undefined) {
         [state, outcome] = [
           "failed",
           Object.freeze({
@@ -229,6 +244,7 @@ export async function assemble(
             seam: l.instance.slot,
           }),
         ];
+      }
       throw new HeniochosError(
         "compose/component_failed",
         "a component of a non-removable slot failed during a call; the run ends with the assembly's outcome",
@@ -241,7 +257,9 @@ export async function assemble(
     } catch (e) {
       return failed("threw", e);
     }
-    if (!isThenable(r)) return observer ? undefined : r;
+    if (!isThenable(r)) {
+      return observer ? undefined : r;
+    }
     const settled = Promise.resolve(r).then(
       (v) => v,
       (e: unknown) => failed("rejected", e),
@@ -283,9 +301,12 @@ export async function assemble(
     let made: CreatedComponent<unknown> | undefined;
     try {
       made = c.create(instance.knobs as JsonObject, seams);
-      if (typeof made?.dispose !== "function") throw new TypeError("create returns its disposer");
-      if (contract.kind === "chain" && typeof made.value !== "function")
+      if (typeof made?.dispose !== "function") {
+        throw new TypeError("create returns its disposer");
+      }
+      if (contract.kind === "chain" && typeof made.value !== "function") {
         throw new TypeError("a chain filler is a stage function");
+      }
     } catch (e) {
       record(
         {
@@ -338,7 +359,9 @@ export async function assemble(
   );
   const drafts = [composeDraft("compose.plan.resolved", planResolvedBody(bound)), ...placed];
   try {
-    for (let i = 0; i < drafts.length; i += GROUP) await append(drafts.slice(i, i + GROUP));
+    for (let i = 0; i < drafts.length; i += GROUP) {
+      await append(drafts.slice(i, i + GROUP));
+    }
   } catch {
     await teardown();
     await queue;
@@ -378,8 +401,9 @@ export async function assemble(
     chain<I, O>(key: SlotKey): (input: I, options?: CommonCallOptions) => Promise<O> {
       return async (input, options) => {
         let x: unknown = input;
-        for (const l of inSlot(key))
+        for (const l of inSlot(key)) {
           x = await invoke(l, l.value as (...a: unknown[]) => unknown, undefined, [x, options], x);
+        }
         return x as O;
       };
     },
@@ -388,12 +412,13 @@ export async function assemble(
         await teardown();
         state = "stopped";
         await queue;
-        if (unrecorded !== undefined)
+        if (unrecorded !== undefined) {
           throw new HeniochosError(
             "compose/events_unrecorded",
             "a compose.component.failed event could not be appended",
             { cause: unrecorded },
           );
+        }
       })();
       return stopping;
     },

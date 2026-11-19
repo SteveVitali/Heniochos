@@ -19,9 +19,11 @@ function permitUses(text: string): boolean[] {
   const open: string[] = [];
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i] as string;
-    if ("({[<".includes(ch)) open.push(ch);
-    else if (")}]".includes(ch) || (ch === ">" && text[i - 1] !== "=")) open.pop();
-    else if (
+    if ("({[<".includes(ch)) {
+      open.push(ch);
+    } else if (")}]".includes(ch) || (ch === ">" && text[i - 1] !== "=")) {
+      open.pop();
+    } else if (
       text.startsWith("DispatchPermit", i) &&
       !/\w/u.test(text[i - 1] ?? "") &&
       !/\w/u.test(text[i + 14] ?? "")
@@ -87,9 +89,9 @@ describe("the effects manifest and docs page", () => {
       Record<string, string> | undefined
     >;
     expect([
-      m["dependencies"],
-      Object.keys(m["peerDependencies"] ?? {}),
-      Object.keys(m["devDependencies"] ?? {}).sort(),
+      m.dependencies,
+      Object.keys(m.peerDependencies ?? {}),
+      Object.keys(m.devDependencies ?? {}).sort(),
     ]).toEqual([
       undefined,
       ["@heniochos/contracts"],
@@ -100,13 +102,14 @@ describe("the effects manifest and docs page", () => {
         .split("\n")
         .find((l) => l.startsWith("effects,")),
     ).toContain(",C0,contracts,,R3,");
-    for (const f of files("packages/effects/src"))
+    for (const f of files("packages/effects/src")) {
       expect(
         read(f)
           .match(/from "(@heniochos\/[a-z-]+)/gu)
           ?.every((i) => i.endsWith("@heniochos/contracts")) ?? true,
         f,
       ).toBe(true);
+    }
   });
 
   it("names its surface and uses the neutral phrase", () => {
@@ -158,8 +161,9 @@ describe("the effects manifest and docs page", () => {
       "ReplayJournal",
       "onRefusal: 'close'",
       "providerEffects: 'may_have_run'",
-    ])
+    ]) {
       expect(page, name).toContain(`\`${name}`);
+    }
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
   });
@@ -174,7 +178,7 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
         { members?: Record<string, { signature?: string }> } & Record<string, unknown>
       >;
     };
-    const gate = JSON.stringify(run.exports["EffectGate"]);
+    const gate = JSON.stringify(run.exports.EffectGate);
     // Only the gate hands out a permit: dispatch and run commit the marker first (gate.test.ts), and
     // recover's caller actions only receive one as a parameter, after its marker (T39, recovery.test.ts).
     // Every occurrence is checked, so a signature that also returns or exposes a permit fails (T40).
@@ -197,8 +201,9 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
       "packages/contracts/src/sources/effects.ts",
       "packages/contracts/schemas/effect-proposal.1.json",
       "packages/contracts/schemas/effect-spec.1.json",
-    ])
+    ]) {
       expect(read(f), f).not.toMatch(optOut);
+    }
     const seams = {
       writer: {},
       reader: {},
@@ -206,15 +211,17 @@ describe("no path runs a tool outside the journal (T37 AC2, REQ-POS-808 supersed
       decide: {},
       decisionDrafts: () => [],
     } as never;
-    for (const config of [{ journal: false }, { optOut: ["acme-send"] }, { decide: false }])
+    for (const config of [{ journal: false }, { optOut: ["acme-send"] }, { decide: false }]) {
       expect(() => createEffectGate(config as never, seams), JSON.stringify(config)).toThrow(
         /config/u,
       );
-    for (const missing of ["decide", "decisionDrafts", "writer"])
+    }
+    for (const missing of ["decide", "decisionDrafts", "writer"]) {
       expect(
         () => createEffectGate({}, { ...(seams as object), [missing]: undefined } as never),
         missing,
       ).toThrow(new RegExp(missing, "u"));
+    }
   });
 });
 
@@ -222,7 +229,7 @@ describe("the permit guard checks every occurrence (T40, the OPEN FINDING on T39
   // Fixture signature lines in the API report's form. T39's check skipped any line holding a
   // parameter `permit: DispatchPermit`, so the first line here passed it although it returns a permit.
   const lineCheck = (l: string) =>
-    /DispatchPermit/u.test(l) && !/\(.*\bpermit: DispatchPermit[,)]/u.test(l);
+    l.includes("DispatchPermit") && !/\(.*\bpermit: DispatchPermit[,)]/u.test(l);
   const handsOut = (lines: readonly string[]) =>
     permitUses(lines.join("\n")).some((param) => !param);
   const both = "    retry(permit: DispatchPermit): DispatchPermit;";
@@ -239,7 +246,9 @@ describe("the permit guard checks every occurrence (T40, the OPEN FINDING on T39
       "    run(o: { permit: DispatchPermit }): void;",
       "    exec: (x: number) => DispatchPermit;",
     ];
-    for (const l of fails) expect([l, handsOut([l])]).toEqual([l, true]);
+    for (const l of fails) {
+      expect([l, handsOut([l])]).toEqual([l, true]);
+    }
     const passes = [
       "    execute(effect: RecoveringEffect, permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;",
       "    run(permit: DispatchPermit, options?: CallOptions): Promise<V>;",
@@ -263,7 +272,7 @@ describe("an edit's pre-image is used only by explicit undo, rewind or opt-in co
           return [];
         }
       })
-      .filter((f) => /preimage/u.test(read(f)));
+      .filter((f) => read(f).includes("preimage"));
     // The vocabularies declare it; the gate's marker draft writes it from the preparation; nothing else names it.
     expect(mentions.filter((f) => !f.startsWith("packages/contracts/src/")).sort()).toEqual([
       "packages/effects/src/drafts.ts",
@@ -276,8 +285,9 @@ describe("an edit's pre-image is used only by explicit undo, rewind or opt-in co
       if (
         ts.isCallExpression(node) &&
         /(?:^|\.)markerDraft$/u.test(node.expression.getText(source))
-      )
+      ) {
         drafts.push(node);
+      }
       ts.forEachChild(node, visit);
     };
     visit(source);

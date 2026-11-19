@@ -36,8 +36,11 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "heniochos-sandbox-inject-"));
 });
 afterEach(() => {
-  for (const c of children.splice(0))
-    if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children.splice(0)) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -45,7 +48,9 @@ afterEach(() => {
 const nodeSpawner: Spawner = (command, request, signal) =>
   new Promise<ExecResult>((resolve) => {
     const [program, ...args] = command.kind === "argv" ? command.argv : [];
-    if (program !== "node" || args[0] !== "-e") throw new Error("this spawner runs only node -e");
+    if (program !== "node" || args[0] !== "-e") {
+      throw new Error("this spawner runs only node -e");
+    }
     const started = Date.now();
     const child = spawn(process.execPath, args, {
       cwd: dir,
@@ -57,8 +62,11 @@ const nodeSpawner: Spawner = (command, request, signal) =>
     let by: "stop" | "timeout" | null = null;
     const kill = (why: "stop" | "timeout") => ((by ??= why), child.kill("SIGKILL"));
     const timer = setTimeout(() => kill("timeout"), request.timeoutMs);
-    if (signal?.aborted) kill("stop");
-    else signal?.addEventListener("abort", () => kill("stop"), { once: true });
+    if (signal?.aborted) {
+      kill("stop");
+    } else {
+      signal?.addEventListener("abort", () => kill("stop"), { once: true });
+    }
     child.on("exit", (code) => {
       clearTimeout(timer);
       const environment = {
@@ -167,7 +175,8 @@ describe("the ExecHandle crash and timeout seam (SD-189)", () => {
         { call: 1, kill: "running" },
         { call: 1, ignoreStop: "cooperative-once" },
       ],
-    ])
+    ]) {
       expect(() => injectExecFaults(handle, bad as never)).toThrow(RefusedError);
+    }
   }, 30_000);
 });

@@ -25,9 +25,13 @@ for (const [name, entries] of byName) {
       npm_config_update_notifier: "false",
     },
   });
-  if (r.status !== 0) throw new Error(`npm view failed for a locked package (exit ${r.status})`);
+  if (r.status !== 0) {
+    throw new Error(`npm view failed for a locked package (exit ${r.status})`);
+  }
   const time = JSON.parse(r.stdout);
-  for (const key of entries) published[key] = time[key.slice(name.length + 1)] ?? null;
+  for (const key of entries) {
+    published[key] = time[key.slice(name.length + 1)] ?? null;
+  }
 }
 const record = {
   record: "release-age.lock-times",

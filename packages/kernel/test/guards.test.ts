@@ -91,7 +91,7 @@ describe("each loop-shape guard trips at its finite default (AC6; REQ-KRN-116)",
     const closed = payloadsOf(r, "ledger.turn.closed");
     expect(closed).toHaveLength(1);
     expect(closed[0]).toMatchObject({ outcome: { kind: "run_ended" } });
-    expect(payloadsOf(r, "ledger.step.closed").every((s) => s["stop"] === "tool_use")).toBe(true);
+    expect(payloadsOf(r, "ledger.step.closed").every((s) => s.stop === "tool_use")).toBe(true);
     expect(payloadsOf(r, "ledger.run.failed")).toEqual([
       expect.objectContaining({
         reason: "malformed_output_limit",
@@ -162,7 +162,9 @@ describe("the counters are ledger-derived (AC6; D-T43-9)", () => {
     });
     await runKernel(r, DEFINITION);
     expect(seen.length).toBeGreaterThan(0);
-    for (const [fresh, live] of seen) expect(fresh).toEqual(live);
+    for (const [fresh, live] of seen) {
+      expect(fresh).toEqual(live);
+    }
     expect(seen.at(-1)?.[1]).toMatchObject({
       toolErrors: POLICY.guards.maxIdenticalToolErrors - 1,
     });

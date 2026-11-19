@@ -97,10 +97,11 @@ describe("the registry at append (AC2)", () => {
       const owner = registry.get(d.kind)?.ownerPart as string;
       const r = validateDraft(d, ctx({ producer: { part: owner } }));
       expect(reason(r), d.kind).toBe("ok");
-      if (r.ok)
+      if (r.ok) {
         expect(check(ENVELOPE, JSON.parse(JSON.stringify(envelope(r.value)))).ok, d.kind).toBe(
           true,
         );
+      }
     }
   });
 
@@ -163,13 +164,14 @@ describe("the registry at append (AC2)", () => {
       ),
     ).toBe("unknown_kind/rejected_event");
     // Every ledger kind its owner has not stated yet, read from the table rather than pinned (BM-TEST-01).
-    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown"))
+    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown")) {
       expect(
         reason(
           validateDraft({ ...requested, kind: k.kind }, ctx({ producer: { part: "ledger" } })),
         ),
         k.kind,
       ).toBe("unknown_kind/kind_unloaded");
+    }
     expect(reason(validateDraft({ ...requested, kind: "model.call" }, ctx()))).toBe(
       "unknown_kind/namespace_only",
     );
@@ -327,11 +329,12 @@ describe("structural positions skip only the name check, only at the declared me
   /** The fixture body with its first request's scope replaced, and `extra` members merged in. */
   const body = (scope?: unknown, extra: Record<string, unknown> = {}): Body => {
     const b = structuredClone(bound.payload) as unknown as Body;
-    if (scope !== undefined)
+    if (scope !== undefined) {
       b.admissionOutcomes[0] = {
         request: { kind: "fs.read", scope, required: true },
         outcome: "dropped",
       };
+    }
     return { ...b, ...extra };
   };
   const at = (payload: unknown) =>
@@ -352,11 +355,12 @@ describe("structural positions skip only the name check, only at the declared me
   });
 
   it("refuses a content field beside a declared member in the same scope", () => {
-    for (const field of ["stdout", "args"])
+    for (const field of ["stdout", "args"]) {
       expect(at(body({ paths: PATHS, [field]: "x" })), field).toEqual([
         "content_inline/content_field_inline",
         [...scopeAt, field],
       ]);
+    }
   });
 
   it("refuses a declared member's name at any undeclared position", () => {
@@ -386,7 +390,7 @@ describe("structural positions skip only the name check, only at the declared me
       ["payload", "standingImports", 0, "scope", "paths"],
     ]);
     const cyclic: Record<string, unknown> = { a: 1 };
-    cyclic["self"] = cyclic;
+    cyclic.self = cyclic;
     expect(checkMetadataBody(cyclic, [])).toEqual([]);
   });
 
@@ -398,7 +402,9 @@ describe("structural positions skip only the name check, only at the declared me
       });
     // A chain of 16 objects, each holding two references to the next: 2^17 - 1 paths, 17 objects.
     let node: object = counted("end", { end: true });
-    for (let i = 0; i < 16; i++) node = counted(`n${i}`, { l: node, r: node });
+    for (let i = 0; i < 16; i++) {
+      node = counted(`n${i}`, { l: node, r: node });
+    }
     const shared = counted("shared", { note: "x" });
     const scope = counted("scope", { paths: PATHS });
     const outcome = (s: unknown) => ({
@@ -506,8 +512,9 @@ describe("envelope and identity (AC3, AC4; REQ-RUN-200, REQ-RUN-111, REQ-RUN-216
       ],
       ["not a draft", "envelope_invalid/draft_invalid"],
     ];
-    for (const [draft, want] of cases)
+    for (const [draft, want] of cases) {
       expect(reason(validateDraft(draft, ctx(), 3)), JSON.stringify(draft)).toBe(want);
+    }
     const r = validateDraft({ ...requested, scope: { turn: 0 } }, ctx(), 3);
     expect(!r.ok && r.error.code === "refused" && [r.error.index, r.error.detail.path]).toEqual([
       3,
@@ -539,11 +546,12 @@ describe("envelope and identity (AC3, AC4; REQ-RUN-200, REQ-RUN-111, REQ-RUN-216
       { part: "model", instance: "has space" },
       { part: "model", extra: 1 },
       {},
-    ])
+    ]) {
       expect(
         reason(validateDraft(requested, ctx({ producer: producer as never }))),
         JSON.stringify(producer),
       ).toMatch(/^envelope_invalid\//);
+    }
   });
 
   it("the envelope carries the conversation and run-local ordinals from the writer and the draft, and the correlation keys", () => {
@@ -624,8 +632,9 @@ describe("`_` kinds are stored and returned opaquely (AC6, REQ-RUN-215)", () => 
     ] as const) {
       const r = validateDraft(extensionDraft(kind, body), ctx({ producer: { part } }));
       expect(r.ok && r.value.payload).toEqual(body);
-      if (r.ok)
+      if (r.ok) {
         expect(check(ENVELOPE, JSON.parse(JSON.stringify(envelope(r.value)))).ok).toBe(true);
+      }
     }
   });
 });

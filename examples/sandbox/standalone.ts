@@ -117,13 +117,21 @@ export async function adopt(seams: {
     },
   );
   // A command outside the sandbox is refused at C0, with or without an unsafe acknowledgement.
-  for (const ack of [{}, { acknowledgement: "unsafe" as const }])
-    if ((await sandbox.weaken({ mode: "none", ...ack })).code !== "presence_verifier_not_admitted")
+  for (const ack of [{}, { acknowledgement: "unsafe" as const }]) {
+    if (
+      (await sandbox.weaken({ mode: "none", ...ack })).code !== "presence_verifier_not_admitted"
+    ) {
       throw new Error("an unsandboxed command was not refused");
+    }
+  }
   const admission = await sandbox.admit(PROFILE);
-  if ("kind" in admission) throw new Error(`the profile was not admitted: ${admission.code}`);
+  if ("kind" in admission) {
+    throw new Error(`the profile was not admitted: ${admission.code}`);
+  }
   const handle = sandbox.handle(admission, { fence: FENCE });
-  if ("kind" in handle) throw new Error(`no handle: ${handle.code}`);
+  if ("kind" in handle) {
+    throw new Error(`no handle: ${handle.code}`);
+  }
   const argv = (args: { argv?: unknown }): string[] =>
     Array.isArray(args.argv) ? args.argv.map(String) : [];
   const exec: Tool = {
@@ -151,7 +159,9 @@ export async function adopt(seams: {
         },
       );
       // A refusal is a typed value, and the exit code is data.
-      if (r.kind === "refused") return { refused: r.code };
+      if (r.kind === "refused") {
+        return { refused: r.code };
+      }
       return {
         exit: r.completion.exit.kind === "code" ? r.completion.exit.code : r.completion.exit.kind,
         stdout: await new Response(r.stdout).text(),

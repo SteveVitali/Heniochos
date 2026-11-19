@@ -63,8 +63,9 @@ describe("the registry drift gate", () => {
       ["generated-file-missing", OUTPUTS.glossary],
     ]);
     expect(run(process.execPath, [GENERATOR, "--root", root, "--write"]).status).toBe(0);
-    for (const p of Object.values(OUTPUTS))
+    for (const p of Object.values(OUTPUTS)) {
       expect(readFileSync(join(root, p), "utf8")).toBe(text(p));
+    }
     appendFileSync(
       join(root, SOURCES.values),
       "run.terminal@1,exploded,docs/design/K1_loop_control_envelope.md:947–1009,rule,anchor\n",
@@ -86,10 +87,14 @@ describe("the registry drift gate", () => {
 describe("every generated entry traces to its source row", () => {
   it("kinds: the CSV record that starts at each cited line, or the D.3 bullet spelling it", () => {
     const traces = (k, s) => {
-      if (s.startsWith(SOURCES.spec)) return at(s).includes(`\`${k.kind}\``);
-      if (s.startsWith(`${KIND_FIELDS}:`)) return at(s).includes(`"kind": "${k.kind}"`);
+      if (s.startsWith(SOURCES.spec)) {
+        return at(s).includes(`\`${k.kind}\``);
+      }
+      if (s.startsWith(`${KIND_FIELDS}:`)) {
+        return at(s).includes(`"kind": "${k.kind}"`);
+      }
       // A body schema of the kind, or (T56a) the capability kinds its structural positions were checked against.
-      if (s.startsWith("packages/"))
+      if (s.startsWith("packages/")) {
         return ((id) =>
           id.startsWith(
             `${JSON.parse(text(KIND_FIELDS)).kinds.find((e) => e.kind === k.kind).body}@`,
@@ -97,27 +102,40 @@ describe("every generated entry traces to its source row", () => {
           (k.structuralPositions !== undefined && id === "heniochos/capability-kind@1"))(
           JSON.parse(text(s.slice(0, s.lastIndexOf(":")))).$id,
         );
+      }
       return at(s).startsWith(`${k.kind},`);
     };
-    for (const k of r.kinds) for (const s of k.sources) expect(traces(k, s), s).toBe(true);
-    for (const m of r.migrations)
+    for (const k of r.kinds) {
+      for (const s of k.sources) {
+        expect(traces(k, s), s).toBe(true);
+      }
+    }
+    for (const m of r.migrations) {
       expect(at(m.sources[0]).startsWith(`${m.spelling},${m.classification},`)).toBe(true);
-    for (const v of r.values)
+    }
+    for (const v of r.values) {
       expect(at(v.sources[0]).startsWith(`${v.domain},${v.value},`)).toBe(true);
-    for (const e of r.entries)
+    }
+    for (const e of r.entries) {
       expect(
         at(e.sources[0]).startsWith(`${e.name},`) ||
           at(e.sources[0]).startsWith(`principal-action@X1,${e.name},`) ||
           at(e.sources[0]).includes(`\`${e.name}\``),
       ).toBe(true);
-    for (const t of g.terms) expect(at(t.sources[0]).startsWith(`| **${t.term}** |`)).toBe(true);
-    for (const f of g.forms)
-      for (const s of f.sources) expect(at(s).replace(/\*/g, "")).toContain(f.form);
+    }
+    for (const t of g.terms) {
+      expect(at(t.sources[0]).startsWith(`| **${t.term}** |`)).toBe(true);
+    }
+    for (const f of g.forms) {
+      for (const s of f.sources) {
+        expect(at(s).replace(/\*/g, "")).toContain(f.form);
+      }
+    }
   });
 
   it("kinds are exactly X1's registry, X1r1's census and the five D.3 spellings, the census row winning", () => {
-    const legacy = csv(SOURCES.events),
-      canonical = csv(SOURCES.canonical);
+    const legacy = csv(SOURCES.events);
+    const canonical = csv(SOURCES.canonical);
     const names = new Set([...legacy, ...canonical].map((x) => x.name));
     const d3 = [
       "ledger.store.created",
@@ -141,11 +159,12 @@ describe("every generated entry traces to its source row", () => {
     for (const row of canonical) {
       const k = r.kinds.find((x) => x.kind === row.name);
       const stated = owners.get(row.name);
-      if (stated)
+      if (stated) {
         expect(
           [r.partIds.includes(row.semantic_owner), r.partIds.includes(stated)],
           row.name,
         ).toEqual([false, true]);
+      }
       expect([k.owner, k.category, k.status]).toEqual([
         stated ?? row.semantic_owner,
         row.category,
@@ -172,11 +191,12 @@ describe("every generated entry traces to its source row", () => {
       existsSync(join(REPO_ROOT, input)) ? JSON.parse(text(input)).kinds.map((e) => e.kind) : [],
     );
     const fields = ["versions", "retention", "contentSlots", "maxBodyBytes", "tier", "intent"];
-    for (const k of r.kinds)
+    for (const k of r.kinds) {
       expect(
         fields.map((f) => k[f] === "unknown"),
         k.kind,
       ).toEqual(fields.map(() => !stated.has(k.kind)));
+    }
   });
 
   it("values: every reserved-values row and the amendment's 18 rows, each with its source qualification", () => {

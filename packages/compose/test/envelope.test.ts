@@ -25,7 +25,9 @@ const resolver = (
   profile: string,
   set: ExecutionEnvelopeOverrides = {},
 ): ExecutionEnvelopePolicy => {
-  if (profile !== "default@1") throw new RangeError("unknown profile");
+  if (profile !== "default@1") {
+    throw new RangeError("unknown profile");
+  }
   const { budget, guards, timeouts, retry, validation, steering, ...rest } = set;
   return {
     ...ENVELOPE,
@@ -55,14 +57,15 @@ describe("the envelope resolved at compile through the injected resolver", () =>
     expect(r.ok).toBe(true);
     const budget = (r.ok ? r.value.budget : {}) as Record<string, unknown>;
     expect(Object.keys(budget).sort()).toEqual([...BUDGET_DIMENSIONS].sort());
-    for (const d of BUDGET_DIMENSIONS)
+    for (const d of BUDGET_DIMENSIONS) {
       expect(
         budget[d] === "not-enforced" ||
           typeof budget[d] === "number" ||
           (d === "cost_usd" && typeof budget[d] === "object"),
         d,
       ).toBe(true);
-    expect(budget["steps"]).toBe(30);
+    }
+    expect(budget.steps).toBe(30);
   });
 
   it("compiles into ResolvedPlan.bindings.envelope: the settings form and the resolved form give one plan digest", () => {
@@ -185,10 +188,12 @@ describe("admission's effective envelope", () => {
       "peerDependencies",
       "optionalDependencies",
       "devDependencies",
-    ])
+    ]) {
       expect(Object.keys(pkg[field] ?? {})).not.toContain("@heniochos/budget");
+    }
     const src = new URL("../src/", import.meta.url).pathname;
-    for (const f of readdirSync(src))
+    for (const f of readdirSync(src)) {
       expect(readFileSync(join(src, f), "utf8"), f).not.toMatch(/@heniochos\/budget/u);
+    }
   });
 });

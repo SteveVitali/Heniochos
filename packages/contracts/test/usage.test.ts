@@ -304,14 +304,17 @@ describe("the closed purpose domain (AC4; REQ-OBS-304, REQ-POS-1113 under SR-11)
     expect([...USAGE_PURPOSES].sort()).toEqual(
       [...(UsagePurposeSchema.anyOf as { const: string }[]).map((s) => s.const)].sort(),
     );
-    for (const p of ["tool", "compaction", "judge", "main"])
+    for (const p of ["tool", "compaction", "judge", "main"]) {
       expect(checkPurpose(p)).toEqual({ ok: true, value: p });
+    }
   });
   it("rejects a call without a purpose tag, or with one outside the set: review and curation are superseded", () => {
-    for (const tag of [undefined, null, ""])
+    for (const tag of [undefined, null, ""]) {
       expect(checkPurpose(tag)).toMatchObject({ ok: false, error: { code: "purpose_missing" } });
-    for (const tag of ["review", "curation", "Main", "learning", 3])
+    }
+    for (const tag of ["review", "curation", "Main", "learning", 3]) {
       expect(checkPurpose(tag)).toMatchObject({ ok: false, error: { code: "purpose_unknown" } });
+    }
     const untagged = usage({ attribution: { ...usage().attribution, purpose: undefined } });
     expect(usageCharge(untagged)).toMatchObject({ ok: false, error: { code: "purpose_missing" } });
     expect(

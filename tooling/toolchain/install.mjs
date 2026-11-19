@@ -36,7 +36,9 @@ export const TOOLCHAIN_DIR = ".toolchain";
 export function publishedChecksum(text, file) {
   for (const line of text.split("\n")) {
     const m = /^([0-9a-f]{64})\s+\*?(\S+)$/.exec(line.trim());
-    if (m && m[2] === file) return m[1];
+    if (m && m[2] === file) {
+      return m[1];
+    }
   }
   return null;
 }
@@ -86,8 +88,13 @@ const KINDS = {
 /** True only for an official release asset of its kind: the project's own host and file naming. */
 export function isOfficial(a) {
   const kind = Object.hasOwn(KINDS, a.kind ?? "") ? KINDS[a.kind] : null;
-  if (!kind || !/^\d+\.\d+\.\d+$/.test(a.version ?? "") || !/^[a-z0-9_-]+$/.test(a.platform ?? ""))
+  if (
+    !kind ||
+    !/^\d+\.\d+\.\d+$/.test(a.version ?? "") ||
+    !/^[a-z0-9_-]+$/.test(a.platform ?? "")
+  ) {
     return false;
+  }
   return (
     kind.archives(a).includes(a.url) &&
     a.archive === basename(a.url) &&
@@ -98,26 +105,42 @@ export function isOfficial(a) {
 /** Verifies one asset before use. `fetchAsset(url)` resolves to { ok, body: Buffer, lastModified }. */
 export async function verifyAsset(root, a, fetchAsset, now = new Date()) {
   const refuse = (code) => ({ ok: false, id: a.id, code });
-  if (!isOfficial(a)) return refuse("not-official-asset");
+  if (!isOfficial(a)) {
+    return refuse("not-official-asset");
+  }
   const kind = KINDS[a.kind];
   const sums = await fetchAsset(a.checksumsUrl);
   const published = sums.ok ? kind.published(sums.body, a) : null;
-  if (!published) return refuse("published-checksum-unavailable");
-  if (a.checksum !== published) return refuse("pinned-checksum-mismatch");
+  if (!published) {
+    return refuse("published-checksum-unavailable");
+  }
+  if (a.checksum !== published) {
+    return refuse("pinned-checksum-mismatch");
+  }
   const archive = await fetchAsset(a.url);
-  if (!archive.ok) return refuse("archive-unavailable");
+  if (!archive.ok) {
+    return refuse("archive-unavailable");
+  }
   const actual = kind.digest(archive.body);
-  if (actual !== published) return refuse("checksum-mismatch");
+  if (actual !== published) {
+    return refuse("checksum-mismatch");
+  }
   // The later of the recorded instant and the host's Last-Modified: the younger reading governs.
   const instants = [a.publishedAt, archive.lastModified]
     .map((t) => Date.parse(t ?? ""))
     .filter((t) => !Number.isNaN(t));
-  if (!instants.length) return refuse("publish-time-unknown");
+  if (!instants.length) {
+    return refuse("publish-time-unknown");
+  }
   const publishedAt = Math.max(...instants);
-  if (publishedAt > now.getTime()) return refuse("publish-time-future");
+  if (publishedAt > now.getTime()) {
+    return refuse("publish-time-future");
+  }
   const ageSeconds = Math.floor((now.getTime() - publishedAt) / 1000);
   const exception = ageSeconds < FLOOR_SECONDS ? recordedException(root, a.archive, actual) : null;
-  if (ageSeconds < FLOOR_SECONDS && !exception) return refuse("inside-release-age-floor");
+  if (ageSeconds < FLOOR_SECONDS && !exception) {
+    return refuse("inside-release-age-floor");
+  }
   return {
     ok: true,
     bytes: archive.body,
@@ -141,17 +164,22 @@ export async function verifyAsset(root, a, fetchAsset, now = new Date()) {
 
 export async function installAsset(root, a, fetchAsset, now = new Date()) {
   const v = await verifyAsset(root, a, fetchAsset, now);
-  if (!v.ok) return v;
+  if (!v.ok) {
+    return v;
+  }
   const base = join(root, TOOLCHAIN_DIR);
   const dest = join(base, a.id);
   const work = join(base, `${a.id}.extract`);
   const archivePath = join(base, a.archive);
-  for (const p of [dest, work]) rmSync(p, { recursive: true, force: true });
+  for (const p of [dest, work]) {
+    rmSync(p, { recursive: true, force: true });
+  }
   mkdirSync(work, { recursive: true });
   writeFileSync(archivePath, v.bytes);
   const fail = (code) => ({ ok: false, id: a.id, code });
-  if (run("tar", ["-xf", archivePath, "-C", work, "--strip-components", "1"]).status !== 0)
+  if (run("tar", ["-xf", archivePath, "-C", work, "--strip-components", "1"]).status !== 0) {
     return fail("extract-failed");
+  }
   rmSync(archivePath);
   if (a.kind === "rust") {
     if (
@@ -161,13 +189,18 @@ export async function installAsset(root, a, fetchAsset, now = new Date()) {
         "--without=rust-docs",
         "--disable-ldconfig",
       ]).status !== 0
-    )
+    ) {
       return fail("install-failed");
+    }
     rmSync(work, { recursive: true, force: true });
-  } else renameSync(work, dest);
+  } else {
+    renameSync(work, dest);
+  }
   if (a.kind === "pnpm") {
     // The npm tarball's bin entry is bin/pnpm.cjs; give it the executable name the tools call.
-    if (!existsSync(join(dest, "bin", "pnpm.cjs"))) return fail("install-failed");
+    if (!existsSync(join(dest, "bin", "pnpm.cjs"))) {
+      return fail("install-failed");
+    }
     chmodSync(join(dest, "bin", "pnpm.cjs"), 0o755);
     symlinkSync("pnpm.cjs", join(dest, "bin", "pnpm"));
   }
@@ -206,11 +239,15 @@ export function checkToolchain(root) {
       F("install-record-mismatch");
       continue;
     }
-    if (!record.floor?.cleared && !recordedException(root, a.archive, a.checksum))
+    if (!record.floor?.cleared && !recordedException(root, a.archive, a.checksum)) {
       F("floor-not-cleared");
+    }
     const kind = KINDS[a.kind];
-    if (!kind.reports(run(join(root, record.binDir, kind.binary), ["--version"]).stdout.trim(), a))
+    if (
+      !kind.reports(run(join(root, record.binDir, kind.binary), ["--version"]).stdout.trim(), a)
+    ) {
       F("binary-version-mismatch");
+    }
     assets.push(record);
   }
   return { findings, details: { assets } };
@@ -239,7 +276,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         ? `installed ${a.id} ${a.version} ${r.record.checksum} age ${r.record.floor.ageSeconds}s`
         : `refused ${a.id}: ${r.code}`,
     );
-    if (!r.ok) failed++;
+    if (!r.ok) {
+      failed++;
+    }
   }
   process.exit(failed ? 1 : 0);
 }

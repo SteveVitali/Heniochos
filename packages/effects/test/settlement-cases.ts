@@ -28,8 +28,9 @@ export const EFFECTS_SETTLEMENT_CASES: readonly Scenario[] = [
       const r = await gateRig({ producers: CLOSING });
       const g = r.gate();
       const t = await g.begin(proposal(VARIANTS.In), r.context);
-      if (!t.ok || !(await g.dispatch(t.value)).ok)
+      if (!t.ok || !(await g.dispatch(t.value)).ok) {
         throw new Error("the earlier writer could not dispatch");
+      }
       for (const pid of [2, 3]) {
         const w = (await r.acquire(pid, CLOSING)).writer;
         await w.append([
@@ -92,7 +93,9 @@ export const EFFECTS_SETTLEMENT_CASES: readonly Scenario[] = [
       const tickets = [];
       for (const a of ["1", "2"]) {
         const t = await g.begin(proposal(VARIANTS.Ik, cref(a)), r.context);
-        if (!t.ok) throw new Error(t.error.code);
+        if (!t.ok) {
+          throw new Error(t.error.code);
+        }
         tickets.push(t.value);
       }
       cancel.abort();
@@ -131,7 +134,9 @@ export const EFFECTS_SETTLEMENT_CASES: readonly Scenario[] = [
           }) as EffectOutcome,
       );
       const t = await g.begin(proposal(VARIANTS.X, cref("b")), r.context);
-      if (!t.ok || !(await g.dispatch(t.value)).ok) throw new Error("could not dispatch");
+      if (!t.ok || !(await g.dispatch(t.value)).ok) {
+        throw new Error("could not dispatch");
+      }
       const before = (await r.events()).length;
       const closed = await g.close([completed()]);
       const group = (await r.events()).slice(before);

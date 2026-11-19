@@ -27,20 +27,26 @@ async function standalone(facts: AdmissionFacts, ctx: DecisionContext, requireme
     { roots: ROOTS, broker: BROKER },
     { store: STORE, ids: ids(), header: seam.header, append: seam.append, egress: () => [] },
   );
-  if (!authority.ok) throw new Error(authority.error.code);
+  if (!authority.ok) {
+    throw new Error(authority.error.code);
+  }
   const run = await authority.value.admit({
     runId: "run-1",
     facts,
     placements: [EXEC],
     backend: fakeBackend(),
   });
-  if (!run.ok) throw new Error(run.error.refusal.code);
+  if (!run.ok) {
+    throw new Error(run.error.refusal.code);
+  }
   const made = createDecisionPoint(CONFIG, {
     grants: () => run.value.view(),
     bound: BOUND,
     requirements: () => cref("9"),
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const e = effect([requirement]);
   const decision = await made.value.point.decide(e, ctx);
   return {
@@ -86,11 +92,7 @@ describe("standalone authority deciding a tool with no explicit policy (AC6; REQ
   it("records no default permit: the bound grants name no policy, no preset and no granted request", async () => {
     for (const facts of [FACTS, { ...FACTS, channel: false }]) {
       const { bound } = await standalone(facts, context());
-      expect([bound["policyDigests"], bound["presets"], bound["admissionOutcomes"]]).toEqual([
-        [],
-        [],
-        [],
-      ]);
+      expect([bound.policyDigests, bound.presets, bound.admissionOutcomes]).toEqual([[], [], []]);
     }
   });
 });

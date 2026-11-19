@@ -27,16 +27,18 @@ describe("the authority kit (T29 slice)", () => {
         (d) => d.outcome === "failed",
       ),
     ).toEqual([]);
-    for (const c of AUTHORITY_CASES)
+    for (const c of AUTHORITY_CASES) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
-    for (const id of PARSER_ADMISSION_SCENARIOS)
+    }
+    for (const id of PARSER_ADMISSION_SCENARIOS) {
       expect(
         AUTHORITY_CASES.some((c) => c.id === id),
         id,
       ).toBe(true);
+    }
     const floor = report.stages.S3.details.filter((d) => d.name.startsWith("s3.floor "));
     expect(floor.map((d) => d.name.slice("s3.floor ".length))).toEqual(
       RUNTIME_INPUTS.map((i) => i.name),

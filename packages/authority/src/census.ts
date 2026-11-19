@@ -55,8 +55,9 @@ export function census(
     const d = isDecision(e);
     if (d) {
       latest.set(d.effect, d);
-      if (d.verdict === "permit" && d.origin === "egress" && d.kinds.includes("net.connect"))
+      if (d.verdict === "permit" && d.origin === "egress" && d.kinds.includes("net.connect")) {
         egress.add(d.effect);
+      }
       continue;
     }
     if (e.kind === "effects.effect.dispatched") {
@@ -66,8 +67,9 @@ export function census(
         effect === undefined ||
         p?.verdict !== "permit" ||
         (p.basis === "grant" && p.grantIds.length === 0)
-      )
+      ) {
         out.push({ code: "dispatch_without_permit", seq: e.seq, effect: effect ?? 0 });
+      }
       continue;
     }
     const c = options.connection?.(e);
@@ -75,8 +77,9 @@ export function census(
       c &&
       !(c.rule !== undefined && (options.rules ?? []).includes(c.rule)) &&
       !egress.has(c.effect)
-    )
+    ) {
       out.push({ code: "connection_without_permit", seq: e.seq, effect: c.effect });
+    }
   }
   return out;
 }
@@ -126,7 +129,9 @@ export function recompute(records: readonly RecordedDecision[]): readonly Recomp
   const monitor = monitorVersionRecord().digest;
   const out: RecomputeFinding[] = [];
   for (const { body, input } of records) {
-    if (body.subject !== "effect") continue;
+    if (body.subject !== "effect") {
+      continue;
+    }
     if (body.monitorVersion.digest !== monitor) {
       out.push({ effect: body.effect, code: "monitor_changed" });
       continue;
@@ -137,7 +142,9 @@ export function recompute(records: readonly RecordedDecision[]): readonly Recomp
       continue;
     }
     // A failed re-validation may rest on the authorization presented, which is not a decide input: its inputs are what reproduce.
-    if (body.basis === "revalidation-failed") continue;
+    if (body.basis === "revalidation-failed") {
+      continue;
+    }
     const again =
       body.basis === "revalidated" && o.verdict === "permit"
         ? { ...o, basis: "revalidated" as const }
@@ -150,8 +157,9 @@ export function recompute(records: readonly RecordedDecision[]): readonly Recomp
           ? { approval: { class: body.approval.class, offeredScopes: body.approval.offeredScopes } }
           : {}),
       } as never)
-    )
+    ) {
       out.push({ effect: body.effect, code: "decision_mismatch" });
+    }
   }
   return out;
 }

@@ -34,7 +34,9 @@ export interface Timer {
 export const hostTimer: Timer = Object.freeze({
   sleep: (ms: number, signal?: AbortSignal) =>
     new Promise<void>((resolve) => {
-      if (signal?.aborted) return resolve();
+      if (signal?.aborted) {
+        return resolve();
+      }
       const done = () => (clearTimeout(t), signal?.removeEventListener("abort", done), resolve());
       const t = setTimeout(done, Math.max(0, ms));
       signal?.addEventListener("abort", done, { once: true });
@@ -75,11 +77,12 @@ export async function bounded<T>(
 ): Promise<Bounded<T>> {
   const release = new AbortController();
   const racers: Promise<Bounded<T>>[] = [work.then((value) => ({ kind: "done", value }) as const)];
-  if (Number.isFinite(ms))
+  if (Number.isFinite(ms)) {
     racers.push(
       timer.sleep(Math.max(0, ms), release.signal).then(() => ({ kind: "timeout" }) as const),
     );
-  if (cancel)
+  }
+  if (cancel) {
     racers.push(
       new Promise((resolve) =>
         cancel.aborted
@@ -90,6 +93,7 @@ export async function bounded<T>(
             }),
       ),
     );
+  }
   try {
     return await Promise.race(racers);
   } finally {

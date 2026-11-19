@@ -38,9 +38,13 @@ export function localIdentity(): { readonly identity: LocalIdentity; readonly se
       reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
     },
   );
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const s = made.value.openAuthSession();
-  if (!s.ok) throw new Error(s.error.code);
+  if (!s.ok) {
+    throw new Error(s.error.code);
+  }
   return { identity: made.value, session: s.value };
 }
 
@@ -67,10 +71,11 @@ export function patchedReader(
     head: (run, o) => ledger.head(run, o),
     get: (ref, o) => ledger.get(ref, o),
     async *events(run, o) {
-      for await (const e of ledger.events(run, o))
+      for await (const e of ledger.events(run, o)) {
         yield kinds.includes(e.kind) && ofApproval(e, approval)
           ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope)
           : e;
+      }
     },
   };
 }
@@ -81,8 +86,9 @@ export function patchedJournal(journal: ScopeJournal, kinds: readonly string[]):
     commit: (groups, o) => journal.commit(groups, o),
     head: (s: StreamRef, o) => journal.head(s, o),
     async *read(s, o) {
-      for await (const e of journal.read(s, o))
+      for await (const e of journal.read(s, o)) {
         yield kinds.includes(e.kind) ? ({ ...e, schema: PRIOR_SCHEMA } as EventEnvelope) : e;
+      }
     },
   };
 }
@@ -116,7 +122,9 @@ export async function mediatorRig(
       ...rest,
       ...more,
     });
-    if (!m.ok) throw new Error(m.error.code);
+    if (!m.ok) {
+      throw new Error(m.error.code);
+    }
     return m.value;
   };
   let n = 0;

@@ -152,21 +152,27 @@ interface Folded {
 function fold(entries: readonly LeaseEntry[]): Folded {
   const f: Folded = { fence: 0, leases: new Map() };
   for (const e of entries) {
-    if (e.kind === "fenced") f.fence = Math.max(f.fence, e.generation);
-    else if (e.kind === "granted")
+    if (e.kind === "fenced") {
+      f.fence = Math.max(f.fence, e.generation);
+    } else if (e.kind === "granted") {
       f.leases.set(e.grant.lease, { grant: e.grant, attempts: new Map(), closed: false });
-    else {
+    } else {
       const l = f.leases.get(e.lease);
-      if (!l) continue;
-      if (e.kind === "reserved") l.attempts.set(e.attempt, { state: "reserved", amount: e.amount });
-      else if (e.kind === "closed") l.closed = true;
-      else {
+      if (!l) {
+        continue;
+      }
+      if (e.kind === "reserved") {
+        l.attempts.set(e.attempt, { state: "reserved", amount: e.amount });
+      } else if (e.kind === "closed") {
+        l.closed = true;
+      } else {
         const a = l.attempts.get(e.attempt);
-        if (a)
+        if (a) {
           Object.assign(
             a,
             e.kind === "settled" ? { state: "settled", consumed: e.consumed } : { state: "held" },
           );
+        }
       }
     }
   }
@@ -177,9 +183,11 @@ function availableOf(
   l: Folded["leases"] extends Map<string, infer V> ? V : never,
 ): Map<string, bigint> {
   const out = toBig(l.grant.vector);
-  for (const a of l.attempts.values())
-    for (const [k, n] of toBig(a.state === "settled" ? (a.consumed as AccountVector) : a.amount))
+  for (const a of l.attempts.values()) {
+    for (const [k, n] of toBig(a.state === "settled" ? (a.consumed as AccountVector) : a.amount)) {
       out.set(k, (out.get(k) ?? 0n) - n);
+    }
+  }
   return out;
 }
 
@@ -190,7 +198,7 @@ function availableOf(
  */
 export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDeps): LeaseBroker {
   requireSeams(PART, deps, ["log"]);
-  if (!Number.isSafeInteger(config?.generation) || config.generation < 1)
+  if (!Number.isSafeInteger(config?.generation) || config.generation < 1) {
     throw new RefusedError(
       PART,
       refusal("config_invalid", "a broker writes under a positive generation", [
@@ -198,6 +206,7 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
         "generation",
       ]),
     );
+  }
   const { log } = deps;
   const clock = deps.clock ?? systemClock;
   const g = config.generation;
@@ -222,19 +231,25 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
     lease: string,
   ): Result<NonNullable<ReturnType<Folded["leases"]["get"]>>, Refusal> => {
     const s = stale();
-    if (s) return err(s);
+    if (s) {
+      return err(s);
+    }
     const l = fold(log.entries()).leases.get(lease);
-    if (!l)
+    if (!l) {
       return err(refusal("lease_unknown", "the lease is not in this broker's log", ["lease"]));
-    if (l.closed)
+    }
+    if (l.closed) {
       return err(
         refusal("lease_closed", "a closed lease takes no new attempt or settlement", ["lease"]),
       );
+    }
     return ok(l);
   };
   const attemptOf = (lease: string, attempt: string) => {
     const l = live(lease);
-    if (!l.ok) return l;
+    if (!l.ok) {
+      return l;
+    }
     const a = l.value.attempts.get(attempt);
     return !a
       ? err(
@@ -245,24 +260,30 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
         : ok(a);
   };
   const superseded = stale();
-  if (superseded) throw new RefusedError(PART, superseded);
+  if (superseded) {
+    throw new RefusedError(PART, superseded);
+  }
   return {
     generation: g,
     async grant(meter, request, operation) {
       const s = stale();
-      if (s) return err(s);
+      if (s) {
+        return err(s);
+      }
       if (
         !vector(request.vector) ||
         !Number.isSafeInteger(request.maxInFlight) ||
         request.maxInFlight < 1
-      )
+      ) {
         return err(
           refusal("lease_invalid", "a lease is an account vector with a positive in-flight cap", [
             "request",
           ]),
         );
-      if (fold(log.entries()).leases.has(request.lease))
+      }
+      if (fold(log.entries()).leases.has(request.lease)) {
         return err(refusal("lease_exists", "a lease id is granted once", ["lease"]));
+      }
       const reservation = `lease-${unwrap(digest({ lease: request.lease, run: request.run }), PART).slice(7, 39)}`;
       const reserved = await meter.reserve(
         {
@@ -275,50 +296,61 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
         },
         operation,
       );
-      if (reserved.kind !== "accepted")
+      if (reserved.kind !== "accepted") {
         return err(
           refusal("lease_unfunded", "a lease is granted only on an accepted account reservation", [
             "vector",
           ]),
         );
+      }
       const { expectedRevision: _, ...rest } = request;
       const grant: LeaseGrant = { ...rest, reservation, generation: g };
       const again = stale();
-      if (again) return err(again);
+      if (again) {
+        return err(again);
+      }
       log.append({ kind: "granted", grant });
       return ok(grant);
     },
     fence(generation) {
-      if (!Number.isSafeInteger(generation) || generation <= fold(log.entries()).fence)
+      if (!Number.isSafeInteger(generation) || generation <= fold(log.entries()).fence) {
         return err(refusal("fence_not_raised", "a fence only rises", ["generation"]));
+      }
       log.append({ kind: "fenced", generation });
       return ok(generation);
     },
     reserve(lease, attempt, amount) {
       const l = live(lease);
-      if (!l.ok) return l;
-      if (l.value.grant.generation > g)
+      if (!l.ok) {
+        return l;
+      }
+      if (l.value.grant.generation > g) {
         return err(
           refusal("generation_stale", "a lease granted by a later broker is not this broker's", [
             "generation",
           ]),
         );
-      if (clock.now() >= l.value.grant.expiresAt)
+      }
+      if (clock.now() >= l.value.grant.expiresAt) {
         return err(refusal("lease_expired", "an expired lease forwards nothing new", ["lease"]));
-      if (l.value.attempts.has(attempt))
+      }
+      if (l.value.attempts.has(attempt)) {
         return err(refusal("attempt_exists", "an attempt reserves once", ["attempt"]));
+      }
       if (
         [...l.value.attempts.values()].filter((a) => a.state === "reserved").length >=
         l.value.grant.maxInFlight
-      )
+      ) {
         return err(
           refusal("lease_in_flight_cap", "the lease's in-flight cap is reached", ["lease"]),
         );
-      if (!vector(amount))
+      }
+      if (!vector(amount)) {
         return err(refusal("lease_invalid", "an attempt reserves an account vector", ["amount"]));
+      }
       const free = availableOf(l.value);
-      for (const [k, n] of toBig(amount))
-        if (n > (free.get(k) ?? 0n))
+      for (const [k, n] of toBig(amount)) {
+        if (n > (free.get(k) ?? 0n)) {
           return err(
             refusal(
               "lease_exhausted",
@@ -326,16 +358,20 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
               ["amount", k],
             ),
           );
+        }
+      }
       log.append({ kind: "reserved", lease, attempt, amount, generation: g });
       return ok(viewOf(lease) as LeaseView);
     },
     settle(lease, attempt, consumed) {
       const a = attemptOf(lease, attempt);
-      if (!a.ok) return a;
+      if (!a.ok) {
+        return a;
+      }
       if (
         !vector(consumed) ||
         [...toBig(consumed)].some(([k, n]) => n > (toBig(a.value.amount).get(k) ?? 0n))
-      )
+      ) {
         return err(
           refusal(
             "settlement_exceeds_reservation",
@@ -343,26 +379,36 @@ export function createLeaseBroker(config: LeaseBrokerConfig, deps: LeaseBrokerDe
             ["consumed"],
           ),
         );
+      }
       log.append({ kind: "settled", lease, attempt, consumed });
       return ok(viewOf(lease) as LeaseView);
     },
     hold(lease, attempt) {
       const a = attemptOf(lease, attempt);
-      if (!a.ok) return a;
+      if (!a.ok) {
+        return a;
+      }
       log.append({ kind: "held", lease, attempt });
       return ok(viewOf(lease) as LeaseView);
     },
     close(lease) {
       const l = live(lease);
-      if (!l.ok) return l;
-      if ([...l.value.attempts.values()].some((a) => a.state === "reserved"))
+      if (!l.ok) {
+        return l;
+      }
+      if ([...l.value.attempts.values()].some((a) => a.state === "reserved")) {
         return err(
           refusal("lease_live", "a lease closes only with no live unfenced attempt", ["lease"]),
         );
+      }
       const held = new Map<string, bigint>();
-      for (const a of l.value.attempts.values())
-        if (a.state === "held")
-          for (const [k, n] of toBig(a.amount)) held.set(k, (held.get(k) ?? 0n) + n);
+      for (const a of l.value.attempts.values()) {
+        if (a.state === "held") {
+          for (const [k, n] of toBig(a.amount)) {
+            held.set(k, (held.get(k) ?? 0n) + n);
+          }
+        }
+      }
       const released = fromBig(availableOf(l.value));
       log.append({ kind: "closed", lease, released, held: fromBig(held) });
       return ok({ released, held: fromBig(held) });
@@ -430,9 +476,10 @@ export function createDisclosureGate(
     ordered(() => ((stopped ??= by), { after: [...handedOff] }));
   return {
     async reserve(disclosure, budget, expectedRevision, operation) {
-      if (reserved.has(disclosure))
+      if (reserved.has(disclosure)) {
         return err(refusal("disclosure_reserved", "a disclosure reserves once", ["disclosure"]));
-      if (budget.captureBytes > capture || budget.recipients > recipients)
+      }
+      if (budget.captureBytes > capture || budget.recipients > recipients) {
         return err(
           refusal(
             "disclosure_budget_exhausted",
@@ -440,6 +487,7 @@ export function createDisclosureGate(
             ["budget"],
           ),
         );
+      }
       const r = await deps.meter.reserve(
         {
           account: config.account,
@@ -451,7 +499,7 @@ export function createDisclosureGate(
         },
         operation,
       );
-      if (r.kind !== "accepted")
+      if (r.kind !== "accepted") {
         return err(
           refusal(
             "disclosure_budget_exhausted",
@@ -459,6 +507,7 @@ export function createDisclosureGate(
             ["budget", "resource"],
           ),
         );
+      }
       capture -= budget.captureBytes;
       recipients -= budget.recipients;
       reserved.set(disclosure, budget);
@@ -478,7 +527,7 @@ export function createDisclosureGate(
     },
     handoff(disclosure, send) {
       return ordered(() => {
-        if (!reserved.has(disclosure))
+        if (!reserved.has(disclosure)) {
           return err(
             refusal(
               "disclosure_unreserved",
@@ -486,7 +535,10 @@ export function createDisclosureGate(
               ["disclosure"],
             ),
           );
-        if (stopped) return ok({ kind: "cancelled" as const, by: stopped });
+        }
+        if (stopped) {
+          return ok({ kind: "cancelled" as const, by: stopped });
+        }
         handedOff.push(disclosure);
         return ok({ kind: "handed_off" as const, value: send() });
       });

@@ -101,7 +101,9 @@ function scopeView(
   const seen = new Set<string>();
   const mine = lines.filter(({ line }) => {
     const id = key(line.charge);
-    if (!inScope.has(key(line.run)) || seen.has(id)) return false;
+    if (!inScope.has(key(line.run)) || seen.has(id)) {
+      return false;
+    }
     seen.add(id);
     return true;
   });
@@ -146,7 +148,9 @@ export function accountingProjection(
       continue;
     }
     const charge = usageCharge(record);
-    if (!charge.ok) return err(charge.error);
+    if (!charge.ok) {
+      return err(charge.error);
+    }
     const provenance = usageProvenance(record);
     const run = (
       record.attribution as Extract<UsageRecord["attribution"], { readonly kind: "attempt" }>

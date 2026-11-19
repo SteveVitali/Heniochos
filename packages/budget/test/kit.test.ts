@@ -24,21 +24,23 @@ describe("the budget kit", () => {
       probe: () => [{ name: "s2.module-load", outcome: "passed" }],
     });
     expect(validateConformanceReport(report).ok).toBe(true);
-    for (const s of ["S2", "S3", "S4"] as const)
+    for (const s of ["S2", "S3", "S4"] as const) {
       expect(
         report.stages[s].details.filter((d) => d.outcome !== "passed"),
         s,
       ).toEqual([]);
+    }
     expect(report.stages.S2.details.map((d) => d.name).sort()).toEqual([
       "s2.bare-loop",
       "s2.module-load",
       "s2.plain-library",
     ]);
-    for (const c of [...ACCOUNTING_CASES, ...METER_CASES, ...GUARD_CASES])
+    for (const c of [...ACCOUNTING_CASES, ...METER_CASES, ...GUARD_CASES]) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
+    }
     for (const r of [
       "config.policy",
       "config.run",
@@ -47,13 +49,14 @@ describe("the budget kit", () => {
       "deps.meter",
       "deps.sink",
       "deps.reader",
-    ])
+    ]) {
       expect(
         report.stages.S3.details.some(
           (d) => d.name === `s3.refusal ${r}` && d.outcome === "passed",
         ),
         r,
       ).toBe(true);
+    }
     expect(
       report.knobs
         .filter((k) => k.kind === "knob")

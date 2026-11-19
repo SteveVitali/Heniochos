@@ -58,11 +58,12 @@ describe("narrow-only settings layers (REQ-SEC-107)", () => {
       ["api.example:443", "registry.example:443"],
       ["/fixture/out"],
     ]);
-    for (const scope of ["user", "operator"] as const)
+    for (const scope of ["user", "operator"] as const) {
       expect(resolveSettings([{ scope, settings: { weaken: ["none"] } }])).toMatchObject({
         ok: false,
         error: { code: PRESENCE_VERIFIER_NOT_ADMITTED },
       });
+    }
   });
 
   it("applies a repository layer's tightenings, whatever the layers' order", () => {

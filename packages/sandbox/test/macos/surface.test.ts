@@ -31,11 +31,13 @@ describe("the macOS backend's surface", () => {
     expect(m.dependencies).toBeUndefined();
     expect(MACOS_BACKEND_VERSION).toBe(m.version);
     expect(MACOS_CAPABILITIES.backend.version).toBe(m.version);
-    for (const f of sources)
-      for (const [, spec] of read(`packages/sandbox/src/macos/${f}`).matchAll(/from "([^"]+)"/gu))
+    for (const f of sources) {
+      for (const [, spec] of read(`packages/sandbox/src/macos/${f}`).matchAll(/from "([^"]+)"/gu)) {
         expect(spec, f).toMatch(
           /^(?:@heniochos\/contracts(?:\/[a-z]+)?|node:[a-z_]+|\.\/[a-z]+\.js|\.\.\/(?:credentials|provider|refusals|support)\.js)$/u,
         );
+      }
+    }
   });
 
   it("states sandbox.fence.applied under the sandbox owner, durable on the run and recovery streams, with a body inside one store record", () => {
@@ -58,13 +60,16 @@ describe("the macOS backend's surface", () => {
     for (const f of sources) {
       for (const [, code] of read(`packages/sandbox/src/macos/${f}`).matchAll(
         /refus(?:e|al)\("([a-z_]+)"/gu,
-      ))
+      )) {
         expect(
           Object.hasOwn(SANDBOX_REFUSALS, code as string) || reused.has(code as string),
           `${f}: ${code}`,
         ).toBe(true);
+      }
     }
-    for (const r of FENCE_RESIDUALS) expect(r).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    for (const r of FENCE_RESIDUALS) {
+      expect(r).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    }
   });
 
   it("runs every test file behind the no-network guard", () => {
@@ -82,9 +87,10 @@ describe("the macOS backend's surface", () => {
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
     for (const file of readdirSync(root("packages/sandbox/test/macos")).filter((f) =>
       f.endsWith(".test.ts"),
-    ))
+    )) {
       expect(read(`packages/sandbox/test/macos/${file}`).split("\n")[0], file).toMatch(
         /^import .*"\.\/no-network\.js";$/u,
       );
+    }
   });
 });

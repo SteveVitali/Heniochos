@@ -91,7 +91,9 @@ export async function streamOn(
   const events: ModelEvent[] = [];
   for await (const e of client.stream(o.request ?? request(), call(), options)) {
     events.push(e);
-    if (o.abort && e.type === "text_delta") ac.abort();
+    if (o.abort && e.type === "text_delta") {
+      ac.abort();
+    }
   }
   return { events, attempts: replay.received.length, sent: replay.received.map((r) => r.body) };
 }

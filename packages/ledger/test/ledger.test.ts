@@ -130,12 +130,15 @@ describe("wake-ups and the reader", () => {
     const w = await run(ledger);
     await w.append([note(1), note(2)]);
     const all = [];
-    for await (const e of ledger.reader.events(w.run, { kinds: [NOTE.kind], after: 3 as never }))
+    for await (const e of ledger.reader.events(w.run, { kinds: [NOTE.kind], after: 3 as never })) {
       all.push(e.seq);
+    }
     expect(all).toEqual([4]);
     const other = { ...w.run, scope: { ...SCOPE, store: "store-2" } as StoreScope };
     const none = [];
-    for await (const e of ledger.reader.events(other)) none.push(e);
+    for await (const e of ledger.reader.events(other)) {
+      none.push(e);
+    }
     expect(none).toEqual([]);
     expect([
       (await ledger.reader.head(other)).kind,
@@ -206,10 +209,13 @@ describe("a resume's takeover records the resumer's facts (T41; SD-073; REQ-RUN-
     expect(((await ledger.reader.head(w.run)) as { seq: number }).seq).toBe(head.seq);
     await w.lease.release();
     const taken = await ledger.acquire(w.run, [{ part: "_acme" }], { resume, unpark } as never);
-    if (!taken.ok) throw new Error(taken.error.code);
+    if (!taken.ok) {
+      throw new Error(taken.error.code);
+    }
     const group: { kind: string; commit: string; payload: unknown }[] = [];
-    for await (const e of ledger.reader.events(w.run, { after: head.seq as never }))
+    for await (const e of ledger.reader.events(w.run, { after: head.seq as never })) {
       group.push(e as never);
+    }
     expect(group.map((e) => e.kind)).toEqual(["ledger.run.unparked", "ledger.run.resumed"]);
     expect(new Set(group.map((e) => e.commit)).size).toBe(1);
     expect([
@@ -232,8 +238,9 @@ describe("the header kinds", () => {
       "ledger.run.started",
       "compose.plan.bound",
       ...TERMINAL_KINDS,
-    ])
+    ]) {
       expect(registry.get(k)?.durability, k).toBe("durable");
+    }
     expect(TERMINAL_KINDS).toEqual([
       "ledger.run.completed",
       "ledger.run.failed",
@@ -256,8 +263,9 @@ describe("the header kinds", () => {
       "heniochos/ledger/run-started@1": "ledger/run-started.1.json",
       "heniochos/terminal-outcome@1": "terminal-outcome.1.json",
     };
-    for (const ref of Object.values(HEADER_SCHEMAS))
+    for (const ref of Object.values(HEADER_SCHEMAS)) {
       expect(committed(paths[ref.id] as string), ref.id).toEqual({ ok: true, value: ref.digest });
+    }
     // T25's kinds: each loads from the generated table, and its reference names its committed body.
     const registry = loadKindRegistry();
     for (const [kind, ref] of Object.entries(LEASE_SCHEMAS)) {

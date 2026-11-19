@@ -108,7 +108,9 @@ describe("AC1: re-dispatch, resume and compensation regain current authority onl
       channel: () => true,
       bound: BOUND as RecordRef,
     });
-    if (!made.ok) throw new Error(made.error.code);
+    if (!made.ok) {
+      throw new Error(made.error.code);
+    }
     const gate = gateStandIn(() => made.value, w.executions);
     const permit = { kind: "permit", authorization: recorded } as RevalidationRequest["recorded"];
     const out = [
@@ -199,8 +201,9 @@ describe("AC2: resume-time approvals (REQ-SEC-221, REQ-POS-520)", () => {
       askOf(await w.ask(readAt(2, "/fixture/data/2.txt"))),
       askOf(await w.ask(readAt(3, "/fixture/data/3.txt"))),
     ];
-    for (const [i, x] of [a, b].entries())
+    for (const [i, x] of [a, b].entries()) {
       await w.process.mediator.answer(w.session, `op-${i}`, submission(x.approval, x.binding));
+    }
     await w.process.mediator.answer(
       w.session,
       "op-deny",
@@ -299,7 +302,9 @@ describe("AC2: resume-time approvals (REQ-SEC-221, REQ-POS-520)", () => {
       bound: BOUND as RecordRef,
       clock: { now: () => w.clock.now },
     });
-    if (!made.ok) throw new Error(made.error.code);
+    if (!made.ok) {
+      throw new Error(made.error.code);
+    }
     const request = {
       purpose: "resume",
       effect: readAt(1).effect,

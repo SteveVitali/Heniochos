@@ -50,9 +50,7 @@ const IDENTITY = {
 } as unknown as CallIdentity;
 
 /** How the example runs against a hand-rolled loop (R9 runs it on testkit's bare loop). */
-export async function adopt(
-  _seams: unknown,
-): Promise<{
+export async function adopt(_seams: unknown): Promise<{
   readonly model: ModelClient;
   readonly attach: { afterModel(events: readonly ModelEvent[]): Promise<void> };
   costs(): readonly string[];
@@ -100,8 +98,9 @@ export async function adopt(
         if (
           (end?.type === "finish" || end?.type === "error" || end?.type === "aborted") &&
           end.cost
-        )
+        ) {
           costs.push(effectiveCost(end.cost).state);
+        }
       },
     },
     costs: () => [...costs],

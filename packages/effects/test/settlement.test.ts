@@ -43,7 +43,9 @@ const DISPATCHED = "effects.effect.dispatched";
 const RESOLVED = "effects.effect.resolved";
 const PLACEMENTS = ["placement-1"] as never;
 const value = <T>(r: { ok: boolean; value?: T; error?: { code: string } }): T => {
-  if (!r.ok) throw new Error(`refused: ${r.error?.code}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error?.code}`);
+  }
   return r.value as T;
 };
 const codeOf = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? "ok" : r.error?.code);
@@ -71,8 +73,9 @@ async function crashed(
   for (const v of names) {
     const t = value(await before.begin(proposal(VARIANTS[v]), r.context));
     tickets.push(t);
-    if (boundary === "B2")
+    if (boundary === "B2") {
       value(await before.dispatch(t, v === "Ip" ? { precondition: PRE } : undefined));
+    }
   }
   return { r, tickets, world: memoryWorld(), variants: names };
 }
@@ -184,7 +187,9 @@ describe("an unacknowledged stop of an idempotent effect is re-executed, never h
     const view = value(
       await r.gate().run(proposal(VARIANTS.Ik), r.context, async (p) => {
         permits.push(p);
-        if (!world.hasKey(p.key)) world.apply(1, p.key);
+        if (!world.hasKey(p.key)) {
+          world.apply(1, p.key);
+        }
         return p.attempt === 1 ? unacked("acme-send") : ok("acme-send");
       }),
     );
@@ -267,7 +272,7 @@ describe("an unacknowledged stop of an idempotent effect is re-executed, never h
     ]);
     const others = await gateRig();
     const calls: number[] = [];
-    for (const v of ["X", "O"] as const)
+    for (const v of ["X", "O"] as const) {
       value(
         await others
           .gate()
@@ -277,6 +282,7 @@ describe("an unacknowledged stop of an idempotent effect is re-executed, never h
             async (p) => (calls.push(p.attempt), unacked("acme-send")),
           ),
       );
+    }
     expect([
       calls,
       (await outcomes(others, 1))[0]?.kind,
@@ -299,7 +305,7 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
     const c = await crashed(names);
     for (const pid of [2, 3]) {
       const w = (await c.r.acquire(pid, CLOSING)).writer;
-      for (const [i, v] of names.entries())
+      for (const [i, v] of names.entries()) {
         await w.append([
           markerDraft(i + 1, {
             attempt: pid,
@@ -308,6 +314,7 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
             ...(v === "Ip" ? { precondition: PRE } : {}),
           }),
         ]);
+      }
     }
     return c;
   }
@@ -326,7 +333,7 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
       errorClass: "resource_limit",
       reason: "crash_loop",
     };
-    for (const e of [1, 2, 3, 4, 5])
+    for (const e of [1, 2, 3, 4, 5]) {
       expect([
         e,
         row(report, e).state,
@@ -334,6 +341,7 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
         row(report, e).attempts,
         await outcomes(c.r, e),
       ]).toEqual([e, "settled", "attempt_cap_reached", 3, [crash]]);
+    }
     expect([row(report, 6).action, row(report, 6).state, (await outcomes(c.r, 6))[0]]).toEqual([
       "probe",
       "settled_unknown",
@@ -374,13 +382,11 @@ describe("the durable attempt cap settles typed (AC3, REQ-RUN-341)", () => {
     const c = await cutThrice(["Ik"]);
     const w = (await c.r.acquire(4, CLOSING)).writer;
     value(
-      await c.r
-        .gate({}, { lease: w.lease }, w)
-        .settle(1, {
-          kind: "unknown",
-          tool: "acme-send",
-          reason: "stop_unacknowledged",
-        } as EffectOutcome),
+      await c.r.gate({}, { lease: w.lease }, w).settle(1, {
+        kind: "unknown",
+        tool: "acme-send",
+        reason: "stop_unacknowledged",
+      } as EffectOutcome),
     );
     const { report } = await recovered(c, 5);
     expect([
@@ -470,7 +476,9 @@ describe("never-dispatched effects settle abandoned with their reason; cancellat
       "abandoned",
       [["abandoned", EFFECT_WORDING.abandoned]],
     ]);
-    for (const r of [a, b, c.r, d]) expect((await r.events([DISPATCHED])).length).toBe(0);
+    for (const r of [a, b, c.r, d]) {
+      expect((await r.events([DISPATCHED])).length).toBe(0);
+    }
   });
 
   it("commits a wave's markers as one group, and abandons the next wave whole on a cancel recorded during the first", async () => {
@@ -478,8 +486,9 @@ describe("never-dispatched effects settle abandoned with their reason; cancellat
     const r = await gateRig();
     const g = r.gate({}, { cancel: cancel.signal });
     const t = [];
-    for (let i = 0; i < 4; i += 1)
+    for (let i = 0; i < 4; i += 1) {
       t.push(value(await g.begin(proposal(VARIANTS.Ik, cref(String(i + 1))), r.context)));
+    }
     const first = value(
       await g.wave([{ ticket: t[0] as EffectTicket }, { ticket: t[1] as EffectTicket }]),
     );
@@ -610,8 +619,9 @@ describe("run close settles everything open in the closing group (AC5, REQ-RUN-3
       [proposal(spec()) as never],
       [completed(), completed()],
       [markerDraft(1, { attempt: 1, fence: 1, deadline: "2026-01-01T00:01:00.000Z" }), completed()],
-    ])
+    ]) {
       expect(codeOf(await bg.close(group))).toBe("terminal_invalid");
+    }
     expect((await bad.events()).length).toBe(2);
   });
 });
@@ -663,10 +673,11 @@ describe("after terminality: the recovery stream and recovery-work runs (AC6, RE
     for (const [v, arg] of [
       ["Xp", "a"],
       ["X", "b"],
-    ] as const)
+    ] as const) {
       value(
         await g.run(proposal(VARIANTS[v], cref(arg)), r.context, async () => unacked("acme-send")),
       );
+    }
     const work = value(await r.ledger.createRun(HEADER, CLOSING));
     const protectedWork = { id: "acct-protected-1", scope: r.writer.run.scope } as never;
     const deps = {
@@ -719,7 +730,9 @@ describe("after terminality: the recovery stream and recovery-work runs (AC6, RE
     const settled = (
       await (async () => {
         const out: EventEnvelope[] = [];
-        for await (const e of r.ledger.reader.events(work.run, { kinds: [SETTLED] })) out.push(e);
+        for await (const e of r.ledger.reader.events(work.run, { kinds: [SETTLED] })) {
+          out.push(e);
+        }
         return out;
       })()
     )[0] as EventEnvelope;

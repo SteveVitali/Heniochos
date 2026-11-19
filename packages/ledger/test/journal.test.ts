@@ -35,7 +35,9 @@ const HEADER = {
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t58-journal-"));
 const opened: { close(): void }[] = [];
 afterAll(() => {
-  for (const s of opened) s.close();
+  for (const s of opened) {
+    s.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const D = STATED_DRAFTS as unknown as Record<string, EventDraft>;
@@ -59,7 +61,9 @@ const STORES: readonly [string, (fault?: (point: number) => void) => StoreAdapte
 ];
 const all = async (journal: ScopeJournal, s: StreamRef) => {
   const out: EventEnvelope[] = [];
-  for await (const e of journal.read(s)) out.push(e);
+  for await (const e of journal.read(s)) {
+    out.push(e);
+  }
   return out;
 };
 
@@ -67,7 +71,9 @@ describe.each(STORES)("the scope journal on the %s store (T58; ADR-209)", (_name
   const rig = async (fault?: (point: number) => void) => {
     const ledger = createLedger({}, { store: open(fault), registry: loadKindRegistry() });
     const w = await ledger.createRun(HEADER, [{ part: "authority" }]);
-    if (!w.ok) throw new Error(JSON.stringify(w.error));
+    if (!w.ok) {
+      throw new Error(JSON.stringify(w.error));
+    }
     const journal = scopeJournal(ledger, {
       producers: [{ part: "authority" }],
       conversation: CONVERSATION,
@@ -123,11 +129,15 @@ describe.each(STORES)("the scope journal on the %s store (T58; ADR-209)", (_name
   it("commits a run group and a control group as one transaction, and a store fault between them leaves neither", async () => {
     const armed = { point: -1 };
     const { journal, stream, writer, ledger } = await rig((p) => {
-      if (p === armed.point) throw new Error("store fault");
+      if (p === armed.point) {
+        throw new Error("store fault");
+      }
     });
     const runEvents = async () => {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.reader.events(writer.run)) out.push(e);
+      for await (const e of ledger.reader.events(writer.run)) {
+        out.push(e);
+      }
       return out;
     };
     const before = (await runEvents()).length;

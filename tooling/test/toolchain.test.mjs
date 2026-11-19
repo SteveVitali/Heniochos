@@ -23,7 +23,9 @@ function fixtureFetch({ tamper = (url, body) => body, log = [] } = {}) {
   return async (url) => {
     log.push(url);
     const r = recorded.responses[url];
-    if (!r) return { ok: false, body: Buffer.alloc(0), lastModified: null };
+    if (!r) {
+      return { ok: false, body: Buffer.alloc(0), lastModified: null };
+    }
     return {
       ok: true,
       body: tamper(url, readFileSync(join(FIXTURES, r.file))),

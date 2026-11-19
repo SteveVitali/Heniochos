@@ -111,7 +111,7 @@ const sse = (
     ...(end ? { end } : {}),
   },
 });
-const ev = (data: JsonObject) => ({ event: data["type"] as string, data });
+const ev = (data: JsonObject) => ({ event: data.type as string, data });
 const start = (usage?: JsonObject) =>
   ev({
     type: "message_start",

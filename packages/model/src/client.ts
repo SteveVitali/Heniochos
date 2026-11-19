@@ -123,25 +123,29 @@ export function checkEventStream(events: readonly ModelEvent[]): Refusal | undef
   const kinds: readonly string[] = MODEL_EVENT_TYPES;
   const terminals: readonly string[] = TERMINAL_EVENT_TYPES;
   const bad = events.findIndex((e) => !kinds.includes((e as { type: string }).type));
-  if (bad >= 0)
+  if (bad >= 0) {
     return refusal("event_kind_unknown", "every event is one of the 13 ModelEvent kinds", [bad]);
+  }
   const at = events.flatMap((e, i) => (terminals.includes(e.type) ? [i] : []));
-  if (at.length !== 1)
+  if (at.length !== 1) {
     return refusal(
       at.length === 0 ? "terminal_missing" : "terminal_repeated",
       "a stream ends with exactly one terminal event",
       [],
     );
-  if (at[0] !== events.length - 1)
+  }
+  if (at[0] !== events.length - 1) {
     return refusal("terminal_not_last", "the terminal event is the last event", [at[0] as number]);
+  }
   const t = events[events.length - 1] as Extract<
     ModelEvent,
     { type: "finish" | "error" | "aborted" }
   >;
-  if (t.usage === undefined || t.cost === undefined)
+  if (t.usage === undefined || t.cost === undefined) {
     return refusal("terminal_unaccounted", "the terminal carries a usage and a cost record", [
       events.length - 1,
     ]);
+  }
   return undefined;
 }
 
@@ -153,9 +157,15 @@ const isContentRef = (r: { readonly digestDomain?: string } | undefined): r is C
 const isObject = (v: unknown): v is JsonObject =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 function bodyBytes(body: unknown): Uint8Array | undefined {
-  if (typeof body === "string") return utf8(body);
-  if (body instanceof Uint8Array) return body;
-  if (body instanceof ArrayBuffer) return new Uint8Array(body);
+  if (typeof body === "string") {
+    return utf8(body);
+  }
+  if (body instanceof Uint8Array) {
+    return body;
+  }
+  if (body instanceof ArrayBuffer) {
+    return new Uint8Array(body);
+  }
   return undefined;
 }
 
@@ -194,37 +204,50 @@ function createGate(
     init: RequestInit = {},
   ): Promise<Response> => {
     calls += 1;
-    if (calls > 1) return refuse("attempt_exceeded", "a stream makes exactly one HTTP attempt");
+    if (calls > 1) {
+      return refuse("attempt_exceeded", "a stream makes exactly one HTTP attempt");
+    }
     let url: URL;
     try {
       url = new URL(input instanceof Request ? input.url : String(input));
     } catch {
       return refuse("destination_invalid", "the request goes to a URL");
     }
-    if (url.origin !== new URL(baseUrl).origin)
+    if (url.origin !== new URL(baseUrl).origin) {
       return refuse(
         "destination_mismatch",
         "the request goes to the endpoint or the brokered route",
       );
+    }
     const headers = new Headers(init.headers);
     headers.delete(slot);
-    for (const name of headers.keys())
-      if (!declared.has(name))
+    for (const name of headers.keys()) {
+      if (!declared.has(name)) {
         return refuse("undeclared_header", "every header the backend sends is declared");
+      }
+    }
     const body = bodyBytes(init.body);
-    if (!body) return refuse("body_unsupported", "the body is bytes or text");
+    if (!body) {
+      return refuse("body_unsupported", "the body is bytes or text");
+    }
     state.prepared = { body, digest: sha256(body) };
     notify();
     await go;
-    if (signal.aborted) throw signal.reason;
+    if (signal.aborted) {
+      throw signal.reason;
+    }
     if (handle?.kind === "direct") {
       const value = await handle.source.resolve({ signal });
-      if (!(value instanceof Uint8Array))
+      if (!(value instanceof Uint8Array)) {
         return refuse("credential_unavailable", "a direct handle resolves its secret at dispatch");
+      }
       secret = new TextDecoder().decode(value);
       headers.set(slot, secret);
-    } else if (handle?.kind === "brokered")
-      for (const [k, v] of Object.entries(handle.headers)) headers.set(k, v);
+    } else if (handle?.kind === "brokered") {
+      for (const [k, v] of Object.entries(handle.headers)) {
+        headers.set(k, v);
+      }
+    }
     return transport(url, {
       method: init.method ?? "POST",
       headers,
@@ -278,27 +301,33 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
     throw new RefusedError(PART, refusal(code, why, path));
   };
   const { backend, endpoint } = config;
-  if (typeof deps.fetch !== "function" || typeof deps.identify !== "function")
+  if (typeof deps.fetch !== "function" || typeof deps.identify !== "function") {
     fail("seam_missing", "fetch and identify are functions", ["deps"]);
-  if (backend?.identity?.implDigest === undefined)
+  }
+  if (backend?.identity?.implDigest === undefined) {
     fail("adapter_digest_missing", "every backend states its implementation digest", [
       "backend",
       "identity",
       "implDigest",
     ]);
+  }
   const found = dialectTable(backend.dialect);
-  if (!found.ok) fail(found.error.code, found.error.reason, ["backend", "dialect"]);
+  if (!found.ok) {
+    fail(found.error.code, found.error.reason, ["backend", "dialect"]);
+  }
   const table = (found as { value: DialectTable }).value;
-  if (!readProviderOptions(backend.knobs, {}).ok)
+  if (!readProviderOptions(backend.knobs, {}).ok) {
     fail("knob_registration_invalid", "a backend's knobs each have a reader and an effect test", [
       "backend",
       "knobs",
     ]);
-  if (!["provider", "gateway", "local"].includes(endpoint?.class))
+  }
+  if (!["provider", "gateway", "local"].includes(endpoint?.class)) {
     fail("config_invalid", "the endpoint class is provider, gateway or local", [
       "endpoint",
       "class",
     ]);
+  }
   try {
     new URL(endpoint.baseUrl);
   } catch {
@@ -306,8 +335,9 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
   }
   const prices =
     config.prices ?? ({ entries: [], digest: priceTableDigest([]) } as unknown as PriceTable);
-  if (!checkPriceTable(prices).ok)
+  if (!checkPriceTable(prices).ok) {
     fail("config_invalid", "the price table's digest is its entries'", ["prices"]);
+  }
   const { clock } = ambient(deps);
   const now = (): Instant => new Date(clock.now()).toISOString() as Instant;
   const same = (a: ModelCapabilities["model"], b: ModelRequest["model"]) =>
@@ -321,8 +351,11 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
     const outer = callSignal(options);
     const ac = new AbortController();
     const onAbort = () => ac.abort(outer?.reason);
-    if (outer?.aborted) onAbort();
-    else outer?.addEventListener("abort", onAbort, { once: true });
+    if (outer?.aborted) {
+      onAbort();
+    } else {
+      outer?.addEventListener("abort", onAbort, { once: true });
+    }
     const aborted = new Promise<"aborted">((r) =>
       ac.signal.aborted
         ? r("aborted")
@@ -361,7 +394,9 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
         const r = await deps.content
           .capture({ bytes: utf8(rawText.value), mediaType: "application/json", class: "content" })
           .catch(() => undefined);
-        if (r?.ok && isContentRef(r.value.ref)) rawUsage = r.value.ref;
+        if (r?.ok && isContentRef(r.value.ref)) {
+          rawUsage = r.value.ref;
+        }
       }
       const built = usageFromRaw(
         table,
@@ -382,12 +417,13 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
           ...(rawUsage ? { rawUsage } : {}),
         },
       );
-      if (!built.ok)
+      if (!built.ok) {
         throw new ContractViolation(
           `${PART}/${built.error.code}`,
           "usage-of-a-valid-request",
           built.error.reason,
         );
+      }
       let usage = built.value;
       // An interrupted stream keeps every count it was sent; the output count was a running one, so it is not the call's (REQ-KRN-309).
       if (interrupted && usage.output.total.state === "known") {
@@ -415,9 +451,13 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
       error?: ModelError,
       code?: string,
     ): AsyncGenerator<ModelEvent> {
-      if (code) yield { type: "warning", warning: { code } };
+      if (code) {
+        yield { type: "warning", warning: { code } };
+      }
       const a = await accounting(!st.stop);
-      if (a.warning) yield a.warning;
+      if (a.warning) {
+        yield a.warning;
+      }
       yield kind === "aborted"
         ? { type: "aborted", by: by(), usage: a.usage, cost: a.cost }
         : { type: "error", error: error as ModelError, usage: a.usage, cost: a.cost };
@@ -429,18 +469,26 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
     try {
       // Before anything is rendered: the knobs, the backend's own checks, the capture policy and the credential.
       const knobs = readProviderOptions(backend.knobs, request.providerOptions);
-      if (!knobs.ok) return yield* refuseBefore(knobs.error);
+      if (!knobs.ok) {
+        return yield* refuseBefore(knobs.error);
+      }
       const unfit = backend.check(request, knobs.value);
-      if (unfit) return yield* refuseBefore(unfit);
-      if (call.capture.requestBody === "digest+artifact" && !deps.content)
+      if (unfit) {
+        return yield* refuseBefore(unfit);
+      }
+      if (call.capture.requestBody === "digest+artifact" && !deps.content) {
         return yield* refuseBefore(
           refusal("content_missing", "storing the request body needs the run's content store"),
         );
-      if (endpoint.class !== "local" && !call.credentials)
+      }
+      if (endpoint.class !== "local" && !call.credentials) {
         return yield* refuseBefore(
           refusal("credentials_missing", "a provider or gateway call carries a credential handle"),
         );
-      if (ac.signal.aborted) return yield* end("aborted");
+      }
+      if (ac.signal.aborted) {
+        return yield* end("aborted");
+      }
 
       const baseUrl =
         call.credentials?.kind === "brokered" ? call.credentials.baseUrl : endpoint.baseUrl;
@@ -471,11 +519,15 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
         ),
         aborted,
       ]);
-      if (first === "aborted") return yield* end("aborted");
+      if (first === "aborted") {
+        return yield* end("aborted");
+      }
       if (first === "part" && !gate.state.prepared && !gate.state.refused) {
         const r = await next.catch(() => undefined);
         await it.return?.().catch(() => undefined);
-        if (r && !r.done && r.value.type === "refused") return yield* refuseBefore(r.value.refusal);
+        if (r && !r.done && r.value.type === "refused") {
+          return yield* refuseBefore(r.value.refusal);
+        }
         return yield* end(
           "error",
           { class: "unknown", retryable: false },
@@ -519,8 +571,9 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
       const closeBlocks = async function* (): AsyncGenerator<ModelEvent> {
         for (const index of [...blocks.keys()].sort((a, b) => a - b)) {
           const b = blocks.get(index) as Block;
-          if (b.kind === "text") yield { type: "text_end", block: index };
-          else if (b.kind === "reasoning") {
+          if (b.kind === "text") {
+            yield { type: "text_end", block: index };
+          } else if (b.kind === "reasoning") {
             st.reasoning += 1;
             const display = request.reasoning?.display;
             const visibility =
@@ -535,14 +588,16 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
               const c = await deps.content
                 .capture({ bytes, mediaType: "application/octet-stream", class: "content" })
                 .catch(() => undefined);
-              if (c?.ok && isContentRef(c.value.ref))
+              if (c?.ok && isContentRef(c.value.ref)) {
                 continuation = { ref: c.value.ref, dialect: backend.dialect, bytes: bytes.length };
+              }
             }
-            if (b.continuation !== "" && !continuation)
+            if (b.continuation !== "" && !continuation) {
               yield {
                 type: "warning",
                 warning: { code: "continuation_not_stored", detail: { block: index } },
               };
+            }
             yield {
               type: "reasoning_end",
               block: index,
@@ -567,21 +622,32 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
         const r = await Promise.race([next, aborted]).catch(
           (e: unknown) => ({ thrown: e }) as const,
         );
-        if (r === "aborted") break;
-        if ("thrown" in r) {
-          if (!ac.signal.aborted) violate("backend_threw");
+        if (r === "aborted") {
           break;
         }
-        if (r.done) break;
+        if ("thrown" in r) {
+          if (!ac.signal.aborted) {
+            violate("backend_threw");
+          }
+          break;
+        }
+        if (r.done) {
+          break;
+        }
         const p = r.value;
         // After the stop the message is complete: a transport failure then (a connection closed early) changes nothing.
-        if (st.stop && p.type === "failure")
+        if (st.stop && p.type === "failure") {
           yield { type: "warning", warning: { code: "failure_after_stop" } };
-        else if (st.stop && p.type !== "raw") violate("part_after_stop");
-        else if (p.type === "raw") {
-          if (call.capture.raw) yield { type: "raw", value: p.value };
+        } else if (st.stop && p.type !== "raw") {
+          violate("part_after_stop");
+        } else if (p.type === "raw") {
+          if (call.capture.raw) {
+            yield { type: "raw", value: p.value };
+          }
         } else if (p.type === "message") {
-          if (p.responseModel !== undefined) st.responseModel = p.responseModel;
+          if (p.responseModel !== undefined) {
+            st.responseModel = p.responseModel;
+          }
           Object.assign(st.usage, p.usage ?? {});
         } else if (p.type === "block") {
           blocks.set(
@@ -594,7 +660,7 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
                   ? { kind: "tool", call: p.call, name: p.name, json: "", input: p.input }
                   : { kind: "other" },
           );
-          if (p.kind === "other" || (p.kind === "tool" && !(p.call && p.name)))
+          if (p.kind === "other" || (p.kind === "tool" && !(p.call && p.name))) {
             yield {
               type: "warning",
               warning: {
@@ -602,6 +668,7 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
                 detail: { block: p.block, ...(p.label ? { label: p.label } : {}) },
               },
             };
+          }
         } else if (
           p.type === "text" ||
           p.type === "reasoning" ||
@@ -615,37 +682,49 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
           } else if (p.type === "reasoning" && b?.kind === "reasoning") {
             b.text += p.delta;
             yield { type: "reasoning_delta", block: p.block, delta: p.delta };
-          } else if (p.type === "continuation" && b?.kind === "reasoning")
+          } else if (p.type === "continuation" && b?.kind === "reasoning") {
             b.continuation += p.delta;
-          else if (p.type === "tool_input" && b?.kind === "tool") {
+          } else if (p.type === "tool_input" && b?.kind === "tool") {
             b.json += p.delta;
             yield { type: "tool_input_delta", call: b.call, name: b.name, delta: p.delta };
-          } else if (b?.kind !== "other") violate("delta_without_block");
+          } else if (b?.kind !== "other") {
+            violate("delta_without_block");
+          }
         } else if (p.type === "stop") {
           st.stop = p;
           Object.assign(st.usage, p.usage ?? {});
           yield* closeBlocks();
-        } else if (p.type === "failure") st.failure = p;
-        else violate("part_after_dispatch");
-        while (lateWarnings.length)
+        } else if (p.type === "failure") {
+          st.failure = p;
+        } else {
+          violate("part_after_dispatch");
+        }
+        while (lateWarnings.length) {
           yield { type: "warning", warning: lateWarnings.shift() as { code: string } };
-        if (st.violation) break;
+        }
+        if (st.violation) {
+          break;
+        }
         next = it.next();
         next.catch(() => undefined);
       }
       await it.return?.().catch(() => undefined);
 
-      if (st.violation)
+      if (st.violation) {
         return yield* end("error", { class: "unknown", retryable: false }, st.violation);
-      if (ac.signal.aborted && !st.stop) return yield* end("aborted");
+      }
+      if (ac.signal.aborted && !st.stop) {
+        return yield* end("aborted");
+      }
       // Read again: the backend's later calls can refuse at the gate (a second attempt).
       const late = (gate.state as { readonly refused?: Refusal }).refused;
-      if (late)
+      if (late) {
         return yield* end(
           "error",
           { class: GATE_CLASSES[late.code] ?? "unknown", retryable: false },
           late.code,
         );
+      }
       if (st.failure) {
         let failure: RawFailure = st.failure.failure;
         if (st.failure.body !== undefined && deps.content) {
@@ -656,15 +735,20 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
               class: "content",
             })
             .catch(() => undefined);
-          if (c?.ok && isContentRef(c.value.ref)) failure = { ...failure, body: c.value.ref };
+          if (c?.ok && isContentRef(c.value.ref)) {
+            failure = { ...failure, body: c.value.ref };
+          }
         }
         return yield* end("error", classifyError(table, failure, { now: clock.now() }));
       }
-      if (!st.stop)
+      if (!st.stop) {
         return yield* end("error", classifyError(table, { kind: "transport" }), "stream_cut");
+      }
       const mapped = mapStopReason(table, st.stop.raw);
       const a = await accounting(false);
-      if (a.warning) yield a.warning;
+      if (a.warning) {
+        yield a.warning;
+      }
       yield {
         type: "finish",
         stop: mapped.stop,
@@ -679,7 +763,9 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
     } finally {
       gateForget?.();
       outer?.removeEventListener("abort", onAbort);
-      if (!ac.signal.aborted) ac.abort(new DOMException("the stream was released", "AbortError"));
+      if (!ac.signal.aborted) {
+        ac.abort(new DOMException("the stream was released", "AbortError"));
+      }
     }
   }
 

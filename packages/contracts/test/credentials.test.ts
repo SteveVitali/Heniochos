@@ -54,8 +54,9 @@ describe("the credential-pattern set and its matching (SD-175)", () => {
     expect(
       Object.isFrozen(credentialPatterns) && Object.isFrozen(credentialPatterns.patterns[0]),
     ).toBe(true);
-    for (const p of credentialPatterns.patterns)
+    for (const p of credentialPatterns.patterns) {
       expect(() => new RegExp(p.pattern, "u")).not.toThrow();
+    }
   });
 
   it("flags every fake-credential fixture with its own pattern, on its own and inside text", () => {
@@ -77,13 +78,17 @@ describe("the credential-pattern set and its matching (SD-175)", () => {
   });
 
   it("flags nothing in the negative corpus", () => {
-    for (const text of NEGATIVE) expect(findCredentials(text), text).toEqual([]);
+    for (const text of NEGATIVE) {
+      expect(findCredentials(text), text).toEqual([]);
+    }
   });
 
   it("finds a registered keyed fingerprint with the key, and nothing without it or under another key", () => {
     const secret = fakeCredential("anthropic-api-key", 3);
     const registered = credentialFingerprint(key, secret);
-    if (!registered.ok) throw new Error("fingerprint refused");
+    if (!registered.ok) {
+      throw new Error("fingerprint refused");
+    }
     expect(registered.value).toMatch(/^hmac-sha256:[0-9a-f]{64}$/u);
     expect(registered.value).not.toContain(secret);
     expect(matchFingerprint(secret, { key, fingerprints: [registered.value] })).toBe(

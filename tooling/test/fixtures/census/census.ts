@@ -6,7 +6,7 @@
 import { componentProducer, createPlanBinder, runCensus, toPlan } from "@heniochos/compose";
 import { SLOT_KEYS } from "@heniochos/contracts/compose";
 
-const MODE: string = "pass";
+const MODE = "pass";
 const H = (c: string) => `sha256:${c.repeat(64)}`;
 const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 1 };
 const RUN = { scope: SCOPE, run: "run-1" };
@@ -130,12 +130,13 @@ export const census = {
     { entry: "progress", class: "surface", module: "@heniochos/trace", export: "progress" },
   ],
   async run() {
-    if (MODE === "forged")
+    if (MODE === "forged") {
       return {
         passed: true,
         report: { passed: true, rows: [], seams: [], invariants: [] },
         mutants: [{ removed: { seam: "exec" }, failed: false }],
       };
+    }
     const resolved = toPlan({
       components: [ASSEMBLE, OUTPUT, TOOLS].map((declaration) => ({
         declaration,
@@ -143,7 +144,9 @@ export const census = {
       })),
       bindings,
     } as never);
-    if (!resolved.ok) throw new Error("the fixture plan resolves");
+    if (!resolved.ok) {
+      throw new Error("the fixture plan resolves");
+    }
     const store = new Map<string, string>();
     const plans = {
       put: async (p: { planDigest: string; canonical: string }) => (
@@ -163,7 +166,9 @@ export const census = {
       RUN as never,
       resolved.value,
     );
-    if (!bound.ok) throw new Error("the fixture plan binds");
+    if (!bound.ok) {
+      throw new Error("the fixture plan binds");
+    }
     return runCensus({
       composition: "synthetic",
       bound: bound.value,
@@ -179,13 +184,16 @@ export const census = {
         await s["model"]?.["call"]?.(null);
         await (assembly.slot(SLOT_KEYS.contextAssemble) as () => Promise<unknown>)();
         (assembly.slot(SLOT_KEYS.toolsOutput) as () => unknown)();
-        for (const t of assembly.slot(SLOT_KEYS.toolsProvider) as (() => Promise<unknown>)[])
+        for (const t of assembly.slot(SLOT_KEYS.toolsProvider) as (() => Promise<unknown>)[]) {
           await t();
+        }
         await (s["decide"] as Seam)["decide"]?.(null);
         await (s["sink"] as unknown as { append(g: Draft[]): Promise<unknown> }).append([
           { kind: "kernel.step.checkpointed", schema: DRAFT_SCHEMA, payload: {} } as Draft,
         ]);
-        if (MODE !== "gap") await (s["exec"] as Seam)["run"]?.(null);
+        if (MODE !== "gap") {
+          await (s["exec"] as Seam)["run"]?.(null);
+        }
       },
       oracles: { [ASSEMBLE.kind]: () => true, [OUTPUT.kind]: () => true, [TOOLS.kind]: () => true },
     });

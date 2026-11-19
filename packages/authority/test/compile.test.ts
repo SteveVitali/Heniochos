@@ -77,7 +77,9 @@ async function admitted(
     { policies: [operator(grants, forbid)], roots: ROOTS, broker: BROKER },
     { store: STORE, ids: ids(), header: seam.header, append: seam.append, egress: () => [] },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   const backend = fakeBackend();
   const run = await a.value.admit({
     runId: "run-1",
@@ -85,7 +87,9 @@ async function admitted(
     placements,
     backend,
   } as RunAdmission);
-  if (!run.ok) throw new Error(JSON.stringify(run.error.issues));
+  if (!run.ok) {
+    throw new Error(JSON.stringify(run.error.issues));
+  }
   return { run: run.value, backend };
 }
 
@@ -431,16 +435,18 @@ describe("the custody denials (AC6; REQ-SEC-438)", () => {
         },
       ]
     `);
-    for (const p of profiles)
+    for (const p of profiles) {
       expect(custodyDenials(p, ROOTS, ["/fixture/run/broker.sock"]), p.placement).toEqual([]);
+    }
     expect(backend.seen.length).toBe(profiles.length);
-    for (const p of profiles) expect(unprovenTargets(await backend.probe(p))).toEqual([]);
+    for (const p of profiles) {
+      expect(unprovenTargets(await backend.probe(p))).toEqual([]);
+    }
     expect(Object.keys(CUSTODY_TARGET_SOURCES)).toEqual([...CUSTODY_TARGETS]);
     expect(
       Object.keys(
-        (schema("probe-report.1.json")["properties"] as Record<string, { properties: object }>)[
-          "custody"
-        ]?.properties ?? {},
+        (schema("probe-report.1.json").properties as Record<string, { properties: object }>).custody
+          ?.properties ?? {},
       ).sort(),
     ).toEqual([...CUSTODY_TARGETS].sort());
   });
@@ -484,9 +490,10 @@ describe("the custody denials (AC6; REQ-SEC-438)", () => {
         { ...p, extensions: [{ authorization: run.bound, mode: "none" }] } as SandboxProfile,
       ],
     ];
-    for (const [name, m] of mutants)
+    for (const [name, m] of mutants) {
       expect(custodyDenials(m, ROOTS, ["/fixture/run/broker.sock"]).length, name).toBeGreaterThan(
         0,
       );
+    }
   });
 });

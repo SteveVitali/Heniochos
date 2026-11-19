@@ -182,7 +182,9 @@ export function modeHits(text, modes) {
       const a = [after(authority), after(AUTHORITY_VERB)]
         .filter(Boolean)
         .sort((x, y) => x.index - y.index)[0];
-      if (!a) continue;
+      if (!a) {
+        continue;
+      }
       const window = clause
         .slice(0, a.index + a[0].length)
         .concat(" ", (/^\s*\S+/.exec(clause.slice(a.index + a[0].length)) ?? [""])[0]);
@@ -204,7 +206,9 @@ export function proseLines(markdown) {
       fenced = !fenced;
       return "";
     }
-    if (fenced) return "";
+    if (fenced) {
+      return "";
+    }
     const blank = (s) => " ".repeat(s.length);
     return l
       .replace(/`[^`]*`/g, blank)
@@ -229,12 +233,14 @@ export function exportedNames(text, file) {
   const add = (n) =>
     out.push({ text: n.text, line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1 });
   for (const st of sf.statements) {
-    if (ts.isExportDeclaration(st) && st.exportClause && ts.isNamedExports(st.exportClause))
+    if (ts.isExportDeclaration(st) && st.exportClause && ts.isNamedExports(st.exportClause)) {
       st.exportClause.elements.forEach((e) => add(e.name));
-    else if (st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
-      if (ts.isVariableStatement(st))
+    } else if (st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
+      if (ts.isVariableStatement(st)) {
         st.declarationList.declarations.forEach((d) => ts.isIdentifier(d.name) && add(d.name));
-      else if (st.name) add(st.name);
+      } else if (st.name) {
+        add(st.name);
+      }
     }
   }
   return out;
@@ -268,12 +274,13 @@ export function targetSet(root) {
         typeof js === "string"
           ? join(m.dir, js.replace(/^\.\/dist\//, "src/").replace(/\.js$/, ".ts"))
           : null;
-      if (src && existsSync(src))
+      if (src && existsSync(src)) {
         out.push({
           path: rel(root, src),
           kind: "identifier",
           lines: exportedNames(readFileSync(src, "utf8"), src),
         });
+      }
     }
     for (const f of walk(join(m.dir, "schemas")).filter((f) => f.endsWith(".json"))) {
       const text = readFileSync(f, "utf8");
@@ -318,14 +325,18 @@ export function lintItems(items, { modes, baseline = [] }) {
           ? [...text.matchAll(rule.allow)].map((a) => [a.index, a.index + a[0].length])
           : [];
         for (const hit of text.matchAll(rule.pattern)) {
-          if (allowed.some(([s, e]) => hit.index >= s && hit.index < e)) continue;
-          if (baseline.some((b) => covers(b, rule.label, raw))) continue;
+          if (allowed.some(([s, e]) => hit.index >= s && hit.index < e)) {
+            continue;
+          }
+          if (baseline.some((b) => covers(b, rule.label, raw))) {
+            continue;
+          }
           out.push(
             finding(R, rule.code, item.path, line, item.kind === "doc" ? hit.index + 1 : null),
           );
         }
       }
-      for (const hit of modeHits(text, modes))
+      for (const hit of modeHits(text, modes)) {
         out.push(
           finding(
             "REQ-POS-521",
@@ -335,6 +346,7 @@ export function lintItems(items, { modes, baseline = [] }) {
             item.kind === "doc" ? hit.index + 1 : null,
           ),
         );
+      }
     }
   }
   return out;
@@ -342,7 +354,9 @@ export function lintItems(items, { modes, baseline = [] }) {
 
 async function glossaryOf(root) {
   const entry = join(root, "packages", "contracts", "dist", "index.js");
-  if (!existsSync(entry)) throw new Error("contracts is not built");
+  if (!existsSync(entry)) {
+    throw new Error("contracts is not built");
+  }
   return (await import(pathToFileURL(entry).href)).glossary;
 }
 
@@ -361,7 +375,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await runCli(async () => {
     const { values } = parseArgs({ options: { root: { type: "string" } } });
     const { findings, details } = await checkGlossary(values.root ?? REPO_ROOT);
-    for (const f of findings) console.log(`  ${formatFinding(f)}`);
+    for (const f of findings) {
+      console.log(`  ${formatFinding(f)}`);
+    }
     console.log(
       `glossary: ${findings.length ? `${findings.length} finding(s)` : "clean"} over ${details.lines} line(s) in ${details.items} item(s)`,
     );

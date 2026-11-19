@@ -29,7 +29,7 @@ import { checkActionBoundaries, traceActions } from "./boundaries.js";
 import { type ChainReport, chainHash } from "./chain.js";
 import { bytesDigest, conversationScope, decodeBlob } from "./content.js";
 import { headerGroup } from "./header.js";
-import { type LeaseHost, type LeaseTimers, type ProcessProbe } from "./lease.js";
+import type { LeaseHost, LeaseTimers, ProcessProbe } from "./lease.js";
 import {
   type LedgerDeps,
   type LedgerWriter,
@@ -190,8 +190,9 @@ export function fixtureTime(startMs = 1_000_000): FixtureTime {
 const LEASE = 30_000;
 /** Lets queued work run, one event-loop turn at a time, until `done`: a turn is never a wait on the clock, which only `advance` moves. */
 const until = async (done: () => boolean) => {
-  for (let i = 0; i < 1000 && !done(); i += 1)
+  for (let i = 0; i < 1000 && !done(); i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 0));
+  }
 };
 const host = (
   pid: number,
@@ -211,7 +212,9 @@ async function rig(
   const store = wrap(
     await open({
       fault: (p) => {
-        if (p === armed) throw new Error("injected fault");
+        if (p === armed) {
+          throw new Error("injected fault");
+        }
       },
       clock: time.clock,
     }),
@@ -226,12 +229,16 @@ async function rig(
     arm: (p) => void (armed = p),
     async run(header = {}, producers = PRODUCERS) {
       const r = await ledger.createRun({ ...HEADER, ...header }, producers);
-      if (!r.ok) throw new Error(`createRun refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`createRun refused: ${r.error.code}`);
+      }
       return r.value;
     },
     async all(stream) {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.reader.stream(stream)) out.push(e);
+      for await (const e of ledger.reader.stream(stream)) {
+        out.push(e);
+      }
       return out;
     },
   };
@@ -240,7 +247,9 @@ const runOf = (w: LedgerWriter): StreamRef => ({ kind: "run", ref: w.run });
 const control = (r: Rig, domain: string, stream = "s-1", scope = r.store.scope): StreamRef =>
   ({ kind: "control", ref: { scope, partition: "principal-1", domain, stream } }) as StreamRef;
 const code = (r: { readonly ok: boolean; readonly error?: unknown }): string | undefined => {
-  if (r.ok) return undefined;
+  if (r.ok) {
+    return undefined;
+  }
   const e = r.error as { code: string; reason?: string; error?: { code: string; reason?: string } };
   const x = e.error ?? e;
   return x.code === "refused" ? x.reason : x.code;
@@ -433,8 +442,9 @@ export const STORE_CASES: readonly StoreCase[] = [
       const raced = await rig(open, (s) =>
         delegate(s, {
           async commit(request) {
-            if (race)
+            if (race) {
               ((race = false), await s.raiseFence(request.writes[0]?.stream as StreamRef, 1));
+            }
             return s.commit(request);
           },
         }),
@@ -870,9 +880,11 @@ export const STORE_CASES: readonly StoreCase[] = [
       ]);
       const fresh = createLedger({}, { store: r.store, registry: registry() });
       const rebuilt = new Map<number, unknown>();
-      for await (const e of fresh.reader.events(w.run))
-        if (e.kind === NOTE && e.scope.step)
+      for await (const e of fresh.reader.events(w.run)) {
+        if (e.kind === NOTE && e.scope.step) {
           rebuilt.set(e.scope.step, (e.payload as { n: unknown }).n);
+        }
+      }
       const surfaces = [r.store, r.ledger, w, r.ledger.reader].flatMap((o) => Object.keys(o));
       const end = await w.tryAppend([note("last"), draft("ledger.run.completed", COMPLETED)]);
       const after = await w.tryAppend([note("after")]);
@@ -934,7 +946,9 @@ export const STORE_CASES: readonly StoreCase[] = [
           await p;
         } else {
           await t.sink.append([note("pre")]);
-          if (shape === "split") await t.sink.append([note("pre-2")]);
+          if (shape === "split") {
+            await t.sink.append([note("pre-2")]);
+          }
           durable = (await r.ledger.reader.head(w.run)).seq === (shape === "split" ? 4 : 3);
           t.action("model");
           await t.sink.append([note("post")]);
@@ -1048,7 +1062,9 @@ export const STORE_CASES: readonly StoreCase[] = [
               async *read(x, range) {
                 for await (const e of r.store.read(x, range)) {
                   const a = alter(e);
-                  if (a) yield a;
+                  if (a) {
+                    yield a;
+                  }
                 }
               },
               ...(blob ? { blob: async () => blob } : {}),
@@ -1268,8 +1284,9 @@ export const STORE_CASES: readonly StoreCase[] = [
               const target = raceRenewal;
               raceRenewal = undefined;
               const l = target && (await s.state(target)).lease;
-              if (target && l)
+              if (target && l) {
                 await s.keep(target, { fence: 1, instance: l.holder.instance, leaseMs: LEASE });
+              }
               return s.commit(request);
             },
           }),

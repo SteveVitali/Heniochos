@@ -65,8 +65,8 @@ export const TOOLS_KNOBS: KnobRegistration = Object.freeze({
     },
   ]) as unknown as readonly KnobSpec[],
   readers: Object.freeze({
-    strict: (c: JsonObject) => c["strict"],
-    exposure: (c: JsonObject) => c["exposure"],
+    strict: (c: JsonObject) => c.strict,
+    exposure: (c: JsonObject) => c.exposure,
   }),
   effectTests: Object.freeze(["tools.strict", "tools.exposure"]),
 });
@@ -124,7 +124,9 @@ export const mangle = (name: string): string => name.replaceAll(".", "__");
  * part's own and conservative: any other keyword is `unrepresentable` and the tool is sent non-strict.
  */
 export function strictRepresentable(schema: unknown, root = true): boolean {
-  if (!isObject(schema)) return false;
+  if (!isObject(schema)) {
+    return false;
+  }
   const allowed = [
     "type",
     "properties",
@@ -137,27 +139,35 @@ export function strictRepresentable(schema: unknown, root = true): boolean {
     "additionalProperties",
     ...(root ? ["$schema"] : []),
   ];
-  if (Object.keys(schema).some((k) => !allowed.includes(k))) return false;
-  const types = Array.isArray(schema["type"])
-    ? schema["type"]
-    : schema["type"] === undefined
+  if (Object.keys(schema).some((k) => !allowed.includes(k))) {
+    return false;
+  }
+  const types = Array.isArray(schema.type)
+    ? schema.type
+    : schema.type === undefined
       ? []
-      : [schema["type"]];
+      : [schema.type];
   if (
     !types.every(
       (t) =>
         typeof t === "string" &&
         ["object", "array", "string", "number", "integer", "boolean", "null"].includes(t),
     )
-  )
+  ) {
     return false;
-  const props = schema["properties"];
+  }
+  const props = schema.properties;
   if (types.includes("object") || props !== undefined) {
-    if (schema["additionalProperties"] !== false || (props !== undefined && !isObject(props)))
+    if (schema.additionalProperties !== false || (props !== undefined && !isObject(props))) {
       return false;
-    if (!Object.values(props ?? {}).every((p) => strictRepresentable(p, false))) return false;
-  } else if (schema["additionalProperties"] !== undefined) return false;
-  return schema["items"] === undefined || strictRepresentable(schema["items"], false);
+    }
+    if (!Object.values(props ?? {}).every((p) => strictRepresentable(p, false))) {
+      return false;
+    }
+  } else if (schema.additionalProperties !== undefined) {
+    return false;
+  }
+  return schema.items === undefined || strictRepresentable(schema.items, false);
 }
 
 /** The knob values the compiler runs under, each read through its registered reader and checked against its schema. */
@@ -168,32 +178,35 @@ function knobValues(
   Refusal
 > {
   const extra = Object.keys(config).find((k) => !TOOLS_KNOBS.knobs.some((n) => n.name === k));
-  if (extra !== undefined)
+  if (extra !== undefined) {
     return err(
       refuse("knob_undeclared", "the configuration sets a field no tools knob declares", [
         "config",
         extra,
       ]),
     );
+  }
   const v = readKnobs(TOOLS_KNOBS, config);
-  if (!(STRICT as readonly unknown[]).includes(v["strict"]))
+  if (!(STRICT as readonly unknown[]).includes(v.strict)) {
     return err(refuse("knob_value_invalid", "strict is auto or off", ["config", "strict"]));
+  }
   if (
-    !isObject(v["exposure"]) ||
-    Object.values(v["exposure"]).some((x) => !(EXPOSURE as readonly unknown[]).includes(x))
-  )
+    !isObject(v.exposure) ||
+    Object.values(v.exposure).some((x) => !(EXPOSURE as readonly unknown[]).includes(x))
+  ) {
     return err(
       refuse("knob_value_invalid", "exposure maps a server or tool id to direct or hidden", [
         "config",
         "exposure",
       ]),
     );
+  }
   return ok(v as never);
 }
 
 /** The surface one model sees at one step. Pure: equal inputs give byte-equal surfaces, and any input change gives a new digest. */
 export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal> {
-  if (req.profileRules.length > 0)
+  if (req.profileRules.length > 0) {
     return err(
       refuse(
         "feature_unavailable",
@@ -201,31 +214,39 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
         ["profileRules"],
       ),
     );
+  }
   const knobs = knobValues(req.config);
-  if (!knobs.ok) return knobs;
+  if (!knobs.ok) {
+    return knobs;
+  }
   const ids = req.registry.tools.map((t) => t.definition.id);
   const named = typeof req.toolset === "string" ? [] : req.toolset;
   const missing = [...named, ...req.hydrated].find((id) => !ids.includes(id));
-  if (missing !== undefined)
+  if (missing !== undefined) {
     return err(
       refuse("tool_not_registered", `${missing} is not in the registry snapshot`, ["toolset"]),
     );
+  }
   const { exposure, strict } = knobs.value;
   const offered = req.capabilities.tools.providerTools;
   const selected = req.registry.tools.filter(({ definition: d }) => {
     const p = d.provenance;
-    if (req.toolset === "none" || (req.toolset !== "all" && !named.includes(d.id))) return false;
-    if (exposure[d.id] === "hidden" || (p.kind === "mcp" && exposure[p.server] === "hidden"))
+    if (req.toolset === "none" || (req.toolset !== "all" && !named.includes(d.id))) {
       return false;
+    }
+    if (exposure[d.id] === "hidden" || (p.kind === "mcp" && exposure[p.server] === "hidden")) {
+      return false;
+    }
     return p.kind !== "provider" || (Array.isArray(offered) && offered.includes(p.providerTool));
   });
-  if (selected.length > SURFACE_TOOL_LIMIT)
+  if (selected.length > SURFACE_TOOL_LIMIT) {
     return err(
       refuse("bounds_exceeded", `a C0 surface declares at most ${SURFACE_TOOL_LIMIT} tools`, [
         "toolset",
       ]),
     );
-  if (selected.length > 0 && !req.capabilities.tools.supported)
+  }
+  if (selected.length > 0 && !req.capabilities.tools.supported) {
     return err(
       refuse("capability_unsupported", "the model's capability record marks tools unsupported", [
         "capabilities",
@@ -233,6 +254,7 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
         "supported",
       ]),
     );
+  }
   const strictOn = strict === "auto" && req.capabilities.tools.strictSchemas === true;
   const names = new Map<string, string>();
   const strictState = new Map<string, StrictState>();
@@ -240,7 +262,7 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
   const declarations: ToolDeclaration[] = [];
   for (const { definition: d } of selected) {
     const surfaceName = mangle(d.model.name);
-    if (!SURFACE_NAME.test(surfaceName))
+    if (!SURFACE_NAME.test(surfaceName)) {
       return err(
         refuse(
           "surface_name_invalid",
@@ -248,8 +270,9 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
           ["tools", d.id],
         ),
       );
+    }
     const prior = names.get(surfaceName);
-    if (prior !== undefined)
+    if (prior !== undefined) {
       return err(
         refuse(
           "surface_name_collision",
@@ -257,6 +280,7 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
           ["tools", d.id],
         ),
       );
+    }
     const s: StrictState = !strictOn
       ? "not-requested"
       : strictRepresentable(d.model.input.schema)
@@ -286,7 +310,9 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
     );
   }
   const capabilities = digest(req.capabilities);
-  if (!capabilities.ok) return capabilities;
+  if (!capabilities.ok) {
+    return capabilities;
+  }
   const toolset = typeof req.toolset === "string" ? req.toolset : [...new Set(req.toolset)].sort();
   const basis = {
     capabilities: capabilities.value,
@@ -305,8 +331,9 @@ export function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal
     basis,
   };
   const d = digest(body);
-  if (!d.ok)
+  if (!d.ok) {
     return err(refuse("tool_schema_invalid", "a declaration is not plain data", ["declarations"]));
+  }
   return ok(
     Object.freeze({ digest: d.value, ...body, tools: Object.freeze(tools) }) as ToolSurface,
   );
@@ -324,7 +351,9 @@ export function surfaceArtifact(surface: ToolSurface): {
   };
   const text = canonicalize(value);
   const d = digest(value);
-  if (!text.ok || !d.ok) throw new TypeError("a compiled surface is plain data");
+  if (!text.ok || !d.ok) {
+    throw new TypeError("a compiled surface is plain data");
+  }
   const bytes = new TextEncoder().encode(text.value);
   return Object.freeze({
     bytes,
@@ -347,7 +376,9 @@ export function recordSurface(
   next: ToolSurface,
   cause: "hydrated" | "model_changed" | "toolset_changed" = "toolset_changed",
 ): EventDraft | undefined {
-  if (last?.surface === next.digest) return undefined;
+  if (last?.surface === next.digest) {
+    return undefined;
+  }
   const before = (last?.tools ?? []).map((t) => t.surfaceName);
   const after = next.tools.map((t) => t.surfaceName);
   return draft("tools.surface.recorded", {
@@ -391,12 +422,13 @@ export function readSurfaceArtifact(
       !d.ok ||
       d.value !== body.declarations.digest ||
       bytes.length !== body.declarations.byteLength
-    )
+    ) {
       return err(
         refuse("digest_mismatch", "the stored declarations are not the recorded surface's", [
           "declarations",
         ]),
       );
+    }
     return ok(value);
   } catch {
     return err(refuse("digest_mismatch", "the stored declarations do not parse", ["declarations"]));
@@ -422,19 +454,22 @@ export function checkStrictEcho(
   echo: ModelCallRequestedBody["strict"],
 ): StrictEchoCheck {
   const asked = surface.tools.filter((t) => t.strict === "requested").map((t) => t.surfaceName);
-  if (asked.length === 0)
+  if (asked.length === 0) {
     return echo.requested
       ? { state: "downgraded", warnings: [{ code: "strict_unasked", detail: { requested: true } }] }
       : { state: "consistent", warnings: [] };
-  if (!echo.requested)
+  }
+  if (!echo.requested) {
     return {
       state: "downgraded",
       warnings: [{ code: "strict_not_requested", detail: { tools: asked } }],
     };
-  if (echo.applied === false)
+  }
+  if (echo.applied === false) {
     return {
       state: "downgraded",
       warnings: [{ code: "strict_downgraded", detail: { tools: asked } }],
     };
+  }
   return { state: echo.applied === "unknown" ? "unconfirmed" : "consistent", warnings: [] };
 }

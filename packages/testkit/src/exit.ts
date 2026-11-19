@@ -33,43 +33,49 @@ export function roundOneExit(
   const issues: Issue[] = [];
   const perRequirement = new Map<string, ExitStatus>();
   for (const [requirement, status] of statuses) {
-    if (perRequirement.has(requirement))
+    if (perRequirement.has(requirement)) {
       issues.push({
         code: "exit_requirement_repeated",
         path: ["perRequirement", requirement],
         message: "a requirement has one exit status",
       });
-    else if (!(EXIT_STATUSES as readonly string[]).includes(status))
+    } else if (!(EXIT_STATUSES as readonly string[]).includes(status)) {
       issues.push({
         code: "exit_status_unknown",
         path: ["perRequirement", requirement],
         message: "an exit status is pass, hold, not-live, platform-held or release-gate",
       });
-    else perRequirement.set(requirement, status as ExitStatus);
+    } else {
+      perRequirement.set(requirement, status as ExitStatus);
+    }
   }
   const platformsClaimed: ExitPlatform[] = [];
   platforms.forEach((p, i) => {
-    if (!PLATFORM.test(p.platform))
+    if (!PLATFORM.test(p.platform)) {
       issues.push({
         code: "platform_unknown",
         path: ["platformsClaimed", i],
         message: "a claimed platform is macos-14.4-arm64 or linux-<recorded image>",
       });
-    else if (!p.legs.length || p.legs.some((l) => l.outcome !== "passed"))
+    } else if (!p.legs.length || p.legs.some((l) => l.outcome !== "passed")) {
       issues.push({
         code: "platform_leg_not_passed",
         path: ["platformsClaimed", i],
         message: "a platform is claimed only when every one of its legs passed",
       });
-    else if (platformsClaimed.includes(p.platform as ExitPlatform))
+    } else if (platformsClaimed.includes(p.platform as ExitPlatform)) {
       issues.push({
         code: "platform_repeated",
         path: ["platformsClaimed", i],
         message: "a platform is claimed once",
       });
-    else platformsClaimed.push(p.platform as ExitPlatform);
+    } else {
+      platformsClaimed.push(p.platform as ExitPlatform);
+    }
   });
-  if (issues.length) return err(issues);
+  if (issues.length) {
+    return err(issues);
+  }
   return ok(
     Object.freeze({
       gate: "GATE-LIVE-1",
@@ -87,12 +93,10 @@ export function renderRoundOneExit(exit: RoundOneExit): string {
   const lines = [...exit.perRequirement].map(
     ([requirement, status]) => `${requirement}  ${status}`,
   );
-  return (
-    [
-      `${exit.gate} round-one exit`,
-      `platforms claimed: ${exit.platformsClaimed.join(", ") || "none"}`,
-      tally,
-      ...lines,
-    ].join("\n") + "\n"
-  );
+  return `${[
+    `${exit.gate} round-one exit`,
+    `platforms claimed: ${exit.platformsClaimed.join(", ") || "none"}`,
+    tally,
+    ...lines,
+  ].join("\n")}\n`;
 }

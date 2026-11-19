@@ -76,7 +76,9 @@ function moduleImports(root, dir, starts, follow) {
   const stack = [...starts];
   while (stack.length) {
     const file = stack.pop();
-    if (seen.has(file) || !existsSync(file)) continue;
+    if (seen.has(file) || !existsSync(file)) {
+      continue;
+    }
     seen.add(file);
     for (const imp of scanSource(readFileSync(file, "utf8"), file).imports) {
       const at = { ...imp, path: rel(root, file) };
@@ -86,9 +88,11 @@ function moduleImports(root, dir, starts, follow) {
         continue;
       }
       const target = s.startsWith("file:") ? fileURLToPath(s) : resolve(dirname(file), s);
-      if (!isInside(dir, target)) out.push({ ...at, leaves: true });
-      else if (follow)
+      if (!isInside(dir, target)) {
+        out.push({ ...at, leaves: true });
+      } else if (follow) {
         stack.push(DECLARATION.test(file) ? target.replace(/\.(m|c)?js$/, ".d.$1ts") : target);
+      }
     }
   }
   return out;
@@ -106,7 +110,9 @@ export function entryGraphs(root, m) {
       : { ".": map ?? m.manifest.main };
   const graphs = [];
   for (const [entry, value] of Object.entries(subpaths)) {
-    if (entry === "./package.json" || value == null) continue;
+    if (entry === "./package.json" || value == null) {
+      continue;
+    }
     const starts = exportTargets(value)
       .map((t) => resolve(m.dir, t.target))
       .filter((f) => /\.[cm]?js$|\.d\.[cm]?ts$/.test(f));
@@ -127,20 +133,23 @@ export function entryGraphs(root, m) {
     ["runtime", true, code.filter((f) => !isTest(f) && isExperimental(f))],
     ["dev", false, code.filter(isTest)],
   ]) {
-    if (files.length)
+    if (files.length) {
       graphs.push({
         entry: null,
         scope,
         experimental,
         imports: moduleImports(root, m.dir, files, false),
       });
+    }
   }
   return graphs;
 }
 
 function readLock(root) {
   const path = join(root, LOCKFILE);
-  if (!existsSync(path)) return null;
+  if (!existsSync(path)) {
+    return null;
+  }
   const text = readFileSync(path, "utf8");
   return { text, importers: YAML.parse(text)?.importers ?? {} };
 }
@@ -149,11 +158,18 @@ function readLock(root) {
 function lockLine(text, importer, field, name) {
   const lines = text.split("\n");
   let i = lines.findIndex((l) => l === `  ${importer}:` || l === `  ${importer}: {}`);
-  if (i < 0) return null;
+  if (i < 0) {
+    return null;
+  }
   for (i += 1; i < lines.length && lines[i].startsWith("    "); i++) {
-    if (lines[i] !== `    ${field}:`) continue;
-    for (let j = i + 1; j < lines.length && lines[j].startsWith("      "); j++)
-      if ([name, `'${name}'`, `"${name}"`].some((k) => lines[j] === `      ${k}:`)) return j + 1;
+    if (lines[i] !== `    ${field}:`) {
+      continue;
+    }
+    for (let j = i + 1; j < lines.length && lines[j].startsWith("      "); j++) {
+      if ([name, `'${name}'`, `"${name}"`].some((k) => lines[j] === `      ${k}:`)) {
+        return j + 1;
+      }
+    }
     return i + 1;
   }
   return null;
@@ -162,7 +178,9 @@ function lockLine(text, importer, field, name) {
 /** A member's resolved install: its lockfile importer, or null when the lockfile has none. */
 function resolvedFor(lock, m) {
   const imp = lock.importers[m.rel];
-  if (!imp) return null;
+  if (!imp) {
+    return null;
+  }
   const flat = (o) =>
     Object.fromEntries(
       Object.entries(o ?? {}).map(([k, v]) => [k, v && typeof v === "object" ? v.version : v]),
@@ -192,22 +210,26 @@ const exported = (st) =>
   (ts.getModifiers(st) ?? []).some((k) => k.kind === ts.SyntaxKind.ExportKeyword);
 /** True when a top-level statement exports a local declaration rather than re-exporting an import. */
 function localExport(st, imported) {
-  if (ts.isExportDeclaration(st))
+  if (ts.isExportDeclaration(st)) {
     return (
       !st.moduleSpecifier &&
       !!st.exportClause &&
       ts.isNamedExports(st.exportClause) &&
       st.exportClause.elements.some((e) => !imported.has((e.propertyName ?? e.name).text))
     );
-  if (ts.isExportAssignment(st))
+  }
+  if (ts.isExportAssignment(st)) {
     return !(ts.isIdentifier(st.expression) && imported.has(st.expression.text));
+  }
   return !ts.isImportEqualsDeclaration(st) && exported(st);
 }
 const importedNames = (sf) =>
   new Set(
     sf.statements.filter(ts.isImportDeclaration).flatMap((st) => {
       const c = st.importClause;
-      if (!c) return [];
+      if (!c) {
+        return [];
+      }
       const b = c.namedBindings;
       return [
         ...(c.name ? [c.name.text] : []),
@@ -249,8 +271,12 @@ function sourceFindings(root, m, row) {
     // REQ-DX-121: a core part does not rely on AsyncLocalStorage (or AsyncResource, AsyncContext) at all.
     if (isCorePart(row)) {
       const visit = (n) => {
-        if (ts.isImportDeclaration(n)) return;
-        if (ts.isIdentifier(n) && AMBIENT_NAMES.has(n.text)) at(n, "REQ-DX-121", "ambient-context");
+        if (ts.isImportDeclaration(n)) {
+          return;
+        }
+        if (ts.isIdentifier(n) && AMBIENT_NAMES.has(n.text)) {
+          at(n, "REQ-DX-121", "ambient-context");
+        }
         ts.forEachChild(n, visit);
       };
       visit(sf);
@@ -258,8 +284,11 @@ function sourceFindings(root, m, row) {
     // REQ-ARCH-112: `sdk` adds no semantics beyond re-exports; default compositions live under src/defaults/ (REQ-DX-110, T94).
     if (row.package === "sdk" && !rel(m.dir, file).startsWith("src/defaults/")) {
       const imported = importedNames(sf);
-      for (const st of sf.statements)
-        if (localExport(st, imported)) at(st, "REQ-ARCH-112", "sdk-non-reexport");
+      for (const st of sf.statements) {
+        if (localExport(st, imported)) {
+          at(st, "REQ-ARCH-112", "sdk-non-reexport");
+        }
+      }
     }
   }
   return out;
@@ -273,7 +302,9 @@ function taggedExports(root, m) {
   )) {
     for (const { target } of exportTargets(value).filter((t) => t.conditions.at(-1) === "types")) {
       const dts = resolve(m.dir, target);
-      if (!existsSync(dts)) continue;
+      if (!existsSync(dts)) {
+        continue;
+      }
       const program = ts.createProgram([dts], OPTIONS);
       const checker = program.getTypeChecker();
       const sf = program.getSourceFile(dts);
@@ -292,12 +323,16 @@ function taggedExports(root, m) {
               line + 1,
               character + 1,
             );
-            if (!out.some((o) => o.code === f.code && o.path === f.path && o.line === f.line))
+            if (!out.some((o) => o.code === f.code && o.path === f.path && o.line === f.line)) {
               out.push(f);
+            }
           };
-          if (tags.includes("internal")) F("internal.exported");
-          if (tags.includes("experimental") && !entry.startsWith("./experimental"))
+          if (tags.includes("internal")) {
+            F("internal.exported");
+          }
+          if (tags.includes("experimental") && !entry.startsWith("./experimental")) {
             F("experimental.outside-subpath");
+          }
         }
       }
     }
@@ -319,7 +354,9 @@ export function dependencyReport(manifests, graph) {
   const out = {};
   for (const m of manifests) {
     const row = graph.row(unscope(m.name) ?? "");
-    if (!row) continue;
+    if (!row) {
+      continue;
+    }
     const deps = RUNTIME_FIELDS.flatMap((f) => Object.keys(m[f] ?? {})).filter(
       (d) => !d.startsWith(`${SCOPE}/`),
     );
@@ -371,7 +408,9 @@ export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(r
   const inputs = gateInputs(root);
   const { graph, members, context, lock } = inputs;
   const findings = checkGraphFile(graph, parts);
-  if (!lock) findings.push(finding("REQ-PLAT-410", "resolved-install-missing", LOCKFILE));
+  if (!lock) {
+    findings.push(finding("REQ-PLAT-410", "resolved-install-missing", LOCKFILE));
+  }
   const products = [];
   const edges = [];
   for (const m of members) {
@@ -379,7 +418,7 @@ export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(r
     const row = pkg && graph.row(pkg);
     if (!row) {
       // R8 over the workspace: a product package is a graph row, named under the one scope (REQ-DX-100).
-      if (m.rel.startsWith("packages/"))
+      if (m.rel.startsWith("packages/")) {
         findings.push(
           finding(
             "REQ-DX-100",
@@ -388,6 +427,7 @@ export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(r
             fieldLine(readFileSync(join(m.dir, "package.json"), "utf8"), "name"),
           ),
         );
+      }
       continue;
     }
     products.push({ m, row });
@@ -395,17 +435,21 @@ export function checkAdoptionGraph(root, { artifacts = [], parts = readPartMap(r
     findings.push(...report.findings);
     edges.push(...report.edges.map((e) => ({ ...e, from: row.package })));
   }
-  for (const a of artifacts)
-    if (graph.row(unscope(a.name) ?? ""))
+  for (const a of artifacts) {
+    if (graph.row(unscope(a.name) ?? "")) {
       findings.push(...checkIsolation(packedBuilt(a), [], null, context).findings);
+    }
+  }
   // R1 over the realized edges (runtime and dev; SD-080's store edges excluded).
   const cyclic = cycleMembers(
     products.map((p) => p.row.package),
     edges,
   );
-  for (const e of edges)
-    if (cyclic.has(e.from) && cyclic.has(e.to))
+  for (const e of edges) {
+    if (cyclic.has(e.from) && cyclic.has(e.to)) {
       findings.push(finding("REQ-DX-103", "r1.cycle", e.path, e.line));
+    }
+  }
   // REQ-DX-101 over the realized runtime edges.
   for (const r of sharedPackages(
     products

@@ -49,7 +49,7 @@ import {
   type ReconstructedCallBuilder,
   type RecoveryActions,
   type RecoveryReport,
-  RESUME_STEPS,
+  type RESUME_STEPS,
   type ResumeFacts,
   type ResumeRefusal,
   type RunLease,
@@ -297,7 +297,9 @@ interface Facts {
 }
 const pos = (e: EventEnvelope): Position => ({ seq: e.seq, hash: e.hash as Digest });
 const canon = (v: unknown): string | undefined => {
-  if (v === undefined) return undefined;
+  if (v === undefined) {
+    return undefined;
+  }
   const c = canonicalize(JSON.parse(JSON.stringify(v)) as never);
   return c.ok ? c.value : JSON.stringify(v);
 };
@@ -305,17 +307,19 @@ const same = (a: unknown, b: unknown) => canon(a) === canon(b);
 function foldFact(f: Facts, e: EventEnvelope, versions?: ReaderVersions): void {
   f.events.push(e);
   f.head = pos(e);
-  if (versions && f.unsupported === undefined && !versions.decode(e).ok)
+  if (versions && f.unsupported === undefined && !versions.decode(e).ok) {
     f.unsupported =
       e.kind === "ledger.run.created"
         ? String((e.payload as { specVersion?: unknown })?.specVersion)
         : String(e.schema?.id);
+  }
   const p = e.payload as Record<string, unknown> | null;
-  if (TERMINAL_KINDS.includes(e.kind)) f.terminal = pos(e);
-  else if (e.kind === "compose.plan.bound")
-    f.recorded.planDigest ??= (p?.["binding"] as { planDigest?: Digest } | undefined)?.planDigest;
-  else if (e.kind === "kernel.strategy.bound") {
-    const s = ((p?.["strategy"] as object | undefined) ?? p) as {
+  if (TERMINAL_KINDS.includes(e.kind)) {
+    f.terminal = pos(e);
+  } else if (e.kind === "compose.plan.bound") {
+    f.recorded.planDigest ??= (p?.binding as { planDigest?: Digest } | undefined)?.planDigest;
+  } else if (e.kind === "kernel.strategy.bound") {
+    const s = ((p?.strategy as object | undefined) ?? p) as {
       id?: string;
       version?: string;
       knobsHash?: Digest;
@@ -327,38 +331,42 @@ function foldFact(f: Facts, e: EventEnvelope, versions?: ReaderVersions): void {
     } as CodeIdentity["strategy"];
   } else if (e.kind === "ledger.run.resumed") {
     f.resumes += 1;
-    const code = (p?.["resume"] as ResumeFacts | undefined)?.code;
+    const code = (p?.resume as ResumeFacts | undefined)?.code;
     if (code && code.result !== "mismatch") {
       f.recorded.codeIdentity ??= code.identity.codeIdentity;
       f.recorded.participant ??= code.identity.participant;
     }
   } else if (e.kind === "ledger.run.unparked") {
-    f.unparks.set(String(p?.["operation"]), pos(e));
+    f.unparks.set(String(p?.operation), pos(e));
     [f.resumes, f.parked] = [0, undefined];
-  } else if (e.kind === "ledger.run.parked") f.parked = pos(e);
-  else if (
+  } else if (e.kind === "ledger.run.parked") {
+    f.parked = pos(e);
+  } else if (
     e.kind === "model.call.requested" ||
     e.kind === "model.call.completed" ||
     e.kind === "model.call.failed"
   ) {
-    const key = `${String(p?.["call"])}:${String(p?.["attempt"])}`;
-    if (e.kind === "model.call.requested")
+    const key = `${String(p?.call)}:${String(p?.attempt)}`;
+    if (e.kind === "model.call.requested") {
       f.calls.set(key, {
-        call: p?.["call"] as number,
-        attempt: p?.["attempt"] as number,
+        call: p?.call as number,
+        attempt: p?.attempt as number,
         ...(e.scope.step ? { step: e.scope.step } : {}),
-        ...(p?.["effectCeiling"] ? { ceiling: p["effectCeiling"] as EffectClass } : {}),
+        ...(p?.effectCeiling ? { ceiling: p.effectCeiling as EffectClass } : {}),
         terminal: false,
       });
-    else if (f.calls.has(key)) (f.calls.get(key) as { terminal: boolean }).terminal = true;
+    } else if (f.calls.has(key)) {
+      (f.calls.get(key) as { terminal: boolean }).terminal = true;
+    }
   }
   foldEvent(f.table, e);
   // A progress fact ends the crash loop (R4 §3.3 step 4): the count restarts and a park no longer holds.
   if (
     (PROGRESS_KINDS as readonly string[]).includes(e.kind) ||
-    (e.kind === SETTLED_KIND && (p?.["outcome"] as EffectOutcome | undefined)?.kind !== "unknown")
-  )
+    (e.kind === SETTLED_KIND && (p?.outcome as EffectOutcome | undefined)?.kind !== "unknown")
+  ) {
     [f.resumes, f.lastProgress, f.parked] = [0, pos(e), undefined];
+  }
 }
 const facts = (): Facts => ({
   events: [],
@@ -377,12 +385,19 @@ export function checkCode(
   recorded: CodeIdentity,
   running: CodeIdentity,
 ): ResumeFacts["code"]["result"] {
-  if (!same(recorded.planDigest, running.planDigest) || !same(recorded.strategy, running.strategy))
+  if (
+    !same(recorded.planDigest, running.planDigest) ||
+    !same(recorded.strategy, running.strategy)
+  ) {
     return "mismatch";
+  }
   let pinned = false;
   for (const k of ["codeIdentity", "participant"] as const) {
-    if (recorded[k] === undefined) pinned ||= running[k] !== undefined;
-    else if (!same(recorded[k], running[k])) return "mismatch";
+    if (recorded[k] === undefined) {
+      pinned ||= running[k] !== undefined;
+    } else if (!same(recorded[k], running[k])) {
+      return "mismatch";
+    }
   }
   return pinned ? "recorded" : "equal";
 }
@@ -445,8 +460,9 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     for await (const e of reader.events(run, {
       ...(options?.signal ? { signal: options.signal } : {}),
       ...(options?.after ? { after: options.after as never } : {}),
-    }))
+    })) {
       foldFact(into, e, deps.versions);
+    }
     return into;
   }
   /** A snapshot is used only if all four checks pass (R4 SN4): format, fold implementation, anchor hash (one point read) and state digest. */
@@ -463,8 +479,9 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
       replay.declaration?.rows !== "per-run" ||
       s.format !== replay.format ||
       s.foldImpl !== replay.implDigest
-    )
+    ) {
       return false;
+    }
     const anchor =
       Number.isSafeInteger(s.seq) && s.seq >= 1
         ? await reader.get({ run, seq: s.seq, hash: s.anchorHash } as never, options)
@@ -476,14 +493,18 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     run: RunRef,
     r: { code: string; holder?: unknown; expiresAt?: unknown; terminal?: number },
   ): Promise<ResumeRefusal | undefined> => {
-    if (r.code === "held")
+    if (r.code === "held") {
       return { code: "held", holder: r.holder, expiresAt: r.expiresAt } as ResumeRefusal;
-    if (r.code !== "closed") return undefined;
+    }
+    if (r.code !== "closed") {
+      return undefined;
+    }
     for await (const e of reader.events(run, {
       after: ((r.terminal ?? 1) - 1) as never,
       until: r.terminal as never,
-    }))
+    })) {
       return { code: "closed", terminal: pos(e) } as ResumeRefusal;
+    }
     return undefined;
   };
 
@@ -495,10 +516,11 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
   ) {
     await trace("read");
     const f = await read(run, o);
-    if (!f.head)
+    if (!f.head) {
       return {
         error: no("run_unknown", "the store holds no committed event of the run", ["run"]),
       } as const;
+    }
     const snapshot = (await usable(run, o.snapshot, o.fold, o))
       ? (o.snapshot as ResumeSnapshot)
       : undefined;
@@ -509,39 +531,43 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
         ...(o.signal ? { signal: o.signal } : {}),
         ...(snapshot ? { anchor: { seq: snapshot.seq, hash: snapshot.anchorHash } } : {}),
       });
-      if (chain.kind !== "verified")
+      if (chain.kind !== "verified") {
         return {
           error: no("chain_broken", `the run's chain breaks first at position ${chain.firstBad}`, [
             "chain",
             chain.firstBad,
           ]),
         } as const;
+      }
     }
     await trace("admit");
     const result = checkCode(identity(f.recorded), o.code);
     let refused: ResumeRefusal | undefined;
-    if (f.terminal) refused = { code: "closed", terminal: f.terminal } as ResumeRefusal;
-    else if (f.parked && !o.unpark)
+    if (f.terminal) {
+      refused = { code: "closed", terminal: f.terminal } as ResumeRefusal;
+    } else if (f.parked && !o.unpark) {
       refused = {
         code: "parked",
         at: f.parked,
         resumesWithoutProgress: f.resumes,
       } as ResumeRefusal;
+    }
     // An unreadable prefix comes before the version and code checks: the identity recorded at start is in it.
-    else if (!available)
+    else if (!available) {
       refused = { code: "history_unavailable", earliestAvailable: first } as ResumeRefusal;
-    else if (f.unsupported !== undefined)
+    } else if (f.unsupported !== undefined) {
       refused = {
         code: "schema_version_unsupported",
         recorded: f.unsupported,
         supported: [...deps.versions.supported],
       } as ResumeRefusal;
-    else if (result === "mismatch")
+    } else if (result === "mismatch") {
       refused = {
         code: "resume_code_mismatch",
         recorded: identity(f.recorded),
         running: o.code,
       } as ResumeRefusal;
+    }
     const resume = {
       ...(snapshot ? { snapshot: { seq: snapshot.seq, digest: snapshot.stateDigest } } : {}),
       code: { check: "pinned", result, identity: o.code },
@@ -558,7 +584,9 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
         ? { unpark: { by: unpark.by, operation: unpark.operation } as RunUnparkedBody }
         : {}),
     });
-    if (leased.ok) return { leased: leased.value } as const;
+    if (leased.ok) {
+      return { leased: leased.value } as const;
+    }
     const refused = await refusalOf(run, leased.error as never);
     return refused
       ? ({ refused } as const)
@@ -582,16 +610,24 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     const steps: ResumeStep[] = [];
     const trace = async (s: ResumeStep) => (steps.push(s), await o.trace?.(s));
     const a = await admit(run, o, trace);
-    if ("error" in a) return a.error as Result<never, Refusal>;
+    if ("error" in a) {
+      return a.error as Result<never, Refusal>;
+    }
     const { f, snapshot, refused } = a;
     const closes =
       o.onRefusal === "close" &&
       (refused?.code === "resume_code_mismatch" || refused?.code === "schema_version_unsupported");
-    if (refused && !closes) return ok({ refused });
+    if (refused && !closes) {
+      return ok({ refused });
+    }
     await trace("acquire");
     const taken = await acquire(run, a.resume, o.unpark);
-    if ("error" in taken) return taken.error as Result<never, Refusal>;
-    if ("refused" in taken) return ok({ refused: taken.refused });
+    if ("error" in taken) {
+      return taken.error as Result<never, Refusal>;
+    }
+    if ("refused" in taken) {
+      return ok({ refused: taken.refused });
+    }
     const { writer, lease, resumed } = taken.leased;
     const gate = gateOf(taken.leased);
     if (refused) {
@@ -617,7 +653,9 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     const guard = async (options?: CallOptions) => {
       await trace("guard");
       const now = await read(run, options);
-      if (now.resumes < max) return true;
+      if (now.resumes < max) {
+        return true;
+      }
       const body: RunParkedBody = {
         resumesWithoutProgress: now.resumes,
         maxResumesWithoutProgress: max,
@@ -653,13 +691,18 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
       },
       o,
     );
-    if (parkError) return parkError;
-    if (parked) return ok({ parked });
-    if (!recovered.ok)
+    if (parkError) {
+      return parkError;
+    }
+    if (parked) {
+      return ok({ parked });
+    }
+    if (!recovered.ok) {
       return no("recovery_refused", `recovery refused: ${recovered.error.code}`, [
         "recover",
         recovered.error.code,
       ]);
+    }
     await trace("effects");
     // Step 6 (REQ-RUN-403, -318, REQ-ARCH-918): each cut-off call is closed by model's builder before any new request.
     await trace("model");
@@ -674,13 +717,16 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
         ...(above ? { providerEffects: "may_have_run" } : {}),
         ...(call.step ? { step: call.step } : {}),
       });
-      if (!built.ok) return built;
-      if (built.value.artifacts.length > 0 || built.value.draft.kind !== "model.call.failed")
+      if (!built.ok) {
+        return built;
+      }
+      if (built.value.artifacts.length > 0 || built.value.draft.kind !== "model.call.failed") {
         return no(
           "reconstruction_invalid",
           "a reconstructed call is one model.call.failed with no partial accounting",
           ["model"],
         );
+      }
       try {
         await writer.append([built.value.draft], o);
       } catch (e) {
@@ -715,13 +761,16 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
           } as EffectOutcome,
           o,
         );
-        if (!denied.ok)
+        if (!denied.ok) {
           return no("append_refused", `the default deny wrote nothing: ${denied.error.code}`, [
             "approvals",
             denied.error.code,
           ]);
+        }
         expired += 1;
-      } else pending += 1;
+      } else {
+        pending += 1;
+      }
     }
     const permits = rows.filter((r) => r.found === "permitted");
     const attempts = recovered.value.interrupted.map((i) => {
@@ -739,12 +788,18 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     await trace("context");
     const final = await read(run, o);
     const fold = (p: Projection | undefined, from?: ResumeSnapshot) => {
-      if (!p) return undefined;
+      if (!p) {
+        return undefined;
+      }
       const rows = new Map<string, unknown>(from ? [["", from.state]] : []);
       for (const e of final.events) {
-        if (from && e.seq <= from.seq) continue;
+        if (from && e.seq <= from.seq) {
+          continue;
+        }
         const out = projectEvent(p, e, (key) => rows.get(key));
-        if (out) rows.set(out.key, out.row);
+        if (out) {
+          rows.set(out.key, out.row);
+        }
       }
       return p.declaration.rows === "per-run" ? rows.get("") : Object.fromEntries(rows);
     };
@@ -806,10 +861,14 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     return {
       entries,
       async next(produced, options) {
-        if (stopped) return stopped;
+        if (stopped) {
+          return stopped;
+        }
         const recorded = entries[at];
         at += 1;
-        if (!recorded) return { live: { ordinal: last + at - entries.length } };
+        if (!recorded) {
+          return { live: { ordinal: last + at - entries.length } };
+        }
         if (recorded.name !== produced?.name || recorded.kind !== produced?.kind) {
           stopped = {
             nondeterminism: {
@@ -839,22 +898,30 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     resume: (run, options) => resume(run, options),
     async unpark(run, request, options) {
       const f = await read(run, options);
-      if (!f.head)
+      if (!f.head) {
         return no("run_unknown", "the store holds no committed event of the run", ["run"]);
-      if (f.terminal)
+      }
+      if (f.terminal) {
         return ok({ refused: { code: "closed", terminal: f.terminal } as ResumeRefusal });
+      }
       // A repeat of a recorded unpark operation returns what it recorded and appends nothing, even if the run was parked again since.
       const before = f.unparks.get(request?.operation);
-      if (before) return ok({ unparked: before, repeated: true as const });
-      if (!f.parked) return no("not_parked", "only a parked run is unparked", ["run"]);
+      if (before) {
+        return ok({ unparked: before, repeated: true as const });
+      }
+      if (!f.parked) {
+        return no("not_parked", "only a parked run is unparked", ["run"]);
+      }
       return resume(run, { ...options, unpark: request });
     },
     async cancel(run, terminal, options) {
       const f = await read(run, options);
-      if (!f.head)
+      if (!f.head) {
         return no("run_unknown", "the store holds no committed event of the run", ["run"]);
-      if (f.terminal)
+      }
+      if (f.terminal) {
         return ok({ refused: { code: "closed", terminal: f.terminal } as ResumeRefusal });
+      }
       const taken = await acquire(
         run,
         {
@@ -867,8 +934,12 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
         } as ResumeFacts,
         undefined,
       );
-      if ("error" in taken) return taken.error as Result<never, Refusal>;
-      if ("refused" in taken) return ok({ refused: taken.refused });
+      if ("error" in taken) {
+        return taken.error as Result<never, Refusal>;
+      }
+      if ("refused" in taken) {
+        return ok({ refused: taken.refused });
+      }
       const closed = await gateOf(taken.leased).close(terminal, options);
       return closed.ok
         ? ok({ cancelled: closed.value })
@@ -880,7 +951,9 @@ export function createResumer(config: ResumerConfig, deps: ResumerDeps): Resumer
     async *suspended(candidates, q = {}, options) {
       for await (const run of candidates) {
         const f = await read(run, options);
-        if (!f.head || f.terminal || (f.parked !== undefined) !== (q.parked === true)) continue;
+        if (!f.head || f.terminal || (f.parked !== undefined) !== (q.parked === true)) {
+          continue;
+        }
         yield { run, parked: f.parked !== undefined, resumesWithoutProgress: f.resumes };
       }
     },

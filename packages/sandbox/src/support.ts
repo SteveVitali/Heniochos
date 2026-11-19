@@ -114,7 +114,7 @@ export function dispatchPlatform(
   providers: { readonly macos?: SandboxProvider; readonly linux?: SandboxProvider },
 ): { readonly backend: "macos" | "linux"; readonly provider: SandboxProvider } | Refusal {
   const backend = facts.os === "darwin" ? "macos" : facts.os === "linux" ? "linux" : null;
-  if (!backend)
+  if (!backend) {
     return refuse(
       "os_unsupported",
       facts.os === "win32"
@@ -122,6 +122,7 @@ export function dispatchPlatform(
         : "no C0 sandbox backend serves this platform",
       ["platform", "os"],
     );
+  }
   const provider = providers[backend];
   return provider
     ? { backend, provider }

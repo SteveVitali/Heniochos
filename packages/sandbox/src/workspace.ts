@@ -113,81 +113,93 @@ const withoutReadOnly = (e: Entry): unknown =>
   Object.fromEntries(Object.entries(e).filter(([k]) => k !== "readOnly"));
 /** Where a string, or a key, matches a credential pattern, or null. */
 const secretAt = (v: unknown, at: (string | number)[]): (string | number)[] | null => {
-  if (typeof v === "string") return findCredentials(v).length > 0 ? at : null;
+  if (typeof v === "string") {
+    return findCredentials(v).length > 0 ? at : null;
+  }
   for (const [k, x] of Array.isArray(v) ? v.entries() : isPlain(v) ? Object.entries(v) : []) {
     const hit =
       typeof k === "string" && findCredentials(k).length > 0 ? [...at, k] : secretAt(x, [...at, k]);
-    if (hit) return hit;
+    if (hit) {
+      return hit;
+    }
   }
   return null;
 };
 
 function entryRefusal(path: string, e: unknown, excluded: readonly RegExp[]): Refusal | null {
   const at = ["entries", path];
-  if (!relative(path))
+  if (!relative(path)) {
     return refuse(
       "path_escape",
       "an entry path is relative to the root, with no empty, . or .. segment",
       at,
     );
-  if (!isPlain(e) || typeof e["kind"] !== "string")
+  }
+  if (!isPlain(e) || typeof e.kind !== "string") {
     return refuse("manifest_invalid", "an entry is an object with its kind", at);
-  if (LATER.includes(e["kind"]))
+  }
+  if (LATER.includes(e.kind)) {
     return refuse(
       "feature_unavailable",
-      `a ${e["kind"]} entry is a later slice; C0 serves ${C0_ENTRY_KINDS.join(", ")} entries`,
+      `a ${e.kind} entry is a later slice; C0 serves ${C0_ENTRY_KINDS.join(", ")} entries`,
       [...at, "kind"],
     );
-  const keys = (C0_ENTRY_KINDS as readonly string[]).includes(e["kind"])
-    ? KEYS[e["kind"]]
-    : undefined;
-  if (!keys || !only(e, keys))
+  }
+  const keys = (C0_ENTRY_KINDS as readonly string[]).includes(e.kind) ? KEYS[e.kind] : undefined;
+  if (!keys || !only(e, keys)) {
     return refuse(
       "manifest_invalid",
       keys
-        ? `a ${e["kind"]} entry holds ${keys.join(", ")} only`
+        ? `a ${e.kind} entry holds ${keys.join(", ")} only`
         : `an entry is one of ${C0_ENTRY_KINDS.join(", ")} at C0`,
       at,
     );
-  const mode = e["mode"];
+  }
+  const mode = e.mode;
   if (
     mode !== undefined &&
     !(Number.isInteger(mode) && (mode as number) >= 0 && (mode as number) <= 0o7777)
-  )
+  ) {
     return refuse("manifest_invalid", "a mode is an integer from 0 to 0o7777", [...at, "mode"]);
-  const content = e["content"];
-  if (e["kind"] === "file" && isPlain(content) && "blob" in content)
+  }
+  const content = e.content;
+  if (e.kind === "file" && isPlain(content) && "blob" in content) {
     return refuse(
       "feature_unavailable",
       "a blob's bytes come from the content store, which the local slice does not read; give the text",
       [...at, "content"],
     );
+  }
   if (
-    e["kind"] === "file" &&
+    e.kind === "file" &&
     !(
       isPlain(content) &&
       only(content, ["text"]) &&
-      typeof content["text"] === "string" &&
-      content["text"].length <= 1_048_576
+      typeof content.text === "string" &&
+      content.text.length <= 1_048_576
     )
-  )
+  ) {
     return refuse("manifest_invalid", "a file entry's content is its text", [...at, "content"]);
-  if (e["kind"] === "local" && !absolute(e["src"]))
+  }
+  if (e.kind === "local" && !absolute(e.src)) {
     return refuse("path_escape", "a local entry's source is an absolute, resolved host path", [
       ...at,
       "src",
     ]);
-  if (e["kind"] === "local" && e["select"] === "git-tracked")
+  }
+  if (e.kind === "local" && e.select === "git-tracked") {
     return refuse(
       "feature_unavailable",
       "selecting the git-tracked files reads the repository's index, a later slice with the git and worktree entries; select all",
       [...at, "select"],
     );
+  }
   if (
-    e["kind"] === "local" &&
-    (e["select"] !== "all" || !(e["readOnly"] === undefined || typeof e["readOnly"] === "boolean"))
-  )
+    e.kind === "local" &&
+    (e.select !== "all" || !(e.readOnly === undefined || typeof e.readOnly === "boolean"))
+  ) {
     return refuse("manifest_invalid", "a local entry selects all, and readOnly is a boolean", at);
+  }
   return path !== "." && excluded.some((x) => x.test(path))
     ? refuse("exclusion_conflict", "the manifest both names this entry and excludes it", at)
     : null;
@@ -200,16 +212,19 @@ export function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, R
   if (
     !isPlain(d) ||
     !only(d, ["schema", "root", "base", "entries", "exclude", "environment", "restoreScope"])
-  )
+  ) {
     return invalid(
       "a workspace manifest holds schema, root, base, entries, exclude, environment and restoreScope only",
       [],
     );
-  if (d["schema"] !== WORKSPACE_MANIFEST_SCHEMA)
+  }
+  if (d.schema !== WORKSPACE_MANIFEST_SCHEMA) {
     return invalid(`the schema is ${WORKSPACE_MANIFEST_SCHEMA}`, ["schema"]);
-  if (d["root"] !== undefined && !absolute(d["root"]))
+  }
+  if (d.root !== undefined && !absolute(d.root)) {
     return err(refuse("path_escape", "the root is an absolute, resolved host path", ["root"]));
-  if (d["base"] !== undefined)
+  }
+  if (d.base !== undefined) {
     return err(
       refuse(
         "feature_unavailable",
@@ -217,22 +232,25 @@ export function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, R
         ["base"],
       ),
     );
-  if (!globs(d["exclude"]))
+  }
+  if (!globs(d.exclude)) {
     return invalid("exclude lists distinct relative globs with no .. segment", ["exclude"]);
-  const rs = d["restoreScope"];
+  }
+  const rs = d.restoreScope;
   if (
     rs !== undefined &&
-    !(isPlain(rs) && only(rs, ["exclude"]) && rs["exclude"] !== undefined && globs(rs["exclude"]))
-  )
+    !(isPlain(rs) && only(rs, ["exclude"]) && rs.exclude !== undefined && globs(rs.exclude))
+  ) {
     return invalid("restoreScope holds exclude, a list of relative globs", ["restoreScope"]);
-  const env = d["environment"];
+  }
+  const env = d.environment;
   const envOk = (v: unknown) =>
     isPlain(v) &&
     only(v, ["value", "description"]) &&
-    typeof v["value"] === "string" &&
-    v["value"].length <= 4096 &&
-    (v["description"] === undefined ||
-      (typeof v["description"] === "string" && v["description"].length <= 1024));
+    typeof v.value === "string" &&
+    v.value.length <= 4096 &&
+    (v.description === undefined ||
+      (typeof v.description === "string" && v.description.length <= 1024));
   if (
     env !== undefined &&
     !(
@@ -240,17 +258,21 @@ export function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, R
       Object.keys(env).length <= 128 &&
       Object.entries(env).every(([n, v]) => ENV.test(n) && envOk(v))
     )
-  )
+  ) {
     return invalid("environment maps portable names to non-secret literal values", ["environment"]);
-  if (!isPlain(d["entries"]) || Object.keys(d["entries"]).length > MAX_ENTRIES)
+  }
+  if (!isPlain(d.entries) || Object.keys(d.entries).length > MAX_ENTRIES) {
     return invalid(`entries map workspace paths to at most ${MAX_ENTRIES} entries`, ["entries"]);
-  const excluded = ((d["exclude"] as string[] | undefined) ?? []).map(compile);
-  for (const [p, e] of Object.entries(d["entries"])) {
+  }
+  const excluded = ((d.exclude as string[] | undefined) ?? []).map(compile);
+  for (const [p, e] of Object.entries(d.entries)) {
     const r = entryRefusal(p, e, excluded);
-    if (r) return err(r);
+    if (r) {
+      return err(r);
+    }
   }
   const secret = secretAt(d, []);
-  if (secret)
+  if (secret) {
     return err(
       refuse(
         "secret_in_manifest",
@@ -258,6 +280,7 @@ export function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, R
         secret,
       ),
     );
+  }
   const doc = deepFreeze(structuredClone(d)) as unknown as WorkspaceManifest;
   return ok(Object.freeze({ doc, digest: unwrap(digest(doc), "sandbox") }));
 }
@@ -275,7 +298,7 @@ export function narrowWorkspace(
   const b = base.doc;
   const docs: WorkspaceManifest[] = [];
   for (const [i, layer] of layers.entries()) {
-    if (!(WORKSPACE_LAYERS as readonly unknown[]).includes(layer?.scope))
+    if (!(WORKSPACE_LAYERS as readonly unknown[]).includes(layer?.scope)) {
       return err(
         refuse("layer_unknown", "a workspace layer is a definition or repository layer", [
           "layers",
@@ -283,9 +306,11 @@ export function narrowWorkspace(
           "scope",
         ]),
       );
+    }
     const l = loadWorkspaceManifest(layer.workspace);
-    if (!l.ok)
+    if (!l.ok) {
       return err({ ...l.error, path: ["layers", i, "workspace", ...(l.error.path ?? [])] });
+    }
     const w = l.value.doc;
     const widens = (reason: string, ...p: string[]) =>
       err(
@@ -295,19 +320,24 @@ export function narrowWorkspace(
           ["layers", i, "workspace", ...p],
         ),
       );
-    if ((w.root ?? b.root) !== b.root) return widens("changes the root", "root");
+    if ((w.root ?? b.root) !== b.root) {
+      return widens("changes the root", "root");
+    }
     for (const [p, e] of Object.entries(w.entries)) {
       const was = b.entries[p];
       if (
         !was ||
         !same(withoutReadOnly(e), withoutReadOnly(was)) ||
         ("readOnly" in was && was.readOnly === true && !("readOnly" in e && e.readOnly === true))
-      )
+      ) {
         return widens("adds or changes an entry", "entries", p);
+      }
     }
-    for (const [n, v] of Object.entries(w.environment ?? {}))
-      if (!same(v, b.environment?.[n]))
+    for (const [n, v] of Object.entries(w.environment ?? {})) {
+      if (!same(v, b.environment?.[n])) {
         return widens("adds or changes an environment name", "environment", n);
+      }
+    }
     docs.push(w);
   }
   const union = (xs: readonly string[]) => [...new Set(xs)].sort();
@@ -366,11 +396,15 @@ export async function scanWorkspace(
   const at = (rel: string) =>
     options.into === undefined ? undefined : rel === "." ? options.into : join(options.into, rel);
   const wrote = () => {
-    if (options.signal?.aborted) throw options.signal.reason ?? new Error("stopped");
+    if (options.signal?.aborted) {
+      throw options.signal.reason ?? new Error("stopped");
+    }
   };
   const put = async (rel: string, bytes: Uint8Array, mode: number) => {
     const to = at(rel);
-    if (to === undefined) return;
+    if (to === undefined) {
+      return;
+    }
     await mkdir(dirname(to), { recursive: true });
     await writeFile(to, bytes, { mode });
     wrote();
@@ -389,16 +423,18 @@ export async function scanWorkspace(
     admitted: boolean,
   ): Promise<Refusal | null> {
     const st = await lstat(abs).catch(() => null);
-    if (!st)
+    if (!st) {
       return refuse("entry_unreachable", "a local entry's source is not there", ["entries", rel]);
+    }
     const ownExcluded = own.some((x) => x.test(rel));
     if (!admitted && depth > 0 && (ownExcluded || credential(rel, abs))) {
-      if (ownExcluded || !covered(abs))
+      if (ownExcluded || !covered(abs)) {
         return (
           (excluded += 1),
           forbids.push({ path: abs, match: st.isDirectory() ? "subtree" : "exact" }),
           null
         );
+      }
       included += 1;
       admitted = true;
     }
@@ -409,17 +445,19 @@ export async function scanWorkspace(
         depth === 0 ||
         target.startsWith("/") ||
         target.split("/").some((s) => (d += s === ".." ? -1 : s === "" || s === "." ? 0 : 1) < 0)
-      )
+      ) {
         return refuse("path_escape", "a symbolic link in a local source leads outside its entry", [
           "entries",
           rel,
         ]);
+      }
       rows.push([rel, "symlink", target]);
       const to = copy ? at(rel) : undefined;
-      if (to !== undefined)
+      if (to !== undefined) {
         await mkdir(dirname(to), { recursive: true })
           .then(() => symlink(target, to))
           .then(wrote);
+      }
       return null;
     }
     if (st.isDirectory()) {
@@ -432,17 +470,23 @@ export async function scanWorkspace(
           copy,
           admitted,
         );
-        if (r) return r;
+        if (r) {
+          return r;
+        }
       }
       return copy && at(rel) !== undefined
         ? (await mkdir(at(rel) as string, { recursive: true }), null)
         : null;
     }
-    if (!st.isFile()) return null;
+    if (!st.isFile()) {
+      return null;
+    }
     const bytes = await readFile(abs);
     const mode = st.mode & 0o777 & (readOnly ? ~0o222 : 0o777);
     rows.push([rel, "file", sha(bytes), mode]);
-    if (copy) await put(rel, bytes, mode);
+    if (copy) {
+      await put(rel, bytes, mode);
+    }
     return null;
   }
   const ordered = Object.entries(w.doc.entries).sort(
@@ -450,14 +494,18 @@ export async function scanWorkspace(
   );
   for (const [rel, e] of ordered) {
     const r = await walkEntry(rel, e).catch((error: unknown) => {
-      if (options.signal?.aborted) throw error;
+      if (options.signal?.aborted) {
+        throw error;
+      }
       return refuse(
         "entry_unreachable",
         "the entry's source could not be read, or its tree could not be written",
         ["entries", rel],
       );
     });
-    if (r) return err(r);
+    if (r) {
+      return err(r);
+    }
   }
   const tree = unwrap(
     digest([...rows].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
@@ -470,15 +518,17 @@ export async function scanWorkspace(
     if (e.kind === "dir") {
       rows.push([rel, "dir", e.mode ?? null]);
       const to = at(rel);
-      if (to !== undefined)
+      if (to !== undefined) {
         await mkdir(to, { recursive: true, ...(e.mode === undefined ? {} : { mode: e.mode }) });
+      }
     } else if (e.kind === "file" && "text" in e.content) {
-      if (credential(rel))
+      if (credential(rel)) {
         return refuse(
           "credential_path_forbidden",
           "a file entry at a credential path has no host source that workspace.include could let in",
           ["entries", rel],
         );
+      }
       const bytes = new TextEncoder().encode(e.content.text);
       rows.push([rel, "file", sha(bytes), e.mode ?? null]);
       await put(rel, bytes, e.mode ?? 0o644);
@@ -486,15 +536,20 @@ export async function scanWorkspace(
       const named =
         credential(rel, e.src) ||
         matchesCredentialList("heniochos/credential-files@1", e.src, roots);
-      if (named && !covered(e.src))
+      if (named && !covered(e.src)) {
         return refuse(
           "credential_path_forbidden",
           "the entry names an excluded path; only the operator layer's workspace.include lets one in",
           ["entries", rel],
         );
-      if (named) included += 1;
+      }
+      if (named) {
+        included += 1;
+      }
       const r = await bring(rel, e.src, e.readOnly === true, 0, options.bind !== true, named);
-      if (r) return r;
+      if (r) {
+        return r;
+      }
     }
     entries.push(unwrap(digest(rows.slice(from)), "sandbox"));
     return null;

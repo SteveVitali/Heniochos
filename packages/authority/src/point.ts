@@ -127,12 +127,16 @@ const keyOf = (e: ProposedEffect["effect"] | undefined) =>
   canon({ run: e?.run, ordinal: e?.ordinal });
 const sure = (v: unknown): Digest => {
   const d = digest(v);
-  if (!d.ok) throw new Error("not canonical");
+  if (!d.ok) {
+    throw new Error("not canonical");
+  }
   return d.value;
 };
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
@@ -145,7 +149,9 @@ export function monitorVersionRecord(
 ): DecisionRecorded["monitorVersion"] {
   const all = { ...parts, decide: DECIDE_VERSION };
   const d = monitorVersionDigest(all);
-  if (!d.ok) throw new Error(d.error.reason);
+  if (!d.ok) {
+    throw new Error(d.error.reason);
+  }
   return {
     vocabulary: all.vocabulary,
     containment: all.containment,
@@ -243,7 +249,7 @@ export function createDecisionPoint(
   deps: DecisionPointDeps,
 ): Result<AuthorityDecisions, Refusal> {
   const positive = (n: unknown) => Number.isSafeInteger(n) && (n as number) > 0;
-  if (!positive(config?.approvalDeadlineMs) || !positive(config?.permitTtlMs))
+  if (!positive(config?.approvalDeadlineMs) || !positive(config?.permitTtlMs)) {
     return err(
       refusal(
         "config_invalid",
@@ -251,7 +257,8 @@ export function createDecisionPoint(
         ["config"],
       ),
     );
-  if (typeof deps?.grants !== "function" || typeof deps.bound?.hash !== "string")
+  }
+  if (typeof deps?.grants !== "function" || typeof deps.bound?.hash !== "string") {
     return err(
       refusal(
         "config_invalid",
@@ -259,6 +266,7 @@ export function createDecisionPoint(
         ["deps"],
       ),
     );
+  }
   const minted = new Map<
     string,
     {
@@ -348,7 +356,9 @@ export function createDecisionPoint(
           route: { principal: context.principal, eligibility: context.approverEligibility },
           deadline,
         });
-        if (!binding.ok) throw new Error(binding.error.reason);
+        if (!binding.ok) {
+          throw new Error(binding.error.reason);
+        }
         ask = { id, binding: binding.value, deadline };
         decision = {
           verdict: "ask",
@@ -357,12 +367,13 @@ export function createDecisionPoint(
           class: cls,
           deadline,
         } as Decision;
-      } else
+      } else {
         decision = {
           verdict: "deny",
           reason: { code: o.code ?? "monitor_fault", schema: { ...AUTHORITY_EVENT_SCHEMAS[KIND] } },
           record: deps.bound,
         } as Decision;
+      }
     } catch {
       o = monitorFault(effect, o.integrity, o.inputDigest);
       ask = undefined;
@@ -413,13 +424,16 @@ export function createDecisionPoint(
     effect: ProposedEffect,
     context: DecisionContext,
   ): boolean => {
-    if (o.verdict === "deny") return false;
-    if (a.scopeKind !== "once")
+    if (o.verdict === "deny") {
+      return false;
+    }
+    if (a.scopeKind !== "once") {
       return (
         o.verdict === "permit" &&
         (a.grants ?? []).length > 0 &&
         (a.grants ?? []).every((g) => o.grantIds.includes(g))
       );
+    }
     return (
       o.verdict === "permit" ||
       (askId(effect, context, o.requirementDigest) === a.id &&
@@ -470,7 +484,9 @@ export function createDecisionPoint(
       } catch {
         context = undefined;
       }
-      if (!context) return deny("revalidation_failed");
+      if (!context) {
+        return deny("revalidation_failed");
+      }
       const now = outcomeOf(effect, context);
       const o = now.outcome;
       // An authorization minted for an approved effect is re-validated by the approval's own coverage (T58).
@@ -490,18 +506,25 @@ export function createDecisionPoint(
   };
   /** The enforcement points' check (`AuthorizationGuard`): absent, forged (never minted for its effect), mismatched (other facts than its minted record or the call), reused (single-use, used). */
   const use: AuthorizationGuard["use"] = (ref, call) => {
-    if (ref === undefined || ref === null) return "absent";
+    if (ref === undefined || ref === null) {
+      return "absent";
+    }
     const m = minted.get(keyOf(ref.effect) as string);
-    if (!m) return "forged";
+    if (!m) {
+      return "forged";
+    }
     if (
       canon(ref) !== m.text ||
       keyOf(call.effect ?? ref.effect) !== keyOf(ref.effect) ||
       canon(call.run) !== canon(ref.effect.run) ||
       (call.args !== undefined && call.args !== ref.args)
-    )
+    ) {
       return "mismatched";
+    }
     if (m.auth.singleUse) {
-      if (m.used) return "reused";
+      if (m.used) {
+        return "reused";
+      }
       m.used = true;
     }
     return null;
@@ -509,14 +532,18 @@ export function createDecisionPoint(
   /** The gate's drafts: the decision's record, and for an ask its approval request; a decision this point did not make, or an ask with no captured requirements, gets none. */
   const drafts: DecisionDrafts = (decision, effect) => {
     const m = made.get(decision);
-    if (!m) return [];
+    if (!m) {
+      return [];
+    }
     let record: EventDraft;
     try {
       record = decisionRecordedDraft(bodyOf(m));
     } catch {
       return [];
     }
-    if (decision.verdict !== "ask") return [record];
+    if (decision.verdict !== "ask") {
+      return [record];
+    }
     const requirements = deps.requirements?.(effect);
     // REQ-SEC-217: a preview that does not cover what executes refuses the ask at creation; the gate commits nothing.
     if (
@@ -524,8 +551,9 @@ export function createDecisionPoint(
       !m.ask ||
       !m.outcome.approval ||
       !checkPreview(effect.preview, effect.args).ok
-    )
+    ) {
       return [];
+    }
     const o = m.outcome;
     const approval = m.outcome.approval as NonNullable<DecisionOutcome["approval"]>;
     return [

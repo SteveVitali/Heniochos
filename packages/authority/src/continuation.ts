@@ -142,7 +142,9 @@ const canon = (v: unknown): string | undefined => {
 };
 const sure = (v: unknown): Digest => {
   const d = digest(v);
-  if (!d.ok) throw new Error(d.error.reason);
+  if (!d.ok) {
+    throw new Error(d.error.reason);
+  }
   return d.value;
 };
 const refOf = (e: EventEnvelope): RecordRef =>
@@ -177,9 +179,11 @@ export async function standingGrants(
   options?: CallOptions,
 ): Promise<readonly GrantIssued[]> {
   const out: GrantIssued[] = [];
-  for await (const e of journal.read(authorityJournal(run, principal), options))
-    if (e.kind === GRANT && (e.payload as GrantIssued | null)?.scopeKind === "standing")
+  for await (const e of journal.read(authorityJournal(run, principal), options)) {
+    if (e.kind === GRANT && (e.payload as GrantIssued | null)?.scopeKind === "standing") {
       out.push(e.payload as GrantIssued);
+    }
+  }
   return out;
 }
 
@@ -202,7 +206,7 @@ export function createApprovalContinuation(
   deps: ContinuationDeps,
 ): Result<ApprovalContinuationStage, Refusal> {
   const need = ["reader", "journal", "decisions"] as const;
-  if (!Number.isSafeInteger(config?.standingTtlMs) || config.standingTtlMs <= 0)
+  if (!Number.isSafeInteger(config?.standingTtlMs) || config.standingTtlMs <= 0) {
     return err(
       refusal(
         "config_invalid",
@@ -210,6 +214,7 @@ export function createApprovalContinuation(
         ["config", "standingTtlMs"],
       ),
     );
+  }
   if (
     !isObject(deps?.run) ||
     !isObject(deps.route) ||
@@ -217,7 +222,7 @@ export function createApprovalContinuation(
     ["authority", "approver", "current", "proposed"].some(
       (k) => typeof (deps as unknown as Record<string, unknown>)[k] !== "function",
     )
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -225,6 +230,7 @@ export function createApprovalContinuation(
         ["deps"],
       ),
     );
+  }
   const { clock } = ambient(deps);
   const run = deps.run;
   const stream = authorityJournal(run, deps.route.principal);
@@ -283,63 +289,74 @@ export function createApprovalContinuation(
   function foldRun(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
     if (!currentRevision(e)) {
-      const id = isObject(p?.["approval"]) ? p["approval"]["id"] : p?.["approval"];
-      if (typeof id === "string") priorApprovals.add(id);
+      const id = isObject(p?.approval) ? p.approval.id : p?.approval;
+      if (typeof id === "string") {
+        priorApprovals.add(id);
+      }
       return;
     }
-    if (e.kind === INTENDED && e.scope.effect !== undefined)
+    if (e.kind === INTENDED && e.scope.effect !== undefined) {
       (intents.set(e.scope.effect, e), (firstIntent ??= e.seq));
-    else if (e.kind === BOUND) bound.push(e);
-    else if (e.kind === DISPATCHED && e.scope.effect !== undefined)
-      markers.set(slotKey(e.scope.effect, p?.["attempt"] as number), e);
-    else if (e.kind === DECIDED && p?.["subject"] === "effect" && isObject(p["approval"])) {
-      const id = p["approval"]["id"] as string;
-      if (p["verdict"] === "ask")
+    } else if (e.kind === BOUND) {
+      bound.push(e);
+    } else if (e.kind === DISPATCHED && e.scope.effect !== undefined) {
+      markers.set(slotKey(e.scope.effect, p?.attempt as number), e);
+    } else if (e.kind === DECIDED && p?.subject === "effect" && isObject(p.approval)) {
+      const id = p.approval.id as string;
+      if (p.verdict === "ask") {
         asks.set(id, {
-          effectClass: p["effectClass"] as string,
-          weaken: Array.isArray(p["kinds"]) && p["kinds"].includes("sandbox.weaken"),
-          floorDigest: p["floorDigest"] as Digest,
+          effectClass: p.effectClass as string,
+          weaken: Array.isArray(p.kinds) && p.kinds.includes("sandbox.weaken"),
+          floorDigest: p.floorDigest as Digest,
         });
-      else if (p["verdict"] === "permit" && p["basis"] === "revalidated")
+      } else if (p.verdict === "permit" && p.basis === "revalidated") {
         (uses.push(e), consumed.add(id));
+      }
     } else if (
       e.kind === REQUESTED &&
-      typeof p?.["approval"] === "string" &&
-      !approvals.has(p["approval"])
-    )
-      approvals.set(p["approval"], {
-        approval: p["approval"],
+      typeof p?.approval === "string" &&
+      !approvals.has(p.approval)
+    ) {
+      approvals.set(p.approval, {
+        approval: p.approval,
         envelope: e,
         request: p as unknown as ApprovalRequested,
       });
-    else if (e.kind === RESOLVED && typeof p?.["approval"] === "string") {
-      const a = approvals.get(p["approval"]);
-      if (a && !a.resolved)
+    } else if (e.kind === RESOLVED && typeof p?.approval === "string") {
+      const a = approvals.get(p.approval);
+      if (a && !a.resolved) {
         a.resolved = { body: p as unknown as ApprovalResolved, record: refOf(e) };
+      }
     }
   }
   function foldJournal(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
-    const k = isObject(p?.["key"])
-      ? keyText(p["key"] as { approval: string; answer: string })
-      : undefined;
-    if (!k) return;
-    if (!currentRevision(e)) return void priorKeys.add(k);
-    if (e.kind === PENDING && !results.has(k)) pendings.set(k, e);
-    else if ((e.kind === ISSUED || e.kind === REFUSED) && !results.has(k))
+    const k = isObject(p?.key) ? keyText(p.key as { approval: string; answer: string }) : undefined;
+    if (!k) {
+      return;
+    }
+    if (!currentRevision(e)) {
+      return void priorKeys.add(k);
+    }
+    if (e.kind === PENDING && !results.has(k)) {
+      pendings.set(k, e);
+    } else if ((e.kind === ISSUED || e.kind === REFUSED) && !results.has(k)) {
       results.set(k, {
         ...(pendings.has(k) ? { pending: pendings.get(k) as EventEnvelope } : {}),
         result: e,
       });
-    else if (e.kind === GRANT) {
+    } else if (e.kind === GRANT) {
       const r = results.get(k);
-      if (r) results.set(k, { ...r, grant: e });
+      if (r) {
+        results.set(k, { ...r, grant: e });
+      }
     } else if (
       e.kind === USE_REFUSED &&
-      isObject(p?.["operation"]) &&
-      !refusals.has(opKey(p["operation"] as unknown as OperationRef))
-    )
-      refusals.set(opKey(p["operation"] as unknown as OperationRef), e);
+      isObject(p?.operation) &&
+      !refusals.has(opKey(p.operation as unknown as OperationRef))
+    ) {
+      refusals.set(opKey(p.operation as unknown as OperationRef), e);
+    }
   }
   async function load(options?: CallOptions): Promise<boolean> {
     try {
@@ -347,10 +364,12 @@ export function createApprovalContinuation(
         ...options,
         after: seen as never,
         kinds: RUN_KINDS,
-      }))
+      })) {
         (foldRun(e), (seen = e.seq));
-      for await (const e of deps.journal.read(stream, { ...options, after: jseen as never }))
+      }
+      for await (const e of deps.journal.read(stream, { ...options, after: jseen as never })) {
         (foldJournal(e), (jseen = e.seq));
+      }
       return true;
     } catch {
       return false;
@@ -384,9 +403,7 @@ export function createApprovalContinuation(
     }
   }
   /** The approved answer a key names, its receipt's winner and the request it answered. */
-  function approvedOf(
-    k: string,
-  ):
+  function approvedOf(k: string):
     | {
         readonly a: Approval & { resolved: { body: Approved; record: RecordRef } };
         readonly winner: WinningApproval;
@@ -397,8 +414,9 @@ export function createApprovalContinuation(
       if (
         b?.resolution !== "approved" ||
         keyText({ approval: a.approval, answer: b.answerId }) !== k
-      )
+      ) {
         continue;
+      }
       const receipt = answerReceiptFrom(
         run,
         a,
@@ -456,7 +474,9 @@ export function createApprovalContinuation(
 
   function viewOf(k: string): IssuanceView | undefined {
     const found = approvedOf(k);
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     const { a, winner } = found;
     const key = { approval: q(a.approval), winningAnswer: q(a.resolved.body.answerId), ordinal: 1 };
     const base = {
@@ -466,7 +486,7 @@ export function createApprovalContinuation(
       originTarget: winner.originTarget,
     };
     const r = results.get(k);
-    if (!r)
+    if (!r) {
       return {
         state: "pending",
         obligation: {
@@ -478,8 +498,9 @@ export function createApprovalContinuation(
           originalDeadline: a.request.deadline,
         },
       } as unknown as IssuanceView;
+    }
     const p = r.result.payload as Record<string, unknown>;
-    if (r.result.kind === REFUSED)
+    if (r.result.kind === REFUSED) {
       return {
         state: "refused",
         result: {
@@ -488,10 +509,11 @@ export function createApprovalContinuation(
           ...base,
           selection: winner.selection,
           resultRef: ev(REFUSED, r.result),
-          reason: why(p["code"] as string, REFUSED),
-          decision: { kind: "not-evaluated", reason: why(p["code"] as string, REFUSED) },
+          reason: why(p.code as string, REFUSED),
+          decision: { kind: "not-evaluated", reason: why(p.code as string, REFUSED) },
         },
       } as unknown as IssuanceView;
+    }
     const issued = p as unknown as IssuanceIssued;
     const resultRef = ev(ISSUED, r.result);
     const shared = {
@@ -523,7 +545,9 @@ export function createApprovalContinuation(
       return { state: "issued", result: { ...shared, authorization } } as unknown as IssuanceView;
     }
     const g = r.grant?.payload as GrantIssued | undefined;
-    if (!g || !r.grant) return undefined;
+    if (!g || !r.grant) {
+      return undefined;
+    }
     const authorization = {
       kind: issued.scopeKind,
       purpose: "issuance-result",
@@ -561,20 +585,29 @@ export function createApprovalContinuation(
   async function issue(key: IssuanceKey, options?: CallOptions): Promise<ContinueResult> {
     const unavailable = (code: string): ContinueResult =>
       ({ state: "unavailable", reason: why(code) }) as ContinueResult;
-    if (!(await load(options))) return unavailable("ledger_unavailable");
+    if (!(await load(options))) {
+      return unavailable("ledger_unavailable");
+    }
     const k = v4Key(key);
-    if (priorOf(k)) return { state: "unsupported-revision", required: APPROVAL_REVISION };
+    if (priorOf(k)) {
+      return { state: "unsupported-revision", required: APPROVAL_REVISION };
+    }
     // B starts only from a committed approved answer: a wake signal or inbox message names none, and issues nothing (REQ-RUN-623).
     const found = k ? approvedOf(k) : undefined;
-    if (!k || !found) return unavailable("issuance_not_found");
+    if (!k || !found) {
+      return unavailable("issuance_not_found");
+    }
     // A terminal result is returned as it was committed, before any current check.
-    if (results.has(k)) return viewOf(k) ?? unavailable("result_unavailable");
+    if (results.has(k)) {
+      return viewOf(k) ?? unavailable("result_unavailable");
+    }
     const { a } = found;
     const b = a.resolved.body;
     const ordinal = a.request.effect.ordinal;
     const effect = deps.proposed(ordinal);
-    if (!effect || canon(effect.effect) !== canon(a.request.effect))
+    if (!effect || canon(effect.effect) !== canon(a.request.effect)) {
       return unavailable("effect_unavailable");
+    }
     let context: DecisionContext;
     try {
       context = deps.current();
@@ -638,9 +671,12 @@ export function createApprovalContinuation(
         deps.route,
         asks.get(a.approval)?.weaken ?? false,
       ).ok
-    )
+    ) {
       return refuse("ineligible_principal");
-    if (now >= Date.parse(a.request.deadline)) return refuse("approval_expired");
+    }
+    if (now >= Date.parse(a.request.deadline)) {
+      return refuse("approval_expired");
+    }
     // REQ-POS-519: a standing grant names the tool with its version and an argument pattern, never a bare name.
     // A selection that names no tool identity cannot be recorded, so its refusal stands alone.
     if (b.scope === "standing" && !identity) {
@@ -648,24 +684,29 @@ export function createApprovalContinuation(
       return c.ok ? (viewOf(k) ?? unavailable("result_unavailable")) : unavailable(c.error);
     }
     // REQ-SEC-613 after approval: the arguments, the floor and the enforcement the ask and its answer were made under.
-    if (effect.argsDigest !== a.request.argsDigest) return refuse("binding_changed");
+    if (effect.argsDigest !== a.request.argsDigest) {
+      return refuse("binding_changed");
+    }
     let facts: ReturnType<typeof factsOf>;
     try {
       facts = factsOf(effect, context);
     } catch {
       return unavailable("grants_unavailable");
     }
-    if (facts.floorDigest !== asks.get(a.approval)?.floorDigest)
+    if (facts.floorDigest !== asks.get(a.approval)?.floorDigest) {
       return refuse("floor_changed", facts);
-    if (facts.enforcement !== enforcementOf(b.generations))
+    }
+    if (facts.enforcement !== enforcementOf(b.generations)) {
       return refuse("enforcement_changed", facts);
+    }
     // Then the approval still covers the effect under the current grants, forbids, budget and fidelity.
     const decision = deps.decisions.approved(effect, context, askOf(a, "once"));
-    if (decision.verdict !== "permit")
+    if (decision.verdict !== "permit") {
       return refuse(decision.verdict === "deny" ? decision.reason.code : "revalidation_failed", {
         ...facts,
         basis: "revalidation-failed",
       } as never);
+    }
     const seal = sealOf(effect, selectionDigest, context);
     const body = {
       key: k0,
@@ -676,7 +717,7 @@ export function createApprovalContinuation(
       originalDeadline: a.request.deadline,
     };
     const authId = (salt: unknown) => `au-${sure({ key: k0, salt }).slice(7, 39)}`;
-    if (b.scope === "once")
+    if (b.scope === "once") {
       return done([
         issuanceIssuedDraft({
           ...body,
@@ -688,6 +729,7 @@ export function createApprovalContinuation(
           },
         } as never),
       ]);
+    }
     // A run or standing answer mints one grant in the matched ask grant, carved out of it, in the same transaction.
     const view = deps.authority().view();
     const reqs = normalizeRequirements(effect.requirements);
@@ -697,12 +739,18 @@ export function createApprovalContinuation(
         : reqs.list.filter((r) =>
             view.matching(r, context.evaluatedAt).some((g) => g.mode === "ask"),
           );
-    if (asked.length === 0) return refuse("mint_without_ask", facts);
-    if (asked.length > ISSUANCE_GRANT_LIMIT) return refuse("bounds_exceeded", facts);
+    if (asked.length === 0) {
+      return refuse("mint_without_ask", facts);
+    }
+    if (asked.length > ISSUANCE_GRANT_LIMIT) {
+      return refuse("bounds_exceeded", facts);
+    }
     const r0 = asked[0] as (typeof asked)[number];
     const ask = view.matching(r0, context.evaluatedAt).find((g) => g.mode === "ask");
     const table = tableOf(deps.authority());
-    if (!ask || !table) return unavailable("grant_table_unavailable");
+    if (!ask || !table) {
+      return unavailable("grant_table_unavailable");
+    }
     let failed: string | undefined;
     const minted = await table.mint({
       approval: a.approval,
@@ -712,7 +760,9 @@ export function createApprovalContinuation(
       scopeKind: b.scope,
       ...(b.scope === "standing" ? { expiresAt } : {}),
       commit: async (change) => {
-        if (change.op !== "issued") throw new Error("not a mint");
+        if (change.op !== "issued") {
+          throw new Error("not a mint");
+        }
         const g = change.grant;
         const grantBody = {
           store: run.scope,
@@ -742,13 +792,19 @@ export function createApprovalContinuation(
           [pending, issuanceIssuedDraft(issuedBody as never), grantIssuedDraft(grantBody as never)],
           options,
         );
-        if (!c.ok) throw new Error((failed = c.error));
+        if (!c.ok) {
+          throw new Error((failed = c.error));
+        }
         const grant = results.get(k)?.grant;
-        if (!grant) throw new Error((failed = "ledger_unavailable"));
+        if (!grant) {
+          throw new Error((failed = "ledger_unavailable"));
+        }
         return refOf(grant);
       },
     });
-    if (minted.ok) return viewOf(k) ?? unavailable("result_unavailable");
+    if (minted.ok) {
+      return viewOf(k) ?? unavailable("result_unavailable");
+    }
     // A mint the table judged and refused recorded nothing: B commits the refusal. One whose record failed left neither.
     return minted.error.code === "grant_unrecorded"
       ? unavailable(failed ?? "ledger_unavailable")
@@ -763,24 +819,35 @@ export function createApprovalContinuation(
   /** The pre-use checks of one command against its issuance (approval-contract.md:311). */
   function preUse(command: UseCommand): PreUse | undefined {
     const k = v4Key(command?.key);
-    if (priorOf(k)) return "unsupported-revision";
-    if (!k || !approvedOf(k)) return "issuance-not-found";
+    if (priorOf(k)) {
+      return "unsupported-revision";
+    }
+    if (!k || !approvedOf(k)) {
+      return "issuance-not-found";
+    }
     const r = results.get(k);
-    if (!r) return "issuance-pending";
-    if (r.result.kind === REFUSED) return "issuance-refused";
+    if (!r) {
+      return "issuance-pending";
+    }
+    if (r.result.kind === REFUSED) {
+      return "issuance-refused";
+    }
     if (
       v4Key(command.use?.issuance) !== k ||
       canon(command.use?.effect) !== canon(command.target?.effect) ||
       !sameRun(command.target?.effect?.run)
-    )
+    ) {
       return "binding-mismatch";
+    }
     return undefined;
   }
   const sameRun = (r: unknown) => canon(r) === canon(run);
   /** C's checks for one use at its marker slot (J2–J4; REQ-ARCH-1008, REQ-SEC-613, -714), and its drafts. */
   function check(command: UseCommand, slot: MarkerSlot): Checked {
     const pre = preUse(command);
-    if (pre) return { ok: false, pre, code: SNAKE[pre] };
+    if (pre) {
+      return { ok: false, pre, code: SNAKE[pre] };
+    }
     const k = v4Key(command.key) as string;
     const { a } = approvedOf(k) as NonNullable<ReturnType<typeof approvedOf>>;
     const r = results.get(k) as Result_;
@@ -793,8 +860,9 @@ export function createApprovalContinuation(
       slot.attempt !== command.use.attempt ||
       command.use.round !== 0 ||
       command.target.attempt !== command.use.attempt
-    )
+    ) {
       return no("binding_mismatch");
+    }
     // REQ-ARCH-1008: one authenticated authorization header, in the header group, before the first intent and any C.
     const header = deps.authority().bound;
     const b0 = bound[0];
@@ -804,8 +872,9 @@ export function createApprovalContinuation(
       b0.seq !== header.seq ||
       b0.hash !== header.hash ||
       (firstIntent !== undefined && firstIntent < b0.seq)
-    )
+    ) {
       return no("grants_bound_invalid");
+    }
     const origin = ordinal === a.request.effect.ordinal;
     if (issued.scopeKind === "once") {
       // J3: a once authorization is used for its exact origin target, at its first attempt, once.
@@ -814,9 +883,12 @@ export function createApprovalContinuation(
         command.use.attempt !== 1 ||
         command.target.args !== a.request.argsDigest ||
         command.target.requirements !== a.request.requirementDigest
-      )
+      ) {
         return no("binding_mismatch");
-      if (consumed.has(a.approval)) return no("once_consumed");
+      }
+      if (consumed.has(a.approval)) {
+        return no("once_consumed");
+      }
     }
     const intent = intents.get(ordinal);
     const effect = deps.proposed(ordinal);
@@ -825,15 +897,17 @@ export function createApprovalContinuation(
       !effect ||
       canon(effect.effect) !== canon(command.target.effect) ||
       effect.argsDigest !== command.target.args
-    )
+    ) {
       return no("binding_mismatch");
+    }
     const g = r.grant?.payload as GrantIssued | undefined;
     if (issued.scopeKind === "standing") {
       const tool = (intent.payload as { tool?: { id?: string; version?: string } }).tool;
       const id = (g as Extract<GrantIssued, { scopeKind: "standing" }> | undefined)
         ?.toolIdentity as { tool: string; version?: string } | undefined;
-      if (!id || tool?.id !== id.tool || tool?.version !== id.version)
+      if (!id || tool?.id !== id.tool || tool?.version !== id.version) {
         return no("standing_tool_mismatch");
+      }
     }
     let context: DecisionContext;
     let facts: ReturnType<typeof factsOf>;
@@ -852,19 +926,27 @@ export function createApprovalContinuation(
         (seal.argsDigest !== sealed.argsDigest ||
           seal.selection !== sealed.selection ||
           seal.destination !== sealed.destination))
-    )
+    ) {
       return no("permit_invalidated");
+    }
     // REQ-SEC-613 at dispatch: the floor, the enforcement and the fidelity it was issued under, then a current decision.
-    if (facts.floorDigest !== issued.current.floorDigest) return no("floor_changed");
-    if (facts.enforcement !== issued.current.enforcement) return no("enforcement_changed");
-    if (origin && facts.fidelity !== issued.current.fidelity) return no("fidelity_changed");
+    if (facts.floorDigest !== issued.current.floorDigest) {
+      return no("floor_changed");
+    }
+    if (facts.enforcement !== issued.current.enforcement) {
+      return no("enforcement_changed");
+    }
+    if (origin && facts.fidelity !== issued.current.fidelity) {
+      return no("fidelity_changed");
+    }
     const decision = deps.decisions.approved(
       effect,
       context,
       askOf(a, issued.scopeKind, "grants" in issued ? issued.grants : undefined),
     );
-    if (decision.verdict !== "permit")
+    if (decision.verdict !== "permit") {
       return no(decision.verdict === "deny" ? decision.reason.code : "revalidation_failed");
+    }
     const drafts = deps.decisions.drafts(decision, effect, context);
     return drafts.length > 0 ? { ok: true, drafts } : no("decision_unrecorded");
   }
@@ -874,15 +956,17 @@ export function createApprovalContinuation(
     options?: CallOptions,
   ): Promise<Result<readonly EventDraft[], Refusal>> => {
     options?.signal?.throwIfAborted();
-    if (!(await load(options)))
+    if (!(await load(options))) {
       return err(refusal("ledger_unavailable", "the run's record could not be read", ["reader"]));
+    }
     const c = check(command, slot);
-    if (!c.ok)
+    if (!c.ok) {
       return err(
         refusal(c.code, "stage C refused the use; neither its decision nor the marker is written", [
           "command",
         ]),
       );
+    }
     commands.set(slotKey(slot.effect, slot.attempt), command);
     return ok(c.drafts);
   };
@@ -894,7 +978,9 @@ export function createApprovalContinuation(
   ): CommittedUseReceipt | undefined {
     const k = v4Key(use?.issuance);
     const view = k ? viewOf(k) : undefined;
-    if (!view || view.state !== "issued") return undefined;
+    if (!view || view.state !== "issued") {
+      return undefined;
+    }
     const issued = view.result as unknown as {
       scopeKind: string;
       authorization: { id: unknown };
@@ -903,7 +989,9 @@ export function createApprovalContinuation(
     } & Record<string, unknown>;
     const marker = markers.get(slotKey(use.effect.ordinal, use.attempt));
     const decision = marker && uses.find((u) => u.commit === marker.commit);
-    if (!command || !marker || !decision) return undefined;
+    if (!command || !marker || !decision) {
+      return undefined;
+    }
     const now = (decision.payload as { evaluatedAt: string }).evaluatedAt;
     const current = {
       purpose: "dispatch",
@@ -958,7 +1046,9 @@ export function createApprovalContinuation(
     const p = e.payload as UseRefused;
     const k = v4Key(command.key);
     const view = k ? viewOf(k) : undefined;
-    if (p.stage !== "C" || view?.state !== "issued") return undefined;
+    if (p.stage !== "C" || view?.state !== "issued") {
+      return undefined;
+    }
     return {
       command,
       result: "use-refused",
@@ -978,14 +1068,17 @@ export function createApprovalContinuation(
     const operation = command?.operation;
     const unavailable = (code: string): ConsumeResult =>
       ({ kind: "unavailable", operation, reason: why(code, USE_REFUSED) }) as ConsumeResult;
-    if (!(await load(options))) return unavailable("ledger_unavailable");
+    if (!(await load(options))) {
+      return unavailable("ledger_unavailable");
+    }
     // A committed refusal for this operation is its receipt; the same id with another request conflicts.
     const prior = isObject(operation) ? refusals.get(opKey(operation)) : undefined;
     if (prior) {
-      if (canon((prior.payload as UseRefused).request) !== canon(command.request))
+      if (canon((prior.payload as UseRefused).request) !== canon(command.request)) {
         return unavailable("operation_conflict");
+      }
       const p = prior.payload as UseRefused;
-      if (p.stage === "pre-use")
+      if (p.stage === "pre-use") {
         return {
           kind: "pre-use-refused",
           refusal: {
@@ -998,6 +1091,7 @@ export function createApprovalContinuation(
             refusal: ev(USE_REFUSED, prior),
           },
         } as unknown as ConsumeResult;
+      }
       const receipt = refusedReceipt(prior, command);
       return receipt
         ? ({ kind: "committed", receipt } as ConsumeResult)
@@ -1005,8 +1099,9 @@ export function createApprovalContinuation(
     }
     const k = v4Key(command?.key);
     // A pre-use refusal audits exactly the supplied key, operation and target: a key or target outside this run is not recorded here.
-    if (!k || !isObject(operation) || !sameRun(command?.target?.effect?.run))
+    if (!k || !isObject(operation) || !sameRun(command?.target?.effect?.run)) {
       return unavailable("issuance_not_found");
+    }
     const record = async (body: Record<string, unknown>): Promise<boolean> =>
       (
         await commit(
@@ -1024,27 +1119,35 @@ export function createApprovalContinuation(
       ).ok;
     const pre = preUse(command);
     if (pre) {
-      if (!(await record({ stage: "pre-use", reason: pre })))
+      if (!(await record({ stage: "pre-use", reason: pre }))) {
         return unavailable("ledger_unavailable");
+      }
       return consume(command, options);
     }
-    if (!deps.dispatch) return unavailable("dispatch_unbound");
+    if (!deps.dispatch) {
+      return unavailable("dispatch_unbound");
+    }
     opCommands.set(opKey(operation), command);
     let refused: string | undefined;
     const hook: MarkerHook = {
       stageC: async (slot, o) => {
         const r = await stageC(command, slot, o);
-        if (!r.ok) refused = r.error.code;
+        if (!r.ok) {
+          refused = r.error.code;
+        }
         return r;
       },
     };
     const sent = await deps.dispatch(command, hook, options);
     if (refused !== undefined) {
-      if (!(await record({ stage: "C", attempt: command.use.attempt, reason: refused })))
+      if (!(await record({ stage: "C", attempt: command.use.attempt, reason: refused }))) {
         return unavailable("ledger_unavailable");
+      }
       return consume(command, options);
     }
-    if (!sent.ok) return unavailable(sent.error.code);
+    if (!sent.ok) {
+      return unavailable(sent.error.code);
+    }
     await load(options);
     const receipt = receiptOf(command, command.use);
     return receipt
@@ -1055,15 +1158,20 @@ export function createApprovalContinuation(
   const stage: ApprovalContinuationStage = {
     lookup: (key, options) =>
       serial(async (): Promise<ScopedLookup<IssuanceView>> => {
-        if (!(await load(options)))
+        if (!(await load(options))) {
           return {
             kind: "unavailable",
             reason: why("ledger_unavailable"),
           } as ScopedLookup<IssuanceView>;
+        }
         const k = v4Key(key);
-        if (priorOf(k)) return UNSUPPORTED;
+        if (priorOf(k)) {
+          return UNSUPPORTED;
+        }
         const view = k ? viewOf(k) : undefined;
-        if (view) return { kind: "visible", value: view };
+        if (view) {
+          return { kind: "visible", value: view };
+        }
         const head = await deps.journal.head(stream, options);
         return {
           kind: "absent",
@@ -1074,14 +1182,17 @@ export function createApprovalContinuation(
     consume: (command, options) => serial(() => consume(command, options)),
     lookupUse: (use, options) =>
       serial(async (): Promise<ScopedLookup<CommittedUseReceipt>> => {
-        if (!(await load(options)))
+        if (!(await load(options))) {
           return {
             kind: "unavailable",
             reason: why("ledger_unavailable", USE_REFUSED),
           } as ScopedLookup<CommittedUseReceipt>;
-        if (priorOf(v4Key(use?.issuance))) return UNSUPPORTED;
+        }
+        if (priorOf(v4Key(use?.issuance))) {
+          return UNSUPPORTED;
+        }
         const marker = markers.get(slotKey(use?.effect?.ordinal, use?.attempt));
-        if (!marker)
+        if (!marker) {
           return {
             kind: "absent",
             proof: {
@@ -1089,9 +1200,11 @@ export function createApprovalContinuation(
               digest: sure({ run, head: await deps.reader.head(run, options) }),
             },
           } as ScopedLookup<CommittedUseReceipt>;
+        }
         const command = commands.get(slotKey(use.effect.ordinal, use.attempt));
-        if (command && v4Key(command.use.issuance) !== v4Key(use.issuance))
+        if (command && v4Key(command.use.issuance) !== v4Key(use.issuance)) {
           return { kind: "binding-conflict" };
+        }
         const receipt = receiptOf(command, use);
         return receipt
           ? { kind: "visible", value: receipt }
@@ -1102,17 +1215,20 @@ export function createApprovalContinuation(
       }),
     lookupUseOperation: (operation, request, options) =>
       serial(async (): Promise<ScopedLookup<CommittedUseReceipt>> => {
-        if (!(await load(options)))
+        if (!(await load(options))) {
           return {
             kind: "unavailable",
             reason: why("ledger_unavailable", USE_REFUSED),
           } as ScopedLookup<CommittedUseReceipt>;
+        }
         // Current rights first: a receipt is never disclosed to a principal who no longer holds them.
-        if (!authenticate(operation)) return { kind: "not-visible" };
+        if (!authenticate(operation)) {
+          return { kind: "not-visible" };
+        }
         const prior = refusals.get(opKey(operation));
         const command = opCommands.get(opKey(operation));
         // A pre-use refusal is not a use receipt; nor is an operation never sent.
-        if (!command && (!prior || (prior.payload as UseRefused).stage === "pre-use"))
+        if (!command && (!prior || (prior.payload as UseRefused).stage === "pre-use")) {
           return {
             kind: "absent",
             proof: {
@@ -1120,8 +1236,10 @@ export function createApprovalContinuation(
               digest: sure({ stream, head: await deps.journal.head(stream, options) }),
             },
           } as ScopedLookup<CommittedUseReceipt>;
-        if (canon(command?.request ?? (prior?.payload as UseRefused).request) !== canon(request))
+        }
+        if (canon(command?.request ?? (prior?.payload as UseRefused).request) !== canon(request)) {
           return { kind: "binding-conflict" };
+        }
         // C0 records no command beside a dispatched marker, so after a process loss only the refusals' operations are known (ADR-209).
         const receipt = !command
           ? undefined

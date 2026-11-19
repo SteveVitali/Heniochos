@@ -81,17 +81,23 @@ export function rig(): Rig {
     process,
     async run() {
       const r = await first.createRun(HEADER, PRODUCERS);
-      if (!r.ok) throw new Error(`createRun refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`createRun refused: ${r.error.code}`);
+      }
       return r.value;
     },
     async takeOver(run, pid) {
       const r = await process(pid).acquire(run, PRODUCERS);
-      if (!r.ok) throw new Error(`takeover refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`takeover refused: ${r.error.code}`);
+      }
       return r.value.writer as LedgerWriter;
     },
     async events(run, kinds) {
       const out: EventEnvelope[] = [];
-      for await (const e of first.reader.events(run, { kinds })) out.push(e);
+      for await (const e of first.reader.events(run, { kinds })) {
+        out.push(e);
+      }
       return out;
     },
   };
@@ -100,8 +106,9 @@ export function rig(): Rig {
 /** Appends `group` or throws with the refusal's code. */
 export async function append(w: LedgerWriter, group: readonly EventDraft[]): Promise<void> {
   const r = await w.tryAppend(group);
-  if (!r.ok)
+  if (!r.ok) {
     throw new Error(
       `append refused: ${r.error.code}${"reason" in r.error ? ` ${String(r.error.reason)}` : ""}`,
     );
+  }
 }

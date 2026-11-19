@@ -825,9 +825,9 @@ export const EGRESS_CASES: readonly Scenario<unknown>[] = [
       c(
         "a full enforcer admits, recording both digests",
         ((a) =>
-          a.ok && /^sha256:/u.test(a.value.policyDigest) && /^sha256:/u.test(a.value.reportDigest))(
-          admitEgress(p, report()),
-        ),
+          a.ok &&
+          a.value.policyDigest.startsWith("sha256:") &&
+          a.value.reportDigest.startsWith("sha256:"))(admitEgress(p, report())),
       ),
       c(
         "an enforcer that cannot hold HTTP rules",

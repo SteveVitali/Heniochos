@@ -64,8 +64,9 @@ export function partsOf(inputs) {
   const parts = new Map();
   for (const m of inputs.members) {
     const row = inputs.graph.row(unscope(m.name) ?? "");
-    if (row && !isComposition(row))
+    if (row && !isComposition(row)) {
       parts.set(row.part, [...(parts.get(row.part) ?? []), { ...m, row }]);
+    }
   }
   return parts;
 }
@@ -100,7 +101,9 @@ export function publicApiFindings(root, start, dir, members) {
   const byName = new Map(members.map((m) => [m.name, m]));
   while (stack.length) {
     const file = stack.pop();
-    if (seen.has(file) || !existsSync(file)) continue;
+    if (seen.has(file) || !existsSync(file)) {
+      continue;
+    }
     seen.add(file);
     const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     const F = (node, code) => {
@@ -111,26 +114,42 @@ export function publicApiFindings(root, start, dir, members) {
       const declared =
         (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) && n.moduleSpecifier;
       const dynamic = ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword;
-      if (!declared && !dynamic) return ts.forEachChild(n, visit);
+      if (!declared && !dynamic) {
+        return ts.forEachChild(n, visit);
+      }
       const literal = declared ? n.moduleSpecifier : n.arguments[0];
-      if (!literal || !ts.isStringLiteral(literal)) return F(n, "s1.non-literal-import");
+      if (!literal || !ts.isStringLiteral(literal)) {
+        return F(n, "s1.non-literal-import");
+      }
       const s = literal.text;
       if (s.startsWith(".")) {
         const target = resolve(dirname(file), s);
-        if (!isInside(dir, target)) return F(n, "s1.relative-import-leaves-kit");
+        if (!isInside(dir, target)) {
+          return F(n, "s1.relative-import-leaves-kit");
+        }
         return void stack.push(target, target.replace(/\.js$/, ".ts"));
       }
       const pkg = packageOf(s);
-      if (!pkg?.startsWith(`${SCOPE}/`)) return;
+      if (!pkg?.startsWith(`${SCOPE}/`)) {
+        return;
+      }
       const m = byName.get(pkg);
       const sub = `.${s.slice(pkg.length)}`;
-      if (!m || !exportKeys(m.manifest).has(sub)) return F(n, "s1.deep-import");
+      if (!m || !exportKeys(m.manifest).has(sub)) {
+        return F(n, "s1.deep-import");
+      }
       const names = dynamic ? [] : namesOf(n);
-      if (!names.length) return;
+      if (!names.length) {
+        return;
+      }
       const report = join(m.dir, reportFile(sub));
-      if (!existsSync(report)) return F(n, "s1.api-report-missing");
+      if (!existsSync(report)) {
+        return F(n, "s1.api-report-missing");
+      }
       const exported = readJson(report).exports ?? {};
-      if (names.some((name) => !Object.hasOwn(exported, name))) F(n, "s1.not-exported");
+      if (names.some((name) => !Object.hasOwn(exported, name))) {
+        F(n, "s1.not-exported");
+      }
     };
     visit(sf);
   }
@@ -140,7 +159,9 @@ export function publicApiFindings(root, start, dir, members) {
 /** The part's example from the example index, or null. */
 function exampleOf(root, part) {
   const path = join(root, EXAMPLE_INDEX);
-  if (!existsSync(path)) return null;
+  if (!existsSync(path)) {
+    return null;
+  }
   const hit = parseCsvRecords(readFileSync(path, "utf8")).find((r) => r.row.part === part);
   return hit ? { line: hit.line, file: hit.row.example || null } : null;
 }
@@ -149,9 +170,13 @@ function exampleOf(root, part) {
 function allowedPackages(inputs, members) {
   const allowed = new Set(["contracts", "testkit", ...members.map((m) => m.row.package)]);
   const stack = [...allowed];
-  while (stack.length)
-    for (const e of inputs.graph.edges.filter((x) => x.from === stack.pop()))
-      if (!allowed.has(e.to)) (allowed.add(e.to), stack.push(e.to));
+  while (stack.length) {
+    for (const e of inputs.graph.edges.filter((x) => x.from === stack.pop())) {
+      if (!allowed.has(e.to)) {
+        (allowed.add(e.to), stack.push(e.to));
+      }
+    }
+  }
   return allowed;
 }
 
@@ -160,7 +185,9 @@ export function forbiddenModules(inputs, members) {
   const allowed = allowedPackages(inputs, members);
   return inputs.members.flatMap((m) => {
     const row = inputs.graph.row(unscope(m.name) ?? "");
-    if (!row || allowed.has(row.package)) return [];
+    if (!row || allowed.has(row.package)) {
+      return [];
+    }
     const code =
       row.package === "kernel"
         ? "kernel-module-loaded"
@@ -178,8 +205,9 @@ export function subjectOf(members) {
   const h = createHash("sha256");
   for (const m of [...members].sort((a, b) => a.name.localeCompare(b.name))) {
     const dist = join(m.dir, "dist");
-    for (const f of existsSync(dist) ? walk(dist, new Set(["node_modules"])).sort() : [])
+    for (const f of existsSync(dist) ? walk(dist, new Set(["node_modules"])).sort() : []) {
       h.update(`${m.name}/${rel(m.dir, f)}\0${sha256(readFileSync(f))}\n`);
+    }
   }
   return {
     version: (members.find((m) => m.row.kind === "core") ?? members[0]).manifest.version ?? "0.0.0",
@@ -213,8 +241,9 @@ try {
 export function runKit({ root, part, file, workspace = root, inputs = gateInputs(root) }) {
   const members = partsOf(inputs).get(part) ?? [];
   const entries = mergedEntries(root, workspace);
-  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js))
+  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) {
     return { status: "fail", reason: "testkit-not-built" };
+  }
   const main = join(root, file);
   const example = exampleOf(root, part)?.file;
   const s1 = [
@@ -245,9 +274,14 @@ export function runKit({ root, part, file, workspace = root, inputs = gateInputs
 /** The part version's digest-bound plan (REQ-PLAT-406) from its report and example: `{ digest }`, or the reason it has none. */
 function planFor(T, root, part, report) {
   const example = exampleOf(root, part)?.file;
-  if (!example) return { reason: "plan-without-example" };
-  if (!report.stages.S2.details.some((d) => d.name === "s2.module-load" && d.outcome === "passed"))
+  if (!example) {
+    return { reason: "plan-without-example" };
+  }
+  if (
+    !report.stages.S2.details.some((d) => d.name === "s2.module-load" && d.outcome === "passed")
+  ) {
     return { reason: "plan-not-kernel-free" };
+  }
   const table = T.STAGE_TABLE[part];
   const plan = T.conformancePlan({
     part,
@@ -274,10 +308,11 @@ const STAGE_RULE = { S3: "REQ-KRN-222", S4: "REQ-PLAT-407" };
 export const conformanceKitsCheck = {
   async run({ root }) {
     const T = await loadTestkit(root);
-    if (!T)
+    if (!T) {
       return {
         findings: [finding("REQ-KRN-221", "testkit-not-built", "packages/testkit/dist/index.js")],
       };
+    }
     const inputs = gateInputs(root);
     const findings = [];
     const parts = {};
@@ -296,7 +331,9 @@ export const conformanceKitsCheck = {
       } else if (!kitFile) {
         parts[part] = { status: "not-run", reason: "kit-not-landed" };
         continue;
-      } else result = runKit({ root, part, file: kitFile, inputs });
+      } else {
+        result = runKit({ root, part, file: kitFile, inputs });
+      }
       const where = kitFile ?? `${members[0].rel}/package.json`;
       if (result.status !== "ran") {
         findings.push(finding("REQ-KRN-221", result.reason, where));
@@ -304,13 +341,16 @@ export const conformanceKitsCheck = {
         continue;
       }
       const r = result.report;
-      if (!T.validateConformanceReport(r).ok)
+      if (!T.validateConformanceReport(r).ok) {
         findings.push(finding("REQ-KRN-227", "kit-report-invalid", where));
-      for (const s of T.STAGES)
-        if (r.stages[s].outcome === "failed")
+      }
+      for (const s of T.STAGES) {
+        if (r.stages[s].outcome === "failed") {
           findings.push(
             finding(STAGE_RULE[s] ?? "REQ-KRN-221", `kit.${s.toLowerCase()}-failed`, where),
           );
+        }
+      }
       parts[part] = {
         status: r.summary.status,
         required: r.summary.required,
@@ -320,7 +360,9 @@ export const conformanceKitsCheck = {
       };
     }
     const details = { parts };
-    if (findings.length) return { findings, details };
+    if (findings.length) {
+      return { findings, details };
+    }
     return Object.values(parts).every((p) => p.status === "passed")
       ? { findings, details }
       : { notRun: "kit-not-run", details };
@@ -332,7 +374,9 @@ function adopterCodes(inputs, loaded) {
   const codes = new Set();
   for (const m of inputs.members) {
     const row = inputs.graph.row(unscope(m.name) ?? "");
-    if (!row || !(isComposition(row) || row.package === "compose")) continue;
+    if (!row || !(isComposition(row) || row.package === "compose")) {
+      continue;
+    }
     const code =
       row.package === "kernel"
         ? "adopter-loads-kernel"
@@ -341,7 +385,9 @@ function adopterCodes(inputs, loaded) {
           : row.package === "server"
             ? "adopter-loads-server"
             : "adopter-loads-composition";
-    if (loaded.some((u) => u.startsWith(`${pathToFileURL(m.dir).href}/`))) codes.add(code);
+    if (loaded.some((u) => u.startsWith(`${pathToFileURL(m.dir).href}/`))) {
+      codes.add(code);
+    }
   }
   return [...codes];
 }
@@ -349,10 +395,11 @@ function adopterCodes(inputs, loaded) {
 export const standaloneSetCheck = {
   async run({ root, workspace = root }) {
     const T = await loadTestkit(workspace);
-    if (!T)
+    if (!T) {
       return {
         findings: [finding("REQ-ARCH-901", "testkit-not-built", "packages/testkit/dist/index.js")],
       };
+    }
     const inputs = gateInputs(root);
     const parts = partsOf(inputs);
     const findings = [];
@@ -364,24 +411,29 @@ export const standaloneSetCheck = {
         continue;
       }
       const before = findings.length;
-      if (!members.some((m) => existsSync(join(m.dir, KIT))))
+      if (!members.some((m) => existsSync(join(m.dir, KIT)))) {
         findings.push(finding("REQ-ARCH-901", "kit-missing", `${members[0].rel}/package.json`));
+      }
       const example = exampleOf(root, part);
-      if (!example?.file)
+      if (!example?.file) {
         findings.push(
           finding("REQ-ARCH-901", "adopter-missing", EXAMPLE_INDEX, example?.line ?? null),
         );
-      else {
+      } else {
         const run = runExampleOnBareLoop({ root, file: example.file, workspace, record: true });
-        if (run.status !== "pass")
+        if (run.status !== "pass") {
           findings.push(finding("REQ-ARCH-901", "adopter-run-failed", example.file));
-        for (const code of adopterCodes(inputs, run.loaded ?? []))
+        }
+        for (const code of adopterCodes(inputs, run.loaded ?? [])) {
           findings.push(finding("REQ-ARCH-901", code, example.file));
+        }
       }
       status[part] = findings.length === before ? "pass" : "fail";
     }
     const details = { parts: status, nextTier: [...T.NEXT_ADOPTION_TIER] };
-    if (findings.length) return { findings, details };
+    if (findings.length) {
+      return { findings, details };
+    }
     return Object.values(status).every((s) => s === "pass")
       ? { findings, details }
       : { notRun: "standalone-part-not-landed", details };

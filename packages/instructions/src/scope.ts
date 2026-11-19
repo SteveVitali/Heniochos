@@ -44,15 +44,21 @@ async function resolve(
   options: CallOptions,
 ): Promise<Result<{ readonly root: string; readonly segs: readonly string[] }, Refusal>> {
   const root = roots.find((r) => r.id === t.root);
-  if (!root) return err(refuse("root_ambiguous", "a target names no selected root"));
+  if (!root) {
+    return err(refuse("root_ambiguous", "a target names no selected root"));
+  }
   const segs = segments(t.path);
-  if (!segs.ok) return segs;
+  if (!segs.ok) {
+    return segs;
+  }
   for (const [i, name] of segs.value.entries()) {
     options.signal?.throwIfAborted();
     const listed = await files.list(root.real, segs.value.slice(0, i));
-    if (!listed.ok) return listed;
+    if (!listed.ok) {
+      return listed;
+    }
     const alike = (listed.value ?? []).filter((e) => foldName(e.name) === foldName(name));
-    if (alike.length > 1 || (alike[0] && alike[0].name !== name))
+    if (alike.length > 1 || (alike[0] && alike[0].name !== name)) {
       return err(
         refuse(
           "path_ambiguous",
@@ -60,16 +66,21 @@ async function resolve(
           [t.root],
         ),
       );
+    }
     const e = alike[0];
-    if (!e) break; // a new name: the rest of the path does not exist yet
-    if (e.kind === "link")
+    if (!e) {
+      break;
+    } // a new name: the rest of the path does not exist yet
+    if (e.kind === "link") {
       return err(
         e.inside
           ? refuse("path_ambiguous", "a target passes through a link inside its root", [t.root])
           : refuse("path_escape", "a target passes through a link out of its root", [t.root]),
       );
-    if (e.kind !== "directory" && i < segs.value.length - 1)
+    }
+    if (e.kind !== "directory" && i < segs.value.length - 1) {
       return err(refuse("path_ambiguous", "a target passes through a file", [t.root]));
+    }
   }
   return ok({ root: root.id, segs: segs.value });
 }
@@ -95,15 +106,17 @@ export async function forAction(
     Refusal
   >
 > {
-  if (!files)
+  if (!files) {
     return err(refuse("seam_missing", "scope selection reads targets through the file port"));
-  if (action.kind === "execute" && action.opaque && !action.bound)
+  }
+  if (action.kind === "execute" && action.opaque && !action.bound) {
     return err(
       refuse(
         "instruction_scope_unknown",
         "an opaque operation with no bounded scope cannot claim complete rule coverage",
       ),
     );
+  }
   // Each target with the directory whose rules govern it: a file's parent, an execute's cwd, an opaque bound and everything below it.
   const declared: { readonly t: Target; readonly dir: boolean; readonly below?: boolean }[] =
     action.kind === "rename"
@@ -118,23 +131,29 @@ export async function forAction(
             ...(action.bound ? [{ t: action.bound, dir: true, below: true }] : []),
           ]
         : action.targets.map((t) => ({ t, dir: false }));
-  if (declared.length === 0)
+  if (declared.length === 0) {
     return err(refuse("instruction_scope_unknown", "an action declares its targets before use"));
-  if (declared.length > C0_CAPS.targets)
+  }
+  if (declared.length > C0_CAPS.targets) {
     return err(refuse("bounds_exceeded", "more targets than the C0 cap"));
+  }
   const covers = new Map<BoundSource, number[]>();
   for (const [i, d] of declared.entries()) {
     const r = await resolve(files, bound.roots, d.t, options);
-    if (!r.ok) return r;
+    if (!r.ok) {
+      return r;
+    }
     const dir = d.dir ? r.value.segs : r.value.segs.slice(0, -1);
     for (const s of bound.sources) {
       const applies =
         s.dir === undefined ||
         (s.entry.item.root === r.value.root &&
           (prefixOf(s.dir, dir) || (d.below === true && prefixOf(dir, s.dir))));
-      if (!applies || s.entry.item.truncation.state !== "none") continue;
+      if (!applies || s.entry.item.truncation.state !== "none") {
+        continue;
+      }
       if (bound.suppressed.has(s.entry.item.id)) {
-        if (s.entry.item.required)
+        if (s.entry.item.required) {
           return err(
             refuse(
               "required_instruction_unavailable",
@@ -142,6 +161,7 @@ export async function forAction(
               [s.entry.item.id],
             ),
           );
+        }
         continue;
       }
       covers.set(s, [...(covers.get(s) ?? []), i]);

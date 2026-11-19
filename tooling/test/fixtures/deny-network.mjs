@@ -26,10 +26,16 @@ for (const [mod, name] of [
   [dns.promises, "dns.promises"],
   [dgram, "dgram"],
 ]) {
-  for (const key of Object.keys(mod))
-    if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) mod[key] = deny(`${name}.${key}`);
+  for (const key of Object.keys(mod)) {
+    if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) {
+      mod[key] = deny(`${name}.${key}`);
+    }
+  }
 }
 net.Socket.prototype.connect = deny("net.Socket.connect");
 syncBuiltinESMExports();
-for (const key of ["fetch", "WebSocket", "EventSource"])
-  if (key in globalThis) globalThis[key] = deny(key);
+for (const key of ["fetch", "WebSocket", "EventSource"]) {
+  if (key in globalThis) {
+    globalThis[key] = deny(key);
+  }
+}

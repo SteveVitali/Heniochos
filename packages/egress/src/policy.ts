@@ -137,11 +137,17 @@ function httpRefusal(
   path: string,
   query: readonly string[],
 ): EgressBasis | null {
-  if (pathRefused(path)) return "path_refused";
+  if (pathRefused(path)) {
+    return "path_refused";
+  }
   const onPath = (http ?? []).filter((h) => pathAdmitted(h.paths, path));
-  if (onPath.length === 0) return path.includes("%") ? "path_refused" : "path_not_allowed";
+  if (onPath.length === 0) {
+    return path.includes("%") ? "path_refused" : "path_not_allowed";
+  }
   const withMethod = onPath.filter((h) => (h.methods ?? []).includes(method as never));
-  if (withMethod.length === 0) return "method_not_allowed";
+  if (withMethod.length === 0) {
+    return "method_not_allowed";
+  }
   return withMethod.some((h) =>
     query.every(
       (k) => h.query !== undefined && h.query !== "none" && (h.query.keys ?? []).includes(k),
@@ -167,17 +173,24 @@ export function decide(policy: EgressPolicy | undefined, request: EgressRequest)
       route?.verdict === "permit" || route?.verdict === "ask"
         ? originOf(route.upstream?.origin)
         : null;
-    if (!route || !target) return decision("deny", "default_deny");
+    if (!route || !target) {
+      return decision("deny", "default_deny");
+    }
   } else {
     const host = canonicalHost(request.host);
-    if (!host || (host.kind === "ip" && !literals.includes(host.host)))
+    if (!host || (host.kind === "ip" && !literals.includes(host.host))) {
       return decision("deny", "host_not_allowed");
-    if (!serverNamePinned(request)) return decision("deny", "misdirected");
+    }
+    if (!serverNamePinned(request)) {
+      return decision("deny", "misdirected");
+    }
     target = request;
   }
   const rules: { readonly id: string; readonly verdict: string }[] = route ? [route] : [];
   for (const d of policy?.destinations ?? []) {
-    if (!d?.match || !hostWithin(d.match, target, literals)) continue;
+    if (!d?.match || !hostWithin(d.match, target, literals)) {
+      continue;
+    }
     const tunnel =
       d.mode === "tunnel" &&
       d.match.protocol === "https" &&
@@ -186,8 +199,9 @@ export function decide(policy: EgressPolicy | undefined, request: EgressRequest)
     if (
       d.verdict === "deny" ||
       ((d.verdict === "permit" || d.verdict === "ask") && (route !== undefined || tunnel))
-    )
+    ) {
       rules.push(d);
+    }
   }
   const first = (v: string) =>
     rules
@@ -195,14 +209,20 @@ export function decide(policy: EgressPolicy | undefined, request: EgressRequest)
       .map((r) => r.id)
       .sort()[0];
   const deny = first("deny");
-  if (deny) return decision("deny", "forbid", deny);
+  if (deny) {
+    return decision("deny", "forbid", deny);
+  }
   const refused =
     route && request.mode === "route"
       ? httpRefusal(route.http, request.method, request.path, request.query ?? [])
       : null;
-  if (route && refused) return decision("deny", refused, route.id);
+  if (route && refused) {
+    return decision("deny", refused, route.id);
+  }
   const ask = first("ask");
-  if (ask) return decision("ask", "approval_required", ask);
+  if (ask) {
+    return decision("ask", "approval_required", ask);
+  }
   return route
     ? decision("permit", "grant", route.id)
     : rules.length
@@ -216,11 +236,14 @@ export function checkAddresses(
   addresses: readonly string[],
   own: readonly string[] = [],
 ): EgressDecision {
-  if (addresses.length === 0) return decision("deny", "upstream_unreachable");
+  if (addresses.length === 0) {
+    return decision("deny", "upstream_unreachable");
+  }
   for (const a of addresses) {
     const c = addressClass(a, own);
-    if (c && !(policy?.addresses?.literals ?? []).some((l) => sameAddress(l, a)))
+    if (c && !(policy?.addresses?.literals ?? []).some((l) => sameAddress(l, a))) {
       return Object.freeze({ ...decision("deny", "address_not_allowed"), address: c });
+    }
   }
   return decision("permit", "grant");
 }
@@ -238,18 +261,23 @@ const unique = (ids: readonly string[]) => new Set(ids).size === ids.length;
 export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal> {
   const no = (reason: string, ...path: (string | number)[]) =>
     err(refuse("policy_invalid", reason, path));
-  if (policy?.schema !== EGRESS_POLICY_SCHEMA || policy.default !== "deny")
+  if (policy?.schema !== EGRESS_POLICY_SCHEMA || policy.default !== "deny") {
     return no("an egress policy is heniochos/egress-policy@1 with the default deny", "schema");
-  if (![policy.destinations, policy.routes, policy.addresses?.literals].every(Array.isArray))
+  }
+  if (![policy.destinations, policy.routes, policy.addresses?.literals].every(Array.isArray)) {
     return no("an egress policy states its destinations, routes and literal grants");
-  for (const [i, l] of (policy.addresses?.literals ?? []).entries())
-    if (canonicalHost(l)?.kind !== "ip")
+  }
+  for (const [i, l] of (policy.addresses?.literals ?? []).entries()) {
+    if (canonicalHost(l)?.kind !== "ip") {
       return no("a literal grant names one canonical IP literal", "addresses", "literals", i);
-  if (!unique([...policy.destinations, ...policy.routes].map((r) => r.id)))
+    }
+  }
+  if (!unique([...policy.destinations, ...policy.routes].map((r) => r.id))) {
     return no("rule ids are unique", "destinations");
+  }
   for (const [i, d] of policy.destinations.entries()) {
     const h = ruleHost(d.match?.host);
-    if (!h)
+    if (!h) {
       return no(
         "a destination host is canonical: an exact name, an explicit *.domain of two or more labels, or an IP literal",
         "destinations",
@@ -257,7 +285,8 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "match",
         "host",
       );
-    if (h.kind === "ip" && !policy.addresses.literals.includes(h.host))
+    }
+    if (h.kind === "ip" && !policy.addresses.literals.includes(h.host)) {
       return no(
         "an IP literal destination needs its literal grant",
         "destinations",
@@ -265,17 +294,19 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "match",
         "host",
       );
-    if (d.mode === "tunnel" && (d.http !== undefined || d.credential !== undefined))
+    }
+    if (d.mode === "tunnel" && (d.http !== undefined || d.credential !== undefined)) {
       return no(
         "HTTP rules and credentials apply only in route and inspect modes; a tunnel sees the host and server name only",
         "destinations",
         i,
         d.http ? "http" : "credential",
       );
+    }
     const bad = (d.http ?? []).findIndex((x) =>
       [...(x.paths.exact ?? []), ...(x.paths.prefix ?? [])].some(pathRefused),
     );
-    if (bad >= 0)
+    if (bad >= 0) {
       return no(
         "an HTTP rule's paths are spelled as the broker matches them",
         "destinations",
@@ -283,10 +314,11 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "http",
         bad,
       );
+    }
   }
   for (const [i, r] of policy.routes.entries()) {
     const o = originOf(r.upstream?.origin);
-    if (!o)
+    if (!o) {
       return no(
         "a route origin is scheme://host[:port] with a canonical host",
         "routes",
@@ -294,13 +326,14 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "upstream",
         "origin",
       );
+    }
     const loopback =
       canonicalHost(o.host)?.kind === "ip" &&
       addressClass(o.host.replace(/^\[|\]$/gu, "")) === "loopback";
     if (
       (r.upstream.tls === "verify") !== (o.protocol === "https") ||
       (r.upstream.tls === "loopback-plain" && !loopback)
-    )
+    ) {
       return no(
         "a route verifies TLS upstream, or is a plain loopback route to a loopback literal",
         "routes",
@@ -308,10 +341,11 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "upstream",
         "tls",
       );
+    }
     const bad = r.http.findIndex((x) =>
       [...(x.paths.exact ?? []), ...(x.paths.prefix ?? [])].some(pathRefused),
     );
-    if (bad >= 0)
+    if (bad >= 0) {
       return no(
         "an HTTP rule's paths are spelled as the broker matches them",
         "routes",
@@ -319,6 +353,7 @@ export function checkPolicy(policy: EgressPolicy): Result<EgressPolicy, Refusal>
         "http",
         bad,
       );
+    }
   }
   return ok(deepFreeze(structuredClone(policy)));
 }

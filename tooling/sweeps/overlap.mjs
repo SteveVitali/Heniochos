@@ -47,7 +47,9 @@ export const distinctiveIdentifier = (id) => id.length >= 12 && subwords(id) >= 
 export function distinctiveNumber(literal) {
   const v = BigInt(literal);
   let k = v;
-  while (k % 10n === 0n) k /= 10n;
+  while (k % 10n === 0n) {
+    k /= 10n;
+  }
   return (
     v >= 100000n &&
     k >= 100n &&
@@ -69,8 +71,8 @@ export const distinctiveString = (s) =>
 const text = (buf) => (buf.subarray(0, 8192).includes(0) ? null : buf.toString("utf8"));
 /** Two 32-bit polynomial hashes of a word window, as one 53-bit number (collisions are negligible). */
 function windowHash(words, from) {
-  let a = 0x811c9dc5,
-    b = 0x01000193;
+  let a = 0x811c9dc5;
+  let b = 0x01000193;
   for (let i = from; i < from + SEQUENCE_WORDS; i++) {
     for (let j = 0; j < words[i].length; j++) {
       const c = words[i].charCodeAt(j);
@@ -92,8 +94,14 @@ function corpusFiles(path, out = []) {
     return out;
   }
   if (st.isDirectory()) {
-    for (const e of readdirSync(path)) if (!SKIP_DIRS.has(e)) corpusFiles(join(path, e), out);
-  } else if (st.isFile() && !SKIP_FILE.test(path)) out.push(path);
+    for (const e of readdirSync(path)) {
+      if (!SKIP_DIRS.has(e)) {
+        corpusFiles(join(path, e), out);
+      }
+    }
+  } else if (st.isFile() && !SKIP_FILE.test(path)) {
+    out.push(path);
+  }
   return out;
 }
 
@@ -109,9 +117,13 @@ export function publicIdentifiers(root) {
     }
     for (const e of entries) {
       const p = join(dir, e.name);
-      if (e.isDirectory()) visit(p);
-      else if (e.isFile() && /\.d\.[cm]?ts$/.test(e.name))
-        for (const m of readFileSync(p, "utf8").matchAll(IDENTIFIER)) ids.add(m[0]);
+      if (e.isDirectory()) {
+        visit(p);
+      } else if (e.isFile() && /\.d\.[cm]?ts$/.test(e.name)) {
+        for (const m of readFileSync(p, "utf8").matchAll(IDENTIFIER)) {
+          ids.add(m[0]);
+        }
+      }
     }
   };
   visit(join(root, "node_modules"));
@@ -125,7 +137,9 @@ export function publicIdentifiers(root) {
 export function buildIndex(paths, common) {
   const index = { identifiers: new Set(), constants: new Set(), sequences: new Set(), files: 0 };
   for (const p of paths) {
-    if (!isAbsolute(p)) return null;
+    if (!isAbsolute(p)) {
+      return null;
+    }
     try {
       lstatSync(p);
     } catch {
@@ -139,16 +153,29 @@ export function buildIndex(paths, common) {
       } catch {
         continue;
       }
-      if (t == null) continue;
+      if (t == null) {
+        continue;
+      }
       index.files++;
-      for (const m of t.matchAll(IDENTIFIER))
-        if (distinctiveIdentifier(m[0]) && !common.has(m[0])) index.identifiers.add(m[0]);
-      for (const m of t.matchAll(NUMBER))
-        if (distinctiveNumber(m[0])) index.constants.add(BigInt(m[0]).toString());
-      for (const m of t.matchAll(STRING)) if (distinctiveString(m[2])) index.constants.add(m[2]);
+      for (const m of t.matchAll(IDENTIFIER)) {
+        if (distinctiveIdentifier(m[0]) && !common.has(m[0])) {
+          index.identifiers.add(m[0]);
+        }
+      }
+      for (const m of t.matchAll(NUMBER)) {
+        if (distinctiveNumber(m[0])) {
+          index.constants.add(BigInt(m[0]).toString());
+        }
+      }
+      for (const m of t.matchAll(STRING)) {
+        if (distinctiveString(m[2])) {
+          index.constants.add(m[2]);
+        }
+      }
       const words = wordsOf(t).map((x) => x.w);
-      for (let i = 0; i + SEQUENCE_WORDS <= words.length; i++)
+      for (let i = 0; i + SEQUENCE_WORDS <= words.length; i++) {
         index.sequences.add(windowHash(words, i));
+      }
     }
   }
   return index;
@@ -168,7 +195,9 @@ export function scanTracked(root, index) {
     } catch {
       t = null;
     }
-    if (t == null) continue;
+    if (t == null) {
+      continue;
+    }
     const seen = new Set();
     let at = null;
     const F = (code, i) => {
@@ -179,18 +208,29 @@ export function scanTracked(root, index) {
         out.push(finding(RULE, code, path, line, column));
       }
     };
-    for (const m of t.matchAll(IDENTIFIER))
-      if (index.identifiers.has(m[0])) F("copied-identifier", m.index);
-    for (const m of t.matchAll(NUMBER))
-      if (index.constants.has(BigInt(m[0]).toString())) F("copied-constant", m.index);
-    for (const m of t.matchAll(STRING))
-      if (index.constants.has(m[2])) F("copied-constant", m.index + 1);
+    for (const m of t.matchAll(IDENTIFIER)) {
+      if (index.identifiers.has(m[0])) {
+        F("copied-identifier", m.index);
+      }
+    }
+    for (const m of t.matchAll(NUMBER)) {
+      if (index.constants.has(BigInt(m[0]).toString())) {
+        F("copied-constant", m.index);
+      }
+    }
+    for (const m of t.matchAll(STRING)) {
+      if (index.constants.has(m[2])) {
+        F("copied-constant", m.index + 1);
+      }
+    }
     const words = wordsOf(t);
     const ws = words.map((x) => x.w);
     let inRun = false;
     for (let i = 0; i + SEQUENCE_WORDS <= ws.length; i++) {
       const hit = index.sequences.has(windowHash(ws, i));
-      if (hit && !inRun) F("copied-word-sequence", words[i].at);
+      if (hit && !inRun) {
+        F("copied-word-sequence", words[i].at);
+      }
       inRun = hit;
     }
   }
@@ -200,10 +240,16 @@ export function scanTracked(root, index) {
 /** The scan: { status: "clean" | "findings" | "setup", findings }. */
 export function scanOverlap({ root, env = process.env, common }) {
   const declared = env[CORPUS_ENV];
-  if (!declared) return { status: "setup", findings: [finding(RULE, "corpus-not-supplied", null)] };
+  if (!declared) {
+    return { status: "setup", findings: [finding(RULE, "corpus-not-supplied", null)] };
+  }
   const index = buildIndex(declared.split(":"), common ?? publicIdentifiers(root));
-  if (!index) return { status: "setup", findings: [finding(RULE, "corpus-unreadable", null)] };
-  if (!index.files) return { status: "setup", findings: [finding(RULE, "corpus-empty", null)] };
+  if (!index) {
+    return { status: "setup", findings: [finding(RULE, "corpus-unreadable", null)] };
+  }
+  if (!index.files) {
+    return { status: "setup", findings: [finding(RULE, "corpus-empty", null)] };
+  }
   const findings = scanTracked(root, index);
   return { status: findings.length ? "findings" : "clean", findings };
 }
@@ -216,7 +262,9 @@ export const overlapCheck = {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await runCli(() => {
     const r = scanOverlap({ root: topLevel(process.cwd()) });
-    for (const f of r.findings) console.log(formatFinding(f));
+    for (const f of r.findings) {
+      console.log(formatFinding(f));
+    }
     console.log(
       `overlap: ${r.status === "setup" ? "setup error (no pass)" : r.status === "clean" ? "clean" : `${r.findings.length} finding(s)`}`,
     );

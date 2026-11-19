@@ -108,30 +108,43 @@ const isRecord = (v: unknown): v is Readonly<Record<string, JsonValue>> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 function diff(a: JsonValue | undefined, b: JsonValue | undefined, path: Seg[], out: Raw[]): void {
-  if (key(a) === key(b)) return;
+  if (key(a) === key(b)) {
+    return;
+  }
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length === b.length && key(a.map(key).sort()) === key(b.map(key).sort()))
+    if (a.length === b.length && key(a.map(key).sort()) === key(b.map(key).sort())) {
       return void out.push({ path, order: true });
-    for (let i = 0; i < Math.max(a.length, b.length); i += 1) diff(a[i], b[i], [...path, i], out);
+    }
+    for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+      diff(a[i], b[i], [...path, i], out);
+    }
   } else if (isRecord(a) && isRecord(b)) {
-    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort())
+    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
       diff(a[k], b[k], [...path, k], out);
-  } else
+    }
+  } else {
     out.push({
       path,
       ...(a === undefined ? {} : { from: a }),
       ...(b === undefined ? {} : { to: b }),
     });
+  }
 }
 
 /** The protected class of a difference: a reorder, a digest-shaped value, or the member nearest the leaf that a class covers. */
 function protectedClass(d: Raw): ProtectedClass | undefined {
-  if (d.order) return "order";
-  if ([d.from, d.to].some((v) => typeof v === "string" && DIGEST_VALUE.test(v))) return "digest";
+  if (d.order) {
+    return "order";
+  }
+  if ([d.from, d.to].some((v) => typeof v === "string" && DIGEST_VALUE.test(v))) {
+    return "digest";
+  }
   for (const s of [...d.path].reverse()) {
     const c =
       typeof s === "string" ? PROTECTED_CLASSES.find((k) => PROTECTED[k].test(s)) : undefined;
-    if (c) return c;
+    if (c) {
+      return c;
+    }
   }
   return undefined;
 }
@@ -140,7 +153,9 @@ function reviewProblem(
   review: ReviewedDifferences,
   expected: JsonValue,
 ): GoldenComparison["reason"] | undefined {
-  if (review.golden !== unwrap(digest(expected), "testkit")) return "review-golden-mismatch";
+  if (review.golden !== unwrap(digest(expected), "testkit")) {
+    return "review-golden-mismatch";
+  }
   const complete =
     review.record === "testkit.reviewed-differences" &&
     review.schemaVersion === 1 &&
@@ -160,17 +175,28 @@ function reviewProblem(
           (r.kind === "range" && r.min <= r.max) ||
           (r.kind === "change" && [r.from, r.to].every((d) => d === null || isDigest(d)))),
     )
-  )
+  ) {
     return "review-incomplete";
-  if (review.rules.some((r) => segments(r.path).every((s) => s === "*"))) return "review-blanket";
+  }
+  if (review.rules.some((r) => segments(r.path).every((s) => s === "*"))) {
+    return "review-blanket";
+  }
   return undefined;
 }
 
 /** Every string leaf of `v` with its path. */
 function* leaves(v: JsonValue, path: Seg[] = []): Generator<[readonly Seg[], string]> {
-  if (typeof v === "string") yield [path, v];
-  else if (Array.isArray(v)) for (const [i, x] of v.entries()) yield* leaves(x, [...path, i]);
-  else if (isRecord(v)) for (const [k, x] of Object.entries(v)) yield* leaves(x, [...path, k]);
+  if (typeof v === "string") {
+    yield [path, v];
+  } else if (Array.isArray(v)) {
+    for (const [i, x] of v.entries()) {
+      yield* leaves(x, [...path, i]);
+    }
+  } else if (isRecord(v)) {
+    for (const [k, x] of Object.entries(v)) {
+      yield* leaves(x, [...path, k]);
+    }
+  }
 }
 const at = (v: JsonValue, path: readonly Seg[]): JsonValue | typeof ABSENT =>
   path.reduce<JsonValue | typeof ABSENT>(
@@ -185,20 +211,24 @@ const at = (v: JsonValue, path: readonly Seg[]): JsonValue | typeof ABSENT =>
 
 /** Whether a remap rule's differences form one consistent one-to-one id mapping, applied at every reference. */
 function remapHolds(raws: readonly Raw[], expected: JsonValue, actual: JsonValue): boolean {
-  const there = new Map<unknown, unknown>(),
-    back = new Map<unknown, unknown>();
+  const there = new Map<unknown, unknown>();
+  const back = new Map<unknown, unknown>();
   for (const d of raws) {
     if (
       typeof d.from !== "string" ||
       typeof d.to !== "string" ||
       (there.get(d.from) ?? d.to) !== d.to ||
       (back.get(d.to) ?? d.from) !== d.from
-    )
+    ) {
       return false;
+    }
     (there.set(d.from, d.to), back.set(d.to, d.from));
   }
-  for (const [path, v] of leaves(expected))
-    if (there.has(v) && at(actual, path) !== there.get(v)) return false;
+  for (const [path, v] of leaves(expected)) {
+    if (there.has(v) && at(actual, path) !== there.get(v)) {
+      return false;
+    }
+  }
   return true;
 }
 
@@ -224,11 +254,19 @@ export function compareGolden(
   const differences = raws.map((d): GoldenDifference => {
     const path = pointer(d.path);
     const cls = protectedClass(d);
-    if (cls) return { path, status: "protected", protected: cls };
+    if (cls) {
+      return { path, status: "protected", protected: cls };
+    }
     const rule = rules.findIndex((r, i) => {
-      if (!matches(r.path, d.path)) return false;
-      if (r.kind === "remap") return remapOk[i] === true;
-      if (r.kind === "range") return typeof d.to === "number" && d.to >= r.min && d.to <= r.max;
+      if (!matches(r.path, d.path)) {
+        return false;
+      }
+      if (r.kind === "remap") {
+        return remapOk[i] === true;
+      }
+      if (r.kind === "range") {
+        return typeof d.to === "number" && d.to >= r.min && d.to <= r.max;
+      }
       const digestOf = (v: JsonValue | undefined) =>
         v === undefined ? null : unwrap(digest(v), "testkit");
       return digestOf(d.from) === r.from && digestOf(d.to) === r.to;

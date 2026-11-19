@@ -93,14 +93,17 @@ describe("CallOutcome and the guard mapping (AC3; SD-178)", () => {
     expect(calls.CallOutcomeSchema.anyOf.map((b) => b.properties.kind.const)).toEqual([
       ...CALL_OUTCOME_KINDS,
     ]);
-    for (const o of outcomes) expect(valid(calls.CallOutcomeSchema, o), o.kind).toBe(true);
+    for (const o of outcomes) {
+      expect(valid(calls.CallOutcomeSchema, o), o.kind).toBe(true);
+    }
     for (const bad of [
       { kind: "skipped", tool: "read" },
       { ...outcomes[3], errorClass: "_custom" },
       { ...outcomes[0], rejection: "schema_mismatch" },
       { ...outcomes[4], stop: "soft" },
-    ])
+    ]) {
       expect(valid(calls.CallOutcomeSchema, bad), JSON.stringify(bad)).toBe(false);
+    }
     const six = Array.from({ length: 6 }, (_, i) => ({
       pointer: `/a/${i}`,
       expected: "string",
@@ -111,11 +114,12 @@ describe("CallOutcome and the guard mapping (AC3; SD-178)", () => {
 
   it("each rejection code maps to exactly one guard counter, and the outcome table is K3's", () => {
     expect(Object.keys(REJECTION_GUARDS).sort()).toEqual([...CALL_REJECTIONS].sort());
-    for (const r of CALL_REJECTIONS)
+    for (const r of CALL_REJECTIONS) {
       expect(
         GUARD_COUNTERS.filter((g) => g === REJECTION_GUARDS[r]),
         r,
       ).toHaveLength(1);
+    }
     expect(Object.keys(CALL_OUTCOME_GUARDS).sort()).toEqual([...CALL_OUTCOME_KINDS].sort());
     const expected: Record<string, [string[], string[]]> = {
       rejected: [["maxConsecutiveMalformed"], []],
@@ -130,11 +134,13 @@ describe("CallOutcome and the guard mapping (AC3; SD-178)", () => {
       const m = CALL_OUTCOME_GUARDS[kind as keyof typeof CALL_OUTCOME_GUARDS];
       expect([...m.counts], kind).toEqual(counts);
       expect([...m.resets], kind).toEqual(resets);
-      for (const g of [...m.counts, ...m.resets])
+      for (const g of [...m.counts, ...m.resets]) {
         expect(GUARD_COUNTERS as readonly string[]).toContain(g);
+      }
     }
-    for (const r of CALL_REJECTIONS)
+    for (const r of CALL_REJECTIONS) {
       expect(CALL_OUTCOME_GUARDS.rejected.counts).toEqual([REJECTION_GUARDS[r]]);
+    }
   });
 });
 
@@ -179,14 +185,16 @@ describe("assembly, final output, concurrency and stop kinds (AC4; SD-179, SD-18
       { ...segment, tier: "cache" },
       { ...segment, source: "repo" },
       { ...segment, trust: "trusted" },
-    ])
+    ]) {
       expect(valid(calls.AssemblySegmentSchema, bad), JSON.stringify(bad)).toBe(false);
+    }
     for (const bad of [
       { ...assembly, need: "metadata_only" },
       { ...assembly, bySource: { repo: count } },
       { ...assembly, tiers: { ...assembly.tiers, volatile: undefined } },
-    ])
+    ]) {
       expect(valid(calls.AssemblyRecordSchema, bad)).toBe(false);
+    }
   });
 
   it("final output, concurrency and stop kind validate their fixtures and reject an unknown kind; a truncated output carries no repair", () => {
@@ -213,14 +221,18 @@ describe("assembly, final output, concurrency and stop kinds (AC4; SD-179, SD-18
       { kind: "truncated", route: "native", repairs: ["R1"] },
       { kind: "accepted", route: "native" },
       { kind: "valid", route: "tool", result: content(), repairs: [], strict: "enforced" },
-    ])
+    ]) {
       expect(valid(calls.FinalOutputSchema, bad)).toBe(false);
+    }
     expect(
       valid(calls.CallConcurrencySchema, { mode: "shared", keys: ["fs:/work/a.ts", "*-read"] }),
     ).toBe(true);
-    for (const bad of [{ mode: "parallel" }, { mode: "shared", keys: ["/work/a.ts"] }])
+    for (const bad of [{ mode: "parallel" }, { mode: "shared", keys: ["/work/a.ts"] }]) {
       expect(valid(calls.CallConcurrencySchema, bad)).toBe(false);
-    for (const s of ["hard", "cooperative"]) expect(check(calls.StopKindSchema, s).ok).toBe(true);
+    }
+    for (const s of ["hard", "cooperative"]) {
+      expect(check(calls.StopKindSchema, s).ok).toBe(true);
+    }
     expect(check(calls.StopKindSchema, "graceful").ok).toBe(false);
     expect(check(calls.CompactionReasonSchema, "_custom").ok).toBe(false);
   });
@@ -250,8 +262,9 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
       { ...binding, introduced: event(4) },
       { ...binding, at: { epoch: 1, head } },
       { ...binding, at: {} },
-    ])
+    ]) {
       expect(valid(HandleBindingSchema, bad)).toBe(false);
+    }
     expect(valid(HandleResolutionSchema, { kind: "available", binding, content: content() })).toBe(
       true,
     );
@@ -295,8 +308,8 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
   it(
     "the joins are pure and monotone: joining with an untrusted input never yields a more trusted label (exhaustive over small domains)",
     () => {
-      const A = ref("a"),
-        B = ref("b");
+      const A = ref("a");
+      const B = ref("b");
       const readers = [
         { kind: "unknown" },
         { kind: "policies", all: [A] },
@@ -304,10 +317,10 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
         { kind: "policies", all: [A, B] },
       ] as const;
       const labels: FlowLabel[] = [];
-      for (const integrity of ["endorsed", "untrusted", "unknown"] as const)
-        for (const r of readers)
-          for (const coverage of ["closed", "opaque"] as const)
-            for (const s of ["1", "2"])
+      for (const integrity of ["endorsed", "untrusted", "unknown"] as const) {
+        for (const r of readers) {
+          for (const coverage of ["closed", "opaque"] as const) {
+            for (const s of ["1", "2"]) {
               labels.push(
                 typed<FlowLabel>({
                   integrity,
@@ -316,6 +329,10 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
                   sources: [{ provenance: content(s), generation }],
                 }),
               );
+            }
+          }
+        }
+      }
       const deepFreeze = (o: unknown): void => {
         if (o && typeof o === "object") {
           Object.values(o).forEach(deepFreeze);
@@ -327,23 +344,39 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
       const constraints = (l: FlowLabel) =>
         l.readers.kind === "unknown" ? null : new Set(l.readers.all.map((x) => x.digest));
       let n = 0;
-      for (const a of labels)
+      for (const a of labels) {
         for (const b of labels) {
           const j = joinFlowLabels([a, b]);
           expect(j).toEqual(joinFlowLabels([b, a]));
           expect(j).toEqual(joinFlowLabels([a, b]));
-          if (n++ % 97 === 0) expect(valid(flow.FlowLabelSchema, j)).toBe(true);
+          if (n++ % 97 === 0) {
+            expect(valid(flow.FlowLabelSchema, j)).toBe(true);
+          }
           expect(rank(j.integrity)).toBe(Math.max(rank(a.integrity), rank(b.integrity)));
-          if (b.integrity !== "endorsed") expect(j.integrity).not.toBe("endorsed");
-          const cj = constraints(j),
-            ca = constraints(a),
-            cb = constraints(b);
-          if (ca === null || cb === null) expect(cj).toBeNull();
-          else for (const c of [...ca, ...cb]) expect(cj?.has(c)).toBe(true);
-          if (a.coverage === "opaque" || b.coverage === "opaque") expect(j.coverage).toBe("opaque");
-          for (const s of [...a.sources, ...b.sources]) expect(j.sources).toContainEqual(s);
+          if (b.integrity !== "endorsed") {
+            expect(j.integrity).not.toBe("endorsed");
+          }
+          const cj = constraints(j);
+          const ca = constraints(a);
+          const cb = constraints(b);
+          if (ca === null || cb === null) {
+            expect(cj).toBeNull();
+          } else {
+            for (const c of [...ca, ...cb]) {
+              expect(cj?.has(c)).toBe(true);
+            }
+          }
+          if (a.coverage === "opaque" || b.coverage === "opaque") {
+            expect(j.coverage).toBe("opaque");
+          }
+          for (const s of [...a.sources, ...b.sources]) {
+            expect(j.sources).toContainEqual(s);
+          }
         }
-      for (const a of labels) expect(joinFlowLabels([a, a])).toEqual(joinFlowLabels([a]));
+      }
+      for (const a of labels) {
+        expect(joinFlowLabels([a, a])).toEqual(joinFlowLabels([a]));
+      }
       const rand = prng(13);
       const pick = () => labels[Math.floor(rand() * labels.length)] as FlowLabel;
       for (let i = 0; i < 300; i++) {
@@ -378,8 +411,9 @@ describe("handles and labels (AC5; REQ-ARCH-215; SD-038)", () => {
       [[I("untrusted"), P(), I("endorsed")], false],
       [[P(), I("untrusted"), I("endorsed")], true],
     ];
-    for (const [facts, out] of cases)
+    for (const [facts, out] of cases) {
       expect(untrustedSinceTrustedInput(facts), JSON.stringify(facts)).toBe(out);
+    }
     const tainted = typed<FlowLabel>({
       integrity: "untrusted",
       readers: { kind: "unknown" },
@@ -427,8 +461,9 @@ describe("the rewind receipt (AC6; REQ-ARCH-215)", () => {
       { ...receipt, effectsMeaning: "reverted" },
       { ...receipt, removed: [{ kind: "tool-result", item: item(7) }] },
       { ...receipt, removed: [{ kind: "principal-input", item: item(6), workspace: true }] },
-    ])
+    ]) {
       expect(valid(ContextRewindReceiptSchema, bad)).toBe(false);
+    }
     const codes = (r: unknown) => {
       const c = checkRewindReceipt(r as ContextRewindReceipt);
       return c.ok ? [] : c.error.map((i) => i.code);
@@ -454,8 +489,9 @@ describe("reveal, behaviour change, revocation, memory and import (AC7; REQ-ARCH
       { ...reveal, version: ref("3") },
       { ...reveal, text: "new rules" },
       { ...reveal, content: "plain bytes" },
-    ])
+    ]) {
       expect(valid(flow.InstructionRevealSchema, bad)).toBe(false);
+    }
     const change = {
       subject: "skill",
       version: ref("4"),
@@ -495,9 +531,12 @@ describe("reveal, behaviour change, revocation, memory and import (AC7; REQ-ARCH
         withdrawn: [ref(String(1 + Math.floor(rand() * 6)))],
       });
       expect(out.length).toBeLessThanOrEqual(active.length);
-      for (const v of out) expect(active).toContainEqual(v);
-      for (const w of revocation.withdrawn)
+      for (const v of out) {
+        expect(active).toContainEqual(v);
+      }
+      for (const w of revocation.withdrawn) {
         expect(narrowBy(active, revocation)).not.toContainEqual(w);
+      }
     }
   });
 
@@ -520,8 +559,9 @@ describe("reveal, behaviour change, revocation, memory and import (AC7; REQ-ARCH
         reason: { code: "cas_conflict", schema: { id: "heniochos/reason@1", digest: H("1") } },
         content: content(),
       },
-    ])
+    ]) {
       expect(valid(flow.MemoryAcceptanceSchema, bad)).toBe(false);
+    }
   });
 
   it("a selected import is inert, records complete loss, and has no field that can carry a secret", () => {
@@ -543,15 +583,21 @@ describe("reveal, behaviour change, revocation, memory and import (AC7; REQ-ARCH
       { ...selected, loss: { complete: false, fields: [] } },
       { ...selected, secretNeeds: [{ name: "GITHUB_TOKEN", value: "ghp_x" }] },
       { ...selected, install: true },
-    ])
+    ]) {
       expect(valid(flow.SelectedImportSchema, bad), JSON.stringify(bad)).toBe(false);
+    }
     const strings: string[] = [];
     const walk = (s: unknown, path: string): void => {
-      if (!s || typeof s !== "object") return;
+      if (!s || typeof s !== "object") {
+        return;
+      }
       const o = s as Record<string, unknown>;
-      if (o.type === "string" && o.pattern === undefined && o.const === undefined)
+      if (o.type === "string" && o.pattern === undefined && o.const === undefined) {
         strings.push(path);
-      for (const [k, v] of Object.entries(o)) walk(v, `${path}/${k}`);
+      }
+      for (const [k, v] of Object.entries(o)) {
+        walk(v, `${path}/${k}`);
+      }
     };
     walk(flow.SelectedImportSchema, "");
     expect(strings).toEqual([]);
@@ -567,10 +613,13 @@ describe("the authority-flow seams (AC8; SD-194, SD-195)", () => {
       seamTypeHomes.ResumeGate,
       seamTypeHomes.ControlStrategy,
     ]).toEqual(["./authority", "./run", "./harness"]);
-    for (const entry of ["index", "run", "authority", "harness"])
-      for (const [name, e] of Object.entries(report(entry).exports))
-        if (/revalidat|resumegate/i.test(name))
+    for (const entry of ["index", "run", "authority", "harness"]) {
+      for (const [name, e] of Object.entries(report(entry).exports)) {
+        if (/revalidat|resumegate/i.test(name)) {
           expect(["interface", "type"], `${entry} ${name}`).toContain(e.kind);
+        }
+      }
+    }
     expectTypeOf<Parameters<Revalidator["revalidate"]>[0]>().toHaveProperty("purpose");
     expectTypeOf<Awaited<ReturnType<ResumeGate["check"]>>["verdict"]>().toEqualTypeOf<
       "admit" | "refuse"
@@ -628,10 +677,11 @@ describe("the authority-flow seams (AC8; SD-194, SD-195)", () => {
       const specifiers = [
         ...readFileSync(`${PACKAGE_DIR}src/${f}`, "utf8").matchAll(/from "([^"]+)"/g),
       ].map((m) => m[1] as string);
-      for (const s of specifiers)
+      for (const s of specifiers) {
         expect(s === "typebox" || s.startsWith("./") || s.startsWith("../"), `${f} ${s}`).toBe(
           true,
         );
+      }
     }
   });
 });

@@ -158,7 +158,9 @@ export function adopt(): {
     run: "run-1",
   } as RunRef;
   const resolved = resolvePlan(PLAN, { run });
-  if (!resolved.ok) throw new Error("the example plan resolves");
+  if (!resolved.ok) {
+    throw new Error("the example plan resolves");
+  }
   const chain = chainOf(resolved.value.plan);
   let requests = 0;
   return {
@@ -168,8 +170,9 @@ export function adopt(): {
         return chain.reduce((r, step) => step(r), request);
       },
       async onEnd() {
-        if (resolved.value.plan.identified || requests === 0)
+        if (resolved.value.plan.identified || requests === 0) {
           throw new Error("the unidentified plan resolved and ran its chain");
+        }
       },
     },
   };

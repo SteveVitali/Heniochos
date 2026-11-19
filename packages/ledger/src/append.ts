@@ -99,20 +99,22 @@ const refused = (
 const ordinal = (v: unknown): boolean => Number.isSafeInteger(v) && (v as number) >= 1;
 const isContentRef = (v: unknown): boolean =>
   isObject(v) &&
-  v["digestDomain"] === "keyed-content@1" &&
-  typeof v["digest"] === "string" &&
-  /^hmac-sha256:[0-9a-f]{64}$/u.test(v["digest"]);
+  v.digestDomain === "keyed-content@1" &&
+  typeof v.digest === "string" &&
+  /^hmac-sha256:[0-9a-f]{64}$/u.test(v.digest);
 const isMediaRef = (v: unknown): boolean =>
   isObject(v) &&
-  typeof v["mediaType"] === "string" &&
-  isContentRef(v["content"]) &&
+  typeof v.mediaType === "string" &&
+  isContentRef(v.content) &&
   Object.keys(v).length === 2;
 const isBinary = (v: unknown): boolean => v instanceof ArrayBuffer || ArrayBuffer.isView(v);
 const INLINE_MEDIA = /^data:[^,]*;base64,/iu;
 
 /** The schema version an event is written at: the major of its schema id (`heniochos/<name>@<major>`), or null. */
 export function schemaVersion(id: unknown): number | null {
-  if (typeof id !== "string" || !SCHEMA_ID.test(id)) return null;
+  if (typeof id !== "string" || !SCHEMA_ID.test(id)) {
+    return null;
+  }
   const major = Number(id.slice(id.lastIndexOf("@") + 1));
   return Number.isSafeInteger(major) ? major : null;
 }
@@ -120,7 +122,9 @@ export function schemaVersion(id: unknown): number | null {
 const POINTER = /^(?:\/(?:[^~/]|~[01])+)+$/u;
 /** The unescaped tokens of a structural position, a JSON Pointer (RFC 6901) whose `*` matches one array index; null when it is malformed or empty, the whole body (T56a; ADR-207). */
 export function parsePosition(pointer: unknown): readonly string[] | null {
-  if (typeof pointer !== "string" || !POINTER.test(pointer)) return null;
+  if (typeof pointer !== "string" || !POINTER.test(pointer)) {
+    return null;
+  }
   return pointer
     .slice(1)
     .split("/")
@@ -162,7 +166,7 @@ export function checkMetadataBody(
   const ancestors = new Set<object>();
   const seen = new WeakSet<object>();
   const visit = (v: unknown, path: (string | number)[]): void => {
-    if (isBinary(v))
+    if (isBinary(v)) {
       out.push(
         refusal(
           "inline_binary",
@@ -170,8 +174,8 @@ export function checkMetadataBody(
           path,
         ),
       );
-    else if (typeof v === "string") {
-      if (interpret && INLINE_MEDIA.test(v))
+    } else if (typeof v === "string") {
+      if (interpret && INLINE_MEDIA.test(v)) {
         out.push(
           refusal(
             "inline_media",
@@ -179,16 +183,21 @@ export function checkMetadataBody(
             path,
           ),
         );
+      }
     } else if (Array.isArray(v) || isObject(v)) {
-      if (ancestors.has(v)) return;
+      if (ancestors.has(v)) {
+        return;
+      }
       if (!prefix(path)) {
-        if (seen.has(v)) return;
+        if (seen.has(v)) {
+          return;
+        }
         seen.add(v);
       }
       ancestors.add(v);
       if (Array.isArray(v)) {
         for (const [i, x] of v.entries()) {
-          if (isContentRef(x) || isMediaRef(x))
+          if (isContentRef(x) || isMediaRef(x)) {
             out.push(
               refusal(
                 "slot_undeclared",
@@ -196,12 +205,14 @@ export function checkMetadataBody(
                 [...path, i],
               ),
             );
-          else visit(x, [...path, i]);
+          } else {
+            visit(x, [...path, i]);
+          }
         }
       } else {
         for (const [key, value] of Object.entries(v)) {
           const at = [...path, key];
-          if (isBinary(value))
+          if (isBinary(value)) {
             out.push(
               refusal(
                 "inline_binary",
@@ -209,8 +220,8 @@ export function checkMetadataBody(
                 at,
               ),
             );
-          else if (isContentRef(value) || isMediaRef(value)) {
-            if (!slots.includes(key))
+          } else if (isContentRef(value) || isMediaRef(value)) {
+            if (!slots.includes(key)) {
               out.push(
                 refusal(
                   "slot_undeclared",
@@ -218,7 +229,8 @@ export function checkMetadataBody(
                   at,
                 ),
               );
-          } else if (slots.includes(key))
+            }
+          } else if (slots.includes(key)) {
             out.push(
               refusal(
                 "slot_inline",
@@ -226,7 +238,7 @@ export function checkMetadataBody(
                 at,
               ),
             );
-          else if (interpret && CONTENT_FIELDS.includes(key) && !declared(at))
+          } else if (interpret && CONTENT_FIELDS.includes(key) && !declared(at)) {
             out.push(
               refusal(
                 "content_field_inline",
@@ -234,7 +246,9 @@ export function checkMetadataBody(
                 at,
               ),
             );
-          else visit(value, at);
+          } else {
+            visit(value, at);
+          }
         }
       }
       ancestors.delete(v);
@@ -261,10 +275,11 @@ export function checkJoinKeys(
     ...Object.entries(correlate).map(([k, v]): [unknown, Path] => [v, ["correlate", k]]),
   ];
   const visit = (v: unknown, path: (string | number)[], inSurface: boolean): void => {
-    if (Array.isArray(v)) v.forEach((x, i) => visit(x, [...path, i], inSurface));
-    else if (isObject(v))
+    if (Array.isArray(v)) {
+      v.forEach((x, i) => visit(x, [...path, i], inSurface));
+    } else if (isObject(v)) {
       for (const [key, value] of Object.entries(v)) {
-        if (PROVIDER_ID_FIELDS.includes(key) && !inSurface)
+        if (PROVIDER_ID_FIELDS.includes(key) && !inSurface) {
           out.push(
             refusal(
               "provider_id_outside_surface",
@@ -272,15 +287,20 @@ export function checkJoinKeys(
               [...path, key],
             ),
           );
-        if (inSurface && typeof value === "string") surface.add(value);
-        if (key === "callId" || key === "correlationId")
+        }
+        if (inSurface && typeof value === "string") {
+          surface.add(value);
+        }
+        if (key === "callId" || key === "correlationId") {
           keys.push([value, ["payload", ...path, key]]);
+        }
         visit(value, [...path, key], inSurface || key === "surface");
       }
+    }
   };
   visit(body, [], false);
-  for (const [value, path] of keys)
-    if (typeof value === "string" && surface.has(value))
+  for (const [value, path] of keys) {
+    if (typeof value === "string" && surface.has(value)) {
       out.push(
         refusal(
           "provider_id_as_join_key",
@@ -288,36 +308,41 @@ export function checkJoinKeys(
           path,
         ),
       );
+    }
+  }
   return out;
 }
 
 function checkProducer(p: unknown): Refusal | null {
-  if (!isObject(p) || typeof p["part"] !== "string" || !PART.test(p["part"]))
+  if (!isObject(p) || typeof p.part !== "string" || !PART.test(p.part)) {
     return refusal("producer_invalid", "the producer names its part, or an extension's _<owner>", [
       "producer",
       "part",
     ]);
-  for (const key of Object.keys(p))
-    if (!["part", "instance", "version", "participant"].includes(key))
+  }
+  for (const key of Object.keys(p)) {
+    if (!["part", "instance", "version", "participant"].includes(key)) {
       return refusal(
         "member_unknown",
         "the producer carries part, instance, version and participant only",
         ["producer", key],
       );
-  for (const key of ["instance", "participant"])
-    if (p[key] !== undefined && !(typeof p[key] === "string" && ID.test(p[key])))
+    }
+  }
+  for (const key of ["instance", "participant"]) {
+    if (p[key] !== undefined && !(typeof p[key] === "string" && ID.test(p[key]))) {
       return refusal("producer_invalid", "an instance or participant reference is a bounded id", [
         "producer",
         key,
       ]);
-  if (
-    p["version"] !== undefined &&
-    !(typeof p["version"] === "string" && VERSION.test(p["version"]))
-  )
+    }
+  }
+  if (p.version !== undefined && !(typeof p.version === "string" && VERSION.test(p.version))) {
     return refusal("producer_invalid", "the producer's version is a semantic version", [
       "producer",
       "version",
     ]);
+  }
   return null;
 }
 
@@ -330,46 +355,56 @@ export function validateDraft(
   const invalid = (code: string, why: string, path: Path) =>
     refused(index, "envelope_invalid", code, why, path);
   const producer = checkProducer(context.producer);
-  if (producer)
+  if (producer) {
     return refused(index, "envelope_invalid", producer.code, producer.reason, producer.path);
-  if (typeof context.conversation !== "string" || !ID.test(context.conversation))
+  }
+  if (typeof context.conversation !== "string" || !ID.test(context.conversation)) {
     return invalid("scope_invalid", "the run's conversation is a bounded id", [
       "scope",
       "conversation",
     ]);
+  }
   const correlate = context.correlate ?? {};
-  for (const [k, v] of Object.entries(correlate))
-    if (!CORRELATE_MEMBERS.includes(k) || typeof v !== "string" || !ID.test(v))
+  for (const [k, v] of Object.entries(correlate)) {
+    if (!CORRELATE_MEMBERS.includes(k) || typeof v !== "string" || !ID.test(v)) {
       return invalid(
         "correlate_invalid",
         "correlation keys are principal, experiment, cell, trial and case, each a bounded id",
         ["correlate", k],
       );
-  if (!isObject(draft)) return invalid("draft_invalid", "a draft is an object", []);
-  for (const key of Object.keys(draft))
-    if (!DRAFT_MEMBERS.includes(key))
+    }
+  }
+  if (!isObject(draft)) {
+    return invalid("draft_invalid", "a draft is an object", []);
+  }
+  for (const key of Object.keys(draft)) {
+    if (!DRAFT_MEMBERS.includes(key)) {
       return invalid(
         "member_unknown",
         "a draft carries only the envelope's members; an event has no id of its own",
         [key],
       );
-  const schema = draft["schema"];
+    }
+  }
+  const schema = draft.schema;
   if (
     !isObject(schema) ||
-    typeof schema["id"] !== "string" ||
-    !SCHEMA_ID.test(schema["id"]) ||
-    typeof schema["digest"] !== "string" ||
-    !DIGEST.test(schema["digest"]) ||
+    typeof schema.id !== "string" ||
+    !SCHEMA_ID.test(schema.id) ||
+    typeof schema.digest !== "string" ||
+    !DIGEST.test(schema.digest) ||
     Object.keys(schema).length !== 2
-  )
+  ) {
     return invalid("schema_invalid", "the schema is a registered schema id and its digest", [
       "schema",
     ]);
-  const admitted = context.registry.admit(draft["kind"]);
-  if (!admitted.ok)
+  }
+  const admitted = context.registry.admit(draft.kind);
+  if (!admitted.ok) {
     return refused(index, "unknown_kind", admitted.error.code, admitted.error.reason, ["kind"]);
+  }
   const kind = admitted.value;
-  if (kind.durability === "ephemeral")
+  if (kind.durability === "ephemeral") {
     return refused(
       index,
       "ephemeral_kind",
@@ -377,12 +412,13 @@ export function validateDraft(
       "an ephemeral kind is published on P-live only, never appended",
       ["kind"],
     );
+  }
   const part = context.producer.part;
   if (
     kind.ownerPart.startsWith("_")
       ? part !== kind.ownerPart
       : part !== kind.ownerPart && !part.startsWith("_")
-  )
+  ) {
     return refused(
       index,
       "owner_mismatch",
@@ -390,8 +426,9 @@ export function validateDraft(
       "a kind is appended by its owner's producer, or a hand-rolled loop's",
       ["producer", "part"],
     );
-  const version = schemaVersion(schema["id"]) as number;
-  if (!kind.versions.includes(version))
+  }
+  const version = schemaVersion(schema.id) as number;
+  if (!kind.versions.includes(version)) {
     return refused(
       index,
       "version_unsupported",
@@ -399,53 +436,63 @@ export function validateDraft(
       "the event's schema version is not one the kind registers",
       ["schema", "id"],
     );
-  const scope = draft["scope"] ?? {};
-  if (!isObject(scope))
+  }
+  const scope = draft.scope ?? {};
+  if (!isObject(scope)) {
     return invalid("scope_invalid", "the scope holds the run-local ordinals", ["scope"]);
+  }
   for (const [k, v] of Object.entries(scope)) {
-    if (!SCOPE_MEMBERS.includes(k))
+    if (!SCOPE_MEMBERS.includes(k)) {
       return invalid("member_unknown", "the scope holds turn, step, effect and childRun only", [
         "scope",
         k,
       ]);
-    if (k === "childRun" ? !(typeof v === "string" && ID.test(v)) : !ordinal(v))
+    }
+    if (k === "childRun" ? !(typeof v === "string" && ID.test(v)) : !ordinal(v)) {
       return invalid(
         "scope_invalid",
         "turn, step and effect are run-local ordinals from 1; a child run is its id",
         ["scope", k],
       );
+    }
   }
-  const causes = draft["causes"] ?? [];
-  if (!Array.isArray(causes))
+  const causes = draft.causes ?? [];
+  if (!Array.isArray(causes)) {
     return invalid("causes_invalid", "causes are record references", ["causes"]);
-  for (const [i, c] of causes.entries())
+  }
+  for (const [i, c] of causes.entries()) {
     if (
       !isObject(c) ||
-      !isObject(c["stream"]) ||
-      !ordinal(c["seq"]) ||
-      typeof c["hash"] !== "string" ||
-      !DIGEST.test(c["hash"])
-    )
+      !isObject(c.stream) ||
+      !ordinal(c.seq) ||
+      typeof c.hash !== "string" ||
+      !DIGEST.test(c.hash)
+    ) {
       return invalid("causes_invalid", "a cause names its stream, position and hash", [
         "causes",
         i,
       ]);
-  const attrs = draft["attrs"] ?? {};
-  if (!isObject(attrs))
+    }
+  }
+  const attrs = draft.attrs ?? {};
+  if (!isObject(attrs)) {
     return invalid("attrs_invalid", "the attributes are resource, provenance and profile", [
       "attrs",
     ]);
-  for (const k of Object.keys(attrs))
-    if (!ATTRS.includes(k))
+  }
+  for (const k of Object.keys(attrs)) {
+    if (!ATTRS.includes(k)) {
       return invalid("member_unknown", "the attributes are resource, provenance and profile", [
         "attrs",
         k,
       ]);
-  const content = checkMetadataBody(draft["payload"], kind.contentSlots, {
+    }
+  }
+  const content = checkMetadataBody(draft.payload, kind.contentSlots, {
     opaque: kind.ownerPart.startsWith("_"),
     positions: kind.structuralPositions,
   });
-  if (content.length)
+  if (content.length) {
     return refused(
       index,
       "content_inline",
@@ -453,27 +500,31 @@ export function validateDraft(
       (content[0] as Refusal).reason,
       ["payload", ...((content[0] as Refusal).path ?? [])],
     );
-  const json = checkIJson(draft["payload"]);
-  if (!json.ok)
+  }
+  const json = checkIJson(draft.payload);
+  if (!json.ok) {
     return invalid("payload_not_json", "the body is I-JSON metadata", [
       "payload",
       ...(json.error[0]?.path ?? []),
     ]);
+  }
   const joins = checkJoinKeys(json.value, scope as Partial<EventScope>, correlate);
-  if (joins.length)
+  if (joins.length) {
     return invalid(
       (joins[0] as Refusal).code,
       (joins[0] as Refusal).reason,
       (joins[0] as Refusal).path ?? [],
     );
+  }
   const text = canonicalize(json.value);
-  if (!text.ok)
+  if (!text.ok) {
     return invalid("payload_not_canonical", "the body has a canonical JSON form", [
       "payload",
       ...(text.error.path ?? []),
     ]);
+  }
   // The persistence policy excludes secret values (REQ-SCOPE-320): a body matching the credential-pattern set writes nothing.
-  if (findCredentials(text.value).length)
+  if (findCredentials(text.value).length) {
     return refused(
       index,
       "content_inline",
@@ -481,7 +532,8 @@ export function validateDraft(
       "a secret value is never persisted; it is redacted at capture or held by the keystore",
       ["payload"],
     );
-  if (new TextEncoder().encode(text.value).length > kind.maxBodyBytes)
+  }
+  if (new TextEncoder().encode(text.value).length > kind.maxBodyBytes) {
     return refused(
       index,
       "body_too_large",
@@ -489,6 +541,7 @@ export function validateDraft(
       "the body's canonical bytes exceed the kind's cap",
       ["payload"],
     );
+  }
   return ok({
     kind,
     schema: schema as unknown as SchemaRef,
@@ -507,7 +560,7 @@ export function validateGroup(
   group: readonly unknown[],
   context: AppendContext,
 ): Result<readonly AdmittedDraft[], AppendError> {
-  if (group.length === 0)
+  if (group.length === 0) {
     return refused(
       0,
       "envelope_invalid",
@@ -515,10 +568,13 @@ export function validateGroup(
       "a commit group holds at least one draft",
       [],
     );
+  }
   const out: AdmittedDraft[] = [];
   for (const [i, d] of group.entries()) {
     const r = validateDraft(d, context, i);
-    if (!r.ok) return r;
+    if (!r.ok) {
+      return r;
+    }
     out.push(r.value);
   }
   return ok(out);

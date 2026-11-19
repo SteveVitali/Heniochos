@@ -20,10 +20,10 @@ describe("the authority manifest and sources (AC6)", () => {
       Record<string, string> | undefined
     >;
     expect([
-      m["dependencies"],
-      m["optionalDependencies"],
-      Object.keys(m["peerDependencies"] ?? {}),
-      Object.keys(m["devDependencies"] ?? {}).sort(),
+      m.dependencies,
+      m.optionalDependencies,
+      Object.keys(m.peerDependencies ?? {}),
+      Object.keys(m.devDependencies ?? {}).sort(),
     ]).toEqual([
       undefined,
       undefined,
@@ -81,8 +81,9 @@ describe("the authority manifest and sources (AC6)", () => {
       "scope_condition_c1",
       "attenuation_widens",
       "exec_rule_invalid",
-    ])
+    ]) {
       expect(page, name).toContain(`\`${name}`);
+    }
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
   });

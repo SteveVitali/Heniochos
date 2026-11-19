@@ -114,23 +114,26 @@ export function checkBackend(
   record: SandboxCapabilities,
   policy: BackendPolicy = {},
 ): Refusal | null {
-  if (record.isolation === "none")
+  if (record.isolation === "none") {
     return refuse(
       "unconfined_backend",
       "an executor without OS-level confinement is never presented as a sandbox",
       ["isolation"],
     );
-  if (record.backend.location !== "local")
+  }
+  if (record.backend.location !== "local") {
     return refuse("remote_backend_unplaced", "no remote backend is placed at C0", [
       "backend",
       "location",
     ]);
-  if (policy.isolation && !policy.isolation.includes(record.isolation))
+  }
+  if (policy.isolation && !policy.isolation.includes(record.isolation)) {
     return refuse(
       "backend_refused_by_policy",
       "the backend's isolation class is not one the policy accepts",
       ["policy", "isolation"],
     );
+  }
   const claimed = claims(record.enforcement);
   const missing = PROBE_DIMENSIONS.find((d) => !claimed[d]);
   return missing
@@ -149,14 +152,17 @@ export function checkBackend(
  */
 export function checkProfile(record: SandboxCapabilities, profile: SandboxProfile): Refusal | null {
   const net = profile.net;
-  if (net?.mode !== "broker") return null;
+  if (net?.mode !== "broker") {
+    return null;
+  }
   const hop = record.enforcement.net.brokerHop;
-  if (hop === "none")
+  if (hop === "none") {
     return refuse(
       "grant_unenforceable",
       "a network allow-list needs a broker hop, and this backend's network is all-or-nothing",
       ["net"],
     );
+  }
   const i = net.endpoints.findIndex((e) =>
     e.kind === "unix" ? hop !== "unix" : hop !== "loopback",
   );
@@ -184,25 +190,29 @@ export function checkProbe(
     report?.backend !== record.backend.id ||
     report.capabilities !== capabilitiesDigest(record) ||
     report.profile !== profileDigest(profile)
-  )
+  ) {
     return refuse(
       "capability_probe_mismatch",
       "the probe report is not for this backend, record and profile",
       ["probe"],
     );
+  }
   for (const d of PROBE_DIMENSIONS) {
     const p = report.dimensions?.[d];
-    if (p?.state === "enforced") continue;
+    if (p?.state === "enforced") {
+      continue;
+    }
     if (
       p &&
       (p.state === "partial" || p.state === "none") &&
       (PREREQUISITES as readonly unknown[]).includes(p.prerequisite)
-    )
+    ) {
       return refuse(
         "enforcement_unavailable",
         `the probe could not establish ${d}: ${p.prerequisite}; the record's claim is not authority`,
         ["probe", d, p.prerequisite],
       );
+    }
     return refuse(
       "capability_probe_mismatch",
       p

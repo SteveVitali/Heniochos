@@ -146,7 +146,7 @@ export function createRecoveryOperations(
     typeof deps.point?.decide !== "function" ||
     typeof deps.revalidator?.revalidate !== "function" ||
     typeof deps.current !== "function"
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -154,6 +154,7 @@ export function createRecoveryOperations(
         ["deps"],
       ),
     );
+  }
   const done = new Map<
     string,
     { readonly request: string; readonly record: RecoveryOperationRecord }
@@ -202,10 +203,11 @@ export function createRecoveryOperations(
     const base = { operation: r.operation, principal };
     switch (r.kind) {
       case "cancel":
-        if (!isObject(r.reason) || typeof r.reason["digest"] !== "string")
+        if (!isObject(r.reason) || typeof r.reason.digest !== "string") {
           return no("invalid_params", "a cancel's reason is captured content, by reference", [
             "reason",
           ]);
+        }
         return ok({
           ...base,
           kind: "cancel",
@@ -226,12 +228,13 @@ export function createRecoveryOperations(
           !sameRun(r.proposal) ||
           r.proposal.effect.ordinal === r.of ||
           r.proposal.repeatOf !== undefined
-        )
+        ) {
           return no(
             "invalid_params",
             `a ${r.kind} is a new effect of this run, apart from the effect it answers`,
             ["proposal"],
           );
+        }
         let context: DecisionContext;
         try {
           context = deps.current();
@@ -256,18 +259,22 @@ export function createRecoveryOperations(
           !Number.isSafeInteger(r.effect) ||
           r.effect < 1 ||
           !["applied", "not_applied", "unknown"].includes(r.attestation)
-        )
+        ) {
           return no(
             "invalid_params",
             "an attestation names an effect and applied, not_applied or unknown",
             ["attestation"],
           );
+        }
         // Leave-unknown is the default and records no resolution; a definite claim cites its recorded source.
-        if (r.attestation === "unknown") return ok({ ...base, kind: "attest", effect: r.effect });
-        if (typeof r.evidence?.hash !== "string")
+        if (r.attestation === "unknown") {
+          return ok({ ...base, kind: "attest", effect: r.effect });
+        }
+        if (typeof r.evidence?.hash !== "string") {
           return no("invalid_params", "a definite attestation cites the record it rests on", [
             "evidence",
           ]);
+        }
         return ok({
           ...base,
           kind: "attest",
@@ -302,33 +309,44 @@ export function createRecoveryOperations(
         isObject(r) && typeof r.kind === "string" && Object.hasOwn(METHODS, r.kind)
           ? (r.kind as RecoveryOperation)
           : undefined;
-      if (!kind)
+      if (!kind) {
         return no("invalid_params", `an operation is one of ${RECOVERY_OPERATIONS.join(", ")}`, [
           "kind",
         ]);
+      }
       // Current authority first, at every call, a repeat included.
       const who = deps.identity.authorize(credential, {
         method: METHODS[kind],
         action: "run.control",
       });
-      if (!who.ok) return who;
-      if (typeof r.operation !== "string" || !ID.test(r.operation))
+      if (!who.ok) {
+        return who;
+      }
+      if (typeof r.operation !== "string" || !ID.test(r.operation)) {
         return no("invalid_params", "an operation id is a short identifier the client chose", [
           "operation",
         ]);
+      }
       const text = canon(r);
-      if (text === undefined) return no("invalid_params", "a request is plain data", ["request"]);
+      if (text === undefined) {
+        return no("invalid_params", "a request is plain data", ["request"]);
+      }
       const principal = who.value.subject.principal as string;
       const key = canon({ principal, operation: r.operation }) as string;
       const prior = done.get(key);
-      if (prior && prior.request !== text)
+      if (prior && prior.request !== text) {
         return no("operation_conflict", "this operation id was used for another request", [
           "operation",
         ]);
+      }
       // A compensation's or an undo's decision is never replayed: a repeat decides again, now.
-      if (prior && kind !== "compensation" && kind !== "undo") return ok(prior.record);
+      if (prior && kind !== "compensation" && kind !== "undo") {
+        return ok(prior.record);
+      }
       const out = await perform(principal, r, options);
-      if (!out.ok) return out;
+      if (!out.ok) {
+        return out;
+      }
       const record = Object.freeze(out.value);
       done.set(key, { request: text, record });
       return ok(record);

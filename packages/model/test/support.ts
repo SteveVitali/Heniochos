@@ -52,7 +52,9 @@ export const deps = (
 
 export async function collect(stream: AsyncIterable<ModelEvent>): Promise<ModelEvent[]> {
   const out: ModelEvent[] = [];
-  for await (const e of stream) out.push(e);
+  for await (const e of stream) {
+    out.push(e);
+  }
   return out;
 }
 
@@ -99,7 +101,9 @@ export function recordsOf(
     stream: true,
     endpoint: { host: "provider.test", port: 443 },
   });
-  if (!meta.ok || !start) return { drafts: [], artifacts: [] };
+  if (!meta.ok || !start) {
+    return { drafts: [], artifacts: [] };
+  }
   const requested = requestedDraft({
     request: req,
     metadata: meta.value,

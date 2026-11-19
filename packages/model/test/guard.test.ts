@@ -29,7 +29,8 @@ describe("the no-network guard", () => {
       () => net.connect(443, "provider.test"),
       () => net.createConnection(443, "provider.test"),
       () => tls.connect(443, "provider.test"),
-    ])
+    ]) {
       expect(f).toThrow(NETWORK_BLOCKED);
+    }
   });
 });

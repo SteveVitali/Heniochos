@@ -51,11 +51,12 @@ describe("wrapped keys (AC4)", () => {
       { id: "row-2" },
       { class: "secret" },
       { subject: scopeSubject(scopeOf("conv-b")) },
-    ])
+    ]) {
       expect(
         unwrapKey(kek, { ...place, ...moved }, wrapped),
         JSON.stringify(Object.keys(moved)),
       ).toBeNull();
+    }
     expect(
       unwrapKey(
         kek,
@@ -80,8 +81,9 @@ describe("derived keys (AC4)", () => {
       deriveScopeKeys(sk, scopeSubject(scopeOf("conv-b")), 0),
       deriveScopeKeys(sk, subject, 1),
       deriveScopeKeys(newKey(), subject, 0),
-    ])
+    ]) {
       expect([other.dek.equals(one.dek), other.mac.equals(one.mac)]).toEqual([false, false]);
+    }
     expect([one.dek.equals(sk), one.mac.equals(sk)]).toEqual([false, false]);
   });
 });
@@ -104,10 +106,11 @@ describe("sealed content", () => {
       { epoch: 1 },
       { byteLength: 12 },
       { origin: { ...scope.scope, store: "store-other" } },
-    ])
+    ]) {
       expect(
         openContent(keys, { ...sealed.ref, ...moved } as never, sealed.ciphertext),
       ).toMatchObject({ ok: false, error: { code: "content_open_failed" } });
+    }
     expect(
       openContent(
         keys,

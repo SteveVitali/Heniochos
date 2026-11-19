@@ -82,12 +82,13 @@ export class HeniochosError extends Error {
 
   constructor(code: ErrorCode, message: string, options: HeniochosErrorOptions = {}) {
     super(message, "cause" in options ? { cause: options.cause } : undefined);
-    if (!ERROR_CODE.test(code))
+    if (!ERROR_CODE.test(code)) {
       throw new ContractViolation(
         "contracts/invalid_error_code",
         "error-code-grammar",
         "an error code follows <part>/<code>",
       );
+    }
     this.code = code;
     this.part = code.slice(0, code.indexOf("/"));
     this.retryable = options.retryable === true;
@@ -105,11 +106,13 @@ export class HeniochosError extends Error {
   /** Rebuilds an error from its JSON form; `toJSON()` of the result equals the input. */
   static fromJSON(json: HeniochosErrorJson): HeniochosError {
     const cause = json.cause ? { cause: causeFromJson(json.cause) } : {};
-    if (json.name === "RefusedError" && json.refusal)
+    if (json.name === "RefusedError" && json.refusal) {
       return new RefusedError(json.part, json.refusal, cause);
+    }
     const options = { retryable: json.retryable === true, ...cause };
-    if (json.name === "ContractViolation" && typeof json.rule === "string")
+    if (json.name === "ContractViolation" && typeof json.rule === "string") {
       return new ContractViolation(json.code, json.rule, json.message, options);
+    }
     return new HeniochosError(json.code, json.message, options);
   }
 }
@@ -139,7 +142,9 @@ function toJson(e: HeniochosError, seen: Set<unknown>): HeniochosErrorJson {
 }
 
 function causeFromJson(json: HeniochosErrorJson | ForeignCauseJson): unknown {
-  if ("code" in json) return HeniochosError.fromJSON(json);
+  if ("code" in json) {
+    return HeniochosError.fromJSON(json);
+  }
   const foreign = new Error();
   foreign.name = typeof json.name === "string" && TYPE_NAME.test(json.name) ? json.name : "Error";
   return foreign;
@@ -183,6 +188,8 @@ export class ContractViolation extends HeniochosError {
 
 /** The value of an ok result; a refusal throws `RefusedError` as `part`. For scripts and examples. */
 export function unwrap<T>(r: Result<T, Refusal>, part: PartId = "contracts"): T {
-  if (r.ok) return r.value;
+  if (r.ok) {
+    return r.value;
+  }
   throw new RefusedError(part, r.error);
 }

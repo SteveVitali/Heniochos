@@ -40,7 +40,7 @@ import {
   type QualifiedSourceGrant,
   REVOCATION_CAUSES,
 } from "@heniochos/contracts/authority";
-import { type BoundFloor, FLOOR_RULES } from "./floor.js";
+import type { BoundFloor, FLOOR_RULES } from "./floor.js";
 import type { OperatorLayer } from "./operator.js";
 import type { GrantMode, InputLayer, PolicyRequest, PolicyResolution } from "./policy.js";
 import { contains, normalizeCapability } from "./scopes.js";
@@ -151,7 +151,9 @@ const stricter = (a: GrantMode, b: GrantMode): GrantMode =>
   a === "ask" || b === "ask" ? "ask" : "permit";
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
@@ -192,7 +194,7 @@ export async function openGrantTable(
     typeof deps.record !== "function" ||
     typeof deps.ids !== "function" ||
     !ID.test(deps.runId ?? "")
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -200,14 +202,16 @@ export async function openGrantTable(
         ["deps"],
       ),
     );
+  }
   const { runId, store } = deps;
-  if (deps.operator !== undefined && deps.operator?.floor?.digest !== resolution.floor.digest)
+  if (deps.operator !== undefined && deps.operator?.floor?.digest !== resolution.floor.digest) {
     return err(
       refusal("config_invalid", "the operator layer is bound over this admission's floor", [
         "deps",
         "operator",
       ]),
     );
+  }
   const newId = (): Result<string, Refusal> => {
     const id = deps.ids();
     return typeof id === "string" && ID.test(id)
@@ -263,7 +267,9 @@ export async function openGrantTable(
           [],
         );
       }
-      if (held) return err(held);
+      if (held) {
+        return err(held);
+      }
     }
     try {
       const r = await via(change);
@@ -290,9 +296,13 @@ export async function openGrantTable(
   for (const [i, g] of resolution.grants.entries()) {
     const at = ["grants", i, "capability", "kind"];
     const held = principalAction(g.capability?.kind, at);
-    if (held) return err(held);
+    if (held) {
+      return err(held);
+    }
     const kind = admitCapabilityKind(g.capability?.kind);
-    if (!kind.ok) return err(refusal(kind.error.code, kind.error.reason, at));
+    if (!kind.ok) {
+      return err(refusal(kind.error.code, kind.error.reason, at));
+    }
     const built = build({
       kind: g.capability.kind,
       scope: g.capability.scope,
@@ -302,7 +312,9 @@ export async function openGrantTable(
       origin: g.origin,
       provenance: { policyDigest: g.policyDigest, ...(g.ruleId ? { ruleId: g.ruleId } : {}) },
     } as Omit<Grant, "id" | "holder">);
-    if (!built.ok) return built;
+    if (!built.ok) {
+      return built;
+    }
     initial.push(built.value);
   }
   const bound = await record(
@@ -319,7 +331,9 @@ export async function openGrantTable(
     },
     viewOf(initial, 1),
   );
-  if (!bound.ok) return bound;
+  if (!bound.ok) {
+    return bound;
+  }
   active = initial;
   // One change at a time, so a version and its record never interleave with another change's.
   let queue: Promise<unknown> = Promise.resolve();
@@ -351,7 +365,11 @@ export async function openGrantTable(
     const all = [...active, ...derived];
     const out: Grant[] = [];
     const walk = (p: string) => {
-      for (const g of all) if (g.parent?.id === p && !out.includes(g)) (out.push(g), walk(g.id.id));
+      for (const g of all) {
+        if (g.parent?.id === p && !out.includes(g)) {
+          (out.push(g), walk(g.id.id));
+        }
+      }
     };
     walk(id);
     return out;
@@ -365,12 +383,13 @@ export async function openGrantTable(
     const chunks: { grant: string; cause: RevocationCause; cascade: string[] }[] = [
       { grant: grant.id.id, cause, cascade: ids.slice(0, GRANT_CASCADE_LIMIT) },
     ];
-    for (let i = GRANT_CASCADE_LIMIT; i < ids.length; i += GRANT_CASCADE_LIMIT + 1)
+    for (let i = GRANT_CASCADE_LIMIT; i < ids.length; i += GRANT_CASCADE_LIMIT + 1) {
       chunks.push({
         grant: ids[i] as string,
         cause: "parent_revoked",
         cascade: ids.slice(i + 1, i + 1 + GRANT_CASCADE_LIMIT),
       });
+    }
     for (const c of chunks) {
       const body = {
         store,
@@ -384,13 +403,21 @@ export async function openGrantTable(
         { op: "revoked", runId, body: freeze(body) },
         viewOf(left, version + 1),
       );
-      if (!r.ok) return r;
+      if (!r.ok) {
+        return r;
+      }
     }
     active = left;
-    for (let i = derived.length - 1; i >= 0; i--)
-      if (gone.has((derived[i] as Grant).id.id)) derived.splice(i, 1);
-    for (const [minted, ask] of [...carves])
-      if (gone.has(minted) || gone.has(ask)) carves.delete(minted);
+    for (let i = derived.length - 1; i >= 0; i--) {
+      if (gone.has((derived[i] as Grant).id.id)) {
+        derived.splice(i, 1);
+      }
+    }
+    for (const [minted, ask] of [...carves]) {
+      if (gone.has(minted) || gone.has(ask)) {
+        carves.delete(minted);
+      }
+    }
     version += 1;
     return ok(undefined);
   };
@@ -437,10 +464,12 @@ export async function openGrantTable(
           "capability",
           "kind",
         ]);
-        if (held) return err(held);
+        if (held) {
+          return err(held);
+        }
         const ask = find(m?.ask);
         const c = normalizeCapability(m?.capability);
-        if (!ask || ask.mode !== "ask")
+        if (!ask || ask.mode !== "ask") {
           return err(
             refusal(
               "mint_without_ask",
@@ -448,7 +477,8 @@ export async function openGrantTable(
               ["ask"],
             ),
           );
-        if (!isRecordRef(m.resolution) || typeof m.approval !== "string" || !ID.test(m.approval))
+        }
+        if (!isRecordRef(m.resolution) || typeof m.approval !== "string" || !ID.test(m.approval)) {
           return err(
             refusal(
               "mint_without_approval",
@@ -456,13 +486,15 @@ export async function openGrantTable(
               ["resolution"],
             ),
           );
-        if (!c.ok || !contains(capOf(ask), c.value))
+        }
+        if (!c.ok || !contains(capOf(ask), c.value)) {
           return err(
             refusal("mint_widens", "a minted grant is never wider than its ask grant", [
               "capability",
             ]),
           );
-        if (m.scopeKind !== "run" && m.scopeKind !== "standing")
+        }
+        if (m.scopeKind !== "run" && m.scopeKind !== "standing") {
           return err(
             refusal(
               "mint_scope_invalid",
@@ -470,10 +502,12 @@ export async function openGrantTable(
               ["scopeKind"],
             ),
           );
-        if (m.expiresAt !== undefined && !Number.isFinite(Date.parse(m.expiresAt)))
+        }
+        if (m.expiresAt !== undefined && !Number.isFinite(Date.parse(m.expiresAt))) {
           return err(
             refusal("mint_scope_invalid", "a grant's expiry is an instant", ["expiresAt"]),
           );
+        }
         const g = build({
           kind: c.value.kind,
           scope: c.value.scope,
@@ -487,9 +521,13 @@ export async function openGrantTable(
             decision: { kind: "authority.approval.resolved", record: m.resolution },
           },
         } as Omit<Grant, "id" | "holder">);
-        if (!g.ok) return g;
+        if (!g.ok) {
+          return g;
+        }
         const r = await issue(g.value, undefined, m.commit);
-        if (!r.ok) return r;
+        if (!r.ok) {
+          return r;
+        }
         active = [...active, g.value];
         carves.set(g.value.id.id, ask.id.id);
         version += 1;
@@ -497,14 +535,15 @@ export async function openGrantTable(
       }),
     derive: (c) =>
       serial(async () => {
-        if (!c || typeof c.child !== "string" || !ID.test(c.child) || c.child === runId)
+        if (!c || typeof c.child !== "string" || !ID.test(c.child) || c.child === runId) {
           return err(refusal("derivation_invalid", "a derivation names its child run", ["child"]));
+        }
         const spawn = normalizeCapability(c.spawn);
         if (
           !spawn.ok ||
           spawn.value.kind !== "spawn" ||
           !active.some((g) => g.mode === "permit" && contains(capOf(g), spawn.value))
-        )
+        ) {
           return err(
             refusal(
               "derivation_unauthorized",
@@ -512,12 +551,13 @@ export async function openGrantTable(
               ["spawn"],
             ),
           );
+        }
         const children: Grant[] = [];
         const dropped: PolicyRequest[] = [];
         for (const [i, q] of (Array.isArray(c.requests) ? c.requests : []).entries()) {
           const parents = active.filter((g) => contains(capOf(g), q.capability));
           if (parents.length === 0) {
-            if (q.required)
+            if (q.required) {
               return err(
                 refusal(
                   "derivation_uncovered",
@@ -525,6 +565,7 @@ export async function openGrantTable(
                   ["requests", i],
                 ),
               );
+            }
             dropped.push(q);
             continue;
           }
@@ -544,12 +585,16 @@ export async function openGrantTable(
             } as Omit<Grant, "id" | "holder">,
             c.child,
           );
-          if (!g.ok) return g;
+          if (!g.ok) {
+            return g;
+          }
           children.push(g.value);
         }
         for (const g of children) {
           const r = await issue(g);
-          if (!r.ok) return r;
+          if (!r.ok) {
+            return r;
+          }
           derived.push(g);
           version += 1;
         }
@@ -566,7 +611,7 @@ export async function openGrantTable(
     narrow: (p) =>
       serial(async () => {
         const known = new Set(["drop", "lower", "shrink"]);
-        if (!p || typeof p !== "object" || Object.keys(p).some((k) => !known.has(k)))
+        if (!p || typeof p !== "object" || Object.keys(p).some((k) => !known.has(k))) {
           return err(
             refusal(
               "narrowing_widens",
@@ -574,15 +619,18 @@ export async function openGrantTable(
               ["proposal"],
             ),
           );
+        }
         const plan: { grant: Grant; to?: Grant }[] = [];
         for (const id of p.drop ?? []) {
           const g = find(id);
-          if (!g) return err(refusal("grant_unknown", "the run holds no such grant", ["drop"]));
+          if (!g) {
+            return err(refusal("grant_unknown", "the run holds no such grant", ["drop"]));
+          }
           plan.push({ grant: g });
         }
         for (const id of p.lower ?? []) {
           const g = find(id);
-          if (!g || g.mode !== "permit")
+          if (!g || g.mode !== "permit") {
             return err(
               refusal(
                 g ? "narrowing_widens" : "grant_unknown",
@@ -590,25 +638,31 @@ export async function openGrantTable(
                 ["lower"],
               ),
             );
+          }
           const to = build({
             ...g,
             mode: "ask",
             origin: "self-narrowing",
             issuer: "authority",
           } as Omit<Grant, "id" | "holder">);
-          if (!to.ok) return to;
+          if (!to.ok) {
+            return to;
+          }
           plan.push({ grant: g, to: to.value });
         }
         for (const s of p.shrink ?? []) {
           const g = find(s?.grant);
           const c = normalizeCapability(s?.capability);
-          if (!g) return err(refusal("grant_unknown", "the run holds no such grant", ["shrink"]));
-          if (!c.ok || !contains(capOf(g), c.value))
+          if (!g) {
+            return err(refusal("grant_unknown", "the run holds no such grant", ["shrink"]));
+          }
+          if (!c.ok || !contains(capOf(g), c.value)) {
             return err(
               refusal("narrowing_widens", "a shrunk scope lies within the grant it replaces", [
                 "shrink",
               ]),
             );
+          }
           const to = build({
             ...g,
             kind: c.value.kind,
@@ -616,18 +670,24 @@ export async function openGrantTable(
             origin: "self-narrowing",
             issuer: "authority",
           } as Omit<Grant, "id" | "holder">);
-          if (!to.ok) return to;
+          if (!to.ok) {
+            return to;
+          }
           plan.push({ grant: g, to: to.value });
         }
         for (const step of plan) {
           if (step.to) {
             const r = await issue(step.to, step.grant.id.id);
-            if (!r.ok) return r;
+            if (!r.ok) {
+              return r;
+            }
             active = [...active, step.to];
             version += 1;
           }
           const gone = await remove(step.grant, "self-narrowing");
-          if (!gone.ok) return gone;
+          if (!gone.ok) {
+            return gone;
+          }
         }
         return ok(view());
       }),
@@ -636,10 +696,13 @@ export async function openGrantTable(
         if (
           !(REVOCATION_CAUSES as readonly unknown[]).includes(cause) ||
           cause === "self-narrowing"
-        )
+        ) {
           return err(refusal("revocation_invalid", "a revocation names its cause", ["cause"]));
+        }
         const g = find(grant) ?? derived.find((d) => d.id.id === grant);
-        if (!g) return err(refusal("grant_unknown", "the run holds no such grant", ["grant"]));
+        if (!g) {
+          return err(refusal("grant_unknown", "the run holds no such grant", ["grant"]));
+        }
         const r = await remove(g, cause);
         return r.ok ? ok(view()) : r;
       }),

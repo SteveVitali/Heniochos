@@ -42,18 +42,20 @@ function reexpansion(text) {
   const visit = (n) =>
     isName(n) ? alias(n.typeName.text) : ts.visitEachChild(n, visit, ts.nullTransformationContext);
   const alias = (name) => {
-    if (!memo.has(name))
+    if (!memo.has(name)) {
       memo.set(
         name,
         ts.visitEachChild(aliases.get(name).type, visit, ts.nullTransformationContext),
       );
+    }
     return memo.get(name);
   };
   const print = (node) =>
     printer.printNode(ts.EmitHint.Unspecified, visit(node), sf).replaceAll("    ", "  ");
   let file = text;
-  for (const d of [...aliases.values()].reverse())
+  for (const d of [...aliases.values()].reverse()) {
     file = file.slice(0, d.type.getStart(sf)) + print(d.type) + file.slice(d.type.end);
+  }
   return { sf, aliases, isName, print, file };
 }
 
@@ -67,12 +69,19 @@ function namedInnermostFirst(text) {
   for (const [alias, d] of aliases) {
     let target;
     const find = (n) => {
-      if (target) return;
-      if (!isName(n)) ts.forEachChild(n, find);
-      else if (holdsName(aliases.get(n.typeName.text).type)) target = n;
+      if (target) {
+        return;
+      }
+      if (!isName(n)) {
+        ts.forEachChild(n, find);
+      } else if (holdsName(aliases.get(n.typeName.text).type)) {
+        target = n;
+      }
     };
     ts.forEachChild(d.type, find);
-    if (!target) continue;
+    if (!target) {
+      continue;
+    }
     const swap = (n) =>
       n === target
         ? aliases.get(target.typeName.text).type
@@ -98,7 +107,9 @@ function candidatesOf(expanded) {
   const groups = new Map();
   for (const [name, d] of aliasesOf(sf)) {
     const text = printer.printNode(ts.EmitHint.Unspecified, d.type, sf).replaceAll("    ", "  ");
-    if (named(d.type)) groups.set(text, [...(groups.get(text) ?? []), name]);
+    if (named(d.type)) {
+      groups.set(text, [...(groups.get(text) ?? []), name]);
+    }
   }
   return new Map(
     [...groups].filter(([, names]) => names.length === 1).map(([text, [name]]) => [text, name]),
@@ -109,21 +120,29 @@ function candidatesOf(expanded) {
 function namingFindings(text, expanded) {
   const findings = [];
   const r = reexpansion(text);
-  if (r.file !== expanded) findings.push("re-expansion differs from the expanded derivation");
+  if (r.file !== expanded) {
+    findings.push("re-expansion differs from the expanded derivation");
+  }
   const candidates = candidatesOf(expanded);
   const candidateNames = new Set(candidates.values());
   for (const [alias, d] of r.aliases) {
-    if (r.isName(d.type)) findings.push(`${alias}: its root is a name`);
+    if (r.isName(d.type)) {
+      findings.push(`${alias}: its root is a name`);
+    }
     const visit = (node) => {
-      if (ts.isImportTypeNode(node) || ts.isQualifiedName(node))
+      if (ts.isImportTypeNode(node) || ts.isQualifiedName(node)) {
         findings.push(`${alias}: a qualified name`);
+      }
       if (r.isName(node)) {
-        if (!candidateNames.has(node.typeName.text))
+        if (!candidateNames.has(node.typeName.text)) {
           findings.push(`${alias}: names ${node.typeName.text}, not a candidate`);
+        }
         return;
       }
       const inlined = ts.isTypeNode(node) ? candidates.get(r.print(node)) : undefined;
-      if (inlined) findings.push(`${alias}: inlines ${inlined}`);
+      if (inlined) {
+        findings.push(`${alias}: inlines ${inlined}`);
+      }
       ts.forEachChild(node, visit);
     };
     ts.forEachChild(d.type, visit);

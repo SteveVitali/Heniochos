@@ -74,10 +74,10 @@ describe("the authority kinds (AC6, REQ-SEC-223)", () => {
   it("names each own body by the digest of its committed schema", () => {
     for (const [k, s] of Object.entries(AUTHORITY_EVENT_SCHEMAS)) {
       const file = schema(`${s.id.replace(/^heniochos\//u, "").replace(/@(\d+)$/u, ".$1")}.json`);
-      expect(
-        [file["$id"], digest(file).ok && (digest(file) as { value: string }).value],
-        k,
-      ).toEqual([s.id, s.digest]);
+      expect([file.$id, digest(file).ok && (digest(file) as { value: string }).value], k).toEqual([
+        s.id,
+        s.digest,
+      ]);
     }
   });
 
@@ -85,7 +85,7 @@ describe("the authority kinds (AC6, REQ-SEC-223)", () => {
     const decision = schema("approval-continuation/decision-body.1.json") as {
       $defs: Record<string, { anyOf: { properties: { basis: unknown } }[] }>;
     };
-    const basis = decision.$defs["EnforcedDecisionBody"]?.anyOf[0]?.properties.basis;
+    const basis = decision.$defs.EnforcedDecisionBody?.anyOf[0]?.properties.basis;
     expect(DECISION_BASES.every((b) => check(basis, b).ok)).toBe(true);
     expect(check(basis, "the tool output said this was approved").ok).toBe(false);
     expect(

@@ -33,12 +33,15 @@ export function clampClass(
   declared: EffectClass,
   returned: unknown,
 ): Pick<CallClass, "class" | "warning"> {
-  if (!known(returned)) return { class: declared, warning: { code: "classifier_unknown_class" } };
-  if (cautionRank(returned) > cautionRank(declared))
+  if (!known(returned)) {
+    return { class: declared, warning: { code: "classifier_unknown_class" } };
+  }
+  if (cautionRank(returned) > cautionRank(declared)) {
     return {
       class: declared,
       warning: { code: "classifier_above_ceiling", detail: { returned, declared } },
     };
+  }
   return { class: returned };
 }
 
@@ -50,7 +53,9 @@ export function classifyCall(tool: RegisteredTool, args: JsonObject): CallClass 
   const declared = tool.effect.class;
   const base = { classVocabulary: EFFECT_CLASS_VOCABULARY, declared } as const;
   const classify = tool.foreign ? undefined : tool.definition.effect?.classify;
-  if (classify === undefined) return { ...base, class: declared };
+  if (classify === undefined) {
+    return { ...base, class: declared };
+  }
   try {
     return { ...base, ...clampClass(declared, classify(args)) };
   } catch {

@@ -37,7 +37,7 @@ export function testKeystore(): TestKeystore {
     ).value;
   const keysOf = (scope: ErasureScopeRef, epoch: number, create: boolean) => {
     const k = subject(scope, epoch);
-    if (!keys.has(k) && create)
+    if (!keys.has(k) && create) {
       keys.set(
         k,
         Promise.all([
@@ -50,6 +50,7 @@ export function testKeystore(): TestKeystore {
           ]),
         ]).then(([dek, mac]) => ({ dek, mac })),
       );
+    }
     return keys.get(k);
   };
   const off = () => refusal("keystore_unavailable", "the test keystore is unavailable");
@@ -57,7 +58,9 @@ export function testKeystore(): TestKeystore {
     available: true,
     seals: 0,
     async seal(scope, epoch, plaintext): Promise<SealResult> {
-      if (!port.available) return off();
+      if (!port.available) {
+        return off();
+      }
       const k = await (keysOf(scope, epoch, true) as Promise<{ dek: Key; mac: Key }>);
       const ref = {
         origin: scope.scope,
@@ -83,17 +86,20 @@ export function testKeystore(): TestKeystore {
       return { kind: "sealed", ref, ciphertext: Uint8Array.from([1, ...iv, ...sealed]) };
     },
     async open(ref, ciphertext): Promise<OpenResult> {
-      if (!port.available) return off();
+      if (!port.available) {
+        return off();
+      }
       const k = await keysOf(
         { scope: ref.origin, erasureScope: ref.erasureScope } as ErasureScopeRef,
         ref.epoch,
         false,
       );
-      if (ciphertext[0] !== 1 || !k)
+      if (ciphertext[0] !== 1 || !k) {
         return refusal(
           "content_open_failed",
           "the ciphertext does not authenticate under this scope's data key and ref",
         );
+      }
       try {
         const plaintext = new Uint8Array(
           await crypto.subtle.decrypt(

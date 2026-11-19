@@ -92,7 +92,9 @@ const DARWIN = process.platform === "darwin";
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t24-sqlite-"));
 const opened: { close(): void }[] = [];
 afterAll(() => {
-  for (const s of opened) s.close();
+  for (const s of opened) {
+    s.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 let files = 0;
@@ -123,7 +125,9 @@ const refusalOf = (f: () => unknown): string | null => {
 const runOf = (run: RunRef): StreamRef => ({ kind: "run", ref: run });
 const all = async (l: RunLedger, s: StreamRef) => {
   const out = [];
-  for await (const e of l.reader.stream(s)) out.push(e);
+  for await (const e of l.reader.stream(s)) {
+    out.push(e);
+  }
   return out;
 };
 
@@ -131,7 +135,7 @@ describe("open settings, recorded on every run (AC1; REQ-PLAT-102, REQ-RUN-205)"
   it("reads back WAL, synchronous=FULL, fullfsync on and foreign keys on, and states its durability from them", () => {
     const s = open();
     const v = new DatabaseSync(":memory:");
-    const version = v.prepare("SELECT sqlite_version() AS v").get()?.["v"];
+    const version = v.prepare("SELECT sqlite_version() AS v").get()?.v;
     v.close();
     expect(s.settings()).toEqual({
       sqliteVersion: version,
@@ -154,10 +158,11 @@ describe("open settings, recorded on every run (AC1; REQ-PLAT-102, REQ-RUN-205)"
     const s = open();
     const l = ledgerOver(s);
     const runs = [];
-    for (let i = 0; i < 3; i += 1)
+    for (let i = 0; i < 3; i += 1) {
       runs.push(
         ((r) => (r.ok ? r.value : Promise.reject(r.error)))(await l.createRun(HEADER, PRODUCERS)),
       );
+    }
     const writers = await Promise.all(runs);
     const { sqliteVersion } = s.settings();
     for (const w of writers) {
@@ -222,11 +227,12 @@ describe("open settings, recorded on every run (AC1; REQ-PLAT-102, REQ-RUN-205)"
       { tenant: "ten-2" },
       { storeEpoch: 1 },
       { deployment: "dep-2" },
-    ])
+    ]) {
       expect(
         refusalOf(() => openSqliteStore({ scope: { ...SCOPE, ...other } as StoreScope, path })),
         JSON.stringify(other),
       ).toBe("store_scope_mismatch");
+    }
     const [again, third] = [
       openSqliteStore({ scope: SCOPE, path }),
       openSqliteStore({ scope: SCOPE, path }),
@@ -359,8 +365,9 @@ describe("normalized rows and one logical schema (AC3; REQ-RUN-209, REQ-RUN-245)
       "version",
       "participant",
       "previous",
-    ])
+    ]) {
       expect(events, run).not.toContain(run);
+    }
     expect(columns(path, "runs")).toEqual(
       expect.arrayContaining([
         "conversation",
@@ -393,10 +400,11 @@ describe("normalized rows and one logical schema (AC3; REQ-RUN-209, REQ-RUN-245)
         .map((f) => f.from)
         .sort(),
     ).toEqual(["producer", "store", "tenant"]);
-    for (const k of ["durability", "retention"])
+    for (const k of ["durability", "retention"]) {
       expect(
         columns(path, "streams").concat(columns(path, "runs").filter((c) => c !== "durability")),
       ).not.toContain(k);
+    }
   });
 
   it("reads back the same logical envelopes as the memory store for the same appends", async () => {
@@ -476,13 +484,15 @@ describe("tenant and StoreId qualifiers (AC4; REQ-PLAT-501)", () => {
         .filter((c) => c.pk > 0)
         .map((c) => c.name);
       expect(cols.slice(0, 2), t).toEqual(["tenant", "store"]);
-      if (t === "stores") continue;
+      if (t === "stores") {
+        continue;
+      }
       const fks = db.prepare(`PRAGMA foreign_key_list(${t})`).all() as {
         from: string;
         to: string;
       }[];
       expect(fks.length, t).toBeGreaterThan(0);
-      for (const id of new Set(fks.map((f) => (f as unknown as { id: number }).id)))
+      for (const id of new Set(fks.map((f) => (f as unknown as { id: number }).id))) {
         expect(
           fks
             .filter((f) => (f as unknown as { id: number }).id === id)
@@ -491,8 +501,9 @@ describe("tenant and StoreId qualifiers (AC4; REQ-PLAT-501)", () => {
             .sort(),
           t,
         ).toEqual(["store", "tenant"]);
+      }
     }
-    expect(db.prepare("PRAGMA foreign_keys").get()?.["foreign_keys"]).toBe(1);
+    expect(db.prepare("PRAGMA foreign_keys").get()?.foreign_keys).toBe(1);
     const row = db.prepare("SELECT * FROM events LIMIT 1").get() as Record<
       string,
       string | number | null
@@ -525,7 +536,9 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
     opened.push(s);
     const l = ledgerOver(s);
     const w = await l.createRun(HEADER, PRODUCERS);
-    if (!w.ok) throw new Error("header refused");
+    if (!w.ok) {
+      throw new Error("header refused");
+    }
     await w.value.append([
       note(1, {
         scope: { turn: 1, step: 1, effect: 1, childRun: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a61" },
@@ -551,7 +564,7 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
     const db = raw(path);
     const where = "WHERE stream = (SELECT stream FROM runs WHERE run = ?) AND seq = ?";
     const value = (col: string, seq: number) =>
-      db.prepare(`SELECT ${col} AS v FROM events ${where}`).get(w.value.run.run, seq)?.["v"];
+      db.prepare(`SELECT ${col} AS v FROM events ${where}`).get(w.value.run.run, seq)?.v;
     const set = (col: string, seq: number, v: unknown) =>
       db.prepare(`UPDATE events SET ${col} = ? ${where}`).run(v as never, w.value.run.run, seq);
     // One byte changed in each stored column of the event at seq 3, then put back.
@@ -565,7 +578,7 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
       Number(
         db
           .prepare(`SELECT max(id) AS v FROM ${col === "producer" ? "producers" : "contexts"}`)
-          .get()?.["v"],
+          .get()?.v,
       );
     const results: Record<string, unknown> = {};
     for (const col of [
@@ -601,8 +614,11 @@ describe("the chain against bytes changed under the store (AC6; REQ-RUN-230)", (
       );
       const report = await l.verify(s1);
       results[col] = report.kind === "broken" && report.firstBad === 3 ? "first-bad" : report;
-      if (col === "seq") set("seq", 99, 3);
-      else set(col, 3, before);
+      if (col === "seq") {
+        set("seq", 99, 3);
+      } else {
+        set(col, 3, before);
+      }
     }
     expect(
       Object.values(results).every((r) => r === "first-bad"),
@@ -671,11 +687,12 @@ describe("the maintenance fence and the writer fence never share a record (T25 A
       "heniochos/ledger/maintenance-fence-taken@1",
       "heniochos/ledger/maintenance-fence-released@1",
       "heniochos/ledger/migration-step-applied@1",
-    ])
+    ]) {
       expect(
         members(schema(id)).filter((m) => WRITER.includes(m)),
         id,
       ).toEqual([]);
+    }
     for (const id of [
       "heniochos/writer-fence@1",
       "heniochos/lease-holder@1",
@@ -683,11 +700,12 @@ describe("the maintenance fence and the writer fence never share a record (T25 A
       "heniochos/ledger/run-resumed@1",
       "heniochos/takeover-refusal@1",
       "heniochos/ledger/run-started@1",
-    ])
+    ]) {
       expect(
         members(schema(id)).filter((m) => MAINTENANCE.includes(m)),
         id,
       ).toEqual([]);
+    }
   });
 
   it("keeps the maintenance fence and minimum versions on the store row, the writer fence on the stream row and the lease on the run row", () => {
@@ -714,16 +732,20 @@ describe("the maintenance fence and the writer fence never share a record (T25 A
       ]),
     );
     expect(cols("streams")).toContain("fence");
-    for (const t of ["streams", "runs", "events", "intents"])
+    for (const t of ["streams", "runs", "events", "intents"]) {
       expect(
         cols(t).filter((c) => /maintenance|^min_/u.test(c)),
         t,
       ).toEqual([]);
-    for (const t of ["stores", "streams", "events"])
+    }
+    for (const t of ["stores", "streams", "events"]) {
       expect(
         cols(t).filter((c) => c.startsWith("lease_")),
         t,
       ).toEqual([]);
-    for (const t of ["stores", "runs"]) expect(cols(t), t).not.toContain("fence");
+    }
+    for (const t of ["stores", "runs"]) {
+      expect(cols(t), t).not.toContain("fence");
+    }
   });
 });

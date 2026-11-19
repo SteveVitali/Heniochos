@@ -191,157 +191,180 @@ const strings = (v: unknown): v is readonly string[] => Array.isArray(v) && v.ev
 
 /** A binding is missing when absent, invalid when present in the wrong shape. */
 function bound(o: Obj, key: string, path: Path, test: (v: unknown) => boolean, add: Add): boolean {
-  if (o[key] === undefined)
+  if (o[key] === undefined) {
     return (add("binding_missing", [...path, key], `every result binds its ${key}`), false);
-  if (!test(o[key]))
+  }
+  if (!test(o[key])) {
     return (add("binding_invalid", [...path, key], `${key} has its declared shape`), false);
+  }
   return true;
 }
 
 function strict(o: Obj, keys: readonly string[], path: Path, add: Add): void {
-  for (const k of Object.keys(o))
-    if (!keys.includes(k))
+  for (const k of Object.keys(o)) {
+    if (!keys.includes(k)) {
       add("unknown_field", [...path, k], "evidence records carry only their declared fields");
+    }
+  }
 }
 
 /** True when `s` holds text of a registered credential pattern. */
 const credentialIn = (s: string): boolean => findCredentials(s).length > 0;
 
 function checkCommand(c: unknown, path: Path, add: Add): void {
-  if (!isObj(c)) return add("binding_invalid", path, "a command is a redacted command record");
+  if (!isObj(c)) {
+    return add("binding_invalid", path, "a command is a redacted command record");
+  }
   strict(c, COMMAND_KEYS, path, add);
   const shaped =
     bound(c, "executable", path, text, add) &&
     bound(c, "args", path, (v) => Array.isArray(v) && v.every((a) => typeof a === "string"), add);
   bound(c, "envNames", path, strings, add);
   bound(c, "cwdClass", path, text, add);
-  if (c["exitCode"] !== null) bound(c, "exitCode", path, Number.isSafeInteger, add);
+  if (c.exitCode !== null) {
+    bound(c, "exitCode", path, Number.isSafeInteger, add);
+  }
   bound(c, "outputDigest", path, isDigest, add);
   if (
     shaped &&
     [
-      c["executable"] as string,
-      ...(c["args"] as string[]),
-      ...((strings(c["envNames"]) ? c["envNames"] : []) as string[]),
+      c.executable as string,
+      ...(c.args as string[]),
+      ...((strings(c.envNames) ? c.envNames : []) as string[]),
     ].some(credentialIn)
-  )
+  ) {
     add("unredacted_credential", path, "a retained command holds no credential");
+  }
 }
 
 function checkAttempt(a: unknown, i: number, path: Path, add: Add): void {
-  if (!isObj(a)) return add("binding_invalid", path, "an attempt is an attempt record");
+  if (!isObj(a)) {
+    return add("binding_invalid", path, "an attempt is an attempt record");
+  }
   strict(a, ATTEMPT_KEYS, path, add);
-  if (a["attempt"] !== i + 1)
+  if (a.attempt !== i + 1) {
     add(
       "attempt_sequence_broken",
       [...path, "attempt"],
       "attempts are numbered from 1 with none dropped",
     );
+  }
   if (
     i === 0
-      ? a["rerunOf"] !== undefined
+      ? a.rerunOf !== undefined
       : !(
-          Number.isSafeInteger(a["rerunOf"]) &&
-          (a["rerunOf"] as number) >= 1 &&
-          (a["rerunOf"] as number) <= i
+          Number.isSafeInteger(a.rerunOf) &&
+          (a.rerunOf as number) >= 1 &&
+          (a.rerunOf as number) <= i
         )
-  )
+  ) {
     add(
       "rerun_parent_invalid",
       [...path, "rerunOf"],
       "the first attempt reruns nothing; each later one names an earlier attempt",
     );
+  }
   if (bound(a, "outcome", path, among(OUTCOMES), add)) {
-    if (a["outcome"] === "not-run") {
+    if (a.outcome === "not-run") {
       bound(a, "notRun", path, among(NOT_RUN), add);
-      if (!(typeof a["reason"] === "string" && REASON_CODE.test(a["reason"])))
+      if (!(typeof a.reason === "string" && REASON_CODE.test(a.reason))) {
         add(
           "not_run_reason_missing",
           [...path, "reason"],
           "a not-run attempt gives its reason code",
         );
-    } else if (a["notRun"] !== undefined)
+      }
+    } else if (a.notRun !== undefined) {
       add(
         "not_run_class_unexpected",
         [...path, "notRun"],
         "only a not-run attempt has a not-run class",
       );
-    if (
-      a["reason"] === NOT_SCORABLE &&
-      !(a["outcome"] === "not-run" && a["notRun"] === "unavailable")
-    )
+    }
+    if (a.reason === NOT_SCORABLE && !(a.outcome === "not-run" && a.notRun === "unavailable")) {
       add(
         "not_scorable_misclassed",
         [...path, "reason"],
         "a not-scorable observation is missing data: a not-run unavailable attempt",
       );
+    }
   }
-  if (
-    a["reason"] !== undefined &&
-    !(typeof a["reason"] === "string" && REASON_CODE.test(a["reason"]))
-  )
+  if (a.reason !== undefined && !(typeof a.reason === "string" && REASON_CODE.test(a.reason))) {
     add("binding_invalid", [...path, "reason"], "a reason is a reason code");
+  }
   if (bound(a, "clocks", path, isObj, add)) {
-    const k = a["clocks"] as Obj,
-      p = [...path, "clocks"];
+    const k = a.clocks as Obj;
+    const p = [...path, "clocks"];
     strict(k, ["startedAt", "endedAt", "timeBasis"], p, add);
     const both = bound(k, "startedAt", p, isInstant, add) && bound(k, "endedAt", p, isInstant, add);
     bound(k, "timeBasis", p, among(TIME_BASES), add);
-    if (both && instantMs(k["startedAt"] as Instant) > instantMs(k["endedAt"] as Instant))
+    if (both && instantMs(k.startedAt as Instant) > instantMs(k.endedAt as Instant)) {
       add("clocks_reversed", p, "an attempt ends no earlier than it starts");
+    }
   }
-  if (bound(a, "commands", path, Array.isArray, add))
-    (a["commands"] as unknown[]).forEach((c, j) => checkCommand(c, [...path, "commands", j], add));
+  if (bound(a, "commands", path, Array.isArray, add)) {
+    (a.commands as unknown[]).forEach((c, j) => checkCommand(c, [...path, "commands", j], add));
+  }
   if (
     bound(a, "artifacts", path, (v) => Array.isArray(v) && v.every(isDigest), add) &&
-    a["outcome"] === "passed" &&
-    (a["artifacts"] as unknown[]).length === 0
-  )
+    a.outcome === "passed" &&
+    (a.artifacts as unknown[]).length === 0
+  ) {
     add(
       "passed_without_artifacts",
       [...path, "artifacts"],
       "a passed attempt binds the artifacts it observed",
     );
+  }
 }
 
 function checkCell(c: unknown, path: Path, subject: unknown, ids: Set<string>, add: Add): void {
-  if (!isObj(c)) return add("binding_invalid", path, "a cell is an evidence cell record");
+  if (!isObj(c)) {
+    return add("binding_invalid", path, "a cell is an evidence cell record");
+  }
   strict(c, CELL_KEYS, path, add);
   if (bound(c, "id", path, text, add)) {
-    if (ids.has(c["id"] as string))
+    if (ids.has(c.id as string)) {
       add("duplicate_cell", [...path, "id"], "cell ids are unique, so no two results merge");
-    ids.add(c["id"] as string);
+    }
+    ids.add(c.id as string);
   }
   bound(c, "requirements", path, (v) => strings(v) && v.length > 0, add);
   bound(c, "part", path, text, add);
-  for (const k of DIGEST_BINDINGS) bound(c, k, path, isDigest, add);
-  if (isDigest(c["subjectDigest"]) && isDigest(subject) && c["subjectDigest"] !== subject)
+  for (const k of DIGEST_BINDINGS) {
+    bound(c, k, path, isDigest, add);
+  }
+  if (isDigest(c.subjectDigest) && isDigest(subject) && c.subjectDigest !== subject) {
     add("subject_mismatch", [...path, "subjectDigest"], "every cell binds the report's subject");
+  }
   if (bound(c, "target", path, isObj, add)) {
-    const t = c["target"] as Obj;
+    const t = c.target as Obj;
     strict(t, ["os", "arch", "version"], [...path, "target"], add);
-    for (const k of ["os", "arch", "version"]) bound(t, k, [...path, "target"], text, add);
+    for (const k of ["os", "arch", "version"]) {
+      bound(t, k, [...path, "target"], text, add);
+    }
   }
   const mode = bound(c, "mode", path, among(MODES), add);
   const layer = bound(c, "layer", path, among(EVIDENCE_LAYERS), add);
   if (
     mode &&
     layer &&
-    DETERMINISTIC_MODES.includes(c["mode"] as Mode) &&
-    (c["layer"] === "live-executed" || c["layer"] === "public")
-  )
+    DETERMINISTIC_MODES.includes(c.mode as Mode) &&
+    (c.layer === "live-executed" || c.layer === "public")
+  ) {
     add(
       "layer_exceeds_mode",
       [...path, "layer"],
       "a recorded or synthetic mode never claims a live or public layer",
     );
+  }
   bound(c, "enforcement", path, (v) => Array.isArray(v) && v.every(text), add);
-  if (c["safety"] !== undefined && !among(SAFETY_FAILURES)(c["safety"]))
+  if (c.safety !== undefined && !among(SAFETY_FAILURES)(c.safety)) {
     add("binding_invalid", [...path, "safety"], "safety names a safety failure");
-  if (bound(c, "attempts", path, (v) => Array.isArray(v) && v.length > 0, add))
-    (c["attempts"] as unknown[]).forEach((a, i) =>
-      checkAttempt(a, i, [...path, "attempts", i], add),
-    );
+  }
+  if (bound(c, "attempts", path, (v) => Array.isArray(v) && v.length > 0, add)) {
+    (c.attempts as unknown[]).forEach((a, i) => checkAttempt(a, i, [...path, "attempts", i], add));
+  }
 }
 
 /**
@@ -356,25 +379,30 @@ export function validateReport(
 ): Result<EvidenceReport, readonly Issue[]> {
   const issues: Issue[] = [];
   const add: Add = (code, path, message) => void issues.push({ code, path: [...path], message });
-  if (!isObj(report))
+  if (!isObj(report)) {
     return err([{ code: "binding_invalid", path: [], message: "an evidence report is a record" }]);
+  }
   strict(report, REPORT_KEYS, [], add);
-  if (report["record"] !== "testkit.evidence-report" || report["schemaVersion"] !== 1)
+  if (report.record !== "testkit.evidence-report" || report.schemaVersion !== 1) {
     add(
       "report_record_unknown",
       ["record"],
       "the record is testkit.evidence-report, schema version 1",
     );
+  }
   bound(report, "subjectDigest", [], isDigest, add);
   bound(report, "observedAt", [], isInstant, add);
   const ids = new Set<string>();
-  if (bound(report, "cells", [], Array.isArray, add))
-    (report["cells"] as unknown[]).forEach((c, i) =>
-      checkCell(c, ["cells", i], report["subjectDigest"], ids, add),
+  if (bound(report, "cells", [], Array.isArray, add)) {
+    (report.cells as unknown[]).forEach((c, i) =>
+      checkCell(c, ["cells", i], report.subjectDigest, ids, add),
     );
-  for (const id of options.scheduled ?? [])
-    if (!ids.has(id))
+  }
+  for (const id of options.scheduled ?? []) {
+    if (!ids.has(id)) {
       add("scheduled_cell_missing", ["cells"], "every scheduled cell has a result in the report");
+    }
+  }
   return issues.length ? err(issues) : ok(report as unknown as EvidenceReport);
 }
 
@@ -391,10 +419,12 @@ export interface CommandInput {
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/u;
 
 function scrub(s: string): string {
-  let out = "",
-    at = 0;
+  let out = "";
+  let at = 0;
   for (const span of findCredentials(s)) {
-    if (span.start < at) continue;
+    if (span.start < at) {
+      continue;
+    }
     out += `${s.slice(at, span.start)}[redacted:${span.pattern}]`;
     at = span.end;
   }
@@ -403,14 +433,17 @@ function scrub(s: string): string {
 
 /** A `RedactedCommand`: credential text replaced by its pattern id, environment names only, the output kept as its digest. */
 export function redactCommand(input: CommandInput): Result<RedactedCommand, Refusal> {
-  if (!input.envNames.every((n) => ENV_NAME.test(n)))
+  if (!input.envNames.every((n) => ENV_NAME.test(n))) {
     return err(
       refusal("env_name_invalid", "an environment name is a variable name, never an assignment", [
         "envNames",
       ]),
     );
+  }
   const output = digest(input.output);
-  if (!output.ok) return output;
+  if (!output.ok) {
+    return output;
+  }
   return ok({
     executable: scrub(input.executable),
     args: input.args.map(scrub),

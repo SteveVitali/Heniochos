@@ -101,7 +101,9 @@ export class FenceRegistry {
     }
     const byId = new Map<string, Execution>();
     for (const raw of text.split("\n")) {
-      if (!raw) continue;
+      if (!raw) {
+        continue;
+      }
       let l: Line;
       try {
         l = JSON.parse(raw) as Line;
@@ -109,7 +111,7 @@ export class FenceRegistry {
         return null;
       }
       const x = byId.get(l.id);
-      if (l.e === "starting")
+      if (l.e === "starting") {
         byId.set(l.id, {
           id: l.id,
           placement: l.placement,
@@ -118,12 +120,14 @@ export class FenceRegistry {
           at: l.at,
           exited: false,
         });
-      else if (!x) return null;
-      else
+      } else if (!x) {
+        return null;
+      } else {
         byId.set(
           l.id,
           l.e === "started" ? { ...x, pgid: l.pgid, startedAt: l.at } : { ...x, exited: true },
         );
+      }
     }
     return [...byId.values()];
   }
@@ -135,8 +139,11 @@ const descendants = (rows: readonly ProcessRow[], roots: ReadonlySet<number>): P
   const seen = new Set(roots);
   for (let grew = true; grew;) {
     grew = false;
-    for (const r of rows)
-      if (!seen.has(r.pid) && seen.has(r.ppid)) (seen.add(r.pid), out.push(r), (grew = true));
+    for (const r of rows) {
+      if (!seen.has(r.pid) && seen.has(r.ppid)) {
+        (seen.add(r.pid), out.push(r), (grew = true));
+      }
+    }
   }
   return out;
 };
@@ -160,14 +167,17 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
       const t0 = deps.clock.now();
       const placements = [...(target?.placements ?? [])];
       const deadline = Date.parse(target?.deadline ?? "");
-      if (!placements.length || !Number.isFinite(deadline))
+      if (!placements.length || !Number.isFinite(deadline)) {
         return {
           kind: "unsupported",
           reason: { schema: FENCE_REASONS, code: "target_invalid" },
         } as StopResult;
+      }
       const residual: FenceResidual[] = [];
       const all = deps.registry.read(target.run);
-      if (!all) residual.push("registry_unreadable");
+      if (!all) {
+        residual.push("registry_unreadable");
+      }
       const mine = (all ?? []).filter(
         (x) =>
           x.holder === previous.holder &&
@@ -175,12 +185,20 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
           (placements as readonly string[]).includes(x.placement) &&
           !x.exited,
       );
-      for (const x of mine) if (x.pgid === undefined) residual.push("start_unrecorded");
+      for (const x of mine) {
+        if (x.pgid === undefined) {
+          residual.push("start_unrecorded");
+        }
+      }
       const rows = await table();
-      if (!rows) residual.push("table_unreadable");
+      if (!rows) {
+        residual.push("table_unreadable");
+      }
       // The recorded groups whose leader, if still present, is the recorded process.
       const groups = mine.flatMap((x) => {
-        if (x.pgid === undefined || !rows) return [];
+        if (x.pgid === undefined || !rows) {
+          return [];
+        }
         const leader = rows.find((r) => r.pid === x.pgid);
         return leader && Math.abs(leader.started - (x.startedAt ?? x.at)) > START_SLACK_MS
           ? []
@@ -189,10 +207,15 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
       let stopped = 0;
       for (const g of groups) {
         const members = new Set((rows ?? []).filter((r) => r.pgid === g).map((r) => r.pid));
-        if (!members.size) continue;
-        for (const _ of descendants(rows ?? [], members).filter((r) => r.pgid !== g))
+        if (!members.size) {
+          continue;
+        }
+        for (const _ of descendants(rows ?? [], members).filter((r) => r.pgid !== g)) {
           residual.push("descendant_outside_group");
-        if (signalGroup(g, "SIGKILL")) stopped += 1;
+        }
+        if (signalGroup(g, "SIGKILL")) {
+          stopped += 1;
+        }
       }
       // Observe: no recorded group keeps a member, until the deadline or the caller's abort.
       let alive = groups.filter((g) => signalGroup(g, 0));
@@ -200,7 +223,9 @@ export function createProcessGroupFence(deps: FenceDeps): ComputeFence {
         await pause(20);
         alive = alive.filter((g) => signalGroup(g, 0));
       }
-      for (const _ of alive) residual.push("group_survived");
+      for (const _ of alive) {
+        residual.push("group_survived");
+      }
       const confirmed = residual.length === 0;
       const body: SandboxFenceAppliedBody = {
         previous: { holder: previous.holder, generation: previous.generation },

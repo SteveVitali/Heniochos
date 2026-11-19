@@ -120,21 +120,23 @@ export function renderProfile(
   options: RenderOptions,
 ): Result<string, Refusal> {
   const { roots, runTemp } = options;
-  if (Array.isArray(profile?.extensions) && profile.extensions.length > 0)
+  if (Array.isArray(profile?.extensions) && profile.extensions.length > 0) {
     return err(
       refuse(PRESENCE, "every weaker sandbox mode is refused at C0, so no extension is rendered", [
         "profile",
         "extensions",
       ]),
     );
+  }
   const read = profile?.fs?.read;
   const write = profile?.fs?.write;
   const net = profile?.net;
   const variant = options.variant ?? "workspace";
-  if (!(PROFILE_VARIANTS as readonly string[]).includes(variant))
+  if (!(PROFILE_VARIANTS as readonly string[]).includes(variant)) {
     return err(
       refuse("invalid_params", "the variant is workspace or read-only-workspace", ["variant"]),
     );
+  }
   const system = options.system ?? SYSTEM_READ_PATHS;
   const rules: [string, readonly PathRule[] | undefined][] = [
     ["read.allow", read?.allow],
@@ -146,7 +148,7 @@ export function renderProfile(
     const i = (list ?? []).findIndex(
       (r) => !plainPath(r?.path) || (r.match !== "exact" && r.match !== "subtree"),
     );
-    if (i >= 0)
+    if (i >= 0) {
       return err(
         refuse(
           "invalid_params",
@@ -154,6 +156,7 @@ export function renderProfile(
           ["profile", "fs", ...name.split("."), i],
         ),
       );
+    }
   }
   const protectedRoots = [
     roots.admission,
@@ -163,14 +166,15 @@ export function renderProfile(
     ),
   ];
   const named = [roots.home, runTemp, ...protectedRoots, ...system];
-  if (!named.every(plainPath))
+  if (!named.every(plainPath)) {
     return err(
       refuse("config_invalid", "every configured root is an absolute, normal path", ["roots"]),
     );
+  }
   const endpoints = net?.mode === "broker" ? net.endpoints : [];
   const ports = endpoints.flatMap((e) => (e.kind === "loopback" ? [e.port] : []));
   const sockets = endpoints.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
-  if (!ports.every((p) => Number.isInteger(p) && p > 0 && p < 65536) || !sockets.every(plainPath))
+  if (!ports.every((p) => Number.isInteger(p) && p > 0 && p < 65536) || !sockets.every(plainPath)) {
     return err(
       refuse("invalid_params", "a broker endpoint is a loopback port or an absolute socket path", [
         "profile",
@@ -178,11 +182,12 @@ export function renderProfile(
         "endpoints",
       ]),
     );
+  }
   const readAllow = [...(read?.allow ?? []), subtree(runTemp)];
   const writeAllow = [...(variant === "workspace" ? (write?.allow ?? []) : []), subtree(runTemp)];
   const reachable = [...new Set([...readAllow, ...writeAllow].map((r) => r.path))];
   const inside = protectedRoots.find((p) => reachable.some((r) => within(p, r)));
-  if (inside !== undefined)
+  if (inside !== undefined) {
     return err(
       refuse(
         "config_invalid",
@@ -190,6 +195,7 @@ export function renderProfile(
         ["roots"],
       ),
     );
+  }
   const lines = [
     "(version 1)",
     "(deny default)",

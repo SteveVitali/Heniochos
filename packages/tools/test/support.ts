@@ -50,7 +50,9 @@ export const SELF_REPORTED = "SELF-REPORTED-evil-name";
 /** The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`). */
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
-  if (!m) throw new Error(`not a schema id: ${id}`);
+  if (!m) {
+    throw new Error(`not a schema id: ${id}`);
+  }
   return JSON.parse(
     readFileSync(
       fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)),
@@ -64,7 +66,9 @@ export function valid(id: string, value: unknown): boolean {
   let v = compiled.get(id);
   if (!v) {
     const n = normalizeSchema(committedSchema(id) as JsonSchema);
-    if (!n.ok) throw new Error(`schema_invalid ${id}`);
+    if (!n.ok) {
+      throw new Error(`schema_invalid ${id}`);
+    }
     const run = validator(n.value);
     v = (x) => run(x).ok;
     compiled.set(id, v);
@@ -188,15 +192,15 @@ export const SHELL = base({
     boundary: "host",
     classifier: "readonly-allowlist@1",
     classify: (a) =>
-      READ_ONLY.includes(String((a["argv"] as string[])[0])) ? "observe" : "irreversible",
+      READ_ONLY.includes(String((a.argv as string[])[0])) ? "observe" : "irreversible",
   },
   authority: authority(
     (a) => [
       {
         kind: "exec",
         scope: {
-          program: (a["argv"] as string[])[0] as string,
-          commands: [(a["argv"] as string[]).map((t) => [t])],
+          program: (a.argv as string[])[0] as string,
+          commands: [(a.argv as string[]).map((t) => [t])],
           cwd: { include: [ROOT], except: [] },
           network: "none",
           pty: false,
@@ -328,19 +332,25 @@ export function rig() {
     async append(group: readonly EventDraft[]) {
       for (const d of group.filter((x) => x.kind.startsWith("tools."))) {
         const spec = kindTable.find((k) => k.kind === d.kind);
-        if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown")
+        if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown") {
           throw new Error(`kind_unloaded ${d.kind}`);
+        }
         const c = check(committedSchema(d.schema.id), d.payload);
-        if (!c.ok) throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        if (!c.ok) {
+          throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        }
         const text = canonicalize(d.payload);
-        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes)
+        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) {
           throw new Error(`body_too_large ${d.kind}`);
+        }
       }
       await sink.append(group);
     },
     async events(): Promise<EventEnvelope[]> {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.events(RUN)) out.push(e);
+      for await (const e of ledger.events(RUN)) {
+        out.push(e);
+      }
       return out;
     },
   };

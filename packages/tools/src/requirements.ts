@@ -27,19 +27,29 @@ const sortUnique = (xs: readonly string[]): string[] => [...new Set(xs)].sort();
 
 /** `path` resolved under the absolute `root` (a relative path is the root's), with `.` and `..` folded; never a pattern. */
 export function resolvePath(root: string, path: string): string {
-  if (!root.startsWith("/")) fail("a workspace root is an absolute path", ["root"]);
-  if (/[\u0000*]/u.test(path) || path.length > 4096)
+  if (!root.startsWith("/")) {
+    fail("a workspace root is an absolute path", ["root"]);
+  }
+  if (/[\u0000*]/u.test(path) || path.length > 4096) {
     fail("a path with `*` or NUL, or longer than 4096, is no capability@2 path", ["paths"]);
+  }
   const out: string[] = [];
   for (const s of (path.startsWith("/") ? path : `${root}/${path}`).split("/")) {
-    if (s === "" || s === ".") continue;
-    if (s === "..") out.pop();
-    else out.push(s);
+    if (s === "" || s === ".") {
+      continue;
+    }
+    if (s === "..") {
+      out.pop();
+    } else {
+      out.push(s);
+    }
   }
   return `/${out.join("/")}`;
 }
 const pathSet = (root: string, paths: readonly string[]) => {
-  if (paths.length === 0) fail("a path requirement names at least one path", ["paths"]);
+  if (paths.length === 0) {
+    fail("a path requirement names at least one path", ["paths"]);
+  }
   return { include: sortUnique(paths.map((p) => resolvePath(root, p))), except: [] as string[] };
 };
 const HOST =
@@ -64,11 +74,13 @@ export function netFetch(
   if (
     hs.length === 0 ||
     hs.some((h) => !HOST.test(h) || Number(h.slice(h.lastIndexOf(":") + 1)) > 65535)
-  )
+  ) {
     fail("a fetch names exact host:port entries", ["hosts"]);
+  }
   const ms = sortUnique(methods.map((m) => m.toUpperCase()));
-  if (ms.length === 0 || ms.some((m) => !/^[A-Z]{1,16}$/u.test(m)))
+  if (ms.length === 0 || ms.some((m) => !/^[A-Z]{1,16}$/u.test(m))) {
     fail("a fetch names its methods", ["methods"]);
+  }
   return { kind: "net.fetch", scope: { hosts: hs, methods: ms } } as CapabilityRequirement;
 }
 /** `mcp.call` on one tool of a configured server; `admitted` is false at C0 (no S6 mapping; K3 §7.7). */
@@ -96,33 +108,37 @@ export function requirementsFor(
       p.kind === "mcp"
         ? [mcpCall(p.server, p.toolName)]
         : tool.definition.authority?.requires(args);
-    if (!Array.isArray(raw))
+    if (!Array.isArray(raw)) {
       return err(refuse("requirements_underived", "the requirement function returned no list"));
+    }
     const byKey = new Map<string, CapabilityRequirement>();
     for (const [i, r] of (raw as readonly CapabilityRequirement[]).entries()) {
       if (
         typeof r !== "object" ||
         r === null ||
         !(CAPABILITY_KINDS as readonly unknown[]).includes(r.kind)
-      )
+      ) {
         return err(
           refuse("capability_kind_unknown", "every requirement names an exact capability@2 kind", [
             i,
             "kind",
           ]),
         );
-      if (typeof r.scope !== "object" || r.scope === null || Array.isArray(r.scope))
+      }
+      if (typeof r.scope !== "object" || r.scope === null || Array.isArray(r.scope)) {
         return err(
           refuse("scope_invalid", "a requirement's scope is structured data, never text", [
             i,
             "scope",
           ]),
         );
+      }
       byKey.set(keyOf(r), r);
     }
     const list = [...byKey.keys()].sort().map((k) => byKey.get(k) as CapabilityRequirement);
-    if (list.length === 0 && tool.effect.class !== "pure")
+    if (list.length === 0 && tool.effect.class !== "pure") {
       return err(refuse("requirements_empty", "only a pure tool has an empty requirement list"));
+    }
     return ok(Object.freeze(list));
   } catch (e) {
     return err(

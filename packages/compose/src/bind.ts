@@ -84,7 +84,9 @@ const frozenCopy = <T>(v: T): T => freeze(JSON.parse(JSON.stringify(v)) as T);
 const freeze = <T>(v: T): T => {
   if (v !== null && typeof v === "object" && !Object.isFrozen(v)) {
     Object.freeze(v);
-    for (const x of Object.values(v)) freeze(x);
+    for (const x of Object.values(v)) {
+      freeze(x);
+    }
   }
   return v;
 };
@@ -97,18 +99,23 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
   /** Records `b` for its run unless the run is bound to another plan: the same plan again is the binding already made. */
   const remember = (b: BoundPlan): Result<BoundPlan, Refusal> => {
     const was = bound.get(key(b.run));
-    if (was !== undefined && was.planDigest !== b.planDigest) return err(ALREADY_BOUND);
-    if (was === undefined) bound.set(key(b.run), b);
+    if (was !== undefined && was.planDigest !== b.planDigest) {
+      return err(ALREADY_BOUND);
+    }
+    if (was === undefined) {
+      bound.set(key(b.run), b);
+    }
     return ok(was ?? b);
   };
   return {
     async bind(run, resolution, options) {
       const was = bound.get(key(run));
-      if (was !== undefined)
+      if (was !== undefined) {
         return was.planDigest === resolution.planDigest ? ok(was) : err(ALREADY_BOUND);
+      }
       const text = canonicalize(resolution.plan);
       const d = planDigest(resolution.plan);
-      if (!text.ok || !d.ok || d.value !== resolution.planDigest)
+      if (!text.ok || !d.ok || d.value !== resolution.planDigest) {
         return err(
           refusal(
             "plan_artifact_mismatch",
@@ -116,6 +123,7 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
             ["planDigest"],
           ),
         );
+      }
       const plan = await deps.plans.put({ planDigest: d.value, canonical: text.value }, options);
       // Checked again after the store: a concurrent bind of another plan for the run is refused.
       return remember(
@@ -129,12 +137,13 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
     },
     async resume(run, recorded, options) {
       const text = await deps.plans.get(recorded.planDigest, options);
-      if (text === undefined)
+      if (text === undefined) {
         return err(
           refusal("plan_artifact_missing", "the plan the run recorded is not in the plan store", [
             "planDigest",
           ]),
         );
+      }
       let plan: ResolvedPlan;
       try {
         plan = JSON.parse(text) as ResolvedPlan;
@@ -146,12 +155,13 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
         );
       }
       const d = planDigest(plan);
-      if (!d.ok || d.value !== recorded.planDigest)
+      if (!d.ok || d.value !== recorded.planDigest) {
         return err(
           refusal("plan_artifact_mismatch", "the stored plan is not the plan the run recorded", [
             "planDigest",
           ]),
         );
+      }
       return remember(
         Object.freeze({
           run: frozenCopy(run),

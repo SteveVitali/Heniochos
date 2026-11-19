@@ -111,11 +111,14 @@ export function createMemoryProjectionStore(): ProjectionStore {
         .map((r) => ({ run: r.run, key: r.key, seq: r.seq, row: JSON.parse(r.text) as JsonValue }))
         .sort(byRunKey),
     async apply(p, version, run, seq, rows) {
-      if (seq <= (cursors.get(p)?.get(run) ?? 0)) return false;
+      if (seq <= (cursors.get(p)?.get(run) ?? 0)) {
+        return false;
+      }
       const texts = rows.map((r) => ({ key: r.key, text: encode(r.row) }));
       const table = at(tables, p);
-      for (const r of texts)
+      for (const r of texts) {
         table.set(JSON.stringify([run, r.key]), { run, key: r.key, seq, text: r.text });
+      }
       at(cursors, p).set(run, seq);
       schemas.set(p, version);
       return true;
@@ -154,7 +157,7 @@ export function createProjector<Row extends JsonValue>(
     options: CallOptions,
   ): Promise<ProjectionCursor> {
     const stored = await store.schema(id);
-    if (stored !== undefined && stored !== schemaVersion)
+    if (stored !== undefined && stored !== schemaVersion) {
       throw new RefusedError(
         PART,
         refusal(
@@ -163,6 +166,7 @@ export function createProjector<Row extends JsonValue>(
           ["schemaVersion"],
         ),
       );
+    }
     let cursor = await store.cursor(id, run.run);
     const rows = new Map((await store.rows(id, run.run)).map((r) => [r.key, r.row as Row]));
     let last = cursor;
@@ -173,14 +177,24 @@ export function createProjector<Row extends JsonValue>(
     })) {
       last = e.seq;
       const out = projectEvent(projection, e, (key) => rows.get(key));
-      if (!out) continue;
-      if (await store.apply(id, schemaVersion, run.run, e.seq, [out])) rows.set(out.key, out.row);
+      if (!out) {
+        continue;
+      }
+      if (await store.apply(id, schemaVersion, run.run, e.seq, [out])) {
+        rows.set(out.key, out.row);
+      }
       // Another projector of the same store applied this position first: its rows stand.
-      else for (const r of await store.rows(id, run.run)) rows.set(r.key, r.row as Row);
+      else {
+        for (const r of await store.rows(id, run.run)) {
+          rows.set(r.key, r.row as Row);
+        }
+      }
       cursor = e.seq;
     }
     // Events that changed no row still move the cursor, so they are not read again.
-    if (last > cursor && (await store.apply(id, schemaVersion, run.run, last, []))) cursor = last;
+    if (last > cursor && (await store.apply(id, schemaVersion, run.run, last, []))) {
+      cursor = last;
+    }
     cursor = Math.max(cursor, await store.cursor(id, run.run));
     applied.set(run.run, Math.max(applied.get(run.run) ?? 0, cursor));
     return cursorOf(run, cursor);
@@ -197,8 +211,9 @@ export function createProjector<Row extends JsonValue>(
           e?.stream?.kind !== "run" ||
           !Number.isSafeInteger(e.seq) ||
           e.seq <= (applied.get(e.stream.ref.run) ?? 0)
-        )
+        ) {
           continue;
+        }
         await self.catchUp(e.stream.ref, { ...options, until: e.seq });
       }
     },
@@ -217,7 +232,9 @@ export function createProjector<Row extends JsonValue>(
     async rebuild(runs, options = {}) {
       await store.clear(id, schemaVersion);
       applied.clear();
-      for (const run of runs) await self.catchUp(run, options);
+      for (const run of runs) {
+        await self.catchUp(run, options);
+      }
     },
   };
   return self;
@@ -244,7 +261,7 @@ export async function assertRebuildEqualsIncremental<Row extends JsonValue>(
     const text = (r: StoredRow<Row>) => `${r.key} ${r.seq} ${encode(r.row)}`;
     const [a, b] = [(await incremental.rows(run)).map(text), (await fresh.rows(run)).map(text)];
     const at = a.findIndex((x, i) => x !== b[i]);
-    if (at >= 0 || a.length !== b.length)
+    if (at >= 0 || a.length !== b.length) {
       throw new RefusedError(
         PART,
         refusal(
@@ -253,6 +270,7 @@ export async function assertRebuildEqualsIncremental<Row extends JsonValue>(
           ["rows", run.run, at >= 0 ? at : Math.min(a.length, b.length)],
         ),
       );
+    }
     rows += a.length;
   }
   return { runs: runs.length, rows };
@@ -267,12 +285,18 @@ export async function* ledgerFeed(
   const lists: EventEnvelope[][] = [];
   for (const run of runs) {
     const list: EventEnvelope[] = [];
-    for await (const e of reader.events(run, options.signal ? { signal: options.signal } : {}))
+    for await (const e of reader.events(run, options.signal ? { signal: options.signal } : {})) {
       list.push(e);
+    }
     lists.push(list);
   }
-  for (let i = 0; lists.some((l) => i < l.length); i += 1)
-    for (const l of lists) if (i < l.length) yield l[i] as EventEnvelope;
+  for (let i = 0; lists.some((l) => i < l.length); i += 1) {
+    for (const l of lists) {
+      if (i < l.length) {
+        yield l[i] as EventEnvelope;
+      }
+    }
+  }
 }
 
 /** The faults the wrapper injects, as a test or a leg asks: extra deliveries per source item, and reversal within windows. */
@@ -304,14 +328,17 @@ export async function* perturbFeed(
       e.payload as
         { readonly delivery?: { readonly recovery?: { readonly delivery?: string } } } | undefined
     )?.delivery?.recovery?.delivery;
-    if (e.kind === "effects.effect.intended" && plan === "at-most-once")
+    if (e.kind === "effects.effect.intended" && plan === "at-most-once") {
       atMostOnce.add(`${run}#${effect}`);
+    }
     const once = effect !== undefined && atMostOnce.has(`${run}#${effect}`);
     // At most 64 extra deliveries, and a non-number asks for none: the wrapper never drops an item.
     const asked = Math.floor(Number(faults.redeliver?.(e, index) ?? 0));
     const extra = once || !Number.isFinite(asked) ? 0 : Math.min(64, Math.max(0, asked));
     index += 1;
-    for (let i = 0; i <= extra; i += 1) buffer.push(e);
+    for (let i = 0; i <= extra; i += 1) {
+      buffer.push(e);
+    }
     while (buffer.length >= window) {
       yield* buffer.slice(0, window).reverse();
       buffer = buffer.slice(window);

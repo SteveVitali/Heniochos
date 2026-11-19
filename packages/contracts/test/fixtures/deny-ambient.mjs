@@ -19,7 +19,9 @@ const undo = [];
 const fromNode = () => /\(node:|at node:/.test((new Error().stack ?? "").split("\n")[3] ?? "");
 const deny = (label, original) =>
   function denied(...args) {
-    if (original && fromNode()) return original.apply(this, args);
+    if (original && fromNode()) {
+      return original.apply(this, args);
+    }
     touched.push(label);
     throw new Error(`ambient access denied: ${label}`);
   };
@@ -43,12 +45,18 @@ for (const [mod, name] of [
   [dns, "dns"],
   [dgram, "dgram"],
 ]) {
-  for (const key of Object.keys(mod))
-    if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) replace(mod, key, `${name}.${key}`);
+  for (const key of Object.keys(mod)) {
+    if (typeof mod[key] === "function" && !/^[A-Z]/.test(key)) {
+      replace(mod, key, `${name}.${key}`);
+    }
+  }
 }
 syncBuiltinESMExports();
-for (const key of ["fetch", "WebSocket", "EventSource"])
-  if (key in globalThis) replace(globalThis, key, key);
+for (const key of ["fetch", "WebSocket", "EventSource"]) {
+  if (key in globalThis) {
+    replace(globalThis, key, key);
+  }
+}
 const env = Object.getOwnPropertyDescriptor(process, "env");
 Object.defineProperty(process, "env", {
   configurable: true,
@@ -84,7 +92,9 @@ globalThis.__ambient = {
       .eventNames()
       .filter((n) => !listenersBefore.includes(n))
       .map(String);
-    for (const u of undo.reverse()) u();
+    for (const u of undo.reverse()) {
+      u();
+    }
     syncBuiltinESMExports();
     return { touched, added, listeners };
   },

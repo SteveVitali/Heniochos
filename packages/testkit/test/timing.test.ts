@@ -239,13 +239,14 @@ describe("the timing sample record (AC6)", () => {
   });
 
   it("refuses a record without its exact host, durability or workload qualification", () => {
-    for (const bad of [{ cpu: undefined }, { cores: 0 }, { memoryBytes: undefined }])
+    for (const bad of [{ cpu: undefined }, { cores: 0 }, { memoryBytes: undefined }]) {
       expect(
         codes(
           record({ qualification: { ...qualification, host: { ...qualification.host, ...bad } } }),
         ),
         JSON.stringify(bad),
       ).toEqual(["timing_host_missing"]);
+    }
     expect(
       codes(record({ qualification: { ...qualification, durability: { store: "sqlite" } } })),
     ).toEqual(["timing_durability_missing"]);

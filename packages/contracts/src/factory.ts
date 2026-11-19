@@ -93,8 +93,12 @@ const VERSION = /^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?)?$/;
 /** The compatibility unit of a version or unit string (`0.y` below 1.0, `M` from 1.0), or null when it names none. */
 const unitOf = (version: unknown): string | null => {
   const m = typeof version === "string" ? VERSION.exec(version) : null;
-  if (!m) return null;
-  if (m[1] !== "0") return m[1] as string;
+  if (!m) {
+    return null;
+  }
+  if (m[1] !== "0") {
+    return m[1] as string;
+  }
   return m[2] === undefined ? null : `0.${m[2]}`;
 };
 

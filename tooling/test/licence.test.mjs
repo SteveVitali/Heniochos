@@ -115,11 +115,12 @@ describe("AC1 — licence classification from the artifact's own files (REQ-ARCH
   });
 
   it("admits each reviewed permissive licence automatically, from fixture texts and from real installed texts", () => {
-    for (const id of RULES.permissive)
+    for (const id of RULES.permissive) {
       expect(classify(subject([file("LICENSE", TEXTS[id])])), id).toMatchObject({
         verdict: "allow",
         expression: id,
       });
+    }
     // Every real licence file in the installed closure that names one recognised text is the licence its manifest declares.
     const seen = new Set();
     for (const p of installedPackages(REPO_ROOT) ?? []) {
@@ -144,12 +145,13 @@ describe("AC1 — licence classification from the artifact's own files (REQ-ARCH
   });
 
   it("routes another OSI licence to scoped review and never bans it; denies known non-OSI terms", () => {
-    for (const id of ["MPL-2.0", "GPL-3.0"])
+    for (const id of ["MPL-2.0", "GPL-3.0"]) {
       expect(classify(subject([file("LICENSE", TEXTS[id])])), id).toMatchObject({
         verdict: "review",
         code: "licence/review_required",
         reasons: [{ code: "licence-osi-review", path: "LICENSE" }],
       });
+    }
     expect(classify(subject([file("LICENSE", TEXTS["BUSL-1.1"])]))).toMatchObject({
       verdict: "deny",
       code: "licence/denied",
@@ -196,8 +198,9 @@ describe("AC1 — licence classification from the artifact's own files (REQ-ARCH
       ["MIT", "ISC"],
       ["Apache-2.0", "ISC"],
     ]);
-    for (const bad of ["", "MIT OR", "(MIT", "MIT AND OR ISC", "Apache 2.0 license"])
+    for (const bad of ["", "MIT OR", "(MIT", "MIT AND OR ISC", "Apache 2.0 license"]) {
       expect(spdxBranches(bad), bad).toBeNull();
+    }
   });
 
   it("blocks automatic admission on unknown, modified, combined or contradictory terms", () => {
@@ -278,8 +281,9 @@ describe("AC1 — licence classification from the artifact's own files (REQ-ARCH
       [IDS.licenceSubject, s],
       [IDS.licenceDecision, d],
       [IDS.copiedSourceLedger, readLedger(REPO_ROOT)],
-    ])
+    ]) {
       expect(C.validator(SCHEMAS[id])(value).ok, id).toBe(true);
+    }
     expect(s.notices).toEqual([{ path: "NOTICE", digest: `sha256:${sha256("Fixture\n")}` }]);
     expect(() =>
       licenceSubject(
@@ -554,8 +558,9 @@ describe("AC3 — the project licence, one licence per package, and no incumbent
       "package-licence-copy-differs",
     ]);
     const noPhrase = licenceRoot();
-    for (const p of ["NOTICE", "packages/a/NOTICE"])
+    for (const p of ["NOTICE", "packages/a/NOTICE"]) {
       writeFileSync(join(noPhrase, p), "Heniochos\n");
+    }
     expect(codes((await projectLicenceCheck.run(ctx(noPhrase))).findings)).toEqual([
       "project-notice-incomplete",
       "project-notice-incomplete",
@@ -856,13 +861,15 @@ describe("AC7 — LV-11 registration, each check with its mutant (SD-002)", () =
         },
       }),
     );
-    for (const c of checks)
+    for (const c of checks) {
       expect(codes((await c.run(ctx(root))).findings)).toEqual(["admission.policy-untrusted"]);
+    }
   });
 
   it("passes the worktree's own tree and ledger; its closure holds only build-only artifacts for review", async () => {
-    for (const c of [copiedSourceCheck, incumbentCodeCheck, oneLicenceCheck, projectLicenceCheck])
+    for (const c of [copiedSourceCheck, incumbentCodeCheck, oneLicenceCheck, projectLicenceCheck]) {
       expect((await c.run(ctx(REPO_ROOT))).findings).toEqual([]);
+    }
     const own = await licenceAdmissionCheck.run(ctx(REPO_ROOT));
     expect(own.findings ?? []).toEqual([]);
     expect(own.details.counts.deny).toBe(0);

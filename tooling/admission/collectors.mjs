@@ -26,8 +26,8 @@ export const DEFAULT_LIMITS = Object.freeze({
 });
 const STABLE = /^\d+\.\d+\.\d+$/;
 const later = (x, y) => {
-  const a = x.split(".").map(Number),
-    b = y.split(".").map(Number);
+  const a = x.split(".").map(Number);
+  const b = y.split(".").map(Number);
   return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
 };
 const refused = (code, reason) => ({
@@ -38,8 +38,9 @@ const refused = (code, reason) => ({
 /** One bounded read: { status, body, lastModified } or { error: "over-bound" | "unavailable" | "origin-refused" }. A POST carries a JSON query and nothing else. */
 export async function boundedRead(url, limits, fetchImpl, method = "GET", query = undefined) {
   const u = new URL(url);
-  if (u.protocol !== "https:" || !Object.values(limits.origins).includes(u.origin))
+  if (u.protocol !== "https:" || !Object.values(limits.origins).includes(u.origin)) {
     return { error: "origin-refused" };
+  }
   try {
     const body =
       method === "POST"
@@ -63,7 +64,9 @@ export async function boundedRead(url, limits, fetchImpl, method = "GET", query 
     let size = 0;
     for await (const chunk of res.body ?? []) {
       size += chunk.byteLength;
-      if (size > limits.maxResponseBytes) return { error: "over-bound" };
+      if (size > limits.maxResponseBytes) {
+        return { error: "over-bound" };
+      }
       chunks.push(chunk);
     }
     return {
@@ -125,11 +128,12 @@ export async function collectReadings(
   const npm = closure.artifacts.filter((a) => a.ecosystem === "npm");
   const tools = closure.artifacts.filter((a) => a.ecosystem === "toolchain");
   const names = [...new Set(npm.map((a) => a.name))].sort();
-  if (names.length + 2 * tools.length > limits.maxRequests)
+  if (names.length + 2 * tools.length > limits.maxRequests) {
     return refused(
       "collector-request-bound",
       "the closure needs more reads than the collector's request budget",
     );
+  }
   const out = [];
   for (const name of names) {
     const r = await boundedRead(
@@ -233,7 +237,9 @@ export function statementOf(doc, predicateTypes) {
   const payload = att
     ? json(Buffer.from(String(att.bundle?.dsseEnvelope?.payload ?? ""), "base64"))
     : null;
-  if (!payload) return null;
+  if (!payload) {
+    return null;
+  }
   const sha = payload.subject?.[0]?.digest?.sha512;
   const wf = payload.predicate?.buildDefinition?.externalParameters?.workflow ?? {};
   const s = (v) => (typeof v === "string" && v ? v : null);
@@ -287,8 +293,8 @@ export async function collectSupply(
       })),
   });
   for (const a of npm) {
-    const doc = documents.get(a.name),
-      v = doc?.versions?.[a.version];
+    const doc = documents.get(a.name);
+    const v = doc?.versions?.[a.version];
     const error = !doc ? "unavailable" : !v ? "absent" : null;
     out.push({
       schema: IDS.signatureReading,
@@ -299,7 +305,9 @@ export async function collectSupply(
         .filter((x) => keyidOf(x.keyid))
         .map((x) => ({ keyid: keyidOf(x.keyid), sig: hexOf(x.sig) })),
     });
-    if (!direct.has(a.id)) continue;
+    if (!direct.has(a.id)) {
+      continue;
+    }
     const url = v?.dist?.attestations?.url;
     const r = url ? await read(url) : null;
     const st = r?.ok ? statementOf(json(r.body), rules.provenance.predicateTypes) : null;

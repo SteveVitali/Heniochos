@@ -214,8 +214,10 @@ export const MODEL_CASES: readonly Scenario[] = [
         },
         ctx,
       );
-      if (!u.ok) return [{ name: "usage maps", holds: false }];
-      const at = (key: typeof MODEL | typeof EXPIRED.key | typeof FREE.key) =>
+      if (!u.ok) {
+        return [{ name: "usage maps", holds: false }];
+      }
+      const at = (key: typeof MODEL | typeof EXPIRED.key) =>
         effectiveCost(priceCall(u.value, PRICES, key, { at: AT, enforcement: ref(2) }));
       return [
         {
@@ -252,7 +254,9 @@ export const MODEL_CASES: readonly Scenario[] = [
     run: async () => {
       const prices = structuredClone(PRICES);
       const b = bindSnapshots(prices, [CAPS]);
-      if (!b.ok) return [{ name: "binds", holds: false }];
+      if (!b.ok) {
+        return [{ name: "binds", holds: false }];
+      }
       const digest = b.value.bindings.priceTable;
       (prices.entries as unknown[]).length = 0;
       return [
@@ -304,8 +308,9 @@ async function replayed(
   for await (const e of client.stream(request(), {
     capture: { requestBody: "digest", raw: false },
     credentials: directHandle(testKey()),
-  }))
+  })) {
     events.push(e);
+  }
   return { events, attempts: replay.received.length };
 }
 const last = (events: readonly ModelEvent[]) => events[events.length - 1] as ModelEvent;

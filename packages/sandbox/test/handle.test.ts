@@ -140,8 +140,9 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
         ECHO,
         execRequest({ authorization: authorization("1970-01-01T00:00:00.000Z") }),
       ),
-    ])
+    ]) {
       expect(r.kind === "refused" && r.code).toBe("unauthorized");
+    }
     expect(backend.spawns()).toBe(0);
     expect((await handle.exec(ECHO, execRequest())).kind).toBe("completed");
   });
@@ -183,7 +184,7 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
     const seen: string[][] = [];
     const guard = (env: Readonly<Record<string, string>>) => (
       seen.push(Object.keys(env).sort()),
-      env["BOUND"]
+      env.BOUND
         ? ({
             kind: "refused",
             code: "secret_in_environment",
@@ -236,10 +237,13 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
     for (const r of [
       await handle.readFile(".env" as never),
       await handle.writeFile("keys/server.pem" as never, new Uint8Array(1)),
-    ])
+    ]) {
       expect(r.kind === "refused" && r.code).toBe("credential_path_forbidden");
+    }
     const listed = [];
-    for await (const e of handle.list("." as never, { digests: true })) listed.push(e);
+    for await (const e of handle.list("." as never, { digests: true })) {
+      listed.push(e);
+    }
     expect(listed.find((e) => e.path === ".env")?.digest).toBeUndefined();
     expect(listed.find((e) => e.path === "src/a.ts")?.digest).toBeDefined();
   });
@@ -249,8 +253,9 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
     const handle = sandbox.handle(admission, { fence: FENCE }) as SandboxHandle;
     const features = handle.features();
     expect(Object.keys(features).sort()).toEqual([...SANDBOX_FEATURES].sort());
-    for (const f of ["start", "snapshot", "pty", "ports"] as const)
+    for (const f of ["start", "snapshot", "pty", "ports"] as const) {
       expect(features[f]).toEqual({ kind: "n/a", reason: expect.any(String) });
+    }
     expect(features.resume).toEqual({ kind: "supported" });
     for (const r of [
       await handle.start(ECHO),
@@ -258,8 +263,9 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
       await handle.pty(),
       await handle.exposePort(8080),
       await sandbox.deleteSnapshot("s-1"),
-    ])
+    ]) {
       expect(r).toMatchObject({ kind: "refused", code: "capability_unsupported" });
+    }
   });
 
   it("tears the placement down on close, refuses every later call, and lists the run's placements by run", async () => {
@@ -271,7 +277,9 @@ describe("the ExecHandle contract (REQ-POS-503, REQ-SEC-500)", () => {
     expect(backend.calls.filter((c) => c === "close")).toHaveLength(1);
     expect((await handle.exec(ECHO, execRequest())).kind === "refused").toBe(true);
     const listed = [];
-    for await (const r of sandbox.list()) listed.push(r);
+    for await (const r of sandbox.list()) {
+      listed.push(r);
+    }
     expect(listed.map((r) => r.run)).toEqual([RUN]);
   });
 

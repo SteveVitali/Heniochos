@@ -174,8 +174,10 @@ const schemaCache = new Map<string, unknown>();
 /** The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`). */
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
-  if (!m) throw new Error(`not a schema id: ${id}`);
-  if (!schemaCache.has(id))
+  if (!m) {
+    throw new Error(`not a schema id: ${id}`);
+  }
+  if (!schemaCache.has(id)) {
     schemaCache.set(
       id,
       JSON.parse(
@@ -185,6 +187,7 @@ export function committedSchema(id: string): unknown {
         ),
       ),
     );
+  }
   return schemaCache.get(id);
 }
 
@@ -233,30 +236,38 @@ export function testLedger(): TestLedger {
               index,
               detail: { kind: "refused", code, reason },
             }) as AppendError;
-          if (!spec || spec.maxBodyBytes === "unknown")
+          if (!spec || spec.maxBodyBytes === "unknown") {
             return why("kind_unloaded", `${d.kind} is not stated`);
-          if (!producers.some((p) => p.part === spec.owner))
+          }
+          if (!producers.some((p) => p.part === spec.owner)) {
             return why("owner_mismatch", `no producer of ${spec.owner}`);
-          if (JSON.stringify(d.payload).length > spec.maxBodyBytes)
+          }
+          if (JSON.stringify(d.payload).length > spec.maxBodyBytes) {
             return why("body_too_large", d.kind);
+          }
           if (!d.kind.startsWith("model.")) {
             const c = check(committedSchema(d.schema.id), d.payload);
-            if (!c.ok) return why("body_invalid", `${d.kind}: ${JSON.stringify(c.error)}`);
+            if (!c.ok) {
+              return why("body_invalid", `${d.kind}: ${JSON.stringify(c.error)}`);
+            }
           }
         }
         return undefined;
       };
       const write = async (group: readonly EventDraft[]) => {
         const refused = admit(group);
-        if (refused) throw appendError(refused);
+        if (refused) {
+          throw appendError(refused);
+        }
         const receipt = await sink.append(group);
-        for (const d of group)
+        for (const d of group) {
           self.log.push({
             kind: d.kind,
             producer: owner(d.kind)?.owner ?? "?",
             payload: d.payload,
             ...(d.scope ? { scope: d.scope } : {}),
           });
+        }
         return receipt;
       };
       const created = {
@@ -313,8 +324,9 @@ export function testLedger(): TestLedger {
         },
         async append(g) {
           appends += 1;
-          if (self.failAppend === appends)
+          if (self.failAppend === appends) {
             throw appendError({ code: "unavailable", cause: "fixture" } as AppendError);
+          }
           return write(g);
         },
       };
@@ -451,10 +463,14 @@ export function scriptedModel(
           ];
       self.recorded.push(events);
       for (const [i, e] of events.entries()) {
-        if (i === 1) self.dispatchedAt.push(ledger?.log.length ?? -1);
+        if (i === 1) {
+          self.dispatchedAt.push(ledger?.log.length ?? -1);
+        }
         yield e;
       }
-      if (events.length === 1) self.dispatchedAt.push(ledger?.log.length ?? -1);
+      if (events.length === 1) {
+        self.dispatchedAt.push(ledger?.log.length ?? -1);
+      }
     },
   };
   return self;
@@ -624,13 +640,18 @@ const STEP: Directive = {
 } as Directive;
 /** A tool-loop shaped strategy over typed observations: step, dispatch what was proposed, finish on an end of turn. */
 export const toolLoop: Decide = (o) => {
-  if (!o.last) return o.outcomes.length ? STEP : STEP;
-  if (o.last.stop === "tool_use" && o.last.proposed > 0)
+  if (!o.last) {
+    return o.outcomes.length ? STEP : STEP;
+  }
+  if (o.last.stop === "tool_use" && o.last.proposed > 0) {
     return {
       kind: "dispatch",
       calls: Array.from({ length: o.last.proposed }, (_, i) => i + 1),
     } as unknown as Directive;
-  if (o.last.stop === "max_tokens") return STEP;
+  }
+  if (o.last.stop === "max_tokens") {
+    return STEP;
+  }
   return { kind: "finish", reason: "answered" } as Directive;
 };
 export const step = (over: Partial<Extract<Directive, { kind: "model_step" }>> = {}) =>
@@ -813,7 +834,7 @@ export function manualTimer(start = 0, auto = false) {
       sleep(ms: number, signal?: AbortSignal) {
         self.armed.push(ms);
         // Auto: settled once the event loop drains, so work that settles meanwhile still wins its race.
-        if (auto)
+        if (auto) {
           return new Promise<void>((resolve) => {
             const later = setImmediate(
               () => ((now += ms), self.fired.push({ ms, at: now }), resolve()),
@@ -822,13 +843,16 @@ export function manualTimer(start = 0, auto = false) {
               once: true,
             });
           });
+        }
         return new Promise<void>((resolve) => {
           const p = { at: now + ms, ms, resolve };
           pending.push(p);
           signal?.addEventListener(
             "abort",
             () => {
-              if (pending.includes(p)) pending.splice(pending.indexOf(p), 1);
+              if (pending.includes(p)) {
+                pending.splice(pending.indexOf(p), 1);
+              }
               resolve();
             },
             { once: true },
@@ -841,7 +865,9 @@ export function manualTimer(start = 0, auto = false) {
       setImmediate(() => {
         pending.sort((a, b) => a.at - b.at);
         const p = pending.shift();
-        if (!p) return;
+        if (!p) {
+          return;
+        }
         now = Math.max(now, p.at);
         self.fired.push({ ms: p.ms, at: now });
         p.resolve();

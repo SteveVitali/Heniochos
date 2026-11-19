@@ -28,8 +28,9 @@ describe("the upgrade check", () => {
   it("holds the installed provider packages to the exact pins the backend declares", () => {
     const req = createRequire(import.meta.url);
     expect(pkg.dependencies).toEqual(AISDK_ADOPTION.packages);
-    for (const [name, version] of Object.entries(AISDK_ADOPTION.packages))
+    for (const [name, version] of Object.entries(AISDK_ADOPTION.packages)) {
       expect((req(`${name}/package.json`) as { version: string }).version, name).toBe(version);
+    }
   });
 });
 
@@ -44,28 +45,31 @@ describe("the model kit", () => {
       probe: () => [{ name: "s2.module-load", outcome: "passed" }],
     });
     expect(validateConformanceReport(report).ok).toBe(true);
-    for (const s of ["S2", "S3", "S4"] as const)
+    for (const s of ["S2", "S3", "S4"] as const) {
       expect(
         report.stages[s].details.filter((d) => d.outcome !== "passed"),
         s,
       ).toEqual([]);
+    }
     expect(report.stages.S2.details.map((d) => d.name).sort()).toEqual([
       "s2.bare-loop",
       "s2.module-load",
       "s2.plain-library",
     ]);
-    for (const c of [...MODEL_CASES, ...PROVIDER_CASES, ...BACKEND_CASES, ...OFFLINE_CASES])
+    for (const c of [...MODEL_CASES, ...PROVIDER_CASES, ...BACKEND_CASES, ...OFFLINE_CASES]) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
-    for (const r of ["config.endpoint", "config.backend", "deps.fetch", "deps.identify"])
+    }
+    for (const r of ["config.endpoint", "config.backend", "deps.fetch", "deps.identify"]) {
       expect(
         report.stages.S3.details.some(
           (d) => d.name === `s3.refusal ${r}` && d.outcome === "passed",
         ),
         r,
       ).toBe(true);
+    }
     expect(report.knobs.map((k) => `${k.name} ${k.outcome}`).sort()).toEqual([
       "backend passed",
       "capabilities passed",

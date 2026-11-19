@@ -9,7 +9,7 @@
  * grammar does not model, an empty word), a parse error, or a limit. Opacity is never an empty
  * list or an allow: an `opaque` requirement matches only an `opaque` grant.
  */
-import { type ArgvPattern, type ExecCommands } from "./scopes.js";
+import type { ArgvPattern, ExecCommands } from "./scopes.js";
 
 /** The parser's version, part of `monitorVersion`: a change to the grammar is a versioned change to decisions. */
 export const EXEC_PARSER_VERSION = "heniochos/exec-parser@1";
@@ -89,11 +89,14 @@ export function decomposeCommand(script: string): ExecDecomposition {
     at: o.at,
     source: typeof script === "string" ? script : "",
   });
-  if (typeof script !== "string") return opaque(new Opaque("error", "not-a-string", 0));
-  if (script.length > EXEC_LIMITS.maxLength)
+  if (typeof script !== "string") {
+    return opaque(new Opaque("error", "not-a-string", 0));
+  }
+  if (script.length > EXEC_LIMITS.maxLength) {
     return opaque(new Opaque("limit", "length", EXEC_LIMITS.maxLength));
+  }
   const bad = FORBIDDEN.exec(script);
-  if (bad)
+  if (bad) {
     return opaque(
       unsupported(
         bad[0] === "\n"
@@ -104,11 +107,14 @@ export function decomposeCommand(script: string): ExecDecomposition {
         bad.index,
       ),
     );
+  }
   try {
     const { commands, joiners } = parse(script);
     return { kind: "commands", parser: EXEC_PARSER_VERSION, commands, joiners };
   } catch (e) {
-    if (e instanceof Opaque) return opaque(e);
+    if (e instanceof Opaque) {
+      return opaque(e);
+    }
     return opaque(new Opaque("error", "parser-fault", 0));
   }
 }
@@ -128,12 +134,22 @@ export function decomposeArgv(argv: readonly string[]): ExecDecomposition {
     at: 0,
     source,
   });
-  if (!Array.isArray(argv) || argv.length === 0) return opaque("error", "empty-input");
-  if (argv.length > EXEC_LIMITS.maxWords) return opaque("limit", "words");
+  if (!Array.isArray(argv) || argv.length === 0) {
+    return opaque("error", "empty-input");
+  }
+  if (argv.length > EXEC_LIMITS.maxWords) {
+    return opaque("limit", "words");
+  }
   for (const w of argv) {
-    if (typeof w !== "string") return opaque("error", "not-a-string");
-    if (w === "") return opaque("unsupported", "empty-word");
-    if ([...w].length > EXEC_LIMITS.maxWordLength) return opaque("limit", "word-length");
+    if (typeof w !== "string") {
+      return opaque("error", "not-a-string");
+    }
+    if (w === "") {
+      return opaque("unsupported", "empty-word");
+    }
+    if ([...w].length > EXEC_LIMITS.maxWordLength) {
+      return opaque("limit", "word-length");
+    }
   }
   return { kind: "commands", parser: EXEC_PARSER_VERSION, commands: [[...argv]], joiners: [] };
 }
@@ -151,29 +167,47 @@ function parse(s: string): { commands: string[][]; joiners: ExecJoiner[] } {
   let last = "";
   let count = 0;
   const endWord = (at: number) => {
-    if (word === null) return;
-    if (word === "") throw unsupported("empty-word", at);
-    if ([...word].length > EXEC_LIMITS.maxWordLength) throw new Opaque("limit", "word-length", at);
-    if (words.length === 0 && RESERVED.has(word)) throw unsupported("reserved-word", at);
-    if (words.length === 0 && ASSIGNMENT.test(word)) throw unsupported("assignment", at);
-    if (++count > EXEC_LIMITS.maxWords) throw new Opaque("limit", "words", at);
+    if (word === null) {
+      return;
+    }
+    if (word === "") {
+      throw unsupported("empty-word", at);
+    }
+    if ([...word].length > EXEC_LIMITS.maxWordLength) {
+      throw new Opaque("limit", "word-length", at);
+    }
+    if (words.length === 0 && RESERVED.has(word)) {
+      throw unsupported("reserved-word", at);
+    }
+    if (words.length === 0 && ASSIGNMENT.test(word)) {
+      throw unsupported("assignment", at);
+    }
+    if (++count > EXEC_LIMITS.maxWords) {
+      throw new Opaque("limit", "words", at);
+    }
     words.push(word);
     word = null;
     last = "";
   };
   const endCommand = (at: number, joiner?: ExecJoiner) => {
     endWord(at);
-    if (words.length === 0 && joiner === undefined && joiners.at(-1) === ";")
+    if (words.length === 0 && joiner === undefined && joiners.at(-1) === ";") {
       throw unsupported("trailing-separator", at);
-    if (words.length === 0)
+    }
+    if (words.length === 0) {
       throw new Opaque(
         "error",
         commands.length === 0 && joiner === undefined ? "empty-input" : "empty-command",
         at,
       );
+    }
     commands.push(words);
-    if (commands.length > EXEC_LIMITS.maxCommands) throw new Opaque("limit", "commands", at);
-    if (joiner) joiners.push(joiner);
+    if (commands.length > EXEC_LIMITS.maxCommands) {
+      throw new Opaque("limit", "commands", at);
+    }
+    if (joiner) {
+      joiners.push(joiner);
+    }
     words = [];
   };
   const append = (text: string, unquoted: string) => {
@@ -191,31 +225,47 @@ function parse(s: string): { commands: string[][]; joiners: ExecJoiner[] } {
       endCommand(i, pair);
       i += 2;
     } else if (c === ";" || c === "|") {
-      if (pair === ";;" || pair === ";&") throw unsupported("operator", i);
-      if (pair === "|&") throw unsupported("redirection", i);
+      if (pair === ";;" || pair === ";&") {
+        throw unsupported("operator", i);
+      }
+      if (pair === "|&") {
+        throw unsupported("redirection", i);
+      }
       endCommand(i, c);
       i += 1;
-    } else if (c === "&") throw unsupported("background", i);
-    else if (c === "(" || c === ")") throw unsupported("subshell", i);
-    else if (c === "<" || c === ">")
+    } else if (c === "&") {
+      throw unsupported("background", i);
+    } else if (c === "(" || c === ")") {
+      throw unsupported("subshell", i);
+    } else if (c === "<" || c === ">") {
       throw unsupported(pair === "<<" ? "heredoc" : "redirection", i);
-    else if (c === "`") throw unsupported("substitution", i);
-    else if (c === "$") throw unsupported(s[i + 1] === "(" ? "substitution" : "expansion", i);
-    else if (c === "*" || c === "?" || c === "[") throw unsupported("glob", i);
-    else if (c === "{" || c === "}") throw unsupported("brace", i);
-    else if (c === "!") throw unsupported("negation", i);
-    else if (c === "#" && word === null) throw unsupported("comment", i);
-    else if (c === "~" && (word === null || last === "=" || last === ":"))
+    } else if (c === "`") {
+      throw unsupported("substitution", i);
+    } else if (c === "$") {
+      throw unsupported(s[i + 1] === "(" ? "substitution" : "expansion", i);
+    } else if (c === "*" || c === "?" || c === "[") {
+      throw unsupported("glob", i);
+    } else if (c === "{" || c === "}") {
+      throw unsupported("brace", i);
+    } else if (c === "!") {
+      throw unsupported("negation", i);
+    } else if (c === "#" && word === null) {
+      throw unsupported("comment", i);
+    } else if (c === "~" && (word === null || last === "=" || last === ":")) {
       throw unsupported("tilde", i);
-    else if (c === "\\") {
+    } else if (c === "\\") {
       const next = s.codePointAt(i + 1);
-      if (next === undefined) throw new Opaque("error", "trailing-escape", i);
+      if (next === undefined) {
+        throw new Opaque("error", "trailing-escape", i);
+      }
       const ch = String.fromCodePoint(next);
       append(ch, "");
       i += 1 + ch.length;
     } else if (c === "'") {
       const close = s.indexOf("'", i + 1);
-      if (close < 0) throw new Opaque("error", "unterminated-quote", i);
+      if (close < 0) {
+        throw new Opaque("error", "unterminated-quote", i);
+      }
       append(s.slice(i + 1, close), "");
       i = close + 1;
     } else if (c === '"') {
@@ -223,15 +273,29 @@ function parse(s: string): { commands: string[][]; joiners: ExecJoiner[] } {
       let text = "";
       for (;;) {
         const ch = s[j];
-        if (ch === undefined) throw new Opaque("error", "unterminated-quote", i);
-        if (ch === '"') break;
-        if (ch === "$") throw unsupported(s[j + 1] === "(" ? "substitution" : "expansion", j);
-        if (ch === "`") throw unsupported("substitution", j);
-        if (ch === "!") throw unsupported("negation", j);
+        if (ch === undefined) {
+          throw new Opaque("error", "unterminated-quote", i);
+        }
+        if (ch === '"') {
+          break;
+        }
+        if (ch === "$") {
+          throw unsupported(s[j + 1] === "(" ? "substitution" : "expansion", j);
+        }
+        if (ch === "`") {
+          throw unsupported("substitution", j);
+        }
+        if (ch === "!") {
+          throw unsupported("negation", j);
+        }
         if (ch === "\\") {
           const next = s[j + 1];
-          if (next === undefined) throw new Opaque("error", "unterminated-quote", i);
-          if (next === "$" || next === "`") throw unsupported("escape", j);
+          if (next === undefined) {
+            throw new Opaque("error", "unterminated-quote", i);
+          }
+          if (next === "$" || next === "`") {
+            throw unsupported("escape", j);
+          }
           if (next === '"' || next === "\\") {
             text += next;
             j += 2;

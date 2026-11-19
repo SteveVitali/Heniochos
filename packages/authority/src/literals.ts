@@ -145,46 +145,63 @@ interface Lexed {
 
 /** Lexes `s` leniently into runs of literal words, descending into every quoted string as a script of its own. */
 function lex(s: string, depth: number, st: Lexed): void {
-  if (s.length > LITERAL_LIMITS.maxLength) st.truncated = true;
+  if (s.length > LITERAL_LIMITS.maxLength) {
+    st.truncated = true;
+  }
   const text = s.slice(0, LITERAL_LIMITS.maxLength);
   let run: string[] = [];
   let word: string | null = null;
   const endWord = () => {
     if (word) {
       run.push(word);
-      if (++st.words > LITERAL_LIMITS.maxWords) st.truncated = true;
+      if (++st.words > LITERAL_LIMITS.maxWords) {
+        st.truncated = true;
+      }
     }
     word = null;
   };
   const endRun = () => {
     endWord();
-    if (run.length) st.runs.push(run);
+    if (run.length) {
+      st.runs.push(run);
+    }
     run = [];
   };
   const quoted = (content: string) => {
     word = (word ?? "") + content;
-    if (depth >= LITERAL_LIMITS.maxDepth) st.truncated = true;
-    else lex(content, depth + 1, st);
+    if (depth >= LITERAL_LIMITS.maxDepth) {
+      st.truncated = true;
+    } else {
+      lex(content, depth + 1, st);
+    }
   };
   let i = 0;
   while (i < text.length && !st.truncated) {
     const c = text[i] as string;
-    if (RUN_BREAK.has(c)) endRun();
-    else if (c === "$" || /[\s\p{Cc}\p{Cf}]/u.test(c)) endWord();
-    else if (c === "\\") {
-      if (text[i + 1] !== "\n" && text[i + 1] !== undefined) word = (word ?? "") + text[i + 1];
+    if (RUN_BREAK.has(c)) {
+      endRun();
+    } else if (c === "$" || /[\s\p{Cc}\p{Cf}]/u.test(c)) {
+      endWord();
+    } else if (c === "\\") {
+      if (text[i + 1] !== "\n" && text[i + 1] !== undefined) {
+        word = (word ?? "") + text[i + 1];
+      }
       i += 1;
     } else if (c === "'" || c === '"') {
       let j = i + 1;
       let content = "";
       while (j < text.length && text[j] !== c) {
-        if (c === '"' && text[j] === "\\" && (text[j + 1] === '"' || text[j + 1] === "\\")) j += 1;
+        if (c === '"' && text[j] === "\\" && (text[j + 1] === '"' || text[j + 1] === "\\")) {
+          j += 1;
+        }
         content += text[j];
         j += 1;
       }
       quoted(content);
       i = j;
-    } else word = (word ?? "") + c;
+    } else {
+      word = (word ?? "") + c;
+    }
     i += 1;
   }
   endRun();
@@ -214,12 +231,25 @@ export function denyViews(d: ExecDecomposition): {
   const through: (readonly string[])[] = [];
   const behind = (argv: readonly string[]) => {
     through.push(argv);
-    if ((st.words += argv.length) > LITERAL_LIMITS.maxWords) st.truncated = true;
-    for (const a of argv.slice(1)) if (!st.truncated) lex(a, 1, st);
+    if ((st.words += argv.length) > LITERAL_LIMITS.maxWords) {
+      st.truncated = true;
+    }
+    for (const a of argv.slice(1)) {
+      if (!st.truncated) {
+        lex(a, 1, st);
+      }
+    }
   };
-  if (d.kind === "commands")
-    for (const c of d.commands) if (indirectionOf(c[0] ?? "") !== null) behind(c);
-  if (d.kind === "opaque") typeof d.source === "string" ? lex(d.source, 0, st) : behind(d.source);
+  if (d.kind === "commands") {
+    for (const c of d.commands) {
+      if (indirectionOf(c[0] ?? "") !== null) {
+        behind(c);
+      }
+    }
+  }
+  if (d.kind === "opaque") {
+    typeof d.source === "string" ? lex(d.source, 0, st) : behind(d.source);
+  }
   return {
     direct: d.kind === "commands" ? d.commands : [],
     through: [...through, ...st.runs],
@@ -228,8 +258,11 @@ export function denyViews(d: ExecDecomposition): {
 }
 /** Whether pattern `p` matches `run` starting at any word. */
 const anywhere = (p: ArgvPattern, run: readonly string[]) => {
-  for (let k = 0; k + p.length <= run.length; k++)
-    if (p.every((alts, i) => alts.includes(run[k + i] as string))) return true;
+  for (let k = 0; k + p.length <= run.length; k++) {
+    if (p.every((alts, i) => alts.includes(run[k + i] as string))) {
+      return true;
+    }
+  }
   return false;
 };
 const strictest = (vs: readonly ExecVerdict[]) =>
@@ -240,7 +273,7 @@ function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Ref
   const out: ExecRule[] = [];
   for (const [n, r] of (Array.isArray(rules) ? rules : [null]).entries()) {
     const commands = normalizeCommands(r?.commands);
-    if (!commands.ok || !EXEC_VERDICTS.includes(r?.verdict))
+    if (!commands.ok || !EXEC_VERDICTS.includes(r?.verdict)) {
       return err(
         refusal(
           "exec_rule_invalid",
@@ -248,6 +281,7 @@ function checkRules(rules: readonly ExecRule[]): Result<readonly ExecRule[], Ref
           [n],
         ),
       );
+    }
     out.push(Object.freeze({ commands: commands.value, verdict: r.verdict }));
   }
   return ok(out);
@@ -264,7 +298,9 @@ export function matchExecRules(
   rules: readonly ExecRule[],
 ): Result<ExecRuleMatch, Refusal> {
   const normal = checkRules(rules);
-  if (!normal.ok) return normal;
+  if (!normal.ok) {
+    return normal;
+  }
   const checked = normal.value;
   const denies = [...checked.keys()].filter((n) => checked[n]?.verdict === "deny");
   if (denies.length > 0) {
@@ -280,21 +316,27 @@ export function matchExecRules(
     const hits: { readonly n: number; readonly via: "opaque" | "prefix" | "literal" }[] = [];
     for (const n of denies) {
       const via = how(checked[n] as ExecRule);
-      if (via) hits.push({ n, via });
+      if (via) {
+        hits.push({ n, via });
+      }
     }
-    if (hits[0])
+    if (hits[0]) {
       return ok({
         kind: "matched",
         verdict: "deny",
         via: hits[0].via,
         rules: hits.map((h) => h.n),
       });
-    if (v.truncated && denies.some((n) => checked[n]?.commands !== "opaque"))
+    }
+    if (v.truncated && denies.some((n) => checked[n]?.commands !== "opaque")) {
       return ok({ kind: "matched", verdict: "deny", via: "limit", rules: denies });
+    }
   }
   if (d.kind === "opaque") {
     const opaque = [...checked.keys()].filter((n) => checked[n]?.commands === "opaque");
-    if (opaque.length === 0) return ok({ kind: "unmatched", commands: "opaque" });
+    if (opaque.length === 0) {
+      return ok({ kind: "unmatched", commands: "opaque" });
+    }
     const verdict = strictest(opaque.map((n) => (checked[n] as ExecRule).verdict));
     return ok({
       kind: "matched",
@@ -310,7 +352,9 @@ export function matchExecRules(
     }),
   );
   const unmatched = [...per.keys()].filter((i) => per[i]?.length === 0);
-  if (unmatched.length > 0) return ok({ kind: "unmatched", commands: unmatched });
+  if (unmatched.length > 0) {
+    return ok({ kind: "unmatched", commands: unmatched });
+  }
   const verdict = strictest(
     per.map((ns) => strictest(ns.map((n) => (checked[n] as ExecRule).verdict))),
   );
@@ -357,7 +401,7 @@ export function createExecMatcher(config: ExecMatcherConfig, _deps: object = {})
   const checked = checkRules(
     validateConfig<ExecMatcherConfig>("authority", MATCHER_SCHEMA, config).rules,
   );
-  if (!checked.ok)
+  if (!checked.ok) {
     throw new RefusedError(
       "authority",
       refusal(
@@ -366,6 +410,7 @@ export function createExecMatcher(config: ExecMatcherConfig, _deps: object = {})
         ["config", "rules", ...(checked.error.path ?? [])],
       ),
     );
+  }
   const rules = Object.freeze([...checked.value]);
   const match = (command: string | readonly string[]): ExecRuleMatch => {
     const m = matchExecRules(

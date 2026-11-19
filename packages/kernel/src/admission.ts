@@ -74,21 +74,23 @@ export function envelopeIssue(policy: ExecutionEnvelopePolicy): Refusal | undefi
     if (
       v !== "not-enforced" &&
       !(d === "cost_usd" ? checkDecimal(v).ok : Number.isSafeInteger(v) && (v as number) >= 0)
-    )
+    ) {
       return refusal("config_invalid", "every budget dimension is a value or not-enforced", [
         "envelope",
         "budget",
         d,
       ]);
+    }
   }
   for (const g of GUARDS) {
     const v = (policy.guards as unknown as Record<string, unknown> | undefined)?.[g];
-    if (!Number.isSafeInteger(v) || (v as number) < (g === "noProgressMs" ? 0 : 1))
+    if (!Number.isSafeInteger(v) || (v as number) < (g === "noProgressMs" ? 0 : 1)) {
       return refusal("config_invalid", "every guard threshold is a safe integer", [
         "envelope",
         "guards",
         g,
       ]);
+    }
   }
   const removed = C0_FINITE_DIMENSIONS.find((d) => budget[d] === "not-enforced");
   return removed
@@ -121,13 +123,27 @@ export function unmetRequirement(
   requires: StrategyDeclaration["requires"] | undefined,
   bound: { readonly tools: boolean; readonly exec: boolean },
 ): string | undefined {
-  if (!requires) return "requires";
-  if (requires.children) return "children";
-  if (requires.subCalls) return "subCalls";
-  if (requires.codeIsolate) return "codeIsolate";
-  if (requires.structuredOutputs?.length) return "structuredOutputs";
-  if (requires.validators?.length) return "validators";
-  if (requires.tools !== "none" && !bound.tools) return "tools";
+  if (!requires) {
+    return "requires";
+  }
+  if (requires.children) {
+    return "children";
+  }
+  if (requires.subCalls) {
+    return "subCalls";
+  }
+  if (requires.codeIsolate) {
+    return "codeIsolate";
+  }
+  if (requires.structuredOutputs?.length) {
+    return "structuredOutputs";
+  }
+  if (requires.validators?.length) {
+    return "validators";
+  }
+  if (requires.tools !== "none" && !bound.tools) {
+    return "tools";
+  }
   return requires.tools === "exec" && !bound.exec ? "exec" : undefined;
 }
 

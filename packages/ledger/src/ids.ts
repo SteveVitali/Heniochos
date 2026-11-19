@@ -27,24 +27,26 @@ export function uuidv7(
   const random = deps.random ?? systemRandom;
   const bits16 = (): number => {
     const r = random.next();
-    if (!(r >= 0 && r < 1))
+    if (!(r >= 0 && r < 1)) {
       throw new ContractViolation(
         "ledger/random_out_of_range",
         "random-in-unit-interval",
         "the random source returned a value outside [0, 1)",
       );
+    }
     return Math.floor(r * 0x10000);
   };
   const hex = (n: number, width: number): string => n.toString(16).padStart(width, "0");
   return {
     next() {
       const ms = clock.now();
-      if (!Number.isInteger(ms) || ms < 0 || ms >= MAX_MS)
+      if (!Number.isInteger(ms) || ms < 0 || ms >= MAX_MS) {
         throw new ContractViolation(
           "ledger/clock_out_of_range",
           "uuidv7-millisecond-clock",
           "the clock returned a time a UUIDv7 cannot hold",
         );
+      }
       const [a, b, c, d, e] = [bits16(), bits16(), bits16(), bits16(), bits16()];
       const time = hex(ms, 12);
       return `${time.slice(0, 8)}-${time.slice(8)}-${hex(0x7000 | (a & 0x0fff), 4)}-${hex(0x8000 | (b & 0x3fff), 4)}-${hex(c, 4)}${hex(d, 4)}${hex(e, 4)}`;
@@ -56,12 +58,13 @@ export function uuidv7(
 export function runIds(ids: IdSource): { run(): string; conversation(): string } {
   const mint = (what: string): string => {
     const id = ids.next();
-    if (!isUuidV7(id))
+    if (!isUuidV7(id)) {
       throw new ContractViolation(
         "ledger/id_not_uuidv7",
         "run-and-conversation-ids-are-uuidv7",
         `the id source returned a ${what} id that is not a UUIDv7`,
       );
+    }
     return id;
   };
   return { run: () => mint("run"), conversation: () => mint("conversation") };

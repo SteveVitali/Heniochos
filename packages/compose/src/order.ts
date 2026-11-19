@@ -22,8 +22,12 @@ function reaches(
   const stack = [...(out[from] ?? [])];
   while (stack.length > 0) {
     const i = stack.pop() as number;
-    if (i === to) return true;
-    if (seen.has(i) || !within.has(i)) continue;
+    if (i === to) {
+      return true;
+    }
+    if (seen.has(i) || !within.has(i)) {
+      continue;
+    }
     seen.add(i);
     stack.push(...(out[i] ?? []));
   }
@@ -38,7 +42,9 @@ export function stableTopoSort(
   const out: number[][] = Array.from({ length: n }, () => []);
   const indegree = new Array<number>(n).fill(0);
   for (const [a, b] of edges) {
-    if (a === b) continue;
+    if (a === b) {
+      continue;
+    }
     (out[a] as number[]).push(b);
     indegree[b] = (indegree[b] as number) + 1;
   }
@@ -48,8 +54,11 @@ export function stableTopoSort(
     const i = Math.min(...ready);
     ready.delete(i);
     order.push(i);
-    for (const j of out[i] as number[])
-      if ((indegree[j] = (indegree[j] as number) - 1) === 0) ready.add(j);
+    for (const j of out[i] as number[]) {
+      if ((indegree[j] = (indegree[j] as number) - 1) === 0) {
+        ready.add(j);
+      }
+    }
   }
   const left = new Set(Array.from({ length: n }, (_, i) => i).filter((i) => !order.includes(i)));
   return { order, cyclic: [...left].filter((i) => reaches(i, i, out, left)) };
@@ -64,10 +73,18 @@ export function chainEdges(members: readonly ComponentDeclaration[]): Edge[] {
   const edges: Edge[] = [];
   members.forEach((a, i) =>
     members.forEach((b, j) => {
-      if (i === j) return;
-      if (tier(a) < tier(b)) edges.push([i, j]);
-      if (a.ordering?.wraps?.includes(b.kind)) edges.push([i, j]);
-      if (a.ordering?.wrappedBy?.includes(b.kind)) edges.push([j, i]);
+      if (i === j) {
+        return;
+      }
+      if (tier(a) < tier(b)) {
+        edges.push([i, j]);
+      }
+      if (a.ordering?.wraps?.includes(b.kind)) {
+        edges.push([i, j]);
+      }
+      if (a.ordering?.wrappedBy?.includes(b.kind)) {
+        edges.push([j, i]);
+      }
     }),
   );
   return edges;

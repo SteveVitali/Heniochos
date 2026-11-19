@@ -30,7 +30,7 @@ const COLLECTOR_CODES = new Set(["registry-unavailable", "collector-over-bound"]
 
 /** An admission's non-pass artifacts and any refusal, as location-only findings at their lock entries. */
 export function admissionFindings(inputs, result) {
-  if (!result.ok)
+  if (!result.ok) {
     return [
       finding(
         "REQ-PLAT-218",
@@ -38,6 +38,7 @@ export function admissionFindings(inputs, result) {
         POLICY_FILE,
       ),
     ];
+  }
   const where = expectedArtifacts(inputs);
   const out = result.value.admission.artifacts
     .filter((r) => r.result !== "pass")
@@ -48,8 +49,9 @@ export function admissionFindings(inputs, result) {
         ...(where.get(r.artifact) ?? [LOCKFILE, null]),
       ),
     );
-  if (result.value.admission.decision !== "admit" && !out.length)
+  if (result.value.admission.decision !== "admit" && !out.length) {
     out.push(finding("REQ-PLAT-208", `admission.${result.value.admission.decision}`, LOCKFILE));
+  }
   return out;
 }
 
@@ -98,7 +100,9 @@ export function committedEvidence(root) {
 /** The frozen-lock gate over `root`: { closure, bundle, result, findings }, with `bundle` null when no evidence matches the closure. */
 export function frozenLockGate(root) {
   const { inputs, closure, bundle, opts, policy, findings } = committedEvidence(root);
-  if (!bundle) return { inputs, closure, bundle, result: null, findings };
+  if (!bundle) {
+    return { inputs, closure, bundle, result: null, findings };
+  }
   const result = admitDistribution(bundle, policy, opts);
   return {
     inputs,
@@ -130,7 +134,7 @@ export async function collectAndAdmit(
     toolchain: inputs.toolchain,
     onDocument: (name, doc) => documents.set(name, doc),
   });
-  if (!readings.ok)
+  if (!readings.ok) {
     return {
       inputs,
       closure,
@@ -144,10 +148,11 @@ export async function collectAndAdmit(
         ),
       ],
     };
+  }
   const supply = await collectSupply(closure, policy, { documents, fetchImpl, now });
   const records = readAuditStore(root).records.map((r) => r.record);
-  const expectations = expectationsInForce(records),
-    reviews = records.filter((r) => REVIEW_IDS.includes(r.schema));
+  const expectations = expectationsInForce(records);
+  const reviews = records.filter((r) => REVIEW_IDS.includes(r.schema));
   const bundle = bundleOf({
     closure,
     readings: [...readings.value, ...supply],
@@ -187,7 +192,9 @@ async function main([command, ...flags]) {
   }
   if (command === "gate" || command === "collect") {
     const g = command === "gate" ? frozenLockGate(root) : await collectAndAdmit(root);
-    for (const f of g.findings) console.log(formatFinding(f));
+    for (const f of g.findings) {
+      console.log(formatFinding(f));
+    }
     if (!g.bundle) {
       console.log(`${command}: refused (no evidence bundle for this closure; collect it first)`);
       return 1;
@@ -205,8 +212,9 @@ async function main([command, ...flags]) {
         record(g.result.value.admission) &&
         (!fixed || record(fixed))
       )
-    )
+    ) {
       return 1;
+    }
     console.log(
       `${command}: ${decision}; closure ${jsonDigest(g.closure)}; bundle ${jsonDigest(g.bundle)}${g.result.ok ? `; ${g.result.value.admission.newerInFloor.length} newer in-floor version(s) reported` : ""}`,
     );
@@ -231,5 +239,6 @@ async function main([command, ...flags]) {
   return 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exitCode = await main(process.argv.slice(2));
+}

@@ -60,14 +60,19 @@ export const formatFinding = (f) =>
 /** A function from a UTF-16 index of `text` to its 1-based { line, column }. */
 export function positionOf(text) {
   const starts = [0];
-  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) {
+    starts.push(i + 1);
+  }
   return (index) => {
-    let lo = 0,
-      hi = starts.length - 1;
+    let lo = 0;
+    let hi = starts.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
-      if (starts[mid] <= index) lo = mid;
-      else hi = mid - 1;
+      if (starts[mid] <= index) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
     }
     return { line: lo + 1, column: index - starts[lo] + 1 };
   };
@@ -87,12 +92,19 @@ export function run(cmd, args, opts = {}) {
 /** Files under `dir` (recursive; none when it is absent), skipping dependency, output and VCS directories. */
 export function walk(dir, skip = new Set(["node_modules", "dist", ".git", ".turbo"])) {
   const out = [];
-  if (!existsSync(dir)) return out;
+  if (!existsSync(dir)) {
+    return out;
+  }
   for (const name of readdirSync(dir)) {
-    if (skip.has(name)) continue;
+    if (skip.has(name)) {
+      continue;
+    }
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...walk(p, skip));
-    else out.push(p);
+    if (statSync(p).isDirectory()) {
+      out.push(...walk(p, skip));
+    } else {
+      out.push(p);
+    }
   }
   return out;
 }
@@ -100,29 +112,39 @@ export function walk(dir, skip = new Set(["node_modules", "dist", ".git", ".turb
 /** RFC 4180 CSV to [{ line, row }]: each record keyed by the header, with the 1-based line it starts on. */
 export function parseCsvRecords(text) {
   const rows = [{ line: 1, fields: [] }];
-  let field = "",
-    quoted = false,
-    line = 1;
+  let field = "";
+  let quoted = false;
+  let line = 1;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (c === "\n") line++;
+    if (c === "\n") {
+      line++;
+    }
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') {
         field += '"';
         i++;
-      } else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") {
+      } else if (c === '"') {
+        quoted = false;
+      } else {
+        field += c;
+      }
+    } else if (c === '"') {
+      quoted = true;
+    } else if (c === ",") {
       rows.at(-1).fields.push(field);
       field = "";
     } else if (c === "\n") {
       rows.at(-1).fields.push(field.replace(/\r$/, ""));
       field = "";
       rows.push({ line, fields: [] });
-    } else field += c;
+    } else {
+      field += c;
+    }
   }
-  if (field !== "" || rows.at(-1).fields.length) rows.at(-1).fields.push(field);
+  if (field !== "" || rows.at(-1).fields.length) {
+    rows.at(-1).fields.push(field);
+  }
   const [header, ...body] = rows.filter((r) => r.fields.length > 1 || r.fields[0]);
   return body.map((r) => ({
     line: r.line,

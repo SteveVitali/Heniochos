@@ -106,7 +106,7 @@ export function readProviderOptions(
   registration: KnobRegistration,
   options: ModelRequest["providerOptions"],
 ): Result<JsonObject, Refusal> {
-  if (knobParity(registration).length > 0)
+  if (knobParity(registration).length > 0) {
     return err(
       refusal(
         "knob_registration_invalid",
@@ -114,27 +114,31 @@ export function readProviderOptions(
         ["knobs"],
       ),
     );
+  }
   const given = (options ?? {}) as JsonObject;
   const declared = new Map(registration.knobs.map((k) => [k.name, k]));
-  for (const key of Object.keys(given))
-    if (!declared.has(key))
+  for (const key of Object.keys(given)) {
+    if (!declared.has(key)) {
       return err(
         refusal("knob_undeclared", "every providerOptions key is a declared knob", [
           "providerOptions",
           key,
         ]),
       );
+    }
+  }
   const out: Record<string, JsonValue> = {};
   for (const k of registration.knobs) {
     const read = registration.readers[k.name] as (c: JsonObject) => JsonValue | undefined;
     const value = read(given);
-    if (value !== undefined && !check(k.schema, value).ok)
+    if (value !== undefined && !check(k.schema, value).ok) {
       return err(
         refusal("knob_value_invalid", "a knob's value is inside its declared schema", [
           "providerOptions",
           k.name,
         ]),
       );
+    }
     out[k.name] = value === undefined ? (k.default as JsonValue) : value;
   }
   return ok(out);

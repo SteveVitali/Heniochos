@@ -211,13 +211,14 @@ export function erasureAppliedBody(
   receipt: DestructionReceipt,
   record: { readonly reason: string; readonly by: string },
 ): Result<ErasureAppliedBody, Refusal> {
-  if (receipt.status === "blocked")
+  if (receipt.status === "blocked") {
     return err(
       refusal(
         "erasure_not_applied",
         "a blocked destruction applied nothing, so it has no ledger.erasure.applied record",
       ),
     );
+  }
   const complete = receipt.residuals.length === 0 && receipt.ratchet !== undefined;
   const body = {
     scope: receipt.scope,
@@ -238,10 +239,11 @@ export function erasureAppliedBody(
 
 /** The evidence record of one sealed result; anything but a sealed result is refused. */
 export function firstWriteEvidence(result: SealResult): Result<FirstWriteEvidence, Refusal> {
-  if (result.kind !== "sealed" || !isSealed(result.ciphertext))
+  if (result.kind !== "sealed" || !isSealed(result.ciphertext)) {
     return err(
       refusal("evidence_without_seal", "first-write evidence is made from a sealed result only"),
     );
+  }
   return ok(
     Object.freeze({
       kind: "encrypted-from-first-write",
@@ -260,7 +262,9 @@ export function firstWriteEvidence(result: SealResult): Result<FirstWriteEvidenc
  */
 export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}): CustodyKeystore {
   const c = admitConfig(config);
-  if (c.custody === "sidecar") requireSeams(PART, deps, ["channel"]);
+  if (c.custody === "sidecar") {
+    requireSeams(PART, deps, ["channel"]);
+  }
   const { ids } = ambient(deps);
   const writer = c.writer ?? ids.next();
   let held:
@@ -284,7 +288,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
   >();
   const dropAll = () => {
     held = undefined;
-    for (const k of live.values()) zeroize(k.dek, k.mac);
+    for (const k of live.values()) {
+      zeroize(k.dek, k.mac);
+    }
     live.clear();
   };
   const transport: Transport =
@@ -306,8 +312,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
 
   async function release(request: ScopeKeyRequest, create: boolean): Promise<ScopeKeysResult> {
     const { scope, epoch } = request;
-    if (!isScopeRef(scope) || !isEpoch(epoch))
+    if (!isScopeRef(scope) || !isEpoch(epoch)) {
       return refusal("request_invalid", "a key request names one erasure scope and its epoch");
+    }
     const who =
       "recipient" in request
         ? { recipient: request.recipient, release: request.release }
@@ -318,7 +325,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
       dek?: unknown;
       mac?: unknown;
     };
-    if (isRefusal(r)) return r;
+    if (isRefusal(r)) {
+      return r;
+    }
     const { dek, mac, lease } = r;
     if (
       r.kind !== "released" ||
@@ -326,12 +335,15 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
       !(mac instanceof Uint8Array) ||
       dek.byteLength !== KEY_BYTES ||
       mac.byteLength !== KEY_BYTES
-    )
+    ) {
       return refusal("custody_protocol", "custody answered a key request with no key pair");
+    }
     let done = false;
     const entry = {};
     const close = async () => {
-      if (done) return;
+      if (done) {
+        return;
+      }
       done = true;
       zeroize(dek, mac);
       live.delete(entry);
@@ -355,10 +367,11 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
     epoch: number,
     create: boolean,
   ): Promise<ScopeKeys | Refusal> {
-    if (!isScopeRef(scope) || !isEpoch(epoch))
+    if (!isScopeRef(scope) || !isEpoch(epoch)) {
       return refusal("request_invalid", "a seal names one erasure scope and its epoch");
+    }
     const subject = scopeSubject(scope);
-    if (held)
+    if (held) {
       return held.subject === subject && held.epoch === epoch
         ? held.keys
         : refusal(
@@ -366,6 +379,7 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
             "this content writer holds the keys of its one current scope",
             ["scope"],
           );
+    }
     const mine = {
       subject,
       epoch,
@@ -373,7 +387,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
     };
     held = mine;
     const keys = await mine.keys;
-    if (isRefusal(keys) && held === mine) held = undefined;
+    if (isRefusal(keys) && held === mine) {
+      held = undefined;
+    }
     return keys;
   }
 
@@ -384,19 +400,21 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
         let size = 0;
         try {
           for await (const chunk of value) {
-            if (!(chunk instanceof Uint8Array))
+            if (!(chunk instanceof Uint8Array)) {
               return refusal(
                 "secret_value_invalid",
                 "a secret arrives as bytes from a terminal prompt or stdin",
                 ["value"],
               );
+            }
             chunks.push(chunk);
-            if ((size += chunk.byteLength) > MAX_SECRET_BYTES)
+            if ((size += chunk.byteLength) > MAX_SECRET_BYTES) {
               return refusal(
                 "secret_value_invalid",
                 `a secret value is 1 to ${MAX_SECRET_BYTES} bytes`,
                 ["value"],
               );
+            }
           }
           const bytes = Buffer.concat(chunks);
           try {
@@ -429,26 +447,32 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
     writer,
     seal: (scope, epoch, plaintext, options) =>
       run(async (): Promise<SealResult> => {
-        if (!(plaintext instanceof Uint8Array))
+        if (!(plaintext instanceof Uint8Array)) {
           return refusal("request_invalid", "captured content is sealed as bytes", ["plaintext"]);
+        }
         const keys = await writerKeys(scope, epoch, true);
-        if (isRefusal(keys)) return keys;
+        if (isRefusal(keys)) {
+          return keys;
+        }
         const sealed = sealContent(keys, scope, epoch, plaintext);
         return { kind: "sealed", ref: sealed.ref, ciphertext: sealed.ciphertext };
       }, options),
     open: (ref, ciphertext, options) =>
       run(async (): Promise<OpenResult> => {
-        if (!isContentRef(ref) || !(ciphertext instanceof Uint8Array))
+        if (!isContentRef(ref) || !(ciphertext instanceof Uint8Array)) {
           return refusal(
             "content_ref_invalid",
             "a keyed content ref and its sealed bytes are opened",
           );
+        }
         const keys = await writerKeys(
           { scope: ref.origin, erasureScope: ref.erasureScope },
           ref.epoch,
           false,
         );
-        if (isRefusal(keys)) return keys;
+        if (isRefusal(keys)) {
+          return keys;
+        }
         const opened = openContent(keys, ref, ciphertext);
         return opened.ok ? { kind: "opened", plaintext: opened.value } : opened.error;
       }, options),
@@ -457,8 +481,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
         if (
           !isScopeRef({ scope: freeze?.scope, erasureScope: freeze?.erasureScope }) ||
           !isEpoch(freeze?.epoch)
-        )
+        ) {
           return refusal("request_invalid", "a destroy names a scope freeze", ["freeze"]);
+        }
         // This port's own copies of the scope's keys go first: zero-filled, and their leases returned.
         const subject = scopeSubject({
           scope: freeze.scope,
@@ -469,8 +494,11 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
           held = undefined;
           await mine.keys;
         }
-        for (const k of [...live.values()])
-          if (k.subject === subject && k.epoch === freeze.epoch) await k.close();
+        for (const k of [...live.values()]) {
+          if (k.subject === subject && k.epoch === freeze.epoch) {
+            await k.close();
+          }
+        }
         return (await call({ op: "destroy", freeze })) as DestructionReceipt | Refusal;
       }, options),
     receipt: (freeze, options) =>
@@ -488,17 +516,19 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
     destroy: (freeze, options) =>
       run(async (): Promise<DestroyResult> => {
         const ev = options?.evidence;
-        if (!ev)
+        if (!ev) {
           return refusal(
             "destruction_evidence_required",
             "destroy answers with the all-holder and effective-key proof, so it needs each holder's stop and release records, the observed root exclusion and a recorder; destroyKeys destroys without them",
           );
-        if (ev.rootExclusion?.observed !== true)
+        }
+        if (ev.rootExclusion?.observed !== true) {
           return refusal(
             "root_exclusion_unobserved",
             "the proof needs the observed backup exclusion of the custody roots",
             ["evidence", "rootExclusion"],
           );
+        }
         const frame = {
           freeze: freeze.freeze,
           scope: freeze.scope,
@@ -512,26 +542,33 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
             ...frame,
             effectiveKeys: [],
           } as unknown as KeyDestructionProof)
-        )
+        ) {
           return refusal(
             "destruction_holders_unproven",
             "the evidence proves a stop and a release for every holder the freeze inventoried",
             ["evidence", "holders"],
           );
+        }
         const r = await keystore.destroyKeys(freeze, options);
-        if (isRefusal(r)) return r;
-        if (r.status === "blocked")
+        if (isRefusal(r)) {
+          return r;
+        }
+        if (r.status === "blocked") {
           return refusal("scope_in_use", "a holder still holds the scope's keys", [
             "freeze",
             "holders",
           ]);
-        if (!r.ratchet)
+        }
+        if (!r.ratchet) {
           return refusal(
             "ratchet_pending",
             "the KEK ratchet has not completed, so a pre-erasure copy can still be unwrapped",
           );
+        }
         const recorded = await ev.record(r);
-        if (isRefusal(recorded)) return recorded;
+        if (isRefusal(recorded)) {
+          return recorded;
+        }
         const effectiveKeys = [
           ...(r.key === undefined ? [] : [{ key: r.key, path: "scope-key", destroyed: recorded }]),
           { key: `kek-${r.ratchet.from}`, path: "wrapping-key", destroyed: recorded },
@@ -549,9 +586,12 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
             generation?: unknown;
             tag?: unknown;
           };
-          if (isRefusal(r)) return r;
-          if (r.kind !== "minted" || !isEpoch(r.generation) || !(r.tag instanceof Uint8Array))
+          if (isRefusal(r)) {
+            return r;
+          }
+          if (r.kind !== "minted" || !isEpoch(r.generation) || !(r.tag instanceof Uint8Array)) {
             return refusal("custody_protocol", "custody answered a mint with no tag");
+          }
           return {
             kind: "minted",
             token: Object.freeze({ purpose, subject, generation: r.generation, tag: r.tag }),
@@ -567,7 +607,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
             tag: token?.tag,
             data,
           });
-          if (isRefusal(r)) return r;
+          if (isRefusal(r)) {
+            return r;
+          }
           return (r as { kind?: unknown }).kind === "verified"
             ? { kind: "verified" }
             : refusal(
@@ -604,7 +646,9 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
             | { readonly kind: "restored"; readonly epoch: number; readonly generation: number }
             | Refusal;
           // Every lease custody gave out ended with the restore.
-          if (!isRefusal(r)) dropAll();
+          if (!isRefusal(r)) {
+            dropAll();
+          }
           return r;
         }, options),
     },
@@ -620,10 +664,14 @@ export function createKeystore(config: KeystoreConfig, deps: KeystoreDeps = {}):
         options,
       ),
     async close() {
-      if (closed) return;
+      if (closed) {
+        return;
+      }
       const keys = await held?.keys;
       held = undefined;
-      if (keys && !isRefusal(keys)) await keys.close();
+      if (keys && !isRefusal(keys)) {
+        await keys.close();
+      }
       closed = true;
       dropAll();
       transport.close();

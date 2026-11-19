@@ -128,22 +128,25 @@ describe("verdict combination and defaults (AC2, REQ-SEC-210, REQ-SCOPE-323)", (
     const reqs = [R.read(), R.write(), R.fetch(), R.read("/fixture/data/secret/k")];
     for (const order of permutations(grants)) {
       const view = await of(order, { forbid: [FORBID] });
-      for (const rs of permutations(reqs))
+      for (const rs of permutations(reqs)) {
         expect(decide(view, effect(rs, "idempotent"))).toMatchObject({
           verdict: "deny",
           basis: "forbid",
           ruleIds: ["no-secret"],
         });
-      for (const rs of permutations(reqs.slice(0, 3)))
+      }
+      for (const rs of permutations(reqs.slice(0, 3))) {
         expect(decide(view, effect(rs, "idempotent"))).toMatchObject({
           verdict: "ask",
           basis: "grant",
         });
-      for (const rs of permutations(reqs.slice(0, 2)))
+      }
+      for (const rs of permutations(reqs.slice(0, 2))) {
         expect(decide(view, effect(rs, "idempotent"))).toMatchObject({
           verdict: "permit",
           basis: "grant",
         });
+      }
     }
   });
 
@@ -156,12 +159,13 @@ describe("verdict combination and defaults (AC2, REQ-SEC-210, REQ-SCOPE-323)", (
       ["unattended", "human"],
       ["attached", "unattended-deny"],
       ["unattended", "unattended-deny"],
-    ])
+    ]) {
       expect(at(r as string, e as string)).toMatchObject({
         verdict: "deny",
         basis: "default-deny",
         code: "default_deny",
       });
+    }
     expect(decide(await of([GR.read], { unmatched: "deny" }), effect([R.fetch()]))).toMatchObject({
       verdict: "deny",
       basis: "default-deny",

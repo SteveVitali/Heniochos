@@ -55,10 +55,11 @@ const HEAVY = 60_000;
 
 describe("the contracts docs page (AC8)", () => {
   it("covers every exported subpath and each §4.1 seam", () => {
-    for (const k of subpaths)
+    for (const k of subpaths) {
       expect(README, k).toContain(
         k === "." ? "`@heniochos/contracts`" : `\`@heniochos/contracts/${k.slice(2)}\``,
       );
+    }
     for (const seam of [
       "EventSink",
       "LedgerReader",
@@ -69,8 +70,9 @@ describe("the contracts docs page (AC8)", () => {
       "Participant",
       "Spawner",
       "Scorer",
-    ])
+    ]) {
       expect(README, seam).toContain(`\`${seam}\``);
+    }
   });
 
   it("uses the neutral confidentiality phrase and refers to no prior project", () => {
@@ -83,7 +85,9 @@ describe("the contracts docs page (AC8)", () => {
     () => {
       const text = readFileSync(EXAMPLE, "utf8");
       expect(imports(text).length).toBeGreaterThan(0);
-      for (const s of imports(text)) expect(Object.keys(paths), s).toContain(s);
+      for (const s of imports(text)) {
+        expect(Object.keys(paths), s).toContain(s);
+      }
       expect(compile({ [EXAMPLE]: text })).toEqual([]);
     },
     HEAVY,

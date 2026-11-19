@@ -169,8 +169,12 @@ const join = (base: readonly string[], tail = "") =>
 /** A pattern lying under pattern `p`. */
 const under = (r: Rng, p: string): string => {
   const { base, kind } = parts(p);
-  if (kind === "exact") return p;
-  if (kind === "children") return join([...base, r.pick(SEGMENTS)]);
+  if (kind === "exact") {
+    return p;
+  }
+  if (kind === "children") {
+    return join([...base, r.pick(SEGMENTS)]);
+  }
   const deeper = [...base, ...Array.from({ length: r.int(3) }, () => r.pick(SEGMENTS))];
   return r.pick([join(deeper), join(deeper, "/**"), join(deeper, "/*")]);
 };
@@ -200,7 +204,9 @@ const narrowDecimal = (r: Rng, d: { coefficient: string; scale: number }) =>
     : { coefficient: String(Math.floor(Number(d.coefficient) / 2)), scale: d.scale };
 /** A version range inside `v`: itself, or its lower end as an exact version. */
 const narrowVersion = (r: Rng, v: string) => {
-  if (r.chance(0.5)) return v;
+  if (r.chance(0.5)) {
+    return v;
+  }
   const m = /([0-9]+)\.([0-9]+)\.([0-9]+)/u.exec(v);
   return m ? `${m[1]}.${m[2]}.${m[3]}` : r.pick(VERSIONS);
 };
@@ -215,44 +221,64 @@ export function narrow(r: Rng, cap: CapabilityRequirement): CapabilityRequiremen
   const s = cap.scope as Scope;
   const k = cap.kind;
   const n: Scope = { ...s };
-  if ("paths" in s && s["paths"])
-    n["paths"] = narrowPaths(r, s["paths"] as { include: string[]; except: string[] });
-  if (k === "exec") {
-    n["commands"] = narrowCommands(r, s["commands"]);
-    n["cwd"] = narrowPaths(r, s["cwd"] as { include: string[]; except: string[] });
-    if (s["network"] === "proxy" && r.chance(0.5)) n["network"] = "none";
-    if (s["pty"] === true && r.chance(0.5)) n["pty"] = false;
+  if ("paths" in s && s.paths) {
+    n.paths = narrowPaths(r, s.paths as { include: string[]; except: string[] });
   }
-  if (k === "sandbox.weaken" && s["paths"] && r.chance(0.3)) delete n["paths"];
+  if (k === "exec") {
+    n.commands = narrowCommands(r, s.commands);
+    n.cwd = narrowPaths(r, s.cwd as { include: string[]; except: string[] });
+    if (s.network === "proxy" && r.chance(0.5)) {
+      n.network = "none";
+    }
+    if (s.pty === true && r.chance(0.5)) {
+      n.pty = false;
+    }
+  }
+  if (k === "sandbox.weaken" && s.paths && r.chance(0.3)) {
+    delete n.paths;
+  }
   if (k === "net.fetch" || k === "browser" || k === "secret.use") {
     const key = k === "net.fetch" ? "hosts" : k === "browser" ? "origins" : "destination";
     n[key] = narrowHosts(r, s[key] as string[]);
   }
-  if (k === "net.fetch") n["methods"] = r.some(s["methods"] as string[]);
-  if (k === "browser") n["actions"] = r.some(s["actions"] as string[]);
-  if (k === "mcp.call" && s["tool"] === "*") n["tool"] = r.pick(["*", "read"]);
-  if (k === "model.call") {
-    if (s["provider"] === undefined && r.chance(0.5)) n["provider"] = "p2";
-    if (s["maxCost"] === undefined && r.chance(0.5)) n["maxCost"] = decimal(r);
-    else if (s["maxCost"])
-      n["maxCost"] = narrowDecimal(r, s["maxCost"] as { coefficient: string; scale: number });
+  if (k === "net.fetch") {
+    n.methods = r.some(s.methods as string[]);
   }
-  if (k === "spawn" && (s["definition"] as Scope)["kind"] === "component")
-    n["definition"] = {
-      ...(s["definition"] as Scope),
-      versions: narrowVersion(r, (s["definition"] as { versions: string }).versions),
+  if (k === "browser") {
+    n.actions = r.some(s.actions as string[]);
+  }
+  if (k === "mcp.call" && s.tool === "*") {
+    n.tool = r.pick(["*", "read"]);
+  }
+  if (k === "model.call") {
+    if (s.provider === undefined && r.chance(0.5)) {
+      n.provider = "p2";
+    }
+    if (s.maxCost === undefined && r.chance(0.5)) {
+      n.maxCost = decimal(r);
+    } else if (s.maxCost) {
+      n.maxCost = narrowDecimal(r, s.maxCost as { coefficient: string; scale: number });
+    }
+  }
+  if (k === "spawn" && (s.definition as Scope).kind === "component") {
+    n.definition = {
+      ...(s.definition as Scope),
+      versions: narrowVersion(r, (s.definition as { versions: string }).versions),
     };
-  if (k === "code.exec")
-    n["bindings"] = r.some(s["bindings"] as never[], 0).map((t) => narrowTool(r, t));
-  if (k === "budget.extend")
-    n["by"] = narrowDecimal(r, s["by"] as { coefficient: string; scale: number });
+  }
+  if (k === "code.exec") {
+    n.bindings = r.some(s.bindings as never[], 0).map((t) => narrowTool(r, t));
+  }
+  if (k === "budget.extend") {
+    n.by = narrowDecimal(r, s.by as { coefficient: string; scale: number });
+  }
   return { kind: k, scope: n } as unknown as CapabilityRequirement;
 }
 
 /** Values outside every closed form: wrong shapes, free text, conditions, hostile objects. */
 export function garbage(r: Rng): unknown {
   const cyclic: Record<string, unknown> = { kind: "fs.read" };
-  cyclic["scope"] = cyclic;
+  cyclic.scope = cyclic;
   const throwing = Object.defineProperty({ kind: "fs.read" }, "scope", {
     get: () => {
       throw new Error("hostile getter");

@@ -138,23 +138,25 @@ export const budgetExtension = (dimension: BudgetDimension, by: Decimal): Capabi
 export function grantsBoundIssue(payload: GrantsBoundBodyV4): Refusal | undefined {
   for (const [member, max] of Object.entries(GRANTS_BOUND_LIMITS)) {
     const v = (payload as unknown as Record<string, unknown>)[member];
-    if (!Array.isArray(v) || v.length > max)
+    if (!Array.isArray(v) || v.length > max) {
       return refusal("bounds_exceeded", `authority.grants.bound holds at most ${max} ${member}`, [
         "grantsBound",
         member,
       ]);
+    }
   }
   return undefined;
 }
 /** Why a command-requiring run is refused at admission (REQ-KRN-126): no probe report, or one reporting no enforcement; C0 records no weaker grant. */
 export function probeIssue(probes: readonly ProbeReport[] | undefined): Refusal | undefined {
   const at = probes?.findIndex((p) => p?.level === "none") ?? -1;
-  if (!probes?.length)
+  if (!probes?.length) {
     return refusal(
       "enforcement_unavailable",
       "a command-requiring run needs an enforcement probe, and the admission seam reported none",
       ["admission", "probes"],
     );
+  }
   return at >= 0
     ? refusal(
         "enforcement_unavailable",
@@ -211,7 +213,9 @@ export function permitExec(
     capabilities: inner.capabilities,
     async exec(command, request, options) {
       const held = await ready();
-      if (held) return held;
+      if (held) {
+        return held;
+      }
       const signal = kill
         ? options?.signal
           ? AbortSignal.any([options.signal, kill])
@@ -225,11 +229,14 @@ export function permitExec(
         ),
       );
       // A completion with no measured time hides spend: the backend is treated as lost, never as zero.
-      if (r.kind === "completed")
+      if (r.kind === "completed") {
         Number.isSafeInteger(r.completion.ms) && r.completion.ms >= 0
           ? (meter.ms += r.completion.ms)
           : (meter.lost = true);
-      if (r.kind === "completed" && r.completion.exit.kind === "killed") meter.killed = true;
+      }
+      if (r.kind === "completed" && r.completion.exit.kind === "killed") {
+        meter.killed = true;
+      }
       return r;
     },
     readFile: async (path, options) =>
@@ -238,7 +245,9 @@ export function permitExec(
       (await ready()) ?? watched(() => inner.writeFile(path, bytes, options)),
     async *list(path, options) {
       const held = await ready();
-      if (held) throw new RefusedError("kernel", held);
+      if (held) {
+        throw new RefusedError("kernel", held);
+      }
       yield* inner.list(path, options);
     },
     close: async () => undefined,

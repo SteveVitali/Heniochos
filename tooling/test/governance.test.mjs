@@ -105,8 +105,9 @@ describe("AC6 — the release-group governance artifacts (REQ-PLAT-602, -603, -6
       "two-thirds",
       "project operator's ratification",
       "never falls back to self-approval",
-    ])
+    ]) {
       expect(process, term).toContain(term);
+    }
     expect(section(text, "No runtime authority")).toMatch(
       /grants no authority inside any Heniochos run/,
     );
@@ -125,8 +126,9 @@ describe("AC6 — the release-group governance artifacts (REQ-PLAT-602, -603, -6
       ["every package", "none: nothing has been released"],
     ]);
     const targets = section(text, "Disclosure and response targets");
-    for (const t of ["three business days", "seven calendar days", "every seven days", "90 days"])
+    for (const t of ["three business days", "seven calendar days", "every seven days", "90 days"]) {
       expect(targets).toContain(t);
+    }
   });
 
   it("points the private-evidence rule at the content store and keystore mechanisms", () => {
@@ -152,8 +154,9 @@ describe("AC6 — the release-group governance artifacts (REQ-PLAT-602, -603, -6
   });
 
   it("names no person, address or handle in any governance artifact, and claims no trademark", () => {
-    for (const p of ["CONTRIBUTING.md", "GOVERNANCE.md", "SECURITY.md", "NOTICE"])
+    for (const p of ["CONTRIBUTING.md", "GOVERNANCE.md", "SECURITY.md", "NOTICE"]) {
       expect(scanPublishedText(p, read(p)), p).toEqual([]);
+    }
     expect(section(read("GOVERNANCE.md"), "Name and trademarks")).toMatch(
       /"Heniochos" is a working name\. It has had no trademark or common-law review; that review is the project operator's, before any publication \(HUMAN-H8\)/,
     );

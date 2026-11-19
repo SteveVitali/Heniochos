@@ -66,12 +66,13 @@ export function gateStandIn(revalidator: () => Revalidator, executions: { count:
     } catch {
       return { ran: false, why: "decision_unavailable" };
     }
-    if (d.verdict !== "permit")
+    if (d.verdict !== "permit") {
       return {
         ran: false,
         why: d.verdict === "ask" ? "recheck_pending" : "recheck_denied",
         decision: d,
       };
+    }
     executions.count += 1;
     return { ran: true, decision: d };
   };
@@ -181,7 +182,9 @@ export async function resumeWorld(
       requirements: () => cref("9"),
       ...(o.facts ? { facts: o.facts } : {}),
     });
-    if (!made.ok) throw new Error(made.error.code);
+    if (!made.ok) {
+      throw new Error(made.error.code);
+    }
     const calls: Calls = { decide: 0, revalidate: 0, verify: 0 };
     const point = counted(made.value.point, calls);
     const m = createApprovalMediator({
@@ -197,7 +200,9 @@ export async function resumeWorld(
       proposed: (n) => proposals.get(n),
       channel: () => channel.bound,
     });
-    if (!m.ok) throw new Error(m.error.code);
+    if (!m.ok) {
+      throw new Error(m.error.code);
+    }
     const r = createRevalidator({
       point,
       approved: made.value.approved,
@@ -206,7 +211,9 @@ export async function resumeWorld(
       bound: BOUND as RecordRef,
       clock: { now: () => clock.now },
     });
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     return { decisions: { ...made.value, point }, calls, mediator: m.value, revalidator: r.value };
   };
   const world: ResumeWorld = {
@@ -223,15 +230,17 @@ export async function resumeWorld(
       proposals.set(e.effect.ordinal, e);
       const d = await world.process.decisions.point.decide(e, ctx);
       const group = world.process.decisions.drafts(d, e, ctx);
-      if (d.verdict === "ask" && group.length > 0)
+      if (d.verdict === "ask" && group.length > 0) {
         await ledger.sink(RUN).append([intent(e.effect.ordinal), ...group]);
+      }
       return d;
     },
     restart: () => (world.process = start()),
     async resolutions() {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.events(RUN, { kinds: ["authority.approval.resolved"] }))
+      for await (const e of ledger.events(RUN, { kinds: ["authority.approval.resolved"] })) {
         out.push(e);
+      }
       return out;
     },
   };

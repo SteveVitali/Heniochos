@@ -22,8 +22,9 @@ async function recovered(names: readonly Variant[], mode: FenceMode) {
   const world = memoryWorld();
   for (const v of names) {
     const t = await before.begin(proposal(VARIANTS[v]), r.context);
-    if (!t.ok || !(await before.dispatch(t.value)).ok)
+    if (!t.ok || !(await before.dispatch(t.value)).ok) {
       throw new Error("the earlier writer could not dispatch");
+    }
   }
   const leased = await r.acquire(2, [...PRODUCERS, { part: "sandbox" }]);
   const holds = reservations();
@@ -43,7 +44,9 @@ async function recovered(names: readonly Variant[], mode: FenceMode) {
     context: r.context,
     actions: actions(world, (e) => names[e - 1] as Variant),
   });
-  if (!report.ok) throw new Error(report.error.code);
+  if (!report.ok) {
+    throw new Error(report.error.code);
+  }
   const row = (e: number) => report.value.effects[e - 1] as RecoveryReport["effects"][number];
   return { report: report.value, row, world, holds };
 }

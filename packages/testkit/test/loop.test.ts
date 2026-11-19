@@ -40,7 +40,9 @@ async function transcript(
     { maxSteps },
   );
   const events = [];
-  for await (const e of f.ledger.events(f.config.run)) events.push(e);
+  for await (const e of f.ledger.events(f.config.run)) {
+    events.push(e);
+  }
   return {
     result,
     events,
@@ -72,12 +74,14 @@ describe("the bare loop's size and imports (AC1)", () => {
         : [],
     );
     expect(specifiers.length).toBeGreaterThan(0);
-    for (const s of specifiers)
+    for (const s of specifiers) {
       expect(s, s).toMatch(/^@heniochos\/contracts(\/(run|model|compute|authority|measurement))?$/);
-    for (const file of ["loop.ts", "fakes.ts", "fixture.ts", "adoption.ts"])
+    }
+    for (const file of ["loop.ts", "fakes.ts", "fixture.ts", "adoption.ts"]) {
       expect(readFileSync(`${PACKAGE_DIR}src/${file}`, "utf8"), file).not.toMatch(
         /AsyncLocalStorage|AsyncResource|AsyncContext|async_hooks|diagnostics_channel/,
       );
+    }
   });
 });
 
@@ -125,8 +129,9 @@ describe("the bare loop at run time (AC1: the module-load probe)", () => {
       const files = loaded.filter((u) => u.startsWith("file:"));
       expect(files.some((u) => u.includes("/packages/testkit/dist/loop.js"))).toBe(true);
       expect(files.some((u) => u.includes("/packages/contracts/dist/"))).toBe(true);
-      for (const u of files)
+      for (const u of files) {
         expect(u, u).toMatch(/\/packages\/(testkit|contracts)\/dist\/|\/typebox\//);
+      }
       expect(forbidden(loaded)).toEqual([]);
     },
     HEAVY,
@@ -198,8 +203,9 @@ describe("the bare loop over the six fakes (AC2)", () => {
       maxSteps: 4,
     });
     const events = [];
-    for await (const e of f.ledger.events(f.config.run))
+    for await (const e of f.ledger.events(f.config.run)) {
       events.push({ stream: e.stream, seq: e.seq, hash: e.hash });
+    }
     expect(subjects).toHaveLength(1);
     expect(subjects[0]?.subject).toEqual({ run: f.config.run, terminal: result.terminal });
     expect(subjects[0]?.evidence).toEqual(events);

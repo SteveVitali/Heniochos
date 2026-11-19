@@ -287,8 +287,9 @@ describe("a seeded grid of profiles, stores and demands", () => {
         closure_residual_over_limit:
           f.openEffects + f.openChildren > p.maxResidualEntriesPerPage * p.maxResidualPages,
       };
-      if (r.kind === "refused") expect(holds[r.code], `${i} ${r.code}`).toBe(true);
-      else {
+      if (r.kind === "refused") {
+        expect(holds[r.code], `${i} ${r.code}`).toBe(true);
+      } else {
         expect(Object.values(holds).some(Boolean), `${i} fits`).toBe(false);
         expect(r).toEqual({ kind: "fits", protectedEvents: events, protectedBytes: bytes });
       }
@@ -297,8 +298,9 @@ describe("a seeded grid of profiles, stores and demands", () => {
     for (const k of [
       "fits",
       ...CLOSURE_REFUSAL_CODES.filter((c) => c !== "closure_transition_undeclared"),
-    ])
+    ]) {
       expect(tally.get(k) ?? 0, k).toBeGreaterThan(0);
+    }
   });
 
   it("is pure: frozen inputs, the same answer each time, nothing touched when run from the build", () => {
@@ -306,7 +308,11 @@ describe("a seeded grid of profiles, stores and demands", () => {
     const args = [profile(f, { events: 28 }), store(), demand(f)] as const;
     const before = JSON.stringify(args);
     const deep = <T>(o: T): T => {
-      if (o && typeof o === "object") for (const v of Object.values(o)) deep(v);
+      if (o && typeof o === "object") {
+        for (const v of Object.values(o)) {
+          deep(v);
+        }
+      }
       return o && typeof o === "object" ? Object.freeze(o) : o;
     };
     const frozen = deep(structuredClone(args));

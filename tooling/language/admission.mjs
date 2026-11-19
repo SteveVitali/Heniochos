@@ -59,8 +59,12 @@ export function isExecutable(file) {
   const fd = openSync(file, "r");
   const n = readSync(fd, buf, 0, buf.length, 0);
   closeSync(fd);
-  if (n >= 4 && MAGIC.includes(buf.subarray(0, 4).toString("hex"))) return true;
-  if (n < 64 || buf[0] !== 0x4d || buf[1] !== 0x5a) return false;
+  if (n >= 4 && MAGIC.includes(buf.subarray(0, 4).toString("hex"))) {
+    return true;
+  }
+  if (n < 64 || buf[0] !== 0x4d || buf[1] !== 0x5a) {
+    return false;
+  }
   const pe = buf.readUInt32LE(0x3c);
   return pe + 4 <= n && buf.subarray(pe, pe + 4).toString("hex") === "50450000";
 }
@@ -117,24 +121,40 @@ export function checkAdmissions(root, admissions, rows) {
             : kind === "interopEdges" && row?.tier === "C0"
               ? "interop-edge-at-c0"
               : null;
-      if (code) F(code);
-      else valid[kind].push(e);
+      if (code) {
+        F(code);
+      } else {
+        valid[kind].push(e);
+      }
     }
   }
-  if (!Array.isArray(admissions?.nativeHelpers) || !Array.isArray(admissions?.interopEdges))
+  if (!Array.isArray(admissions?.nativeHelpers) || !Array.isArray(admissions?.interopEdges)) {
     findings.push(finding(R, "admission-malformed", ADMISSIONS));
+  }
   return { findings, valid };
 }
 
 /** The finding code for one file of a package (path relative to the package), or null. */
 function fileCode(path, file) {
   const name = basename(path);
-  if (name.endsWith(".node")) return "native-addon";
-  if (NATIVE_BUILD_FILE.test(name)) return "native-build-config";
-  if (NATIVE_SOURCE.test(name)) return "native-source";
-  if (isExecutable(file)) return "native-binary";
-  if (PYTHON_FILE.test(name)) return "python-outside-interop-edge";
-  if (path.startsWith("src/") && !TS_SOURCE.test(name)) return "non-typescript-source";
+  if (name.endsWith(".node")) {
+    return "native-addon";
+  }
+  if (NATIVE_BUILD_FILE.test(name)) {
+    return "native-build-config";
+  }
+  if (NATIVE_SOURCE.test(name)) {
+    return "native-source";
+  }
+  if (isExecutable(file)) {
+    return "native-binary";
+  }
+  if (PYTHON_FILE.test(name)) {
+    return "python-outside-interop-edge";
+  }
+  if (path.startsWith("src/") && !TS_SOURCE.test(name)) {
+    return "non-typescript-source";
+  }
   return null;
 }
 
@@ -150,23 +170,32 @@ export function checkLanguage(root, admissions = readAdmissions(root)) {
     const admitted = (p) => helpers.some((e) => e.paths.some((g) => globToRegExp(g).test(p)));
     const edge = valid.interopEdges.some((e) => e.package === m.name);
     const man = m.manifest;
-    if (!/^tsc(\s|$)/.test(man.scripts?.build ?? ""))
+    if (!/^tsc(\s|$)/.test(man.scripts?.build ?? "")) {
       F("build-not-typescript", "package.json", lineOf(manifestText, '"scripts"'));
-    if (!nodeLines(man.engines?.node).has(reference))
+    }
+    if (!nodeLines(man.engines?.node).has(reference)) {
       F("reference-runtime-not-admitted", "package.json", lineOf(manifestText, '"engines"'));
-    if (man.gypfile === true && !admitted("package.json"))
+    }
+    if (man.gypfile === true && !admitted("package.json")) {
       F("native-build-config", "package.json", lineOf(manifestText, '"gypfile"'));
+    }
     for (const field of DEP_FIELDS) {
-      for (const name of Object.keys(man[field] ?? {}))
-        if (NATIVE_DEPS.has(name) && !admitted("package.json"))
+      for (const name of Object.keys(man[field] ?? {})) {
+        if (NATIVE_DEPS.has(name) && !admitted("package.json")) {
           F("native-build-dependency", "package.json", lineOf(manifestText, `"${name}"`));
+        }
+      }
     }
     for (const [name, script] of Object.entries(man.scripts ?? {})) {
-      if (typeof script !== "string") continue;
-      if (NATIVE_SCRIPT.test(script) && !admitted("package.json"))
+      if (typeof script !== "string") {
+        continue;
+      }
+      if (NATIVE_SCRIPT.test(script) && !admitted("package.json")) {
         F("native-build-script", "package.json", lineOf(manifestText, `"${name}"`));
-      if (PYTHON_SCRIPT.test(script) && !edge)
+      }
+      if (PYTHON_SCRIPT.test(script) && !edge) {
         F("python-outside-interop-edge", "package.json", lineOf(manifestText, `"${name}"`));
+      }
     }
     for (const file of walk(m.dir, SKIP)) {
       const p = relative(m.dir, file).split(sep).join("/");
@@ -177,7 +206,9 @@ export function checkLanguage(root, admissions = readAdmissions(root)) {
           : code?.startsWith("native-") && code !== "native-addon"
             ? admitted(p)
             : false;
-      if (code && !allowed) F(code, p);
+      if (code && !allowed) {
+        F(code, p);
+      }
     }
   }
   return findings;

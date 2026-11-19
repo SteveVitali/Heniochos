@@ -61,8 +61,9 @@ describe("the execution envelope profiles", () => {
     expect(Object.keys(DEFAULT_EXECUTION_ENVELOPE.budget).sort()).toEqual(
       [...BUDGET_DIMENSIONS].sort(),
     );
-    for (const d of C0_FINITE_DIMENSIONS)
+    for (const d of C0_FINITE_DIMENSIONS) {
       expect(DEFAULT_EXECUTION_ENVELOPE.budget[d], d).not.toBe("not-enforced");
+    }
     expect(
       Object.isFrozen(DEFAULT_EXECUTION_ENVELOPE) &&
         Object.isFrozen(DEFAULT_EXECUTION_ENVELOPE.budget),

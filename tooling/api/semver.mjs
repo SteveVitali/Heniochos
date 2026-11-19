@@ -36,20 +36,32 @@ const parseVersion = (v) => {
 
 /** The size of the bump from `from` to `to` (V7: in 0.x a minor bump is major-sized, a patch bump minor-sized), or null for a decrease. */
 export function bumpSize(from, to) {
-  const a = parseVersion(from),
-    b = parseVersion(to);
-  if (!a || !b) return null;
+  const a = parseVersion(from);
+  const b = parseVersion(to);
+  if (!a || !b) {
+    return null;
+  }
   const cmp = b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
-  if (cmp < 0) return null;
-  if (cmp === 0) return "none";
-  if (b[0] > a[0]) return "major";
-  if (a[0] === 0) return b[1] > a[1] ? "major" : "minor";
+  if (cmp < 0) {
+    return null;
+  }
+  if (cmp === 0) {
+    return "none";
+  }
+  if (b[0] > a[0]) {
+    return "major";
+  }
+  if (a[0] === 0) {
+    return b[1] > a[1] ? "major" : "minor";
+  }
   return b[1] > a[1] ? "minor" : "patch";
 }
 
 /** The Node LTS majors an `engines.node` range admits, over the policy's lines and the majors the range names. */
 export function nodeLines(range) {
-  if (!range) return new Set();
+  if (!range) {
+    return new Set();
+  }
   const clauses = String(range)
     .split("||")
     .map((c) =>
@@ -76,8 +88,9 @@ export function nodeLines(range) {
                 ? line <= major
                 : line === major,
         )
-      )
+      ) {
         out.add(line);
+      }
     }
   }
   return out;
@@ -110,13 +123,14 @@ export function classify(before, after, { now = new Date() } = {}) {
         const core = [...after].find(
           ([, s]) => s.pkg.graph.part === b.pkg.graph.part && s.pkg.graph.kind === "core",
         );
-        if (core)
+        if (core) {
           changes.push({
             package: core[0],
             size: "major",
             code: "satellite-removed",
             path: `${core[1].dir}/${PACKAGE_REPORT}`,
           });
+        }
       }
       continue;
     }
@@ -127,9 +141,12 @@ export function classify(before, after, { now = new Date() } = {}) {
     // stable export is deprecated before it goes (REQ-POS-325's dated window for removed members).
     const removedExport = (exp, path) => {
       if (exp.deprecated) {
-        if (!(today >= exp.deprecated.removal)) V("REQ-DX-163", "removed-before-date", path);
-      } else if (parseVersion(b.pkg.version)?.[0] >= 1)
+        if (!(today >= exp.deprecated.removal)) {
+          V("REQ-DX-163", "removed-before-date", path);
+        }
+      } else if (parseVersion(b.pkg.version)?.[0] >= 1) {
         V("REQ-POS-325", "removed-without-deprecation", path);
+      }
     };
     for (const [entry, rb] of Object.entries(b.entries)) {
       const ra = a.entries[entry];
@@ -139,7 +156,9 @@ export function classify(before, after, { now = new Date() } = {}) {
           (n) => exportedIn(after, n, name) && !exportedIn(before, n, name),
         );
         C("major", moved ? "entry-point-moved" : "entry-point-removed", pkgPath);
-        for (const exp of Object.values(rb.exports)) removedExport(exp, pkgPath);
+        for (const exp of Object.values(rb.exports)) {
+          removedExport(exp, pkgPath);
+        }
         continue;
       }
       for (const [n, eb] of Object.entries(rb.exports)) {
@@ -158,27 +177,43 @@ export function classify(before, after, { now = new Date() } = {}) {
           !same(eb.signature, ea.signature) ||
           eb.async !== ea.async ||
           !same(eb.leaks, ea.leaks)
-        )
+        ) {
           C("major", "signature-changed", path);
-        else if (!same(eb.deprecated, ea.deprecated)) C("minor", "deprecation-changed", path);
-        else if (eb.doc !== ea.doc) C("patch", "doc-changed", path);
+        } else if (!same(eb.deprecated, ea.deprecated)) {
+          C("minor", "deprecation-changed", path);
+        } else if (eb.doc !== ea.doc) {
+          C("patch", "doc-changed", path);
+        }
       }
-      for (const n of Object.keys(ra.exports))
-        if (!(n in rb.exports)) C("minor", "export-added", path);
-      for (const k of new Set([...Object.keys(rb.internal), ...Object.keys(ra.internal)]))
-        if (!same(rb.internal[k], ra.internal[k])) C("major", "signature-changed", path);
+      for (const n of Object.keys(ra.exports)) {
+        if (!(n in rb.exports)) {
+          C("minor", "export-added", path);
+        }
+      }
+      for (const k of new Set([...Object.keys(rb.internal), ...Object.keys(ra.internal)])) {
+        if (!same(rb.internal[k], ra.internal[k])) {
+          C("major", "signature-changed", path);
+        }
+      }
     }
-    for (const entry of Object.keys(a.entries))
-      if (!(entry in b.entries)) C("minor", "entry-point-added");
-    const pb = b.pkg,
-      pa = a.pkg;
+    for (const entry of Object.keys(a.entries)) {
+      if (!(entry in b.entries)) {
+        C("minor", "entry-point-added");
+      }
+    }
+    const pb = b.pkg;
+    const pa = a.pkg;
     for (const [key, values] of Object.entries(pb.vocabularies)) {
       const kept = new Set(pa.vocabularies[key] ?? []);
-      if (values.some((v) => !kept.has(v))) C("major", "vocabulary-value-removed");
+      if (values.some((v) => !kept.has(v))) {
+        C("major", "vocabulary-value-removed");
+      }
     }
-    for (const [key, values] of Object.entries(pa.vocabularies))
-      if (values.some((v) => !(pb.vocabularies[key] ?? []).includes(v)))
+    for (const [key, values] of Object.entries(pa.vocabularies)) {
+      if (values.some((v) => !(pb.vocabularies[key] ?? []).includes(v))) {
         C("minor", "vocabulary-value-added");
+      }
+    }
     const upcasters = [...after.values()].flatMap((s) => s.pkg.upcasters);
     for (const [kind, vb] of Object.entries(pb.kinds)) {
       if (!(kind in pa.kinds)) {
@@ -186,20 +221,35 @@ export function classify(before, after, { now = new Date() } = {}) {
         continue;
       }
       const va = pa.kinds[kind];
-      if (!Array.isArray(vb) || !Array.isArray(va)) continue;
-      for (const v of vb.filter((x) => !va.includes(x))) {
-        if (upcasters.some((u) => u.kind === kind && u.from === v && va.includes(u.to)))
-          C("minor", "payload-version-upcast");
-        else C("major", "payload-version-without-upcaster");
+      if (!Array.isArray(vb) || !Array.isArray(va)) {
+        continue;
       }
-      if (va.some((x) => !vb.includes(x))) C("minor", "payload-version-added");
+      for (const v of vb.filter((x) => !va.includes(x))) {
+        if (upcasters.some((u) => u.kind === kind && u.from === v && va.includes(u.to))) {
+          C("minor", "payload-version-upcast");
+        } else {
+          C("major", "payload-version-without-upcaster");
+        }
+      }
+      if (va.some((x) => !vb.includes(x))) {
+        C("minor", "payload-version-added");
+      }
     }
-    for (const kind of Object.keys(pa.kinds))
-      if (!(kind in pb.kinds)) C("minor", "event-kind-added");
-    for (const u of pb.upcasters)
-      if (!pa.upcasters.some((x) => same(x, u))) C("major", "upcaster-removed");
-    for (const u of pa.upcasters)
-      if (!pb.upcasters.some((x) => same(x, u))) C("minor", "upcaster-added");
+    for (const kind of Object.keys(pa.kinds)) {
+      if (!(kind in pb.kinds)) {
+        C("minor", "event-kind-added");
+      }
+    }
+    for (const u of pb.upcasters) {
+      if (!pa.upcasters.some((x) => same(x, u))) {
+        C("major", "upcaster-removed");
+      }
+    }
+    for (const u of pa.upcasters) {
+      if (!pb.upcasters.some((x) => same(x, u))) {
+        C("minor", "upcaster-added");
+      }
+    }
     for (const [id, digest] of Object.entries(pb.schemas)) {
       if (!(id in pa.schemas)) {
         const p = parseSchemaId(id);
@@ -209,35 +259,70 @@ export function classify(before, after, { now = new Date() } = {}) {
             ? "schema-major-changed"
             : "schema-removed",
         );
-      } else if (pa.schemas[id] !== digest) C("minor", "schema-changed");
+      } else if (pa.schemas[id] !== digest) {
+        C("minor", "schema-changed");
+      }
     }
-    for (const id of Object.keys(pa.schemas)) if (!(id in pb.schemas)) C("minor", "schema-added");
+    for (const id of Object.keys(pa.schemas)) {
+      if (!(id in pb.schemas)) {
+        C("minor", "schema-added");
+      }
+    }
     for (const [key, d] of Object.entries(pb.safetyDefaults)) {
       const n = pa.safetyDefaults[key];
-      const from = d.ladder.indexOf(d.value),
-        to = n ? d.ladder.indexOf(n.value) : -1;
-      if (!n || to < 0 || to > from) C("major", "safety-default-loosened");
-      else if (to < from) C("minor", "safety-default-tightened");
+      const from = d.ladder.indexOf(d.value);
+      const to = n ? d.ladder.indexOf(n.value) : -1;
+      if (!n || to < 0 || to > from) {
+        C("major", "safety-default-loosened");
+      } else if (to < from) {
+        C("minor", "safety-default-tightened");
+      }
     }
-    for (const key of Object.keys(pa.safetyDefaults))
-      if (!(key in pb.safetyDefaults)) C("minor", "safety-default-added");
-    const lb = nodeLines(pb.engines),
-      la = nodeLines(pa.engines);
+    for (const key of Object.keys(pa.safetyDefaults)) {
+      if (!(key in pb.safetyDefaults)) {
+        C("minor", "safety-default-added");
+      }
+    }
+    const lb = nodeLines(pb.engines);
+    const la = nodeLines(pa.engines);
     for (const line of lb) {
-      if (la.has(line)) continue;
+      if (la.has(line)) {
+        continue;
+      }
       C("major", "node-line-dropped");
-      if (!pastEndOfLife(line, now)) V("REQ-DX-168", "node-line-dropped-before-eol");
+      if (!pastEndOfLife(line, now)) {
+        V("REQ-DX-168", "node-line-dropped-before-eol");
+      }
     }
-    for (const line of la) if (!lb.has(line)) C("minor", "node-line-added");
-    for (const r of pb.runtimes) if (!pa.runtimes.includes(r)) C("major", "runtime-dropped");
-    for (const r of pa.runtimes) if (!pb.runtimes.includes(r)) C("minor", "runtime-added");
+    for (const line of la) {
+      if (!lb.has(line)) {
+        C("minor", "node-line-added");
+      }
+    }
+    for (const r of pb.runtimes) {
+      if (!pa.runtimes.includes(r)) {
+        C("major", "runtime-dropped");
+      }
+    }
+    for (const r of pa.runtimes) {
+      if (!pb.runtimes.includes(r)) {
+        C("minor", "runtime-added");
+      }
+    }
     for (const [v, rec] of Object.entries(pb.apiVersions)) {
-      if (v in pa.apiVersions) continue;
+      if (v in pa.apiVersions) {
+        continue;
+      }
       C("major", "api-version-retired");
-      if (!rec.retires || today < rec.retires) V("REQ-DX-164", "api-version-retired-early");
+      if (!rec.retires || today < rec.retires) {
+        V("REQ-DX-164", "api-version-retired-early");
+      }
     }
-    for (const v of Object.keys(pa.apiVersions))
-      if (!(v in pb.apiVersions)) C("minor", "api-version-added");
+    for (const v of Object.keys(pa.apiVersions)) {
+      if (!(v in pb.apiVersions)) {
+        C("minor", "api-version-added");
+      }
+    }
   }
   return { changes, violations };
 }
@@ -247,18 +332,24 @@ export function checkBumps(before, after, opts = {}) {
   const { changes, violations } = classify(before, after, opts);
   const out = [...violations];
   const required = new Map();
-  for (const c of changes)
-    if (SIZE[c.size] > SIZE[required.get(c.package)?.size ?? "none"]) required.set(c.package, c);
+  for (const c of changes) {
+    if (SIZE[c.size] > SIZE[required.get(c.package)?.size ?? "none"]) {
+      required.set(c.package, c);
+    }
+  }
   for (const [name, a] of after) {
     const b = before.get(name);
-    if (!b) continue;
+    if (!b) {
+      continue;
+    }
     const recorded = bumpSize(b.pkg.version, a.pkg.version);
-    if (recorded === null)
+    if (recorded === null) {
       out.push(finding("REQ-DX-160", "version-decreased", `${a.dir}/${PACKAGE_REPORT}`));
-    else if (required.has(name) && SIZE[recorded] < SIZE[required.get(name).size])
+    } else if (required.has(name) && SIZE[recorded] < SIZE[required.get(name).size]) {
       out.push(
         finding("REQ-DX-167", `bump-too-small-${required.get(name).code}`, required.get(name).path),
       );
+    }
   }
   const summary = Object.fromEntries(
     [...required].map(([n, c]) => [
@@ -282,12 +373,16 @@ function surfacesFrom(paths, read) {
   );
   for (const dir of dirs) {
     const text = read(`${dir}/${PACKAGE_REPORT}`);
-    if (text == null) continue;
+    if (text == null) {
+      continue;
+    }
     const pkg = JSON.parse(text);
     const entries = {};
     for (const entry of pkg.entries) {
       const t = read(`${dir}/${reportFile(entry)}`);
-      if (t != null) entries[entry] = JSON.parse(t);
+      if (t != null) {
+        entries[entry] = JSON.parse(t);
+      }
     }
     out.set(pkg.package, { dir, pkg, entries });
   }
@@ -304,7 +399,9 @@ export const treeSurfaces = (root) =>
 /** The reports committed at a git ref; a ref that does not resolve throws (never a pass). */
 export function refSurfaces(root, ref) {
   const ls = run("git", ["-C", root, "ls-tree", "-r", "--name-only", ref, "--", "packages"]);
-  if (ls.status !== 0) throw new Error("the base ref does not resolve");
+  if (ls.status !== 0) {
+    throw new Error("the base ref does not resolve");
+  }
   return surfacesFrom(ls.stdout.split("\n").filter(Boolean), (p) => {
     const r = run("git", ["-C", root, "show", `${ref}:${p}`]);
     return r.status === 0 ? r.stdout : null;
@@ -313,7 +410,9 @@ export function refSurfaces(root, ref) {
 
 const contractsDist = async (root) => {
   const entry = join(root, "packages", "contracts", "dist", "index.js");
-  if (!existsSync(entry)) throw new Error("contracts is not built");
+  if (!existsSync(entry)) {
+    throw new Error("contracts is not built");
+  }
   return import(pathToFileURL(entry).href);
 };
 
@@ -362,10 +461,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     refSurfaces(root, values.base ?? "HEAD"),
     treeSurfaces(root),
   );
-  for (const c of changes) console.log(`  ${c.size.padEnd(5)} ${c.code} ${c.path}`);
-  for (const f of findings) console.log(`  ${f.rule} ${f.code} ${f.path}`);
-  for (const [n, s] of Object.entries(summary))
+  for (const c of changes) {
+    console.log(`  ${c.size.padEnd(5)} ${c.code} ${c.path}`);
+  }
+  for (const f of findings) {
+    console.log(`  ${f.rule} ${f.code} ${f.path}`);
+  }
+  for (const [n, s] of Object.entries(summary)) {
     console.log(`  ${n}: required ${s.required}, recorded ${s.recorded}`);
+  }
   console.log(
     `semver: ${findings.length ? `${findings.length} finding(s)` : "pass"} (${changes.length} change(s) against ${values.base ?? "HEAD"})`,
   );

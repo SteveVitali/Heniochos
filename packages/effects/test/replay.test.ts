@@ -38,7 +38,9 @@ import { SCOPE } from "./fixtures/ledger.fixture.js";
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t38-replay-"));
 const closers: (() => void)[] = [];
 afterAll(() => {
-  for (const c of closers) c();
+  for (const c of closers) {
+    c();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 let files = 0;
@@ -100,9 +102,17 @@ async function recordedRun(store?: StoreAdapter) {
     mediaType: "application/json",
   });
   const res = await r.writer.content.capture({ bytes: utf8(REPLY), mediaType: "text/plain" });
-  if (!req.ok || !res.ok) throw new Error("capture refused");
-  for (const d of [modelDraft("requested", req.value.ref), modelDraft("completed", res.value.ref)])
-    if (!(await r.writer.tryAppend([d])).ok) throw new Error("append refused");
+  if (!req.ok || !res.ok) {
+    throw new Error("capture refused");
+  }
+  for (const d of [
+    modelDraft("requested", req.value.ref),
+    modelDraft("completed", res.value.ref),
+  ]) {
+    if (!(await r.writer.tryAppend([d])).ok) {
+      throw new Error("append refused");
+    }
+  }
   const gate = r.gate();
   const observed = await gate.run(
     proposal(
@@ -114,8 +124,9 @@ async function recordedRun(store?: StoreAdapter) {
     async () => done("acme-read"),
   );
   const begun = await gate.begin(proposal(spec(), cref("b")), r.context);
-  if (!observed.ok || !begun.ok || !(await gate.dispatch(begun.value)).ok)
+  if (!observed.ok || !begun.ok || !(await gate.dispatch(begun.value)).ok) {
     throw new Error("gate refused");
+  }
   const resumed = await r.takeOver(2);
   return { r, resumed, response: res.value.ref };
 }
@@ -127,7 +138,9 @@ const depsOf = (ledger: RunLedger, over: Partial<InspectDeps> = {}): InspectDeps
 });
 const snapshot = async (ledger: RunLedger, run: RunRef) => {
   const out: EventEnvelope[] = [];
-  for await (const e of ledger.reader.events(run)) out.push(e);
+  for await (const e of ledger.reader.events(run)) {
+    out.push(e);
+  }
   return JSON.stringify([await ledger.reader.head(run), out]);
 };
 
@@ -138,7 +151,9 @@ describe("heniochos/replay-mode@1 and the C0 admission (AC4)", () => {
     ) as { $id: string };
     expect(schema.$id).toBe("heniochos/replay-mode@1");
     expect(REPLAY_MODE_TABLE.map((e) => e.mode)).toEqual([...REPLAY_MODES, "hosted"]);
-    for (const m of REPLAY_MODES) expect(check(schema, m).ok, m).toBe(true);
+    for (const m of REPLAY_MODES) {
+      expect(check(schema, m).ok, m).toBe(true);
+    }
     for (const e of REPLAY_MODE_TABLE) {
       for (const col of [
         "newRun",
@@ -149,8 +164,9 @@ describe("heniochos/replay-mode@1 and the C0 admission (AC4)", () => {
         "divergence",
         "erased",
         "tier",
-      ] as const)
+      ] as const) {
         expect(e[col].length, `${e.mode}.${col}`).toBeGreaterThan(1);
+      }
       expect(e.refusals.length, e.mode).toBeGreaterThan(0);
       expect(e.refusals.every((c) => /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u.test(c))).toBe(true);
     }
@@ -213,7 +229,9 @@ describe.each(STORES)(
       }
       expect(views.every((v) => v.ok && v.value.chain.kind === "verified")).toBe(true);
       const last = views.at(-1);
-      if (!last?.ok) throw new Error("inspect refused");
+      if (!last?.ok) {
+        throw new Error("inspect refused");
+      }
       const served = last.value.content.find((c) => c.ref.digest === response.digest);
       expect(served?.read.state === "ok" && new TextDecoder().decode(served.read.bytes)).toBe(
         REPLY,
@@ -236,8 +254,9 @@ describe.each(STORES)(
         ...REPLAY_MODES.map((mode) => ({ mode })),
         { restartFromStep: 1 },
         { timeTravelTo: 3 },
-      ])
+      ]) {
         admitReplay(request);
+      }
       expect([
         used,
         r.decide.calls,
@@ -255,8 +274,9 @@ describe.each(STORES)(
         ...r.store,
         read: (s, range) =>
           (async function* () {
-            for await (const e of r.store.read(s, range))
+            for await (const e of r.store.read(s, range)) {
               yield e.seq === bad ? ({ ...e, payload: { forged: true } } as EventEnvelope) : e;
+            }
           })(),
       };
       const ledger = createLedger(
@@ -308,7 +328,9 @@ describe.each(STORES)(
           : r.ledger.reader.content(ref);
       const states = async (deps: InspectDeps, content = true) => {
         const v = await inspect(deps, run, { content });
-        if (!v.ok) throw new Error(v.error.code);
+        if (!v.ok) {
+          throw new Error(v.error.code);
+        }
         return [
           v.value.contentState,
           v.value.content.find((c) => c.ref.digest === response.digest)?.read,
@@ -367,10 +389,13 @@ describe("the folds inspect shows (AC6) and the feed wrapper's delivery table (A
   it("redelivers and reorders a feed as asked, and never redelivers an at-most-once effect's events", async () => {
     const { r } = await recordedRun();
     const source: EventEnvelope[] = [];
-    for await (const e of ledgerFeed(r.ledger.reader, [r.writer.run])) source.push(e);
+    for await (const e of ledgerFeed(r.ledger.reader, [r.writer.run])) {
+      source.push(e);
+    }
     const out: EventEnvelope[] = [];
-    for await (const e of perturbFeed(source, { redeliver: () => 1, reorderWindow: 3 }))
+    for await (const e of perturbFeed(source, { redeliver: () => 1, reorderWindow: 3 })) {
       out.push(e);
+    }
     const count = (e: EventEnvelope) => out.filter((x) => x.seq === e.seq).length;
     const effectOf = (e: EventEnvelope) => e.scope.effect;
     expect(source.filter((e) => effectOf(e) === 2).map(count)).toEqual(

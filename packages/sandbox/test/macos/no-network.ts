@@ -24,7 +24,8 @@ const targets: readonly [object, string][] = [
   [tls, "connect"],
   [dns, "resolve"],
 ];
-for (const [module, name] of targets)
+for (const [module, name] of targets) {
   Object.defineProperty(module, name, { value: blocked, configurable: true, writable: true });
+}
 globalThis.fetch = (async () => blocked()) as typeof fetch;
 export const GUARDED = targets.map(([, name]) => name);

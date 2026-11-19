@@ -47,11 +47,15 @@ const schema = (path: string) =>
   ) as Record<string, unknown>;
 type Resumed = Extract<ResumeOutcome, { resumed: unknown }>;
 const value = <T>(r: { ok: boolean; value?: T; error?: { code: string; path?: unknown } }): T => {
-  if (!r.ok) throw new Error(`refused: ${r.error?.code} ${JSON.stringify(r.error?.path)}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error?.code} ${JSON.stringify(r.error?.path)}`);
+  }
   return r.value as T;
 };
 const resumed = (o: ResumeOutcome): Resumed => {
-  if (!("resumed" in o)) throw new Error(`not resumed: ${JSON.stringify(o)}`);
+  if (!("resumed" in o)) {
+    throw new Error(`not resumed: ${JSON.stringify(o)}`);
+  }
   return o;
 };
 const payloadOf = <T>(e: EventEnvelope | undefined) => e?.payload as T;
@@ -68,7 +72,9 @@ describe("the ordered procedure (AC1, REQ-RUN-400)", () => {
       const seen: [ResumeStep, number, string][] = [];
       const view = async () => {
         let rows: unknown;
-        for (const e of await r.events()) rows = EFFECTS_PROJECTION.apply(e, rows as never) ?? rows;
+        for (const e of await r.events()) {
+          rows = EFFECTS_PROJECTION.apply(e, rows as never) ?? rows;
+        }
         return JSON.stringify(rows);
       };
       const before = await view();
@@ -85,8 +91,9 @@ describe("the ordered procedure (AC1, REQ-RUN-400)", () => {
       expect(seen.map(([s]) => s)).toEqual([...RESUME_STEPS]);
       expect(out.resumed.steps).toEqual([...RESUME_STEPS]);
       // Read, admit and the takeover's own start see the store as it was: no projection shows resumed state.
-      for (const [s, head, rows] of seen.slice(0, 3))
+      for (const [s, head, rows] of seen.slice(0, 3)) {
         expect([s, head, rows]).toEqual([s, pre, before]);
+      }
       const first = (await after(r, pre))[0];
       expect(first?.kind).toBe("ledger.run.resumed");
       expect(
@@ -104,7 +111,9 @@ describe("the ordered procedure (AC1, REQ-RUN-400)", () => {
 
   it("uses a snapshot only when its format, fold implementation, anchor and state digest all check, and records the one it used", async () => {
     const r = await resumeRig();
-    for (let i = 0; i < 3; i += 1) await effect(r, "O", { settle: true });
+    for (let i = 0; i < 3; i += 1) {
+      await effect(r, "O", { settle: true });
+    }
     const intents = (await r.events()).filter((e) => e.kind === "effects.effect.intended");
     const anchor = intents[1] as EventEnvelope;
     const fold = {
@@ -175,7 +184,9 @@ describe("the refusals and the resumed record (AC2, AC3, REQ-RUN-401, -402, -404
       ) => {
         const head = await r.head();
         const out = value(await run()) as ResumeOutcome;
-        if (!("refused" in out)) throw new Error("not refused");
+        if (!("refused" in out)) {
+          throw new Error("not refused");
+        }
         expect([out.refused.code, await r.head()]).toEqual([out.refused.code, head]);
         codes.push(out.refused.code);
         return out.refused;
@@ -194,8 +205,9 @@ describe("the refusals and the resumed record (AC2, AC3, REQ-RUN-401, -402, -404
       ).toMatchObject({ code: "held", holder: { pid: 1 } });
       // parked: five resumes with no progress fact
       const parked = await resumeRig(kind);
-      for (let pid = 2; pid <= 6; pid += 1)
+      for (let pid = 2; pid <= 6; pid += 1) {
         value(await parked.resumer(pid).resume(parked.run, parked.options()));
+      }
       expect(
         await refuse(parked, () => parked.resumer(7).resume(parked.run, parked.options())),
       ).toMatchObject({ code: "parked", resumesWithoutProgress: 5 });
@@ -237,14 +249,12 @@ describe("the refusals and the resumed record (AC2, AC3, REQ-RUN-401, -402, -404
       ).toEqual({ code: "resume_code_mismatch", recorded: CODE, running: other });
       expect(
         await refuse(code, () =>
-          code
-            .resumer(2)
-            .resume(
-              code.run,
-              code.options({
-                code: { ...CODE, strategy: { ...STRATEGY, version: "1.1.0" } } as never,
-              }),
-            ),
+          code.resumer(2).resume(
+            code.run,
+            code.options({
+              code: { ...CODE, strategy: { ...STRATEGY, version: "1.1.0" } } as never,
+            }),
+          ),
         ),
       ).toMatchObject({ code: "resume_code_mismatch" });
       // history_unavailable: a store copy whose prefix through position 3 is pruned, with no base snapshot
@@ -358,7 +368,9 @@ describe("replay against the journal (AC4, REQ-RUN-114, REQ-POS-800, REQ-RUN-200
   it("serves every settled effect from the journal by its run-local ordinal, one name at two ordinals included, re-executing nothing", async () => {
     const { r, out } = await recorded();
     const answers = [];
-    for (const intent of CODE_INTENTS) answers.push(await out.journal.next(intent));
+    for (const intent of CODE_INTENTS) {
+      answers.push(await out.journal.next(intent));
+    }
     expect(
       answers.map((a) => ("served" in a ? [a.served.ordinal, a.served.outcome.kind] : a)),
     ).toEqual([
@@ -410,22 +422,20 @@ describe("the crash-loop park (AC5, REQ-RUN-406)", () => {
       for (let pid = 2; pid <= 6; pid += 1) {
         // The count is durable before the attempt recovers anything: read back at the fence step.
         out = value(
-          await r
-            .resumer(pid)
-            .resume(
-              r.run,
-              r.options({
-                trace: async (s) =>
-                  void (
-                    s === "fence" &&
-                    counts.push(
-                      payloadOf<{ resume: { resumesWithoutProgress: number } }>(
-                        (await r.events(["ledger.run.resumed"])).at(-1),
-                      ).resume.resumesWithoutProgress,
-                    )
-                  ),
-              }),
-            ),
+          await r.resumer(pid).resume(
+            r.run,
+            r.options({
+              trace: async (s) =>
+                void (
+                  s === "fence" &&
+                  counts.push(
+                    payloadOf<{ resume: { resumesWithoutProgress: number } }>(
+                      (await r.events(["ledger.run.resumed"])).at(-1),
+                    ).resume.resumesWithoutProgress,
+                  )
+                ),
+            }),
+          ),
         );
       }
       expect(counts).toEqual([1, 2, 3, 4, 5]);
@@ -444,7 +454,9 @@ describe("the crash-loop park (AC5, REQ-RUN-406)", () => {
       ).toBe(false);
       const sweep = async (q?: { parked: boolean }) => {
         const out: string[] = [];
-        for await (const s of r.resumer(7).suspended([r.run], q)) out.push(s.run.run);
+        for await (const s of r.resumer(7).suspended([r.run], q)) {
+          out.push(s.run.run);
+        }
         return out;
       };
       expect([await sweep(), await sweep({ parked: true })]).toEqual([[], [r.run.run]]);
@@ -499,7 +511,9 @@ describe("the crash-loop park (AC5, REQ-RUN-406)", () => {
     ).toBe(1);
     const p = await resumeRig();
     await effect(p, "X", { verdict: "ask" });
-    for (let pid = 2; pid <= 6; pid += 1) value(await p.resumer(pid).resume(p.run, p.options()));
+    for (let pid = 2; pid <= 6; pid += 1) {
+      value(await p.resumer(pid).resume(p.run, p.options()));
+    }
     const cancelled = value(
       await p.resumer(7).cancel(p.run, [cancelledTerminal()], { code: CODE }),
     );
@@ -551,8 +565,9 @@ describe("model calls at resume (AC6, REQ-RUN-403, -318, REQ-ARCH-918)", () => {
       [1, { reason: "driver_stop" }, "aborted", undefined, "model"],
       [2, { reason: "driver_stop" }, "aborted", "may_have_run", "model"],
     ]);
-    for (const e of failed)
+    for (const e of failed) {
       expect(check(schema("model/call-failed.1.json"), e.payload).ok).toBe(true);
+    }
     expect(added.findIndex((e) => e.kind === "model.call.requested")).toBeGreaterThan(
       Math.max(...failed.map((e) => added.indexOf(e))),
     );

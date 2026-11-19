@@ -78,11 +78,11 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isDecimal = (v: unknown): boolean =>
   isRecord(v) &&
-  typeof v["coefficient"] === "string" &&
-  /^(?:0|[1-9][0-9]{0,127})$/u.test(v["coefficient"]) &&
-  Number.isInteger(v["scale"]) &&
-  (v["scale"] as number) >= 0 &&
-  (v["scale"] as number) <= 18;
+  typeof v.coefficient === "string" &&
+  /^(?:0|[1-9][0-9]{0,127})$/u.test(v.coefficient) &&
+  Number.isInteger(v.scale) &&
+  (v.scale as number) >= 0 &&
+  (v.scale as number) <= 18;
 const isBound = (dimension: string, v: unknown): boolean =>
   v === "not-enforced" ||
   (dimension === "cost_usd" ? isDecimal(v) : Number.isSafeInteger(v) && (v as number) >= 0);
@@ -105,41 +105,59 @@ export function resolveExecutionEnvelope(
   const base = Object.hasOwn(EXECUTION_ENVELOPE_PROFILES, profile)
     ? EXECUTION_ENVELOPE_PROFILES[profile]
     : undefined;
-  if (!base)
+  if (!base) {
     return refuse("profile_unknown", "the execution envelope profile is not a published profile", [
       "profile",
     ]);
-  if (set === undefined) return structuredClone(base);
-  if (!isRecord(set)) return refuse("override_invalid", "the overrides are an object", ["set"]);
+  }
+  if (set === undefined) {
+    return structuredClone(base);
+  }
+  if (!isRecord(set)) {
+    return refuse("override_invalid", "the overrides are an object", ["set"]);
+  }
   const known = new Set<string>(["budget", "onExhausted", "streamRecovery", ...MEMBERS]);
-  for (const k of Object.keys(set))
-    if (!known.has(k))
+  for (const k of Object.keys(set)) {
+    if (!known.has(k)) {
       refuse("override_invalid", "an override names a member of the execution envelope", [
         "set",
         k,
       ]);
+    }
+  }
   const budget = { ...base.budget } as Record<string, unknown>;
   for (const [d, v] of Object.entries((set.budget ?? {}) as Record<string, unknown>)) {
-    if (!(BUDGET_DIMENSIONS as readonly string[]).includes(d) || !isBound(d, v))
+    if (!(BUDGET_DIMENSIONS as readonly string[]).includes(d) || !isBound(d, v)) {
       refuse(
         "override_invalid",
         "a budget override is a known dimension's number, exact decimal or not-enforced",
         ["set", "budget", d],
       );
+    }
     budget[d] = v;
   }
   const merged: Record<string, unknown> = { ...structuredClone(base), budget };
   for (const m of MEMBERS) {
     const over = set[m];
-    if (over === undefined) continue;
-    if (!isRecord(over)) refuse("override_invalid", "a member override is an object", ["set", m]);
+    if (over === undefined) {
+      continue;
+    }
+    if (!isRecord(over)) {
+      refuse("override_invalid", "a member override is an object", ["set", m]);
+    }
     const current = merged[m] as Record<string, unknown>;
-    for (const k of Object.keys(over))
-      if (!Object.hasOwn(current, k) && !(m === "validation" && k === "finalOutput"))
+    for (const k of Object.keys(over)) {
+      if (!Object.hasOwn(current, k) && !(m === "validation" && k === "finalOutput")) {
         refuse("override_invalid", "an override names a field of its member", ["set", m, k]);
+      }
+    }
     merged[m] = { ...current, ...structuredClone(over) };
   }
-  if (set.onExhausted !== undefined) merged["onExhausted"] = set.onExhausted;
-  if (set.streamRecovery !== undefined) merged["streamRecovery"] = set.streamRecovery;
+  if (set.onExhausted !== undefined) {
+    merged.onExhausted = set.onExhausted;
+  }
+  if (set.streamRecovery !== undefined) {
+    merged.streamRecovery = set.streamRecovery;
+  }
   return merged as unknown as ExecutionEnvelopePolicy;
 }

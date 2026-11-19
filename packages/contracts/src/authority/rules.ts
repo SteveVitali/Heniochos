@@ -12,7 +12,9 @@ const sameScope = (a: StoreScope, b: StoreScope) =>
 
 /** Whether `next` may follow `last`, the latest freeze of the same erasure scope: only at a strictly later epoch. A freeze never moves back or repeats. */
 export function freezeAdvances(last: ScopeFreeze | undefined, next: ScopeFreeze): boolean {
-  if (last === undefined) return true;
+  if (last === undefined) {
+    return true;
+  }
   return (
     sameScope(last.scope, next.scope) &&
     last.erasureScope === next.erasureScope &&

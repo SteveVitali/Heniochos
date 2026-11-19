@@ -38,39 +38,44 @@ export function decodeEvent(
   registry: KindRegistry,
 ): Result<DecodedEvent, Refusal> {
   const admitted = registry.admit(envelope.kind);
-  if (!admitted.ok)
+  if (!admitted.ok) {
     return err(
       refusal("kind_undecodable", `the reader does not load this kind (${admitted.error.code})`, [
         "kind",
       ]),
     );
+  }
   const kind = admitted.value;
   const version = schemaVersion(envelope.schema?.id);
-  if (version === null)
+  if (version === null) {
     return err(
       refusal("version_missing", "a stored event names its schema version", ["schema", "id"]),
     );
-  if (version > Math.max(...kind.versions))
+  }
+  if (version > Math.max(...kind.versions)) {
     return err(
       refusal("version_newer", "the event is newer than this reader; upgrade the reader", [
         "schema",
         "id",
       ]),
     );
-  if (!kind.versions.includes(version))
+  }
+  if (!kind.versions.includes(version)) {
     return err(
       refusal("version_unsupported", "the kind registers no such version", ["schema", "id"]),
     );
+  }
   if (envelope.kind === "ledger.run.created") {
     const spec = (envelope.payload as { readonly specVersion?: unknown } | null)?.specVersion;
     const m = typeof spec === "string" ? SPEC.exec(spec) : null;
-    if (!m)
+    if (!m) {
       return err(
         refusal("spec_version_missing", "a run records the spec version it was created under", [
           "payload",
           "specVersion",
         ]),
       );
+    }
     if (!SPEC_VERSIONS.includes(spec as string)) {
       const newest = Math.max(...SPEC_VERSIONS.map((s) => Number(SPEC.exec(s)?.[1] ?? 0)));
       return err(
@@ -94,7 +99,7 @@ export function admitPersisted(
   accept: readonly string[],
 ): Result<{ readonly name: string; readonly version: number }, Refusal> {
   const m = typeof id === "string" ? PERSISTED.exec(id) : null;
-  if (!m)
+  if (!m) {
     return err(
       refusal(
         "version_missing",
@@ -102,16 +107,20 @@ export function admitPersisted(
         ["schema"],
       ),
     );
+  }
   const [name, version] = [m[1] as string, Number(m[2])];
-  if (accept.includes(id as string)) return ok({ name, version });
+  if (accept.includes(id as string)) {
+    return ok({ name, version });
+  }
   const known = accept
     .map((a) => PERSISTED.exec(a))
     .filter((a): a is RegExpExecArray => a?.[1] === name)
     .map((a) => Number(a[2]));
-  if (known.length && version > Math.max(...known))
+  if (known.length && version > Math.max(...known)) {
     return err(
       refusal("version_newer", "the schema is newer than this reader accepts", ["schema"]),
     );
+  }
   return err(refusal("not_accepted", "the schema is not on the reader's accept-list", ["schema"]));
 }
 
@@ -128,7 +137,9 @@ export function admitStateBlob(
 ): Result<StateBlob, Refusal> {
   const b = blob as Partial<StateBlob> | null;
   const schema = admitPersisted(b?.schema, accept);
-  if (!schema.ok) return schema;
+  if (!schema.ok) {
+    return schema;
+  }
   const p = b?.projects;
   if (
     typeof p !== "object" ||

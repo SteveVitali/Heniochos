@@ -20,8 +20,9 @@ describe("the store conformance suite over the memory store (AC1)", () => {
   it("passes every registered case, each check holding", async () => {
     const results = await ledgerConformance((deps) => createMemoryStore({ scope: SCOPE }, deps));
     expect(results.map((r) => r.id)).toEqual(STORE_CASES.map((c) => c.id));
-    for (const r of results)
+    for (const r of results) {
       expect(r.checks.filter((c) => !c.holds).map((c) => `${r.id}: ${c.name}`)).toEqual([]);
+    }
     expect(results.every((r) => r.holds && r.checks.length > 0)).toBe(true);
   }, 30_000);
 
@@ -42,8 +43,9 @@ describe("the store conformance suite over the memory store (AC1)", () => {
       "REQ-RUN-203",
       "REQ-RUN-204",
       "REQ-RUN-230",
-    ])
+    ]) {
       expect(covered.has(id), id).toBe(true);
+    }
     // T25: the lease, takeover and maintenance-fence cases, on every store.
     for (const id of [
       "REQ-RUN-330",
@@ -54,8 +56,9 @@ describe("the store conformance suite over the memory store (AC1)", () => {
       "REQ-ARCH-904",
       "REQ-ARCH-920",
       "REQ-ARCH-814",
-    ])
+    ]) {
       expect(covered.has(id), id).toBe(true);
+    }
   });
 
   it("fails a store that breaks a rule: one that writes part of a failed group", async () => {
@@ -88,7 +91,9 @@ describe("the store conformance suite over the SQLite store (T24 AC7)", () => {
   const dir = mkdtempSync(join(tmpdir(), "heniochos-t24-suite-"));
   const opened: SqliteStore[] = [];
   afterAll(() => {
-    for (const s of opened) s.close();
+    for (const s of opened) {
+      s.close();
+    }
     rmSync(dir, { recursive: true, force: true });
   });
 
@@ -102,8 +107,9 @@ describe("the store conformance suite over the SQLite store (T24 AC7)", () => {
       ),
     );
     expect(results.map((r) => r.id)).toEqual(STORE_CASES.map((c) => c.id));
-    for (const r of results)
+    for (const r of results) {
       expect(r.checks.filter((c) => !c.holds).map((c) => `${r.id}: ${c.name}`)).toEqual([]);
+    }
     expect(results.every((r) => r.holds && r.checks.length > 0)).toBe(true);
     expect(opened.length).toBeGreaterThan(STORE_CASES.length);
   }, 60_000);

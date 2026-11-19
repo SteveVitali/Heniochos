@@ -146,8 +146,9 @@ describe("fixture admission (AC1)", () => {
     expect(codes(synthetic({ subject: { contractDigest: d(2), definitionDigest: d(3) } }))).toEqual(
       ["provenance_missing"],
     );
-    for (const k of ["capturedAt", "adapterDigest", "leg"] as const)
+    for (const k of ["capturedAt", "adapterDigest", "leg"] as const) {
       expect(codes(captured({ [k]: undefined })), k).toEqual(["provenance_missing"]);
+    }
     expect(codes(synthetic({ source: { ...synthetic().source, leg: "LV-01" } }))).toEqual([
       "provenance_invalid",
     ]);
@@ -186,7 +187,7 @@ describe("fixture admission (AC1)", () => {
     expect(codes(model0({ usage: "zero" }))).toEqual(["binding_invalid"]);
     expect(admitFixture(model0({ request: inline(Number.NaN) })).ok).toBe(false);
     const b = synthetic();
-    expect(codes({ ...b, model: [b.model[0], { ...b.model[1], identity: identity }] })).toEqual([
+    expect(codes({ ...b, model: [b.model[0], { ...b.model[1], identity }] })).toEqual([
       "continuation_identity_missing",
     ]);
     expect(codes({ ...b, model: [b.model[0], { ...b.model[1], continues: 1 }] })).toEqual([
@@ -233,7 +234,7 @@ describe("fixture admission (AC1)", () => {
       { epoch: -1 },
       { byteLength: undefined },
       { erasureScope: "" },
-    ])
+    ]) {
       expect(
         codes({
           ...b,
@@ -244,6 +245,7 @@ describe("fixture admission (AC1)", () => {
         }),
         JSON.stringify(bad),
       ).toEqual(["binding_invalid"]);
+    }
     // No content rides outside the declared members, at any level.
     expect(codes({ ...b, raw: "plain" })).toEqual(["unknown_field"]);
     expect(codes({ ...b, source: { ...b.source, notes: "plain" } })).toEqual(["unknown_field"]);

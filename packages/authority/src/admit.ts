@@ -183,66 +183,79 @@ function checkConfig(config: AuthorityConfig, deps: AuthorityDeps): Refusal | nu
     typeof deps.header !== "function" ||
     typeof deps.ids !== "function" ||
     typeof deps.store !== "object"
-  )
+  ) {
     return refusal(
       "config_invalid",
       "authority takes the store, an id source and the header seam",
       ["deps"],
     );
+  }
   for (const [i, l] of (config?.policies ?? []).entries()) {
-    if (l?.layer !== "operator" && l?.layer !== "user")
+    if (l?.layer !== "operator" && l?.layer !== "user") {
       return refusal(
         "config_invalid",
         "the host configures the operator and user layers; a run brings its definition and repository layers",
         ["policies", i, "layer"],
       );
+    }
     const doc = parsePolicy(l.document);
-    if (!doc.ok)
+    if (!doc.ok) {
       return refusal(doc.error.code, doc.error.reason, [
         "policies",
         i,
         "document",
         ...(doc.error.path ?? []),
       ]);
+    }
   }
   const roots = Array.isArray(config?.roots) ? config.roots : [];
-  for (const [i, r] of roots.entries())
-    if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose))
+  for (const [i, r] of roots.entries()) {
+    if (!absolute(r?.root) || !["keystore", "custody", "secrets"].includes(r?.purpose)) {
       return refusal(
         "config_invalid",
         "a protected root is an absolute, resolved path of purpose keystore, custody or secrets",
         ["roots", i],
       );
-  for (const purpose of CUSTODY_PURPOSES)
-    if (!roots.some((r) => r.purpose === purpose))
+    }
+  }
+  for (const purpose of CUSTODY_PURPOSES) {
+    if (!roots.some((r) => r.purpose === purpose)) {
       return refusal(
         "config_invalid",
         `every profile denies the ${purpose} root, so the host configures it; it is never guessed`,
         ["roots"],
       );
+    }
+  }
   return null;
 }
 
 /** Checks the run's placements: unique ids, C0 kinds, absolute workspace roots and forbids. */
 function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
   for (const [i, p] of ps.entries()) {
-    if (!ID.test(p?.id ?? ""))
+    if (!ID.test(p?.id ?? "")) {
       return refusal("config_invalid", "a placement is named by an identifier", [
         "placements",
         i,
         "id",
       ]);
-    if (!(PLACEMENT_KINDS as readonly unknown[]).includes(p.kind))
+    }
+    if (!(PLACEMENT_KINDS as readonly unknown[]).includes(p.kind)) {
       return refusal(
         "feature_unavailable",
         "C0 compiles exec, mcp-stdio and browser placements; a component host and a hosted participant are refused at C0",
         ["placements", i, "kind"],
       );
-    if (!(p.workspace ?? []).every(absolute) || !(p.forbids ?? []).every((f) => absolute(f?.path)))
+    }
+    if (
+      !(p.workspace ?? []).every(absolute) ||
+      !(p.forbids ?? []).every((f) => absolute(f?.path))
+    ) {
       return refusal("config_invalid", "workspace roots and forbids are absolute, resolved paths", [
         "placements",
         i,
       ]);
+    }
   }
   return null;
 }
@@ -309,12 +322,14 @@ export function createAuthority(
   deps: AuthorityDeps,
 ): Result<Authority, Refusal> {
   const bad = checkConfig(config, deps);
-  if (bad) return err(bad);
+  if (bad) {
+    return err(bad);
+  }
   const roots = [...config.roots];
   const broker = [...(config.broker ?? [])];
   const approvedSockets = broker.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
   const admit = async (r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>> => {
-    if (r?.fallback === "human-interactive")
+    if (r?.fallback === "human-interactive") {
       return err(
         refused(
           verifierNotAdmitted("the per-call human-interactive sandbox.weaken fallback", [
@@ -323,8 +338,9 @@ export function createAuthority(
           "unsupported_requirement",
         ),
       );
+    }
     // OQ-09: a standing grant stays in its minting run; this backend cannot authenticate another run's digests, so nothing is recorded.
-    if (r?.standing !== undefined && (!Array.isArray(r.standing) || r.standing.length > 0))
+    if (r?.standing !== undefined && (!Array.isArray(r.standing) || r.standing.length > 0)) {
       return err(
         Object.freeze({
           ...refused(
@@ -338,7 +354,8 @@ export function createAuthority(
           standing: "standing-import-unavailable" as const,
         }),
       );
-    if (r?.fallback !== undefined)
+    }
+    if (r?.fallback !== undefined) {
       return err(
         refused(
           refusal(
@@ -349,9 +366,10 @@ export function createAuthority(
           "unsupported_requirement",
         ),
       );
+    }
     const layers = r?.layers ?? [];
     const own = layers.findIndex((l) => l?.layer !== "definition" && l?.layer !== "repository");
-    if (own >= 0)
+    if (own >= 0) {
       return err(
         refused(
           refusal(
@@ -361,6 +379,7 @@ export function createAuthority(
           ),
         ),
       );
+    }
     const selection = r.selection === undefined ? undefined : selectMode(r.selection, deps.hitl);
     if (selection && !selection.ok) {
       const { refusal: why, hitl } = selection.error;
@@ -395,12 +414,14 @@ export function createAuthority(
     }
     const placements = [...(r.placements ?? [])];
     const placementBad = checkPlacements(placements);
-    if (placementBad) return err(refused(placementBad));
+    if (placementBad) {
+      return err(refused(placementBad));
+    }
     if (
       resolution.value.presets.length +
         placements.reduce((n, p) => n + (p.presets ?? []).length, 0) >
       GRANTS_BOUND_LIMITS.presets
-    )
+    ) {
       return err(
         refused(
           refusal(
@@ -410,10 +431,13 @@ export function createAuthority(
           ),
         ),
       );
+    }
     let operator: OperatorLayer | undefined;
     if (deps.identity) {
       const layer = deps.identity.bindOperatorLayer(resolution.value.floor, config.operator);
-      if (!layer.ok) return err(refused(layer.error));
+      if (!layer.ok) {
+        return err(refused(layer.error));
+      }
       operator = layer.value;
     }
     let backend: EnforcementBackend | undefined;
@@ -437,19 +461,26 @@ export function createAuthority(
     const compileView = (v: GrantSetView): Result<CompiledAuthority, Refusal> => {
       const key = `${v.version}:${v.digest}`;
       const hit = cache.get(key);
-      if (hit) return ok(hit.compiled);
+      if (hit) {
+        return ok(hit.compiled);
+      }
       const c = compileAuthority(v, { placements, roots, broker });
-      if (c.ok)
+      if (c.ok) {
         ((compiles += 1),
           cache.set(key, { compiled: c.value, probe: unwrap(digest([]), "authority") }));
+      }
       return c;
     };
     const check = async (pending: GrantSetView, change: GrantChange): Promise<Refusal | null> => {
       issues = [];
       // A revocation only removes authority, so it is never refused (S3 §3.12): the operator's stop always takes effect.
-      if (change.op === "revoked") return null;
+      if (change.op === "revoked") {
+        return null;
+      }
       const c = compileView(pending);
-      if (!c.ok) return c.error;
+      if (!c.ok) {
+        return c.error;
+      }
       const reports: Record<string, Awaited<ReturnType<EnforcementBackend["probe"]>>> = {};
       if (backend) {
         for (const p of c.value.placements) {
@@ -494,8 +525,9 @@ export function createAuthority(
           payload: boundBody(change, resolution.value, hit.compiled, hit.probe, presets),
         });
       }
-      if (change.op === "revoked" && deps.append)
+      if (change.op === "revoked" && deps.append) {
         return deps.append(grantRevokedDraft(change.body));
+      }
       throw new Error("unrecorded");
     };
     let bound: RecordRef | undefined;
@@ -507,11 +539,15 @@ export function createAuthority(
       check,
       record: async (change) => {
         const ref = await record(change);
-        if (change.op === "bound") bound = ref;
+        if (change.op === "bound") {
+          bound = ref;
+        }
         return ref;
       },
     });
-    if (!table.ok) return err(issues.length > 0 ? fromIssues(issues) : refused(table.error));
+    if (!table.ok) {
+      return err(issues.length > 0 ? fromIssues(issues) : refused(table.error));
+    }
     ceiling = table.value.view().grants();
     const t: GrantTable = table.value;
     const judged = async <T>(

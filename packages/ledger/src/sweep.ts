@@ -85,22 +85,34 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
     const open = await deps.ledger.open();
     const now = clock.now();
     const facts = new Map<string, { o: OpenRun; f: WaitFacts }>();
-    for (const o of open)
+    for (const o of open) {
       facts.set(o.run.run, { o, f: await readWaits(reader, o.run, now, options) });
+    }
     const up = (id: string): string[] => {
       const chain: string[] = [];
       for (
         let p = facts.get(id)?.f.parent;
         p && facts.has(p) && !chain.includes(p) && chain.length < 64;
         p = facts.get(p)?.f.parent
-      )
+      ) {
         chain.push(p);
+      }
       return chain;
     };
     // A parked run holds its whole lineage: its ancestors and every run below it (R5 §3.3 step 2; REQ-RUN-610).
     const held = new Set<string>();
-    for (const [id, { f }] of facts) if (f.parked) for (const a of up(id)) held.add(a);
-    for (const id of facts.keys()) if (up(id).some((a) => facts.get(a)?.f.parked)) held.add(id);
+    for (const [id, { f }] of facts) {
+      if (f.parked) {
+        for (const a of up(id)) {
+          held.add(a);
+        }
+      }
+    }
+    for (const id of facts.keys()) {
+      if (up(id).some((a) => facts.get(a)?.f.parked)) {
+        held.add(id);
+      }
+    }
     const out: RunStanding[] = [];
     for (const [id, { o, f }] of facts) {
       const standing: Standing = f.parked
@@ -146,9 +158,13 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
   }
 
   async function step(s: RunStanding, options?: CallOptions): Promise<AdvanceResult> {
-    if (s.standing !== "actionable") return { skipped: s.standing };
+    if (s.standing !== "actionable") {
+      return { skipped: s.standing };
+    }
     const advanced = await deps.resume(s.run, options);
-    if (advanced.kind !== "resumed" || !advanced.writer) return { advanced };
+    if (advanced.kind !== "resumed" || !advanced.writer) {
+      return { advanced };
+    }
     const stop = await recordStop(advanced.writer, reader, options);
     return { advanced, ...(stop.ok && stop.value ? { stop: stop.value } : {}) };
   }
@@ -192,9 +208,13 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
         const r = await step(s, options);
         if ("advanced" in r) {
           advanced += 1;
-          if (r.advanced.kind !== "resumed") blocked.add(s.run.run);
+          if (r.advanced.kind !== "resumed") {
+            blocked.add(s.run.run);
+          }
           visited.push({ run: s.run, standing: s.standing, advanced: r.advanced });
-        } else visited.push({ run: s.run, standing: s.standing });
+        } else {
+          visited.push({ run: s.run, standing: s.standing });
+        }
       }
       return { visited, advanced, truncated };
     },

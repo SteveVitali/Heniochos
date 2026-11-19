@@ -29,7 +29,9 @@ export async function attemptCount(
 ): Promise<number> {
   const seen = new Set<number | string>();
   for await (const e of reader.events(run, { ...options, kinds: [DISPATCHED_KIND] })) {
-    if (e.kind !== DISPATCHED_KIND || e.scope.effect !== effect) continue;
+    if (e.kind !== DISPATCHED_KIND || e.scope.effect !== effect) {
+      continue;
+    }
     const attempt = (e.payload as { readonly attempt?: unknown } | null)?.attempt;
     seen.add(
       typeof attempt === "number" && Number.isSafeInteger(attempt) && attempt >= 1

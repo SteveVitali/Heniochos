@@ -58,8 +58,9 @@ describe("the REQ-ARCH-1504 term-list digest check (AC5)", () => {
     const r = cli("tooling/sweeps/confidentiality.mjs", ["--root", root], { env });
     expect(r.status).toBe(1);
     expect(r.output).toContain("REQ-ARCH-1504 term-list-digest full.txt:2:10");
-    for (let n = 6; n <= 64; n += 2)
+    for (let n = 6; n <= 64; n += 2) {
       expect(r.output.toLowerCase()).not.toContain(digest.slice(0, n));
+    }
     expect(r.output).not.toContain(Buffer.from(digest, "hex").toString("base64").slice(0, 10));
     expect(termDigestCheck.run({ root, env: { CONF_TERMS_FLOOR: "2" } }).findings).toEqual([
       {

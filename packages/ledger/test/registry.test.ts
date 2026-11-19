@@ -45,10 +45,11 @@ describe("loading the generated kind table (AC1)", () => {
         .sort(),
     ).toEqual(loadable.map((k) => k.kind).sort());
     expect(loadable.length).toBeGreaterThan(0);
-    for (const r of registry.refused())
+    for (const r of registry.refused()) {
       expect(r.refusal.code, r.kind).toMatch(
         /^(field_unstated|owner_unresolved|outside_c0_taxonomy|tier_above_registry)$/,
       );
+    }
   });
 
   it("refuses a kind missing its owner, versions, durability, retention, content slots, body cap, tier or intent", () => {
@@ -77,12 +78,15 @@ describe("loading the generated kind table (AC1)", () => {
   it("loads structural positions only on REQ-SEC-223's six kinds, each a distinct, well-formed pointer with no content-slot segment (T56a AC2; ADR-207)", () => {
     for (const k of registry.loaded()) {
       expect(k.structuralPositions, k.kind).toEqual(k.spec.structuralPositions ?? []);
-      if (k.structuralPositions.length > 0) expect(AUTHORITY_EVENT_KINDS, k.kind).toContain(k.kind);
+      if (k.structuralPositions.length > 0) {
+        expect(AUTHORITY_EVENT_KINDS, k.kind).toContain(k.kind);
+      }
     }
     const g = kindTable.find((k) => k.kind === "authority.grants.bound") as KindSpec;
     const P = "/admissionOutcomes/*/request/scope/paths";
-    for (const kind of AUTHORITY_EVENT_KINDS)
+    for (const kind of AUTHORITY_EVENT_KINDS) {
       expect(first(g, { kind, structuralPositions: [P] }), kind).toBeUndefined();
+    }
     const refused = (k: KindSpec, over: Partial<KindSpec>) =>
       ((r) => [r?.code, r?.path?.slice(2)])(first(k, over));
     for (const bad of [
@@ -91,11 +95,12 @@ describe("loading the generated kind table (AC1)", () => {
       "/admissionOutcomes//paths",
       "/a/~2",
       "/a/paths/",
-    ])
+    ]) {
       expect(refused(g, { structuralPositions: [P, bad] }), bad).toEqual([
         "kind_spec_invalid",
         ["structuralPositions", 1],
       ]);
+    }
     expect(refused(g, { structuralPositions: "/paths" as never })).toEqual([
       "kind_spec_invalid",
       ["structuralPositions"],
@@ -108,11 +113,12 @@ describe("loading the generated kind table (AC1)", () => {
       "kind_spec_invalid",
       ["structuralPositions", 0],
     ]);
-    for (const kind of ["ledger.run.created", "authority.issuance.pending", "authority.grants"])
+    for (const kind of ["ledger.run.created", "authority.issuance.pending", "authority.grants"]) {
       expect(
         refused(g, { kind, prefix: kind.split(".")[0] as string, structuralPositions: [P] }),
         kind,
       ).toEqual(["kind_spec_invalid", ["structuralPositions"]]);
+    }
     const ext = loadKindRegistry({
       table: [],
       extensions: [extension("_acme.plan.noted", { structuralPositions: ["/paths"] })],
@@ -160,10 +166,11 @@ describe("loading the generated kind table (AC1)", () => {
         { retention: "debug" },
         { retention: "replay" },
         { durability: "ephemeral", retention: "audit" },
-      ] as const)
+      ] as const) {
         expect(first(base, over)?.code, `${kind} ${JSON.stringify(over)}`).toBe(
           "audit_retention_required",
         );
+      }
       expect(
         loadKindRegistry({ table: [{ ...base, retention: "audit", durability: "durable" }] }).get(
           kind,
@@ -208,8 +215,9 @@ describe("the C0 taxonomy (AC6, REQ-RUN-213)", () => {
       "model.call.delta",
       "kernel.strategy.bound",
       "compose.plan.bound",
-    ])
+    ]) {
       expect(taxonomyOf(kind)?.c0, kind).toBe(true);
+    }
   });
 
   it("starts families 8, 10, 12 and 13 and the other composition, measurement and maintenance kinds at C1, and keeps supply-chain decisions out", () => {
@@ -227,8 +235,9 @@ describe("the C0 taxonomy (AC6, REQ-RUN-213)", () => {
       "ledger.retention.applied",
       "ledger.projection.rebuilt",
       "supply_chain.admission.decided",
-    ])
+    ]) {
       expect(taxonomyOf(kind)?.c0, kind).toBe(false);
+    }
     expect(taxonomyOf("_acme.plan.noted")).toBeNull();
     expect(taxonomyOf("ledger.store.created")).toBeNull();
   });
@@ -280,8 +289,9 @@ describe("an adopter's own `_` kinds (AC6, REQ-RUN-215)", () => {
       "_Acme.plan.noted",
       "_.plan.noted",
       "_acme.plan.unregistered",
-    ])
+    ]) {
       expect(r.admit(kind).ok, kind).toBe(false);
+    }
     expect(((x) => !x.ok && x.error.code)(r.admit("_acme.plan.made"))).toBe("kind_unloaded");
   });
 });

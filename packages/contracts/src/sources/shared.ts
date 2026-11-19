@@ -24,11 +24,17 @@ export function part<T extends TSchema>(name: string, build: () => T): () => T {
 export function factored<T extends TSchema>(name: string, root: T): T {
   const defs: Record<string, unknown> = {};
   const copy = (node: unknown, own: boolean): unknown => {
-    if (Array.isArray(node)) return node.map((n) => copy(n, false));
-    if (node === null || typeof node !== "object") return node;
+    if (Array.isArray(node)) {
+      return node.map((n) => copy(n, false));
+    }
+    if (node === null || typeof node !== "object") {
+      return node;
+    }
     const ref = own ? undefined : partNames.get(node);
     if (ref !== undefined) {
-      if (!(ref in defs)) defs[ref] = { ...(copy(node, true) as object), $id: ref };
+      if (!(ref in defs)) {
+        defs[ref] = { ...(copy(node, true) as object), $id: ref };
+      }
       return { $ref: ref };
     }
     return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, copy(v, false)]));

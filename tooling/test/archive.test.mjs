@@ -39,7 +39,9 @@ describe("archive expansion", () => {
     const two = zip({ "inner.zip": zip({ "leaf.txt": "x\n" }) });
     expect(names(expandArchive(two, "outer.zip"))).toEqual(["inner.zip", "inner.zip!leaf.txt"]);
     let deep = zip({ "leaf.txt": "x\n" });
-    for (let i = 0; i < 3; i++) deep = zip({ [`level${i}.zip`]: deep });
+    for (let i = 0; i < 3; i++) {
+      deep = zip({ [`level${i}.zip`]: deep });
+    }
     expect(() => expandArchive(deep, "deep.zip")).toThrow("nested past the bound");
   });
 

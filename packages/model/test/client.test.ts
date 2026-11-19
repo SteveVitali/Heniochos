@@ -57,11 +57,15 @@ describe("stream normalization and the terminal invariant (AC1; REQ-KRN-300)", (
         call: { ...CALL, capture: { requestBody: "digest", raw: true } },
       });
       expect(checkEventStream(events), name).toBeUndefined();
-      for (const t of types(events)) seen.add(t);
+      for (const t of types(events)) {
+        seen.add(t);
+      }
     }
     const aborted = await run(STALL, { options: { signal: AbortSignal.abort() } });
     expect(checkEventStream(aborted.events)).toBeUndefined();
-    for (const t of types(aborted.events)) seen.add(t);
+    for (const t of types(aborted.events)) {
+      seen.add(t);
+    }
     // Every C0 kind is produced; provider_tool needs provider-executed tools, which no round-1 leg enables (D-T41-3).
     expect([...seen].sort()).toEqual(MODEL_EVENT_TYPES.filter((t) => t !== "provider_tool").sort());
   });
@@ -146,8 +150,11 @@ describe("stream normalization and the terminal invariant (AC1; REQ-KRN-300)", (
     expect(replay.received.length).toBe(1);
     await it1.return?.(undefined);
     const quiet = replayExchanges([TEXT]);
-    for await (const e of createModelClient(config(), deps(quiet.fetch)).stream(request(), CALL))
-      if (e.type === "start") break;
+    for await (const e of createModelClient(config(), deps(quiet.fetch)).stream(request(), CALL)) {
+      if (e.type === "start") {
+        break;
+      }
+    }
     expect(quiet.received.length).toBe(0);
   });
 
@@ -189,7 +196,9 @@ describe("interrupted streams keep partial usage (AC2; REQ-KRN-309)", () => {
       signal: ac.signal,
     })) {
       events.push(e);
-      if (e.type === "text_delta") ac.abort(new Error("test stop"));
+      if (e.type === "text_delta") {
+        ac.abort(new Error("test stop"));
+      }
     }
     expect(events.at(-1)).toMatchObject({ type: "aborted", by: "signal" });
     expect(partial(events)).toEqual({
@@ -372,7 +381,7 @@ describe("the request digest, the added-content list and the knobs (AC4; REQ-KRN
           effectTest: "test-level-effect",
         },
       ],
-      readers: { test_level: (c: Record<string, unknown>) => c["test_level"] as never },
+      readers: { test_level: (c: Record<string, unknown>) => c.test_level as never },
       effectTests: ["test-level-effect"],
     } as never;
     const backend = { ...createWireBackend(), knobs };

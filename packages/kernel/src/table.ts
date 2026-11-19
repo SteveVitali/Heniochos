@@ -147,14 +147,18 @@ const DECIDE_STOPS: readonly StopReason[] = [
 ];
 /** A model stop's class (rows 1–5, 8). `context_window_exceeded` is the overflow row; `paused`, `compaction` and `error` have no C0 path. */
 export function stopFact(stop: StopReason): FactClass {
-  if (stop === "context_window_exceeded") return "model.error.context_overflow";
+  if (stop === "context_window_exceeded") {
+    return "model.error.context_overflow";
+  }
   return DECIDE_STOPS.includes(stop)
     ? (`model.stop.${stop}` as FactClass)
     : "model.stop.unsupported";
 }
 /** A model error's class (rows 6–8): retryable only when the envelope's policy lists its class. */
 export function errorFact(error: ModelError, policy: RetryPolicy): FactClass {
-  if (error.class === "context_overflow") return "model.error.context_overflow";
+  if (error.class === "context_overflow") {
+    return "model.error.context_overflow";
+  }
   return (policy.retryable as readonly string[]).includes(error.class)
     ? "model.error.retryable"
     : "model.error.non_retryable";

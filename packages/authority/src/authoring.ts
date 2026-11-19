@@ -87,8 +87,9 @@ const pathMeaning = (p: string) =>
 function hostMeaning(entry: string): string {
   const at = entry.lastIndexOf(":");
   const [host, port] = [entry.slice(0, at), entry.slice(at + 1)];
-  if (host.startsWith("*."))
+  if (host.startsWith("*.")) {
     return `every subdomain of ${host.slice(2)} at any depth, port ${port}; never ${host.slice(2)} itself`;
+  }
   return `${host.startsWith("[") || /^[0-9.]+$/u.test(host) ? "exactly this address" : "exactly this host"}, port ${port}`;
 }
 /** Members compared by order (S3 §3.4's ordered enumerations): a grant holds the requirement's position or a later one. */
@@ -102,47 +103,65 @@ export function displayScope(c: CapabilityRequirement): readonly string[] {
   for (const [m, v] of Object.entries(c.scope as Readonly<Record<string, unknown>>)) {
     if (m === "paths" || m === "cwd") {
       const s = v as { readonly include: readonly string[]; readonly except: readonly string[] };
-      for (const p of s.include) line(m, p, pathMeaning(p));
-      for (const p of s.except) line(`${m} except`, p, `${pathMeaning(p)}; the exclusion wins`);
-    } else if (m === "socket") line(m, v as string, pathMeaning(v as string));
-    else if (m === "hosts" || m === "origins" || m === "destination")
-      for (const h of v as readonly string[]) line(m, h, hostMeaning(h));
-    else if (m === "commands")
-      if (v === "opaque") line(m, "opaque", "any command, unparsed; held only by an opaque grant");
-      else
-        for (const p of v as readonly (readonly string[])[][])
+      for (const p of s.include) {
+        line(m, p, pathMeaning(p));
+      }
+      for (const p of s.except) {
+        line(`${m} except`, p, `${pathMeaning(p)}; the exclusion wins`);
+      }
+    } else if (m === "socket") {
+      line(m, v as string, pathMeaning(v as string));
+    } else if (m === "hosts" || m === "origins" || m === "destination") {
+      for (const h of v as readonly string[]) {
+        line(m, h, hostMeaning(h));
+      }
+    } else if (m === "commands") {
+      if (v === "opaque") {
+        line(m, "opaque", "any command, unparsed; held only by an opaque grant");
+      } else {
+        for (const p of v as readonly (readonly string[])[][]) {
           line(
             m,
             p.map((alts) => alts.join("|")).join(" "),
             "an argv prefix, one listed word per position; later arguments allowed",
           );
-    else if (m === "bindings")
-      for (const t of v as readonly { tool: string; versions: string; implDigest?: string }[])
+        }
+      }
+    } else if (m === "bindings") {
+      for (const t of v as readonly { tool: string; versions: string; implDigest?: string }[]) {
         line(
           m,
           `${t.tool} ${t.versions}${t.implDigest ? ` ${t.implDigest}` : ""}`,
           "exactly this tool identity within the version range",
         );
-    else if (m === "tool")
+      }
+    } else if (m === "tool") {
       line(m, v as string, v === "*" ? "every tool of this server" : "exactly this tool");
-    else if (m === "methods" || m === "actions")
+    } else if (m === "methods" || m === "actions") {
       line(m, (v as readonly string[]).join(", "), "exactly these");
-    else if (ORDERED.has(m)) line(m, String(v), "at most this");
-    else if (m === "maxCost" || m === "by") line(m, decimal(v as Bound), "at most this");
-    else
+    } else if (ORDERED.has(m)) {
+      line(m, String(v), "at most this");
+    } else if (m === "maxCost" || m === "by") {
+      line(m, decimal(v as Bound), "at most this");
+    } else {
       line(
         m,
         typeof v === "string" ? v : String((canonicalize(v) as { value?: string }).value),
         "exactly this",
       );
+    }
   }
   return out;
 }
 
 /** How a forbid of the same kind overrides a grant, by the one containment function: deny wins in any rule order. */
 function override(grant: CapabilityRequirement, forbid: CapabilityRequirement, id: string): string {
-  if (contains(forbid, grant)) return `forbid ${id} denies all of it`;
-  if (contains(grant, forbid)) return `forbid ${id} is an exclusion inside it; the exclusion wins`;
+  if (contains(forbid, grant)) {
+    return `forbid ${id} denies all of it`;
+  }
+  if (contains(grant, forbid)) {
+    return `forbid ${id} is an exclusion inside it; the exclusion wins`;
+  }
   return `forbid ${id} wins wherever both match`;
 }
 
@@ -160,20 +179,29 @@ export function displayPolicy(
         `${r}: ${lifted.includes(r) ? "lifted by the operator layer for this run" : "always denies; no grant or approval overrides it"}`,
     ),
   ];
-  for (const [i, f] of doc.forbid.entries())
-    for (const l of displayScope(f.capability)) out.push(`forbid ${label(f.id, i)}: ${l}`);
+  for (const [i, f] of doc.forbid.entries()) {
+    for (const l of displayScope(f.capability)) {
+      out.push(`forbid ${label(f.id, i)}: ${l}`);
+    }
+  }
   for (const [i, g] of doc.grants.entries()) {
     const head = `grant ${label(g.id, i)} (${g.mode}${g.approvalClass ? `, ${g.approvalClass}` : ""})`;
-    for (const l of displayScope(g.capability)) out.push(`${head}: ${l}`);
-    for (const [j, f] of doc.forbid.entries())
-      if (f.capability.kind === g.capability.kind)
+    for (const l of displayScope(g.capability)) {
+      out.push(`${head}: ${l}`);
+    }
+    for (const [j, f] of doc.forbid.entries()) {
+      if (f.capability.kind === g.capability.kind) {
         out.push(`${head}: ${override(g.capability, f.capability, label(f.id, j))}`);
+      }
+    }
   }
-  for (const [i, r] of doc.requests.entries())
-    for (const l of displayScope(r.capability))
+  for (const [i, r] of doc.requests.entries()) {
+    for (const l of displayScope(r.capability)) {
       out.push(
         `request #${i + 1} (${r.mode ?? "ask"}, ${r.required ? "required" : "optional"}): ${l}`,
       );
+    }
+  }
   out.push(`unmatched: ${doc.defaults?.unmatched ?? "deny"}`);
   return out;
 }
@@ -184,7 +212,7 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
     typeof deps?.workspace !== "function" ||
     typeof deps.fidelity !== "function" ||
     typeof deps.commit !== "function"
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -192,6 +220,7 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
         ["deps"],
       ),
     );
+  }
   const compiler = deps.compiler ?? (() => monitorVersionRecord().digest);
   const preset =
     deps.presets ??
@@ -201,11 +230,13 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
     document: unknown,
   ): Result<{ readonly doc: PolicyDocument; readonly preview: PolicyPreview }, Refusal> {
     const doc = parsePolicy(document);
-    if (!doc.ok) return doc;
+    if (!doc.ok) {
+      return doc;
+    }
     const named: { id: string; digest: Digest }[] = [];
     for (const [i, id] of doc.value.presets.entries()) {
       const p = preset(id);
-      if (!p || !DIGEST.test(p.digest))
+      if (!p || !DIGEST.test(p.digest)) {
         return err(
           refusal(
             "preset_unknown",
@@ -213,6 +244,7 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
             ["presets", i],
           ),
         );
+      }
       named.push({ id, digest: p.digest });
     }
     let now: Record<string, unknown>;
@@ -230,21 +262,24 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
     const missing = Object.keys(now).find(
       (k) => typeof now[k] !== "string" || !DIGEST.test(now[k] as string),
     );
-    if (missing)
+    if (missing) {
       return err(
         refusal("context_unavailable", "each bound digest is a sha256 digest", [
           "binding",
           missing,
         ]),
       );
+    }
     const presetDigest = digest(named);
-    if (!presetDigest.ok) return presetDigest;
+    if (!presetDigest.ok) {
+      return presetDigest;
+    }
     const binding = Object.freeze({
       policy: doc.value.digest,
-      compiler: now["compiler"],
+      compiler: now.compiler,
       preset: presetDigest.value,
-      workspace: now["workspace"],
-      fidelity: now["fidelity"],
+      workspace: now.workspace,
+      fidelity: now.fidelity,
     } as PreviewBinding);
     const lines = Object.freeze(displayPolicy(doc.value, named));
     const d = digest({ lines, binding });
@@ -260,10 +295,12 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
       },
       commit: async (preview: PolicyPreview, document: unknown, options?: CallOptions) => {
         const b = build(document);
-        if (!b.ok) return b;
+        if (!b.ok) {
+          return b;
+        }
         const now = b.value.preview;
         const moved = PREVIEW_DIGESTS.filter((k) => preview?.binding?.[k] !== now.binding[k]);
-        if (moved.length > 0)
+        if (moved.length > 0) {
           return err(
             refusal(
               "binding_changed",
@@ -271,8 +308,9 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
               ["binding", ...moved],
             ),
           );
+        }
         const shown = digest({ lines: preview.lines, binding: preview.binding });
-        if (preview.digest !== now.digest || !shown.ok || shown.value !== now.digest)
+        if (preview.digest !== now.digest || !shown.ok || shown.value !== now.digest) {
           return err(
             refusal(
               "binding_changed",
@@ -280,6 +318,7 @@ export function createPolicyAuthoring(deps: PolicyAuthoringDeps): Result<PolicyA
               ["preview"],
             ),
           );
+        }
         return deps.commit(
           Object.freeze({ document: b.value.doc, preview: now.digest, binding: now.binding }),
           options,

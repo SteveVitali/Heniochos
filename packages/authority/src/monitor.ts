@@ -25,8 +25,8 @@ export const MONITOR_VERSION_PARTS: MonitorVersionParts = Object.freeze({
 export function monitorVersionDigest(
   parts: MonitorVersionParts = MONITOR_VERSION_PARTS,
 ): Result<Digest, Refusal> {
-  for (const key of ["vocabulary", "containment", "parser"] as const)
-    if (typeof parts?.[key] !== "string" || parts[key] === "")
+  for (const key of ["vocabulary", "containment", "parser"] as const) {
+    if (typeof parts?.[key] !== "string" || parts[key] === "") {
       return err(
         refusal(
           "monitor_part_missing",
@@ -34,5 +34,7 @@ export function monitorVersionDigest(
           [key],
         ),
       );
+    }
+  }
   return digest(parts);
 }

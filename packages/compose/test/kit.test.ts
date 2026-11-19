@@ -34,11 +34,12 @@ describe("the compose kit", () => {
     ).toEqual([]);
     for (const id of [...COMPOSE_CASES, ...ASSEMBLY_CASES, ...KNOB_CASES]
       .map((c) => c.id)
-      .concat("registers-its-knobs", "s3.refusal deps.plans", "s3.teardown"))
+      .concat("registers-its-knobs", "s3.refusal deps.plans", "s3.teardown")) {
       expect(
         report.stages.S3.details.some((d) => d.name === id && d.outcome === "passed"),
         id,
       ).toBe(true);
+    }
     expect(report.knobs.map((k) => `${k.kind} ${k.name} ${k.outcome} ${k.factor}`)).toEqual([
       "knob production passed eligible",
     ]);

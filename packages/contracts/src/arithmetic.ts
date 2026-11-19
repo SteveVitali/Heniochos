@@ -70,9 +70,12 @@ function read(x: unknown): Exact | Refusal {
       "a decimal is exactly a coefficient string and an integer scale, never a number",
     );
   }
-  if (!Number.isInteger(x.scale) || x.scale < 0 || x.scale > MAX_SCALE)
+  if (!Number.isInteger(x.scale) || x.scale < 0 || x.scale > MAX_SCALE) {
     return refusal("decimal_out_of_range", "a decimal's scale is an integer from 0 to 18");
-  if (COEFFICIENT.test(x.coefficient)) return { c: BigInt(x.coefficient), s: x.scale };
+  }
+  if (COEFFICIENT.test(x.coefficient)) {
+    return { c: BigInt(x.coefficient), s: x.scale };
+  }
   return LONG_COEFFICIENT.test(x.coefficient)
     ? refusal("decimal_out_of_range", "a decimal's coefficient has at most 128 digits")
     : refusal(
@@ -99,11 +102,15 @@ const violation = (r: Refusal): ContractViolation =>
 /** The exact value of an operand whose well-formedness is the caller's precondition. */
 function exact(d: Decimal): Exact {
   const x = read(d);
-  if (isRefusal(x)) throw violation(x);
+  if (isRefusal(x)) {
+    throw violation(x);
+  }
   return x;
 }
 const value = (r: Result<Decimal, Refusal>): Decimal => {
-  if (!r.ok) throw violation(r.error);
+  if (!r.ok) {
+    throw violation(r.error);
+  }
   return r.value;
 };
 
@@ -128,20 +135,33 @@ function roundRational(num: bigint, den: bigint, mode: RoundingMode): bigint {
   const [n, d] = den < 0n ? [-num, -den] : [num, den];
   const q = n / d;
   const r = n % d;
-  if (r === 0n) return q;
+  if (r === 0n) {
+    return q;
+  }
   const away = n < 0n ? q - 1n : q + 1n;
-  if (mode === "down") return q;
-  if (mode === "up") return away;
-  if (mode === "ceiling") return n > 0n ? away : q;
-  if (mode === "floor") return n < 0n ? away : q;
+  if (mode === "down") {
+    return q;
+  }
+  if (mode === "up") {
+    return away;
+  }
+  if (mode === "ceiling") {
+    return n > 0n ? away : q;
+  }
+  if (mode === "floor") {
+    return n < 0n ? away : q;
+  }
   const twice = 2n * (r < 0n ? -r : r);
-  if (twice !== d) return twice > d ? away : q;
+  if (twice !== d) {
+    return twice > d ? away : q;
+  }
   return mode === "half-up" || q % 2n !== 0n ? away : q;
 }
 
 function roundingRefusal(scale: unknown, mode: unknown): Refusal | undefined {
-  if (typeof scale !== "number" || !Number.isInteger(scale) || scale < 0 || scale > MAX_SCALE)
+  if (typeof scale !== "number" || !Number.isInteger(scale) || scale < 0 || scale > MAX_SCALE) {
     return refusal("decimal_out_of_range", "a rounding scale is an integer from 0 to 18");
+  }
   return (ROUNDING_MODES as readonly unknown[]).includes(mode)
     ? undefined
     : refusal("rounding_mode_unknown", "a rounding mode is one of ROUNDING_MODES");
@@ -154,20 +174,23 @@ function roundingRefusal(scale: unknown, mode: unknown): Refusal | undefined {
 export function parseDecimal(text: string): Result<Decimal, Refusal> {
   const m = typeof text === "string" ? TEXT.exec(text) : null;
   const [, sign = "", int = "", frac = ""] = m ?? [];
-  if (!m)
+  if (!m) {
     return err(
       refusal(
         "decimal_malformed",
         "decimal text is an optional '-', integer digits without a leading zero and optional fraction digits",
       ),
     );
-  if (int.length > MAX_DIGITS || frac.length > MAX_SCALE)
+  }
+  if (int.length > MAX_DIGITS || frac.length > MAX_SCALE) {
     return err(
       refusal("decimal_out_of_range", "decimal text has at most 128 digits and 18 fraction digits"),
     );
+  }
   const c = BigInt(`${int}${frac}`);
-  if (sign && c === 0n)
+  if (sign && c === 0n) {
     return err(refusal("decimal_malformed", "a negative zero is not a decimal"));
+  }
   return make(sign ? -c : c, frac.length);
 }
 
@@ -212,10 +235,14 @@ export function divideDecimal(
   rounding?: { readonly scale: number; readonly mode: RoundingMode },
 ): Result<Decimal, Refusal> {
   return binary(a, b, (x, y) => {
-    if (y.c === 0n) return err(refusal("division_by_zero", "a decimal is never divided by zero"));
+    if (y.c === 0n) {
+      return err(refusal("division_by_zero", "a decimal is never divided by zero"));
+    }
     if (rounding !== undefined) {
       const bad = roundingRefusal(rounding.scale, rounding.mode);
-      if (bad) return err(bad);
+      if (bad) {
+        return err(bad);
+      }
       const e = rounding.scale - x.s + y.s;
       return make(
         roundRational(x.c * pow10(Math.max(0, e)), y.c * pow10(Math.max(0, -e)), rounding.mode),
@@ -224,7 +251,9 @@ export function divideDecimal(
     }
     for (let s = Math.max(x.s - y.s, 0); s <= MAX_SCALE; s += 1) {
       const n = x.c * pow10(s - x.s + y.s);
-      if (n % y.c === 0n) return make(n / y.c, s);
+      if (n % y.c === 0n) {
+        return make(n / y.c, s);
+      }
     }
     return err(
       refusal(
@@ -242,9 +271,13 @@ export function roundDecimal(
   mode: RoundingMode,
 ): Result<Decimal, Refusal> {
   const x = read(d);
-  if (isRefusal(x)) return err(x);
+  if (isRefusal(x)) {
+    return err(x);
+  }
   const bad = roundingRefusal(scale, mode);
-  if (bad) return err(bad);
+  if (bad) {
+    return err(bad);
+  }
   return scale >= x.s
     ? make(x.c * pow10(scale - x.s), scale)
     : make(roundRational(x.c, pow10(x.s - scale), mode), scale);
@@ -258,17 +291,20 @@ export function compareDecimal(a: Decimal, b: Decimal): "less" | "equal" | "grea
 
 /** A value checked as T10's `Money`: an ISO 4217 alphabetic code and a well-formed decimal; `accepted` limits the codes an account admits. */
 export function checkMoney(x: unknown, accepted?: readonly string[]): Result<Money, Refusal> {
-  if (!plainObject(x) || Object.keys(x).length !== 2 || !("amount" in x) || !("currency" in x))
+  if (!plainObject(x) || Object.keys(x).length !== 2 || !("amount" in x) || !("currency" in x)) {
     return err(refusal("money_malformed", "money is exactly a currency and an amount"));
-  if (typeof x.currency !== "string" || !CURRENCY.test(x.currency))
+  }
+  if (typeof x.currency !== "string" || !CURRENCY.test(x.currency)) {
     return err(
       refusal(
         "currency_malformed",
         "a currency is an ISO 4217 alphabetic code of three capital letters",
       ),
     );
-  if (accepted !== undefined && !accepted.includes(x.currency))
+  }
+  if (accepted !== undefined && !accepted.includes(x.currency)) {
     return err(refusal("currency_unsupported", "the account does not admit this currency"));
+  }
   const amount = checkDecimal(x.amount);
   return amount.ok ? ok(x as Money) : amount;
 }
@@ -277,7 +313,9 @@ export function checkMoney(x: unknown, accepted?: readonly string[]): Result<Mon
 function inOneCurrency(a: Money, b: Money): readonly [Decimal, Decimal] {
   for (const m of [a, b]) {
     const r = checkMoney(m);
-    if (!r.ok) throw violation(r.error);
+    if (!r.ok) {
+      throw violation(r.error);
+    }
   }
   if (a.currency !== b.currency) {
     throw new ContractViolation(
@@ -316,14 +354,17 @@ export function compareMoney<C extends string>(
  */
 export function convertMoney(m: Money, to: string): Result<Money, Refusal> {
   const checked = checkMoney(m);
-  if (!checked.ok) return checked;
-  if (typeof to !== "string" || !CURRENCY.test(to))
+  if (!checked.ok) {
+    return checked;
+  }
+  if (typeof to !== "string" || !CURRENCY.test(to)) {
     return err(
       refusal(
         "currency_malformed",
         "a currency is an ISO 4217 alphabetic code of three capital letters",
       ),
     );
+  }
   return to === m.currency
     ? ok(m)
     : err(

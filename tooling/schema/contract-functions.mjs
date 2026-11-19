@@ -51,7 +51,9 @@ export const boundedCheckCheck = {
   run({ root }) {
     const dir = CONTRACTS(root);
     const entry = join(dir, "dist", "index.js");
-    if (!existsSync(entry)) throw new Error("contracts is not built");
+    if (!existsSync(entry)) {
+      throw new Error("contracts is not built");
+    }
     const r = run(
       process.execPath,
       [
@@ -88,7 +90,9 @@ export const boundedCheckCheck = {
 export const canonicalVectorsCheck = {
   async run({ root }) {
     const entry = join(CONTRACTS(root), "dist", "index.js");
-    if (!existsSync(entry)) throw new Error("contracts is not built");
+    if (!existsSync(entry)) {
+      throw new Error("contracts is not built");
+    }
     const C = await import(pathToFileURL(entry).href);
     const fixture = JSON.parse(readFileSync(join(root, VECTORS), "utf8"));
     const key = Uint8Array.from(Buffer.from(fixture.keyHex, "hex"));
@@ -98,8 +102,9 @@ export const canonicalVectorsCheck = {
         C.canonicalize(v.input).value !== v.canonical ||
         C.digest(v.input).value !== v.digest ||
         C.keyedDigest(key, v.input).value !== v.keyedDigest
-      )
+      ) {
         out.push(finding("REQ-DX-158", "canonical-vector-mismatch", VECTORS));
+      }
     }
     for (const [bad, code] of [
       [2 ** 53, "unsafe_integer"],
@@ -113,7 +118,7 @@ export const canonicalVectorsCheck = {
         C.digest({ a: [bad] }),
         C.keyedDigest(key, { a: [bad] }),
       ];
-      if (results.some((x) => x.ok || x.error.code !== code))
+      if (results.some((x) => x.ok || x.error.code !== code)) {
         out.push(
           finding(
             "REQ-DX-158",
@@ -121,6 +126,7 @@ export const canonicalVectorsCheck = {
             rel(root, join(CONTRACTS(root), "src", "canonical.ts")),
           ),
         );
+      }
     }
     return { findings: out };
   },
@@ -129,7 +135,9 @@ export const canonicalVectorsCheck = {
 export const idempotencyVectorsCheck = {
   async run({ root }) {
     const entry = join(CONTRACTS(root), "dist", "run", "index.js");
-    if (!existsSync(entry)) throw new Error("contracts is not built");
+    if (!existsSync(entry)) {
+      throw new Error("contracts is not built");
+    }
     const { idempotencyKey } = await import(pathToFileURL(entry).href);
     const { vectors } = JSON.parse(readFileSync(join(root, KEY_VECTORS), "utf8"));
     const out = [];
@@ -140,9 +148,10 @@ export const idempotencyVectorsCheck = {
           JSON.stringify(idempotencyKey(v.runId, v.effect)) !==
           JSON.stringify({ ok: true, value: v.key }),
       )
-    )
+    ) {
       out.push(finding("REQ-DX-153", "idempotency-vector-mismatch", KEY_VECTORS));
-    if (idempotencyKey("run-1", 0).ok)
+    }
+    if (idempotencyKey("run-1", 0).ok) {
       out.push(
         finding(
           "REQ-DX-153",
@@ -150,6 +159,7 @@ export const idempotencyVectorsCheck = {
           rel(root, join(CONTRACTS(root), "src", "run", "rules.ts")),
         ),
       );
+    }
     return { findings: out };
   },
 };

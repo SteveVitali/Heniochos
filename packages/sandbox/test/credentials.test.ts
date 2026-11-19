@@ -65,8 +65,9 @@ describe("the credential path lists (SD-093)", () => {
       "src/identity.ts",
       "pem/notes.txt",
       "src/.env-notes/../ok.txt",
-    ])
+    ]) {
       expect(matchesCredentialList("heniochos/credential-files@1", path), path).toBe(false);
+    }
   });
 
   it("reads a path after dropping empty and dot segments and resolving `..`, so no other spelling escapes a pattern", () => {
@@ -78,18 +79,21 @@ describe("the credential path lists (SD-093)", () => {
       "/.env",
       "keys/./server.pem",
       ".npmrc/",
-    ])
+    ]) {
       expect(matchesCredentialList("heniochos/credential-files@1", path), path).toBe(true);
+    }
     const roots = { home: `${HOME}/`, heniochos: { secrets: "/fixture-state//secrets/" } };
     for (const p of [
       `${HOME}//.ssh/id_rsa`,
       `${HOME}/projects/../.ssh/id_rsa`,
       `${HOME}/./.aws/credentials`,
       "/fixture-state/secrets/./bound",
-    ])
+    ]) {
       expect(matchesCredentialList("heniochos/credential-stores@1", p, roots), p).toBe(true);
-    for (const p of [`${HOME}/.ssh/../notes.txt`, `${HOME}/.`])
+    }
+    for (const p of [`${HOME}/.ssh/../notes.txt`, `${HOME}/.`]) {
       expect(matchesCredentialList("heniochos/credential-stores@1", p, roots), p).toBe(false);
+    }
   });
 
   it("matches the stores under the home directory and the configured Heniochos directories, and nothing without its root", () => {
@@ -108,20 +112,23 @@ describe("the credential path lists (SD-093)", () => {
       ".claude/settings.json",
       ".codex/auth.json",
       ".SSH/id_rsa",
-    ])
+    ]) {
       expect(matchesCredentialList("heniochos/credential-stores@1", `${HOME}/${p}`, roots), p).toBe(
         true,
       );
-    for (const p of ["/fixture-state/custody/kek", "/fixture-state/keys/keys.db"])
+    }
+    for (const p of ["/fixture-state/custody/kek", "/fixture-state/keys/keys.db"]) {
       expect(matchesCredentialList("heniochos/credential-stores@1", p, roots), p).toBe(true);
+    }
     for (const p of [
       `${HOME}/.kube/cache/x`,
       `${HOME}/projects/app/.npmrc`,
       `${HOME}/.sshconfig`,
       "/elsewhere/.ssh/id_rsa",
       HOME,
-    ])
+    ]) {
       expect(matchesCredentialList("heniochos/credential-stores@1", p, roots), p).toBe(false);
+    }
     expect(matchesCredentialList("heniochos/credential-stores@1", `${HOME}/.ssh/id_rsa`)).toBe(
       false,
     );

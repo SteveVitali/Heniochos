@@ -99,7 +99,9 @@ describe("the envelope at run start (AC3; REQ-KRN-112, REQ-POS-1115, REQ-POS-200
     };
     const e = created.effectiveEnvelope;
     expect(Object.keys(e.budget).sort()).toEqual([...BUDGET_DIMENSIONS].sort());
-    for (const d of BUDGET_DIMENSIONS) expect(e.budget[d]).toEqual(POLICY.budget[d]);
+    for (const d of BUDGET_DIMENSIONS) {
+      expect(e.budget[d]).toEqual(POLICY.budget[d]);
+    }
     expect(e.guards).toEqual(POLICY.guards);
     expect(e.toolBatch).toEqual(LIMIT_CHECKS);
     expect(Object.keys(e.toolBatch).sort()).toEqual(
@@ -111,8 +113,9 @@ describe("the envelope at run start (AC3; REQ-KRN-112, REQ-POS-1115, REQ-POS-200
 
   it("under default@1, the C0-required dimensions and the iteration and turn limits are finite", () => {
     const d = resolveExecutionEnvelope("default@1");
-    for (const k of [...C0_FINITE_DIMENSIONS, "cost_usd"] as const)
+    for (const k of [...C0_FINITE_DIMENSIONS, "cost_usd"] as const) {
       expect(d.budget[k], k).not.toBe("not-enforced");
+    }
     expect([
       typeof d.budget.steps,
       typeof d.budget.model_calls,
@@ -134,7 +137,7 @@ describe("the envelope at run start (AC3; REQ-KRN-112, REQ-POS-1115, REQ-POS-200
         refusal: { code: "limit_not_finite", path: ["envelope", "budget", d] },
       });
       refusedHeader(r);
-      expect(payloadsOf(r, "ledger.run.created")[0]?.["effectiveEnvelope"]).toBeUndefined();
+      expect(payloadsOf(r, "ledger.run.created")[0]?.effectiveEnvelope).toBeUndefined();
     },
   );
 

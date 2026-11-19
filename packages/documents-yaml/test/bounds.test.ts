@@ -49,20 +49,29 @@ const ancestors = (n: ts.Node): ts.Node[] => (n.parent ? [n.parent, ...ancestors
 /** True when `e` gives a parser the test deadline; otherwise why not. */
 function deadlineOf(e: ts.Expression, helperChecked: boolean): true | string {
   const x = unwrap(e);
-  if (isName(x, "TEST_BOUNDS")) return true;
-  if (ts.isCallExpression(x) && isName(x.expression, "withTestDeadline"))
+  if (isName(x, "TEST_BOUNDS")) {
+    return true;
+  }
+  if (ts.isCallExpression(x) && isName(x.expression, "withTestDeadline")) {
     return helperChecked || "withTestDeadline does not keep the test deadline";
-  if (!ts.isObjectLiteralExpression(x))
+  }
+  if (!ts.isObjectLiteralExpression(x)) {
     return `its configuration \`${x.getText()}\` is not the test bound set`;
+  }
   for (const m of [...x.properties].reverse()) {
-    if (ts.isSpreadAssignment(m))
+    if (ts.isSpreadAssignment(m)) {
       return (
         isName(unwrap(m.expression), "TEST_BOUNDS") ||
         `its deadline comes from \`...${m.expression.getText()}\``
       );
+    }
     const key = keyOf(m.name);
-    if (key === undefined) return "a computed member may set its deadline";
-    if (key !== "deadlineMs") continue;
+    if (key === undefined) {
+      return "a computed member may set its deadline";
+    }
+    if (key !== "deadlineMs") {
+      continue;
+    }
     const v = ts.isPropertyAssignment(m) ? unwrap(m.initializer) : undefined;
     return (
       (v !== undefined &&
@@ -88,8 +97,9 @@ function exceptionOf(file: string, call: ts.CallExpression): string | undefined 
         ts.isObjectLiteralExpression(a) &&
         stringIn(a, "id") === "bounds-untrusted-work-in-a-terminable-worker",
     )
-  )
+  ) {
     return `cases.ts ${call.parent.name.text}`;
+  }
   if (
     file === "kit.ts" &&
     up.some(
@@ -99,8 +109,9 @@ function exceptionOf(file: string, call: ts.CallExpression): string | undefined 
         ts.isObjectLiteralExpression(a.parent) &&
         stringIn(a.parent, "name") === "deadlineMs",
     )
-  )
+  ) {
     return "kit.ts knob deadlineMs";
+  }
   // `construct: (config) => createYamlParser(config)` in the `kit` object: it builds from the runner's configuration.
   const fn = call.parent;
   const member =
@@ -131,10 +142,12 @@ function boundFindings(sf: ts.SourceFile): string[] {
     ts.isCallExpression(init) &&
     init.expression.getText() === "Object.freeze" &&
     init.arguments.length === 1
-  )
+  ) {
     init = unwrap(init.arguments[0] as ts.Expression);
-  if (!init || !ts.isObjectLiteralExpression(init))
+  }
+  if (!init || !ts.isObjectLiteralExpression(init)) {
     return ["bounds.ts: TEST_BOUNDS is not an object literal"];
+  }
   const [spread, deadline, ...rest] = init.properties;
   if (
     !spread ||
@@ -144,8 +157,9 @@ function boundFindings(sf: ts.SourceFile): string[] {
     !ts.isPropertyAssignment(deadline) ||
     keyOf(deadline.name) !== "deadlineMs" ||
     rest.length
-  )
+  ) {
     return ["bounds.ts: TEST_BOUNDS is not `{ ...YAML_DEFAULTS, deadlineMs }`"];
+  }
   const ms = ts.isNumericLiteral(deadline.initializer)
     ? Number(deadline.initializer.text.replaceAll("_", ""))
     : Number.NaN;
@@ -166,8 +180,11 @@ function guard(files: Readonly<Record<string, string>>) {
       [file, ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)] as const,
   );
   const bounds = trees.find(([f]) => f === "bounds.ts")?.[1];
-  if (!bounds) findings.push("bounds.ts: missing");
-  else findings.push(...boundFindings(bounds));
+  if (!bounds) {
+    findings.push("bounds.ts: missing");
+  } else {
+    findings.push(...boundFindings(bounds));
+  }
   const helper = bounds?.statements
     .flatMap((s) => (ts.isVariableStatement(s) ? [...s.declarationList.declarations] : []))
     .find((d) => isName(d.name, "withTestDeadline"))?.initializer;
@@ -183,13 +200,16 @@ function guard(files: Readonly<Record<string, string>>) {
     const visit = (n: ts.Node): void => {
       if (ts.isImportSpecifier(n)) {
         const imported = (n.propertyName ?? n.name).text;
-        if (imported === "createYamlParser") factory.add(n.name.text);
+        if (imported === "createYamlParser") {
+          factory.add(n.name.text);
+        }
         const from = n.parent.parent.parent.moduleSpecifier;
         if (
           (OWN.has(n.name.text) || OWN.has(imported)) &&
           (imported !== n.name.text || !ts.isStringLiteral(from) || from.text !== "./bounds.js")
-        )
+        ) {
           findings.push(`${where(n)} ${n.getText()} is not the test bound set`);
+        }
       } else if (
         (ts.isVariableDeclaration(n) ||
           ts.isFunctionDeclaration(n) ||
@@ -199,28 +219,31 @@ function guard(files: Readonly<Record<string, string>>) {
         ts.isIdentifier(n.name) &&
         OWN.has(n.name.text) &&
         file !== "bounds.ts"
-      )
+      ) {
         findings.push(`${where(n)} declares its own ${n.name.text}`);
-      else if (
+      } else if (
         ts.isCallExpression(n) &&
         ((ts.isIdentifier(n.expression) && factory.has(n.expression.text)) ||
           (ts.isPropertyAccessExpression(n.expression) &&
             n.expression.name.text === "createYamlParser"))
       ) {
         const site = exceptionOf(file, n);
-        if (site) excepted.push(site);
-        else {
+        if (site) {
+          excepted.push(site);
+        } else {
           checked[file] = (checked[file] ?? 0) + 1;
           const d = n.arguments[0]
             ? deadlineOf(n.arguments[0], helperChecked)
             : "it has no configuration";
-          if (d !== true)
+          if (d !== true) {
             findings.push(`${where(n)} a parser whose subject is not the deadline: ${d}`);
+          }
         }
         n.arguments.forEach(visit);
         return;
-      } else if (ts.isIdentifier(n) && factory.has(n.text) && !ts.isImportSpecifier(n.parent))
+      } else if (ts.isIdentifier(n) && factory.has(n.text) && !ts.isImportSpecifier(n.parent)) {
         findings.push(`${where(n)} the parser factory is used where the guard cannot follow it`);
+      }
       ts.forEachChild(n, visit);
     };
     visit(sf);
@@ -238,11 +261,17 @@ function squeeze(text: string): { text: string; at: number[] } {
   const chars: string[] = [];
   const at: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    if (isSpace(text[i])) continue;
+    if (isSpace(text[i])) {
+      continue;
+    }
     if (text[i] === ",") {
       let next = i + 1;
-      while (isSpace(text[next])) next++;
-      if (text[next] !== undefined && ")]}".includes(text[next] as string)) continue;
+      while (isSpace(text[next])) {
+        next++;
+      }
+      if (text[next] !== undefined && ")]}".includes(text[next] as string)) {
+        continue;
+      }
     }
     chars.push(text[i] as string);
     at.push(i);
@@ -254,7 +283,9 @@ function replaceSqueezed(text: string, from: string, to: string): string | null 
   const anchor = squeeze(from).text;
   const body = squeeze(text);
   const start = body.text.indexOf(anchor);
-  if (start < 0) return null;
+  if (start < 0) {
+    return null;
+  }
   const first = body.at[start] ?? 0;
   const last = body.at[start + anchor.length - 1] ?? 0;
   return text.slice(0, first) + to + text.slice(last + 1);
@@ -270,7 +301,9 @@ describe("the documents kit's parser deadlines (T34a)", () => {
     const { findings, excepted, checked } = guard(FILES);
     expect(findings).toEqual([]);
     expect(excepted).toEqual(EXCEPTED);
-    for (const file of ["cases.ts", "kit.ts"]) expect(checked[file] ?? 0, file).toBeGreaterThan(0);
+    for (const file of ["cases.ts", "kit.ts"]) {
+      expect(checked[file] ?? 0, file).toBeGreaterThan(0);
+    }
   }, 30_000);
 
   it("keeps the test bound set at the declared defaults with a deadline of 30,000–60,000 ms", () => {
@@ -301,11 +334,12 @@ describe("the documents kit's parser deadlines (T34a)", () => {
   }, 30_000);
 
   it("fails a test bound outside 30,000–60,000 ms, a deadline site out of place and a factory it cannot follow", () => {
-    for (const ms of ["1_000", "29_999", "60_001"])
+    for (const ms of ["1_000", "29_999", "60_001"]) {
       expect(
         guard(mutate("bounds.ts", "deadlineMs: 30_000 }", `deadlineMs: ${ms} }`)).findings,
         ms,
       ).toEqual([`bounds.ts: the test deadline ${ms} is outside 30000–60000 ms`]);
+    }
     expect(
       guard(mutate("bounds.ts", "deadlineMs: TEST_BOUNDS.deadlineMs", "deadlineMs: 1_000")).findings
         .length,

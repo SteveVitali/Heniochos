@@ -6,7 +6,9 @@ import { REPO_ROOT } from "../lib/common.mjs";
 
 const made = [];
 afterAll(() => {
-  for (const d of made) rmSync(d, { recursive: true, force: true });
+  for (const d of made) {
+    rmSync(d, { recursive: true, force: true });
+  }
 });
 
 /** A fresh directory outside the checkout, removed after the file's tests. */
@@ -30,7 +32,9 @@ export function writeTree(root, files) {
 
 /** Copies repository paths into root at the same relative paths. */
 export function copyFromRepo(root, ...paths) {
-  for (const p of paths) cpSync(join(REPO_ROOT, p), join(root, p), { recursive: true });
+  for (const p of paths) {
+    cpSync(join(REPO_ROOT, p), join(root, p), { recursive: true });
+  }
   return root;
 }
 

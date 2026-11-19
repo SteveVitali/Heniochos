@@ -165,11 +165,12 @@ describe("golden comparison (AC2)", () => {
     expect(compareGolden(GOLDEN, actual, review(GOLDEN, rules, { explanation: "" })).reason).toBe(
       "review-incomplete",
     );
-    for (const path of ["", "/*", "/*/*"])
+    for (const path of ["", "/*", "/*/*"]) {
       expect(
         compareGolden(GOLDEN, actual, review(GOLDEN, [...rules, { kind: "remap", path }])).reason,
         path,
       ).toBe("review-blanket");
+    }
   });
 
   it("remaps newly generated ids only one-to-one and through every reference, and bounds a duration only within its range", () => {

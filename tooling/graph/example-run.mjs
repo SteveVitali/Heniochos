@@ -39,13 +39,16 @@ const OPTIONS = {
 export function entryPoints(root) {
   const out = {};
   for (const m of listMembers(root)) {
-    if (!m.name?.startsWith(`${SCOPE}/`)) continue;
+    if (!m.name?.startsWith(`${SCOPE}/`)) {
+      continue;
+    }
     for (const [sub, target] of Object.entries(m.manifest.exports ?? {})) {
-      if (target && typeof target === "object" && target.types && target.default)
+      if (target && typeof target === "object" && target.types && target.default) {
         out[sub === "." ? m.name : `${m.name}/${sub.slice(2)}`] = {
           types: join(m.dir, target.types),
           js: join(m.dir, target.default),
         };
+      }
     }
   }
   return out;
@@ -59,12 +62,17 @@ export function entryPoints(root) {
  */
 export function mergedEntries(root, workspace = root) {
   const own = entryPoints(root);
-  if (workspace === root) return own;
+  if (workspace === root) {
+    return own;
+  }
   const out = { ...own, ...entryPoints(workspace) };
   const supplied = (specifier) =>
     [`${SCOPE}/contracts`, TESTKIT].some((p) => specifier === p || specifier.startsWith(`${p}/`));
-  for (const [specifier, entry] of Object.entries(own))
-    if (!supplied(specifier)) out[specifier] = entry;
+  for (const [specifier, entry] of Object.entries(own)) {
+    if (!supplied(specifier)) {
+      out[specifier] = entry;
+    }
+  }
   return out;
 }
 
@@ -90,7 +98,9 @@ export function runInChild({ program, main, urls, body }) {
   const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
   try {
     for (const sf of program.getSourceFiles()) {
-      if (sf.isDeclarationFile || !isInside(base, sf.fileName)) continue;
+      if (sf.isDeclarationFile || !isInside(base, sf.fileName)) {
+        continue;
+      }
       const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
       mkdirSync(dirname(dest), { recursive: true });
       writeFileSync(
@@ -156,22 +166,25 @@ try {
  */
 export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
   const entries = mergedEntries(root, workspace);
-  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js))
+  if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) {
     return { status: "not-run", reason: "bare-loop-not-built" };
+  }
   const main = join(root, file);
   const program = ts.createProgram([main], {
     ...OPTIONS,
     paths: Object.fromEntries(Object.entries(entries).map(([s, e]) => [s, [e.types]])),
   });
-  if (ts.getPreEmitDiagnostics(program).length)
+  if (ts.getPreEmitDiagnostics(program).length) {
     return { status: "fail", reason: "example-compile-failed" };
+  }
   const result = runInChild({ program, main, urls: entryUrls(entries), body: EXAMPLE_BODY });
-  if (result?.status !== "pass" && result?.status !== "fail")
+  if (result?.status !== "pass" && result?.status !== "fail") {
     return {
       status: "fail",
       reason: "example-run-crashed",
       ...(record ? { loaded: result?.loaded ?? [] } : {}),
     };
+  }
   const { loaded, ...verdict } = result;
   return record ? { ...verdict, loaded } : verdict;
 }

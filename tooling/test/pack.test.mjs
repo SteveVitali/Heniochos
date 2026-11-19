@@ -103,13 +103,15 @@ describe("empty-cache install harness (REQ-DX-533, C0 slice)", () => {
           REPO_ROOT,
           def.lines.find((l) => l.major === t.nodeLine),
         );
-      if (runnable)
+      if (runnable) {
         expect(c).toMatchObject({
           status: "pass",
           installExit: 0,
           imports: artifacts.map((a) => ({ name: a.name, ok: true })),
         });
-      else expect(c.status).toBe("not-run");
+      } else {
+        expect(c.status).toBe("not-run");
+      }
     }
   });
 

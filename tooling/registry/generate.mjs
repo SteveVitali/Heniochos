@@ -64,10 +64,13 @@ export const roleOf = (domain) =>
   /reason|error|basis/.test(domain) ? "reason" : /action/.test(domain) ? "action" : "value";
 
 function streamsOf(cell, at) {
-  if (Object.hasOwn(STREAM_CELLS, cell)) return STREAM_CELLS[cell];
+  if (Object.hasOwn(STREAM_CELLS, cell)) {
+    return STREAM_CELLS[cell];
+  }
   const list = cell.split("|");
-  if (!list.every((s) => STREAMS.has(s)))
+  if (!list.every((s) => STREAMS.has(s))) {
     throw new Error(`unrecognised allowed_streams cell at ${at}`);
+  }
   return [...STREAMS].filter((s) => list.includes(s));
 }
 
@@ -92,26 +95,33 @@ const kindSpec = (o) => ({
 function section(text, path, start, level) {
   const lines = text.split("\n");
   const from = lines.findIndex((l) => start.test(l));
-  if (from < 0) throw new Error(`section not found in ${path}`);
+  if (from < 0) {
+    throw new Error(`section not found in ${path}`);
+  }
   level ??= /^#+/.exec(lines[from])[0].length;
   const out = [];
   for (
     let i = from + 1;
     i < lines.length && !(/^#+ /.test(lines[i]) && /^#+/.exec(lines[i])[0].length <= level);
     i++
-  )
+  ) {
     out.push({ text: lines[i], at: `${path}:${i + 1}` });
+  }
   return out;
 }
 /** The rows of the first Markdown table in `lines` whose header matches `header`: [{ cells, at }]. */
 function table(lines, header) {
   const h = lines.findIndex((l) => header.test(l.text));
-  if (h < 0) throw new Error("table not found");
+  if (h < 0) {
+    throw new Error("table not found");
+  }
   const out = [];
   const width = lines[h].text.split("|").length;
   for (let i = h + 2; i < lines.length && lines[i].text.startsWith("|"); i++) {
     const cells = lines[i].text.split("|");
-    if (cells.length !== width) throw new Error(`table row of another width at ${lines[i].at}`);
+    if (cells.length !== width) {
+      throw new Error(`table row of another width at ${lines[i].at}`);
+    }
     out.push({ cells: cells.slice(1, -1).map((c) => c.trim()), at: lines[i].at });
   }
   return out;
@@ -141,9 +151,13 @@ function committedSchema(root, name, major) {
   const packages = join(root, "packages");
   for (const pkg of existsSync(packages) ? readdirSync(packages).sort() : []) {
     const path = `packages/${pkg}/schemas/${name}.${major}.json`;
-    if (!existsSync(join(root, path))) continue;
+    if (!existsSync(join(root, path))) {
+      continue;
+    }
     const schema = JSON.parse(read(root, path));
-    if (schema.$id === `heniochos/${name}@${major}`) return { path, schema };
+    if (schema.$id === `heniochos/${name}@${major}`) {
+      return { path, schema };
+    }
   }
   return null;
 }
@@ -151,7 +165,9 @@ function committedSchema(root, name, major) {
 /** The `capability@2` kinds, from the committed `heniochos/capability-kind@1` schema's constants: { path, kinds }. */
 function capabilityKinds(root) {
   const found = committedSchema(root, "capability-kind", 1);
-  if (!found) throw new Error("kind-fields capability-kinds-missing");
+  if (!found) {
+    throw new Error("kind-fields capability-kinds-missing");
+  }
   return { path: found.path, kinds: found.schema.anyOf.map((b) => b.const) };
 }
 
@@ -162,7 +178,9 @@ function capabilityKinds(root) {
  * An entry's optional `structuralPositions` is checked against those schemas (T56a; ADR-207).
  */
 export function applyKindFields(root, kinds, partIds) {
-  if (!existsSync(join(root, KIND_FIELDS))) return;
+  if (!existsSync(join(root, KIND_FIELDS))) {
+    return;
+  }
   const text = read(root, KIND_FIELDS);
   const lines = text.split("\n");
   const byKind = new Map(kinds.map((k) => [k.kind, k]));
@@ -172,10 +190,16 @@ export function applyKindFields(root, kinds, partIds) {
     const fail = (code) => {
       throw new Error(`kind-fields ${code} at ${at}`);
     };
-    if (Object.keys(e).some((k) => !STATED.includes(k))) fail("field-unknown");
+    if (Object.keys(e).some((k) => !STATED.includes(k))) {
+      fail("field-unknown");
+    }
     const spec = byKind.get(e.kind);
-    if (!spec) fail("kind-unregistered");
-    if (seen.has(e.kind)) fail("kind-duplicate");
+    if (!spec) {
+      fail("kind-unregistered");
+    }
+    if (seen.has(e.kind)) {
+      fail("kind-duplicate");
+    }
     seen.add(e.kind);
     if (
       !Array.isArray(e.versions) ||
@@ -183,21 +207,35 @@ export function applyKindFields(root, kinds, partIds) {
       !e.versions.every(
         (v, i) => Number.isSafeInteger(v) && v >= 1 && (i === 0 || v > e.versions[i - 1]),
       )
-    )
+    ) {
       fail("versions-invalid");
+    }
     const body = BODY.exec(typeof e.body === "string" ? e.body : "");
-    if (!body) fail("body-invalid");
-    if (!RETENTION.includes(e.retention)) fail("retention-invalid");
+    if (!body) {
+      fail("body-invalid");
+    }
+    if (!RETENTION.includes(e.retention)) {
+      fail("retention-invalid");
+    }
     if (
       !Array.isArray(e.contentSlots) ||
       !e.contentSlots.every((f) => typeof f === "string" && FIELD.test(f)) ||
       new Set(e.contentSlots).size !== e.contentSlots.length
-    )
+    ) {
       fail("content-slots-invalid");
-    if (!TIERS.includes(e.tier)) fail("tier-invalid");
-    if (typeof e.intent !== "boolean") fail("intent-invalid");
-    if (typeof e.basis !== "string" || !e.basis.trim()) fail("basis-missing");
-    if (e.owner !== undefined && !partIds.includes(e.owner)) fail("owner-not-a-part");
+    }
+    if (!TIERS.includes(e.tier)) {
+      fail("tier-invalid");
+    }
+    if (typeof e.intent !== "boolean") {
+      fail("intent-invalid");
+    }
+    if (typeof e.basis !== "string" || !e.basis.trim()) {
+      fail("basis-missing");
+    }
+    if (e.owner !== undefined && !partIds.includes(e.owner)) {
+      fail("owner-not-a-part");
+    }
     // A D.3 spelling has no allowed-streams cell, so its owner states the streams; a table row keeps its own (T25).
     if (
       e.streams !== undefined &&
@@ -205,16 +243,21 @@ export function applyKindFields(root, kinds, partIds) {
         !Array.isArray(e.streams) ||
         !e.streams.length ||
         !e.streams.every((x, i) => STREAMS.has(x) && e.streams.indexOf(x) === i))
-    )
+    ) {
       fail("streams-invalid");
+    }
     let maxBodyBytes = 0;
     const files = [];
     const schemas = [];
     for (const v of e.versions) {
       const found = committedSchema(root, body[1], v);
-      if (!found) fail(`body-schema-missing ${e.body}@${v}`);
+      if (!found) {
+        fail(`body-schema-missing ${e.body}@${v}`);
+      }
       const r = maxEncodedBytes(found.schema);
-      if (r.bound === null) fail(`body-unbounded ${e.body}@${v} ${r.at}`);
+      if (r.bound === null) {
+        fail(`body-unbounded ${e.body}@${v} ${r.at}`);
+      }
       maxBodyBytes = Math.max(maxBodyBytes, r.bound);
       files.push(`${found.path}:1`);
       schemas.push({ id: `${e.body}@${v}`, schema: found.schema });
@@ -222,8 +265,12 @@ export function applyKindFields(root, kinds, partIds) {
     // Positions are checked against every version's body and the capability kinds, which the sources then name too (ADR-207).
     const capability = e.structuralPositions === undefined ? null : capabilityKinds(root);
     const positions = capability && checkStructuralPositions(e, schemas, capability.kinds);
-    if (positions) fail(positions);
-    if (capability) files.push(`${capability.path}:1`);
+    if (positions) {
+      fail(positions);
+    }
+    if (capability) {
+      files.push(`${capability.path}:1`);
+    }
     Object.assign(spec, {
       ...(e.owner ? { owner: e.owner } : {}),
       ...(e.streams ? { streams: [...STREAMS].filter((x) => e.streams.includes(x)) } : {}),
@@ -241,10 +288,12 @@ export function applyKindFields(root, kinds, partIds) {
 
 export function buildRegistry(root = REPO_ROOT) {
   const events = new Map();
-  for (const { row, at } of records(root, SOURCES.events))
+  for (const { row, at } of records(root, SOURCES.events)) {
     events.set(row.name, { row, sources: [at] });
-  for (const { row, at } of records(root, SOURCES.canonical))
+  }
+  for (const { row, at } of records(root, SOURCES.canonical)) {
     events.set(row.name, { row, sources: [...(events.get(row.name)?.sources ?? []), at] });
+  }
   const kinds = [...events.values()].map(({ row, sources }) =>
     kindSpec({
       kind: row.name,
@@ -258,7 +307,7 @@ export function buildRegistry(root = REPO_ROOT) {
   const spec = read(root, SOURCES.spec);
   for (const l of section(spec, SOURCES.spec, /^### D\.3 /)) {
     const m = /^- `(ledger\.[a-z_.]+)`/.exec(l.text);
-    if (m)
+    if (m) {
       kinds.push(
         kindSpec({
           kind: m[1],
@@ -269,10 +318,14 @@ export function buildRegistry(root = REPO_ROOT) {
           sources: [l.at],
         }),
       );
+    }
   }
   kinds.sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
-  for (const k of kinds)
-    if (!KIND.test(k.kind)) throw new Error(`kind outside the naming grammar at ${k.sources[0]}`);
+  for (const k of kinds) {
+    if (!KIND.test(k.kind)) {
+      throw new Error(`kind outside the naming grammar at ${k.sources[0]}`);
+    }
+  }
 
   const migrations = records(root, SOURCES.migrations).map(({ row, at }) => ({
     spelling: row.spelling,
@@ -304,9 +357,12 @@ export function buildRegistry(root = REPO_ROOT) {
       .map((m) => ({ name: m.spelling, registry: "method", sources: m.sources })),
   ];
   for (const l of section(spec, SOURCES.spec, /^### D\.2 /)) {
-    if (!l.text.startsWith("- **Approval vocabulary:**")) continue;
-    for (const m of l.text.matchAll(/feature `([^`]+)`/g))
+    if (!l.text.startsWith("- **Approval vocabulary:**")) {
+      continue;
+    }
+    for (const m of l.text.matchAll(/feature `([^`]+)`/g)) {
       entries.push({ name: m[1], registry: "feature", sources: [l.at] });
+    }
   }
   // A placeholder row (`engine-<name>`) names a family of parts, not one part id.
   const partIds = records(root, SOURCES.graph)
@@ -333,32 +389,36 @@ export function buildGlossary(root = REPO_ROOT) {
     /^\| Term \| Definition/,
   );
   const forms = new Map();
-  for (const r of banned)
+  for (const r of banned) {
     forms.set(plain(r.cells[0]), {
       form: plain(r.cells[0]),
       rule: r.cells[1],
       useInstead: r.cells[2],
       sources: [r.at],
     });
-  for (const r of rejected)
+  }
+  for (const r of rejected) {
     forms.set(plain(r.cells[0]), {
       form: plain(r.cells[0]),
       rule: plain(r.cells[1]),
       useInstead: "",
       sources: [r.at],
     });
+  }
   const terms = [];
   for (const r of d1) {
     const name = plain(r.cells[0]);
     // A D.1 row naming an A3 §7.2 form carries the spec's rule for it, which takes precedence.
-    if (forms.has(name))
+    if (forms.has(name)) {
       forms.set(name, {
         form: name,
         rule: r.cells[1],
         useInstead: r.cells[2],
         sources: [r.at, ...forms.get(name).sources],
       });
-    else terms.push({ term: name, definition: r.cells[1], owner: r.cells[2], sources: [r.at] });
+    } else {
+      terms.push({ term: name, definition: r.cells[1], owner: r.cells[2], sources: [r.at] });
+    }
   }
   return { terms, forms: [...forms.values()] };
 }
@@ -411,9 +471,11 @@ export function render(root = REPO_ROOT) {
 export function checkRegistryDrift(root = REPO_ROOT) {
   const out = [];
   for (const [path, content] of render(root)) {
-    if (!existsSync(join(root, path))) out.push(finding("SD-029", "generated-file-missing", path));
-    else if (read(root, path) !== content)
+    if (!existsSync(join(root, path))) {
+      out.push(finding("SD-029", "generated-file-missing", path));
+    } else if (read(root, path) !== content) {
       out.push(finding("SD-029", "generated-file-drift", path));
+    }
   }
   return out;
 }
@@ -425,12 +487,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     options: { root: { type: "string" }, write: { type: "boolean" }, json: { type: "boolean" } },
   });
   const root = values.root ? resolve(values.root) : REPO_ROOT;
-  if (values.write)
-    for (const [path, content] of render(root)) writeFileSync(join(root, path), content);
+  if (values.write) {
+    for (const [path, content] of render(root)) {
+      writeFileSync(join(root, path), content);
+    }
+  }
   const findings = values.write ? [] : checkRegistryDrift(root);
-  if (values.json) console.log(JSON.stringify({ findings }));
-  else {
-    for (const f of findings) console.log(`  ${f.rule} ${f.code} ${f.path}`);
+  if (values.json) {
+    console.log(JSON.stringify({ findings }));
+  } else {
+    for (const f of findings) {
+      console.log(`  ${f.rule} ${f.code} ${f.path}`);
+    }
     console.log(
       values.write
         ? `registry: wrote ${render(root).size} generated file(s)`

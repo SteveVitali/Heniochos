@@ -46,7 +46,9 @@ describe("the C0 walks' adverse-branch catalogue (AC4)", () => {
         [...new Set(w.branches.map((b) => /^S-[a-z]\.([a-z][0-9]+)[a-z]?$/u.exec(b.id)?.[1]))],
         w.walk,
       ).toEqual(steps);
-      for (const b of w.branches) expect(Object.keys(w.bindings), b.id).toContain(b.binding);
+      for (const b of w.branches) {
+        expect(Object.keys(w.bindings), b.id).toContain(b.binding);
+      }
       expect(
         w.branches.some((b) => b.slice === "C0"),
         w.walk,

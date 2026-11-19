@@ -64,10 +64,12 @@ describe("the envelope's producer, scope and correlation (REQ-RUN-216, REQ-RUN-1
         participant: "participant-1",
       }),
     ).toBe(true);
-    for (const part of ["model", "engine-adapters", "_acme", "_com.example", "_my-org"])
+    for (const part of ["model", "engine-adapters", "_acme", "_com.example", "_my-org"]) {
       expect(valid(ProducerRefSchema, { part }), part).toBe(true);
-    for (const part of ["", "Kernel", "_", "_Acme", "@acme", "acme/x"])
+    }
+    for (const part of ["", "Kernel", "_", "_Acme", "@acme", "acme/x"]) {
       expect(valid(ProducerRefSchema, { part }), part).toBe(false);
+    }
     expect(valid(ProducerRefSchema, { part: "kernel", version: "latest" })).toBe(false);
     expect(valid(ProducerRefSchema, { instance: "kernel-main" })).toBe(false);
     expect(valid(EventEnvelopeSchema, envelope({ producer: "kernel-1" }))).toBe(false);
@@ -213,8 +215,9 @@ describe("the AppendError union (SD-056)", () => {
       { code: "closed", terminal: 9 },
       ...APPEND_REFUSAL_REASONS.map((reason) => ({ code: "refused", reason, index: 0, detail })),
       { code: "unavailable", cause: "store_unreachable" },
-    ])
+    ]) {
       expect(valid(AppendErrorSchema, e), JSON.stringify(e)).toBe(true);
+    }
     expect(valid(AppendErrorSchema, { code: "refused", reason: "nope", index: 0, detail })).toBe(
       false,
     );
@@ -261,8 +264,9 @@ describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-
       ...record,
     };
     expect(valid(ModelCallRequestedBodySchema, body)).toBe(true);
-    for (const drop of ["params", "endpoint", "request"])
+    for (const drop of ["params", "endpoint", "request"]) {
       expect(valid(ModelCallRequestedBodySchema, { ...body, [drop]: undefined }), drop).toBe(false);
+    }
     expect(
       valid(ModelCallRequestedBodySchema, {
         ...body,
@@ -298,8 +302,9 @@ describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-
   });
 
   it("a tool records K3's otelType", () => {
-    for (const otelType of ["function", "extension", "datastore"])
+    for (const otelType of ["function", "extension", "datastore"]) {
       expect(valid(ToolObservabilitySchema, { otelType })).toBe(true);
+    }
     expect(valid(ToolObservabilitySchema, { otelType: "mcp" })).toBe(false);
   });
 

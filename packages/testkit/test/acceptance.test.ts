@@ -192,7 +192,9 @@ describe("quarantine, flakes and safety failures (AC4; REQ-PLAT-416)", () => {
   it("appends a rerun as a new attempt, keeps the original, spends the budget and refuses once it is spent", () => {
     const first = rerunCell(flaky, attempt(), { limit: 1, spent: 0 });
     expect(first.ok).toBe(true);
-    if (!first.ok) return;
+    if (!first.ok) {
+      return;
+    }
     expect(first.value.cell.attempts[0]).toBe(flaky.attempts[0]);
     expect(first.value.cell.attempts[1]).toMatchObject({
       attempt: 2,
@@ -209,8 +211,9 @@ describe("quarantine, flakes and safety failures (AC4; REQ-PLAT-416)", () => {
       { limit: 1, spent: 2 },
       { limit: 1.5, spent: 0 },
       {} as never,
-    ])
+    ]) {
       expect(!rerunCell(flaky, attempt(), budget).ok).toBe(true);
+    }
     expect(!rerunCell(flaky, attempt(), { limit: 0, spent: 0 }).ok).toBe(true);
     const none = rerunCell(cell("e", { attempts: [] }), attempt(), { limit: 1, spent: 0 });
     expect(!none.ok && none.error.code).toBe("rerun_without_attempt");
@@ -235,7 +238,9 @@ describe("retention under declared caps and export of authorized-safe artifacts 
   it("retains a redacted command, raw samples and encrypted content up to each declared cap, and refuses beyond it", () => {
     const command = commandArtifact(cmd, "authorized-safe");
     expect(command.ok).toBe(true);
-    if (!command.ok) return;
+    if (!command.ok) {
+      return;
+    }
     const policy = {
       caps: { "redacted-command": command.value.bytes, "raw-sample": 100, "encrypted-content": 50 },
     };
@@ -248,7 +253,9 @@ describe("retention under declared caps and export of authorized-safe artifacts 
     ]) {
       const r = retain(held, item, policy);
       expect(r.ok).toBe(true);
-      if (r.ok) held = r.value;
+      if (r.ok) {
+        held = r.value;
+      }
     }
     expect(held).toHaveLength(4);
     const over = retain(held, sample(5, 1), policy);

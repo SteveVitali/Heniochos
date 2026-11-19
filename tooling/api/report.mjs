@@ -143,7 +143,9 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
   const program = ts.createProgram([dtsPath], OPTIONS);
   const checker = program.getTypeChecker();
   const sf = program.getSourceFile(dtsPath);
-  if (!sf) throw new Error("entry declarations are missing");
+  if (!sf) {
+    throw new Error("entry declarations are missing");
+  }
   const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
   const resolveAlias = (s) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
   const own = (f) => isInside(pkgDir, f) && !f.includes("/node_modules/");
@@ -179,15 +181,18 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
     const seen = new Set();
     while (queue.length > 0) {
       const node = queue.pop();
-      if (seen.has(node)) continue;
+      if (seen.has(node)) {
+        continue;
+      }
       seen.add(node);
       if (
         ts.isImportTypeNode(node) &&
         ts.isLiteralTypeNode(node.argument) &&
         ts.isStringLiteral(node.argument.literal) &&
         FORBIDDEN_MODULE.test(node.argument.literal.text)
-      )
+      ) {
         leaks.add(node.argument.literal.text);
+      }
       if (
         ts.isTypeReferenceNode(node) ||
         ts.isExpressionWithTypeArguments(node) ||
@@ -203,11 +208,12 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
           (d) => ts.isImportSpecifier(d) || ts.isImportClause(d) || ts.isNamespaceImport(d),
         );
         const spec = alias && ts.findAncestor(alias, ts.isImportDeclaration)?.moduleSpecifier;
-        if (spec && ts.isStringLiteral(spec) && FORBIDDEN_MODULE.test(spec.text))
+        if (spec && ts.isStringLiteral(spec) && FORBIDDEN_MODULE.test(spec.text)) {
           leaks.add(spec.text);
+        }
         for (const d of ref ? (resolveAlias(ref).declarations ?? []) : []) {
           const file = d.getSourceFile().fileName;
-          if (FORBIDDEN_FILE.test(file))
+          if (FORBIDDEN_FILE.test(file)) {
             leaks.add(
               file
                 .slice(file.lastIndexOf("node_modules/") + 13)
@@ -215,13 +221,14 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
                 .slice(0, file.includes("/@types/") ? 3 : 1)
                 .join("/"),
             );
-          else if (own(file) && !exportedDecls.has(d) && !ts.isTypeParameterDeclaration(d)) {
-            if (!internal.has(d))
+          } else if (own(file) && !exportedDecls.has(d) && !ts.isTypeParameterDeclaration(d)) {
+            if (!internal.has(d)) {
               internal.set(d, {
                 name: ts.getNameOfDeclaration(d)?.getText() ?? "(anonymous)",
                 file: rel(pkgDir, file),
                 signature: print(d),
               });
+            }
             queue.push(d);
           }
         }
@@ -263,18 +270,24 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
 export function schemaVocabularies(id, schema) {
   const out = {};
   const visit = (node, pointer) => {
-    if (!node || typeof node !== "object") return;
-    if (Array.isArray(node.enum) && node.enum.every((v) => typeof v === "string"))
+    if (!node || typeof node !== "object") {
+      return;
+    }
+    if (Array.isArray(node.enum) && node.enum.every((v) => typeof v === "string")) {
       out[`${id}#${pointer}`] = [...node.enum].sort();
-    for (const k of ["anyOf", "oneOf"])
+    }
+    for (const k of ["anyOf", "oneOf"]) {
       if (
         Array.isArray(node[k]) &&
         node[k].length &&
         node[k].every((s) => typeof s?.const === "string")
-      )
+      ) {
         out[`${id}#${pointer}`] = node[k].map((s) => s.const).sort();
-    for (const [k, v] of Object.entries(node))
+      }
+    }
+    for (const [k, v] of Object.entries(node)) {
       visit(v, `${pointer}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`);
+    }
   };
   visit(schema, "");
   return out;
@@ -283,7 +296,9 @@ export function schemaVocabularies(id, schema) {
 /** A package's policy inputs, with a finding (and the key dropped) for each unknown key or malformed value. */
 export function readPolicy(root, dir) {
   const path = join(dir, POLICY);
-  if (!existsSync(path)) return { policy: {}, findings: [] };
+  if (!existsSync(path)) {
+    return { policy: {}, findings: [] };
+  }
   const text = readFileSync(path, "utf8");
   const policy = {};
   const findings = [];
@@ -293,8 +308,11 @@ export function readPolicy(root, dir) {
       : !POLICY_SHAPES[k](v)
         ? "policy-value-invalid"
         : null;
-    if (code) findings.push(finding("REQ-DX-167", code, rel(root, path), lineOf(text, `"${k}"`)));
-    else policy[k] = v;
+    if (code) {
+      findings.push(finding("REQ-DX-167", code, rel(root, path), lineOf(text, `"${k}"`)));
+    } else {
+      policy[k] = v;
+    }
   }
   return { policy, findings };
 }
@@ -315,11 +333,17 @@ export async function packageReport(m, policy, entries) {
   const generated = join(m.dir, "dist", "generated", "registry.js");
   if (existsSync(generated)) {
     const registry = await import(pathToFileURL(generated).href);
-    for (const k of registry.kindTable ?? []) kinds[k.kind] = k.versions;
-    for (const v of registry.valueEntries ?? [])
+    for (const k of registry.kindTable ?? []) {
+      kinds[k.kind] = k.versions;
+    }
+    for (const v of registry.valueEntries ?? []) {
       (vocabularies[`registry:${v.domain}`] ??= []).push(v.value);
-    for (const key of Object.keys(vocabularies))
-      if (key.startsWith("registry:")) vocabularies[key] = [...new Set(vocabularies[key])].sort();
+    }
+    for (const key of Object.keys(vocabularies)) {
+      if (key.startsWith("registry:")) {
+        vocabularies[key] = [...new Set(vocabularies[key])].sort();
+      }
+    }
   }
   const apiVersions = Object.fromEntries(
     (policy.apiVersions ?? []).map((r) => [
@@ -359,11 +383,14 @@ export async function generateApi(root = REPO_ROOT) {
     const entries = {};
     for (const { entry, types } of entryPoints(m.manifest)) {
       const dts = types ? resolve(m.dir, types) : null;
-      if (!dts || !existsSync(dts)) throw new Error(`${m.rel} is not built`);
+      if (!dts || !existsSync(dts)) {
+        throw new Error(`${m.rel} is not built`);
+      }
       entries[entry] = entryReport(dts, m.dir, { name: m.name, entry });
       files.set(rel(root, join(m.dir, reportFile(entry))), json(entries[entry]));
-      if (m.name === `${SCOPE}/contracts` && entry !== ".")
+      if (m.name === `${SCOPE}/contracts` && entry !== ".") {
         subpathReports.add(rel(root, join(m.dir, reportFile(entry))));
+      }
     }
     const pkg = await packageReport(m, policy, Object.keys(entries));
     files.set(rel(root, join(m.dir, PACKAGE_REPORT)), json(pkg));
@@ -387,21 +414,29 @@ function committed(root) {
 export async function checkApi(root = REPO_ROOT) {
   const { files, findings, subpathReports } = await generateApi(root);
   for (const [path, text] of files) {
-    if (!existsSync(join(root, path)))
+    if (!existsSync(join(root, path))) {
       findings.push(
         finding(subpathReports.has(path) ? "REQ-DX-113" : "REQ-DX-167", "api-report-missing", path),
       );
-    else if (readFileSync(join(root, path), "utf8") !== text)
+    } else if (readFileSync(join(root, path), "utf8") !== text) {
       findings.push(finding("REQ-DX-167", "api-report-drift", path));
+    }
   }
-  for (const path of committed(root))
-    if (!files.has(path)) findings.push(finding("REQ-DX-167", "api-report-orphaned", path));
+  for (const path of committed(root)) {
+    if (!files.has(path)) {
+      findings.push(finding("REQ-DX-167", "api-report-orphaned", path));
+    }
+  }
   return findings;
 }
 
 export async function writeApi(root = REPO_ROOT) {
   const { files, findings } = await generateApi(root);
-  for (const path of committed(root)) if (!files.has(path)) rmSync(join(root, path));
+  for (const path of committed(root)) {
+    if (!files.has(path)) {
+      rmSync(join(root, path));
+    }
+  }
   for (const [path, text] of files) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -419,19 +454,26 @@ export function checkPacked(root, artifacts) {
   const byName = new Map(artifacts.map((a) => [a.name, a]));
   for (const m of productMembers(root)) {
     const a = byName.get(m.name);
-    if (!a) continue;
+    if (!a) {
+      continue;
+    }
     const entries = new Map(readTar(a.path).map((e) => [e.name.replace(/^package\//, ""), e.body]));
     for (const path of committed(root).filter((p) => p.startsWith(`${m.rel}/`))) {
       const inPackage = path.slice(m.rel.length + 1);
-      if (!entries.has(inPackage)) out.push(finding("REQ-POS-325", "report-not-packed", path));
-      else if (!entries.get(inPackage).equals(readFileSync(join(root, path))))
+      if (!entries.has(inPackage)) {
+        out.push(finding("REQ-POS-325", "report-not-packed", path));
+      } else if (!entries.get(inPackage).equals(readFileSync(join(root, path)))) {
         out.push(finding("REQ-POS-325", "packed-report-differs", path));
+      }
     }
     for (const [name, body] of entries) {
-      if (!/^dist\/.*\.d\.(m|c)?ts$/.test(name)) continue;
+      if (!/^dist\/.*\.d\.(m|c)?ts$/.test(name)) {
+        continue;
+      }
       const local = join(m.dir, name);
-      if (!existsSync(local) || !body.equals(readFileSync(local)))
+      if (!existsSync(local) || !body.equals(readFileSync(local))) {
         out.push(finding("REQ-POS-325", "packed-declarations-differ", `${m.rel}/${name}`));
+      }
     }
   }
   return out;
@@ -452,17 +494,22 @@ export function checkPublicSignatures(surfaces) {
       const text = json(r);
       for (const [name, e] of Object.entries(r.exports)) {
         const at = lineOf(text, `"${name}": {`);
-        if (e.leaks) out.push(finding("REQ-DX-129", "public-signature-leak", path, at));
+        if (e.leaks) {
+          out.push(finding("REQ-DX-129", "public-signature-leak", path, at));
+        }
         if (e.async) {
           seen.add(name);
-          if (!declared.has(name))
+          if (!declared.has(name)) {
             out.push(finding("REQ-DX-129", "async-export-undeclared", path, at));
+          }
         }
       }
     }
-    for (const name of declared)
-      if (!seen.has(name))
+    for (const name of declared) {
+      if (!seen.has(name)) {
         out.push(finding("REQ-DX-129", "async-export-stale", `${s.dir}/${POLICY}`));
+      }
+    }
   }
   return out;
 }
@@ -490,8 +537,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { findings, written } = values.write
     ? await writeApi(root)
     : { findings: await checkApi(root), written: null };
-  for (const f of findings)
+  for (const f of findings) {
     console.log(`  ${f.rule} ${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+  }
   console.log(
     written
       ? `api: wrote ${written.length} file(s)`

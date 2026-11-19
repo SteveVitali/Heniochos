@@ -42,9 +42,12 @@ const nonEmpty = <T>(xs: readonly T[]): xs is readonly [T, ...T[]] => xs.length 
 
 /** A purpose tag checked against the closed domain: absent is `purpose_missing`, any other tag (`review`, `curation` among them) `purpose_unknown`. */
 export function checkPurpose(tag: unknown): Result<UsagePurpose, Refusal> {
-  if (tag === undefined || tag === null || tag === "")
+  if (tag === undefined || tag === null || tag === "") {
     return err(refusal("purpose_missing", "every model call's usage carries a purpose tag"));
-  if ((USAGE_PURPOSES as readonly unknown[]).includes(tag)) return ok(tag as UsagePurpose);
+  }
+  if ((USAGE_PURPOSES as readonly unknown[]).includes(tag)) {
+    return ok(tag as UsagePurpose);
+  }
   return err(
     refusal(
       "purpose_unknown",
@@ -77,13 +80,19 @@ const isZero = (v: Value<UInt>): boolean => v.state === "known" && v.value === "
 
 /** Cache-write TTL buckets are disjoint parts of `cacheWrite`, never more input: they fill a missing total, and a disagreeing known total is `unknown/inconsistent`. */
 function reconcileWrites(cacheWrite: Value<UInt>, buckets: readonly Value<UInt>[]): Value<UInt> {
-  if (!nonEmpty(buckets)) return cacheWrite;
+  if (!nonEmpty(buckets)) {
+    return cacheWrite;
+  }
   const parts = sumCounts(buckets);
-  if (parts.state !== "known") return cacheWrite;
-  if (cacheWrite.state === "missing")
+  if (parts.state !== "known") {
+    return cacheWrite;
+  }
+  if (cacheWrite.state === "missing") {
     return knownValue("derived", parts.value, mergeEvidence([cacheWrite.evidence, parts.evidence]));
-  if (cacheWrite.state === "known" && cacheWrite.value !== parts.value)
+  }
+  if (cacheWrite.state === "known" && cacheWrite.value !== parts.value) {
     return unknownValue("inconsistent", mergeEvidence([cacheWrite.evidence, parts.evidence]));
+  }
   return cacheWrite;
 }
 
@@ -137,17 +146,20 @@ export function combineIterations(
   }[],
 ): Value<UInt> {
   const evidence = mergeEvidence([top.evidence, ...iterations.map((i) => i.tokens.evidence)]);
-  if (iterations.some((i) => i.inclusion !== "included" && i.inclusion !== "excluded"))
+  if (iterations.some((i) => i.inclusion !== "included" && i.inclusion !== "excluded")) {
     return unknownValue("unresolved", evidence);
+  }
   const excluded = new Map<string, Value<UInt>>();
   for (const i of iterations.filter((x) => x.inclusion === "excluded")) {
     const seen = excluded.get(i.identity);
-    if (seen === undefined) excluded.set(i.identity, i.tokens);
-    else if (
+    if (seen === undefined) {
+      excluded.set(i.identity, i.tokens);
+    } else if (
       key(seen.state === "known" ? seen.value : seen.state) !==
       key(i.tokens.state === "known" ? i.tokens.value : i.tokens.state)
-    )
+    ) {
       return unknownValue("inconsistent", evidence);
+    }
   }
   return sumCounts([top, ...excluded.values()]);
 }
@@ -312,15 +324,18 @@ const quantity = <D extends "model_calls" | "input_tokens" | "output_tokens" | "
  */
 export function usageCharge(record: UsageRecord): Result<UsageCharge, Refusal> {
   const a = record.attribution;
-  if (a?.kind !== "attempt")
+  if (a?.kind !== "attempt") {
     return err(
       refusal(
         "usage_not_chargeable",
         "an aggregate observation is evidence only and posts to no charge",
       ),
     );
+  }
   const purpose = checkPurpose(a.purpose);
-  if (!purpose.ok) return purpose;
+  if (!purpose.ok) {
+    return purpose;
+  }
   return ok({
     purpose: purpose.value,
     originalCharge: a.originalCharge,
@@ -345,7 +360,9 @@ export function purposeLines(
   const seen = new Set<string>();
   const lines: Partial<Record<UsagePurpose, UsageCharge["quantities"]>> = {};
   for (const c of charges) {
-    if (seen.has(key(c.originalCharge))) continue;
+    if (seen.has(key(c.originalCharge))) {
+      continue;
+    }
     seen.add(key(c.originalCharge));
     const line = lines[c.purpose];
     const q = c.quantities;
@@ -380,36 +397,44 @@ export function checkCost(
     ...(record.billing ? [record.billing] : []),
   ];
   for (const v of valuations) {
-    if (v.state !== "known") continue;
+    if (v.state !== "known") {
+      continue;
+    }
     const m = checkMoney(v.value);
-    if (!m.ok) return m;
+    if (!m.ok) {
+      return m;
+    }
   }
   const known = valuations.flatMap((v) => (v.state === "known" ? [v.value] : []));
   const zero = known.length > 0 && known.every((m) => compareDecimal(m.amount, ZERO) === "equal");
-  if (!zero || record.attribution.kind !== "attempt" || record.service === "declared_free")
+  if (!zero || record.attribution.kind !== "attempt" || record.service === "declared_free") {
     return ok(record);
-  if (record.service !== "served")
+  }
+  if (record.service !== "served") {
     return err(
       refusal(
         "zero_spend_unproven",
         "a new call's zero spend is declared free or it is not zero; zero is never a default",
       ),
     );
-  if (key(record.servedFrom.charge) === key(record.attribution.originalCharge))
+  }
+  if (key(record.servedFrom.charge) === key(record.attribution.originalCharge)) {
     return err(
       refusal(
         "zero_spend_unproven",
         "a served call names the original charge that paid for it, not its own",
       ),
     );
+  }
   const cited = new Set(record.usage.map(key));
   const noNewCall = proof.noNewCall ?? [];
-  if (noNewCall.length === 0 || !noNewCall.every((r) => cited.has(key(r))))
+  if (noNewCall.length === 0 || !noNewCall.every((r) => cited.has(key(r)))) {
     return err(
       refusal(
         "zero_spend_unproven",
         "zero new served spend needs a no-new-call proof that the record cites in its usage",
       ),
     );
+  }
   return ok(record);
 }

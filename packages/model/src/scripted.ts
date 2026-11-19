@@ -93,13 +93,14 @@ export function scriptModelClient(
 ): ModelClient {
   for (const [i, s] of steps.entries()) {
     const bad = checkExchange(s.response);
-    if (bad)
+    if (bad) {
       throw new RefusedError(
         "model",
         refusal(bad.code, bad.reason, ["steps", i, "response", ...(bad.path ?? [])]),
       );
+    }
     const headers = Object.keys(s.response.response.headers).map((h) => h.toLowerCase());
-    if (s.response.response.status === 529 || headers.includes("retry-after"))
+    if (s.response.response.status === 529 || headers.includes("retry-after")) {
       throw new RefusedError(
         "model",
         refusal(
@@ -108,6 +109,7 @@ export function scriptModelClient(
           ["steps", i],
         ),
       );
+    }
   }
   const real = createModelClient(config, deps);
   const stepFor = (r: ModelRequest) =>
@@ -117,14 +119,16 @@ export function scriptModelClient(
     estimate: (request) => real.estimate(request),
     async *stream(request, call, options): AsyncGenerator<ModelEvent> {
       const step = stepFor(request);
-      if (!step) return yield* real.stream(request, call, options);
+      if (!step) {
+        return yield* real.stream(request, call, options);
+      }
       const scripted = createModelClient(config, {
         ...deps,
         fetch: replayExchanges([step.response]).fetch,
       });
       for await (const e of scripted.stream(request, call, options)) {
         yield e;
-        if (e.type === "start")
+        if (e.type === "start") {
           yield {
             type: "warning",
             warning: {
@@ -132,6 +136,7 @@ export function scriptModelClient(
               detail: { call: request.call, attempt: request.attempt },
             },
           };
+        }
       }
     },
   };

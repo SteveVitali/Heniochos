@@ -85,75 +85,96 @@ const str = (v: unknown): string | undefined => (typeof v === "string" ? v : und
 export function checkAnthropicRequest(request: ModelRequest): Refusal | undefined {
   const no = (code: string, why: string, path: readonly (string | number)[]) =>
     refusal(code, why, path);
-  if (request.output.stop?.length)
+  if (request.output.stop?.length) {
     return no(
       "stop_sequences_unrecorded",
       "no recorded source states the wire field for stop sequences",
       ["output", "stop"],
     );
-  if (request.output.format)
+  }
+  if (request.output.format) {
     return no(
       "output_format_unrecorded",
       "no recorded source states the wire field for an output format",
       ["output", "format"],
     );
-  if (request.toolChoice !== undefined && request.toolChoice !== "auto")
+  }
+  if (request.toolChoice !== undefined && request.toolChoice !== "auto") {
     return no("tool_choice_unrecorded", "only the auto tool choice is recorded", ["toolChoice"]);
+  }
   const r = request.reasoning;
-  if (r && (r.mode === "budget" || (r.mode === "effort" && (r.display !== "summary" || !r.effort))))
+  if (
+    r &&
+    (r.mode === "budget" || (r.mode === "effort" && (r.display !== "summary" || !r.effort)))
+  ) {
     return no(
       "reasoning_mode_unrecorded",
       "recorded reasoning is off, provider-default, or an effort with summarized display",
       ["reasoning"],
     );
+  }
   for (const [i, t] of (request.tools ?? []).entries()) {
-    if (t.input.form !== "json" || t.defer)
+    if (t.input.form !== "json" || t.defer) {
       return no("tool_form_unrecorded", "recorded tools are JSON-schema tools, not deferred", [
         "tools",
         i,
       ]);
-    if (Object.keys(t.providerOptions ?? {}).length)
+    }
+    if (Object.keys(t.providerOptions ?? {}).length) {
       return no(
         "knob_undeclared",
         "a tool's providerOptions keys are declared knobs; the wire backend declares none",
         ["tools", i, "providerOptions"],
       );
+    }
   }
-  for (const [i, d] of (request.cache ?? []).entries())
-    if (d.at !== "system" || d.ttl !== "provider" || d.key !== undefined || !request.system.length)
+  for (const [i, d] of (request.cache ?? []).entries()) {
+    if (
+      d.at !== "system" ||
+      d.ttl !== "provider" ||
+      d.key !== undefined ||
+      !request.system.length
+    ) {
       return no(
         "cache_directive_unrecorded",
         "the recorded cache marker is the provider-default one on the system prompt",
         ["cache", i],
       );
+    }
+  }
   for (const [m, msg] of request.messages.entries()) {
     for (const [c, part] of msg.content.entries()) {
       const at = ["messages", m, "content", c];
-      if (part.type === "media")
+      if (part.type === "media") {
         return no("media_unrecorded", "no recorded source states the media block", at);
-      if ((msg.role === "tool") !== (part.type === "tool_result"))
+      }
+      if ((msg.role === "tool") !== (part.type === "tool_result")) {
         return no(
           "tool_message_invalid",
           "a tool message carries tool results only, and only a tool message does",
           at,
         );
-      if (part.type === "tool_result" && part.content.some((x) => x.type !== "text"))
+      }
+      if (part.type === "tool_result" && part.content.some((x) => x.type !== "text")) {
         return no("tool_result_ref_unrecorded", "a C0 tool result is text", at);
-      if (part.type === "tool_call" && !isObject(safeParse(part.argumentsJson)))
+      }
+      if (part.type === "tool_call" && !isObject(safeParse(part.argumentsJson))) {
         return no(
           "tool_call_arguments_invalid",
           "a replayed tool call's arguments are a JSON object",
           at,
         );
+      }
       if (
         part.type === "reasoning" &&
         (part.block.visibility === "redacted" || !part.block.continuation)
-      )
+      ) {
         return no(
           "continuation_missing",
           "a replayed reasoning block carries its continuation data",
           at,
         );
+      }
     }
   }
   return undefined;
@@ -261,10 +282,15 @@ export async function* serverSentEvents(
       let event = "message";
       const data: string[] = [];
       for (const line of block.split("\n")) {
-        if (line.startsWith("event:")) event = line.slice(6).trim();
-        else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+        if (line.startsWith("event:")) {
+          event = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          data.push(line.slice(5).trimStart());
+        }
       }
-      if (data.length) yield { event, data: data.join("\n") };
+      if (data.length) {
+        yield { event, data: data.join("\n") };
+      }
     }
   }
 }
@@ -274,42 +300,44 @@ function partsOf(d: JsonObject, status: number): BackendPart[] {
   const E = ANTHROPIC_WIRE.events;
   const D = ANTHROPIC_WIRE.deltas;
   const B = ANTHROPIC_WIRE.blocks;
-  const index = typeof d["index"] === "number" ? d["index"] : -1;
-  switch (d["type"]) {
+  const index = typeof d.index === "number" ? d.index : -1;
+  switch (d.type) {
     case E.messageStart: {
-      const m = isObject(d["message"]) ? d["message"] : {};
-      const model = str(m["model"]);
+      const m = isObject(d.message) ? d.message : {};
+      const model = str(m.model);
       return [
         {
           type: "message",
           ...(model !== undefined ? { responseModel: model } : {}),
-          ...(isObject(m["usage"]) ? { usage: m["usage"] } : {}),
+          ...(isObject(m.usage) ? { usage: m.usage } : {}),
         },
       ];
     }
     case E.blockStart: {
-      const cb = isObject(d["content_block"]) ? d["content_block"] : {};
-      const t = str(cb["type"]);
-      if (t === B.text)
+      const cb = isObject(d.content_block) ? d.content_block : {};
+      const t = str(cb.type);
+      if (t === B.text) {
         return [
           { type: "block", block: index, kind: "text" },
-          ...(str(cb["text"])
-            ? [{ type: "text" as const, block: index, delta: cb["text"] as string }]
+          ...(str(cb.text)
+            ? [{ type: "text" as const, block: index, delta: cb.text as string }]
             : []),
         ];
-      if (t === B.thinking)
+      }
+      if (t === B.thinking) {
         return [
           { type: "block", block: index, kind: "reasoning" },
-          ...(str(cb["thinking"])
-            ? [{ type: "reasoning" as const, block: index, delta: cb["thinking"] as string }]
+          ...(str(cb.thinking)
+            ? [{ type: "reasoning" as const, block: index, delta: cb.thinking as string }]
             : []),
-          ...(str(cb["signature"])
-            ? [{ type: "continuation" as const, block: index, delta: cb["signature"] as string }]
+          ...(str(cb.signature)
+            ? [{ type: "continuation" as const, block: index, delta: cb.signature as string }]
             : []),
         ];
+      }
       if (t === B.toolUse) {
-        const call = str(cb["id"]);
-        const name = str(cb["name"]);
+        const call = str(cb.id);
+        const name = str(cb.name);
         return [
           {
             type: "block",
@@ -317,7 +345,7 @@ function partsOf(d: JsonObject, status: number): BackendPart[] {
             kind: "tool",
             ...(call ? { call } : {}),
             ...(name ? { name } : {}),
-            ...(cb["input"] !== undefined ? { input: cb["input"] } : {}),
+            ...(cb.input !== undefined ? { input: cb.input } : {}),
           },
         ];
       }
@@ -326,31 +354,36 @@ function partsOf(d: JsonObject, status: number): BackendPart[] {
       ];
     }
     case E.blockDelta: {
-      const delta = isObject(d["delta"]) ? d["delta"] : {};
+      const delta = isObject(d.delta) ? d.delta : {};
       const pick = (field: string) => str(delta[field]) ?? "";
-      if (delta["type"] === D.text) return [{ type: "text", block: index, delta: pick("text") }];
-      if (delta["type"] === D.thinking)
+      if (delta.type === D.text) {
+        return [{ type: "text", block: index, delta: pick("text") }];
+      }
+      if (delta.type === D.thinking) {
         return [{ type: "reasoning", block: index, delta: pick("thinking") }];
-      if (delta["type"] === D.signature)
+      }
+      if (delta.type === D.signature) {
         return [{ type: "continuation", block: index, delta: pick("signature") }];
-      if (delta["type"] === D.toolInput)
+      }
+      if (delta.type === D.toolInput) {
         return [{ type: "tool_input", block: index, delta: pick("partial_json") }];
+      }
       return [];
     }
     case E.messageDelta: {
-      const delta = isObject(d["delta"]) ? d["delta"] : {};
-      const raw = str(delta["stop_reason"]);
+      const delta = isObject(d.delta) ? d.delta : {};
+      const raw = str(delta.stop_reason);
       return [
         {
           type: "stop",
           ...(raw !== undefined ? { raw } : {}),
-          ...(isObject(delta["stop_details"]) ? { detail: delta["stop_details"] } : {}),
-          ...(isObject(d["usage"]) ? { usage: d["usage"] } : {}),
+          ...(isObject(delta.stop_details) ? { detail: delta.stop_details } : {}),
+          ...(isObject(d.usage) ? { usage: d.usage } : {}),
         },
       ];
     }
     case E.error: {
-      const providerType = str(isObject(d["error"]) ? d["error"]["type"] : undefined);
+      const providerType = str(isObject(d.error) ? d.error.type : undefined);
       return [
         {
           type: "failure",
@@ -385,16 +418,18 @@ export function createWireBackend(): ModelBackend {
 async function* openWire(request: ModelRequest, ctx: BackendContext): AsyncGenerator<BackendPart> {
   // Continuation data is read back and sent unchanged (REQ-KRN-310): the bytes as stored, as UTF-8 text.
   const signatures: string[] = [];
-  for (const m of request.messages)
+  for (const m of request.messages) {
     for (const part of m.content) {
-      if (part.type !== "reasoning") continue;
+      if (part.type !== "reasoning") {
+        continue;
+      }
       const read =
         part.block.continuation && ctx.content
           ? await ctx.content
               .content(part.block.continuation.ref, { signal: ctx.signal })
               .catch(() => undefined)
           : undefined;
-      if (read?.state !== "ok")
+      if (read?.state !== "ok") {
         return yield {
           type: "refused",
           refusal: refusal(
@@ -402,13 +437,19 @@ async function* openWire(request: ModelRequest, ctx: BackendContext): AsyncGener
             "a replayed reasoning block's continuation data reads back from the content store",
           ),
         };
+      }
       signatures.push(new TextDecoder().decode(read.bytes));
     }
-  for (const t of request.tools ?? [])
-    if (t.input.form === "json" && t.input.strict)
+  }
+  for (const t of request.tools ?? []) {
+    if (t.input.form === "json" && t.input.strict) {
       ctx.warn("strict_not_applied", { tool: t.surfaceName.slice(0, 64) });
+    }
+  }
   const body = canonicalize(renderAnthropicRequest(request, signatures));
-  if (!body.ok) return yield { type: "refused", refusal: body.error };
+  if (!body.ok) {
+    return yield { type: "refused", refusal: body.error };
+  }
   let res: Response;
   try {
     res = await ctx.fetch(new URL(ANTHROPIC_WIRE.path, ctx.baseUrl), {
@@ -433,7 +474,7 @@ async function* openWire(request: ModelRequest, ctx: BackendContext): AsyncGener
     // The error envelope `{ type: "error", error: { type, message } }` (S4:472; run.mjs:301).
     const parsed = text === undefined ? undefined : safeParse(text);
     const providerType =
-      isObject(parsed) && isObject(parsed["error"]) ? str(parsed["error"]["type"]) : undefined;
+      isObject(parsed) && isObject(parsed.error) ? str(parsed.error.type) : undefined;
     const retryAfter = res.headers.get("retry-after") ?? undefined;
     return yield {
       type: "failure",
@@ -449,7 +490,9 @@ async function* openWire(request: ModelRequest, ctx: BackendContext): AsyncGener
   try {
     for await (const { data } of serverSentEvents(res.body)) {
       const d = safeParse(data);
-      if (!isObject(d)) return yield { type: "failure", failure: { kind: "transport" } };
+      if (!isObject(d)) {
+        return yield { type: "failure", failure: { kind: "transport" } };
+      }
       yield { type: "raw", value: d };
       yield* partsOf(d, res.status);
     }

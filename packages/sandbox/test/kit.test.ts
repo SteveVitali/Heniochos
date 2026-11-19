@@ -26,18 +26,20 @@ describe("the sandbox kit (T46 skeleton)", () => {
         (d) => d.outcome === "failed",
       ),
     ).toEqual([]);
-    for (const c of SANDBOX_CASES)
+    for (const c of SANDBOX_CASES) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
       ).toBe(true);
-    for (const m of SANDBOX_MUTANTS.mutants)
+    }
+    for (const m of SANDBOX_MUTANTS.mutants) {
       expect(
         report.stages.S3.details.some(
           (d) => d.name === `s3.mutant ${m.id}` && d.outcome === "passed",
         ),
         m.id,
       ).toBe(true);
+    }
     expect(
       report.stages.S3.details.some(
         (d) => d.name === "s3.refusal deps.record" && d.outcome === "passed",

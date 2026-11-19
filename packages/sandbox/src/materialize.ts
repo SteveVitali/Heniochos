@@ -134,25 +134,28 @@ function precheck(request: MaterializeRequest, deps: MaterializeDeps): Refusal |
       .slice(1)
       .some((s) => s === "" || s === "." || s === "..") ||
     (request.mode !== "copy" && request.mode !== "bind")
-  )
+  ) {
     return refuse(
       "invalid_params",
       "a request names a loaded workspace manifest, its sandbox session, an absolute resolved root and copy or bind",
       ["request"],
     );
-  if (request.session?.placement !== deps.admission?.placement)
+  }
+  if (request.session?.placement !== deps.admission?.placement) {
     return refuse("not_admitted", "the sandbox session is not a placement of this admission", [
       "request",
       "session",
     ]);
-  if ((request.workspace.doc.root ?? root) !== root)
+  }
+  if ((request.workspace.doc.root ?? root) !== root) {
     return refuse(
       "config_invalid",
       "the workspace manifest's root is not this placement's workspace directory",
       ["request", "workspace", "root"],
     );
-  for (const [p, e] of Object.entries(request.workspace.doc.entries))
-    if (e.kind === "local" && overlaps(e.src, root))
+  }
+  for (const [p, e] of Object.entries(request.workspace.doc.entries)) {
+    if (e.kind === "local" && overlaps(e.src, root)) {
       return refuse("path_escape", "a local entry's source and the workspace root overlap", [
         "request",
         "workspace",
@@ -160,15 +163,18 @@ function precheck(request: MaterializeRequest, deps: MaterializeDeps): Refusal |
         p,
         "src",
       ]);
+    }
+  }
   if (
     (deps.admission.operator?.workspaceInclude.length ?? 0) > 0 &&
     deps.context?.residency !== "attached"
-  )
+  ) {
     return refuse(
       "forbidden",
       "the floor forbids the operator layer's workspace.include in an unattended run (REQ-SEC-518), and a run not stated attached is read as unattended; the excluded paths stay excluded",
       ["admission", "operator", "workspaceInclude"],
     );
+  }
   return null;
 }
 
@@ -186,7 +192,9 @@ async function attempt(
     into: staging,
     signal: AbortSignal.any([permit.signal, permit.kill]),
   });
-  if (!scan.ok) throw new RefusedError("sandbox", scan.error);
+  if (!scan.ok) {
+    throw new RefusedError("sandbox", scan.error);
+  }
   const { entries, tree, excluded, included } = scan.value;
   const body: WorkspaceMaterializedBody = {
     workspaceManifest: request.workspace.digest,
@@ -198,13 +206,14 @@ async function attempt(
     excluded,
     included,
   };
-  if (!isRecordRef(await deps.record({ kind: "materialized", body })))
+  if (!isRecordRef(await deps.record({ kind: "materialized", body }))) {
     throw new RefusedError(
       "sandbox",
       refuse("not_recorded", "the materialised workspace could not be recorded on the run", [
         "record",
       ]),
     );
+  }
   await rm(request.root, { recursive: true, force: true });
   await rename(staging, request.root);
   return {
@@ -230,14 +239,19 @@ export async function materializeWorkspace(
   deps: MaterializeDeps,
 ): Promise<Result<WorkspaceMaterializedBody, Refusal>> {
   const pre = precheck(request, deps);
-  if (pre) return err(pre);
+  if (pre) {
+    return err(pre);
+  }
   const key = materializationKey(request.workspace.digest, request.session);
   const prior = await deps.prior(key);
   if (prior) {
     const v = await deps.gate.view(prior.effect);
-    if (!v.ok) return v;
-    if (v.value.state === "settled" && v.value.outcome.kind === "ok" && prior.body?.key === key)
+    if (!v.ok) {
+      return v;
+    }
+    if (v.value.state === "settled" && v.value.outcome.kind === "ok" && prior.body?.key === key) {
       return ok(prior.body);
+    }
     return err(
       OPEN.includes(v.value.state)
         ? refuse(
@@ -252,7 +266,7 @@ export async function materializeWorkspace(
           ),
     );
   }
-  if (await occupied(request.root))
+  if (await occupied(request.root)) {
     return err(
       refuse(
         "config_invalid",
@@ -260,13 +274,16 @@ export async function materializeWorkspace(
         ["request", "root"],
       ),
     );
+  }
   const dry = await scanWorkspace(request.workspace, scanOptions(request, deps));
-  if (!dry.ok) return dry;
+  if (!dry.ok) {
+    return dry;
+  }
   const unbound =
     request.mode === "bind"
       ? dry.value.forbids.find((f) => !denied(deps.admission.profile, f))
       : undefined;
-  if (unbound)
+  if (unbound) {
     return err(
       refuse(
         "exclusion_conflict",
@@ -274,6 +291,7 @@ export async function materializeWorkspace(
         ["admission", "profile", "fs", "read", "deny"],
       ),
     );
+  }
   const proposal = await deps.propose({
     tool: MATERIALIZE_TOOL,
     spec: MATERIALIZE_SPEC,
@@ -289,7 +307,7 @@ export async function materializeWorkspace(
     spec?.class !== "idempotent" ||
     spec.idempotency !== MATERIALIZE_SPEC.idempotency ||
     spec.boundary !== "workspace"
-  )
+  ) {
     return err(
       refuse(
         "config_invalid",
@@ -297,13 +315,16 @@ export async function materializeWorkspace(
         ["propose"],
       ),
     );
+  }
   let body: WorkspaceMaterializedBody | undefined;
   const view = await deps.gate.run(proposal, deps.context, async (permit) => {
     const done = await attempt(request, deps, permit);
     body = done.body;
     return done.outcome;
   });
-  if (!view.ok) return view;
+  if (!view.ok) {
+    return view;
+  }
   return view.value.state === "settled" && view.value.outcome.kind === "ok" && body
     ? ok(body)
     : err(

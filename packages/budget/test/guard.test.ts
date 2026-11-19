@@ -50,8 +50,9 @@ describe("the USD ceiling's documented maximum overshoot (REQ-POS-618, REQ-OBS-3
                 tariff: TARIFF,
               })
             ).verdict === "admit"
-          )
+          ) {
             admitted.push(attempt);
+          }
         }
         for (const attempt of admitted) {
           await r.guard.afterResponse(
@@ -111,7 +112,7 @@ describe("token ceilings under simultaneous attempts (REQ-OBS-317)", () => {
 describe("the meter under simultaneous attempts", () => {
   it("is accounted once none is in flight, drawing each consumption from its own reservations, with no false overrun", async () => {
     const r = await rig();
-    for (const a of ["m-1", "m-2"])
+    for (const a of ["m-1", "m-2"]) {
       expect(
         (
           await r.guard.beforeModelCall({
@@ -123,6 +124,7 @@ describe("the meter under simultaneous attempts", () => {
           })
         ).verdict,
       ).toBe("admit");
+    }
     await r.guard.afterResponse("m-1", usageOf(80, 20));
     const during = (await r.meter.view(ACCOUNT)) as { reserved: Record<string, string> };
     await r.guard.afterResponse("m-2", usageOf(100, 50));

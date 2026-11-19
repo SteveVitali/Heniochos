@@ -34,8 +34,8 @@ import { childEnv } from "./repo.mjs";
 import { closure, fixtureRoot, supplyBundle } from "./supply-fixtures.mjs";
 
 const POLICY = readJson(join(REPO_ROOT, POLICY_FILE));
-const RULES = POLICY.rules.install,
-  UPDATES = POLICY.rules.updates;
+const RULES = POLICY.rules.install;
+const UPDATES = POLICY.rules.updates;
 const codes = (findings) => findings.map((f) => f.code);
 const script = (marker) =>
   `node -e "require('fs').writeFileSync(process.env.MARKER + '${marker}', 'ran')"`;
@@ -154,8 +154,8 @@ describe("AC4 — lifecycle execution off, no Heniochos install hook, `trust/ins
 
 describe("AC5 — the refusal-only C0 install step (Amendment 1, A-03; REQ-DX-513, REQ-SEC-308)", () => {
   it("refuses every install step, one presented as admitted with exact inputs and outputs included, and executes none", () => {
-    const dir = tempDir(),
-      sentinel = join(dir, "sentinel");
+    const dir = tempDir();
+    const sentinel = join(dir, "sentinel");
     const steps = [
       { kind: "lifecycle-script", hook: "postinstall", package: "npm:fixture-hook@1.0.0" },
       { kind: "native-build", hook: "binding.gyp", package: "npm:fixture-native@1.0.0" },
@@ -214,9 +214,9 @@ const committedWorkspace = (drop = []) =>
 
 /** A consumer of a fixture dependency with install scripts, installed offline with HOME at a hostile fixture configuration. */
 function installFixture({ workspace, env = {} }) {
-  const base = tempDir(),
-    marker = join(base, "marker"),
-    home = join(base, "home");
+  const base = tempDir();
+  const marker = join(base, "marker");
+  const home = join(base, "home");
   writeTree(base, {
     "dep/package.json": {
       name: "fixture-install-script",
@@ -262,11 +262,12 @@ describe("AC6 — package-manager isolation (REQ-PLAT-214)", () => {
     expect(checkPmIsolation(REPO_ROOT, RULES)).toEqual([]);
     const mutate = (files) => {
       const root = copyFromRepo(tempDir(), "pnpm-workspace.yaml", "package.json", "turbo.json");
-      for (const [p, edit] of Object.entries(files))
+      for (const [p, edit] of Object.entries(files)) {
         writeFileSync(
           join(root, p),
           edit(existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : ""),
         );
+      }
       return checkPmIsolation(root, RULES).map((f) => `${f.code} ${f.path}`);
     };
     expect(mutate({ ".pnpmfile.cjs": () => "module.exports = { hooks: {} };\n" })).toEqual([
@@ -407,11 +408,12 @@ describe("AC7 — the release-group rules, engineered (REQ-PLAT-209, REQ-PLAT-21
     };
     expect(Object.keys(each).sort()).toEqual(Object.keys(TRIGGERS).sort());
     expect([...UPDATES.reReviewTriggers].sort()).toEqual(Object.keys(TRIGGERS).sort());
-    for (const [trigger, change] of Object.entries(each))
+    for (const [trigger, change] of Object.entries(each)) {
       expect(planUpdate(from, { ...quiet, ...change }, UPDATES), trigger).toMatchObject({
         triggers: [trigger],
         review: "immediate",
       });
+    }
     expect(planUpdate(from, { ...quiet, maintainers: ["a"] }, UPDATES).triggers).toEqual([
       "ownership",
     ]);
@@ -495,11 +497,13 @@ describe("AC8 — LV-11 registration, each check with its mutant (SD-002)", () =
   it("is not-run without supply evidence, never reaches the network, and fails on committed evidence that does not verify", async () => {
     expect(process.env.ADMISSION_LIVE).not.toBe("1");
     const root = fixtureRoot();
-    for (const c of [provenanceCheck, signaturesFeedsCheck, releaseOutcomeCheck])
+    for (const c of [provenanceCheck, signaturesFeedsCheck, releaseOutcomeCheck]) {
       expect(await c.run({ root })).toEqual({ notRun: "evidence-not-collected" });
+    }
     // A committed bundle signed by a key the trusted policy does not pin: provenance passes, signatures and the release fail.
-    for (const r of [closure, supplyBundle({ policyDigest: TRUSTED_POLICY_DIGEST })])
+    for (const r of [closure, supplyBundle({ policyDigest: TRUSTED_POLICY_DIGEST })]) {
       expect(writeAudit(root, r).ok).toBe(true);
+    }
     expect(await provenanceCheck.run({ root })).toMatchObject({
       findings: [],
       details: { evidence: "committed", checked: 4 },
@@ -516,10 +520,11 @@ describe("AC8 — LV-11 registration, each check with its mutant (SD-002)", () =
       join(root, POLICY_FILE),
       JSON.stringify({ ...POLICY, rules: { ...POLICY.rules, floorSeconds: 60 } }),
     );
-    for (const c of [provenanceCheck, installHooksCheck, pmIsolationCheck])
+    for (const c of [provenanceCheck, installHooksCheck, pmIsolationCheck]) {
       expect(codes((await c.run({ root, artifacts: [] })).findings)).toEqual([
         "admission.policy-untrusted",
       ]);
+    }
   });
 
   it("refuses an installed closure package that needs an install step, and passes the worktree's own installed closure", async () => {

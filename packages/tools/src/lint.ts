@@ -38,26 +38,37 @@ const isObject = (v: unknown): v is Record<string, JsonValue> =>
 
 /** The lint's warnings for `schema`, each at the branch's path, in document order; empty for a schema with no constrained `oneOf` branch. */
 export function lintToolSchema(schema: unknown, path: readonly (string | number)[] = []): Issue[] {
-  if (!isObject(schema)) return [];
+  if (!isObject(schema)) {
+    return [];
+  }
   const out: Issue[] = [];
-  const branches = schema["oneOf"];
-  if (Array.isArray(branches))
+  const branches = schema.oneOf;
+  if (Array.isArray(branches)) {
     branches.forEach((b, i) => {
-      if (isObject(b) && Object.keys(b).some((k) => CONSTRAINTS.includes(k)))
+      if (isObject(b) && Object.keys(b).some((k) => CONSTRAINTS.includes(k))) {
         out.push({
           code: "oneof_branch_constraint",
           path: [...path, "oneOf", i],
           message:
             "a oneOf branch holds type constraints, which a branch that does not match never enforces; declare them in root-level properties and keep only required members in the branches",
         });
+      }
     });
-  for (const k of NESTED.map)
-    if (isObject(schema[k]))
-      for (const [name, s] of Object.entries(schema[k] as Record<string, JsonValue>))
+  }
+  for (const k of NESTED.map) {
+    if (isObject(schema[k])) {
+      for (const [name, s] of Object.entries(schema[k] as Record<string, JsonValue>)) {
         out.push(...lintToolSchema(s, [...path, k, name]));
-  for (const k of NESTED.list)
-    if (Array.isArray(schema[k]))
+      }
+    }
+  }
+  for (const k of NESTED.list) {
+    if (Array.isArray(schema[k])) {
       (schema[k] as JsonValue[]).forEach((s, i) => out.push(...lintToolSchema(s, [...path, k, i])));
-  for (const k of NESTED.one) out.push(...lintToolSchema(schema[k], [...path, k]));
+    }
+  }
+  for (const k of NESTED.one) {
+    out.push(...lintToolSchema(schema[k], [...path, k]));
+  }
   return out;
 }

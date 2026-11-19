@@ -98,7 +98,9 @@ async function compiled(
   deps: Partial<CompileDeps> = {},
 ) {
   const r = await compileInstructions(select(t, over), { files, content: store, ...deps });
-  if (!r.ok) throw new Error(`compile refused ${r.error.code}`);
+  if (!r.ok) {
+    throw new Error(`compile refused ${r.error.code}`);
+  }
   return r.value;
 }
 /** The directory each selected source governs, `principal` for principal guidance, in precedence order. */
@@ -208,7 +210,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
         to: { root: "repo", path: "omega-lib/a.ts" },
       };
       const [a, b] = [await forAction(bound, rename, files), await forAction(bound, rename, files)];
-      if (!a.ok || !b.ok) return [c("selected", false)];
+      if (!a.ok || !b.ok) {
+        return [c("selected", false)];
+      }
       const r = rig();
       await r.append(a.value.drafts);
       return [
@@ -237,7 +241,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
       const { bound } = await compiled(t, store);
       const deep = await forAction(bound, write("zeta-module/inner-kappa/x.ts"), files);
       const near = await forAction(bound, write("zeta-module/y.ts"), files);
-      if (!deep.ok || !near.ok) return [c("selected", false)];
+      if (!deep.ok || !near.ok) {
+        return [c("selected", false)];
+      }
       const ranks = deep.value.ordered.map((x) => x.rank);
       return [
         c(
@@ -347,10 +353,11 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
       const racing = {
         ...files,
         read: async (root: string, path: readonly string[], identity: string) => {
-          if (!swapped && path.join("/") === "zeta-module/AGENTS.md")
+          if (!swapped && path.join("/") === "zeta-module/AGENTS.md") {
             (writeFileSync(join(root, "zeta-module/swap.tmp"), "swapped guidance"),
               renameSync(join(root, "zeta-module/swap.tmp"), join(root, "zeta-module/AGENTS.md")),
               (swapped = true));
+          }
           return files.read(root, path, identity);
         },
       };
@@ -471,7 +478,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
       const zeta = trusted.bound.sources.find((s) => s.dir?.join("/") === "zeta-module")?.entry;
       const picked = await forAction(trusted.bound, write("zeta-module/x.ts"), files);
       const shown = await revealInstruction(trusted.bound, zeta?.item.id as string, H("e"), store);
-      if (!picked.ok || !shown.ok) return [c("selected and revealed", false)];
+      if (!picked.ok || !shown.ok) {
+        return [c("selected and revealed", false)];
+      }
       await r.append([...trusted.drafts, ...picked.value.drafts, ...shown.value.drafts]);
       const scanned = [
         ...(await r.events()).map((e) => text(e)),
@@ -573,7 +582,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
       t.write("nu-dir/AGENTS.md", "new guidance");
       rmSync(join(t.root, "omega-lib/AGENTS.md"));
       const seen = await observeChanges(bound, { files, content: store });
-      if (!seen.ok || !zeta) return [c("observed", false)];
+      if (!seen.ok || !zeta) {
+        return [c("observed", false)];
+      }
       await r.append(seen.value.drafts);
       const changes = seen.value.drafts.map((d) => d.payload as InstructionChangeObservedBody);
       const shown = await revealInstruction(bound, zeta.id, H("e"), store);
@@ -620,7 +631,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
         suppressInstruction(required.bound, idOf(required.bound), "revoked"),
         suppressInstruction(optional.bound, idOf(optional.bound), "erased"),
       ];
-      if (!a.ok || !b.ok) return [c("suppressed", false)];
+      if (!a.ok || !b.ok) {
+        return [c("suppressed", false)];
+      }
       await r.append([...optional.drafts, ...b.value.drafts]);
       const next = await forAction(b.value.bound, write("zeta-module/x.ts"), files);
       return [
@@ -668,7 +681,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
       const omega = bound.sources.find((s) => s.dir?.join("/") === "omega-lib")?.entry.item
         .id as string;
       const cut = suppressInstruction(bound, omega, "revoked");
-      if (!cut.ok) return [c("suppressed", false)];
+      if (!cut.ok) {
+        return [c("suppressed", false)];
+      }
       t.write("zeta-module/AGENTS.md", "zeta guidance, edited mid-run");
       const seen = await observeChanges(bound, { files, content: store });
       await r.append([...drafts, ...cut.value.drafts, ...(seen.ok ? seen.value.drafts : [])]);
@@ -679,7 +694,9 @@ export const INSTRUCTIONS_CASES: readonly Scenario[] = [
         content: store,
         roots: bound.roots,
       });
-      if (!resumed.ok || !before.ok) return [c("resumed", false)];
+      if (!resumed.ok || !before.ok) {
+        return [c("resumed", false)];
+      }
       const after = await forAction(resumed.value.bound, write("zeta-module/x.ts"), files);
       const tampered = rig();
       await tampered.append([

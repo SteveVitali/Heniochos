@@ -41,7 +41,7 @@ export function injectExecFaults(
       ("kill" in f
         ? KILL_BOUNDARIES.includes(f.kill) && !("ignoreStop" in f)
         : f.ignoreStop === "cooperative-once");
-    if (!valid)
+    if (!valid) {
       throw new RefusedError(
         "sandbox",
         refusal(
@@ -50,6 +50,7 @@ export function injectExecFaults(
           ["faults", i],
         ),
       );
+    }
     calls.add(f.call);
   });
   const injected: InjectedFault[] = [];
@@ -70,7 +71,9 @@ export function injectExecFaults(
     stderr: empty(),
   });
   const lost = (request: ExecRequest, r: ExecResult): ExecResult => {
-    if (r.kind !== "completed") return r;
+    if (r.kind !== "completed") {
+      return r;
+    }
     void r.stdout.cancel().catch(() => undefined);
     void r.stderr.cancel().catch(() => undefined);
     return crashed(request, r.completion.ms);
@@ -85,13 +88,18 @@ export function injectExecFaults(
     const ac = new AbortController();
     const outer = options?.signal;
     const forward = () => (ignore?.() ? undefined : ac.abort(outer?.reason));
-    if (outer?.aborted) forward();
-    else outer?.addEventListener("abort", forward, { once: true });
+    if (outer?.aborted) {
+      forward();
+    } else {
+      outer?.addEventListener("abort", forward, { once: true });
+    }
     const timer = killAfterIssue ? setTimeout(() => ac.abort(), 0) : null;
     try {
       return await run(ac.signal);
     } finally {
-      if (timer) clearTimeout(timer);
+      if (timer) {
+        clearTimeout(timer);
+      }
       outer?.removeEventListener("abort", forward);
     }
   };
@@ -103,12 +111,17 @@ export function injectExecFaults(
       n += 1;
       const call = n;
       const fault = faults.find((f) => f.call === call);
-      if (!fault) return handle.exec(command, request, options);
+      if (!fault) {
+        return handle.exec(command, request, options);
+      }
       if ("kill" in fault) {
         injected.push({ call, kill: fault.kill });
-        if (fault.kill === "before-spawn") return crashed(request, 0);
-        if (fault.kill === "after-exit")
+        if (fault.kill === "before-spawn") {
+          return crashed(request, 0);
+        }
+        if (fault.kill === "after-exit") {
           return lost(request, await handle.exec(command, request, options));
+        }
         return lost(
           request,
           await under(
@@ -119,7 +132,9 @@ export function injectExecFaults(
           ),
         );
       }
-      if (request.stop !== "cooperative") return handle.exec(command, request, options);
+      if (request.stop !== "cooperative") {
+        return handle.exec(command, request, options);
+      }
       let ignored = false;
       const ignoreOnce = () =>
         ignored

@@ -157,7 +157,7 @@ export function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): Bare
   const revision = async (): Promise<number> =>
     ((v) => ("revision" in v ? v.revision : -1))(await meter.view(c.account));
   const argv = (args: JsonObject): string[] =>
-    Array.isArray(args["argv"]) ? args["argv"].map(String) : [];
+    Array.isArray(args.argv) ? args.argv.map(String) : [];
   const execTool: LoopTool = {
     description: "Runs one command, given as `argv`, in the workspace.",
     requires: (args) => ({
@@ -182,7 +182,9 @@ export function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): Bare
           writeSet: "none",
         },
       );
-      if (r.kind === "refused") return { refused: r.code };
+      if (r.kind === "refused") {
+        return { refused: r.code };
+      }
       const [stdout, stderr] = await Promise.all([
         new Response(r.stdout).text(),
         new Response(r.stderr).text(),
@@ -206,7 +208,9 @@ export function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): Bare
     ordinal: number,
   ): Promise<{ result: JsonValue; isError: boolean }> => {
     const tool = Object.hasOwn(tools, call.name) ? tools[call.name] : undefined;
-    if (!tool) return { result: { error: "unknown-tool" }, isError: true };
+    if (!tool) {
+      return { result: { error: "unknown-tool" }, isError: true };
+    }
     const args = content(call.args);
     const effect: ProposedEffect = {
       origin: "model",
@@ -285,8 +289,9 @@ export function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): Bare
         const events: ModelEvent[] = [];
         for await (const e of loop.model.stream(request, {
           capture: { requestBody: "digest", raw: false },
-        }))
+        })) {
           events.push(e);
+        }
         await hooks.afterModel?.(events);
         await meter.settle(
           {
@@ -350,8 +355,9 @@ export function createBareLoop(config: BareLoopConfig, deps: BareLoopDeps): Bare
       const receipt = await sink.append([draft("_app.run.ended", { outcome, steps })]);
       const terminal: EventRef = { run: c.run, seq: receipt.last, hash: receipt.head.hash };
       const evidence: RecordRef[] = [];
-      for await (const e of reader.events(c.run))
+      for await (const e of reader.events(c.run)) {
         evidence.push({ stream: e.stream, seq: e.seq, hash: e.hash });
+      }
       const score = await scorer.score({
         subject: { run: c.run, terminal },
         trial: {

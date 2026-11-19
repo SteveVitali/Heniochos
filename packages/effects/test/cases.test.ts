@@ -29,7 +29,9 @@ describe("the effects kit's T28, T37, T39, T40, T41 and T42 cases", () => {
       async () => {
         const checks = await c.run(undefined as never);
         expect(checks.length).toBeGreaterThan(0);
-        for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+        for (const r of checks) {
+          expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+        }
       },
       30_000,
     );

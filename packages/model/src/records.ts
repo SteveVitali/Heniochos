@@ -74,7 +74,9 @@ export interface TerminalRecord {
 /** A record's canonical bytes as a structural artifact: plain `sha256:` over the bytes, as the content store addresses them. */
 export function structuralArtifact(value: unknown): Result<StructuralArtifact, Refusal> {
   const text = canonicalize(value);
-  if (!text.ok) return text;
+  if (!text.ok) {
+    return text;
+  }
   const bytes = new TextEncoder().encode(text.value);
   return ok({
     ref: {
@@ -111,9 +113,11 @@ function accounting(
     const p = purposeOf(usage);
     if (p !== "aggregate") {
       const checked = checkPurpose(p);
-      if (!checked.ok) return checked;
+      if (!checked.ok) {
+        return checked;
+      }
     }
-    if (cost && purposeOf(cost) !== p)
+    if (cost && purposeOf(cost) !== p) {
       return err(
         refusal("purpose_mismatch", "a call's cost carries its usage's purpose", [
           "cost",
@@ -121,14 +125,20 @@ function accounting(
           "purpose",
         ]),
       );
-  } else if (cost)
+    }
+  } else if (cost) {
     return err(
       refusal("usage_missing", "a cost record is recorded with the usage it prices", ["cost"]),
     );
+  }
   const u = usage ? structuralArtifact(usage) : undefined;
   const c = cost ? structuralArtifact(cost) : undefined;
-  if (u && !u.ok) return u;
-  if (c && !c.ok) return c;
+  if (u && !u.ok) {
+    return u;
+  }
+  if (c && !c.ok) {
+    return c;
+  }
   return ok({ ...(u ? { usage: u.value } : {}), ...(c ? { cost: c.value } : {}) });
 }
 
@@ -159,17 +169,21 @@ export interface RequestedInput {
 /** `model.call.requested` (REQ-KRN-317): the model reference, endpoint class, product, dialect, adapter identity and digest, estimate and strict mode, the effect ceiling of its provider-executed tools, and the credential mode. */
 export function requestedDraft(input: RequestedInput): Result<EventDraft, Refusal> {
   const purpose = checkPurpose(input.request.purpose);
-  if (!purpose.ok) return purpose;
+  if (!purpose.ok) {
+    return purpose;
+  }
   const { kind, version, implDigest } = input.adapter;
-  if (implDigest === undefined)
+  if (implDigest === undefined) {
     return err(
       refusal("adapter_digest_missing", "every call records its adapter's implementation digest", [
         "adapter",
         "implDigest",
       ]),
     );
-  if (!bounded(input.route.product, 64))
+  }
+  if (!bounded(input.route.product, 64)) {
     return err(refusal("metadata_out_of_bound", "the product is a bounded label", ["product"]));
+  }
   return ok(
     draft(
       "model.call.requested",
@@ -215,11 +229,12 @@ export interface CompletedInput {
 
 /** `model.call.completed`: the stop and its raw value, the response model and routed upstream as reported, and the usage and cost records. */
 export function completedDraft(input: CompletedInput): Result<TerminalRecord, Refusal> {
-  if (!bounded(input.stop.raw, 128))
+  if (!bounded(input.stop.raw, 128)) {
     return err(
       refusal("metadata_out_of_bound", "a raw stop value is a bounded label", ["rawStop"]),
     );
-  if (!bounded(input.responseModel, 256) || !bounded(input.routedUpstream, 256))
+  }
+  if (!bounded(input.responseModel, 256) || !bounded(input.routedUpstream, 256)) {
     return err(
       refusal(
         "metadata_out_of_bound",
@@ -227,8 +242,11 @@ export function completedDraft(input: CompletedInput): Result<TerminalRecord, Re
         ["responseModel"],
       ),
     );
+  }
   const acc = accounting(input.usage, input.cost);
-  if (!acc.ok) return acc;
+  if (!acc.ok) {
+    return acc;
+  }
   const { usage, cost } = acc.value as { usage: StructuralArtifact; cost: StructuralArtifact };
   const payload = {
     call: input.call,
@@ -267,14 +285,15 @@ export interface FailedInput {
 
 /** `model.call.failed`: the classified error and the partial accounting; an abort is this kind with class `aborted` (REQ-KRN-319). */
 export function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal> {
-  if (input.reconstructed !== undefined && input.error.class !== "aborted")
+  if (input.reconstructed !== undefined && input.error.class !== "aborted") {
     return err(
       refusal("reconstruction_invalid", "a reconstructed call is closed as aborted", [
         "error",
         "class",
       ]),
     );
-  if (input.providerEffects !== undefined && input.reconstructed === undefined)
+  }
+  if (input.providerEffects !== undefined && input.reconstructed === undefined) {
     return err(
       refusal(
         "reconstruction_invalid",
@@ -282,8 +301,11 @@ export function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal>
         ["providerEffects"],
       ),
     );
+  }
   const acc = accounting(input.usage, input.cost);
-  if (!acc.ok) return acc;
+  if (!acc.ok) {
+    return acc;
+  }
   const payload = {
     call: input.call,
     attempt: input.attempt,
@@ -318,11 +340,12 @@ export interface DeltaFrame {
   };
 }
 export function deltaFrame(payload: DeltaFrame["payload"]): Result<DeltaFrame, Refusal> {
-  if (payload.delta.length > 16_384)
+  if (payload.delta.length > 16_384) {
     return err(
       refusal("metadata_out_of_bound", "a delta frame carries at most 16384 characters; split it", [
         "delta",
       ]),
     );
+  }
   return ok({ kind: "model.call.delta", schema: MODEL_EVENT_SCHEMAS["model.call.delta"], payload });
 }

@@ -72,7 +72,9 @@ const usageOf = (raw: Record<string, unknown> | undefined, over: object = {}): U
       ...over,
     },
   );
-  if (!r.ok) throw new Error(r.error.code);
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
   return r.value;
 };
 const BASE = {
@@ -177,7 +179,9 @@ describe("priceCall (AC3, REQ-KRN-306, -307)", () => {
       state: "unpriced",
       reason: "usage_unknown",
     });
-    for (const c of [none, expired]) expect(check(costSchema, c).ok).toBe(true);
+    for (const c of [none, expired]) {
+      expect(check(costSchema, c).ok).toBe(true);
+    }
   });
   it("is free only when a record declares it, and no path yields a default zero", () => {
     const free = priceCall(usageOf(BASE), PRICES, FREE.key, { at: AT, enforcement: ref(2) });
@@ -199,7 +203,7 @@ describe("priceCall (AC3, REQ-KRN-306, -307)", () => {
       usageOf(undefined),
       usageOf(BASE),
     ];
-    for (const u of zeros)
+    for (const u of zeros) {
       for (const r of [MODEL, OTHER, EXPIRED.key]) {
         const c = price(u, r);
         const e = effectiveCost(c);
@@ -209,6 +213,7 @@ describe("priceCall (AC3, REQ-KRN-306, -307)", () => {
         ).toBe(false);
         expect(checkCost(c).ok).toBe(true);
       }
+    }
   });
 });
 

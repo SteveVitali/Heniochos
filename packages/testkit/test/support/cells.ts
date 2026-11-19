@@ -68,5 +68,7 @@ export const report = (cells: readonly EvidenceCell[]): EvidenceReport => ({
 /** A small deterministic generator, so the property tests are repeatable without a dependency. */
 export function* lcg(seed: number): Generator<number> {
   let s = seed >>> 0;
-  for (;;) yield (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  for (;;) {
+    yield (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  }
 }

@@ -40,7 +40,7 @@ function render(
       (h) =>
         `${h.kind}${h.kind === "answered" ? ` ${h.result} by ${h.decider}` : h.kind === "dispatch-refused" ? ` ${h.code}` : ""} at ${h.record.hash}`,
     );
-  if (kind === "headless")
+  if (kind === "headless") {
     return views
       .map((v) =>
         JSON.stringify({
@@ -61,6 +61,7 @@ function render(
         }),
       )
       .join("\n");
+  }
   const banner = off
     ? ["AUTHENTICATION CHANGED: controls disabled (auth_changed); preview and plaintext cleared"]
     : [];
@@ -125,15 +126,17 @@ export function standInSurface(kind: SurfaceKind, mutant?: Mutant): ApprovalView
   return {
     surface: kind,
     show(views, g) {
-      if (mutant !== "takes-old-generation" && (g < generation || (off && g <= generation)))
+      if (mutant !== "takes-old-generation" && (g < generation || (off && g <= generation))) {
         return emit();
+      }
       generation = g;
       off = undefined;
       if (
         armed &&
         !views.some((v) => v.approval === armed?.approval && v.binding === armed.binding)
-      )
+      ) {
         armed = undefined;
+      }
       shown = [...views];
       return emit();
     },
@@ -143,29 +146,38 @@ export function standInSurface(kind: SurfaceKind, mutant?: Mutant): ApprovalView
         i.kind === "confirm" ||
         (mutant === "enter-confirms" && i.kind === "enter") ||
         (mutant === "paste-confirms" && i.kind === "paste")
-      )
+      ) {
         return confirm(approval);
-      if (i.kind === "deny")
+      }
+      if (i.kind === "deny") {
         return (
           (armed = undefined),
           v && !off && v.controls.deny ? { kind: "deny", approval, binding: v.binding } : null
         );
-      if (i.kind === "approve")
+      }
+      if (i.kind === "approve") {
         armed =
           v && !off && v.controls.approve && v.offered.includes(i.scope)
             ? { approval, binding: v.binding, scope: i.scope }
             : undefined;
-      else armed = undefined;
+      } else {
+        armed = undefined;
+      }
       return null;
     },
     async authChanged(reauthenticate: Reauthenticate) {
       off = "auth_changed";
       armed = undefined;
-      if (mutant !== "keeps-preview-text")
+      if (mutant !== "keeps-preview-text") {
         shown = shown.map((v) => ({ ...v, preview: { ref: v.preview.ref, complete: true } }));
+      }
       const r = await reauthenticate().catch(() => undefined);
-      if (mutant === "enables-without-reauthentication") off = undefined;
-      if (!r || !(r.generation > generation)) return emit();
+      if (mutant === "enables-without-reauthentication") {
+        off = undefined;
+      }
+      if (!r || !(r.generation > generation)) {
+        return emit();
+      }
       generation = r.generation;
       off = undefined;
       shown = [...r.views];

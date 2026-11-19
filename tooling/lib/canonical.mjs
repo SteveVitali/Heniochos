@@ -13,18 +13,26 @@ const plain = (v) => {
 };
 
 function serialize(v, path) {
-  if (v === null || typeof v === "boolean") return JSON.stringify(v);
-  if (typeof v === "string")
+  if (v === null || typeof v === "boolean") {
+    return JSON.stringify(v);
+  }
+  if (typeof v === "string") {
     return JSON.stringify(v.isWellFormed() ? v : refuse("lone_surrogate", path));
+  }
   if (typeof v === "number") {
-    if (!Number.isFinite(v)) refuse("non_finite_number", path);
-    if (Number.isInteger(v) && !Number.isSafeInteger(v)) refuse("unsafe_integer", path);
+    if (!Number.isFinite(v)) {
+      refuse("non_finite_number", path);
+    }
+    if (Number.isInteger(v) && !Number.isSafeInteger(v)) {
+      refuse("unsafe_integer", path);
+    }
     return JSON.stringify(v);
   }
   if (Array.isArray(v)) {
     const out = [];
-    for (let i = 0; i < v.length; i++)
+    for (let i = 0; i < v.length; i++) {
       out.push(i in v ? serialize(v[i], [...path, i]) : refuse("implicit_absence", [...path, i]));
+    }
     return `[${out.join(",")}]`;
   }
   if (typeof v === "object" && plain(v)) {

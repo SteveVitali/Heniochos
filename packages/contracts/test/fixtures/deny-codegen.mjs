@@ -29,7 +29,8 @@ for (const key of [
   "compileFunction",
   "Script",
   "createContext",
-])
+]) {
   vm[key] = trap(`vm.${key}`);
+}
 syncBuiltinESMExports();
 globalThis.__codegen = reached;

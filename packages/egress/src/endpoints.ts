@@ -39,7 +39,7 @@ export function compileEndpoint(
   );
   const origin = m ? originOf(m[1]) : null;
   const base = (m?.[2] ?? "").replace(/\/$/u, "");
-  if (!origin || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base))
+  if (!origin || /\/\.\.?(?:\/|$)|\/\/|%/u.test(base)) {
     return err(
       refuse(
         "config_invalid",
@@ -47,9 +47,10 @@ export function compileEndpoint(
         ["endpoint", "baseUrl"],
       ),
     );
+  }
   const presetId = ROUTE_PRESETS[endpoint.dialect];
   const preset = presetId ? EGRESS_PRESETS[presetId]?.routes[0] : undefined;
-  if (!preset)
+  if (!preset) {
     return err(
       refuse(
         "feature_unavailable",
@@ -57,10 +58,11 @@ export function compileEndpoint(
         ["endpoint", "dialect"],
       ),
     );
+  }
   const host = canonicalHost(origin.host);
   const loopback =
     host?.kind === "ip" && addressClass(host.host.replace(/^\[|\]$/gu, "")) === "loopback";
-  if (endpoint.class === "local" ? !loopback : origin.protocol !== "https")
+  if (endpoint.class === "local" ? !loopback : origin.protocol !== "https") {
     return err(
       refuse(
         "config_invalid",
@@ -70,6 +72,7 @@ export function compileEndpoint(
         ["endpoint", "baseUrl"],
       ),
     );
+  }
   const prefixed = (h: EgressHttpRules): EgressHttpRules => ({
     ...h,
     paths: Object.fromEntries(

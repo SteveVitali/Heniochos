@@ -7,7 +7,7 @@ import "./no-network.js";
 // the backend warns at startup. Fake facts stand in only for releases and platforms this host is not.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Digest, type RecordRef } from "@heniochos/contracts";
+import type { Digest, RecordRef } from "@heniochos/contracts";
 import { CUSTODY_TARGETS, PROBE_DIMENSIONS } from "@heniochos/contracts/compute";
 import {
   type SandboxFact,
@@ -62,7 +62,9 @@ describe("the start-up probe and the support entry (AC5)", () => {
       profile: profileDigest(p),
       level: "full",
     });
-    for (const d of PROBE_DIMENSIONS) expect(r.dimensions[d]).toEqual({ state: "enforced" });
+    for (const d of PROBE_DIMENSIONS) {
+      expect(r.dimensions[d]).toEqual({ state: "enforced" });
+    }
     const entry = supportEntry(host);
     expect(r.facts).toEqual({
       os: host.os,
@@ -102,13 +104,14 @@ describe("the start-up probe and the support entry (AC5)", () => {
       ["27.1", "macos-27"],
       ["16.0", "macos-16"],
       ["13.6", "macos-13"],
-    ] as const)
+    ] as const) {
       expect(supportEntry(at(v), { "LV-03": "passed" })).toEqual({
         platform,
         status: "declared-unverified",
         version: v,
         legs: [],
       });
+    }
     expect(supportEntry(at("14.4", "x64"), { "LV-03": "passed" })).toMatchObject({
       platform: "macos-14",
       status: "declared-unverified",
@@ -143,7 +146,9 @@ describe("the start-up probe and the support entry (AC5)", () => {
       { record, macos: b, platform: () => host, guard: spawnGuard() },
     );
     const admission = await sandbox.admit(profileOf(w));
-    if ("kind" in admission) throw new Error(admission.code);
+    if ("kind" in admission) {
+      throw new Error(admission.code);
+    }
     expect(facts[0]).toMatchObject({
       kind: "admission",
       admission: {
@@ -157,7 +162,9 @@ describe("the start-up probe and the support entry (AC5)", () => {
       },
     });
     const h = sandbox.handle(admission, { fence: FENCE });
-    if ("kind" in h) throw new Error(h.code);
+    if ("kind" in h) {
+      throw new Error(h.code);
+    }
     const r = await h.exec(
       { kind: "argv", argv: ["/usr/bin/true"] },
       request({ authorization: authorization() as never }),
@@ -178,8 +185,9 @@ describe("enforcement unavailable (AC3, runtime)", () => {
     expect(b.warnings).toEqual(warned);
     const r = await b.probe(profileOf(w));
     expect(r.level).toBe("none");
-    for (const d of PROBE_DIMENSIONS)
+    for (const d of PROBE_DIMENSIONS) {
       expect(r.dimensions[d]).toEqual({ state: "none", prerequisite: "helper_missing" });
+    }
     expect(Object.values(r.custody ?? {}).every((s) => s === "reachable")).toBe(true);
     const sandbox = createSandbox(
       { run: RUN },
@@ -275,7 +283,9 @@ describe("the placement's lifecycle", () => {
       },
       request({ writeSet: "diff" }),
     );
-    if (r.kind === "refused") throw new Error(r.code);
+    if (r.kind === "refused") {
+      throw new Error(r.code);
+    }
     expect(r.completion.writeSet).toEqual({
       method: "digest-diff",
       created: ["made.txt"],
@@ -284,10 +294,14 @@ describe("the placement's lifecycle", () => {
       modeChanged: ["mode.txt"],
     });
     const refs = [];
-    for await (const ref of b.list({ run: RUN })) refs.push(ref);
+    for await (const ref of b.list({ run: RUN })) {
+      refs.push(ref);
+    }
     expect(refs).toHaveLength(1);
     const resumed = await backend(w).backend.resume(refs[0] as never);
-    if ("kind" in resumed) throw new Error(resumed.code);
+    if ("kind" in resumed) {
+      throw new Error(resumed.code);
+    }
     expect(resumed.placement).toBe(PLACEMENT);
     expect((await resumed.readFile("made.txt")).kind).toBe("read");
     expect(

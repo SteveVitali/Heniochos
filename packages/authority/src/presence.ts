@@ -54,7 +54,7 @@ type Path = readonly (string | number)[];
 const isObject = (v: unknown): v is Readonly<Record<string, unknown>> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isRecordRef = (r: unknown): r is RecordRef =>
-  isObject(r) && typeof r["hash"] === "string" && Number.isSafeInteger(r["seq"]);
+  isObject(r) && typeof r.hash === "string" && Number.isSafeInteger(r.seq);
 
 /** SD-111's refusal: what was asked for needs the presence verifier, which C0 does not admit. */
 export const verifierNotAdmitted = (what: string, path: Path): Refusal =>
@@ -66,12 +66,13 @@ export const verifierNotAdmitted = (what: string, path: Path): Refusal =>
 
 /** An approval class, if C0 can offer it: `human-interactive` is refused for want of the presence verifier, and anything else is `invalid_params`. */
 export function checkApprovalClass(approvalClass: unknown): Result<ApprovalClass, Refusal> {
-  if (!(APPROVAL_CLASSES as readonly unknown[]).includes(approvalClass))
+  if (!(APPROVAL_CLASSES as readonly unknown[]).includes(approvalClass)) {
     return err(
       refusal("invalid_params", "an approval class is routine, principal or human-interactive", [
         "approvalClass",
       ]),
     );
+  }
   return approvalClass === "human-interactive"
     ? err(verifierNotAdmitted("the human-interactive approval class", ["approvalClass"]))
     : ok(approvalClass as ApprovalClass);
@@ -79,11 +80,11 @@ export function checkApprovalClass(approvalClass: unknown): Result<ApprovalClass
 
 /** A proof's shape (`heniochos/presence-proof@1`'s binding members): what a verifier would have issued. */
 const isProof = (v: Readonly<Record<string, unknown>>): boolean =>
-  isObject(v["verifier"]) &&
+  isObject(v.verifier) &&
   ["principal", "session", "challenge", "target", "expiresAt"].every(
     (k) => typeof v[k] === "string",
   ) &&
-  isObject(v["attestation"]);
+  isObject(v.attestation);
 
 /**
  * Presence evidence as a caller presents it. At C0 every answer is a refusal: `presence_absent`,
@@ -93,14 +94,15 @@ const isProof = (v: Readonly<Record<string, unknown>>): boolean =>
  * after admission, so C0 never reaches them.
  */
 export function checkPresenceEvidence(evidence: unknown): Result<never, Refusal> {
-  if (evidence === undefined || evidence === null)
+  if (evidence === undefined || evidence === null) {
     return err(
       refusal("presence_absent", "presence needs evidence, and none was given", ["evidence"]),
     );
+  }
   const signal =
-    typeof evidence === "string" ? evidence : isObject(evidence) ? evidence["kind"] : undefined;
+    typeof evidence === "string" ? evidence : isObject(evidence) ? evidence.kind : undefined;
   const negative = PRESENCE_NEGATIVES.find((n) => n === signal);
-  if (negative)
+  if (negative) {
     return err(
       refusal(
         "presence_not_evidence",
@@ -108,7 +110,8 @@ export function checkPresenceEvidence(evidence: unknown): Result<never, Refusal>
         ["evidence", "kind"],
       ),
     );
-  if (!isObject(evidence) || !isProof(evidence))
+  }
+  if (!isObject(evidence) || !isProof(evidence)) {
     return err(
       refusal(
         "presence_client_asserted",
@@ -116,6 +119,7 @@ export function checkPresenceEvidence(evidence: unknown): Result<never, Refusal>
         ["evidence"],
       ),
     );
+  }
   return err(verifierNotAdmitted("a presence proof", ["evidence", "verifier"]));
 }
 
@@ -133,12 +137,15 @@ export interface PresenceResolution {
  */
 export function resolvePresence(input: PresenceResolution): Result<Presence, Refusal> {
   const c = checkApprovalClass(input?.approvalClass);
-  if (!c.ok) return c;
+  if (!c.ok) {
+    return c;
+  }
   const e = input.eligibility;
-  if (!isObject(e) || !isObject(e["schema"]) || typeof e["digest"] !== "string")
+  if (!isObject(e) || !isObject(e.schema) || typeof e.digest !== "string") {
     return err(
       refusal("invalid_params", "a resolution names its eligibility record", ["eligibility"]),
     );
+  }
   return ok(Object.freeze({ kind: "not-required", eligibility: e }) as Presence);
 }
 
@@ -178,9 +185,9 @@ export interface WeakeningOutcome {
 /** The refusal and its fact for one request; nothing here permits or asks. */
 function weakening(request: unknown): WeakeningRefused {
   const r = isObject(request) ? request : {};
-  switch (r["kind"]) {
+  switch (r.kind) {
     case "weaker-mode": {
-      const c = normalizeCapability(r["requirement"]);
+      const c = normalizeCapability(r.requirement);
       if (c.ok && c.value.kind === "sandbox.weaken") {
         const mode = (c.value.scope as unknown as { mode: WeakerMode }).mode;
         return {
@@ -192,39 +199,41 @@ function weakening(request: unknown): WeakeningRefused {
       break;
     }
     case "unsandboxed-command": {
-      const x = isObject(r["execution"]) ? r["execution"] : {};
-      const exec = normalizeCapability(x["exec"]);
-      const weaken = normalizeCapability(x["weaken"]);
+      const x = isObject(r.execution) ? r.execution : {};
+      const exec = normalizeCapability(x.exec);
+      const weaken = normalizeCapability(x.weaken);
       const scope = weaken.ok ? (weaken.value.scope as unknown as Record<string, unknown>) : {};
       if (
         exec.ok &&
         exec.value.kind === "exec" &&
         weaken.ok &&
         weaken.value.kind === "sandbox.weaken" &&
-        scope["mode"] === "none" &&
-        scope["placement"] === "exec"
-      )
+        scope.mode === "none" &&
+        scope.placement === "exec"
+      ) {
         return {
           request: "unsandboxed-command",
           mode: "none",
           refusal: verifierNotAdmitted("running a command outside the sandbox", ["execution"]),
         };
+      }
       break;
     }
     case "provenance-exception": {
-      const exception = PROVENANCE_EXCEPTIONS.find((e) => e === r["exception"]);
-      if (exception)
+      const exception = PROVENANCE_EXCEPTIONS.find((e) => e === r.exception);
+      if (exception) {
         return {
           request: "provenance-exception",
           exception,
           refusal: verifierNotAdmitted(`a provenance ${exception} exception`, ["exception"]),
         };
+      }
       break;
     }
     case "approval-disable":
       return {
         request: "approval-disable",
-        acknowledged: r["acknowledgement"] !== undefined,
+        acknowledged: r.acknowledgement !== undefined,
         refusal: refusal(
           "approval_disable_refused",
           "per-call approval of a command outside the sandbox is never disabled, with or without an unsafe acknowledgement",

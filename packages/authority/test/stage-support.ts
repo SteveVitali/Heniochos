@@ -72,12 +72,13 @@ export function waitStandIn(request: EventEnvelope, id: string): Result<WaitReco
     request?.kind !== "authority.approval.requested" ||
     typeof p?.approval !== "string" ||
     typeof p.deadline !== "string"
-  )
+  ) {
     return err(
       refusal("binding_invalid", "an approval wait binds a committed approval request", [
         "request",
       ]),
     );
+  }
   return ok({
     id,
     source: {
@@ -103,7 +104,9 @@ const intent = (n: number): EventDraft =>
 export function yielding(sink: EventSink, turns: () => number): EventSink {
   return {
     async append(group, options) {
-      for (let i = turns(); i > 0; i -= 1) await Promise.resolve();
+      for (let i = turns(); i > 0; i -= 1) {
+        await Promise.resolve();
+      }
       return sink.append(group, options);
     },
   };
@@ -154,7 +157,9 @@ export async function rig(
     bound: BOUND as RecordRef,
     requirements: () => cref("9"),
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   const { point, drafts } = made.value;
   const world = (seed?: number): StageWorld => {
     const ledger = createFakeLedger({ scope: STORE });
@@ -178,7 +183,9 @@ export async function rig(
     stageDeps.set(ledger, deps);
     const build = () => {
       const s = createApprovalStage(deps);
-      if (!s.ok) throw new Error(s.error.code);
+      if (!s.ok) {
+        throw new Error(s.error.code);
+      }
       return s.value;
     };
     let n = 0;
@@ -202,15 +209,17 @@ export async function rig(
       ) {
         const d = await point.decide(e, ctx);
         const group = drafts(d, e, ctx);
-        if (d.verdict === "ask" && group.length > 0)
+        if (d.verdict === "ask" && group.length > 0) {
           await ledger.sink(RUN).append([intent(e.effect.ordinal), ...group]);
+        }
         return d;
       },
       restart: build,
       async resolutions() {
         const out: EventEnvelope[] = [];
-        for await (const e of ledger.events(RUN, { kinds: ["authority.approval.resolved"] }))
+        for await (const e of ledger.events(RUN, { kinds: ["authority.approval.resolved"] })) {
           out.push(e);
+        }
         return out;
       },
     };

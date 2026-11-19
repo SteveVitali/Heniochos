@@ -183,9 +183,12 @@ export function movesMaintenance(
 
 /** A stream's key within its scope: its discriminant and its id. */
 export function streamKey(ref: StreamRef): string {
-  if (ref.kind === "run") return `run/${ref.ref.run}`;
-  if (ref.kind === "control")
+  if (ref.kind === "run") {
+    return `run/${ref.ref.run}`;
+  }
+  if (ref.kind === "control") {
     return `control/${ref.ref.partition}/${ref.ref.domain}/${ref.ref.stream}`;
+  }
   return `recovery/${ref.ref.subject.run}/${ref.ref.stream}`;
 }
 

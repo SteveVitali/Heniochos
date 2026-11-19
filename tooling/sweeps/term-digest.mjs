@@ -65,14 +65,16 @@ export function checkTermDigests({
   const out = [];
   for (const path of paths) {
     const body = readCandidate(root, path);
-    if (!body) continue;
+    if (!body) {
+      continue;
+    }
     const text = body.toString("latin1");
     const lower = text.toLowerCase();
     let at = null;
     const report = (index, length) => {
       at ??= positionOf(text);
       const { line, column } = at(index);
-      if (!exempt(path, line, length))
+      if (!exempt(path, line, length)) {
         out.push(
           finding(
             RULE,
@@ -82,17 +84,22 @@ export function checkTermDigests({
             column,
           ),
         );
+      }
     };
     for (const digest of digests) {
       const prefix = digest.slice(0, MIN_PREFIX);
       for (let i = lower.indexOf(prefix); i >= 0; i = lower.indexOf(prefix, i + 1)) {
         let n = MIN_PREFIX;
-        while (n < digest.length && lower[i + n] === digest[n]) n++;
+        while (n < digest.length && lower[i + n] === digest[n]) {
+          n++;
+        }
         report(i, n);
       }
       const b64 = Buffer.from(digest, "hex").toString("base64").replace(/=+$/, "");
       for (const form of [b64, b64.replace(/\+/g, "-").replace(/\//g, "_")]) {
-        for (let i = text.indexOf(form); i >= 0; i = text.indexOf(form, i + 1)) report(i, 64);
+        for (let i = text.indexOf(form); i >= 0; i = text.indexOf(form, i + 1)) {
+          report(i, 64);
+        }
       }
     }
   }
@@ -103,7 +110,9 @@ export function checkTermDigests({
 export const termDigestCheck = {
   run({ root, env = process.env }) {
     const t = loadTerms({ root, env });
-    if (!t.ok) return { findings: t.setup };
+    if (!t.ok) {
+      return { findings: t.setup };
+    }
     const paths = candidatePaths(root);
     return {
       findings: checkTermDigests({

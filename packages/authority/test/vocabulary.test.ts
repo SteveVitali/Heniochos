@@ -42,17 +42,19 @@ describe("the capability@2 kinds (AC1)", () => {
       .filter((l) => l.startsWith("capability@2,"))
       .map((l) => l.split(",")[1]);
     const generated = valueEntries.filter((v) => v.domain === "capability@2").map((v) => v.value);
-    const committed = (schema("capability-kind.1.json")["anyOf"] as { const: string }[]).map(
+    const committed = (schema("capability-kind.1.json").anyOf as { const: string }[]).map(
       (m) => m.const,
     );
-    for (const domain of [csv, generated, committed])
+    for (const domain of [csv, generated, committed]) {
       expect([...domain].sort()).toEqual([...CAPABILITY_KINDS].sort());
+    }
     expect(CAPABILITY_KINDS).toHaveLength(16);
   });
 
   it("admits each kind exactly and denies an unknown kind, a namespace, a pattern, a candidate and @1's kind", () => {
-    for (const k of CAPABILITY_KINDS)
+    for (const k of CAPABILITY_KINDS) {
       expect(admitCapabilityKind(k)).toEqual({ ok: true, value: k });
+    }
     for (const k of [
       "net.listen",
       "secret.use:selector-fill",
@@ -88,7 +90,9 @@ describe("the capability@2 kinds (AC1)", () => {
         { kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" } },
       ],
     });
-    if (!mapped.ok) return;
+    if (!mapped.ok) {
+      return;
+    }
     expect(
       validate("capability/unsandboxed-execution.1.json")({
         exec: mapped.value[0],
@@ -111,11 +115,12 @@ describe("the capability@2 kinds (AC1)", () => {
       "budget.extend",
       "net.listen",
       "exec.anything",
-    ])
+    ]) {
       expect(fromCapabilityV1({ kind: k, scope: {} })).toMatchObject({
         ok: false,
         error: { code: "capability_kind_unknown" },
       });
+    }
     expect(
       fromCapabilityV1({
         kind: "exec.unsandboxed",
@@ -154,14 +159,20 @@ describe("the capability@2 kinds (AC1)", () => {
     ).toBe(false);
     const found: unknown[] = [];
     const walk = (v: unknown): void => {
-      if (typeof v !== "object" || v === null) return;
+      if (typeof v !== "object" || v === null) {
+        return;
+      }
       const vocabularies = (
         v as {
           properties?: { vocabularies?: { properties?: { capability?: { const?: unknown } } } };
         }
       ).properties?.vocabularies;
-      if (vocabularies) found.push(vocabularies.properties?.capability?.const);
-      for (const x of Object.values(v)) walk(x);
+      if (vocabularies) {
+        found.push(vocabularies.properties?.capability?.const);
+      }
+      for (const x of Object.values(v)) {
+        walk(x);
+      }
     };
     walk(schema("approval-continuation/grants-bound-body-v4.1.json"));
     expect(found.length).toBeGreaterThan(0);

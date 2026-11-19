@@ -88,9 +88,14 @@ function bounded(v: Raw): boolean {
   const stack: Raw[] = [v];
   for (let n = 1; stack.length > 0; n++) {
     const x = stack.pop();
-    if (n > MAX_NODES || (Array.isArray(x) && x.length > MAX_ITEMS)) return false;
-    if (typeof x === "object" && x !== null)
-      for (const k of Reflect.ownKeys(x)) stack.push(own(x, k as string));
+    if (n > MAX_NODES || (Array.isArray(x) && x.length > MAX_ITEMS)) {
+      return false;
+    }
+    if (typeof x === "object" && x !== null) {
+      for (const k of Reflect.ownKeys(x)) {
+        stack.push(own(x, k as string));
+      }
+    }
   }
   return true;
 }
@@ -103,25 +108,31 @@ function record(
   v: Raw,
   members: Readonly<Record<string, (x: Raw) => Result<Raw, Fail>>>,
 ): Result<Record<string, Raw>, Fail> {
-  if (!isRecord(v))
+  if (!isRecord(v)) {
     return fail(
       typeof v === "string" ? "a structured form is given as text" : "the value is not a record",
       typeof v === "string" ? "scope_free_text" : "scope_invalid",
     );
+  }
   const keys = Reflect.ownKeys(v);
   const known = new Set(Object.keys(members).map((k) => k.replace(/\?$/u, "")));
-  if (keys.some((k) => typeof k !== "string" || !known.has(k)))
+  if (keys.some((k) => typeof k !== "string" || !known.has(k))) {
     return fail("the record has a member its form does not declare");
+  }
   const out: Record<string, Raw> = {};
   for (const [spec, f] of Object.entries(members)) {
     const key = spec.replace(/\?$/u, "");
     const x = own(v, key);
     if (x === undefined) {
-      if (spec.endsWith("?")) continue;
+      if (spec.endsWith("?")) {
+        continue;
+      }
       return fail(`the member ${key} is missing`);
     }
     const r = f(x);
-    if (!r.ok) return r;
+    if (!r.ok) {
+      return r;
+    }
     out[key] = r.value;
   }
   return ok(out);
@@ -171,14 +182,16 @@ interface PathPattern {
   readonly kind: "exact" | "subtree" | "children";
 }
 function pathPattern(v: Raw): Result<string, Fail> {
-  if (typeof v !== "string" || v.length > 4096 || !PATH.test(v))
+  if (typeof v !== "string" || v.length > 4096 || !PATH.test(v)) {
     return fail("an absolute path, `dir/**` or `dir/*`");
+  }
   const segs = v
     .split("/")
     .slice(1)
     .filter((s, i, all) => s !== "" || i < all.length - 1);
-  if (segs.some((s) => s === "." || s === ".."))
+  if (segs.some((s) => s === "." || s === "..")) {
     return fail("a path is resolved first: no `.` or `..` segment");
+  }
   return ok(`/${segs.join("/")}`);
 }
 const parsePath = (p: string): PathPattern => {
@@ -200,15 +213,18 @@ const inPattern = (p: readonly string[], q: PathPattern) =>
       : p.length === q.base.length + 1 && startsWith(p, q.base);
 const patterns = (v: Raw, min: number): Result<string[], Fail> => {
   const xs = listOf(v);
-  if (!xs || xs.length < min)
+  if (!xs || xs.length < min) {
     return fail(
       typeof v === "string" ? "a path set is given as text" : "a list of path patterns",
       typeof v === "string" ? "scope_free_text" : "scope_invalid",
     );
+  }
   const out: string[] = [];
   for (const x of xs) {
     const r = pathPattern(x);
-    if (!r.ok) return r;
+    if (!r.ok) {
+      return r;
+    }
     out.push(r.value);
   }
   return ok(sortUnique(out));
@@ -233,12 +249,18 @@ function pathSetWithin(outer: Raw, inner: Raw): boolean {
   const i = parse(inner as PathSetValue);
   const fresh = "\u0000";
   const prefixes = new Map<string, readonly string[]>();
-  for (const q of [...o.include, ...o.except, ...i.include, ...i.except])
-    for (let n = 0; n <= q.base.length; n++)
+  for (const q of [...o.include, ...o.except, ...i.include, ...i.except]) {
+    for (let n = 0; n <= q.base.length; n++) {
       prefixes.set(q.base.slice(0, n).join("/"), q.base.slice(0, n));
-  for (const x of prefixes.values())
-    for (const w of [x, [...x, fresh], [...x, fresh, fresh]])
-      if (inSet(w, i) && !inSet(w, o)) return false;
+    }
+  }
+  for (const x of prefixes.values()) {
+    for (const w of [x, [...x, fresh], [...x, fresh, fresh]]) {
+      if (inSet(w, i) && !inSet(w, o)) {
+        return false;
+      }
+    }
+  }
   return true;
 }
 const paths: Form = { check: pathSetCheck, within: pathSetWithin };
@@ -265,35 +287,55 @@ const ipv4 = (s: string): string | null => {
 function ipv6(s: string): string | null {
   let groups: number[] = [];
   const halves = s.split("::");
-  if (halves.length > 2) return null;
+  if (halves.length > 2) {
+    return null;
+  }
   const read = (h: string): number[] | null => {
-    if (h === "") return [];
+    if (h === "") {
+      return [];
+    }
     const out: number[] = [];
     const parts = h.split(":");
     for (const [n, p] of parts.entries()) {
       if (n === parts.length - 1 && p.includes(".")) {
         const v4 = ipv4(p);
-        if (!v4) return null;
+        if (!v4) {
+          return null;
+        }
         const b = v4.split(".").map(Number) as [number, number, number, number];
         out.push((b[0] << 8) | b[1], (b[2] << 8) | b[3]);
-      } else if (/^[0-9a-f]{1,4}$/iu.test(p)) out.push(Number.parseInt(p, 16));
-      else return null;
+      } else if (/^[0-9a-f]{1,4}$/iu.test(p)) {
+        out.push(Number.parseInt(p, 16));
+      } else {
+        return null;
+      }
     }
     return out;
   };
   const head = read(halves[0] ?? "");
   const tail = halves.length === 2 ? read(halves[1] ?? "") : [];
-  if (!head || !tail) return null;
+  if (!head || !tail) {
+    return null;
+  }
   if (halves.length === 2) {
-    if (head.length + tail.length > 7) return null;
+    if (head.length + tail.length > 7) {
+      return null;
+    }
     groups = [...head, ...Array<number>(8 - head.length - tail.length).fill(0), ...tail];
-  } else if (head.length === 8) groups = head;
-  else return null;
+  } else if (head.length === 8) {
+    groups = head;
+  } else {
+    return null;
+  }
   let best = [-1, 0];
   for (let i = 0; i < 8;) {
     let j = i;
-    while (j < 8 && groups[j] === 0) j++;
-    if (j - i > (best[1] ?? 0) && j - i >= 2) best = [i, j - i];
+    while (j < 8 && groups[j] === 0) {
+      j++;
+    }
+    if (j - i > (best[1] ?? 0) && j - i >= 2) {
+      best = [i, j - i];
+    }
     i = j === i ? i + 1 : j;
   }
   const hex = groups.map((g) => g.toString(16));
@@ -312,54 +354,71 @@ function hostName(v: string): Result<{ readonly host: string; readonly ip: boole
         ? ok({ host: four, ip: true })
         : fail("an IP literal in canonical form");
   }
-  if (/^[0-9]+$/u.test(v.split(".").at(-1) ?? ""))
+  if (/^[0-9]+$/u.test(v.split(".").at(-1) ?? "")) {
     return ipv4(v)
       ? ok({ host: v, ip: true })
       : fail("a numeric host is a dotted-quad IPv4 address");
+  }
   return ok({ host: v.toLowerCase(), ip: false });
 }
 const hostOnly: Form = leaf((v) => {
-  if (typeof v !== "string" || v.length > 253 || !HOST_RE.test(v))
+  if (typeof v !== "string" || v.length > 253 || !HOST_RE.test(v)) {
     return fail("a host name or an IP literal");
+  }
   const h = hostName(v);
   return h.ok ? ok(h.value.host) : h;
 });
 function hostEntry(v: Raw): Result<string, Fail> {
   const m = typeof v === "string" && v.length <= 262 ? ENTRY_RE.exec(v) : null;
-  if (!m)
+  if (!m) {
     return fail("an exact host:port, a *.domain:port wildcard or an IP literal with its port");
+  }
   const h = hostName(m[2] ?? "");
   const port = Number(m[3]);
-  if (!h.ok) return h;
-  if (h.value.ip && m[1]) return fail("an IP literal takes no wildcard");
-  if (port < 1 || port > 65535 || String(port) !== m[3])
+  if (!h.ok) {
+    return h;
+  }
+  if (h.value.ip && m[1]) {
+    return fail("an IP literal takes no wildcard");
+  }
+  if (port < 1 || port > 65535 || String(port) !== m[3]) {
     return fail("a port from 1 to 65535, without leading zeros");
+  }
   return ok(`${m[1] ?? ""}${h.value.host}:${port}`);
 }
 /** Whether host entry `inner` lies within entry `outer`: equal, or under its wildcard at the same port (any depth). */
 function entryWithin(outer: string, inner: string): boolean {
-  if (outer === inner) return true;
-  if (!outer.startsWith("*.")) return false;
+  if (outer === inner) {
+    return true;
+  }
+  if (!outer.startsWith("*.")) {
+    return false;
+  }
   const [od, op] = [outer.slice(2, outer.lastIndexOf(":")), outer.slice(outer.lastIndexOf(":"))];
   const host = inner.replace(/^\*\./u, "");
   const [ih, ip] = [host.slice(0, host.lastIndexOf(":")), host.slice(host.lastIndexOf(":"))];
-  if (ip !== op || ih.startsWith("[") || ipv4(ih)) return false;
+  if (ip !== op || ih.startsWith("[") || ipv4(ih)) {
+    return false;
+  }
   return inner.startsWith("*.") ? ih === od || ih.endsWith(`.${od}`) : ih.endsWith(`.${od}`);
 }
 const hosts: Form = {
   check: (v) => {
     const xs = listOf(v);
-    if (!xs || xs.length < 1 || new Set(xs).size !== xs.length)
+    if (!xs || xs.length < 1 || new Set(xs).size !== xs.length) {
       return fail(
         typeof v === "string"
           ? "a host set is given as text"
           : "a non-empty list of distinct host entries",
         typeof v === "string" ? "scope_free_text" : "scope_invalid",
       );
+    }
     const out: string[] = [];
     for (const x of xs) {
       const r = hostEntry(x);
-      if (!r.ok) return r;
+      if (!r.ok) {
+        return r;
+      }
       out.push(r.value);
     }
     return ok(sortUnique(out));
@@ -373,31 +432,41 @@ export type ArgvPattern = readonly (readonly string[])[];
 export type ExecCommands = "opaque" | readonly ArgvPattern[];
 function argvPattern(v: Raw): Result<ArgvPattern, Fail> {
   const positions = listOf(v);
-  if (!positions || positions.length < 1) return fail("a pattern of one or more positions");
+  if (!positions || positions.length < 1) {
+    return fail("a pattern of one or more positions");
+  }
   const out: string[][] = [];
   for (const p of positions) {
     const alts = listOf(p);
-    if (!alts || alts.length < 1 || !alts.every((t) => text(4096)(t).ok))
+    if (!alts || alts.length < 1 || !alts.every((t) => text(4096)(t).ok)) {
       return fail("each position lists one or more literal tokens");
+    }
     out.push(sortUnique(alts as string[]));
   }
   return ok(out);
 }
 function checkCommands(v: Raw): Result<ExecCommands, Fail> {
-  if (v === "opaque") return ok("opaque");
+  if (v === "opaque") {
+    return ok("opaque");
+  }
   const xs = listOf(v);
-  if (!xs)
+  if (!xs) {
     return fail(
       typeof v === "string"
         ? "a command is decomposed, never matched as text"
         : "a list of argv patterns or `opaque`",
       typeof v === "string" ? "scope_free_text" : "scope_invalid",
     );
+  }
   const out: ArgvPattern[] = [];
   for (const x of xs) {
     const r = argvPattern(x);
-    if (!r.ok) return r;
-    if (!out.some((p) => same(p, r.value))) out.push(r.value);
+    if (!r.ok) {
+      return r;
+    }
+    if (!out.some((p) => same(p, r.value))) {
+      out.push(r.value);
+    }
   }
   return ok(out.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)));
 }
@@ -427,8 +496,14 @@ const commands: Form = {
 const names: Form = {
   check: (v) => {
     const xs = listOf(v);
-    if (!xs || xs.length < 1 || new Set(xs).size !== xs.length || !xs.every((x) => text(256)(x).ok))
+    if (
+      !xs ||
+      xs.length < 1 ||
+      new Set(xs).size !== xs.length ||
+      !xs.every((x) => text(256)(x).ok)
+    ) {
       return fail("a non-empty set of distinct names");
+    }
     return ok(sortUnique(xs as string[]));
   },
   within: (a, b) => (b as string[]).every((x) => (a as string[]).includes(x)),
@@ -443,10 +518,16 @@ const bound: Form = {
       coefficient: matching(/^(?:0|-?[1-9][0-9]{0,127})$/u, "an integer coefficient"),
       scale: integer(0, 18),
     });
-    if (!r.ok) return r;
-    let [c, s] = [r.value["coefficient"] as string, r.value["scale"] as number];
-    if (c.startsWith("-")) return fail("a bound is not negative");
-    while (s > 0 && c.endsWith("0") && c !== "0") [c, s] = [c.slice(0, -1), s - 1];
+    if (!r.ok) {
+      return r;
+    }
+    let [c, s] = [r.value.coefficient as string, r.value.scale as number];
+    if (c.startsWith("-")) {
+      return fail("a bound is not negative");
+    }
+    while (s > 0 && c.endsWith("0") && c !== "0") {
+      [c, s] = [c.slice(0, -1), s - 1];
+    }
     return ok({ coefficient: c, scale: c === "0" ? 0 : s });
   },
   within: (a, b) => {
@@ -468,7 +549,9 @@ function versionRange(v: Raw): Result<{ readonly lo: Version; readonly hi: Versi
   const s = typeof v === "string" ? v : "";
   const at = (m: RegExpExecArray | null, n: number): Version | null =>
     m ? [Number(m[n]), Number(m[n + 1]), Number(m[n + 2])] : null;
-  if (s === "*") return ok({ lo: [0, 0, 0], hi: null });
+  if (s === "*") {
+    return ok({ lo: [0, 0, 0], hi: null });
+  }
   const one = at(new RegExp(`^([\\^~]?)${VERSION}$`, "u").exec(s), 2);
   if (one) {
     const op = s[0];
@@ -486,7 +569,9 @@ function versionRange(v: Raw): Result<{ readonly lo: Version; readonly hi: Versi
   }
   const m = new RegExp(`^>=${VERSION}(?: <${VERSION})?$`, "u").exec(s);
   const [lo, hi] = [at(m, 1), m?.[4] === undefined ? null : at(m, 4)];
-  if (lo && (!hi || cmp(lo, hi) < 0)) return ok({ lo, hi });
+  if (lo && (!hi || cmp(lo, hi) < 0)) {
+    return ok({ lo, hi });
+  }
   return fail(
     "a version range in a closed form: *, x.y.z, ^x.y.z, ~x.y.z, >=a or >=a <b",
     "scope_free_text",
@@ -499,7 +584,9 @@ const versions: Form = {
   },
   within: (a, b) => {
     const [o, i] = [versionRange(a), versionRange(b)];
-    if (!o.ok || !i.ok) return false;
+    if (!o.ok || !i.ok) {
+      return false;
+    }
     return (
       cmp(i.value.lo, o.value.lo) >= 0 &&
       (o.value.hi === null || (i.value.hi !== null && cmp(i.value.hi, o.value.hi) <= 0))
@@ -516,11 +603,15 @@ const toolWithin = (o: ToolRefValue, i: ToolRefValue) =>
 const toolRefs: Form = {
   check: (v) => {
     const xs = listOf(v);
-    if (!xs) return fail("a list of tool references");
+    if (!xs) {
+      return fail("a list of tool references");
+    }
     const out: Raw[] = [];
     for (const x of xs) {
       const r = toolRef(x);
-      if (!r.ok) return r;
+      if (!r.ok) {
+        return r;
+      }
       out.push(r.value);
     }
     return ok(out);
@@ -539,11 +630,11 @@ const definition: Form = {
         }),
   within: (a, b) => {
     const [o, i] = [a as Record<string, string>, b as Record<string, string>];
-    return o["kind"] === "digest"
+    return o.kind === "digest"
       ? same(o, i)
-      : i["kind"] === "component" &&
-          o["component"] === i["component"] &&
-          versions.within(o["versions"], i["versions"]);
+      : i.kind === "component" &&
+          o.component === i.component &&
+          versions.within(o.versions, i.versions);
   },
 };
 const immutable: Form = leaf((v) =>
@@ -637,14 +728,16 @@ const hasCondition = (v: Raw, depth = 0): boolean =>
  */
 export function normalizeCapability(value: unknown): Result<CapabilityRequirement, Refusal> {
   try {
-    if (!isRecord(value))
+    if (!isRecord(value)) {
       return err(refusal("capability_invalid", "a capability is a record of its kind and scope"));
-    if (!bounded(value))
+    }
+    if (!bounded(value)) {
       return err(
         refusal("capability_invalid", "the value is larger than any capability, or cyclic"),
       );
+    }
     const kind = own(value, "kind");
-    if (!(CAPABILITY_KINDS as readonly unknown[]).includes(kind))
+    if (!(CAPABILITY_KINDS as readonly unknown[]).includes(kind)) {
       return err(
         refusal(
           "capability_kind_unknown",
@@ -652,7 +745,8 @@ export function normalizeCapability(value: unknown): Result<CapabilityRequiremen
           ["kind"],
         ),
       );
-    if (hasCondition(value))
+    }
+    if (hasCondition(value)) {
       return err(
         refusal(
           "scope_condition_c1",
@@ -660,14 +754,18 @@ export function normalizeCapability(value: unknown): Result<CapabilityRequiremen
           ["scope"],
         ),
       );
-    if (Reflect.ownKeys(value).some((k) => k !== "kind" && k !== "scope"))
+    }
+    if (Reflect.ownKeys(value).some((k) => k !== "kind" && k !== "scope")) {
       return err(refusal("capability_invalid", "a capability has only its kind and scope"));
+    }
     const forms = FORMS[kind as CapabilityKind];
     const members = Object.fromEntries(
       Object.entries(forms).map(([k, f]) => [f.optional ? `${k}?` : k, f.check]),
     );
     const scope = record(own(value, "scope"), members);
-    if (!scope.ok) return err(refusal(scope.error.code, scope.error.reason, ["scope"]));
+    if (!scope.ok) {
+      return err(refusal(scope.error.code, scope.error.reason, ["scope"]));
+    }
     return ok({ kind, scope: scope.value } as CapabilityRequirement);
   } catch {
     return err(refusal("capability_invalid", "the value could not be read as plain data"));
@@ -682,16 +780,19 @@ export function normalizeCapability(value: unknown): Result<CapabilityRequiremen
 export function contains(outer: CapabilityRequirement, inner: CapabilityRequirement): boolean {
   try {
     const [o, i] = [normalizeCapability(outer), normalizeCapability(inner)];
-    if (!o.ok || !i.ok || o.value.kind !== i.value.kind) return false;
+    if (!o.ok || !i.ok || o.value.kind !== i.value.kind) {
+      return false;
+    }
     const [os, is] = [o.value.scope as Record<string, Raw>, i.value.scope as Record<string, Raw>];
     return Object.entries(FORMS[o.value.kind]).every(([k, f]) => {
       const [a, b] = [os[k], is[k]];
-      if (a === undefined || b === undefined)
+      if (a === undefined || b === undefined) {
         return f.optional === "constraint"
           ? a === undefined
           : f.optional === "resource"
             ? b === undefined
             : a === b;
+      }
       return f.within(a, b);
     });
   } catch {
@@ -705,7 +806,9 @@ export function attenuate(
   child: CapabilityRequirement,
 ): Result<CapabilityRequirement, Refusal> {
   const c = normalizeCapability(child);
-  if (!c.ok) return c;
+  if (!c.ok) {
+    return c;
+  }
   return contains(parent, c.value)
     ? c
     : err(

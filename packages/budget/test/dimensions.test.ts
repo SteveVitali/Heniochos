@@ -27,8 +27,12 @@ const N = 200;
 describe("the dimension laws (AC2)", () => {
   it("declares every T3 dimension with exactly one of the four kinds, each kind used", () => {
     expect(Object.keys(DIMENSION_LAWS).sort()).toEqual(Object.keys(RESOURCE_DIMENSIONS).sort());
-    for (const k of Object.values(DIMENSION_LAWS)) expect(DIMENSION_KINDS).toContain(k);
-    for (const k of DIMENSION_KINDS) expect(of(k).length, k).toBeGreaterThan(0);
+    for (const k of Object.values(DIMENSION_LAWS)) {
+      expect(DIMENSION_KINDS).toContain(k);
+    }
+    for (const k of DIMENSION_KINDS) {
+      expect(of(k).length, k).toBeGreaterThan(0);
+    }
     expect([
       DIMENSION_LAWS.depth,
       DIMENSION_LAWS.wall_ms,

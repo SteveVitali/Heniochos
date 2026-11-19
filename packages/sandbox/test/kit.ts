@@ -19,7 +19,7 @@ import { SANDBOX_CASES, SANDBOX_MUTANTS } from "./cases.js";
 import { CLOCK, FENCE, PLATFORM, RUN, fakeProvider, profile, recorder } from "./fakes.js";
 
 const argv = (args: JsonObject): string[] =>
-  Array.isArray(args["argv"]) ? args["argv"].map(String) : [];
+  Array.isArray(args.argv) ? args.argv.map(String) : [];
 
 /** The smallest adopter: every command the loop runs goes through one lazily created sandbox placement. */
 async function adopt(): Promise<KitAdoption> {
@@ -28,7 +28,9 @@ async function adopt(): Promise<KitAdoption> {
     { record: recorder().record, macos: fakeProvider(), platform: () => PLATFORM, clock: CLOCK },
   );
   const admission = await sandbox.admit(profile());
-  if ("kind" in admission) throw new Error(`admission refused: ${admission.code}`);
+  if ("kind" in admission) {
+    throw new Error(`admission refused: ${admission.code}`);
+  }
   const handle = sandbox.handle(admission as SandboxAdmission, { fence: FENCE }) as SandboxHandle;
   const exec: LoopTool = {
     description: "Runs one command, given as `argv`, in the sandbox.",
@@ -54,7 +56,9 @@ async function adopt(): Promise<KitAdoption> {
           writeSet: "none",
         },
       );
-      if (r.kind === "refused") throw new Error(`the sandboxed command was refused: ${r.code}`);
+      if (r.kind === "refused") {
+        throw new Error(`the sandboxed command was refused: ${r.code}`);
+      }
       return {
         exit: r.completion.exit.kind === "code" ? r.completion.exit.code : r.completion.exit.kind,
         stdout: await new Response(r.stdout).text(),

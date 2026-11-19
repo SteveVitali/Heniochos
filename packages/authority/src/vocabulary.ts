@@ -45,7 +45,7 @@ export const CAPABILITY_V1_KINDS: readonly string[] = Object.freeze([
  */
 export function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refusal> {
   const entry = admitValue(DOMAIN, kind);
-  if (!entry.ok || !(CAPABILITY_KINDS as readonly unknown[]).includes(kind))
+  if (!entry.ok || !(CAPABILITY_KINDS as readonly unknown[]).includes(kind)) {
     return err(
       refusal(
         "capability_kind_unknown",
@@ -53,6 +53,7 @@ export function admitCapabilityKind(kind: unknown): Result<CapabilityKind, Refus
         ["kind"],
       ),
     );
+  }
   return ok(kind as CapabilityKind);
 }
 
@@ -70,21 +71,25 @@ export function fromCapabilityV1(
     typeof value === "object" && value !== null
       ? Object.getOwnPropertyDescriptor(value, "kind")?.value
       : undefined;
-  if (typeof kind !== "string" || !CAPABILITY_V1_KINDS.includes(kind))
+  if (typeof kind !== "string" || !CAPABILITY_V1_KINDS.includes(kind)) {
     return err(
       refusal("capability_kind_unknown", "the kind is not a heniochos/capability@1 kind", ["kind"]),
     );
+  }
   if (kind !== "exec.unsandboxed") {
     const one = normalizeCapability(value);
     return one.ok ? ok([one.value]) : one;
   }
-  if (Reflect.ownKeys(value as object).some((k) => k !== "kind" && k !== "scope"))
+  if (Reflect.ownKeys(value as object).some((k) => k !== "kind" && k !== "scope")) {
     return err(refusal("capability_invalid", "a capability has only its kind and scope"));
+  }
   const exec = normalizeCapability({
     kind: "exec",
     scope: Object.getOwnPropertyDescriptor(value, "scope")?.value,
   });
-  if (!exec.ok) return exec;
+  if (!exec.ok) {
+    return exec;
+  }
   return ok([exec.value, { kind: "sandbox.weaken", scope: { mode: "none", placement: "exec" } }]);
 }
 

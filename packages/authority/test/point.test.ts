@@ -50,7 +50,9 @@ async function pointOver(
     current: () => later,
     ...deps,
   });
-  if (!made.ok) throw new Error(made.error.code);
+  if (!made.ok) {
+    throw new Error(made.error.code);
+  }
   return { run, ...made.value };
 }
 const permitOf = (d: unknown) => (d as { authorization: Authorization }).authorization;
@@ -181,7 +183,9 @@ describe("the decision records (D-T37-1, D-T29-4, D-T31-4)", () => {
         scope: { effect: e.effect.ordinal },
       });
       expect(check(DECISION, group[0]?.payload).ok, d.verdict).toBe(true);
-      if (group[1]) expect(check(REQUESTED, group[1].payload).ok).toBe(true);
+      if (group[1]) {
+        expect(check(REQUESTED, group[1].payload).ok).toBe(true);
+      }
       const body = group[0]?.payload as DecisionRecorded;
       expect(body.monitorVersion).toEqual(monitorVersionRecord());
     }

@@ -58,8 +58,9 @@ export const EFFECTS_RESUME_CASES: readonly Scenario[] = [
     run: async () => {
       const r = await resumeRig();
       const outs = [];
-      for (let pid = 2; pid <= 6; pid += 1)
+      for (let pid = 2; pid <= 6; pid += 1) {
         outs.push(await r.resumer(pid).resume(r.run, r.options()));
+      }
       const last = outs.at(-1);
       const refused = await r.resumer(7).resume(r.run, r.options());
       const unparked = await r
@@ -95,7 +96,9 @@ export const EFFECTS_RESUME_CASES: readonly Scenario[] = [
       await effect(r, "O", { settle: true });
       await r.writer.append([requestedCall(1, 1, "irreversible")]);
       const out = await r.resumer(2).resume(r.run, r.options());
-      if (!out.ok || !("resumed" in out.value)) return [{ name: "the run resumes", holds: false }];
+      if (!out.ok || !("resumed" in out.value)) {
+        return [{ name: "the run resumes", holds: false }];
+      }
       const answer = await out.value.journal.next({ name: "acme-send", kind: "observe" });
       return [
         {

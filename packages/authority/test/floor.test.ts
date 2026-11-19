@@ -21,7 +21,9 @@ const CTX: FloorContext = {
 };
 const floorOf = (ctx = CTX) => {
   const f = bindFloor(ctx);
-  if (!f.ok) throw new Error(f.error.code);
+  if (!f.ok) {
+    throw new Error(f.error.code);
+  }
   return f.value;
 };
 const write = (p: string, mode = "modify") =>
@@ -44,14 +46,16 @@ const rule = (m: ReturnType<typeof matchFloor>) => (m ? `${m.rule}/${m.via}` : "
 describe("floor@1's denials (AC3, REQ-SEC-211)", () => {
   const floor = floorOf();
   it("denies writes to every protected path inside every writable root, in every write mode, and a set that reaches one", () => {
-    for (const root of CTX.writableRoots)
+    for (const root of CTX.writableRoots) {
       for (const p of Object.values(PROTECTED_PATHS).flat()) {
         const at = `${root}/${p.replace(/\/\*\*$/u, "/pre-commit")}`;
-        for (const mode of ["create", "modify", "delete"])
+        for (const mode of ["create", "modify", "delete"]) {
           expect(rule(matchFloor(floor, { requirement: write(at, mode) })), `${at} ${mode}`).toBe(
             "floor/protected-paths/contains",
           );
+        }
       }
+    }
     expect(rule(matchFloor(floor, { requirement: write("/work/**", "delete") }))).toBe(
       "floor/protected-paths/contains",
     );
@@ -119,15 +123,18 @@ describe("floor@1's denials (AC3, REQ-SEC-211)", () => {
       ["git reset --hard HEAD~1", "floor/history-rewrite/literal"],
       ["git commit --amend", "floor/history-rewrite/literal"],
     ];
-    for (const [c, want] of denied) expect(rule(matchFloor(floor, run(c))), c).toBe(want);
+    for (const [c, want] of denied) {
+      expect(rule(matchFloor(floor, run(c))), c).toBe(want);
+    }
     for (const c of [
       "git status",
       "git log --oneline",
       "echo push",
       "git commit -m x",
       "git reset HEAD a.ts",
-    ])
+    ]) {
       expect(rule(matchFloor(floor, run(c))), c).toBe("none");
+    }
     expect(
       rule(
         matchFloor(floor, {
@@ -201,11 +208,12 @@ describe("the floor change rule (AC3, REQ-SEC-211, REQ-POS-1302)", () => {
   const lift = { floor: { lift: ["floor/git-push"] } };
 
   it("refuses a floor change from any layer above operator scope", () => {
-    for (const layer of ["user", "definition", "repository"])
+    for (const layer of ["user", "definition", "repository"]) {
       expect(resolvePolicy([{ layer, document: doc(lift) }], facts)).toMatchObject({
         ok: false,
         error: { code: "widening_layer", path: ["layers", 0, "document", "floor"] },
       });
+    }
     expect(
       bindFloor(facts, {
         layer: "user",
@@ -225,7 +233,9 @@ describe("the floor change rule (AC3, REQ-SEC-211, REQ-POS-1302)", () => {
   it("applies an operator-scope change at admission and records it in the bound floor and its digest", () => {
     const r = resolvePolicy([{ layer: "operator", document: doc(lift) }], facts);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     const operator = r.value.policyDigests[0]?.digest;
     expect(r.value.floor.lifted).toEqual([
       { rule: "floor/git-push", by: "operator", policyDigest: operator },
@@ -248,10 +258,11 @@ describe("the floor change rule (AC3, REQ-SEC-211, REQ-POS-1302)", () => {
   });
 
   it("refuses a writable root that is not absolute and resolved", () => {
-    for (const root of ["work", "/work/../etc", "/work/**"])
+    for (const root of ["work", "/work/../etc", "/work/**"]) {
       expect(bindFloor({ ...CTX, writableRoots: [root] })).toMatchObject({
         ok: false,
         error: { code: "floor_context_invalid" },
       });
+    }
   });
 });

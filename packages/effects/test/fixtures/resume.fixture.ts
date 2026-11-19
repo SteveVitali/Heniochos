@@ -9,13 +9,13 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  type ContentRef,
-  type Digest,
-  type EventEnvelope,
-  type KindSpec,
-  type RunRef,
-  type StoreScope,
+import type {
+  ContentRef,
+  Digest,
+  EventEnvelope,
+  KindSpec,
+  RunRef,
+  StoreScope,
 } from "@heniochos/contracts";
 import type {
   Decision,
@@ -262,8 +262,12 @@ const sqlitePath = () =>
   join((dir ??= mkdtempSync(join(tmpdir(), "heniochos-t41-resume-"))), `${opened.length}.db`);
 /** Closes every SQLite store this module opened and deletes their files. */
 export function cleanup(): void {
-  for (const s of opened.splice(0)) s.close();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  for (const s of opened.splice(0)) {
+    s.close();
+  }
+  if (dir) {
+    rmSync(dir, { recursive: true, force: true });
+  }
   dir = undefined;
 }
 
@@ -310,7 +314,9 @@ export async function resumeRig(
     { ...HEADER, ...plan, ...strategy, ...o.header } as RunHeader,
     producers,
   );
-  if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
+  if (!created.ok) {
+    throw new Error(`createRun refused: ${created.error.code}`);
+  }
   const writer = created.value;
   const rig = {} as { askMs: number };
   rig.askMs = 60_000;
@@ -336,8 +342,9 @@ export async function resumeRig(
     });
   const events = async (kinds?: readonly string[]) => {
     const out: EventEnvelope[] = [];
-    for await (const e of first.reader.events(writer.run as RunRef, kinds ? { kinds } : {}))
+    for await (const e of first.reader.events(writer.run as RunRef, kinds ? { kinds } : {})) {
       out.push(e);
+    }
     return out;
   };
   return Object.assign(rig, {
@@ -418,7 +425,9 @@ export async function effect(
   r.decide.verdict = o.verdict ?? "permit";
   const t = await r.gate.begin(proposal(VARIANTS[v], o.args, o.tool ?? "acme-send"), r.context);
   r.decide.verdict = before;
-  if (!t.ok) throw new Error(`begin refused: ${t.error.code}`);
+  if (!t.ok) {
+    throw new Error(`begin refused: ${t.error.code}`);
+  }
   const ordinal = t.value.effect.ordinal;
   r.variants[ordinal - 1] = v;
   if (o.dispatch || o.settle) {
@@ -426,7 +435,9 @@ export async function effect(
       t.value,
       v === "Ip" ? { precondition: { pre: `sha256:${hex("4")}` } } : undefined,
     );
-    if (!p.ok) throw new Error(`dispatch refused: ${p.error.code}`);
+    if (!p.ok) {
+      throw new Error(`dispatch refused: ${p.error.code}`);
+    }
     if (o.settle) {
       r.world.apply(ordinal, p.value.key);
       const s = await r.gate.settle(ordinal, {
@@ -434,7 +445,9 @@ export async function effect(
         tool: o.tool ?? "acme-send",
         result: { content: cref("7"), label: cref("8") },
       } as never);
-      if (!s.ok) throw new Error(`settle refused: ${s.error.code}`);
+      if (!s.ok) {
+        throw new Error(`settle refused: ${s.error.code}`);
+      }
     }
   }
   return ordinal;

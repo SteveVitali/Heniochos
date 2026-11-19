@@ -99,8 +99,10 @@ export function createStandInAuthority(bound: RecordRef): StandInAuthority {
     },
     present(p, effect, context) {
       const m = minted.get(keyOf(effect.effect) as string);
-      if (p === "none") return undefined;
-      if (p === "unminted")
+      if (p === "none") {
+        return undefined;
+      }
+      if (p === "unminted") {
         return build(
           {
             ...effect,
@@ -109,7 +111,10 @@ export function createStandInAuthority(bound: RecordRef): StandInAuthority {
           context,
           true,
         );
-      if (!m) throw new Error("present after mint");
+      }
+      if (!m) {
+        throw new Error("present after mint");
+      }
       return p === "minted"
         ? m.auth
         : (Object.freeze({
@@ -119,18 +124,25 @@ export function createStandInAuthority(bound: RecordRef): StandInAuthority {
     },
     guard: {
       use(ref, call) {
-        if (ref === undefined || ref === null) return "absent";
+        if (ref === undefined || ref === null) {
+          return "absent";
+        }
         const m = minted.get(keyOf(ref.effect) as string);
-        if (!m) return "forged";
+        if (!m) {
+          return "forged";
+        }
         if (
           canon(ref) !== m.text ||
           keyOf(call.effect ?? ref.effect) !== keyOf(ref.effect) ||
           canon(call.run) !== canon(ref.effect.run) ||
           (call.args !== undefined && call.args !== ref.args)
-        )
+        ) {
           return "mismatched";
+        }
         if (m.auth.singleUse) {
-          if (m.used) return "reused";
+          if (m.used) {
+            return "reused";
+          }
           m.used = true;
         }
         return null;
@@ -214,7 +226,9 @@ export function standInDecisionDrafts(requirements: ContentRef): DecisionDrafts 
       scope: { effect: effect.effect.ordinal },
       payload: body,
     } as unknown as EventDraft;
-    if (decision.verdict !== "ask") return [record];
+    if (decision.verdict !== "ask") {
+      return [record];
+    }
     const ask = {
       approval: decision.approval,
       effect: effect.effect,

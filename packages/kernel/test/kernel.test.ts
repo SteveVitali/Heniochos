@@ -32,13 +32,15 @@ function oneTerminal(r: Rig) {
   const outcome = r.ledger.log.at(-1)?.payload as { kind: string; reason?: string; cause: string };
   expect(RUN_OUTCOMES).toContain(outcome.kind);
   expect(RUN_CAUSES).toContain(outcome.cause);
-  if (outcome.kind !== "budget_exhausted") expect(typeof outcome.reason).toBe("string");
+  if (outcome.kind !== "budget_exhausted") {
+    expect(typeof outcome.reason).toBe("string");
+  }
   return outcome;
 }
 /** Each opened turn closes exactly once, with one typed outcome (AC4). */
 function turnsClosedOnce(r: Rig) {
-  const opened = payloadsOf(r, "ledger.turn.opened").map((p) => p["turn"]);
-  expect(payloadsOf(r, "ledger.turn.closed").map((p) => p["turn"])).toEqual(opened);
+  const opened = payloadsOf(r, "ledger.turn.opened").map((p) => p.turn);
+  expect(payloadsOf(r, "ledger.turn.closed").map((p) => p.turn)).toEqual(opened);
 }
 
 describe("createKernel as a native participant (AC1, AC2)", () => {
@@ -85,7 +87,9 @@ describe("createKernel as a native participant (AC1, AC2)", () => {
     oneTerminal(r);
     turnsClosedOnce(r);
     const read = [];
-    for await (const e of h.events()) read.push(e.kind);
+    for await (const e of h.events()) {
+      read.push(e.kind);
+    }
     expect(read).toEqual(kinds(r));
     await expect(h.done).resolves.toMatchObject({ kind: "completed" });
     // After its terminal, the run takes no input and a cancel changes nothing; resume is T78's: each is refused or inert, never a silent change.
@@ -231,11 +235,11 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
     await runKernel(r);
     expect(dispatched).toBe(0);
     expect(outcomes).toEqual([{ kind: "rejected", rejection: "truncated_arguments", errors: [] }]);
-    expect(payloadsOf(r, "ledger.step.closed").map((p) => [p["stop"], p["truncated"]])).toEqual([
+    expect(payloadsOf(r, "ledger.step.closed").map((p) => [p.stop, p.truncated])).toEqual([
       ["max_tokens", true],
       ["end_turn", false],
     ]);
-    expect(payloadsOf(r, "ledger.turn.closed")[0]?.["outcome"]).toEqual({
+    expect(payloadsOf(r, "ledger.turn.closed")[0]?.outcome).toEqual({
       kind: "run_ended",
       maxTokensHit: true,
     });
@@ -261,11 +265,13 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
       expect(r.model.requests).toHaveLength(calls);
       // No model call outside a bounded step: each request sits between its step's opening and closing.
       const k = kinds(r);
-      for (const [i, kind] of k.entries())
-        if (kind === "model.call.requested")
+      for (const [i, kind] of k.entries()) {
+        if (kind === "model.call.requested") {
           expect(k.slice(0, i).lastIndexOf("ledger.step.opened")).toBeGreaterThan(
             k.slice(0, i).lastIndexOf("ledger.step.closed"),
           );
+        }
+      }
       oneTerminal(r);
       turnsClosedOnce(r);
     },
@@ -370,10 +376,12 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
     });
     await runKernel(r);
     expect(r.model.requests.map((q) => q.purpose)).toEqual(["judge", "main"]);
-    for (const q of r.model.requests) expect(USAGE_PURPOSES).toContain(q.purpose);
+    for (const q of r.model.requests) {
+      expect(USAGE_PURPOSES).toContain(q.purpose);
+    }
     expect((await judge.made[0]!.view()).consumed.model_calls).toBe(1);
     expect((await r.subject.made[0]!.view()).consumed.model_calls).toBe(1);
-    expect(payloadsOf(r, "budget.usage.consumed").map((p) => p["purpose"])).toEqual(["main"]);
+    expect(payloadsOf(r, "budget.usage.consumed").map((p) => p.purpose)).toEqual(["main"]);
   });
 
   it("is a driver stop, never a terminal, when an append is refused", async () => {
@@ -527,11 +535,8 @@ describe("the host seams (AC7)", () => {
         decision: { by: "hook", policy: { kind: "retry", delayMs: 0 } },
       },
     ]);
-    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p["trigger"])).toEqual([
-      "task",
-      "continue",
-    ]);
-    expect(payloadsOf(r, "ledger.turn.closed").map((p) => p["outcome"])).toEqual([
+    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task", "continue"]);
+    expect(payloadsOf(r, "ledger.turn.closed").map((p) => p.outcome)).toEqual([
       { kind: "idle", maxTokensHit: true },
       { kind: "run_ended", maxTokensHit: false },
     ]);

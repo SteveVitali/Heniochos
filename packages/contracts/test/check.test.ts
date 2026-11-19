@@ -47,7 +47,9 @@ describe("check: bounded, non-generating validation of untrusted JSON (REQ-PLAT-
 
   it("refuses inputs over its bounds with typed refusals that locate, and never quote, the input", () => {
     let deep: unknown = 1;
-    for (let i = 0; i < DEFAULT_CHECK_BOUNDS.maxDepth + 1; i++) deep = [deep];
+    for (let i = 0; i < DEFAULT_CHECK_BOUNDS.maxDepth + 1; i++) {
+      deep = [deep];
+    }
     expect(check({}, deep)).toEqual(refusedWith("value_too_deep"));
     expect(check({}, [[[1]]], { maxDepth: 2 })).toEqual(refusedWith("value_too_deep"));
     expect(check({}, [[1]], { maxDepth: 2 })).toEqual({ ok: true, value: [[1]] });
@@ -60,7 +62,9 @@ describe("check: bounded, non-generating validation of untrusted JSON (REQ-PLAT-
     expect(r).toEqual({ ok: false, error: expect.objectContaining({ path: ["a", 0] }) });
     expect(JSON.stringify(r)).not.toContain(secret);
     let deepSchema: Record<string, unknown> = {};
-    for (let i = 0; i < 70; i++) deepSchema = { not: { not: deepSchema } };
+    for (let i = 0; i < 70; i++) {
+      deepSchema = { not: { not: deepSchema } };
+    }
     expect(check(deepSchema, 1)).toEqual(refusedWith("schema_too_deep"));
     let cycle: Record<string, unknown> = {};
     cycle = { items: cycle };

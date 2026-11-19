@@ -69,14 +69,18 @@ export const releaseAgeCheck = {
 export const auditStoreCheck = {
   async run({ root }) {
     const { records, findings } = readAuditStore(root);
-    if (!records.length && !findings.length) return { notRun: "no-audit-records" };
+    if (!records.length && !findings.length) {
+      return { notRun: "no-audit-records" };
+    }
     const { validator } = await import(
       pathToFileURL(join(root, "packages", "contracts", "dist", "index.js")).href
     );
     const validators = new Map(Object.entries(SCHEMAS).map(([id, s]) => [id, validator(s)]));
-    for (const r of records)
-      if (!validators.get(r.record.schema)(r.record).ok)
+    for (const r of records) {
+      if (!validators.get(r.record.schema)(r.record).ok) {
         findings.push(finding("REQ-PLAT-233", "audit-record-invalid", r.path));
+      }
+    }
     return { findings, details: { records: records.length, store: AUDIT_DIR } };
   },
 };
@@ -87,7 +91,7 @@ export function checkPlacement(root) {
   const rows = new Set(readGraph(root).map((r) => `${SCOPE}/${r.package}`));
   const out = [];
   for (const m of listMembers(root)) {
-    if (isInside(join(tooling, "admission"), m.dir))
+    if (isInside(join(tooling, "admission"), m.dir)) {
       out.push(
         finding(
           "REQ-PLAT-218",
@@ -95,7 +99,10 @@ export function checkPlacement(root) {
           rel(root, join(m.dir, "package.json")),
         ),
       );
-    if (!rows.has(m.name)) continue;
+    }
+    if (!rows.has(m.name)) {
+      continue;
+    }
     for (const file of walk(m.dir).filter((f) => CODE_FILE.test(f))) {
       for (const imp of scanSource(readFileSync(file, "utf8"), file).imports) {
         const s = imp.specifier ?? "";
@@ -108,7 +115,7 @@ export function checkPlacement(root) {
           (target && isInside(tooling, target)) ||
           s === "heniochos-workspace" ||
           s.startsWith("heniochos-workspace/")
-        )
+        ) {
           out.push(
             finding(
               "REQ-PLAT-218",
@@ -118,12 +125,14 @@ export function checkPlacement(root) {
               imp.column,
             ),
           );
+        }
       }
     }
   }
   // A package manifest would make it a workspace member, packed and censused: it stays plain modules.
-  if (existsSync(join(tooling, "admission", "package.json")))
+  if (existsSync(join(tooling, "admission", "package.json"))) {
     out.push(finding("REQ-PLAT-218", "evaluator-is-package", "tooling/admission/package.json"));
+  }
   return out;
 }
 

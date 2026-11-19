@@ -18,8 +18,8 @@ export const COPIED_SOURCE_FILE = "tooling/admission/copied-source.json";
 export function readFiles(dir, { allTexts = false } = {}) {
   return walk(dir, new Set(["node_modules"]))
     .map((p) => {
-      const body = readFileSync(p),
-        path = rel(dir, p);
+      const body = readFileSync(p);
+      const path = rel(dir, p);
       return {
         path,
         sha256: sha256(body),
@@ -35,8 +35,9 @@ export function readFiles(dir, { allTexts = false } = {}) {
 export function extractArtifact(tarball) {
   const dir = mkdtempSync(join(tmpdir(), "heniochos-extract-"));
   try {
-    if (run("tar", ["-xzf", tarball, "-C", dir]).status !== 0)
+    if (run("tar", ["-xzf", tarball, "-C", dir]).status !== 0) {
       throw new Error("tar extraction failed");
+    }
     return readFiles(join(dir, "package"), { allTexts: true });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -46,8 +47,9 @@ export function extractArtifact(tarball) {
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 /** The hex digest of the notice a file retains for `grant`: a licence or notice file's whole text, else its first block comment carrying the grant's text; null when none does. */
 export function retainedNotice(path, text, rules, grant) {
-  if (isLicenceFile(path) || isNoticeFile(path))
+  if (isLicenceFile(path) || isNoticeFile(path)) {
     return carriesText(text, rules, grant) ? sha256(squash(text)) : null;
+  }
   for (const m of text.matchAll(/\/\*[\s\S]*?\*\//g)) {
     const inner = m[0]
       .slice(2, -2)
@@ -55,7 +57,9 @@ export function retainedNotice(path, text, rules, grant) {
       .split("\n")
       .map((l) => l.replace(/^\s*\*?/, ""))
       .join("\n");
-    if (carriesText(inner, rules, grant)) return sha256(squash(inner));
+    if (carriesText(inner, rules, grant)) {
+      return sha256(squash(inner));
+    }
   }
   return null;
 }
@@ -70,9 +74,12 @@ export const ownHolder = (root) => {
 /** A third-party mark in a product file: an SPDX header naming another licence, a copyright line of another holder than `own`, or a recognised licence text. */
 export function thirdPartyMark(text, rules, own = null) {
   const spdx = /SPDX-License-Identifier:\s*([^\s*]+)/.exec(text);
-  if (spdx && spdx[1] !== rules.project.expression) return "spdx-header";
-  if ([...text.matchAll(COPYRIGHT_LINE)].some((m) => !own || !m[0].includes(own)))
+  if (spdx && spdx[1] !== rules.project.expression) {
+    return "spdx-header";
+  }
+  if ([...text.matchAll(COPYRIGHT_LINE)].some((m) => !own || !m[0].includes(own))) {
     return "copyright-line";
+  }
   return textsCarried(text, rules).length ? "licence-text" : null;
 }
 
@@ -98,13 +105,16 @@ export function checkLedger(root, ledger, rules, reviewDigests = new Set()) {
           )
         : null,
     );
-  if (!ledger) return [F("copied-source-ledger-missing")];
-  if (ledger.schema !== IDS.copiedSourceLedger || !Array.isArray(ledger.entries))
+  if (!ledger) {
+    return [F("copied-source-ledger-missing")];
+  }
+  if (ledger.schema !== IDS.copiedSourceLedger || !Array.isArray(ledger.entries)) {
     return [F("copied-source-ledger-malformed")];
+  }
   const out = [];
   for (const e of ledger.entries) {
-    const u = e?.upstream ?? {},
-      d = e?.destination ?? {};
+    const u = e?.upstream ?? {};
+    const d = e?.destination ?? {};
     const pinned =
       /^[0-9a-f]{40}$/.test(u.commit ?? "") ||
       (text(u.artifact?.name) &&
@@ -130,14 +140,17 @@ export function checkLedger(root, ledger, rules, reviewDigests = new Set()) {
       continue;
     }
     // Every shipped file that carries the copy is bound to a retained notice.
-    if (!d.shipped.every((p) => e.notices.some((n) => n.path === p)))
+    if (!d.shipped.every((p) => e.notices.some((n) => n.path === p))) {
       out.push(F("copied-source-notice-unbound", e.id));
+    }
     const grant = family(e.grant);
-    if (rules.nonOsi.includes(grant) || !rules.texts[grant])
+    if (rules.nonOsi.includes(grant) || !rules.texts[grant]) {
       out.push(F("copied-source-grant-not-osi", e.id));
-    else if (rules.copyleft.includes(grant)) out.push(F("copied-source-copyleft-conflict", e.id));
-    else if (!rules.permissive.includes(grant) && !reviewDigests.has(e.review))
+    } else if (rules.copyleft.includes(grant)) {
+      out.push(F("copied-source-copyleft-conflict", e.id));
+    } else if (!rules.permissive.includes(grant) && !reviewDigests.has(e.review)) {
       out.push(F("copied-source-review-missing", e.id));
+    }
     const member = memberOf(root, d.package);
     if (!member) {
       out.push(F("copied-source-destination-missing", e.id));
@@ -150,14 +163,16 @@ export function checkLedger(root, ledger, rules, reviewDigests = new Set()) {
         continue;
       }
       const body = readFileSync(file);
-      if (sha256(body) !== f.sha256)
+      if (sha256(body) !== f.sha256) {
         out.push(finding("REQ-PLAT-204", "copied-source-destination-changed", f.path));
+      }
       if (
         !e.notices.some(
           (n) => retainedNotice(f.path, body.toString("utf8"), rules, grant) === n.sha256,
         )
-      )
+      ) {
         out.push(finding("REQ-PLAT-204", "copied-source-notice-missing", f.path));
+      }
     }
   }
   return out;
@@ -174,7 +189,9 @@ export function productFiles(root) {
 /** The project's own LICENSE and NOTICE (at a package root or the repository root) are not third-party marks. */
 function projectFile(path, sha, root, rules) {
   const name = path.split("/").at(-1);
-  if (name !== rules.project.licenceFile && name !== rules.project.noticeFile) return false;
+  if (name !== rules.project.licenceFile && name !== rules.project.noticeFile) {
+    return false;
+  }
   const own = join(root, name);
   return existsSync(own) && sha256(readFileSync(own)) === sha;
 }
@@ -188,22 +205,28 @@ export function untrackedCopies(root, extracted, ledger, rules) {
       (e?.destination?.shipped ?? []).map((p) => `${e.destination.package}\0${p}`),
     ),
   );
-  const out = [],
-    own = ownHolder(root);
+  const out = [];
+  const own = ownHolder(root);
   for (const f of productFiles(root)) {
-    if (projectFile(f.path, sha256(f.text), root, rules) || tracked.has(f.path)) continue;
+    if (projectFile(f.path, sha256(f.text), root, rules) || tracked.has(f.path)) {
+      continue;
+    }
     const mark = thirdPartyMark(f.text, rules, own);
-    if (mark) out.push(finding("REQ-PLAT-204", `copied-source-untracked.${mark}`, f.path));
+    if (mark) {
+      out.push(finding("REQ-PLAT-204", `copied-source-untracked.${mark}`, f.path));
+    }
   }
   for (const { artifact: a, files } of extracted) {
     for (const f of files) {
-      if (projectFile(f.path, f.sha256, root, rules) || shipped.has(`${a.name}\0${f.path}`))
+      if (projectFile(f.path, f.sha256, root, rules) || shipped.has(`${a.name}\0${f.path}`)) {
         continue;
+      }
       const mark = thirdPartyMark(f.text, rules, own);
-      if (mark)
+      if (mark) {
         out.push(
           finding("REQ-PLAT-204", `copied-source-untracked.${mark}`, `${a.file}/package/${f.path}`),
         );
+      }
     }
   }
   return out;
@@ -250,8 +273,8 @@ export function verifyBinding(binding, files, artifactFile, ledger, rules) {
   const grant = (id) => family((ledger?.entries ?? []).find((e) => e?.id === id)?.grant ?? "");
   const out = [];
   for (const m of binding.materials) {
-    const f = byPath.get(m.path),
-      at = `${artifactFile}/package/${m.path}`;
+    const f = byPath.get(m.path);
+    const at = `${artifactFile}/package/${m.path}`;
     if (!f) {
       out.push(finding("REQ-PLAT-203", `notice-missing.${m.kind}`, at));
       continue;
@@ -260,8 +283,9 @@ export function verifyBinding(binding, files, artifactFile, ledger, rules) {
       (m.kind === "attribution"
         ? retainedNotice(m.path, f.text ?? "", rules, grant(m.entry))
         : f.sha256) !== m.sha256
-    )
+    ) {
       out.push(finding("REQ-PLAT-203", `notice-differs.${m.kind}`, at));
+    }
   }
   return out;
 }

@@ -58,7 +58,7 @@ const styled: Component<(r: ModelRequest) => ModelRequest> = {
   create: (config: JsonObject) => ({
     value: (r) => ({
       ...r,
-      system: [...r.system, { type: "text", text: String(config["style"]) }],
+      system: [...r.system, { type: "text", text: String(config.style) }],
     }),
     dispose: () => undefined,
   }),
@@ -72,15 +72,21 @@ const ADOPTED: CodePlan = plan([
 /** A hand-rolled loop adopts compose: the plan compiled, stored, bound and assembled, its chain run before every model call. */
 async function adopt(): Promise<KitAdoption> {
   const compiled = toPlan(ADOPTED);
-  if (!compiled.ok) throw new Error("the kit's plan compiles");
+  if (!compiled.ok) {
+    throw new Error("the kit's plan compiles");
+  }
   const bound = await createPlanBinder({}, { plans: planStore() }).bind(RUN, compiled.value);
-  if (!bound.ok) throw new Error("the kit's plan binds");
+  if (!bound.ok) {
+    throw new Error("the kit's plan binds");
+  }
   const assembled = await assemble(bound.value, {
     components: [component(ASSEMBLE, []), component(OUTPUT, []), styled as Component<unknown>],
     seams: {},
     sinks: runLog().sinks,
   });
-  if (!assembled.ok) throw new Error("the kit's plan assembles");
+  if (!assembled.ok) {
+    throw new Error("the kit's plan assembles");
+  }
   const chain = assembled.value.chain<ModelRequest, ModelRequest>(SLOT_KEYS.modelRequest);
   return {
     attach: { beforeModel: (request) => chain(request) },

@@ -97,10 +97,14 @@ export function createLive(source: LiveSource): Live {
     v.queue = v.queue.then(task).catch(() => undefined);
   };
   const unsubscribe = source.onCommit((wake) => {
-    if (wake.stream.kind !== "run") return;
+    if (wake.stream.kind !== "run") {
+      return;
+    }
     const id = wake.stream.ref.run;
     heads.set(id, Math.max(heads.get(id) ?? 0, wake.head.seq));
-    for (const v of views.get(id) ?? []) enqueue(v, () => drain(v, wake.head.seq));
+    for (const v of views.get(id) ?? []) {
+      enqueue(v, () => drain(v, wake.head.seq));
+    }
   });
   return {
     declaration: LIVE_DECLARATION,
@@ -118,9 +122,10 @@ export function createLive(source: LiveSource): Live {
     },
     async publish(run, delta) {
       const kind = source.registry.get(delta?.kind);
-      if (!kind)
+      if (!kind) {
         return err(refusal("kind_unknown", "a delta's kind is a registered kind", ["kind"]));
-      if (kind.durability !== "ephemeral")
+      }
+      if (kind.durability !== "ephemeral") {
         return err(
           refusal(
             "kind_not_ephemeral",
@@ -128,11 +133,14 @@ export function createLive(source: LiveSource): Live {
             ["kind"],
           ),
         );
+      }
       const after = Math.max(heads.get(run.run) ?? 0, (await source.reader.head(run)).seq);
       heads.set(run.run, after);
       for (const v of views.get(run.run) ?? []) {
         enqueue(v, async () => {
-          if (v.cursor < after) await drain(v, after);
+          if (v.cursor < after) {
+            await drain(v, after);
+          }
           send(v, { kind: "delta", after, delta });
         });
       }

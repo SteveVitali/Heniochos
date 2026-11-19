@@ -122,8 +122,9 @@ describe("the wire backend renders what its sources state (REQ-KRN-312, -314)", 
         "tool_call_arguments_invalid",
       ],
     ];
-    for (const [over, code] of cases)
+    for (const [over, code] of cases) {
       expect(checkAnthropicRequest(request(over))?.code, code).toBe(code);
+    }
     expect(checkAnthropicRequest(request())).toBeUndefined();
   });
   it("frames server-sent events as blank-line blocks of event and data lines", async () => {
@@ -134,13 +135,16 @@ describe("the wire backend renders what its sources state (REQ-KRN-312, -314)", 
           'event: a\ndata: {"x":',
           "1}\n\nevent: b\n",
           "data: 2\ndata: 3\n\n: no data\n\n",
-        ])
+        ]) {
           c.enqueue(enc.encode(part));
+        }
         c.close();
       },
     });
     const got: { event: string; data: string }[] = [];
-    for await (const e of serverSentEvents(body)) got.push(e);
+    for await (const e of serverSentEvents(body)) {
+      got.push(e);
+    }
     expect(got).toEqual([
       { event: "a", data: '{"x":1}' },
       { event: "b", data: "2\n3" },
@@ -176,8 +180,9 @@ describe("the wire backend renders what its sources state (REQ-KRN-312, -314)", 
     const frozen = declaration?.initializer;
     const table =
       frozen !== undefined && ts.isCallExpression(frozen) ? frozen.arguments[0] : undefined;
-    if (table === undefined || !ts.isObjectLiteralExpression(table))
+    if (table === undefined || !ts.isObjectLiteralExpression(table)) {
       throw new Error("ANTHROPIC_WIRE is not a frozen object literal");
+    }
     expect(table.properties.length).toBeGreaterThan(0);
     for (const property of table.properties) {
       const comma = /^\s*,?/u.exec(text.slice(property.end))?.[0].length ?? 0;

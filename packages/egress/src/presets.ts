@@ -102,7 +102,7 @@ export const EGRESS_PRESETS: Readonly<Record<string, EgressPreset>> = Object.fre
 
 /** A preset document by its versioned id, checked against a recorded digest when one is given. */
 export function presetDocument(id: string, expected?: Digest): Result<EgressPreset, Refusal> {
-  if (id === EGRESS_PRESET_IDS.codeHostReadonly)
+  if (id === EGRESS_PRESET_IDS.codeHostReadonly) {
     return err(
       refuse(
         "feature_unavailable",
@@ -110,13 +110,15 @@ export function presetDocument(id: string, expected?: Digest): Result<EgressPres
         ["preset"],
       ),
     );
+  }
   const doc = Object.hasOwn(EGRESS_PRESETS, id) ? EGRESS_PRESETS[id] : undefined;
-  if (!doc)
+  if (!doc) {
     return err(
       refuse("preset_unknown", "a preset is named by the exact versioned id of a served document", [
         "preset",
       ]),
     );
+  }
   return expected === undefined || expected === doc.digest
     ? ok(doc)
     : err(
@@ -170,7 +172,7 @@ export function narrowPreset(
   const http = new Map<string, (readonly EgressHttpRules[])[]>();
   for (const [i, layer] of layers.entries()) {
     const at = (...p: (string | number)[]) => ["layers", i, ...p];
-    if (layer?.scope !== "repository" && layer?.scope !== "definition")
+    if (layer?.scope !== "repository" && layer?.scope !== "definition") {
       return err(
         refuse(
           "layer_unknown",
@@ -178,17 +180,19 @@ export function narrowPreset(
           at("scope"),
         ),
       );
+    }
     for (const [id, n] of Object.entries(layer.rules ?? {})) {
       const base = rules.get(id);
-      if (!base)
+      if (!base) {
         return err(
           refuse("widening_layer", "a layer cannot add a rule to a preset", at("rules", id)),
         );
+      }
       if (n === null) {
         removed.add(id);
         continue;
       }
-      if (Object.keys(n).some((k) => k !== "verdict" && k !== "http"))
+      if (Object.keys(n).some((k) => k !== "verdict" && k !== "http")) {
         return err(
           refuse(
             "config_invalid",
@@ -196,7 +200,8 @@ export function narrowPreset(
             at("rules", id),
           ),
         );
-      if (n.verdict === "deny" && "upstream" in base)
+      }
+      if (n.verdict === "deny" && "upstream" in base) {
         return err(
           refuse(
             "config_invalid",
@@ -204,7 +209,8 @@ export function narrowPreset(
             at("rules", id, "verdict"),
           ),
         );
-      if (n.verdict !== undefined && (RANK[n.verdict] ?? -1) < (RANK[base.verdict] ?? 3))
+      }
+      if (n.verdict !== undefined && (RANK[n.verdict] ?? -1) < (RANK[base.verdict] ?? 3)) {
         return err(
           refuse(
             "widening_layer",
@@ -212,7 +218,8 @@ export function narrowPreset(
             at("rules", id, "verdict"),
           ),
         );
-      if (n.http !== undefined && !(base.http && setWithin(base.http, n.http)))
+      }
+      if (n.http !== undefined && !(base.http && setWithin(base.http, n.http))) {
         return err(
           refuse(
             "widening_layer",
@@ -220,20 +227,25 @@ export function narrowPreset(
             at("rules", id, "http"),
           ),
         );
-      if (n.verdict && (RANK[n.verdict] ?? 0) > (RANK[verdicts.get(id) ?? base.verdict] ?? 0))
+      }
+      if (n.verdict && (RANK[n.verdict] ?? 0) > (RANK[verdicts.get(id) ?? base.verdict] ?? 0)) {
         verdicts.set(id, n.verdict);
-      if (n.http) http.set(id, [...(http.get(id) ?? []), n.http]);
+      }
+      if (n.http) {
+        http.set(id, [...(http.get(id) ?? []), n.http]);
+      }
     }
   }
   const narrowed = <R extends EgressDestinationRule | EgressRouteRule>(r: R): R | Refusal => {
     const sets = http.get(r.id) ?? [];
     const pick = sets.find((c) => sets.every((d) => setWithin(d, c)));
-    if (sets.length && !pick)
+    if (sets.length && !pick) {
       return refuse(
         "config_invalid",
         "two layers narrow one rule's HTTP rules apart; one must hold within the other",
         ["rules", r.id, "http"],
       );
+    }
     return { ...r, verdict: verdicts.get(r.id) ?? r.verdict, ...(pick ? { http: pick } : {}) };
   };
   const out = { destinations: [] as EgressDestinationRule[], routes: [] as EgressRouteRule[] };
@@ -242,9 +254,13 @@ export function narrowPreset(
     ["routes", preset.routes],
   ] as const) {
     for (const r of list) {
-      if (removed.has(r.id)) continue;
+      if (removed.has(r.id)) {
+        continue;
+      }
       const n = narrowed(r);
-      if ("kind" in n) return err(n);
+      if ("kind" in n) {
+        return err(n);
+      }
       (out[key] as (typeof n)[]).push(n);
     }
   }

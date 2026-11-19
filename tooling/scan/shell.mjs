@@ -40,26 +40,36 @@ export function shellReads(text, file = "shell.ts") {
   const visit = (node) => {
     if (ts.isPropertyAccessExpression(node)) {
       const name = node.getText(sf).replace(/^globalThis\./u, "");
-      if (CLOCK.has(name)) add("wall-clock", node);
-      else if (RANDOM.has(name)) add("randomness", node);
-      else if (name === "process.env") add("unrecorded-file", node);
+      if (CLOCK.has(name)) {
+        add("wall-clock", node);
+      } else if (RANDOM.has(name)) {
+        add("randomness", node);
+      } else if (name === "process.env") {
+        add("unrecorded-file", node);
+      }
     } else if (
       (ts.isNewExpression(node) || ts.isCallExpression(node)) &&
       ts.isIdentifier(node.expression)
     ) {
       const callee = node.expression.text;
-      if (callee === "Date" && (ts.isCallExpression(node) || (node.arguments ?? []).length === 0))
+      if (callee === "Date" && (ts.isCallExpression(node) || (node.arguments ?? []).length === 0)) {
         add("wall-clock", node);
-      else if (NETWORK_GLOBALS.has(callee)) add("network", node);
+      } else if (NETWORK_GLOBALS.has(callee)) {
+        add("network", node);
+      }
     } else if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      for (const [code, re] of Object.entries(MODULES))
-        if (re.test(node.moduleSpecifier.text)) add(code, node);
-    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
+      for (const [code, re] of Object.entries(MODULES)) {
+        if (re.test(node.moduleSpecifier.text)) {
+          add(code, node);
+        }
+      }
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       add("dynamic-import", node);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -75,8 +85,9 @@ export function checkShell(root, components = SHELL_COMPONENTS) {
       out.push(finding(R, "shell-component-missing", c.path));
       continue;
     }
-    for (const f of shellReads(readFileSync(file, "utf8"), file))
+    for (const f of shellReads(readFileSync(file, "utf8"), file)) {
       out.push(finding(R, f.code, c.path, f.line, f.column));
+    }
   }
   return out;
 }

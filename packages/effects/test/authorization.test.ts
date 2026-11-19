@@ -64,7 +64,9 @@ describe("the EffectGate with decide wired (AC4, REQ-SEC-202)", () => {
           effect: t.value.effect,
           argsDigest: args.digest,
         } as unknown as ProposedEffect;
-        if (i === 0) authority.mint(proposed, r.context, v.singleUse);
+        if (i === 0) {
+          authority.mint(proposed, r.context, v.singleUse);
+        }
         const first = {
           effect: tickets[0]?.effect,
           argsDigest: args.digest,

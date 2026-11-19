@@ -19,7 +19,9 @@ export function twoSpellings(members) {
   const byFold = new Map();
   for (const m of new Set(members)) {
     const f = fold(m);
-    if (byFold.has(f)) return true;
+    if (byFold.has(f)) {
+      return true;
+    }
     byFold.set(f, m);
   }
   return false;
@@ -32,18 +34,30 @@ const stringConst = (s) =>
 export function schemaSums(schema) {
   const sums = [];
   const visit = (s) => {
-    if (Array.isArray(s)) return s.forEach(visit);
-    if (!s || typeof s !== "object") return;
-    if (Array.isArray(s.enum) && s.enum.every((m) => typeof m === "string")) sums.push(s.enum);
+    if (Array.isArray(s)) {
+      return s.forEach(visit);
+    }
+    if (!s || typeof s !== "object") {
+      return;
+    }
+    if (Array.isArray(s.enum) && s.enum.every((m) => typeof m === "string")) {
+      sums.push(s.enum);
+    }
     for (const key of ["anyOf", "oneOf"]) {
       const branches = s[key];
-      if (!Array.isArray(branches) || branches.length < 2) continue;
+      if (!Array.isArray(branches) || branches.length < 2) {
+        continue;
+      }
       const consts = branches.map(stringConst);
-      if (consts.every((c) => c !== undefined)) sums.push(consts);
+      if (consts.every((c) => c !== undefined)) {
+        sums.push(consts);
+      }
       const props = branches.map((b) => b?.properties ?? {});
       for (const p of Object.keys(props[0])) {
         const tags = props.map((x) => stringConst(x[p]));
-        if (tags.every((t) => t !== undefined)) sums.push(tags);
+        if (tags.every((t) => t !== undefined)) {
+          sums.push(tags);
+        }
       }
     }
     Object.values(s).forEach(visit);
@@ -86,14 +100,17 @@ export function checkClosedSums(root) {
           out.push(finding(R, "schema-file-unparseable", rel(root, file)));
           continue;
         }
-        if (schemaSums(schema).some(twoSpellings))
+        if (schemaSums(schema).some(twoSpellings)) {
           out.push(finding(R, "closed-sum-two-spellings", rel(root, file)));
+        }
       }
     }
     for (const file of walk(join(m.dir, "src")).filter((f) => CODE_FILE.test(f))) {
-      for (const sum of sourceSums(readFileSync(file, "utf8"), file))
-        if (twoSpellings(sum.members))
+      for (const sum of sourceSums(readFileSync(file, "utf8"), file)) {
+        if (twoSpellings(sum.members)) {
           out.push(finding(R, "closed-sum-two-spellings", rel(root, file), sum.line, sum.column));
+        }
+      }
     }
   }
   return out;

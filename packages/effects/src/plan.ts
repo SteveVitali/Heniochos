@@ -43,26 +43,29 @@ export function planPolicy(
 ): Result<PlanPolicy, Refusal> {
   const onUnknown = { ...DEFAULT_PLAN_POLICY.onUnknown, ...overrides.onUnknown };
   for (const [b, p] of Object.entries(onUnknown)) {
-    if (!(EFFECT_BOUNDARIES as readonly string[]).includes(b))
+    if (!(EFFECT_BOUNDARIES as readonly string[]).includes(b)) {
       return err(
         refusal("effect_boundary_unknown", "a boundary is none, workspace, host or external", [
           "onUnknown",
           b,
         ]),
       );
-    if (!(UNKNOWN_POLICIES as readonly string[]).includes(p as string))
+    }
+    if (!(UNKNOWN_POLICIES as readonly string[]).includes(p as string)) {
       return err(
         refusal("unknown_policy_invalid", "an unknown policy is surface, ask or fail", [
           "onUnknown",
           b,
         ]),
       );
+    }
   }
   const maxAttempts = overrides.maxAttempts ?? DEFAULT_PLAN_POLICY.maxAttempts;
-  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1)
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1) {
     return err(
       refusal("max_attempts_invalid", "the attempt cap is a safe integer from 1", ["maxAttempts"]),
     );
+  }
   return ok(Object.freeze({ onUnknown: Object.freeze(onUnknown), maxAttempts }));
 }
 
@@ -79,9 +82,13 @@ function atMostOnce(c: EffectClass, spec: EffectSpec): Doubt {
 }
 /** The first applicable doubt action of R3 §4.2. A recorded durable handle (step 1, C1) is polled at recovery whatever the plan says. */
 function doubt(c: EffectClass, spec: EffectSpec): Doubt {
-  if (c === "pure") return { onDoubt: "recompute" };
-  if (c === "observe") return { onDoubt: "reexecute" };
-  if (c === "idempotent")
+  if (c === "pure") {
+    return { onDoubt: "recompute" };
+  }
+  if (c === "observe") {
+    return { onDoubt: "reexecute" };
+  }
+  if (c === "idempotent") {
     return {
       onDoubt:
         spec.idempotency === "key"
@@ -90,6 +97,7 @@ function doubt(c: EffectClass, spec: EffectSpec): Doubt {
             ? "reexecute_precondition"
             : "reexecute",
     };
+  }
   return atMostOnce(c, spec);
 }
 const freeze = (p: RecoveryPlan): RecoveryPlan =>
@@ -170,13 +178,16 @@ export function resumePlan(
   current: EffectSpec | undefined,
   policy: PlanPolicy = DEFAULT_PLAN_POLICY,
 ): RecoveryPlan {
-  if (current === undefined)
+  if (current === undefined) {
     return freeze({
       delivery: "at-most-once",
       onDoubt: "surface",
       onUnknown: recorded.plan.onUnknown,
       maxAttempts: recorded.plan.maxAttempts,
     });
-  if (classRank(effectiveClass(current)) <= classRank(recorded.class)) return recorded.plan;
+  }
+  if (classRank(effectiveClass(current)) <= classRank(recorded.class)) {
+    return recorded.plan;
+  }
   return mergePlans(recorded.plan, derivePlan(current, policy));
 }

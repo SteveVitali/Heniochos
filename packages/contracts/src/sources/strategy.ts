@@ -8,7 +8,7 @@
  */
 import { Type } from "typebox";
 import { identifierPatterns } from "../identifiers.js";
-import { RUN_COMPLETED_REASONS } from "../run/vocabulary.js";
+import type { RUN_COMPLETED_REASONS } from "../run/vocabulary.js";
 import { CallOutcomeSchema, CompactionReasonSchema, contextNeed } from "./calls.js";
 import { knobSpec, semver } from "./compose.js";
 import { budgetVector } from "./control.js";

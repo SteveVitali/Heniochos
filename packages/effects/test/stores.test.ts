@@ -25,7 +25,9 @@ import { SCOPE } from "./fixtures/ledger.fixture.js";
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t37-stores-"));
 const opened: { close(): void }[] = [];
 afterAll(() => {
-  for (const s of opened) s.close();
+  for (const s of opened) {
+    s.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const schemaFile = (id: string) =>
@@ -41,7 +43,9 @@ const schemaFile = (id: string) =>
     ),
   ) as Record<string, unknown>;
 const value = <T>(r: { ok: boolean; value?: T; error?: { code: string } }): T => {
-  if (!r.ok) throw new Error(`refused: ${r.error?.code}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error?.code}`);
+  }
   return r.value as T;
 };
 const STORES: Record<string, () => { readonly store?: StoreAdapter }> = {
@@ -109,7 +113,9 @@ for (const [name, open] of Object.entries(STORES)) {
       );
       const events = await r.events();
       const text = JSON.stringify(events.map((e) => e.payload));
-      for (const s of secrets) expect(text, s).not.toContain(s);
+      for (const s of secrets) {
+        expect(text, s).not.toContain(s);
+      }
       const intent = events.find((e) => e.kind === "effects.effect.intended")?.payload as {
         args: ContentRef;
         delivery: { classVocabulary: string; argsDigest: string; recovery: unknown };
@@ -122,7 +128,7 @@ for (const [name, open] of Object.entries(STORES)) {
       ]).toEqual(["heniochos/effect-class@1", args.digest, args.digest, "keyed-content@1"]);
       expect(intent.delivery.argsDigest).toMatch(/^hmac-sha256:[0-9a-f]{64}$/u);
       expect(intent.delivery.recovery).toEqual(derivePlan(edit));
-      for (const e of events.filter((x) => x.kind.startsWith("effects.")))
+      for (const e of events.filter((x) => x.kind.startsWith("effects."))) {
         expect(
           check(
             schemaFile(EFFECT_EVENT_SCHEMAS[e.kind as keyof typeof EFFECT_EVENT_SCHEMAS].id),
@@ -130,6 +136,7 @@ for (const [name, open] of Object.entries(STORES)) {
           ).ok,
           e.kind,
         ).toBe(true);
+      }
     }, 30_000);
 
     it("refuses a second marker for one attempt, a second settle and a second resolve, by the store's unique slots (AC7, REQ-RUN-356)", async () => {

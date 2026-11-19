@@ -26,18 +26,28 @@ const numberBytes = (s) =>
 
 /** The bytes one character of `cls` (a character-class body or a single atom) can encode as inside a JSON string. */
 function charBytes(cls) {
-  if (cls === ".") return 6;
-  if (cls.startsWith("^")) return 6;
+  if (cls === ".") {
+    return 6;
+  }
+  if (cls.startsWith("^")) {
+    return 6;
+  }
   // An escape class or literal: \d \w are ASCII; \s and anything else may be a control or non-ASCII character.
   const body = cls
     .replace(/\\[dw]/g, "a")
     .replace(/\\[-.\\^$*+?()[\]{}|/]/g, (m) => (m === "\\\\" ? "\\" : m[1]));
-  if (/\\/.test(body)) return 6;
+  if (/\\/.test(body)) {
+    return 6;
+  }
   let max = 1;
   for (const ch of body) {
     const c = ch.codePointAt(0);
-    if (c < 0x20 || c > 0x7e) return 6;
-    if (ch === '"' || ch === "\\") max = 2;
+    if (c < 0x20 || c > 0x7e) {
+      return 6;
+    }
+    if (ch === '"' || ch === "\\") {
+      max = 2;
+    }
   }
   return max;
 }
@@ -47,7 +57,9 @@ function charBytes(cls) {
  * or null when the pattern repeats without bound or uses a construct this reader does not bound.
  */
 export function patternBytes(pattern) {
-  if (!pattern.startsWith("^") || !pattern.endsWith("$") || pattern.endsWith("\\$")) return null;
+  if (!pattern.startsWith("^") || !pattern.endsWith("$") || pattern.endsWith("\\$")) {
+    return null;
+  }
   const src = pattern.slice(1, -1);
   let i = 0;
   const atom = () => {
@@ -55,40 +67,62 @@ export function patternBytes(pattern) {
     if (c === "(") {
       i += src.startsWith("(?:", i) ? 3 : 1;
       const alts = [seq()];
-      while (src[i] === "|") ((i += 1), alts.push(seq()));
-      if (src[i] !== ")") throw new Error("group");
+      while (src[i] === "|") {
+        ((i += 1), alts.push(seq()));
+      }
+      if (src[i] !== ")") {
+        throw new Error("group");
+      }
       i += 1;
       return alts.includes(null) ? null : Math.max(...alts);
     }
     if (c === "[") {
       let j = i + 1;
-      if (src[j] === "^") j += 1;
-      if (src[j] === "]") j += 1;
-      while (j < src.length && src[j] !== "]") j += src[j] === "\\" ? 2 : 1;
+      if (src[j] === "^") {
+        j += 1;
+      }
+      if (src[j] === "]") {
+        j += 1;
+      }
+      while (j < src.length && src[j] !== "]") {
+        j += src[j] === "\\" ? 2 : 1;
+      }
       const cls = src.slice(i + 1, j);
       i = j + 1;
       return charBytes(cls);
     }
     if (c === "\\") {
       const esc = src.slice(i, i + 2);
-      if (/^\\[1-9k]$/.test(esc)) throw new Error("backreference");
+      if (/^\\[1-9k]$/.test(esc)) {
+        throw new Error("backreference");
+      }
       i += 2;
       return charBytes(esc);
     }
-    if ("^$|)*+?{".includes(c)) throw new Error("token");
+    if ("^$|)*+?{".includes(c)) {
+      throw new Error("token");
+    }
     i += 1;
     return charBytes(c);
   };
   const quantified = () => {
     const one = atom();
     const q = src[i];
-    if (q === "*" || q === "+") return ((i += 1), null);
-    if (q === "?") return ((i += 1), one);
+    if (q === "*" || q === "+") {
+      return ((i += 1), null);
+    }
+    if (q === "?") {
+      return ((i += 1), one);
+    }
     if (q === "{") {
       const m = /^\{(\d+)(,(\d*))?\}/.exec(src.slice(i));
-      if (!m) throw new Error("quantifier");
+      if (!m) {
+        throw new Error("quantifier");
+      }
       i += m[0].length;
-      if (m[2] !== undefined && m[3] === "") return null;
+      if (m[2] !== undefined && m[3] === "") {
+        return null;
+      }
       const n = Number(m[3] ?? m[1]);
       return one === null ? null : one * n;
     }
@@ -98,8 +132,11 @@ export function patternBytes(pattern) {
     let total = 0;
     while (i < src.length && src[i] !== "|" && src[i] !== ")") {
       const b = quantified();
-      if (b === null || total === null) total = null;
-      else total += b;
+      if (b === null || total === null) {
+        total = null;
+      } else {
+        total += b;
+      }
     }
     return total;
   }
@@ -115,13 +152,22 @@ export function patternBytes(pattern) {
 /** `{ bound }` in bytes for `schema` (resolving local `$ref`s against `root`), or `{ bound: null, at }`. */
 export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
   const no = (where = at) => ({ bound: null, at: where });
-  if (schema === true || schema === undefined || schema === null || typeof schema !== "object")
+  if (schema === true || schema === undefined || schema === null || typeof schema !== "object") {
     return no();
-  if (schema === false) return { bound: 0 };
-  if (Object.hasOwn(schema, "const")) return { bound: utf8(schema.const) };
-  if (Array.isArray(schema.enum)) return { bound: Math.max(...schema.enum.map(utf8)) };
+  }
+  if (schema === false) {
+    return { bound: 0 };
+  }
+  if (Object.hasOwn(schema, "const")) {
+    return { bound: utf8(schema.const) };
+  }
+  if (Array.isArray(schema.enum)) {
+    return { bound: Math.max(...schema.enum.map(utf8)) };
+  }
   if (typeof schema.$ref === "string") {
-    if (stack.includes(schema.$ref)) return no();
+    if (stack.includes(schema.$ref)) {
+      return no();
+    }
     // A pointer, or (T55) the factored form's (ADR-057) bare name of an embedded resource: the `$defs` member whose `$id` it is.
     const target = schema.$ref.startsWith("#/")
       ? schema.$ref
@@ -136,7 +182,9 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
     let max = 0;
     for (const [k, b] of branches.entries()) {
       const r = maxEncodedBytes(b, root, `${at}/${schema.anyOf ? "anyOf" : "oneOf"}/${k}`, stack);
-      if (r.bound === null) return r;
+      if (r.bound === null) {
+        return r;
+      }
       max = Math.max(max, r.bound);
     }
     return { bound: max };
@@ -167,8 +215,12 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
       return inner === null ? no() : { bound: inner + 2 };
     }
     case "array": {
-      if (!Number.isInteger(schema.maxItems)) return no();
-      if (schema.maxItems === 0) return { bound: 2 };
+      if (!Number.isInteger(schema.maxItems)) {
+        return no();
+      }
+      if (schema.maxItems === 0) {
+        return { bound: 2 };
+      }
       const item = maxEncodedBytes(schema.items, root, `${at}/items`, stack);
       return item.bound === null
         ? item
@@ -179,24 +231,33 @@ export function maxEncodedBytes(schema, root = schema, at = "#", stack = []) {
       let total = 2 + Math.max(0, props.length - 1);
       for (const [key, value] of props) {
         const r = maxEncodedBytes(value, root, `${at}/properties/${key}`, stack);
-        if (r.bound === null) return r;
+        if (r.bound === null) {
+          return r;
+        }
         total += utf8(key) + 1 + r.bound;
       }
       const patterns = Object.entries(schema.patternProperties ?? {});
       if (patterns.length) {
-        if (!Number.isInteger(schema.maxProperties) || props.length)
+        if (!Number.isInteger(schema.maxProperties) || props.length) {
           return no(`${at}/patternProperties`);
+        }
         let entry = 0;
         for (const [key, value] of patterns) {
           const k = patternBytes(key);
           const r = maxEncodedBytes(value, root, `${at}/patternProperties/${key}`, stack);
-          if (k === null) return no(`${at}/patternProperties`);
-          if (r.bound === null) return r;
+          if (k === null) {
+            return no(`${at}/patternProperties`);
+          }
+          if (r.bound === null) {
+            return r;
+          }
           entry = Math.max(entry, k + 2 + 1 + r.bound);
         }
         return { bound: 2 + schema.maxProperties * entry + Math.max(0, schema.maxProperties - 1) };
       }
-      if (schema.additionalProperties !== false) return no(`${at}/additionalProperties`);
+      if (schema.additionalProperties !== false) {
+        return no(`${at}/additionalProperties`);
+      }
       return { bound: total };
     }
     default:

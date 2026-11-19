@@ -118,7 +118,9 @@ describe("derivePlan over the input grid (AC5)", () => {
           }[s.idempotency as "key"],
         }[c as "pure"] ?? (s.probe ? "probe" : compensable ? "compensate" : "surface");
       expect(p.onDoubt, JSON.stringify(s)).toBe(expected);
-      if (p.onDoubt === "probe") expect(p.fallback).toBe(compensable ? "compensate" : "surface");
+      if (p.onDoubt === "probe") {
+        expect(p.fallback).toBe(compensable ? "compensate" : "surface");
+      }
     }
   });
 
@@ -130,8 +132,9 @@ describe("derivePlan over the input grid (AC5)", () => {
       expect(derivePlan(s).onDoubt).not.toMatch(/^reexecute/u);
     }
     // idempotent with `none` (which the registry refuses) is planned as irreversible: never re-executed.
-    for (const s of GRID.filter((x) => x.class === "idempotent" && x.idempotency === "none"))
+    for (const s of GRID.filter((x) => x.class === "idempotent" && x.idempotency === "none")) {
       expect(derivePlan(s).delivery).toBe("at-most-once");
+    }
   });
 
   it("refuses a bad plan policy by field", () => {
@@ -175,7 +178,9 @@ describe("resumePlan and mergePlans (AC5)", () => {
             `${JSON.stringify(a)} -> ${JSON.stringify(b)}`,
           ).toBe(true);
           expect(text(m)).toBe(text(mergePlans(current, recorded.plan)));
-        } else expect(m).toBe(recorded.plan);
+        } else {
+          expect(m).toBe(recorded.plan);
+        }
       }
     }
     expect(rose).toBeGreaterThan(0);
@@ -198,11 +203,12 @@ describe("one caution order with the tools part (ADR-201; testkit's shared effec
         classRank(v.returned) <= classRank(v.declared);
       expect(lowered ? v.returned : v.declared, `${v.declared} ⊇ ${v.returned}`).toBe(v.effective);
     }
-    for (const v of CLASS_READING_VECTORS)
+    for (const v of CLASS_READING_VECTORS) {
       expect(
         effectiveClass({ class: v.value as EffectSpec["class"], idempotency: "natural" }),
         v.value,
       ).toBe(v.reads);
+    }
     for (const v of EFFECT_SPEC_VECTORS) {
       const r = checkEffectSpec(v.spec as EffectSpec);
       expect(r.ok ? "ok" : r.error.code, JSON.stringify(v.spec)).toBe(v.verdict);

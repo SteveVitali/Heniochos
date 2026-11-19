@@ -203,7 +203,7 @@ export const COMPOSE_CASES: readonly Scenario[] = [
         },
         {
           name: "a same-named component replaces the built-in in place",
-          holds: compact.length === 1 && compact[0]?.knobs["keepLast"] === 2,
+          holds: compact.length === 1 && compact[0]?.knobs.keepLast === 2,
         },
       ];
     },
@@ -389,7 +389,9 @@ export const ASSEMBLY_CASES: readonly Scenario[] = [
         seams: {},
         sinks: log.sinks,
       });
-      if (r.ok) await r.value.stop();
+      if (r.ok) {
+        await r.value.stop();
+      }
       return [
         {
           name: "teardown disposes every component once, in reverse creation order",

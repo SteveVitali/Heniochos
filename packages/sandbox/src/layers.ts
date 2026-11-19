@@ -80,12 +80,13 @@ export function resolveSettings(
   const denied = { destinations: new Set<string>(), writable: new Set<string>() };
   for (const [i, layer] of layers.entries()) {
     const at = (...p: string[]) => ["layers", i, ...p];
-    if (!SETTINGS_SCOPES.includes(layer?.scope))
+    if (!SETTINGS_SCOPES.includes(layer?.scope)) {
       return err(
         refuse("layer_unknown", "a settings layer is operator, user or repository", at("scope")),
       );
+    }
     const s: unknown = layer.settings;
-    if (!isPlain(s) || Object.keys(s).some((k) => !KEYS.has(k)))
+    if (!isPlain(s) || Object.keys(s).some((k) => !KEYS.has(k))) {
       return err(
         refuse(
           "config_invalid",
@@ -93,9 +94,10 @@ export function resolveSettings(
           at("settings"),
         ),
       );
+    }
     const repo = layer.scope === "repository";
-    if (s["weaken"] !== undefined) {
-      if (repo)
+    if (s.weaken !== undefined) {
+      if (repo) {
         return err(
           refuse(
             "widening_layer",
@@ -103,8 +105,9 @@ export function resolveSettings(
             at("settings", "weaken"),
           ),
         );
-      const modes = list(s["weaken"], (m) => (WEAKER_MODES as readonly unknown[]).includes(m));
-      if (!modes)
+      }
+      const modes = list(s.weaken, (m) => (WEAKER_MODES as readonly unknown[]).includes(m));
+      if (!modes) {
         return err(
           refuse(
             "config_invalid",
@@ -112,7 +115,8 @@ export function resolveSettings(
             at("settings", "weaken"),
           ),
         );
-      if (modes.length)
+      }
+      if (modes.length) {
         return err(
           refuse(
             PRESENCE_VERIFIER_NOT_ADMITTED,
@@ -120,12 +124,13 @@ export function resolveSettings(
             at("settings", "weaken"),
           ),
         );
+      }
     }
     if (
-      s["deny"] !== undefined &&
-      (!isPlain(s["deny"]) ||
-        Object.keys(s["deny"]).some((k) => k !== "destinations" && k !== "writable"))
-    )
+      s.deny !== undefined &&
+      (!isPlain(s.deny) ||
+        Object.keys(s.deny).some((k) => k !== "destinations" && k !== "writable"))
+    ) {
       return err(
         refuse(
           "config_invalid",
@@ -133,7 +138,8 @@ export function resolveSettings(
           at("settings", "deny"),
         ),
       );
-    if (s["network"] !== undefined && s["network"] !== "none" && s["network"] !== "broker")
+    }
+    if (s.network !== undefined && s.network !== "none" && s.network !== "broker") {
       return err(
         refuse(
           "config_invalid",
@@ -141,7 +147,8 @@ export function resolveSettings(
           at("settings", "network"),
         ),
       );
-    if (repo && s["network"] === "broker")
+    }
+    if (repo && s.network === "broker") {
       return err(
         refuse(
           "widening_layer",
@@ -149,25 +156,29 @@ export function resolveSettings(
           at("settings", "network"),
         ),
       );
+    }
     for (const [key, valid] of [
       ["destinations", (x: unknown) => typeof x === "string" && DESTINATION.test(x)],
       ["writable", absolute],
     ] as const) {
       const grants = list(s[key], valid);
-      const denies = list(isPlain(s["deny"]) ? s["deny"][key] : undefined, valid);
-      if (!grants || !denies)
+      const denies = list(isPlain(s.deny) ? s.deny[key] : undefined, valid);
+      if (!grants || !denies) {
         return err(
           refuse("config_invalid", `${key} are host:port or absolute paths`, at("settings", key)),
         );
-      if (repo && grants.length)
+      }
+      if (repo && grants.length) {
         return err(
           refuse("widening_layer", `a repository layer cannot grant ${key}`, at("settings", key)),
         );
+      }
       grants.forEach((g) => granted[key].add(g));
       denies.forEach((d) => denied[key].add(d));
     }
-    if (s["network"] === "none" || network === undefined)
-      network = (s["network"] as "none" | "broker" | undefined) ?? network;
+    if (s.network === "none" || network === undefined) {
+      network = (s.network as "none" | "broker" | undefined) ?? network;
+    }
   }
   const keep = (key: "destinations" | "writable") =>
     [...granted[key]]

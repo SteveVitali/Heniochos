@@ -61,12 +61,16 @@ const home = (name: string, calls: string[]) => {
     stores: [{ store: `${name}-store`, storeEpoch: 0 }],
     reader: reader(["run-1"], ["op-1"], calls),
   });
-  if (!i.ok) throw new Error(i.error.code);
+  if (!i.ok) {
+    throw new Error(i.error.code);
+  }
   return i.value;
 };
 const session = (i: LocalIdentity, ceiling?: readonly string[]) => {
   const s = i.openAuthSession(ceiling);
-  if (!s.ok) throw new Error(s.error.code);
+  if (!s.ok) {
+    throw new Error(s.error.code);
+  }
   return s.value;
 };
 const codeOf = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? "ok" : r.error?.code);
@@ -90,14 +94,16 @@ describe("bootstrap through the trusted local host (AC1; REQ-PLAT-500, REQ-PLAT-
       "device",
       "session",
     ]);
-    for (const r of records) expect(valid("record", r), r.kind).toBe(true);
+    for (const r of records) {
+      expect(valid("record", r), r.kind).toBe(true);
+    }
     const [dep, ten, pri, dev, ses] = records as unknown as Record<string, unknown>[];
-    expect(ten?.["deployment"]).toBe(dep?.["id"]);
-    expect(pri?.["tenant"]).toEqual(i.tenant);
-    expect(i.tenant).toEqual({ deployment: dep?.["id"], tenant: ten?.["id"] });
-    expect(i.owner).toEqual({ ...i.tenant, principal: pri?.["id"] });
-    expect([dev?.["principal"], ses?.["principal"]]).toEqual([i.owner, i.owner]);
-    expect([dev?.["binding"], ses?.["device"]]).toEqual([INSTALLATION, dev?.["id"]]);
+    expect(ten?.deployment).toBe(dep?.id);
+    expect(pri?.tenant).toEqual(i.tenant);
+    expect(i.tenant).toEqual({ deployment: dep?.id, tenant: ten?.id });
+    expect(i.owner).toEqual({ ...i.tenant, principal: pri?.id });
+    expect([dev?.principal, ses?.principal]).toEqual([i.owner, i.owner]);
+    expect([dev?.binding, ses?.device]).toEqual([INSTALLATION, dev?.id]);
     expect(
       records.every(
         (r) => (IDENTITY_STATUSES as readonly string[]).includes(r.status) && r.status === "active",
@@ -210,7 +216,9 @@ describe("authentication and an admitted store before every public lookup (AC2, 
     const a = home("home-a", calls);
     const b = home("home-b", calls);
     const port = a.scope(session(a), "home-a-store");
-    if (!port.ok) throw new Error(port.error.code);
+    if (!port.ok) {
+      throw new Error(port.error.code);
+    }
     const foreign = { scope: b.stores[0], run: "run-1" } as RunRef;
     const missing = {
       scope: { ...(a.stores[0] as StoreScope), store: "no-such-store" },
@@ -239,7 +247,9 @@ describe("authentication and an admitted store before every public lookup (AC2, 
     const calls: string[] = [];
     const a = home("home-a", calls);
     const port = a.scope(session(a), "home-a-store");
-    if (!port.ok) throw new Error(port.error.code);
+    if (!port.ok) {
+      throw new Error(port.error.code);
+    }
     const op = (principal: string, scope: StoreScope) =>
       ({ id: "op-1", scope, principal }) as unknown as OperationRef;
     const other = await port.value.receipt(op("someone-else", a.stores[0] as StoreScope));
@@ -282,11 +292,12 @@ describe("the closed principal-method registry and run credentials (AC3; REQ-PLA
       ["constructor.call", "run.start"],
       ["runs", "run.start"],
       ["runs.start", "run.anything"],
-    ])
+    ]) {
       expect(
         codeOf(i.authorize(s, { method: method as string, action: action as string })),
         method,
       ).toBe("method_not_found");
+    }
     const viewer = session(i, ["run.observe"]);
     expect([
       codeOf(i.authorize(viewer, { method: "runs.get", action: "run.observe" })),
@@ -299,11 +310,13 @@ describe("the closed principal-method registry and run credentials (AC3; REQ-PLA
   it("refuses a run credential on every principal-control namespace and the receipt path", () => {
     const i = home("home-a", []);
     const run = runCredential(i);
-    for (const ns of NAMESPACES)
-      for (const action of ["run.start", "approval.answer", "content.read", "server.admin"])
+    for (const ns of NAMESPACES) {
+      for (const action of ["run.start", "approval.answer", "content.read", "server.admin"]) {
         expect(codeOf(i.authorize(run, { method: `${ns}.call`, action })), `${ns} ${action}`).toBe(
           "forbidden",
         );
+      }
+    }
     expect(codeOf(i.scope(run, "home-a-store"))).toBe("forbidden");
   });
 
@@ -321,8 +334,9 @@ describe("the closed principal-method registry and run credentials (AC3; REQ-PLA
       "generic proxy": ["proxy.forward", "server.admin"],
       "child-run start": ["runs.start", "run.start"],
     } as const;
-    for (const [power, [method, action]] of Object.entries(powers))
+    for (const [power, [method, action]] of Object.entries(powers)) {
       expect(codeOf(adapter.call(method, action)), power).toBe("forbidden");
+    }
     expect(codeOf(adapter.call("receipts.get", "run.observe"))).toBe("forbidden");
     expect(
       Object.keys(authority).filter((k) =>

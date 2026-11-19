@@ -68,8 +68,9 @@ describe("the provider layer through doStream only, mapped from raw fields (AC1;
                 )
               : v)(Reflect.get(t, k, r)),
       });
-    for (const x of [TEXT, TOOL, SERVER_ERROR])
+    for (const x of [TEXT, TOOL, SERVER_ERROR]) {
       await streamOn(createAiSdkBackend({ languageModel: spy }), [x]);
+    }
     expect([...new Set(called)]).toEqual(["doStream"]);
   });
   it("maps the stop and the usage from finishReason.raw and usage.raw, never from the provider layer's normalized values", async () => {
@@ -155,7 +156,9 @@ describe("the provider layer through doStream only, mapped from raw fields (AC1;
       pkg.version,
       "v4",
     ]);
-    for (const v of Object.values(pkg.dependencies)) expect(v).toMatch(/^\d+\.\d+\.\d+$/u);
+    for (const v of Object.values(pkg.dependencies)) {
+      expect(v).toMatch(/^\d+\.\d+\.\d+$/u);
+    }
     const src = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8");
     // Static imports, and the provider package loaded at the first attempt (no import-time effect, REQ-DX-120).
     expect([...src.matchAll(/^import [^"]*"([^"]+)";$/gmu)].map((m) => m[1]).sort()).toEqual([
@@ -174,11 +177,12 @@ describe("the provider layer through doStream only, mapped from raw fields (AC1;
         "utf8",
       ),
     ) as { resolvedAt: string; published: Record<string, string> };
-    for (const [name, version] of Object.entries(AISDK_ADOPTION.packages))
+    for (const [name, version] of Object.entries(AISDK_ADOPTION.packages)) {
       expect(
         Date.parse(times.resolvedAt) - Date.parse(times.published[`${name}@${version}`] ?? ""),
         name,
       ).toBeGreaterThanOrEqual(7 * 86_400_000);
+    }
     expect(Object.keys(times.published).some((k) => k.startsWith("ai@"))).toBe(false);
   });
 });

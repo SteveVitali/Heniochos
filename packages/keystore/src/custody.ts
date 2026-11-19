@@ -198,14 +198,17 @@ const isRefusal = (v: unknown): v is Refusal => (v as Refusal | null)?.kind === 
 
 /** A root directory: created 0700 when absent; refused when it is not a directory or others can reach it. */
 function protectedDir(path: string): string {
-  if (mkdirSync(path, { recursive: true, mode: 0o700 }) !== undefined) chmodSync(path, 0o700);
+  if (mkdirSync(path, { recursive: true, mode: 0o700 }) !== undefined) {
+    chmodSync(path, 0o700);
+  }
   const real = realpathSync(path);
   const st = statSync(real);
-  if (!st.isDirectory() || (st.mode & 0o077) !== 0)
+  if (!st.isDirectory() || (st.mode & 0o077) !== 0) {
     throw refuse(
       "custody_root_unprotected",
       "a keystore or custody root is a directory only its owner can reach (0700)",
     );
+  }
   return real;
 }
 function readKek(path: string): Buffer {
@@ -218,13 +221,16 @@ function readKek(path: string): Buffer {
       "the KEK of the keystore's epoch is not in custody, so nothing can be unwrapped",
     );
   }
-  if (!st.isFile() || (st.mode & 0o077) !== 0)
+  if (!st.isFile() || (st.mode & 0o077) !== 0) {
     throw refuse(
       "custody_root_unprotected",
       "the KEK file is a regular file only its owner can read (0600)",
     );
+  }
   const kek = readFileSync(path);
-  if (kek.byteLength === KEY_BYTES) return kek;
+  if (kek.byteLength === KEY_BYTES) {
+    return kek;
+  }
   zeroize(kek);
   throw refuse("custody_unavailable", "the KEK file does not hold a 256-bit key");
 }
@@ -286,9 +292,9 @@ function settingsOf(db: DatabaseSync): {
     )
     .all();
   return {
-    secureDelete: Number(db.prepare("PRAGMA secure_delete").get()?.["secure_delete"]),
-    journalMode: String(db.prepare("PRAGMA journal_mode").get()?.["journal_mode"]),
-    foreignTables: tables.filter((t) => !TABLES.has(String(t["name"]))).length,
+    secureDelete: Number(db.prepare("PRAGMA secure_delete").get()?.secure_delete),
+    journalMode: String(db.prepare("PRAGMA journal_mode").get()?.journal_mode),
+    foreignTables: tables.filter((t) => !TABLES.has(String(t.name))).length,
   };
 }
 function connect(file: string): DatabaseSync {
@@ -358,11 +364,12 @@ export function openCustody(
       const [a, b] = [readFileSync(pendingPath(e)), readFileSync(kekPath(e))];
       const same = a.equals(b);
       zeroize(a, b);
-      if (!same)
+      if (!same) {
         throw refuse(
           "custody_state_conflict",
           "a KEK of this epoch exists already, and a KEK is never overwritten",
         );
+      }
     } else {
       copyFileSync(pendingPath(e), kekPath(e), constants.COPYFILE_EXCL);
       const fd = openSync(kekPath(e), "r");
@@ -416,40 +423,51 @@ export function openCustody(
       db.exec("COMMIT");
       return out;
     } catch (e) {
-      if (db.isTransaction) db.exec("ROLLBACK");
+      if (db.isTransaction) {
+        db.exec("ROLLBACK");
+      }
       throw e;
     }
   };
   const checkpoint = (): "truncated" | "busy" =>
-    Number(q.checkpoint.get()?.["busy"]) === 0 ? "truncated" : "busy";
+    Number(q.checkpoint.get()?.busy) === 0 ? "truncated" : "busy";
   /** The schema, the settings read-back, the header epoch's KEK (made on first use), every other KEK file retired, and both masters. */
   const initialize = () =>
     atomically(() => {
       db.exec(SCHEMA);
       const s = settingsOf(db);
-      if (s.secureDelete !== 1 || s.journalMode !== "wal" || s.foreignTables !== 0)
+      if (s.secureDelete !== 1 || s.journalMode !== "wal" || s.foreignTables !== 0) {
         throw refuse(
           "keystore_settings_unenforced",
           "keys.db runs with secure delete on, in WAL mode, and holds no table but its own (no FTS)",
         );
+      }
       q = statements(db);
       const header = q.header.get();
       if (header) {
-        epoch = Number(header["epoch"]);
+        epoch = Number(header.epoch);
         // The header epoch decides an interrupted ratchet (S4 §5.3): its own pending KEK was committed, the next epoch's never was,
         // and an older KEK was left undeleted. A newer committed KEK is never touched.
-        if (existsSync(pendingPath(epoch))) promote(epoch);
+        if (existsSync(pendingPath(epoch))) {
+          promote(epoch);
+        }
         retire(custodyDir, pendingPath(epoch + 1));
-        for (const f of readdirSync(custodyDir))
-          if (Number(KEK_FILE.exec(f)?.[1] ?? epoch) < epoch)
+        for (const f of readdirSync(custodyDir)) {
+          if (Number(KEK_FILE.exec(f)?.[1] ?? epoch) < epoch) {
             retire(custodyDir, join(custodyDir, f));
+          }
+        }
         kek = readKek(kekPath(epoch));
       } else {
         kek = newKey();
         writeKek(custodyDir, kekPath(0), kek);
         db.prepare("INSERT INTO header VALUES (1, 0, 'kek-file', 'no-escrow', ?)").run(now());
       }
-      for (const p of MAC_PURPOSES) if (!q.master.get(p)) newMaster(p, 0);
+      for (const p of MAC_PURPOSES) {
+        if (!q.master.get(p)) {
+          newMaster(p, 0);
+        }
+      }
     });
   try {
     initialize();
@@ -482,8 +500,10 @@ export function openCustody(
 
   /** Follows another process's ratchet: the header epoch moved, so its KEK replaces this one. */
   const sync = () => {
-    const e = Number(q.header.get()?.["epoch"]);
-    if (e === epoch) return;
+    const e = Number(q.header.get()?.epoch);
+    if (e === epoch) {
+      return;
+    }
     const next = readKek(kekPath(e));
     zeroize(kek);
     [kek, epoch] = [next, e];
@@ -491,25 +511,30 @@ export function openCustody(
   const unwrapRow = (row: Record<string, unknown>, cls: KeyClass, subject: string): Buffer | null =>
     unwrapKey(
       kek,
-      { id: String(row["id"]), class: cls, subject, epoch: Number(row["kek_epoch"]) },
-      row["wrapped"] as Uint8Array,
+      { id: String(row.id), class: cls, subject, epoch: Number(row.kek_epoch) },
+      row.wrapped as Uint8Array,
     );
   /** The scope key of `subject` at `scopeEpoch` (the caller zero-fills it), created on a writer's first write, or the refusal why it cannot be had. */
   const scopeKey = (subject: string, scopeEpoch: number, create: boolean): Buffer | Refusal => {
     let row = q.row.get("scope-key", subject, scopeEpoch);
     if (!row) {
-      if (!create) return refusal("scope_key_absent", "no key exists for this scope at this epoch");
+      if (!create) {
+        return refusal("scope_key_absent", "no key exists for this scope at this epoch");
+      }
       const sk = newKey();
       // Not written: another process made this scope's first write (its key is the scope's), or ratcheted first.
       if (
         wrapNew("scope-key", subject, scopeEpoch, sk) ||
         (!q.row.get("scope-key", subject, scopeEpoch) &&
           (sync(), wrapNew("scope-key", subject, scopeEpoch, sk)))
-      )
+      ) {
         return sk;
+      }
       zeroize(sk);
       row = q.row.get("scope-key", subject, scopeEpoch);
-      if (!row) return refusal("custody_failed", "the scope key could not be created");
+      if (!row) {
+        return refusal("custody_failed", "the scope key could not be created");
+      }
     }
     return (
       unwrapRow(row, "scope-key", subject) ??
@@ -527,41 +552,46 @@ export function openCustody(
     scope: ErasureScopeRef,
     scopeEpoch: number,
   ): Refusal | undefined {
-    if (r === undefined || r === null)
+    if (r === undefined || r === null) {
       return refusal(
         "release_decision_required",
         "keys leave custody for a holder other than the scope's content writer only on a recorded content-release decision",
         ["release"],
       );
+    }
     if (
       typeof r !== "object" ||
       r.plaintext !== true ||
       typeof r.recipient !== "string" ||
       typeof r.decision !== "object"
-    )
+    ) {
       return refusal(
         "release_invalid",
         "a release is a recorded plaintext:true decision for one recipient",
         ["release"],
       );
-    if (r.recipient !== recipient)
+    }
+    if (r.recipient !== recipient) {
       return refusal("release_recipient_mismatch", "the decision names another recipient", [
         "release",
         "recipient",
       ]);
+    }
     const items: unknown = r.selection?.items;
-    if (r.selection?.kind !== "immutable" || !Array.isArray(items) || items.length === 0)
+    if (r.selection?.kind !== "immutable" || !Array.isArray(items) || items.length === 0) {
       return refusal("release_selection_mutable", "a release covers an immutable selection only", [
         "release",
         "selection",
       ]);
+    }
     const pinned = digest(items);
-    if (!pinned.ok || pinned.value !== r.selection.digest)
+    if (!pinned.ok || pinned.value !== r.selection.digest) {
       return refusal(
         "release_selection_unpinned",
         "the selection's digest does not pin its items",
         ["release", "selection", "digest"],
       );
+    }
     const inScope = (i: unknown): boolean => {
       const item = i as {
         readonly origin?: object;
@@ -585,12 +615,13 @@ export function openCustody(
   }
 
   function keys(req: CustodyRequest): unknown {
-    if (req["class"] !== "scope-key")
+    if (req.class !== "scope-key") {
       return refusal(
         "key_class_not_releasable",
         "only a scope's data and MAC keys leave custody; the KEK, secrets and masters never do",
         ["class"],
       );
+    }
     const {
       scope,
       epoch: scopeEpoch,
@@ -601,15 +632,16 @@ export function openCustody(
       !isScopeRef(scope) ||
       !isEpoch(scopeEpoch) ||
       (typeof writer === "string") === (typeof recipient === "string")
-    )
+    ) {
       return refusal(
         "request_invalid",
         "a key request names one scope, its epoch, and its writer or its recipient",
       );
+    }
     const subject = scopeSubject(scope);
     const tomb = q.receipt.get(subject, scopeEpoch);
-    if (tomb)
-      return tomb["state"] === "blocked"
+    if (tomb) {
+      return tomb.state === "blocked"
         ? refusal(
             "scope_frozen",
             "the scope epoch is frozen for erasure, so no key is released for it",
@@ -620,32 +652,39 @@ export function openCustody(
             "the scope epoch's key is destroyed, so its content no longer decrypts",
             ["scope"],
           );
-    const current = q.current.get(subject)?.["e"];
+    }
+    const current = q.current.get(subject)?.e;
     if (typeof writer === "string") {
       const held = writers.get(writer);
-      if (held && (held.subject !== subject || held.epoch !== scopeEpoch))
+      if (held && (held.subject !== subject || held.epoch !== scopeEpoch)) {
         return refusal(
           "scope_not_current",
           "a content writer holds the keys of its one current scope",
           ["scope"],
         );
-      if (typeof current === "number" && current !== scopeEpoch)
+      }
+      if (typeof current === "number" && current !== scopeEpoch) {
         return refusal(
           "scope_epoch_not_current",
           "keys are released for writing only at the scope's current epoch",
           ["epoch"],
         );
+      }
     } else {
       const bad = checkRelease(
-        req["release"] as ContentRelease | undefined,
+        req.release as ContentRelease | undefined,
         recipient as string,
         scope,
         scopeEpoch,
       );
-      if (bad) return bad;
+      if (bad) {
+        return bad;
+      }
     }
-    const sk = scopeKey(subject, scopeEpoch, typeof writer === "string" && req["create"] === true);
-    if (!(sk instanceof Uint8Array)) return sk;
+    const sk = scopeKey(subject, scopeEpoch, typeof writer === "string" && req.create === true);
+    if (!(sk instanceof Uint8Array)) {
+      return sk;
+    }
     const { dek, mac } = deriveScopeKeys(sk, subject, scopeEpoch);
     zeroize(sk);
     const lease = ids.next();
@@ -654,7 +693,9 @@ export function openCustody(
       subject,
       epoch: scopeEpoch,
     });
-    if (typeof writer === "string") writers.set(writer, { lease, subject, epoch: scopeEpoch });
+    if (typeof writer === "string") {
+      writers.set(writer, { lease, subject, epoch: scopeEpoch });
+    }
     return {
       kind: "released",
       lease,
@@ -667,18 +708,24 @@ export function openCustody(
 
   /** The receipt as it reads now: the stored destruction facts, and the status and residuals from the ratchet, the WAL and the last backup check. */
   function receiptOf(row: Record<string, unknown>): DestructionReceipt {
-    const state = String(row["state"]);
+    const state = String(row.state);
     const residuals: ErasureResidual[] = [];
-    if (state === "applied") residuals.push("ratchet-pending");
+    if (state === "applied") {
+      residuals.push("ratchet-pending");
+    }
     if (state === "ratcheted") {
-      if (ledgerBackup.kind !== "verified")
+      if (ledgerBackup.kind !== "verified") {
         residuals.push(
           ledgerBackup.kind === "violated" ? "ledger-backup-violated" : "ledger-backup-unverified",
         );
-      if (roots.some((r) => r.backup.exclusion.kind !== "observed"))
+      }
+      if (roots.some((r) => r.backup.exclusion.kind !== "observed")) {
         residuals.push("platform-exclusion-unobserved");
+      }
     }
-    if (state !== "blocked" && row["wal"] !== "truncated") residuals.push("wal-not-truncated");
+    if (state !== "blocked" && row.wal !== "truncated") {
+      residuals.push("wal-not-truncated");
+    }
     const status: ReceiptStatus =
       state === "blocked"
         ? "blocked"
@@ -687,33 +734,35 @@ export function openCustody(
           : residuals.some((r) => r.startsWith("ledger-backup"))
             ? "escrow-pending"
             : "boundary-qualified";
-    const { scope, erasureScope } = JSON.parse(String(row["subject"])) as ErasureScopeRef;
-    const key = typeof row["key"] === "string" ? { key: row["key"] } : {};
+    const { scope, erasureScope } = JSON.parse(String(row.subject)) as ErasureScopeRef;
+    const key = typeof row.key === "string" ? { key: row.key } : {};
     const facts = {
-      id: String(row["id"]),
+      id: String(row.id),
       scope: { scope, erasureScope } as ErasureScopeRef,
-      epoch: Number(row["scope_epoch"]),
-      freeze: JSON.parse(String(row["freeze"])) as RecordRef,
+      epoch: Number(row.scope_epoch),
+      freeze: JSON.parse(String(row.freeze)) as RecordRef,
       ...key,
-      ...(state === "blocked" ? {} : { kekEpoch: Number(row["kek_epoch"]) }),
+      ...(state === "blocked" ? {} : { kekEpoch: Number(row.kek_epoch) }),
     };
     const ratchet =
-      row["ratchet_to"] === null
+      row.ratchet_to === null
         ? {}
         : {
             ratchet: {
-              from: Number(row["ratchet_from"]),
-              to: Number(row["ratchet_to"]),
-              liveKeys: Number(row["live_keys"]),
+              from: Number(row.ratchet_from),
+              to: Number(row.ratchet_to),
+              liveKeys: Number(row.live_keys),
             },
           };
     const d = digest(facts);
-    if (!d.ok) throw new TypeError("a receipt's facts are canonical JSON");
+    if (!d.ok) {
+      throw new TypeError("a receipt's facts are canonical JSON");
+    }
     return Object.freeze({
       kind: "receipt",
       ...facts,
       status,
-      holders: Number(row["holders"]),
+      holders: Number(row.holders),
       ...ratchet,
       residuals,
       digest: d.value,
@@ -726,24 +775,26 @@ export function openCustody(
     let liveKeys = 0;
     try {
       const bad = atomically(() => {
-        if (Number(q.header.get()?.["epoch"]) !== from)
+        if (Number(q.header.get()?.epoch) !== from) {
           return refusal("custody_state_conflict", "another process ratcheted the KEK first");
+        }
         // Holding the write lock, a pending KEK of the next epoch is one an interrupted ratchet left.
         retire(custodyDir, pendingPath(to));
         writeKek(custodyDir, pendingPath(to), next);
         hooks.step?.("ratchet.pending");
         for (const row of q.live.all()) {
           const [id, cls, subject] = [
-            String(row["id"]),
-            String(row["class"]) as KeyClass,
-            String(row["subject"]),
+            String(row.id),
+            String(row.class) as KeyClass,
+            String(row.subject),
           ];
           const key = unwrapRow(row, cls, subject);
-          if (!key)
+          if (!key) {
             throw refusal(
               "key_unwrap_failed",
               "a live row does not unwrap under the KEK, so the ratchet stops before any key is lost",
             );
+          }
           q.rewrap.run(wrapKey(next, { id, class: cls, subject, epoch: to }, key), to, id);
           zeroize(key);
           liveKeys += 1;
@@ -759,7 +810,9 @@ export function openCustody(
       }
     } catch (e) {
       zeroize(next);
-      if (isRefusal(e)) return e;
+      if (isRefusal(e)) {
+        return e;
+      }
       throw e;
     }
     hooks.step?.("ratchet.committed");
@@ -776,7 +829,7 @@ export function openCustody(
 
   /** S4 §5.3 steps 1 and 2 (SD-123): blocked while a lease holds the scope's keys; otherwise its key row is deleted with its receipt, checkpointed, and the KEK ratcheted. Idempotent by scope epoch. */
   function destroy(req: CustodyRequest): unknown {
-    const f = req["freeze"] as {
+    const f = req.freeze as {
       readonly scope?: unknown;
       readonly erasureScope?: unknown;
       readonly epoch?: unknown;
@@ -788,29 +841,35 @@ export function openCustody(
       !isEpoch(f?.epoch) ||
       typeof f?.freeze !== "object" ||
       f.freeze === null
-    )
+    ) {
       return refusal(
         "request_invalid",
         "a destroy names a scope freeze: its scope, erasure scope, epoch and freeze record",
         ["freeze"],
       );
+    }
     const [subject, scopeEpoch] = [scopeSubject(scope), f.epoch];
     const prior = q.receipt.get(subject, scopeEpoch);
-    if (prior?.["state"] === "applied") {
+    if (prior?.state === "applied") {
       // A repeat completes the ratchet a crash interrupted.
       const r = ratchet();
-      if (isRefusal(r)) return r;
+      if (isRefusal(r)) {
+        return r;
+      }
     }
-    if (prior && prior["state"] !== "blocked")
+    if (prior && prior.state !== "blocked") {
       return receiptOf(q.receipt.get(subject, scopeEpoch) as Record<string, unknown>);
+    }
     const holders = [...leases.values()].filter(
       (l) => l.subject === subject && l.epoch === scopeEpoch,
     ).length;
-    const id = prior ? String(prior["id"]) : ids.next();
+    const id = prior ? String(prior.id) : ids.next();
     atomically(() => {
       const row = holders ? undefined : q.row.get("scope-key", subject, scopeEpoch);
-      if (!holders) q.dropKey.run(subject, scopeEpoch);
-      const freeze = prior ? String(prior["freeze"]) : JSON.stringify(f.freeze);
+      if (!holders) {
+        q.dropKey.run(subject, scopeEpoch);
+      }
+      const freeze = prior ? String(prior.freeze) : JSON.stringify(f.freeze);
       q.putReceipt.run(
         subject,
         scopeEpoch,
@@ -818,8 +877,8 @@ export function openCustody(
         freeze,
         holders ? "blocked" : "applied",
         holders,
-        row ? String(row["id"]) : null,
-        row ? Number(row["kek_epoch"]) : epoch,
+        row ? String(row.id) : null,
+        row ? Number(row.kek_epoch) : epoch,
         now(),
       );
     });
@@ -827,20 +886,23 @@ export function openCustody(
       hooks.step?.("destroy.committed");
       q.wal.run(checkpoint());
       const r = ratchet();
-      if (isRefusal(r)) return r;
+      if (isRefusal(r)) {
+        return r;
+      }
     }
     return receiptOf(q.receipt.get(subject, scopeEpoch) as Record<string, unknown>);
   }
 
   function receipt(req: CustodyRequest): unknown {
-    const f = req["freeze"] as {
+    const f = req.freeze as {
       readonly scope?: unknown;
       readonly erasureScope?: unknown;
       readonly epoch?: unknown;
     } | null;
     const scope = { scope: f?.scope, erasureScope: f?.erasureScope };
-    if (!isScopeRef(scope) || !isEpoch(f?.epoch))
+    if (!isScopeRef(scope) || !isEpoch(f?.epoch)) {
       return refusal("request_invalid", "a receipt is read by its scope freeze", ["freeze"]);
+    }
     const row = q.receipt.get(scopeSubject(scope), f.epoch);
     return row
       ? receiptOf(row)
@@ -854,34 +916,41 @@ export function openCustody(
       subject?: unknown;
       data?: unknown;
     };
-    if (!(MAC_PURPOSES as readonly unknown[]).includes(purpose))
+    if (!(MAC_PURPOSES as readonly unknown[]).includes(purpose)) {
       return refusal("mac_purpose_unknown", "a MAC purpose is grant-token or server-session", [
         "purpose",
       ]);
+    }
     if (
       typeof subject !== "string" ||
       !NAME.test(subject) ||
       !(data instanceof Uint8Array) ||
       data.byteLength > MAX_MAC_BYTES
-    )
+    ) {
       return refusal(
         "request_invalid",
         `a MAC names its subject as an opaque identifier over at most ${MAX_MAC_BYTES} bytes`,
       );
+    }
     const row = q.master.get(purpose as MacPurpose);
-    const generation = Number(row?.["scope_epoch"]);
-    if (req.op === "mac.verify" && req["generation"] !== generation)
+    const generation = Number(row?.scope_epoch);
+    if (req.op === "mac.verify" && req.generation !== generation) {
       return refusal(
         "master_rotated",
         "the token's master generation was rotated or regenerated, so it carries no authority",
         ["generation"],
       );
+    }
     const master = row ? unwrapRow(row, "master", purpose as MacPurpose) : null;
-    if (!master) return refusal("key_unwrap_failed", "the purpose's master does not unwrap");
+    if (!master) {
+      return refusal("key_unwrap_failed", "the purpose's master does not unwrap");
+    }
     const tag = macTag(master, purpose as MacPurpose, subject, generation, data);
     zeroize(master);
-    if (req.op === "mac.mint") return { kind: "minted", purpose, subject, generation, tag };
-    const given = req["tag"];
+    if (req.op === "mac.mint") {
+      return { kind: "minted", purpose, subject, generation, tag };
+    }
+    const given = req.tag;
     return given instanceof Uint8Array &&
       given.byteLength === tag.byteLength &&
       timingSafeEqual(given, tag)
@@ -893,11 +962,12 @@ export function openCustody(
 
   /** A new master generation for `purpose`; every older one is deleted, which revokes everything derived from it. */
   function rotate(purpose: unknown): unknown {
-    if (!(MAC_PURPOSES as readonly unknown[]).includes(purpose))
+    if (!(MAC_PURPOSES as readonly unknown[]).includes(purpose)) {
       return refusal("mac_purpose_unknown", "a MAC purpose is grant-token or server-session", [
         "purpose",
       ]);
-    const generation = Number(q.master.get(purpose as MacPurpose)?.["scope_epoch"] ?? -1) + 1;
+    }
+    const generation = Number(q.master.get(purpose as MacPurpose)?.scope_epoch ?? -1) + 1;
     atomically(() => {
       newMaster(purpose as MacPurpose, generation);
       q.dropMasters.run(purpose as MacPurpose, generation);
@@ -912,14 +982,16 @@ export function openCustody(
       typeof dest === "string" && isAbsolute(dest)
         ? join(realOr(dirname(dest)), basename(dest))
         : undefined;
-    if (!real || [dir, custodyDir].some((r) => within(r, real)))
+    if (!real || [dir, custodyDir].some((r) => within(r, real))) {
       return refusal(
         "backup_destination_invalid",
         "a backup goes to an absolute path outside the keystore and custody roots",
         ["dest"],
       );
-    if (existsSync(real))
+    }
+    if (existsSync(real)) {
       return refusal("backup_destination_exists", "a backup never overwrites a file", ["dest"]);
+    }
     db.prepare("VACUUM INTO ?").run(real);
     const out = new DatabaseSync(real);
     try {
@@ -939,12 +1011,13 @@ export function openCustody(
    * a scope epoch with a live receipt is never brought back.
    */
   function backupRestore(src: unknown): unknown {
-    if (typeof src !== "string" || !isAbsolute(src) || !existsSync(src))
+    if (typeof src !== "string" || !isAbsolute(src) || !existsSync(src)) {
       return refusal(
         "backup_unreadable",
         "a restore names an existing keystore backup by absolute path",
         ["file"],
       );
+    }
     db.prepare("ATTACH DATABASE ? AS backup").run(src);
     try {
       let tables = new Set<string>();
@@ -956,33 +1029,37 @@ export function openCustody(
               "SELECT name FROM backup.sqlite_master WHERE type IN ('table', 'view', 'trigger') AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
             )
             .all()
-            .map((t) => String(t["name"])),
+            .map((t) => String(t.name)),
         );
-        if (tables.has("header") && tables.has("keys") && [...tables].every((t) => TABLES.has(t)))
-          from = Number(
-            db.prepare("SELECT epoch FROM backup.header WHERE one = 1").get()?.["epoch"],
-          );
+        if (tables.has("header") && tables.has("keys") && [...tables].every((t) => TABLES.has(t))) {
+          from = Number(db.prepare("SELECT epoch FROM backup.header WHERE one = 1").get()?.epoch);
+        }
       } catch {
         // not a database
       }
-      if (!isEpoch(from))
+      if (!isEpoch(from)) {
         return refusal("backup_unreadable", "the file is not a keystore backup", ["file"]);
-      if (from !== epoch)
+      }
+      if (from !== epoch) {
         return refusal(
           "backup_epoch_retired",
           "the backup's KEK epoch was ratcheted away, so nothing in it unwraps (no escrow)",
           ["file"],
         );
+      }
       const generation =
-        Math.max(...MAC_PURPOSES.map((p) => Number(q.master.get(p)?.["scope_epoch"] ?? -1))) + 1;
+        Math.max(...MAC_PURPOSES.map((p) => Number(q.master.get(p)?.scope_epoch ?? -1))) + 1;
       atomically(() => {
         db.exec("DELETE FROM keys");
         db.exec(
           "INSERT INTO keys SELECT * FROM backup.keys k WHERE k.class <> 'master' AND NOT EXISTS (SELECT 1 FROM receipts r WHERE k.class = 'scope-key' AND r.subject = k.subject AND r.scope_epoch = k.scope_epoch)",
         );
-        if (tables.has("receipts"))
+        if (tables.has("receipts")) {
           db.exec("INSERT OR IGNORE INTO receipts SELECT * FROM backup.receipts");
-        for (const p of MAC_PURPOSES) newMaster(p, generation);
+        }
+        for (const p of MAC_PURPOSES) {
+          newMaster(p, generation);
+        }
       });
       checkpoint();
       leases.clear();
@@ -998,8 +1075,9 @@ export function openCustody(
       !Array.isArray(files) ||
       files.length > 100_000 ||
       !files.every((f) => typeof f === "string" && f.length > 0)
-    )
+    ) {
       return refusal("request_invalid", "a backup set lists file paths", ["files"]);
+    }
     const guarded = [
       join(dir, "keys.db"),
       join(dir, "keys.db-wal"),
@@ -1014,11 +1092,12 @@ export function openCustody(
       }
     });
     const digests = new Map<number, Set<Digest>>();
-    for (const g of guarded)
+    for (const g of guarded) {
       digests.set(
         g.size,
         (digests.get(g.size) ?? new Set()).add(bytesDigest(readFileSync(g.path))),
       );
+    }
     const reals: string[] = [];
     let included = 0;
     for (const f of files as string[]) {
@@ -1037,10 +1116,14 @@ export function openCustody(
         st.isFile() &&
         digests.has(st.size) &&
         (digests.get(st.size) as Set<Digest>).has(bytesDigest(readFileSync(real)));
-      if (contains || same || copy) included += 1;
+      if (contains || same || copy) {
+        included += 1;
+      }
     }
     const set = digest(reals.sort());
-    if (!set.ok) return set.error;
+    if (!set.ok) {
+      return set.error;
+    }
     return (ledgerBackup = Object.freeze(
       included
         ? { kind: "violated", backupSet: set.value, files: reals.length, included }
@@ -1049,22 +1132,26 @@ export function openCustody(
   }
 
   function secret(req: CustodyRequest): unknown {
-    const name = req["name"];
-    if (typeof name !== "string" || !NAME.test(name))
+    const name = req.name;
+    if (typeof name !== "string" || !NAME.test(name)) {
       return refusal("secret_name_invalid", "a secret name is an opaque identifier", ["name"]);
-    if (req.op === "secret.has")
+    }
+    if (req.op === "secret.has") {
       return { kind: q.row.get("secret", name, 0) ? "present" : "absent" };
-    if (req.op === "secret.remove")
+    }
+    if (req.op === "secret.remove") {
       return { kind: Number(q.remove.run("secret", name).changes) > 0 ? "removed" : "absent" };
-    const value = req["value"];
+    }
+    const value = req.value;
     if (
       !(value instanceof Uint8Array) ||
       value.byteLength === 0 ||
       value.byteLength > MAX_SECRET_BYTES
-    )
+    ) {
       return refusal("secret_value_invalid", `a secret value is 1 to ${MAX_SECRET_BYTES} bytes`, [
         "value",
       ]);
+    }
     try {
       atomically(() => {
         q.remove.run("secret", name);
@@ -1083,8 +1170,9 @@ export function openCustody(
     const held = typeof lease === "string" ? leases.get(lease) : undefined;
     if (held) {
       leases.delete(lease as string);
-      if (held.writer !== undefined && writers.get(held.writer)?.lease === lease)
+      if (held.writer !== undefined && writers.get(held.writer)?.lease === lease) {
         writers.delete(held.writer);
+      }
     }
     return { kind: "returned" };
   }
@@ -1103,14 +1191,16 @@ export function openCustody(
 
   return {
     handle(req) {
-      if (!open) return refusal("custody_unavailable", "custody is closed");
+      if (!open) {
+        return refusal("custody_unavailable", "custody is closed");
+      }
       try {
         sync();
         switch (req.op) {
           case "keys":
             return keys(req);
           case "return":
-            return giveBack(req["lease"]);
+            return giveBack(req.lease);
           case "secret.put":
           case "secret.has":
           case "secret.remove":
@@ -1118,7 +1208,7 @@ export function openCustody(
           case "custody":
             return report();
           case "backup.check":
-            return backupCheck(req["files"]);
+            return backupCheck(req.files);
           case "destroy":
             return destroy(req);
           case "receipt":
@@ -1129,11 +1219,11 @@ export function openCustody(
           case "mac.verify":
             return mac(req);
           case "master.rotate":
-            return rotate(req["purpose"]);
+            return rotate(req.purpose);
           case "backup.export":
-            return backupExport(req["dest"]);
+            return backupExport(req.dest);
           case "backup.restore":
-            return backupRestore(req["file"]);
+            return backupRestore(req.file);
           case "settings":
             return { kind: "settings", ...settingsOf(db) };
           default:
@@ -1150,7 +1240,9 @@ export function openCustody(
       }
     },
     close() {
-      if (!open) return;
+      if (!open) {
+        return;
+      }
       open = false;
       zeroize(kek);
       leases.clear();

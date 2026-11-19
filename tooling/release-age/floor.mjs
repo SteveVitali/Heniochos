@@ -22,37 +22,52 @@ const OVERRIDES = [
 export function checkPmConfig(root, now = new Date()) {
   const { text, config } = readWorkspace(root);
   const F = (rule, code, line = null, path = WORKSPACE_FILE) => finding(rule, code, path, line);
-  if (config == null) return [F("REQ-PLAT-105", "workspace-config-absent")];
+  if (config == null) {
+    return [F("REQ-PLAT-105", "workspace-config-absent")];
+  }
   const out = [];
   const at = (key) => lineOf(text, `${key}:`);
-  if (!("minimumReleaseAge" in config)) out.push(F("REQ-PLAT-105", "floor-absent"));
-  else if (!Number.isInteger(config.minimumReleaseAge) || config.minimumReleaseAge < FLOOR_MINUTES)
+  if (!("minimumReleaseAge" in config)) {
+    out.push(F("REQ-PLAT-105", "floor-absent"));
+  } else if (
+    !Number.isInteger(config.minimumReleaseAge) ||
+    config.minimumReleaseAge < FLOOR_MINUTES
+  ) {
     out.push(F("REQ-PLAT-105", "floor-weakened", at("minimumReleaseAge")));
+  }
   const excludes = config.minimumReleaseAgeExclude ?? [];
-  if (!Array.isArray(excludes))
+  if (!Array.isArray(excludes)) {
     out.push(F("REQ-PLAT-105", "exclude-list-malformed", at("minimumReleaseAgeExclude")));
-  else
+  } else {
     for (const e of excludes) {
       const line = lineOf(text, String(e));
-      if (typeof e !== "string" || !EXACT.test(e))
+      if (typeof e !== "string" || !EXACT.test(e)) {
         out.push(F("REQ-PLAT-105", "exception-unnamed", line));
-      else if (!recordedException(root, e))
+      } else if (!recordedException(root, e)) {
         out.push(F("REQ-PLAT-105", "exception-unreviewed", line));
+      }
     }
-  if (config.ignoreScripts !== true)
+  }
+  if (config.ignoreScripts !== true) {
     out.push(F("SD-174", "lifecycle-scripts-enabled", at("ignoreScripts")));
-  for (const key of ["dangerouslyAllowAllBuilds", "onlyBuiltDependencies"])
-    if (key in config) out.push(F("SD-174", "build-allowance-present", at(key)));
+  }
+  for (const key of ["dangerouslyAllowAllBuilds", "onlyBuiltDependencies"]) {
+    if (key in config) {
+      out.push(F("SD-174", "build-allowance-present", at(key)));
+    }
+  }
   // No route around the workspace configuration: these settings in the root .npmrc or in the root
   // manifest's pnpm field would override or widen it.
   const npmrc = join(root, ".npmrc");
   const rc = existsSync(npmrc) ? readFileSync(npmrc, "utf8") : "";
   const manifest = readJson(join(root, "package.json"));
   for (const [rcKey, key, rule] of OVERRIDES) {
-    if (new RegExp(`^\\s*${rcKey}`, "m").test(rc))
+    if (new RegExp(`^\\s*${rcKey}`, "m").test(rc)) {
       out.push(finding(rule, "setting-outside-workspace-config", ".npmrc", lineOf(rc, rcKey)));
-    if (Object.keys(manifest.pnpm ?? {}).some((k) => k.startsWith(key)))
+    }
+    if (Object.keys(manifest.pnpm ?? {}).some((k) => k.startsWith(key))) {
       out.push(finding(rule, "setting-outside-workspace-config", "package.json"));
+    }
   }
   return [...out, ...checkLockUnderFloor(root, Array.isArray(excludes) ? excludes : [], now)];
 }
@@ -60,30 +75,38 @@ export function checkPmConfig(root, now = new Date()) {
 /** Every locked version must have been at least FLOOR_MINUTES old when the lockfile was resolved. */
 export function checkLockUnderFloor(root, excludes, now = new Date()) {
   const lockPath = join(root, LOCKFILE);
-  if (!existsSync(lockPath)) return [finding("REQ-PLAT-105", "lockfile-absent", LOCKFILE)];
+  if (!existsSync(lockPath)) {
+    return [finding("REQ-PLAT-105", "lockfile-absent", LOCKFILE)];
+  }
   const lockText = readFileSync(lockPath, "utf8");
   const timesPath = join(root, LOCK_TIMES_FILE);
-  if (!existsSync(timesPath))
+  if (!existsSync(timesPath)) {
     return [finding("REQ-PLAT-105", "lock-times-absent", LOCK_TIMES_FILE)];
+  }
   const times = readJson(timesPath);
-  if (times.lockfileSha256 !== sha256(lockText))
+  if (times.lockfileSha256 !== sha256(lockText)) {
     return [finding("REQ-PLAT-105", "lock-times-stale", LOCK_TIMES_FILE)];
+  }
   const resolvedAt = Date.parse(times.resolvedAt);
-  if (!(resolvedAt <= now.getTime()))
+  if (!(resolvedAt <= now.getTime())) {
     return [finding("REQ-PLAT-105", "resolved-at-invalid", LOCK_TIMES_FILE)];
+  }
   const out = [];
   for (const [key, entry] of Object.entries(YAML.parse(lockText)?.packages ?? {})) {
     const line = lineOf(lockText, `\n  '${key}':`) ?? lineOf(lockText, `\n  ${key}:`);
     const integrity = entry?.resolution?.integrity ?? "";
     const published = Date.parse(times.published?.[key] ?? "");
     const loc = (code) => finding("REQ-PLAT-105", code, LOCKFILE, line == null ? null : line + 1);
-    if (Number.isNaN(published)) out.push(loc("publish-time-unknown"));
-    else if (published > resolvedAt) out.push(loc("publish-time-contradictory"));
-    else if (
+    if (Number.isNaN(published)) {
+      out.push(loc("publish-time-unknown"));
+    } else if (published > resolvedAt) {
+      out.push(loc("publish-time-contradictory"));
+    } else if (
       (resolvedAt - published) / 60000 < FLOOR_MINUTES &&
       !(excludes.includes(key) && recordedException(root, key, integrity))
-    )
+    ) {
       out.push(loc("resolved-inside-floor"));
+    }
   }
   return out;
 }

@@ -97,7 +97,9 @@ describe("placement by trust (AC7; REQ-KRN-216, REQ-SEC-301)", () => {
   it("admits an in-process third-party package only under an active admission at its exact digest that carries the tcb statement", () => {
     const r = resolvePlan(third(), ctx(admitted({ tcb: TCB })));
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     const instance = r.value.plan.instances.find((i) => i.identity.kind === REMOTE.kind);
     expect(instance?.placement).toBe("in-process");
     expect(r.value.admissions).toEqual([{ instance: instance?.id, admission: "adm-remoteTools" }]);
@@ -146,10 +148,11 @@ describe("placement by trust (AC7; REQ-KRN-216, REQ-SEC-301)", () => {
   });
 
   it("revalidates on resume: a superseded admission serves only a resume, and a revocation since the start refuses", () => {
-    for (const state of ["proposed", "held", "superseded"] as const)
+    for (const state of ["proposed", "held", "superseded"] as const) {
       expect(refused(third(), ctx(admitted({ tcb: TCB, state }))), state).toEqual([
         expect.objectContaining({ code: "trust/not_admitted" }),
       ]);
+    }
     expect(
       resolvePlan(third(), ctx(admitted({ tcb: TCB, state: "superseded" }), { resume: true })).ok,
     ).toBe(true);

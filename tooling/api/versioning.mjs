@@ -31,12 +31,16 @@ export function checkSchemaVersions(reports) {
   for (const { path, pkg } of reports) {
     for (const id of Object.keys(pkg.schemas)) {
       const p = parseSchemaId(id);
-      if (p && p.major > 1 && !ids.has(`${p.name}@${p.major - 1}`))
+      if (p && p.major > 1 && !ids.has(`${p.name}@${p.major - 1}`)) {
         out.push(finding(R, "schema-predecessor-missing", path));
+      }
     }
     for (const m of pkg.migrations) {
-      if (m.kind !== undefined) out.push(finding(R, "ledger-kind-migration", path));
-      else if (m.apiVersion === undefined) out.push(finding(R, "migration-subject-unknown", path));
+      if (m.kind !== undefined) {
+        out.push(finding(R, "ledger-kind-migration", path));
+      } else if (m.apiVersion === undefined) {
+        out.push(finding(R, "migration-subject-unknown", path));
+      }
     }
   }
   return out;

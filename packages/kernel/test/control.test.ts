@@ -118,9 +118,12 @@ function hanging(
     ): AsyncGenerator<ModelEvent, void> {
       const plan = plans[requests.push(request) - 1] ?? "ok";
       yield START(request);
-      if (plan !== "hang-before-chunk")
+      if (plan !== "hang-before-chunk") {
         yield { type: "text_delta", block: 0, delta: "partial" } as ModelEvent;
-      if (plan === "ok") return yield FINISH;
+      }
+      if (plan === "ok") {
+        return yield FINISH;
+      }
       await new Promise<void>((resolve) => {
         options?.signal?.addEventListener(
           "abort",
@@ -347,14 +350,14 @@ describe("the retry policy (AC1, AC2; SD-129; REQ-KRN-117, REQ-POS-202, REQ-POS-
         errorClass: "overloaded",
       },
     });
-    expect(
-      payloadsOf(r, "kernel.retry.scheduled").map((p) => [p["delayMs"], p["retryAfterMs"]]),
-    ).toEqual([
-      [4_000, 4_000],
-      [DEFAULT_RETRY_LIMITS.retryAfterCapMs, 20 * 60_000],
-      [2_000, undefined],
-      [4_000, undefined],
-    ]);
+    expect(payloadsOf(r, "kernel.retry.scheduled").map((p) => [p.delayMs, p.retryAfterMs])).toEqual(
+      [
+        [4_000, 4_000],
+        [DEFAULT_RETRY_LIMITS.retryAfterCapMs, 20 * 60_000],
+        [2_000, undefined],
+        [4_000, undefined],
+      ],
+    );
     expect(DEFAULT_RETRY_LIMITS.retryAfterCapMs).toBe(900_000);
     expect(payloadsOf(r, "kernel.retry.abandoned")).toEqual([
       { call: 1, attempt: 5, errorClass: "overloaded", decision: { by: "policy" } },
@@ -374,7 +377,7 @@ describe("the retry policy (AC1, AC2; SD-129; REQ-KRN-117, REQ-POS-202, REQ-POS-
     expect(exit).toMatchObject({
       outcome: { kind: "failed", reason: "model_error", errorClass: "timeout" },
     });
-    expect(payloadsOf(r, "kernel.retry.scheduled").map((p) => p["errorClass"])).toEqual([
+    expect(payloadsOf(r, "kernel.retry.scheduled").map((p) => p.errorClass)).toEqual([
       "timeout",
       "overloaded",
     ]);
@@ -743,8 +746,9 @@ describe("principal input and the steering queue (AC6; SD-130; REQ-KRN-121, REQ-
       async *stream(q: ModelRequest, c: never, o: never) {
         for await (const e of inner(q, c, o)) {
           yield e;
-          if (e.type === "start" && r.model.requests.length === at)
+          if (e.type === "start" && r.model.requests.length === at) {
             await during(handleOf(holder), r);
+          }
         }
       },
     } as ModelClient;
@@ -801,9 +805,9 @@ describe("principal input and the steering queue (AC6; SD-130; REQ-KRN-121, REQ-
       { strategy: yielding },
     );
     expect(exit).toMatchObject({ outcome: { kind: "completed" } });
-    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p["trigger"])).toEqual(["task", "input"]);
+    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task", "input"]);
     expect(
-      payloadsOf(r, "ledger.turn.closed").map((p) => (p["outcome"] as { kind: string }).kind),
+      payloadsOf(r, "ledger.turn.closed").map((p) => (p.outcome as { kind: string }).kind),
     ).toEqual(["idle", "run_ended"]);
     expect(seen.map((x) => x.length)).toEqual([0, 0, 1, 0]);
     expect(payloadsOf(r, "ledger.input.steered")).toEqual([]);
@@ -891,15 +895,13 @@ describe("principal input and the steering queue (AC6; SD-130; REQ-KRN-121, REQ-
           input: cref("c"),
           request: inputPort().port.commit(RUN.scope, {}),
         };
-        await r.ledger.reader
-          .sink(RUN)
-          .append([
-            {
-              kind: "ledger.input.received",
-              schema: { id: "heniochos/ledger/input-received@1", digest: H("0") },
-              payload: body,
-            } as unknown as EventDraft,
-          ]);
+        await r.ledger.reader.sink(RUN).append([
+          {
+            kind: "ledger.input.received",
+            schema: { id: "heniochos/ledger/input-received@1", digest: H("0") },
+            payload: body,
+          } as unknown as EventDraft,
+        ]);
       },
       { tools: plane() },
     );
@@ -1101,7 +1103,9 @@ describe("cancellation and the approval wait (AC7; REQ-KRN-122, REQ-POS-118; D-T
       outcome: { kind: "awaiting_decision", maxTokensHit: false },
     });
     const stored = [];
-    for await (const e of r.ledger.reader.events(RUN)) stored.push(e.kind);
+    for await (const e of r.ledger.reader.events(RUN)) {
+      stored.push(e.kind);
+    }
     expect(stored).toEqual(kinds(r));
     expect(
       (payloadsOf(r, "ledger.run.suspended")[0] as { waits: { source: { approval: string } }[] })
@@ -1152,10 +1156,7 @@ describe("cancellation and the approval wait (AC7; REQ-KRN-122, REQ-POS-118; D-T
       tools.executed[0]?.permit.authorization,
     ]).toEqual([1, 1, AUTH]);
     expect(r.model.requests).toHaveLength(2);
-    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p["trigger"])).toEqual([
-      "task",
-      "continue",
-    ]);
+    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task", "continue"]);
     const k = kinds(r);
     expect(k.indexOf("ledger.turn.opened", k.indexOf("ledger.run.suspended"))).toBeGreaterThan(
       k.indexOf("ledger.run.suspended"),

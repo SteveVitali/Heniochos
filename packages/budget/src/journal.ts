@@ -106,15 +106,18 @@ const accountOf = (e: JournalEntry): string => key(e.body.account);
 /** The account's revision after the committed entries, or `undefined` while it is unopened. */
 function revisions(entries: readonly CommittedEntry[]): Map<string, number> {
   const out = new Map<string, number>();
-  for (const { entry } of entries) out.set(accountOf(entry), entry.body.revision);
+  for (const { entry } of entries) {
+    out.set(accountOf(entry), entry.body.revision);
+  }
   return out;
 }
 
 /** The compare-and-set rule both journals share: an opening needs an unopened account, every other step the revision it names, moving it by one. */
 function conflict(current: Map<string, number>, e: JournalEntry): JournalOutcome | undefined {
   const at = current.get(accountOf(e));
-  if (e.kind === "budget.account.opened")
+  if (e.kind === "budget.account.opened") {
     return at === undefined ? undefined : { kind: "conflict", revision: at };
+  }
   return at !== undefined && e.body.before === at && e.body.revision === at + 1
     ? undefined
     : { kind: "conflict", revision: at };
@@ -148,7 +151,7 @@ export function createMemoryJournal(config: {
     },
     config,
   );
-  if (!isAccountingStream(c.stream))
+  if (!isAccountingStream(c.stream)) {
     throw new RefusedError(
       PART,
       refusal("journal_stream_invalid", "a journal writes an accounting control stream", [
@@ -156,6 +159,7 @@ export function createMemoryJournal(config: {
         "stream",
       ]),
     );
+  }
   const committed: CommittedEntry[] = [];
   const queue = serial();
   return {
@@ -173,7 +177,9 @@ export function createMemoryJournal(config: {
       queue(async () => {
         callSignal(options)?.throwIfAborted();
         const refused = conflict(revisions(committed), entry);
-        if (refused) return refused;
+        if (refused) {
+          return refused;
+        }
         const previous = committed.at(-1)?.record.hash ?? null;
         const record: RecordRef = {
           stream: c.stream,
@@ -230,7 +236,7 @@ export function createLedgerJournal(
     );
   }
   const store = deps.store.describe().capabilities;
-  if (!store.conditionalControlAppend || !store.atomicFencedAppend)
+  if (!store.conditionalControlAppend || !store.atomicFencedAppend) {
     throw new RefusedError(
       PART,
       refusal(
@@ -239,6 +245,7 @@ export function createLedgerJournal(
         ["deps", "store"],
       ),
     );
+  }
   const committed: CommittedEntry[] = [];
   for (const [i, e] of (deps.history ?? []).entries()) {
     if (
@@ -275,7 +282,7 @@ export function createLedgerJournal(
     entries: () => committed.slice(),
     transact: (entry, options) =>
       queue(async (): Promise<JournalOutcome> => {
-        if (diverged)
+        if (diverged) {
           return {
             kind: "failed",
             refusal: refusal(
@@ -283,8 +290,11 @@ export function createLedgerJournal(
               "another writer reached the journal's stream; take the journal over from its history",
             ),
           };
+        }
         const refused = conflict(revisions(committed), entry);
-        if (refused) return refused;
+        if (refused) {
+          return refused;
+        }
         const draft = {
           kind: entry.kind,
           schema: BUDGET_EVENT_SCHEMAS[entry.kind],
@@ -294,7 +304,7 @@ export function createLedgerJournal(
         try {
           receipt = await deps.sink.append([draft], options);
         } catch (e) {
-          if (e instanceof HeniochosError)
+          if (e instanceof HeniochosError) {
             return {
               kind: "failed",
               refusal: refusal(
@@ -302,6 +312,7 @@ export function createLedgerJournal(
                 `the accounting append wrote nothing (${e.code})`,
               ),
             };
+          }
           throw e;
         }
         const record: RecordRef = { stream: c.stream, seq: receipt.last, hash: receipt.head.hash };

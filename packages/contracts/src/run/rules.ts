@@ -27,14 +27,16 @@ const RUN_ID = new RegExp(ID_PATTERN, "u");
  * writers, takeovers and recoveries of the effect; a new effect ordinal or run gives a new key.
  */
 export function idempotencyKey(runId: string, effect: number): Result<Digest, Refusal> {
-  if (typeof runId !== "string" || !RUN_ID.test(runId))
+  if (typeof runId !== "string" || !RUN_ID.test(runId)) {
     return err(
       refusal("run_id_invalid", "a run id is an opaque id of 1 to 128 characters", ["runId"]),
     );
-  if (!Number.isSafeInteger(effect) || effect < 1)
+  }
+  if (!Number.isSafeInteger(effect) || effect < 1) {
     return err(
       refusal("effect_ordinal_invalid", "an effect ordinal is a safe integer from 1", ["effect"]),
     );
+  }
   return digest({ runId, effect });
 }
 
@@ -82,22 +84,30 @@ export function resolveOperation(
 ): OperationResolution {
   const submitted = query.requestDigest;
   if (stored.kind === "not-found") {
-    if (submitted === undefined) return { kind: "not-found", definitive: false };
+    if (submitted === undefined) {
+      return { kind: "not-found", definitive: false };
+    }
     return query.subject === "terminal" ? { kind: "subject-terminal" } : { kind: "new" };
   }
-  if (!query.disclosed) return { kind: "not-visible" };
-  if (stored.kind === "receipt-expired") return stored;
+  if (!query.disclosed) {
+    return { kind: "not-visible" };
+  }
+  if (stored.kind === "receipt-expired") {
+    return stored;
+  }
   const operation = stored.kind === "accepted" ? stored.receipt.operation : stored.operation;
   const recorded =
     stored.kind === "accepted" ? stored.receipt.binding.requestDigest : stored.requestDigest;
-  if (submitted !== undefined && !same(recorded, submitted))
+  if (submitted !== undefined && !same(recorded, submitted)) {
     return {
       kind: "conflict",
       operation,
       fence: stored.kind === "accepted" ? stored.receipt.accepted : stored.fence,
     };
-  if (stored.kind === "accepted" && submitted !== undefined)
+  }
+  if (stored.kind === "accepted" && submitted !== undefined) {
     return { kind: "accepted", receipt: { ...stored.receipt, replayed: true } };
+  }
   return stored;
 }
 
@@ -136,21 +146,25 @@ export function evaluateClosure(
   demand: ClosureDemand,
 ): ClosureAdmission {
   const f = demand.frontier;
-  for (const [k, cap] of FRONTIER)
-    if (f[k] > profile[cap])
+  for (const [k, cap] of FRONTIER) {
+    if (f[k] > profile[cap]) {
       return refuse("closure_frontier_over_cap", "the demand opens more than the profile admits", [
         "demand",
         "frontier",
         k,
       ]);
+    }
+  }
   const limits = profile.limits;
-  for (const k of LIMITS)
-    if (limits[k] > store.limits[k])
+  for (const k of LIMITS) {
+    if (limits[k] > store.limits[k]) {
       return refuse(
         "closure_limits_exceed_store",
         "the profile assumes journal limits the store does not give",
         ["profile", "limits", k],
       );
+    }
+  }
   const key = (t: { readonly schema: { readonly id: string; readonly digest: string } }) =>
     `${t.schema.id} ${t.schema.digest}`;
   const declared = new Map(profile.transitions.map((t) => [key(t), t]));
@@ -163,18 +177,20 @@ export function evaluateClosure(
     const p = declared.get(key(t));
     const multiplicity = (listed.get(key(t)) ?? N(0)) + N(t.multiplicity);
     listed.set(key(t), multiplicity);
-    if (!p || multiplicity > N(p.multiplicity))
+    if (!p || multiplicity > N(p.multiplicity)) {
       return refuse(
         "closure_transition_undeclared",
         "the profile declares no such transition at this multiplicity",
         at,
       );
-    if (p.maxEncodedBytes === "unknown")
+    }
+    if (p.maxEncodedBytes === "unknown") {
       return refuse(
         "closure_maximum_unknown",
         "no generated schema states this transition's serialized maximum",
         at,
       );
+    }
     const max = N(p.maxEncodedBytes);
     if (
       max > N(limits.maxRecordBytes) ||
@@ -196,24 +212,27 @@ export function evaluateClosure(
     N(2) * N(f.pendingApprovals) +
     N(f.pendingInputs) +
     N(3) * N(f.openChildren);
-  if (events < protectedEvents)
+  if (events < protectedEvents) {
     return refuse(
       "closure_transitions_incomplete",
       "the demanded transitions cover fewer events than the closure protects",
       ["demand", "transitions"],
     );
-  if (protectedEvents > N(profile.protected.events))
+  }
+  if (protectedEvents > N(profile.protected.events)) {
     return refuse(
       "closure_reserve_exceeded",
       "the closure needs more protected events than the profile reserves",
       ["profile", "protected", "events"],
     );
-  if (bytes > N(profile.protected.metadataBytes))
+  }
+  if (bytes > N(profile.protected.metadataBytes)) {
     return refuse(
       "closure_reserve_exceeded",
       "the closure needs more protected bytes than the profile reserves",
       ["profile", "protected", "metadataBytes"],
     );
+  }
   if (
     N(f.openEffects) + N(f.openChildren) >
     N(profile.maxResidualEntriesPerPage) * N(profile.maxResidualPages)

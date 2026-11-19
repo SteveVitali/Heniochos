@@ -23,15 +23,18 @@ import {
 describe("one reading with effects and authority, by testkit's shared vectors", () => {
   it("clamps a classifier's answer lower-only within the declared class, as effects' classRank orders it", () => {
     expect(EFFECT_CLASS_VECTORS.length).toBeGreaterThan(8);
-    for (const v of EFFECT_CLASS_VECTORS)
+    for (const v of EFFECT_CLASS_VECTORS) {
       expect(
         clampClass(v.declared as EffectClass, v.returned).class,
         `${v.declared} ⊇ ${v.returned}`,
       ).toBe(v.effective);
+    }
   });
 
   it("reads an unregistered recorded class as irreversible, as effects' effectiveClass does", () => {
-    for (const v of CLASS_READING_VECTORS) expect(consumerClass(v.value), v.value).toBe(v.reads);
+    for (const v of CLASS_READING_VECTORS) {
+      expect(consumerClass(v.value), v.value).toBe(v.reads);
+    }
   });
 
   it("rules on an effect spec under effects' registry rule and codes", () => {

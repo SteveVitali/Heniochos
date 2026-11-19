@@ -68,39 +68,42 @@ export function checkEnforceability(
     const reachable = (target && reach[`${target.host}:${target.port}`]) ?? [mode];
     const m = report.modes[mode];
     const need = needs(r.http);
-    if ("match" in r && r.match.protocol === "tcp")
+    if ("match" in r && r.match.protocol === "tcp") {
       at("unenforceable_bound", r.id, "raw TCP egress is refused at C0", mode);
-    else if (!reachable.includes(mode))
+    } else if (!reachable.includes(mode)) {
       at(
         "unenforceable_bound",
         r.id,
         `the placement reaches this destination only by ${reachable.join(" or ") || "no mode"}, not by the rule's ${mode} mode, so its bound cannot be held`,
         mode,
       );
-    else if (!m?.available)
+    } else if (!m?.available) {
       at("backend_dimension_missing", r.id, `the enforcer has no ${mode} mode`, mode);
-    else {
-      if (mode === "tunnel" && !m.serverNamePinned)
+    } else {
+      if (mode === "tunnel" && !m.serverNamePinned) {
         at(
           "unenforceable_bound",
           r.id,
           "the enforcer cannot pin a tunnel's TLS server name to its CONNECT host",
           mode,
         );
-      if ((need.methods && !m.methods) || (need.paths && !m.paths) || (need.query && !m.query))
+      }
+      if ((need.methods && !m.methods) || (need.paths && !m.paths) || (need.query && !m.query)) {
         at(
           "unenforceable_bound",
           r.id,
           `the enforcer cannot hold this rule's HTTP rules in ${mode} mode`,
           mode,
         );
-      if (r.credential && !m.injection)
+      }
+      if (r.credential && !m.injection) {
         at(
           "unenforceable_bound",
           r.id,
           `the enforcer cannot inject a credential in ${mode} mode`,
           mode,
         );
+      }
     }
   }
   return Object.freeze(issues);
@@ -124,9 +127,11 @@ export function admitEgress(
   reach: ReachableModes = {},
 ): Result<EgressAdmission, EgressAdmissionRefusal> {
   const checked = checkPolicy(policy);
-  if (!checked.ok) return err({ refusal: checked.error, issues: [] });
+  if (!checked.ok) {
+    return err({ refusal: checked.error, issues: [] });
+  }
   const issues = checkEnforceability(checked.value, report, reach);
-  if (issues.length > 0)
+  if (issues.length > 0) {
     return err({
       refusal: refuse(
         "enforcement_unavailable",
@@ -135,6 +140,7 @@ export function admitEgress(
       ),
       issues,
     });
+  }
   return ok(
     Object.freeze({
       policy: checked.value,

@@ -43,7 +43,9 @@ const DISPATCHED = "effects.effect.dispatched";
 const WITH_SANDBOX = [...PRODUCERS, { part: "sandbox" }];
 const PLACEMENTS = ["placement-1"] as never;
 const value = <T>(r: { ok: boolean; value?: T; error?: { code: string } }): T => {
-  if (!r.ok) throw new Error(`refused: ${r.error?.code}`);
+  if (!r.ok) {
+    throw new Error(`refused: ${r.error?.code}`);
+  }
   return r.value as T;
 };
 type Boundary = "B1b" | "B2" | "B4" | "B5";
@@ -70,11 +72,17 @@ async function crash(
     const t = value(await before.begin(proposal(VARIANTS[v]), r.context));
     variants.set(t.effect.ordinal, v);
     tickets.push(t);
-    if (boundary === "B1b") continue;
+    if (boundary === "B1b") {
+      continue;
+    }
     const p = value(await before.dispatch(t, v === "Ip" ? { precondition: PRE } : undefined));
-    if (boundary === "B2") continue;
+    if (boundary === "B2") {
+      continue;
+    }
     world.apply(t.effect.ordinal, p.key);
-    if (boundary === "B5") value(await before.settle(t.effect.ordinal, ok("acme-send")));
+    if (boundary === "B5") {
+      value(await before.settle(t.effect.ordinal, ok("acme-send")));
+    }
   }
   return { r, world, variants, tickets };
 }
@@ -203,7 +211,11 @@ describe("one procedure in one order (AC1, REQ-RUN-340)", () => {
         head: (run, opt) => inner.head(run, opt),
         events: (run, opt) =>
           (async function* () {
-            for await (const e of inner.events(run, opt)) if (e.kind !== kind) yield e;
+            for await (const e of inner.events(run, opt)) {
+              if (e.kind !== kind) {
+                yield e;
+              }
+            }
           })() as never,
       });
     const hiddenMarker = await crash(["X"], "B2");
@@ -319,11 +331,12 @@ describe("the per-class order of the recorded plan (AC3, REQ-RUN-313)", () => {
         );
       }
       // At most one application of each at-most-once effect; the keyed and precondition ones deduplicate.
-      for (const v of ["Ik", "Ip", "C", "Cp", "X", "Xp"] as const)
+      for (const v of ["Ik", "Ip", "C", "Cp", "X", "Xp"] as const) {
         expect([v, c.world.applied(VARIANT_NAMES.indexOf(v) + 1)]).toEqual([
           v,
           boundary === "B2" && v === "X" ? 0 : boundary === "B2" && v === "C" ? 0 : 1,
         ]);
+      }
       expect(c.world.compensated(VARIANT_NAMES.indexOf("C") + 1)).toBe(true);
     }
     expect(RECOVERY_TABLE.permitted).toBe("dispatch");
@@ -416,7 +429,9 @@ describe("at-most-once re-dispatch only on a determinate not-applied probe after
   it("settles a lost irreversible outcome unknown, never re-dispatches it, and keeps its reservation, under absence, cooperative cancel or deadline expiry", async () => {
     for (const how of ["absence", "cooperative", "deadline"] as const) {
       const c = await crash(["X"], "B2");
-      if (how === "deadline") c.r.time.advance(10 * 60_000);
+      if (how === "deadline") {
+        c.r.time.advance(10 * 60_000);
+      }
       const { report, calls, holds } = await recover(
         c,
         how === "absence" ? {} : { fence: "cooperative" },
@@ -579,10 +594,11 @@ describe("waking keeps keys and class recovery; unknown-delivery reservations st
       ["none", "settled"],
     ]);
     const run = c.r.writer.run.run;
-    for (const rep of [first.report, second.report])
+    for (const rep of [first.report, second.report]) {
       expect(rep.effects.map((x) => x.key)).toEqual(
         [1, 2, 3].map((e) => value(effectKey({ runId: run, effect: e }))),
       );
+    }
     expect([c.world.applied(1), c.world.applied(2), c.world.applied(3)]).toEqual([1, 1, 1]);
   });
 

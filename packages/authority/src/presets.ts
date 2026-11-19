@@ -36,7 +36,9 @@ const WRITES = ["create", "modify", "delete"] as const;
 const SHELL = "/bin/sh";
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
-    for (const k of Reflect.ownKeys(v)) freeze((v as Record<string | symbol, unknown>)[k]);
+    for (const k of Reflect.ownKeys(v)) {
+      freeze((v as Record<string | symbol, unknown>)[k]);
+    }
     Object.freeze(v);
   }
   return v;
@@ -182,7 +184,7 @@ export function expandPresets(
   let unattended = false;
   for (const [i, id] of ids.entries()) {
     const preset = Object.hasOwn(GRANT_PRESETS, id) ? GRANT_PRESETS[id] : undefined;
-    if (!preset)
+    if (!preset) {
       return err(
         refusal(
           "preset_unknown",
@@ -190,7 +192,10 @@ export function expandPresets(
           [i],
         ),
       );
-    if (preset.mode === "unattended") unattended = true;
+    }
+    if (preset.mode === "unattended") {
+      unattended = true;
+    }
     for (const [field, entries] of [
       ["grants", preset.grants],
       ["forbid", preset.forbid],
@@ -198,7 +203,9 @@ export function expandPresets(
       for (const e of entries as readonly (
         GrantPreset["grants"][number] | GrantPreset["forbid"][number]
       )[]) {
-        if (e.workspace && roots.length === 0) continue;
+        if (e.workspace && roots.length === 0) {
+          continue;
+        }
         const s = e.scope as Record<string, unknown>;
         const scope = e.workspace
           ? Object.fromEntries(
@@ -209,7 +216,7 @@ export function expandPresets(
             )
           : s;
         const c = normalizeCapability({ kind: e.kind, scope });
-        if (!c.ok)
+        if (!c.ok) {
           return err(
             refusal(c.error.code, `preset ${id}'s entry ${e.id} does not expand onto these roots`, [
               i,
@@ -217,9 +224,11 @@ export function expandPresets(
               e.id,
             ]),
           );
+        }
         const ruleId = `${id}/${e.id}`;
-        if (field === "forbid") forbids.push({ capability: c.value, ruleId, preset });
-        else {
+        if (field === "forbid") {
+          forbids.push({ capability: c.value, ruleId, preset });
+        } else {
           const g = e as GrantPreset["grants"][number];
           grants.push({
             capability: c.value,
@@ -283,20 +292,23 @@ export function selectMode(
   request: ModeRequest,
   hitl?: HitlCheck,
 ): Result<ModeSelection, ModeRefusal> {
-  if (typeof request !== "object" || request === null)
+  if (typeof request !== "object" || request === null) {
     return no("invalid_params", "a mode request names its preset, mediation and profile", []);
+  }
   const { preset, mediation, profile } = request;
   for (const [field, v] of [
     ["preset", preset],
     ["mediation", mediation],
-  ] as const)
-    if ((BLANKET_MODES as readonly unknown[]).includes(v))
+  ] as const) {
+    if ((BLANKET_MODES as readonly unknown[]).includes(v)) {
       return no(
         PRESENCE_VERIFIER_NOT_ADMITTED,
         `a blanket full or auto-approve mode is not a shipped preset; a weaker mode is a per-effect sandbox.weaken that needs an admitted presence verifier, and C0 admits none; ${AVAILABLE}`,
         [field],
       );
-  if (!(SANDBOX_PRESETS as readonly unknown[]).includes(preset))
+    }
+  }
+  if (!(SANDBOX_PRESETS as readonly unknown[]).includes(preset)) {
     return axisOf(preset)
       ? no(
           "invalid_params",
@@ -306,14 +318,17 @@ export function selectMode(
       : typeof preset === "string" && PRESET_ID.test(preset)
         ? no("preset_unknown", AVAILABLE, ["preset"])
         : no("invalid_params", AVAILABLE, ["preset"]);
-  if (!(MEDIATION_MODES as readonly unknown[]).includes(mediation))
+  }
+  if (!(MEDIATION_MODES as readonly unknown[]).includes(mediation)) {
     return no("invalid_params", "the mediation mode is attended or unattended", ["mediation"]);
-  if (typeof profile !== "string" || !PROFILE_ID.test(profile))
+  }
+  if (typeof profile !== "string" || !PROFILE_ID.test(profile)) {
     return no(
       "invalid_params",
       "the execution profile is named by its own id, such as default@1, never by a preset or mode",
       ["profile"],
     );
+  }
   const rules: string[] = [];
   for (const [i, r] of (Array.isArray(request.rules)
     ? request.rules
@@ -321,11 +336,14 @@ export function selectMode(
       ? []
       : [null]
   ).entries()) {
-    if (axisOf(r) !== "rules")
+    if (axisOf(r) !== "rules") {
       return axisOf(r) || typeof r !== "string" || !PRESET_ID.test(r)
         ? no("invalid_params", "a standing-rule preset sets the rules axis", ["rules", i])
         : no("preset_unknown", AVAILABLE, ["rules", i]);
-    if (!rules.includes(r as string)) rules.push(r as string);
+    }
+    if (!rules.includes(r as string)) {
+      rules.push(r as string);
+    }
   }
   const { approvalWaitMs: waitMs, longHitlProfile: lhp } = request;
   if (waitMs !== undefined || lhp !== undefined) {
@@ -333,18 +351,20 @@ export function selectMode(
       (waitMs !== undefined && !Number.isSafeInteger(waitMs)) ||
       (waitMs ?? 0) < 0 ||
       (lhp !== undefined && typeof lhp !== "string")
-    )
+    ) {
       return no(
         "invalid_params",
         "an approval wait is a non-negative integer of milliseconds, and a long-HITL profile is named",
         ["approvalWaitMs"],
       );
-    if (typeof hitl !== "function")
+    }
+    if (typeof hitl !== "function") {
       return no(
         "seam_missing",
         "a requested approval wait is checked against the run's execution envelope, and no check is bound",
         ["hitl"],
       );
+    }
     let h: ReturnType<HitlCheck>;
     try {
       h = hitl({
@@ -358,13 +378,14 @@ export function selectMode(
         ["hitl"],
       );
     }
-    if (!h?.ok && typeof h?.error?.earliest?.ms !== "number")
+    if (!h?.ok && typeof h?.error?.earliest?.ms !== "number") {
       return no(
         "check_failed",
         "the approval wait could not be judged, so the mode is not selected",
         ["hitl"],
       );
-    if (!h.ok)
+    }
+    if (!h.ok) {
       return err(
         freeze({
           refusal: refusal(
@@ -375,6 +396,7 @@ export function selectMode(
           hitl: h.error,
         }),
       );
+    }
   }
   return ok(
     freeze({
@@ -403,15 +425,19 @@ export function mediationContext(
   mediation: (typeof MEDIATION_MODES)[number],
   contract?: MediationContract,
 ): Result<Pick<DecisionContext, "residency" | "approverEligibility">, Refusal> {
-  if (mediation === "attended") return ok({ residency: "attached", approverEligibility: "human" });
-  if (mediation !== "unattended")
+  if (mediation === "attended") {
+    return ok({ residency: "attached", approverEligibility: "human" });
+  }
+  if (mediation !== "unattended") {
     return err(
       refusal("invalid_params", "the mediation mode is attended or unattended", ["mediation"]),
     );
-  if (contract === undefined)
+  }
+  if (contract === undefined) {
     return ok({ residency: "unattended", approverEligibility: "unattended-deny" });
+  }
   const classes = Array.isArray(contract?.classes) ? contract.classes : [];
-  if (classes.includes("human-interactive"))
+  if (classes.includes("human-interactive")) {
     return err(
       refusal(
         PRESENCE_VERIFIER_NOT_ADMITTED,
@@ -419,10 +445,11 @@ export function mediationContext(
         ["contract", "classes"],
       ),
     );
+  }
   if (
     classes.length === 0 ||
     !classes.every((c) => (APPROVAL_CLASSES as readonly string[]).includes(c))
-  )
+  ) {
     return err(
       refusal(
         "invalid_params",
@@ -430,6 +457,7 @@ export function mediationContext(
         ["contract", "classes"],
       ),
     );
+  }
   return ok({
     residency: "attached",
     approverEligibility: classes.includes("principal") ? "human" : "routine-reviewer",
@@ -453,7 +481,9 @@ export function residualsOf(compiled: CompiledAuthority): readonly WorkspaceResi
     (g) =>
       g.mode === "permit" && (g.scope as { readonly commands?: unknown }).commands === "opaque",
   );
-  if (!opaque) return [];
+  if (!opaque) {
+    return [];
+  }
   return freeze(
     compiled.placements.flatMap((p) => {
       const w = (
@@ -463,7 +493,9 @@ export function residualsOf(compiled: CompiledAuthority): readonly WorkspaceResi
           };
         }
       ).fs?.write;
-      if (p.kind !== "exec" || !w) return [];
+      if (p.kind !== "exec" || !w) {
+        return [];
+      }
       const writable = w.allow
         .filter((a) => !w.deny.some((d) => d.match === "subtree" && under(a.path, d)))
         .map((a) => a.path);

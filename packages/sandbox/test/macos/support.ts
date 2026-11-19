@@ -86,14 +86,19 @@ export function world(): World {
     "ws/src",
     "outside",
     "toolchain",
-  ])
+  ]) {
     mkdirSync(at(d), { recursive: true });
+  }
   const seed = (path: string, text: string) => (
     mkdirSync(dirname(path), { recursive: true }),
     writeFileSync(path, text)
   );
-  for (const f of HOME_SECRETS) seed(at("home", f), "fake-home-secret\n");
-  for (const f of WORKSPACE_SECRETS) seed(at("ws", f), "fake-workspace-secret\n");
+  for (const f of HOME_SECRETS) {
+    seed(at("home", f), "fake-home-secret\n");
+  }
+  for (const f of WORKSPACE_SECRETS) {
+    seed(at("ws", f), "fake-workspace-secret\n");
+  }
   seed(at("custody", "kek"), "fake-kek\n");
   seed(at("keystore", "keys.db"), "fake-keys\n");
   seed(at("admission", "admission.json"), '{"fixture":true}\n');
@@ -149,15 +154,13 @@ export function fenceLedger() {
   const bodies: SandboxFenceAppliedBody[] = [];
   const record = async (body: SandboxFenceAppliedBody): Promise<RecordRef> => {
     bodies.push(body);
-    const r = await ledger
-      .sink(RUN)
-      .append([
-        {
-          kind: "sandbox.fence.applied",
-          schema: { id: "heniochos/sandbox-fence-applied@1", digest: sha("f") },
-          payload: JSON.parse(JSON.stringify(body)),
-        },
-      ]);
+    const r = await ledger.sink(RUN).append([
+      {
+        kind: "sandbox.fence.applied",
+        schema: { id: "heniochos/sandbox-fence-applied@1", digest: sha("f") },
+        payload: JSON.parse(JSON.stringify(body)),
+      },
+    ]);
     return { stream: { kind: "run", ref: RUN }, seq: r.last, hash: r.head.hash } as RecordRef;
   };
   return { ledger, bodies, record };
@@ -184,9 +187,13 @@ export async function placement(
 ) {
   const request = { run: RUN, placement: PLACEMENT, fence, profile };
   const ref = await b.create(request);
-  if ("kind" in ref) throw new Error(`create refused: ${ref.code}`);
+  if ("kind" in ref) {
+    throw new Error(`create refused: ${ref.code}`);
+  }
   const h = await b.setup(ref, request);
-  if ("kind" in h && h.kind === "refused") throw new Error(`setup refused: ${h.code}`);
+  if ("kind" in h && h.kind === "refused") {
+    throw new Error(`setup refused: ${h.code}`);
+  }
   return h as Exclude<typeof h, { kind: "refused" }>;
 }
 
@@ -204,7 +211,9 @@ export const text = async (s: ReadableStream<Uint8Array>) => new Response(s).tex
 export async function outcome(
   r: ExecResult,
 ): Promise<{ code: number | string; out: string; err: string }> {
-  if (r.kind === "refused") return { code: r.code, out: "", err: "" };
+  if (r.kind === "refused") {
+    return { code: r.code, out: "", err: "" };
+  }
   const e = r.completion.exit;
   return {
     code: e.kind === "code" ? e.code : `${e.kind}:${"by" in e ? e.by : e.signal}`,
@@ -225,7 +234,9 @@ export async function listeners(n: number): Promise<{ ports: number[]; close(): 
   return {
     ports: servers.map((s) => (s.address() as { port: number }).port),
     close: async () => {
-      for (const c of sockets) c.destroy();
+      for (const c of sockets) {
+        c.destroy();
+      }
       await Promise.all(servers.map((s) => new Promise<void>((r) => s.close(() => r()))));
     },
   };

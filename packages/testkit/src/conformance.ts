@@ -187,8 +187,12 @@ const statusOf = (r: {
 export function requiredStages(part: string, tier: KitTier, backend?: string): readonly Stage[] {
   const plan = Object.hasOwn(STAGE_TABLE, part) ? (STAGE_TABLE[part] as StagePlan) : kit();
   const out = new Set(plan.stages);
-  if (plan.foreign && KIT_TIERS.indexOf(tier) >= KIT_TIERS.indexOf(plan.foreign)) out.add("S5");
-  if (plan.backend ?? backend) out.add("S6");
+  if (plan.foreign && KIT_TIERS.indexOf(tier) >= KIT_TIERS.indexOf(plan.foreign)) {
+    out.add("S5");
+  }
+  if (plan.backend ?? backend) {
+    out.add("S6");
+  }
   return STAGES.filter((s) => out.has(s));
 }
 
@@ -199,13 +203,20 @@ export function foldStage(
   let worst: CellStatus | null = null;
   let reason: string | undefined;
   for (const a of details) {
-    if (a.quarantined) continue;
+    if (a.quarantined) {
+      continue;
+    }
     const s = statusOf(a);
-    if (worst === null || RANK[s] > RANK[worst]) [worst, reason] = [s, a.reason];
+    if (worst === null || RANK[s] > RANK[worst]) {
+      [worst, reason] = [s, a.reason];
+    }
   }
-  if (worst === null) return { outcome: "not-run", notRun: "blocked", reason: "no-assertion" };
-  if (worst === "passed" || worst === "failed")
+  if (worst === null) {
+    return { outcome: "not-run", notRun: "blocked", reason: "no-assertion" };
+  }
+  if (worst === "passed" || worst === "failed") {
     return { outcome: worst, ...(worst === "failed" && reason ? { reason } : {}) };
+  }
   return { outcome: "not-run", notRun: worst, reason: reason ?? "not-run" };
 }
 
@@ -215,8 +226,12 @@ export function summarise(stages: Readonly<Record<Stage, StageRecord>>): ReportS
   let status: CellStatus = required.length ? "passed" : "skipped";
   for (const s of STAGES) {
     const st = statusOf(stages[s]);
-    if (st === "failed") return { status: "failed", required };
-    if (stages[s].required && RANK[st] > RANK[status]) status = st;
+    if (st === "failed") {
+      return { status: "failed", required };
+    }
+    if (stages[s].required && RANK[st] > RANK[status]) {
+      status = st;
+    }
   }
   return { status, required };
 }
@@ -227,31 +242,30 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !
 const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const among = <T>(values: readonly T[], v: unknown): v is T => values.includes(v as T);
 const keysOnly = (o: Obj, keys: readonly string[], path: (string | number)[], add: Add): void => {
-  for (const k of Object.keys(o))
-    if (!keys.includes(k))
+  for (const k of Object.keys(o)) {
+    if (!keys.includes(k)) {
       add("unknown_field", [...path, k], "conformance records carry only their declared fields");
+    }
+  }
 };
 
 /** T17's outcome rules on one record: a not-run names its class and reason code, and nothing else names a class. */
 function checkOutcome(o: Obj, path: (string | number)[], add: Add): void {
-  if (!among<EvidenceOutcome>(["passed", "failed", "not-run"], o["outcome"]))
+  if (!among<EvidenceOutcome>(["passed", "failed", "not-run"], o.outcome)) {
     return add("binding_invalid", [...path, "outcome"], "an outcome is passed, failed or not-run");
+  }
   if (
-    o["outcome"] === "not-run" &&
-    !(
-      among(NOT_RUN, o["notRun"]) &&
-      typeof o["reason"] === "string" &&
-      REASON_CODE.test(o["reason"])
-    )
-  )
+    o.outcome === "not-run" &&
+    !(among(NOT_RUN, o.notRun) && typeof o.reason === "string" && REASON_CODE.test(o.reason))
+  ) {
     add("not_run_reason_missing", path, "a not-run names its class and reason code");
-  if (o["outcome"] !== "not-run" && o["notRun"] !== undefined)
+  }
+  if (o.outcome !== "not-run" && o.notRun !== undefined) {
     add("not_run_class_unexpected", [...path, "notRun"], "only a not-run has a not-run class");
-  if (
-    o["reason"] !== undefined &&
-    !(typeof o["reason"] === "string" && REASON_CODE.test(o["reason"]))
-  )
+  }
+  if (o.reason !== undefined && !(typeof o.reason === "string" && REASON_CODE.test(o.reason))) {
     add("binding_invalid", [...path, "reason"], "a reason is a reason code");
+  }
 }
 
 const REPORT_KEYS = [
@@ -282,47 +296,64 @@ export function validateConformanceReport(
 ): Result<ConformanceReport, readonly Issue[]> {
   const issues: Issue[] = [];
   const add: Add = (code, path, message) => void issues.push({ code, path, message });
-  if (!isObj(report))
+  if (!isObj(report)) {
     return err([
       { code: "binding_invalid", path: [], message: "a conformance report is a record" },
     ]);
+  }
   keysOnly(report, REPORT_KEYS, [], add);
-  if (report["record"] !== "testkit.conformance-report" || report["schemaVersion"] !== 1)
+  if (report.record !== "testkit.conformance-report" || report.schemaVersion !== 1) {
     add(
       "report_record_unknown",
       ["record"],
       "the record is testkit.conformance-report, schema version 1",
     );
-  for (const k of ["part", "version", "kitVersion"])
-    if (!text(report[k])) add("binding_missing", [k], `the report binds its ${k}`);
-  if (!isDigest(report["implDigest"]))
+  }
+  for (const k of ["part", "version", "kitVersion"]) {
+    if (!text(report[k])) {
+      add("binding_missing", [k], `the report binds its ${k}`);
+    }
+  }
+  if (!isDigest(report.implDigest)) {
     add("binding_missing", ["implDigest"], "the report binds its implementation digest");
-  if (!among(KIT_TIERS, report["tier"])) add("binding_invalid", ["tier"], "a tier is C0 to C3");
+  }
+  if (!among(KIT_TIERS, report.tier)) {
+    add("binding_invalid", ["tier"], "a tier is C0 to C3");
+  }
   if (!(
-    isObj(report["runtime"]) &&
-    ["node", "os", "arch"].every((k) => text((report["runtime"] as Obj)[k]))
-  ))
+    isObj(report.runtime) && ["node", "os", "arch"].every((k) => text((report.runtime as Obj)[k]))
+  )) {
     add("binding_missing", ["runtime"], "the report binds its runtime");
-  if (!isInstant(report["at"])) add("binding_missing", ["at"], "the report is dated");
-  const stages = isObj(report["stages"]) ? report["stages"] : {};
-  if (!isObj(report["stages"]) || Object.keys(stages).sort().join() !== [...STAGES].join())
+  }
+  if (!isInstant(report.at)) {
+    add("binding_missing", ["at"], "the report is dated");
+  }
+  const stages = isObj(report.stages) ? report.stages : {};
+  if (!isObj(report.stages) || Object.keys(stages).sort().join() !== [...STAGES].join()) {
     add("stages_incomplete", ["stages"], "the report records every stage, S0 to S6");
+  }
   const quarantined: string[] = [];
   for (const s of STAGES) {
     const r = stages[s];
-    if (!isObj(r)) continue;
+    if (!isObj(r)) {
+      continue;
+    }
     keysOnly(r, ["required", "outcome", "notRun", "reason", "mode", "details"], ["stages", s], add);
     checkOutcome(r, ["stages", s], add);
-    if (typeof r["required"] !== "boolean")
+    if (typeof r.required !== "boolean") {
       add("binding_invalid", ["stages", s, "required"], "a stage states whether it is required");
-    if (r["mode"] !== undefined && !among(MODES, r["mode"]))
+    }
+    if (r.mode !== undefined && !among(MODES, r.mode)) {
       add("binding_invalid", ["stages", s, "mode"], "a mode is one of T17's modes");
-    const details = Array.isArray(r["details"]) ? (r["details"] as unknown[]) : [];
-    if (!Array.isArray(r["details"]))
+    }
+    const details = Array.isArray(r.details) ? (r.details as unknown[]) : [];
+    if (!Array.isArray(r.details)) {
       add("binding_missing", ["stages", s, "details"], "a stage lists its assertions");
+    }
     details.forEach((d, i) => {
-      if (!isObj(d) || !text(d["name"]))
+      if (!isObj(d) || !text(d.name)) {
         return add("binding_invalid", ["stages", s, "details", i], "an assertion is named");
+      }
       keysOnly(
         d,
         ["name", "outcome", "notRun", "reason", "quarantined"],
@@ -330,46 +361,52 @@ export function validateConformanceReport(
         add,
       );
       checkOutcome(d, ["stages", s, "details", i], add);
-      if (
-        d["quarantined"] !== undefined &&
-        !(d["quarantined"] === true && d["outcome"] === "failed")
-      )
+      if (d.quarantined !== undefined && !(d.quarantined === true && d.outcome === "failed")) {
         add(
           "binding_invalid",
           ["stages", s, "details", i, "quarantined"],
           "only a failed assertion is quarantined",
         );
-      if (d["quarantined"] === true) quarantined.push(d["name"] as string);
+      }
+      if (d.quarantined === true) {
+        quarantined.push(d.name as string);
+      }
     });
     const fold = foldStage(details.filter(isObj) as unknown as KitAssertion[]);
-    if (fold.outcome !== r["outcome"] || fold.notRun !== r["notRun"])
+    if (fold.outcome !== r.outcome || fold.notRun !== r.notRun) {
       add(
         "stage_outcome_inconsistent",
         ["stages", s, "outcome"],
         "a stage's outcome is the fold of its assertions",
       );
+    }
     if (
       s === "S6" &&
-      r["outcome"] === "passed" &&
-      (!among(MODES, r["mode"]) || DETERMINISTIC_MODES.includes(r["mode"] as Mode))
-    )
+      r.outcome === "passed" &&
+      (!among(MODES, r.mode) || DETERMINISTIC_MODES.includes(r.mode as Mode))
+    ) {
       add("live_stage_not_live", ["stages", s, "mode"], "a live leg passes only in a live mode");
+    }
   }
-  if (text(report["part"]) && among(KIT_TIERS, report["tier"])) {
-    for (const s of requiredStages(report["part"], report["tier"]))
-      if (isObj(stages[s]) && stages[s]["required"] !== true)
+  if (text(report.part) && among(KIT_TIERS, report.tier)) {
+    for (const s of requiredStages(report.part, report.tier)) {
+      if (isObj(stages[s]) && stages[s].required !== true) {
         add(
           "stage_requirement_weakened",
           ["stages", s, "required"],
           "a report requires every stage its part's tier requires",
         );
+      }
+    }
   }
-  const knobs = Array.isArray(report["knobs"]) ? (report["knobs"] as unknown[]) : [];
-  if (!Array.isArray(report["knobs"]))
+  const knobs = Array.isArray(report.knobs) ? (report.knobs as unknown[]) : [];
+  if (!Array.isArray(report.knobs)) {
     add("binding_missing", ["knobs"], "the report lists its knobs");
+  }
   knobs.forEach((k, i) => {
-    if (!isObj(k) || !text(k["name"]) || !among(["knob", "limit"], k["kind"]))
+    if (!isObj(k) || !text(k.name) || !among(["knob", "limit"], k.kind)) {
       return add("binding_invalid", ["knobs", i], "a knob record names its knob and kind");
+    }
     keysOnly(
       k,
       ["name", "kind", "outcome", "notRun", "reason", "observed", "factor"],
@@ -377,60 +414,68 @@ export function validateConformanceReport(
       add,
     );
     checkOutcome(k, ["knobs", i], add);
-    if (!(Array.isArray(k["observed"]) && k["observed"].every(isDigest)))
+    if (!(Array.isArray(k.observed) && k.observed.every(isDigest))) {
       add("binding_invalid", ["knobs", i, "observed"], "observations are digests");
+    }
     if (
-      !among(["eligible", "ineligible"], k["factor"]) ||
-      (k["factor"] === "eligible") !== (k["outcome"] === "passed")
-    )
+      !among(["eligible", "ineligible"], k.factor) ||
+      (k.factor === "eligible") !== (k.outcome === "passed")
+    ) {
       add(
         "knob_factor_inconsistent",
         ["knobs", i, "factor"],
         "only a knob whose effect test passed is eligible as an experiment factor",
       );
+    }
   });
-  const records = Array.isArray(report["quarantines"]) ? (report["quarantines"] as unknown[]) : [];
-  if (!Array.isArray(report["quarantines"]))
+  const records = Array.isArray(report.quarantines) ? (report.quarantines as unknown[]) : [];
+  if (!Array.isArray(report.quarantines)) {
     add("binding_missing", ["quarantines"], "the report lists its quarantines");
+  }
   records.forEach((q, i) => {
     const dated =
       isObj(q) &&
-      isInstant(q["quarantinedAt"]) &&
-      isInstant(q["expiresAt"]) &&
-      instantMs(q["expiresAt"] as Instant) > instantMs(q["quarantinedAt"] as Instant);
-    if (!dated)
+      isInstant(q.quarantinedAt) &&
+      isInstant(q.expiresAt) &&
+      instantMs(q.expiresAt as Instant) > instantMs(q.quarantinedAt as Instant);
+    if (!dated) {
       add(
         "quarantine_undated",
         ["quarantines", i],
         "a quarantine record is dated and expires after that date",
       );
-    if (!(isObj(q) && text(q["cell"]) && isObj(q["flake"])))
+    }
+    if (!(isObj(q) && text(q.cell) && isObj(q.flake))) {
       add(
         "quarantine_record_incomplete",
         ["quarantines", i],
         "a quarantine record names its scenario and its flake",
       );
+    }
   });
-  for (const name of quarantined)
-    if (!records.some((q) => isObj(q) && q["cell"] === name))
+  for (const name of quarantined) {
+    if (!records.some((q) => isObj(q) && q.cell === name)) {
       add(
         "quarantine_record_missing",
         ["quarantines"],
         "a quarantined scenario has its dated record in the report",
       );
-  const summary = report["summary"];
+    }
+  }
+  const summary = report.summary;
   if (issues.length === 0) {
     const expected = summarise(stages as unknown as Record<Stage, StageRecord>);
     if (
       !isObj(summary) ||
-      summary["status"] !== expected.status ||
-      JSON.stringify(summary["required"]) !== JSON.stringify(expected.required)
-    )
+      summary.status !== expected.status ||
+      JSON.stringify(summary.required) !== JSON.stringify(expected.required)
+    ) {
       add(
         "summary_inconsistent",
         ["summary"],
         "the summary is the stages' fold: passed only when every required stage passed",
       );
+    }
   }
   return issues.length ? err(issues) : ok(report as unknown as ConformanceReport);
 }
@@ -441,7 +486,7 @@ export function validateConformanceReport(
  */
 export function admitForShipping(report: unknown): Result<ConformanceReport, Refusal> {
   const valid = validateConformanceReport(report);
-  if (!valid.ok)
+  if (!valid.ok) {
     return err(
       refusal(
         "report_invalid",
@@ -449,11 +494,15 @@ export function admitForShipping(report: unknown): Result<ConformanceReport, Ref
         valid.error[0]?.path ?? [],
       ),
     );
+  }
   const r = valid.value;
   const inert = r.knobs.find((k) => k.reason === "knob-inert");
-  if (inert)
+  if (inert) {
     return err(refusal("knob_inert", "an inert knob blocks publication", ["knobs", inert.name]));
-  if (r.summary.status === "passed") return ok(r);
+  }
+  if (r.summary.status === "passed") {
+    return ok(r);
+  }
   const failed = STAGES.find((s) => r.stages[s].outcome === "failed");
   const stage =
     failed ?? STAGES.find((s) => r.stages[s].required && r.stages[s].outcome !== "passed") ?? "S0";
@@ -526,85 +575,95 @@ const PRIVATE_SEGMENT = /\/(?:dist|src|internal|test)(?:\/|$)/u;
 export function checkConformancePlan(plan: unknown): Result<ConformancePlan, readonly Issue[]> {
   const issues: Issue[] = [];
   const add: Add = (code, path, message) => void issues.push({ code, path, message });
-  if (!isObj(plan))
+  if (!isObj(plan)) {
     return err([{ code: "binding_invalid", path: [], message: "a conformance plan is a record" }]);
-  if (plan["record"] !== "testkit.conformance-plan" || plan["schemaVersion"] !== 1)
+  }
+  if (plan.record !== "testkit.conformance-plan" || plan.schemaVersion !== 1) {
     add(
       "plan_record_unknown",
       ["record"],
       "the record is testkit.conformance-plan, schema version 1",
     );
+  }
   if (!(
-    text(plan["part"]) &&
-    text(plan["version"]) &&
-    isDigest(plan["implDigest"]) &&
-    among(KIT_TIERS, plan["tier"])
-  ))
+    text(plan.part) &&
+    text(plan.version) &&
+    isDigest(plan.implDigest) &&
+    among(KIT_TIERS, plan.tier)
+  )) {
     add(
       "plan_binding_invalid",
       [],
       "a plan binds its part, version, implementation digest and tier",
     );
-  const stages = isObj(plan["stages"]) ? plan["stages"] : {};
-  if (!STAGES.every((s) => typeof stages[s] === "boolean"))
+  }
+  const stages = isObj(plan.stages) ? plan.stages : {};
+  if (!STAGES.every((s) => typeof stages[s] === "boolean")) {
     add("plan_stages_incomplete", ["stages"], "a plan states every stage, S0 to S6");
-  const backend = plan["backend"];
-  if (text(plan["part"]) && among(KIT_TIERS, plan["tier"])) {
-    for (const s of requiredStages(plan["part"], plan["tier"], text(backend) ? backend : undefined))
-      if (stages[s] === false)
+  }
+  const backend = plan.backend;
+  if (text(plan.part) && among(KIT_TIERS, plan.tier)) {
+    for (const s of requiredStages(plan.part, plan.tier, text(backend) ? backend : undefined)) {
+      if (stages[s] === false) {
         add(
           "plan_weaker_than_table",
           ["stages", s],
           "a plan requires every stage the part's tier requires",
         );
+      }
+    }
   }
-  const a = plan["adoption"];
+  const a = plan.adoption;
   if (!(
     isObj(a) &&
-    Array.isArray(a["entries"]) &&
-    a["entries"].length > 0 &&
-    text(a["example"]) &&
-    a["kernelFree"] === true
-  ))
+    Array.isArray(a.entries) &&
+    a.entries.length > 0 &&
+    text(a.example) &&
+    a.kernelFree === true
+  )) {
     add(
       "plan_adoption_missing",
       ["adoption"],
       "a plan names its kernel-free public adoption and its example",
     );
-  else if (
-    !(a["entries"] as unknown[]).every(
+  } else if (
+    !(a.entries as unknown[]).every(
       (e) => typeof e === "string" && PUBLIC_ENTRY.test(e) && !PRIVATE_SEGMENT.test(e),
     )
-  )
+  ) {
     add(
       "plan_adoption_not_public",
       ["adoption", "entries"],
       "adoption goes through public entry points only",
     );
+  }
   if (
     !(Object.hasOwn(plan, "backend") && (backend === null || text(backend))) ||
-    (backend === null && stages["S6"] === true)
-  )
+    (backend === null && stages.S6 === true)
+  ) {
     add(
       "plan_backend_missing",
       ["backend"],
       "a plan names its actual backend, or null when S6 does not apply",
     );
-  const f = plan["foreignConsumer"];
+  }
+  const f = plan.foreignConsumer;
   if (!(
     Object.hasOwn(plan, "foreignConsumer") &&
-    (f === null || (isObj(f) && f["stage"] === "S5" && among(KIT_TIERS, f["from"])))
-  ))
+    (f === null || (isObj(f) && f.stage === "S5" && among(KIT_TIERS, f.from)))
+  )) {
     add(
       "plan_foreign_stage_missing",
       ["foreignConsumer"],
       "a plan declares its foreign-consumer stage, or null",
     );
+  }
   if (issues.length === 0) {
     const { digest: sealed, ...unsealed } = plan;
     const d = digest(unsealed);
-    if (!d.ok || d.value !== sealed)
+    if (!d.ok || d.value !== sealed) {
       add("plan_digest_mismatch", ["digest"], "a plan's digest is the digest of its body");
+    }
   }
   return issues.length ? err(issues) : ok(plan as unknown as ConformancePlan);
 }

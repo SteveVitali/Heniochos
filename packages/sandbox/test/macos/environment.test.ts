@@ -72,7 +72,9 @@ describe("the spawn environment (AC4)", () => {
         ),
       }),
     );
-    if (r.kind === "refused") throw new Error(r.code);
+    if (r.kind === "refused") {
+      throw new Error(r.code);
+    }
     const o = await outcome(r);
     expect(o.code).toBe(0);
     expect(names(o.out)).toEqual(["FIXTURE_MODE", "FIXTURE_TOKEN", "PATH"]);
@@ -133,8 +135,9 @@ describe("the spawn environment (AC4)", () => {
     for (const [allowlist, exposures, code] of cases) {
       const r = await h.exec(touch(), request({ environment: env(allowlist, { exposures }) }));
       expect(r.kind === "refused" && r.code).toBe(code);
-      if (r.kind === "refused")
-        expect(JSON.stringify(r)).not.toContain(allowlist["FIXTURE_VALUE"] as string);
+      if (r.kind === "refused") {
+        expect(JSON.stringify(r)).not.toContain(allowlist.FIXTURE_VALUE as string);
+      }
     }
     // A placeholder in the credential environment is checked the same way, and a bound value there refuses too.
     const viaCredentials = await h.exec(

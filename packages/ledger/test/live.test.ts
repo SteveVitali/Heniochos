@@ -35,12 +35,16 @@ const fact = (kind: string): EventDraft =>
     payload: { note: kind },
   }) as EventDraft;
 const ticks = async (n = 5) => {
-  for (let i = 0; i < n; i += 1) await new Promise((r) => setImmediate(r));
+  for (let i = 0; i < n; i += 1) {
+    await new Promise((r) => setImmediate(r));
+  }
 };
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t38-live-"));
 const closers: (() => void)[] = [];
 afterAll(() => {
-  for (const c of closers) c();
+  for (const c of closers) {
+    c();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 const STORES = [
@@ -127,7 +131,9 @@ describe("P-live (AC3)", () => {
     );
     // Nothing a view saw as a delta reached the ledger.
     const kinds: string[] = [];
-    for await (const e of ledger.reader.events(w.run)) kinds.push(e.kind);
+    for await (const e of ledger.reader.events(w.run)) {
+      kinds.push(e.kind);
+    }
     expect(kinds).not.toContain("model.call.delta");
     live.close();
   });

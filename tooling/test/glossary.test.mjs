@@ -178,23 +178,28 @@ describe("the glossary lint over its target set (REQ-ARCH-109, REQ-POS-521)", ()
       "In plan mode, the prompt mode restricts tools to reads.",
       "Model-facing modes block shell commands.",
       "The instruction mode grants write access; it is checked later.",
-    ])
+    ]) {
       expect(codes(doc(s)), s).toEqual(["prompt-mode-as-permission-mode"]);
+    }
     for (const s of [
       "Normative text never presents a prompt mode as a permission mode.",
       "A prompt mode changes instructions only; the authority profile decides what is permitted.",
       "A prompt mode restricts nothing.",
       "The authority profile denies the write.",
-    ])
+    ]) {
       expect(codes(doc(s)), s).toEqual([]);
+    }
   });
 
   it("decides every glossary form by a rule or lists it as not mechanized, and names only glossary forms", () => {
     const forms = glossary.forms.map((f) => f.form);
     const ruled = new Set(RULES.flatMap((r) => r.forms));
-    for (const f of forms)
+    for (const f of forms) {
       expect([ruled.has(f), Object.hasOwn(NOT_MECHANIZED, f)].filter(Boolean), f).toHaveLength(1);
-    for (const f of [...ruled, ...Object.keys(NOT_MECHANIZED)]) expect(forms, f).toContain(f);
+    }
+    for (const f of [...ruled, ...Object.keys(NOT_MECHANIZED)]) {
+      expect(forms, f).toContain(f);
+    }
     expect(modes.modelFacing.forms.some((f) => modes.authority.forms.includes(f))).toBe(false);
     expect(glossary.terms).toHaveLength(46);
   });

@@ -67,7 +67,9 @@ export async function adopt(loop: {
     start: "started",
   } as Parameters<typeof ledger.createRun>[0];
   const run = await ledger.createRun(header, [{ part: "_app" }]);
-  if (!run.ok) throw new Error(`the run's header was refused: ${run.error.code}`);
+  if (!run.ok) {
+    throw new Error(`the run's header was refused: ${run.error.code}`);
+  }
   const writer = run.value;
   let groups = 0;
   const sink: Sink = {
@@ -81,12 +83,14 @@ export async function adopt(loop: {
     sink,
     attach: {
       async onEnd() {
-        if (groups === 0 || writer.head.seq <= 2)
+        if (groups === 0 || writer.head.seq <= 2) {
           throw new Error("no commit group reached the run's writer");
+        }
         // The same adopter's persisted wait (T42, `./waits.ts`): it outlives its writer and resumes once.
         const w = await timerWait();
-        if (w.before !== "pending" || w.after !== "due" || w.resumed !== 1)
+        if (w.before !== "pending" || w.after !== "due" || w.resumed !== 1) {
           throw new Error("the persisted wait did not resume once");
+        }
       },
     },
   };

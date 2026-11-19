@@ -18,7 +18,7 @@ const throws = (f) => {
   }
 };
 process.on("message", (m) => {
-  if (m?.probe === "network")
+  if (m?.probe === "network") {
     process.send({
       probe: "network",
       connect: throws(() => net.connect(443, "198.51.100.7")),
@@ -26,6 +26,7 @@ process.on("message", (m) => {
       argv: process.argv.length,
       execArgv: process.execArgv.length,
     });
+  }
 });
 await server.closed;
 process.exit(0);

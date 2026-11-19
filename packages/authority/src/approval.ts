@@ -26,10 +26,10 @@ import {
   ok,
   refusal,
 } from "@heniochos/contracts";
-import {
+import type {
   APPROVAL_CLASSES,
   APPROVAL_SCOPES,
-  type APPROVER_KINDS,
+  APPROVER_KINDS,
 } from "@heniochos/contracts/authority";
 import type { DecisionContext } from "@heniochos/contracts/authority";
 import { checkApprovalClass, verifierNotAdmitted } from "./presence.js";
@@ -104,7 +104,7 @@ export function checkPreview(
 ): Result<ContentRef, Refusal> {
   const shown = preview?.byteLength;
   const runs = payload?.byteLength;
-  if (!Number.isSafeInteger(shown) || !Number.isSafeInteger(runs))
+  if (!Number.isSafeInteger(shown) || !Number.isSafeInteger(runs)) {
     return err(
       refusal(
         "preview_incomplete",
@@ -112,6 +112,7 @@ export function checkPreview(
         ["preview"],
       ),
     );
+  }
   return shown < runs
     ? err(
         refusal(
@@ -148,10 +149,13 @@ export function eligibleAnswer(
     : approver?.kind === "reviewer"
       ? route?.eligibility === "routine-reviewer"
       : approver?.kind === "policy";
-  if (!onRoute)
+  if (!onRoute) {
     return err(refusal("ineligible", "the answerer is not on this approval's route", ["approver"]));
-  if (!choice.approve) return ok(approver);
-  if (weaken && (approvalClass !== "human-interactive" || choice.scope !== "once"))
+  }
+  if (!choice.approve) {
+    return ok(approver);
+  }
+  if (weaken && (approvalClass !== "human-interactive" || choice.scope !== "once")) {
     return err(
       refusal(
         "scope_not_once",
@@ -159,8 +163,10 @@ export function eligibleAnswer(
         ["choice", "scope"],
       ),
     );
-  if (approver.kind === "human-interactive")
+  }
+  if (approver.kind === "human-interactive") {
     return err(verifierNotAdmitted("a human-interactive answer", ["approver", "kind"]));
+  }
   if (!(APPROVER_ELIGIBILITY[approvalClass] ?? []).includes(approver.kind)) {
     const c = checkApprovalClass(approvalClass);
     return err(

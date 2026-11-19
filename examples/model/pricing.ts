@@ -20,21 +20,27 @@ export async function adopt(_seams: unknown): Promise<{
   costs(): readonly ReturnType<typeof effectiveCost>[];
 }> {
   const bound = bindSnapshots({ entries: [], digest: priceTableDigest([]) }, []);
-  if (!bound.ok) throw new Error(bound.error.reason);
+  if (!bound.ok) {
+    throw new Error(bound.error.reason);
+  }
   const snapshots = bound.value;
   const costs: ReturnType<typeof effectiveCost>[] = [];
   const beforeModel = async (request: ModelRequest): Promise<ModelRequest | Refusal> => {
     const e = estimate(request, snapshots.prices, { at: new Date().toISOString() });
-    if (e.cost.state === "bounded") throw new Error("an empty table bounds nothing");
+    if (e.cost.state === "bounded") {
+      throw new Error("an empty table bounds nothing");
+    }
     return request;
   };
   const afterModel = async (events: readonly ModelEvent[]): Promise<void> => {
-    for (const e of events)
+    for (const e of events) {
       if (
         (e.type === "finish" || e.type === "aborted" || e.type === "error") &&
         e.cost !== undefined
-      )
+      ) {
         costs.push(effectiveCost(e.cost));
+      }
+    }
   };
   return {
     attach: { beforeModel, afterModel },

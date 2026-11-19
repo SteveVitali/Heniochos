@@ -69,10 +69,11 @@ describe("decoding stored events (AC5, REQ-RUN-104)", () => {
       "version_newer",
     );
     // Every ledger kind its owner has not stated yet, read from the table rather than pinned (BM-TEST-01).
-    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown"))
+    for (const k of kindTable.filter((x) => x.owner === "ledger" && x.versions === "unknown")) {
       expect(code(stored(k.kind, `heniochos/${k.kind.replaceAll(".", "-")}@1`, {})), k.kind).toBe(
         "kind_undecodable",
       );
+    }
   });
 
   it("ledger.run.created records the spec version, and a reader refuses a newer spec version", () => {
@@ -128,10 +129,11 @@ describe("persisted schemas and state blobs (AC5, REQ-POS-606)", () => {
       { schema: accept[0] },
       { schema: accept[0], projects: { run: "r-1", seq: 0, hash: H("4") } },
       { schema: accept[0], projects: { run: "r-1", seq: 3 } },
-    ])
+    ]) {
       expect(((r) => (r.ok ? "ok" : r.error.code))(admitStateBlob(blob, accept))).toBe(
         "state_not_a_projection",
       );
+    }
     expect(
       ((r) => (r.ok ? "ok" : r.error.code))(
         admitStateBlob(
@@ -155,7 +157,9 @@ describe("run and conversation ids (AC3, REQ-RUN-200)", () => {
     const [a, b] = [source(), source()];
     const ids = [a.next(), a.next()];
     expect(ids).toEqual([b.next(), b.next()]);
-    for (const id of ids) expect(isUuidV7(id), id).toBe(true);
+    for (const id of ids) {
+      expect(isUuidV7(id), id).toBe(true);
+    }
     expect(ids[0]?.slice(0, 13)).toBe(
       `${(1_762_000_000_000).toString(16).padStart(12, "0").slice(0, 8)}-${(1_762_000_000_000).toString(16).padStart(12, "0").slice(8)}`,
     );
@@ -173,7 +177,8 @@ describe("run and conversation ids (AC3, REQ-RUN-200)", () => {
       "0190A1B2-C3D4-7E5F-8A9B-0C1D2E3F4A5B",
       "0190a1b2-c3d4-7e5f-ca9b-0c1d2e3f4a5b",
       42,
-    ])
+    ]) {
       expect(isUuidV7(bad), String(bad)).toBe(false);
+    }
   });
 });

@@ -86,13 +86,21 @@ export function actions(
     async execute(s, permit) {
       log.calls.push(`execute:${s.effect}:${permit.attempt}`);
       const v = of(s.effect);
-      if (v === "Ik" && world.hasKey(permit.key)) return ok(s.intent.tool.id);
-      if (v === "Ip" && world.applied(s.effect) > 0) return ok(s.intent.tool.id);
-      if (v !== "P" && v !== "O") world.apply(s.effect, permit.key);
+      if (v === "Ik" && world.hasKey(permit.key)) {
+        return ok(s.intent.tool.id);
+      }
+      if (v === "Ip" && world.applied(s.effect) > 0) {
+        return ok(s.intent.tool.id);
+      }
+      if (v !== "P" && v !== "O") {
+        world.apply(s.effect, permit.key);
+      }
       return ok(s.intent.tool.id);
     },
     probe(s) {
-      if (VARIANTS[of(s.effect)].probe === undefined) return undefined;
+      if (VARIANTS[of(s.effect)].probe === undefined) {
+        return undefined;
+      }
       return {
         proposal: proposal(
           spec({ class: "observe", idempotency: "none" }),
@@ -113,7 +121,9 @@ export function actions(
       };
     },
     compensation(s) {
-      if (VARIANTS[of(s.effect)].compensation === undefined) return undefined;
+      if (VARIANTS[of(s.effect)].compensation === undefined) {
+        return undefined;
+      }
       return {
         proposal: proposal(
           spec({ class: "idempotent", idempotency: "key" }),
@@ -152,9 +162,12 @@ export function fence(
     log,
     async stop(previous, target) {
       log.push(`fence:${previous.holder}:${previous.generation}`);
-      if (mode === "throws") throw new Error("fence down");
-      if (mode === "cooperative")
+      if (mode === "throws") {
+        throw new Error("fence down");
+      }
+      if (mode === "cooperative") {
         return { kind: "unsupported", reason: reason("cooperative_only") } as unknown as StopResult;
+      }
       const draft = {
         kind: "sandbox.fence.applied",
         schema: { id: "heniochos/t39-fixture/fence-applied@1", digest: `sha256:${"9".repeat(64)}` },
@@ -169,8 +182,9 @@ export function fence(
       let ref: RecordRef | undefined;
       for await (const e of reader.events(target.run as RunRef, {
         kinds: ["sandbox.fence.applied"],
-      }))
+      })) {
         ref = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;
+      }
       const proof =
         mode === "unrecorded"
           ? [{ ...(ref as RecordRef), seq: ((ref as RecordRef).seq as number) + 1000 }]

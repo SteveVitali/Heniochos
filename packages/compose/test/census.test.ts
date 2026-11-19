@@ -63,8 +63,9 @@ describe("the composition census", () => {
       "codingTools passed",
       "progress no-call-site",
     ]);
-    for (const r of [seam, quiet, unstamped, entry])
+    for (const r of [seam, quiet, unstamped, entry]) {
       expect([r.report.passed, r.passed]).toEqual([false, false]);
+    }
   });
 
   it("asserts the budget, decision and checkpoint invariants on the same run, and fails each when its call comes too late", async () => {

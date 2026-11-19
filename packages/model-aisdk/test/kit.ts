@@ -83,20 +83,26 @@ function adopt(): KitAdoption {
     attach: {
       afterModel: async (events: readonly ModelEvent[]): Promise<void> => {
         const t = events[events.length - 1];
-        if (t?.type !== "finish") return void problems.push(`a terminal ${t?.type ?? "missing"}`);
+        if (t?.type !== "finish") {
+          return void problems.push(`a terminal ${t?.type ?? "missing"}`);
+        }
         const u = t.usage;
         if (
           u.input.uncached.state !== "known" ||
           u.input.uncached.basis !== "reported" ||
           u.output.total.state !== "known" ||
           u.output.total.basis !== "reported"
-        )
+        ) {
           problems.push("usage without its provenance");
-        if (effectiveCost(t.cost).state !== "priced")
+        }
+        if (effectiveCost(t.cost).state !== "priced") {
           problems.push("a cost that is not priced from the adopter's table");
+        }
       },
       onEnd: async (): Promise<void> => {
-        if (problems.length) throw new Error(problems.join("; "));
+        if (problems.length) {
+          throw new Error(problems.join("; "));
+        }
       },
     },
   };
@@ -120,8 +126,9 @@ export function knobsFor(make: typeof construct): readonly KnobCase[] {
         output: { maxTokens: 64 },
       } as unknown as ModelRequest,
       call(),
-    ))
+    )) {
       events.push(e);
+    }
     const start = events.find((e) => e.type === "start");
     const end = events[events.length - 1];
     const caps = await client.capabilities(MODEL);

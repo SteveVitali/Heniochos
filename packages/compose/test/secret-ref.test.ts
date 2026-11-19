@@ -96,12 +96,12 @@ describe("the keyed-fingerprint half of the compile-time refusal (AC2)", () => {
     ).toEqual(["compose/issues.ts", "compose/secrets.ts"]);
   });
   it("holds plans to SecretRef names: the plan schema's secrets are the reference-name grammar, and a value there is refused at compile", () => {
-    expect(schema("plan").properties["bindings"]!.properties["secrets"]!.items.pattern).toBe(
+    expect(schema("plan").properties.bindings!.properties.secrets!.items.pattern).toBe(
       SECRET_NAME_PATTERN,
     );
-    expect(
-      (schema("secret-ref").properties["name"] as unknown as { pattern: string }).pattern,
-    ).toBe(SECRET_NAME_PATTERN);
+    expect((schema("secret-ref").properties.name as unknown as { pattern: string }).pattern).toBe(
+      SECRET_NAME_PATTERN,
+    );
     expect(toPlan(secretRefPlan()).ok).toBe(true);
     // An AWS access key id fits the name grammar, so the compile-time refusal, not the schema, keeps it out.
     expect(new RegExp(SECRET_NAME_PATTERN, "u").test(fakeCredential("aws-access-key-id", 4))).toBe(

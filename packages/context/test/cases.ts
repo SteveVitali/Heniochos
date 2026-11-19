@@ -75,7 +75,9 @@ async function spill(r: Rig, effect: number, kind: "out" | "proc", text = "tool 
   const b = bindHandles(fold.handles, [
     spec(kind, itemOf(at as never), kind === "proc" ? undefined : content),
   ]);
-  if (!b.ok) throw new Error(b.error.code);
+  if (!b.ok) {
+    throw new Error(b.error.code);
+  }
   await r.fixture([fx.settled(effect, content, b.value[0])]);
   return { binding: b.value[0] as HandleBinding, content };
 }
@@ -100,7 +102,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
         reason: "tool_set_change",
       },
     ]);
-    if (!drafts.ok) return [c("drafts the edits", false)];
+    if (!drafts.ok) {
+      return [c("drafts the edits", false)];
+    }
     await r.append([
       ...drafts.value,
       messageDraft({ purpose: "pin", role: "user", ref: replacement as ContentRef, source: {} }),
@@ -282,7 +286,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
     const content = await r.text("long tool output");
     const at = itemOf((await r.events()).at(-1) as never);
     const b = bindHandles(before.handles, [spec("out", at, content)]);
-    if (!b.ok) return [c("binds", false)];
+    if (!b.ok) {
+      return [c("binds", false)];
+    }
     const staged = await r.store.content(content);
     const early = checkPrinted(before.handles, "Output truncated; the rest is at out:1.");
     await r.fixture([fx.settled(1, content, b.value[0])]);
@@ -359,8 +365,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
   scenario("context/handle-table-states", async () => {
     const r = await started();
     const handles: string[] = [];
-    for (const e of [1, 2, 3, 4])
+    for (const e of [1, 2, 3, 4]) {
       handles.push(printHandle((await spill(r, e, "out", `output ${e}`)).binding.id));
+    }
     const fold = await r.fold();
     const set = (h: string, s: "erased" | "redacted" | "expired") =>
       r.store.set(fold.handles.bound[h]?.binding.content as never, s);
@@ -454,7 +461,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
     ]);
     const c1 = ["rewind", "omit"].map((op) => editDrafts(view, [{ op } as never]));
     const ok = editDrafts(view, [replace]);
-    if (ok.ok) await r.append(ok.value);
+    if (ok.ok) {
+      await r.append(ok.value);
+    }
     const after = await r.fold();
     const still = await resolveHandle(after.handles, "out:1", r.store);
     return [
@@ -493,7 +502,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
     await r.fixture([fx.settled(1, await r.text(`token: ${secret} end`))]);
     const view = (await r.fold()).transcript;
     const prepared = await prepareHistory(view, r.store);
-    if (!prepared.ok) return [c("prepares", false)];
+    if (!prepared.ok) {
+      return [c("prepares", false)];
+    }
     const leaked = (s: string) => s.includes(secret) || findCredentials(s).length > 0;
     const edit = prepared.value.edits[0]?.payload as
       { edit: { reason: string }; epoch: number } | undefined;
@@ -550,7 +561,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
           : await s.text("y")
       ) as ArtifactRef;
       await s.fixture([fx.settled(1, ref as never)]);
-      if (state !== "missing") s.store.set(ref, state);
+      if (state !== "missing") {
+        s.store.set(ref, state);
+      }
       const p = await prepareHistory((await s.fold()).transcript, s.store);
       return p.ok ? "ok" : p.error.code;
     };
@@ -602,7 +615,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
         reason: "instruction_change",
       },
     ]);
-    if (edits.ok) await r.append(edits.value);
+    if (edits.ok) {
+      await r.append(edits.value);
+    }
     const covered = (await r.fold()).transcript.items.slice(0, 1).map((i) => i.item);
     await r.fixture([fx.compaction(2, covered, await r.text("summary"), [])]);
     const d = TRANSCRIPT.declaration;
@@ -651,7 +666,9 @@ export const CONTEXT_CASES: readonly Scenario[] = [
         reason: "redaction",
       },
     ]);
-    if (edits.ok) await r.append(edits.value);
+    if (edits.ok) {
+      await r.append(edits.value);
+    }
     const kept = { transcript: incremental(TRANSCRIPT), handles: incremental(HANDLE_TABLE) };
     await kept.transcript.catchUp(r);
     await kept.handles.catchUp(r);

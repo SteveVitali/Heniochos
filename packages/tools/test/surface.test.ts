@@ -32,9 +32,11 @@ describe("the tools part's surface", () => {
     expect(m.scripts.test).toBe("vitest run");
     expect(m.private).toBe(true);
     expect(m.files).toEqual(expect.arrayContaining(["LICENSE", "NOTICE"]));
-    for (const f of sources)
-      for (const [, spec] of read(`packages/tools/src/${f}`).matchAll(/from "([^"]+)"/gu))
+    for (const f of sources) {
+      for (const [, spec] of read(`packages/tools/src/${f}`).matchAll(/from "([^"]+)"/gu)) {
         expect(spec, f).toMatch(/^(?:@heniochos\/contracts(?:\/[a-z]+)?|\.\/[a-z]+\.js)$/u);
+      }
+    }
   });
 
   it("keeps no state outside a call: no module-level variable or collection", () => {
@@ -61,16 +63,18 @@ describe("the tools part's surface", () => {
       });
       expect((spec?.maxBodyBytes as number) <= 65_536, kind).toBe(true);
     }
-    for (const [kind, ref] of Object.entries(TOOLS_SCHEMAS))
+    for (const [kind, ref] of Object.entries(TOOLS_SCHEMAS)) {
       expect(digest(committedSchema(ref.id) as never), kind).toEqual({
         ok: true,
         value: ref.digest,
       });
+    }
     const surface = committedSchema("heniochos/tools/surface-recorded@1") as {
       properties: Record<string, { maxItems?: number }>;
     };
-    for (const field of ["tools", "added", "removed"])
+    for (const field of ["tools", "added", "removed"]) {
       expect(surface.properties[field]?.maxItems, field).toBe(SURFACE_TOOL_LIMIT);
+    }
   });
 
   it("composes K3's otelType per declared tool in the surface record (REQ-OBS-118; D-T21-5)", () => {
@@ -96,12 +100,15 @@ describe("the tools part's surface", () => {
       ),
     );
     expect(named.length).toBeGreaterThan(0);
-    for (const k of named) expect(TOOLS_KINDS as readonly string[], k).toContain(k);
+    for (const k of named) {
+      expect(TOOLS_KINDS as readonly string[], k).toContain(k);
+    }
   });
 
   it("names its refusals in snake_case", () => {
-    for (const code of Object.keys(TOOLS_REFUSALS))
+    for (const code of Object.keys(TOOLS_REFUSALS)) {
       expect(code).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
+    }
   });
 
   it("runs every test file behind the no-network guard", () => {
@@ -118,9 +125,10 @@ describe("the tools part's surface", () => {
     expect(() => net.connect(80, "example.invalid")).toThrow(NETWORK_BLOCKED);
     for (const file of readdirSync(root("packages/tools/test")).filter((f) =>
       f.endsWith(".test.ts"),
-    ))
+    )) {
       expect(read(`packages/tools/test/${file}`).split("\n")[0], file).toMatch(
         /^import .*"\.\/no-network\.js";$/u,
       );
+    }
   });
 });

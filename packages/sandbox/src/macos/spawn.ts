@@ -67,7 +67,9 @@ export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
     const chunks: [Buffer[], Buffer[]] = [[], []];
     const sizes = [0, 0];
     const keep = (i: 0 | 1) => (b: Buffer) => {
-      if (sizes[i]! < OUTPUT_LIMIT) chunks[i].push(b.subarray(0, OUTPUT_LIMIT - sizes[i]!));
+      if (sizes[i]! < OUTPUT_LIMIT) {
+        chunks[i].push(b.subarray(0, OUTPUT_LIMIT - sizes[i]!));
+      }
       sizes[i]! += b.length;
     };
     child.stdout?.on("data", keep(0));
@@ -76,15 +78,20 @@ export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
     let pgid = 0;
     const kill = (why: "stop" | "timeout") => {
       by ??= why;
-      if (pgid) signalGroup(pgid, "SIGKILL");
+      if (pgid) {
+        signalGroup(pgid, "SIGKILL");
+      }
     };
     const timer = setTimeout(() => kill("timeout"), run.timeoutMs);
     const onAbort = () => kill("stop");
     child.once("spawn", () => {
       pgid = child.pid ?? 0;
       run.started(pgid);
-      if (run.signal?.aborted) kill("stop");
-      else run.signal?.addEventListener("abort", onAbort, { once: true });
+      if (run.signal?.aborted) {
+        kill("stop");
+      } else {
+        run.signal?.addEventListener("abort", onAbort, { once: true });
+      }
     });
     child.once("error", (e) => {
       clearTimeout(timer);
@@ -94,7 +101,9 @@ export function runSandboxed(run: SandboxedRun): Promise<SandboxedOutcome> {
     // group is killed, the pipes are drained for at most DRAIN_MS, then closed.
     let drain: ReturnType<typeof setTimeout> | undefined;
     child.once("exit", () => {
-      if (pgid) signalGroup(pgid, "SIGKILL");
+      if (pgid) {
+        signalGroup(pgid, "SIGKILL");
+      }
       drain = setTimeout(() => (child.stdout?.destroy(), child.stderr?.destroy()), DRAIN_MS);
     });
     child.once("close", (code, signal) => {
@@ -134,17 +143,20 @@ export function processTable(): Promise<readonly ProcessRow[] | null> {
       ["-axo", "pid=,ppid=,pgid=,lstart="],
       { env: { LC_ALL: "C" }, maxBuffer: 16 * 1024 * 1024, timeout: 30_000 },
       (error, stdout) => {
-        if (error) return resolve(null);
+        if (error) {
+          return resolve(null);
+        }
         const rows: ProcessRow[] = [];
         for (const line of stdout.split("\n")) {
           const m = ROW.exec(line);
-          if (m)
+          if (m) {
             rows.push({
               pid: Number(m[1]),
               ppid: Number(m[2]),
               pgid: Number(m[3]),
               started: Date.parse(m[4] as string),
             });
+          }
         }
         resolve(rows);
       },

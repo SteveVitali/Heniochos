@@ -69,7 +69,9 @@ export function foldEvent(
   } & Partial<Pick<EventEnvelope, "stream" | "seq" | "hash">>,
 ): void {
   const effect = e.scope?.effect;
-  if (effect === undefined || !(FOLD_KINDS as readonly string[]).includes(e.kind)) return;
+  if (effect === undefined || !(FOLD_KINDS as readonly string[]).includes(e.kind)) {
+    return;
+  }
   const r = table.get(effect) ?? { effect, approval: false, markers: [], refs: [] };
   table.set(effect, r);
   if (
@@ -77,10 +79,12 @@ export function foldEvent(
     e.stream &&
     e.seq !== undefined &&
     e.hash
-  )
+  ) {
     r.refs.push({ stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef);
-  if (e.kind === INTENDED_KIND) r.intent = e.payload as EffectIntendedBody;
-  else if (e.kind === APPROVAL_REQUESTED_KIND) {
+  }
+  if (e.kind === INTENDED_KIND) {
+    r.intent = e.payload as EffectIntendedBody;
+  } else if (e.kind === APPROVAL_REQUESTED_KIND) {
     r.approval = true;
     const { deadline, approval, requirementDigest } =
       (e.payload as {
@@ -88,19 +92,30 @@ export function foldEvent(
         readonly approval?: unknown;
         readonly requirementDigest?: unknown;
       } | null) ?? {};
-    if (typeof deadline === "string") r.approvalDeadline = deadline;
-    if (typeof approval === "string") r.approvalId = approval;
-    if (typeof requirementDigest === "string") r.approvalBinding = requirementDigest;
+    if (typeof deadline === "string") {
+      r.approvalDeadline = deadline;
+    }
+    if (typeof approval === "string") {
+      r.approvalId = approval;
+    }
+    if (typeof requirementDigest === "string") {
+      r.approvalBinding = requirementDigest;
+    }
   } else if (e.kind === DISPATCHED_KIND) {
     const { attempt, fence, deadline, precondition } = e.payload as EffectDispatchedBody;
     r.markers.push({ attempt, fence, deadline, ...(precondition ? { precondition } : {}) });
-  } else if (e.kind === SETTLED_KIND) r.settled = e.payload as EffectSettledBody;
-  else r.resolved = e.payload as EffectResolvedBody;
+  } else if (e.kind === SETTLED_KIND) {
+    r.settled = e.payload as EffectSettledBody;
+  } else {
+    r.resolved = e.payload as EffectResolvedBody;
+  }
 }
 
 /** One effect's state; `live` is whether this process holds its in-flight attempt's permit. */
 export function stateOf(r: EffectRecord, live: boolean): EffectState {
-  if (r.resolved) return r.resolved.resolution === "unresolved" ? "unresolved" : "resolved";
+  if (r.resolved) {
+    return r.resolved.resolution === "unresolved" ? "unresolved" : "resolved";
+  }
   if (r.settled) {
     const k = r.settled.outcome.kind;
     return k === "denied"
@@ -111,7 +126,9 @@ export function stateOf(r: EffectRecord, live: boolean): EffectState {
           ? "settled_unknown"
           : "settled";
   }
-  if (r.markers.length > 0) return live ? "dispatched" : "in_doubt";
+  if (r.markers.length > 0) {
+    return live ? "dispatched" : "in_doubt";
+  }
   return r.approval ? "pending_approval" : "permitted";
 }
 

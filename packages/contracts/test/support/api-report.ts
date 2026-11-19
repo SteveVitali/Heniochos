@@ -46,7 +46,9 @@ export function apiReport(entry: string): ApiReport {
     const queue: ts.Node[] = [...(resolve(sym).declarations ?? [])];
     while (queue.length > 0) {
       const node = queue.pop() as ts.Node;
-      if (seen.has(node)) continue;
+      if (seen.has(node)) {
+        continue;
+      }
       seen.add(node);
       if (
         (ts.isImportTypeNode(node) &&
@@ -76,12 +78,14 @@ export function apiReport(entry: string): ApiReport {
         const target = checker.getSymbolAtLocation(at);
         for (const d of target ? (resolve(target).declarations ?? []) : []) {
           const file = d.getSourceFile().fileName;
-          if (FORBIDDEN_FILE.test(file))
+          if (FORBIDDEN_FILE.test(file)) {
             leaks.push({
               export: name,
               via: `${at.getText()} (${file.slice(file.lastIndexOf("node_modules/") + 13)})`,
             });
-          else if (own(file)) queue.push(d);
+          } else if (own(file)) {
+            queue.push(d);
+          }
         }
       }
       ts.forEachChild(node, (child) => void queue.push(child));
@@ -92,7 +96,9 @@ export function apiReport(entry: string): ApiReport {
         ? checker.getDeclaredTypeOfSymbol(target)
         : checker.getTypeOfSymbol(target);
     for (const sig of type.getCallSignatures()) {
-      if (thenable(sig.getReturnType())) asyncs.push(name);
+      if (thenable(sig.getReturnType())) {
+        asyncs.push(name);
+      }
     }
   }
   return {

@@ -30,7 +30,9 @@ export const npmId = (name, version) => `npm:${name}@${version}`;
 export function hexIntegrity(value) {
   const s = String(value ?? "");
   const sri = /^sha512-([A-Za-z0-9+/]{86}==)$/.exec(s);
-  if (sri) return `sha512:${Buffer.from(sri[1], "base64").toString("hex")}`;
+  if (sri) {
+    return `sha512:${Buffer.from(sri[1], "base64").toString("hex")}`;
+  }
   return /^(sha256:[0-9a-f]{64}|sha512:[0-9a-f]{128})$/.test(s)
     ? s
     : /^[0-9a-f]{64}$/.test(s)
@@ -41,8 +43,8 @@ export function hexIntegrity(value) {
 const baseOf = (key) => (key.indexOf("(", 1) > 0 ? key.slice(0, key.indexOf("(", 1)) : key);
 /** A config dependency's `version+integrity` pin; base64 may itself hold a `+`. */
 const splitPin = (pin) => {
-  const s = String(pin),
-    i = s.indexOf("+");
+  const s = String(pin);
+  const i = s.indexOf("+");
   return i < 0 ? [s, null] : [s.slice(0, i), s.slice(i + 1)];
 };
 const splitBase = (base) => ({
@@ -52,11 +54,14 @@ const splitBase = (base) => ({
 /** The top-level parenthesised peer groups of a snapshot key, each itself a snapshot key. */
 function peerKeys(key) {
   const out = [];
-  let depth = 0,
-    start = -1;
+  let depth = 0;
+  let start = -1;
   for (let i = baseOf(key).length; i < key.length; i++) {
-    if (key[i] === "(" && depth++ === 0) start = i + 1;
-    else if (key[i] === ")" && --depth === 0) out.push(key.slice(start, i));
+    if (key[i] === "(" && depth++ === 0) {
+      start = i + 1;
+    } else if (key[i] === ")" && --depth === 0) {
+      out.push(key.slice(start, i));
+    }
   }
   return out;
 }
@@ -128,16 +133,18 @@ export function expectedArtifacts(inputs) {
     const { name, version } = splitBase(key);
     out.set(npmId(name, version), [LOCKFILE, keyLine(key)]);
   }
-  for (const [name, pin] of Object.entries(inputs.workspace.configDependencies ?? {}))
+  for (const [name, pin] of Object.entries(inputs.workspace.configDependencies ?? {})) {
     out.set(npmId(name, splitPin(pin)[0]), [
       WORKSPACE_FILE,
       lineOf(inputs.workspaceText, `${name}:`),
     ]);
-  for (const a of inputs.toolchain)
+  }
+  for (const a of inputs.toolchain) {
     out.set(toolchainArtifact(a).id, [
       TOOLCHAIN_FILE,
       lineOf(inputs.toolchainText, `"id": "${a.id}"`),
     ]);
+  }
   return out;
 }
 
@@ -165,8 +172,8 @@ const toolchainArtifact = (a) =>
 /** The `heniochos/supply-chain/candidate-closure@1` record of the inputs. */
 export function buildClosure(inputs) {
   const { lock, workspace, manifest } = inputs;
-  const packages = lock.packages ?? {},
-    snapshots = lock.snapshots ?? {};
+  const packages = lock.packages ?? {};
+  const snapshots = lock.snapshots ?? {};
   const artifacts = new Map();
   const artifactOf = (base) => {
     const { name, version } = splitBase(base);
@@ -189,17 +196,23 @@ export function buildClosure(inputs) {
     }
     return artifacts.get(id);
   };
-  for (const key of Object.keys(packages)) artifactOf(key);
-  const edges = new Map(),
-    direct = [];
+  for (const key of Object.keys(packages)) {
+    artifactOf(key);
+  }
+  const edges = new Map();
+  const direct = [];
   const edge = (from, to, kind) => edges.set(`${from}\n${to}\n${kind}`, { from, to, kind });
   const seen = new Map();
   const queue = [];
   const reach = (key, cats, from, kind) => {
     const a = artifactOf(baseOf(key));
     edge(from, a.id, kind);
-    if (kind === "peer") a.categories.add("peer");
-    if (snapshots[key]?.optional === true) a.categories.add("optional");
+    if (kind === "peer") {
+      a.categories.add("peer");
+    }
+    if (snapshots[key]?.optional === true) {
+      a.categories.add("optional");
+    }
     const had = seen.get(key) ?? new Set();
     const fresh = cats.filter((c) => !had.has(c));
     for (const c of cats) {
@@ -207,7 +220,9 @@ export function buildClosure(inputs) {
       had.add(c);
     }
     seen.set(key, had);
-    if (fresh.length) queue.push([key, [...had]]);
+    if (fresh.length) {
+      queue.push([key, [...had]]);
+    }
   };
   for (const [path, importer] of Object.entries(lock.importers ?? {})) {
     // A product importer is a graph row; the root and the tooling members build the workspace.
@@ -217,7 +232,7 @@ export function buildClosure(inputs) {
       devDependencies: product ? ["dev"] : ["dev", "build"],
       optionalDependencies: product ? ["runtime"] : ["build"],
     };
-    for (const kind of DEP_KINDS)
+    for (const kind of DEP_KINDS) {
       for (const [name, dep] of Object.entries(importer?.[kind] ?? {})) {
         direct.push({
           importer: path,
@@ -226,7 +241,9 @@ export function buildClosure(inputs) {
           version: String(dep.version),
           kind,
         });
-        if (String(dep.version).startsWith("link:")) continue;
+        if (String(dep.version).startsWith("link:")) {
+          continue;
+        }
         const key = `${name}@${dep.version}`;
         reach(
           key,
@@ -238,18 +255,25 @@ export function buildClosure(inputs) {
               ? "optional"
               : "prod",
         );
-        if (kind === "optionalDependencies") artifactOf(baseOf(key)).categories.add("optional");
+        if (kind === "optionalDependencies") {
+          artifactOf(baseOf(key)).categories.add("optional");
+        }
       }
+    }
   }
   while (queue.length) {
     const [key, cats] = queue.shift();
-    const from = artifactOf(baseOf(key)).id,
-      s = snapshots[key] ?? {};
-    for (const [name, v] of Object.entries(s.dependencies ?? {}))
+    const from = artifactOf(baseOf(key)).id;
+    const s = snapshots[key] ?? {};
+    for (const [name, v] of Object.entries(s.dependencies ?? {})) {
       reach(`${name}@${v}`, cats, from, "prod");
-    for (const [name, v] of Object.entries(s.optionalDependencies ?? {}))
+    }
+    for (const [name, v] of Object.entries(s.optionalDependencies ?? {})) {
       reach(`${name}@${v}`, cats, from, "optional");
-    for (const peer of peerKeys(key)) reach(peer, cats, from, "peer");
+    }
+    for (const peer of peerKeys(key)) {
+      reach(peer, cats, from, "peer");
+    }
   }
   for (const [name, pin] of Object.entries(workspace.configDependencies ?? {})) {
     const [version, integrity] = splitPin(pin);
@@ -318,17 +342,24 @@ export function checkClosure(inputs, closure) {
   const out = [];
   const expected = expectedArtifacts(inputs);
   const ids = new Set(closure.artifacts.map((a) => a.id));
-  for (const [id, [path, line]] of expected)
-    if (!ids.has(id)) out.push(finding("REQ-PLAT-206", "closure-artifact-missing", path, line));
-  for (const e of closure.edges)
-    if (!ids.has(e.to) || !(e.from.startsWith("importer:") || ids.has(e.from)))
+  for (const [id, [path, line]] of expected) {
+    if (!ids.has(id)) {
+      out.push(finding("REQ-PLAT-206", "closure-artifact-missing", path, line));
+    }
+  }
+  for (const e of closure.edges) {
+    if (!ids.has(e.to) || !(e.from.startsWith("importer:") || ids.has(e.from))) {
       out.push(finding("REQ-PLAT-206", "closure-edge-dangling", LOCKFILE));
+    }
+  }
   for (const a of closure.artifacts) {
     const [path, line] = expected.get(a.id) ?? [LOCKFILE, null];
-    if (!new RegExp(INTEGRITY_PATTERN).test(a.integrity ?? ""))
+    if (!new RegExp(INTEGRITY_PATTERN).test(a.integrity ?? "")) {
       out.push(finding("REQ-PLAT-206", "artifact-digest-missing", path, line));
-    if (!a.categories.length)
+    }
+    if (!a.categories.length) {
       out.push(finding("REQ-PLAT-206", "artifact-category-unknown", path, line));
+    }
   }
   for (const d of closure.direct) {
     const config = d.kind === "configDependencies";
@@ -336,7 +367,7 @@ export function checkClosure(inputs, closure) {
     const exact = d.version.startsWith("link:")
       ? d.specifier.startsWith("workspace:")
       : EXACT_VERSION.test(pinned) && pinned === d.version.split("(")[0];
-    if (!exact)
+    if (!exact) {
       out.push(
         config
           ? finding(
@@ -352,13 +383,15 @@ export function checkClosure(inputs, closure) {
               lineAfter(inputs.lockText, `\n  ${d.importer}:`, d.name),
             ),
       );
+    }
   }
   const r = closure.resolver;
-  if (!/^pnpm@\d+\.\d+\.\d+$/.test(inputs.manifest.packageManager ?? ""))
+  if (!/^pnpm@\d+\.\d+\.\d+$/.test(inputs.manifest.packageManager ?? "")) {
     out.push(finding("REQ-PLAT-208", "package-manager-unpinned", "package.json", null));
-  else if (r.integrity == null)
+  } else if (r.integrity == null) {
     out.push(finding("REQ-PLAT-208", "package-manager-unverified", TOOLCHAIN_FILE, null));
-  if (!Number.isInteger(r.floorMinutes) || r.floorMinutes < FLOOR_MINUTES)
+  }
+  if (!Number.isInteger(r.floorMinutes) || r.floorMinutes < FLOOR_MINUTES) {
     out.push(
       finding(
         "REQ-PLAT-208",
@@ -367,5 +400,6 @@ export function checkClosure(inputs, closure) {
         lineOf(inputs.workspaceText, "minimumReleaseAge:"),
       ),
     );
+  }
   return out;
 }

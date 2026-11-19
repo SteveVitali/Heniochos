@@ -50,14 +50,18 @@ describe("the effect-state fold (AC5)", () => {
   for (const [name, events, live, state] of cases) {
     it(`${name} → ${state}`, () => {
       const table: EffectTable = new Map();
-      for (const e of events) foldEvent(table, e as never);
+      for (const e of events) {
+        foldEvent(table, e as never);
+      }
       const r = table.get(1);
       expect(r && stateOf(r, live)).toBe(state);
       const v = r && viewOf(RUN, r, live);
       // No settle committed: the outcome is unknown, its reason the state; never a fabricated outcome.
-      if (!events.some((e) => e.kind === "effects.effect.settled"))
+      if (!events.some((e) => e.kind === "effects.effect.settled")) {
         expect(v?.outcome).toEqual({ kind: "unknown", tool: "acme-send", reason: state });
-      else expect(v?.outcome.kind).not.toBe(undefined);
+      } else {
+        expect(v?.outcome.kind).not.toBe(undefined);
+      }
       expect(v?.attempts).toBe(events.includes(MARKER) ? 1 : 0);
     });
   }

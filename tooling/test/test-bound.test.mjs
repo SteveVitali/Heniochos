@@ -40,8 +40,9 @@ describe("the test harness bound (ADR-155)", () => {
     ]);
     expect(invoke(["test"]).args).toEqual(["test", "--concurrency=3", "--", ...T]); // turbo's implicit run
     expect(invoke(["run", "build"]).args).toEqual(["run", "build", "--concurrency=3"]);
-    for (const argv of [["ls"], ["query", "x"], ["watch", "test"], ["--version"], []])
+    for (const argv of [["ls"], ["query", "x"], ["watch", "test"], ["--version"], []]) {
       expect(invoke(argv)).toEqual({ args: argv, env: {} });
+    }
   });
 
   it("lets a caller's concurrency win, by flag, TURBO_CONCURRENCY or turbo.json in turbo's precedence, and derives the workers from it", () => {
@@ -76,8 +77,9 @@ describe("the test harness bound (ADR-155)", () => {
       VITEST_MAX_WORKERS: "1",
       HENIOCHOS_TEST_BOUND: record(1, 1),
     });
-    for (const v of ["0", "-1", "1.5", "50%", "abc", ""])
+    for (const v of ["0", "-1", "1.5", "50%", "abc", ""]) {
       expect(invoke(["run", "test"], { VITEST_MAX_WORKERS: v }).env.VITEST_MAX_WORKERS).toBe("3");
+    }
   });
 
   it("refuses `--parallel`, which makes turbo ignore the bound, and a concurrency turbo would refuse", () => {
@@ -86,8 +88,9 @@ describe("the test harness bound (ADR-155)", () => {
       [["run", "test", "--concurrency=abc"], {}],
       [["run", "test", "--concurrency"], {}],
       [["run", "test"], { TURBO_CONCURRENCY: "0" }],
-    ])
+    ]) {
       expect(invoke(argv, env).refused).toBeTruthy();
+    }
   });
 
   it("starts turbo with the bound, and never under `--parallel`", () => {
@@ -133,8 +136,9 @@ describe("the test harness bound (ADR-155)", () => {
       ["1.5", null],
       ["abc", null],
       ["0%", null],
-    ])
+    ]) {
       expect([value, resolveConcurrency(value, P)]).toEqual([value, c]);
+    }
   });
 
   it("keeps each factor at least 1 and the derived product within the logical CPUs", () => {
@@ -147,8 +151,8 @@ describe("the test harness bound (ADR-155)", () => {
           (p === 1 || d.concurrency * (d.workers + 1) <= p),
       ).toBe(true);
       for (let x = 1; x <= p; x++) {
-        const byC = chooseBound({ concurrency: x, parallelism: p }),
-          byW = chooseBound({ workers: x, parallelism: p });
+        const byC = chooseBound({ concurrency: x, parallelism: p });
+        const byW = chooseBound({ workers: x, parallelism: p });
         expect(
           byC.workers >= 1 &&
             byC.concurrency * byC.workers <= p &&
@@ -162,7 +166,9 @@ describe("the test harness bound (ADR-155)", () => {
 
   it("under turbo, gives this test process the worker count the wrapper chose", () => {
     // The matrix.test.mjs pattern: only a run through the wrapper sets TURBO_HASH.
-    if (!process.env.TURBO_HASH) return;
+    if (!process.env.TURBO_HASH) {
+      return;
+    }
     expect(process.env.VITEST_MAX_WORKERS).toMatch(/^[1-9]\d*$/);
     expect(process.env.VITEST_MAX_WORKERS).toBe(
       String(
@@ -195,8 +201,9 @@ describe("the test harness bound (ADR-155)", () => {
       ["run", "test", "test:tooling"],
       ["run", "@heniochos/context#test", "//#test:tooling"],
       ["test:tooling", "--filter", "x"],
-    ])
+    ]) {
       expect(timeoutArgs(argv, []), argv.join(" ")).toEqual(T);
+    }
     // A non-test task, alone or beside a test task, would receive the pass-through too: no timeout is added.
     for (const argv of [
       ["run", "build"],
@@ -205,8 +212,9 @@ describe("the test harness bound (ADR-155)", () => {
       ["run", "test", "lint"],
       ["run"],
       ["run", "--filter", "test"],
-    ])
+    ]) {
       expect(timeoutArgs(argv, []), argv.join(" ")).toEqual([]);
+    }
     expect(invoke(["run", "typecheck"]).args).toEqual(["run", "typecheck", "--concurrency=3"]);
     expect(invoke(["run", "build", "test"]).args).toEqual([
       "run",
@@ -289,7 +297,8 @@ describe("the test harness bound (ADR-155)", () => {
   it("keeps every member's `test` script exactly `vitest run`", () => {
     const members = listMembers(REPO_ROOT);
     expect(members.length).toBeGreaterThan(0);
-    for (const m of members)
+    for (const m of members) {
       expect([m.rel, m.manifest.scripts?.test]).toEqual([m.rel, "vitest run"]);
+    }
   });
 });

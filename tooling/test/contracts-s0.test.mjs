@@ -63,7 +63,9 @@ describe("contracts S0 (REQ-ARCH-913)", () => {
       typeof v === "object" ? [resolve(dir, v.default)] : [],
     );
     expect(entries.length).toBeGreaterThan(1);
-    for (const e of entries) expect(probed.has(e), e).toBe(true);
+    for (const e of entries) {
+      expect(probed.has(e), e).toBe(true);
+    }
   });
 
   it("passes a clean fixture: TypeBox, node:crypto, pure initializers, a class configuring itself, deferred bodies and test files", () => {
@@ -143,8 +145,9 @@ describe("contracts S0 (REQ-ARCH-913)", () => {
         .join("\n")}\nexport * from "./ids.js";\n`,
       [`${P}/dist/broken.js`]: 'throw new Error("at import");\n',
     };
-    for (const [m, text] of Object.entries(modules))
+    for (const [m, text] of Object.entries(modules)) {
       Object.assign(files, { [`${P}/src/${m}.ts`]: text, [`${P}/dist/${m}.js`]: text });
+    }
     expect(codes(tree(files)).sort()).toEqual(
       [
         "import-failed dist/broken.js",

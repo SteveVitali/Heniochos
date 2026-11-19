@@ -45,13 +45,15 @@ export function checkHelper(stat: typeof statSync = statSync): HelperState {
   } catch {
     return { state: "missing", reason: `${SANDBOX_EXEC} is not present` };
   }
-  if (!s.isFile() || (s.mode & 0o111) === 0)
+  if (!s.isFile() || (s.mode & 0o111) === 0) {
     return { state: "missing", reason: `${SANDBOX_EXEC} is not an executable file` };
-  if (s.uid !== 0 || (s.mode & 0o022) !== 0)
+  }
+  if (s.uid !== 0 || (s.mode & 0o022) !== 0) {
     return {
       state: "untrusted",
       reason: `${SANDBOX_EXEC} is not owned by root or is writable by another user`,
     };
+  }
   return { state: "present" };
 }
 
@@ -83,13 +85,14 @@ export function startupWarnings(
   facts: PlatformFacts,
   helper: HelperState,
 ): readonly StartupWarning[] {
-  if (facts.os !== "darwin")
+  if (facts.os !== "darwin") {
     return [
       {
         code: "os_unsupported",
         message: "the macOS sandbox backend serves only macOS; every restricted command is refused",
       },
     ];
+  }
   return helper.state === "present"
     ? []
     : [
@@ -109,12 +112,13 @@ export function supportEntry(facts: PlatformFacts, evidence: LegEvidence = {}): 
       ? "macos-14.4-arm64"
       : `macos-${version?.split(".")[0] ?? "unknown"}`;
   const listed = statement.platforms.find((p) => p.platform === name);
-  if (listed && (listed.status === "claimed" || listed.status === "pending"))
+  if (listed && (listed.status === "claimed" || listed.status === "pending")) {
     return {
       platform: name,
       status: listed.status,
       version,
       legs: "legs" in listed ? listed.legs : [],
     };
+  }
   return { platform: name, status: "declared-unverified", version, legs: [] };
 }

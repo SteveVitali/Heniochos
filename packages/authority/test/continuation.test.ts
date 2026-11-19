@@ -51,7 +51,7 @@ const issued = (v: unknown) => (v as { state: string; result: Record<string, unk
 const stateOf = (v: unknown) => (v as { state?: string }).state;
 const codeOf = (v: unknown) =>
   (v as { reason?: { code?: string } }).reason?.code ??
-  (issued(v)?.["reason"] as { code?: string } | undefined)?.code;
+  (issued(v)?.reason as { code?: string } | undefined)?.code;
 const capOf = (g: { kind: string; scope: unknown }) =>
   ({ kind: g.kind, scope: g.scope }) as CapabilityRequirement;
 const refused = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? "ok" : r.error?.code);
@@ -73,7 +73,7 @@ describe("issuance in one transaction (AC1; REQ-HST-219, REQ-RUN-623)", () => {
       const key = await w.approve(readEffect(1), scope);
       const before = (await w.runEvents()).length;
       const v = await w.stage.continue(key);
-      expect([stateOf(v), issued(v)["scopeKind"]], scope).toEqual(["issued", scope]);
+      expect([stateOf(v), issued(v).scopeKind], scope).toEqual(["issued", scope]);
       const records = w.journal.records(authorityJournal(RUN, "p-1"));
       expect(
         [records.map((e) => e.kind), new Set(records.map((e) => e.commit)).size],
@@ -82,8 +82,8 @@ describe("issuance in one transaction (AC1; REQ-HST-219, REQ-RUN-623)", () => {
       // B writes nothing to the run stream: its records are the authority journal's.
       expect((await w.runEvents()).length, scope).toBe(before);
       // A terminal result is returned as committed, by the same stage and after a process loss.
-      expect(await w.stage.continue(issued(v)["key"] as never), scope).toEqual(v);
-      expect(await w.restart().lookup(issued(v)["key"] as never), scope).toEqual({
+      expect(await w.stage.continue(issued(v).key as never), scope).toEqual(v);
+      expect(await w.restart().lookup(issued(v).key as never), scope).toEqual({
         kind: "visible",
         value: v,
       });
@@ -195,10 +195,14 @@ describe("the mint and its carve (AC2; REQ-SEC-220, REQ-SEC-618, REQ-POS-519)", 
       const view = w.admitted.view();
       const minted = view.grants().find((g) => g.origin === "approval");
       const asked = view.grants().find((g) => g.mode === "ask");
-      if (!minted || !asked) throw new Error("no grant");
+      if (!minted || !asked) {
+        throw new Error("no grant");
+      }
       const request = R.read(path);
       const selection = normalizeCapability(request);
-      if (!selection.ok) throw new Error("selection");
+      if (!selection.ok) {
+        throw new Error("selection");
+      }
       expect(
         [
           contains(capOf(minted), request),
@@ -213,7 +217,7 @@ describe("the mint and its carve (AC2; REQ-SEC-220, REQ-SEC-618, REQ-POS-519)", 
         [view.matching(request).map((g) => g.mode), view.matching(sibling).map((g) => g.mode)],
         path,
       ).toEqual([["permit"], ["ask"]]);
-      expect(issued(v)["carve"], path).toMatchObject({
+      expect(issued(v).carve, path).toMatchObject({
         matchedAsk: { id: asked.id.id },
         mintedGrant: { id: minted.id.id },
       });
@@ -223,9 +227,11 @@ describe("the mint and its carve (AC2; REQ-SEC-220, REQ-SEC-618, REQ-POS-519)", 
   it("mints no reusable grant for a once answer: the next call with the same scope still asks", async () => {
     const w = await world();
     const v = await w.stage.continue(await w.approve(readEffect(1), "once"));
-    expect([issued(v)["scopeKind"], issued(v)["grant"], w.admitted.view().grants().length]).toEqual(
-      ["once", undefined, 1],
-    );
+    expect([issued(v).scopeKind, issued(v).grant, w.admitted.view().grants().length]).toEqual([
+      "once",
+      undefined,
+      1,
+    ]);
     expect((await w.decisions.point.decide(readEffect(2), w.ctx())).verdict).toBe("ask");
   });
 
@@ -289,7 +295,7 @@ describe("standing grants at C0 (AC3, AC7; REQ-ARCH-1008, REQ-SEC-220; OQ-09)", 
     const e = readEffect(1);
     const key = await w.stage
       .continue(await w.approve(e, "once"))
-      .then((v) => issued(v)["key"] as never);
+      .then((v) => issued(v).key as never);
     // A header the authority did not record (a tampered digest changes the record) is refused.
     const live = w.live;
     w.live = { ...live, bound: { ...live.bound, hash: `sha256:${"0".repeat(64)}` } as RecordRef };
@@ -300,19 +306,17 @@ describe("standing grants at C0 (AC3, AC7; REQ-ARCH-1008, REQ-SEC-220; OQ-09)", 
     const e2 = readEffect(1);
     const k2 = await twice.stage
       .continue(await twice.approve(e2, "once"))
-      .then((v) => issued(v)["key"] as never);
-    await twice.ledger
-      .sink(RUN)
-      .append([
-        {
-          kind: "authority.grants.bound",
-          schema: {
-            id: "heniochos/approval-continuation/grants-bound-body-v4@1",
-            digest: `sha256:${"1".repeat(64)}`,
-          },
-          payload: {},
-        } as never,
-      ]);
+      .then((v) => issued(v).key as never);
+    await twice.ledger.sink(RUN).append([
+      {
+        kind: "authority.grants.bound",
+        schema: {
+          id: "heniochos/approval-continuation/grants-bound-body-v4@1",
+          digest: `sha256:${"1".repeat(64)}`,
+        },
+        payload: {},
+      } as never,
+    ]);
     expect(refused(await twice.gate(twice.command(k2, e2)))).toBe("grants_bound_invalid");
     expect(refused(await w.gate(w.command(key, e)))).toBe("ok");
     // A header committed after the run's first intent is refused.
@@ -320,7 +324,7 @@ describe("standing grants at C0 (AC3, AC7; REQ-ARCH-1008, REQ-SEC-220; OQ-09)", 
     const e3 = readEffect(1);
     const k3 = await late.stage
       .continue(await late.approve(e3, "once"))
-      .then((v) => issued(v)["key"] as never);
+      .then((v) => issued(v).key as never);
     expect(refused(await late.gate(late.command(k3, e3)))).toBe("grants_bound_invalid");
   });
 
@@ -328,7 +332,9 @@ describe("standing grants at C0 (AC3, AC7; REQ-ARCH-1008, REQ-SEC-220; OQ-09)", 
     const ledger = createFakeLedger({ scope: STORE });
     const { admitted, log } = await admitInto(ledger, [READ_ASK], { kill: true });
     const events: unknown[] = [];
-    for await (const x of ledger.events(RUN)) events.push(x);
+    for await (const x of ledger.events(RUN)) {
+      events.push(x);
+    }
     expect([admitted.ok, log.length, events.length]).toEqual([false, 1, 0]);
   });
 });
@@ -339,7 +345,7 @@ describe("stage C in the marker transaction (AC4; SD-078, SD-196)", () => {
     const e = readEffect(1);
     const key = await w.stage
       .continue(await w.approve(e, "once"))
-      .then((v) => issued(v)["key"] as never);
+      .then((v) => issued(v).key as never);
     w.armSink();
     expect(refused(await w.gate(w.command(key, e)))).toBe("append_refused");
     expect(
@@ -368,7 +374,7 @@ describe("stage C in the marker transaction (AC4; SD-078, SD-196)", () => {
     const e = readEffect(1);
     const key = await w.stage
       .continue(await w.approve(e, "run"))
-      .then((v) => issued(v)["key"] as never);
+      .then((v) => issued(v).key as never);
     const command = w.command(key, e);
     const hook = w.stage.hook(command);
     const h = await hook.stageC({
@@ -409,7 +415,7 @@ describe("consume and the use lookups (ApprovalContinuation; approval-contract.m
     const e = readEffect(1);
     const key = await w.stage
       .continue(await w.approve(e, "once"))
-      .then((v) => issued(v)["key"] as never);
+      .then((v) => issued(v).key as never);
     const c = w.command(key, e);
     const r = await w.stage.consume(c);
     expect([r.kind, (r as { receipt?: { result?: string } }).receipt?.result]).toEqual([
@@ -445,7 +451,9 @@ describe("re-validation after approval and at dispatch (AC5; REQ-SEC-613, REQ-SE
     const r = await admitInto(createFakeLedger({ scope: STORE }), [READ_ASK], {
       forbid: [READ_FORBID],
     });
-    if (!r.admitted.ok) throw new Error("admission");
+    if (!r.admitted.ok) {
+      throw new Error("admission");
+    }
     return r.admitted.value;
   };
   /** Each element of the revalidation set, changed in turn. */
@@ -530,22 +538,21 @@ describe("re-validation after approval and at dispatch (AC5; REQ-SEC-613, REQ-SE
 
   it("denies the dispatch when any element changed after issuance, for run and once approvals", async () => {
     const codes: Record<string, unknown> = {};
-    for (const scope of ["run", "once"] as const)
+    for (const scope of ["run", "once"] as const) {
       for (const [name, change] of ELEMENTS) {
         const w = await world();
         const e = readEffect(1);
         const v = await w.stage.continue(await w.approve(e, scope));
-        const minted = (issued(v)["carve"] as { mintedGrant?: { id: string } } | undefined)
+        const minted = (issued(v).carve as { mintedGrant?: { id: string } } | undefined)
           ?.mintedGrant?.id;
         await change(w, e, minted);
         const now = w.proposals.get(1) as ProposedEffect;
-        codes[`${scope}/${name}`] = refused(
-          await w.gate(w.command(issued(v)["key"] as never, now)),
-        );
+        codes[`${scope}/${name}`] = refused(await w.gate(w.command(issued(v).key as never, now)));
         expect((await w.runEvents(["effects.effect.dispatched"])).length, `${scope}/${name}`).toBe(
           0,
         );
       }
+    }
     expect(codes).toEqual({
       "run/grant": "revalidation_failed",
       "run/floor": "floor_changed",
@@ -578,7 +585,7 @@ describe("re-validation after approval and at dispatch (AC5; REQ-SEC-613, REQ-SE
       const v = await w.stage.continue(await w.approve(e, "run"));
       const now = change(w, e);
       w.proposals.set(1, now);
-      out[name] = refused(await w.gate(w.command(issued(v)["key"] as never, now)));
+      out[name] = refused(await w.gate(w.command(issued(v).key as never, now)));
     }
     expect(out).toEqual({
       arguments: "permit_invalidated",
@@ -601,7 +608,9 @@ describe("re-validation after approval and at dispatch (AC5; REQ-SEC-613, REQ-SE
       scopeKind: "once",
     } as const;
     const permit = w.decisions.approved(e, w.ctx(), ask);
-    if (permit.verdict !== "permit") throw new Error("not covered");
+    if (permit.verdict !== "permit") {
+      throw new Error("not covered");
+    }
     expect([
       permit.authorization.singleUse,
       w.decisions.point.verify(permit.authorization, {

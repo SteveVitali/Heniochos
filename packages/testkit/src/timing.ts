@@ -70,7 +70,7 @@ export async function observeElapsedWait(
 ): Promise<ObservedElapsedWait> {
   const monotonic = clocks.monotonic ?? monotonicClock;
   const wall = clocks.wall ?? systemClock;
-  if (monotonic.basis !== "monotonic-real")
+  if (monotonic.basis !== "monotonic-real") {
     throw new RefusedError(
       "testkit",
       refusal(
@@ -79,6 +79,7 @@ export async function observeElapsedWait(
         ["monotonic"],
       ),
     );
+  }
   const [startedAt, monotonicStartMs] = [
     new Date(wall.now()).toISOString() as Instant,
     monotonic.now(),
@@ -97,13 +98,14 @@ export async function observeElapsedWait(
 /** Admits a claim only on an observed wait at least as long as the claim; fixture time is refused (REQ-PLAT-419). */
 export function checkElapsedClaim(claim: ElapsedClaim): Result<ElapsedClaim, Refusal> {
   const w = claim.wait as ObservedElapsedWait | FakeClockObservation | undefined;
-  if (w?.basis !== "monotonic-real")
+  if (w?.basis !== "monotonic-real") {
     return err(
       refusal("fake_clock_not_elapsed_wait", "fixture time is never evidence of an elapsed wait", [
         "wait",
         "basis",
       ]),
     );
+  }
   const span = w.monotonicEndMs - w.monotonicStartMs;
   if (!(
     Number.isFinite(span) &&
@@ -111,7 +113,7 @@ export function checkElapsedClaim(claim: ElapsedClaim): Result<ElapsedClaim, Ref
     isInstant(w.startedAt) &&
     isInstant(w.endedAt) &&
     instantMs(w.endedAt) >= instantMs(w.startedAt)
-  ))
+  )) {
     return err(
       refusal(
         "elapsed_wait_invalid",
@@ -119,10 +121,12 @@ export function checkElapsedClaim(claim: ElapsedClaim): Result<ElapsedClaim, Ref
         ["wait"],
       ),
     );
-  if (!(Number.isFinite(claim.claimedMs) && claim.claimedMs >= 0) || span < claim.claimedMs)
+  }
+  if (!(Number.isFinite(claim.claimedMs) && claim.claimedMs >= 0) || span < claim.claimedMs) {
     return err(
       refusal("elapsed_wait_short", "the observed wait is shorter than the claim", ["claimedMs"]),
     );
+  }
   return ok(claim);
 }
 
@@ -177,7 +181,7 @@ export function acceptStopEvidence(claim: StopClaim): Result<StopEvidence, Refus
         Array.isArray(e.proof) &&
         e.proof.length > 0 &&
         isInstant(e.observedAt)
-      ))
+      )) {
         return err(
           refusal(
             "stop_evidence_invalid",
@@ -185,6 +189,7 @@ export function acceptStopEvidence(claim: StopClaim): Result<StopEvidence, Refus
             ["evidence"],
           ),
         );
+      }
       return ok(e);
     }
     default:
@@ -288,20 +293,22 @@ export function timingRecord(
   sampled: readonly SampledCondition[],
 ): TimingRecord {
   const bases = new Set(sampled.map((s) => s.basis));
-  if (bases.size === 0)
+  if (bases.size === 0) {
     throw new RefusedError(
       "testkit",
       refusal("timing_conditions_missing", "a timing record has at least one condition", [
         "conditions",
       ]),
     );
-  if (bases.size !== 1)
+  }
+  if (bases.size !== 1) {
     throw new RefusedError(
       "testkit",
       refusal("timing_basis_mixed", "one record's conditions are sampled on one clock basis", [
         "conditions",
       ]),
     );
+  }
   return {
     record: "testkit.timing-record",
     schemaVersion: 1,
@@ -332,49 +339,56 @@ function checkCondition(
   path: (string | number)[],
   add: (code: string, path: (string | number)[], message: string) => void,
 ): void {
-  for (const k of Object.keys(c))
-    if (!CONDITION_KEYS.includes(k))
+  for (const k of Object.keys(c)) {
+    if (!CONDITION_KEYS.includes(k)) {
       add("unknown_field", [...path, k], "a condition keeps raw iterations, not a summary");
-  if (!TIMING_COLLECTIONS.includes(c["collection"] as TimingCollection))
+    }
+  }
+  if (!TIMING_COLLECTIONS.includes(c.collection as TimingCollection)) {
     add(
       "timing_collection_missing",
       [...path, "collection"],
       "a condition says how its samples were taken",
     );
+  }
   const raw = (v: unknown): v is Obj[] =>
     Array.isArray(v) &&
     v.every(
       (i) =>
         isObj(i) &&
-        Number.isSafeInteger(i["iteration"]) &&
-        typeof i["ms"] === "number" &&
-        Number.isFinite(i["ms"]) &&
-        i["ms"] >= 0,
+        Number.isSafeInteger(i.iteration) &&
+        typeof i.ms === "number" &&
+        Number.isFinite(i.ms) &&
+        i.ms >= 0,
     );
-  if (!raw(c["samples"]))
+  if (!raw(c.samples)) {
     return add("timing_raw_missing", [...path, "samples"], "a condition keeps each raw iteration");
-  if (!raw(c["warmups"]))
+  }
+  if (!raw(c.warmups)) {
     return add(
       "timing_warmups_missing",
       [...path, "warmups"],
       "a condition keeps its warm-ups apart from its samples",
     );
-  const [warmups, samples] = [c["warmups"], c["samples"]] as [Obj[], Obj[]];
-  if (samples.length < TIMING_MIN_SAMPLES)
+  }
+  const [warmups, samples] = [c.warmups, c.samples] as [Obj[], Obj[]];
+  if (samples.length < TIMING_MIN_SAMPLES) {
     add(
       "timing_samples_insufficient",
       [...path, "samples"],
       `a condition keeps at least ${TIMING_MIN_SAMPLES} samples`,
     );
+  }
   const ordered = [...warmups, ...samples].every(
-    (i, n) => i["iteration"] === n + 1 && i["phase"] === (n < warmups.length ? "warmup" : "sample"),
+    (i, n) => i.iteration === n + 1 && i.phase === (n < warmups.length ? "warmup" : "sample"),
   );
-  if (!ordered)
+  if (!ordered) {
     add(
       "timing_warmups_mixed",
       path,
       "warm-ups come first and stay out of the samples, numbered without a gap",
     );
+  }
 }
 
 /**
@@ -386,68 +400,81 @@ export function checkTimingClaim(record: unknown): Result<TimingRecord, readonly
   const issues: Issue[] = [];
   const add = (code: string, path: (string | number)[], message: string): void =>
     void issues.push({ code, path, message });
-  if (!isObj(record))
+  if (!isObj(record)) {
     return err([{ code: "binding_invalid", path: [], message: "a timing claim is a record" }]);
-  for (const k of Object.keys(record))
-    if (!RECORD_KEYS.includes(k))
+  }
+  for (const k of Object.keys(record)) {
+    if (!RECORD_KEYS.includes(k)) {
       add(
         "unknown_field",
         [k],
         "a timing record carries only its declared fields; an old figure has no place in it",
       );
-  if (record["record"] !== "testkit.timing-record" || record["schemaVersion"] !== 1)
+    }
+  }
+  if (record.record !== "testkit.timing-record" || record.schemaVersion !== 1) {
     add(
       "timing_record_unknown",
       ["record"],
       "the record is testkit.timing-record, schema version 1",
     );
-  if (!text(record["claim"]) || !isDigest(record["subjectDigest"]))
+  }
+  if (!text(record.claim) || !isDigest(record.subjectDigest)) {
     add("binding_missing", ["claim"], "a timing record names its claim and binds its subject");
-  if (record["basis"] !== "monotonic-real")
+  }
+  if (record.basis !== "monotonic-real") {
     add(
       "timing_basis_not_real",
       ["basis"],
       "timing is measured on a real monotonic clock, never on fixture time",
     );
-  const q = isObj(record["qualification"]) ? record["qualification"] : {};
-  const h = isObj(q["host"]) ? q["host"] : {};
+  }
+  const q = isObj(record.qualification) ? record.qualification : {};
+  const h = isObj(q.host) ? q.host : {};
   if (!(
     ["os", "osVersion", "arch", "cpu", "node"].every((k) => text(h[k])) &&
-    count(h["cores"]) &&
-    count(h["memoryBytes"])
-  ))
+    count(h.cores) &&
+    count(h.memoryBytes)
+  )) {
     add("timing_host_missing", ["qualification", "host"], "a timing record names its exact host");
-  const d = q["durability"];
-  if (!(isObj(d) && text(d["store"]) && text(d["mode"])))
+  }
+  const d = q.durability;
+  if (!(isObj(d) && text(d.store) && text(d.mode))) {
     add(
       "timing_durability_missing",
       ["qualification", "durability"],
       "a timing record names the durability it ran with",
     );
-  const w = q["workload"];
-  if (!(isObj(w) && text(w["name"]) && isObj(w["parameters"])))
+  }
+  const w = q.workload;
+  if (!(isObj(w) && text(w.name) && isObj(w.parameters))) {
     add(
       "timing_workload_missing",
       ["qualification", "workload"],
       "a timing record names its workload and parameters",
     );
-  const conditions = Array.isArray(record["conditions"]) ? (record["conditions"] as unknown[]) : [];
-  if (conditions.length === 0)
+  }
+  const conditions = Array.isArray(record.conditions) ? (record.conditions as unknown[]) : [];
+  if (conditions.length === 0) {
     add("timing_conditions_missing", ["conditions"], "a timing record has at least one condition");
+  }
   const names = new Set<unknown>();
   conditions.forEach((c, i) => {
-    if (!isObj(c) || !text(c["name"]))
+    if (!isObj(c) || !text(c.name)) {
       return add("binding_invalid", ["conditions", i], "a condition is named");
-    if (names.has(c["name"]))
+    }
+    if (names.has(c.name)) {
       add("timing_condition_duplicate", ["conditions", i, "name"], "condition names are unique");
-    names.add(c["name"]);
+    }
+    names.add(c.name);
     checkCondition(c, ["conditions", i], add);
   });
-  if (new Set(conditions.map((c) => (isObj(c) ? c["collection"] : undefined))).size > 1)
+  if (new Set(conditions.map((c) => (isObj(c) ? c.collection : undefined))).size > 1) {
     add(
       "timing_collection_mismatch",
       ["conditions"],
       "matched samples are taken the same way in every condition",
     );
+  }
   return issues.length ? err(issues) : ok(record as unknown as TimingRecord);
 }

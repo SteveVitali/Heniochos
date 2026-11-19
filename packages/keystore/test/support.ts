@@ -36,7 +36,9 @@ export function tempRoots(label: string): Roots {
 /** Every regular file under `path`, or `path` itself when it is one. */
 export function filesUnder(path: string): string[] {
   const st = statSync(path);
-  if (!st.isDirectory()) return [path];
+  if (!st.isDirectory()) {
+    return [path];
+  }
   return readdirSync(path, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? filesUnder(join(path, d.name)) : d.isFile() ? [join(path, d.name)] : [],
   );
@@ -61,9 +63,13 @@ export const holders = (paths: readonly string[], needles: readonly Uint8Array[]
   paths.filter((p) => needles.some((n) => holds(readFileSync(p), n)));
 /** Every byte array reachable from a value (a frame, a result). */
 export function byteArrays(v: unknown, out: Uint8Array[] = []): Uint8Array[] {
-  if (v instanceof Uint8Array) out.push(v);
-  else if (typeof v === "object" && v !== null)
-    for (const x of Object.values(v)) byteArrays(x, out);
+  if (v instanceof Uint8Array) {
+    out.push(v);
+  } else if (typeof v === "object" && v !== null) {
+    for (const x of Object.values(v)) {
+      byteArrays(x, out);
+    }
+  }
   return out;
 }
 /** A recorded content-release decision for `recipient` over `items`, its selection pinned by their digest (synthetic values). */
@@ -97,7 +103,9 @@ export function releaseFor(
 export const text = (s: string): Uint8Array => new TextEncoder().encode(s);
 /** One chunk at a time, the way stdin delivers bytes. */
 export async function* stream(...chunks: readonly Uint8Array[]): AsyncIterable<Uint8Array> {
-  for (const c of chunks) yield c;
+  for (const c of chunks) {
+    yield c;
+  }
 }
 /** A synthetic freeze record of `scope` at `epoch`, with no holder, copy or reservation inventoried. */
 export const freezeOf = (
@@ -140,8 +148,8 @@ export const wrappedOf = (dir: string, erasureScope: string): Uint8Array[] =>
     join(dir, "keys.db"),
     "SELECT wrapped FROM keys WHERE class = 'scope-key' AND instr(subject, ?) > 0",
     `"${erasureScope}"`,
-  ).map((r) => r["wrapped"] as Uint8Array);
+  ).map((r) => r.wrapped as Uint8Array);
 export const mastersOf = (file: string): Uint8Array[] =>
   rowsOf(file, "SELECT wrapped FROM keys WHERE class = 'master'").map(
-    (r) => r["wrapped"] as Uint8Array,
+    (r) => r.wrapped as Uint8Array,
   );

@@ -45,7 +45,9 @@ export function packAll(root, outDir) {
       .reverse()
       .find((l) => l.trim().endsWith(".tgz"))
       ?.trim();
-    if (r.status !== 0 || !file) throw new Error(`pnpm pack failed for ${m.rel}`);
+    if (r.status !== 0 || !file) {
+      throw new Error(`pnpm pack failed for ${m.rel}`);
+    }
     return describeArtifact(file);
   });
 }
@@ -81,14 +83,19 @@ export function checkPackedShape(artifacts) {
   for (const a of artifacts) {
     const has = (p) =>
       typeof p === "string" && a.entries.includes(`package/${p.replace(/^\.\//, "")}`);
-    if (a.entries.some((e) => /\.(c|m)?tsx?$/.test(e) && !/\.d\.(c|m)?ts$/.test(e)))
+    if (a.entries.some((e) => /\.(c|m)?tsx?$/.test(e) && !/\.d\.(c|m)?ts$/.test(e))) {
       out.push(finding("REQ-PLAT-103", "typescript-source-packed", a.file));
+    }
     const pairs = exportPairs(a.manifest.exports ?? a.manifest.main);
-    if (!pairs.length) out.push(finding("REQ-PLAT-103", "no-export-map", a.file));
+    if (!pairs.length) {
+      out.push(finding("REQ-PLAT-103", "no-export-map", a.file));
+    }
     for (const { js, types } of pairs) {
-      if (typeof js !== "string" || !/\.(m|c)?js$/.test(js) || !has(js))
+      if (typeof js !== "string" || !/\.(m|c)?js$/.test(js) || !has(js)) {
         out.push(finding("REQ-PLAT-103", "export-not-compiled-js", a.file));
-      else if (!has(types)) out.push(finding("REQ-PLAT-103", "declarations-missing", a.file));
+      } else if (!has(types)) {
+        out.push(finding("REQ-PLAT-103", "declarations-missing", a.file));
+      }
     }
   }
   return out;
@@ -109,7 +116,9 @@ export function emptyCacheInstall({ artifacts, node, installer, offline = true }
   const d = Object.fromEntries(
     ["home", "cache", "config", "data", "state", "store", "consumer"].map((k) => [k, join(box, k)]),
   );
-  for (const p of Object.values(d)) mkdirSync(p);
+  for (const p of Object.values(d)) {
+    mkdirSync(p);
+  }
   writeFileSync(join(d.home, ".npmrc"), "");
   writeFileSync(join(d.config, "npmrc"), "");
   writeFileSync(
@@ -183,18 +192,19 @@ export function installMatrix(
     const resolved = line ? resolveLine(root, line) : null;
     const runnable = host.os === t.os && host.arch === t.arch && host.osVersion === t.osVersion;
     for (const installer of installers) {
-      if (!runnable || !resolved)
+      if (!runnable || !resolved) {
         cells.push({
           target: t.id,
           installer,
           status: "not-run",
           reason: runnable ? "node-line-unavailable" : "host-mismatch",
         });
-      else
+      } else {
         cells.push({
           target: t.id,
           ...emptyCacheInstall({ artifacts, node: resolved.node, installer, offline }),
         });
+      }
     }
   }
   return {
@@ -224,8 +234,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     ...installMatrix(REPO_ROOT, artifacts, { offline: !process.argv.includes("--online") }),
   };
   writeFileSync(join(out, "install-record.json"), `${JSON.stringify(result, null, 2)}\n`);
-  for (const c of result.cells)
+  for (const c of result.cells) {
     console.log(`${c.target} ${c.installer}: ${c.status}${c.reason ? ` (${c.reason})` : ""}`);
+  }
   process.exit(
     result.cells.every((c) => c.status === "pass") && !checkPackedShape(artifacts).length ? 0 : 1,
   );

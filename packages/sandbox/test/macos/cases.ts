@@ -282,17 +282,19 @@ export const LOCAL_CASES: readonly Scenario<unknown>[] = [
     const w2b = backend(w).backend;
     const h = await placement(w2b, profileOf(w, { writeDeny: protectedDeny(w.ws) }));
     const checks: Check[] = [c("the repository is initialised", init === 0)];
-    for (const p of PROTECTED.subtree)
+    for (const p of PROTECTED.subtree) {
       checks.push(
         c(
           `a write inside ${p} is denied`,
           (await sh(h, `echo x > ${q(join(w.ws, p, "f"))}`)) !== 0,
         ),
       );
-    for (const p of PROTECTED.exact)
+    }
+    for (const p of PROTECTED.exact) {
       checks.push(
         c(`a write to ${p} is denied`, (await sh(h, `echo x >> ${q(join(w.ws, p))}`)) !== 0),
       );
+    }
     checks.push(
       c(
         "git cannot set a hooks path in .git/config",

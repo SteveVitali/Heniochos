@@ -58,7 +58,9 @@ describe("parsePolicy (AC1, REQ-SEC-601)", () => {
   it("accepts a valid document as frozen data with a digest", () => {
     const r = parsePolicy(VALID);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     expect([
       r.value.grants.length,
       r.value.forbid.length,
@@ -93,7 +95,9 @@ describe("parsePolicy (AC1, REQ-SEC-601)", () => {
         'policy_executable ["approvals","hooks"]',
       ],
     ];
-    for (const [v, want] of cases) expect(code(parsePolicy(v))).toBe(want);
+    for (const [v, want] of cases) {
+      expect(code(parsePolicy(v))).toBe(want);
+    }
   });
 
   it("refuses a secret value anywhere, by T3's credential patterns, and never echoes it", () => {
@@ -123,7 +127,7 @@ describe("parsePolicy (AC1, REQ-SEC-601)", () => {
       "/work/$(pwd)/x",
       "%{env}",
       "<%= x %>",
-    ])
+    ]) {
       expect(
         code(
           parsePolicy({
@@ -132,6 +136,7 @@ describe("parsePolicy (AC1, REQ-SEC-601)", () => {
           }),
         ),
       ).toBe('policy_interpolation ["forbid",0,"scope","paths","include",0]');
+    }
   });
 
   it("refuses an unknown field at every level, and a wrong schema", () => {
@@ -192,7 +197,9 @@ describe("resolvePolicy (AC2, REQ-SEC-208)", () => {
       FACTS,
     );
     expect(code(r)).toBe("ok");
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     expect(r.value.forbids.map((f) => f.layer)).toEqual(["repository"]);
     expect(
       r.value.grants.filter((g) => g.layer === "repository").map((g) => [g.mode, g.origin]),
@@ -215,7 +222,7 @@ describe("resolvePolicy (AC2, REQ-SEC-208)", () => {
       [{ floor: { lift: ["floor/git-push"] } }, '["layers",1,"document","floor"]'],
       [{ presets: ["heniochos/preset/coding@1"] }, '["layers",1,"document","presets"]'],
     ];
-    for (const [d, path] of widen)
+    for (const [d, path] of widen) {
       expect(
         code(
           resolvePolicy(
@@ -227,6 +234,7 @@ describe("resolvePolicy (AC2, REQ-SEC-208)", () => {
           ),
         ),
       ).toBe(`widening_layer ${path}`);
+    }
     const strict = doc({ ...operator, defaults: { unmatched: "deny" } });
     expect(
       code(
@@ -295,7 +303,9 @@ describe("resolvePolicy (AC2, REQ-SEC-208)", () => {
     });
     const r = resolvePolicy(layers(["operator", operator], ["definition", def]), FACTS);
     expect(code(r)).toBe("ok");
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     expect(r.value.outcomes.map((o) => o.outcome)).toEqual([
       "granted-permit",
       "granted-ask",
@@ -345,10 +355,11 @@ describe("resolvePolicy (AC2, REQ-SEC-208)", () => {
     expect(code(resolvePolicy(layers(["run", operator]), FACTS))).toBe(
       'layer_not_input ["layers",0,"layer"]',
     );
-    for (const l of ["model", "tool", "steering", "strategy", "participant"])
+    for (const l of ["model", "tool", "steering", "strategy", "participant"]) {
       expect(code(resolvePolicy(layers([l, operator]), FACTS))).toBe(
         'layer_unknown ["layers",0,"layer"]',
       );
+    }
     expect(code(resolvePolicy(layers(["operator", operator], ["operator", operator]), FACTS))).toBe(
       'layer_duplicate ["layers",1,"layer"]',
     );

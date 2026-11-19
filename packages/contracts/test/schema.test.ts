@@ -52,7 +52,9 @@ function registry() {
     recorded,
     register: (s: SchemaInput) => {
       const n = normalizeSchema(s);
-      if (n.ok) recorded.push(n.value);
+      if (n.ok) {
+        recorded.push(n.value);
+      }
       return n;
     },
   };

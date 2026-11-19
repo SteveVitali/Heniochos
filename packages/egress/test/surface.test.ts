@@ -29,12 +29,13 @@ describe("the egress part's static boundary", () => {
     for (const { f, text } of sources) {
       const c = code(text);
       const policy = POLICY_MODULES.includes(f);
-      for (const m of c.matchAll(/from\s+"([^"]+)"/gu))
+      for (const m of c.matchAll(/from\s+"([^"]+)"/gu)) {
         expect(m[1], f).toMatch(
           policy
             ? /^(?:\.\/[a-z-]+\.js|@heniochos\/contracts(?:\/(?:authority|compute))?)$/u
             : /^(?:\.\/[a-z-]+\.js|@heniochos\/contracts(?:\/(?:authority|compute|run))?|node:[a-z_/]+)$/u,
         );
+      }
       expect(c, f).not.toMatch(
         policy
           ? /node:|\bfetch\s*\(|process\.|\bimport\s*\(/u
@@ -53,7 +54,8 @@ describe("the egress part's static boundary", () => {
       "unenforceable_bound",
       "HOST_VECTORS",
       "T59",
-    ])
+    ]) {
       expect(readme, s).toContain(s);
+    }
   });
 });

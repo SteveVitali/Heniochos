@@ -35,8 +35,11 @@ function race<T>(
   fail: (e: unknown) => void,
 ): void {
   const abort = () => onAbort(signal?.reason);
-  if (signal?.aborted) abort();
-  else signal?.addEventListener("abort", abort, { once: true });
+  if (signal?.aborted) {
+    abort();
+  } else {
+    signal?.addEventListener("abort", abort, { once: true });
+  }
   const done = () => signal?.removeEventListener("abort", abort);
   work.then(
     (v) => (done(), settle(v)),

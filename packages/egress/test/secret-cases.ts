@@ -175,7 +175,9 @@ export async function secretWorld(
       decider,
     },
   );
-  if (!r.ok) throw new Error(r.error.reason);
+  if (!r.ok) {
+    throw new Error(r.error.reason);
+  }
   const handle = r.value;
   onTeardown(() => (handle.close(), server.close()));
   const compiled = compileBindings(
@@ -186,7 +188,9 @@ export async function secretWorld(
       ...o.extra,
     }),
   );
-  if (!compiled.ok) throw new Error(compiled.error.reason);
+  if (!compiled.ok) {
+    throw new Error(compiled.error.reason);
+  }
   const bindingId = compiled.value.bindings[0]!.id;
   const place = async (id: string, origin: number) => {
     const loaded = await handle.load(
@@ -194,18 +198,22 @@ export async function secretWorld(
       { ...compiled.value.policy, placement: id as never },
     );
     const minted = await handle.mint({ id, run: RUN, origin, expiresAt: EXPIRES });
-    if (!loaded.ok || !minted.ok) throw new Error("the placement did not load and mint");
+    if (!loaded.ok || !minted.ok) {
+      throw new Error("the placement did not load and mint");
+    }
     return minted.value;
   };
   const bound = await handle.bind(compiled.value.bindings);
-  if (!bound.ok) throw new Error(bound.error.reason);
+  if (!bound.ok) {
+    throw new Error(bound.error.reason);
+  }
   const creds = await place("pl-1", 1);
-  const ph = Object.values(creds.routes["svc"]!.placeholderHeaders)[0]!;
+  const ph = Object.values(creds.routes.svc!.placeholderHeaders)[0]!;
   const call = (
     path = "/v1/messages",
     headers: Record<string, string> = { "x-api-key": ph },
     body?: string,
-    base = creds.routes["svc"]!.baseUrl,
+    base = creds.routes.svc!.baseUrl,
   ) => route(base, path, { method: "POST", headers, ...(body === undefined ? {} : { body }) });
   return {
     ca,
@@ -239,8 +247,9 @@ function viaTunnel(
       `CONNECT ${host}:443 HTTP/1.1\r\nhost: ${host}:443\r\nproxy-authorization: Bearer ${token}\r\n\r\n`,
     );
     s.once("data", (d: Buffer) => {
-      if (!d.toString("latin1").startsWith("HTTP/1.1 200"))
+      if (!d.toString("latin1").startsWith("HTTP/1.1 200")) {
         return resolve(d.toString("latin1").split("\r\n")[0]!);
+      }
       const t = tls.connect({ socket: s, ca, servername: host }, () =>
         t.write(`GET /v1/x HTTP/1.1\r\nhost: ${host}\r\n${headers}connection: close\r\n\r\n`),
       );
@@ -439,7 +448,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
     });
     const pl2 = await w.place("pl-2", 2);
     const other = await w.handle.routeBase("pl-1", "other");
-    const ph2 = Object.values(pl2.routes["svc"]!.placeholderHeaders)[0]!;
+    const ph2 = Object.values(pl2.routes.svc!.placeholderHeaders)[0]!;
     const good = await w.call("/v1/messages", {
       "x-api-key": w.ph,
       authorization: "Bearer client-own",
@@ -492,7 +501,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "the injected call's record names its binding",
-        w.decided()[0]?.["binding"] === w.bindingId && w.decided()[0]?.["scrubbed"] === 0,
+        w.decided()[0]?.binding === w.bindingId && w.decided()[0]?.scrubbed === 0,
       ),
     ];
   }),
@@ -520,11 +529,13 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "no placeholder, route token or secret value appears in any event (byte scan)",
-        !/heniochos-ph-/u.test(all) && !all.includes(w.creds.routeToken) && !all.includes(SECRET),
+        !all.includes("heniochos-ph-") &&
+          !all.includes(w.creds.routeToken) &&
+          !all.includes(SECRET),
       ),
       c(
         "minted names each binding, secret and route; every secrets.* record validates",
-        JSON.stringify(minted?.["bindings"]) ===
+        JSON.stringify(minted?.bindings) ===
           JSON.stringify([{ binding: w.bindingId, secret: NAME, route: "svc" }]) &&
           (
             [
@@ -550,7 +561,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
     const text = `a${SECRET}b${SECRET}${SECRET}c`;
     const want = `a${SCRUBBED}b${SCRUBBED}${SCRUBBED}c`;
     const bad: number[] = [];
-    for (let i = 0; i <= text.length; i++)
+    for (let i = 0; i <= text.length; i++) {
       for (const j of [i, i + 1, i + SECRET.length - 1]) {
         const s = createScrubber(Buffer.from(SECRET));
         const out = Buffer.concat([
@@ -559,8 +570,11 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
           s.push(Buffer.from(text.slice(Math.max(i, j)))),
           s.end(),
         ]).toString();
-        if (out !== want || s.count !== 3) bad.push(i);
+        if (out !== want || s.count !== 3) {
+          bad.push(i);
+        }
       }
+    }
     const h = scrubHeaders(
       { "x-echo": `k=${SECRET}`, "set-cookie": [SECRET, "ok"] },
       Buffer.from(SECRET),
@@ -608,9 +622,9 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       c(
         "each reflection is recorded by binding, location and count, the third revoking the binding",
         scrubbed.length === 6 &&
-          scrubbed.every((x) => x["binding"] === w.bindingId && x["count"] === 1) &&
-          JSON.stringify(scrubbed.map((x) => x["reflection"])) === "[1,1,2,2,3,3]" &&
-          scrubbed.filter((x) => x["bindingRevoked"] === true).length === 2,
+          scrubbed.every((x) => x.binding === w.bindingId && x.count === 1) &&
+          JSON.stringify(scrubbed.map((x) => x.reflection)) === "[1,1,2,2,3,3]" &&
+          scrubbed.filter((x) => x.bindingRevoked === true).length === 2,
       ),
       c(
         "a fourth request on the revoked binding is refused, and the upstream never sees it",
@@ -620,7 +634,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "the decided records carry the scrub counts",
-        JSON.stringify(w.decided().map((d) => d["scrubbed"])) === "[2,2,2,0]",
+        JSON.stringify(w.decided().map((d) => d.scrubbed)) === "[2,2,2,0]",
       ),
     ];
   }),
@@ -697,7 +711,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
         "a composition's model client gets a brokered handle: the route, its base URL and the placeholder header",
         h.ok &&
           h.value.kind === "brokered" &&
-          h.value.baseUrl === w.creds.routes["svc"]!.baseUrl &&
+          h.value.baseUrl === w.creds.routes.svc!.baseUrl &&
           h.value.headers["x-api-key"] === w.ph &&
           used?.status === 200,
       ),
@@ -730,7 +744,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
     return [
       c(
         "every injected credential traces to a secret.use grant",
-        decided[0]?.["binding"] === w.bindingId &&
+        decided[0]?.binding === w.bindingId &&
           census([{ id: "grant-net", kind: "secret.use" }]).length === 0,
       ),
       c(
@@ -806,7 +820,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
         "a stdio server or CLI that honours a base URL gets the placeholder and the route, no value",
         tool.ok &&
           JSON.stringify(tool.value.env) ===
-            JSON.stringify({ STUB_API_KEY: w.ph, STUB_API_URL: w.creds.routes["svc"]!.baseUrl }) &&
+            JSON.stringify({ STUB_API_KEY: w.ph, STUB_API_URL: w.creds.routes.svc!.baseUrl }) &&
           !JSON.stringify(tool.value).includes(SECRET),
       ),
       c(

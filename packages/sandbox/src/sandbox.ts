@@ -203,12 +203,14 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
   requireSeams(PART, deps, ["record"]);
   for (const name of ["macos", "linux"] as const) {
     const p: unknown = deps[name];
-    if (p === undefined) continue;
+    if (p === undefined) {
+      continue;
+    }
     if (
       typeof p !== "object" ||
       p === null ||
       typeof (p as SandboxProvider).capabilities !== "object"
-    )
+    ) {
       throw new RefusedError(
         PART,
         refuse("config_invalid", "a backend is a SandboxProvider with its capability record", [
@@ -216,8 +218,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
           name,
         ]),
       );
+    }
     const bad = checkBackend((p as SandboxProvider).capabilities, c.policy);
-    if (bad) throw new RefusedError(PART, { ...bad, path: ["deps", name, ...(bad.path ?? [])] });
+    if (bad) {
+      throw new RefusedError(PART, { ...bad, path: ["deps", name, ...(bad.path ?? [])] });
+    }
   }
   const { clock } = ambient(deps);
   const host = (): PlatformFacts => (deps.platform ?? (() => ({ os: platform(), arch: arch() })))();
@@ -269,7 +274,9 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       : null;
   function configure(profile: SandboxProfile): Refusal | null {
     const m = malformed(profile);
-    if (m) return m;
+    if (m) {
+      return m;
+    }
     const t = target();
     return isRefusal(t) ? t : checkProfile(t.provider.capabilities, profile);
   }
@@ -279,9 +286,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
     options: AdmitOptions = {},
   ): Promise<SandboxAdmission | Refusal> {
     const weak = Array.isArray(profile?.extensions) ? profile.extensions[0] : undefined;
-    if (weak) return refuseWeakening(weak.mode, false, ["profile", "extensions", 0]);
+    if (weak) {
+      return refuseWeakening(weak.mode, false, ["profile", "extensions", 0]);
+    }
     const settings = resolveSettings(options.layers ?? []);
-    if (!settings.ok)
+    if (!settings.ok) {
       return settings.error.code === PRESENCE_VERIFIER_NOT_ADMITTED
         ? refuseWeakening(
             options.layers?.flatMap((l) => l.settings?.weaken ?? [])[0],
@@ -289,14 +298,21 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
             settings.error.path ?? [],
           )
         : settings.error;
+    }
     const m = malformed(profile);
-    if (m) return m;
+    if (m) {
+      return m;
+    }
     const t = target();
-    if (isRefusal(t)) return t;
+    if (isRefusal(t)) {
+      return t;
+    }
     const record = t.provider.capabilities;
     const narrowed = narrowProfile(profile, settings.value);
     const unenforceable = checkProfile(record, narrowed);
-    if (unenforceable) return unenforceable;
+    if (unenforceable) {
+      return unenforceable;
+    }
     let report: ProbeReport;
     try {
       report = await t.provider.probe(narrowed, options.signal ? { signal: options.signal } : {});
@@ -304,7 +320,9 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       return refuse("backend_unreachable", "the backend's probe did not answer", ["probe"]);
     }
     const disagreed = checkProbe(record, narrowed, report);
-    if (disagreed) return disagreed;
+    if (disagreed) {
+      return disagreed;
+    }
     const body = {
       run: structuredClone(c.run),
       placement: profile.placement,
@@ -326,10 +344,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
         : {}),
     } as const;
     const admission: SandboxAdmission = deepFreeze({ ...body, digest: unwrap(digest(body), PART) });
-    if (!(await recorded({ kind: "admission", admission })))
+    if (!(await recorded({ kind: "admission", admission }))) {
       return refuse("not_recorded", "the admission could not be recorded on the run", [
         "admission",
       ]);
+    }
     admitted.add(admission);
     return admission;
   }
@@ -357,17 +376,21 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
         ? Promise.resolve(gone())
         : (opening ??= (async () => {
             let ready: ExecHandle | Refusal;
-            if (reference) ready = await provider.resume(reference, options).catch(unreachable);
-            else {
+            if (reference) {
+              ready = await provider.resume(reference, options).catch(unreachable);
+            } else {
               const made = await provider.create(request, options).catch(unreachable);
-              if (isRefusal(made)) return made;
+              if (isRefusal(made)) {
+                return made;
+              }
               reference = made;
-              if (!(await recorded({ kind: "reference", reference: made })))
+              if (!(await recorded({ kind: "reference", reference: made }))) {
                 return refuse(
                   "not_recorded",
                   "the placement's reference could not be recorded on the run, so no setup step runs",
                   ["reference"],
                 );
+              }
               ready = await provider.setup(made, request, options).catch(unreachable);
             }
             if (!isRefusal(ready) && closed) {
@@ -386,12 +409,13 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
         : null;
     const authorized = (r: ExecRequest): Refusal | null => {
       const a = r?.authorization;
-      if (!a || typeof a.expiresAt !== "string" || typeof a.decision !== "object")
+      if (!a || typeof a.expiresAt !== "string" || typeof a.decision !== "object") {
         return refuse(
           "unauthorized",
           "a command runs only with the decision point's authorization for it",
           ["request", "authorization"],
         );
+      }
       return Date.parse(a.expiresAt) > clock.now()
         ? null
         : refuse("unauthorized", "the authorization has expired", [
@@ -414,19 +438,21 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
     const secretFree = (command: Command, r: ExecRequest): Refusal | null => {
       const words = command.kind === "argv" ? command.argv : [command.script];
       const i = words.findIndex((w) => findCredentials(w).length > 0);
-      if (i >= 0)
+      if (i >= 0) {
         return refuse("credential_in_argv", "a credential never travels on a command line", [
           "command",
           i,
         ]);
+      }
       const env = { ...r.environment.allowlist };
       for (const [name, value] of Object.entries(r.environment.credentials?.env ?? {})) {
-        if (Object.hasOwn(env, name))
+        if (Object.hasOwn(env, name)) {
           return refuse(
             "env_name_conflict",
             `the allowlist and the placement's credential environment both name ${name}`,
             ["request", "environment", name],
           );
+        }
         env[name] = value;
       }
       if (deps.guard) {
@@ -464,7 +490,9 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
           : admission.access === "file-only"
             ? refuse("exec_not_capable", "this placement is file-only; it runs no command")
             : (authorized(r) ?? secretFree(command, r) ?? guarded(r));
-        if (pre) return pre;
+        if (pre) {
+          return pre;
+        }
         const h = await open(options);
         return isRefusal(h) ? h : h.exec(command, r, options);
       },
@@ -478,8 +506,10 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       },
       async *list(path, options) {
         const h = await open(options);
-        if (isRefusal(h)) throw new RefusedError(PART, h);
-        for await (const e of h.list(path, options))
+        if (isRefusal(h)) {
+          throw new RefusedError(PART, h);
+        }
+        for await (const e of h.list(path, options)) {
           yield e.digest !== undefined && forbidden(e.path)
             ? {
                 path: e.path,
@@ -488,12 +518,17 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
                 ...(e.mode !== undefined ? { mode: e.mode } : {}),
               }
             : e;
+        }
       },
       async close() {
-        if (closed) return;
+        if (closed) {
+          return;
+        }
         closed = true;
         const h = opening ? await opening : null;
-        if (h && !isRefusal(h)) await h.close();
+        if (h && !isRefusal(h)) {
+          await h.close();
+        }
       },
       start: async () => unsupported("background start", "start"),
       snapshot: async () => unsupported("snapshot", "snapshot"),
@@ -503,10 +538,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
   }
 
   const backendFor = (admission: SandboxAdmission): SandboxProvider | Refusal => {
-    if (!admitted.has(admission))
+    if (!admitted.has(admission)) {
       return refuse("not_admitted", "the admission is not one this sandbox recorded", [
         "admission",
       ]);
+    }
     const t = target();
     return isRefusal(t)
       ? t
@@ -523,22 +559,27 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
     },
     attach(reference, admission) {
       const p = backendFor(admission);
-      if (isRefusal(p)) return p;
+      if (isRefusal(p)) {
+        return p;
+      }
       const same = (a: unknown, b: unknown) =>
         ((x, y) => x.ok && y.ok && x.value === y.value)(digest(a ?? null), digest(b ?? null));
       if (
         reference?.placement !== admission.placement ||
         !same(reference.run, admission.run) ||
         reference.backend !== p.capabilities.backend.id
-      )
+      ) {
         return refuse("not_admitted", "the reference is not a placement of this admission", [
           "reference",
         ]);
+      }
       return lazyHandle(admission, p, reference.fence, reference);
     },
     async *list(options) {
       const t = target();
-      if (isRefusal(t)) throw new RefusedError(PART, t);
+      if (isRefusal(t)) {
+        throw new RefusedError(PART, t);
+      }
       yield* t.provider.list({ run: c.run }, options);
     },
     fence: {

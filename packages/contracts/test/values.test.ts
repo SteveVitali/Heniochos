@@ -42,9 +42,12 @@ describe("typed value states (AC1)", () => {
     expectTypeOf(u).not.toHaveProperty("value");
     expectTypeOf(u).not.toMatchTypeOf<number>();
     expect([k.state, m.state, u.state]).toEqual(["known", "missing", "unknown"]);
-    for (const basis of ["measured", "reported", "derived", "estimated"] as const)
+    for (const basis of ["measured", "reported", "derived", "estimated"] as const) {
       expect(knownValue(basis, "1", []).basis).toBe(basis);
-    for (const v of [k, m, u]) expect(check(tokens, JSON.parse(JSON.stringify(v))).ok).toBe(true);
+    }
+    for (const v of [k, m, u]) {
+      expect(check(tokens, JSON.parse(JSON.stringify(v))).ok).toBe(true);
+    }
     expect(() => knownValue("guessed" as "measured", "1", [])).toThrow(ContractViolation);
     expect(() => unknownValue("zero" as "suspect_zero", [])).toThrow(ContractViolation);
   });
@@ -78,12 +81,13 @@ describe("typed value states (AC1)", () => {
       true,
       {},
       2 ** 53,
-    ])
+    ]) {
       expect(observeCount(bad, ev)).toEqual({
         state: "unknown",
         reason: "inconsistent",
         evidence: ev,
       });
+    }
     expect(observeCount(0, ev)).toEqual({
       state: "known",
       value: "0",
@@ -152,13 +156,15 @@ describe("the unknown-propagating fold, as a property (AC1)", () => {
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(random() * xs.length)] as T;
   const value = (k: number): Value<UInt> => {
     const r = random();
-    if (r < 0.2)
+    if (r < 0.2) {
       return unknownValue(
         pick(["suspect_zero", "inconsistent", "aborted", "unresolved", "unsupported"] as const),
         [ref(k)],
       );
-    if (r < 0.4)
+    }
+    if (r < 0.4) {
       return missingValue(pick(["not_reported", "not_captured", "scope_gap"] as const), [ref(k)]);
+    }
     return knownValue(
       pick(["measured", "reported", "derived", "estimated"] as const),
       String(Math.floor(random() * 1e9)),
@@ -174,13 +180,16 @@ describe("the unknown-propagating fold, as a property (AC1)", () => {
       const out = sumCounts(xs);
       const shuffled = [...xs].reverse() as [Value<UInt>, ...Value<UInt>[]];
       const again = sumCounts(shuffled);
-      if (xs.some((v) => v.state === "unknown")) expect(out.state).toBe("unknown");
-      else if (xs.some((v) => v.state === "missing")) expect(out.state).toBe("missing");
-      else
+      if (xs.some((v) => v.state === "unknown")) {
+        expect(out.state).toBe("unknown");
+      } else if (xs.some((v) => v.state === "missing")) {
+        expect(out.state).toBe("missing");
+      } else {
         expect(out).toMatchObject({
           state: "known",
           value: xs.reduce((s, v) => s + BigInt((v as { value: string }).value), 0n).toString(),
         });
+      }
       expect("value" in out).toBe(out.state === "known");
       expect({ state: again.state, reason: "reason" in again ? again.reason : undefined }).toEqual({
         state: out.state,

@@ -53,7 +53,9 @@ const enc = new TextEncoder();
 /** The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`). */
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
-  if (!m) throw new Error(`not a schema id: ${id}`);
+  if (!m) {
+    throw new Error(`not a schema id: ${id}`);
+  }
   return JSON.parse(
     readFileSync(
       fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)),
@@ -71,7 +73,9 @@ export function tree(files: Record<string, string> = {}) {
     writeFileSync(join(at, rel), text)
   );
   mkdirSync(root);
-  for (const [rel, text] of Object.entries(files)) write(rel, text);
+  for (const [rel, text] of Object.entries(files)) {
+    write(rel, text);
+  }
   return { base, root, write, done: () => rmSync(base, { recursive: true, force: true }) };
 }
 
@@ -110,7 +114,9 @@ export function contentStore(): ContentPort & {
     },
     async read(ref: ContentRef): Promise<ContentResult> {
       const b = blobs.get(ref.digest);
-      if (!b) return { state: "missing" };
+      if (!b) {
+        return { state: "missing" };
+      }
       const d = createDecipheriv("aes-256-gcm", key, b.iv);
       d.setAuthTag(b.tag);
       return {
@@ -159,10 +165,15 @@ const isContentRef = (v: unknown): boolean =>
   (v as { digestDomain?: unknown }).digestDomain === "keyed-content@1";
 /** Content references only at the kind's declared slots, never inside an array (the ledger's rule). */
 function slotsHold(v: unknown, slots: readonly string[], key?: string, inArray = false): boolean {
-  if (isContentRef(v)) return !inArray && key !== undefined && slots.includes(key);
-  if (Array.isArray(v)) return v.every((x) => slotsHold(x, slots, undefined, true));
-  if (typeof v === "object" && v !== null)
+  if (isContentRef(v)) {
+    return !inArray && key !== undefined && slots.includes(key);
+  }
+  if (Array.isArray(v)) {
+    return v.every((x) => slotsHold(x, slots, undefined, true));
+  }
+  if (typeof v === "object" && v !== null) {
     return Object.entries(v).every(([k, x]) => slotsHold(x, slots, k));
+  }
   return true;
 }
 
@@ -175,20 +186,28 @@ export function rig() {
     async append(group: readonly EventDraft[]) {
       for (const d of group) {
         const spec = kindTable.find((k) => k.kind === d.kind);
-        if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown")
+        if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown") {
           throw new Error(`kind_unloaded ${d.kind}`);
+        }
         const c = check(committedSchema(d.schema.id), d.payload);
-        if (!c.ok) throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        if (!c.ok) {
+          throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+        }
         const text = canonicalize(d.payload);
-        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes)
+        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) {
           throw new Error(`body_too_large ${d.kind}`);
-        if (!slotsHold(d.payload, spec.contentSlots)) throw new Error(`slot_undeclared ${d.kind}`);
+        }
+        if (!slotsHold(d.payload, spec.contentSlots)) {
+          throw new Error(`slot_undeclared ${d.kind}`);
+        }
       }
       await sink.append(group);
     },
     async events(): Promise<EventEnvelope[]> {
       const out: EventEnvelope[] = [];
-      for await (const e of ledger.events(RUN)) out.push(e);
+      for await (const e of ledger.events(RUN)) {
+        out.push(e);
+      }
       return out;
     },
   };

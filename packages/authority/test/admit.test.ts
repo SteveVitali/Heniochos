@@ -44,7 +44,9 @@ const authority = (grants: readonly object[], seam = headerSeam(), extra = {}) =
     append: seam.append,
     ...extra,
   });
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   return a.value;
 };
 const admission = (
@@ -63,12 +65,14 @@ describe("createAuthority and admit (AC1; SD-112)", () => {
     const seam = headerSeam();
     const run = await authority([G.read, G.exec], seam).admit(admission());
     expect(run.ok).toBe(true);
-    if (!run.ok) return;
+    if (!run.ok) {
+      return;
+    }
     expect(seam.log).toHaveLength(1);
     const [entry] = seam.log;
     expect(entry?.schema).toEqual(ADMISSION_SCHEMAS["authority.grants.bound"]);
     const file = schema("approval-continuation/grants-bound-body-v4.1.json");
-    expect([file["$id"], digest(file).ok && (digest(file) as { value: string }).value]).toEqual([
+    expect([file.$id, digest(file).ok && (digest(file) as { value: string }).value]).toEqual([
       ADMISSION_SCHEMAS["authority.grants.bound"].id,
       ADMISSION_SCHEMAS["authority.grants.bound"].digest,
     ]);
@@ -99,7 +103,7 @@ describe("createAuthority and admit (AC1; SD-112)", () => {
       ["preset", "egress-preset.1.json"],
     ] as const) {
       const file = schema(path);
-      expect([file["$id"], (digest(file) as { value: string }).value], key).toEqual([
+      expect([file.$id, (digest(file) as { value: string }).value], key).toEqual([
         ADMISSION_SCHEMAS[key].id,
         ADMISSION_SCHEMAS[key].digest,
       ]);
@@ -120,10 +124,12 @@ describe("createAuthority and admit (AC1; SD-112)", () => {
         reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
       } as never,
     );
-    if (!identity.ok) throw new Error(identity.error.code);
+    if (!identity.ok) {
+      throw new Error(identity.error.code);
+    }
     const run = await authority([G.read], seam, { identity: identity.value }).admit(admission());
     expect(run.ok).toBe(true);
-    const digests = seam.log[0]?.payload["policyDigests"] as string[];
+    const digests = seam.log[0]?.payload.policyDigests as string[];
     const layer = identity.value.bindOperatorLayer(
       (run.ok ? run.value.view().floor : null) as never,
     );
@@ -207,7 +213,9 @@ describe("configuration-time refusal (AC4; REQ-POS-518, OQ-03 item 1)", () => {
       admission({ backend: unconfined }),
     );
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok) {
+      return;
+    }
     const bounds = r.error.issues.filter((i) => i.code === "unenforceable_bound");
     expect(bounds.map((i) => i.dimension).sort()).toEqual(["fsRead", "fsWrite"]);
     expect(bounds.every((i) => i.competing?.kind === "exec")).toBe(true);
@@ -277,11 +285,12 @@ describe("a missing backend and the fallbacks (AC5; REQ-SEC-240)", () => {
         cause: "unsupported_requirement",
       },
     });
-    for (const fallback of ["remote", "local-vm"] as const)
+    for (const fallback of ["remote", "local-vm"] as const) {
       expect(await a.admit(admission({ fallback }))).toMatchObject({
         ok: false,
         error: { refusal: { code: "feature_unavailable" } },
       });
+    }
   });
 
   it("refuses an exec grant without network on a backend that cannot deny all network", async () => {

@@ -56,8 +56,9 @@ const unsupported = (capability: string): Result<never, Refusal> =>
 
 /** A need's fact: supported, unsupported or unknown. */
 function fact(c: ModelCapabilities, need: CapabilityNeed): boolean | "unknown" {
-  if (need.startsWith("reasoning:"))
+  if (need.startsWith("reasoning:")) {
     return (c.reasoning.modes as readonly string[]).includes(need.slice("reasoning:".length));
+  }
   switch (need) {
     case "tools.supported":
       return c.tools.supported;
@@ -85,8 +86,12 @@ export function checkNeeds(
   const unknown: string[] = [];
   for (const need of needs) {
     const f = fact(capabilities, need);
-    if (f === false) return unsupported(need);
-    if (f === "unknown" && !unknown.includes(need)) unknown.push(need);
+    if (f === false) {
+      return unsupported(need);
+    }
+    if (f === "unknown" && !unknown.includes(need)) {
+      unknown.push(need);
+    }
   }
   return ok(unknown);
 }
@@ -115,41 +120,66 @@ export function checkRequest(
   const tools = request.tools ?? [];
   const strict = tools.some((t) => t.input.form === "json" && t.input.strict);
   const needs: CapabilityNeed[] = [];
-  if (tools.length) needs.push("tools.supported");
-  if (request.toolChoice === "required" || typeof request.toolChoice === "object")
+  if (tools.length) {
+    needs.push("tools.supported");
+  }
+  if (request.toolChoice === "required" || typeof request.toolChoice === "object") {
     needs.push("tools.forcedChoice");
-  if (strict) needs.push("tools.strictSchemas");
-  if (tools.some((t) => t.defer === true)) needs.push("tools.deferral");
-  if (tools.some((t) => t.input.form === "text")) needs.push("tools.freeform");
+  }
+  if (strict) {
+    needs.push("tools.strictSchemas");
+  }
+  if (tools.some((t) => t.defer === true)) {
+    needs.push("tools.deferral");
+  }
+  if (tools.some((t) => t.input.form === "text")) {
+    needs.push("tools.freeform");
+  }
   const mode = request.reasoning?.mode;
-  if (mode === "off" || mode === "effort" || mode === "budget") needs.push(`reasoning:${mode}`);
-  if (request.cache?.length) needs.push("cache");
+  if (mode === "off" || mode === "effort" || mode === "budget") {
+    needs.push(`reasoning:${mode}`);
+  }
+  if (request.cache?.length) {
+    needs.push("cache");
+  }
   const checked = checkNeeds(capabilities, needs);
-  if (!checked.ok) return checked;
+  if (!checked.ok) {
+    return checked;
+  }
   const unknown = [...checked.value];
   const effort = request.reasoning?.effort;
   if (
     effort !== undefined &&
     capabilities.reasoning.efforts !== undefined &&
     !capabilities.reasoning.efforts.includes(effort)
-  )
+  ) {
     return unsupported(`reasoning.efforts:${effort}`);
+  }
   const display = request.reasoning?.display;
   if (
     display !== undefined &&
     capabilities.reasoning.display !== undefined &&
     !capabilities.reasoning.display.includes(display)
-  )
+  ) {
     return unsupported(`reasoning.display:${display}`);
+  }
   const cache = request.cache ?? [];
   const max = capabilities.cache.maxBreakpoints;
-  if (max !== undefined && cache.length > max) return unsupported("cache.maxBreakpoints");
+  if (max !== undefined && cache.length > max) {
+    return unsupported("cache.maxBreakpoints");
+  }
   const ttls = capabilities.cache.ttls;
-  for (const d of cache)
-    if (ttls !== undefined && !ttls.includes(d.ttl)) return unsupported(`cache.ttls:${d.ttl}`);
+  for (const d of cache) {
+    if (ttls !== undefined && !ttls.includes(d.ttl)) {
+      return unsupported(`cache.ttls:${d.ttl}`);
+    }
+  }
   const limit = capabilities.limits.maxOutputTokens;
-  if (limit === "unknown") unknown.push("limits.maxOutputTokens");
-  else if (request.output.maxTokens > limit) return unsupported("limits.maxOutputTokens");
+  if (limit === "unknown") {
+    unknown.push("limits.maxOutputTokens");
+  } else if (request.output.maxTokens > limit) {
+    return unsupported("limits.maxOutputTokens");
+  }
   const applied = strict ? (capabilities.tools.strictSchemas === true ? true : "unknown") : false;
   return ok({ strict: { requested: strict, applied }, unknown });
 }
@@ -170,7 +200,9 @@ export interface BoundSnapshots {
 
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null) {
-    for (const x of Object.values(v)) freeze(x);
+    for (const x of Object.values(v)) {
+      freeze(x);
+    }
     Object.freeze(v);
   }
   return v;
@@ -186,18 +218,23 @@ export function bindSnapshots(
   capabilities: readonly ModelCapabilities[],
 ): Result<BoundSnapshots, Refusal> {
   const table = checkPriceTable(prices);
-  if (!table.ok) return table;
+  if (!table.ok) {
+    return table;
+  }
   const keys = capabilities.map((c) =>
     unwrap(digest([c.model.endpoint, c.model.model, c.model.snapshot ?? null]), "model"),
   );
-  if (new Set(keys).size !== keys.length)
+  if (new Set(keys).size !== keys.length) {
     return err(
       refusal("capability_snapshot_ambiguous", "a capability snapshot holds one record per model", [
         "capabilities",
       ]),
     );
+  }
   const capsDigest = digest(capabilities);
-  if (!capsDigest.ok) return capsDigest;
+  if (!capsDigest.ok) {
+    return capsDigest;
+  }
   const boundPrices = freeze(structuredClone(prices));
   const boundCaps = freeze(structuredClone([...capabilities]));
   const bindings = freeze({ priceTable: boundPrices.digest, capabilities: capsDigest.value });

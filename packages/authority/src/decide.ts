@@ -17,7 +17,7 @@ import {
   APPROVAL_CLASSES,
   type CapabilityKind,
   type CapabilityRequirement,
-  DECISION_BASES,
+  type DECISION_BASES,
   DECISION_GRANT_LIMIT,
   type DecisionContext,
   type ExposureFact,
@@ -110,21 +110,27 @@ const RANK: Readonly<Record<Verdict, number>> = { permit: 0, ask: 1, deny: 2 };
 const codeOf = (b: Basis) => b.replaceAll("-", "_");
 const sure = (v: unknown): Digest => {
   const d = digest(v);
-  if (!d.ok) throw new Error("monitor input is not canonical");
+  if (!d.ok) {
+    throw new Error("monitor input is not canonical");
+  }
   return d.value;
 };
 const text = (v: unknown): string => {
   const c = canonicalize(v);
-  if (!c.ok) throw new Error("monitor input is not canonical");
+  if (!c.ok) {
+    throw new Error("monitor input is not canonical");
+  }
   return c.value;
 };
 
 /** S5's indicator and the label summary over the tool-result exposure facts; a malformed fact is a monitor fault. */
 export function integrityOf(exposure: readonly ExposureFact[]): IntegrityFacts {
   const levels = exposure.flatMap((f) => (f.kind === "input" ? [f.integrity] : []));
-  for (const l of levels)
-    if (!FLOW_INTEGRITY.includes(l))
+  for (const l of levels) {
+    if (!FLOW_INTEGRITY.includes(l)) {
       throw new Error("an integrity level is endorsed, untrusted or unknown");
+    }
+  }
   const count = (l: FlowIntegrity) => levels.filter((x) => x === l).length;
   const joined = levels.length > 0 ? levels.reduce(joinIntegrity) : undefined;
   return {
@@ -147,7 +153,9 @@ export function normalizeRequirements(
   const out = new Map<string, CapabilityRequirement>();
   for (const r of requirements) {
     const n = normalizeCapability(r);
-    if (!n.ok) return { code: n.error.code };
+    if (!n.ok) {
+      return { code: n.error.code };
+    }
     out.set(text(n.value), n.value);
   }
   const list = [...out.entries()]
@@ -187,14 +195,19 @@ const floorRule = (
 function judge(r: CapabilityRequirement, run: Run): Judged {
   const command = r.kind === "exec" ? run.facts.command : undefined;
   const floor = floorRule(r, run);
-  if (floor) return { verdict: "deny", basis: "floor", rule: floor, grants: [] };
+  if (floor) {
+    return { verdict: "deny", basis: "floor", rule: floor, grants: [] };
+  }
   for (const f of run.view.forbids()) {
-    if (f.floor || !f.capability || f.capability.kind !== r.kind) continue;
+    if (f.floor || !f.capability || f.capability.kind !== r.kind) {
+      continue;
+    }
     if (
       contains(f.capability, r) ||
       (command !== undefined && throughOpacity(f.capability, command))
-    )
+    ) {
       return { verdict: "deny", basis: "forbid", rule: f.id, grants: [] };
+    }
   }
   const matched = run.view.matching(r, run.context.evaluatedAt);
   if (matched.length === 0) {
@@ -204,9 +217,12 @@ function judge(r: CapabilityRequirement, run: Run): Judged {
       : { verdict: "deny", basis: "default-deny", grants: [] };
   }
   const ask = matched.filter((g) => g.mode === "ask");
-  if (ask.length === 0) return { verdict: "permit", basis: "grant", grants: matched };
-  if (!run.channel || !run.interactive)
+  if (ask.length === 0) {
+    return { verdict: "permit", basis: "grant", grants: matched };
+  }
+  if (!run.channel || !run.interactive) {
     return { verdict: "deny", basis: "no-approver", grants: [] };
+  }
   return {
     verdict: "ask",
     basis: "grant",
@@ -220,7 +236,9 @@ function throughOpacity(
   command: string | readonly string[],
 ): boolean {
   const commands = (forbid.scope as { commands?: unknown }).commands;
-  if (forbid.kind !== "exec" || commands === "opaque" || !Array.isArray(commands)) return false;
+  if (forbid.kind !== "exec" || commands === "opaque" || !Array.isArray(commands)) {
+    return false;
+  }
   const m = matchExecRules(
     typeof command === "string" ? decomposeCommand(command) : decomposeArgv(command),
     [{ commands: commands as never, verdict: "deny" }],
@@ -279,10 +297,11 @@ function evaluate(
   const req = normalizeRequirements(
     Array.isArray(effect.requirements) ? effect.requirements : [null],
   );
-  if ("code" in req)
+  if ("code" in req) {
     return deny("unknown-kind", declared, { list: [], digest: ZERO }, { code: req.code });
+  }
   // 2. Empty: only a pure call has no requirements (K3 §3.5 rule 2); it is permitted without a grant lookup, and recorded.
-  if (req.list.length === 0)
+  if (req.list.length === 0) {
     return declared === "pure"
       ? {
           ...base,
@@ -294,19 +313,25 @@ function evaluate(
           singleUse: false,
         }
       : deny("default-deny", declared, req);
+  }
   const channel = context.approverEligibility !== "unattended-deny";
   const run: Run = { view, context, facts, channel, interactive: context.residency === "attached" };
   // 3, 4, 5. The floor first (no approval lifts it), then an exhausted budget, then a reported (not pre-execution) mediation.
   for (const r of req.list) {
     const rule = floorRule(r, run);
-    if (rule) return deny("floor", declared, req, { rule });
+    if (rule) {
+      return deny("floor", declared, req, { rule });
+    }
   }
   if (
     typeof facts.budgetExhausted === "string" &&
     !req.list.every((r) => r.kind === "budget.extend")
-  )
+  ) {
     return deny("budget-exhausted", declared, req);
-  if (effect.mediation?.origin === "reported") return deny("fidelity", declared, req);
+  }
+  if (effect.mediation?.origin === "reported") {
+    return deny("fidelity", declared, req);
+  }
   // 6, 7. Match each requirement, then combine.
   let j = combine(req.list, run);
   // 8. Class rules: a compensable call whose compensation is not permitted is decided as irreversible.
@@ -315,37 +340,52 @@ function evaluate(
     const comp = normalizeRequirements(facts.compensation ?? [null]);
     const permitted =
       !("code" in comp) && comp.list.length > 0 && combine(comp.list, run).verdict === "permit";
-    if (!permitted) cls = "irreversible";
+    if (!permitted) {
+      cls = "irreversible";
+    }
   }
-  if (j.verdict === "deny")
+  if (j.verdict === "deny") {
     return deny(j.basis, cls, req, {
       ...(j.code ? { code: j.code } : {}),
       ...(j.rule ? { rule: j.rule } : {}),
     });
+  }
   // 8b. A repeat of an unresolved unknown effect (REQ-SEC-635): denied until its last attempt is fenced, and a compensable or irreversible one needs fresh principal review.
   if (effect.repeatOf !== undefined) {
-    if (typeof facts.repeatFence?.hash !== "string")
+    if (typeof facts.repeatFence?.hash !== "string") {
       return deny("revalidation-failed", cls, req, { code: "stop_evidence_unrecorded" });
-    if ((cls === "compensable" || cls === "irreversible") && j.verdict === "permit")
+    }
+    if ((cls === "compensable" || cls === "irreversible") && j.verdict === "permit") {
       j = { ...j, verdict: "ask", class: "principal" };
+    }
   }
   const weaken = req.list.some((r) => r.kind === "sandbox.weaken");
   const raise = facts.advisory ? ADVISORY[facts.advisory.risk] : undefined;
-  if (j.verdict === "permit" && raise) j = { ...j, verdict: "ask", class: raise };
+  if (j.verdict === "permit" && raise) {
+    j = { ...j, verdict: "ask", class: raise };
+  }
   if (j.verdict === "ask") {
     let approval: ApprovalClass = j.class ?? "routine";
-    if (raise) approval = higher(approval, raise);
-    if (cls === "irreversible") approval = higher(approval, "principal");
-    if (weaken) approval = "human-interactive";
+    if (raise) {
+      approval = higher(approval, raise);
+    }
+    if (cls === "irreversible") {
+      approval = higher(approval, "principal");
+    }
+    if (weaken) {
+      approval = "human-interactive";
+    }
     // C0 admits no presence verifier (SD-111), and an automated reviewer approves the routine class only (S3 §4.7 rule 1).
-    if (approval === "human-interactive")
+    if (approval === "human-interactive") {
       return deny("no-approver", cls, req, { code: PRESENCE_VERIFIER_NOT_ADMITTED });
+    }
     if (
       !channel ||
       !run.interactive ||
       (context.approverEligibility === "routine-reviewer" && approval !== "routine")
-    )
+    ) {
       return deny("no-approver", cls, req);
+    }
     // REQ-SEC-620's C0 branch: no durable single-use retry and origin binding exists, so an egress ask never offers `once`.
     const offered: OfferedScope[] =
       effect.origin === "egress" ? ["run", "standing"] : ["once", "run", "standing"];
@@ -379,8 +419,9 @@ const kindsOf = (list: readonly CapabilityRequirement[]) =>
   [...new Set(list.map((r) => r.kind))].sort();
 /** The grant ids a record names; more than `DECISION_GRANT_LIMIT` is a broken invariant, so a monitor fault, never a truncation. */
 function limited(grants: readonly Grant[]): string[] {
-  if (grants.length > DECISION_GRANT_LIMIT)
+  if (grants.length > DECISION_GRANT_LIMIT) {
     throw new Error("a decision names at most DECISION_GRANT_LIMIT grants");
+  }
   return grants.map((g) => g.id.id);
 }
 

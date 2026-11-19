@@ -116,12 +116,14 @@ const utf8 = (s: string) => new TextEncoder().encode(s);
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 const latin1 = (b: Uint8Array) => {
   let s = "";
-  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  for (let i = 0; i < b.length; i += 0x8000) {
+    s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  }
   return s;
 };
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
-const isRefusal = (v: unknown): v is Refusal => isObject(v) && v["kind"] === "refused";
+const isRefusal = (v: unknown): v is Refusal => isObject(v) && v.kind === "refused";
 const unavailable = (code: string, why: string): ContentResult => ({
   state: "unavailable",
   refusal: refusal(code, why),
@@ -133,14 +135,19 @@ export async function bytesDigest(bytes: Uint8Array): Promise<Digest> {
 }
 /** A value with every integer above 2^53 − 1 (a bigint or an unsafe number) and every non-finite number spelled as a decimal string, so `digest` hashes it (REQ-RUN-208; ADR-114 keeps the producer's encoding explicit). */
 export function encodeForDigest(value: unknown): unknown {
-  if (typeof value === "bigint") return value.toString();
-  if (typeof value === "number")
+  if (typeof value === "bigint") {
+    return value.toString();
+  }
+  if (typeof value === "number") {
     return !Number.isFinite(value)
       ? String(value)
       : Number.isInteger(value) && !Number.isSafeInteger(value)
         ? BigInt(value).toString()
         : value;
-  if (Array.isArray(value)) return value.map(encodeForDigest);
+  }
+  if (Array.isArray(value)) {
+    return value.map(encodeForDigest);
+  }
   return isObject(value)
     ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, encodeForDigest(v)]))
     : value;
@@ -159,17 +166,26 @@ export const conversationScope = (store: StoreScope, conversation: string): Eras
 
 /** Whether `v` is an `ArtifactRef`: a keyed content ref or a structural ref. */
 export function isArtifactRef(v: unknown): v is ArtifactRef {
-  if (!isObject(v) || !Number.isSafeInteger(v["byteLength"]) || typeof v["digest"] !== "string")
+  if (!isObject(v) || !Number.isSafeInteger(v.byteLength) || typeof v.digest !== "string") {
     return false;
-  return v["digestDomain"] === "keyed-content@1"
-    ? KEYED.test(v["digest"]) && isObject(v["origin"]) && typeof v["erasureScope"] === "string"
-    : v["digestDomain"] === "structural@1" && /^sha256:[0-9a-f]{64}$/u.test(v["digest"]);
+  }
+  return v.digestDomain === "keyed-content@1"
+    ? KEYED.test(v.digest) && isObject(v.origin) && typeof v.erasureScope === "string"
+    : v.digestDomain === "structural@1" && /^sha256:[0-9a-f]{64}$/u.test(v.digest);
 }
 /** The digest of every artifact a value references, at any depth (media references included). */
-export function referencedDigests(value: unknown, out: Set<string> = new Set()): Set<string> {
-  if (isArtifactRef(value)) out.add(value.digest);
-  else if (Array.isArray(value)) for (const x of value) referencedDigests(x, out);
-  else if (isObject(value)) for (const x of Object.values(value)) referencedDigests(x, out);
+export function referencedDigests(value: unknown, out = new Set<string>()): Set<string> {
+  if (isArtifactRef(value)) {
+    out.add(value.digest);
+  } else if (Array.isArray(value)) {
+    for (const x of value) {
+      referencedDigests(x, out);
+    }
+  } else if (isObject(value)) {
+    for (const x of Object.values(value)) {
+      referencedDigests(x, out);
+    }
+  }
   return out;
 }
 
@@ -180,12 +196,16 @@ export function credentialRedactor(set: CredentialPatternSet = credentialPattern
     redact(bytes): RedactionResult {
       const text = latin1(bytes);
       const spans = findCredentials(text, set);
-      if (spans.length === 0) return { bytes, losses: [] };
+      if (spans.length === 0) {
+        return { bytes, losses: [] };
+      }
       const losses: LossEntry[] = [];
       let out = "";
       let last = 0;
       for (const s of spans) {
-        if (s.start < last) continue;
+        if (s.start < last) {
+          continue;
+        }
         const mark = `[REDACTED:${s.pattern}]`;
         out += text.slice(last, s.start);
         losses.push({ rule, pattern: s.pattern, at: out.length, length: mark.length });
@@ -240,13 +260,20 @@ export async function readContent(
   ref: ArtifactRef,
   options?: CallOptions,
 ): Promise<ContentResult> {
-  if (!isArtifactRef(ref))
+  if (!isArtifactRef(ref)) {
     return unavailable("content_ref_invalid", "an artifact is read by its ArtifactRef");
+  }
   const blob = await store.blob(ref.digest).catch(() => null);
-  if (blob === null) return unavailable("store_unavailable", "the store did not answer the read");
-  if (blob === undefined) return { state: "missing" };
+  if (blob === null) {
+    return unavailable("store_unavailable", "the store did not answer the read");
+  }
+  if (blob === undefined) {
+    return { state: "missing" };
+  }
   const framed = decodeBlob(blob);
-  if (!framed) return { state: "corrupt" };
+  if (!framed) {
+    return { state: "corrupt" };
+  }
   const { header, body } = framed;
   const losses = header.losses ?? [];
   if (ref.digestDomain === "structural@1") {
@@ -262,16 +289,18 @@ export async function readContent(
     scope: ref.origin,
     erasureScope: ref.erasureScope,
   } as ErasureScopeRef);
-  if (!port)
+  if (!port) {
     return unavailable(
       "keystore_unavailable",
       "captured content is opened only through its scope's Keystore port",
     );
+  }
   const opened = await port
     .open(ref, body, options)
     .catch(() => refusal("keystore_unavailable", "the Keystore port failed"));
-  if (opened.kind === "opened")
+  if (opened.kind === "opened") {
     return { state: "ok", bytes: opened.plaintext, mediaType: header.mediaType, losses };
+  }
   return ["content_open_failed", "content_digest_mismatch", "content_format_unknown"].includes(
     opened.code,
   )
@@ -287,13 +316,14 @@ export async function rebuildRequest(
   options?: CallOptions,
 ): Promise<Result<Uint8Array, Refusal>> {
   const read = await readContent(store, keystore, ref, options);
-  if (read.state !== "ok" || read.mediaType !== REQUEST_MANIFEST_MEDIA_TYPE)
+  if (read.state !== "ok" || read.mediaType !== REQUEST_MANIFEST_MEDIA_TYPE) {
     return err(
       refusal(
         "manifest_unreadable",
         `the request manifest reads ${read.state === "ok" ? "as another media type" : read.state}`,
       ),
     );
+  }
   let m: RequestManifest;
   try {
     m = JSON.parse(new TextDecoder().decode(read.bytes)) as RequestManifest;
@@ -305,8 +335,9 @@ export async function rebuildRequest(
     !Array.isArray(m.chunks) ||
     m.chunks.length === 0 ||
     m.chunks.length > MANIFEST_LIMIT
-  )
+  ) {
     return err(refusal("manifest_invalid", "the manifest is request-manifest@1"));
+  }
   const parts: Uint8Array[] = [];
   for (const [i, c] of m.chunks.entries()) {
     const chunk = await readContent(
@@ -315,8 +346,9 @@ export async function rebuildRequest(
       { ...ref, digest: c.digest, byteLength: c.byteLength },
       options,
     );
-    if (chunk.state !== "ok")
+    if (chunk.state !== "ok") {
       return err(refusal("chunk_unreadable", `chunk ${i} reads ${chunk.state}`, ["chunks", i]));
+    }
     parts.push(chunk.bytes);
   }
   const out = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0));
@@ -343,15 +375,19 @@ export function contentStaging(
     blob: Uint8Array,
     children: readonly string[] = [],
   ): Promise<Refusal | undefined> {
-    if (confirmed.has(key) || staged.has(key)) return undefined;
+    if (confirmed.has(key) || staged.has(key)) {
+      return undefined;
+    }
     // The store's committed set: a blob there was committed by a committed append.
-    if ((await store.blob(key).catch(() => undefined)) !== undefined)
+    if ((await store.blob(key).catch(() => undefined)) !== undefined) {
       return void confirmed.add(key);
-    if (stagedBytes + blob.byteLength > STAGED_LIMIT)
+    }
+    if (stagedBytes + blob.byteLength > STAGED_LIMIT) {
       return refusal(
         "content_staging_full",
         "the writer holds too many unappended captures; append the events that reference them",
       );
+    }
     staged.set(key, { blob, children });
     stagedBytes += blob.byteLength;
     return undefined;
@@ -362,13 +398,14 @@ export function contentStaging(
     options?: CallOptions,
   ): Promise<Result<{ readonly ref: ContentRef; readonly ciphertext: Uint8Array }, Refusal>> {
     const port = portFor(keystore, target);
-    if (!port)
+    if (!port) {
       return err(
         refusal(
           "keystore_unavailable",
           "captured content is sealed through its scope's Keystore port before any write; without one it is refused, never stored in plaintext",
         ),
       );
+    }
     const sealed = await port
       .seal(target, CONTENT_EPOCH, bytes, options)
       .catch(() => refusal("keystore_unavailable", "the Keystore port failed"));
@@ -385,13 +422,15 @@ export function contentStaging(
       !(input?.bytes instanceof Uint8Array) ||
       typeof input.mediaType !== "string" ||
       !MEDIA.test(input.mediaType)
-    )
+    ) {
       return err(refusal("content_input_invalid", "content is bytes with a media type"));
+    }
     if (
       options.maxBytes !== undefined &&
       !(Number.isSafeInteger(options.maxBytes) && options.maxBytes >= 0)
-    )
+    ) {
       return err(refusal("content_input_invalid", "maxBytes is a byte count"));
+    }
     // An unknown class is captured content (REQ-RUN-224); only an explicit `structural` is not.
     const structural = input.class === "structural";
     const redacted =
@@ -407,7 +446,9 @@ export function contentStaging(
         : await seal(scope, bytes, options).then((r) =>
             r.ok ? ok({ digest: r.value.ref.digest as string }) : r,
           );
-      if (!whole.ok) return whole;
+      if (!whole.ok) {
+        return whole;
+      }
       truncated = { byteLength: bytes.byteLength, digest: whole.value.digest };
       const kept = options.maxBytes;
       bytes = bytes.slice(0, kept);
@@ -433,7 +474,9 @@ export function contentStaging(
       body = bytes;
     } else {
       const sealed = await seal(scope, bytes, options);
-      if (!sealed.ok) return sealed;
+      if (!sealed.ok) {
+        return sealed;
+      }
       ({ ref, ciphertext: body } = sealed.value);
     }
     const full = await stage(ref.digest, encodeBlob(header, body), options.children);
@@ -444,21 +487,26 @@ export function contentStaging(
     scope,
     capture: (input, options) => store1(input, options),
     async request(segments, options) {
-      if (!Array.isArray(segments) || segments.length === 0 || segments.length > MANIFEST_LIMIT)
+      if (!Array.isArray(segments) || segments.length === 0 || segments.length > MANIFEST_LIMIT) {
         return err(
           refusal("request_invalid", `a request is 1 to ${MANIFEST_LIMIT} ordered segments`),
         );
+      }
       const chunks: { digest: string; byteLength: number }[] = [];
       const losses: LossEntry[] = [];
       for (const segment of segments) {
         const c = await store1({ bytes: segment, mediaType: "application/octet-stream" }, options);
-        if (!c.ok) return c;
+        if (!c.ok) {
+          return c;
+        }
         const at = chunks.reduce((n, x) => n + x.byteLength, 0);
         losses.push(...c.value.losses.map((l) => ({ ...l, at: l.at + at })));
         chunks.push({ digest: c.value.ref.digest, byteLength: c.value.ref.byteLength });
       }
       const manifest = canonicalize({ v: MANIFEST, chunks });
-      if (!manifest.ok) return err(manifest.error);
+      if (!manifest.ok) {
+        return err(manifest.error);
+      }
       const m = await store1(
         { bytes: utf8(manifest.value), mediaType: REQUEST_MANIFEST_MEDIA_TYPE },
         { ...options, redact: false, children: chunks.map((c) => c.digest) },
@@ -468,7 +516,9 @@ export function contentStaging(
     async place(value, options = {}) {
       const cap = options.cap ?? DEFAULT_INLINE_CAP;
       const text = canonicalize(value);
-      if (!text.ok) return err(text.error);
+      if (!text.ok) {
+        return err(text.error);
+      }
       const bytes = utf8(text.value);
       return bytes.byteLength <= cap
         ? ok({ inline: value })
@@ -479,23 +529,28 @@ export function contentStaging(
           });
     },
     async copy(ref, to, options) {
-      if (to?.kind !== "dataset" && to?.kind !== "export")
+      if (to?.kind !== "dataset" && to?.kind !== "export") {
         return err(
           refusal("copy_scope_invalid", "a copy goes into a dataset or export scope of its own", [
             "to",
             "kind",
           ]),
         );
-      if (!isArtifactRef(ref) || ref.digestDomain !== "keyed-content@1")
+      }
+      if (!isArtifactRef(ref) || ref.digestDomain !== "keyed-content@1") {
         return err(
           refusal("content_ref_invalid", "a copy reads captured content by its ContentRef"),
         );
+      }
       const read = await readContent(store, keystore, ref, options);
-      if (read.state !== "ok")
+      if (read.state !== "ok") {
         return err(refusal("content_unreadable", `the source reads ${read.state}`));
+      }
       const target = { scope: scope.scope, erasureScope: erasureScopeId(to) } as ErasureScopeRef;
       const sealed = await seal(target, read.bytes, options);
-      if (!sealed.ok) return sealed;
+      if (!sealed.ok) {
+        return sealed;
+      }
       const full = await stage(
         sealed.value.ref.digest,
         encodeBlob(
@@ -508,7 +563,9 @@ export function contentStaging(
           sealed.value.ciphertext,
         ),
       );
-      if (full) return err(full);
+      if (full) {
+        return err(full);
+      }
       const provenance = {
         scope: target,
         source: { scope: ref.origin, erasureScope: ref.erasureScope },
@@ -524,7 +581,9 @@ export function contentStaging(
       const out = new Map<string, BlobWrite>();
       const add = (key: string): void => {
         const s = staged.get(key);
-        if (!s || confirmed.has(key) || out.has(key)) return;
+        if (!s || confirmed.has(key) || out.has(key)) {
+          return;
+        }
         out.set(key, { digest: key, bytes: s.blob });
         s.children.forEach(add);
       };
@@ -534,7 +593,9 @@ export function contentStaging(
     confirm(keys) {
       for (const key of keys) {
         const s = staged.get(key);
-        if (s) ((stagedBytes -= s.blob.byteLength), staged.delete(key));
+        if (s) {
+          ((stagedBytes -= s.blob.byteLength), staged.delete(key));
+        }
         confirmed.add(key);
       }
     },

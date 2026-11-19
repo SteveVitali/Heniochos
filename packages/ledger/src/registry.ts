@@ -91,7 +91,9 @@ export function extensionOwner(kind: string): string | null {
 
 /** The part a first-party owner names: a part id, or the part before `/` (`authority/presence`); null when it names none. */
 function ownerPartOf(owner: string): string | null {
-  if (partIds.includes(owner)) return owner;
+  if (partIds.includes(owner)) {
+    return owner;
+  }
   const head = owner.split("/")[0] ?? "";
   return owner.includes("/") && partIds.includes(head) ? head : null;
 }
@@ -100,106 +102,123 @@ function ownerPartOf(owner: string): string | null {
 function load(spec: KindSpec, tier: Tier, extension: boolean): Result<LoadedKind, Refusal> {
   const no = (code: string, reason: string, path: readonly (string | number)[] = []) =>
     err(refusal(code, reason, ["kinds", spec.kind, ...path]));
-  if (extension && extensionOwner(spec.kind) === null)
+  if (extension && extensionOwner(spec.kind) === null) {
     return no(
       "extension_kind_malformed",
       "an extension kind is _<owner>.<noun>.<verb>, its owner an npm scope without @ or a reverse-DNS name",
     );
+  }
   for (const field of STATED) {
     const value: unknown = spec[field];
-    if (value === "unknown" || value === "" || value === undefined)
+    if (value === "unknown" || value === "" || value === undefined) {
       return no(
         "field_unstated",
         `the kind's ${field} is not stated, and a kind loads only with every field stated`,
         [field],
       );
+    }
   }
   const ownerPart = extension ? spec.owner : ownerPartOf(spec.owner);
-  if (ownerPart === null)
+  if (ownerPart === null) {
     return no("owner_unresolved", "the kind's owner names no part, so no producer can append it", [
       "owner",
     ]);
-  if (extension && ownerPart !== extensionOwner(spec.kind))
+  }
+  if (extension && ownerPart !== extensionOwner(spec.kind)) {
     return no("owner_mismatch", "an extension kind is owned by the _<owner> it is spelled under", [
       "owner",
     ]);
+  }
   const versions = spec.versions as readonly number[];
   if (
     !versions.every(
       (v, i) => Number.isSafeInteger(v) && v >= 1 && (i === 0 || v > (versions[i - 1] as number)),
     )
-  )
+  ) {
     return no("kind_spec_invalid", "versions are increasing positive integers", ["versions"]);
+  }
   const slots = spec.contentSlots as readonly string[];
-  if (!slots.every((s) => FIELD.test(s)) || new Set(slots).size !== slots.length)
+  if (!slots.every((s) => FIELD.test(s)) || new Set(slots).size !== slots.length) {
     return no("kind_spec_invalid", "content slots are a closed list of distinct field names", [
       "contentSlots",
     ]);
+  }
   // The table and extensions options bypass the generator, so the loader checks the positions itself (ADR-207).
   const positions: unknown = spec.structuralPositions ?? [];
-  if (!Array.isArray(positions))
+  if (!Array.isArray(positions)) {
     return no("kind_spec_invalid", "structural positions are a closed list of body positions", [
       "structuralPositions",
     ]);
-  if (positions.length > 0 && !(AUTHORITY_EVENT_KINDS as readonly string[]).includes(spec.kind))
+  }
+  if (positions.length > 0 && !(AUTHORITY_EVENT_KINDS as readonly string[]).includes(spec.kind)) {
     return no(
       "kind_spec_invalid",
       "only REQ-SEC-223's six authority kinds declare structural positions",
       ["structuralPositions"],
     );
+  }
   for (const [i, p] of positions.entries()) {
     const tokens = parsePosition(p);
-    if (tokens === null)
+    if (tokens === null) {
       return no(
         "kind_spec_invalid",
         "a structural position is a JSON Pointer to one member, never empty or the whole body",
         ["structuralPositions", i],
       );
-    if (positions.indexOf(p) !== i)
+    }
+    if (positions.indexOf(p) !== i) {
       return no("kind_spec_invalid", "structural positions are distinct", [
         "structuralPositions",
         i,
       ]);
-    if (tokens.some((t) => slots.includes(t)))
+    }
+    if (tokens.some((t) => slots.includes(t))) {
       return no(
         "kind_spec_invalid",
         "no segment of a structural position is a declared content slot",
         ["structuralPositions", i],
       );
+    }
   }
   const maxBodyBytes = spec.maxBodyBytes as number;
-  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 2)
+  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 2) {
     return no("kind_spec_invalid", "the body cap is a byte count of at least an empty object's", [
       "maxBodyBytes",
     ]);
+  }
   if (
     !RETENTIONS.includes(spec.retention) ||
     (spec.durability === "durable" && spec.retention === "none")
-  )
+  ) {
     return no(
       "retention_invalid",
       "a durable kind keeps one of replay, audit, eval or debug retention",
       ["retention"],
     );
-  if (typeof spec.intent !== "boolean" || !TIERS.includes(spec.tier as Tier))
+  }
+  if (typeof spec.intent !== "boolean" || !TIERS.includes(spec.tier as Tier)) {
     return no("kind_spec_invalid", "the tier is C0 to C3 and the intent key a boolean", ["tier"]);
-  if (mustAudit(spec.kind) && (spec.durability !== "durable" || spec.retention !== "audit"))
+  }
+  if (mustAudit(spec.kind) && (spec.durability !== "durable" || spec.retention !== "audit")) {
     return no(
       "audit_retention_required",
       "authority decisions, approvals and effect outcomes are durable with audit retention",
       ["retention"],
     );
+  }
   const kindTier = spec.tier as Tier;
-  if (TIERS.indexOf(kindTier) > TIERS.indexOf(tier))
+  if (TIERS.indexOf(kindTier) > TIERS.indexOf(tier)) {
     return no(
       "tier_above_registry",
       `the kind starts at ${kindTier}, above the registry's ${tier}`,
       ["tier"],
     );
-  if (kindTier === "C0" && taxonomyOf(spec.kind)?.c0 === false)
+  }
+  if (kindTier === "C0" && taxonomyOf(spec.kind)?.c0 === false) {
     return no("outside_c0_taxonomy", "the kind's family starts at C1, outside the C0 taxonomy", [
       "tier",
     ]);
+  }
   return ok({
     spec,
     kind: spec.kind,
@@ -240,10 +259,15 @@ export function loadKindRegistry(options: KindRegistryOptions = {}): KindRegistr
       }
       seen.add(spec.kind);
       const r = load(spec, tier, extension);
-      if (r.ok) kinds.set(spec.kind, r.value);
-      else refused.push({ kind: spec.kind, refusal: r.error });
+      if (r.ok) {
+        kinds.set(spec.kind, r.value);
+      } else {
+        refused.push({ kind: spec.kind, refusal: r.error });
+      }
       // A well-spelled extension is registered even when refused at load, so its append reads `kind_unloaded`.
-      if (extension && extensionOwner(spec.kind) !== null) extensions.push(spec);
+      if (extension && extensionOwner(spec.kind) !== null) {
+        extensions.push(spec);
+      }
     }
   }
   const why = new Map(refused.map((r) => [r.kind, r.refusal]));
@@ -251,16 +275,21 @@ export function loadKindRegistry(options: KindRegistryOptions = {}): KindRegistr
     tier,
     get: (kind) => kinds.get(kind),
     admit(kind) {
-      if (typeof kind === "string" && kind.startsWith("_") && extensionOwner(kind) === null)
+      if (typeof kind === "string" && kind.startsWith("_") && extensionOwner(kind) === null) {
         return err(
           refusal("extension_kind_malformed", "an extension kind is _<owner>.<noun>.<verb>", [
             "kind",
           ]),
         );
+      }
       const admitted = admitKind(kind, extensions);
-      if (!admitted.ok) return admitted;
+      if (!admitted.ok) {
+        return admitted;
+      }
       const loaded = kinds.get(admitted.value.kind);
-      if (loaded) return ok(loaded);
+      if (loaded) {
+        return ok(loaded);
+      }
       const reason = why.get(admitted.value.kind);
       return err(
         refusal(

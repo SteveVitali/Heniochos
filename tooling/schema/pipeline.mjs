@@ -66,12 +66,21 @@ const unparenthesized = (node) =>
   ts.isParenthesizedTypeNode(node) ? unparenthesized(node.type) : node;
 /** The step from `parent` to its child `node` in a reference path: `.name` (`?` when optional), `[]`, `[key]`, `|`, `&`; other nodes add none. */
 const step = (parent, node) => {
-  if (ts.isPropertySignature(parent))
+  if (ts.isPropertySignature(parent)) {
     return `.${parent.name.text}${parent.questionToken ? "?" : ""}`;
-  if (ts.isArrayTypeNode(parent)) return "[]";
-  if (ts.isIndexSignatureDeclaration(parent)) return node === parent.type ? "[key]" : "";
-  if (ts.isUnionTypeNode(parent)) return "|";
-  if (ts.isIntersectionTypeNode(parent)) return "&";
+  }
+  if (ts.isArrayTypeNode(parent)) {
+    return "[]";
+  }
+  if (ts.isIndexSignatureDeclaration(parent)) {
+    return node === parent.type ? "[key]" : "";
+  }
+  if (ts.isUnionTypeNode(parent)) {
+    return "|";
+  }
+  if (ts.isIntersectionTypeNode(parent)) {
+    return "&";
+  }
   return "";
 };
 
@@ -92,7 +101,9 @@ export function derive(dir, names) {
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} },
   );
-  if (!config) throw new Error("tsconfig.json is unreadable");
+  if (!config) {
+    throw new Error("tsconfig.json is unreadable");
+  }
   const probe = join(dir, "src", "__derive__.ts");
   const text = [
     'import type { Static } from "typebox";',
@@ -113,10 +124,11 @@ export function derive(dir, names) {
   const program = ts.createProgram([probe], { ...config.options, noEmit: true }, host);
   const sf = program.getSourceFile(probe);
   const errors = ts.getPreEmitDiagnostics(program, sf);
-  if (errors.length > 0)
+  if (errors.length > 0) {
     throw new Error(
       `type derivation failed: ${ts.flattenDiagnosticMessageText(errors[0].messageText, " ")}`,
     );
+  }
   const checker = program.getTypeChecker();
   const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed });
   const print = (node) => printer.printNode(ts.EmitHint.Unspecified, node, sf);
@@ -129,7 +141,9 @@ export function derive(dir, names) {
   const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const canonical = (node) => {
     const visited = ts.visitEachChild(node, canonical, ts.nullTransformationContext);
-    if (!ts.isUnionTypeNode(visited)) return visited;
+    if (!ts.isUnionTypeNode(visited)) {
+      return visited;
+    }
     const members = visited.types.map((t) => [print(t), t]).sort(([a], [b]) => byText(a, b));
     return ts.factory.updateUnionTypeNode(
       visited,
@@ -138,17 +152,20 @@ export function derive(dir, names) {
   };
   const roots = new Map();
   for (const st of sf.statements) {
-    if (ts.isTypeAliasDeclaration(st) && names.has(st.name.text))
+    if (ts.isTypeAliasDeclaration(st) && names.has(st.name.text)) {
       roots.set(
         st.name.text,
         canonical(checker.typeToTypeNode(checker.getTypeAtLocation(st.name), undefined, flags)),
       );
+    }
   }
   // The candidates, by expanded print: a print two registered types share names neither.
   const byPrint = new Map();
   for (const [name, node] of roots) {
     const printed = print(node);
-    if (hasNamedMember(node)) byPrint.set(printed, [...(byPrint.get(printed) ?? []), name]);
+    if (hasNamedMember(node)) {
+      byPrint.set(printed, [...(byPrint.get(printed) ?? []), name]);
+    }
   }
   const candidates = new Map(
     [...byPrint]
@@ -166,15 +183,19 @@ export function derive(dir, names) {
   const references = [];
   const flattened = [];
   const flattenedIn = (alias, path, node) => {
-    if (!isSum(node)) return;
+    if (!isSum(node)) {
+      return;
+    }
     const members = new Set(node.types.map(print));
-    for (const sum of sums)
+    for (const sum of sums) {
       if (
         sum.kind === node.kind &&
         members.size > sum.members.length &&
         sum.members.every((m) => members.has(m))
-      )
+      ) {
         flattened.push({ alias, path, name: sum.name });
+      }
+    }
   };
   const named = new Map();
   for (const [alias, root] of roots) {
@@ -224,16 +245,18 @@ function declaredIds(root, dir) {
       !scanSource(text, file).imports.some(
         (i) => i.specifier === "typebox" || i.specifier?.startsWith("typebox/"),
       )
-    )
+    ) {
       continue;
+    }
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
     const visit = (n) => {
-      if (ts.isStringLiteralLike(n) && ID_LITERAL.test(n.text))
+      if (ts.isStringLiteralLike(n) && ID_LITERAL.test(n.text)) {
         out.push({
           id: n.text,
           path: rel(root, file),
           line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1,
         });
+      }
       ts.forEachChild(n, visit);
     };
     visit(sf);
@@ -249,9 +272,13 @@ export async function generate(root = REPO_ROOT) {
   const seen = new Map();
   generation += 1;
   for (const m of listMembers(root)) {
-    if (!existsSync(join(m.dir, REGISTRY))) continue;
+    if (!existsSync(join(m.dir, REGISTRY))) {
+      continue;
+    }
     const entry = join(m.dir, "dist", "schemas.js");
-    if (!existsSync(entry)) throw new Error(`${m.name} is not built`);
+    if (!existsSync(entry)) {
+      throw new Error(`${m.name} is not built`);
+    }
     const registry = await import(`${pathToFileURL(entry).href}?generation=${generation}`);
     const named = Object.entries(registry.schemaSources ?? {});
     const entries = [
@@ -272,11 +299,16 @@ export async function generate(root = REPO_ROOT) {
       seen.set(schema.$id, m.name);
       files.set(rel(root, join(m.dir, file)), renderSchema(schema));
       sources.push({ package: m.name, name, id: schema.$id, schema });
-      if (name) names.set(name, schema.$id);
+      if (name) {
+        names.set(name, schema.$id);
+      }
     }
     files.set(rel(root, join(m.dir, TYPES)), deriveTypes(m.dir, names));
-    for (const d of declaredIds(root, m.dir))
-      if (!seen.has(d.id)) findings.push(finding(R, "schema-source-unregistered", d.path, d.line));
+    for (const d of declaredIds(root, m.dir)) {
+      if (!seen.has(d.id)) {
+        findings.push(finding(R, "schema-source-unregistered", d.path, d.line));
+      }
+    }
   }
   return { files, sources, findings };
 }
@@ -285,10 +317,15 @@ export async function generate(root = REPO_ROOT) {
 function committed(root) {
   const out = [];
   for (const m of listMembers(root)) {
-    if (!existsSync(join(m.dir, REGISTRY))) continue;
-    for (const f of walk(join(m.dir, "schemas")).filter((f) => f.endsWith(".json")))
+    if (!existsSync(join(m.dir, REGISTRY))) {
+      continue;
+    }
+    for (const f of walk(join(m.dir, "schemas")).filter((f) => f.endsWith(".json"))) {
       out.push(rel(root, f));
-    if (existsSync(join(m.dir, TYPES))) out.push(rel(root, join(m.dir, TYPES)));
+    }
+    if (existsSync(join(m.dir, TYPES))) {
+      out.push(rel(root, join(m.dir, TYPES)));
+    }
   }
   return out;
 }
@@ -298,19 +335,28 @@ export async function checkDrift(root = REPO_ROOT) {
   const { files, findings } = await generate(root);
   for (const [path, content] of files) {
     const full = join(root, path);
-    if (!existsSync(full)) findings.push(finding(R, "generated-file-missing", path));
-    else if (readFileSync(full, "utf8") !== content)
+    if (!existsSync(full)) {
+      findings.push(finding(R, "generated-file-missing", path));
+    } else if (readFileSync(full, "utf8") !== content) {
       findings.push(finding(R, "generated-file-drift", path));
+    }
   }
-  for (const path of committed(root))
-    if (!files.has(path)) findings.push(finding(R, "generated-file-orphaned", path));
+  for (const path of committed(root)) {
+    if (!files.has(path)) {
+      findings.push(finding(R, "generated-file-orphaned", path));
+    }
+  }
   return findings;
 }
 
 /** Regenerates every generated file and removes orphans; returns the paths written. */
 export async function writeGenerated(root = REPO_ROOT) {
   const { files, findings } = await generate(root);
-  for (const path of committed(root)) if (!files.has(path)) rmSync(join(root, path));
+  for (const path of committed(root)) {
+    if (!files.has(path)) {
+      rmSync(join(root, path));
+    }
+  }
   for (const [path, content] of files) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
@@ -329,10 +375,15 @@ export function checkPairs(sources, pairs, path) {
   const out = [];
   for (const [a, b] of pairs) {
     const F = (code) => out.push(finding("REQ-ARCH-218", code, path));
-    if (a === b) F("pair-shares-schema-id");
-    else if (!byId.has(a) || !byId.has(b)) F("pair-member-unregistered");
-    else if (!ns(a) || !ns(b) || ns(a) === ns(b)) F("pair-member-not-namespaced");
-    else if (body(a) === body(b)) F("pair-schemas-identical");
+    if (a === b) {
+      F("pair-shares-schema-id");
+    } else if (!byId.has(a) || !byId.has(b)) {
+      F("pair-member-unregistered");
+    } else if (!ns(a) || !ns(b) || ns(a) === ns(b)) {
+      F("pair-member-not-namespaced");
+    } else if (body(a) === body(b)) {
+      F("pair-schemas-identical");
+    }
   }
   return out;
 }
@@ -369,10 +420,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { findings, written } = values.write
     ? await writeGenerated(root)
     : { findings: await checkDrift(root), written: null };
-  if (values.json) console.log(JSON.stringify({ findings, written }));
-  else {
-    for (const f of findings)
+  if (values.json) {
+    console.log(JSON.stringify({ findings, written }));
+  } else {
+    for (const f of findings) {
       console.log(`  ${f.rule} ${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+    }
     console.log(
       written
         ? `schemas: wrote ${written.length} generated file(s)`

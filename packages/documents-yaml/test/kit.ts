@@ -22,7 +22,9 @@ import { FRONTMATTER, FRONTMATTER_BOUNDS, LARGE } from "./fixtures/documents.fix
 /** The smallest adopter: the skill's name and description, read inertly, join the loop's system prompt. */
 async function adopt(): Promise<KitAdoption> {
   const parsed = await createYamlParser(TEST_BOUNDS).parse(FRONTMATTER);
-  if (!parsed.ok) throw new Error("the frontmatter reads");
+  if (!parsed.ok) {
+    throw new Error("the frontmatter reads");
+  }
   const { name, description } = parsed.value as { readonly [k: string]: JsonValue };
   const listing = `Skill ${String(name)}: ${String(description)}`;
   return {

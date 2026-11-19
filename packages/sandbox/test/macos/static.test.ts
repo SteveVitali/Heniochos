@@ -44,44 +44,52 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
         ts.isStringLiteral(n.moduleSpecifier) &&
         PROCESS_MODULES.has(n.moduleSpecifier.text)
       ) {
-        if (name !== "spawn.ts") out.push(`${name}: imports ${n.moduleSpecifier.text}`);
+        if (name !== "spawn.ts") {
+          out.push(`${name}: imports ${n.moduleSpecifier.text}`);
+        }
         const b = n.importClause?.namedBindings;
-        if (!b || !ts.isNamedImports(b) || n.importClause?.name)
+        if (!b || !ts.isNamedImports(b) || n.importClause?.name) {
           out.push(`${name}: a whole-module process import`);
-        else
-          for (const e of b.elements)
+        } else {
+          for (const e of b.elements) {
             (e.propertyName ?? e.name).text === "spawn" ||
             (e.propertyName ?? e.name).text === "execFile"
               ? starters.add(e.name.text)
               : out.push(`${name}: imports ${(e.propertyName ?? e.name).text}`);
+          }
+        }
       }
       if (
         ts.isCallExpression(n) &&
         (n.expression.kind === ts.SyntaxKind.ImportKeyword ||
           (ts.isIdentifier(n.expression) && n.expression.text === "require"))
-      )
+      ) {
         out.push(`${name}: a computed or required import`);
+      }
       if (
         ts.isVariableDeclaration(n) &&
         ts.isIdentifier(n.name) &&
         n.initializer &&
         ts.isStringLiteral(n.initializer)
-      )
+      ) {
         constants.set(n.name.text, n.initializer.text);
+      }
       if (
         ts.isPropertyAssignment(n) &&
         ts.isIdentifier(n.name) &&
         n.name.text === "shell" &&
         n.initializer.kind !== ts.SyntaxKind.FalseKeyword
-      )
+      ) {
         out.push(`${name}: a shell option that is not false`);
+      }
       if (
         ts.isPropertyAccessExpression(n) &&
         ts.isIdentifier(n.expression) &&
         n.expression.text === "process" &&
         ["binding", "dlopen"].includes(n.name.text)
-      )
+      ) {
         out.push(`${name}: process.${n.name.text}`);
+      }
       ts.forEachChild(n, visit);
     };
     visit(sf);
@@ -98,8 +106,9 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
           ts.isIdentifier(first) &&
           Object.hasOwn(FIXED, first.text) &&
           constants.get(first.text) === FIXED[first.text];
-        if (!fixed)
+        if (!fixed) {
           out.push(`${name}: a process started from ${first ? first.getText(sf) : "nothing"}`);
+        }
       }
       ts.forEachChild(n, calls);
     };
@@ -124,11 +133,17 @@ function squeeze(text: string): { text: string; at: number[] } {
   const chars: string[] = [];
   const at: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    if (isSpace(text[i])) continue;
+    if (isSpace(text[i])) {
+      continue;
+    }
     if (text[i] === ",") {
       let next = i + 1;
-      while (isSpace(text[next])) next++;
-      if (text[next] !== undefined && ")]}".includes(text[next] as string)) continue;
+      while (isSpace(text[next])) {
+        next++;
+      }
+      if (text[next] !== undefined && ")]}".includes(text[next] as string)) {
+        continue;
+      }
     }
     chars.push(text[i] as string);
     at.push(i);
@@ -140,7 +155,9 @@ function replaceSqueezed(text: string, from: string, to: string): string | null 
   const anchor = squeeze(from).text;
   const body = squeeze(text);
   const start = body.text.indexOf(anchor);
-  if (start < 0) return null;
+  if (start < 0) {
+    return null;
+  }
   const first = body.at[start] ?? 0;
   const last = body.at[start + anchor.length - 1] ?? 0;
   return text.slice(0, first) + to + text.slice(last + 1);

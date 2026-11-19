@@ -11,8 +11,8 @@ const read = (p: string) => readFileSync(`${DIR}${p}`, "utf8");
 describe("documents-yaml's manifest and docs page", () => {
   it("depends on contracts and the parser the graph pins, exactly", () => {
     const m = JSON.parse(read("package.json")) as Record<string, Record<string, string>>;
-    expect(m["dependencies"]).toEqual({ yaml: "2.9.1" });
-    expect(Object.keys(m["peerDependencies"] ?? {})).toEqual(["@heniochos/contracts"]);
+    expect(m.dependencies).toEqual({ yaml: "2.9.1" });
+    expect(Object.keys(m.peerDependencies ?? {})).toEqual(["@heniochos/contracts"]);
     const row = read("../../docs/2_canonical_spec_artifacts/package-graph.csv")
       .split("\n")
       .find((l) => l.startsWith("documents-yaml,"));
@@ -35,8 +35,9 @@ describe("documents-yaml's manifest and docs page", () => {
       "schema_registry_untrusted",
       "krn-221.conformance-kits",
       "arch-901.standalone-set",
-    ])
+    ]) {
       expect(page, name).toContain(`\`${name}`);
+    }
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/i);
     expect(/```ts\n([\s\S]*?)```/.exec(page)?.[1]).toBe(

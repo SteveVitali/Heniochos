@@ -130,7 +130,9 @@ describe("the run's snapshots (AC6, REQ-KRN-332)", () => {
     const sourcePrices = structuredClone(PRICES);
     const sourceCaps = [structuredClone(CAPS)];
     const bound = bindSnapshots(sourcePrices, sourceCaps);
-    if (!bound.ok) throw new Error(bound.error.code);
+    if (!bound.ok) {
+      throw new Error(bound.error.code);
+    }
     const s = bound.value;
     const log: { kind: string; body: unknown }[] = [
       { kind: "compose.plan.bound", body: { bindings: { ...s.bindings } } },

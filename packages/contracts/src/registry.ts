@@ -42,7 +42,9 @@ let built: Index | undefined;
 const key = (...parts: readonly string[]) => parts.join("\u0000");
 /** The registry's lookup tables, built on first use (no work at import). */
 function index(): Index {
-  if (built) return built;
+  if (built) {
+    return built;
+  }
   const values = new Map<string, ValueEntry[]>();
   const domains = new Map<string, { role: ValueEntry["role"]; values: string[] }>();
   for (const v of valueEntries) {
@@ -66,22 +68,29 @@ const refuse = (code: string, reason: string): Result<never, Refusal> => err(ref
 
 /** True when `name` is a proper prefix, at a segment boundary, of one of `names`. */
 const namespaceOf = (name: string, names: Iterable<string>): boolean => {
-  for (const n of names)
+  for (const n of names) {
     if (
       n.length > name.length &&
       n.startsWith(name) &&
       (SEPARATOR.test(n[name.length] as string) || SEPARATOR.test(name.at(-1) ?? ""))
-    )
+    ) {
       return true;
+    }
+  }
   return false;
 };
 
 /** The refusal for a candidate that is not a plain spelling: not a string, a wildcard or a pattern. */
 function shape(candidate: unknown, what: string): Refusal | null {
-  if (typeof candidate !== "string" || candidate.length === 0)
+  if (typeof candidate !== "string" || candidate.length === 0) {
     return refusal("not_a_name", `a ${what} is a non-empty string`);
-  if (WILDCARD.test(candidate)) return refusal("wildcard", `a wildcard never registers a ${what}`);
-  if (PATTERN.test(candidate)) return refusal("pattern", `a pattern never registers a ${what}`);
+  }
+  if (WILDCARD.test(candidate)) {
+    return refusal("wildcard", `a wildcard never registers a ${what}`);
+  }
+  if (PATTERN.test(candidate)) {
+    return refusal("pattern", `a pattern never registers a ${what}`);
+  }
   return null;
 }
 
@@ -90,17 +99,21 @@ function shape(candidate: unknown, what: string): Refusal | null {
  * first-party prefix that is a part id or a registered domain prefix, and `_` only for extensions.
  */
 export function checkKindName(kind: string): Refusal | null {
-  if (!KIND.test(kind))
+  if (!KIND.test(kind)) {
     return refusal(
       "kind_grammar",
       "an event kind is <prefix>.<noun>.<verb> in lower-case segments",
     );
-  if (kind.startsWith("_")) return null;
-  if (!index().prefixes.has(kind.slice(0, kind.indexOf("."))))
+  }
+  if (kind.startsWith("_")) {
+    return null;
+  }
+  if (!index().prefixes.has(kind.slice(0, kind.indexOf(".")))) {
     return refusal(
       "prefix_unregistered",
       "a first-party kind's prefix is a part id or a registered domain prefix",
     );
+  }
   return null;
 }
 
@@ -115,40 +128,50 @@ export function admitKind(
   extensions: readonly KindSpec[] = [],
 ): Result<KindSpec, Refusal> {
   for (const e of extensions) {
-    if (!e.kind.startsWith("_") || !KIND.test(e.kind))
+    if (!e.kind.startsWith("_") || !KIND.test(e.kind)) {
       throw new ContractViolation(
         "contracts/extension_kind_invalid",
         "extension-kinds-are-underscored",
         "an extension registration names a _-prefixed kind in the event-kind grammar",
       );
+    }
   }
   const bad = shape(kind, "kind");
-  if (bad) return err(bad);
+  if (bad) {
+    return err(bad);
+  }
   const name = kind as string;
   const { kinds, migrations } = index();
   const spec = kinds.get(name) ?? extensions.find((e) => e.kind === name);
-  if (spec) return ok(spec);
+  if (spec) {
+    return ok(spec);
+  }
   const migration = migrations.get(name);
-  if (migration)
+  if (migration) {
     return refuse(
       migration.classification.replaceAll("-", "_"),
       "the event registry classifies this spelling as no event kind",
     );
+  }
   if (
     namespaceOf(name, kinds.keys()) ||
     namespaceOf(
       name,
       extensions.map((e) => e.kind),
     )
-  )
+  ) {
     return refuse("namespace_only", "a namespace never registers an event kind");
+  }
   const rule = checkKindName(name);
-  if (rule) return err(rule);
-  if (name.startsWith("_"))
+  if (rule) {
+    return err(rule);
+  }
+  if (name.startsWith("_")) {
     return refuse(
       "extension_unregistered",
       "an extension kind is admitted only by its owner's registration",
     );
+  }
   return refuse("unregistered", "the event kind is not an exact registered entry");
 }
 
@@ -163,28 +186,39 @@ export function admitValue(
   qualifier?: string,
 ): Result<ValueEntry, Refusal> {
   const badDomain = shape(domain, "value domain");
-  if (badDomain) return err(badDomain);
+  if (badDomain) {
+    return err(badDomain);
+  }
   const { values, domains } = index();
   const registered = domains.get(domain as string);
-  if (!registered) return refuse("domain_unregistered", "the value domain is not registered");
+  if (!registered) {
+    return refuse("domain_unregistered", "the value domain is not registered");
+  }
   const bad = shape(value, "value");
-  if (bad) return err(bad);
+  if (bad) {
+    return err(bad);
+  }
   const found = (values.get(key(domain as string, value as string)) ?? []).filter(
     (v) => qualifier === undefined || v.qualifier === qualifier,
   );
-  if (found.length === 1) return ok(found[0] as ValueEntry);
-  if (found.length > 1)
+  if (found.length === 1) {
+    return ok(found[0] as ValueEntry);
+  }
+  if (found.length > 1) {
     return refuse(
       "qualifier_required",
       "two source notes declare this spelling; name the declaring note",
     );
-  if ((value as string).startsWith("_"))
+  }
+  if ((value as string).startsWith("_")) {
     return refuse(
       "extension_unregistered",
       "an extension value is admitted only by its owner's registration",
     );
-  if (namespaceOf(value as string, registered.values))
+  }
+  if (namespaceOf(value as string, registered.values)) {
     return refuse("namespace_only", "a namespace never registers a value");
+  }
   return refuse("unregistered", "the value is not an exact registered entry of the domain");
 }
 
@@ -205,17 +239,22 @@ function admitEntry(
   name: unknown,
 ): Result<RegistryEntry, Refusal> {
   const bad = shape(name, registry);
-  if (bad) return err(bad);
+  if (bad) {
+    return err(bad);
+  }
   const { entries } = index();
   const entry = entries.get(key(registry, name as string));
-  if (entry) return ok(entry);
+  if (entry) {
+    return ok(entry);
+  }
   if (
     namespaceOf(
       name as string,
       registryEntries.filter((e) => e.registry === registry).map((e) => e.name),
     )
-  )
+  ) {
     return refuse("namespace_only", `a namespace never registers a ${registry}`);
+  }
   return refuse("unregistered", `the ${registry} is not an exact registered entry`);
 }
 

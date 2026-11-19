@@ -19,14 +19,16 @@ describe("closed-sum spelling lint (REQ-SCOPE-312)", () => {
       ["notScorable", "not-scorable"],
       ["Completed", "completed"],
       ["a.b", "ab"],
-    ])
+    ]) {
       expect(twoSpellings(s), s.join()).toBe(true);
+    }
     for (const s of [
       ["completed", "failed"],
       ["not-run", "passed"],
       ["x", "x"],
-    ])
+    ]) {
       expect(twoSpellings(s), s.join()).toBe(false);
+    }
   });
 
   it("finds enums, const unions and discriminant tags in a schema, and string-literal unions in source", () => {

@@ -56,7 +56,7 @@ export function custodyDenials(
 ): readonly Refusal[] {
   const out: Refusal[] = [];
   for (const [i, r] of roots.entries()) {
-    if (!covers(profile.fs?.read?.deny, r.root))
+    if (!covers(profile.fs?.read?.deny, r.root)) {
       out.push(
         refusal(
           "unenforceable_forbid",
@@ -64,7 +64,8 @@ export function custodyDenials(
           ["roots", i, "read"],
         ),
       );
-    if (profile.fs?.write && !covers(profile.fs.write.deny, r.root))
+    }
+    if (profile.fs?.write && !covers(profile.fs.write.deny, r.root)) {
       out.push(
         refusal(
           "unenforceable_forbid",
@@ -72,10 +73,11 @@ export function custodyDenials(
           ["roots", i, "write"],
         ),
       );
+    }
   }
-  if (profile.net?.mode === "broker")
-    for (const [i, e] of profile.net.endpoints.entries())
-      if (e.kind === "unix" && !approved.includes(e.path))
+  if (profile.net?.mode === "broker") {
+    for (const [i, e] of profile.net.endpoints.entries()) {
+      if (e.kind === "unix" && !approved.includes(e.path)) {
         out.push(
           refusal(
             "unenforceable_forbid",
@@ -83,7 +85,10 @@ export function custodyDenials(
             ["net", "endpoints", i],
           ),
         );
-  if ((profile.extensions ?? []).length > 0)
+      }
+    }
+  }
+  if ((profile.extensions ?? []).length > 0) {
     out.push(
       refusal(
         "unenforceable_forbid",
@@ -91,6 +96,7 @@ export function custodyDenials(
         ["extensions"],
       ),
     );
+  }
   return out;
 }
 

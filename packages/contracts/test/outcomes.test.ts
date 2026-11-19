@@ -42,7 +42,7 @@ const scorerResult = (): OutcomeRecord => ({
 
 function randomRecord(rand: () => number): OutcomeRecord {
   const kind = OUTCOME_KINDS[Math.floor(rand() * 3)];
-  if (kind === "scored")
+  if (kind === "scored") {
     return {
       kind,
       target: immutableRef as never,
@@ -50,7 +50,8 @@ function randomRecord(rand: () => number): OutcomeRecord {
       raw: rand() < 0.5 ? rand() < 0.5 : Math.round(rand() * 100) / 100,
       evidence: rand() < 0.5 ? [] : [recordRef as never],
     };
-  if (kind === "not-scorable")
+  }
+  if (kind === "not-scorable") {
     return {
       kind,
       target: immutableRef as never,
@@ -59,6 +60,7 @@ function randomRecord(rand: () => number): OutcomeRecord {
       ] as "task",
       reason: reason as never,
     };
+  }
   return {
     kind: "errored",
     target: immutableRef as never,
@@ -91,12 +93,17 @@ describe("one outcome vocabulary for validators and scorers (REQ-ARCH-117)", () 
       // Exactly one branch accepts each record, so no value is both not-scorable and a scored or errored result.
       expect(branches.filter((b) => b(o).ok).length).toBe(1);
       // No branch takes another's members: a not-scorable record cannot carry a score, nor a scored one a reason.
-      if (o.kind === "not-scorable") expect(record({ ...o, raw: 0 }).ok).toBe(false);
-      if (o.kind === "scored") expect(record({ ...o, reason }).ok).toBe(false);
-      if (o.kind !== "errored")
+      if (o.kind === "not-scorable") {
+        expect(record({ ...o, raw: 0 }).ok).toBe(false);
+      }
+      if (o.kind === "scored") {
+        expect(record({ ...o, reason }).ok).toBe(false);
+      }
+      if (o.kind !== "errored") {
         expect(record({ ...o, kind: o.kind === "scored" ? "not-scorable" : "scored" }).ok).toBe(
           false,
         );
+      }
     }
     const t = tallyOutcomes(all);
     expect(t).toEqual({
@@ -147,7 +154,9 @@ describe("typed run outcomes (REQ-ARCH-122)", () => {
   });
 
   it("an unknown member is refused by check, and a generic error does not type-check as a run outcome", () => {
-    for (const o of RUN_OUTCOMES) expect(check(RunOutcomeSchema, o).ok).toBe(true);
+    for (const o of RUN_OUTCOMES) {
+      expect(check(RunOutcomeSchema, o).ok).toBe(true);
+    }
     for (const o of ["error", "unknown", "budget-exhausted", "_custom"]) {
       const r = check(RunOutcomeSchema, o);
       expect(r.ok ? null : r.error.kind, o).toBe("invalid");

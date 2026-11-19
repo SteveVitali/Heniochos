@@ -39,7 +39,9 @@ const cache = new Map();
 const extracted = (artifacts) =>
   artifacts.map((a) => {
     const key = `${a.path}\0${a.sha256}`;
-    if (!cache.has(key)) cache.set(key, { artifact: a, files: extractArtifact(a.path) });
+    if (!cache.has(key)) {
+      cache.set(key, { artifact: a, files: extractArtifact(a.path) });
+    }
     return cache.get(key);
   });
 
@@ -71,9 +73,9 @@ export const licenceAdmissionCheck = licenceCheck(({ root, rules, packed }) => {
     .filter((r) => r.schema === IDS.licenceReview);
   const decide = (subject) =>
     classifyLicence(subject, rules, { policyDigest: TRUSTED_POLICY_DIGEST, reviews });
-  const findings = [],
-    pending = [],
-    counts = { allow: 0, review: 0, deny: 0 };
+  const findings = [];
+  const pending = [];
+  const counts = { allow: 0, review: 0, deny: 0 };
   for (const { artifact: a, files } of packed) {
     const d = decide(
       licenceSubject(
@@ -87,17 +89,18 @@ export const licenceAdmissionCheck = licenceCheck(({ root, rules, packed }) => {
       ),
     );
     counts[d.verdict]++;
-    if (d.verdict !== "allow")
+    if (d.verdict !== "allow") {
       findings.push(
         finding("REQ-ARCH-1110", `licence.${d.verdict}.${d.reasons[0]?.code ?? "none"}`, a.file),
       );
+    }
   }
   const installed = installedPackages(root) ?? [];
   const closure = new Map(buildClosure(readInputs(root)).artifacts.map((x) => [x.id, x]));
   let classified = 0;
   for (const p of installed.filter((x) => closure.has(x.id))) {
-    const c = closure.get(p.id),
-      scope = c.categories.includes("runtime") ? "runtime" : "build-only";
+    const c = closure.get(p.id);
+    const scope = c.categories.includes("runtime") ? "runtime" : "build-only";
     const d = decide(
       licenceSubject(
         {
@@ -111,7 +114,7 @@ export const licenceAdmissionCheck = licenceCheck(({ root, rules, packed }) => {
     );
     classified++;
     counts[d.verdict]++;
-    if (d.verdict === "deny" || (d.verdict === "review" && scope === "runtime"))
+    if (d.verdict === "deny" || (d.verdict === "review" && scope === "runtime")) {
       findings.push(
         finding(
           d.verdict === "deny" ? "REQ-PLAT-201" : "REQ-ARCH-1110",
@@ -119,7 +122,9 @@ export const licenceAdmissionCheck = licenceCheck(({ root, rules, packed }) => {
           p.path,
         ),
       );
-    else if (d.verdict === "review") pending.push({ artifact: p.id, scope, ...summary(d) });
+    } else if (d.verdict === "review") {
+      pending.push({ artifact: p.id, scope, ...summary(d) });
+    }
   }
   const details = {
     packed: packed.length,

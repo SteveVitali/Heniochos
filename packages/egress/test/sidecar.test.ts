@@ -41,7 +41,9 @@ async function brokered() {
     {},
     { append: async (d) => void drafts.push(...d), keyed: async (t) => keyed(t) },
   );
-  if (!r.ok) throw new Error(r.error.reason);
+  if (!r.ok) {
+    throw new Error(r.error.reason);
+  }
   const handle = r.value;
   const loaded = await handle.load(
     { id: "pl-1", origin: 1 },
@@ -52,7 +54,9 @@ async function brokered() {
     }),
   );
   const base = handle.routeBase("pl-1", "local");
-  if (!loaded.ok || !base.ok) throw new Error("the placement did not load");
+  if (!loaded.ok || !base.ok) {
+    throw new Error("the placement did not load");
+  }
   const port = handle.endpoint.kind === "loopback" ? handle.endpoint.port : 0;
   return { child, handle, hop, drafts, base: base.value, port };
 }
@@ -154,9 +158,10 @@ describe("no authority-bearing component in a sandbox: the broker's half (AC8, R
     const b = await brokered();
     const args = out("ps", ["-o", "args=", "-p", String(b.child.pid)]);
     expect(args.startsWith(process.execPath)).toBe(true);
-    for (const pid of [b.child.pid!, process.pid])
+    for (const pid of [b.child.pid!, process.pid]) {
       expect(out("ps", ["-o", "args=", "-p", String(pid)])).not.toMatch(
         /sandbox-exec|bwrap|sandbox-linux/u,
       );
+    }
   });
 });

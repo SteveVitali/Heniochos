@@ -18,15 +18,18 @@ describe("RoundOneExit (AC8)", () => {
   it("accepts each of the five statuses and a platform whose legs all passed", () => {
     const r = roundOneExit(statuses, [mac]);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     expect(r.value.gate).toBe("GATE-LIVE-1");
     expect([...r.value.perRequirement]).toEqual(statuses);
     expect(r.value.platformsClaimed).toEqual(["macos-14.4-arm64"]);
   });
 
   it("refuses any other status and a repeated requirement", () => {
-    for (const other of ["passed", "PASS", "waived", "not-scorable", "fail", ""])
+    for (const other of ["passed", "PASS", "waived", "not-scorable", "fail", ""]) {
       expect(codes(roundOneExit([["REQ-X-1", other]], []))).toEqual(["exit_status_unknown"]);
+    }
     expect(
       codes(
         roundOneExit(
@@ -78,7 +81,9 @@ describe("RoundOneExit (AC8)", () => {
       [],
     );
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) {
+      return;
+    }
     const lines = renderRoundOneExit(r.value).trimEnd().split("\n");
     expect(lines).toEqual([
       "GATE-LIVE-1 round-one exit",
@@ -88,7 +93,8 @@ describe("RoundOneExit (AC8)", () => {
       "REQ-X-2  hold",
       "REQ-X-3  hold",
     ]);
-    for (const l of lines.filter((x) => x.startsWith("REQ-X-2") || x.startsWith("REQ-X-3")))
+    for (const l of lines.filter((x) => x.startsWith("REQ-X-2") || x.startsWith("REQ-X-3"))) {
       expect(l).not.toMatch(/\bpass\b/u);
+    }
   });
 });

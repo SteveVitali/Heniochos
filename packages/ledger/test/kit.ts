@@ -436,7 +436,9 @@ const refusalCode = (f: () => unknown): string => {
 };
 const opened = async (config: LedgerConfig, store: StoreAdapter) => {
   const run = await createLedger(config, { store }).createRun(HEADER, PRODUCERS);
-  if (!run.ok) throw new Error("the kit's header was refused");
+  if (!run.ok) {
+    throw new Error("the kit's header was refused");
+  }
   return run.value;
 };
 
@@ -444,7 +446,9 @@ const opened = async (config: LedgerConfig, store: StoreAdapter) => {
 export async function adopt(seams: LoopSeams): Promise<KitAdoption> {
   const ledger = createLedger(CONFIG, { store: memory() });
   const writer = await ledger.createRun(HEADER, PRODUCERS);
-  if (!writer.ok) throw new Error("the kit's header was refused");
+  if (!writer.ok) {
+    throw new Error("the kit's header was refused");
+  }
   let groups = 0;
   const sink: EventSink = {
     async append(group, options) {
@@ -458,15 +462,23 @@ export async function adopt(seams: LoopSeams): Promise<KitAdoption> {
     attach: {
       async onEnd(result) {
         let events = 0;
-        for await (const e of ledger.reader.events(writer.value.run))
-          if (decodeEvent(e, ledger.registry).ok) events += 1;
-        if (groups === 0 || events !== writer.value.head.seq)
+        for await (const e of ledger.reader.events(writer.value.run)) {
+          if (decodeEvent(e, ledger.registry).ok) {
+            events += 1;
+          }
+        }
+        if (groups === 0 || events !== writer.value.head.seq) {
           throw new Error("the loop's groups did not all commit through the run writer");
-        for await (const e of seams.reader.events(result.terminal.run))
-          if (!decodeEvent(e, ledger.registry).ok)
+        }
+        for await (const e of seams.reader.events(result.terminal.run)) {
+          if (!decodeEvent(e, ledger.registry).ok) {
             throw new Error("a recorded event does not decode");
+          }
+        }
         // T42: the persisted wait outlives its writer and is resumed once, through the lease, by the sweep.
-        if (!(await waitAdoption())) throw new Error("the persisted wait did not resume once");
+        if (!(await waitAdoption())) {
+          throw new Error("the persisted wait did not resume once");
+        }
       },
     },
   } as KitAdoption;
@@ -498,7 +510,9 @@ const SQLITE_SCENARIO: Scenario = {
         c.checks.map((k) => ({ name: `${c.id}: ${k.name}`, holds: k.holds })),
       );
     } finally {
-      for (const s of opened) s.close();
+      for (const s of opened) {
+        s.close();
+      }
       rmSync(dir, { recursive: true, force: true });
     }
   },
@@ -555,9 +569,13 @@ export const MIGRATION_SCENARIO: Scenario = {
       const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
       const old = code(SQLITE_MIGRATIONS, 1);
       const live = await old.ledger.createRun(HEADER, PRODUCERS);
-      if (!live.ok) throw new Error("the kit's header was refused");
+      if (!live.ok) {
+        throw new Error("the kit's header was refused");
+      }
       const before: string[] = [];
-      for await (const e of old.ledger.reader.events(live.value.run)) before.push(e.hash);
+      for await (const e of old.ledger.reader.events(live.value.run)) {
+        before.push(e.hash);
+      }
       const mid = code([...SQLITE_MIGRATIONS, STEP_2], 2);
       const next = code([...SQLITE_MIGRATIONS, STEP_2, STEP_3], 3);
       const unfenced = await next.ledger.migrate();
@@ -571,7 +589,9 @@ export const MIGRATION_SCENARIO: Scenario = {
         migration: STEP_3,
       });
       const fenced = next.ledger.migrate({ fence: true, drainMs: 2 * LEASE, pollMs: LEASE / 3 });
-      for (let i = 0; i < 1000 && time.intervals().length < 2; i += 1) await turn();
+      for (let i = 0; i < 1000 && time.intervals().length < 2; i += 1) {
+        await turn();
+      }
       const paused = await live.value.tryAppend([appDraft]);
       time.advance(LEASE);
       await time.tick();
@@ -580,8 +600,9 @@ export const MIGRATION_SCENARIO: Scenario = {
       for await (const e of next.ledger.reader.stream({
         kind: "control",
         ref: { scope: SCOPE, partition: "ledger", domain: "operations", stream: "maintenance" },
-      } as never))
+      } as never)) {
         ops.push(e);
+      }
       const below = [
         await old.ledger.createRun(HEADER, PRODUCERS),
         await old.ledger.acquire(live.value.run, PRODUCERS),
@@ -590,7 +611,9 @@ export const MIGRATION_SCENARIO: Scenario = {
       const resumed = await next.ledger.acquire(live.value.run, PRODUCERS);
       const appended = resumed.ok ? await resumed.value.writer.tryAppend([appDraft]) : resumed;
       const after: EventEnvelope[] = [];
-      for await (const e of next.ledger.reader.events(live.value.run)) after.push(e);
+      for await (const e of next.ledger.reader.events(live.value.run)) {
+        after.push(e);
+      }
       const caps = next.store.describe().capabilities.migration;
       const cause = (x: unknown) =>
         (x as { error?: { cause?: string; code?: string } }).error?.cause ??
@@ -651,7 +674,9 @@ export const MIGRATION_SCENARIO: Scenario = {
         },
       ];
     } finally {
-      for (const s of opened) s.close();
+      for (const s of opened) {
+        s.close();
+      }
       rmSync(dir, { recursive: true, force: true });
     }
   },

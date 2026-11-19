@@ -66,7 +66,9 @@ const text = (b: Uint8Array) => new TextDecoder().decode(b);
 const dir = mkdtempSync(join(tmpdir(), "heniochos-t33-content-"));
 const opened: SqliteStore[] = [];
 afterAll(() => {
-  for (const s of opened) s.close();
+  for (const s of opened) {
+    s.close();
+  }
   rmSync(dir, { recursive: true, force: true });
 });
 function rig(store: StoreAdapter = createMemoryStore({ scope: SCOPE })) {
@@ -75,7 +77,9 @@ function rig(store: StoreAdapter = createMemoryStore({ scope: SCOPE })) {
 }
 async function run(r: ReturnType<typeof rig>, header: Partial<RunHeader> = {}) {
   const w = await r.ledger.createRun({ ...HEADER, ...header }, PRODUCERS);
-  if (!w.ok) throw new Error(`createRun refused: ${w.error.code}`);
+  if (!w.ok) {
+    throw new Error(`createRun refused: ${w.error.code}`);
+  }
   return w.value;
 }
 /** Every file of the SQLite store (the database, its WAL and shared memory), read whole. */
@@ -136,7 +140,9 @@ describe("the content model (AC1, AC2)", () => {
     ).toEqual(bytes);
     const copy = await parent.content.copy(ref, { kind: "export", id: "export-1" });
     expect(copy.ok).toBe(true);
-    if (!copy.ok) return;
+    if (!copy.ok) {
+      return;
+    }
     expect(copy.value.ref.erasureScope).toBe(erasureScopeId({ kind: "export", id: "export-1" }));
     expect(copy.value.provenance).toEqual({
       scope: { scope: SCOPE, erasureScope: "export:export-1" },
@@ -269,7 +275,9 @@ describe("the inline cap and the persistence policy (AC3, AC4)", () => {
       mediaType: "text/plain",
     });
     expect(big.ok).toBe(true);
-    if (!big.ok) return;
+    if (!big.ok) {
+      return;
+    }
     const refused = await w.tryAppend([attach(big.value.ref)]);
     expect(!refused.ok && refused.error.code === "refused" && refused.error.detail.code).toBe(
       "group_over_limit",
@@ -292,7 +300,9 @@ describe("first-write encryption, the request manifest and the redactor over SQL
       task: { bytes: utf8(task), mediaType: "text/plain" },
     });
     expect(created.ok).toBe(true);
-    if (!created.ok) return;
+    if (!created.ok) {
+      return;
+    }
     const w = created.value;
     const credential = fakeCredential("anthropic-api-key", 5);
     const reply = `t33 fixture reply, key ${credential} and again ${credential}.`;
@@ -304,7 +314,9 @@ describe("first-write encryption, the request manifest and the redactor over SQL
     ];
     const request = await w.content.request(segments.map(utf8));
     expect(captured.ok && request.ok).toBe(true);
-    if (!captured.ok || !request.ok) return;
+    if (!captured.ok || !request.ok) {
+      return;
+    }
     const requested = {
       ...STATED_DRAFTS["model.call.requested"],
       payload: { ...STATED_DRAFTS["model.call.requested"].payload, request: request.value.ref },
@@ -317,14 +329,18 @@ describe("first-write encryption, the request manifest and the redactor over SQL
       { retention: "replay" },
     );
     expect(continuation.ok).toBe(true);
-    if (!continuation.ok) return;
+    if (!continuation.ok) {
+      return;
+    }
     expect(
       (await w.tryAppend([requested, attach(captured.value.ref), attach(continuation.value.ref)]))
         .ok,
     ).toBe(true);
     // AC6: the request digest is the manifest's, its chunks are in the conversation scope, and the body rebuilds exactly.
     const events = [];
-    for await (const e of r.ledger.reader.events(w.run)) events.push(e);
+    for await (const e of r.ledger.reader.events(w.run)) {
+      events.push(e);
+    }
     expect(
       (events.find((e) => e.kind === "model.call.requested")?.payload as { request: ContentRef })
         .request.digest,
@@ -361,8 +377,9 @@ describe("first-write encryption, the request manifest and the redactor over SQL
       "t33 fixture system prompt",
       "t33 fixture user question",
       "t33 fixture opaque continuation data",
-    ])
+    ]) {
       expect(files.includes(plain)).toBe(false);
+    }
     const reopened = openSqliteStore({
       scope: SCOPE,
       path: join(dir, "t33-a.db"),

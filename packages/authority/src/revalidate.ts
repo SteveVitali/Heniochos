@@ -102,7 +102,7 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
     ["recorded", "revalidate", "expire", "invalidate"].some(
       (k) => typeof (a as unknown as Record<string, unknown>)[k] !== "function",
     )
-  )
+  ) {
     return err(
       refusal(
         "config_invalid",
@@ -110,6 +110,7 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
         ["deps"],
       ),
     );
+  }
   const { clock } = ambient(deps);
   const deny = (
     code: string,
@@ -137,16 +138,21 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
     again = true,
   ): Promise<Decision> {
     const all = await deps.approvals.recorded(options);
-    if (!all.ok) return unavailable(all.error);
+    if (!all.ok) {
+      return unavailable(all.error);
+    }
     const x = all.value.find((y) => y.approval === r.approval);
     // REQ-POS-520: valid only against the request id the ledger recorded for this exact call.
-    if (!x || canon(x.request.effect) !== canon(effect.effect)) return deny("approval_unknown");
+    if (!x || canon(x.request.effect) !== canon(effect.effect)) {
+      return deny("approval_unknown");
+    }
     if (
       x.binding !== r.binding ||
       x.request.deadline !== r.deadline ||
       x.request.argsDigest !== effect.argsDigest
-    )
+    ) {
       return deny("binding_changed");
+    }
     if (x.resolved?.body.resolution === "approved") {
       // T58's revalidation set: the enforcement the answer was given under (its placement and freeze generations), then stage A's re-decision.
       const g = (x.resolved.body as { readonly generations?: DecisionContext["generation"] })
@@ -154,11 +160,16 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
       if (
         canon([g?.placement, g?.scopeFreeze]) !==
         canon([context.generation?.placement, context.generation?.scopeFreeze])
-      )
+      ) {
         return deny("enforcement_changed");
+      }
       const v = await deps.approvals.revalidate(x.approval, effect, context, options);
-      if (v.kind === "refused") return deny(v.code);
-      if (v.decision.verdict === "permit") return v.decision;
+      if (v.kind === "refused") {
+        return deny(v.code);
+      }
+      if (v.decision.verdict === "permit") {
+        return v.decision;
+      }
       // The same ask, which the answer covers: the point mints its single-use permit, basis `revalidated`.
       const q = x.request;
       const d = deps.approved(effect, context, {
@@ -171,15 +182,19 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
       });
       return d.verdict === "permit" ? d : deny("revalidation_failed");
     }
-    if (x.resolved) return resolution(x.resolved);
+    if (x.resolved) {
+      return resolution(x.resolved);
+    }
     const settle = async (
       code: string,
       s: Promise<Result<SystemResolution, Refusal>>,
     ): Promise<Decision> => {
       const done = await s;
-      if (!done.ok) return unavailable(done.error);
+      if (!done.ok) {
+        return unavailable(done.error);
+      }
       // A resolution committed meanwhile is the approval's one resolution: answer from it.
-      if (done.value.kind === "already-resolved")
+      if (done.value.kind === "already-resolved") {
         return again
           ? pending(r, effect, context, options, false)
           : unavailable(
@@ -189,10 +204,12 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
                 ["approval"],
               ),
             );
+      }
       return deny(code, done.value.resolution.record, RESOLVED);
     };
-    if (clock.now() >= Date.parse(x.request.deadline))
+    if (clock.now() >= Date.parse(x.request.deadline)) {
       return settle("approval_expired", deps.approvals.expire(x.approval, options));
+    }
     // REQ-SEC-221: re-validated now; kept pending only as the same ask, before its deadline, attended and with a channel.
     const now = await deps.point.decide(effect, context, options);
     // A permit now answers nothing: the recorded request stays the obligation, pending or denied, never silently dropped.
@@ -207,7 +224,7 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
     } catch {
       channel = false;
     }
-    if (same && context.residency === "attached" && channel)
+    if (same && context.residency === "attached" && channel) {
       return Object.freeze({
         verdict: "ask",
         approval: x.approval,
@@ -215,17 +232,27 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
         class: x.request.approvalClass,
         deadline: x.request.deadline,
       } as Ask);
+    }
     return settle("resume_invalidated", deps.approvals.invalidate(x.approval, options));
   }
 
   const revalidator: Revalidator = {
     async revalidate(request, effect, context, options) {
       options?.signal?.throwIfAborted();
-      if (!isObject(request) || !PURPOSES.includes(request.purpose) || !isObject(request.recorded))
+      if (
+        !isObject(request) ||
+        !PURPOSES.includes(request.purpose) ||
+        !isObject(request.recorded)
+      ) {
         return deny("invalid_params");
-      if (canon(request.effect) !== canon(effect?.effect)) return deny("binding_changed");
+      }
+      if (canon(request.effect) !== canon(effect?.effect)) {
+        return deny("binding_changed");
+      }
       const r = request.recorded;
-      if (r.kind === "pending-approval") return pending(r, effect, context, options);
+      if (r.kind === "pending-approval") {
+        return pending(r, effect, context, options);
+      }
       if (r.kind === "permit") {
         // A recorded permit confers nothing: the call presented now must be the one it bound, and a current decision mints a new one.
         const was = r.authorization;
@@ -238,9 +265,12 @@ export function createRevalidator(deps: RevalidatorDeps): Result<Revalidator, Re
           "code" in n ||
           was.requirements !== n.digest ||
           canon(was.scope) !== canon(effect.effect.run.scope)
-        )
+        ) {
           return deny("binding_changed");
-      } else if (r.kind !== "none") return deny("invalid_params");
+        }
+      } else if (r.kind !== "none") {
+        return deny("invalid_params");
+      }
       return deps.point.decide(effect, context, options);
     },
   };
@@ -269,14 +299,18 @@ export async function resumeApprovals(
   options?: CallOptions,
 ): Promise<Result<ResumedApprovals, Refusal>> {
   const all = await approvals.recorded(options);
-  if (!all.ok) return all;
+  if (!all.ok) {
+    return all;
+  }
   const out = {
     pending: [] as string[],
     denied: [] as { approval: string; code: string }[],
     unpresented: [] as string[],
   };
   for (const x of all.value) {
-    if (x.resolved) continue;
+    if (x.resolved) {
+      continue;
+    }
     const effect = proposed(x.request.effect.ordinal);
     if (!effect) {
       out.unpresented.push(x.approval);
@@ -309,8 +343,11 @@ export async function resumeApprovals(
           ),
       );
     }
-    if (d.verdict === "deny") out.denied.push({ approval: x.approval, code: d.reason.code });
-    else out.pending.push(x.approval);
+    if (d.verdict === "deny") {
+      out.denied.push({ approval: x.approval, code: d.reason.code });
+    } else {
+      out.pending.push(x.approval);
+    }
   }
   return ok(Object.freeze(out));
 }

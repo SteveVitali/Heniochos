@@ -52,8 +52,11 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     expect(NOT_RUN_CLASSES["composition-not-landed"]).toBe("blocked");
     // The real tree, read as an invariant rather than pinned (BM-TEST-01): never a vacuous pass, but not-run with a classified reason, or every census run clean.
     const real = await check(REPO_ROOT);
-    if (real.notRun) expect(NOT_RUN_CLASSES[real.notRun]).toBe("blocked");
-    else expect(real.findings).toEqual([]);
+    if (real.notRun) {
+      expect(NOT_RUN_CLASSES[real.notRun]).toBe("blocked");
+    } else {
+      expect(real.findings).toEqual([]);
+    }
   });
 
   it("passes a synthetic composition whose census passes, whose every mutant fails and whose entries have production call sites", async () => {
@@ -224,7 +227,9 @@ describe("compose.plan.bound in the ledger's header group (AC4; T23's order)", (
     const writer = await ledger.createRun(header, [{ part: "_fixture" }, { part: "compose" }]);
     expect(writer.ok ? "ok" : JSON.stringify(writer.error)).toBe("ok");
     const events = [];
-    for await (const e of ledger.reader.events(run)) events.push(e);
+    for await (const e of ledger.reader.events(run)) {
+      events.push(e);
+    }
     expect(events.map((e) => e.kind)).toEqual([
       "ledger.run.created",
       "compose.plan.bound",

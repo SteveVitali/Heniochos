@@ -33,14 +33,16 @@ export const textsCarried = (text, rules) => {
 /** One licence file's terms: the single recognised text it is, or null with why (unknown, ambiguous, modified). */
 export function identifyText(text, rules) {
   const hits = textsCarried(text, rules);
-  if (hits.length !== 1)
+  if (hits.length !== 1) {
     return { terms: null, code: hits.length ? "licence-text-ambiguous" : "licence-text-unknown" };
+  }
   const norm = normalizeText(text);
   if (
     norm.split(" ").length > rules.texts[hits[0]].maxWords ||
     rules.customMarkers.some((m) => contains(norm, m))
-  )
+  ) {
     return { terms: null, code: "licence-text-modified" };
+  }
   return { terms: hits[0], code: null };
 }
 
@@ -53,7 +55,9 @@ export function spdxBranches(expression) {
     if (tokens[i] === "(") {
       i++;
       const e = or();
-      if (tokens[i++] !== ")") throw new Error("unbalanced");
+      if (tokens[i++] !== ")") {
+        throw new Error("unbalanced");
+      }
       return e;
     }
     const id = tokens[i++];
@@ -61,11 +65,14 @@ export function spdxBranches(expression) {
       !id ||
       !/^[A-Za-z0-9][A-Za-z0-9.+-]*$/.test(id) ||
       ["AND", "OR", "WITH"].includes(id.toUpperCase())
-    )
+    ) {
       throw new Error("not an id");
+    }
     if (op("WITH")) {
       const ex = tokens[i++];
-      if (!ex || !/^[A-Za-z0-9.+-]+$/.test(ex)) throw new Error("no exception");
+      if (!ex || !/^[A-Za-z0-9.+-]+$/.test(ex)) {
+        throw new Error("no exception");
+      }
       return [[`${id} WITH ${ex}`]];
     }
     return [[id]];
@@ -80,7 +87,9 @@ export function spdxBranches(expression) {
   };
   const or = () => {
     let e = and();
-    while (op("OR")) e = [...e, ...and()];
+    while (op("OR")) {
+      e = [...e, ...and()];
+    }
     return e;
   };
   try {
@@ -101,7 +110,9 @@ export function licenceSubject(
   { identity, scope, files, declaredExpression = null, forgeExpression = null },
   rules,
 ) {
-  if (!DISTRIBUTION_SCOPES.includes(scope)) throw new Error(`unknown distribution scope ${scope}`);
+  if (!DISTRIBUTION_SCOPES.includes(scope)) {
+    throw new Error(`unknown distribution scope ${scope}`);
+  }
   const at = (f) => ({ path: f.path, digest: `sha256:${f.sha256}` });
   return {
     schema: IDS.licenceSubject,
@@ -127,7 +138,9 @@ export function licenceSubject(
 const text = (v) => typeof v === "string" && v.trim().length > 0;
 /** The fields a scoped licence review lacks: its exact subject and scope, an allow or deny decision with the expression and obligations it accepts, a rationale and a human review. */
 export function checkLicenceReview(r) {
-  if (r?.schema !== IDS.licenceReview) return ["record-type"];
+  if (r?.schema !== IDS.licenceReview) {
+    return ["record-type"];
+  }
   const checks = {
     subject: /^sha256:[0-9a-f]{64}$/.test(r.subject ?? ""),
     scope: DISTRIBUTION_SCOPES.includes(r.artifactScope),
@@ -147,14 +160,20 @@ export function checkLicenceReview(r) {
 
 /** Classifies `subject` under the trusted policy's `rules.licence`; `reviews` are scoped human decisions, applied only to their exact subject. */
 export function classifyLicence(subject, rules, { policyDigest, reviews = [] }) {
-  const reasons = [],
-    branchChoices = [],
-    disagreements = [];
+  const reasons = [];
+  const branchChoices = [];
+  const disagreements = [];
   const reason = (code, path = null) => reasons.push({ code, path });
-  const atRoot = subject.observedTerms.filter((t) => !t.path.includes("/")),
-    nested = subject.observedTerms.filter((t) => t.path.includes("/"));
-  for (const t of subject.observedTerms) if (!t.terms) reason(t.code, t.path);
-  if (!atRoot.length) reason("licence-file-missing");
+  const atRoot = subject.observedTerms.filter((t) => !t.path.includes("/"));
+  const nested = subject.observedTerms.filter((t) => t.path.includes("/"));
+  for (const t of subject.observedTerms) {
+    if (!t.terms) {
+      reason(t.code, t.path);
+    }
+  }
+  if (!atRoot.length) {
+    reason("licence-file-missing");
+  }
   const offered = [...new Set(atRoot.map((t) => t.terms).filter(Boolean))];
   const offers = (id) => offered.includes(family(id));
   const declared =
@@ -166,15 +185,15 @@ export function classifyLicence(subject, rules, { policyDigest, reviews = [] }) 
     offered.length > 1 &&
     (!declared ||
       [...new Set(declared.flat().map(family))].sort().join() !== [...offered].sort().join())
-  )
+  ) {
     reason("licence-terms-contradictory");
-  else if (viable.length) {
+  } else if (viable.length) {
     const rank = (b) =>
       b.every((id) => rules.permissive.includes(family(id)))
         ? Math.max(...b.map((id) => rules.branchPreference.indexOf(family(id))))
         : Infinity;
     chosen = viable.reduce((best, b) => (rank(b) < rank(best) ? b : best));
-    if (declared.length > 1)
+    if (declared.length > 1) {
       branchChoices.push({
         expression: subject.declaredExpression,
         selected: chosen.join(" AND "),
@@ -182,23 +201,26 @@ export function classifyLicence(subject, rules, { policyDigest, reviews = [] }) 
           .filter((t) => chosen.some((id) => family(id) === t.terms))
           .map((t) => t.path),
       });
+    }
   }
   const expression = chosen.length ? chosen.join(" AND ") : null;
-  if (subject.declaredExpression !== null && !(declared && viable.some((b) => b === chosen)))
+  if (subject.declaredExpression !== null && !(declared && viable.some((b) => b === chosen))) {
     disagreements.push({
       source: "manifest",
       reported: subject.declaredExpression,
       concluded: expression,
     });
+  }
   if (
     subject.forgeExpression !== null &&
     family(subject.forgeExpression) !== (expression && family(expression))
-  )
+  ) {
     disagreements.push({
       source: "forge",
       reported: subject.forgeExpression,
       concluded: expression,
     });
+  }
   // A grant in a subtree combines with the root's: every term's obligations apply. With no single
   // conclusion, every root grant counts, so a contradictory set that includes non-OSI terms is denied.
   const terms = [
@@ -208,20 +230,24 @@ export function classifyLicence(subject, rules, { policyDigest, reviews = [] }) 
     ]),
   ];
   const where = (id) => subject.observedTerms.find((t) => t.terms === id)?.path ?? null;
-  for (const id of terms)
-    if (rules.nonOsi.includes(id)) reason("licence-not-osi", where(id));
-    else if (!rules.permissive.includes(id)) reason("licence-osi-review", where(id));
+  for (const id of terms) {
+    if (rules.nonOsi.includes(id)) {
+      reason("licence-not-osi", where(id));
+    } else if (!rules.permissive.includes(id)) {
+      reason("licence-osi-review", where(id));
+    }
+  }
   let verdict = terms.some((id) => rules.nonOsi.includes(id))
     ? "deny"
     : reasons.length
       ? "review"
       : "allow";
   let code = {
-      allow: "licence/allowed",
-      review: "licence/review_required",
-      deny: "licence/denied",
-    }[verdict],
-    reviewer = null;
+    allow: "licence/allowed",
+    review: "licence/review_required",
+    deny: "licence/denied",
+  }[verdict];
+  let reviewer = null;
   let obligations = OBLIGATIONS.filter((o) =>
     terms.some((id) => (rules.obligations[id] ?? ["other"]).includes(o)),
   );
@@ -234,13 +260,14 @@ export function classifyLicence(subject, rules, { policyDigest, reviews = [] }) 
             !checkLicenceReview(r).length,
         )
       : null;
-  if (review)
+  if (review) {
     ({ verdict, code, reviewer, obligations } = {
       verdict: review.decision,
       code: "licence/reviewed",
       reviewer: jsonDigest(review),
       obligations: OBLIGATIONS.filter((o) => review.obligations.includes(o)),
     });
+  }
   return {
     schema: IDS.licenceDecision,
     subject: jsonDigest(subject),

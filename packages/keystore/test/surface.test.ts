@@ -21,9 +21,9 @@ describe("the keystore manifest and source", () => {
       Record<string, string> | undefined
     >;
     expect([
-      m["dependencies"],
-      Object.keys(m["peerDependencies"] ?? {}),
-      Object.keys(m["devDependencies"] ?? {}).sort(),
+      m.dependencies,
+      Object.keys(m.peerDependencies ?? {}),
+      Object.keys(m.devDependencies ?? {}).sort(),
     ]).toEqual([
       undefined,
       ["@heniochos/contracts"],
@@ -34,20 +34,22 @@ describe("the keystore manifest and source", () => {
         .split("\n")
         .find((l) => l.startsWith("keystore,")),
     ).toContain(",standalone-required,C0,contracts,,S4,");
-    for (const f of SRC)
+    for (const f of SRC) {
       expect(
         read(f)
           .match(/from "(@heniochos\/[a-z-]+)/gu)
           ?.every((i) => i.endsWith("@heniochos/contracts")) ?? true,
         f,
       ).toBe(true);
+    }
   });
 
   it("reaches no OS credential store and writes snake_case refusal codes only", () => {
-    for (const f of SRC)
+    for (const f of SRC) {
       expect(read(f), f).not.toMatch(
         /\/usr\/bin\/security|node:child_process|\bspawn\(|\bexecFile|process\.env/u,
       );
+    }
     const codes = SRC.flatMap((f) =>
       [...read(f).matchAll(/refus(?:e|al)\("([^"]+)"/gu)].map((m) => m[1] as string),
     );
@@ -110,8 +112,9 @@ describe("the keystore docs page", () => {
       "backup_epoch_retired",
       "destruction_evidence_required",
       "keystore_settings_unenforced",
-    ])
+    ]) {
       expect(page, name).toContain(name);
+    }
     expect(page).toContain("This package contains no third-party proprietary material.");
     expect(page).not.toMatch(/prior project|predecessor|earlier codebase/iu);
   });

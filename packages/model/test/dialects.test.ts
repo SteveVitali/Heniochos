@@ -54,8 +54,9 @@ describe("the stop table (AC1, REQ-KRN-301)", () => {
     expect(mapStopReason(T, "sensitive").stop).toBe("content_filter");
   });
   it("maps an unlisted, absent or gated-off raw value to unknown, never end_turn, and still records it", () => {
-    for (const raw of ["stop_sequence", "_novel_stop", "END_TURN", "constructor", "toString"])
+    for (const raw of ["stop_sequence", "_novel_stop", "END_TURN", "constructor", "toString"]) {
       expect(mapStopReason(T, raw)).toEqual({ stop: "unknown", raw });
+    }
     expect(mapStopReason(T, undefined)).toEqual({ stop: "unknown", raw: undefined });
     expect(mapStopReason(T, "compaction").stop).toBe("unknown");
     expect(mapStopReason(T, "compaction", { providerCompaction: true }).stop).toBe("compaction");
@@ -144,8 +145,9 @@ describe("error classification (AC1, REQ-KRN-302)", () => {
       { product: "test-gateway" },
       body,
     ]);
-    for (const kind of ["transport", "timeout", "aborted"] as const)
+    for (const kind of ["transport", "timeout", "aborted"] as const) {
       expect(classifyError(T, { kind }).class).toBe(kind);
+    }
     expect(classifyError(T, { kind: "aborted" }).retryable).toBe(false);
     for (const cls of MODEL_ERROR_CLASSES) {
       const failure =
@@ -172,7 +174,9 @@ describe("usage from raw usage (AC2, REQ-KRN-304, -305)", () => {
       facts(raw, { textChars: 2, reasoningBlocks: 0, toolCalls: 0 }),
       ctx({ cache: [{ at: "system", ttl: "5m" }], rawUsage: content("r") }),
     );
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     const u = r.value;
     expect(check(usageSchema, u).ok).toBe(true);
     expect(
@@ -207,19 +211,22 @@ describe("usage from raw usage (AC2, REQ-KRN-304, -305)", () => {
     );
     const stop = usageFromRaw(T, facts(zero), ctx({ stop: "max_tokens" }));
     const quiet = usageFromRaw(T, facts(zero), ctx());
-    for (const r of [out, stop])
+    for (const r of [out, stop]) {
       expect(
         r.ok &&
           [r.value.output.total, r.value.input.uncached].map((v) =>
             v.state === "unknown" ? v.reason : v.state,
           ),
       ).toEqual(["suspect_zero", "suspect_zero"]);
+    }
     expect(quiet.ok && quiet.value.output.total).toMatchObject({ state: "known", value: "0" });
   });
   it("keeps an absent field unknown (absence is zero only where the table says so, and it says so nowhere at C0)", () => {
     expect(T.usage.absentMeansZero).toEqual([]);
     const r = usageFromRaw(T, facts({ input_tokens: 10, output_tokens: 5 }), ctx());
-    if (!r.ok) throw new Error(r.error.code);
+    if (!r.ok) {
+      throw new Error(r.error.code);
+    }
     expect(r.value.input.cacheRead.state).toBe("missing");
     expect(r.value.input.total.state).not.toBe("known");
     expect(r.value.coverage).toEqual({

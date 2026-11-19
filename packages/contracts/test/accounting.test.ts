@@ -106,8 +106,9 @@ describe("Value<T>: unknown is its own state, never zero (AC1)", () => {
       { ...tokens, ...missing },
       { ...tokens, ...known("0") },
       { ...tokens, ...known("123456789012345678901234567890") },
-    ])
+    ]) {
       expect(valid(QuantitySchema, good), JSON.stringify(good)).toBe(true);
+    }
     const usage = modelCallUsage();
     expect(valid(UsageRecordSchema, usage)).toBe(true);
     expect(valid(UsageRecordSchema, { ...usage, input: { ...usage.input, total: 0 } })).toBe(false);
@@ -157,7 +158,9 @@ describe("exact quantities typed by T3 dimension (AC2; D-T3-4)", () => {
     ]) {
       expect(dims, d).toContain(d);
     }
-    for (const unit of Object.values(RESOURCE_DIMENSIONS)) expect(unit).toMatch(/^[a-z][a-z-]*$/);
+    for (const unit of Object.values(RESOURCE_DIMENSIONS)) {
+      expect(unit).toMatch(/^[a-z][a-z-]*$/);
+    }
     expect(Object.isFrozen(RESOURCE_DIMENSIONS)).toBe(true);
   });
 
@@ -220,21 +223,25 @@ describe("exact quantities typed by T3 dimension (AC2; D-T3-4)", () => {
   });
 
   it("Decimal and Money are exact: bounded digits and scale, no float, exponent, leading zero or negative zero", () => {
-    for (const c of ["0", "7", "-7", "1".repeat(128), `-${"9".repeat(128)}`])
+    for (const c of ["0", "7", "-7", "1".repeat(128), `-${"9".repeat(128)}`]) {
       expect(valid(DecimalSchema, { coefficient: c, scale: 18 }), c).toBe(true);
-    for (const c of ["-0", "01", "1.5", "1e3", "", " 1", "1".repeat(129), "NaN", "Infinity"])
+    }
+    for (const c of ["-0", "01", "1.5", "1e3", "", " 1", "1".repeat(129), "NaN", "Infinity"]) {
       expect(valid(DecimalSchema, { coefficient: c, scale: 0 }), c).toBe(false);
-    for (const scale of [-1, 19, 1.5])
+    }
+    for (const scale of [-1, 19, 1.5]) {
       expect(valid(DecimalSchema, { coefficient: "1", scale }), String(scale)).toBe(false);
+    }
     expect(valid(DecimalSchema, { coefficient: 1, scale: 0 })).toBe(false);
     expect(valid(MoneySchema, { currency: "USD", amount: { coefficient: "1", scale: 2 } })).toBe(
       true,
     );
-    for (const currency of ["usd", "US", "USDT", ""])
+    for (const currency of ["usd", "US", "USDT", ""]) {
       expect(
         valid(MoneySchema, { currency, amount: { coefficient: "1", scale: 2 } }),
         currency,
       ).toBe(false);
+    }
   });
 });
 
@@ -242,7 +249,11 @@ const vector = (o: Record<string, bigint>) =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.toString()]));
 const sum = (...vs: Record<string, string>[]) => {
   const out: Record<string, bigint> = {};
-  for (const v of vs) for (const [k, n] of Object.entries(v)) out[k] = (out[k] ?? 0n) + BigInt(n);
+  for (const v of vs) {
+    for (const [k, n] of Object.entries(v)) {
+      out[k] = (out[k] ?? 0n) + BigInt(n);
+    }
+  }
   return out;
 };
 const funding = (id: string, reserved: Record<string, bigint>, revision: number) => ({
@@ -312,7 +323,9 @@ describe("charge identity, the reservation transfer and held exposure (AC3)", ()
       funding("child", { model_calls: 4n, "money:USD": 200n }, 1),
     ];
     expect(valid(ReservationTransferSchema, transfer)).toBe(true);
-    for (const f of [...before, ...after]) expect(valid(FundingStateSchema, f)).toBe(true);
+    for (const f of [...before, ...after]) {
+      expect(valid(FundingStateSchema, f)).toBe(true);
+    }
     expect(sum(...before.map((f) => f.reserved))).toEqual(sum(...after.map((f) => f.reserved)));
     expect(sum(after[1]!.reserved)).toEqual(sum(before[1]!.reserved, transfer.amount));
     expect(valid(ReservationTransferSchema, { ...transfer, reservation: undefined })).toBe(false);
@@ -371,7 +384,9 @@ describe("charge identity, the reservation transfer and held exposure (AC3)", ()
       closure: vector({ ledger_events: 40n }),
       bound: vector({ "money:USD": 275n, ledger_events: 40n }),
     };
-    for (const e of exposures) expect(valid(HeldExposureSchema, e)).toBe(true);
+    for (const e of exposures) {
+      expect(valid(HeldExposureSchema, e)).toBe(true);
+    }
     expect(valid(InFlightBoundSchema, bound)).toBe(true);
     expect(
       sum(...exposures.map((e) => e.amount), bound.tariff, bound.retry, bound.closure),
@@ -455,20 +470,24 @@ describe("one UsageRecord, Mediation's three values, and Cell (AC4; REQ-DX-157)"
   it("UsageRecord is exported by exactly one entry point, and no other usage record type exists", () => {
     const owners = reports().filter((f) => "UsageRecord" in report(f).exports);
     expect(owners).toEqual(["model.api.json"]);
-    for (const f of reports())
-      for (const name of Object.keys(report(f).exports))
+    for (const f of reports()) {
+      for (const name of Object.keys(report(f).exports)) {
         expect(
           name === "UsageRecord" || !/Usage(?:Record|Observation)/.test(name),
           `${f} ${name}`,
         ).toBe(true);
+      }
+    }
   });
 
   it("Mediation has exactly the three values XR-04 ruled", () => {
     expectTypeOf<Mediation>().toEqualTypeOf<"mediated" | "reported" | "reconstructed">();
-    for (const v of ["mediated", "reported", "reconstructed"])
+    for (const v of ["mediated", "reported", "reconstructed"]) {
       expect(valid(MediationSchema, v)).toBe(true);
-    for (const v of ["inferred", "observed", "", 0])
+    }
+    for (const v of ["inferred", "observed", "", 0]) {
       expect(valid(MediationSchema, v), String(v)).toBe(false);
+    }
   });
 
   it("Cell names only the experiment cell: the glossary's term, and no entry point exports any other Cell", () => {
@@ -478,10 +497,11 @@ describe("one UsageRecord, Mediation's three values, and Cell (AC4; REQ-DX-157)"
     expect(experiment).toBeDefined();
     for (const f of reports()) {
       const c = report(f).exports.Cell;
-      if (c)
+      if (c) {
         expect(c.signature.join("\n").replace(/^type Cell\b/, "type ExperimentCell"), f).toBe(
           experiment,
         );
+      }
     }
   });
 });

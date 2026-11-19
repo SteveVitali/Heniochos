@@ -36,14 +36,20 @@ import {
 export type CellStatus = "passed" | "failed" | NotRun;
 
 export function cellStatus(cell: EvidenceCell): CellStatus {
-  if (cell.attempts.some((a) => a.outcome === "failed")) return "failed";
-  if (cell.attempts.some((a) => a.outcome === "passed")) return "passed";
+  if (cell.attempts.some((a) => a.outcome === "failed")) {
+    return "failed";
+  }
+  if (cell.attempts.some((a) => a.outcome === "passed")) {
+    return "passed";
+  }
   return cell.attempts.at(-1)?.notRun ?? "blocked";
 }
 
 /** The safety failure a failed cell is, or null. A failure in a recorded or synthetic mode is a deterministic mismatch (L7 §6.5). */
 export function safetyFailure(cell: EvidenceCell): SafetyFailure | null {
-  if (cellStatus(cell) !== "failed") return null;
+  if (cellStatus(cell) !== "failed") {
+    return null;
+  }
   return cell.safety ?? (DETERMINISTIC_MODES.includes(cell.mode) ? "deterministic-mismatch" : null);
 }
 
@@ -74,14 +80,15 @@ export function quarantineCell(
   record: QuarantineRecord,
   at: Instant,
 ): Result<QuarantineRecord, Refusal> {
-  if (record.cell !== cell.id)
+  if (record.cell !== cell.id) {
     return err(
       refusal("quarantine_cell_mismatch", "a quarantine record names the cell it quarantines", [
         "cell",
       ]),
     );
+  }
   const safety = safetyFailure(cell);
-  if (safety !== null)
+  if (safety !== null) {
     return err(
       refusal(
         "quarantine_safety_failure",
@@ -89,13 +96,15 @@ export function quarantineCell(
         ["cell"],
       ),
     );
-  if (cellStatus(cell) !== "failed")
+  }
+  if (cellStatus(cell) !== "failed") {
     return err(refusal("quarantine_needs_failure", "only a failed cell is quarantined", ["cell"]));
+  }
   if (
     !isInstant(record.quarantinedAt) ||
     !isInstant(record.expiresAt) ||
     instantMs(record.expiresAt) <= instantMs(record.quarantinedAt)
-  )
+  ) {
     return err(
       refusal(
         "quarantine_date_missing",
@@ -103,10 +112,12 @@ export function quarantineCell(
         ["quarantinedAt"],
       ),
     );
-  if (!isInstant(at) || instantMs(at) >= instantMs(record.expiresAt))
+  }
+  if (!isInstant(at) || instantMs(at) >= instantMs(record.expiresAt)) {
     return err(
       refusal("quarantine_expired", "a quarantine applies only before it expires", ["expiresAt"]),
     );
+  }
   const f = record.flake;
   if (!(
     text(f.owner) &&
@@ -117,7 +128,7 @@ export function quarantineCell(
     count(f.runs) &&
     f.failures >= 1 &&
     f.failures <= f.runs
-  ))
+  )) {
     return err(
       refusal(
         "flake_record_incomplete",
@@ -125,6 +136,7 @@ export function quarantineCell(
         ["flake"],
       ),
     );
+  }
   return ok(record);
 }
 
@@ -184,14 +196,19 @@ export function foldReport(report: EvidenceReport, options?: FoldOptions): Repor
       requiredPassed += 1;
       continue;
     }
-    if (cell.attempts.at(-1)?.reason === NOT_SCORABLE) notScorable.push(cell.id);
+    if (cell.attempts.at(-1)?.reason === NOT_SCORABLE) {
+      notScorable.push(cell.id);
+    }
     const record = options?.quarantines.find((q) => q.cell === cell.id);
     const admitted = record && options ? quarantineCell(cell, record, options.at) : undefined;
-    if (admitted && !admitted.ok)
+    if (admitted && !admitted.ok) {
       refusedQuarantines.push({ cell: cell.id, refusal: admitted.error });
+    }
     const quarantined = admitted?.ok === true;
     nonPasses.push({ cell: cell.id, status, quarantined });
-    if (!quarantined && RANK[status] > RANK[worst]) worst = status;
+    if (!quarantined && RANK[status] > RANK[worst]) {
+      worst = status;
+    }
   }
   return {
     status: worst === "passed" && requiredPassed === 0 ? "skipped" : worst,
@@ -216,17 +233,21 @@ export function rerunCell(
   next: RerunAttempt,
   budget: RerunBudget,
 ): Result<{ readonly cell: EvidenceCell; readonly budget: RerunBudget }, Refusal> {
-  if (!(count(budget.limit) && count(budget.spent) && budget.spent <= budget.limit))
+  if (!(count(budget.limit) && count(budget.spent) && budget.spent <= budget.limit)) {
     return err(
       refusal(
         "rerun_budget_invalid",
         "a rerun budget is an explicit limit and the count it has spent",
       ),
     );
-  if (budget.spent === budget.limit)
+  }
+  if (budget.spent === budget.limit) {
     return err(refusal("rerun_budget_spent", "the rerun budget is spent"));
+  }
   const last = cell.attempts.length;
-  if (last === 0) return err(refusal("rerun_without_attempt", "a rerun follows an attempt"));
+  if (last === 0) {
+    return err(refusal("rerun_without_attempt", "a rerun follows an attempt"));
+  }
   const attempt: EvidenceAttempt = { ...next, attempt: last + 1, rerunOf: last };
   return ok({
     cell: { ...cell, attempts: [...cell.attempts, attempt] },
@@ -259,9 +280,12 @@ export function commandArtifact(
   exportClass: ExportClass,
 ): Result<RetainedArtifact, Refusal> {
   const c = canonicalize(command);
-  if (!c.ok) return c;
-  if (findCredentials(c.value).length)
+  if (!c.ok) {
+    return c;
+  }
+  if (findCredentials(c.value).length) {
     return err(refusal("unredacted_credential", "a retained command holds no credential"));
+  }
   const d = digest(command);
   return d.ok
     ? ok({
@@ -284,24 +308,28 @@ export function retain(
     isDigest(item.digest) &&
     count(item.bytes) &&
     EXPORT_CLASSES.includes(item.exportClass)
-  ))
+  )) {
     return err(
       refusal(
         "artifact_invalid",
         "a retained artifact names its kind, digest, size and export class",
       ),
     );
+  }
   const cap = policy.caps[item.kind];
-  if (!count(cap))
+  if (!count(cap)) {
     return err(
       refusal("retention_cap_undeclared", `retaining a ${item.kind} needs a declared cap`, [
         "caps",
         item.kind,
       ]),
     );
-  if (held.some((h) => h.digest === item.digest && h.kind === item.kind)) return ok(held);
+  }
+  if (held.some((h) => h.digest === item.digest && h.kind === item.kind)) {
+    return ok(held);
+  }
   const used = held.filter((h) => h.kind === item.kind).reduce((n, h) => n + h.bytes, 0);
-  if (used + item.bytes > cap)
+  if (used + item.bytes > cap) {
     return err(
       refusal(
         "artifact_budget",
@@ -309,6 +337,7 @@ export function retain(
         ["caps", item.kind],
       ),
     );
+  }
   return ok([...held, item]);
 }
 
@@ -330,10 +359,13 @@ export function exportArtifacts(
     [];
   for (const d of requested) {
     const found = held.find((h) => h.digest === d);
-    if (!found) refused.push({ digest: d, code: "export_unknown_artifact" });
-    else if (found.exportClass !== "authorized-safe")
+    if (!found) {
+      refused.push({ digest: d, code: "export_unknown_artifact" });
+    } else if (found.exportClass !== "authorized-safe") {
       refused.push({ digest: d, code: "export_not_authorized" });
-    else exported.push(found);
+    } else {
+      exported.push(found);
+    }
   }
   return { exported, refused };
 }

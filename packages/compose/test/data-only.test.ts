@@ -16,7 +16,7 @@ describe("compose has no exec path (AC4)", () => {
       Record<string, string> | undefined
     >;
     expect(
-      Object.keys({ ...m["dependencies"], ...m["peerDependencies"], ...m["optionalDependencies"] }),
+      Object.keys({ ...m.dependencies, ...m.peerDependencies, ...m.optionalDependencies }),
     ).toEqual(["@heniochos/contracts"]);
     const row = read("../../docs/2_canonical_spec_artifacts/package-graph.csv")
       .split("\n")
@@ -51,12 +51,13 @@ describe("compose has no exec path (AC4)", () => {
       ([, e]) => e.kind === "function" || e.kind === "const",
     );
     expect(callable.length).toBeGreaterThan(0);
-    for (const [name, e] of callable)
+    for (const [name, e] of callable) {
       expect(e.signature.join("\n"), name).not.toMatch(
         /ExecHandle|ExecRequest|ChildProcess|Worker\b/,
       );
-    expect(exports["SandboxedExecRequest"]?.kind).toBe("interface");
-    expect(exports["SandboxedExecRequest"]?.signature.join("\n")).toMatch(
+    }
+    expect(exports.SandboxedExecRequest?.kind).toBe("interface");
+    expect(exports.SandboxedExecRequest?.signature.join("\n")).toMatch(
       /readonly effect: "sandboxed-exec";[\s\S]*readonly argv: readonly string\[\];/,
     );
   });

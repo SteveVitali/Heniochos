@@ -68,20 +68,31 @@ export const SEARCH_PROJECTION: Projection<SearchRow> = Object.freeze({
       effects: 0,
       resumes: 0,
     };
-    if (e.kind === CREATED)
-      return { ...row, conversation: text(p["conversation"]), createdAt: e.at };
-    if (e.kind === STARTED) return { ...row, status: "running", startedAt: e.at };
-    if (e.kind === RESUMED) return { ...row, resumes: row.resumes + 1 };
-    if (e.kind === "model.call.requested") return { ...row, modelCalls: row.modelCalls + 1 };
-    if (e.kind === "model.call.failed") return { ...row, modelFailures: row.modelFailures + 1 };
-    if (e.kind === "effects.effect.intended") return { ...row, effects: row.effects + 1 };
+    if (e.kind === CREATED) {
+      return { ...row, conversation: text(p.conversation), createdAt: e.at };
+    }
+    if (e.kind === STARTED) {
+      return { ...row, status: "running", startedAt: e.at };
+    }
+    if (e.kind === RESUMED) {
+      return { ...row, resumes: row.resumes + 1 };
+    }
+    if (e.kind === "model.call.requested") {
+      return { ...row, modelCalls: row.modelCalls + 1 };
+    }
+    if (e.kind === "model.call.failed") {
+      return { ...row, modelFailures: row.modelFailures + 1 };
+    }
+    if (e.kind === "effects.effect.intended") {
+      return { ...row, effects: row.effects + 1 };
+    }
     return {
       ...row,
       status: "ended",
       endedAt: e.at,
-      outcome: text(p["kind"]),
-      cause: text(p["cause"]),
-      reason: text(p["reason"]),
+      outcome: text(p.kind),
+      cause: text(p.cause),
+      reason: text(p.reason),
     };
   },
 });

@@ -138,20 +138,22 @@ const member = (xs: readonly unknown[], v: unknown): boolean => xs.includes(v);
 
 /** `effects`' registry rule for an effect spec (REQ-RUN-311), under its codes; testkit's `EFFECT_SPEC_VECTORS` hold the two parts equal. */
 export function checkEffectSpec(spec: unknown): Result<EffectSpec, Refusal> {
-  if (!isObject(spec))
+  if (!isObject(spec)) {
     return err(
       refuse(
         "effect_spec_invalid",
         "an effect spec is an object with a class, an idempotency mode and a boundary",
       ),
     );
-  if (!member(EFFECT_CLASSES, spec["class"]))
+  }
+  if (!member(EFFECT_CLASSES, spec.class)) {
     return err(
       refuse("effect_class_unknown", "an effect class is a value of heniochos/effect-class@1", [
         "class",
       ]),
     );
-  if (!member(IDEMPOTENCY_MODES, spec["idempotency"]))
+  }
+  if (!member(IDEMPOTENCY_MODES, spec.idempotency)) {
     return err(
       refuse(
         "idempotency_mode_unknown",
@@ -159,13 +161,15 @@ export function checkEffectSpec(spec: unknown): Result<EffectSpec, Refusal> {
         ["idempotency"],
       ),
     );
-  if (!member(EFFECT_BOUNDARIES, spec["boundary"]))
+  }
+  if (!member(EFFECT_BOUNDARIES, spec.boundary)) {
     return err(
       refuse("effect_boundary_unknown", "a boundary is none, workspace, host or external", [
         "boundary",
       ]),
     );
-  if (spec["class"] === "idempotent" && spec["idempotency"] === "none")
+  }
+  if (spec.class === "idempotent" && spec.idempotency === "none") {
     return err(
       refuse(
         "idempotency_mode_required",
@@ -173,6 +177,7 @@ export function checkEffectSpec(spec: unknown): Result<EffectSpec, Refusal> {
         ["idempotency"],
       ),
     );
+  }
   return ok(spec as unknown as EffectSpec);
 }
 
@@ -183,16 +188,16 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
     [typeof d.id === "string" && ID.test(d.id), ["id"]],
     [typeof d.version === "string" && SEMVER.test(d.version), ["version"]],
     [
-      isObject(p) && member(["builtin", "package", "mcp", "provider", "host"], p["kind"]),
+      isObject(p) && member(["builtin", "package", "mcp", "provider", "host"], p.kind),
       ["provenance"],
     ],
     [
-      p?.["kind"] !== "mcp" ||
-        (typeof p["server"] === "string" &&
-          MCP_SERVER_ID.test(p["server"]) &&
-          typeof p["toolName"] === "string" &&
-          MCP_TOOL.test(p["toolName"]) &&
-          d.id === mcpToolId(p["server"], p["toolName"])),
+      p?.kind !== "mcp" ||
+        (typeof p.server === "string" &&
+          MCP_SERVER_ID.test(p.server) &&
+          typeof p.toolName === "string" &&
+          MCP_TOOL.test(p.toolName) &&
+          d.id === mcpToolId(p.server, p.toolName)),
       ["provenance", "server"],
     ],
     [
@@ -227,7 +232,7 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
     [Array.isArray(d.knobs), ["knobs"]],
     [member(["C0", "C1", "C2"], d.tier), ["tier"]],
     [
-      p?.["kind"] === "mcp" ||
+      p?.kind === "mcp" ||
         (isObject(d.authority) &&
           typeof d.authority.requires === "function" &&
           typeof d.authority.version === "string" &&
@@ -242,8 +247,10 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
 
 /** The definition's admitted entry: its shape, schema and effect spec checked, and a foreign tool's class set to `irreversible`. */
 function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refusal> {
-  if (!isObject(d)) return err(refuse("tool_definition_invalid", "a tool definition is an object"));
-  if ((d.provenance as { trust?: unknown })?.trust === "admitted")
+  if (!isObject(d)) {
+    return err(refuse("tool_definition_invalid", "a tool definition is an object"));
+  }
+  if ((d.provenance as { trust?: unknown })?.trust === "admitted") {
     return err(
       refuse(
         "feature_unavailable",
@@ -251,8 +258,9 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
         ["provenance", "trust"],
       ),
     );
+  }
   const at = shapeIssue(d);
-  if (at)
+  if (at) {
     return err(
       refuse(
         "tool_definition_invalid",
@@ -260,7 +268,8 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
         at,
       ),
     );
-  if (d.model.input.form !== "json")
+  }
+  if (d.model.input.form !== "json") {
     return err(
       refuse("feature_unavailable", "text input forms are C1; a C0 tool takes JSON input", [
         "model",
@@ -268,8 +277,9 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
         "form",
       ]),
     );
+  }
   const schema = normalizeSchema(d.model.input.schema);
-  if (!schema.ok || !isObject(schema.value) || schema.value["type"] !== "object")
+  if (!schema.ok || !isObject(schema.value) || schema.value.type !== "object") {
     return err(
       refuse(
         "tool_schema_invalid",
@@ -277,23 +287,31 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
         ["model", "input", "schema"],
       ),
     );
+  }
   const foreign = !FIRST_PARTY.includes(d.provenance.kind);
-  if (foreign) return ok(Object.freeze({ definition: d, provider, effect: FOREIGN, foreign }));
-  if (d.effect === undefined)
+  if (foreign) {
+    return ok(Object.freeze({ definition: d, provider, effect: FOREIGN, foreign }));
+  }
+  if (d.effect === undefined) {
     return err(
       refuse("effect_spec_missing", "a first-party or package tool declares its effect spec", [
         "effect",
       ]),
     );
+  }
   const spec = checkEffectSpec(d.effect);
-  if (!spec.ok) return err({ ...spec.error, path: ["effect", ...(spec.error.path ?? [])] });
-  if (d.effect.classify !== undefined && typeof d.effect.classify !== "function")
+  if (!spec.ok) {
+    return err({ ...spec.error, path: ["effect", ...(spec.error.path ?? [])] });
+  }
+  if (d.effect.classify !== undefined && typeof d.effect.classify !== "function") {
     return err(
       refuse("tool_definition_invalid", "a classifier is a function", ["effect", "classify"]),
     );
+  }
   // K3 §3.10: a package tool with no S6 admission record is third-party code, capped at irreversible like a foreign tool.
-  if (d.provenance.kind === "package" && d.provenance.admission === undefined)
+  if (d.provenance.kind === "package" && d.provenance.admission === undefined) {
     return ok(Object.freeze({ definition: d, provider, effect: FOREIGN, foreign: true }));
+  }
   const { class: c, idempotency, boundary, compensation, probe } = d.effect;
   return ok(
     Object.freeze({
@@ -346,19 +364,21 @@ export function createToolRegistry(sources: readonly ToolSource[]): Result<ToolR
     const listed: RegisteredTool[] = [];
     for (const d of s.tools) {
       const r = admit(d, s.provider);
-      if (!r.ok)
+      if (!r.ok) {
         return err({
           ...r.error,
           reason: `${d?.id ?? "a tool"} from ${s.provider}: ${r.error.reason}`,
         });
+      }
       const first = seen.get(d.id);
-      if (first !== undefined)
+      if (first !== undefined) {
         return err(
           refuse("tool_duplicate", `tool ${d.id} is listed by ${first} and by ${s.provider}`, [
             "tools",
             d.id,
           ]),
         );
+      }
       seen.set(d.id, s.provider);
       listed.push(r.value);
     }
@@ -373,10 +393,11 @@ export function createToolRegistry(sources: readonly ToolSource[]): Result<ToolR
     );
   }
   const d = digest(fields);
-  if (!d.ok)
+  if (!d.ok) {
     return err(
       refuse("tool_definition_invalid", "a definition's structural fields are not plain data"),
     );
+  }
   const lint = Object.fromEntries(
     tools
       .map((t) => [t.definition.id, Object.freeze(lintToolSchema(t.definition.model.input.schema))])

@@ -378,7 +378,9 @@ export const journalCases = (open: () => Promise<JournalRig>): readonly Scenario
         reservation("res-1", { model_calls: "1", input_tokens: "100" }, 0),
         op(1),
       );
-      if (o.kind === "accepted") dispatch("res-1");
+      if (o.kind === "accepted") {
+        dispatch("res-1");
+      }
       dispatch("res-2"); // the reordered fixture: a dispatch before its reservation
       await m.reserve(reservation("res-2", { model_calls: "1" }, 1), op(2));
       const over = await m.reserve(reservation("res-3", { input_tokens: "989" }, 2), op(3));

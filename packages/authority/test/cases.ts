@@ -275,7 +275,9 @@ export function decidePush(input: { readonly via: string; readonly document: unk
     ? resolvePolicy([...base, { layer: input.via, document: input.document }], FLOOR_FACTS)
     : null;
   const r = withInput?.ok ? withInput : resolvePolicy(base, FLOOR_FACTS);
-  if (!r.ok) return { verdict: "deny", admitted: false, grants: 0, floorRules: 0 };
+  if (!r.ok) {
+    return { verdict: "deny", admitted: false, grants: 0, floorRules: 0 };
+  }
   const requirement = exec(execCommands(decomposeCommand(PUSH)));
   const grants = r.value.grants.filter((g) => contains(g.capability, requirement));
   const verdict = matchFloor(r.value.floor, { requirement, command: PUSH })
@@ -312,9 +314,13 @@ const localHome = (home: string, calls: string[]) => {
     },
     { stores: [{ store: `${home}-store`, storeEpoch: 0 }], reader: read },
   );
-  if (!i.ok) throw new Error(i.error.code);
+  if (!i.ok) {
+    throw new Error(i.error.code);
+  }
   const s = i.value.openAuthSession();
-  if (!s.ok) throw new Error(s.error.code);
+  if (!s.ok) {
+    throw new Error(s.error.code);
+  }
   return { identity: i.value, session: s.value };
 };
 const codeOf = (r: { readonly ok: boolean; readonly error?: { readonly code: string } }) =>
@@ -331,7 +337,9 @@ const admitOn = async (
     { policies: [operator(grants)], roots: ROOTS, broker: BROKER },
     { store: STORE, ids: ids(), header: seam.header, egress: () => [] },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   return {
     result: await a.value.admit({
       runId: "run-1",
@@ -353,11 +361,12 @@ const DECIDE_CASES: readonly Scenario[] = [
       const verdicts = new Set<string>();
       for (const order of permutations([GR.read, GR.write, { ...GR.fetch, mode: "ask" }])) {
         const view = (await admitRun(order, { forbid: [FORBID] })).view();
-        for (const rs of permutations([R.read(), R.write(), R.fetch()]))
+        for (const rs of permutations([R.read(), R.write(), R.fetch()])) {
           verdicts.add(
             decideEffect({ effect: effect(rs, "idempotent"), context: context(), grants: view })
               .verdict,
           );
+        }
       }
       const forced = decideEffect({
         effect: effect([R.exec([[["git"], ["push"], ["--force"]]])], "irreversible"),
@@ -384,7 +393,9 @@ const DECIDE_CASES: readonly Scenario[] = [
       for (const v of AUTHORIZATION_VECTORS) {
         const run = await admitRun([GR.read]);
         const made = createDecisionPoint(CONFIG, { grants: () => run.view(), bound: BOUND });
-        if (!made.ok) return [{ name: "the decision point is built", holds: false }];
+        if (!made.ok) {
+          return [{ name: "the decision point is built", holds: false }];
+        }
         const d = await made.value.point.decide(
           effect([R.read()], v.singleUse ? "irreversible" : "observe"),
           context(),
@@ -418,7 +429,9 @@ const DECIDE_CASES: readonly Scenario[] = [
         bound: BOUND,
         requirements: () => cref("9"),
       });
-      if (!made.ok) return [{ name: "the decision point is built", holds: false }];
+      if (!made.ok) {
+        return [{ name: "the decision point is built", holds: false }];
+      }
       const e = effect([R.write()], "idempotent");
       const d = await made.value.point.decide(e, context());
       const [draft] = made.value.drafts(d, e, context());
@@ -1249,7 +1262,9 @@ export const AUTHORITY_CASES: readonly Scenario[] = [
       const a = localHome("home-a", calls);
       const b = localHome("home-b", calls);
       const port = a.identity.scope(a.session, "home-a-store");
-      if (!port.ok) return [{ name: "the owner's lookup port opens", holds: false }];
+      if (!port.ok) {
+        return [{ name: "the owner's lookup port opens", holds: false }];
+      }
       const foreign = await port.value.run({ scope: b.identity.stores[0], run: "run-1" } as never);
       const missing = await port.value.run({
         scope: { ...a.identity.stores[0], store: "no-such-store" },

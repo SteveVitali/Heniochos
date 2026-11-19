@@ -31,7 +31,9 @@ import { type Roots, freezeOf, rowsOf, scopeOf, tempRoots, text } from "./suppor
 
 const all: Roots[] = [];
 afterAll(() => {
-  for (const r of all) r.remove();
+  for (const r of all) {
+    r.remove();
+  }
 });
 const roots = (label: string) => ((r) => (all.push(r), r))(tempRoots(label));
 const config = (r: Roots) => ({
@@ -85,8 +87,9 @@ describe("destroy and the ratchet (AC1, AC2; REQ-SEC-430, -431)", () => {
   it("truncates the WAL, re-wraps every live row under the next epoch, and leaves a pre-erasure copy no KEK in custody unwraps", () => {
     const r = roots("ratchet");
     const core = openCustody(config(r), {}, "in-process");
-    for (const s of [A, B])
+    for (const s of [A, B]) {
       core.handle({ op: "return", lease: keysOf(core, s, `w-${s.erasureScope}`).lease });
+    }
     const kek0 = readFileSync(join(r.custodyDir, "kek-0.key"));
     expect(core.handle({ op: "ratchet" })).toEqual({
       kind: "ratcheted",
@@ -114,19 +117,19 @@ describe("destroy and the ratchet (AC1, AC2; REQ-SEC-430, -431)", () => {
     ]);
     const kek2 = readFileSync(join(r.custodyDir, "kek-2.key"));
     const live = rowsOf(db(r), "SELECT id, class, subject, kek_epoch, wrapped FROM keys");
-    expect(live.map((x) => x["kek_epoch"])).toEqual([2, 2, 2]);
+    expect(live.map((x) => x.kek_epoch)).toEqual([2, 2, 2]);
     expect(
       live.every(
         (x) =>
           unwrapKey(
             kek2,
             {
-              id: String(x["id"]),
-              class: String(x["class"]),
-              subject: String(x["subject"]),
+              id: String(x.id),
+              class: String(x.class),
+              subject: String(x.subject),
               epoch: 2,
             },
-            x["wrapped"] as Uint8Array,
+            x.wrapped as Uint8Array,
           ) !== null,
       ),
     ).toBe(true);
@@ -136,19 +139,19 @@ describe("destroy and the ratchet (AC1, AC2; REQ-SEC-430, -431)", () => {
       scopeSubject(A),
     );
     const place = {
-      id: String(row?.["id"]),
+      id: String(row?.id),
       class: "scope-key",
       subject: scopeSubject(A),
       epoch: 1,
     };
     expect(
       readdirSync(r.custodyDir).map((f) =>
-        unwrapKey(readFileSync(join(r.custodyDir, f)), place, row?.["wrapped"] as Uint8Array),
+        unwrapKey(readFileSync(join(r.custodyDir, f)), place, row?.wrapped as Uint8Array),
       ),
     ).toEqual([null]);
     expect([
-      unwrapKey(kek1, place, row?.["wrapped"] as Uint8Array)?.byteLength,
-      unwrapKey(kek0, place, row?.["wrapped"] as Uint8Array),
+      unwrapKey(kek1, place, row?.wrapped as Uint8Array)?.byteLength,
+      unwrapKey(kek0, place, row?.wrapped as Uint8Array),
     ]).toEqual([32, null]);
     hooked.close();
   });
@@ -167,7 +170,9 @@ describe("a crash at each destroy and ratchet step (AC2, AC3; REQ-SEC-431, REQ-P
       first.close();
       const dying = openCustody(config(r), {}, "in-process", {
         step: (at: CustodyStep) => {
-          if (at === step) throw new Error(`crash at ${at}`);
+          if (at === step) {
+            throw new Error(`crash at ${at}`);
+          }
         },
       });
       expect(dying.handle({ op: "destroy", freeze: freezeOf(A) })).toMatchObject({
@@ -184,16 +189,16 @@ describe("a crash at each destroy and ratchet step (AC2, AC3; REQ-SEC-431, REQ-P
         live.length,
         live.every(
           (x) =>
-            x["kek_epoch"] === epoch &&
+            x.kek_epoch === epoch &&
             unwrapKey(
               kek,
               {
-                id: String(x["id"]),
-                class: String(x["class"]),
-                subject: String(x["subject"]),
+                id: String(x.id),
+                class: String(x.class),
+                subject: String(x.subject),
                 epoch,
               },
-              x["wrapped"] as Uint8Array,
+              x.wrapped as Uint8Array,
             ) !== null,
         ),
       ]).toEqual([4, true]);
@@ -360,7 +365,9 @@ describe("the contracts destroy and its proof (SD-123)", () => {
     const done = await ks.destroy(freeze, { evidence });
     await ks.close();
     expect(done.kind).toBe("destroyed");
-    if (done.kind !== "destroyed") return;
+    if (done.kind !== "destroyed") {
+      return;
+    }
     expect([
       proofCoversFreeze(freeze, done.proof),
       done.proof.effectiveKeys.map((k) => k.path),

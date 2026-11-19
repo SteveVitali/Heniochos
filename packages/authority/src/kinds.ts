@@ -80,7 +80,9 @@ export function currentRevision(e: {
   readonly kind: string;
   readonly schema?: { readonly id?: unknown; readonly digest?: unknown };
 }): boolean {
-  if (!Object.hasOwn(AUTHORITY_EVENT_SCHEMAS, e.kind)) return true;
+  if (!Object.hasOwn(AUTHORITY_EVENT_SCHEMAS, e.kind)) {
+    return true;
+  }
   const s = AUTHORITY_EVENT_SCHEMAS[e.kind as keyof typeof AUTHORITY_EVENT_SCHEMAS];
   return e.schema?.id === s.id && e.schema?.digest === s.digest;
 }
@@ -148,9 +150,9 @@ const isObject = (v: unknown): v is Readonly<Record<string, unknown>> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isContentRef = (v: unknown): boolean =>
   isObject(v) &&
-  v["digestDomain"] === "keyed-content@1" &&
-  typeof v["digest"] === "string" &&
-  /^hmac-sha256:[0-9a-f]{64}$/u.test(v["digest"]);
+  v.digestDomain === "keyed-content@1" &&
+  typeof v.digest === "string" &&
+  /^hmac-sha256:[0-9a-f]{64}$/u.test(v.digest);
 
 /**
  * The convention findings for an authority body, empty when it holds: an unknown kind
@@ -162,18 +164,25 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
   const spec = (
     AUTHORITY_KINDS as Readonly<Record<string, (typeof AUTHORITY_KINDS)[AuthorityKind]>>
   )[kind];
-  if (!spec)
+  if (!spec) {
     return [
       refusal("body_kind_unknown", "the kind is not one of the six authority kinds", ["kind"]),
     ];
+  }
   const out: Refusal[] = [];
   const seen = new WeakSet<object>();
   const visit = (v: unknown, path: (string | number)[]): void => {
-    if (typeof v !== "object" || v === null || seen.has(v)) return;
+    if (typeof v !== "object" || v === null || seen.has(v)) {
+      return;
+    }
     seen.add(v);
     for (const [k, x] of Object.entries(v)) {
       const at = [...path, Array.isArray(v) ? Number(k) : k];
-      if (k === "basis" && !Array.isArray(v) && !(DECISION_BASES as readonly unknown[]).includes(x))
+      if (
+        k === "basis" &&
+        !Array.isArray(v) &&
+        !(DECISION_BASES as readonly unknown[]).includes(x)
+      ) {
         out.push(
           refusal(
             "body_basis_free_text",
@@ -181,12 +190,13 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
             at,
           ),
         );
+      }
       if (
         path.length === 0 &&
         Array.isArray(spec.slots) &&
         (spec.slots as readonly string[]).includes(k) &&
         !isContentRef(x)
-      )
+      ) {
         out.push(
           refusal(
             "body_content_inline",
@@ -194,6 +204,7 @@ export function checkAuthorityBody(kind: string, body: unknown): readonly Refusa
             at,
           ),
         );
+      }
       visit(x, at);
     }
   };

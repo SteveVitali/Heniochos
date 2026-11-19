@@ -51,7 +51,9 @@ async function admit(
     { policies: [operator(grants, forbid)], roots: ROOTS, broker: BROKER },
     { store: STORE, ids: ids(), header: seam.header, append: seam.append, egress },
   );
-  if (!a.ok) throw new Error(a.error.code);
+  if (!a.ok) {
+    throw new Error(a.error.code);
+  }
   return {
     result: await a.value.admit({
       runId: "run-1",
@@ -114,7 +116,9 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
       { policies: [operator([G.read])], roots: ROOTS },
       { store: STORE, ids: ids(), header: seam.header },
     );
-    if (!a.ok) throw new Error(a.error.code);
+    if (!a.ok) {
+      throw new Error(a.error.code);
+    }
     const r = await a.value.admit({
       runId: "run-1",
       facts: FACTS,
@@ -166,11 +170,15 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
       const backend = fakeBackend();
       let egress: EgressCheck = () => [];
       const { result } = await admit([G.read, G.exec, G.fetch, G.ask], backend, (p) => egress(p));
-      if (!result.ok) throw new Error(JSON.stringify(result.error.issues));
+      if (!result.ok) {
+        throw new Error(JSON.stringify(result.error.issues));
+      }
       const run: RunAuthority = result.value;
       const before = run.view();
       backend.set(later);
-      if (egressLater) egress = egressLater;
+      if (egressLater) {
+        egress = egressLater;
+      }
       const r = await mintAsk(run);
       expect(r).toMatchObject({ ok: false, error: { code } });
       expect([run.view().version, run.view().digest]).toEqual([before.version, before.digest]);
@@ -179,7 +187,9 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
   it("judges a clean mint, and never applies one that has no issuance record to commit with; a revocation is never refused", async () => {
     const backend = fakeBackend();
     const { result, seam } = await admit([G.read, G.exec, G.ask], backend);
-    if (!result.ok) throw new Error(result.error.refusal.code);
+    if (!result.ok) {
+      throw new Error(result.error.refusal.code);
+    }
     const probes = backend.seen.length;
     const before = result.value.view();
     // Its version is judged (the backend probed under the new profile), but with no record the grant never takes effect.
@@ -199,7 +209,9 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
   });
   it("refuses widening_layer on a changed version holding a grant no admitted grant contains", async () => {
     const { result } = await admit([G.read, G.exec]);
-    if (!result.ok) throw new Error(result.error.refusal.code);
+    if (!result.ok) {
+      throw new Error(result.error.refusal.code);
+    }
     const v = result.value.view();
     const extra = {
       ...v.grants()[0],
@@ -213,7 +225,9 @@ describe("the enforceability issues (AC3; REQ-SEC-216)", () => {
       grants: () => [...v.grants(), extra],
     } as unknown as GrantSetView;
     const c = compileAuthority(widened, { placements: [EXEC], roots: ROOTS, broker: BROKER });
-    if (!c.ok) throw new Error(c.error.code);
+    if (!c.ok) {
+      throw new Error(c.error.code);
+    }
     const issues = checkEnforceability(c.value, widened, {
       roots: ROOTS,
       approvedSockets: ["/fixture/run/broker.sock"],

@@ -110,8 +110,9 @@ export function checkEnforceability(
         report.level !== "none" &&
         record.isolation !== "none" &&
         p?.state === "enforced"
-      )
+      ) {
         continue;
+      }
       const why = !record
         ? "no sandbox backend is bound, so no profile can be enforced"
         : !fitting
@@ -127,7 +128,7 @@ export function checkEnforceability(
         reason: why,
       });
     }
-    for (const t of unprovenTargets(fitting ? report : undefined))
+    for (const t of unprovenTargets(fitting ? report : undefined)) {
       at({
         code: "unenforceable_forbid",
         rule: `custody/${t}`,
@@ -135,19 +136,21 @@ export function checkEnforceability(
         dimension: t,
         reason: "the probe does not assert this REQ-SEC-438 target unreachable",
       });
-    for (const r of custodyDenials(c.profile, e.roots, e.approvedSockets))
+    }
+    for (const r of custodyDenials(c.profile, e.roots, e.approvedSockets)) {
       at({
         code: "unenforceable_forbid",
         rule: `custody/${(r.path ?? []).join("/")}`,
         placement: c.placement,
         reason: r.reason,
       });
+    }
     if (
       [...c.egress.destinations, ...c.egress.routes].some(
         (r) => r.verdict === "permit" || r.verdict === "ask",
       )
     ) {
-      if (!e.egress)
+      if (!e.egress) {
         at({
           code: "backend_dimension_missing",
           rule: "egress",
@@ -155,8 +158,8 @@ export function checkEnforceability(
           dimension: "net" satisfies ProbeDimension,
           reason: "the placement has egress rules and no egress enforcer is bound",
         });
-      else
-        for (const i of e.egress(c.egress))
+      } else {
+        for (const i of e.egress(c.egress)) {
           at({
             code: i.code,
             rule: i.rule,
@@ -164,20 +167,24 @@ export function checkEnforceability(
             dimension: "net",
             reason: i.reason,
           });
+        }
+      }
     }
   }
   if (record && compiled.placements.length > 0) {
     const en = record.enforcement;
-    for (const g of execs)
-      if ((g.scope as { network?: string }).network === "none" && !en.net.denyAll)
+    for (const g of execs) {
+      if ((g.scope as { network?: string }).network === "none" && !en.net.denyAll) {
         at({
           code: "unenforceable_bound",
           rule: g.id.id,
           dimension: "net",
           reason: "a command without network needs a backend that denies all network",
         });
+      }
+    }
     for (const g of grants.filter((x) => x.kind === "net.fetch" || x.kind === "net.connect")) {
-      if (en.net.brokerHop === "none")
+      if (en.net.brokerHop === "none") {
         at({
           code: "unenforceable_bound",
           rule: g.id.id,
@@ -185,12 +192,13 @@ export function checkEnforceability(
           reason:
             "a network grant needs a broker hop, and this backend's network is all-or-nothing",
         });
+      }
     }
     const competing = execs[0];
     if (competing) {
       for (const g of grants.filter((x) => x.kind === "fs.read" || x.kind === "fs.write")) {
         const confined = g.kind === "fs.read" ? en.fsRead.roots : en.fsWrite.roots;
-        if (!confined)
+        if (!confined) {
           at({
             code: "unenforceable_bound",
             rule: g.id.id,
@@ -199,6 +207,7 @@ export function checkEnforceability(
             reason:
               "a path rule granted beside a command the backend cannot confine to roots is not held on that path",
           });
+        }
       }
       const deniesBelow = en.fsRead.denyBelowRoot;
       const reads = [
@@ -208,8 +217,8 @@ export function checkEnforceability(
           .map((f) => f.id),
         ...e.roots.map((r) => `root/${r.purpose}`),
       ];
-      if (!deniesBelow)
-        for (const id of reads)
+      if (!deniesBelow) {
+        for (const id of reads) {
           at({
             code: "unenforceable_forbid",
             rule: id,
@@ -218,14 +227,16 @@ export function checkEnforceability(
             reason:
               "a command could read this path, and the backend cannot deny below a granted root",
           });
+        }
+      }
       const writes = [
         ...view
           .forbids()
           .filter((f) => f.kind === "fs.write" || f.id === "floor/protected-paths")
           .map((f) => f.id),
       ];
-      if (!en.fsWrite.protectedPaths)
-        for (const id of writes)
+      if (!en.fsWrite.protectedPaths) {
+        for (const id of writes) {
           at({
             code: "unenforceable_forbid",
             rule: id,
@@ -234,16 +245,21 @@ export function checkEnforceability(
             reason:
               "a command could write this path, and the backend cannot protect a path inside a writable root",
           });
+        }
+      }
     }
   }
-  if (e.ceiling)
-    for (const g of grants)
-      if (!e.ceiling.some((c) => contains(capOf(c), capOf(g))))
+  if (e.ceiling) {
+    for (const g of grants) {
+      if (!e.ceiling.some((c) => contains(capOf(c), capOf(g)))) {
         at({
           code: "widening_layer",
           rule: g.id.id,
           reason: "the version holds a grant no admitted grant contains",
         });
+      }
+    }
+  }
   return Object.freeze(issues.map((i) => Object.freeze(i)));
 }
 

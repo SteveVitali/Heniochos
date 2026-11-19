@@ -60,24 +60,34 @@ const json = (v: JsonValue, mediaType = "application/json"): Result<ContentInput
  */
 export function callMetadata(input: CallMetadataInput): Result<CallMetadata, Refusal> {
   const { maxTokens, temperature, topP, stop, reasoningLevel, stream, endpoint } = input;
-  if (maxTokens !== undefined && !(Number.isSafeInteger(maxTokens) && maxTokens >= 0))
+  if (maxTokens !== undefined && !(Number.isSafeInteger(maxTokens) && maxTokens >= 0)) {
     return out("maxTokens");
-  if (temperature !== undefined && !bounded(temperature, 2)) return out("temperature");
-  if (topP !== undefined && !bounded(topP, 1)) return out("topP");
-  if (typeof stream !== "boolean") return out("stream");
-  if (reasoningLevel !== undefined && typeof reasoningLevel !== "string")
+  }
+  if (temperature !== undefined && !bounded(temperature, 2)) {
+    return out("temperature");
+  }
+  if (topP !== undefined && !bounded(topP, 1)) {
+    return out("topP");
+  }
+  if (typeof stream !== "boolean") {
+    return out("stream");
+  }
+  if (reasoningLevel !== undefined && typeof reasoningLevel !== "string") {
     return out("reasoningLevel");
+  }
   if (
     stop !== undefined &&
     !(Array.isArray(stop) && stop.every((s) => typeof s === "string" && s.length > 0))
-  )
+  ) {
     return out("a stop sequence");
+  }
   if (
     typeof endpoint?.host !== "string" ||
     !HOST.test(endpoint.host) ||
     !(Number.isInteger(endpoint.port) && endpoint.port >= 1 && endpoint.port <= 65535)
-  )
+  ) {
     return out("the endpoint");
+  }
   const declared =
     reasoningLevel !== undefined &&
     LABEL.test(reasoningLevel) &&
@@ -95,7 +105,9 @@ export function callMetadata(input: CallMetadataInput): Result<CallMetadata, Ref
     ...(reasoningLevel !== undefined && !declared ? { reasoningLevel } : {}),
   };
   const base = { params, endpoint: { host: endpoint.host, port: endpoint.port } };
-  if (Object.keys(content).length === 0) return ok(base);
+  if (Object.keys(content).length === 0) {
+    return ok(base);
+  }
   const captured = json(content);
   return captured.ok ? ok({ ...base, captured: captured.value }) : captured;
 }
@@ -105,8 +117,9 @@ export function captureReceipt(
   raw: JsonValue | Uint8Array,
   mediaType?: string,
 ): Result<ContentInput, Refusal> {
-  if (raw instanceof Uint8Array)
+  if (raw instanceof Uint8Array) {
     return ok({ bytes: raw, mediaType: mediaType ?? "application/octet-stream", class: "content" });
+  }
   return json(raw, mediaType);
 }
 

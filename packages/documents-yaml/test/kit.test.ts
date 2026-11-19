@@ -13,9 +13,11 @@ import { kit } from "./kit.js";
 
 describe("the documents kit (documents-yaml)", () => {
   it("every case holds by name", async () => {
-    for (const c of DOCUMENTS_CASES)
-      for (const r of await c.run(undefined as never))
+    for (const c of DOCUMENTS_CASES) {
+      for (const r of await c.run(undefined as never)) {
         expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+      }
+    }
   }, 60_000);
 
   it("passes S0–S4, its caps fire at their boundaries and its deadline takes effect", async () => {
@@ -44,11 +46,12 @@ describe("the documents kit (documents-yaml)", () => {
       "s3.refusal config.maxBytes",
       "s3.refusal config.deadlineMs",
       "s3.teardown",
-    ])
+    ]) {
       expect(
         report.stages.S3.details.some((d) => d.name === id && d.outcome === "passed"),
         id,
       ).toBe(true);
+    }
     expect(report.knobs.map((k) => `${k.kind} ${k.name} ${k.outcome}`).sort()).toEqual([
       "knob deadlineMs passed",
       "limit maxBytes passed",

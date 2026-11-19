@@ -64,8 +64,12 @@ function arbitrary(rand: () => number, depth = 0): JsonValue {
 
 /** The same value with every object's members inserted in a shuffled order. */
 function shuffled(v: JsonValue, rand: () => number): JsonValue {
-  if (Array.isArray(v)) return v.map((x) => shuffled(x, rand));
-  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) {
+    return v.map((x) => shuffled(x, rand));
+  }
+  if (v === null || typeof v !== "object") {
+    return v;
+  }
   const entries = Object.entries(v).map(([k, x]) => [k, shuffled(x, rand)] as const);
   for (let i = entries.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -85,7 +89,9 @@ function plant(
 ): { value: unknown; path: (string | number)[] } {
   const path: (string | number)[] = [];
   const at = (x: unknown): unknown => {
-    if (rand() < 0.4) return bad;
+    if (rand() < 0.4) {
+      return bad;
+    }
     if (rand() < 0.5) {
       const key = `k${Math.floor(rand() * 3)}`;
       path.push(key);
@@ -115,7 +121,9 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
     for (let n = 0; n < 500; n++) {
       const v = arbitrary(rand);
       const c = canonicalize(v);
-      if (!c.ok) throw new Error(`refused an I-JSON value: ${c.error.code}`);
+      if (!c.ok) {
+        throw new Error(`refused an I-JSON value: ${c.error.code}`);
+      }
       expect(canonicalize(shuffled(v, rand))).toEqual(c);
       expect(canonicalize(JSON.parse(c.value))).toEqual(c);
       expect(JSON.parse(c.value)).toEqual(v);
@@ -131,11 +139,12 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
       const bad = [...unsafe, ...nonFinite][n % (unsafe.length + nonFinite.length)] as number;
       const { value, path } = plant(arbitrary(rand), bad, rand);
       const code = Number.isFinite(bad) ? "unsafe_integer" : "non_finite_number";
-      for (const r of [canonicalize(value), digest(value), keyedDigest(KEY, value)])
+      for (const r of [canonicalize(value), digest(value), keyedDigest(KEY, value)]) {
         expect(r).toEqual({
           ok: false,
           error: expect.objectContaining({ kind: "refused", code, path }),
         });
+      }
     }
     // The boundary itself is kept exactly.
     expect(canonicalize([Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER])).toEqual({
@@ -155,7 +164,9 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
       expect(canonicalize(v)).toEqual({ ok: false, error: expect.objectContaining({ code }) });
     }
     let deep: unknown = [];
-    for (let i = 0; i < 100_000; i++) deep = [deep];
+    for (let i = 0; i < 100_000; i++) {
+      deep = [deep];
+    }
     expect(canonicalize(deep)).toEqual({
       ok: false,
       error: expect.objectContaining({ code: "too_deep" }),

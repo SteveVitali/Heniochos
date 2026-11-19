@@ -28,16 +28,18 @@ export async function adopt(): Promise<{
     const sealed = await keystore.seal(SCOPE, 0, new TextEncoder().encode(JSON.stringify(result)));
     const evidence = firstWriteEvidence(sealed);
     // Capture is refused, never kept in plaintext, when custody cannot seal it.
-    if (sealed.kind !== "sealed" || !evidence.ok)
+    if (sealed.kind !== "sealed" || !evidence.ok) {
       throw new Error("the output could not be sealed, so it is not kept");
+    }
     records.push(evidence.value);
     stored.set(evidence.value.sealed, sealed.ciphertext);
   };
   const onEnd = async (): Promise<void> => {
     for (const r of records) {
       const opened = await keystore.open(r.ref, stored.get(r.sealed) ?? new Uint8Array(0));
-      if (opened.kind !== "opened")
+      if (opened.kind !== "opened") {
         throw new Error("a captured output does not open under its scope's keys");
+      }
     }
     await keystore.close();
   };

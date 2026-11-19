@@ -49,7 +49,11 @@ const children: ChildProcess[] = [];
 const pids: number[] = [];
 const all: Roots[] = [];
 afterAll(() => {
-  for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
+  for (const c of children) {
+    if (c.exitCode === null && c.signalCode === null) {
+      c.kill("SIGKILL");
+    }
+  }
   for (const pid of pids) {
     try {
       process.kill(pid, "SIGKILL");
@@ -57,7 +61,9 @@ afterAll(() => {
       // already gone
     }
   }
-  for (const r of all) r.remove();
+  for (const r of all) {
+    r.remove();
+  }
 });
 const roots = (label: string) => ((r) => (all.push(r), r))(tempRoots(label));
 const A = scopeOf("conv-a");
@@ -118,7 +124,9 @@ function raw(child: ChildProcess, request: Record<string, unknown>): Promise<unk
   const id = `raw-${Math.random().toString(16).slice(2)}`;
   return new Promise((resolve) => {
     const on = (m: unknown) => {
-      if (keystoreFrame(m) && m.id === id) resolve((child.off("message", on), m.result));
+      if (keystoreFrame(m) && m.id === id) {
+        resolve((child.off("message", on), m.result));
+      }
     };
     child.on("message", on);
     child.send({ channel: KEYSTORE_CHANNEL, id, request } as Serializable);
@@ -166,7 +174,9 @@ describe("the run process's key handles (AC1, AC5; REQ-ARCH-930, REQ-SEC-434)", 
     const ks = sidecar(r, rec.channel);
     const plaintext = "captured in conversation a";
     const sealed = await ks.seal(A, 0, text(plaintext));
-    if (sealed.kind !== "sealed") throw new Error("not sealed");
+    if (sealed.kind !== "sealed") {
+      throw new Error("not sealed");
+    }
     expect((await ks.open(sealed.ref, sealed.ciphertext)).kind).toBe("opened");
     const kek = readFileSync(join(r.custodyDir, "kek-0.key"));
     const db = new DatabaseSync(join(r.dir, "keys.db"), { readOnly: true });
@@ -176,8 +186,8 @@ describe("the run process's key handles (AC1, AC5; REQ-ARCH-930, REQ-SEC-434)", 
         .get(scopeSubject(s)) as Record<string, unknown>;
       return unwrapKey(
         kek,
-        { id: String(row["id"]), class: "scope-key", subject: scopeSubject(s), epoch: 0 },
-        row["wrapped"] as Uint8Array,
+        { id: String(row.id), class: "scope-key", subject: scopeSubject(s), epoch: 0 },
+        row.wrapped as Uint8Array,
       ) as Buffer;
     };
     const [skA, skB] = [scopeKey(A), scopeKey(B)];
@@ -191,8 +201,9 @@ describe("the run process's key handles (AC1, AC5; REQ-ARCH-930, REQ-SEC-434)", 
       [true, false],
       [false, true],
     ]);
-    for (const forbidden of [kek, skA, skB, bk.dek, bk.mac])
+    for (const forbidden of [kek, skA, skB, bk.dek, bk.mac]) {
       expect(inbound.some((x) => eq(x, forbidden))).toBe(false);
+    }
     expect(rec.sent.filter(keystoreFrame).map((m) => m.request?.op)).toEqual(["open", "keys"]);
     expect(rec.sent.some((m) => holds(serialize(m), text(plaintext)))).toBe(false);
     await ks.close();
@@ -215,7 +226,7 @@ describe("the run process's key handles (AC1, AC5; REQ-ARCH-930, REQ-SEC-434)", 
       await ks.checkBackupSet({ files: [] }),
       await ks.secrets.remove("nothing"),
     ];
-    for (const cls of ["kek", "secret", "master"])
+    for (const cls of ["kek", "secret", "master"]) {
       expect(
         await raw(child, {
           op: "keys",
@@ -227,10 +238,12 @@ describe("the run process's key handles (AC1, AC5; REQ-ARCH-930, REQ-SEC-434)", 
         }),
         cls,
       ).toMatchObject({ code: "key_class_not_releasable" });
-    for (const op of ["secret.get", "unwrap", "export"])
+    }
+    for (const op of ["secret.get", "unwrap", "export"]) {
       expect(await raw(child, { op, name: "code-host-token" }), op).toMatchObject({
         code: "custody_op_unknown",
       });
+    }
     expect([...rec.received, ...results].some((m) => holds(serialize(m), secret))).toBe(false);
     await ks.close();
   }, 30_000);
@@ -256,7 +269,9 @@ describe("a fixture run's files (AC4; REQ-SEC-429)", () => {
     ].entries()) {
       const sealed = await ks.seal(A, 0, text(output));
       const evidence = firstWriteEvidence(sealed);
-      if (sealed.kind !== "sealed" || !evidence.ok) throw new Error("not sealed");
+      if (sealed.kind !== "sealed" || !evidence.ok) {
+        throw new Error("not sealed");
+      }
       records.push(evidence.value);
       store.prepare("INSERT INTO events (body) VALUES (?)").run(JSON.stringify(evidence.value));
       store
@@ -333,10 +348,11 @@ describe("secrets enter through stdin, never argv (AC6; REQ-SEC-437)", () => {
     );
     child.send({ probe: "argv" });
     const src = join(HERE, "..", "src");
-    for (const f of filesUnder(src))
+    for (const f of filesUnder(src)) {
       expect(readFileSync(f, "utf8"), f).not.toMatch(
         /node:child_process|\bspawn\(|\bexecFile|\/usr\/bin\/security/u,
       );
+    }
     return reply.then((m) =>
       expect([m.argv.length, m.argv[1]?.endsWith("custody.child.mjs"), m.execArgv]).toEqual([
         2,
@@ -364,7 +380,7 @@ describe("the custody module's own copies (REQ-SEC-434)", () => {
     };
     const server = serveCustody(channel);
     const frame = (id: string, request: Record<string, unknown>) =>
-      listeners["message"]?.({ channel: KEYSTORE_CHANNEL, id, request });
+      listeners.message?.({ channel: KEYSTORE_CHANNEL, id, request });
     frame("1", {
       op: "open",
       config: { dir: r.dir, custodyDir: r.custodyDir, custody: "sidecar" },
@@ -384,7 +400,7 @@ describe("the custody module's own copies (REQ-SEC-434)", () => {
       released.mac.every((v) => v === 0),
       value.every((v) => v === 0),
     ]).toEqual([32, true, true, true]);
-    listeners["disconnect"]?.();
+    listeners.disconnect?.();
     await server.closed;
   });
 });
@@ -396,7 +412,9 @@ describe("custody's loss or silence fails closed", () => {
     const ks = sidecar(r, child);
     const keys = await ks.scopeKeys({ scope: A, epoch: 0 });
     const minted = await ks.mac.mint("grant-token", "run-1", text("grant"));
-    if (keys.kind !== "released" || minted.kind !== "minted") throw new Error("not released");
+    if (keys.kind !== "released" || minted.kind !== "minted") {
+      throw new Error("not released");
+    }
     expect(await ks.mac.verify(minted.token, text("grant"))).toEqual({ kind: "verified" });
     child.kill("SIGKILL");
     await exited(child);
@@ -434,8 +452,9 @@ describe("custody's loss or silence fails closed", () => {
                 dek: new Uint8Array(32).fill(7),
                 mac: new Uint8Array(32).fill(9),
               };
-        if (f.request.op === "keys")
+        if (f.request.op === "keys") {
           late.push((reply as { dek: Uint8Array }).dek, (reply as { mac: Uint8Array }).mac);
+        }
         setTimeout(
           () => listener?.({ channel: KEYSTORE_CHANNEL, id: f.id, result: reply }),
           f.request.op === "open" ? 0 : 120,

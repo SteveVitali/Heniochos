@@ -55,25 +55,38 @@ function scan(file, text) {
     if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier)) {
       const from = st.moduleSpecifier.text;
       const b = st.importClause?.namedBindings;
-      if (b && ts.isNamespaceImport(b) && from === "vitest") spaces.add(b.name.text);
+      if (b && ts.isNamespaceImport(b) && from === "vitest") {
+        spaces.add(b.name.text);
+      }
       for (const el of b && ts.isNamedImports(b) ? b.elements : []) {
-        if (from === "vitest") api.set(el.name.text, (el.propertyName ?? el.name).text);
-        else if (
+        if (from === "vitest") {
+          api.set(el.name.text, (el.propertyName ?? el.name).text);
+        } else if (
           (el.propertyName ?? el.name).text === "WHOLE_TREE_TIMEOUT_MS" &&
           resolve(DIR, dirname(file), from) === LIST
-        )
+        ) {
           whole.add(el.name.text);
+        }
       }
     } else if (ts.isVariableStatement(st) && st.declarationList.flags & ts.NodeFlags.Const) {
-      for (const d of st.declarationList.declarations)
-        if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, d.initializer);
+      for (const d of st.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.initializer) {
+          consts.set(d.name.text, d.initializer);
+        }
+      }
     }
   }
   const bound = (e, seen = new Set()) => {
     const x = unwrap(e);
-    if (ts.isNumericLiteral(x)) return { ms: Number(x.text.replaceAll("_", "")), whole: false };
-    if (!ts.isIdentifier(x) || seen.has(x.text)) return null;
-    if (whole.has(x.text)) return { ms: WHOLE_TREE_TIMEOUT_MS, whole: true };
+    if (ts.isNumericLiteral(x)) {
+      return { ms: Number(x.text.replaceAll("_", "")), whole: false };
+    }
+    if (!ts.isIdentifier(x) || seen.has(x.text)) {
+      return null;
+    }
+    if (whole.has(x.text)) {
+      return { ms: WHOLE_TREE_TIMEOUT_MS, whole: true };
+    }
     return consts.has(x.text) ? bound(consts.get(x.text), seen.add(x.text)) : null;
   };
   const apiOf = (e) =>
@@ -96,21 +109,29 @@ function scan(file, text) {
   // An argument that is neither a function nor one of those is unresolved, since the guard cannot tell what vitest reads.
   const own = (args, at) => {
     const [, second, third] = args.map(unwrap);
-    if (third && ts.isObjectLiteralExpression(third))
+    if (third && ts.isObjectLiteralExpression(third)) {
       return (findings.push(`options-third ${at}`), null);
-    if (third && !isFn(third))
+    }
+    if (third && !isFn(third)) {
       return bound(third) ?? (findings.push(`bound-unresolved ${at}`), null);
-    if (!second || isFn(second)) return undefined;
-    if (!ts.isObjectLiteralExpression(second))
+    }
+    if (!second || isFn(second)) {
+      return undefined;
+    }
+    if (!ts.isObjectLiteralExpression(second)) {
       return (findings.push(`bound-unresolved ${at}`), null);
+    }
     for (const p of second.properties) {
       const key =
         ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))
           ? p.name.text
           : null;
-      if (key === null) return (findings.push(`bound-unresolved ${at}`), null);
-      if (key === "timeout")
+      if (key === null) {
+        return (findings.push(`bound-unresolved ${at}`), null);
+      }
+      if (key === "timeout") {
         return bound(p.initializer) ?? (findings.push(`bound-unresolved ${at}`), null);
+      }
     }
     return undefined;
   };
@@ -134,7 +155,7 @@ function scan(file, text) {
           records.push({ file, path, hook, at, bound: b });
         } else {
           const mine = own(n.arguments, at);
-          if (name === "it")
+          if (name === "it") {
             records.push({
               file,
               path,
@@ -143,15 +164,20 @@ function scan(file, text) {
               bound:
                 mine === null ? null : (mine ?? option ?? { ms: TEST_TIMEOUT_MS, whole: false }),
             });
-          if (name === "describe")
+          }
+          if (name === "describe") {
             return n.arguments.forEach((a) => visit(a, [...path, title], mine ?? option));
+          }
         }
-        if (each) n.expression.arguments.forEach((a) => visit(a, path, option));
+        if (each) {
+          n.expression.arguments.forEach((a) => visit(a, path, option));
+        }
         return n.arguments.forEach((a) => visit(a, path, option));
       }
       const root = apiOf(rootOf(n.expression));
-      if ((READ.has(root) || UNREAD.has(root)) && !isCallee(n))
+      if ((READ.has(root) || UNREAD.has(root)) && !isCallee(n)) {
         findings.push(`other-call ${line(n)}`);
+      }
     } else if (
       ts.isIdentifier(n) &&
       [READ, UNREAD, HOOKS].some((s) => s.has(api.get(n.text))) &&
@@ -162,9 +188,12 @@ function scan(file, text) {
       while (
         (ts.isPropertyAccessExpression(p.parent) || ts.isCallExpression(p.parent)) &&
         p.parent.expression === p
-      )
+      ) {
         p = p.parent;
-      if (p === n || !ts.isCallExpression(p)) findings.push(`other-call ${line(n)}`);
+      }
+      if (p === n || !ts.isCallExpression(p)) {
+        findings.push(`other-call ${line(n)}`);
+      }
     }
     ts.forEachChild(n, (c) => visit(c, path, option));
   };
@@ -183,12 +212,18 @@ function guard(files, list = WHOLE_TREE) {
     const hits = records.filter((r) => key(r) === key(e));
     hits.forEach((r) => listed.add(r));
     const at = `${e.file} › ${[...e.path, e.hook ?? e.title].join(" › ")}`;
-    if (hits.length !== 1) findings.push(`entry-matches-${hits.length ? "many" : "none"} ${at}`);
-    else if (hits[0].bound && !hits[0].bound.whole) findings.push(`listed-without-bound ${at}`);
+    if (hits.length !== 1) {
+      findings.push(`entry-matches-${hits.length ? "many" : "none"} ${at}`);
+    } else if (hits[0].bound && !hits[0].bound.whole) {
+      findings.push(`listed-without-bound ${at}`);
+    }
   }
   for (const r of records.filter((x) => !listed.has(x) && x.bound)) {
-    if (r.bound.whole) findings.push(`unlisted-with-bound ${r.at}`);
-    else if (r.bound.ms > TEST_TIMEOUT_MS) findings.push(`unlisted-above-default ${r.at}`);
+    if (r.bound.whole) {
+      findings.push(`unlisted-with-bound ${r.at}`);
+    } else if (r.bound.ms > TEST_TIMEOUT_MS) {
+      findings.push(`unlisted-above-default ${r.at}`);
+    }
   }
   return { findings, records };
 }
@@ -202,11 +237,17 @@ function squeeze(text) {
   const chars = [];
   const at = [];
   for (let i = 0; i < text.length; i++) {
-    if (isSpace(text[i])) continue;
+    if (isSpace(text[i])) {
+      continue;
+    }
     if (text[i] === ",") {
       let next = i + 1;
-      while (isSpace(text[next])) next++;
-      if (text[next] !== undefined && ")]}".includes(text[next])) continue;
+      while (isSpace(text[next])) {
+        next++;
+      }
+      if (text[next] !== undefined && ")]}".includes(text[next])) {
+        continue;
+      }
     }
     chars.push(text[i]);
     at.push(i);
@@ -223,8 +264,9 @@ function mutate(file, ...edits) {
     const anchor = squeeze(from).text;
     const body = squeeze(text);
     const starts = [];
-    for (let i = body.text.indexOf(anchor); i >= 0; i = body.text.indexOf(anchor, i + 1))
+    for (let i = body.text.indexOf(anchor); i >= 0; i = body.text.indexOf(anchor, i + 1)) {
       starts.push(i);
+    }
     expect(starts.length, `${file} holds ${from} once`).toBe(1);
     const [start] = starts;
     text = text.slice(0, body.at[start]) + to + text.slice(body.at[start + anchor.length - 1] + 1);
@@ -260,7 +302,9 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
         [typeof (e.title ?? e.hook), e.title === undefined || e.hook === undefined],
         at(e),
       ).toEqual(["string", true]);
-      if (e.hook) expect(HOOKS.has(e.hook), at(e)).toBe(true);
+      if (e.hook) {
+        expect(HOOKS.has(e.hook), at(e)).toBe(true);
+      }
       expect(
         REASONS.some((r) => e.reason.startsWith(`${r} `)),
         at(e),
@@ -363,8 +407,9 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
         [`bound-unresolved ${examples}`],
       ],
     ];
-    for (const [name, files, expected] of cases)
+    for (const [name, files, expected] of cases) {
       expect(guard(files).findings, name).toEqual(expected);
+    }
   });
 
   it("reads each form vitest 5.1.0 runs, by its import: options, describe inheritance, `.each`, aliases and the forms it does not read", () => {

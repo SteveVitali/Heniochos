@@ -260,8 +260,8 @@ interface Retry {
 export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps): EffectGate {
   requireSeams(PART, deps, ["writer", "reader", "lease", "decide", "decisionDrafts"]);
   const c = validateConfig<EffectGateConfig>(PART, CONFIG_SCHEMA, config);
-  for (const [b, p] of Object.entries(c.onUnknown ?? {}))
-    if (p === "ask")
+  for (const [b, p] of Object.entries(c.onUnknown ?? {})) {
+    if (p === "ask") {
       throw new RefusedError(
         PART,
         refusal(
@@ -270,11 +270,15 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
           ["onUnknown", b],
         ),
       );
+    }
+  }
   const policy = planPolicy({
     ...(c.onUnknown ? { onUnknown: c.onUnknown } : {}),
     ...(c.maxAttempts ? { maxAttempts: c.maxAttempts } : {}),
   });
-  if (!policy.ok) throw new RefusedError(PART, policy.error);
+  if (!policy.ok) {
+    throw new RefusedError(PART, policy.error);
+  }
   const { clock } = ambient(deps);
   const { writer, reader, lease, decide } = deps;
   const run = writer.run;
@@ -292,7 +296,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   function stopAttempts(code: string, why: string) {
     for (const l of live.values()) {
       const a = l.attempt;
-      if (!a) continue;
+      if (!a) {
+        continue;
+      }
       a.stop.abort(refusal(code, why));
       const t = setTimeout(
         () => a.kill.abort(refusal(code, "the attempt outlived the grace period after its stop")),
@@ -326,9 +332,11 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         ...options,
         kinds: [...FOLD_KINDS, ...TERMINAL_KINDS],
       })) {
-        if (TERMINAL_KINDS.includes(e.kind))
+        if (TERMINAL_KINDS.includes(e.kind)) {
           terminal = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;
-        else foldEvent(table, e);
+        } else {
+          foldEvent(table, e);
+        }
       }
       next = Math.max(next, ...[...table.keys()].map((k) => k + 1));
     })());
@@ -351,7 +359,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         )
       );
     }
-    for (const d of drafts) foldEvent(table, d as never);
+    for (const d of drafts) {
+      foldEvent(table, d as never);
+    }
     return ok(undefined);
   }
   // An attempt is live only while this process holds its permit and still drives the run.
@@ -400,19 +410,26 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       (CallOptions & { readonly immediate?: boolean; readonly deferPure?: boolean }) | undefined,
   ): Promise<Result<EffectTicket, Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     callSignal(options)?.throwIfAborted();
     await load(options);
     const end = ended();
-    if (end) return end;
-    if (!sameRun(context.run, run))
+    if (end) {
+      return end;
+    }
+    if (!sameRun(context.run, run)) {
       return no("context_run_mismatch", "the decision context names another run than the gate's");
+    }
     const effect = next++;
     const delivery = effectDelivery(
       { runId: run.run, effect, argsDigest: proposal.args?.digest, spec: proposal.spec },
       policy.ok ? policy.value : undefined,
     );
-    if (!delivery.ok) return delivery;
+    if (!delivery.ok) {
+      return delivery;
+    }
     // A repeat of an unresolved unknown effect (same tool, same argument digest) is flagged to the decision point (REQ-RUN-315).
     const repeatOf =
       proposal.repeatOf ??
@@ -466,7 +483,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       ...drafts,
     ];
     const tool = proposal.tool.id as EffectOutcome["tool"];
-    if (verdict === "deny") group.push(settledDraft(effect, { kind: "denied", tool }, "mediated"));
+    if (verdict === "deny") {
+      group.push(settledDraft(effect, { kind: "denied", tool }, "mediated"));
+    }
     const reexecutable =
       cls === "pure" ||
       cls === "observe" ||
@@ -478,7 +497,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       reexecutable &&
       deps.cancel?.aborted !== true;
     const deadline = clock.now() + proposal.timeoutMs;
-    if (folded)
+    if (folded) {
       group.push(
         markerDraft(effect, {
           attempt: 1,
@@ -486,6 +505,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
           deadline: new Date(deadline).toISOString(),
         }),
       );
+    }
     const ticket: EffectTicket = {
       effect: { run, ordinal: effect },
       key: delivery.value.key,
@@ -498,13 +518,17 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       ticket,
       ...(verdict === "permit" ? { authorization: decision.authorization } : {}),
     });
-    if (folded) permitOf(effect, 1, deadline);
+    if (folded) {
+      permitOf(effect, 1, deadline);
+    }
     if (folded && cls === "pure" && options?.deferPure === true) {
       pending.set(effect, { group });
       return ok(ticket);
     }
     const r = await commit(group, options);
-    if (!r.ok) return (live.delete(effect), r);
+    if (!r.ok) {
+      return (live.delete(effect), r);
+    }
     return ok(ticket);
   }
 
@@ -516,36 +540,41 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Result<void, Refusal>> {
     const rc = p?.recheck;
-    if (!rc)
+    if (!rc) {
       return l.ticket.verdict === "permit"
         ? ok(undefined)
         : no(
             "recheck_required",
             "an approved call is re-checked at dispatch against current policy, its schema and its approved digest",
           );
+    }
     // REQ-SEC-202 (T55): a re-check without its authorization is refused like no re-check, writing nothing.
-    if (!rc.authorization || typeof rc.authorization !== "object")
+    if (!rc.authorization || typeof rc.authorization !== "object") {
       return no(
         "recheck_required",
         "an approved call is re-checked with the authorization it was approved under",
       );
+    }
     if (
       rc.input.digest !== r.intent?.delivery.argsDigest ||
       rc.input.digest !== rc.authorization.args
-    )
+    ) {
       return no(
         "digest_mismatch",
         "the presented call's canonical digest differs from the approved one",
       );
-    if (!check(rc.input.schema, rc.input.value).ok)
+    }
+    if (!check(rc.input.schema, rc.input.value).ok) {
       return no("input_invalid", "the presented input does not validate against the tool's schema");
+    }
     if (
       !decide.verify(rc.authorization, {
         effect: l.proposed,
         generation: rc.authorization.generation,
       })
-    )
+    ) {
       return no("authorization_mismatch", "the authorization does not bind this effect");
+    }
     let now;
     try {
       now = await decide.revalidate(rc.authorization, l.proposed, "dispatch", options);
@@ -555,7 +584,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         "the decision point failed to re-evaluate the approved call",
       );
     }
-    if (now.verdict === "permit") return ((l.authorization = rc.authorization), ok(undefined));
+    if (now.verdict === "permit") {
+      return ((l.authorization = rc.authorization), ok(undefined));
+    }
     const tool = r.intent?.tool.id as EffectOutcome["tool"];
     const settled = await commit(
       [settledDraft(r.effect, { kind: "abandoned", tool, reason: "recheck_denied" }, "mediated")],
@@ -578,40 +609,49 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     const effect = ticket?.effect?.ordinal;
     const r = table.get(effect);
     const l = live.get(effect);
-    if (!r || !sameRun(ticket.effect.run, run))
+    if (!r || !sameRun(ticket.effect.run, run)) {
       return no("effect_unknown", "no committed intent of this run has that ordinal");
-    if (r.settled)
+    }
+    if (r.settled) {
       return no("effect_settled", "an effect with a durable outcome is never dispatched again");
+    }
     if (l?.attempt) {
-      if (l.attempt.handed || !l.ticket.folded)
+      if (l.attempt.handed || !l.ticket.folded) {
         return no("attempt_in_flight", "the effect's attempt is already running");
+      }
       return ((l.attempt.handed = true), ok({ kind: "permit", permit: l.attempt.permit }));
     }
-    if (r.markers.length > 0)
+    if (r.markers.length > 0) {
       return no(
         "effect_in_doubt",
         "the effect may have started under an earlier writer; only the recovery procedure dispatches it again",
       );
-    if (!l)
+    }
+    if (!l) {
       return no(
         "recovery_required",
         "an effect begun by an earlier writer is dispatched only through the recovery procedure, under current authority",
       );
+    }
     const checked = await recheck(l, r, p, options);
-    if (!checked.ok) return checked;
+    if (!checked.ok) {
+      return checked;
+    }
     const delivery = r.intent?.delivery;
     if (
       delivery?.idempotency === "precondition" &&
       delivery.class === "idempotent" &&
       !p?.precondition
-    )
+    ) {
       return no(
         "precondition_required",
         "an idempotent effect in precondition mode records its precondition read on its marker",
       );
+    }
     const admitted = await admitAttempt(reader, run, effect, l.ticket.plan, options);
-    if (admitted.kind === "capped")
+    if (admitted.kind === "capped") {
       return no("attempt_cap_reached", "the effect's durable attempts reached its cap");
+    }
     const deadline = clock.now() + (r.intent?.timeoutMs ?? 1);
     const marker = markerDraft(effect, {
       attempt: admitted.attempt,
@@ -634,12 +674,15 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
           "the stage-C hook failed; neither its records nor the marker were written",
         );
       }
-      if (!h.ok) return no("hook_refused", `stage C refused the dispatch: ${h.error.code}`);
-      if (!h.value.every((d) => typeof d.kind === "string" && !d.kind.startsWith("effects.")))
+      if (!h.ok) {
+        return no("hook_refused", `stage C refused the dispatch: ${h.error.code}`);
+      }
+      if (!h.value.every((d) => typeof d.kind === "string" && !d.kind.startsWith("effects."))) {
         return no(
           "hook_draft_invalid",
           "stage C commits its own records; the gate alone writes effects records",
         );
+      }
       stageC = withEffect(h.value, effect);
     }
     const tool = r.intent?.tool.id as EffectOutcome["tool"];
@@ -661,11 +704,15 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Result<readonly Result<DispatchPermit, Refusal>[], Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     callSignal(options)?.throwIfAborted();
     await load(options);
     const end = ended();
-    if (end) return end;
+    if (end) {
+      return end;
+    }
     const out: Result<DispatchPermit, Refusal>[] = [];
     const ready: {
       readonly index: number;
@@ -680,11 +727,17 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       }
       seen.add(effect);
       const p = await prepare(e?.ticket, e?.preparation, options);
-      if (!p.ok) out[index] = p;
-      else if (p.value.kind === "permit") out[index] = ok(p.value.permit);
-      else ready.push({ index, prep: p.value });
+      if (!p.ok) {
+        out[index] = p;
+      } else if (p.value.kind === "permit") {
+        out[index] = ok(p.value.permit);
+      } else {
+        ready.push({ index, prep: p.value });
+      }
     }
-    if (ready.length === 0) return ok(out);
+    if (ready.length === 0) {
+      return ok(out);
+    }
     // After every wait, the run's cancellation is re-read once for the wave: a pending cancel abandons all of it, with no marker.
     if (deps.cancel?.aborted) {
       const settled = await commit(
@@ -697,12 +750,15 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         ),
         options,
       );
-      if (!settled.ok) return settled;
-      for (const { index } of ready)
+      if (!settled.ok) {
+        return settled;
+      }
+      for (const { index } of ready) {
         out[index] = no(
           "cancelled",
           "the run was cancelled before this wave's markers; the effect is abandoned",
         );
+      }
       return ok(out);
     }
     // Then the lease, for the wave's at-most-once effects (R3 §5.4).
@@ -712,16 +768,22 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       (await lease.assertDispatchable(Math.ceil(leaseMs / 3), options)).kind !== "held"
     ) {
       const h = halted();
-      if (h) return h;
-      for (const { index, prep } of ready)
-        if (atMostOnce(prep.cls))
+      if (h) {
+        return h;
+      }
+      for (const { index, prep } of ready) {
+        if (atMostOnce(prep.cls)) {
           out[index] = no(
             "lease_low",
             "less than a third of the lease is left and it could not be renewed; an at-most-once effect is not dispatched",
           );
+        }
+      }
       go = ready.filter(({ prep }) => !atMostOnce(prep.cls));
     }
-    if (go.length === 0) return ok(out);
+    if (go.length === 0) {
+      return ok(out);
+    }
     const committed = await commit(
       go.flatMap(({ prep }) => prep.drafts),
       options,
@@ -753,36 +815,47 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     causes?: readonly RecordRef[],
   ): Promise<Result<EffectView, Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     await load(options);
     const end = ended();
-    if (end) return end;
+    if (end) {
+      return end;
+    }
     const r = table.get(effect);
-    if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
-    if (r.settled) return no("effect_settled", "an effect is settled once");
-    if (given?.tool !== r.intent.tool.id || given.kind === "denied")
+    if (!r?.intent) {
+      return no("effect_unknown", "no committed intent of this run has that ordinal");
+    }
+    if (r.settled) {
+      return no("effect_settled", "an effect is settled once");
+    }
+    if (given?.tool !== r.intent.tool.id || given.kind === "denied") {
       return no(
         "outcome_invalid",
         "a settle names the effect's own tool; a deny settles only in its decide group",
       );
+    }
     const outcome = observed(given, r.intent.delivery.class);
     const last = r.markers.at(-1);
-    if (outcome.kind === "abandoned" ? last !== undefined : last === undefined)
+    if (outcome.kind === "abandoned" ? last !== undefined : last === undefined) {
       return no(
         last ? "outcome_invalid" : "effect_not_dispatched",
         "only a never-dispatched effect is abandoned, and only a dispatched one has an outcome",
       );
+    }
     // REQ-RUN-309: an approval expires only past its request's recorded deadline, and the run's end abandons an effect only in the closing group.
     const expired =
       r.approvalDeadline !== undefined && Date.parse(r.approvalDeadline) <= clock.now();
     if (
       outcome.kind === "abandoned" &&
       (outcome.reason === "run_ended" || (outcome.reason === "approval_expired" && !expired))
-    )
+    ) {
       return no(
         "outcome_invalid",
         "an approval expires only past its recorded deadline, and only the closing group abandons an effect for the run's end",
       );
+    }
     // A settle about an earlier writer's attempt is written by recovery: reconstructed, never mediated (REQ-RUN-355).
     const mediation = last && last.fence < writer.fence.fence ? "reconstructed" : "mediated";
     const committed = await commit(
@@ -790,9 +863,13 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       options,
       causes,
     );
-    if (!committed.ok) return committed;
+    if (!committed.ok) {
+      return committed;
+    }
     const l = live.get(effect);
-    if (l?.attempt) delete l.attempt;
+    if (l?.attempt) {
+      delete l.attempt;
+    }
     return ok(view(r));
   }
 
@@ -803,13 +880,20 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     causes?: readonly RecordRef[],
   ): Promise<Result<EffectView, Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     await load(options);
     const r = table.get(effect);
-    if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
-    if (terminal) return reconcile(r, resolution, options);
-    if (r.settled?.outcome.kind !== "unknown" || r.resolved)
+    if (!r?.intent) {
+      return no("effect_unknown", "no committed intent of this run has that ordinal");
+    }
+    if (terminal) {
+      return reconcile(r, resolution, options);
+    }
+    if (r.settled?.outcome.kind !== "unknown" || r.resolved) {
       return no("effect_not_unknown", "only a settled unknown is resolved, and once");
+    }
     const committed = await commit([resolvedDraft(effect, resolution)], options, causes);
     return committed.ok ? ok(view(r)) : committed;
   }
@@ -824,24 +908,27 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     resolution: EffectResolution,
     options?: CallOptions,
   ): Promise<Result<EffectView, Refusal>> {
-    if (resolution?.by !== "late_result" && resolution?.by !== "principal")
+    if (resolution?.by !== "late_result" && resolution?.by !== "principal") {
       return no(
         "recovery_work_required",
         "after the subject is terminal, a probe, compensation or re-execution runs only in a separately admitted recovery-work run",
       );
+    }
     if (
       r.settled?.outcome.kind !== "unknown" ||
       (r.resolved !== undefined && r.resolved.resolution !== "unresolved")
-    )
+    ) {
       return no(
         "effect_not_unresolved",
         "a reconciliation resolves an effect its run left unknown or unresolved",
       );
-    if (!deps.recovery)
+    }
+    if (!deps.recovery) {
       return no(
         "recovery_stream_missing",
         "a terminal subject's reconciliation facts go to its recovery stream, and the gate has none",
       );
+    }
     try {
       await deps.recovery.append([resolvedDraft(r.effect, resolution)], options);
     } catch (e) {
@@ -859,7 +946,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     proposed: ProposedEffect,
     options?: CallOptions,
   ): Promise<Decision | string> {
-    if (!l.authorization) return "recheck_required";
+    if (!l.authorization) {
+      return "recheck_required";
+    }
     try {
       return await decide.revalidate(l.authorization, proposed, "dispatch", options);
     } catch {
@@ -882,10 +971,14 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       immediate: options?.prepare === undefined,
       deferPure: true,
     });
-    if (!begun.ok) return begun;
+    if (!begun.ok) {
+      return begun;
+    }
     const effect = begun.value.effect.ordinal;
     const p = pending.get(effect);
-    if (begun.value.verdict !== "permit") return ok(view(table.get(effect) as EffectRecord));
+    if (begun.value.verdict !== "permit") {
+      return ok(view(table.get(effect) as EffectRecord));
+    }
     const held = live.get(effect)?.attempt;
     let prepared: EffectPreparation | undefined;
     try {
@@ -900,17 +993,22 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       p && held
         ? ((held.handed = true), ok(held.permit))
         : await dispatch(begun.value, prepared, options);
-    if (!permit.ok) return permit;
+    if (!permit.ok) {
+      return permit;
+    }
     let outcome: EffectOutcome;
     try {
       outcome = await exec(permit.value);
     } catch {
-      if (p && pending.delete(effect))
+      if (p && pending.delete(effect)) {
         return (
           live.delete(effect),
           no("executor_failed", "the pure computation failed before anything was recorded")
         );
-      if (p?.flushed) await p.flushed;
+      }
+      if (p?.flushed) {
+        await p.flushed;
+      }
       await settle(
         effect,
         {
@@ -925,17 +1023,23 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     // CG-6: a pure call that completed before any other effect was intended commits as one group.
     if (p && pending.delete(effect)) {
       const stop = halted();
-      if (stop) return stop;
+      if (stop) {
+        return stop;
+      }
       const r = await commit([...p.group, settledDraft(effect, outcome, "mediated", 1)], options);
-      if (!r.ok) return r;
+      if (!r.ok) {
+        return r;
+      }
       delete (live.get(effect) as Live).attempt;
       return ok(view(table.get(effect) as EffectRecord));
     }
-    if (p?.flushed && !(await p.flushed).ok)
+    if (p?.flushed && !(await p.flushed).ok) {
       return no("append_refused", "the pure call's intent did not commit");
+    }
     const r = table.get(effect) as EffectRecord;
-    if (unacknowledged(outcome) && r.intent?.delivery.class === "idempotent")
+    if (unacknowledged(outcome) && r.intent?.delivery.class === "idempotent") {
       return retryUnacknowledged(r, exec, options);
+    }
     return settle(effect, outcome, options);
   }
 
@@ -966,7 +1070,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       ),
     );
     delete l.attempt;
-    if (!halted())
+    if (!halted()) {
       await reattempt(
         r,
         "settle",
@@ -978,7 +1082,10 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         },
         options,
       );
-    if (r.settled) return ok(view(r));
+    }
+    if (r.settled) {
+      return ok(view(r));
+    }
     return settle(
       r.effect,
       { kind: "unknown", tool: r.intent?.tool.id, reason: "stop_unacknowledged" } as EffectOutcome,
@@ -994,8 +1101,12 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     placements: FenceTarget["placements"],
     options?: CallOptions,
   ): Promise<StopState> {
-    if (!t.previous) return { kind: "unproven", reason: "previous_holder_unknown" };
-    if (!deps.fence) return { kind: "unproven", reason: "fence_unavailable" };
+    if (!t.previous) {
+      return { kind: "unproven", reason: "previous_holder_unknown" };
+    }
+    if (!deps.fence) {
+      return { kind: "unproven", reason: "fence_unavailable" };
+    }
     const previous = { holder: t.previous.instance, generation: t.previousFence } as Parameters<
       ComputeFence["stop"]
     >[0];
@@ -1010,13 +1121,17 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       return { kind: "unproven", reason: "fence_failed" };
     }
     const stop = stopOf(result, previous, Array.isArray(placements) ? placements : []);
-    if (stop.kind !== "confirmed") return stop;
+    if (stop.kind !== "confirmed") {
+      return stop;
+    }
     for (const p of stop.evidence.proof) {
       const e =
         p.stream?.kind === "run" && sameRun(p.stream.ref, run)
           ? await reader.get({ run, seq: p.seq, hash: p.hash }, options).catch(() => undefined)
           : undefined;
-      if (e?.hash !== p.hash) return { kind: "unproven", reason: "stop_evidence_unrecorded" };
+      if (e?.hash !== p.hash) {
+        return { kind: "unproven", reason: "stop_evidence_unrecorded" };
+      }
     }
     return stop;
   }
@@ -1041,8 +1156,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     if (
       retry.presented?.argsDigest !== intent.delivery.argsDigest ||
       retry.presented.args?.digest !== intent.args.digest
-    )
+    ) {
       return "digest_mismatch";
+    }
     // Recovery keeps the recorded identity and class (R3 §3.10 rules 2–3).
     const proposed = {
       ...retry.presented,
@@ -1050,25 +1166,34 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       effectClass: intent.delivery.class,
     } as ProposedEffect;
     const decision = await retry.authorize(proposed);
-    if (typeof decision === "string") return decision;
-    if (decision.verdict !== "permit")
+    if (typeof decision === "string") {
+      return decision;
+    }
+    if (decision.verdict !== "permit") {
       return decision.verdict === "ask" ? "recheck_pending" : "recheck_denied";
-    if (deps.cancel?.aborted) return "cancelled";
+    }
+    if (deps.cancel?.aborted) {
+      return "cancelled";
+    }
     const admitted = await admitAttempt(reader, run, effect, intent.delivery.recovery, options);
-    if (admitted.kind === "capped") return capped(r, causes, options);
+    if (admitted.kind === "capped") {
+      return capped(r, causes, options);
+    }
     // A precondition re-execution uses the precondition its first marker recorded, never one read now.
     const precondition = r.markers[0]?.precondition;
     if (
       intent.delivery.class === "idempotent" &&
       intent.delivery.idempotency === "precondition" &&
       !precondition
-    )
+    ) {
       return "precondition_required";
+    }
     if (
       atMostOnce(intent.delivery.class) &&
       (await lease.assertDispatchable(Math.ceil(leaseMs / 3), options)).kind !== "held"
-    )
+    ) {
       return stopped ?? "lease_low";
+    }
     const deadline = clock.now() + intent.timeoutMs;
     const marked = await commit(
       [
@@ -1082,7 +1207,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       options,
       causes,
     );
-    if (!marked.ok) return marked.error.code;
+    if (!marked.ok) {
+      return marked.error.code;
+    }
     live.set(effect, {
       proposed,
       ticket: {
@@ -1106,7 +1233,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         reason: "executor_failed",
       } as EffectOutcome;
     }
-    if (finish === "settle") return code(await settle(effect, outcome, options, causes));
+    if (finish === "settle") {
+      return code(await settle(effect, outcome, options, causes));
+    }
     delete (live.get(effect) as Live).attempt;
     return outcome.kind === "ok"
       ? code(await resolve(effect, { resolution: "applied", by: "reexecution" }, options, causes))
@@ -1170,27 +1299,36 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Result<EffectView, Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     callSignal(options)?.throwIfAborted();
     await load(options);
     const end = ended();
-    if (end) return end;
+    if (end) {
+      return end;
+    }
     const r = table.get(effect);
-    if (!r?.intent) return no("effect_unknown", "no committed intent of this run has that ordinal");
-    if (stateOf(r, false) !== "pending_approval")
+    if (!r?.intent) {
+      return no("effect_unknown", "no committed intent of this run has that ordinal");
+    }
+    if (stateOf(r, false) !== "pending_approval") {
       return no("not_pending_approval", "only an effect pending approval is answered");
-    if (!deps.revalidator)
+    }
+    if (!deps.revalidator) {
       return no(
         "revalidator_missing",
         "an answer regains current authority only through the injected revalidate seam",
       );
+    }
     const tool = r.intent.tool.id as EffectOutcome["tool"];
-    if (r.approvalDeadline !== undefined && Date.parse(r.approvalDeadline) <= clock.now())
+    if (r.approvalDeadline !== undefined && Date.parse(r.approvalDeadline) <= clock.now()) {
       return settle(
         effect,
         { kind: "abandoned", tool, reason: "approval_expired" } as EffectOutcome,
         options,
       );
+    }
     const subject: RecoveringEffect = { effect, intent: r.intent, attempt: 1 };
     const recorded = {
       kind: "pending-approval",
@@ -1227,14 +1365,17 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         [settledDraft(effect, { kind: "denied", tool } as EffectOutcome, "mediated")],
         options,
       );
-      if (!denied.ok) return denied;
-    } else if (why !== undefined && why !== "recheck_pending")
+      if (!denied.ok) {
+        return denied;
+      }
+    } else if (why !== undefined && why !== "recheck_pending") {
       return err(
         refusal(
           why,
           "the answer did not settle the effect; it stays pending unless its attempt began",
         ),
       );
+    }
     return ok(view(r));
   }
   const code = (r: Result<unknown, Refusal>) => (r.ok ? undefined : r.error.code);
@@ -1254,10 +1395,14 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<string | undefined> {
     const helper = request.actions.compensation?.(subject);
-    if (!helper) return (await surface(r, causes, options)) ?? "compensation_unavailable";
+    if (!helper) {
+      return (await surface(r, causes, options)) ?? "compensation_unavailable";
+    }
     if (!r.settled) {
       const settled = code(await settle(r.effect, unknownOf(r), options, causes));
-      if (settled) return settled;
+      if (settled) {
+        return settled;
+      }
     }
     const ran = await runEffect(
       { ...helper.proposal, parent: r.effect } as EffectProposal,
@@ -1265,7 +1410,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       (permit) => helper.run(permit, options),
       options,
     );
-    if (!ran.ok || ran.value.outcome.kind !== "ok") return "compensation_failed";
+    if (!ran.ok || ran.value.outcome.kind !== "ok") {
+      return "compensation_failed";
+    }
     return code(
       await resolve(r.effect, { resolution: "compensated", by: "compensation" }, options, causes),
     );
@@ -1295,14 +1442,16 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       if (
         !ran.ok ||
         (verdict?.verdict === "not_applied" && helper.consistency !== "read-your-writes")
-      )
+      ) {
         verdict = undefined;
+      }
     }
-    if (verdict?.verdict === "applied")
+    if (verdict?.verdict === "applied") {
       return r.settled
         ? code(await resolve(r.effect, { resolution: "applied", by: "probe" }, options, causes))
         : code(await settle(r.effect, verdict.outcome, options, causes));
-    if (verdict?.verdict === "not_applied")
+    }
+    if (verdict?.verdict === "not_applied") {
       return r.settled
         ? code(await resolve(r.effect, { resolution: "not_applied", by: "probe" }, options, causes))
         : reattempt(
@@ -1312,8 +1461,10 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
             recovering(subject, "redispatch", request, options),
             options,
           );
-    if (subject.intent.delivery.recovery.fallback === "compensate")
+    }
+    if (subject.intent.delivery.recovery.fallback === "compensate") {
       return compensate(r, subject, causes, request, options);
+    }
     return (await surface(r, causes, options)) ?? "probe_indeterminate";
   }
 
@@ -1340,8 +1491,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       (why !== "recheck_denied" && why !== "cancelled" && why !== "digest_mismatch") ||
       r.settled ||
       r.markers.length > 0
-    )
+    ) {
       return why;
+    }
     const reason = why === "cancelled" ? "cancelled" : "recheck_denied";
     return (
       code(
@@ -1362,7 +1514,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Row | undefined> {
     const intent = r.intent;
-    if (!intent) return undefined;
+    if (!intent) {
+      return undefined;
+    }
     const found = stateOf(r, false);
     const cls = intent.delivery.class;
     const subject: RecoveringEffect = {
@@ -1373,10 +1527,11 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     const causes = atMostOnce(cls) && stop.kind === "confirmed" ? stop.evidence.proof : [];
     let action: RecoveryAction = recoveryAction(found, cls, intent.delivery.recovery);
     let reason: string | undefined;
-    if (needsStop(action, cls) && stop.kind !== "confirmed")
+    if (needsStop(action, cls) && stop.kind !== "confirmed") {
       [action, reason] = ["quarantine", stop.reason];
-    else if (action === "dispatch") reason = await resume(r, subject, causes, request, options);
-    else if (action === "recompute" || action === "reexecute")
+    } else if (action === "dispatch") {
+      reason = await resume(r, subject, causes, request, options);
+    } else if (action === "recompute" || action === "reexecute") {
       reason = await reattempt(
         r,
         r.settled ? "resolve" : "settle",
@@ -1384,10 +1539,13 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         recovering(subject, "redispatch", request, options),
         options,
       );
-    else if (action === "probe") reason = await probe(r, subject, causes, request, options);
-    else if (action === "compensate")
+    } else if (action === "probe") {
+      reason = await probe(r, subject, causes, request, options);
+    } else if (action === "compensate") {
       reason = await compensate(r, subject, causes, request, options);
-    else if (action === "surface") reason = await surface(r, causes, options);
+    } else if (action === "surface") {
+      reason = await surface(r, causes, options);
+    }
     return {
       effect: r.effect,
       tool: intent.tool.id,
@@ -1406,7 +1564,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Result<RecoveryReport, Refusal>> {
     const stop0 = halted();
-    if (stop0) return stop0;
+    if (stop0) {
+      return stop0;
+    }
     callSignal(options)?.throwIfAborted();
     // A terminal subject is never recovered (REQ-ARCH-802); its head says so without folding before the fence.
     if (!terminal) {
@@ -1415,25 +1575,30 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         h.kind === "committed"
           ? await reader.get({ run, seq: h.seq, hash: h.hash }, options)
           : undefined;
-      if (last && TERMINAL_KINDS.includes(last.kind))
+      if (last && TERMINAL_KINDS.includes(last.kind)) {
         terminal = { stream: last.stream, seq: last.seq, hash: last.hash } as RecordRef;
+      }
     }
     const end = ended();
-    if (end) return end;
-    if (!deps.revalidator)
+    if (end) {
+      return end;
+    }
+    if (!deps.revalidator) {
       return no(
         "revalidator_missing",
         "recovery regains current authority only through the injected revalidate seam",
       );
+    }
     const t = request?.takeover;
     // 1. Acquire: the gate's writer holds the run at the fence its takeover raised, and the lease is held.
-    if (t?.fence !== writer.fence.fence)
+    if (t?.fence !== writer.fence.fence) {
       return no(
         "takeover_mismatch",
         "recovery runs under the writer at the fence its takeover raised",
       );
+    }
     const status = await lease.renew(options);
-    if (status.kind !== "held")
+    if (status.kind !== "held") {
       return (
         halted() ??
         no(
@@ -1443,6 +1608,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
           "the takeover's lease is not held",
         )
       );
+    }
     const steps: RecoveryReport["steps"][number][] = ["acquire"];
     // 2. Fence compute, before any in-doubt effect is touched (REQ-RUN-333).
     const stop = await fenceCompute(t, request.placements, options);
@@ -1472,16 +1638,21 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     const interrupted: RecoveryReport["interrupted"][number][] = [];
     for (const r of [...table.values()].sort((a, b) => a.effect - b.effect)) {
       const h = halted();
-      if (h) return h;
-      if (r.intent && stateOf(r, false) === "in_doubt")
+      if (h) {
+        return h;
+      }
+      if (r.intent && stateOf(r, false) === "in_doubt") {
         interrupted.push({
           effect: r.effect,
           tool: r.intent.tool.id,
           attempt: r.markers.at(-1)?.attempt,
           key: r.intent.delivery.key,
         } as RecoveryReport["interrupted"][number]);
+      }
       const row = await act(r, stop, request, options);
-      if (row) rows.push(row);
+      if (row) {
+        rows.push(row);
+      }
     }
     steps.push("act");
     // 5. Report: what is left uncertain keeps its reservation held, and no success closure is admissible while it is (REQ-SEC-717).
@@ -1505,7 +1676,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
               .hold({ run, ordinal: row.effect } as never, refs.slice(-4), options)
               .catch(() => undefined)
           : undefined;
-      if (h?.ok) held.push(row.effect);
+      if (h?.ok) {
+        held.push(row.effect);
+      }
     }
     steps.push("report");
     return ok({
@@ -1534,11 +1707,15 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     options?: CallOptions,
   ): Promise<Result<readonly EffectView[], Refusal>> {
     const stop = halted();
-    if (stop) return stop;
+    if (stop) {
+      return stop;
+    }
     callSignal(options)?.throwIfAborted();
     await load(options);
     const end = ended();
-    if (end) return end;
+    if (end) {
+      return end;
+    }
     const kinds = (group ?? []).map((d) => String(d?.kind));
     if (
       kinds.length === 0 ||
@@ -1554,14 +1731,16 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     const drafts: EventDraft[] = [];
     const closed: number[] = [];
     for (const r of [...table.values()].sort((a, b) => a.effect - b.effect)) {
-      if (!r.intent || r.resolved) continue;
+      if (!r.intent || r.resolved) {
+        continue;
+      }
       const tool = r.intent.tool.id as EffectOutcome["tool"];
       const last = r.markers.at(-1);
-      if (!r.settled && !last)
+      if (!r.settled && !last) {
         drafts.push(
           settledDraft(r.effect, { kind: "abandoned", tool, reason: "run_ended" }, "mediated"),
         );
-      else if (!r.settled && last)
+      } else if (!r.settled && last) {
         drafts.push(
           settledDraft(
             r.effect,
@@ -1570,13 +1749,18 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
             last.attempt,
           ),
         );
-      else if (r.settled?.outcome.kind !== "unknown") continue;
-      if (r.settled || last)
+      } else if (r.settled?.outcome.kind !== "unknown") {
+        continue;
+      }
+      if (r.settled || last) {
         drafts.push(resolvedDraft(r.effect, { resolution: "unresolved", by: "run_close" }));
+      }
       closed.push(r.effect);
     }
     const committed = await commit([...drafts, ...group], options);
-    if (!committed.ok) return committed;
+    if (!committed.ok) {
+      return committed;
+    }
     const head = writer.head as { readonly seq: number; readonly hash: string };
     terminal = { stream: { kind: "run", ref: run }, seq: head.seq, hash: head.hash } as RecordRef;
     stopAttempts("subject_terminal", "the run closed; its attempts stop");

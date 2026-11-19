@@ -123,7 +123,9 @@ export function rig(): Rig {
         { ...HEADER, ...(parent ? { parent: { run: parent.run } } : {}) } as RunHeader,
         PRODUCERS,
       );
-      if (!r.ok) throw new Error(`header refused: ${r.error.code}`);
+      if (!r.ok) {
+        throw new Error(`header refused: ${r.error.code}`);
+      }
       return r.value;
     },
     head: async (run) => (await store.state({ kind: "run", ref: run })).head.seq,

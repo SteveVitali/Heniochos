@@ -78,12 +78,16 @@ const registry = () =>
   });
 const dirs: string[] = [];
 afterAll(() => {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  for (const d of dirs) {
+    rmSync(d, { recursive: true, force: true });
+  }
 });
 
 async function all(ledger: RunLedger, stream: StreamRef): Promise<EventEnvelope[]> {
   const out: EventEnvelope[] = [];
-  for await (const e of ledger.reader.stream(stream)) out.push(e);
+  for await (const e of ledger.reader.stream(stream)) {
+    out.push(e);
+  }
   return out;
 }
 /** The code a construction throws, or `undefined`. */
@@ -116,7 +120,9 @@ function accountingSink(
         [...joint(), { to: { stream: ACCOUNTING, expected }, group }],
         CONTEXT,
       );
-      if (!r.ok) throw new AppendFailed(r.error.error);
+      if (!r.ok) {
+        throw new AppendFailed(r.error.error);
+      }
       const receipt = r.value.at(-1) as AppendReceipt;
       expected = receipt.head;
       return receipt;
@@ -145,7 +151,9 @@ async function ledgerRig(
 ): Promise<JournalRig & { readonly ledger: RunLedger; readonly writer: LedgerWriter }> {
   const ledger = createLedger({}, { store: store.open(), registry: registry() });
   const created = await ledger.createRun(HEADER, [{ part: LOOP }]);
-  if (!created.ok) throw new Error(`createRun refused: ${created.error.code}`);
+  if (!created.ok) {
+    throw new Error(`createRun refused: ${created.error.code}`);
+  }
   const writer = created.value;
   const journal = createLedgerJournal(
     { stream: ACCOUNTING },
@@ -158,7 +166,9 @@ async function ledgerRig(
     journal,
     reader: ledger.reader,
     async usage(n) {
-      for (let i = 0; i < n; i += 1) await writer.append([note(i)]);
+      for (let i = 0; i < n; i += 1) {
+        await writer.append([note(i)]);
+      }
       // Every record the run stream holds that no earlier call returned: on the first call, its header group too.
       const events = (await all(ledger, { kind: "run", ref: OWNER })).slice(given);
       given += events.length;
@@ -186,7 +196,9 @@ for (const store of STORES) {
         c.id,
         async () => {
           const checks = await c.run(undefined as never);
-          for (const r of checks) expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+          for (const r of checks) {
+            expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+          }
         },
         30_000,
       );
@@ -270,10 +282,11 @@ for (const store of STORES) {
         ...ACCOUNTING,
         ref: { ...ACCOUNTING.ref, domain: "authority" },
       } as StreamRef;
-      for (const stream of [other, authority, { kind: "run", ref: OWNER } as StreamRef])
+      for (const stream of [other, authority, { kind: "run", ref: OWNER } as StreamRef]) {
         expect(thrown(() => createLedgerJournal({ stream }, deps))).toBe(
           "budget/journal_stream_invalid",
         );
+      }
       const run = await all(r.ledger, { kind: "run", ref: OWNER });
       expect(
         thrown(() => createLedgerJournal({ stream: ACCOUNTING }, { ...deps, history: run })),

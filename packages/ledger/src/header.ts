@@ -63,13 +63,25 @@ export const HEADER_SCHEMAS = {
  * group is a header. A later group holding a header kind breaks it too (`first` false).
  */
 export function headerOrderBreak(kinds: readonly string[], first: boolean): number {
-  if (!first) return kinds.findIndex((k) => HEADER_KINDS.includes(k));
-  if (kinds[0] !== CREATED) return 0;
+  if (!first) {
+    return kinds.findIndex((k) => HEADER_KINDS.includes(k));
+  }
+  if (kinds[0] !== CREATED) {
+    return 0;
+  }
   let at = 1;
-  if (kinds[at] === PLAN_BOUND) at += 1;
-  if (kinds[at] === GRANTS_BOUND) at += 1;
-  if (kinds[at] === STRATEGY_BOUND) at += 1;
-  if (kinds[at] !== STARTED && kinds[at] !== REFUSED) return at;
+  if (kinds[at] === PLAN_BOUND) {
+    at += 1;
+  }
+  if (kinds[at] === GRANTS_BOUND) {
+    at += 1;
+  }
+  if (kinds[at] === STRATEGY_BOUND) {
+    at += 1;
+  }
+  if (kinds[at] !== STARTED && kinds[at] !== REFUSED) {
+    return at;
+  }
   return at === kinds.length - 1 ? -1 : at + 1;
 }
 

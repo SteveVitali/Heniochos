@@ -136,7 +136,9 @@ async function world(
   const port = b.handle.endpoint.kind === "loopback" ? b.handle.endpoint.port : 0;
   const load = async (id: string, p: Partial<Omit<EgressPolicy, "placement">>, origin = 1) => {
     const r = await b.handle.load({ id, origin }, policy({ placement: id, ...p }));
-    if (!r.ok) throw new Error(r.error.reason);
+    if (!r.ok) {
+      throw new Error(r.error.reason);
+    }
     return {
       token: r.value.token,
       base: (rt: string) => (b.handle.routeBase(id, rt) as { value: string }).value,
@@ -180,17 +182,17 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "an unattributed request has no placement, and its target only as a keyed digest",
-        r1?.["placement"] === undefined &&
-          r1?.["targetDigest"] === keyed("svc/v1/x") &&
-          r3?.["placement"] === undefined,
+        r1?.placement === undefined &&
+          r1?.targetDigest === keyed("svc/v1/x") &&
+          r3?.placement === undefined,
       ),
       c(
         "a placement's request is attributed to its placement and origin effect",
         good.status === 200 &&
-          r2?.["placement"] === "pl-a" &&
-          r2["origin"] === 7 &&
-          r2["rule"] === "svc" &&
-          r2["verdict"] === "permit",
+          r2?.placement === "pl-a" &&
+          r2.origin === 7 &&
+          r2.rule === "svc" &&
+          r2.verdict === "permit",
       ),
     ];
   }),
@@ -289,12 +291,13 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
         expected !== "grant"
           ? got.refusal !== expected
           : sni === host
-            ? !/^HTTP\/1\.1 200/u.test(got.answer ?? "")
+            ? !(got.answer ?? "").startsWith("HTTP/1.1 200")
             : got.answer !== undefined && got.answer !== ""
-      )
+      ) {
         misses.push(
           `${i}: ${host}:${port} (sni ${sni}) expected ${expected}, got ${got.status} ${got.refusal ?? ""} ${got.answer?.slice(0, 12) ?? got.error}`,
         );
+      }
     }
     return [
       c(
@@ -392,14 +395,14 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "a tunnel carries the client's own verified TLS end to end",
-        viaTunnel.status === 200 && /^HTTP\/1\.1 200/u.test(viaTunnel.answer ?? ""),
+        viaTunnel.status === 200 && (viaTunnel.answer ?? "").startsWith("HTTP/1.1 200"),
       ),
       c(
         "a ClientHello naming another host is cut, recorded misdirected",
         pinned.status === 200 &&
           !pinned.answer &&
-          last?.["basis"] === "misdirected" &&
-          last["status"] === 421,
+          last?.basis === "misdirected" &&
+          last.status === 421,
       ),
       c(
         "the broker states its enforcement report: route rules held, and never an injection in a tunnel, so a credential reachable only by tunnel is unenforceable",
@@ -475,7 +478,9 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     let answered = false;
     const got = tunnel(w.port, token, "new.example.com:443").then((g) => ((answered = true), g));
     await called.promise;
-    for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setImmediate(r));
+    }
     const early = answered;
     gate.resolve();
     const g = await got;
@@ -568,12 +573,12 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
       ),
       c(
         "the version-2 load is recorded before the permitted request",
-        kinds.indexOf("egress.policy.loaded:2") >= 0 &&
+        kinds.includes("egress.policy.loaded:2") &&
           kinds.indexOf("egress.policy.loaded:2") < kinds.lastIndexOf("egress.request.decided:200"),
       ),
       c(
         "the ask's record carries its approval id",
-        w.decided().some((r) => r["verdict"] === "ask" && r["approval"] === "ap-0001"),
+        w.decided().some((r) => r.verdict === "ask" && r.approval === "ap-0001"),
       ),
     ];
   }),
@@ -617,20 +622,18 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     return [
       c(
         "every handled request yields one egress.request.decided",
-        asked.length === 4 &&
-          decided.length === 4 &&
-          new Set(decided.map((d) => d["seq"])).size === 4,
+        asked.length === 4 && decided.length === 4 && new Set(decided.map((d) => d.seq)).size === 4,
       ),
       c(
         "each validates against its committed schema, and a matched one carries REQ-SEC-423's fields",
         decided.every((d) => check(body as never, d).ok) &&
           fields.every((f) => f in decided[0]!) &&
-          decided[1]?.["basis"] === "method_not_allowed" &&
-          decided[1]["rule"] === "svc",
+          decided[1]?.basis === "method_not_allowed" &&
+          decided[1].rule === "svc",
       ),
       c(
         "an unmatched target appears only as a keyed digest",
-        decided[2]?.["targetDigest"] === keyed("hidden-target.example.com:443") &&
+        decided[2]?.targetDigest === keyed("hidden-target.example.com:443") &&
           !all.includes("hidden-target"),
       ),
       c(
@@ -722,13 +725,13 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     const renewed = await call();
     await w.handle.flush();
     const on = (id: string) =>
-      w.decided().filter((d) => (d["lease"] as { id?: string } | undefined)?.id === id);
+      w.decided().filter((d) => (d.lease as { id?: string } | undefined)?.id === id);
     const spent = on("L1").reduce(
       (n, d) =>
-        n + BigInt((d["lease"] as { amount: Record<string, string> }).amount["model_calls"] ?? "0"),
+        n + BigInt((d.lease as { amount: Record<string, string> }).amount.model_calls ?? "0"),
       0n,
     );
-    const loop = w.decided().filter((d) => d["basis"] === "budget_exhausted");
+    const loop = w.decided().filter((d) => d.basis === "budget_exhausted");
     return [
       c(
         "calls the lease covers are forwarded",
@@ -757,9 +760,9 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
               reason: "budget_exhausted",
               count: 3,
             }) &&
-          loop[2]?.["refusals"] === 3 &&
-          loop[2]["turnInterrupted"] === true &&
-          loop[1]?.["turnInterrupted"] === undefined,
+          loop[2]?.refusals === 3 &&
+          loop[2].turnInterrupted === true &&
+          loop[1]?.turnInterrupted === undefined,
       ),
       c(
         "with the renewal delayed the recorded overshoot never exceeds one lease",
@@ -806,13 +809,13 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
         "an armed 529 with retry-after reaches the client unchanged and is recorded",
         overloaded.status === 529 &&
           overloaded.headers["retry-after"] === "7" &&
-          r529?.["status"] === 529,
+          r529?.status === 529,
       ),
       c(
         "an armed cut ends the response mid-body",
         cut !== "completed" &&
-          rcut?.["verdict"] === "permit" &&
-          (rcut["bytes"] as { response: number }).response === 10,
+          rcut?.verdict === "permit" &&
+          (rcut.bytes as { response: number }).response === 10,
       ),
       c(
         "the stub resolves only the names it is given",

@@ -42,8 +42,9 @@ function reporting(r: Rig, counts: (call: number) => readonly [number, number]):
     ...r.model,
     async *stream(request, options) {
       for await (const e of r.model.stream(request, options)) {
-        if (e.type !== "finish" || !e.usage) yield e;
-        else {
+        if (e.type !== "finish" || !e.usage) {
+          yield e;
+        } else {
           const [i, o] = counts(request.call);
           yield {
             ...e,
@@ -87,7 +88,7 @@ describe("the guard before every model call, ahead of any wrapper (AC4; REQ-POS-
     let during: Awaited<ReturnType<ReturnType<typeof r.subject.factory>["view"]>> | undefined;
     const model: ModelClient = {
       ...r.model,
-      stream: async function* (q, o) {
+      async *stream(q, o) {
         during = await r.subject.made[0]!.view();
         yield* r.model.stream(q, o);
       },
@@ -213,7 +214,7 @@ describe("token, cost and wall-clock ceilings, each with its own typed exit (AC4
     r.subject.clock = { now: () => now };
     const slow: ModelClient = {
       ...r.model,
-      stream: async function* (q, o) {
+      async *stream(q, o) {
         now += 5_000;
         yield* r.model.stream(q, o);
       },
@@ -237,8 +238,9 @@ describe("each limit's tool-batch check point, documented and recorded (AC4; gap
       [...readme.matchAll(/^\| `(\w+)` \| (before|after|both) \|/gmu)].map((m) => [m[1], m[2]]),
     );
     expect(table).toEqual({ ...LIMIT_CHECKS });
-    for (const d of [...BUDGET_DIMENSIONS, ...Object.keys(POLICY.guards)])
+    for (const d of [...BUDGET_DIMENSIONS, ...Object.keys(POLICY.guards)]) {
       expect(table[d], d).toMatch(/^(before|after|both)$/u);
+    }
   });
 });
 

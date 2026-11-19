@@ -12,22 +12,24 @@ import { FLOW_INTEGRITY } from "./vocabulary.js";
 
 const rank = (i: FlowIntegrity): number => {
   const r = FLOW_INTEGRITY.indexOf(i);
-  if (r < 0)
+  if (r < 0) {
     throw new ContractViolation(
       "contracts/flow_integrity_unknown",
       "flow-labels-are-checked",
       "an integrity level is endorsed, untrusted or unknown",
     );
+  }
   return r;
 };
 const text = (v: unknown): string => {
   const c = canonicalize(v);
-  if (!c.ok)
+  if (!c.ok) {
     throw new ContractViolation(
       "contracts/flow_label_not_canonical",
       "flow-labels-are-checked",
       "a flow label is an I-JSON value",
     );
+  }
   return c.value;
 };
 /** The distinct values of `xs`, in canonical order. */
@@ -46,12 +48,13 @@ export const joinIntegrity = (a: FlowIntegrity, b: FlowIntegrity): FlowIntegrity
  * a more trusted label, wider readers or closed coverage.
  */
 export function joinFlowLabels(labels: readonly [FlowLabel, ...FlowLabel[]]): FlowLabel {
-  if (labels.length === 0)
+  if (labels.length === 0) {
     throw new ContractViolation(
       "contracts/flow_join_empty",
       "flow-labels-are-joined-from-inputs",
       "a join needs at least one input label",
     );
+  }
   const readers = labels.some((l) => l.readers.kind === "unknown")
     ? ({ kind: "unknown" } as const)
     : ({
@@ -79,14 +82,17 @@ export type ExposureFact =
 export function untrustedSinceTrustedInput(facts: Iterable<ExposureFact>): boolean {
   let exposed = false;
   for (const f of facts) {
-    if (f.kind === "principal-input") exposed = f.quotesUntrusted;
-    else if (f.kind === "input") exposed ||= rank(f.integrity) > 0;
-    else
+    if (f.kind === "principal-input") {
+      exposed = f.quotesUntrusted;
+    } else if (f.kind === "input") {
+      exposed ||= rank(f.integrity) > 0;
+    } else {
       throw new ContractViolation(
         "contracts/exposure_fact_unknown",
         "flow-labels-are-checked",
         "an exposure fact is a principal input or an input",
       );
+    }
   }
   return exposed;
 }

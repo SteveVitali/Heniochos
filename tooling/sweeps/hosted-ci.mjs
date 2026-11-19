@@ -67,8 +67,9 @@ export function checkHostedCi(root, paths = candidatePaths(root)) {
       if (
         SWEEP_REFERENCES.some((r) => l.includes(r)) ||
         (RUNNER.test(l) && aliases.some((a) => a.test(l)))
-      )
+      ) {
         out.push(finding("REQ-SCOPE-103", "hosted-ci-invokes-sweep", path, i + 1));
+      }
     });
   }
   return out;

@@ -49,13 +49,16 @@ describe("totality and decidability (AC2)", () => {
       ...Array.from({ length: 40 }, () => garbage(r)),
     ];
     let pairs = 0;
-    for (const a of pool)
+    for (const a of pool) {
       for (const b of pool) {
         expect(typeof contains(a as never, b as never)).toBe("boolean");
         pairs += 1;
       }
+    }
     expect(pairs).toBe(pool.length ** 2);
-    for (const g of pool.slice(32)) expect(() => normalizeCapability(g)).not.toThrow();
+    for (const g of pool.slice(32)) {
+      expect(() => normalizeCapability(g)).not.toThrow();
+    }
     const shared = Array.from({ length: 1000 }, () => "git");
     const dag = {
       kind: "exec",
@@ -74,15 +77,18 @@ describe("totality and decidability (AC2)", () => {
       expect(valid(c).ok, JSON.stringify(c)).toBe(true);
       const norm = normalizeCapability(c);
       expect(norm.ok, JSON.stringify(c)).toBe(true);
-      if (norm.ok) expect(valid(norm.value).ok).toBe(true);
+      if (norm.ok) {
+        expect(valid(norm.value).ok).toBe(true);
+      }
       const [key] = Object.keys(c.scope);
       const missing = {
         kind: c.kind,
         scope: Object.fromEntries(Object.entries(c.scope).filter(([k]) => k !== key)),
       };
       const extra = { kind: c.kind, scope: { ...c.scope, unexpected: 1 } };
-      for (const bad of [extra, ...(SCHEMA_REQUIRES(c.kind, key) ? [missing] : [])])
+      for (const bad of [extra, ...(SCHEMA_REQUIRES(c.kind, key) ? [missing] : [])]) {
         expect([valid(bad).ok, normalizeCapability(bad).ok]).toEqual([false, false]);
+      }
     }
   });
 });
@@ -98,16 +104,17 @@ const SCHEMA_REQUIRES = (kind: string, key: string | undefined) => {
 describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
   it("is reflexive on every generated scope of every kind", () => {
     const r = rng(11);
-    for (const k of CAPABILITY_KINDS)
+    for (const k of CAPABILITY_KINDS) {
       for (let n = 0; n < 40; n++) {
         const c = capability(r, k);
         expect(contains(c, c), JSON.stringify(c)).toBe(true);
       }
+    }
   });
 
   it("is transitive along attenuation chains and over random triples", () => {
     const r = rng(13);
-    for (const k of CAPABILITY_KINDS)
+    for (const k of CAPABILITY_KINDS) {
       for (let n = 0; n < 60; n++) {
         const a = capability(r, k);
         const b = narrow(r, a);
@@ -116,8 +123,9 @@ describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
           [true, true, true],
         );
       }
+    }
     let premises = 0;
-    for (const k of CAPABILITY_KINDS)
+    for (const k of CAPABILITY_KINDS) {
       for (let n = 0; n < 300; n++) {
         const [a, b, c] = [capability(r, k), capability(r, k), capability(r, k)];
         if (contains(a, b) && contains(b, c)) {
@@ -125,12 +133,13 @@ describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
           expect(contains(a, c), JSON.stringify([a, b, c])).toBe(true);
         }
       }
+    }
     expect(premises).toBeGreaterThan(100);
   }, 30_000);
 
   it("never widens: whatever an attenuated child contains, its parent contains", () => {
     const r = rng(17);
-    for (const k of CAPABILITY_KINDS)
+    for (const k of CAPABILITY_KINDS) {
       for (let n = 0; n < 40; n++) {
         const parent = capability(r, k);
         for (const child of [narrow(r, parent), capability(r, k)]) {
@@ -141,8 +150,9 @@ describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
           }
           for (let m = 0; m < 10; m++) {
             const req = narrow(r, capability(r, k));
-            if (contains(a.value, req))
+            if (contains(a.value, req)) {
               expect(contains(parent, req), JSON.stringify([parent, child, req])).toBe(true);
+            }
           }
           for (let m = 0; m < 5; m++) {
             const req = narrow(r, child);
@@ -150,6 +160,7 @@ describe("reflexive, transitive, and attenuation never widens (AC2)", () => {
           }
         }
       }
+    }
     expect(attenuate(fs(["/work/**"]), fs(["/**"]))).toMatchObject({
       ok: false,
       error: { code: "attenuation_widens" },
@@ -162,9 +173,13 @@ describe("the path set is exact (AC2)", () => {
   const universe = (() => {
     const segs = [...SEGMENTS, "zz"];
     const out: string[][] = [[]];
-    for (let d = 1; d <= 4; d++)
-      for (const p of out.filter((x) => x.length === d - 1))
-        for (const s of segs) out.push([...p, s]);
+    for (let d = 1; d <= 4; d++) {
+      for (const p of out.filter((x) => x.length === d - 1)) {
+        for (const s of segs) {
+          out.push([...p, s]);
+        }
+      }
+    }
     return out;
   })();
   const inPattern = (p: string[], q: string) => {
@@ -233,7 +248,9 @@ describe("hosts, argv patterns and the other forms (AC2)", () => {
       ["*.api.example.com:443", true],
       ["*.com:443", false],
     ];
-    for (const [h, want] of table) expect(contains(g, fetch([h])), h).toBe(want);
+    for (const [h, want] of table) {
+      expect(contains(g, fetch([h])), h).toBe(want);
+    }
     expect(contains(fetch(["*.0.0.1:443"]), fetch(["10.0.0.1:443"]))).toBe(false);
     expect(contains(fetch(["[::1]:443"]), fetch(["[0:0:0:0:0:0:0:1]:443"]))).toBe(true);
     expect([
@@ -269,8 +286,9 @@ describe("hosts, argv patterns and the other forms (AC2)", () => {
 
   it("agrees with egress's host matcher on testkit's shared host vectors (D-T29-6; ADR-183)", () => {
     expect(HOST_VECTORS.length).toBeGreaterThan(10);
-    for (const { grant, request, within } of HOST_VECTORS)
+    for (const { grant, request, within } of HOST_VECTORS) {
       expect(contains(fetch([grant]), fetch([request])), `${grant} ⊇ ${request}`).toBe(within);
+    }
   });
 
   it("refines an argv pattern by a longer prefix and fewer alternatives, and matches argv by prefix", () => {
@@ -288,7 +306,9 @@ describe("hosts, argv patterns and the other forms (AC2)", () => {
       const brute = argvs.every(
         (a) => !i.some((p) => prefixMatches(p, a)) || o.some((p) => prefixMatches(p, a)),
       );
-      if (commandsWithin(o, i)) expect(brute, JSON.stringify([o, i])).toBe(true);
+      if (commandsWithin(o, i)) {
+        expect(brute, JSON.stringify([o, i])).toBe(true);
+      }
     }
     expect(commandsWithin([[["git"]]], [[["git"], ["status", "log"]]])).toBe(true);
     expect(commandsWithin([[["git"], ["status"]]], [[["git"]]])).toBe(false);
@@ -445,8 +465,9 @@ describe("free text and conditions are never a scope (AC2)", () => {
         conditions: [{ when: "weekday" }],
       },
       { kind: "fs.read", scope: { paths: { include: [{ pattern: "/a/.*" }], except: [] } } },
-    ])
+    ]) {
       expect(code(v), JSON.stringify(v)).toBe("scope_condition_c1");
+    }
   });
 
   it("refuses paths that are not resolved, and normalises the rest", () => {

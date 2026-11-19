@@ -34,8 +34,9 @@ function denyAmbient<T>(fn: () => T): T {
     "readdirSync",
     "openSync",
     "accessSync",
-  ])
+  ]) {
     swap(fs, k, deny(`fs.${k}`));
+  }
   syncBuiltinESMExports();
   swap(Symbol, "for", deny("Symbol.for"));
   for (const [obj, key] of [
@@ -43,13 +44,16 @@ function denyAmbient<T>(fn: () => T): T {
     [Math, "random"],
     [crypto, "randomUUID"],
     [performance, "now"],
-  ] as const)
+  ] as const) {
     swap(obj, key, deny(key));
+  }
   const globals = Reflect.ownKeys(globalThis).length;
   try {
     return fn();
   } finally {
-    for (const u of undo.reverse()) u();
+    for (const u of undo.reverse()) {
+      u();
+    }
     syncBuiltinESMExports();
     expect(Reflect.ownKeys(globalThis).length).toBe(globals);
   }
@@ -179,7 +183,8 @@ describe("the contracts major (REQ-DX-108, runtime; ADR-052)", () => {
       "v0.1.0",
       "0.01",
       undefined,
-    ])
+    ]) {
       refuses(v);
+    }
   });
 });

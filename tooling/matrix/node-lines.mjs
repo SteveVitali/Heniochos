@@ -22,8 +22,9 @@ export function checkDefinition(def, text = "", now = new Date()) {
   const out = [];
   for (const p of requiredLines(now)) {
     const line = def.lines?.find((l) => l.major === p.major);
-    if (!line) out.push(finding("REQ-PLAT-100", "line-missing", MATRIX_FILE));
-    else if (line.role !== p.role)
+    if (!line) {
+      out.push(finding("REQ-PLAT-100", "line-missing", MATRIX_FILE));
+    } else if (line.role !== p.role) {
       out.push(
         finding(
           "REQ-PLAT-100",
@@ -32,6 +33,7 @@ export function checkDefinition(def, text = "", now = new Date()) {
           lineOf(text, `"major": ${p.major}`),
         ),
       );
+    }
   }
   return out;
 }
@@ -39,7 +41,9 @@ export function checkDefinition(def, text = "", now = new Date()) {
 /** A line's verified toolchain binary, with its version, or null when it is absent or of another major. */
 export function resolveLine(root, line) {
   const node = join(root, ".toolchain", line.binary?.toolchain ?? "", "bin", "node");
-  if (!line.binary?.toolchain || !existsSync(node)) return null;
+  if (!line.binary?.toolchain || !existsSync(node)) {
+    return null;
+  }
   const version = run(node, ["--version"]).stdout.trim();
   return version.startsWith(`v${line.major}.`) ? { node, version } : null;
 }
@@ -72,7 +76,9 @@ export function runMatrix(root, { stdio = "inherit" } = {}) {
       version: resolved.version,
       status: r.status === 0 ? "pass" : "fail",
     });
-    if (r.status !== 0) findings.push(finding("REQ-PLAT-100", "tests-failed", MATRIX_FILE, at));
+    if (r.status !== 0) {
+      findings.push(finding("REQ-PLAT-100", "tests-failed", MATRIX_FILE, at));
+    }
   }
   return { findings, details: { lines } };
 }
@@ -84,8 +90,11 @@ export const check = {
 // `pnpm test:matrix`: every part's tests on every supported Node line.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { findings, details } = runMatrix(REPO_ROOT);
-  for (const l of details.lines) console.log(`node ${l.version} (${l.role}): ${l.status}`);
-  for (const f of findings)
+  for (const l of details.lines) {
+    console.log(`node ${l.version} (${l.role}): ${l.status}`);
+  }
+  for (const f of findings) {
     console.log(`FAIL ${f.rule} ${f.code} ${f.path}${f.line ? `:${f.line}` : ""}`);
+  }
   process.exit(findings.length ? 1 : 0);
 }

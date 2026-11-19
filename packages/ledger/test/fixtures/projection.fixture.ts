@@ -57,15 +57,18 @@ export const terminal = (): EventDraft =>
 
 export async function open(ledger: RunLedger): Promise<LedgerWriter> {
   const w = await ledger.createRun(HEADER, PRODUCERS);
-  if (!w.ok) throw new Error(`createRun refused: ${w.error.code}`);
+  if (!w.ok) {
+    throw new Error(`createRun refused: ${w.error.code}`);
+  }
   return w.value;
 }
 export async function append(w: LedgerWriter, group: readonly EventDraft[]): Promise<void> {
   const r = await w.tryAppend(group);
-  if (!r.ok)
+  if (!r.ok) {
     throw new Error(
       `append refused: ${r.error.code}${"reason" in r.error ? ` ${String(r.error.reason)}` : ""}`,
     );
+  }
 }
 
 /** Two runs, their commits interleaved: A makes two calls (one fails) and completes; B makes one call and stays open. */

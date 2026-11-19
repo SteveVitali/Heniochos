@@ -42,7 +42,9 @@ describe("Node-line matrix (REQ-PLAT-100)", () => {
       ".toolchain/a/bin/node": "#!/bin/sh\necho v22.1.0\n",
       ".toolchain/b/bin/node": "#!/bin/sh\necho v26.1.0\n",
     });
-    for (const d of ["a", "b"]) chmodSync(join(root, ".toolchain", d, "bin", "node"), 0o755);
+    for (const d of ["a", "b"]) {
+      chmodSync(join(root, ".toolchain", d, "bin", "node"), 0o755);
+    }
     expect(resolveLine(root, { major: 26, binary: { toolchain: "b" } })).toEqual({
       node: join(root, ".toolchain/b/bin/node"),
       version: "v26.1.0",
@@ -54,6 +56,8 @@ describe("Node-line matrix (REQ-PLAT-100)", () => {
 
   it("runs this suite on the line the matrix selected", () => {
     // Under turbo (TURBO_HASH set) the wrapper must have selected this very binary.
-    if (process.env.TURBO_HASH) expect(process.env.HENIOCHOS_NODE_VERSION).toBe(process.version);
+    if (process.env.TURBO_HASH) {
+      expect(process.env.HENIOCHOS_NODE_VERSION).toBe(process.version);
+    }
   });
 });

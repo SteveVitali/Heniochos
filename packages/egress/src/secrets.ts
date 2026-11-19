@@ -68,7 +68,9 @@ export function mintPlaceholder(random: (n: number) => Uint8Array = randomBytes)
   let [acc, bits, out] = [0, 0, ""];
   for (const x of random(17)) {
     [acc, bits] = [((acc << 8) | x) & 0xfff, bits + 8];
-    for (; bits >= 5 && out.length < 26; bits -= 5) out += BASE32[(acc >>> (bits - 5)) & 31];
+    for (; bits >= 5 && out.length < 26; bits -= 5) {
+      out += BASE32[(acc >>> (bits - 5)) & 31];
+    }
   }
   return `${PLACEHOLDER_PREFIX}${out}`;
 }
@@ -106,7 +108,9 @@ function pathPrefix(routes: readonly EgressRouteRule[]): string {
     .map(segments);
   const first = all[0] ?? [];
   let n = 0;
-  while (n < first.length && all.every((a) => a[n] === first[n])) n++;
+  while (n < first.length && all.every((a) => a[n] === first[n])) {
+    n++;
+  }
   return `/${first.slice(0, n).join("/")}`.replace(/\/+$/u, "") || "/";
 }
 /** Whether a request falls inside a binding's methods and path prefix. */
@@ -130,57 +134,66 @@ export function compileBindings(
   Refusal
 > {
   const checked = checkPolicy(policy);
-  if (!checked.ok) return checked;
-  if (grants.length > SECRET_LIMITS.bindings)
+  if (!checked.ok) {
+    return checked;
+  }
+  if (grants.length > SECRET_LIMITS.bindings) {
     return err(
       refuse("bounds_exceeded", `a run binds at most ${SECRET_LIMITS.bindings} credentials at C0`, [
         "grants",
       ]),
     );
+  }
   const routes = checked.value.routes.map((r) => ({ ...r }));
   const bindings: CredentialBinding[] = [];
   for (const [i, g] of grants.entries()) {
     const no = (code: Parameters<typeof refuse>[0], reason: string, ...path: string[]) =>
       err(refuse(code, reason, ["grants", i, ...path]));
-    if (!(SECRET_CLASSES as readonly string[]).includes(g.secret?.class))
+    if (!(SECRET_CLASSES as readonly string[]).includes(g.secret?.class)) {
       return no(
         "secret_class_unknown",
         "a secret's class is one of the closed SECRET_CLASSES",
         "secret",
         "class",
       );
-    if (!new RegExp(SECRET_NAME_PATTERN, "u").test(g.secret.name))
+    }
+    if (!new RegExp(SECRET_NAME_PATTERN, "u").test(g.secret.name)) {
       return no(
         "config_invalid",
         "a secret is named by its reference name, never by a value",
         "secret",
         "name",
       );
-    if (g.secret.class !== "provider-key" && g.secret.class !== "service-token")
+    }
+    if (g.secret.class !== "provider-key" && g.secret.class !== "service-token") {
       return no(
         "feature_unavailable",
         "only provider keys and service tokens are bound at C0: OAuth token sets are C1, and run capabilities are minted, never bound",
         "secret",
         "class",
       );
-    if (g.exposure !== "header")
+    }
+    if (g.exposure !== "header") {
       return no(
         "feature_unavailable",
         "the process-env weaker mode is C1; at C0 no secret value reaches a process (REQ-SEC-412)",
         "exposure",
       );
-    if (!Array.isArray(g.destination) || g.destination.length === 0)
+    }
+    if (!Array.isArray(g.destination) || g.destination.length === 0) {
       return no(
         "secret_unbound",
         "a secret without a destination binding is refused",
         "destination",
       );
-    if (g.destination.length > 1)
+    }
+    if (g.destination.length > 1) {
       return no(
         "binding_spans_destinations",
         "one binding never spans two destinations, so a grant names one",
         "destination",
       );
+    }
     const dest = g.destination[0]!;
     const on = routes.filter(
       (r) =>
@@ -196,7 +209,7 @@ export function compileBindings(
         d.verdict !== "deny" &&
         hostWithin(d.match, { host, port }, checked.value.addresses.literals),
     );
-    if (on.length === 0 || (reach[dest] && !reach[dest]!.includes("route")))
+    if (on.length === 0 || (reach[dest] && !reach[dest]!.includes("route"))) {
       return tunnelled || reach[dest]
         ? no(
             "unenforceable_bound",
@@ -208,6 +221,7 @@ export function compileBindings(
             "no route to this destination declares a credential slot",
             "destination",
           );
+    }
     const id = `bnd-${unwrap(digest({ grant: g.id, destination: dest }), "egress").slice(7, 39)}`;
     const slot = on[0]!.credential!.slot;
     if (
@@ -216,9 +230,12 @@ export function compileBindings(
           r.credential!.slot !== slot ||
           (r.credential!.binding !== undefined && r.credential!.binding !== id),
       )
-    )
+    ) {
       return no("config_invalid", "a route carries one binding in one slot", "destination");
-    for (const r of on) r.credential = { slot, binding: id as never };
+    }
+    for (const r of on) {
+      r.credential = { slot, binding: id as never };
+    }
     const methods = METHODS.filter((m) =>
       on.some((r) => r.http.some((h) => (h.methods as readonly string[]).includes(m))),
     );
@@ -284,32 +301,42 @@ export function credentialPlan(
     [request.path, request.query, Buffer.from(request.body).toString("latin1"), ...others].some(
       (s) => PLACEHOLDER_PATTERN.test(s),
     )
-  )
+  ) {
     return { refused: "placeholder_misplaced" };
+  }
   const presented = slot === undefined ? undefined : [request.headers[slot] ?? []].flat().join(",");
   const bare = presented?.replace(/^Bearer\s+/iu, "");
   let injected: HeldBinding | undefined;
   if (presented !== undefined && PLACEHOLDER_PATTERN.test(presented)) {
-    if (!live || bare !== placeholder || !withinBinding(live.binding, request.method, request.path))
+    if (
+      !live ||
+      bare !== placeholder ||
+      !withinBinding(live.binding, request.method, request.path)
+    ) {
       return { refused: "placeholder_misplaced" };
+    }
     const o = originOf(route.upstream.origin);
     if (
       !o ||
       (route.upstream.tls === "verify"
         ? o.protocol !== "https"
         : addressClass(o.host.replace(/^\[|\]$/gu, "")) !== "loopback")
-    )
+    ) {
       return { refused: "plaintext_injection_refused" };
+    }
     injected = live;
-  } else if (presented !== undefined && presented !== "" && live)
+  } else if (presented !== undefined && presented !== "" && live) {
     return { refused: "credential_slot_mismatch" };
+  }
   const strip = new Set<string>([...CREDENTIAL_HEADERS, ...(slot ? [slot] : [])]);
   const headers: Record<string, string | readonly string[]> = Object.fromEntries(
     Object.entries(request.headers).filter(
       (e): e is [string, string | readonly string[]] => !strip.has(e[0]) && e[1] !== undefined,
     ),
   );
-  if (!injected) return { headers };
+  if (!injected) {
+    return { headers };
+  }
   const value = Buffer.from(
     injected.value.buffer,
     injected.value.byteOffset,
@@ -338,8 +365,9 @@ export function createScrubber(value: Uint8Array): Scrubber {
   const run = (b: Buffer, last: boolean): Buffer => {
     const out: Buffer[] = [];
     let i = 0;
-    for (let j = b.indexOf(needle, i); j >= 0 && needle.length > 0; j = b.indexOf(needle, i))
+    for (let j = b.indexOf(needle, i); j >= 0 && needle.length > 0; j = b.indexOf(needle, i)) {
       (out.push(b.subarray(i, j), mark), (i = j + needle.length), count++);
+    }
     const keep = last ? 0 : Math.max(0, Math.min(needle.length - 1, b.length - i));
     out.push(b.subarray(i, b.length - keep));
     held = Buffer.from(b.subarray(b.length - keep));
@@ -413,8 +441,9 @@ export function admitCredentialHandle(
   if (
     handle?.kind === "brokered" ||
     (handle?.kind === "direct" && (layer.adopter === "standalone" || layer.operatorDirect === true))
-  )
+  ) {
     return ok(handle.kind);
+  }
   return err(
     refuse(
       "credential_mode_refused",
@@ -454,7 +483,7 @@ export function exportCredential(
     !placeholder ||
     more.length > 0 ||
     b.keyVariable === b.urlVariable
-  )
+  ) {
     return err(
       refuse(
         "secret_export_refused",
@@ -462,6 +491,7 @@ export function exportCredential(
         ["export"],
       ),
     );
+  }
   return ok(deepFreeze({ env: { [b.keyVariable]: placeholder, [b.urlVariable]: route.baseUrl } }));
 }
 

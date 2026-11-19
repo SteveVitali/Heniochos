@@ -49,7 +49,9 @@ describe("the ApprovalView contract suite on every C0 surface (AC3, AC6; REQ-SEC
       APPROVAL_SURFACES.map((k) => approvalViewSuite(() => standInSurface(k))),
     );
     expect(results[0]?.length).toBe(10);
-    for (const r of results) expect(r.filter((c) => !c.holds).map((c) => c.name)).toEqual([]);
+    for (const r of results) {
+      expect(r.filter((c) => !c.holds).map((c) => c.name)).toEqual([]);
+    }
     expect(results[1]).toEqual(results[0]);
     expect(results[2]).toEqual(results[0]);
   });
@@ -69,8 +71,11 @@ describe("the ApprovalView contract suite on every C0 surface (AC3, AC6; REQ-SEC
     const views = (listed.ok ? listed.value : []) as readonly ApprovalView[];
     const surfaces = APPROVAL_SURFACES.map((k) => standInSurface(k));
     const shown = surfaces.map((s) => s.show(views, (views[0] as ApprovalView).generation));
-    for (const out of shown)
-      for (const line of (views[0] as ApprovalView).scope) expect(out).toContain(line);
+    for (const out of shown) {
+      for (const line of (views[0] as ApprovalView).scope) {
+        expect(out).toContain(line);
+      }
+    }
     const intents = surfaces.map((s) => s.input(d.approval, { kind: "deny" }));
     expect(intents).toEqual(
       APPROVAL_SURFACES.map(() => ({ kind: "deny", approval: d.approval, binding: d.binding })),

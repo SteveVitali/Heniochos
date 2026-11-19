@@ -106,7 +106,7 @@ export function isScopeRef(v: unknown): v is ErasureScopeRef {
     ["deployment", "tenant", "store"].every(
       (k) => typeof s.scope?.[k] === "string" && ID_RE.test(s.scope[k] as string),
     ) &&
-    isEpoch(s.scope?.["storeEpoch"])
+    isEpoch(s.scope?.storeEpoch)
   );
 }
 /** Whether `v` has the shape of a keyed `ContentRef`. */
@@ -132,19 +132,21 @@ export function checkRoots(
   custodyDir: string,
   workloadRoots: readonly string[],
 ): void {
-  if (within(dir, custodyDir) || within(custodyDir, dir))
+  if (within(dir, custodyDir) || within(custodyDir, dir)) {
     throw refuse(
       "custody_root_overlap",
       "the keystore and custody directories lie apart, so a copy of one never carries the other",
       ["config", "custodyDir"],
     );
+  }
   for (const [i, w] of workloadRoots.map((p) => resolve(p)).entries()) {
-    if ([dir, custodyDir].some((r) => within(w, r) || within(r, w)))
+    if ([dir, custodyDir].some((r) => within(w, r) || within(r, w))) {
       throw refuse(
         "custody_root_in_workload",
         "keys and custody roots lie outside every path a workload can reach",
         ["config", "workloadRoots", i],
       );
+    }
   }
 }
 
@@ -155,14 +157,16 @@ export function admitConfig(config: KeystoreConfig): KeystoreConfig {
   const p = Object.hasOwn(CUSTODY_PROVIDERS, provider)
     ? CUSTODY_PROVIDERS[provider as CustodyProvider]
     : undefined;
-  if (!p)
+  if (!p) {
     throw refuse("custody_provider_not_admitted", "not a custody provider", ["config", "provider"]);
-  if (!(p.holds as readonly string[]).includes("kek"))
+  }
+  if (!(p.holds as readonly string[]).includes("kek")) {
     throw refuse(
       "custody_class_restricted",
       "this provider holds provider keys only, never the KEK, so it cannot be the custody root",
       ["config", "provider"],
     );
+  }
   if (p.tier !== "C0") {
     const why =
       p.tier === "none"

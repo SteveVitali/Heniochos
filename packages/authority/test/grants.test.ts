@@ -56,7 +56,9 @@ const resolution = () => {
     principal: "p-1",
     writableRoots: [WORK],
   });
-  if (!r.ok) throw new Error(r.error.code);
+  if (!r.ok) {
+    throw new Error(r.error.code);
+  }
   return r.value;
 };
 const ref = (seq: number): RecordRef =>
@@ -82,7 +84,9 @@ const open = async (record: GrantRecorder) => {
     record,
     ids: ids(),
   });
-  if (!t.ok) throw new Error(t.error.code);
+  if (!t.ok) {
+    throw new Error(t.error.code);
+  }
   return t.value;
 };
 const resolutionRef = ref(99);
@@ -100,13 +104,16 @@ describe("only authority mints (AC5, REQ-SEC-200)", () => {
       "GrantChange",
       "NarrowingProposal",
       "ApprovalMint",
-    ])
+    ]) {
       expect(names, n).not.toContain(n);
-    expect(report.exports["GrantSetView"]?.kind).toBe("interface");
-    let body = (report.exports["GrantSetView"]?.signature ?? [])
+    }
+    expect(report.exports.GrantSetView?.kind).toBe("interface");
+    let body = (report.exports.GrantSetView?.signature ?? [])
       .join(" ")
       .replace(/^[^{]*\{|\}\s*$/gu, "");
-    while (/\{[^{}]*\}/u.test(body)) body = body.replace(/\{[^{}]*\}/gu, "_");
+    while (/\{[^{}]*\}/u.test(body)) {
+      body = body.replace(/\{[^{}]*\}/gu, "_");
+    }
     const members = body
       .split(";")
       .map((m) => m.trim())
@@ -140,10 +147,11 @@ describe("a grant matches only after its ledger record (AC5, REQ-SEC-200)", () =
     for (const record of [
       async () => Promise.reject(new Error("store down")),
       async () => ({}) as RecordRef,
-    ] as GrantRecorder[])
+    ] as GrantRecorder[]) {
       expect(
         await openGrantTable(resolution(), { runId: "run-1", store: STORE, record, ids: ids() }),
       ).toMatchObject({ ok: false, error: { code: "grant_unrecorded" } });
+    }
   });
 
   it("matches a minted grant only once its record commits, and never when the record fails", async () => {
@@ -246,10 +254,11 @@ describe("the table is outside model context and every writable or repository su
         .sort(),
     ).toEqual(["fs.write", "fs.write", "spawn"]);
     expect(v.grants({ kind: "exec" })).toEqual([]);
-    for (const f of ["policy.json", "grants.json"])
+    for (const f of ["policy.json", "grants.json"]) {
       expect(
         matchFloor(v.floor, { requirement: write(join(WORK, ".heniochos", f)) as never })?.rule,
       ).toBe("floor/protected-paths");
+    }
     expect(JSON.stringify(v)).not.toContain(WORK);
   });
 });
@@ -313,7 +322,9 @@ describe("each change is one of the closed ways, recorded first (AC5, REQ-SEC-20
       ],
     });
     expect(d.ok).toBe(true);
-    if (!d.ok) return;
+    if (!d.ok) {
+      return;
+    }
     expect(d.value.grants.map((g) => [g.origin, g.holder, g.mode, !!g.parent])).toEqual([
       ["parent", "run-2", "permit", true],
       ["parent", "run-2", "ask", true],

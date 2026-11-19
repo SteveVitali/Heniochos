@@ -223,11 +223,13 @@ describe("the decision seam (AC1; SD-035)", () => {
       budgetAccount: { scope, id: "acct-1" },
       taintFacts: [],
     };
-    for (const residency of ["attached", "unattended"])
-      for (const approverEligibility of ["unattended-deny", "human", "routine-reviewer"])
+    for (const residency of ["attached", "unattended"]) {
+      for (const approverEligibility of ["unattended-deny", "human", "routine-reviewer"]) {
         expect(valid(DecisionContextSchema, { ...context, residency, approverEligibility })).toBe(
           true,
         );
+      }
+    }
     expect(valid(DecisionContextSchema, { ...context, residency: "unattended-deny" })).toBe(false);
     expect(valid(DecisionContextSchema, { ...context, approverEligibility: "unattended" })).toBe(
       false,
@@ -245,16 +247,18 @@ describe("capability@2 (AC2; REQ-ARCH-206)", () => {
       CapabilityRequirementSchema.anyOf as unknown as { properties: { kind: { const: string } } }[]
     ).map((b) => b.properties.kind.const);
     expect(kinds).toEqual(registry("capability@2"));
-    for (const kind of CAPABILITY_KINDS)
+    for (const kind of CAPABILITY_KINDS) {
       expect(valid(CapabilityRequirementSchema, { kind, scope: SCOPES[kind] }), kind).toBe(true);
+    }
     for (const kind of [
       "exec.unsandboxed",
       "net.listen",
       "secret.use:selector-fill",
       "fs.delete",
       "_acme.call",
-    ])
+    ]) {
       expect(valid(CapabilityRequirementSchema, { kind, scope: SCOPES.exec }), kind).toBe(false);
+    }
     expect(valid(CapabilityRequirementSchema, { kind: "fs.read", scope: SCOPES["fs.write"] })).toBe(
       false,
     );
@@ -351,8 +355,9 @@ describe("mediation evidence (AC4; REQ-ARCH-203; D-T5-5)", () => {
       evidence("mediated", "protocol", "host"),
       evidence("reported", "participant-report", "workload"),
       evidence("reconstructed", "heuristic", "offline"),
-    ])
+    ]) {
       expect(valid(MediationEvidenceSchema, e), e.origin).toBe(true);
+    }
     expect(valid(MediationEvidenceSchema, evidence("inferred", "heuristic", "offline"))).toBe(
       false,
     );
@@ -379,8 +384,9 @@ describe("mediation evidence (AC4; REQ-ARCH-203; D-T5-5)", () => {
     for (const m of [
       ...Object.values(members),
       ...Object.values(members.coverage?.items?.properties ?? {}),
-    ])
+    ]) {
       expect(["number", "integer"]).not.toContain(m.type);
+    }
   });
 
   it("the envelope carries it as `evidence` under the same schema id, and a proposed effect carries the same record", () => {
@@ -428,8 +434,9 @@ describe("the trust evaluator and admission subjects (AC5; REQ-ARCH-207, -208; p
 
   it("held is operational state: hold is the wrapper's, never a verdict", () => {
     expect(valid(TrustVerdictSchema, { verdict: "consent", reasons: [] })).toBe(true);
-    for (const verdict of ["hold", "held", "permit"])
+    for (const verdict of ["hold", "held", "permit"]) {
       expect(valid(TrustVerdictSchema, { verdict, reasons: [] }), verdict).toBe(false);
+    }
     expect(valid(TrustMaterializationSchema, { kind: "hold", reasons: [reason] })).toBe(true);
     expect(valid(TrustMaterializationSchema, { kind: "hold", reasons: [] })).toBe(false);
   });
@@ -505,8 +512,9 @@ describe("the trust evaluator and admission subjects (AC5; REQ-ARCH-207, -208; p
       { inProcess: false, keys: "in-memory-reachable" },
       { inProcess: true },
       { inProcess: true, keys: "none" },
-    ])
+    ]) {
       expect(valid(AdmittedSubjectSchema, { ...admitted, tcb }), JSON.stringify(tcb)).toBe(false);
+    }
     expect(
       valid(AdmissionSelectionSchema, {
         kind: "new-selection",
@@ -519,8 +527,9 @@ describe("the trust evaluator and admission subjects (AC5; REQ-ARCH-207, -208; p
       "trust/revoked",
       "trust/scope",
     ]);
-    for (const code of TRUST_REFUSAL_CODES)
+    for (const code of TRUST_REFUSAL_CODES) {
       expect(isIdentifier("errorCode", code), code).toBe(true);
+    }
   });
 
   it("import evidence is never current local authority", () => {
@@ -585,9 +594,11 @@ describe("the local identity model and the principal boundary (T31; SD-110, SD-1
         Object.values(PRINCIPAL_METHODS).every((a) => Object.isFrozen(a)),
     ).toBe(true);
     expect(() => (PRINCIPAL_METHODS.runs as unknown as string[]).push("server.admin")).toThrow();
-    for (const [ns, actions] of Object.entries(PRINCIPAL_METHODS))
-      for (const a of actions)
+    for (const [ns, actions] of Object.entries(PRINCIPAL_METHODS)) {
+      for (const a of actions) {
         expect((PRINCIPAL_ACTIONS as readonly string[]).includes(a), `${ns} ${a}`).toBe(true);
+      }
+    }
     expect(
       Object.values(PRINCIPAL_METHODS)
         .flat()
@@ -644,7 +655,9 @@ describe("the local identity model and the principal boundary (T31; SD-110, SD-1
       },
     ] as unknown as IdentityRecord[];
     expect(records.map((r) => r.kind)).toEqual([...IDENTITY_KINDS]);
-    for (const r of records) expect(valid(IdentityRecordSchema, r), r.kind).toBe(true);
+    for (const r of records) {
+      expect(valid(IdentityRecordSchema, r), r.kind).toBe(true);
+    }
     expect([...IDENTITY_STATUSES]).toEqual([
       "active",
       "disabled",
