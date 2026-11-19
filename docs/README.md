@@ -32,5 +32,6 @@ Each entry has a **mode** that governs how it may change. Editing a generated or
 | `adr/` | append-only | Build decision records; `adr/README.md` is **generated** (`build-memory adr-index`) |
 | `tickets/` | historical | The build's ticket contracts and `00_MANIFEST.md` (what was owed); `DEFERRALS.md` is append-only |
 | `build/` | historical | The build record: `LEDGER.md`, run ledgers, PR bodies, `BUILD_INDEX.md`, readouts; `logs/` is gitignored |
+| `contributing/style.md` | living | The code style guide: the lint and format tools, the exceptions and config-change rules, layout, functions, naming, types, errors, comments and tests (T65a, ADR-226) |
 
 Not versioned: `../local-only-docs/` (gitignored reference corpus; read for context only; never cited for the proprietary prior project).

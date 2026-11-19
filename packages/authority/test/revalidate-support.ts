@@ -50,7 +50,7 @@ export type Gated =
     };
 /**
  * The effect gate's calls into the seam, as `effects` 0.5.1 makes them: recovery's resume and redispatch
- * with `recorded: none` (packages/effects/src/gate.ts:604), T42's answer with the recorded approval
+ * with `recorded: none` (`recovering` in packages/effects/src/gate.ts), T42's answer with the recorded approval
  * (:638), and a compensation helper with its own effect. A permit runs the executor once; an ask holds the
  * effect pending; a deny or a fault runs nothing.
  */

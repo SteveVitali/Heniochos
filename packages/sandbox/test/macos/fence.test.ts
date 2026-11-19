@@ -2,7 +2,7 @@ import "./no-network.js";
 // T61 AC7 (SD-097; REQ-DX-154) at the fixture layer: the local process-group fence stops a fixture
 // process group the backend started, from a second backend instance over the same state root (a
 // takeover), and returns `StopEvidence` that T39's recovery accepts: read here field by field against
-// `stopOf` (packages/effects/src/recovery.ts:56) and the gate's proof check (packages/effects/src/gate.ts:539),
+// `stopOf` (packages/effects/src/recovery.ts) and the gate's proof check (`fenceCompute` in packages/effects/src/gate.ts),
 // with the proof read back from testkit's fake ledger. `effects` is not a graph edge of `sandbox`,
 // so the two first meet on LV-02 (D-T39-1; T41's pattern). A child that leaves its group yields no
 // confirmed stop. Every group a test starts is its own; teardown asserts each gone, killing it by its own

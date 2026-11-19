@@ -97,8 +97,9 @@ export async function adopt(): Promise<{
   const parser = createYamlParser({ ...YAML_DEFAULTS, maxBytes: 4096, deadlineMs: 20_000 });
   const skill = await parser.parse(SKILL);
   const hostile = await parser.parse(HOSTILE);
-  if (!skill.ok || hostile.ok || hostile.error.code !== "yaml_tag")
+  if (!skill.ok || hostile.ok || hostile.error.code !== "yaml_tag") {
     throw new Error("the frontmatter reads, and the executable tag is refused");
+  }
   const { name, description } = skill.value as { readonly [key: string]: JsonValue };
   const listing = `Available skill ${String(name)}: ${String(description)}`;
   return {

@@ -134,7 +134,7 @@ export const budgetExtension = (dimension: BudgetDimension, by: Decimal): Capabi
     scope: { dimension: BUDGET_METERS[dimension], by },
   }) as CapabilityRequirement;
 
-/** The first `GRANTS_BOUND_LIMITS` bound the body passes, refused before the header commits (T56a; admit.ts:180's code). */
+/** The first `GRANTS_BOUND_LIMITS` bound the body passes, refused before the header commits (T56a; with the code authority's `admit` gives it). */
 export function grantsBoundIssue(payload: GrantsBoundBodyV4): Refusal | undefined {
   for (const [member, max] of Object.entries(GRANTS_BOUND_LIMITS)) {
     const v = (payload as unknown as Record<string, unknown>)[member];

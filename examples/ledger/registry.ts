@@ -34,7 +34,7 @@ const appKind = (kind: string): KindRegistration => ({
   maxBodyBytes: 16384,
   tier: "C0",
   intent: false,
-  sources: ["examples/ledger/registry.ts:10"],
+  sources: ["examples/ledger/registry.ts:18"],
 });
 
 /** The kinds the loop records: its model steps, tool calls and the run's end. */

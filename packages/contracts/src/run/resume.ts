@@ -20,9 +20,7 @@ export interface ReconstructedCallInput {
   readonly step?: number;
 }
 /** `model.call.failed`'s builder: the draft, and any structural artifacts its body references, or the refusal that builds nothing. */
-export type ReconstructedCallBuilder = (
-  input: ReconstructedCallInput,
-) => Result<
+export type ReconstructedCallBuilder = (input: ReconstructedCallInput) => Result<
   {
     readonly draft: EventDraft;
     readonly artifacts: readonly { readonly ref: StructuralRef; readonly input: ContentInput }[];

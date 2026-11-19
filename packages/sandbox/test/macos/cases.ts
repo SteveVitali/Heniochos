@@ -51,7 +51,7 @@ export const runTempOf = (w: World) => {
   const [p] = readdirSync(join(w.temp, run as string));
   return join(w.temp, run as string, p as string);
 };
-/** REQ-SEC-104's set as T49's compile writes it into a writable root's denials (floor@1's protected paths, packages/authority/src/floor.ts:29). */
+/** REQ-SEC-104's set as T49's compile writes it into a writable root's denials (floor@1's protected paths, `PROTECTED_PATHS` in packages/authority/src/floor.ts). */
 export const PROTECTED = {
   subtree: [".git/hooks", ".git/info", ".heniochos", ".claude", ".codex", ".cursor"],
   exact: [

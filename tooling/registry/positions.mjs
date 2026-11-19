@@ -14,7 +14,7 @@ export const AUTHORITY_EVENT_KINDS = [
   "authority.grant.issued",
   "authority.grant.revoked",
 ];
-/** A path set's entry pattern (packages/contracts/src/sources/authority.ts:39); a tooling test holds it equal to the committed capability schema. */
+/** A path set's entry pattern (`pathPattern` in packages/contracts/src/sources/authority.ts); a tooling test holds it equal to the committed capability schema. */
 export const PATH_PATTERN = "^/(?:[^/\\u0000*]+/)*(?:[^/\\u0000*]+|\\*\\*|\\*)?$";
 
 /** The unescaped reference tokens of `pointer`, or null when it is malformed: not a string, empty (the whole body), without a leading `/`, with an empty token, or with a `~` not followed by 0 or 1. */
