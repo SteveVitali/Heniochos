@@ -50,7 +50,7 @@ describe("the time basis (AC5)", () => {
     expect(
       refusalOf(checkElapsedClaim({ claimedMs: 1, wait: FAKE as unknown as ObservedElapsedWait })),
     ).toBe("fake_clock_not_elapsed_wait");
-    const wait = await observeElapsedWait(async () => {});
+    const wait = await observeElapsedWait(async () => undefined);
     expect(wait).toMatchObject({ basis: "monotonic-real" });
     expect(checkElapsedClaim({ claimedMs: 0, wait }).ok).toBe(true);
     const span = wait.monotonicEndMs - wait.monotonicStartMs;
@@ -64,8 +64,8 @@ describe("the time basis (AC5)", () => {
       ),
     ).toBe("elapsed_wait_invalid");
     await expect(
-      observeElapsedWait(async () => {}, {
-        monotonic: { basis: "fake", now: steppedClock(0, 1000).now },
+      observeElapsedWait(async () => undefined, {
+        monotonic: { basis: "fake", ...steppedClock(0, 1000) },
       }),
     ).rejects.toMatchObject({ refusal: { code: "fake_clock_not_elapsed_wait" } });
   });
@@ -94,7 +94,7 @@ describe("stop evidence (AC5)", () => {
           new URL("../../contracts/schemas/stop-result.1.json", import.meta.url),
           "utf8",
         ),
-      ),
+      ) as Parameters<typeof validator>[0],
     );
     expect(schema(JSON.parse(JSON.stringify(confirmed))).ok).toBe(true);
     expect(acceptStopEvidence(confirmed)).toEqual({ ok: true, value: evidence });
@@ -192,7 +192,7 @@ describe("the timing sample record (AC6)", () => {
     record({ conditions: [{ ...record().conditions[0], ...over }] });
 
   it("admits a record of real samples taken through sampleTiming, kept raw, with warm-ups apart and how they were taken", async () => {
-    const sampled = await sampleTiming("noop", () => {}, {
+    const sampled = await sampleTiming("noop", () => undefined, {
       warmups: 2,
       samples: 5,
       collection: "parallel-suite",
@@ -257,16 +257,16 @@ describe("the timing sample record (AC6)", () => {
 
   it("refuses fixture time, samples taken differently across conditions, and an old figure, which has no place in the record", async () => {
     expect(codes(record({ basis: "fake" }))).toEqual(["timing_basis_not_real"]);
-    const fake = await sampleTiming("noop", () => {}, {
+    const fake = await sampleTiming("noop", () => undefined, {
       warmups: 0,
       samples: 5,
       collection: "isolated",
-      clock: { basis: "fake", now: steppedClock(0, 1).now },
+      clock: { basis: "fake", ...steppedClock(0, 1) },
     });
     expect(
       codes(timingRecord({ claim: "noop", subjectDigest: d(1), qualification }, [fake])),
     ).toEqual(["timing_basis_not_real"]);
-    const real = await sampleTiming("noop-real", () => {}, {
+    const real = await sampleTiming("noop-real", () => undefined, {
       warmups: 0,
       samples: 5,
       collection: "isolated",
@@ -275,11 +275,13 @@ describe("the timing sample record (AC6)", () => {
     expect(() =>
       timingRecord({ claim: "noop", subjectDigest: d(1), qualification }, [fake, real]),
     ).toThrow(
-      expect.objectContaining({ refusal: expect.objectContaining({ code: "timing_basis_mixed" }) }),
+      expect.objectContaining({
+        refusal: expect.objectContaining({ code: "timing_basis_mixed" }) as unknown,
+      }),
     );
     expect(() => timingRecord({ claim: "noop", subjectDigest: d(1), qualification }, [])).toThrow(
       expect.objectContaining({
-        refusal: expect.objectContaining({ code: "timing_conditions_missing" }),
+        refusal: expect.objectContaining({ code: "timing_conditions_missing" }) as unknown,
       }),
     );
     expect(

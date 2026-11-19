@@ -115,11 +115,13 @@ function trapAmbient(note: Note, undo: (() => void)[]): void {
   Object.setPrototypeOf(
     g,
     new Proxy(proto, {
-      get: (t, k, r) => (absent(t, k), Reflect.get(t, k, r)),
+      get: (t, k, r) => (absent(t, k), Reflect.get(t, k, r) as unknown),
       has: (t, k) => !absent(t, k) && Reflect.has(t, k),
     }),
   );
-  undo.push(() => Object.setPrototypeOf(g, proto));
+  undo.push(() => {
+    Object.setPrototypeOf(g, proto);
+  });
   const symbolFor = Reflect.getOwnPropertyDescriptor(Symbol, "for") as PropertyDescriptor;
   Object.defineProperty(Symbol, "for", {
     ...symbolFor,
@@ -135,7 +137,7 @@ function trapAmbient(note: Note, undo: (() => void)[]): void {
     const read = (k?: PropertyKey) =>
       note("environment-variable", typeof k === "string" ? `process.env.${k}` : "process.env");
     const watched = new Proxy(process.env, {
-      get: (t, k) => (read(k), Reflect.get(t, k)),
+      get: (t, k) => (read(k), Reflect.get(t, k) as unknown),
       has: (t, k) => (read(k), Reflect.has(t, k)),
       ownKeys: (t) => (read(), Reflect.ownKeys(t)),
     });
@@ -169,7 +171,7 @@ function membrane(note: Note): (value: unknown, at: string) => unknown {
         const d = Reflect.getOwnPropertyDescriptor(t, k);
         return d && !d.configurable && !d.writable ? v : wrap(v, `${at}.${keyName(k)}`);
       },
-      apply(t, self, args) {
+      apply(t, self: unknown, args) {
         const r: unknown = Reflect.apply(
           t as (...a: unknown[]) => unknown,
           ((typeof self === "object" || typeof self === "function") &&

@@ -55,7 +55,11 @@ function issues(name: string, value: unknown): string[] {
   if (!v) {
     compiled.set(
       name,
-      (v = validator(JSON.parse(readFileSync(new URL(`${name}.1.json`, SCHEMAS), "utf8")))),
+      (v = validator(
+        JSON.parse(readFileSync(new URL(`${name}.1.json`, SCHEMAS), "utf8")) as Parameters<
+          typeof validator
+        >[0],
+      )),
     );
   }
   const r = v(JSON.parse(JSON.stringify(value)));

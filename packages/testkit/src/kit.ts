@@ -201,7 +201,9 @@ function registrations(): string {
 const guard = async <T>(f: () => T | Promise<T>): Promise<T> => f();
 
 async function runLoop(ctx: KitContext, adoption: KitAdoption, ambient: object): Promise<string> {
-  const { dispose: _, ...attachment } = adoption;
+  // The loop takes the attachment without its `dispose`, which the kit calls itself.
+  const attachment = { ...adoption };
+  delete attachment.dispose;
   return (
     await createBareLoop(ctx.config, { ...ctx.seams, ...ambient, ...attachment }).run(ctx.task, {
       maxSteps: 4,
@@ -234,7 +236,9 @@ async function contractStage<C extends object, D extends object>(
   const out: KitAssertion[] = [];
   const seen: LoopFixture[] = [];
   const ctx = (): LoopFixture => ((f) => (seen.push(f), f))(fresh());
-  const { construct, config, deps, required } = kit;
+  const { config, required } = kit;
+  const construct = kit.construct?.bind(kit);
+  const deps = kit.deps?.bind(kit);
   if (
     !construct ||
     !config ||
@@ -264,15 +268,14 @@ async function contractStage<C extends object, D extends object>(
     const name = `s3.policy ${p.name}`;
     try {
       const [off, on] = [await p.run(ctx(), false), await p.run(ctx(), true)];
-      out.push(
-        off.attempts !== 0
-          ? failed(name, "policy-not-switchable")
-          : on.attempts === 0
-            ? failed(name, "policy-never-acts")
-            : off.observed !== off.attempts || on.observed !== on.attempts
-              ? failed(name, "policy-attempt-unobserved")
-              : passed(name),
-      );
+      const isUnobserved = off.observed !== off.attempts || on.observed !== on.attempts;
+      if (off.attempts !== 0) {
+        out.push(failed(name, "policy-not-switchable"));
+      } else if (on.attempts === 0) {
+        out.push(failed(name, "policy-never-acts"));
+      } else {
+        out.push(isUnobserved ? failed(name, "policy-attempt-unobserved") : passed(name));
+      }
     } catch {
       out.push(failed(name, "policy-test-threw"));
     }
@@ -488,7 +491,7 @@ export async function runStandalone<C extends object, D extends object>(
   }
   const clock = options.clock ?? systemClock;
   const at = new Date(clock.now()).toISOString() as Instant;
-  const fresh = options.fixture ?? (() => createLoopFixture());
+  const fresh = options.fixture?.bind(options) ?? (() => createLoopFixture());
   const plan = Object.hasOwn(STAGE_TABLE, kit.part) ? STAGE_TABLE[kit.part] : undefined;
   const backend = plan?.backend ?? kit.backend;
   const required = requiredStages(kit.part, kit.tier, backend);
@@ -504,7 +507,9 @@ export async function runStandalone<C extends object, D extends object>(
     s2.push(notRun("s2.adoption", "skipped", "stage-not-in-kit"));
   } else {
     if (kit.construct && kit.config && kit.deps) {
-      const { construct, config, deps } = kit;
+      const { config } = kit;
+      const construct = kit.construct.bind(kit);
+      const deps = kit.deps.bind(kit);
       const check = await guard(() =>
         checkPlainLibrary(construct, config, deps(fresh().seams)),
       ).catch(() => null);
@@ -529,12 +534,12 @@ export async function runStandalone<C extends object, D extends object>(
     }
   }
   const contract =
-    kit.construct ||
-    kit.scenarios ||
-    kit.policies ||
-    kit.floor ||
-    kit.fixtures ||
-    kit.mutants ||
+    kit.construct != null ||
+    kit.scenarios != null ||
+    kit.policies != null ||
+    kit.floor != null ||
+    kit.fixtures != null ||
+    kit.mutants != null ||
     kit.part === "authority";
   details.S3 = contract
     ? await contractStage(kit, fresh, options.subject.implDigest, at, quarantines).catch(() => [
@@ -545,7 +550,7 @@ export async function runStandalone<C extends object, D extends object>(
   details.S4 =
     kit.knobs || kit.limits
       ? knobs.length
-        ? knobs.map(({ name, kind, observed: _, factor: __, ...r }) => ({
+        ? knobs.map(({ name, kind, observed: _, factor: _factor, ...r }) => ({
             name: `s4.${kind} ${name}`,
             ...r,
           }))

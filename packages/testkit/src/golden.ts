@@ -106,12 +106,14 @@ const matches = (pattern: string, path: readonly Seg[]): boolean =>
   );
 const isRecord = (v: unknown): v is Readonly<Record<string, JsonValue>> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
+/** `Array.isArray`, narrowing a JSON value to its array form rather than `any[]`. */
+const isList = (v: unknown): v is readonly JsonValue[] => Array.isArray(v);
 
 function diff(a: JsonValue | undefined, b: JsonValue | undefined, path: Seg[], out: Raw[]): void {
   if (key(a) === key(b)) {
     return;
   }
-  if (Array.isArray(a) && Array.isArray(b)) {
+  if (isList(a) && isList(b)) {
     if (a.length === b.length && key(a.map(key).sort()) === key(b.map(key).sort())) {
       return void out.push({ path, order: true });
     }
@@ -164,7 +166,8 @@ function reviewProblem(
     typeof review.explanation === "string" &&
     review.explanation.length > 0 &&
     isInstant(review.reviewedAt) &&
-    Array.isArray(review.rules);
+    // Read as `unknown`, so the check does not widen the declared rules to `any[]`.
+    Array.isArray(review.rules as unknown);
   if (
     !complete ||
     !review.rules.every(
@@ -188,7 +191,7 @@ function reviewProblem(
 function* leaves(v: JsonValue, path: Seg[] = []): Generator<[readonly Seg[], string]> {
   if (typeof v === "string") {
     yield [path, v];
-  } else if (Array.isArray(v)) {
+  } else if (isList(v)) {
     for (const [i, x] of v.entries()) {
       yield* leaves(x, [...path, i]);
     }
@@ -201,7 +204,7 @@ function* leaves(v: JsonValue, path: Seg[] = []): Generator<[readonly Seg[], str
 const at = (v: JsonValue, path: readonly Seg[]): JsonValue | typeof ABSENT =>
   path.reduce<JsonValue | typeof ABSENT>(
     (o, s) =>
-      Array.isArray(o)
+      isList(o)
         ? (o[s as number] ?? ABSENT)
         : isRecord(o) && Object.hasOwn(o, s)
           ? (o[s] as JsonValue)
@@ -222,7 +225,8 @@ function remapHolds(raws: readonly Raw[], expected: JsonValue, actual: JsonValue
     ) {
       return false;
     }
-    (there.set(d.from, d.to), back.set(d.to, d.from));
+    there.set(d.from, d.to);
+    back.set(d.to, d.from);
   }
   for (const [path, v] of leaves(expected)) {
     if (there.has(v) && at(actual, path) !== there.get(v)) {
