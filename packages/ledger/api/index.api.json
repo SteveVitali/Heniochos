@@ -338,7 +338,7 @@
         "const HEADER_SCHEMAS: {",
         "    readonly \"ledger.run.created\": {",
         "        readonly id: \"heniochos/ledger/run-created@1\";",
-        "        readonly digest: \"sha256:d8c2b4143c20d68e8576cc7a3eb667717856a0f306d9526a96eed2089fdb0ee7\";",
+        "        readonly digest: \"sha256:0e2d56d8d2781b9e9e8612ba96031dfd09809870864e0c586d7cd04f37a6445d\";",
         "    };",
         "    readonly \"compose.plan.bound\": {",
         "        readonly id: \"heniochos/compose/plan-bound@1\";",

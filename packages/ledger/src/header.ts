@@ -28,7 +28,7 @@ export const HEADER_KINDS: readonly string[] = [CREATED, PLAN_BOUND, GRANTS_BOUN
  * JSON; a test holds each equal to the committed file, so a regenerated schema moves it.
  */
 export const HEADER_SCHEMAS = {
-  [CREATED]: { id: "heniochos/ledger/run-created@1", digest: "sha256:d8c2b4143c20d68e8576cc7a3eb667717856a0f306d9526a96eed2089fdb0ee7" },
+  [CREATED]: { id: "heniochos/ledger/run-created@1", digest: "sha256:0e2d56d8d2781b9e9e8612ba96031dfd09809870864e0c586d7cd04f37a6445d" },
   [PLAN_BOUND]: { id: "heniochos/compose/plan-bound@1", digest: "sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be" },
   [STARTED]: { id: "heniochos/ledger/run-started@1", digest: "sha256:4c781a530c8614c443224893903ef302d0fb8f734d334125fdf342faa3754243" },
   terminal: { id: "heniochos/terminal-outcome@1", digest: "sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4" },
@@ -61,6 +61,8 @@ export function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef): 
     ...(header.forkOf ? { forkOf: header.forkOf } : {}),
     ...(header.continues ? { continues: header.continues } : {}),
     ...(task ? { task } : {}),
+    // The envelope a kernel run is admitted under, beside the plan's (SD-128; T64).
+    ...(header.effectiveEnvelope ? { effectiveEnvelope: header.effectiveEnvelope } : {}),
   } as RunCreatedBody;
   const draft = (kind: string, schema: SchemaRef, payload: unknown): EventDraft => ({ kind, schema, payload }) as EventDraft;
   return [

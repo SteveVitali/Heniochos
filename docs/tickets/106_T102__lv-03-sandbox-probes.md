@@ -69,3 +69,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **enfor
   - OQ-04 (answered; A-11): HOST-03d observes REQ-POS-1306's minimal structural mode.
   - HOST-03e observes REQ-SEC-604's typed refusal of a blanket auto-approve mode; the read-only command preset of A-14 is LV-04's comparison arm (T115, 1b), not a GATE-LIVE-0 cell.
   - Gap MAP-LEGS 9 (class 2): the prompt-injection case is fixed in these runs by T100's pre-registration (AC5).
+
+> Amended 2026-11-18: the kernel's sandbox and authority wiring that this ticket's out-of-scope line attributes to T64 is T64a's, the run-time insert at chain row 65a (`065a_T64a__kernel-authority-and-sandbox-wiring.md`), including HOST-03a's and HOST-03d's fixture cells.

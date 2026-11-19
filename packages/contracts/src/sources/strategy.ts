@@ -2,8 +2,8 @@
  * The control-strategy contract's records (SD-042; ADR-071; spec §9.6; K1 §4.3, K2 §3.4 and §4.2,
  * X1 §8), C0 slice: the `Directive` a strategy decides, the `Observation` it decides on, its
  * `StrategyContext`, the `StrategyBinding` a run hashes at start, and the declared data of a
- * `ControlStrategy`. The C1 directives (`exec_code`, `subcall`, `spawn`) and requirements join with
- * their slices. Types only: the kernel and `strategies` implement them (T51, T65). Off the export
+ * `ControlStrategy`. The C1 directives (`exec_code`, `subcall`, `spawn`) join with their slices; their
+ * requirements are declared at C0, so admission refuses a strategy that needs them (T64). Types only: the kernel and `strategies` implement them (T51, T65). Off the export
  * map (ADR-023).
  */
 import { Type } from "typebox";
@@ -57,7 +57,15 @@ export const StrategyDeclarationSchema = object(
     version: semver(),
     family: literals(["tool-loop", "verify-retry", "plan-execute", "state-graph", "code-mode"] as const),
     knobs: Type.Array(knobSpec()),
-    requires: object({ tools: literals(["none", "non-exec", "exec"] as const), structuredOutputs: Type.Optional(Type.Array(schemaRef())), validators: Type.Optional(Type.Array(id("component-instance"))) }),
+    // K1:1417's requirement list (REQ-KRN-111): what admission checks the bound parts against, with no fallback strategy (T64).
+    requires: object({
+      tools: literals(["none", "non-exec", "exec"] as const),
+      structuredOutputs: Type.Optional(Type.Array(schemaRef())),
+      validators: Type.Optional(Type.Array(id("component-instance"))),
+      codeIsolate: Type.Optional(Type.Boolean()),
+      subCalls: Type.Optional(Type.Boolean()),
+      children: Type.Optional(Type.Boolean()),
+    }),
   },
   "heniochos/control-strategy@1",
 );

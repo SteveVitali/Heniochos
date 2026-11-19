@@ -86,3 +86,36 @@ describe("authority.grants.bound in the header group (T49 AC1; REQ-ARCH-1008)", 
     expect(w.ok ? "committed" : w.error.code === "refused" && w.error.reason).toBe("owner_mismatch");
   });
 });
+
+// T64 AC3 (SD-128; REQ-KRN-112, REQ-POS-1115; D-T23-5): a kernel run's effective execution envelope is
+// recorded on `ledger.run.created`, beside the plan's binding, every dimension a value or `not-enforced`;
+// a real store commits it, its body within the regenerated cap.
+describe("effectiveEnvelope on ledger.run.created (T64 AC3)", () => {
+  const budget = { steps: 100, model_calls: 150, input_tokens: "not-enforced", output_tokens: "not-enforced", total_tokens: 3_000_000, cost_usd: { coefficient: "20000", scale: 2 }, turn_wall_ms: 1_800_000, run_wall_ms: "not-enforced", sandbox_ms: 1_200_000, tool_calls: 300, spawns: 0, recursion_depth: 0, ledger_events: "not-enforced" };
+  const guards = { maxConsecutiveMalformed: 3, maxConsecutiveToolErrors: 5, maxIdenticalToolErrors: 3, noProgressMs: 600_000, maxParallelCalls: 4 };
+  const toolBatch = Object.fromEntries([...Object.keys(budget), ...Object.keys(guards)].map((k, i) => [k, (["before", "after", "both"] as const)[i % 3]]));
+  const effectiveEnvelope = { profile: "default@1", budget, guards, toolBatch };
+
+  it("is copied from the header into the created body and committed on the memory and SQLite stores", async () => {
+    const schema = JSON.parse(readFileSync(new URL("../../contracts/schemas/ledger/run-created.1.json", import.meta.url), "utf8")) as JsonSchema;
+    const group = headerGroup({ conversation: HEADER.conversation, principal: "p-1", participantClass: "native", start: "started", effectiveEnvelope } as unknown as RunHeader, { scope: SCOPE, run: "run-1" } as never);
+    expect(group[0]?.payload).toMatchObject({ effectiveEnvelope });
+    expect(check(schema, group[0]?.payload).ok).toBe(true);
+    expect(check(schema, { ...(group[0]?.payload as object), effectiveEnvelope: { ...effectiveEnvelope, budget: { ...budget, steps: undefined } } }).ok).toBe(false);
+    const sqlite = openSqliteStore({ scope: SCOPE, path: join(dir, "envelope.db"), busyTimeoutMs: 1000 });
+    try {
+      for (const store of [createMemoryStore({ scope: SCOPE }), sqlite] as StoreAdapter[]) {
+        const ledger = createLedger({}, { store, registry: registry() });
+        const w = await ledger.createRun({ conversation: HEADER.conversation, principal: "p-1", participantClass: "native", start: "started", effectiveEnvelope } as unknown as RunHeader, [{ part: "ledger" }]);
+        if (!w.ok) throw new Error(JSON.stringify(w.error));
+        const events = [];
+        for await (const e of ledger.reader.events(w.value.run)) events.push(e);
+        expect(events.map((e) => e.kind)).toEqual([C, R]);
+        expect((events[0]?.payload as { effectiveEnvelope?: unknown }).effectiveEnvelope).toEqual(effectiveEnvelope);
+        await w.value.lease.release();
+      }
+    } finally {
+      sqlite.close();
+    }
+  });
+});

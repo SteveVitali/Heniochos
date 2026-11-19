@@ -225,3 +225,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-217](ADR-217-the-local-process-group-compute-fence.md) | The local process-group `ComputeFence` with `StopEvidence` (SD-097) | T61 | Accepted |
 | [ADR-218](ADR-218-policy-authoring-the-approval-mediator-and-the-approval-view-contract.md) | PolicyAuthoring, the ApprovalMediator and the ApprovalView contract (SD-119) | T62 | Accepted |
 | [ADR-219](ADR-219-sd-120-revalidate-resume-time-authority-and-the-recovery-operations.md) | SD-120 — revalidate, resume-time authority and the recovery operations | T63 | Accepted |
+| [ADR-220](ADR-220-sd-128-effective-envelope-recording-and-the-closure-admission-call-site.md) | SD-128 — the effective execution envelope at run start, the closure admission call site, and each limit's tool-batch check point | T64 | Accepted |

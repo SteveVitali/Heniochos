@@ -13,12 +13,16 @@
  *   the facts the run appended are folded back into the strategy through the ledger's reader.
  * - **Exits.** Exactly one terminal lifecycle event per run, after the turn's one `ledger.turn.closed`.
  *   A refused or lost append is a driver stop, never a terminal: the run stays suspended.
+ * - **Admission** (SD-128; ADR-220; T64). Before the header, `admission.ts` checks the strategy's
+ *   requirements, the envelope, unpriced spend and the run's closure; a refusal ends the header. The
+ *   header records `effectiveEnvelope` on `ledger.run.created`, and the guard is built from that envelope.
  */
-import { type AmbientDeps, type EventSeq, type JsonValue, type Refusal, RefusedError, type Result, type RunRef, ambient, canonicalize, digest, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
+import { type AmbientDeps, type EventSeq, type JsonValue, type RecordRef, type Refusal, RefusedError, type Result, type RunRef, ambient, canonicalize, digest, refusal, requireSeams, validateConfig } from "@heniochos/contracts";
 import type { CallOutcome, ControlStrategy, Directive, Observation, Participant, RunEnv, RunHandle, RunSpec, StepOpenedBody, StrategyBinding, StrategyBoundBody } from "@heniochos/contracts/harness";
 import { type CredentialHandle, type ModelEvent, type ModelRef, type ModelRequest, checkPurpose } from "@heniochos/contracts/model";
 import type { AppendError, AttemptInfo, BudgetMeter, DriverStop, EventDraft, EventSink, ExecutionEnvelopePolicy, Ledger, PlanBinding, RunHeader, RunWriter, TerminalOutcome, TurnOutcome } from "@heniochos/contracts/run";
-import type { Admission, CallBound, ExecutionGuard } from "@heniochos/budget";
+import type { Admission, CallBound, ExecutionGuard, TariffBound } from "@heniochos/budget";
+import { type ClosureReserve, admitClosure, effectiveEnvelope, envelopeIssue, unmetRequirement } from "./admission.js";
 import { type HostSeams, type SeamResult, callSeam, defaultSeams } from "./seams.js";
 import { type Handling, directiveFact, errorFact, handle, stopFact } from "./table.js";
 
@@ -47,6 +51,10 @@ export interface KernelDefinition {
   readonly envelope: ExecutionEnvelopePolicy;
   readonly model: ModelRef;
   readonly maxOutputTokens: number;
+  /** The run's closure reserve; the kernel derives its transitions and admits it once before the header (SD-128). */
+  readonly closure: ClosureReserve;
+  /** A recorded operator override that lets unpriced spend proceed under a cost ceiling (REQ-KRN-114); the guard is given the same. */
+  readonly unpricedOverride?: RecordRef;
 }
 type ModelStep = Extract<Directive, { kind: "model_step" }>;
 type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
@@ -71,13 +79,13 @@ export interface CallRecorder {
   requested(request: ModelRequest, start: Extract<ModelEvent, { type: "start" }>, credentialMode?: CredentialHandle["kind"]): Promise<Result<EventDraft, Refusal>>;
   ended(request: ModelRequest, end: ModelEnd): Promise<Result<EventDraft, Refusal>>;
 }
-/** A run's execution guard, over its writer and the run's meter; the composition binds the policy, account and reader. */
-export type GuardFactory = (run: RunRef, seams: { readonly sink: EventSink; readonly meter: BudgetMeter }) => ExecutionGuard;
+/** A run's execution guard, over its writer, the run's meter and the envelope the run was admitted under (`policy`, with any recorded unpriced override); the composition binds the account and reader. */
+export type GuardFactory = (run: RunRef, seams: { readonly sink: EventSink; readonly meter: BudgetMeter; readonly policy: ExecutionEnvelopePolicy; readonly unpricedOverride?: RecordRef }) => ExecutionGuard;
 /** Executes a dispatch or invoke directive's calls through the run's decision point, effect gate and exec handle: one outcome per call. */
 export type ToolDispatch = (directive: Extract<Directive, { kind: "dispatch" | "invoke" }>, proposed: readonly ToolCall[], env: RunEnv) => Promise<readonly CallOutcome[]>;
 export interface KernelDeps extends AmbientDeps {
-  /** The Run plane's ledger: the kernel opens each run through it and reads its committed facts back. */
-  readonly ledger: Pick<Ledger, "createRun" | "reader">;
+  /** The Run plane's ledger: the kernel admits each run's closure against its store, opens the run through it and reads its committed facts back. */
+  readonly ledger: Pick<Ledger, "createRun" | "reader" | "describe">;
   readonly strategy: ControlStrategy<unknown>;
   readonly guard: GuardFactory;
   /** Judge spend's own guard, over the judge's account and its own stream, never the subject run's; a judge step without one is not admissible (REQ-KRN-133). */
@@ -87,6 +95,8 @@ export interface KernelDeps extends AmbientDeps {
   readonly tools?: ToolDispatch;
   /** The rendered request's admission bound: its token estimate, tariff and route enforcement (T64 binds the conservative estimate); without it, an enforced token or cost ceiling refuses the call. */
   readonly bound?: (request: ModelRequest) => Pick<CallBound, "request" | "tariff" | "supported" | "contextWindow">;
+  /** The bound model's tariff, from the run's price table; without one, a cost ceiling with no recorded override is refused at admission (REQ-KRN-114). */
+  readonly tariff?: (model: ModelRef) => TariffBound | undefined;
   readonly credentials?: CredentialHandle;
   readonly seams?: Partial<HostSeams>;
 }
@@ -102,9 +112,9 @@ export interface Kernel extends Participant {
 
 const CONFIG = {
   type: "object",
-  required: ["plan", "strategy", "envelope", "model", "maxOutputTokens"],
+  required: ["plan", "strategy", "envelope", "model", "maxOutputTokens", "closure"],
   additionalProperties: false,
-  properties: { plan: { type: "object", required: ["planDigest"] }, strategy: { type: "object", required: ["id", "version", "knobs"] }, envelope: { type: "object", required: ["retry"] }, model: { type: "object" }, maxOutputTokens: { type: "integer", minimum: 1 } },
+  properties: { plan: { type: "object", required: ["planDigest"] }, strategy: { type: "object", required: ["id", "version", "knobs"] }, envelope: { type: "object", required: ["retry"] }, model: { type: "object" }, maxOutputTokens: { type: "integer", minimum: 1 }, closure: { type: "object", required: ["identity", "serializer", "terminalClasses", "protected"] }, unpricedOverride: { type: "object" } },
 };
 const KNOB = /^_?[a-z][a-zA-Z0-9]{0,63}$/u;
 const LABEL64 = /^\S{1,64}$/u;
@@ -155,11 +165,34 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
   async function drive(run: RunRef, spec: RunSpec, env: RunEnv): Promise<KernelExit> {
     const missing = REQUIRED_SEAMS.find((n) => env[n] == null);
     const body = strategyBody(def.strategy, strategy);
-    const refusedBy = missing
-      ? { outcome: handle("admission.unsupported_requirement"), refusal: refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]) }
+    const invalid = envelopeIssue(def.envelope);
+    const unmet = unmetRequirement(strategy.requires, { tools: deps.tools !== undefined, exec: env.exec != null });
+    const unpriced = () => def.envelope.budget.cost_usd !== "not-enforced" && def.unpricedOverride === undefined && deps.tariff?.(def.model) === undefined;
+    const closure = () => {
+      try {
+        return admitClosure(def.closure, deps.ledger.describe().capabilities, KERNEL_SCHEMAS);
+      } catch {
+        return undefined;
+      }
+    };
+    // In order, each checked only when the ones before it pass: the closure is evaluated once, last.
+    const refusing = (fact: Parameters<typeof handle>[0], r: Refusal) => ({ outcome: handle(fact), refusal: r });
+    let refusedBy = missing
+      ? refusing("admission.unsupported_requirement", refusal("seam_missing", `the run env has no ${missing}`, ["env", missing]))
       : body === null
-        ? { outcome: handle("admission.definition_invalid"), refusal: refusal("definition_invalid", "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar", ["strategy"]) }
-        : undefined;
+        ? refusing("admission.definition_invalid", refusal("definition_invalid", "the strategy binding is not the bound strategy's, or a knob is not a bounded scalar", ["strategy"]))
+        : invalid
+          ? refusing("admission.definition_invalid", invalid)
+          : unmet
+            ? refusing("admission.unsupported_requirement", refusal("unsupported_requirement", `the bound parts cannot meet the strategy's ${unmet} requirement, and no other strategy is tried`, ["strategy", "requires", unmet]))
+            : unpriced()
+              ? refusing("admission.budget_unpriced", refusal("tariff_bound_missing", "a cost ceiling over a model with no tariff, and no operator override recorded", ["model"]))
+              : undefined;
+    if (!refusedBy) {
+      const fit = closure();
+      if (!fit) return { kind: "suspended", stop: "ledger_unavailable" };
+      if (fit.kind === "refused") refusedBy = refusing("admission.budget_insufficient", refusal(fit.code, fit.reason, fit.path ?? ["closure"]));
+    }
     const outcome = refusedBy && "end" in refusedBy.outcome ? (refusedBy.outcome.end as Extract<TerminalOutcome, { kind: "refused" }>) : undefined;
     const header: RunHeader = {
       run: run.run as NonNullable<RunHeader["run"]>,
@@ -167,6 +200,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       principal: spec.principal,
       participantClass: "native",
       plan: def.plan,
+      ...(invalid ? {} : { effectiveEnvelope: effectiveEnvelope(def.envelope) }),
       ...(body ? { strategy: { schema: KERNEL_SCHEMAS["kernel.strategy.bound"], payload: body } } : {}),
       start: outcome ? { refused: outcome } : "started",
     };
@@ -187,7 +221,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     let guard: ExecutionGuard;
     let judge: ExecutionGuard | undefined;
     try {
-      guard = deps.guard(run, { sink: w, meter: env.budget });
+      guard = deps.guard(run, { sink: w, meter: env.budget, policy: def.envelope, ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}) });
       judge = deps.judge?.(run);
     } catch {
       return close(w, ending(handle("guard.meter_unavailable"), { errorClass: "guard_unbuilt" }), false);
@@ -332,6 +366,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     async function dispatch(d: Extract<Directive, { kind: "dispatch" | "invoke" }>): Promise<void> {
       const calls = d.kind === "dispatch" ? d.calls.map((n) => proposed[n - 1]) : [];
       if (!deps.tools || calls.some((c) => c === undefined)) throw ending(handle("strategy.invalid_directive"), { errorClass: deps.tools ? "call_not_proposed" : "tools_unbound" });
+      // The tool-call ceiling is checked before the batch (LIMIT_CHECKS): a batch that would pass it never starts.
+      const tools = d.kind === "dispatch" ? (calls as ToolCall[]).map((c) => c.name) : [d.call.tool];
+      const ceiling = def.envelope.budget.tool_calls;
+      const left = (await remaining()).tool_calls;
+      if (typeof ceiling === "number" && left !== undefined && tools.length > left) {
+        throw ended({ kind: "budget_exhausted", dimension: "tool_calls", limit: ceiling, observed: ceiling - left, overshoot: { value: 0, provenance: "measured" }, cause: "subject" } as TerminalOutcome);
+      }
+      for (const tool of tools) await guarded(guard, (x) => x.admit({ kind: "tool", tool }));
       let got: readonly CallOutcome[];
       try {
         got = await deps.tools(d, calls as ToolCall[], env);
@@ -361,6 +403,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         await commit([draft("ledger.turn.opened", { turn, trigger }, { turn })]);
         open = true;
         for (;;) {
+          // The wall clocks and the no-progress window, before each decision: so after each tool batch, tool time included.
+          await guarded(guard, (x) => x.tick());
           const observation = { ...(last ? { last } : {}), outcomes, validations: [], budget: await remaining(), turn: { turn, step: step + 1 }, inputs: [] } as unknown as Observation;
           let d: unknown;
           try {

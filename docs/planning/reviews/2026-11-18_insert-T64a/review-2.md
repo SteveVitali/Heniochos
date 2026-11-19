@@ -1,0 +1,27 @@
+REVIEW REVISE
+All eleven round-1 findings landed as the dispositions record them. All six SHA256s match. Every MOVES item is present, cited once and owned once. D-T57-5's move to T65 appears in all six records. The 11/10 id split, the chain row, the Plan extensions line (1,713 B), the PHASE LOG line (948 B, under 2 KiB), the T64 and T65 notes and the six notes' form (appended to the status cell, no pipes) are all correct. The ACs are checkable, tagged and layered, and the universal phase-gate AC is present. About 1,020 lines against 1,200 fits one run, given the cut the contract already declares. The kernel halves build on `contracts;budget;context;tools`: `requires.tools:"exec"` exists (contracts sources/strategy.ts:60), as do `RunHeader.grantsBound` (sources/run.ts:291), admit's header seam (authority admit.ts:47) and T51's `sandbox.probe_none` → `refused/enforcement_unavailable` row (kernel table.ts:64).
+
+1. **BLOCKING.** AC3 (draft:137) says "the call's outcome is typed not-executed until T65's wait". No `CallOutcome` kind has that name (contracts generated/types.ts:7504–7549). T51's table already sends the fact to `await_decision` (table.ts:60), and that turn close is D-T57-5's half, which is now T65's. Replace the clause with: "the fact is the handling table's `authority.ask` (`await_decision`); until T65 builds that wait, its interim handling uses only existing `CallOutcome`, `TurnOutcome` and terminal values, adds no kind or table row, and the seams ADR records it for T65 to replace."
+2. **ADVISORY.** Deliverable 1 (draft:70) and ledger-lines §8 (:90) say the fake is "structurally an `EnforcementBackend`, so T102 can bind it in the sandbox slot". That claim goes past its evidence.
+   - The slot is a `SandboxProvider` (sandbox src/provider.ts:44–54). Its `SandboxSessionRef` and `SandboxCreateRequest` are defined in sandbox (:22, :30).
+   - Testkit imports only contracts (package-graph.csv:5).
+   - Replace with: "The fake is structurally an `EnforcementBackend` (enforce.ts:48–51) over contracts types; the composition's sandbox-slot binding for HOST-03a's live cell stays T94's and T102's, reusing its probe". Drop "and the testkit probe fake HOST-03a's seam names" from §8.
+3. **ADVISORY.** D-T49-4's half commits `authority.grants.bound`, but `KERNEL_PRODUCERS` has no `authority` (kernel.ts:40). A real store refuses that with `owner_mismatch` (ledger append.ts:182), and the kernel suite's fakes may not catch it.
+   - Add to deliverable 7's D-T49-4 bullet: "The run writer admits an `authority` producer for it, as D-T61-4's admits `sandbox`."
+   - Add to the D-T61-4 bullet: "through a per-run sink the composition binds `MacosBackendDeps.record` to (backend.ts:55–56), the one sink D-T46-7's recorder also binds."
+4. **ADVISORY.** AC5 (:139) and the AC9 table row (:84) say the compiled profiles "pass to the composition untouched". That routes profiles through the kernel, which contradicts "holds no profile".
+   - Replace with: "the admission seam returns the kernel no profile; authority's compiled profiles reach the sandbox inside the composition (D-T49-4)".
+   - In the static check, insert "names `SandboxProfile` or" before "reads or writes".
+5. **ADVISORY.** The mode risks becoming a second read-only setting. `heniochos/preset/read-only@1` forbids opaque exec (authority presets.ts:41–47). HOST-03d's read-only run also evidences that preset for REQ-SEC-604, which is T56's (leg-amendments-r1.csv:34; manifest:2735).
+   - Add to deliverable 4: "The A-11 ADR relates the mode to `RunAdmission.selection`'s sandbox preset (D-T56-5), and says whether `read-only@1`'s forbid or the read-only-workspace profile denies HOST-03d's shell write."
+   - `effectClassToolset` needs a `ToolRegistry` (tools effect.ts:58), and `KernelDeps` has none (kernel.ts:78–92). Add the injected registry to the seams ADR list (:203).
+6. **ADVISORY (records).** The D-T48-3 row's `unblocked by` names only T64 (DEFERRALS:241), so the note's "both are T94's" (ledger-lines:45) never reaches the T94 worker.
+   - In that note, write "both are T94's (owner the T94 worker, trigger T94)".
+   - In the D-T49-4 note (:50), change "stays with T94's composition" to "goes to T94's composition". The row gave that binding to T64's kernel.
+   - End the D-T49-4 note with "Read this row's T64 as T64a for the kernel half", as the other four notes do.
+7. **ADVISORY (records).** Nothing on file records the D-T57-5 change. ruling-1:18 still moves it to T64a, and the drafts cite only "the coordinator's ruling of 2026-11-18 on the T64a insert". Save that ruling as a `_coordinator` file. Cite it by name and SHA256 in the Plan extensions line, the D-T57-5 note and T65's note, as T64's note cites ruling-1.
+8. **ADVISORY.** AC10 (:161) names no outcome for the bounds refusal. Add "refused `refused/definition_invalid` with code `bounds_exceeded`, as `admit` refuses an over-bound `presets` (admit.ts:100, :180)".
+9. **ADVISORY (ownership).** AC8 (:142) says the cells marked D-T46-7 close with that row, but D-T64a-1's "how to verify" (:149) covers "every composed cell of the table". Change it to "every composed cell of the table not marked D-T46-7".
+10. **ADVISORY (seams with T64).**
+    - Add to deliverable 1: "A command-requiring run declares `requires.tools: "exec"` (sources/strategy.ts:60); this ticket adds no `requires` member, which is T64's."
+    - In the Goal (:22), change "the first composition of those parts" to "the first composition of the kernel with `authority`, the macOS backend and the ledger".

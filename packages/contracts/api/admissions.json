@@ -136,6 +136,7 @@
     {"name": "EffectState", "users": ["effects", "trace"], "use": "ledger-payload"},
     {"name": "EffectTicket", "users": ["effects", "kernel"], "use": "seam"},
     {"name": "EffectView", "users": ["effects", "kernel"], "use": "seam"},
+    {"name": "EffectiveExecutionEnvelope", "users": ["kernel", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "EgressDestinationRule", "users": ["authority", "egress"], "use": "seam"},
     {"name": "EgressBrokerLifecycleBody", "users": ["egress", "trace", "evals"], "use": "ledger-payload"},
     {"name": "EgressEnforcementReport", "users": ["authority", "egress"], "use": "seam"},
