@@ -157,7 +157,7 @@ export function createKv(config: unknown, deps: KvDeps, builtAgainstContracts = 
       return get(key);
     },
     held: () => held,
-    close: handle.close,
+    close: handle.close.bind(handle),
   };
 }
 

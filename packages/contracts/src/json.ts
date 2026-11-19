@@ -56,6 +56,9 @@ export function checkIJson(value: unknown): Result<JsonValue, Issue[]> {
       case "function":
       case "symbol":
         return void add("non_json_value", path);
+      case "object":
+        // An object, or null, is checked below.
+        break;
     }
     if (v === null) {
       return;

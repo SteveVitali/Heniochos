@@ -41,7 +41,8 @@ const malformed = (what: string): ContractViolation =>
     `${what} is outside its closed vocabulary`,
   );
 const evidenceOf = (evidence: readonly RecordRef[]): readonly RecordRef[] => {
-  if (!Array.isArray(evidence)) {
+  // A guard on untyped input; `as unknown` keeps the declared type rather than `any[]`.
+  if (!Array.isArray(evidence as unknown)) {
     throw malformed("an evidence list");
   }
   return evidence;
@@ -147,7 +148,8 @@ export function foldValues<T>(
   values: readonly [Value<T>, ...Value<T>[]],
   combine: (a: T, b: T) => T,
 ): Value<T> {
-  if (!Array.isArray(values) || values.length === 0) {
+  // A guard on untyped input; `as unknown` keeps the declared type rather than `any[]`.
+  if (!Array.isArray(values as unknown) || values.length === 0) {
     throw new ContractViolation(
       "contracts/value_malformed",
       "fold-non-empty",

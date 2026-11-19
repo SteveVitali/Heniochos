@@ -3,9 +3,9 @@ const METHODS = ["log", "info", "warn", "error", "debug", "trace", "dir", "table
 
 export async function withoutStdio<T>(fn: () => T | Promise<T>): Promise<T> {
   const writes: string[] = [];
-  const out = process.stdout.write;
-  const errw = process.stderr.write;
-  const saved = METHODS.map((m) => [m, console[m]] as const);
+  const out = process.stdout.write.bind(process.stdout);
+  const errw = process.stderr.write.bind(process.stderr);
+  const saved = METHODS.map((m) => [m, console[m].bind(console)] as const);
   const deny = (channel: string) => (() => (writes.push(channel), true)) as never;
   process.stdout.write = deny("stdout");
   process.stderr.write = deny("stderr");

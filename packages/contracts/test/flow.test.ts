@@ -447,7 +447,7 @@ describe("the rewind receipt (AC6; REQ-ARCH-215)", () => {
       removed: [{ kind: "principal-input", item: item(6) }],
       receiptContent: content(),
     }),
-  );
+  ) as ContextRewindReceipt;
 
   it("a complete receipt that removes only principal input validates and checks", () => {
     expect(valid(ContextRewindReceiptSchema, receipt)).toBe(true);
@@ -516,7 +516,7 @@ describe("reveal, behaviour change, revocation, memory and import (AC7; REQ-ARCH
         withdrawn: [ref("2")],
         recorded: record,
       }),
-    );
+    ) as Revocation;
     // @ts-expect-error a revocation cannot grant a version
     const widened: Revocation = { ...revocation, granted: [ref("9")] };
     expect(valid(flow.RevocationSchema, revocation)).toBe(true);

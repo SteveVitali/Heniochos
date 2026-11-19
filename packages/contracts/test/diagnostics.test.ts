@@ -21,7 +21,9 @@ describe("output channels (REQ-DX-134)", () => {
   });
 
   it("the reference part runs under the guard, and its diagnostics reach the injected callback", async () => {
-    vi.spyOn(process, "emitWarning").mockImplementation(() => {});
+    vi.spyOn(process, "emitWarning").mockImplementation(() => {
+      // Silenced: the diagnostics reach the injected callback instead.
+    });
     const seen: Diagnostic[] = [];
     await withoutStdio(async () => {
       const kv = createKv(
@@ -33,6 +35,7 @@ describe("output channels (REQ-DX-134)", () => {
       await kv.get("a");
       await kv.legacyGet("a");
       for await (const _ of kv.entries(["a"])) {
+        // Drained for its diagnostics only.
       }
       await kv.close();
     });
@@ -61,7 +64,9 @@ describe("output channels (REQ-DX-134)", () => {
   });
 
   it("a deprecation code is emitted once per process, as a DeprecationWarning with its code, however often it fires", () => {
-    const emit = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
+    const emit = vi.spyOn(process, "emitWarning").mockImplementation(() => {
+      // Counted, not printed.
+    });
     const fired = [1, 2, 3].map(() =>
       emitDeprecation("HENIOCHOS_DEP_9001", "old api; use the new one"),
     );

@@ -144,7 +144,7 @@ describe("exact-entry admission (REQ-ARCH-121)", () => {
         expect(r.error).toMatchObject({
           kind: "refused",
           code: c.refuse,
-          reason: expect.not.stringContaining(String(c.kind)),
+          reason: expect.not.stringContaining(String(c.kind)) as unknown,
         });
       }
     }
@@ -177,13 +177,12 @@ describe("exact-entry admission (REQ-ARCH-121)", () => {
     for (const c of cases.values) {
       expect(
         outcome(admitValue(c.domain, c.value, c.qualifier)),
-        `${c.domain} ${c.value} ${c.qualifier ?? ""}`,
+        `${String(c.domain)} ${String(c.value)} ${c.qualifier ?? ""}`,
       ).toBe(expected(c));
     }
     for (const c of cases.reasons) {
-      expect(outcome(admitReason(c.domain, c.value, c.qualifier)), `${c.domain} ${c.value}`).toBe(
-        expected(c),
-      );
+      const label = `${String(c.domain)} ${String(c.value)}`;
+      expect(outcome(admitReason(c.domain, c.value, c.qualifier)), label).toBe(expected(c));
     }
     const k6 = admitValue("outcome.not-scorable-reason@1", "verifier_timeout", "K6");
     const e3 = admitValue("outcome.not-scorable-reason@1", "verifier_timeout", "E3");
@@ -197,7 +196,7 @@ describe("exact-entry admission (REQ-ARCH-121)", () => {
     for (const c of cases.entries) {
       expect(
         outcome(admit[c.registry as keyof typeof admit](c.name)),
-        `${c.registry} ${c.name}`,
+        `${String(c.registry)} ${String(c.name)}`,
       ).toBe(expected(c));
     }
   });

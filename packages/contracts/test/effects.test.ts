@@ -202,12 +202,14 @@ describe("stop evidence (REQ-ARCH-209)", () => {
 });
 
 describe("idempotencyKey (REQ-DX-153; R3 §4.4)", () => {
-  const vectors = JSON.parse(readFileSync(fixture("idempotency-vectors.json"), "utf8")).vectors as {
-    runId: string;
-    effect: number;
-    canonical: string;
-    key: string;
-  }[];
+  const { vectors } = JSON.parse(readFileSync(fixture("idempotency-vectors.json"), "utf8")) as {
+    vectors: {
+      runId: string;
+      effect: number;
+      canonical: string;
+      key: string;
+    }[];
+  };
 
   it("reproduces the golden vectors computed outside Node", () => {
     expect(vectors.length).toBeGreaterThan(0);

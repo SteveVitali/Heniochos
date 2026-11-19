@@ -104,7 +104,7 @@ describe("the credential-pattern set and its matching (SD-175)", () => {
     ).toBeNull();
     expect(credentialFingerprint(new Uint8Array(8), secret)).toEqual({
       ok: false,
-      error: expect.objectContaining({ code: "key_too_short" }),
+      error: expect.objectContaining({ code: "key_too_short" }) as unknown,
     });
   });
 

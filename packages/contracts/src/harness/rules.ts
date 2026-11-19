@@ -57,7 +57,8 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
   const bound = new Set<string>();
   required.forEach((id, i) => {
     const at = byId.get(id);
-    if (at === undefined) {
+    const requirement = at === undefined ? undefined : contract.requirements[at];
+    if (requirement === undefined) {
       out.push(
         issue(
           "required_unknown",
@@ -66,7 +67,7 @@ export function checkTaskContract(contract: TaskContract): Result<TaskContract, 
         ),
       );
     } else {
-      bound.add(contract.requirements[at]!.oracle.instance);
+      bound.add(requirement.oracle.instance);
     }
   });
   const stopOn = contract.binding.stopOn;

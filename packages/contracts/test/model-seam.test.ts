@@ -4,7 +4,13 @@
 // closed `heniochos/model-error@1` are declared once, in `./model`, and equal the registered domain.
 import { readFileSync } from "node:fs";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { type CommonCallOptions, check, seamTypeHomes, valueEntries } from "../src/index.js";
+import {
+  type CommonCallOptions,
+  type Refusal,
+  check,
+  seamTypeHomes,
+  valueEntries,
+} from "../src/index.js";
 import {
   DEFAULT_RETRYABLE_CLASSES,
   MODEL_ERROR_CLASSES,
@@ -74,7 +80,7 @@ const request = {
 /** Every property name at any depth of a schema. */
 function propertyNames(s: unknown, out = new Set<string>()): Set<string> {
   if (s && typeof s === "object") {
-    for (const [k, v] of Object.entries(s)) {
+    for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
       if (k === "properties" && v && typeof v === "object") {
         for (const p of Object.keys(v)) {
           out.add(p);
@@ -132,7 +138,7 @@ describe("per-model facts (AC1; REQ-ARCH-214)", () => {
     expect(valid(ModelCapabilitiesSchema, { ...facts, vendor: "anthropic" })).toBe(false);
     expectTypeOf<Parameters<ModelClient["capabilities"]>[0]>().toEqualTypeOf<ModelRef>();
     expectTypeOf<Awaited<ReturnType<ModelClient["capabilities"]>>>().toEqualTypeOf<
-      ModelCapabilities | import("../src/index.js").Refusal
+      ModelCapabilities | Refusal
     >();
     const client = {} as ModelClient;
     // @ts-expect-error a dialect name is no model reference

@@ -13,7 +13,7 @@ afterEach(() => vi.clearAllMocks());
 
 const refusedWith = (code: string) => ({
   ok: false,
-  error: expect.objectContaining({ kind: "refused", code }),
+  error: expect.objectContaining({ kind: "refused", code }) as unknown,
 });
 
 describe("check: bounded, non-generating validation of untrusted JSON (REQ-PLAT-226)", () => {
@@ -59,7 +59,7 @@ describe("check: bounded, non-generating validation of untrusted JSON (REQ-PLAT-
     );
     const secret = "s".repeat(9);
     const r = check({}, { a: [secret] }, { maxStringLength: 8 });
-    expect(r).toEqual({ ok: false, error: expect.objectContaining({ path: ["a", 0] }) });
+    expect(r).toEqual({ ok: false, error: expect.objectContaining({ path: ["a", 0] }) as unknown });
     expect(JSON.stringify(r)).not.toContain(secret);
     let deepSchema: Record<string, unknown> = {};
     for (let i = 0; i < 70; i++) {
@@ -98,7 +98,7 @@ describe("check: bounded, non-generating validation of untrusted JSON (REQ-PLAT-
       error: expect.objectContaining({
         code: "schema_extension_refused",
         path: ["properties", "a", "~refine"],
-      }),
+      }) as unknown,
     });
     expect(check({ "~codec": {} }, 1)).toEqual(refusedWith("schema_extension_refused"));
     expect(called).toBe(0);

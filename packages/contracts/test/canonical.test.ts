@@ -65,7 +65,7 @@ function arbitrary(rand: () => number, depth = 0): JsonValue {
 /** The same value with every object's members inserted in a shuffled order. */
 function shuffled(v: JsonValue, rand: () => number): JsonValue {
   if (Array.isArray(v)) {
-    return v.map((x) => shuffled(x, rand));
+    return v.map((x: JsonValue) => shuffled(x, rand));
   }
   if (v === null || typeof v !== "object") {
     return v;
@@ -142,7 +142,7 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
       for (const r of [canonicalize(value), digest(value), keyedDigest(KEY, value)]) {
         expect(r).toEqual({
           ok: false,
-          error: expect.objectContaining({ kind: "refused", code, path }),
+          error: expect.objectContaining({ kind: "refused", code, path }) as unknown,
         });
       }
     }
@@ -161,7 +161,10 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
       [new Date(0), "date"],
       ["\ud800", "ill_formed_string"],
     ] as const) {
-      expect(canonicalize(v)).toEqual({ ok: false, error: expect.objectContaining({ code }) });
+      expect(canonicalize(v)).toEqual({
+        ok: false,
+        error: expect.objectContaining({ code }) as unknown,
+      });
     }
     let deep: unknown = [];
     for (let i = 0; i < 100_000; i++) {
@@ -169,21 +172,21 @@ describe("canonicalize, digest and keyedDigest (REQ-DX-158)", () => {
     }
     expect(canonicalize(deep)).toEqual({
       ok: false,
-      error: expect.objectContaining({ code: "too_deep" }),
+      error: expect.objectContaining({ code: "too_deep" }) as unknown,
     });
   });
 
   it("keyedDigest takes a key of at least 32 bytes and depends on it; digest is sha256 over the canonical text", () => {
     expect(keyedDigest(new Uint8Array(MIN_KEY_BYTES - 1), 1)).toEqual({
       ok: false,
-      error: expect.objectContaining({ code: "key_too_short" }),
+      error: expect.objectContaining({ code: "key_too_short" }) as unknown,
     });
     expect(keyedDigest("k".repeat(40) as unknown as Uint8Array, 1).ok).toBe(false);
     const other = Uint8Array.from(KEY, (b) => b ^ 0xff);
     expect(keyedDigest(other, { a: 1 })).not.toEqual(keyedDigest(KEY, { a: 1 }));
     expect(digest({ a: 1 })).toEqual({
       ok: true,
-      value: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
+      value: expect.stringMatching(/^sha256:[0-9a-f]{64}$/) as unknown,
     });
   });
 
