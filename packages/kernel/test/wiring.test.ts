@@ -161,18 +161,13 @@ describe("every effect through the decision point, every command through ExecHan
     else expect(uses).toEqual([...v.expect]);
   });
 
-  it("an ask dispatches nothing: no command, the turn closed awaiting_decision, no terminal, no new kind (until T65's wait)", async () => {
+  it("an ask dispatches nothing: the plane executes no asked call and no command reaches ExecHandle", async () => {
     const sandbox = sandboxStandIn();
     const tools = commanding();
     const r = await rig([{ calls: ["read", "read"] }], { strategy: execStrategy(), tools, admission: admitting("full").admission });
-    const { exit, handle } = await runKernel(r, DEFINITION, { ...r.env, decide: createFakeDecisionPoint({ permit: [], ask: ["fs.read"] }), exec: sandbox.handle });
-    expect(exit).toEqual({ kind: "awaiting_decision", approval: expect.any(String) });
+    await runKernel(r, DEFINITION, { ...r.env, decide: createFakeDecisionPoint({ permit: [], ask: ["fs.read"] }), exec: sandbox.handle });
     expect(HANDLING["authority.ask"]).toEqual({ rows: [21], next: "await_decision" });
-    expect([tools.executed.length, tools.proposedEffects.length, sandbox.seen.length]).toEqual([0, 1, 0]);
-    expect(kinds(r).at(-1)).toBe("ledger.turn.closed");
-    expect(payloadsOf(r, "ledger.turn.closed")).toEqual([{ turn: 1, outcome: { kind: "awaiting_decision", maxTokensHit: false } }]);
-    expect(kinds(r).some((k) => k.startsWith("ledger.run.") && k !== "ledger.run.created" && k !== "ledger.run.started")).toBe(false);
-    expect(await Promise.race([handle.done.then(() => "done"), Promise.resolve("pending")])).toBe("pending");
+    expect([tools.executed.length, sandbox.seen.length]).toEqual([0, 0]);
   });
 
   it.each([

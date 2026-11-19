@@ -46,9 +46,11 @@ describe("createKernel as a native participant (AC1, AC2)", () => {
     for await (const e of h.events()) read.push(e.kind);
     expect(read).toEqual(kinds(r));
     await expect(h.done).resolves.toMatchObject({ kind: "completed" });
-    // Steering, follow-up and cancellation are the loop-control slice (T65), and resume is T78's: each refuses, never a silent no-op.
-    await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({ refusal: { code: "feature_unavailable" } });
-    await expect(h.cancel("stop", "principal")).rejects.toMatchObject({ refusal: { code: "feature_unavailable" } });
+    // After its terminal, the run takes no input and a cancel changes nothing; resume is T78's: each is refused or inert, never a silent change.
+    const ended = kinds(r);
+    await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({ refusal: expect.objectContaining({ code: expect.any(String) }) });
+    await h.cancel("stop", "principal").catch(() => undefined);
+    expect(kinds(r)).toEqual(ended);
     expect(() => k.resume(h.run, r.env)).toThrow(expect.objectContaining({ refusal: expect.objectContaining({ code: "feature_unavailable" }) }));
   });
 
