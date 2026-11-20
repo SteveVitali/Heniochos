@@ -15,7 +15,11 @@
  * run `failed/context_overflow` with `errorClass: 'compaction_limit'` (REQ-KRN-521). Every directive
  * gets exactly one record with a closed outcome (REQ-KRN-558), and an applied one opens the next
  * epoch, recording its thresholds, window and tokens with their provenance (REQ-KRN-532, REQ-POS-103).
- * The state manifest comes through the injected `StatePort` (T75a fills it; T76 renders the block).
+ * The state manifest comes through the injected `StatePort` (T75a folds it; T76's `createStatePort`
+ * renders the block). The chain places the block after the receipt of every applied compaction, so
+ * no strategy can omit it (REQ-KRN-536): with the research-only `stateCarrier` knob at its default,
+ * a port that gives no block is refused. It binds the span's `hist` handle first and each overflow
+ * listing after it, in the same record (INV-K2-2, REQ-KRN-538, REQ-KRN-549).
  */
 import {
   type CallOptions,
@@ -42,7 +46,7 @@ import {
 import type { ArtifactRef, EventDraft, TerminalOutcome } from "@heniochos/contracts/run";
 import type { ChunkCounter } from "./assemble.js";
 import type { PrepareDeps } from "./edits.js";
-import { type HandleTable, bindHandles, printHandle } from "./handles.js";
+import { type HandleTable, bindHandles, nextHandle, printHandle } from "./handles.js";
 import { CONTEXT_SCHEMAS, refuse } from "./kinds.js";
 import { type TranscriptItem, type TranscriptView, liveContent } from "./transcript.js";
 
@@ -117,17 +121,33 @@ export interface CompactionStrategy {
 
 const num = (min: number, max: number) => ({ type: "number", exclusiveMinimum: min, maximum: max });
 const int = (min: number) => ({ type: "integer", minimum: min, maximum: Number.MAX_SAFE_INTEGER });
-const knob = (name: string, schema: object, value: unknown): KnobSpec =>
+/** A declared knob (K7 §5.6): its schema and default, the record fields it changes, and its effect test. */
+export const knob = (
+  name: string,
+  schema: object,
+  value: unknown,
+  extra: {
+    readonly fields?: readonly string[];
+    readonly test?: string;
+    readonly researchOnly?: true;
+  } = {},
+): KnobSpec =>
   ({
     name,
     schema: { $schema: "https://json-schema.org/draft/2020-12/schema", ...schema },
     default: value,
     effect: [
-      { observable: "event", kind: "context.compaction.recorded", fields: ["outcome", "tokens"] },
+      {
+        observable: "event",
+        kind: "context.compaction.recorded",
+        fields: extra.fields ?? ["outcome", "tokens"],
+      },
     ],
-    effectTest: `context.compact.${name}`,
+    effectTest: `context.${extra.test ?? "compact"}.${name}`,
+    ...(extra.researchOnly ? { researchOnly: true } : {}),
   }) as unknown as KnobSpec;
-const registration = (knobs: readonly KnobSpec[]): KnobRegistration =>
+/** The registration of `knobs`: each read from its own config key. */
+export const registration = (knobs: readonly KnobSpec[]): KnobRegistration =>
   Object.freeze({
     knobs: Object.freeze(knobs),
     readers: Object.freeze(
@@ -161,8 +181,16 @@ export const SUMMARIZE_OLDEST_KNOBS: KnobRegistration = registration([
     { tokens: 20_000, maxFractionOfWindow: 0.15 },
   ),
 ]);
-/** The runner's knobs (K2 §4.6): the per-turn cap, the thrash guard's saving, and the overflow path's. */
+/**
+ * The runner's knobs (K2 §4.6, §5.3): the per-turn cap, the thrash guard's saving, the overflow
+ * path's, and the state carrier. `stateCarrier: 'off'` is research-only (H-K2-1), so a production
+ * composition refuses a plan that sets it (REQ-KRN-536).
+ */
 export const COMPACTION_CHAIN_KNOBS: KnobRegistration = registration([
+  knob("stateCarrier", { enum: ["immediate", "off"] }, "immediate", {
+    fields: ["stateCarrier", "replacement"],
+    researchOnly: true,
+  }),
   knob("maxCompactionsPerTurn", int(1), 2),
   knob("minSavingsTokens", int(0), 1),
   knob("overflowAttempts", int(0), 1),
@@ -316,14 +344,16 @@ function cutPoint(v: PlannerView, target: number, keep: number): number | null {
 
 /**
  * The state manifest the chain records (K2-C §5.2, §5.3): the body's bounded `state` member (its
- * digest, its line count, the handles its overflow moved to, at most one per class S1–S9), and the
- * code-rendered block's text, which T76's renderer supplies and the chain places after the receipt.
+ * digest, its line count, the handles its overflow moved to, at most one per class S1–S9), the
+ * code-rendered block's text, which the chain places after the receipt, and each overflow listing's
+ * text under its handle, which the chain binds after the span's, in `overflow`'s order.
  */
 export interface StateRecord {
   readonly manifestDigest: Digest;
   readonly lines: number;
   readonly overflow: readonly HandleId[];
   readonly block?: string;
+  readonly listings?: readonly { readonly handle: HandleId; readonly text: string }[];
 }
 /**
  * The injected state seam (SD-143, T75a; ruling 2). Its input is the run's recorded lineage up to the
@@ -332,7 +362,12 @@ export interface StateRecord {
  */
 export interface StatePort {
   record(
-    input: { readonly lineage: readonly EventEnvelope[]; readonly view: TranscriptView },
+    input: {
+      readonly lineage: readonly EventEnvelope[];
+      readonly view: TranscriptView;
+      /** The first `hist` ordinal free for overflow listings: the span's binding takes the one before it. */
+      readonly overflowFrom?: number;
+    },
     options?: CallOptions,
   ): Promise<Result<StateRecord, Refusal>>;
 }
@@ -445,7 +480,9 @@ export function resolveWindow(
   if (fallback !== undefined && Number.isSafeInteger(fallback) && fallback > 0) {
     return ok({ tokens: fallback, provenance: "fallback" });
   }
-  return err(refuse("window_unresolved", "no capability window and no declared fallback"));
+  return err(
+    refuse("window_unresolved", "no capability window and no declared fallback", ["window"]),
+  );
 }
 /** The applied compactions of the current turn, and the last one's saving and the steps since it. */
 function limitsOf(lineage: readonly EventEnvelope[]) {
@@ -486,9 +523,23 @@ export function pendingSummary(lineage: readonly EventEnvelope[]): RecordedSumma
   return found;
 }
 
+/** The first of `names` that `deps` lacks, refused `seam_missing` at its path. */
+export function missingSeam(
+  deps: object | undefined,
+  names: readonly string[],
+): Result<true, Refusal> {
+  const absent = names.find((n) => {
+    const v = (deps as Record<string, unknown> | undefined)?.[n];
+    return v === undefined || v === null;
+  });
+  return absent === undefined
+    ? ok(true)
+    : err(refuse("seam_missing", `the ${absent} seam is required`, ["deps", absent]));
+}
 /**
  * The `context/compact` chain (K2 §4.3): refused at construction when compaction is bound and the
- * bound model's window cannot be resolved (REQ-KRN-518), never silently disabled.
+ * bound model's window cannot be resolved (REQ-KRN-518), never silently disabled, and when a seam
+ * it needs is missing.
  */
 export function createCompactionChain(
   config: ChainConfig,
@@ -498,7 +549,12 @@ export function createCompactionChain(
   if (!bound.ok) {
     return bound;
   }
+  const seams = missingSeam(deps, ["content", "capture", "counter", "state"]);
+  if (!seams.ok) {
+    return seams;
+  }
   const limits = readKnobs(config.knobs ?? COMPACTION_CHAIN_KNOBS, config.limits ?? {}) as {
+    stateCarrier: "immediate" | "off";
     maxCompactionsPerTurn: number;
     minSavingsTokens: number;
     overflowAttempts: number;
@@ -799,20 +855,55 @@ export function createCompactionChain(
     if (!hist.ok) {
       return hist;
     }
-    const bound = bindHandles(table, [
-      {
+    const carried = limits.stateCarrier !== "off";
+    const overflowFrom = nextHandle(table, "hist").ordinal + 1;
+    const state = await deps.state.record({ lineage: input.lineage, view, overflowFrom }, options);
+    if (!state.ok) {
+      return state;
+    }
+    if (carried && !state.value.block) {
+      return err(refuse("state_block_missing", "the state port gave no code-rendered block"));
+    }
+    const listings = carried ? (state.value.listings ?? []) : [];
+    const specs = [hist.value.ref];
+    for (const l of listings) {
+      const captured = await deps.capture(
+        { bytes: encoder.encode(l.text), mediaType: "text/plain", class: "content" },
+        options,
+      );
+      if (!captured.ok) {
+        return captured;
+      }
+      specs.push(captured.value.ref);
+    }
+    const bound = bindHandles(
+      table,
+      specs.map((ref) => ({
         kind: "hist",
         lineage: config.lineage as never,
         origin: config.origin,
         introduced: first.item,
         at: { epoch },
-        content: hist.value.ref as never,
-      },
-    ]);
+        content: ref as never,
+      })),
+    );
     if (!bound.ok) {
       return bound;
     }
-    const binding = bound.value[0] as Body["handles"][number];
+    const [binding, ...overflow] = bound.value as Body["handles"];
+    const named = carried ? state.value.overflow : [];
+    const isBound =
+      named.length === overflow.length &&
+      named.every(
+        (h, i) =>
+          printHandle(h) === printHandle(overflow[i]?.id ?? h) &&
+          printHandle(h) === printHandle(listings[i]?.handle ?? { kind: "", ordinal: 0 }),
+      );
+    if (!binding || !isBound) {
+      return err(
+        refuse("state_overflow_unbound", "each overflow listing is bound after the span's handle"),
+      );
+    }
     const coveredTokens = plan.covered.reduce((n, i) => n + plan.obs.tokens(i), 0);
     const receipt = encoder.encode(
       receiptText(plan.covered.length, coveredTokens, printHandle(binding.id), plan.summarize),
@@ -824,16 +915,13 @@ export function createCompactionChain(
     if (!captured.ok) {
       return captured;
     }
-    const state = await deps.state.record({ lineage: input.lineage, view }, options);
-    if (!state.ok) {
-      return state;
-    }
-    const block = state.value.block
-      ? await deps.capture(
-          { bytes: encoder.encode(state.value.block), mediaType: "text/plain", class: "content" },
-          options,
-        )
-      : null;
+    const block =
+      carried && state.value.block
+        ? await deps.capture(
+            { bytes: encoder.encode(state.value.block), mediaType: "text/plain", class: "content" },
+            options,
+          )
+        : null;
     if (block && !block.ok) {
       return block;
     }
@@ -866,11 +954,11 @@ export function createCompactionChain(
           ? [{ kind: "state" as const, role: "user" as const, ref: block.value.ref as never }]
           : []),
       ],
-      handles: [binding],
+      handles: [binding, ...overflow],
       state: {
         manifestDigest: state.value.manifestDigest,
         lines: state.value.lines,
-        overflow: [...state.value.overflow],
+        overflow: [...named],
       },
       stateCarrier: block ? "immediate" : "none",
       ...(s
@@ -884,7 +972,8 @@ export function createCompactionChain(
           }
         : {}),
     };
-    return ok({ draft: draftOf(body), body });
+    const checked = checkCompactionBindings(body);
+    return checked.ok ? ok({ draft: draftOf(body), body }) : checked;
   }
   /** The covered span's text, item by item: the bytes the `hist` handle binds. */
   async function spanText(
@@ -908,6 +997,27 @@ export function createCompactionChain(
     }
     return ok(parts.join("\n\n"));
   }
+}
+/**
+ * INV-K2-2 over one record (K2:931; REQ-KRN-549): an applied compaction binds its covered span to its
+ * first handle, a `hist` handle, and binds each handle its state overflow names in the same record,
+ * after the span's; a record that applied nothing binds none. A violation is a malformed payload.
+ */
+export function checkCompactionBindings(body: Body): Result<true, Refusal> {
+  if (body.outcome !== "applied") {
+    return body.handles.length === 0
+      ? ok(true)
+      : err(refuse("compaction_unbound", "a record that applied nothing binds no handle"));
+  }
+  const [span, ...rest] = body.handles;
+  if (!body.covered || span?.id.kind !== "hist") {
+    return err(refuse("compaction_unbound", "the covered span is not bound to a `hist` handle"));
+  }
+  const bound = rest.map((b) => printHandle(b.id));
+  const named = (body.state?.overflow ?? []).map((h) => printHandle(h));
+  return named.length === bound.length && named.every((h, i) => h === bound[i])
+    ? ok(true)
+    : err(refuse("state_overflow_unbound", "an overflow handle is not bound in the record"));
 }
 const draftOf = (body: Body): EventDraft =>
   ({

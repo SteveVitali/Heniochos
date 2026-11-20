@@ -32,7 +32,7 @@ import {
   readHandle,
   resolveHandle,
   resumeContext,
-} from "../src/index.js";
+} from "@heniochos/context";
 import {
   RUN,
   type Rig,

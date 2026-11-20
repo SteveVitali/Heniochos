@@ -32,7 +32,7 @@ import {
   bindHandles,
   budgetNotice,
   checkPrefixStability,
-} from "../src/index.js";
+} from "@heniochos/context";
 import { COUNTER, LAYOUTS } from "./fixtures/assembly.fixture.js";
 import {
   CEILINGS,

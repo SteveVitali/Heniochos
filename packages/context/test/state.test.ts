@@ -19,17 +19,17 @@ import {
 import { describe, expect, it } from "vitest";
 import { SCRIPT, STUBS, sized } from "./fixtures/state.fixture.js";
 import {
+  BLOCK,
   type BatteryInput,
   type Crash,
-  EVICTION,
   STATE_PRES_CASES,
-  STAND_IN,
+  UNCARRIED,
   assembler,
+  blockPort,
   failures,
   firstCompaction,
   runBattery,
   seededLoss,
-  standInCarrier,
   traceOf,
 } from "./state-pres.js";
 import { committedSchema } from "./support.js";
@@ -86,7 +86,7 @@ describe("the battery's summarising path, for T76", () => {
       components: () => [summarizeOldest("compact-1")],
       summariser: { role: "compaction" },
     };
-    const input = { ...STAND_IN, subject, stubs: { faithful: STUBS.faithful as never } };
+    const input = { ...BLOCK, subject, stubs: { faithful: STUBS.faithful as never } };
     const cells = await runBattery({ ...input, triggers: ["threshold"], repetitions: 1 });
     const t = await traceOf(input);
     const body = firstCompaction(t.lineage).payload as Body;
@@ -97,9 +97,9 @@ describe("the battery's summarising path, for T76", () => {
 });
 
 describe("the seam with T75 (AC2)", () => {
-  it("the chain with the real fold, or the stand-in, records a body a real store admits", async () => {
+  it("the chain with the real block, or the fold alone with the carrier off, records a body a real store admits", async () => {
     const spec = kindTable.find((k) => k.kind === "context.compaction.recorded");
-    for (const input of [{ subject: EVICTION, state: () => TASK_STATE_PORT }, STAND_IN]) {
+    for (const input of [{ subject: UNCARRIED, state: () => TASK_STATE_PORT }, BLOCK]) {
       const e = firstCompaction((await traceOf(input)).lineage);
       const text = canonicalize(e.payload);
       expect(check(committedSchema(e.schema.id), e.payload).ok).toBe(true);
@@ -182,7 +182,23 @@ const SEEDS: Readonly<Record<StateCheckId, { crash?: Crash; input: Partial<Batte
   C5: {
     input: { render: (h) => assembler({ ...h, config: { ...h.config, notices: [counting()] } }) },
   },
-  C6: { input: { state: (h) => standInCarrier(h, (l) => [...l, sized("padding", 4_000)]) } },
+  C6: {
+    // The block carries a padding line far over the target.
+    input: {
+      state: (h) => ({
+        async record(input, options) {
+          const r = await blockPort(h).record(input, options);
+          const block = r.ok ? r.value.block?.replace("\n</task-state>", "") : undefined;
+          return r.ok && block
+            ? {
+                ...r,
+                value: { ...r.value, block: `${block}\n${sized("padding", 4_000)}\n</task-state>` },
+              }
+            : r;
+        },
+      }),
+    },
+  },
   C7: {
     // Each epoch's second request renders another system prompt and no prior.
     input: {
@@ -239,7 +255,7 @@ describe("the oracle has teeth (AC4)", () => {
       const { crash = "none", input } = SEEDS[id];
       const run = (checks: readonly StateCheckId[]) =>
         runBattery({
-          ...STAND_IN,
+          ...BLOCK,
           // A fresh seed per run: X's forgetful subject counts its own processes.
           ...(id === "X"
             ? { ...input, subject: { id: "forgetful", components: forgetful() } }

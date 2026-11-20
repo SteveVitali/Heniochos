@@ -2,7 +2,7 @@
 // the figures are made up so that each is distinctive in a byte scan, and no provider's or
 // deployment's real ceiling, price or capability is read from memory or the web.
 import type { BudgetVector } from "@heniochos/contracts/run";
-import type { ChunkCounter } from "../../src/index.js";
+import type { ChunkCounter } from "@heniochos/context";
 
 /**
  * A labelled stand-in tokenizer: about three bytes a token, with a claimed error bound of 7 tokens.

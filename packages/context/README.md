@@ -33,7 +33,80 @@ The compaction chain, on the model-free path (T75; ADR-251):
 
 The task state and STATE-PRES-1 (T75a; ADR-252):
 
-- **The fold.** `foldTaskState` folds a run's lineage into K2's classes S1 to S9, each from its own recorded facts and never from model text: the task, later principal inputs, pins, settled effects by tool and effect class, deployment facts, bound handles, and open work. A class C0 records no fact for is empty, listed with its reason. An item carries its content by reference, so the digest is recomputed from the lineage alone, and `stateLines` renders the lines. `TASK_STATE_PORT` is the real `StatePort`, which the composition binds.
+- **The fold.** `foldTaskState` folds a run's lineage into K2's classes S1 to S9, each from its own recorded facts and never from model text: the task, later principal inputs, pins, settled effects by tool and effect class, deployment facts, bound handles, and open work. A class C0 records no fact for is empty, listed with its reason. An item carries its content by reference, so the digest is recomputed from the lineage alone, and `stateLines` renders the lines. `TASK_STATE_PORT` is the fold alone, with no block.
 - **The oracle.** `checkStatePreservation` checks every applied compaction of a recorded run, reading only the ledger, its content and the recorded requests, with the renderer injected: C1 to C8, C5 as a fresh re-fold, and R1 after a resume. A fork or crash check (F1, F2, X) is not-applicable in one recorded run, never passed.
 
-Tool-output offloading is T68's. The summariser, the state block, the conformance kit and the docs page are T76's; the kit cases of T66, T67, T75 and T75a wait in `test/assembly.ts`, `test/budgets.ts`, `test/compaction.ts` and `test/state-pres.ts`, which holds the STATE-PRES-1 battery.
+The state block and the conformance kit (T76; ADR-253):
+
+- **The block.** `createStatePort` is the real `StatePort`, which the composition binds. It folds the lineage, records the digest and the line count, and renders a `<task-state v="1" source="ledger" digest="…">` block of the state's lines in K2's class order, code-rendered and never model-written (`renderStateBlock`). The chain places it after the receipt at the head of the history tier on every applied compaction, so each block supersedes the last. A port that gives no block is refused `state_block_missing`, so no strategy can leave it out. `stateCarrier: 'off'` is a research-only knob of the runner, which a production composition refuses. `excludeStateBlock` renders a request without any block, for the summariser's request.
+- **The budget.** `STATE_BLOCK_KNOBS` declares the block's budgets: `stateBlockBudgetTokens`, `taskBudgetTokens`, `principalBudgetTokens`, `maxPaths` and `maxListedHandles`. A class over its limit keeps its head or its newest lines; then whole classes move while the block is over its budget. Moved lines go to one listing per class, bound as a `hist` handle in the same record after the span's, and a count line names it, so no line is dropped. S1's head and S3's pins always stay.
+- **The invariants.** `checkStateInvariant` is INV-K2-1: before the next main request, the last applied compaction's digest equals the one recomputed from the lineage, and the request holds its block, or the run ends `failed/invariant_violated`. `checkCompactionBindings` is INV-K2-2: the covered span is bound to the record's first `hist` handle and every overflow handle after it, and the chain refuses a record that breaks it.
+- **The kit.** `test/kit.ts` runs S0 to S4 on testkit's bare loop with no kernel. S2 adopts the part as the adopter below does. S3 runs the cases of T52, T66, T67, T75, T75a and T76, with STATE-PRES-1's grid over every C0 compaction component, both triggers and every crash point, 5 repetitions each. S4 shows that the window, the runner's knobs and the block's budgets each take effect. The summariser role and its four stubs are T76a's.
+
+## Adopting `context` by hand
+
+Assemble, then compact a synthetic transcript, with no kernel and no compose. A hand-rolled loop keeps its own ledger and content store; here testkit's fake ledger and a memory store play them. The kit's S2 runs this file, `test/adopter.ts`, as it is:
+
+```ts
+// The context part's smallest adopter (spec §9.1, standalone adoption): assemble, then compact a
+// synthetic transcript, with no kernel and no compose. A hand-rolled loop keeps its own ledger and
+// content store; here testkit's fake ledger and a memory store play them (support.ts). The kit's S2
+// runs it on testkit's bare loop, and the docs page shows this file as it is.
+import type { ContextCompactionRecordedBody } from "@heniochos/contracts/harness";
+import type { KitAdoption } from "@heniochos/testkit";
+import { createCompactionChain, createStatePort, summarizeOldest } from "@heniochos/context";
+import { COUNTER } from "./fixtures/assembly.fixture.js";
+import { WINDOW_TOKENS } from "./fixtures/state.fixture.js";
+import { assembler, must, observe, scenarioRun } from "./state-pres.js";
+import { RUN, fx } from "./support.js";
+
+/** One compaction of a long synthetic transcript, and the next request's history it leaves. */
+export async function compactTranscript() {
+  const h = await scenarioRun();
+  for (let n = 1; n <= 24; n += 1) {
+    const text = (s: string) => h.r.text(`${s} ${n}: `.padEnd(1_600, "."));
+    await h.r.fixture([fx.requested(n, "main")]);
+    await h.r.fixture([fx.completed(n, await text("I read the next file"))]);
+    await h.r.fixture([fx.settled(n, await text("the file's contents"))]);
+  }
+  // The real state port renders the block; the chain places it after the receipt.
+  const state = must(
+    createStatePort({}, { content: (a) => h.r.store.content(a), counter: COUNTER }),
+  );
+  const chain = must(
+    createCompactionChain(
+      {
+        components: [summarizeOldest("compact-1")],
+        window: WINDOW_TOKENS,
+        lineage: "lineage-1",
+        origin: RUN,
+      },
+      { ...h.r.store, counter: COUNTER, state },
+    ),
+  );
+  const obs = await observe(h);
+  const need = must(chain.needs(obs));
+  if (!need) {
+    throw new Error("the transcript does not reach the trigger");
+  }
+  const lineage = await h.r.events();
+  const done = must(await chain.finish(must(chain.plan(obs, need, lineage)), { lineage }));
+  await h.r.fixture([done.draft]);
+  await h.r.fixture([fx.step(1)]);
+  const next = must(await assembler(h)(await h.r.events()));
+  const history = next.chunks.filter((c) => c.segment.tier === "history");
+  return {
+    record: done.body as ContextCompactionRecordedBody,
+    history: history.map((c) => new TextDecoder().decode(c.bytes)),
+  };
+}
+
+export async function adopt(): Promise<KitAdoption> {
+  const { record } = await compactTranscript();
+  if (record.outcome !== "applied" || record.stateCarrier !== "immediate") {
+    throw new Error("the synthetic transcript was not compacted with its state block");
+  }
+  // The loop's own requests pass through unchanged: the adoption is the compaction above.
+  return { attach: { beforeModel: (request) => Promise.resolve(request) } };
+}
+```

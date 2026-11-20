@@ -81,7 +81,8 @@ export const STATED_DRAFTS = {
       handles: [],
     },
   },
-  // T75's family 9 compaction record: an applied eviction over one span, bound to `hist:1`, opening epoch 1.
+  // T75's family 9 compaction record: an applied eviction over one span, bound to `hist:1`, opening epoch 1;
+  // T76's state block (ADR-253) moved one class's overflow to the listing it binds after it, `hist:2`.
   "context.compaction.recorded": {
     kind: "context.compaction.recorded",
     schema: schema("heniochos/context/compaction-recorded@1"),
@@ -102,7 +103,10 @@ export const STATED_DRAFTS = {
         items: 4,
         kept: [],
       },
-      replacement: [{ kind: "receipt", role: "user", ref: content }],
+      replacement: [
+        { kind: "receipt", role: "user", ref: content },
+        { kind: "state", role: "user", ref: content },
+      ],
       handles: [
         {
           id: { kind: "hist", ordinal: 1 },
@@ -115,8 +119,19 @@ export const STATED_DRAFTS = {
           at: { epoch: 1 },
           content,
         },
+        {
+          id: { kind: "hist", ordinal: 2 },
+          lineage: "lineage-1",
+          origin: { scope: content.origin, run: CONVERSATION },
+          introduced: {
+            event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") },
+            item: 1,
+          },
+          at: { epoch: 1 },
+          content,
+        },
       ],
-      state: { manifestDigest: H("5"), lines: 3, overflow: [] },
+      state: { manifestDigest: H("5"), lines: 3, overflow: [{ kind: "hist", ordinal: 2 }] },
       stateCarrier: "immediate",
       model: "none",
       tokens: {

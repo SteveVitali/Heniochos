@@ -5,8 +5,9 @@
  * text and, where K2's line is verbatim content, that content by reference, never a copy of its bytes.
  * A class or sub-item whose fact kind C0 does not state or record is listed as unfilled, with its
  * reason, and stays empty (K2:918). The digest is over the canonical items (T3), so it is recomputed
- * from the lineage alone (T76's INV-K2-1). `TASK_STATE_PORT` is the real `StatePort` behind T75's
- * chain; the code-rendered block, its token budget and its overflow are T76's.
+ * from the lineage alone (INV-K2-1, `checkStateInvariant`). `TASK_STATE_PORT` is the fold alone,
+ * with no block; the code-rendered block, its token budget and its overflow are `createStatePort`'s
+ * (T76, block.ts), which the composition binds.
  */
 import {
   type CallOptions,
@@ -212,9 +213,9 @@ export async function stateLines(
 }
 
 /**
- * The real state port (T75 ruling 2): it folds the lineage it is given and records the digest, the
- * line count and no overflow (overflow to handles is T76's). It renders no block: the code-rendered
- * block is T76's, so the chain records `stateCarrier: 'none'` until T76's renderer supplies one.
+ * The fold alone behind the state port (T75 ruling 2): it records the digest, the line count and no
+ * overflow, and renders no block. With the state carrier on, the chain refuses an applied compaction
+ * through it (`state_block_missing`); only the research arm, `stateCarrier: 'off'`, takes it (T76).
  */
 export const TASK_STATE_PORT: StatePort = Object.freeze({
   record: ({ lineage }: { readonly lineage: readonly EventEnvelope[] }) => {

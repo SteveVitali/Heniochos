@@ -82,6 +82,7 @@
         "    readonly window: AssemblyRecord[\"window\"];",
         "    readonly need?: ContextNeed;",
         "    readonly prior?: RecordedRequest;",
+        "    readonly excludeStateBlock?: boolean;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -136,7 +137,7 @@
       "signature": [
         "const COMPACTION_CHAIN_KNOBS: KnobRegistration;"
       ],
-      "doc": "e1cd82b2c5924200"
+      "doc": "00a06f3182c05ebe"
     },
     "CONTEXT_KINDS": {
       "kind": "const",
@@ -191,6 +192,10 @@
         "    compaction_reason_invalid: \"an explicit `compact` directive's reason is a non-threshold member of `CompactionReason`; threshold compaction is the driver's and overflow is the reactive path's\";",
         "    plan_invalid: \"a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result\";",
         "    summary_unrecorded: \"a summary is the response of a completed `compaction`-purpose call already in the lineage\";",
+        "    seam_missing: \"a required seam is not supplied at construction\";",
+        "    state_block_missing: \"an applied compaction with the state carrier on has no code-rendered state block: no strategy or port omits it\";",
+        "    state_overflow_unbound: \"an overflowing state class names a handle that the record does not bind after the span's (INV-K2-2)\";",
+        "    compaction_unbound: \"an applied compaction's covered span is not bound to the record's first `hist` handle (INV-K2-2)\";",
         "}>;"
       ],
       "doc": "92107af51afa64c4"
@@ -681,6 +686,18 @@
       ],
       "doc": "9b1e688641acdc28"
     },
+    "RenderOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface RenderOptions {",
+        "    readonly counter: ChunkCounter;",
+        "    readonly overflowFrom: number;",
+        "    readonly config?: JsonObject;",
+        "    readonly knobs?: KnobRegistration;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "RenderedItem": {
       "kind": "interface",
       "signature": [
@@ -753,6 +770,13 @@
       ],
       "doc": "2674dae9e31389b4"
     },
+    "STATE_BLOCK_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const STATE_BLOCK_KNOBS: KnobRegistration;"
+      ],
+      "doc": "11d08609f58cb370"
+    },
     "STATE_CHECKS": {
       "kind": "const",
       "signature": [
@@ -790,6 +814,15 @@
       ],
       "doc": "8e45ffa9d11acbab"
     },
+    "STATE_INVARIANT_VIOLATED": {
+      "kind": "const",
+      "signature": [
+        "const STATE_INVARIANT_VIOLATED: Extract<TerminalOutcome, {",
+        "    readonly kind: \"failed\";",
+        "}>;"
+      ],
+      "doc": "fd6efab6d4f43f82"
+    },
     "SUMMARIZE_OLDEST": {
       "kind": "const",
       "signature": [
@@ -814,6 +847,16 @@
         "}"
       ],
       "doc": "5cfe437d318cf96c"
+    },
+    "StateBlock": {
+      "kind": "interface",
+      "signature": [
+        "interface StateBlock {",
+        "    readonly text: string;",
+        "    readonly overflow: readonly StateOverflow[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "StateCheck": {
       "kind": "interface",
@@ -860,6 +903,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "StateOverflow": {
+      "kind": "interface",
+      "signature": [
+        "interface StateOverflow {",
+        "    readonly class: StateClass;",
+        "    readonly handle: HandleId;",
+        "    readonly lines: readonly string[];",
+        "}"
+      ],
+      "doc": "7641f28262447284"
+    },
     "StatePort": {
       "kind": "interface",
       "signature": [
@@ -867,10 +921,20 @@
         "    record(input: {",
         "        readonly lineage: readonly EventEnvelope[];",
         "        readonly view: TranscriptView;",
+        "        readonly overflowFrom?: number;",
         "    }, options?: CallOptions): Promise<Result<StateRecord, Refusal>>;",
         "}"
       ],
       "doc": "917c2f262ba092a5"
+    },
+    "StatePortDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface StatePortDeps extends Pick<PrepareDeps, \"content\"> {",
+        "    readonly counter: ChunkCounter;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "StateRecord": {
       "kind": "interface",
@@ -880,9 +944,13 @@
         "    readonly lines: number;",
         "    readonly overflow: readonly HandleId[];",
         "    readonly block?: string;",
+        "    readonly listings?: readonly {",
+        "        readonly handle: HandleId;",
+        "        readonly text: string;",
+        "    }[];",
         "}"
       ],
-      "doc": "b3024c4d480f51f8"
+      "doc": "4f220acd979deccc"
     },
     "StaticBudgets": {
       "kind": "interface",
@@ -933,7 +1001,7 @@
       "signature": [
         "const TASK_STATE_PORT: StatePort;"
       ],
-      "doc": "43cebb2b94bec410"
+      "doc": "4f455c9cd53d5299"
     },
     "THRESHOLD_KNOBS": {
       "kind": "const",
@@ -995,6 +1063,7 @@
         "        readonly reason: string;",
         "    };",
         "    readonly covered?: number;",
+        "    readonly compaction?: \"summary\" | \"receipt\" | \"state\";",
         "}"
       ],
       "doc": "25f94eddd94e0212"
@@ -1087,6 +1156,13 @@
       ],
       "doc": "63ba11856d1b478c"
     },
+    "checkCompactionBindings": {
+      "kind": "function",
+      "signature": [
+        "function checkCompactionBindings(body: Body): Result<true, Refusal>;"
+      ],
+      "doc": "e9fa7fc8f5441aa4"
+    },
     "checkPrefixStability": {
       "kind": "function",
       "signature": [
@@ -1100,6 +1176,17 @@
         "function checkPrinted(table: HandleTable | undefined, text: string, kinds?: HandleKinds): Result<readonly string[], Refusal>;"
       ],
       "doc": "4a984bad9ba5f9f9"
+    },
+    "checkStateInvariant": {
+      "kind": "function",
+      "signature": [
+        "function checkStateInvariant(lineage: readonly EventEnvelope[], request: {",
+        "    readonly chunks: readonly Chunk[];",
+        "}, options?: {",
+        "    readonly stateCarrier?: \"immediate\" | \"off\";",
+        "}): typeof STATE_INVARIANT_VIOLATED | null;"
+      ],
+      "doc": "d951004810042ece"
     },
     "checkStatePreservation": {
       "kind": "function",
@@ -1116,7 +1203,14 @@
       "signature": [
         "function createCompactionChain(config: ChainConfig, deps: ChainDeps): Result<CompactionChain, Refusal>;"
       ],
-      "doc": "f28a6fd2b786bdd2"
+      "doc": "3b43b92d82945080"
+    },
+    "createStatePort": {
+      "kind": "function",
+      "signature": [
+        "function createStatePort(config: JsonObject, deps: StatePortDeps, knobs?: KnobRegistration): Result<StatePort, Refusal>;"
+      ],
+      "doc": "53b837d5e2c6a026"
     },
     "dormantKnobs": {
       "kind": "function",
@@ -1255,6 +1349,13 @@
       ],
       "doc": "a9259767bc693762",
       "async": true
+    },
+    "renderStateBlock": {
+      "kind": "function",
+      "signature": [
+        "function renderStateBlock(state: TaskState, lines: readonly string[], options: RenderOptions): StateBlock;"
+      ],
+      "doc": "5192adc096218b7f"
     },
     "requestParts": {
       "kind": "function",

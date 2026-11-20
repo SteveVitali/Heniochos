@@ -40,7 +40,7 @@ import {
   printHandle,
   readHandle,
   summarizeOldest,
-} from "../src/index.js";
+} from "@heniochos/context";
 import { COUNTER, LAYOUTS } from "./fixtures/assembly.fixture.js";
 import {
   FIXED_TOKENS,
@@ -328,6 +328,15 @@ export const COMPACTION_KNOB_EFFECTS: readonly KnobEffect[] = [
       { keepRecent: { tokens: 20_000, maxFractionOfWindow: 0.05 } },
     ],
     observe: viaComponent(LONG),
+  },
+  {
+    // T76: the research-only carrier; off, the record carries no block.
+    knob: "stateCarrier",
+    values: [{ stateCarrier: "immediate" }, { stateCarrier: "off" }],
+    observe: viaChain(async (chain, r) => {
+      const body = (await compact(r, chain))?.body;
+      return body && { carrier: body.stateCarrier, kinds: body.replacement.map((x) => x.kind) };
+    }),
   },
   {
     knob: "maxCompactionsPerTurn",

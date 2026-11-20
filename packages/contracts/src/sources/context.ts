@@ -110,9 +110,10 @@ const tokens = () => Type.Object(TokenCountSchema.properties, { additionalProper
  * REQ-POS-103): one record per `compact` directive, implicit or explicit, with its closed outcome. An
  * applied compaction is an overlay that opens epoch `epoch`: its covered history is one contiguous,
  * pair-closed span, `from` through `through`, with the pinned items inside it kept verbatim (at most
- * 16), bound to one `hist` handle; its replacement items (summary, receipt and state block) take the
- * span's place. `state` is the state manifest's digest, its line count and the handles its overflow
- * moved to, at most one per class S1–S9 (K2 §5.2 and §5.3). The record also carries the strategy
+ * 16), bound to the record's first `hist` handle; its replacement items (summary, receipt and state
+ * block) take the span's place. `state` is the state manifest's digest, its line count and the
+ * handles its overflow moved to, at most one per class S1–S9 (K2 §5.2 and §5.3), each bound in this
+ * record after the span's (`handles`, at most 10; T76, ADR-253). The record also carries the strategy
  * steps (at most 8), the plan-bound summariser role or `none`, the window with its provenance, the
  * tokens before and after with theirs, the resolved thresholds (at most 16) and, for the reactive
  * path, the rejected request. Registered after every other source, so no earlier type's printed
@@ -151,7 +152,7 @@ export const ContextCompactionRecordedBodySchema = object(
       }),
       { maxItems: 3 },
     ),
-    handles: Type.Array(handleBinding(), { maxItems: 1 }),
+    handles: Type.Array(handleBinding(), { maxItems: 10 }),
     state: Type.Union([
       object({
         manifestDigest: digest(),

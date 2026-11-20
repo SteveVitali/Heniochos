@@ -151,6 +151,11 @@ export interface AssemblyInput {
   readonly need?: ContextNeed;
   /** The lineage's last recorded request: its stable and context chunks are reused by reference. */
   readonly prior?: RecordedRequest;
+  /**
+   * Leaves every compaction's state block out of the history this request renders (T76; ADR-253),
+   * as the summariser's request does, which carries no previous block (REQ-KRN-523, T76a).
+   */
+  readonly excludeStateBlock?: boolean;
 }
 /** The provider-neutral request parts `model` renders for the dialect, with any allowed-tools restriction. */
 export type RequestParts = Pick<ModelRequest, "system" | "messages"> & {
@@ -432,7 +437,10 @@ async function renderHistory(
   if (prepared.value.edits.length > 0) {
     return err(refuse("edits_pending", "commit `prepareHistory`'s edits and re-fold first"));
   }
-  const items = prepared.value.items.map((r): Draft => ({
+  const shown = input.excludeStateBlock
+    ? prepared.value.items.filter((r) => r.item.compaction !== "state")
+    : prepared.value.items;
+  const items = shown.map((r): Draft => ({
     tier: "history",
     source: r.item.source,
     ref: r.item.item.event,

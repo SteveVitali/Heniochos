@@ -39,7 +39,10 @@ export const SCOPE = {
 export const RUN = { scope: SCOPE, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a52" } as RunRef;
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 const schemaCache = new Map<string, unknown>();
-/** The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`). */
+/**
+ * The committed body schema of `id` (`heniochos/<path>@<n>` → `packages/contracts/schemas/<path>.<n>.json`),
+ * found beside the `contracts` entry the module resolves, so the kit's transpiled copy reads it too.
+ */
 export function committedSchema(id: string): unknown {
   const m = /^heniochos\/(.+)@(\d+)$/u.exec(id);
   if (!m) {
@@ -50,7 +53,9 @@ export function committedSchema(id: string): unknown {
       id,
       JSON.parse(
         readFileSync(
-          fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)),
+          fileURLToPath(
+            new URL(`../schemas/${m[1]}.${m[2]}.json`, import.meta.resolve("@heniochos/contracts")),
+          ),
           "utf8",
         ),
       ),

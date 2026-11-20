@@ -923,7 +923,7 @@
         },
         "additionalProperties": false
       },
-      "maxItems": 1
+      "maxItems": 10
     },
     "state": {
       "anyOf": [
