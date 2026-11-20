@@ -131,6 +131,13 @@
       ],
       "doc": "2d655e659040aa3d"
     },
+    "COMPACTION_CHAIN_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const COMPACTION_CHAIN_KNOBS: KnobRegistration;"
+      ],
+      "doc": "e1cd82b2c5924200"
+    },
     "CONTEXT_KINDS": {
       "kind": "const",
       "signature": [
@@ -172,7 +179,7 @@
         "    content_corrupt: \"a referenced blob fails its authentication or digest, so assembly is refused\";",
         "    content_unavailable: \"the content read was refused (for example, the keystore is unavailable)\";",
         "    content_ref_invalid: \"a placeholder is captured content, referenced by a keyed content reference\";",
-        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles; or a view outside `ContextNeed`\";",
+        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, the C1 compaction reasons and operations; or a view outside `ContextNeed`\";",
         "    edits_pending: \"a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first\";",
         "    prefix_unstable: \"within an epoch a request's non-volatile chunks extend the last request's; any other change needs a recorded compaction or edit\";",
         "    surface_unbound: \"no recorded tool surface is the one the stable tier renders\";",
@@ -180,6 +187,10 @@
         "    span_unknown: \"a `summarize` view's span covers no live history item\";",
         "    static_budget_exceeded: \"a static tier's tokens exceed its declared budget, so admission is refused (REQ-KRN-508)\";",
         "    request_unreadable: \"a recorded request's assembly or request-body chunks do not read back as the segments name them\";",
+        "    window_unresolved: \"compaction is bound, but the request's model states no window and no fallback window is declared\";",
+        "    compaction_reason_invalid: \"an explicit `compact` directive's reason is a non-threshold member of `CompactionReason`; threshold compaction is the driver's and overflow is the reactive path's\";",
+        "    plan_invalid: \"a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result\";",
+        "    summary_unrecorded: \"a summary is the response of a completed `compaction`-purpose call already in the lineage\";",
         "}>;"
       ],
       "doc": "92107af51afa64c4"
@@ -188,11 +199,40 @@
       "kind": "const",
       "signature": [
         "const CONTEXT_SCHEMAS: Readonly<{",
+        "    \"context.compaction.recorded\": SchemaRef;",
         "    \"context.edit.recorded\": SchemaRef;",
         "    \"context.message.appended\": SchemaRef;",
         "}>;"
       ],
-      "doc": "77021f91959f281c"
+      "doc": "0ae099f7c16edda0"
+    },
+    "ChainConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ChainConfig {",
+        "    readonly components: readonly CompactionStrategy[];",
+        "    readonly limits?: JsonObject;",
+        "    readonly knobs?: KnobRegistration;",
+        "    readonly window: number | \"unknown\";",
+        "    readonly fallbackWindow?: number;",
+        "    readonly summariser?: {",
+        "        readonly role: string;",
+        "    };",
+        "    readonly lineage: string;",
+        "    readonly origin: RunRef;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ChainDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ChainDeps extends Pick<PrepareDeps, \"content\" | \"capture\"> {",
+        "    readonly counter: ChunkCounter;",
+        "    readonly state: StatePort;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "Chunk": {
       "kind": "interface",
@@ -214,6 +254,97 @@
         "}"
       ],
       "doc": "6a61c9f964d794b6"
+    },
+    "CompactionChain": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionChain {",
+        "    needs(obs: CompactionObservation): Result<CompactionNeed | null, Refusal>;",
+        "    explicit(obs: CompactionObservation, d: CompactDirective): Result<CompactionNeed, Refusal>;",
+        "    onOverflow(obs: CompactionObservation, fact: OverflowFact): Result<CompactionNeed | {",
+        "        readonly end: Finished[\"end\"];",
+        "    }, Refusal>;",
+        "    plan(obs: CompactionObservation, need: CompactionNeed, lineage: readonly EventEnvelope[]): Result<CompactionPlan, Refusal>;",
+        "    summaryRequest(plan: CompactionPlan): {",
+        "        readonly need: StepNeed;",
+        "        readonly purpose: \"compaction\";",
+        "        readonly spanDigest: Digest;",
+        "    } | null;",
+        "    finish(plan: CompactionPlan, input: {",
+        "        readonly lineage: readonly EventEnvelope[];",
+        "        readonly summary?: RecordedSummary;",
+        "    }, options?: CallOptions): Promise<Result<Finished, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CompactionNeed": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionNeed {",
+        "    readonly reason: CompactionReason;",
+        "    readonly firedBy?: string;",
+        "    readonly target: {",
+        "        readonly historyTokens: number;",
+        "        readonly totalTokens: number;",
+        "    };",
+        "    readonly fractionOfWindow?: number;",
+        "    readonly modelFree: boolean;",
+        "    readonly rejected?: NonNullable<Body[\"rejected\"]>;",
+        "    readonly resolved: Readonly<Record<string, number>>;",
+        "}"
+      ],
+      "doc": "17c646c479c359a6"
+    },
+    "CompactionObservation": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionObservation {",
+        "    readonly view: TranscriptView;",
+        "    readonly handles: HandleTable;",
+        "    readonly tokens: (item: TranscriptItem) => number;",
+        "    readonly fixedTokens: number;",
+        "    readonly window: number | \"unknown\";",
+        "    readonly outputTokens: number;",
+        "    readonly method: TokenCount[\"method\"];",
+        "}"
+      ],
+      "doc": "1dff88285045ad5e"
+    },
+    "CompactionPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionPlan {",
+        "    readonly need: CompactionNeed;",
+        "    readonly directive: CompactDirective;",
+        "    readonly outcome: \"applied\" | \"skipped\" | \"insufficient\" | \"failed\";",
+        "    readonly window: ResolvedWindow;",
+        "    readonly steps: Body[\"applied\"];",
+        "    readonly covered: readonly TranscriptItem[];",
+        "    readonly kept: readonly PlannerItem[];",
+        "    readonly tail: readonly PlannerItem[];",
+        "    readonly before: number;",
+        "    readonly after: number;",
+        "    readonly summarize: boolean;",
+        "    readonly limit?: NonNullable<Body[\"failure\"]>[\"limit\"];",
+        "    readonly obs: CompactionObservation;",
+        "}"
+      ],
+      "doc": "b89b5fcb22b4aa92"
+    },
+    "CompactionStrategy": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionStrategy {",
+        "    readonly instance: string;",
+        "    readonly kind: string;",
+        "    threshold(window: ResolvedWindow, outputTokens: number): number;",
+        "    trigger(view: PlannerView): CompactionNeed | null;",
+        "    target(view: PlannerView): CompactionNeed[\"target\"];",
+        "    plan(view: PlannerView, need: CompactionNeed): StrategyPlan | null;",
+        "}"
+      ],
+      "doc": "171f8a512d5a9b21"
     },
     "ContextAdmission": {
       "kind": "interface",
@@ -279,6 +410,17 @@
       ],
       "doc": "19a1bb2c65fb9dbf"
     },
+    "DormantKnob": {
+      "kind": "interface",
+      "signature": [
+        "interface DormantKnob {",
+        "    readonly instance: string;",
+        "    readonly knob: string;",
+        "    readonly precondition: typeof REACH_TRIGGER;",
+        "}"
+      ],
+      "doc": "f118d123838d3163"
+    },
     "EMPTY_TABLE": {
       "kind": "const",
       "signature": [
@@ -301,6 +443,19 @@
         "};"
       ],
       "doc": "ccd0c110eaa6eaaa"
+    },
+    "Finished": {
+      "kind": "interface",
+      "signature": [
+        "interface Finished {",
+        "    readonly draft: EventDraft;",
+        "    readonly body: Body;",
+        "    readonly end?: Extract<TerminalOutcome, {",
+        "        readonly kind: \"failed\";",
+        "    }>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "HANDLE_KIND_OWNERS": {
       "kind": "const",
@@ -365,6 +520,13 @@
       ],
       "doc": "8922663e1856a3fc"
     },
+    "KEPT_PIN_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const KEPT_PIN_LIMIT = 16;"
+      ],
+      "doc": "feecfe4130d7a31e"
+    },
     "LiveResolution": {
       "kind": "interface",
       "signature": [
@@ -388,6 +550,17 @@
       ],
       "doc": "988193bbdd529cad"
     },
+    "OverflowFact": {
+      "kind": "interface",
+      "signature": [
+        "interface OverflowFact {",
+        "    readonly inputTokens: number;",
+        "    readonly error: NonNullable<Body[\"rejected\"]>[\"error\"];",
+        "    readonly attempt: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "Placeholder": {
       "kind": "type",
       "signature": [
@@ -400,6 +573,30 @@
         "};"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "PlannerItem": {
+      "kind": "interface",
+      "signature": [
+        "interface PlannerItem {",
+        "    readonly item: TranscriptItem;",
+        "    readonly tokens: number;",
+        "    readonly pinned: boolean;",
+        "}"
+      ],
+      "doc": "45b130c8e1b6e257"
+    },
+    "PlannerView": {
+      "kind": "interface",
+      "signature": [
+        "interface PlannerView {",
+        "    readonly items: readonly PlannerItem[];",
+        "    readonly fixedTokens: number;",
+        "    readonly window: ResolvedWindow;",
+        "    readonly outputTokens: number;",
+        "    readonly headTokens: number;",
+        "}"
+      ],
+      "doc": "e16eee346799a2c0"
     },
     "PrefixFinding": {
       "kind": "interface",
@@ -424,6 +621,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "REACH_TRIGGER": {
+      "kind": "const",
+      "signature": [
+        "const REACH_TRIGGER = \"reach-trigger\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "REQUESTED_WITH_ASSEMBLY": {
       "kind": "const",
       "signature": [
@@ -442,6 +646,17 @@
         "}"
       ],
       "doc": "45419db1107978ca"
+    },
+    "RecordedSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedSummary {",
+        "    readonly event: EventRef;",
+        "    readonly call: number;",
+        "    readonly response: ArtifactRef;",
+        "}"
+      ],
+      "doc": "668a3883d7f6796c"
     },
     "RecordedSurface": {
       "kind": "interface",
@@ -495,6 +710,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ResolvedWindow": {
+      "kind": "interface",
+      "signature": [
+        "interface ResolvedWindow {",
+        "    readonly tokens: number;",
+        "    readonly provenance: \"capability\" | \"fallback\";",
+        "}"
+      ],
+      "doc": "8c11342f151e0542"
+    },
     "RunContext": {
       "kind": "interface",
       "signature": [
@@ -507,6 +732,20 @@
       ],
       "doc": "2674dae9e31389b4"
     },
+    "SUMMARIZE_OLDEST": {
+      "kind": "const",
+      "signature": [
+        "const SUMMARIZE_OLDEST = \"@heniochos/context#compact.summarizeOldest\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SUMMARIZE_OLDEST_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const SUMMARIZE_OLDEST_KNOBS: KnobRegistration;"
+      ],
+      "doc": "fb9476ae5e91d086"
+    },
     "StablePlan": {
       "kind": "interface",
       "signature": [
@@ -517,6 +756,30 @@
         "}"
       ],
       "doc": "5cfe437d318cf96c"
+    },
+    "StatePort": {
+      "kind": "interface",
+      "signature": [
+        "interface StatePort {",
+        "    record(input: {",
+        "        readonly lineage: readonly EventEnvelope[];",
+        "        readonly view: TranscriptView;",
+        "    }, options?: CallOptions): Promise<Result<StateRecord, Refusal>>;",
+        "}"
+      ],
+      "doc": "917c2f262ba092a5"
+    },
+    "StateRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface StateRecord {",
+        "    readonly manifestDigest: Digest;",
+        "    readonly lines: number;",
+        "    readonly overflow: readonly HandleId[];",
+        "    readonly block?: string;",
+        "}"
+      ],
+      "doc": "b3024c4d480f51f8"
     },
     "StaticBudgets": {
       "kind": "interface",
@@ -544,6 +807,29 @@
         "}"
       ],
       "doc": "2a6b526a9c366b22"
+    },
+    "StrategyPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface StrategyPlan {",
+        "    readonly through: number;",
+        "    readonly summarize: boolean;",
+        "}"
+      ],
+      "doc": "ae34f1e913738952"
+    },
+    "THRESHOLD_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const THRESHOLD_KNOBS: readonly [",
+        "    \"trigger\",",
+        "    \"triggerFractionOfWindow\",",
+        "    \"reserve\",",
+        "    \"targetFractionOfWindow\",",
+        "    \"keepRecent\"",
+        "];"
+      ],
+      "doc": "91ef0cc66b3fe310"
     },
     "TRANSCRIPT": {
       "kind": "const",
@@ -677,6 +963,24 @@
       ],
       "doc": "4a984bad9ba5f9f9"
     },
+    "createCompactionChain": {
+      "kind": "function",
+      "signature": [
+        "function createCompactionChain(config: ChainConfig, deps: ChainDeps): Result<CompactionChain, Refusal>;"
+      ],
+      "doc": "f28a6fd2b786bdd2"
+    },
+    "dormantKnobs": {
+      "kind": "function",
+      "signature": [
+        "function dormantKnobs(strategy: CompactionStrategy, config: JsonObject, reach: {",
+        "    readonly window: ResolvedWindow;",
+        "    readonly outputTokens: number;",
+        "    readonly maxInputTokens: number;",
+        "}): readonly DormantKnob[];"
+      ],
+      "doc": "b0c7caeb78ad584f"
+    },
     "editDrafts": {
       "kind": "function",
       "signature": [
@@ -743,6 +1047,13 @@
       ],
       "doc": "fd332e55397008ea"
     },
+    "pendingSummary": {
+      "kind": "function",
+      "signature": [
+        "function pendingSummary(lineage: readonly EventEnvelope[]): RecordedSummary | null;"
+      ],
+      "doc": "0c3062250abde9a8"
+    },
     "placeholderText": {
       "kind": "const",
       "signature": [
@@ -805,6 +1116,13 @@
       "doc": "79fb446fb690d656",
       "async": true
     },
+    "resolveWindow": {
+      "kind": "function",
+      "signature": [
+        "function resolveWindow(window: number | \"unknown\", fallback?: number): Result<ResolvedWindow, Refusal>;"
+      ],
+      "doc": "5516ae630c28e30a"
+    },
     "resumeContext": {
       "kind": "function",
       "signature": [
@@ -812,6 +1130,13 @@
       ],
       "doc": "6fa52b30d660bc46",
       "async": true
+    },
+    "summarizeOldest": {
+      "kind": "function",
+      "signature": [
+        "function summarizeOldest(instance: string, config?: JsonObject, knobs?: KnobRegistration): CompactionStrategy;"
+      ],
+      "doc": "f1da19e3bd872617"
     },
     "toolSetChange": {
       "kind": "function",
@@ -822,6 +1147,12 @@
     }
   },
   "internal": {
+    "Body": [
+      "type Body = ContextCompactionRecordedBody;"
+    ],
+    "CompactDirective": [
+      "type CompactDirective = Body[\"directive\"];"
+    ],
     "Reader": [
       "type Reader = RequestReader;"
     ]

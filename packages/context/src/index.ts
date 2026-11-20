@@ -8,8 +8,12 @@
  * volatile tiers as provenance-tagged chunks with the `AssemblyRecord`, keeps each epoch's prefix stable,
  * reuses recorded chunks by reference on resume and rebuilds a request from the ledger alone. T67
  * (ADR-233, ADR-234) adds `ContextNeed`'s four views, the static-tier budgets and the static-prefix
- * refusal at admission through SD-198's injected helper, and the `budget` notice. Tool-output
- * offloading (T68), compaction (T75) and the summariser, state block and kit (T76) build on it.
+ * refusal at admission through SD-198's injected helper, and the `budget` notice. T75 (SD-144; ADR-251)
+ * adds the compaction chain on the model-free path: pure planners applied as overlays, `summarize-oldest`
+ * with its eviction mode, window resolution with provenance, the reactive overflow path, the
+ * directives, the per-turn cap and thrash guard, declared knobs with `dormant` reporting, and one
+ * `context.compaction.recorded` per directive. The state manifest fold (T75a) and the summariser, state
+ * block and kit (T76) build on it.
  */
 export {
   CONTEXT_KINDS,
@@ -107,3 +111,33 @@ export {
   readRequest,
   toolSetChange,
 } from "./requests.js";
+export {
+  COMPACTION_CHAIN_KNOBS,
+  type ChainConfig,
+  type ChainDeps,
+  type CompactionChain,
+  type CompactionNeed,
+  type CompactionObservation,
+  type CompactionPlan,
+  type CompactionStrategy,
+  type DormantKnob,
+  type Finished,
+  KEPT_PIN_LIMIT,
+  type OverflowFact,
+  type PlannerItem,
+  type PlannerView,
+  REACH_TRIGGER,
+  type RecordedSummary,
+  type ResolvedWindow,
+  SUMMARIZE_OLDEST,
+  SUMMARIZE_OLDEST_KNOBS,
+  type StatePort,
+  type StateRecord,
+  type StrategyPlan,
+  THRESHOLD_KNOBS,
+  createCompactionChain,
+  dormantKnobs,
+  pendingSummary,
+  resolveWindow,
+  summarizeOldest,
+} from "./compact.js";

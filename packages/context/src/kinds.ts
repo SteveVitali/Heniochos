@@ -17,11 +17,12 @@ export type ContextKind = (typeof CONTEXT_KINDS)[number];
 
 const schema = (id: string, hex: string): SchemaRef =>
   Object.freeze({ id, digest: `sha256:${hex}` }) as SchemaRef;
-/**
- * The committed body schema of each kind the part builds at C0, by digest (a test holds each equal to
- * its committed file). `context.compaction.recorded`'s body is the compaction ticket's to bound (D-T52-1).
- */
+/** The committed body schema of each kind the part builds at C0, by digest (a test holds each equal to its committed file). */
 export const CONTEXT_SCHEMAS = Object.freeze({
+  "context.compaction.recorded": schema(
+    "heniochos/context/compaction-recorded@1",
+    "a608e2535d98e1975fa2730dda81f73cc997f2b08cf085d6d9d1ee74629fb009",
+  ),
   "context.edit.recorded": schema(
     "heniochos/context/edit-recorded@1",
     "6b1ba5807553e5e12218d552d1128023aea3da5d559465d47812bad13b9ac59c",
@@ -49,7 +50,7 @@ export const CONTEXT_REFUSALS = Object.freeze({
   content_unavailable: "the content read was refused (for example, the keystore is unavailable)",
   content_ref_invalid: "a placeholder is captured content, referenced by a keyed content reference",
   feature_unavailable:
-    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles; or a view outside `ContextNeed`",
+    "a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, the C1 compaction reasons and operations; or a view outside `ContextNeed`",
   edits_pending:
     "a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first",
   prefix_unstable:
@@ -62,6 +63,14 @@ export const CONTEXT_REFUSALS = Object.freeze({
     "a static tier's tokens exceed its declared budget, so admission is refused (REQ-KRN-508)",
   request_unreadable:
     "a recorded request's assembly or request-body chunks do not read back as the segments name them",
+  window_unresolved:
+    "compaction is bound, but the request's model states no window and no fallback window is declared",
+  compaction_reason_invalid:
+    "an explicit `compact` directive's reason is a non-threshold member of `CompactionReason`; threshold compaction is the driver's and overflow is the reactive path's",
+  plan_invalid:
+    "a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result",
+  summary_unrecorded:
+    "a summary is the response of a completed `compaction`-purpose call already in the lineage",
 });
 export type ContextRefusalCode = keyof typeof CONTEXT_REFUSALS;
 /** The schema of the reason codes a typed resolution names (`heniochos/context/reason-codes@1`). */

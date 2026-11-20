@@ -246,15 +246,27 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
         : undefined;
     }
     case "context.compaction.recorded": {
-      // T75 owns this body (D-T52-1); the fold reads K2 §4.9's overlay fields of an applied compaction only.
+      // T75's body (ADR-251): an applied compaction covers one contiguous span, `from` through
+      // `through`, except the pins it keeps; its replacement items take the span's place.
       const epoch = Number(p.epoch);
-      if (p.outcome !== "applied" || !Number.isSafeInteger(epoch)) {
+      const span = isObject(p.covered) ? p.covered : null;
+      if (p.outcome !== "applied" || !Number.isSafeInteger(epoch) || !span) {
         return undefined;
       }
-      const covered = Array.isArray(p.covered) ? p.covered : [];
+      const kept = Array.isArray(span.kept) ? span.kept : [];
+      const from = view.items.findIndex((i) => sameItem(i.item, span.from));
+      const through = view.items.findIndex((i) => sameItem(i.item, span.through));
+      if (from < 0 || through < from) {
+        return undefined;
+      }
       const cleared = (Array.isArray(p.cleared) ? p.cleared : []).filter(isObject);
-      let items = view.items.map((i) =>
-        covered.some((c) => sameItem(i.item, c)) ? { ...i, covered: epoch } : i,
+      let items = view.items.map((i, n) =>
+        n >= from &&
+        n <= through &&
+        i.covered === undefined &&
+        !kept.some((k: unknown) => sameItem(i.item, k))
+          ? { ...i, covered: epoch }
+          : i,
       );
       for (const c of cleared) {
         if (isRef(c.placeholder)) {
@@ -285,7 +297,12 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
         isObject(p.state) && typeof p.state.manifestDigest === "string"
           ? { ...view.state, recorded: p.state.manifestDigest as Digest }
           : view.state;
-      return { ...view, epoch, items: [...items, ...added], state };
+      return {
+        ...view,
+        epoch,
+        items: [...items.slice(0, from), ...added, ...items.slice(from)],
+        state,
+      };
     }
     default:
       return undefined;

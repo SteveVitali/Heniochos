@@ -442,8 +442,22 @@ async function renderHistory(
     chunk: r.ref.digest,
   }));
   const seqOf = (d: Draft) => (d.ref as EventRef).seq;
-  // A stable sort by seq: appended tools land after every item recorded before their surface.
-  return ok([...items, ...appended].sort((a, b) => seqOf(a) - seqOf(b)));
+  // Items keep the view's order, so a compaction head stands where its span was (ADR-251); each
+  // appended tool lands after every other item recorded before its surface.
+  const out: Draft[] = [];
+  let next = 0;
+  for (const d of items) {
+    while (
+      d.source !== "compaction" &&
+      next < appended.length &&
+      seqOf(appended[next] as Draft) < seqOf(d)
+    ) {
+      out.push(appended[next] as Draft);
+      next += 1;
+    }
+    out.push(d);
+  }
+  return ok([...out, ...appended.slice(next)]);
 }
 
 /** At most `max` bytes of `bytes`, cut back to a character boundary so no partial one decodes. */

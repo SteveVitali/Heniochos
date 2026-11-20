@@ -9,7 +9,8 @@
  * record and segments, final output, concurrency and stop kinds (SD-178 to SD-180; ADR-073 to
  * ADR-075); lineage-qualified handles, the rewind receipt and the reveal, behaviour-change,
  * revocation, memory and import records (SD-038; REQ-ARCH-215, -216; ADR-076); and R1 family 9's
- * `context.edit.recorded` and `context.message.appended` bodies (SD-131; ADR-194); and the
+ * `context.edit.recorded` and `context.message.appended` bodies (SD-131; ADR-194), with
+ * `context.compaction.recorded`'s and its outcome and operation vocabularies (T75; ADR-251); and the
  * instruction set with the five `instruction.*` bodies (T53; ADR-198); and the `tools.call.rejected` and
  * `tools.mcp.*` bodies (T54; ADR-201). Types and pure functions only.
  */
@@ -19,6 +20,8 @@ export {
   CALL_OUTCOME_GUARDS,
   CALL_OUTCOME_KINDS,
   CALL_REJECTIONS,
+  COMPACTION_OPS,
+  COMPACTION_OUTCOMES,
   COMPACTION_REASONS,
   CONTENT_SOURCES,
   HANDLE_KINDS,
@@ -37,6 +40,7 @@ export type {
   CallOutcome,
   CallRejection,
   CompactionReason,
+  ContextCompactionRecordedBody,
   ContextEdit,
   ContextEditRecordedBody,
   ContextEditReceipt,
