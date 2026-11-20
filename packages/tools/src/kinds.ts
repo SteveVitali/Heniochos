@@ -87,7 +87,8 @@ export const TOOLS_REFUSALS = Object.freeze({
   surface_name_invalid: "a surface name after mangling is outside [A-Za-z0-9_-]{1,64}",
   surface_name_collision:
     "two tools take one surface name after mangling; a collision is never renamed",
-  bounds_exceeded: "a surface would declare more tools than one record holds",
+  bounds_exceeded:
+    "a surface would declare more tools than one record holds, or a tool-initiated call would nest past its bound",
   knob_value_invalid: "a knob's value is one its schema accepts",
   knob_undeclared: "the configuration sets a field no tools knob declares",
   digest_mismatch: "stored surface declarations are not the bytes the surface record names",

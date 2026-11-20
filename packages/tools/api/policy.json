@@ -1,4 +1,13 @@
 {
-  "asyncExports": [],
+  "asyncExports": [
+    "FinalOutputCheck",
+    "ModelRepair",
+    "ToolExecutor",
+    "dispatch",
+    "dispatchAll",
+    "intake",
+    "intakeNested",
+    "runBatches"
+  ],
   "runtimes": ["node"]
 }

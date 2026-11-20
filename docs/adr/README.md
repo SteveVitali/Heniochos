@@ -240,3 +240,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-232](ADR-232-the-context-assembler.md) | SD-133, the context assembler over the `AssemblyRecord` | T66 | Accepted |
 | [ADR-233](ADR-233-a-09-static-prefix-admission-refuses.md) | Amendment 1 item A-09, the static-prefix admission refuses and has no warn branch | T67 | Accepted |
 | [ADR-234](ADR-234-context-views-static-budgets-and-the-budget-notice.md) | The four `ContextNeed` views, static-tier budgets and the budget notice | T67 | Accepted |
+| [ADR-235](ADR-235-sd-136-the-intake-pipeline-and-the-calloutcome-mapping.md) | SD-136, the intake pipeline and its `CallOutcome` mapping | T68 | Accepted |
+| [ADR-236](ADR-236-sd-137-the-final-output-pipeline.md) | SD-137, the final-output pipeline | T68 | Accepted |
+| [ADR-237](ADR-237-sd-138-the-concurrency-classifier-and-the-batch-planner.md) | SD-138, the concurrency classifier and the batch planner | T68 | Accepted |

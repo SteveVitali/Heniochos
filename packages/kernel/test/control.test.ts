@@ -25,7 +25,7 @@ import type {
   TerminalOutcome,
 } from "@heniochos/contracts/run";
 import { createFakeExec, createFakeProbe, seededRandom } from "@heniochos/testkit";
-import { type ToolDefinition, createToolRegistry } from "@heniochos/tools";
+import { type ToolDefinition, createOutputCheck, createToolRegistry } from "@heniochos/tools";
 import { describe, expect, it } from "vitest";
 import {
   type ApprovalWaits,
@@ -671,6 +671,32 @@ describe("truncation and output validation (AC4, AC5; REQ-KRN-120, REQ-POS-302, 
       { kind: "rejected", rejection: "invalid_arguments", errors: INVALID.errors },
     ]);
     expect(checks).toHaveLength(2);
+  });
+
+  it("binds tools' final-output pipeline as its output check with no adapter (T68; D-T65-5): the invalid draft is repaired by a validation step", async () => {
+    const answer = {
+      type: "object",
+      properties: { answer: { type: "string" } },
+      required: ["answer"],
+    };
+    const stored: unknown[] = [];
+    const output: KernelDeps["output"] = createOutputCheck({
+      schema: (ref) => (ref.id === SCHEMA.id ? answer : undefined),
+      store: async (value) => {
+        stored.push(value);
+        return cref("f");
+      },
+      maxRepairAttempts: 1,
+    });
+    const r = await rig(
+      [{ text: '{"answer":3}' }, { text: '{"answer":"x"}' }],
+      { output },
+      declared(),
+    );
+    const { exit } = await run(r, declared());
+    expect(exit).toMatchObject({ outcome: { kind: "completed", result: cref("f") } });
+    expect(stored).toEqual([{ answer: "x" }]);
+    expect(r.model.requests.map((q) => q.purpose)).toEqual(["main", "validation"]);
   });
 
   it("refuses a final output past the repair bound, counting each failure toward the consecutive-malformed guard", async () => {
