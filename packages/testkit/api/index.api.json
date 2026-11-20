@@ -45,6 +45,22 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ApprovalHarness": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalHarness {",
+        "    readonly surface: ApprovalViewAdapter;",
+        "    readonly scope: (typeof APPROVAL_SCOPES)[number];",
+        "    list(): Promise<readonly ApprovalView[]>;",
+        "    previewText(approval: string): string;",
+        "    answer(operation: string, intent: ApprovalIntent): Promise<string | undefined>;",
+        "    reconcile(operation: string): Promise<string | undefined>;",
+        "    revoke(approval: string): Promise<boolean>;",
+        "    issued(): Promise<number>;",
+        "}"
+      ],
+      "doc": "22b7f538164ad5cd"
+    },
     "ApprovalViewAdapter": {
       "kind": "interface",
       "signature": [
@@ -1073,7 +1089,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.8.0\";"
+        "const KIT_VERSION = \"0.9.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -2230,6 +2246,14 @@
         "function admitForShipping(report: unknown): Result<ConformanceReport, Refusal>;"
       ],
       "doc": "932cf4e43198239f"
+    },
+    "approvalRevocationSuite": {
+      "kind": "function",
+      "signature": [
+        "function approvalRevocationSuite(make: () => Promise<ApprovalHarness>): Promise<readonly ViewCheck[]>;"
+      ],
+      "doc": "3bdc18618cd7dbec",
+      "async": true
     },
     "approvalViewSuite": {
       "kind": "function",

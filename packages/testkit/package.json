@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/testkit",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Execution evidence and the per-part conformance kits every Heniochos part runs against.",
   "license": "Apache-2.0",

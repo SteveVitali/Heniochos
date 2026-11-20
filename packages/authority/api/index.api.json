@@ -478,6 +478,44 @@
       ],
       "doc": "dc21207ab047c2f4"
     },
+    "CLAIM_LAYERS": {
+      "kind": "const",
+      "signature": [
+        "const CLAIM_LAYERS: readonly [",
+        "    \"engineered\",",
+        "    \"fixture-verified\",",
+        "    \"live-executed\",",
+        "    \"public\"",
+        "];"
+      ],
+      "doc": "79225452cfc8faef"
+    },
+    "CLAIM_TIERS": {
+      "kind": "const",
+      "signature": [
+        "const CLAIM_TIERS: Readonly<{",
+        "    readonly C0: Readonly<{",
+        "        claim: \"provenance and effect authority: every effect is decided against current grants and the floor, and flow labels are recorded, never enforced\";",
+        "        built: true;",
+        "        layer: \"fixture-verified\";",
+        "        open: readonly string[];",
+        "    }>;",
+        "    readonly C1: Readonly<{",
+        "        claim: \"restricted compositions\";",
+        "        built: false;",
+        "        layer: \"engineered\";",
+        "        open: readonly string[];",
+        "    }>;",
+        "    readonly C2: Readonly<{",
+        "        claim: \"stronger flow enforcement: closed-flow admission, with no flow engine selected (OBS-S5-003)\";",
+        "        built: false;",
+        "        layer: \"engineered\";",
+        "        open: readonly string[];",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "CONDITION_MEMBERS": {
       "kind": "const",
       "signature": [
@@ -533,6 +571,25 @@
         "interface CensusOptions {",
         "    readonly connection?: (event: EventEnvelope) => ProxiedConnection | null;",
         "    readonly rules?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ClaimLayer": {
+      "kind": "type",
+      "signature": [
+        "type ClaimLayer = (typeof CLAIM_LAYERS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ClaimTier": {
+      "kind": "interface",
+      "signature": [
+        "interface ClaimTier {",
+        "    readonly claim: string;",
+        "    readonly built: boolean;",
+        "    readonly layer: ClaimLayer;",
+        "    readonly open: readonly string[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -1557,6 +1614,41 @@
       ],
       "doc": "3690174b4e199fef"
     },
+    "PUBLICATION_ACTIONS": {
+      "kind": "const",
+      "signature": [
+        "const PUBLICATION_ACTIONS: readonly [",
+        "    \"publish\",",
+        "    \"dist-tag\",",
+        "    \"tag\",",
+        "    \"sign\",",
+        "    \"root\"",
+        "];"
+      ],
+      "doc": "60eb6827a8678511"
+    },
+    "PUBLICATION_AUTHORITIES": {
+      "kind": "const",
+      "signature": [
+        "const PUBLICATION_AUTHORITIES: readonly [",
+        "    \"run-grants\",",
+        "    \"optimizer-approval\",",
+        "    \"release-authority\"",
+        "];"
+      ],
+      "doc": "e40d1fc3e63dad0a"
+    },
+    "PUBLICATION_OUTCOMES": {
+      "kind": "const",
+      "signature": [
+        "const PUBLICATION_OUTCOMES: readonly [",
+        "    \"published\",",
+        "    \"absent\",",
+        "    \"ambiguous\"",
+        "];"
+      ],
+      "doc": "0beea03a08b300a7"
+    },
     "PendingApproval": {
       "kind": "interface",
       "signature": [
@@ -1836,6 +1928,62 @@
         "}"
       ],
       "doc": "e9f0c96b9ee508c0"
+    },
+    "PublicationAction": {
+      "kind": "interface",
+      "signature": [
+        "interface PublicationAction {",
+        "    readonly action: PublicationActionKind;",
+        "    readonly target: string;",
+        "    readonly authority: {",
+        "        readonly source: PublicationAuthority;",
+        "        readonly profile?: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PublicationActionKind": {
+      "kind": "type",
+      "signature": [
+        "type PublicationActionKind = (typeof PUBLICATION_ACTIONS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PublicationAuthority": {
+      "kind": "type",
+      "signature": [
+        "type PublicationAuthority = (typeof PUBLICATION_AUTHORITIES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PublicationOutcome": {
+      "kind": "interface",
+      "signature": [
+        "interface PublicationOutcome {",
+        "    readonly action: PublicationActionKind;",
+        "    readonly target: string;",
+        "    readonly observed: (typeof PUBLICATION_OUTCOMES)[number];",
+        "    readonly authoritative: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PublicationReconciliation": {
+      "kind": "type",
+      "signature": [
+        "type PublicationReconciliation = {",
+        "    readonly state: \"settled\";",
+        "    readonly observed: \"published\" | \"absent\";",
+        "    readonly target: string;",
+        "} | {",
+        "    readonly state: \"held\";",
+        "    readonly reason: Refusal;",
+        "    readonly target: string;",
+        "    readonly retry: false;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "RECOVERY_OPERATIONS": {
       "kind": "const",
@@ -2502,6 +2650,13 @@
       ],
       "doc": "0f6a7bb05d807afa"
     },
+    "authorizePublication": {
+      "kind": "function",
+      "signature": [
+        "function authorizePublication(action: unknown): Result<never, Refusal>;"
+      ],
+      "doc": "1ea5e189134426dd"
+    },
     "bindFloor": {
       "kind": "function",
       "signature": [
@@ -2921,6 +3076,13 @@
         "function recompute(records: readonly RecordedDecision[]): readonly RecomputeFinding[];"
       ],
       "doc": "4ea3b7c5e61af41b"
+    },
+    "reconcilePublication": {
+      "kind": "function",
+      "signature": [
+        "function reconcilePublication(outcome: unknown): PublicationReconciliation;"
+      ],
+      "doc": "c7bbd7bdefa53fe2"
     },
     "refuseWeakening": {
       "kind": "function",

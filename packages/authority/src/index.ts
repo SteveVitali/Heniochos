@@ -63,6 +63,13 @@
  * `content.disclosure.authorized`, plaintext only by `plaintext:true`, with current authority checked
  * at dispatch, decrypt, enqueue and handoff by `checkRelease`; and `checkSecretUse`, the secret-use
  * route's conjunctive check, kept apart from export.
+ *
+ * T74's slice (ADR-249, ADR-250): the part closes as a standalone, separately adoptable part. Its kit
+ * constructs through `createAuthority`; policy authoring, approval mediation, flow facts and the guard are
+ * its standalone ports; `CLAIM_TIERS` keeps the C0, C1 and C2 flow claims distinct, each with its evidence
+ * layer; and `authorizePublication` refuses every C0 release action with a typed reason, run grants and
+ * optimizer approval never being release authority, while `reconcilePublication` holds an ambiguous
+ * outcome and never retries it.
  */
 export {
   CAPABILITY_V1_KINDS,
@@ -398,3 +405,16 @@ export {
   type SecretUseVerdict,
   checkSecretUse,
 } from "./secret.js";
+export { CLAIM_LAYERS, CLAIM_TIERS, type ClaimLayer, type ClaimTier } from "./claims.js";
+export {
+  PUBLICATION_ACTIONS,
+  PUBLICATION_AUTHORITIES,
+  PUBLICATION_OUTCOMES,
+  type PublicationAction,
+  type PublicationActionKind,
+  type PublicationAuthority,
+  type PublicationOutcome,
+  type PublicationReconciliation,
+  authorizePublication,
+  reconcilePublication,
+} from "./publication.js";
