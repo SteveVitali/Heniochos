@@ -1,5 +1,5 @@
-// A ledger over the memory store for T28's durable-count, takeover and intent cases (SD-080: a store
-// suite takes ledger stores as devDependencies). `effects.effect.intended` and `effects.effect.dispatched`
+// A ledger over the memory store (or a store the caller opens, T73) for T28's durable-count, takeover
+// and intent cases (SD-080: a store suite takes ledger stores as devDependencies). `effects.effect.intended` and `effects.effect.dispatched`
 // run on the fields and bodies T37 states (D-T28-1): the intent carries T28's `EffectDelivery` and the
 // marker `{ attempt, fence }`, each built by the gate's own drafts. Synthetic values only.
 import type { ContentRef, EventEnvelope, RunRef, StoreScope } from "@heniochos/contracts";
@@ -14,6 +14,7 @@ import {
   type LeaseHost,
   type LedgerWriter,
   type RunLedger,
+  type StoreAdapter,
   createLedger,
   createMemoryStore,
 } from "@heniochos/ledger";
@@ -64,7 +65,7 @@ export const host = (pid: number): LeaseHost => ({
 });
 
 export interface Rig {
-  readonly store: ReturnType<typeof createMemoryStore>;
+  readonly store: StoreAdapter;
   /** A ledger over the one store, as process `pid` of this host. */
   process(pid: number): RunLedger;
   run(): Promise<LedgerWriter>;
@@ -72,8 +73,8 @@ export interface Rig {
   takeOver(run: RunRef, pid: number): Promise<LedgerWriter>;
   events(run: RunRef, kinds: readonly string[]): Promise<readonly EventEnvelope[]>;
 }
-export function rig(): Rig {
-  const store = createMemoryStore({ scope: SCOPE });
+/** The rig over `store` (default: a fresh memory store; T73's kit also runs it over SQLite, D-T28-3). */
+export function rig(store: StoreAdapter = createMemoryStore({ scope: SCOPE })): Rig {
   const process = (pid: number) => createLedger({}, { store, host: host(pid) });
   const first = process(1);
   return {

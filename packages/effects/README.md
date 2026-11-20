@@ -7,8 +7,9 @@ failure classes, and the attempt cap over a durable attempt count) and the `Effe
 path from a tool call to a durable effect. The one dependency is `@heniochos/contracts`; the ledger
 arrives through the injected `RunWriter`, `LedgerReader` and `RunLease` seams. The gate's `recover`
 is the in-doubt procedure after a takeover, and its `close` writes the run's closing group. The replay part's C0 slice is the
-`@heniochos/effects/replay` subpath, with `inspect` and the resumer (`createResumer`). The full docs
-page with the adoption example and the crash matrix come with later slices.
+`@heniochos/effects/replay` subpath, with `inspect` and the resumer (`createResumer`). This page also
+carries the hand-rolled adoption of `ledger` and `effects`, the crash matrix and the conformance kit
+that runs them.
 
 This package contains no third-party proprietary material.
 
@@ -257,3 +258,239 @@ It never imports `ledger` or `model`.
   `live`. A different kind (effect class) or tool name is a typed `nondeterminism` answer: the run
   ends `failed/nondeterminism` and nothing is re-executed. One tool name at two ordinals replays
   without error. `RESUMER_ERRORS` lists the codes for the operational failures.
+
+## Adopting `ledger` and `effects` by hand
+
+A loop with no kernel, tools or authority part adopts the two parts together (R3 §3.5;
+REQ-RUN-306). It opens its run on a store, takes the run over after any start and calls `recover`
+first, and makes each tool call one durable effect through the six methods: `begin`, `dispatch`,
+`settle`, `resolve`, `recover` and `run`. It gets durable intents and markers, a key from ledger
+identity bound to the recorded arguments, a typed `unknown` instead of a silent duplicate, recovery
+by class, and a run lease that refuses a second live holder and fences a superseded writer. It loses
+enforced authority (its decision is recorded, not mediated), the call pipeline's typed classes (it
+declares each class itself) and budgets. Without a ledger the gate cannot exist.
+
+The loop below is `test/hand-rolled.ts`, as it is. The kit runs it on the bare loop over a memory store (S2), as the crash matrix's
+`hand-rolled` target over SQLite, and in a case that checks each guarantee through the six methods.
+It loads only `@heniochos/ledger` and `@heniochos/effects`, with types from `@heniochos/contracts`.
+
+```ts
+// A hand-rolled loop that adopts only `ledger` and `effects` (R3 §3.5; REQ-RUN-306). No kernel, tools or
+// authority part: the loop opens its run on a store, takes it over after any start and recovers first,
+// and makes each tool call one durable effect through the `EffectGate`. It gets durable intents and
+// markers, a key bound to the recorded arguments, a typed `unknown` instead of a silent duplicate,
+// recovery by class and a run lease that fences a second process. Its decision is its own, recorded as
+// `authority.decision.recorded`, and is not enforced authority.
+import type { RunRef } from "@heniochos/contracts";
+import type { DecisionContext, DecisionPoint, Revalidator } from "@heniochos/contracts/authority";
+import type { ComputeFence, FenceTarget } from "@heniochos/contracts/compute";
+import type {
+  DecisionDrafts,
+  DispatchPermit,
+  EffectGate,
+  EffectOutcome,
+  EffectProposal,
+  EffectSpec,
+  EffectView,
+  LedgerReader,
+  RecoveryActions,
+  RecoveryReport,
+  ReservationHold,
+  RunHeader,
+} from "@heniochos/contracts/run";
+import { createEffectGate } from "@heniochos/effects";
+import {
+  type KeystoreProvider,
+  type KindRegistry,
+  type LeaseHost,
+  type LedgerWriter,
+  type StoreAdapter,
+  createLedger,
+} from "@heniochos/ledger";
+
+export interface LoopDeps {
+  readonly store: StoreAdapter;
+  readonly host: LeaseHost;
+  readonly keystore: KeystoreProvider;
+  readonly registry?: KindRegistry;
+  /** The loop's own decision and its record. */
+  readonly decide: DecisionPoint;
+  readonly decisionDrafts: DecisionDrafts;
+  /** What recovery needs over a taken-over run: the compute fence, the revalidate seam, the reservation hold. */
+  recovery(
+    writer: LedgerWriter,
+    reader: LedgerReader,
+  ): {
+    readonly fence?: ComputeFence;
+    readonly revalidator: Revalidator;
+    readonly reservations?: ReservationHold;
+  };
+}
+export interface Loop {
+  readonly writer: LedgerWriter;
+  readonly gate: EffectGate;
+  /** What recovery found and did when this process took the run over. */
+  readonly recovered?: RecoveryReport;
+  /** One tool call as one durable effect: its arguments captured, then begin, dispatch, the tool, settle. */
+  call(
+    tool: string,
+    spec: EffectSpec,
+    args: Uint8Array,
+    context: DecisionContext,
+    exec: (permit: DispatchPermit) => Promise<EffectOutcome>,
+  ): Promise<EffectView>;
+}
+export interface Recovery {
+  readonly placements: FenceTarget["placements"];
+  readonly context: DecisionContext;
+  readonly actions: RecoveryActions;
+}
+const PRODUCERS = [{ part: "_loop" }, { part: "effects" }];
+
+function loopOver(deps: LoopDeps, writer: LedgerWriter, reader: LedgerReader): Loop {
+  const gate = createEffectGate(
+    {},
+    {
+      writer,
+      reader,
+      lease: writer.lease,
+      decide: deps.decide,
+      decisionDrafts: deps.decisionDrafts,
+      ...deps.recovery(writer, reader),
+    },
+  );
+  return {
+    writer,
+    gate,
+    async call(tool, spec, args, context, exec) {
+      const captured = await writer.content.capture({ bytes: args, mediaType: "application/json" });
+      if (!captured.ok) {
+        throw new Error(`capture refused: ${captured.error.code}`);
+      }
+      const ref = captured.value.ref;
+      const proposal = {
+        tool: { id: tool, version: "1.0.0" },
+        spec,
+        args: ref,
+        preview: ref,
+        requirements: [{ kind: "net.connect", scope: {} }],
+        origin: "model",
+        mediation: { origin: "mediated" },
+        timeoutMs: 60_000,
+      } as unknown as EffectProposal;
+      const view = await gate.run(proposal, context, exec);
+      if (!view.ok) {
+        throw new Error(`effect refused: ${view.error.code}`);
+      }
+      return view.value;
+    },
+  };
+}
+
+/** Opens a new run: its header group under a fresh lease. */
+export async function startLoop(deps: LoopDeps, header: RunHeader): Promise<Loop> {
+  const { store, host, keystore, registry } = deps;
+  const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
+  const created = await ledger.createRun(header, PRODUCERS);
+  if (!created.ok) {
+    throw new Error(`run refused: ${created.error.code}`);
+  }
+  return loopOver(deps, created.value, ledger.reader);
+}
+
+/** After any start: takes the run over (a live holder is refused `held`), then recovers first. */
+export async function resumeLoop(deps: LoopDeps, run: RunRef, recovery: Recovery): Promise<Loop> {
+  const { store, host, keystore, registry } = deps;
+  const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
+  const taken = await ledger.acquire(run, PRODUCERS);
+  if (!taken.ok) {
+    throw new Error(`takeover refused: ${taken.error.code}`);
+  }
+  const loop = loopOver(deps, taken.value.writer as LedgerWriter, ledger.reader);
+  const recovered = await loop.gate.recover({ takeover: taken.value.resumed, ...recovery });
+  if (!recovered.ok) {
+    throw new Error(`recovery refused: ${recovered.error.code}`);
+  }
+  return { ...loop, recovered: recovered.value };
+}
+```
+
+## The crash matrix
+
+The kit runs R3 §6.3's crash matrix (SD-077, ADR-248; REQ-RUN-343, REQ-POS-821): eleven lifecycle
+boundaries by nine class variants, 99 cells. Six are n/a by R3's rule. B3h's seven need a durable
+remote handle (`accept`), which is C1, so 86 cells are executable at C0. The variants are `P` pure,
+`O` observe, `In`, `Ik` and `Ip` idempotent by its natural, key or precondition mode, `C` and `Cp`
+compensable without and with a probe, and `X` and `Xp` irreversible without and with a probe.
+
+- **The kill.** A crash child drives each cell's effect to its boundary through the real gate and is
+  killed with SIGKILL there. B6 and B7 are seeded at B4, and their recoveries are then cut off inside
+  their attempt by SIGKILL, once for B6 and until the cap for B7. Another process then recovers.
+- **The targets.** The memory store, kept in the harness's process and lent to each child over its
+  IPC channel so the kill never takes the store; SQLite; and the hand-rolled loop above on SQLite.
+- **The oracle.** For each cell, the recovery row's action is the (class × state) action table's
+  (`recoveryAction`), and the final state, attempt count and world are the cell's. The world counts
+  applications, the keys each attempt sent, compensations and reads, and holds each class to its bound.
+  For every effect, helpers included, there is one intent and at most one settle and one resolve, and
+  the attempts are dense and in order. The ledger's `checkLedger` reports no violation.
+
+Each cell reads `action → ending ×attempts`:
+
+| | P | O | In | Ik | Ip | C | Cp | X | Xp |
+|---|---|---|---|---|---|---|---|---|---|
+| **B0** | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 | normal → ok ×1 |
+| **B1a** | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 | leave_pending → pending approval ×0 |
+| **B1b** | dispatch → ok ×1 | dispatch → ok ×1 | dispatch → ok ×1 | dispatch → ok ×1 | dispatch → permitted ×0 † | dispatch → ok ×1 | dispatch → ok ×1 | dispatch → ok ×1 | dispatch → ok ×1 |
+| **B2** | recompute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | compensate → unknown, compensated ×1 | probe → ok ×2 | surface → unknown ×1 | probe → ok ×2 |
+| **B3** | recompute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | compensate → unknown, compensated ×1 | probe → ok ×2 | surface → unknown ×1 | probe → ok ×2 |
+| **B3h** | n/a | C1 | C1 | C1 | n/a | C1 | C1 | C1 | C1 |
+| **B4** | recompute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | reexecute → ok ×2 | compensate → unknown, compensated ×1 | probe → ok ×1 | surface → unknown ×1 | probe → ok ×1 |
+| **B5** | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 | none → ok ×1 |
+| **B6** | recompute → ok ×3 | reexecute → ok ×3 | reexecute → ok ×3 | reexecute → ok ×3 | reexecute → ok ×3 | compensate → unknown, compensated ×1 | probe → ok ×1 | n/a | probe → ok ×1 |
+| **B7** | recompute → tool_error{crash_loop} ×3 | reexecute → tool_error{crash_loop} ×3 | reexecute → tool_error{crash_loop} ×3 | reexecute → tool_error{crash_loop} ×3 | reexecute → tool_error{crash_loop} ×3 | compensate → unknown, compensated ×1 † | probe → ok ×1 † | n/a | probe → ok ×1 † |
+| **B8** | n/a | n/a | reexecute → unknown, applied ×2 | reexecute → unknown, applied ×2 | reexecute → unknown, applied ×2 | compensate → unknown, compensated ×1 | probe → unknown, applied ×1 | none → unknown ×1 | probe → unknown, applied ×1 |
+
+† A landed decision reads the cell differently from R3's CSV, and the matrix holds the landed reading:
+
+- **B1b `Ip`** (ADR-160): a new attempt takes the precondition its first marker recorded. With no
+  marker, recovery leaves the effect `permitted` with `precondition_required`, for the caller's own
+  dispatch with a fresh preparation.
+- **B7 `C`, `Cp` and `Xp`** (ADR-159, ADR-160): each recovery's compensation or probe is a new helper
+  effect with its own durable count, so three cut-off helpers never cap the original, and the fourth
+  recovery compensates or probes. R3's capped-helper outcomes are ADR-160's revisit trigger.
+
+A lone `pure` call through `run` commits nothing until it completes (CG-6), so a kill inside it is B0.
+The matrix reaches `P`'s B3 and B4 through `dispatch`.
+
+- **The storm.** On the memory and SQLite stores, a B4 crash of every variant, then R3 §6.4's lease and
+  fence rows: the killed holder is taken over at once, a live lease refuses a second takeover, an
+  operator's takeover supersedes the live writer and its next append is refused `superseded`, and a
+  released lease is taken over at once. Then three resumes start at once. One recovers and the others
+  are refused by the live lease or find nothing left. No effect is duplicated or out of order, and the
+  ledger checks clean.
+- **The mutants.** Each seeds one fault that R3's spike named, and the oracle must reject each one
+  while it passes the unmutated run: M1 re-executes an irreversible effect, M3 derives a key per
+  attempt, M4 shows an outcome before its settle, M6 drops a compensation, M7 acts with no marker, and
+  M8 counts attempts in memory.
+- **The shell and the edit** (REQ-RUN-344, fixture layer). A `shell` call (irreversible, an opaque
+  command) and an `edit` (idempotent by precondition) are killed in flight (B3) and after their write
+  (B4), resumed through `createResumer`, and checked by the same oracle. The shell settles `unknown`
+  and is never sent again, and the edit is re-executed once under its recorded precondition. The live
+  leg on the reference agent is LV-02's.
+
+## The conformance kit
+
+`test/kit.ts` exports `kit`, which T19's runner runs from S0 to S4 (SD-048):
+
+- **Construction.** `createEffectGate`, refused without its writer, reader, lease, decision point or
+  decision drafts.
+- **S2.** The hand-rolled loop above, on the bare loop over a memory store, with each of the loop's
+  calls one durable effect. CI-11a's module-load probe admits `@heniochos/ledger` beside `effects`
+  only, because the part's adoption is the two together (ADR-247). It still refuses a kernel, a
+  composer, a composition and every other undeclared part.
+- **S3.** Every case the part's earlier slices handed the kit, T28's ledger cases over the memory and
+  SQLite stores, the hand-rolled loop's guarantees, the crash matrix with its storm and its shell and
+  edit kills, and the mutants.
+- **S4.** Each configuration key takes effect: `maxAttempts` (a cut-off attempt capped at 1 and
+  re-executed at 2), `foldMarkers`, `onUnknown`, `leaseMs`, `fenceMs` and `graceMs`.
+- **S6** is not applicable: `effects` has no real backend.

@@ -1,9 +1,8 @@
 // The effects kit's T28 cases over a ledger store (deliverable 5): the class vocabulary recorded per
 // run, the cap over the durable attempt count, the recovery plan recorded with the intent and the key
-// across attempts and a takeover. They run over the memory store (SD-080: the effects suites take
-// ledger stores as devDependencies), so they stay out of this slice's kit, whose module-load probe
-// admits graph edges only; T73's kit runs them against the memory and SQLite stores (D-T28-3). The
-// SQLite store and a real SIGKILL are in attempts.test.ts.
+// across attempts and a takeover. `ledgerCases(open)` runs them over the store `open` gives (SD-080:
+// the effects suites take ledger stores as devDependencies), and the kit runs them over the memory
+// store and over SQLite (T73; D-T28-3, ADR-247). A real SIGKILL is in attempts.test.ts.
 import { EFFECT_CLASSES, type RecoveryPlan } from "@heniochos/contracts/run";
 import {
   DELIVERY,
@@ -18,6 +17,7 @@ import {
   effectKey,
   resumePlan,
 } from "@heniochos/effects";
+import type { StoreAdapter } from "@heniochos/ledger";
 import type { Scenario } from "@heniochos/testkit";
 import {
   ARGS,
@@ -30,12 +30,12 @@ import {
 } from "./fixtures/ledger.fixture.js";
 import { PROBE, code, same, spec } from "./fixtures/specs.fixture.js";
 
-/** T28's cases over a ledger store (REQ-RUN-304, -310, -320, -321, REQ-POS-803). */
-export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
+/** T28's cases over the store `open` gives (REQ-RUN-304, -310, -320, -321, REQ-POS-803). */
+export const ledgerCases = (open?: () => StoreAdapter): readonly Scenario[] => [
   {
     id: "records-the-class-vocabulary-per-run",
     run: async () => {
-      const r = rig();
+      const r = rig(open?.());
       const w = await r.run();
       const classes = ["pure", "observe", "irreversible"] as const;
       for (const [i, c] of classes.entries()) {
@@ -88,7 +88,7 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
   {
     id: "caps-attempts-from-the-durable-count",
     run: async () => {
-      const r = rig();
+      const r = rig(open?.());
       let w = await r.run();
       const run = w.run;
       const verdicts: string[] = [];
@@ -133,7 +133,7 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
   {
     id: "derives-and-records-the-recovery-plan",
     run: async () => {
-      const r = rig();
+      const r = rig(open?.());
       const w = await r.run();
       const s = spec({ class: "irreversible", idempotency: "none", probe: PROBE });
       const d = effectDelivery({ runId: w.run.run, effect: 1, argsDigest: ARGS("b"), spec: s });
@@ -186,7 +186,7 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
   {
     id: "keeps-one-key-per-effect",
     run: async () => {
-      const r = rig();
+      const r = rig(open?.());
       const w1 = await r.run();
       const run = w1.run;
       const key = () => effectKey({ runId: run.run, effect: 1 });
@@ -243,3 +243,5 @@ export const EFFECTS_LEDGER_CASES: readonly Scenario[] = [
     },
   },
 ];
+/** The cases over the memory store. */
+export const EFFECTS_LEDGER_CASES: readonly Scenario[] = ledgerCases();

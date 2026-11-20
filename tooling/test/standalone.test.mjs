@@ -201,6 +201,28 @@ describe("the CI-side stages (AC3)", () => {
       ["sdk/", "composition-module-loaded"],
     ]);
   });
+
+  it("admits the ledger store only in effects' probe, and only beside its SD-080 devDependency (ADR-247)", () => {
+    const dev = {
+      devDependencies: {
+        "@heniochos/contracts": "workspace:*",
+        "@heniochos/ledger": "workspace:*",
+      },
+    };
+    const forbidden = (packages, part) => {
+      const inputs = gateInputs(workspace({ contracts: {}, ledger: {}, testkit: {}, ...packages }));
+      return forbiddenModules(inputs, partsOf(inputs).get(part))
+        .map((f) => [f.prefix.split("/packages/")[1], f.code])
+        .sort();
+    };
+    expect(
+      forbidden({ effects: { manifest: manifest("effects", dev) }, budget: {} }, "effects"),
+    ).toEqual([["budget/", "undeclared-part-loaded"]]);
+    expect(forbidden({ effects: {} }, "effects")).toEqual([["ledger/", "undeclared-part-loaded"]]);
+    expect(forbidden({ budget: { manifest: manifest("budget", dev) } }, "budget")).toEqual([
+      ["ledger/", "undeclared-part-loaded"],
+    ]);
+  });
 });
 
 describe("the standalone-set check (AC6)", () => {
