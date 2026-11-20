@@ -8,8 +8,11 @@
  * fail a transaction at any point, and the clock its store reads, so lease time is fixture time: a
  * manual clock and timer move it, and no case waits. The content cases (SD-062 to SD-064, T33) seal
  * through the test-only `Keystore` port (ADR-145) and hold first-write encryption, the two content
- * classes, digest-confirmed dedupe and the request manifest to one behaviour. Every value here is a
- * synthetic fixture.
+ * classes, digest-confirmed dedupe and the request manifest to one behaviour. T72 closes the suite over
+ * REQ-RUN-207's C0 clauses (ADR-245): the blob case refuses a writer that took over when it names a blob
+ * only its predecessor staged, and `erases-a-scope-by-its-keys-and-ciphertext` holds crypto-erasure on
+ * every store. The suite is a plain async function, so a third party's backend runs it without a test
+ * runner. Every value here is a synthetic fixture.
  */
 import {
   type Clock,
@@ -23,11 +26,14 @@ import {
   type StreamRef,
   canonicalize,
   kindTable,
+  ok,
 } from "@heniochos/contracts";
+import type { ErasureAppliedBody } from "@heniochos/contracts/authority";
 import type { EventDraft, PlanBinding, RunHeader } from "@heniochos/contracts/run";
 import { checkActionBoundaries, traceActions } from "./boundaries.js";
 import { type ChainReport, chainHash } from "./chain.js";
 import { bytesDigest, conversationScope, decodeBlob } from "./content.js";
+import { createGovernance } from "./governance.js";
 import { headerGroup } from "./header.js";
 import type { LeaseHost, LeaseTimers, ProcessProbe } from "./lease.js";
 import {
@@ -39,6 +45,7 @@ import {
 } from "./ledger.js";
 import { loadKindRegistry } from "./registry.js";
 import { type StoreAdapter, emptyHead } from "./store.js";
+import { systemStream } from "./system.js";
 import { testKeystore } from "./test-keystore.js";
 
 /** Opens a fresh store; it calls `fault(point)` before writing record or blob `point` of each transaction, and reads `clock`. */
@@ -124,6 +131,8 @@ const artifact = (origin: StoreScope, c: string) =>
     digestDomain: "keyed-content@1",
     byteLength: 64,
   }) as ContentRef;
+const ELSEWHERE = (s: StoreScope): StoreScope =>
+  ({ ...s, store: `${s.store}-elsewhere` }) as StoreScope;
 /** sha256(prev ‖ JCS(record)) written out here, apart from `chainHash`, over the record without `previous` and `hash`. */
 const link = async ({ previous, hash: _hash, ...record }: EventEnvelope): Promise<string> => {
   const text = new TextEncoder().encode((canonicalize(record) as { value: string }).value);
@@ -1041,7 +1050,8 @@ export const STORE_CASES: readonly StoreCase[] = [
       const r = await rig(open);
       const w = await r.run();
       await w.append([note(1), note(2)]);
-      await w.append([draft(ATTACHED, { content: artifact(r.store.scope, "a") })]);
+      // Another store's content: the chain covers the reference, and this store holds no bytes for it.
+      await w.append([draft(ATTACHED, { content: artifact(ELSEWHERE(r.store.scope), "a") })]);
       await w.append([note(3)]);
       const s = runOf(w);
       const events = await r.all(s);
@@ -1689,7 +1699,7 @@ export const STORE_CASES: readonly StoreCase[] = [
         mediaType: "text/plain",
       });
       const deduped = await w.tryAppend([attach(again.ok ? again.value.ref : undefined)]);
-      await w.content.capture({
+      const y = await w.content.capture({
         bytes: utf8("conformance fixture blob y, never appended"),
         mediaType: "text/plain",
       });
@@ -1707,6 +1717,10 @@ export const STORE_CASES: readonly StoreCase[] = [
         force: { operator: "operator-1" },
       } as never);
       const w2 = taken.ok ? taken.value.writer : w;
+      // The old writer's staged blob never reached the store: a reference to it is refused, not committed dangling.
+      const sentAtTakeover = r.sent.length;
+      const dangling = await w2.tryAppend([attach(y.ok ? y.value.ref : undefined)]);
+      const danglingSent = r.sent.length - sentAtTakeover;
       const x2 = await w2.content.capture({
         bytes: utf8("conformance fixture blob x"),
         mediaType: "text/plain",
@@ -1762,6 +1776,10 @@ export const STORE_CASES: readonly StoreCase[] = [
             taken.ok && after.ok && r.sent.at(-2)?.join() === (y2.ok ? y2.value.ref.digest : ""),
         },
         {
+          name: "after a takeover no record names a blob committed by no one: a reference to one only the old writer staged is refused",
+          holds: code(dangling) === "ref_unresolved" && danglingSent === 0,
+        },
+        {
           name: "a request is chunks plus a manifest in the conversation scope, committed together, and rebuilds byte for byte",
           holds:
             sent.ok &&
@@ -1771,6 +1789,73 @@ export const STORE_CASES: readonly StoreCase[] = [
             chunks.length === 3 &&
             mref.erasureScope ===
               conversationScope(r.store.scope, HEADER.conversation).erasureScope,
+        },
+      ];
+    },
+  },
+  {
+    id: "erases-a-scope-by-its-keys-and-ciphertext",
+    requirements: ["REQ-RUN-222", "REQ-RUN-207", "REQ-RUN-214"],
+    async run(open) {
+      const r = await contentRig(open);
+      const capture = async (w: LedgerWriter, t: string) => {
+        const c = await w.content.capture({ bytes: utf8(t), mediaType: "text/plain" });
+        if (!c.ok) {
+          throw new Error(`capture refused: ${c.error.code}`);
+        }
+        return c.value.ref;
+      };
+      const w = await r.run();
+      const kept = await r.run({
+        conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a6c",
+      } as Partial<RunHeader>);
+      const x = await capture(w, "conformance fixture blob to erase");
+      const k = await capture(kept, "conformance fixture blob to keep");
+      await w.append([attach(x), draft("ledger.run.completed", COMPLETED)]);
+      await kept.append([attach(k)]);
+      const erased = await createGovernance(r.ledger, {
+        keystore: r.keystore,
+        erasureBody: (receipt: { scope: unknown; epoch: number }, record) =>
+          ok({
+            ...receipt,
+            ...record,
+            counts: { keys: 1 },
+            state: "complete",
+            escrowPending: false,
+            kekEpoch: 2,
+            completion: "complete",
+            receipt: H("7"),
+            ratchet: { from: 1, to: 2, liveKeys: 0 },
+            residuals: [],
+          } as unknown as ErasureAppliedBody),
+      }).erase({
+        scope: conversationScope(r.store.scope, HEADER.conversation),
+        reason: "user_request",
+        by: "p-1",
+        rootExclusion: { observed: true, evidence: [] } as never,
+      });
+      const sys = systemStream(r.store.scope);
+      const system = await r.all(sys);
+      return [
+        {
+          name: "erase destroys the scope's keys and deletes its ciphertext in the commit of ledger.erasure.applied on the system stream",
+          holds:
+            erased.ok &&
+            erased.value.kind === "erased" &&
+            (await r.store.blob(x.digest)) === undefined &&
+            system.at(-1)?.kind === "ledger.erasure.applied",
+        },
+        {
+          name: "every reference of the erased scope reads erased, and another scope's content still opens",
+          holds:
+            (await r.ledger.reader.content(x)).state === "erased" &&
+            (await r.ledger.reader.content(k)).state === "ok",
+        },
+        {
+          name: "the run's chain and the system stream's chain still verify",
+          holds:
+            (await r.ledger.verify(runOf(w))).kind === "verified" &&
+            (await r.ledger.verify(sys)).kind === "verified",
         },
       ];
     },

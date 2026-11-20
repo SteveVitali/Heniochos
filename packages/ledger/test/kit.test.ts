@@ -1,15 +1,18 @@
-// T21 AC9, T23 and T24: the ledger's kit cases hold over the real registry, its construction refuses a
-// missing store, its adoption commits the bare loop's groups through a run writer, the store
-// conformance suite holds as a scenario over the memory store and over SQLite, and S4 runs both knobs
-// and the per-group limit. S0 and S1 are the CI side's; S6 is a live leg the live-leg tickets run
-// through the live hook, so here the report is blocked, never passed.
+// T21 AC9, T23, T24 and T72 AC2: the ledger's kit cases hold over the real registry, its construction
+// refuses a missing store, its adoption commits the bare loop's groups through a run writer, the store
+// conformance suite holds as a scenario over the memory store and over SQLite, the checker kills one
+// seeded corruption per invariant, and S4 runs both knobs and the per-group limit. S0 and S1 are the CI
+// side's; S6 is a live leg LV-11's CI-11a runs through the live hook, so here the report is blocked,
+// never passed.
+import { LEDGER_INVARIANTS } from "@heniochos/ledger";
 import {
   type ConformanceReport,
   runStandalone,
   validateConformanceReport,
 } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
-import { LEDGER_CASES, kit } from "./kit.js";
+import { LEDGER_CASES, LIVE_CASES, kit } from "./kit.js";
+import { LEDGER_PROJECTION_CASES } from "./projection-cases.js";
 import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
 
 describe("the ledger kit", () => {
@@ -51,7 +54,44 @@ describe("the ledger kit", () => {
       "limit maxEventsPerGroup passed",
     ]);
     expect([report.stages.S6.outcome, report.summary.status]).toEqual(["not-run", "blocked"]);
-  }, 30_000);
+    // T72: T38's projection cases, and the checker killing one seeded corruption per invariant.
+    for (const c of [
+      ...LEDGER_PROJECTION_CASES.map((x) => x.id),
+      "s3.mutant original",
+      ...LEDGER_INVARIANTS.map((i) => `s3.mutant ${i.id}`),
+    ]) {
+      expect(
+        report.stages.S3.details.some((d) => d.name.startsWith(c) && d.outcome === "passed"),
+        c,
+      ).toBe(true);
+    }
+  }, 60_000);
+
+  it("registers S6 for LV-11's CI-11a against the disk store, each live case holding when run, and never passes S6 offline", async () => {
+    expect(kit.live?.map((s) => s.id)).toEqual([
+      "ci-11a.store-conformance-on-disk",
+      "ci-11a.checker-and-byte-scan-on-disk",
+    ]);
+    for (const c of LIVE_CASES) {
+      const checks = await c.run(undefined as never);
+      expect(
+        checks.filter((x) => !x.holds).map((x) => x.name),
+        c.id,
+      ).toEqual([]);
+      expect(checks.length, c.id).toBeGreaterThan(0);
+    }
+    const report = await runStandalone(kit, {
+      subject: { version: "0.12.0", implDigest: `sha256:${"1".repeat(64)}` },
+      probe: () => [{ name: "s2.module-load", outcome: "passed" }],
+    });
+    expect(report.stages.S6).toMatchObject({
+      required: true,
+      outcome: "not-run",
+      details: [
+        { name: "s6.live", outcome: "not-run", notRun: "blocked", reason: "live-leg-not-run" },
+      ],
+    });
+  }, 60_000);
 
   it("stages T42's wait seams: the adoption in S2 and each wait case in S3 (REQ-RUN-633)", async () => {
     expect(await waitAdoption()).toBe(true);

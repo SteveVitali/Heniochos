@@ -191,6 +191,14 @@ export {
 } from "./content.js";
 export { type TestKeystore, testKeystore } from "./test-keystore.js";
 export {
+  LEDGER_INVARIANTS,
+  type LedgerCheckReport,
+  type LedgerInvariant,
+  type LedgerInvariantId,
+  type LedgerViolation,
+  checkLedger,
+} from "./invariants.js";
+export {
   type FeedFaults,
   type ProjectionFeed,
   type ProjectionStore,

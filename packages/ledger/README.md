@@ -5,9 +5,10 @@ event envelope and identity validation, the C0 taxonomy, versions on load and th
 conversations. It also has the write and read contract over a store adapter: fenced, atomic commit
 groups, the run header, the stream model, the `StoreProfile` refusal, the reader, the per-stream hash
 chain and its verifier, the run lease and takeover, the maintenance fence and the migration gate, an
-in-memory store, the SQLite store on the `@heniochos/ledger/sqlite` subpath, and the conformance suite
-every store passes. On the read side it runs projections, P-search and P-live. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
-built-ins `node:sqlite` and `node:os`, and nothing else loads a built-in.
+in-memory store, the SQLite store on the `@heniochos/ledger/sqlite` subpath, the conformance suite
+every store passes, and the invariant checker and captured-content byte scan the live legs run over a
+store. On the read side it runs projections, P-search and P-live. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
+built-ins `node:sqlite`, `node:fs` and `node:os`, and nothing else loads a built-in.
 
 This package contains no third-party proprietary material.
 
@@ -332,6 +333,94 @@ and maintenance-fence cases move that clock and their timers with `fixtureTime()
 on real time. The memory and SQLite stores pass the same suite, with one logical schema, on Node 24
 and Node 26, and every other store must. Its content cases seal through `testKeystore()`.
 
+The suite holds every round-1 clause of REQ-RUN-207, each in its own case: dense positions after an
+injected failure (`commits-a-group-atomically`), fence refusal after a takeover
+(`takes-over-only-by-rule`), intent uniqueness (`collapses-duplicate-intents`), header order
+(`orders-the-header-group`), chain verification and tamper detection (`verifies-the-chain`),
+crypto-erasure (`erases-a-scope-by-its-keys-and-ciphertext`: the scope's keys destroyed, its
+ciphertext deleted in the commit of `ledger.erasure.applied`, every reference then reading `erased`
+and both chains still verifying), and no reference to an uncommitted blob after a takeover
+(`sends-a-blob-until-a-commit-confirms-it`). The idempotent retry clause is the server tier's.
+
+The last clause rests on a rule at append: a reference into the writer's own erasure scope must name
+a blob the store already holds or the group commits, or the group is refused `ref_unresolved` with
+`content_unresolved`. So a writer that takes a run over cannot name a blob its predecessor staged
+and never committed. Before any step walks a body, the ledger also bounds the body's size read as a
+tree, each shared object counted at every occurrence but measured once, by the kind's cap and the
+store's per-record limit, so a body built from shared objects costs linear work.
+
+The suite needs no test runner. `ledgerConformance` is a plain async function of the published
+package, and a third party's backend runs it from its own code: the package's tests pack `contracts`
+and `ledger`, install the tarballs into an empty directory, and run the suite with plain Node over a
+store adapter written by hand in JavaScript against the `StoreAdapter` contract.
+
+## Checking a store
+
+`checkLedger(store, { registry })` reads every stream a store holds and reports each violation of
+`LEDGER_INVARIANTS` by invariant, source row, stream key, position and a reason code, never by value.
+The invariants are the rows the ledger enforces at append, read back from committed records:
+
+| invariant | row | holds |
+|---|---|---|
+| `positions-dense` | REQ-RUN-100 | positions run 1 to the head with no gap or repeat |
+| `chain-links` | REQ-RUN-230 | each record links to the one before, its hash recomputes, and the head is the last |
+| `record-on-its-stream` | REQ-RUN-200 | a record's stream identity is the stream that holds it |
+| `header-order` | REQ-RUN-202 | a run's first commit group is its header, and no later group holds a header kind |
+| `terminal-last` | REQ-RUN-214 | a run's terminal lifecycle event is its last record |
+| `intent-unique` | REQ-RUN-103 | an intent kind is unique per run, correlation id and kind |
+| `maintenance-on-system-stream` | REQ-RUN-214 | maintenance kinds are on the system stream, and it holds nothing else |
+| `metadata-only` | REQ-RUN-210 | a body carries metadata only, with captured content by reference in its slots |
+| `content-resolves` | REQ-RUN-219 | each reference to this store's captured content names a committed blob or a recorded removal |
+
+The chain and position invariants are `verifyChain`'s own result, so the checker and `verify` agree.
+`scanStoreFiles(files, captured)` on `@heniochos/ledger/sqlite` reads each file `storeFiles(path)`
+lists (the database, its WAL, its shared-memory index and any rollback journal, for the ledger's
+store or a projection store) and reports each place a captured item's plaintext occurs, by file,
+kind, item index and byte offset only. A clean store holds none, because captured content is sealed
+from its first write. The live legs run both over each leg's stores.
+
+```ts
+import {
+  type KindRegistry,
+  type OpenStore,
+  type StoreAdapter,
+  checkLedger,
+  ledgerConformance,
+} from "@heniochos/ledger";
+import { scanStoreFiles, storeFiles } from "@heniochos/ledger/sqlite";
+
+/** A backend's own test: the ids of the suite's cases its store fails (none, for a conforming store). */
+export async function failingCases(open: OpenStore): Promise<readonly string[]> {
+  return (await ledgerConformance(open)).filter((c) => !c.holds).map((c) => c.id);
+}
+
+/** After a run: each invariant violation, and each place a captured item's plaintext sits in the store's files. */
+export async function audit(
+  store: StoreAdapter,
+  path: string,
+  captured: readonly Uint8Array[],
+  registry?: KindRegistry,
+) {
+  const { violations } = await checkLedger(store, registry ? { registry } : {});
+  const { findings } = scanStoreFiles(storeFiles(path), captured);
+  return { violations, findings };
+}
+```
+
+The ledger's kit (`test/kit.ts`) runs the suite over both stores and T38's projection cases in S3,
+and uses the checker as its oracle: the clean fixture ledger passes it, and one seeded corruption per
+invariant (`test/fixtures/checker.fixture.ts`) must each be caught. Its S6 is `LIVE_CASES`, the suite
+and the checker with the byte scan against the disk store, which LV-11's CI-11a runs through the live
+hook; offline, S6 stays not-run.
+
+`test/nft2.ts` is NFT-2's append and replay benchmark (REQ-RUN-249): R2's seeded 200-step workload
+written through the ledger into a fresh SQLite store per replicate, at the default durability, each
+commit group timed from the encoding of its content to the commit's return, then one replay. It
+records one warm-up replicate apart and five samples as the timing record `@heniochos/testkit`
+defines, and `judgeNft2` sets it against the targets: commit-group p50 at most 1 ms and p99 at most
+5 ms, and the replay's median at most 50 ms. A miss holds the performance claim and is never
+reported as a pass.
+
 ## Example
 
 `examples/ledger/registry.ts` registers a loop's own kinds and commits each of the loop's groups
@@ -339,5 +428,4 @@ through a run writer over the memory store; when the loop ends it runs `examples
 kernel-free adoption of the persisted wait (a timer recorded, read back by a fresh reader and resumed
 once by the sweep). The ledger's kit is `test/kit.ts`; its S2 adoption runs the wait seams and its S3
 stage `WAIT_CASES` (`test/wait-cases.ts`); it runs the suite over
-both stores, and the SQLite migration gate. The projection cases for T72's kit wait in
-`test/projection-cases.ts`.
+both stores, and the SQLite migration gate.

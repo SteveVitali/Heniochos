@@ -51,6 +51,16 @@ import {
 } from "@heniochos/contracts";
 import type { JournalLimits, StoreCapabilities, StoreDescriptor } from "@heniochos/contracts/run";
 import type { LeaseHost } from "./lease.js";
+export {
+  type ByteScanReport,
+  SCAN_FINDING_LIMIT,
+  STORE_FILE_KINDS,
+  type ScanFinding,
+  type StoreFile,
+  type StoreFileKind,
+  scanStoreFiles,
+  storeFiles,
+} from "./scan.js";
 import type { ProjectionStore, StoredRow } from "./projection.js";
 import {
   type CommitOutcome,

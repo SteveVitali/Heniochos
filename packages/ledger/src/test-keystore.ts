@@ -5,7 +5,9 @@
  * injects T32's port. Each scope and epoch gets an AES-256-GCM data key and an HMAC-SHA-256 MAC key,
  * generated at first use from the platform's random source as non-extractable WebCrypto keys and held
  * in memory only: nothing is persisted or printable. Seals follow T32's sealed format (a version
- * byte, a random 96-bit nonce, the ciphertext and tag) with the ref as associated data. Never for production use.
+ * byte, a random 96-bit nonce, the ciphertext and tag) with the ref as associated data. `destroy`
+ * follows T50's evidence flow: it forgets the scope epoch's keys and answers only after the erase
+ * coordinator's recorder has committed the receipt (the suite's erasure case). Never for production use.
  */
 import { type ContentRef, canonicalize, refusal } from "@heniochos/contracts";
 import type {
@@ -126,7 +128,24 @@ export function testKeystore(): TestKeystore {
         );
       }
     },
-    destroy: async () => refusal("destroy_not_supported", "the test keystore destroys nothing"),
+    // T50's evidence flow: the keys go, the erase coordinator's recorder commits the receipt, and only then is the proof returned.
+    async destroy(freeze, options) {
+      const evidence = (
+        options as
+          { evidence?: { record(receipt: unknown): Promise<{ kind?: string }> } } | undefined
+      )?.evidence;
+      if (!evidence) {
+        return refusal("destruction_evidence_required", "a destroy answers only with its proof");
+      }
+      const scope = { scope: freeze.scope, erasureScope: freeze.erasureScope } as ErasureScopeRef;
+      keys.delete(subject(scope, freeze.epoch));
+      const recorded = await evidence.record({ scope, epoch: freeze.epoch });
+      return recorded.kind === "refused"
+        ? (recorded as Awaited<ReturnType<Keystore["destroy"]>>)
+        : ({ kind: "destroyed", proof: { freeze: freeze.freeze } } as unknown as Awaited<
+            ReturnType<Keystore["destroy"]>
+          >);
+    },
     close: async () => undefined,
   };
   return port;

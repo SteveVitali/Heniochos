@@ -56,6 +56,7 @@
         "    readonly producer: ProducerRef;",
         "    readonly conversation: string;",
         "    readonly correlate?: EventCorrelation;",
+        "    readonly maxRecordBytes?: number;",
         "}"
       ],
       "doc": "0924cb93bc7728e7"
@@ -255,6 +256,7 @@
       "signature": [
         "interface ContentStaging {",
         "    readonly api: RunContentWriter;",
+        "    readonly scope: ErasureScopeRef;",
         "    blobs(keys: readonly string[]): readonly BlobWrite[];",
         "    confirm(keys: readonly string[]): void;",
         "}"
@@ -637,6 +639,59 @@
       ],
       "doc": "5be94f8425f6e3ec"
     },
+    "LEDGER_INVARIANTS": {
+      "kind": "const",
+      "signature": [
+        "const LEDGER_INVARIANTS: readonly [",
+        "    {",
+        "        readonly id: \"positions-dense\";",
+        "        readonly source: \"REQ-RUN-100\";",
+        "        readonly rule: \"every stream's positions run 1 to its head with no gap or repeat\";",
+        "    },",
+        "    {",
+        "        readonly id: \"chain-links\";",
+        "        readonly source: \"REQ-RUN-230\";",
+        "        readonly rule: \"each record links to the one before, its hash recomputes, and the head is the last record\";",
+        "    },",
+        "    {",
+        "        readonly id: \"record-on-its-stream\";",
+        "        readonly source: \"REQ-RUN-200\";",
+        "        readonly rule: \"a record's stream identity is the stream that holds it\";",
+        "    },",
+        "    {",
+        "        readonly id: \"header-order\";",
+        "        readonly source: \"REQ-RUN-202\";",
+        "        readonly rule: \"a run's first commit group is its header, and no later group holds a header kind\";",
+        "    },",
+        "    {",
+        "        readonly id: \"terminal-last\";",
+        "        readonly source: \"REQ-RUN-214\";",
+        "        readonly rule: \"a run's terminal lifecycle event is its last record\";",
+        "    },",
+        "    {",
+        "        readonly id: \"intent-unique\";",
+        "        readonly source: \"REQ-RUN-103\";",
+        "        readonly rule: \"an intent kind is unique per run, correlation id and kind\";",
+        "    },",
+        "    {",
+        "        readonly id: \"maintenance-on-system-stream\";",
+        "        readonly source: \"REQ-RUN-214\";",
+        "        readonly rule: \"maintenance kinds are on the system stream, and the system stream holds nothing else\";",
+        "    },",
+        "    {",
+        "        readonly id: \"metadata-only\";",
+        "        readonly source: \"REQ-RUN-210\";",
+        "        readonly rule: \"a record body carries metadata only, with captured content by reference in its slots\";",
+        "    },",
+        "    {",
+        "        readonly id: \"content-resolves\";",
+        "        readonly source: \"REQ-RUN-219\";",
+        "        readonly rule: \"every reference to this store's captured content names a committed blob, or a removal the system stream records\";",
+        "    }",
+        "];"
+      ],
+      "doc": "e733512f0a4b075a"
+    },
     "LIVE_DECLARATION": {
       "kind": "const",
       "signature": [
@@ -701,6 +756,17 @@
       ],
       "doc": "7ccd61aab666f0ea"
     },
+    "LedgerCheckReport": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerCheckReport {",
+        "    readonly streams: number;",
+        "    readonly records: number;",
+        "    readonly violations: readonly LedgerViolation[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "LedgerConfig": {
       "kind": "interface",
       "signature": [
@@ -727,6 +793,24 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "LedgerInvariant": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerInvariant {",
+        "    readonly id: string;",
+        "    readonly source: string;",
+        "    readonly rule: string;",
+        "}"
+      ],
+      "doc": "d86cd191a0fc0615"
+    },
+    "LedgerInvariantId": {
+      "kind": "type",
+      "signature": [
+        "type LedgerInvariantId = (typeof LEDGER_INVARIANTS)[number][\"id\"];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "LedgerStreamReader": {
       "kind": "interface",
       "signature": [
@@ -747,6 +831,19 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "LedgerViolation": {
+      "kind": "interface",
+      "signature": [
+        "interface LedgerViolation {",
+        "    readonly invariant: LedgerInvariantId;",
+        "    readonly source: string;",
+        "    readonly stream: string;",
+        "    readonly seq: number;",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "4ed6f9f9181f7119"
     },
     "LedgerWriter": {
       "kind": "interface",
@@ -1653,6 +1750,16 @@
         "function checkJoinKeys(body: unknown, scope?: Partial<EventScope>, correlate?: EventCorrelation): readonly Refusal[];"
       ],
       "doc": "2b2e524c211e97a5"
+    },
+    "checkLedger": {
+      "kind": "function",
+      "signature": [
+        "function checkLedger(store: StoreAdapter, options?: {",
+        "    readonly registry?: KindRegistry;",
+        "}): Promise<LedgerCheckReport>;"
+      ],
+      "doc": "9e8099a8d6613c98",
+      "async": true
     },
     "checkMetadataBody": {
       "kind": "function",

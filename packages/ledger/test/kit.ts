@@ -1,13 +1,15 @@
-// ledger's conformance kit (SD-048; T21 AC9, T23, T24). Its construction opens the ledger over the memory
-// store, its adoption commits the bare loop's groups through a real run writer, `LEDGER_CASES` are the
-// registry and envelope cases T72's ledger kit and invariant checker take over, and two scenarios run
-// the store conformance suite (SD-060) over the memory store and over SQLite stores in a temporary
-// directory that the scenario removes; `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4
-// runs its knobs and the journal limit. T42 adds `WAIT_CASES` to S3 and the wait adoption to S2's
-// bare-loop adoption (REQ-RUN-633). T71 adds `GOVERNANCE_CASES` to S3: the system stream, erasure
-// through the scope freeze/quiesce primitive, redaction, export profiles and restore (SD-071). CI-11a runs it like
-// every part's kit, so it imports only public entry points (S1). S6 is a live leg against the disk
-// store, run through the live hook by the live-leg tickets (ADR-101), so the report stays blocked here.
+// ledger's conformance kit (SD-048; T21 AC9, T23, T24, T72). Its construction opens the ledger over the
+// memory store, its adoption commits the bare loop's groups through a real run writer, `LEDGER_CASES` are
+// the registry and envelope cases, and two scenarios run the store conformance suite (SD-060) over the
+// memory store and over SQLite stores in a temporary directory that the scenario removes;
+// `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4 runs its knobs and the journal limit.
+// T42 adds `WAIT_CASES` to S3 and the wait adoption to S2's bare-loop adoption (REQ-RUN-633). T71 adds
+// `GOVERNANCE_CASES` to S3: the system stream, erasure through the scope freeze/quiesce primitive,
+// redaction, export profiles and restore (SD-071). T72 adds T38's projection cases to S3, the invariant
+// checker as T20's oracle with one seeded corruption per invariant as its required mutants (SD-186), and
+// `LIVE_CASES` as S6. CI-11a runs it like every part's kit, so it imports only public entry points (S1).
+// S6 is a live leg against the disk store, run through the live hook by LV-11's tickets (T106, T121;
+// ADR-101), so the report stays blocked here.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,10 +22,12 @@ import {
 import type { EventSink, RunHeader } from "@heniochos/contracts/run";
 import {
   CONTENT_FIELDS,
+  LEDGER_INVARIANTS,
   type LedgerConfig,
   type LedgerDeps,
   type StoreAdapter,
   type StoreMigration,
+  checkLedger,
   checkMetadataBody,
   createLedger,
   createMemoryStore,
@@ -34,11 +38,19 @@ import {
   taxonomyOf,
   validateDraft,
 } from "@heniochos/ledger";
-import { SQLITE_MIGRATIONS, type SqliteStore, openSqliteStore } from "@heniochos/ledger/sqlite";
+import {
+  SQLITE_MIGRATIONS,
+  type SqliteStore,
+  openSqliteStore,
+  scanStoreFiles,
+  storeFiles,
+} from "@heniochos/ledger/sqlite";
 import type {
   KitAdoption,
+  KitContext,
   LimitCase,
   LoopSeams,
+  MutantSuite,
   Scenario,
   StandaloneKit,
 } from "@heniochos/testkit";
@@ -53,7 +65,9 @@ import {
   extensionDraft,
   media,
 } from "./fixtures/drafts.fixture.js";
+import { CHECKER_REGISTRY, CORRUPTIONS, cleanStore } from "./fixtures/checker.fixture.js";
 import { GOVERNANCE_CASES } from "./governance-cases.js";
+import { LEDGER_PROJECTION_CASES } from "./projection-cases.js";
 import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
 
 const registry = loadKindRegistry({
@@ -519,6 +533,64 @@ const SQLITE_SCENARIO: Scenario = {
     }
   },
 };
+/** The SQLite store at `path` in a fresh directory, removed with every store `run` opened in it. */
+async function onDisk<T>(run: (open: (name: string) => SqliteStore, dir: string) => Promise<T>) {
+  const dir = mkdtempSync(join(tmpdir(), "heniochos-ledger-kit-"));
+  const opened: SqliteStore[] = [];
+  try {
+    return await run(
+      (name) =>
+        ((s) => (opened.push(s), s))(openSqliteStore({ scope: SCOPE, path: join(dir, name) })),
+      dir,
+    );
+  } finally {
+    opened.forEach((s) => s.close());
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const violations = async (s: StoreAdapter) =>
+  (await checkLedger(s, { registry: CHECKER_REGISTRY })).violations;
+/** T20's oracle harness over the checker (SD-186; ADR-244): the clean fixture passes it, and each invariant's seeded corruption is killed. */
+const CHECKER_MUTANTS: MutantSuite<StoreAdapter> = {
+  original: async () => ((s) => cleanStore(s).then(() => s))(memory()),
+  mutants: CORRUPTIONS.map((c) => ({
+    id: c.invariant,
+    make: async () => ((s) => cleanStore(s).then((facts) => c.seed(s, facts)))(memory()),
+  })),
+  oracle: async (s) =>
+    ((found) =>
+      LEDGER_INVARIANTS.map((i) => ({
+        name: i.id,
+        holds: !found.some((v) => v.invariant === i.id),
+      })))(await violations(s)),
+};
+const CAPTURES = ["checker fixture capture, kept", "checker fixture capture, redacted"].map((t) =>
+  new TextEncoder().encode(t),
+);
+/**
+ * S6, run by LV-11's CI-11a through the live hook against the disk store (T106 at GATE-LIVE-0, T121 at
+ * GATE-LIVE-1): the suite over SQLite stores, then the checker and the byte scan over a written one.
+ */
+export const LIVE_CASES: readonly Scenario<KitContext>[] = [
+  { id: "ci-11a.store-conformance-on-disk", run: () => SQLITE_SCENARIO.run(undefined as never) },
+  {
+    id: "ci-11a.checker-and-byte-scan-on-disk",
+    run: () =>
+      onDisk(async (open, dir) => {
+        const store = open("live.db");
+        await cleanStore(store);
+        const found = await violations(store);
+        const scan = scanStoreFiles(storeFiles(join(dir, "live.db")), CAPTURES);
+        return [
+          { name: "the checker finds no violation on the disk store", holds: found.length === 0 },
+          {
+            name: "the byte scan finds no sealed capture in the store's files",
+            holds: scan.files.length > 0 && scan.findings.length === 0,
+          },
+        ];
+      }),
+  },
+];
 /**
  * The migration gate on SQLite (REQ-ARCH-814, REQ-ARCH-920; T25 AC4). Three store codes share one file:
  * the built-in steps, then a code adding step 2, which every admitted writer tolerates, then one adding
@@ -710,6 +782,7 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
     SQLITE_SCENARIO,
     MIGRATION_SCENARIO,
     ...GOVERNANCE_CASES,
+    ...LEDGER_PROJECTION_CASES,
   ],
   knobs: [
     {
@@ -730,4 +803,6 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
     },
   ],
   limits: [GROUP_LIMIT],
+  mutants: CHECKER_MUTANTS as MutantSuite,
+  live: LIVE_CASES,
 };

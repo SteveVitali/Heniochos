@@ -687,3 +687,46 @@ describe("commit groups and the validating sink", () => {
     ).toThrow(RefusedError);
   });
 });
+
+describe("a body that shares sub-objects is bounded before any tree walk (T72; ADR-245)", () => {
+  // Each of `depth` objects holds two references to the next: 2^(depth+1) - 1 values as a tree.
+  const chain = (depth: number, walks?: Map<string, number>) => {
+    const counted = <T extends object>(name: string, o: T): T =>
+      walks
+        ? new Proxy(o, {
+            ownKeys: (t) => (walks.set(name, (walks.get(name) ?? 0) + 1), Reflect.ownKeys(t)),
+          })
+        : o;
+    let node: object = counted("end", { end: true });
+    for (let i = 0; i < depth; i++) {
+      node = counted(`n${i}`, { l: node, r: node });
+    }
+    return node;
+  };
+
+  it("refuses a body whose tree form passes the kind's cap, walking each distinct object a bounded number of times", () => {
+    const walks = new Map<string, number>();
+    // 2^19 values as a tree: without the bound, the I-JSON check, the join-key walk and canonicalisation
+    // each expand every occurrence (the end object alone 2^18 times), and the walk counts show it.
+    const r = validateDraft(extensionDraft("_acme.plan.noted", { chain: chain(18, walks) }), loop);
+    expect(reason(r)).toBe("body_too_large/body_too_large");
+    expect(walks.size).toBe(19);
+    expect(Math.max(...walks.values())).toBeLessThanOrEqual(2);
+  });
+
+  it("bounds by the store's per-record limit when it is the smaller, and admits a small body that shares an object", () => {
+    const small = chain(4);
+    expect(reason(validateDraft(extensionDraft("_acme.plan.noted", { small }), loop))).toBe("ok");
+    expect(
+      reason(
+        validateDraft(
+          extensionDraft("_acme.plan.noted", { chain: chain(8) }),
+          ctx({ producer: { part: "_acme" }, maxRecordBytes: 256 }),
+        ),
+      ),
+    ).toBe("body_too_large/record_over_limit");
+    const scope = { ...content.origin };
+    const twice = { a: { scope }, b: [{ scope }, scope] };
+    expect(reason(validateDraft(extensionDraft("_acme.plan.noted", twice), loop))).toBe("ok");
+  });
+});

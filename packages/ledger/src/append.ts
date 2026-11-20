@@ -37,6 +37,30 @@ export interface AppendContext {
   readonly producer: ProducerRef;
   readonly conversation: string;
   readonly correlate?: EventCorrelation;
+  /** The store's per-record limit, which also bounds the work validation does on a body. */
+  readonly maxRecordBytes?: number;
+}
+/**
+ * The number of values in `v` read as a tree, each shared object counted at every occurrence, in
+ * time linear in its distinct objects: each object's count is kept once. A cycle counts once here,
+ * and `checkIJson` refuses it after.
+ */
+function treeSize(v: unknown, sizes: Map<object, number>, path: Set<object>): number {
+  if (typeof v !== "object" || v === null) {
+    return 1;
+  }
+  const known = sizes.get(v);
+  if (known !== undefined || path.has(v)) {
+    return known ?? 1;
+  }
+  path.add(v);
+  let n = 1;
+  for (const x of Object.values(v)) {
+    n += treeSize(x, sizes, path);
+  }
+  path.delete(v);
+  sizes.set(v, n);
+  return n;
 }
 /** A draft that passed validation: the envelope members the ledger records, before the store assigns stream, position, chain, commit and time. */
 export interface AdmittedDraft {
@@ -499,6 +523,22 @@ export function validateDraft(
       (content[0] as Refusal).code,
       (content[0] as Refusal).reason,
       ["payload", ...((content[0] as Refusal).path ?? [])],
+    );
+  }
+  // Every later step walks the body as a tree, so a body whose shared sub-objects expand past the
+  // cap is refused first, in time linear in its distinct objects: a value takes at least one
+  // canonical byte, so such a body is over the cap anyway (T72; ADR-245).
+  const values = treeSize(draft.payload, new Map(), new Set());
+  if (values > kind.maxBodyBytes || values > (context.maxRecordBytes ?? values)) {
+    const record = values <= kind.maxBodyBytes;
+    return refused(
+      index,
+      "body_too_large",
+      record ? "record_over_limit" : "body_too_large",
+      record
+        ? "the record exceeds the store's per-record limit"
+        : "the body's canonical bytes exceed the kind's cap",
+      ["payload"],
     );
   }
   const json = checkIJson(draft.payload);
