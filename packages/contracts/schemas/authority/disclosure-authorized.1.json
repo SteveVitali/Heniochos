@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/authority/disclosure-authorized@1",
+  "type": "object",
+  "required": [
+    "decision",
+    "operation",
+    "principal",
+    "authSession",
+    "selection",
+    "recipient",
+    "purpose",
+    "limits",
+    "expiresAt",
+    "generation",
+    "delivery",
+    "binding",
+    "signals"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "operation": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "content.read"
+        },
+        {
+          "type": "string",
+          "const": "content.export"
+        }
+      ]
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "authSession": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "items",
+        "digest"
+      ],
+      "properties": {
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "recipient": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "purpose": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "bytes",
+        "items",
+        "chunks"
+      ],
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "chunks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "expiresAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+    },
+    "generation": {
+      "type": "object",
+      "required": [
+        "storeEpoch",
+        "session",
+        "principalPolicy",
+        "grants",
+        "writer",
+        "scopeFreeze",
+        "placement"
+      ],
+      "properties": {
+        "storeEpoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "session": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "principalPolicy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "grants": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "writer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "scopeFreeze": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "placement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "delivery": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "plaintext"
+        },
+        {
+          "type": "string",
+          "const": "reference-only"
+        }
+      ]
+    },
+    "binding": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "by",
+          "effect",
+          "code"
+        ],
+        "properties": {
+          "by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "classifier"
+              },
+              {
+                "type": "string",
+                "const": "scrubber"
+              },
+              {
+                "type": "string",
+                "const": "hook"
+              },
+              {
+                "type": "string",
+                "const": "instruction"
+              }
+            ]
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "restricted"
+              },
+              {
+                "type": "string",
+                "const": "signalled"
+              },
+              {
+                "type": "string",
+                "const": "ignored"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 16
+    }
+  },
+  "additionalProperties": false
+}

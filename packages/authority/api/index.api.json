@@ -81,6 +81,22 @@
         "        readonly id: \"heniochos/authority/use-refused@1\";",
         "        readonly digest: \"sha256:e61b741540731309fbdc4e259fbecd36201447fba9e1cba1d4740b25628ddd37\";",
         "    };",
+        "    readonly \"flow.label.bound\": {",
+        "        readonly id: \"heniochos/authority/flow-label-bound@1\";",
+        "        readonly digest: \"sha256:80ac283b475b3b52bae77cdb04cee88597a076a1b5785a31a781ab3e8edaf014\";",
+        "    };",
+        "    readonly \"flow.derivation.recorded\": {",
+        "        readonly id: \"heniochos/authority/flow-derivation-recorded@1\";",
+        "        readonly digest: \"sha256:3cf4e282d8dcb2492de2ca2ef01c18df6802cd6582c60cabaa5c156bdfd4fdaf\";",
+        "    };",
+        "    readonly \"flow.context.bound\": {",
+        "        readonly id: \"heniochos/authority/flow-context-bound@1\";",
+        "        readonly digest: \"sha256:01ba8e9b0ac8ed9d6bb7586058e2d61390f5a29d49c848f583e5586af325a55e\";",
+        "    };",
+        "    readonly \"content.disclosure.authorized\": {",
+        "        readonly id: \"heniochos/authority/disclosure-authorized@1\";",
+        "        readonly digest: \"sha256:29299d9cdddc252eff491f0b48bd6a3a5dd40a3a0aa86f3caa5ba97a78b99b5e\";",
+        "    };",
         "}>;"
       ],
       "doc": "57cb9e629fd4c44b"
@@ -157,6 +173,17 @@
         "}"
       ],
       "doc": "cffd2b3bc70024f0"
+    },
+    "AdmittedSource": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmittedSource {",
+        "    readonly kind: FlowSourceKind;",
+        "    readonly outputTrust?: \"trusted\" | \"untrusted\";",
+        "    readonly quotes?: boolean;",
+        "}"
+      ],
+      "doc": "35a1ceff4799702f"
     },
     "AnswerChoice": {
       "kind": "interface",
@@ -547,6 +574,23 @@
         "}"
       ],
       "doc": "6319c8e807eb35ba"
+    },
+    "ContentReleaseAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface ContentReleaseAuthority {",
+        "    decide(credential: unknown, request: ReleaseRequest, options?: CallOptions): Promise<Result<ReleaseDecision, Refusal>>;",
+        "    open(decision: string, use: ReleaseUse): Promise<Result<ReleaseChannel, Refusal>>;",
+        "    revoke(decision: string): Promise<{",
+        "        readonly purged: number;",
+        "    }>;",
+        "    covers(ref: ContentRef, to: {",
+        "        readonly recipient: string;",
+        "        readonly route: string;",
+        "    }): boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ContinuationConfig": {
       "kind": "interface",
@@ -955,6 +999,105 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "FlowBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowBinding extends FlowWrite {",
+        "    readonly readers: readonly ImmutableRef[] | \"unknown\";",
+        "    readonly provenance: ContentRef;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlowFact": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowFact {",
+        "    readonly labeled: LabeledRef;",
+        "    readonly integrity: FlowIntegrity;",
+        "    readonly coverage: FlowLabel[\"coverage\"];",
+        "    readonly receipt: AppendReceipt;",
+        "}"
+      ],
+      "doc": "499df850c52199a9"
+    },
+    "FlowFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowFacts {",
+        "    bind(source: AdmittedSource, content: ContentRef, binding: FlowBinding, options?: CallOptions): Promise<Result<FlowFact, Refusal>>;",
+        "    derive(transform: FlowTransform, inputs: readonly FlowFact[], content: ContentRef, write?: FlowWrite, options?: CallOptions): Promise<Result<FlowFact, Refusal>>;",
+        "    context(inputs: readonly FlowFact[], content: ContentRef, write?: FlowWrite & {",
+        "        readonly prior?: FlowFact;",
+        "    }, options?: CallOptions): Promise<Result<FlowFact, Refusal>>;",
+        "    recover(fact: FlowFact, content: ContentRef, write?: FlowWrite, options?: CallOptions): Promise<Result<FlowFact, Refusal>>;",
+        "    isAuthentic(fact: unknown): fact is FlowFact;",
+        "    label(fact: FlowFact): FlowLabel | undefined;",
+        "    currency(fact: FlowFact): \"current\" | \"stale\" | \"erased\";",
+        "    untrustedSinceTrustedInput(): boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlowFactsDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowFactsDeps {",
+        "    readonly sink: EventSink;",
+        "    readonly labels: LabelStore;",
+        "    readonly generations: GenerationReader;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlowSignal": {
+      "kind": "type",
+      "signature": [
+        "type FlowSignal = {",
+        "    readonly by: SignalSource;",
+        "    readonly kind: \"restrict\";",
+        "    readonly code: string;",
+        "    readonly integrity?: FlowIntegrity;",
+        "    readonly readers?: readonly ImmutableRef[];",
+        "    readonly opaque?: boolean;",
+        "    readonly verdict?: \"ask\" | \"deny\";",
+        "} | {",
+        "    readonly by: SignalSource;",
+        "    readonly kind: \"signal\";",
+        "    readonly code: string;",
+        "} | {",
+        "    readonly by: SignalSource;",
+        "    readonly kind: \"waive\";",
+        "    readonly check: \"authority\" | \"flow\";",
+        "    readonly code: string;",
+        "};"
+      ],
+      "doc": "2474aac51a51bddf"
+    },
+    "FlowSourceKind": {
+      "kind": "type",
+      "signature": [
+        "type FlowSourceKind = (typeof FLOW_SOURCE_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlowTransform": {
+      "kind": "type",
+      "signature": [
+        "type FlowTransform = (typeof FLOW_TRANSFORMS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FlowWrite": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowWrite {",
+        "    readonly signals?: readonly FlowSignal[];",
+        "    readonly with?: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "68a93b71e62af824"
+    },
     "ForbidRule": {
       "kind": "interface",
       "signature": [
@@ -991,6 +1134,16 @@
         "const GRANT_PRESETS: Readonly<Record<string, GrantPreset>>;"
       ],
       "doc": "d30e917cc6590e8d"
+    },
+    "GenerationReader": {
+      "kind": "interface",
+      "signature": [
+        "interface GenerationReader {",
+        "    current(): GenerationTuple;",
+        "    edge(source: FlowLabel[\"sources\"][number]): GenerationTuple | \"erased\";",
+        "}"
+      ],
+      "doc": "576f3667c7667031"
     },
     "Grant": {
       "kind": "type",
@@ -1095,6 +1248,15 @@
         "}>;"
       ],
       "doc": "4b3cb623e6f5dfd9"
+    },
+    "LabelStore": {
+      "kind": "interface",
+      "signature": [
+        "interface LabelStore {",
+        "    seal(label: FlowLabel, options?: CallOptions): Promise<Result<ContentRef, Refusal>>;",
+        "}"
+      ],
+      "doc": "e38792e736a2479c"
     },
     "LocalIdentity": {
       "kind": "interface",
@@ -1688,6 +1850,18 @@
       ],
       "doc": "bbb287e84dafb8cd"
     },
+    "RELEASE_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const RELEASE_LIMITS: Readonly<{",
+        "    bytes: number;",
+        "    chunkBytes: number;",
+        "    chunks: 128;",
+        "    ttlMs: number;",
+        "}>;"
+      ],
+      "doc": "c7e0e47c55b5efa1"
+    },
     "RecomputeFinding": {
       "kind": "interface",
       "signature": [
@@ -1807,6 +1981,149 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseChannel": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseChannel {",
+        "    decrypt(ref: ContentRef, options?: CallOptions): Promise<Result<Uint8Array, Refusal>>;",
+        "    enqueue(chunk: Uint8Array): Promise<Result<number, Refusal>>;",
+        "    handoff(): Promise<Result<number, Refusal>>;",
+        "    references(): readonly ContentRef[];",
+        "}"
+      ],
+      "doc": "7d401122d945f073"
+    },
+    "ReleaseCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseCheck {",
+        "    readonly step: ReleaseStep;",
+        "    readonly decision: DisclosureAuthorized;",
+        "    readonly presented: Digest;",
+        "    readonly revoked: boolean;",
+        "    readonly now: number;",
+        "    readonly generation: GenerationTuple;",
+        "    readonly recordedEpochs: readonly number[];",
+        "    readonly epochs: readonly (number | \"erased\")[];",
+        "    readonly spent: {",
+        "        readonly bytes: number;",
+        "        readonly chunks: number;",
+        "    };",
+        "    readonly adding: {",
+        "        readonly bytes: number;",
+        "        readonly chunks: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "fba9607590c7ef42"
+    },
+    "ReleaseDecision": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseDecision {",
+        "    readonly body: DisclosureAuthorized;",
+        "    readonly record: RecordRef;",
+        "    readonly release?: ContentRelease;",
+        "}"
+      ],
+      "doc": "15765b4840c4e6d1"
+    },
+    "ReleaseDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseDeps {",
+        "    readonly identity: Pick<LocalIdentity, \"authorize\">;",
+        "    readonly journal: ScopeJournal;",
+        "    readonly stream: StreamRef;",
+        "    readonly generations: {",
+        "        current(): GenerationTuple;",
+        "        epoch(ref: ContentRef): number | \"erased\";",
+        "    };",
+        "    readonly decrypt: (ref: ContentRef, options?: CallOptions) => Promise<Result<Uint8Array, Refusal>>;",
+        "    readonly deliver: (recipient: ReleaseUse[\"recipient\"], chunk: Uint8Array) => Promise<void>;",
+        "    readonly monitor?: ReleaseMonitor;",
+        "    readonly clock?: Clock;",
+        "    readonly ids?: IdSource;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseItem": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseItem {",
+        "    readonly ref: ContentRef;",
+        "    readonly mediaType: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseLimits {",
+        "    readonly bytes: number;",
+        "    readonly items: number;",
+        "    readonly chunks: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseMonitor": {
+      "kind": "type",
+      "signature": [
+        "type ReleaseMonitor = (check: ReleaseCheck) => Refusal | null;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseRecipient": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseRecipient {",
+        "    readonly id: string;",
+        "    readonly route: string;",
+        "    readonly model?: string;",
+        "    readonly accepts: readonly string[];",
+        "}"
+      ],
+      "doc": "b389212391c4cdcc"
+    },
+    "ReleaseRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseRequest {",
+        "    readonly operation: Operation;",
+        "    readonly selection: readonly ReleaseItem[];",
+        "    readonly recipient: ReleaseRecipient;",
+        "    readonly purpose: string;",
+        "    readonly limits: ReleaseLimits;",
+        "    readonly expiresAt: string;",
+        "    readonly plaintext?: boolean;",
+        "    readonly signals?: readonly FlowSignal[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseStep": {
+      "kind": "type",
+      "signature": [
+        "type ReleaseStep = \"dispatch\" | \"decrypt\" | \"enqueue\" | \"handoff\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ReleaseUse": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleaseUse {",
+        "    readonly selection: readonly ContentRef[];",
+        "    readonly recipient: Omit<ReleaseRecipient, \"accepts\">;",
+        "    readonly purpose: string;",
+        "    readonly limits: ReleaseLimits;",
+        "    readonly expiresAt: string;",
+        "}"
+      ],
+      "doc": "1e0b94294f11f4d1"
     },
     "RequestOutcome": {
       "kind": "type",
@@ -1980,6 +2297,62 @@
         "}>;"
       ],
       "doc": "b35df035ae3daa6c"
+    },
+    "SecretUse": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretUse {",
+        "    readonly authorization: Authorization | undefined;",
+        "    readonly effect: ProposedEffect;",
+        "    readonly generation: GenerationTuple;",
+        "    readonly route: {",
+        "        readonly secret: string;",
+        "        readonly destination: string;",
+        "        readonly recipient: string;",
+        "    };",
+        "    readonly request: FlowFact;",
+        "    readonly exports?: readonly ContentRef[];",
+        "    readonly signals?: readonly FlowSignal[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SecretUseDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretUseDeps {",
+        "    readonly verify: DecisionPoint[\"verify\"];",
+        "    readonly facts: Pick<FlowFacts, \"isAuthentic\" | \"currency\">;",
+        "    readonly releases: Pick<ContentReleaseAuthority, \"covers\">;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SecretUsePredicate": {
+      "kind": "type",
+      "signature": [
+        "type SecretUsePredicate = \"authority\" | \"integrity\" | \"flow\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SecretUseVerdict": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretUseVerdict {",
+        "    readonly verdict: \"permit\" | \"deny\";",
+        "    readonly failed: readonly SecretUsePredicate[];",
+        "    readonly code?: string;",
+        "    readonly signals: ReturnType<typeof restrictVerdict>[\"signals\"];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SignalSource": {
+      "kind": "type",
+      "signature": [
+        "type SignalSource = (typeof FLOW_SIGNAL_SOURCES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "SystemDecider": {
       "kind": "type",
@@ -2199,6 +2572,27 @@
       ],
       "doc": "1146fed0b8ea8cbe"
     },
+    "checkRelease": {
+      "kind": "function",
+      "signature": [
+        "function checkRelease(c: ReleaseCheck): Refusal | null;"
+      ],
+      "doc": "78af72efcd08d063"
+    },
+    "checkSecretUse": {
+      "kind": "function",
+      "signature": [
+        "function checkSecretUse(use: SecretUse, deps: SecretUseDeps): SecretUseVerdict;"
+      ],
+      "doc": "08897ab19c7666eb"
+    },
+    "checkSignals": {
+      "kind": "function",
+      "signature": [
+        "function checkSignals(signals?: readonly FlowSignal[]): Refusal | null;"
+      ],
+      "doc": "c726e14d88e5887c"
+    },
     "commandsWithin": {
       "kind": "const",
       "signature": [
@@ -2248,6 +2642,13 @@
       ],
       "doc": "7c9a2114107f6a20"
     },
+    "createContentRelease": {
+      "kind": "function",
+      "signature": [
+        "function createContentRelease(deps: ReleaseDeps): ContentReleaseAuthority;"
+      ],
+      "doc": "d3151f7fc64c9806"
+    },
     "createDecisionPoint": {
       "kind": "function",
       "signature": [
@@ -2261,6 +2662,13 @@
         "function createExecMatcher(config: ExecMatcherConfig, _deps?: object): ExecMatcher;"
       ],
       "doc": "51d3e98e41ef1144"
+    },
+    "createFlowFacts": {
+      "kind": "function",
+      "signature": [
+        "function createFlowFacts(deps: FlowFactsDeps): FlowFacts;"
+      ],
+      "doc": "c4324d7ffe8c9f11"
     },
     "createPolicyAuthoring": {
       "kind": "function",
@@ -2408,6 +2816,13 @@
       ],
       "doc": "0ba24e46fe8f11fe"
     },
+    "isImmutableContent": {
+      "kind": "const",
+      "signature": [
+        "const isImmutableContent: (v: unknown) => v is ContentRef;"
+      ],
+      "doc": "0c8e7297ceb641c1"
+    },
     "literalWords": {
       "kind": "function",
       "signature": [
@@ -2536,6 +2951,26 @@
       ],
       "doc": "a360fac2b95a0fc7"
     },
+    "restrictLabel": {
+      "kind": "function",
+      "signature": [
+        "function restrictLabel(label: FlowLabel, signals?: readonly FlowSignal[]): {",
+        "    readonly label: FlowLabel;",
+        "    readonly signals: readonly SignalRecord[];",
+        "};"
+      ],
+      "doc": "3bc6d9f0c1a1f264"
+    },
+    "restrictVerdict": {
+      "kind": "function",
+      "signature": [
+        "function restrictVerdict(verdict: Verdict, signals?: readonly FlowSignal[]): {",
+        "    readonly verdict: Verdict;",
+        "    readonly signals: readonly SignalRecord[];",
+        "};"
+      ],
+      "doc": "82663b70ae9ffcd5"
+    },
     "resumeApprovals": {
       "kind": "function",
       "signature": [
@@ -2550,6 +2985,13 @@
         "function selectMode(request: ModeRequest, hitl?: HitlCheck): Result<ModeSelection, ModeRefusal>;"
       ],
       "doc": "61ce37f008f44fe4"
+    },
+    "sourceIntegrity": {
+      "kind": "function",
+      "signature": [
+        "function sourceIntegrity(source: AdmittedSource): FlowIntegrity;"
+      ],
+      "doc": "4d85408537a8ae84"
     },
     "standingGrants": {
       "kind": "function",
@@ -2606,6 +3048,9 @@
       "    }[];",
       "}"
     ],
+    "Operation": [
+      "type Operation = DisclosureAuthorized[\"operation\"];"
+    ],
     "PathRule": [
       "type PathRule = {",
       "    readonly path: string;",
@@ -2618,7 +3063,13 @@
     "RevocationCause": [
       "type RevocationCause = (typeof REVOCATION_CAUSES)[number];"
     ],
-    "Verdict": [
+    "SignalRecord": [
+      "type SignalRecord = FlowLabelBound[\"signals\"][number];"
+    ],
+    "Verdict (dist/decide.d.ts)": [
+      "type Verdict = \"permit\" | \"ask\" | \"deny\";"
+    ],
+    "Verdict (dist/flow.d.ts)": [
       "type Verdict = \"permit\" | \"ask\" | \"deny\";"
     ]
   }

@@ -54,6 +54,15 @@
  * `repeatOf` rule (fenced, and fresh principal review for a compensable or irreversible repeat); and
  * `createRecoveryOperations`, REQ-SEC-634's five typed operations under current authority, with
  * `unknownPolicy`, the unattended run's failing default for an external unknown.
+ *
+ * T70's slice (SD-121; ADR-240): `createFlowFacts`, which binds authenticated flow facts to immutable
+ * content refs, joins them conservatively and records every derivation, model context, copy and
+ * recovery in one commit with the value's own records, labels recorded and never enforced at C0;
+ * `restrictLabel` and `restrictVerdict`, through which a signal only restricts and a waiver is ignored
+ * and recorded; `createContentRelease`, a principal's content read or export recorded as
+ * `content.disclosure.authorized`, plaintext only by `plaintext:true`, with current authority checked
+ * at dispatch, decrypt, enqueue and handoff by `checkRelease`; and `checkSecretUse`, the secret-use
+ * route's conjunctive check, kept apart from export.
  */
 export {
   CAPABILITY_V1_KINDS,
@@ -345,3 +354,47 @@ export {
   residualsOf,
   selectMode,
 } from "./presets.js";
+export {
+  type AdmittedSource,
+  type FlowBinding,
+  type FlowFact,
+  type FlowFacts,
+  type FlowFactsDeps,
+  type FlowSignal,
+  type FlowSourceKind,
+  type FlowTransform,
+  type FlowWrite,
+  type GenerationReader,
+  type LabelStore,
+  type SignalSource,
+  checkSignals,
+  createFlowFacts,
+  isImmutableContent,
+  restrictLabel,
+  restrictVerdict,
+  sourceIntegrity,
+} from "./flow.js";
+export {
+  type ContentReleaseAuthority,
+  RELEASE_LIMITS,
+  type ReleaseChannel,
+  type ReleaseCheck,
+  type ReleaseDecision,
+  type ReleaseDeps,
+  type ReleaseItem,
+  type ReleaseLimits,
+  type ReleaseMonitor,
+  type ReleaseRecipient,
+  type ReleaseRequest,
+  type ReleaseStep,
+  type ReleaseUse,
+  checkRelease,
+  createContentRelease,
+} from "./release.js";
+export {
+  type SecretUse,
+  type SecretUseDeps,
+  type SecretUsePredicate,
+  type SecretUseVerdict,
+  checkSecretUse,
+} from "./secret.js";

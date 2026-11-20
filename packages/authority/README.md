@@ -7,8 +7,10 @@ that turns a command string into the commands a grant must cover. The second sli
 document `heniochos/policy@1` and its layers, the floor `heniochos/floor@1`, the read-only grant-set
 view and the authority event kinds. The third adds the C0 local identity and the refusals that keep
 C0 honest about what it cannot verify. The fourth is the entry point, `createAuthority` and `admit`,
-with the compile and the enforceability check. The one dependency is `@heniochos/contracts`, and
-nothing here performs I/O or reads a file. `decide` and the full docs page come with later slices.
+with the compile and the enforceability check. Later slices add the decision point, the presets, the
+approval stages, revalidation, and the C0 flow facts with principal content release. The one
+dependency is `@heniochos/contracts`, and nothing here performs I/O or reads a file. The full docs page
+comes with the kit (T74).
 
 This package contains no third-party proprietary material.
 
@@ -413,3 +415,44 @@ principal boundary and none an approval. Each answers the record its owning part
 `cancelled` terminal outcome, a compensation's or an undo's own current decision as a new effect, a
 resolution `by: principal` with its evidence (none for leave-unknown), or the unpark body. No operation
 dispatches or retries an effect, and a repeated operation id answers its first record.
+
+## Flow facts, content release and the secret-use route
+
+`createFlowFacts(deps)` binds C0 flow facts over the run's sink, a label store that seals each label as
+captured content from its first write, and the store's generations. A fact exists only once its record
+commits, and only a fact this binder committed is accepted as an input, so a client-built copy or a
+model's or tool's claim is refused `flow_fact_unauthenticated`. `bind` takes an admitted source kind
+(`FLOW_SOURCE_KINDS`), whose integrity `sourceIntegrity` gives: only an authenticated principal input
+and a trusted built-in, package or host tool are endorsed, an MCP or provider tool never is, and text
+inside the content changes nothing. `derive`, `context` and `recover` join every input with
+`joinFlowLabels`: readers by intersection, integrity by least trust, every origin and generation edge
+kept. They record `flow.label.bound`, `flow.derivation.recorded` (a summary, compaction, cache entry,
+arguments, media, fork, copy, child result or recovery) and `flow.context.bound` in one commit with the
+caller's own drafts for the same value, so a crash leaves neither. A record shows integrity, coverage
+and signals only; the label, its readers and its provenance stay sealed. At C0 the labels are recorded
+and never enforced. `context` records S5's `untrustedSinceTrustedInput` as history: a new principal input
+resets it and never clears the prior retained state's label. `recover` re-binds a value to current
+generations with every provenance edge kept, and refuses `source_erased` for an erased source.
+
+`restrictLabel` and `restrictVerdict` admit classifier, scrubber, hook and instruction signals: a
+restriction lowers integrity, adds a reader policy, makes coverage opaque or tightens a verdict, a signal
+is recorded as advice, and a waiver, or a "restriction" that would raise integrity, is ignored and
+recorded.
+
+`createContentRelease(deps)` makes a content read or export a principal action through the principal
+boundary (`content.read`, `content.export`) and records it as `content.disclosure.authorized` on the
+principal's authority journal. The decision binds the immutable selection, the exact recipient with its
+route and model, a purpose code, finite limits (`RELEASE_LIMITS`), an expiry within 30 minutes and the
+generations current at the decision. Delivery is plaintext only for an explicit `plaintext: true` whose
+recipient handles every item, and then the decision carries `contracts`' `ContentRelease`; otherwise it
+is reference-only and nothing is decrypted. `open` (dispatch), each `decrypt`, `enqueue` and `handoff`
+re-run `checkRelease` in one serial order with `revoke`, so a revocation ordered first refuses the step
+(`authority_revoked`) and zero-fills every queued chunk, while one ordered after a handoff began cannot
+recall it. A moved field is `binding_mismatch`, a moved generation or epoch `generation_stale`. The
+monitor sees digests, generations and counters, never a key or a decrypted byte.
+
+`checkSecretUse(use, deps)` applies a secret-use route's predicates conjunctively: a verified
+authorization whose `secret.use` requirement contains the route, an authenticated and current request
+fact, and for each captured item the request would carry, its own current export decision for that
+recipient. A content export decision is never secret-use authority, and a secret-use authorization
+never opens a release.

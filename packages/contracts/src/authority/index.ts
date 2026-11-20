@@ -11,7 +11,8 @@
  * `untrustedSinceTrustedInput`; the `Revalidator` seam with its request; the `AuthorizationGuard` the
  * enforcement points check with and `authority.decision.recorded`'s body (T55); and the local identity
  * model with `ScopedPrincipalPort`, the principal actions, the closed principal-method registry and
- * SD-111's missing-verifier code (SD-110, SD-111). Types, schemas and pure guards only.
+ * SD-111's missing-verifier code (SD-110, SD-111); and the C0 flow-fact and content-disclosure bodies
+ * with their vocabularies (SD-121, T70). Types, schemas and pure guards only.
  */
 export type {
   AnswerCallResult,
@@ -63,7 +64,14 @@ export {
   CREDENTIAL_LISTS,
   DECISION_BASES,
   DECISION_GRANT_LIMIT,
+  DISCLOSURE_DELIVERIES,
+  DISCLOSURE_OPERATIONS,
   FLOW_INTEGRITY,
+  FLOW_LIMITS,
+  FLOW_SIGNAL_EFFECTS,
+  FLOW_SIGNAL_SOURCES,
+  FLOW_SOURCE_KINDS,
+  FLOW_TRANSFORMS,
   GRANT_CASCADE_LIMIT,
   GRANT_SET_VOCABULARIES,
   GRANTS_BOUND_LIMITS,
@@ -108,6 +116,7 @@ export type {
   DecisionContext,
   DecisionFacts,
   DecisionRecorded,
+  DisclosureAuthorized,
   DispatchBody,
   EffectBinding,
   EgressDestinationRule,
@@ -122,8 +131,11 @@ export type {
   ErasureStatus,
   EvidenceBundle,
   ExtensionTrustPolicy,
+  FlowContextBound,
+  FlowDerivationRecorded,
   FlowIntegrity,
   FlowLabel,
+  FlowLabelBound,
   GenerationTuple,
   GrantAdmissionOutcome,
   GrantAuthorization,

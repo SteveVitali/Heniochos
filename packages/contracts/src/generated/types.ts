@@ -9949,3 +9949,79 @@ export type ModelCallRequestedBodyV2 = {
   readonly params: ModelCallParams;
   readonly assembly: StructuralRef;
 };
+
+/** Schema `heniochos/authority/flow-label-bound@1`. */
+export type FlowLabelBound = {
+  readonly coverage: "closed" | "opaque";
+  readonly source: "builtin-tool" | "external" | "host-tool" | "mcp-tool" | "opaque-state" | "package-tool" | "principal" | "principal-quote" | "provider-tool" | "repository" | "unknown";
+  readonly integrity: "endorsed" | "unknown" | "untrusted";
+  readonly labeled: LabeledRef;
+  readonly signals: readonly {
+    readonly effect: "ignored" | "restricted" | "signalled";
+    readonly code: string;
+    readonly by: "classifier" | "hook" | "instruction" | "scrubber";
+  }[];
+};
+
+/** Schema `heniochos/authority/flow-derivation-recorded@1`. */
+export type FlowDerivationRecorded = {
+  readonly derived: LabeledRef;
+  readonly coverage: "closed" | "opaque";
+  readonly integrity: "endorsed" | "unknown" | "untrusted";
+  readonly inputs: readonly LabeledRef[];
+  readonly signals: readonly {
+    readonly effect: "ignored" | "restricted" | "signalled";
+    readonly code: string;
+    readonly by: "classifier" | "hook" | "instruction" | "scrubber";
+  }[];
+  readonly transform: "arguments" | "cache" | "child-result" | "compaction" | "copy" | "fork" | "media" | "model-output" | "parse" | "recovery" | "redaction" | "retained-state" | "summary" | "truncation";
+};
+
+/** Schema `heniochos/authority/flow-context-bound@1`. */
+export type FlowContextBound = {
+  readonly prior?: LabeledRef;
+  readonly derived: LabeledRef;
+  readonly coverage: "closed" | "opaque";
+  readonly integrity: "endorsed" | "unknown" | "untrusted";
+  readonly inputs: readonly LabeledRef[];
+  readonly untrustedSinceTrustedInput: boolean;
+  readonly signals: readonly {
+    readonly effect: "ignored" | "restricted" | "signalled";
+    readonly code: string;
+    readonly by: "classifier" | "hook" | "instruction" | "scrubber";
+  }[];
+};
+
+/** Schema `heniochos/authority/disclosure-authorized@1`. */
+export type DisclosureAuthorized = {
+  readonly principal: string & {
+    readonly identityKind: "principal";
+  };
+  readonly generation: GenerationTuple;
+  readonly delivery: "plaintext" | "reference-only";
+  readonly operation: "content.export" | "content.read";
+  readonly binding: `sha256:${string}`;
+  readonly limits: {
+    readonly items: number;
+    readonly bytes: number;
+    readonly chunks: number;
+  };
+  readonly expiresAt: string;
+  readonly purpose: string;
+  readonly decision: string & {
+    readonly identityKind: "disclosure";
+  };
+  readonly selection: {
+    readonly digest: `sha256:${string}`;
+    readonly items: number;
+  };
+  readonly recipient: `sha256:${string}`;
+  readonly signals: readonly {
+    readonly effect: "ignored" | "restricted" | "signalled";
+    readonly code: string;
+    readonly by: "classifier" | "hook" | "instruction" | "scrubber";
+  }[];
+  readonly authSession: string & {
+    readonly identityKind: "auth-session";
+  };
+};

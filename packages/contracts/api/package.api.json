@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.30.0",
+  "version": "0.30.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -87,6 +87,10 @@
     "heniochos/authority/approval-requested@1": "05abe04ef7645729",
     "heniochos/authority/approval-resolved@1": "759e0f9b567a9637",
     "heniochos/authority/decision-recorded@1": "d3a3139daeed65da",
+    "heniochos/authority/disclosure-authorized@1": "8d746b421431833c",
+    "heniochos/authority/flow-context-bound@1": "c0f4744a9e3b0a50",
+    "heniochos/authority/flow-derivation-recorded@1": "c4322162bdd2ce2f",
+    "heniochos/authority/flow-label-bound@1": "1a1bd16dcb2dd8e3",
     "heniochos/authority/grant-issued@1": "5b0268a7585d3e82",
     "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
     "heniochos/authority/issuance-issued@1": "ce72a9d16c525c61",
@@ -3507,6 +3511,114 @@
       "provenance-exception",
       "unsandboxed-command",
       "weaker-mode"
+    ],
+    "heniochos/authority/disclosure-authorized@1#/properties/delivery": [
+      "plaintext",
+      "reference-only"
+    ],
+    "heniochos/authority/disclosure-authorized@1#/properties/operation": [
+      "content.export",
+      "content.read"
+    ],
+    "heniochos/authority/disclosure-authorized@1#/properties/signals/items/properties/by": [
+      "classifier",
+      "hook",
+      "instruction",
+      "scrubber"
+    ],
+    "heniochos/authority/disclosure-authorized@1#/properties/signals/items/properties/effect": [
+      "ignored",
+      "restricted",
+      "signalled"
+    ],
+    "heniochos/authority/flow-context-bound@1#/properties/coverage": [
+      "closed",
+      "opaque"
+    ],
+    "heniochos/authority/flow-context-bound@1#/properties/integrity": [
+      "endorsed",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/authority/flow-context-bound@1#/properties/signals/items/properties/by": [
+      "classifier",
+      "hook",
+      "instruction",
+      "scrubber"
+    ],
+    "heniochos/authority/flow-context-bound@1#/properties/signals/items/properties/effect": [
+      "ignored",
+      "restricted",
+      "signalled"
+    ],
+    "heniochos/authority/flow-derivation-recorded@1#/properties/coverage": [
+      "closed",
+      "opaque"
+    ],
+    "heniochos/authority/flow-derivation-recorded@1#/properties/integrity": [
+      "endorsed",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/authority/flow-derivation-recorded@1#/properties/signals/items/properties/by": [
+      "classifier",
+      "hook",
+      "instruction",
+      "scrubber"
+    ],
+    "heniochos/authority/flow-derivation-recorded@1#/properties/signals/items/properties/effect": [
+      "ignored",
+      "restricted",
+      "signalled"
+    ],
+    "heniochos/authority/flow-derivation-recorded@1#/properties/transform": [
+      "arguments",
+      "cache",
+      "child-result",
+      "compaction",
+      "copy",
+      "fork",
+      "media",
+      "model-output",
+      "parse",
+      "recovery",
+      "redaction",
+      "retained-state",
+      "summary",
+      "truncation"
+    ],
+    "heniochos/authority/flow-label-bound@1#/properties/coverage": [
+      "closed",
+      "opaque"
+    ],
+    "heniochos/authority/flow-label-bound@1#/properties/integrity": [
+      "endorsed",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/authority/flow-label-bound@1#/properties/signals/items/properties/by": [
+      "classifier",
+      "hook",
+      "instruction",
+      "scrubber"
+    ],
+    "heniochos/authority/flow-label-bound@1#/properties/signals/items/properties/effect": [
+      "ignored",
+      "restricted",
+      "signalled"
+    ],
+    "heniochos/authority/flow-label-bound@1#/properties/source": [
+      "builtin-tool",
+      "external",
+      "host-tool",
+      "mcp-tool",
+      "opaque-state",
+      "package-tool",
+      "principal",
+      "principal-quote",
+      "provider-tool",
+      "repository",
+      "unknown"
     ],
     "heniochos/authority/grant-issued@1#/anyOf/0/properties/kind": [
       "browser",
@@ -9984,7 +10096,9 @@
     "compose.swap.attempted": "unknown",
     "compose.swap.completed": "unknown",
     "compose.swap.rolled_back": "unknown",
-    "content.disclosure.authorized": "unknown",
+    "content.disclosure.authorized": [
+      1
+    ],
     "content.disclosure.closed": "unknown",
     "content.disclosure.handed_off": "unknown",
     "content.disclosure.held": "unknown",
@@ -10188,14 +10302,20 @@
     "flow.attack.attempted": "unknown",
     "flow.channel.joined": "unknown",
     "flow.composition.admitted": "unknown",
-    "flow.context.bound": "unknown",
+    "flow.context.bound": [
+      1
+    ],
     "flow.control.observed": "unknown",
     "flow.coverage.assessed": "unknown",
-    "flow.derivation.recorded": "unknown",
+    "flow.derivation.recorded": [
+      1
+    ],
     "flow.guard.prepared": "unknown",
     "flow.guard.refused": "unknown",
     "flow.handoff.reconciled": "unknown",
-    "flow.label.bound": "unknown",
+    "flow.label.bound": [
+      1
+    ],
     "flow.release.bound": "unknown",
     "hosting.comparability.annotated": "unknown",
     "hosting.event.reported": "unknown",

@@ -6,7 +6,16 @@
  * binds and records them (T70). Off the export map (ADR-023).
  */
 import { Type } from "typebox";
-import { FLOW_INTEGRITY } from "../authority/vocabulary.js";
+import {
+  DISCLOSURE_DELIVERIES,
+  DISCLOSURE_OPERATIONS,
+  FLOW_INTEGRITY,
+  FLOW_LIMITS,
+  FLOW_SIGNAL_EFFECTS,
+  FLOW_SIGNAL_SOURCES,
+  FLOW_SOURCE_KINDS,
+  FLOW_TRANSFORMS,
+} from "../authority/vocabulary.js";
 import { authorization, generationTuple } from "./authority.js";
 import {
   contentRef,
@@ -19,6 +28,7 @@ import {
   object,
   recordRef,
   runRef,
+  safeUInt,
 } from "./identity.js";
 import { reason } from "./outcomes.js";
 import { effectRef } from "./run.js";
@@ -171,4 +181,80 @@ export const flowSources = {
   RevalidationRequest: RevalidationRequestSchema,
   ResumeGateRequest: ResumeGateRequestSchema,
   ResumeGateVerdict: ResumeGateVerdictSchema,
+} as const;
+
+// ---- The C0 flow-fact and content-disclosure bodies (SD-121, T70; ADR-240) ----
+
+/** What a flow record makes public: opaque refs, integrity, coverage and reason codes; the label itself, its readers and provenance stay encrypted content. The derived value is `derived`, never the ledger's content-field name `output`. */
+const flowFacts = () => ({
+  integrity: Type.Union(FlowIntegritySchema.anyOf),
+  coverage: literals(["closed", "opaque"] as const),
+  signals: Type.Array(
+    object({
+      by: literals(FLOW_SIGNAL_SOURCES),
+      effect: literals(FLOW_SIGNAL_EFFECTS),
+      code: code(),
+    }),
+    { maxItems: FLOW_LIMITS.signals },
+  ),
+});
+const inputs = () => Type.Array(labeledRef(), { minItems: 1, maxItems: FLOW_LIMITS.inputs });
+/** `flow.label.bound`: content bound to its label at an admitted source, in one commit. */
+export const FlowLabelBoundSchema = object(
+  { labeled: labeledRef(), source: literals(FLOW_SOURCE_KINDS), ...flowFacts() },
+  "heniochos/authority/flow-label-bound@1",
+);
+/** `flow.derivation.recorded`: a value derived from every input it was built from, joined conservatively. */
+export const FlowDerivationRecordedSchema = object(
+  { transform: literals(FLOW_TRANSFORMS), inputs: inputs(), derived: labeledRef(), ...flowFacts() },
+  "heniochos/authority/flow-derivation-recorded@1",
+);
+/** `flow.context.bound`: a whole model context, with the prior retained state it joins and S5's exposure indicator as recorded. */
+export const FlowContextBoundSchema = object(
+  {
+    inputs: inputs(),
+    prior: Type.Optional(labeledRef()),
+    derived: labeledRef(),
+    untrustedSinceTrustedInput: Type.Boolean(),
+    ...flowFacts(),
+  },
+  "heniochos/authority/flow-context-bound@1",
+);
+/**
+ * `content.disclosure.authorized`: a principal's content read or export as a recorded authority
+ * decision (REQ-SEC-241, -713). It binds the selection and the recipient by digest, the purpose, finite
+ * limits, an expiry and the generations current at the decision; plaintext delivery is only ever the
+ * recorded outcome of an explicit `plaintext:true`.
+ */
+export const DisclosureAuthorizedSchema = object(
+  {
+    decision: id("disclosure"),
+    operation: literals(DISCLOSURE_OPERATIONS),
+    principal: id("principal"),
+    authSession: id("auth-session"),
+    selection: object({
+      items: Type.Integer({ minimum: 1, maximum: FLOW_LIMITS.selection }),
+      digest: digest(),
+    }),
+    recipient: digest(),
+    purpose: code(),
+    limits: object({
+      bytes: safeUInt(),
+      items: Type.Integer({ minimum: 1, maximum: FLOW_LIMITS.selection }),
+      chunks: safeUInt(),
+    }),
+    expiresAt: instant(),
+    generation: generationTuple(),
+    delivery: literals(DISCLOSURE_DELIVERIES),
+    binding: digest(),
+    signals: flowFacts().signals,
+  },
+  "heniochos/authority/disclosure-authorized@1",
+);
+
+export const flowBodySources = {
+  FlowLabelBound: FlowLabelBoundSchema,
+  FlowDerivationRecorded: FlowDerivationRecordedSchema,
+  FlowContextBound: FlowContextBoundSchema,
+  DisclosureAuthorized: DisclosureAuthorizedSchema,
 } as const;

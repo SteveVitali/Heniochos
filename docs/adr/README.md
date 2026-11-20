@@ -245,3 +245,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-237](ADR-237-sd-138-the-concurrency-classifier-and-the-batch-planner.md) | SD-138, the concurrency classifier and the batch planner | T68 | Accepted |
 | [ADR-238](ADR-238-sd-139-the-stop-kind-from-placement.md) | SD-139, the stop kind from placement | T69 | Accepted |
 | [ADR-239](ADR-239-the-c0-built-in-coding-tools.md) | the C0 built-in coding tools, their output budget and handles | T69 | Accepted |
+| [ADR-240](ADR-240-sd-121-flow-facts-and-the-content-export-decision.md) | SD-121, flow facts and the content export decision with revalidation at decrypt and handoff | T70 | Accepted |
