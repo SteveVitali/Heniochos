@@ -17,7 +17,7 @@ import {
   assemble,
   lastRequest,
   readRequest,
-} from "../src/index.js";
+} from "@heniochos/context";
 import {
   ASSEMBLER,
   COUNTER,

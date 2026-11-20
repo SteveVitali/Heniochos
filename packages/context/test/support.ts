@@ -28,7 +28,7 @@ import {
   projectEvent,
 } from "@heniochos/contracts/run";
 import { createFakeLedger } from "@heniochos/testkit";
-import { type ContextFold, resumeContext } from "../src/index.js";
+import { type ContextFold, resumeContext } from "@heniochos/context";
 
 export const SCOPE = {
   deployment: "dep-1",
