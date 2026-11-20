@@ -3,8 +3,9 @@
 // mode is refused), derives the call's delivery record (its idempotency key bound to the argument
 // digest, and its recovery plan) and takes the next attempt from the durable count of the run's
 // dispatch markers, so a call cut off before its outcome still counts against the cap. A `key`-mode
-// tool receives the key to forward to its target. No kernel, composer or server is loaded; the effect
-// gate that commits intents and markers comes with a later slice of the part.
+// tool receives the key to forward to its target. No kernel, composer or server is loaded. The loop
+// that also adopts `ledger`, with every call one durable effect through the gate, is on the part's
+// docs page (R3 §3.5; packages/effects/README.md), and the part's kit runs it.
 import {
   type JsonObject,
   type Refusal,

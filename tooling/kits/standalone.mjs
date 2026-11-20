@@ -166,9 +166,26 @@ function exampleOf(root, part) {
   return hit ? { line: hit.line, file: hit.row.example || null } : null;
 }
 
-/** The first-party packages a part may load: its own, their graph-dependency closure, `contracts` and `testkit`. */
+/**
+ * The store packages a part's own standalone adoption loads beside it (ADR-247): `effects` is adopted
+ * as `ledger` plus `effects` (REQ-RUN-306; R3 §3.5), and its suites take the ledger's stores as
+ * devDependencies, not graph edges (SD-080). The probe admits one only for a member that declares it
+ * as a devDependency. No other part's probe admits a store.
+ */
+const ADOPTION_STORES = new Map([["effects", ["ledger"]]]);
+const storesOf = (m) =>
+  (ADOPTION_STORES.get(m.row.part) ?? []).filter((p) =>
+    Object.hasOwn(m.manifest.devDependencies ?? {}, `${SCOPE}/${p}`),
+  );
+
+/** The first-party packages a part may load: its own, its admitted adoption stores, their graph-dependency closure, `contracts` and `testkit`. */
 function allowedPackages(inputs, members) {
-  const allowed = new Set(["contracts", "testkit", ...members.map((m) => m.row.package)]);
+  const allowed = new Set([
+    "contracts",
+    "testkit",
+    ...members.map((m) => m.row.package),
+    ...members.flatMap(storesOf),
+  ]);
   const stack = [...allowed];
   while (stack.length) {
     for (const e of inputs.graph.edges.filter((x) => x.from === stack.pop())) {

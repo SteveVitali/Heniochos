@@ -252,3 +252,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-244](ADR-244-sd-186-the-ledger-invariant-checker-and-the-byte-scan.md) | SD-186, the ledger invariant checker, its invariant set and the captured-content byte scan | T72 | Accepted |
 | [ADR-245](ADR-245-the-ledger-suite-s-closure-and-its-append-rules.md) | The ledger suite's closure over REQ-RUN-207, its runner independence and two append rules | T72 | Accepted |
 | [ADR-246](ADR-246-the-nft-2-append-and-replay-benchmark.md) | The NFT-2 append and replay benchmark, its workload, its record and its held claim | T72 | Accepted |
+| [ADR-247](ADR-247-the-effects-kit-admits-the-ledger-store-in-its-module-load-probe.md) | The effects kit admits the ledger store in its module-load probe, and no other kit does | T73 | Accepted |
+| [ADR-248](ADR-248-the-crash-matrix-harness-and-oracle.md) | The crash-matrix harness and oracle (SD-077) | T73 | Accepted |
