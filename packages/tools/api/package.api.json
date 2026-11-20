@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/tools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "graph": {
     "part": "tools",
     "kind": "core",
@@ -14,7 +14,16 @@
   "entries": [
     "."
   ],
-  "asyncExports": [],
+  "asyncExports": [
+    "FinalOutputCheck",
+    "ModelRepair",
+    "ToolExecutor",
+    "dispatch",
+    "dispatchAll",
+    "intake",
+    "intakeNested",
+    "runBatches"
+  ],
   "schemas": {},
   "vocabularies": {},
   "kinds": {},

@@ -23,6 +23,7 @@ import {
 } from "@heniochos/contracts";
 import type { CapabilityRequirement } from "@heniochos/contracts/authority";
 import type { KnobSpec } from "@heniochos/contracts/compose";
+import type { CallConcurrency } from "@heniochos/contracts/harness";
 import type { ToolObservability } from "@heniochos/contracts/model";
 import {
   EFFECT_BOUNDARIES,
@@ -80,14 +81,28 @@ export interface ToolDefinition {
   readonly effect?: ToolEffectSpec;
   /** Required except for MCP tools, whose requirement is `mcp.call` on themselves. */
   readonly authority?: ToolAuthoritySpec;
-  readonly execution: { readonly timeoutMs: { readonly default: number; readonly max: number } };
-  readonly output: { readonly chars: number; readonly lines: number };
+  readonly execution: {
+    readonly timeoutMs: { readonly default: number; readonly max: number };
+    /** What a timeout yields (REQ-POS-602): a typed `timeout` result to the model (the default), or the run's failure. */
+    readonly onTimeout?: "error_as_result" | "fail_run";
+    /** The per-call concurrency classifier (REQ-KRN-418): never model-visible; absent, every call is `exclusive`. */
+    readonly concurrency?: {
+      readonly classify: (args: JsonObject) => CallConcurrency;
+      readonly version: string;
+    };
+  };
+  /** The model-visible budget, and the declared schema a structured result must meet (K3 §4.8). */
+  readonly output: { readonly chars: number; readonly lines: number; readonly schema?: JsonSchema };
   readonly cost: {
     readonly kind: "none" | "compute" | "model" | "metered";
     readonly dimensions: readonly string[];
   };
   readonly observability: ToolObservability;
-  readonly validation: { readonly repairs: readonly string[] };
+  /** The repair rule ids this tool enables (`REPAIR_RULES`), and the aliases name repair resolves to it (N3). */
+  readonly validation: {
+    readonly repairs: readonly string[];
+    readonly aliases?: readonly string[];
+  };
   readonly knobs: readonly KnobSpec[];
   readonly tier: "C0" | "C1" | "C2";
 }
@@ -228,7 +243,18 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
         member(["function", "extension", "datastore"], d.observability.otelType),
       ["observability"],
     ],
-    [isObject(d.validation) && Array.isArray(d.validation.repairs), ["validation"]],
+    [
+      isObject(d.validation) &&
+        Array.isArray(d.validation.repairs) &&
+        (d.validation.aliases === undefined || Array.isArray(d.validation.aliases)),
+      ["validation"],
+    ],
+    [
+      member([undefined, "error_as_result", "fail_run"], d.execution?.onTimeout) &&
+        (d.execution?.concurrency === undefined ||
+          typeof d.execution.concurrency.classify === "function"),
+      ["execution"],
+    ],
     [Array.isArray(d.knobs), ["knobs"]],
     [member(["C0", "C1", "C2"], d.tier), ["tier"]],
     [

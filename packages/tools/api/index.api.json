@@ -3,6 +3,28 @@
   "package": "@heniochos/tools",
   "entry": ".",
   "exports": {
+    "ARG_ERROR_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const ARG_ERROR_LIMIT = 5;"
+      ],
+      "doc": "e5f6fe077895f80e"
+    },
+    "ApprovalPreview": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalPreview {",
+        "    readonly tool: string;",
+        "    readonly version: string;",
+        "    readonly surfaceName: string;",
+        "    readonly args: JsonObject;",
+        "    readonly repairs: readonly string[];",
+        "    readonly effectClass: EffectClass;",
+        "    readonly requirements: readonly CapabilityRequirement[];",
+        "}"
+      ],
+      "doc": "e3f6fa6e8adc33e2"
+    },
     "CallClass": {
       "kind": "interface",
       "signature": [
@@ -18,6 +40,23 @@
       ],
       "doc": "ae4c3024b422f8eb"
     },
+    "CallRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface CallRecord {",
+        "    readonly call: string;",
+        "    readonly outcome: CallOutcome;",
+        "    readonly text?: string;",
+        "    readonly escalation?: EscalationOutcome;",
+        "    readonly parent?: string;",
+        "    readonly depth: number;",
+        "    readonly repairs: readonly string[];",
+        "    readonly model: string;",
+        "    readonly failRun?: boolean;",
+        "}"
+      ],
+      "doc": "17f01572397b2c34"
+    },
     "ClassifierWarning": {
       "kind": "type",
       "signature": [
@@ -25,12 +64,99 @@
       ],
       "doc": "5ee3e4b7f1b431ff"
     },
+    "DEFAULT_REPAIRS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_REPAIRS: readonly string[];"
+      ],
+      "doc": "fb4b195f59e77058"
+    },
+    "DispatchSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface DispatchSeams {",
+        "    readonly decide: Pick<DecisionPoint, \"decide\">;",
+        "    readonly context: () => Promise<DecisionContext>;",
+        "    readonly refs: (call: PreparedValid) => Promise<EffectRefs>;",
+        "    readonly approve: (ask: Extract<Decision, {",
+        "        readonly verdict: \"ask\";",
+        "    }>, effect: ProposedEffect) => Promise<Resolved | \"cancelled\">;",
+        "    readonly reject: (call: PreparedRejected) => Promise<void>;",
+        "    readonly effects: {",
+        "        begin(effect: ProposedEffect, permit: Extract<Decision, {",
+        "            readonly verdict: \"permit\";",
+        "        }>): Promise<void>;",
+        "        settle(effect: ProposedEffect, outcome: CallOutcome): Promise<void>;",
+        "    };",
+        "    readonly execute: ToolExecutor;",
+        "    readonly content: (value: JsonValue) => Promise<ContentRef>;",
+        "    readonly signal?: AbortSignal;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "EFFECT_CLASS_VOCABULARY": {
       "kind": "const",
       "signature": [
         "const EFFECT_CLASS_VOCABULARY = \"heniochos/effect-class@1\";"
       ],
       "doc": "da5f10139a3cc667"
+    },
+    "ESCALATION_OUTCOMES": {
+      "kind": "const",
+      "signature": [
+        "const ESCALATION_OUTCOMES: readonly [",
+        "    \"allowed-once\",",
+        "    \"rejected\",",
+        "    \"cancelled\",",
+        "    \"unavailable\"",
+        "];"
+      ],
+      "doc": "f0384f399e9330f0"
+    },
+    "EXCLUSIVE": {
+      "kind": "const",
+      "signature": [
+        "const EXCLUSIVE: CallConcurrency;"
+      ],
+      "doc": "02f788e2b003dd4d"
+    },
+    "EffectRefs": {
+      "kind": "type",
+      "signature": [
+        "type EffectRefs = Pick<ProposedEffect, \"effect\" | \"args\" | \"argsDigest\" | \"preview\" | \"mediation\">;"
+      ],
+      "doc": "d54ea1666662487c"
+    },
+    "EscalationOutcome": {
+      "kind": "type",
+      "signature": [
+        "type EscalationOutcome = (typeof ESCALATION_OUTCOMES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FinalOutputCheck": {
+      "kind": "type",
+      "signature": [
+        "type FinalOutputCheck = (schema: SchemaRef, response: readonly ModelEvent[]) => Promise<FinalOutput>;"
+      ],
+      "doc": "ff302ccae566c860",
+      "async": true
+    },
+    "IntakeContext": {
+      "kind": "interface",
+      "signature": [
+        "interface IntakeContext {",
+        "    readonly registry: ToolRegistry;",
+        "    readonly surface: Pick<ToolSurface, \"nameMap\">;",
+        "    readonly model: string;",
+        "    readonly profile?: string;",
+        "    readonly rules?: readonly string[];",
+        "    readonly stop?: StopReason;",
+        "    readonly modelRepair?: ModelRepair;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "MCP_SERVER_ID": {
       "kind": "const",
@@ -57,12 +183,129 @@
       ],
       "doc": "40e299cbd1843e7d"
     },
+    "ModelRepair": {
+      "kind": "type",
+      "signature": [
+        "type ModelRepair = (request: ModelRepairRequest) => Promise<{",
+        "    readonly value: JsonValue;",
+        "    readonly call: string;",
+        "} | undefined>;"
+      ],
+      "doc": "537b7b77d27505f7",
+      "async": true
+    },
+    "ModelRepairRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelRepairRequest {",
+        "    readonly purpose: \"validation\";",
+        "    readonly tool: string;",
+        "    readonly schema: JsonSchema;",
+        "    readonly value: JsonValue;",
+        "    readonly errors: readonly ArgError[];",
+        "}"
+      ],
+      "doc": "c74f776c6fa0d397"
+    },
+    "NESTING_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const NESTING_LIMIT = 5;"
+      ],
+      "doc": "90018a76165e700a"
+    },
+    "OutputCheckDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface OutputCheckDeps {",
+        "    readonly schema: (ref: SchemaRef) => JsonSchema | undefined;",
+        "    readonly store: (result: JsonValue) => Promise<ContentRef>;",
+        "    readonly maxRepairAttempts: number;",
+        "    readonly submit?: string;",
+        "    readonly rules?: readonly string[];",
+        "    readonly strictApplied?: (response: readonly ModelEvent[]) => boolean | \"unknown\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PART": {
       "kind": "const",
       "signature": [
         "const PART = \"tools\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "Plannable": {
+      "kind": "interface",
+      "signature": [
+        "interface Plannable {",
+        "    readonly concurrency: CallConcurrency;",
+        "    readonly waitForPrevious?: boolean;",
+        "}"
+      ],
+      "doc": "ec935b83d43aae96"
+    },
+    "PreparedCall": {
+      "kind": "type",
+      "signature": [
+        "type PreparedCall = PreparedValid | PreparedRejected;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PreparedRejected": {
+      "kind": "interface",
+      "signature": [
+        "interface PreparedRejected extends CallOrigin {",
+        "    readonly valid: false;",
+        "    readonly tool?: string;",
+        "    readonly outcome: RejectedOutcome;",
+        "    readonly repairsTried: readonly string[];",
+        "    readonly nearest: readonly string[];",
+        "    readonly text: string;",
+        "}"
+      ],
+      "doc": "f932e4ee10ac79b0"
+    },
+    "PreparedValid": {
+      "kind": "interface",
+      "signature": [
+        "interface PreparedValid extends CallOrigin {",
+        "    readonly valid: true;",
+        "    readonly tool: RegisteredTool;",
+        "    readonly args: JsonObject;",
+        "    readonly repairs: readonly string[];",
+        "    readonly effect: CallClass;",
+        "    readonly requirements: readonly CapabilityRequirement[];",
+        "    readonly concurrency: CallConcurrency;",
+        "    readonly timeoutMs: number;",
+        "    readonly preview: ApprovalPreview;",
+        "    readonly modelRepair?: string;",
+        "}"
+      ],
+      "doc": "4e1271d644a15be0"
+    },
+    "ProposedCall": {
+      "kind": "type",
+      "signature": [
+        "type ProposedCall = Extract<ModelEvent, {",
+        "    type: \"tool_call\";",
+        "}>;"
+      ],
+      "doc": "f241011fff946d38"
+    },
+    "REPAIR_RULES": {
+      "kind": "const",
+      "signature": [
+        "const REPAIR_RULES: readonly RepairRule[];"
+      ],
+      "doc": "6dff32816212b533"
+    },
+    "REPAIR_RULE_SET": {
+      "kind": "const",
+      "signature": [
+        "const REPAIR_RULE_SET = \"heniochos/repair-rules@1\";"
+      ],
+      "doc": "ce99523f1c4d81fb"
     },
     "RegisteredTool": {
       "kind": "interface",
@@ -75,6 +318,42 @@
         "}"
       ],
       "doc": "ede56be8e6ee5dfe"
+    },
+    "RejectedOutcome": {
+      "kind": "type",
+      "signature": [
+        "type RejectedOutcome = Extract<CallOutcome, {",
+        "    kind: \"rejected\";",
+        "}>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RepairRule": {
+      "kind": "interface",
+      "signature": [
+        "interface RepairRule {",
+        "    readonly id: string;",
+        "    readonly stage: RepairStage;",
+        "    readonly design: string;",
+        "}"
+      ],
+      "doc": "8fe11c6496f7c360"
+    },
+    "RepairStage": {
+      "kind": "type",
+      "signature": [
+        "type RepairStage = \"name\" | \"syntax\" | \"schema\" | \"model\";"
+      ],
+      "doc": "8f96132846a65578"
+    },
+    "Resolved": {
+      "kind": "type",
+      "signature": [
+        "type Resolved = Exclude<Decision, {",
+        "    readonly verdict: \"ask\";",
+        "}>;"
+      ],
+      "doc": "f8b81981e1a1e34d"
     },
     "SURFACE_TOOL_LIMIT": {
       "kind": "const",
@@ -162,7 +441,7 @@
         "    tool_not_registered: \"the toolset or hydration state names a tool the registry snapshot does not hold\";",
         "    surface_name_invalid: \"a surface name after mangling is outside [A-Za-z0-9_-]{1,64}\";",
         "    surface_name_collision: \"two tools take one surface name after mangling; a collision is never renamed\";",
-        "    bounds_exceeded: \"a surface would declare more tools than one record holds\";",
+        "    bounds_exceeded: \"a surface would declare more tools than one record holds, or a tool-initiated call would nest past its bound\";",
         "    knob_value_invalid: \"a knob's value is one its schema accepts\";",
         "    knob_undeclared: \"the configuration sets a field no tools knob declares\";",
         "    digest_mismatch: \"stored surface declarations are not the bytes the surface record names\";",
@@ -219,10 +498,16 @@
         "            readonly default: number;",
         "            readonly max: number;",
         "        };",
+        "        readonly onTimeout?: \"error_as_result\" | \"fail_run\";",
+        "        readonly concurrency?: {",
+        "            readonly classify: (args: JsonObject) => CallConcurrency;",
+        "            readonly version: string;",
+        "        };",
         "    };",
         "    readonly output: {",
         "        readonly chars: number;",
         "        readonly lines: number;",
+        "        readonly schema?: JsonSchema;",
         "    };",
         "    readonly cost: {",
         "        readonly kind: \"none\" | \"compute\" | \"model\" | \"metered\";",
@@ -231,6 +516,7 @@
         "    readonly observability: ToolObservability;",
         "    readonly validation: {",
         "        readonly repairs: readonly string[];",
+        "        readonly aliases?: readonly string[];",
         "    };",
         "    readonly knobs: readonly KnobSpec[];",
         "    readonly tier: \"C0\" | \"C1\" | \"C2\";",
@@ -247,6 +533,18 @@
         "}"
       ],
       "doc": "814f5766e8672ddc"
+    },
+    "ToolExecutor": {
+      "kind": "type",
+      "signature": [
+        "type ToolExecutor = (call: PreparedValid, permit: Extract<Decision, {",
+        "    readonly verdict: \"permit\";",
+        "}>, options?: {",
+        "    readonly signal?: AbortSignal;",
+        "}) => Promise<ToolRun>;"
+      ],
+      "doc": "f4dac88ca90bc36d",
+      "async": true
     },
     "ToolProvenance": {
       "kind": "type",
@@ -291,6 +589,25 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ToolRun": {
+      "kind": "type",
+      "signature": [
+        "type ToolRun = {",
+        "    readonly kind: \"result\";",
+        "    readonly content: JsonValue;",
+        "    readonly structured?: JsonValue;",
+        "} | {",
+        "    readonly kind: \"error\";",
+        "    readonly errorClass: ToolErrorClass;",
+        "    readonly message: string;",
+        "} | {",
+        "    readonly kind: \"timeout\";",
+        "    readonly stop: StopKind;",
+        "    readonly acknowledged: boolean;",
+        "};"
+      ],
+      "doc": "dda08d94aeb27981"
     },
     "ToolSource": {
       "kind": "interface",
@@ -340,6 +657,20 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "Validators": {
+      "kind": "type",
+      "signature": [
+        "type Validators = (schema: JsonSchema) => Validate | undefined;"
+      ],
+      "doc": "9e255d4b76e01042"
+    },
+    "argErrors": {
+      "kind": "function",
+      "signature": [
+        "function argErrors(schema: JsonSchema, value: JsonValue, compile?: Validators): readonly ArgError[];"
+      ],
+      "doc": "8985250a01ab78b7"
+    },
     "callRejectedDraft": {
       "kind": "const",
       "signature": [
@@ -382,12 +713,26 @@
       ],
       "doc": "0630f51eb5a08653"
     },
+    "classifyConcurrency": {
+      "kind": "function",
+      "signature": [
+        "function classifyConcurrency(tool: RegisteredTool | undefined, args: JsonObject): CallConcurrency;"
+      ],
+      "doc": "1aaac04182935129"
+    },
     "compileSurface": {
       "kind": "function",
       "signature": [
         "function compileSurface(req: SurfaceRequest): Result<ToolSurface, Refusal>;"
       ],
       "doc": "06d37f180ef5d1ef"
+    },
+    "conflicts": {
+      "kind": "function",
+      "signature": [
+        "function conflicts(a: CallConcurrency, b: CallConcurrency): boolean;"
+      ],
+      "doc": "4a7fff559977b845"
     },
     "consumerClass": {
       "kind": "const",
@@ -396,6 +741,20 @@
       ],
       "doc": "0322d72f51097978"
     },
+    "countRepairs": {
+      "kind": "function",
+      "signature": [
+        "function countRepairs(calls: readonly PreparedCall[]): Readonly<Record<string, Readonly<Record<string, number>>>>;"
+      ],
+      "doc": "db6cc9c078ae9d6e"
+    },
+    "createOutputCheck": {
+      "kind": "function",
+      "signature": [
+        "function createOutputCheck(deps: OutputCheckDeps): FinalOutputCheck;"
+      ],
+      "doc": "8f940f285016d405"
+    },
     "createToolRegistry": {
       "kind": "function",
       "signature": [
@@ -403,12 +762,42 @@
       ],
       "doc": "5823a7415b48bcf1"
     },
+    "dispatch": {
+      "kind": "function",
+      "signature": [
+        "function dispatch(call: PreparedCall, seams: DispatchSeams): Promise<CallRecord>;"
+      ],
+      "doc": "e14ef8faa4c67565",
+      "async": true
+    },
+    "dispatchAll": {
+      "kind": "function",
+      "signature": [
+        "function dispatchAll(calls: readonly PreparedCall[], seams: DispatchSeams, cap: number, hints?: readonly string[]): Promise<readonly CallRecord[]>;"
+      ],
+      "doc": "f86409990f3ae808",
+      "async": true
+    },
+    "editDistance": {
+      "kind": "function",
+      "signature": [
+        "function editDistance(a: string, b: string): number;"
+      ],
+      "doc": "e36ad459ba89416f"
+    },
     "effectClassToolset": {
       "kind": "function",
       "signature": [
         "function effectClassToolset(registry: ToolRegistry, ceiling: EffectClass): readonly string[];"
       ],
       "doc": "0ef24b6b25ee75f3"
+    },
+    "escalationOf": {
+      "kind": "function",
+      "signature": [
+        "function escalationOf(answer: Resolved | \"cancelled\"): EscalationOutcome;"
+      ],
+      "doc": "32f5ce7863c2f57f"
     },
     "fsRead": {
       "kind": "const",
@@ -423,6 +812,32 @@
         "const fsWrite: (root: string, paths: readonly string[], mode: \"create\" | \"modify\" | \"delete\") => CapabilityRequirement;"
       ],
       "doc": "381c641af550158b"
+    },
+    "intake": {
+      "kind": "function",
+      "signature": [
+        "function intake(calls: readonly ProposedCall[], ctx: IntakeContext): Promise<readonly PreparedCall[]>;"
+      ],
+      "doc": "eade53ca0e2cc9be",
+      "async": true
+    },
+    "intakeNested": {
+      "kind": "function",
+      "signature": [
+        "function intakeNested(parent: Pick<PreparedValid, \"call\" | \"depth\">, call: ProposedCall, ctx: IntakeContext, limit?: number): Promise<PreparedCall | {",
+        "    readonly refused: \"bounds_exceeded\";",
+        "    readonly depth: number;",
+        "}>;"
+      ],
+      "doc": "fab08e32f62f07d3",
+      "async": true
+    },
+    "jsonKind": {
+      "kind": "function",
+      "signature": [
+        "function jsonKind(value: unknown): string;"
+      ],
+      "doc": "a679d68144aa2e51"
     },
     "lastSurface": {
       "kind": "function",
@@ -490,6 +905,20 @@
       ],
       "doc": "483da2762f92dce4"
     },
+    "outcomeText": {
+      "kind": "function",
+      "signature": [
+        "function outcomeText(name: string, outcome: CallOutcome, message?: string): string | undefined;"
+      ],
+      "doc": "a191c65880abe34c"
+    },
+    "planBatches": {
+      "kind": "function",
+      "signature": [
+        "function planBatches(calls: readonly Plannable[], cap: number): readonly (readonly number[])[];"
+      ],
+      "doc": "b2b3f63e9f12d351"
+    },
     "readSurfaceArtifact": {
       "kind": "function",
       "signature": [
@@ -507,6 +936,20 @@
       ],
       "doc": "772e463afc488012"
     },
+    "rejectedDraft": {
+      "kind": "function",
+      "signature": [
+        "function rejectedDraft(rejected: PreparedRejected, surface: Pick<ToolSurface, \"digest\">, call: ContentRef): EventDraft;"
+      ],
+      "doc": "81697ac956870ef8"
+    },
+    "rejectionText": {
+      "kind": "function",
+      "signature": [
+        "function rejectionText(name: string, rejection: CallRejection, errors: readonly ArgError[], nearest?: readonly string[]): string;"
+      ],
+      "doc": "e36bd7206de964d3"
+    },
     "requirementsFor": {
       "kind": "function",
       "signature": [
@@ -514,12 +957,49 @@
       ],
       "doc": "474f68e5165ac326"
     },
+    "resolveName": {
+      "kind": "function",
+      "signature": [
+        "function resolveName(name: string, ctx: IntakeContext): {",
+        "    readonly tool?: RegisteredTool;",
+        "    readonly surfaceName: string;",
+        "    readonly applied: readonly string[];",
+        "    readonly nearest: readonly string[];",
+        "};"
+      ],
+      "doc": "f507d9fa9bb81346"
+    },
     "resolvePath": {
       "kind": "function",
       "signature": [
         "function resolvePath(root: string, path: string): string;"
       ],
       "doc": "6a2a3722f0a927df"
+    },
+    "runBatches": {
+      "kind": "function",
+      "signature": [
+        "function runBatches<T>(batches: readonly (readonly number[])[], run: (index: number) => Promise<T>): Promise<readonly T[]>;"
+      ],
+      "doc": "0e9cdf1cc7c0da7a",
+      "async": true
+    },
+    "schemaRepair": {
+      "kind": "function",
+      "signature": [
+        "function schemaRepair(schema: JsonSchema, value: JsonValue, enabled: readonly string[], compile?: Validators): {",
+        "    readonly value: JsonValue;",
+        "    readonly applied: readonly string[];",
+        "};"
+      ],
+      "doc": "8e838fbf6e1b9fb2"
+    },
+    "startsEarly": {
+      "kind": "const",
+      "signature": [
+        "const startsEarly: (concurrency: CallConcurrency | undefined) => boolean;"
+      ],
+      "doc": "0a762ab4787fac45"
     },
     "strictRepresentable": {
       "kind": "function",
@@ -537,7 +1017,39 @@
         "};"
       ],
       "doc": "ee3283f3d1f67a21"
+    },
+    "syntaxRepair": {
+      "kind": "function",
+      "signature": [
+        "function syntaxRepair(text: string, enabled: readonly string[]): {",
+        "    readonly value: JsonRecord;",
+        "    readonly applied: readonly string[];",
+        "} | undefined;"
+      ],
+      "doc": "f1a3aba1066fda0f"
+    },
+    "validators": {
+      "kind": "function",
+      "signature": [
+        "function validators(): Validators;"
+      ],
+      "doc": "59c3f853aba196f4"
     }
   },
-  "internal": {}
+  "internal": {
+    "CallOrigin": [
+      "interface CallOrigin {",
+      "    readonly call: string;",
+      "    readonly surfaceName: string;",
+      "    readonly model: string;",
+      "    readonly profile?: string;",
+      "    readonly origin: \"model\" | \"nested\";",
+      "    readonly parent?: string;",
+      "    readonly depth: number;",
+      "}"
+    ],
+    "JsonRecord": [
+      "type JsonRecord = Record<string, JsonValue>;"
+    ]
+  }
 }
