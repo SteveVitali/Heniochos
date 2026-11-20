@@ -12,7 +12,7 @@ import {
   CONTEXT_REFUSALS,
   CONTEXT_SCHEMAS,
   HANDLE_KIND_OWNERS,
-} from "../src/index.js";
+} from "@heniochos/context";
 import { committedSchema } from "./support.js";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));

@@ -14,7 +14,9 @@
  * directives, the per-turn cap and thrash guard, declared knobs with `dormant` reporting, and one
  * `context.compaction.recorded` per directive. T75a (SD-143; ADR-252) adds the task-state fold over
  * K2's classes S1 to S9 with its digest, the real state port behind the chain, and STATE-PRES-1's
- * recorded-run oracle. The summariser, state block and kit (T76) build on it.
+ * recorded-run oracle. T76 (ADR-253) adds the code-rendered state block behind the real state port,
+ * its token budget with overflow moved to bound handles, the research-only state carrier, and the
+ * INV-K2-1 and INV-K2-2 checks; the summariser role is T76a's.
  */
 export {
   CONTEXT_KINDS,
@@ -136,6 +138,7 @@ export {
   type StateRecord,
   type StrategyPlan,
   THRESHOLD_KNOBS,
+  checkCompactionBindings,
   createCompactionChain,
   dormantKnobs,
   pendingSummary,
@@ -153,6 +156,17 @@ export {
   foldTaskState,
   stateLines,
 } from "./state.js";
+export {
+  type RenderOptions,
+  STATE_BLOCK_KNOBS,
+  STATE_INVARIANT_VIOLATED,
+  type StateBlock,
+  type StateOverflow,
+  type StatePortDeps,
+  checkStateInvariant,
+  createStatePort,
+  renderStateBlock,
+} from "./block.js";
 export {
   type CompactionChecks,
   type RequestRenderer,

@@ -3,7 +3,7 @@ import "./no-network.js";
 // kit holds by name (deliverable 5); and admission's other typed refusals.
 import { ok } from "@heniochos/contracts";
 import { describe, expect, it } from "vitest";
-import { admitContext, assemble, readRequest } from "../src/index.js";
+import { admitContext, assemble, readRequest } from "@heniochos/context";
 import { BUDGET_CASES } from "./budgets.js";
 import { COUNTER, LAYOUTS } from "./fixtures/assembly.fixture.js";
 import { CEILINGS } from "./fixtures/budgets.fixture.js";

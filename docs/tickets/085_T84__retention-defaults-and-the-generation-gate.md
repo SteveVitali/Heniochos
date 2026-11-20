@@ -77,3 +77,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **one l
 - **Kit:** none of its own; it adds the retention part of the ledger docs page's erasure section.
 - **Open questions and gaps:**
   - OQ-02 (answered, Mixed): Amendment 1 defines HOST-06c and re-places REQ-PLAT-532 as a HOST row (AC7); nothing here is withheld.
+
+> Amended 2026-11-20: this ticket also depends on T76a, the run-time insert at chain row 77a of `00_MANIFEST.md` (`077a_T76a__summariser-role-and-compaction-charging.md`; see that manifest's `## Plan extensions` line of 2026-11-20T22:02:25Z). By the coordinator's ruling of 2026-11-20 on T76's plan check, a gitignored work file cited by name and SHA256, `2026-11-20-T76-ruling-1.txt` (`97f28406bf01a8208e5dce1a58218b2d0c2828dc6e2fbf43dfb49e1bbeddc541`), T76's summariser role moved to T76a. Where this contract names T76 as the source of the summariser (its Load's earlier tickets and its Out of scope), read T76a; the state block stays T76's. The compaction summaries that deliverable 4 and AC4 suppress come from T76a's summariser mode.

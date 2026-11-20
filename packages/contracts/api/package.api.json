@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.30.3",
+  "version": "0.30.4",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -144,7 +144,7 @@
     "heniochos/context-need@1": "c5c076e6b236ec70",
     "heniochos/context-position@1": "d52930eab249c48a",
     "heniochos/context-rewind-receipt@1": "8920e31430d23d0e",
-    "heniochos/context/compaction-recorded@1": "ad4fd05823eb7aef",
+    "heniochos/context/compaction-recorded@1": "305c6fac12a7754a",
     "heniochos/context/edit-recorded@1": "d304169ac23cfcfa",
     "heniochos/context/message-appended@1": "c366c51fb158e704",
     "heniochos/control-outcome@1": "cadbee36b93bfc39",

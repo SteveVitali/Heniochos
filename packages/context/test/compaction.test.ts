@@ -3,7 +3,7 @@ import "./no-network.js";
 // (deliverable 6); AC3's property test over generated histories; and a third-party plan that would
 // split a pair, refused.
 import { describe, expect, it } from "vitest";
-import { type CompactionStrategy, type TranscriptItem, summarizeOldest } from "../src/index.js";
+import { type CompactionStrategy, type TranscriptItem, summarizeOldest } from "@heniochos/context";
 import { COMPACTION_CASES, chainOf, compact, history, must, observe } from "./compaction.js";
 import { HISTORIES, SEED } from "./fixtures/compaction.fixture.js";
 

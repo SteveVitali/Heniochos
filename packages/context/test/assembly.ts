@@ -20,7 +20,7 @@ import {
   readRequest,
   requestParts,
   toolSetChange,
-} from "../src/index.js";
+} from "@heniochos/context";
 import {
   CHANGED,
   DECLARATIONS,

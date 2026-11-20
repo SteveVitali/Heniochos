@@ -56,6 +56,8 @@ export interface TranscriptItem {
   };
   /** The epoch whose compaction covers the item (an overlay: nothing is deleted). */
   readonly covered?: number;
+  /** A compaction item's place in its record's replacement: the summary, the receipt or the state block. */
+  readonly compaction?: "summary" | "receipt" | "state";
 }
 /** K2 §5.2's fact-derived state as T52 folds it: the task, pins and delivered facts by item, and the last recorded state digest. */
 export interface ContextState {
@@ -292,6 +294,9 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
           source: "compaction",
           role: (typeof r.role === "string" ? r.role : "user") as TranscriptRole,
           content: r.ref as ArtifactRef,
+          ...(r.kind === "summary" || r.kind === "receipt" || r.kind === "state"
+            ? { compaction: r.kind }
+            : {}),
         }));
       const state =
         isObject(p.state) && typeof p.state.manifestDigest === "string"

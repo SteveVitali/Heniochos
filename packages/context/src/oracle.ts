@@ -106,6 +106,19 @@ const shape = (chunks: readonly Chunk[]): string =>
   );
 const sameItem = (a: ContextItemRef, b: ContextItemRef) =>
   a.item === b.item && a.event.seq === b.event.seq && a.event.hash === b.event.hash;
+/** The text of each overflow listing (T76) of the compaction that the request after it names. */
+async function listings(s: Scope): Promise<readonly string[]> {
+  const text = textOf(s.next);
+  const out: string[] = [];
+  for (const id of s.body.state?.overflow ?? []) {
+    const b = s.body.handles.find((x) => printHandle(x.id) === printHandle(id));
+    const read = b?.content ? await s.deps.content(b.content, s.options) : null;
+    if (read?.state === "ok" && text.includes(printHandle(id))) {
+      out.push(decoder.decode(read.bytes));
+    }
+  }
+  return out;
+}
 /** Whether a fresh re-render from `lineage` before `r` gives `r`'s bytes. */
 async function reRenders(s: Scope, r: RecordedRequest, serialise: boolean): Promise<Verdict> {
   const prior = before(s.lineage, r.from.seq);
@@ -135,8 +148,10 @@ const CHECKS: Readonly<Record<StateCheckId, (s: Scope) => Verdict | Promise<Verd
       return failed(`the state lines read ${lines.error.code}`);
     }
     const text = textOf(s.next);
-    const missing = lines.value.findIndex((l) => !text.includes(l));
-    return verdict(missing < 0, `state line ${missing} is not verbatim in the request`);
+    // A line the block's budget moved counts when the request names the listing that holds it.
+    const listed = (await listings(s)).flatMap((l) => l.split("\n"));
+    const missing = lines.value.findIndex((l) => !text.includes(l) && !listed.includes(l));
+    return verdict(missing < 0, `state line ${missing} is neither in the request nor listed`);
   },
   // No orphan tool result, and no call without its result, in the request after the compaction.
   C2(s) {
@@ -159,11 +174,14 @@ const CHECKS: Readonly<Record<StateCheckId, (s: Scope) => Verdict | Promise<Verd
   async C3(s) {
     const table = foldLineage(before(s.lineage, s.next.from.seq)).handles;
     const after = checkPrinted(table, textOf(s.next));
-    if (!after.ok) {
-      return failed(after.error.code);
+    // A handle the block's budget moved to a listing the request names is still listed for the model.
+    const listed = checkPrinted(table, (await listings(s)).join("\n"));
+    if (!after.ok || !listed.ok) {
+      return failed(after.ok ? "a listing prints an unbound handle" : after.error.code);
     }
     const prior = s.prev ? checkPrinted(table, textOf(s.prev)) : ok([]);
-    const lost = (prior.ok ? prior.value : []).find((h) => !after.value.includes(h));
+    const shown = [...after.value, ...listed.value];
+    const lost = (prior.ok ? prior.value : []).find((h) => !shown.includes(h));
     if (lost !== undefined || table.conflicts.length > 0) {
       return failed(lost ? `${lost} is no longer printed` : "a handle is bound twice");
     }

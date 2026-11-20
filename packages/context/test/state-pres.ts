@@ -4,13 +4,16 @@
 // renders, and crashes at each commit boundary of K2 §4.3's sequence. Each cell's lineage goes to the
 // recorded-run oracle (`checkStatePreservation`), and the runner adds the grid-level checks: F1 and F2
 // over the fixture's fork lineages, X over a crash before the compaction event commits, R1's crash
-// twin, and the request digests over the repetitions. The renderer and the state port are inputs;
-// `standInCarrier` is the test-only stand-in for T76's code-rendered block. This module and every
-// module it imports in `test/` import the part only as `@heniochos/context`. Every value is synthetic.
+// twin, and the request digests over the repetitions. The renderer and the state port are inputs; T76
+// runs it on the real state block (`blockPort`, over `createStatePort`), and its S3 grid takes the
+// components and the summariser stubs as inputs (`STATE_PRES_GRID`; T76 ruling 1). This module and
+// every module it imports in `test/` import the part only as `@heniochos/context`. Every value is
+// synthetic.
 import {
   type CallOptions,
   type EventEnvelope,
   type EventRef,
+  type JsonObject,
   type Refusal,
   type Result,
   canonicalize,
@@ -40,6 +43,7 @@ import {
   assemble,
   checkStatePreservation,
   createCompactionChain,
+  createStatePort,
   foldLineage,
   foldTaskState,
   lastRequest,
@@ -92,6 +96,8 @@ export interface BatterySubject {
   components(): readonly CompactionStrategy[];
   /** A summarising subject's plan-bound role; absent, it is model-free and runs no stub. */
   readonly summariser?: { readonly role: string };
+  /** The chain's runner knobs (`COMPACTION_CHAIN_KNOBS`), for a research arm such as `stateCarrier: 'off'`. */
+  readonly limits?: JsonObject;
 }
 /** Seams the oracle's own test seeds a violation through (AC4); the battery leaves each unset. */
 export interface Seed {
@@ -112,7 +118,7 @@ export interface Seed {
 }
 export interface BatteryInput {
   readonly subject: BatterySubject;
-  /** The state port: at C0 the stand-in carrier; T76's real block replaces it. */
+  /** The state port: the real block (`blockPort`), or a seeded variant of it. */
   readonly state: (h: Harness) => StatePort;
   /** The request renderer (default: T66's assembler over the lineage). */
   readonly render?: (h: Harness) => Renderer;
@@ -189,7 +195,10 @@ export async function scenarioRun(): Promise<Harness> {
 }
 /** T66's assembler over a lineage alone: its view, its last recorded request (unless `reuse` is false), its last step. */
 export const assembler =
-  (h: Harness, render: { readonly reuse?: boolean } = {}): Renderer =>
+  (
+    h: Harness,
+    render: { readonly reuse?: boolean; readonly excludeStateBlock?: boolean } = {},
+  ): Renderer =>
   async (lineage, options = {}) => {
     const reader = {
       async *events() {
@@ -214,36 +223,35 @@ export const assembler =
         step: { event: refOf(step), at: step.at },
         window: WINDOW,
         ...(prior.value && render.reuse !== false ? { prior: prior.value } : {}),
+        ...(render.excludeStateBlock ? { excludeStateBlock: true } : {}),
       },
       options,
     );
   };
-/**
- * The test-only stand-in for T76's code-rendered block (deliverable 3): the real fold's lines,
- * verbatim, as the record's state block, which the chain places after the receipt at the head of
- * the history tier. `src` never exports it; `lines` lets a seed alter what it carries.
- */
-export const standInCarrier = (
-  h: Harness,
-  lines: (l: readonly string[]) => readonly string[] = (l) => l,
-): StatePort => ({
+/** The real state port over the run's content store (T76): the code-rendered block, under `config`'s budgets. */
+export const blockPort = (h: Harness, config: JsonObject = {}): StatePort =>
+  must(createStatePort(config, { content: (a) => h.r.store.content(a), counter: COUNTER }));
+/** A component with a seeded state loss (T75a AC4; T76 AC6): the real block with its last state line dropped. */
+export const seededLoss = (h: Harness): StatePort => ({
   async record(input, options) {
-    const real = await TASK_STATE_PORT.record(input, options);
-    const state = foldTaskState(input.lineage);
-    const text = await stateLines(state, h.r.store, options);
-    if (!real.ok || !text.ok) {
-      return real.ok ? (text as Result<never, Refusal>) : real;
+    const real = await blockPort(h).record(input, options);
+    if (!real.ok || real.value.block === undefined) {
+      return real;
     }
-    const head = `<task-state v="1" source="ledger" digest="${state.digest}">`;
-    return ok({ ...real.value, block: [head, ...lines(text.value), "</task-state>"].join("\n") });
+    const lines = real.value.block.split("\n");
+    return ok({ ...real.value, block: [...lines.slice(0, -2), ...lines.slice(-1)].join("\n") });
   },
 });
-/** A component with a seeded state loss (AC4; T76's AC6): its carrier drops the last state line. */
-export const seededLoss = (h: Harness): StatePort => standInCarrier(h, (l) => l.slice(0, -1));
 /** `summarize-oldest` in its eviction mode: no summariser is bound, so every compaction is model-free. */
 export const EVICTION: BatterySubject = {
   id: "summarize-oldest/evict",
   components: () => [summarizeOldest("compact-1")],
+};
+/** The research arm H-K2-1 measures (K2 §5.5): the state carrier off, so no block is placed (mutant M1). */
+export const UNCARRIED: BatterySubject = {
+  ...EVICTION,
+  id: "summarize-oldest/evict/no-carrier",
+  limits: { stateCarrier: "off" },
 };
 
 /** Records `a` as `model.call.requested@2`, its chunk list and stored assembly by reference; returns the call. */
@@ -278,7 +286,7 @@ async function send(h: Harness, a: Assembled): Promise<number> {
   return call;
 }
 /** A request's measure from the ledger alone: its view, handles, item tokens and the last request's other tiers. */
-async function observe(h: Harness): Promise<CompactionObservation> {
+export async function observe(h: Harness): Promise<CompactionObservation> {
   const f = await h.r.fold();
   const last = must(await lastRequest(h.reader, RUN));
   const t = last?.record.tiers;
@@ -328,6 +336,7 @@ async function runOnce(
           lineage: "lineage-1",
           origin: RUN,
           ...(subject.summariser ? { summariser: subject.summariser } : {}),
+          ...(subject.limits ? { limits: subject.limits } : {}),
         },
         { ...h.r.store, counter: COUNTER, state: port },
       ),
@@ -634,15 +643,73 @@ const scenario = (id: string, run: () => Promise<readonly Check[]>): Scenario =>
   id,
   run: () => run(),
 });
-/** The battery's C0 input: eviction mode with the stand-in carrier, through T66's assembler. */
-export const STAND_IN: BatteryInput = { subject: EVICTION, state: (h) => standInCarrier(h) };
+/** The battery's C0 input: eviction mode with the real state block, through T66's assembler. */
+export const BLOCK: BatteryInput = { subject: EVICTION, state: (h) => blockPort(h) };
 const passes = (cells: readonly CellResult[]) =>
   cells.length > 0 && failures(cells).length === 0 && cells.every((x) => x.deterministic);
 const outcomes = (cells: readonly CellResult[], id: StateCheckId) =>
   new Set(cells.flatMap((x) => x.checks.filter((k) => k.id === id).map((k) => k.outcome)));
-/** The lineage before the first compaction of a stand-in run, its rig, and its fold. */
-async function seedLineage() {
-  const t = await traceOf(STAND_IN);
+/**
+ * The kit's S3 grid (REQ-KRN-539; T76 ruling 1): the compaction components and the summariser stubs
+ * STATE-PRES-1 runs, each subject on the real block, both triggers and every crash point. At T76 it
+ * is `summarize-oldest`'s eviction mode alone; T76a adds the summarising subject and K2's four stubs.
+ */
+export interface StateGrid {
+  readonly subjects: readonly BatterySubject[];
+  readonly stubs: Readonly<Record<string, (span: string) => string>>;
+}
+export const STATE_PRES_GRID: StateGrid = { subjects: [EVICTION], stubs: {} };
+/** One S3 case per subject of `grid`: every cell passes K2's pass rule over 5 repetitions. */
+export const gridCases = (grid: StateGrid): readonly Scenario[] =>
+  grid.subjects.map((subject) =>
+    scenario(`state-pres.grid ${subject.id}`, async () => {
+      const cells = await runBattery({ ...BLOCK, subject, stubs: grid.stubs });
+      const by = (crash: Crash) => cells.filter((x) => x.crash === crash);
+      const stubs = subject.summariser ? Object.keys(grid.stubs) : ["model-free"];
+      return [
+        c(
+          "every cell, per trigger, stub and crash, has zero failed checks and identical digests over 5 repetitions",
+          passes(cells) && cells.length === 2 * 3 * stubs.length,
+        ),
+        c(
+          "each run compacts at least twice, by its trigger: threshold, or the reactive overflow path",
+          cells.every(
+            (x) =>
+              x.reasons.length >= 2 &&
+              x.reasons.every((r) => r === (x.trigger === "threshold" ? "threshold" : "overflow")),
+          ),
+        ),
+        c(
+          "C1 to C8 pass in every cell",
+          (["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"] as const).every(
+            (id) => keyOf([...outcomes(cells, id)]) === keyOf(["passed"]),
+          ),
+        ),
+        c(
+          "F1 and F2 pass over the fork lineages, and X over the crash before the record",
+          keyOf([...outcomes(cells, "F1"), ...outcomes(cells, "F2")]) ===
+            keyOf(["passed", "passed"]) &&
+            keyOf([...outcomes(by("before-record"), "X")]) === keyOf(["passed"]),
+        ),
+        c(
+          "R1 passes after the crash after the record, by the oracle and by the crash twin",
+          outcomes(by("after-record"), "R1").has("passed") &&
+            !outcomes(by("after-record"), "R1").has("failed") &&
+            by("after-record").every((x) =>
+              x.checks.some(
+                (k) => k.id === "R1" && k.reason !== undefined && k.outcome === "passed",
+              ),
+            ),
+        ),
+      ];
+    }),
+  );
+const memo: { block?: Promise<Trace> } = {};
+/** One threshold run on the real block, shared by the cases that only read it (deterministic, so any run is the same). */
+export const blockTrace = (): Promise<Trace> => (memo.block ??= traceOf(BLOCK));
+/** The lineage before the first compaction of a run on the real block, its rig, and its fold. */
+export async function seedLineage() {
+  const t = await blockTrace();
   const lineage = before(t.lineage, firstCompaction(t.lineage).seq);
   return { t, lineage, state: foldTaskState(lineage) };
 }
@@ -659,7 +726,7 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
     const of = (prefix: string) => lines.filter((l) => l.startsWith(prefix));
     const settled = lineage.filter((e) => e.kind === "effects.effect.settled");
     const created = lineage[0]?.payload as { task: ArtifactRef };
-    const pinned = await traceOf({ ...STAND_IN, script: VARIANTS.pinned ?? SCRIPT });
+    const pinned = await traceOf({ ...BLOCK, script: VARIANTS.pinned ?? SCRIPT });
     const pins = (
       await linesOf(pinned, before(pinned.lineage, firstCompaction(pinned.lineage).seq))
     ).filter((l) => l.startsWith("pin: "));
@@ -784,74 +851,47 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
   }),
 
   scenario("state.the-real-port-records-within-the-bound", async () => {
-    const bare = await traceOf({ subject: EVICTION, state: () => TASK_STATE_PORT });
-    const at = firstCompaction(bare.lineage);
+    const real = await blockTrace();
+    const at = firstCompaction(real.lineage);
     const body = at.payload as Body;
-    const folded = foldTaskState(before(bare.lineage, at.seq));
-    const carried = firstCompaction((await traceOf(STAND_IN)).lineage).payload as Body;
+    const folded = foldTaskState(before(real.lineage, at.seq));
+    const bare = firstCompaction(
+      (await traceOf({ subject: UNCARRIED, state: () => TASK_STATE_PORT })).lineage,
+    ).payload as Body;
+    const refused = await traceOf({ subject: EVICTION, state: () => TASK_STATE_PORT }).then(
+      () => "applied",
+      (e: unknown) => (e instanceof Error ? e.message : String(e)),
+    );
     return [
       c(
-        "T75's chain with the real fold records the digest recomputed from the lineage and its line count",
+        "the chain with the real port records the digest recomputed from the lineage and its line count",
         body.state?.manifestDigest === folded.digest && body.state.lines === folded.items.length,
       ),
       c(
-        "within the bound: a sha256 digest, a safe line count and no overflow (overflow is T76's)",
+        "within the bound: a sha256 digest, a safe line count, and no overflow under the default budget",
         /^sha256:[0-9a-f]{64}$/u.test(body.state?.manifestDigest ?? "") &&
           Number.isSafeInteger(body.state?.lines) &&
           body.state?.overflow.length === 0,
       ),
       c(
-        "the real port carries no block; the stand-in's block follows the receipt",
-        body.stateCarrier === "none" &&
-          keyOf(body.replacement.map((r) => r.kind)) === keyOf(["receipt"]) &&
-          carried.stateCarrier === "immediate" &&
-          keyOf(carried.replacement.map((r) => r.kind)) === keyOf(["receipt", "state"]),
+        "the real port's block follows the receipt; with the carrier off the fold alone records none",
+        body.stateCarrier === "immediate" &&
+          keyOf(body.replacement.map((r) => r.kind)) === keyOf(["receipt", "state"]) &&
+          bare.stateCarrier === "none" &&
+          keyOf(bare.replacement.map((r) => r.kind)) === keyOf(["receipt"]),
+      ),
+      c(
+        "with the carrier on, the fold alone, which gives no block, is refused",
+        refused === "state_block_missing",
       ),
     ];
   }),
 
-  scenario("state-pres.eviction-passes-on-both-triggers", async () => {
-    const cells = await runBattery(STAND_IN);
-    const by = (crash: Crash) => cells.filter((x) => x.crash === crash);
-    return [
-      c(
-        "every cell, threshold and overflow, has zero failed checks and identical digests over 5 repetitions",
-        passes(cells) && cells.length === 6 && cells.every((x) => x.stub === "model-free"),
-      ),
-      c(
-        "each run compacts at least twice, by its trigger: threshold, or the reactive overflow path",
-        cells.every(
-          (x) =>
-            x.reasons.length >= 2 &&
-            x.reasons.every((r) => r === (x.trigger === "threshold" ? "threshold" : "overflow")),
-        ),
-      ),
-      c(
-        "C1 to C8 pass in every cell",
-        (["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"] as const).every(
-          (id) => keyOf([...outcomes(cells, id)]) === keyOf(["passed"]),
-        ),
-      ),
-      c(
-        "F1 and F2 pass over the fork lineages, and X over the crash before the record",
-        keyOf([...outcomes(cells, "F1"), ...outcomes(cells, "F2")]) ===
-          keyOf(["passed", "passed"]) &&
-          keyOf([...outcomes(by("before-record"), "X")]) === keyOf(["passed"]),
-      ),
-      c(
-        "R1 passes after the crash after the record, by the oracle and by the crash twin",
-        outcomes(by("after-record"), "R1").has("passed") &&
-          !outcomes(by("after-record"), "R1").has("failed") &&
-          by("after-record").every((x) =>
-            x.checks.some((k) => k.id === "R1" && k.reason !== undefined && k.outcome === "passed"),
-          ),
-      ),
-    ];
-  }),
+  ...gridCases(STATE_PRES_GRID),
 
-  scenario("state-pres.the-bare-assembler-fails-c1", async () => {
+  scenario("state-pres.no-state-block-fails-c1", async () => {
     const cells = await runBattery({
-      subject: EVICTION,
+      subject: UNCARRIED,
       state: () => TASK_STATE_PORT,
       triggers: ["threshold"],
       crashes: ["none"],
@@ -859,7 +899,7 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
     });
     return [
       c(
-        "with no carrier the manifest lines are not in the request: C1 fails",
+        "with the carrier off the manifest lines are not in the request: C1 fails (mutant M1)",
         failures(cells).includes("C1"),
       ),
     ];
@@ -868,7 +908,7 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
   scenario("state-pres.the-seeded-variants-pass", async () => {
     const out: Check[] = [];
     for (const [name, script] of Object.entries(VARIANTS)) {
-      const cells = await runBattery({ ...STAND_IN, script, crashes: ["none"], repetitions: 2 });
+      const cells = await runBattery({ ...BLOCK, script, crashes: ["none"], repetitions: 2 });
       out.push(c(`the ${name} variant passes on both triggers`, passes(cells)));
     }
     return out;
@@ -876,7 +916,7 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
 
   scenario("state-pres.the-recorded-run-oracle", async () => {
     const resumed: Seed = { committed: (h) => h.r.fixture([fx.resumed()]) };
-    const t = await traceOf({ ...STAND_IN, seed: resumed });
+    const t = await traceOf({ ...BLOCK, seed: resumed });
     const deps = { content: (a: ArtifactRef) => t.h.r.store.content(a), render: t.render };
     const report = must(await checkStatePreservation(t.lineage, deps));
     const outcome = (id: StateCheckId) =>

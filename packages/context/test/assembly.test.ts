@@ -3,7 +3,7 @@ import "./no-network.js";
 // (deliverable 5); the assembler's typed refusals; and no wall-clock read in any tier.
 import { fakeCredential } from "@heniochos/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { assemble, readRequest } from "../src/index.js";
+import { assemble, readRequest } from "@heniochos/context";
 import { ASSEMBLY_CASES } from "./assembly.js";
 import { LAYOUTS } from "./fixtures/assembly.fixture.js";
 import { harness, inputs, next, step, textOf, toolResult } from "./harness.js";

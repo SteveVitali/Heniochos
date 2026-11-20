@@ -21,7 +21,7 @@ const schema = (id: string, hex: string): SchemaRef =>
 export const CONTEXT_SCHEMAS = Object.freeze({
   "context.compaction.recorded": schema(
     "heniochos/context/compaction-recorded@1",
-    "a608e2535d98e1975fa2730dda81f73cc997f2b08cf085d6d9d1ee74629fb009",
+    "bf93ba3be67b2cd8085e87fb9994781ab6eac1a812fa5275dc1e37b1b7dc8ce0",
   ),
   "context.edit.recorded": schema(
     "heniochos/context/edit-recorded@1",
@@ -71,6 +71,13 @@ export const CONTEXT_REFUSALS = Object.freeze({
     "a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result",
   summary_unrecorded:
     "a summary is the response of a completed `compaction`-purpose call already in the lineage",
+  seam_missing: "a required seam is not supplied at construction",
+  state_block_missing:
+    "an applied compaction with the state carrier on has no code-rendered state block: no strategy or port omits it",
+  state_overflow_unbound:
+    "an overflowing state class names a handle that the record does not bind after the span's (INV-K2-2)",
+  compaction_unbound:
+    "an applied compaction's covered span is not bound to the record's first `hist` handle (INV-K2-2)",
 });
 export type ContextRefusalCode = keyof typeof CONTEXT_REFUSALS;
 /** The schema of the reason codes a typed resolution names (`heniochos/context/reason-codes@1`). */

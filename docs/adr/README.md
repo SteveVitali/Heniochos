@@ -258,3 +258,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-250](ADR-250-the-authority-kit-its-standalone-ports-claim-tiers-and-the-approval-revocation-suite.md) | The authority kit, its standalone ports, claim tiers and the approval and revocation suite | T74 | Accepted |
 | [ADR-251](ADR-251-the-compaction-chain-its-record-window-resolution-knobs-and-the-state-port.md) | The compaction chain, its record, window resolution, knobs and the state port | T75 | Accepted |
 | [ADR-252](ADR-252-the-task-state-fold-and-the-state-pres-1-battery.md) | The task-state fold and the STATE-PRES-1 battery | T75a | Accepted |
+| [ADR-253](ADR-253-the-state-block-its-budget-and-overflow-bindings-and-the-context-kit.md) | The state block, its budget and overflow bindings, and the context kit | T76 | Accepted |
