@@ -87,13 +87,17 @@ registerHooks({ resolve: (specifier, context, next) => (Object.hasOwn(urls, spec
 const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " + JSON.stringify({ ...r, loaded }) + "\\n", () => process.exit(0));
 `;
 
+/** The cap on the child that runs an example or a census: T18's tooling default, not a spec number. */
+export const CHILD_TIMEOUT_MS = 60_000;
+
 /**
  * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
  * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
- * fresh process after the prelude. Returns the report with the modules the child loaded, or null when
- * none was printed (the child exited, crashed or hung). The directory is removed before it returns.
+ * fresh process after the prelude, killed after `timeout` ms. Returns the report with the modules the
+ * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
+ * removed before it returns.
  */
-export function runInChild({ program, main, urls, body }) {
+export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS }) {
   const base = dirname(main);
   const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
   try {
@@ -124,7 +128,7 @@ export function runInChild({ program, main, urls, body }) {
         "-e",
         `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`,
       ],
-      { cwd: out, encoding: "utf8", timeout: 60_000, maxBuffer: 64 * 1024 * 1024 },
+      { cwd: out, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 },
     );
     try {
       return JSON.parse(

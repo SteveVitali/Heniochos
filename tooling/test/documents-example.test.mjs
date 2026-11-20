@@ -1,11 +1,13 @@
 // T60a deliverable 4 (ADR-214): the documents example declares its parse deadline. Read with the TypeScript
 // parser, never run: `examples/documents/frontmatter.ts` builds its one parser with an explicit
 // `deadlineMs` inside the knob's range and off its declared default, and its parses, each held to that
-// deadline, leave at least MARGIN_MS under the cap `runInChild` puts on the child that runs the example.
+// deadline, leave at least MARGIN_MS under the cap `runInChild` puts on the child that runs the example
+// (its default, `CHILD_TIMEOUT_MS`, which the example runner keeps; kits run under their own cap).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { CHILD_TIMEOUT_MS } from "../graph/example-run.mjs";
 import { REPO_ROOT } from "../lib/common.mjs";
 
 const EXAMPLE = "examples/documents/frontmatter.ts";
@@ -28,16 +30,19 @@ const [KNOB] = nodes(
     ts.isCallExpression(n) && named(n.expression, "knob") && n.arguments[0]?.text === "deadlineMs",
 );
 const [MAXIMUM, DEFAULT] = [ms(KNOB?.arguments[1]), ms(KNOB?.arguments[2])];
-/** runInChild's cap: the `timeout` of the one spawn in tooling/graph/example-run.mjs's `runInChild`. */
-const [CAP] = nodes(
+/** The cap on the example's child: `runInChild`'s default, which the example runner's call keeps (it passes no `timeout`). */
+const CAP = CHILD_TIMEOUT_MS;
+const RUNNER_CALLS = nodes(
   "example-run.mjs",
   read("tooling/graph/example-run.mjs"),
   (n) =>
-    ts.isPropertyAssignment(n) &&
-    named(n.name, "timeout") &&
-    n.parent.parent.getText().startsWith("spawnSync(") &&
-    ts.findAncestor(n, (a) => ts.isFunctionDeclaration(a) && a.name?.text === "runInChild"),
-).map((n) => ms(n.initializer));
+    ts.isCallExpression(n) &&
+    named(n.expression, "runInChild") &&
+    ts.findAncestor(
+      n,
+      (a) => ts.isFunctionDeclaration(a) && a.name?.text === "runExampleOnBareLoop",
+    ),
+);
 
 /** Why the example's deadline is wrong, or nothing. */
 function check(text) {
@@ -94,6 +99,12 @@ describe("the documents example's declared deadline (ADR-214)", () => {
       DEFAULT: expect.any(Number),
       CAP: expect.any(Number),
     });
+    const passes = (c) =>
+      c.arguments[0]?.properties?.some((m) => m.name && named(m.name, "timeout"));
+    expect(
+      RUNNER_CALLS.length === 1 && !passes(RUNNER_CALLS[0]),
+      "the example runner calls runInChild once, with its default cap",
+    ).toBe(true);
     expect(check(read(EXAMPLE))).toEqual([]);
   });
 
