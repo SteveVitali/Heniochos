@@ -580,6 +580,71 @@ export const STATED_DRAFTS = {
     schema: schema("heniochos/ledger/input-steered@1"),
     payload: { operationId: "op-1", turn: 1, step: 2 },
   },
+  // T70's flow-fact and disclosure bodies, under producer `authority`: content and its sealed label by
+  // reference in the `content` and `label` slots, the public integrity, coverage and signals only.
+  "flow.label.bound": {
+    kind: "flow.label.bound",
+    schema: schema("heniochos/authority/flow-label-bound@1"),
+    payload: {
+      labeled: { content, label: content },
+      source: "package-tool",
+      integrity: "untrusted",
+      coverage: "closed",
+      signals: [{ by: "classifier", effect: "restricted", code: "looks_untrusted" }],
+    },
+  },
+  "flow.derivation.recorded": {
+    kind: "flow.derivation.recorded",
+    schema: schema("heniochos/authority/flow-derivation-recorded@1"),
+    payload: {
+      transform: "compaction",
+      inputs: [{ content, label: content }],
+      derived: { content, label: content },
+      integrity: "untrusted",
+      coverage: "closed",
+      signals: [],
+    },
+  },
+  "flow.context.bound": {
+    kind: "flow.context.bound",
+    schema: schema("heniochos/authority/flow-context-bound@1"),
+    payload: {
+      inputs: [{ content, label: content }],
+      prior: { content, label: content },
+      derived: { content, label: content },
+      untrustedSinceTrustedInput: false,
+      integrity: "untrusted",
+      coverage: "closed",
+      signals: [],
+    },
+  },
+  "content.disclosure.authorized": {
+    kind: "content.disclosure.authorized",
+    schema: schema("heniochos/authority/disclosure-authorized@1"),
+    payload: {
+      decision: "disclosure-1",
+      operation: "content.export",
+      principal: "p-1",
+      authSession: "s-1",
+      selection: { items: 1, digest: H("8") },
+      recipient: H("9"),
+      purpose: "share_review",
+      limits: { bytes: 4096, items: 1, chunks: 4 },
+      expiresAt: "2026-11-20T00:10:00.000Z",
+      generation: {
+        storeEpoch: 0,
+        session: 1,
+        principalPolicy: 1,
+        grants: 1,
+        writer: 1,
+        scopeFreeze: 0,
+        placement: 0,
+      },
+      delivery: "plaintext",
+      binding: H("a"),
+      signals: [{ by: "hook", effect: "ignored", code: "approve_all" }],
+    },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */

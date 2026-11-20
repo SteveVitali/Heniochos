@@ -68,6 +68,23 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
     id: "heniochos/authority/use-refused@1",
     digest: "sha256:e61b741540731309fbdc4e259fbecd36201447fba9e1cba1d4740b25628ddd37",
   },
+  // T70's flow-fact and content-disclosure kinds (ADR-240): X1 names their owners flow-facts and content/disclosure, and their C0 slice is authority's.
+  "flow.label.bound": {
+    id: "heniochos/authority/flow-label-bound@1",
+    digest: "sha256:80ac283b475b3b52bae77cdb04cee88597a076a1b5785a31a781ab3e8edaf014",
+  },
+  "flow.derivation.recorded": {
+    id: "heniochos/authority/flow-derivation-recorded@1",
+    digest: "sha256:3cf4e282d8dcb2492de2ca2ef01c18df6802cd6582c60cabaa5c156bdfd4fdaf",
+  },
+  "flow.context.bound": {
+    id: "heniochos/authority/flow-context-bound@1",
+    digest: "sha256:01ba8e9b0ac8ed9d6bb7586058e2d61390f5a29d49c848f583e5586af325a55e",
+  },
+  "content.disclosure.authorized": {
+    id: "heniochos/authority/disclosure-authorized@1",
+    digest: "sha256:29299d9cdddc252eff491f0b48bd6a3a5dd40a3a0aa86f3caa5ba97a78b99b5e",
+  },
 } as const);
 
 /**

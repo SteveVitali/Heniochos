@@ -356,3 +356,49 @@ export const READONLY_COMMAND_FORMS: readonly {
  * needs endorsement. A join takes the later of two positions.
  */
 export const FLOW_INTEGRITY = ["endorsed", "untrusted", "unknown"] as const;
+
+/**
+ * The C0 flow-fact vocabularies (SD-121, T70; S5 §4.1–§4.3; X1r1 registry rows `flow.label.bound`,
+ * `flow.derivation.recorded` and `flow.context.bound`). A source kind is the admitted adapter's
+ * assignment, never content's claim: only an authenticated principal input and a trusted built-in,
+ * package or host tool are endorsed, an MCP or provider tool never is, and an opaque retained state
+ * has opaque coverage.
+ */
+export const FLOW_SOURCE_KINDS = [
+  "principal",
+  "principal-quote",
+  "builtin-tool",
+  "package-tool",
+  "host-tool",
+  "mcp-tool",
+  "provider-tool",
+  "repository",
+  "external",
+  "opaque-state",
+  "unknown",
+] as const;
+/** S5 §4.2's producers and transformations a derivation records, `recovery` among them: each joins every input it was built from. */
+export const FLOW_TRANSFORMS = [
+  "model-output",
+  "retained-state",
+  "summary",
+  "compaction",
+  "truncation",
+  "redaction",
+  "cache",
+  "arguments",
+  "media",
+  "parse",
+  "fork",
+  "copy",
+  "child-result",
+  "recovery",
+] as const;
+/** REQ-SEC-718's signal sources and what became of a signal: a restriction or a signal applied, or a waiver ignored. */
+export const FLOW_SIGNAL_SOURCES = ["classifier", "scrubber", "hook", "instruction"] as const;
+export const FLOW_SIGNAL_EFFECTS = ["restricted", "signalled", "ignored"] as const;
+/** The inputs one flow record names, the signals it records and the items one disclosure selects; a wider join composes through intermediate derivations, never by dropping an input. */
+export const FLOW_LIMITS = Object.freeze({ inputs: 32, signals: 16, selection: 32 });
+/** The principal content actions a `content.disclosure.authorized` decision records (REQ-SEC-241), and how its bytes may leave. */
+export const DISCLOSURE_OPERATIONS = ["content.read", "content.export"] as const;
+export const DISCLOSURE_DELIVERIES = ["plaintext", "reference-only"] as const;

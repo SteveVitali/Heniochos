@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/authority",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "graph": {
     "part": "authority",
     "kind": "core",

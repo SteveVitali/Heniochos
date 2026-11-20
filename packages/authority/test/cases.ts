@@ -6,7 +6,8 @@
 // (deliverable 6); and T55's decide, brand, census and recomputation cases (deliverable 7); and T56's preset,
 // axis, opaque-exec and unattended cases (deliverable 6); and T57's approval stage-A cases (deliverable 7);
 // and T62's authoring, mediation and revision cases (deliverable 7); and T63's revalidation, resume and
-// recovery-operation cases (deliverable 5).
+// recovery-operation cases (deliverable 5); and T70's flow-fact, content-release and secret-use cases
+// (deliverable 7, `FLOW_CASES`).
 // They import only public entry points, so a kit can take them over as they are (S1).
 import {
   CAPABILITY_KINDS,
@@ -97,6 +98,7 @@ import { standInSurface } from "./surfaces.js";
 import { askOf as asked, at, grantOf, readAt, resumeWorld } from "./revalidate-support.js";
 import { decideEffect as decideNow, unknownPolicy } from "@heniochos/authority";
 import { ADVERSARIAL_CASES } from "./fixtures/parser-adversarial.fixture.js";
+import { FLOW_CASES } from "./flow-cases.js";
 import {
   DIFFERENTIAL_CASES,
   FIXTURE_PARSER_VERSION,
@@ -1009,6 +1011,7 @@ export const AUTHORITY_CASES: readonly Scenario[] = [
   ...CONTINUATION_CASES,
   ...MEDIATION_CASES,
   ...REVALIDATE_CASES,
+  ...FLOW_CASES,
   {
     id: "admits-only-capability-2-kinds",
     run: async () => {

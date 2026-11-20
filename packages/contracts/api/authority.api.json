@@ -1161,6 +1161,26 @@
       ],
       "doc": "99f4cc9a621650b8"
     },
+    "DISCLOSURE_DELIVERIES": {
+      "kind": "const",
+      "signature": [
+        "const DISCLOSURE_DELIVERIES: readonly [",
+        "    \"plaintext\",",
+        "    \"reference-only\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DISCLOSURE_OPERATIONS": {
+      "kind": "const",
+      "signature": [
+        "const DISCLOSURE_OPERATIONS: readonly [",
+        "    \"content.read\",",
+        "    \"content.export\"",
+        "];"
+      ],
+      "doc": "09292e92d8c4ec90"
+    },
     "Decision": {
       "kind": "type",
       "signature": [
@@ -1980,6 +2000,44 @@
         "} | Refusal;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "DisclosureAuthorized": {
+      "kind": "type",
+      "signature": [
+        "type DisclosureAuthorized = {",
+        "    readonly principal: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly generation: GenerationTuple;",
+        "    readonly delivery: \"plaintext\" | \"reference-only\";",
+        "    readonly operation: \"content.export\" | \"content.read\";",
+        "    readonly binding: `sha256:${string}`;",
+        "    readonly limits: {",
+        "        readonly items: number;",
+        "        readonly bytes: number;",
+        "        readonly chunks: number;",
+        "    };",
+        "    readonly expiresAt: string;",
+        "    readonly purpose: string;",
+        "    readonly decision: string & {",
+        "        readonly identityKind: \"disclosure\";",
+        "    };",
+        "    readonly selection: {",
+        "        readonly digest: `sha256:${string}`;",
+        "        readonly items: number;",
+        "    };",
+        "    readonly recipient: `sha256:${string}`;",
+        "    readonly signals: readonly {",
+        "        readonly effect: \"ignored\" | \"restricted\" | \"signalled\";",
+        "        readonly code: string;",
+        "        readonly by: \"classifier\" | \"hook\" | \"instruction\" | \"scrubber\";",
+        "    }[];",
+        "    readonly authSession: string & {",
+        "        readonly identityKind: \"auth-session\";",
+        "    };",
+        "};"
+      ],
+      "doc": "c7235b04e880bb92"
     },
     "DispatchBody": {
       "kind": "type",
@@ -3042,6 +3100,118 @@
       ],
       "doc": "1701895704f755a6"
     },
+    "FLOW_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_LIMITS: Readonly<{",
+        "    inputs: 32;",
+        "    signals: 16;",
+        "    selection: 32;",
+        "}>;"
+      ],
+      "doc": "eb9fbe7ffb25caa9"
+    },
+    "FLOW_SIGNAL_EFFECTS": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_SIGNAL_EFFECTS: readonly [",
+        "    \"restricted\",",
+        "    \"signalled\",",
+        "    \"ignored\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "FLOW_SIGNAL_SOURCES": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_SIGNAL_SOURCES: readonly [",
+        "    \"classifier\",",
+        "    \"scrubber\",",
+        "    \"hook\",",
+        "    \"instruction\"",
+        "];"
+      ],
+      "doc": "fda76eb2c44b6325"
+    },
+    "FLOW_SOURCE_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_SOURCE_KINDS: readonly [",
+        "    \"principal\",",
+        "    \"principal-quote\",",
+        "    \"builtin-tool\",",
+        "    \"package-tool\",",
+        "    \"host-tool\",",
+        "    \"mcp-tool\",",
+        "    \"provider-tool\",",
+        "    \"repository\",",
+        "    \"external\",",
+        "    \"opaque-state\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "51312b59b3818222"
+    },
+    "FLOW_TRANSFORMS": {
+      "kind": "const",
+      "signature": [
+        "const FLOW_TRANSFORMS: readonly [",
+        "    \"model-output\",",
+        "    \"retained-state\",",
+        "    \"summary\",",
+        "    \"compaction\",",
+        "    \"truncation\",",
+        "    \"redaction\",",
+        "    \"cache\",",
+        "    \"arguments\",",
+        "    \"media\",",
+        "    \"parse\",",
+        "    \"fork\",",
+        "    \"copy\",",
+        "    \"child-result\",",
+        "    \"recovery\"",
+        "];"
+      ],
+      "doc": "906ef851a3cc92bb"
+    },
+    "FlowContextBound": {
+      "kind": "type",
+      "signature": [
+        "type FlowContextBound = {",
+        "    readonly prior?: LabeledRef;",
+        "    readonly derived: LabeledRef;",
+        "    readonly coverage: \"closed\" | \"opaque\";",
+        "    readonly integrity: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly inputs: readonly LabeledRef[];",
+        "    readonly untrustedSinceTrustedInput: boolean;",
+        "    readonly signals: readonly {",
+        "        readonly effect: \"ignored\" | \"restricted\" | \"signalled\";",
+        "        readonly code: string;",
+        "        readonly by: \"classifier\" | \"hook\" | \"instruction\" | \"scrubber\";",
+        "    }[];",
+        "};"
+      ],
+      "doc": "20f5140102a23408"
+    },
+    "FlowDerivationRecorded": {
+      "kind": "type",
+      "signature": [
+        "type FlowDerivationRecorded = {",
+        "    readonly derived: LabeledRef;",
+        "    readonly coverage: \"closed\" | \"opaque\";",
+        "    readonly integrity: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly inputs: readonly LabeledRef[];",
+        "    readonly signals: readonly {",
+        "        readonly effect: \"ignored\" | \"restricted\" | \"signalled\";",
+        "        readonly code: string;",
+        "        readonly by: \"classifier\" | \"hook\" | \"instruction\" | \"scrubber\";",
+        "    }[];",
+        "    readonly transform: \"arguments\" | \"cache\" | \"child-result\" | \"compaction\" | \"copy\" | \"fork\" | \"media\" | \"model-output\" | \"parse\" | \"recovery\" | \"redaction\" | \"retained-state\" | \"summary\" | \"truncation\";",
+        "};"
+      ],
+      "doc": "b2017ed3158d945f"
+    },
     "FlowIntegrity": {
       "kind": "type",
       "signature": [
@@ -3068,6 +3238,23 @@
         "};"
       ],
       "doc": "a84dbb616827d6f8"
+    },
+    "FlowLabelBound": {
+      "kind": "type",
+      "signature": [
+        "type FlowLabelBound = {",
+        "    readonly coverage: \"closed\" | \"opaque\";",
+        "    readonly source: \"builtin-tool\" | \"external\" | \"host-tool\" | \"mcp-tool\" | \"opaque-state\" | \"package-tool\" | \"principal\" | \"principal-quote\" | \"provider-tool\" | \"repository\" | \"unknown\";",
+        "    readonly integrity: \"endorsed\" | \"unknown\" | \"untrusted\";",
+        "    readonly labeled: LabeledRef;",
+        "    readonly signals: readonly {",
+        "        readonly effect: \"ignored\" | \"restricted\" | \"signalled\";",
+        "        readonly code: string;",
+        "        readonly by: \"classifier\" | \"hook\" | \"instruction\" | \"scrubber\";",
+        "    }[];",
+        "};"
+      ],
+      "doc": "e9b5764ef877d36c"
     },
     "GRANTS_BOUND_LIMITS": {
       "kind": "const",
