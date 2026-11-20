@@ -24,7 +24,7 @@ import type { CapabilityRequirement } from "@heniochos/contracts/authority";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type { EventDraft } from "@heniochos/contracts/run";
 import { createFakeLedger } from "@heniochos/testkit";
-import { type ToolDefinition, type ToolSource, fsRead, fsWrite, mcpTool } from "../src/index.js";
+import { type ToolDefinition, type ToolSource, fsRead, fsWrite, mcpTool } from "@heniochos/tools";
 
 export const SCOPE = {
   deployment: "dep-1",
@@ -55,7 +55,10 @@ export function committedSchema(id: string): unknown {
   }
   return JSON.parse(
     readFileSync(
-      fileURLToPath(new URL(`../../contracts/schemas/${m[1]}.${m[2]}.json`, import.meta.url)),
+      // Through the contracts package, so the kit's transpiled copy (CI-11a) finds the same files.
+      fileURLToPath(
+        new URL(`../schemas/${m[1]}.${m[2]}.json`, import.meta.resolve("@heniochos/contracts")),
+      ),
       "utf8",
     ),
   );

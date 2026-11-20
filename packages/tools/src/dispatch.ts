@@ -16,20 +16,30 @@ import type {
 } from "@heniochos/contracts/authority";
 import {
   type CallOutcome,
+  type HandleBinding,
   type StopKind,
   TOOL_ERROR_CLASSES,
   type ToolErrorClass,
 } from "@heniochos/contracts/harness";
 import { type Plannable, planBatches, runBatches } from "./concurrency.js";
-import { cautionRank } from "./effect.js";
 import type { PreparedCall, PreparedRejected, PreparedValid } from "./intake.js";
+import { timeoutOutcome } from "./stop.js";
 import { argErrors } from "./validate.js";
 
-/** What an executor returns: the tool's result, its own typed failure, or how a timeout stopped it. A throw is `execution_failed`. */
+/**
+ * What an executor returns: the tool's result with any handles its output spilled to, its own typed
+ * failure, or whether a timeout's stop was acknowledged. A throw is `execution_failed`. A timeout's
+ * stop kind comes from the tool's placement (SD-139), so an executor's `stop` is ignored.
+ */
 export type ToolRun =
-  | { readonly kind: "result"; readonly content: JsonValue; readonly structured?: JsonValue }
+  | {
+      readonly kind: "result";
+      readonly content: JsonValue;
+      readonly structured?: JsonValue;
+      readonly spill?: readonly HandleBinding[];
+    }
   | { readonly kind: "error"; readonly errorClass: ToolErrorClass; readonly message: string }
-  | { readonly kind: "timeout"; readonly stop: StopKind; readonly acknowledged: boolean };
+  | { readonly kind: "timeout"; readonly stop?: StopKind; readonly acknowledged: boolean };
 /** Runs one permitted call under its decision's permit. */
 export type ToolExecutor = (
   call: PreparedValid,
@@ -68,13 +78,21 @@ export interface DispatchSeams {
   ) => Promise<Resolved | "cancelled">;
   /** Records a rejection: its `tools.call.rejected` append (`rejectedDraft`), the raw call stored as content. */
   readonly reject: (call: PreparedRejected) => Promise<void>;
-  /** The effect gate: the intent committed with its permit before the executor runs, and the one settle of every decided call. */
+  /**
+   * The effect gate: the intent committed with its permit before the executor runs, and the one settle
+   * of every decided call, with the handles its output spilled to, so each binding commits before any
+   * request prints it (T52's binding site on `effects.effect.settled`).
+   */
   readonly effects: {
     begin(
       effect: ProposedEffect,
       permit: Extract<Decision, { readonly verdict: "permit" }>,
     ): Promise<void>;
-    settle(effect: ProposedEffect, outcome: CallOutcome): Promise<void>;
+    settle(
+      effect: ProposedEffect,
+      outcome: CallOutcome,
+      facts?: { readonly spill?: readonly HandleBinding[] },
+    ): Promise<void>;
   };
   readonly execute: ToolExecutor;
   /** Stores a result, a label or an error message as content in the run's erasure scope. */
@@ -93,6 +111,8 @@ export interface CallRecord {
   readonly model: string;
   /** A `fail_run` tool timed out: the run fails rather than the model seeing the timeout (REQ-POS-602). */
   readonly failRun?: boolean;
+  /** The off-context handles the call's output spilled to, settled with it. */
+  readonly spill?: readonly HandleBinding[];
 }
 
 const quote = (s: string) => `\`${s.slice(0, 128)}\``;
@@ -119,16 +139,6 @@ export function outcomeText(
   }
 }
 
-/** A timeout's outcome (K3 §4.7 rule 3): an unacknowledged cooperative stop above `observe` is `unknown`; otherwise `timeout`. */
-function timedOut(call: PreparedValid, run: Extract<ToolRun, { kind: "timeout" }>): CallOutcome {
-  const tool = call.tool.definition.id;
-  const isAboveObserve = cautionRank(call.effect.class) > cautionRank("observe");
-  if (!run.acknowledged && run.stop === "cooperative" && isAboveObserve) {
-    return { kind: "unknown", tool } as CallOutcome;
-  }
-  return { kind: "timeout", tool, stop: run.stop, acknowledged: run.acknowledged } as CallOutcome;
-}
-
 /** The executor's run as one outcome: a declared output schema checked on a structured result, and a failure's class kept closed. */
 async function settled(
   call: PreparedValid,
@@ -149,7 +159,7 @@ async function settled(
     return fail("execution_failed", "the tool crashed before it returned a result");
   }
   if (run.kind === "timeout") {
-    return { outcome: timedOut(call, run) };
+    return { outcome: timeoutOutcome(call.tool.definition, call.effect.class, run.acknowledged) };
   }
   if (run.kind === "error") {
     const known = (TOOL_ERROR_CLASSES as readonly string[]).includes(run.errorClass);
@@ -217,10 +227,15 @@ export async function dispatch(call: PreparedCall, seams: DispatchSeams): Promis
   const first = await seams.decide.decide(effect, await seams.context(), options);
   const answer = first.verdict === "ask" ? await seams.approve(first, effect) : first;
   const escalation = first.verdict === "ask" ? { escalation: escalationOf(answer) } : {};
-  const finish = async (outcome: CallOutcome, message?: string): Promise<CallRecord> => {
-    await seams.effects.settle(effect, outcome);
+  const finish = async (
+    outcome: CallOutcome,
+    message?: string,
+    spill?: readonly HandleBinding[],
+  ): Promise<CallRecord> => {
+    const spilled = spill?.length ? { spill } : {};
+    await seams.effects.settle(effect, outcome, spilled);
     const text = outcomeText(call.surfaceName, outcome, message);
-    return { ...at, ...escalation, outcome, ...(text === undefined ? {} : { text }) };
+    return { ...at, ...escalation, outcome, ...(text === undefined ? {} : { text }), ...spilled };
   };
   if (answer === "cancelled") {
     return finish({ kind: "cancelled", tool, stop: "cooperative" } as CallOutcome);
@@ -236,7 +251,8 @@ export async function dispatch(call: PreparedCall, seams: DispatchSeams): Promis
   const { outcome, message } = await settled(call, run, seams.content);
   const failRun =
     run?.kind === "timeout" && call.tool.definition.execution.onTimeout === "fail_run";
-  return { ...(await finish(outcome, message)), ...(failRun ? { failRun } : {}) };
+  const spill = outcome.kind === "ok" && run?.kind === "result" ? run.spill : undefined;
+  return { ...(await finish(outcome, message, spill)), ...(failRun ? { failRun } : {}) };
 }
 
 /**

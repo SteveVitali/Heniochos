@@ -63,7 +63,7 @@ export const mcpConnectedDraft = (body: ToolsMcpConnectedBody): EventDraft =>
 export const mcpRefusedDraft = (body: ToolsMcpRefusedBody): EventDraft =>
   draft("tools.mcp.refused", body);
 
-/** The part's refusal codes and what each refuses. Thirteen reuse other parts' codes (effects, authority, compose, model, instructions and the C0 refusals). */
+/** The part's refusal codes and what each refuses. Fifteen reuse other parts' codes (effects, authority, compose, model, instructions, kernel and the C0 refusals). */
 export const TOOLS_REFUSALS = Object.freeze({
   tool_definition_invalid:
     "a tool definition lacks a field REQ-KRN-400 lists, or a field is outside its shape",
@@ -96,6 +96,9 @@ export const TOOLS_REFUSALS = Object.freeze({
     "the model's capability record marks tools unsupported, and the surface is not empty",
   feature_unavailable:
     "a later slice: profile tool-surface rules, text input forms or an admitted MCP mapping (C1)",
+  config_invalid:
+    "the coding tools' configuration lacks the workspace's absolute root or the placement's fence, or its budget is outside its knob",
+  seam_missing: "the coding tools are built without their content store and handle seam",
 });
 export type ToolsRefusalCode = keyof typeof TOOLS_REFUSALS;
 export const refuse = (

@@ -40,7 +40,7 @@ import {
   recordSurface,
   requirementsFor,
   surfaceArtifact,
-} from "../src/index.js";
+} from "@heniochos/tools";
 import {
   CAPS,
   CONTENT,

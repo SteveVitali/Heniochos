@@ -25,6 +25,79 @@
       ],
       "doc": "e3f6fa6e8adc33e2"
     },
+    "BUILTIN_PROVIDER": {
+      "kind": "const",
+      "signature": [
+        "const BUILTIN_PROVIDER = \"heniochos.coding\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BUILTIN_TOOLS": {
+      "kind": "const",
+      "signature": [
+        "const BUILTIN_TOOLS: readonly [",
+        "    \"read\",",
+        "    \"write\",",
+        "    \"edit\",",
+        "    \"glob\",",
+        "    \"grep\",",
+        "    \"shell\",",
+        "    \"submit\"",
+        "];"
+      ],
+      "doc": "bf5b215673f418b5"
+    },
+    "BuiltinCall": {
+      "kind": "interface",
+      "signature": [
+        "interface BuiltinCall {",
+        "    readonly tool: string;",
+        "    readonly args: JsonObject;",
+        "    readonly timeoutMs?: number;",
+        "}"
+      ],
+      "doc": "af80d74de427a755"
+    },
+    "BuiltinContext": {
+      "kind": "interface",
+      "signature": [
+        "interface BuiltinContext extends BuiltinRun {",
+        "    readonly root: string;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly environment: Readonly<Record<string, string>>;",
+        "    readonly budget: OutputBudget;",
+        "    readonly spill: SpillSeam;",
+        "    readonly options: CallOptions;",
+        "}"
+      ],
+      "doc": "d3a13c6d3ae5da9c"
+    },
+    "BuiltinRun": {
+      "kind": "interface",
+      "signature": [
+        "interface BuiltinRun {",
+        "    readonly exec: ExecHandle;",
+        "    readonly authorization?: Authorization;",
+        "    readonly signal?: AbortSignal;",
+        "    readonly precondition?: Precondition;",
+        "}"
+      ],
+      "doc": "fc6b105923d3e4c7"
+    },
+    "BuiltinTool": {
+      "kind": "type",
+      "signature": [
+        "type BuiltinTool = (typeof BUILTIN_TOOLS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CODING_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const CODING_KNOBS: KnobRegistration;"
+      ],
+      "doc": "4256d84d24b80e95"
+    },
     "CallClass": {
       "kind": "interface",
       "signature": [
@@ -53,6 +126,7 @@
         "    readonly repairs: readonly string[];",
         "    readonly model: string;",
         "    readonly failRun?: boolean;",
+        "    readonly spill?: readonly HandleBinding[];",
         "}"
       ],
       "doc": "17f01572397b2c34"
@@ -63,6 +137,47 @@
         "type ClassifierWarning = \"classifier_threw\" | \"classifier_unknown_class\" | \"classifier_above_ceiling\";"
       ],
       "doc": "5ee3e4b7f1b431ff"
+    },
+    "CodingTools": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingTools {",
+        "    readonly source: ToolSource;",
+        "    run(call: BuiltinCall, run: BuiltinRun): Promise<ToolRun>;",
+        "    prepare(call: BuiltinCall, run: BuiltinRun): Promise<Precondition | undefined>;",
+        "    executor(exec: ExecHandle): ToolExecutor;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CodingToolsConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingToolsConfig {",
+        "    readonly root: string;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly environment?: Readonly<Record<string, string>>;",
+        "    readonly output?: OutputBudget;",
+        "    readonly submit?: JsonSchema;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CodingToolsDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingToolsDeps {",
+        "    readonly spill: SpillSeam;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DEFAULT_OUTPUT_BUDGET": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_OUTPUT_BUDGET: OutputBudget;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "DEFAULT_REPAIRS": {
       "kind": "const",
@@ -86,7 +201,9 @@
         "        begin(effect: ProposedEffect, permit: Extract<Decision, {",
         "            readonly verdict: \"permit\";",
         "        }>): Promise<void>;",
-        "        settle(effect: ProposedEffect, outcome: CallOutcome): Promise<void>;",
+        "        settle(effect: ProposedEffect, outcome: CallOutcome, facts?: {",
+        "            readonly spill?: readonly HandleBinding[];",
+        "        }): Promise<void>;",
         "    };",
         "    readonly execute: ToolExecutor;",
         "    readonly content: (value: JsonValue) => Promise<ContentRef>;",
@@ -142,6 +259,20 @@
       ],
       "doc": "ff302ccae566c860",
       "async": true
+    },
+    "HandlePage": {
+      "kind": "type",
+      "signature": [
+        "type HandlePage = {",
+        "    readonly kind: \"available\";",
+        "    readonly bytes: Uint8Array;",
+        "    readonly total: number;",
+        "} | {",
+        "    readonly kind: \"unavailable\";",
+        "    readonly state: string;",
+        "};"
+      ],
+      "doc": "65ce7f2a644d3661"
     },
     "IntakeContext": {
       "kind": "interface",
@@ -214,6 +345,16 @@
       ],
       "doc": "90018a76165e700a"
     },
+    "OutputBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface OutputBudget {",
+        "    readonly chars: number;",
+        "    readonly lines: number;",
+        "}"
+      ],
+      "doc": "77661279c92ae825"
+    },
     "OutputCheckDeps": {
       "kind": "interface",
       "signature": [
@@ -244,6 +385,16 @@
         "}"
       ],
       "doc": "ec935b83d43aae96"
+    },
+    "Precondition": {
+      "kind": "interface",
+      "signature": [
+        "interface Precondition {",
+        "    readonly pre: Digest | \"absent\";",
+        "    readonly post: Digest;",
+        "}"
+      ],
+      "doc": "c7d69099fc8f8391"
     },
     "PreparedCall": {
       "kind": "type",
@@ -284,6 +435,16 @@
       ],
       "doc": "4e1271d644a15be0"
     },
+    "Presented": {
+      "kind": "interface",
+      "signature": [
+        "interface Presented {",
+        "    readonly text: string;",
+        "    readonly spill: readonly HandleBinding[];",
+        "}"
+      ],
+      "doc": "5be298fdbcaa33b2"
+    },
     "ProposedCall": {
       "kind": "type",
       "signature": [
@@ -292,6 +453,13 @@
         "}>;"
       ],
       "doc": "f241011fff946d38"
+    },
+    "READ_MAX_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const READ_MAX_BYTES: number;"
+      ],
+      "doc": "743e74804ee6d5a4"
     },
     "REPAIR_RULES": {
       "kind": "const",
@@ -355,12 +523,50 @@
       ],
       "doc": "f8b81981e1a1e34d"
     },
+    "SEARCH_CAPS": {
+      "kind": "const",
+      "signature": [
+        "const SEARCH_CAPS: Readonly<{",
+        "    files: 200;",
+        "    lines: 2000;",
+        "}>;"
+      ],
+      "doc": "dfbf14761d7052de"
+    },
+    "SHELL_PROGRAM": {
+      "kind": "const",
+      "signature": [
+        "const SHELL_PROGRAM = \"/bin/sh\";"
+      ],
+      "doc": "269a082df5dbe4ef"
+    },
+    "SHELL_TIMEOUT_MS": {
+      "kind": "const",
+      "signature": [
+        "const SHELL_TIMEOUT_MS: Readonly<{",
+        "    default: 120000;",
+        "    max: 1800000;",
+        "}>;"
+      ],
+      "doc": "b636e9f7e406321d"
+    },
     "SURFACE_TOOL_LIMIT": {
       "kind": "const",
       "signature": [
         "const SURFACE_TOOL_LIMIT = 48;"
       ],
       "doc": "dc46c20c48cd573a"
+    },
+    "SpillSeam": {
+      "kind": "interface",
+      "signature": [
+        "interface SpillSeam {",
+        "    store(bytes: Uint8Array, mediaType: string): Promise<ContentRef>;",
+        "    bind(content: ContentRef): Promise<HandleBinding>;",
+        "    read(handle: string, offset: number, limit: number): Promise<Result<HandlePage, Refusal>>;",
+        "}"
+      ],
+      "doc": "2ccd4c702e886ad6"
     },
     "StrictEchoCheck": {
       "kind": "interface",
@@ -447,9 +653,11 @@
         "    digest_mismatch: \"stored surface declarations are not the bytes the surface record names\";",
         "    capability_unsupported: \"the model's capability record marks tools unsupported, and the surface is not empty\";",
         "    feature_unavailable: \"a later slice: profile tool-surface rules, text input forms or an admitted MCP mapping (C1)\";",
+        "    config_invalid: \"the coding tools' configuration lacks the workspace's absolute root or the placement's fence, or its budget is outside its knob\";",
+        "    seam_missing: \"the coding tools are built without their content store and handle seam\";",
         "}>;"
       ],
-      "doc": "15ee84354ced18a2"
+      "doc": "bbc907a3a3ede627"
     },
     "TOOLS_SCHEMAS": {
       "kind": "const",
@@ -462,6 +670,21 @@
         "}>;"
       ],
       "doc": "18d8a8d45c680d7b"
+    },
+    "TOOL_PLACEMENTS": {
+      "kind": "const",
+      "signature": [
+        "const TOOL_PLACEMENTS: readonly [",
+        "    \"sandboxed-exec\",",
+        "    \"component-host\",",
+        "    \"mcp-stdio\",",
+        "    \"mcp-http\",",
+        "    \"in-process\",",
+        "    \"isolate\",",
+        "    \"provider\"",
+        "];"
+      ],
+      "doc": "9a713b72dfe15da9"
     },
     "ToolAuthoritySpec": {
       "kind": "interface",
@@ -498,6 +721,7 @@
         "            readonly default: number;",
         "            readonly max: number;",
         "        };",
+        "        readonly placement?: ToolPlacement;",
         "        readonly onTimeout?: \"error_as_result\" | \"fail_run\";",
         "        readonly concurrency?: {",
         "            readonly classify: (args: JsonObject) => CallConcurrency;",
@@ -545,6 +769,13 @@
       ],
       "doc": "f4dac88ca90bc36d",
       "async": true
+    },
+    "ToolPlacement": {
+      "kind": "type",
+      "signature": [
+        "type ToolPlacement = (typeof TOOL_PLACEMENTS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ToolProvenance": {
       "kind": "type",
@@ -597,17 +828,18 @@
         "    readonly kind: \"result\";",
         "    readonly content: JsonValue;",
         "    readonly structured?: JsonValue;",
+        "    readonly spill?: readonly HandleBinding[];",
         "} | {",
         "    readonly kind: \"error\";",
         "    readonly errorClass: ToolErrorClass;",
         "    readonly message: string;",
         "} | {",
         "    readonly kind: \"timeout\";",
-        "    readonly stop: StopKind;",
+        "    readonly stop?: StopKind;",
         "    readonly acknowledged: boolean;",
         "};"
       ],
-      "doc": "dda08d94aeb27981"
+      "doc": "6c7b316ec053a54c"
     },
     "ToolSource": {
       "kind": "interface",
@@ -664,6 +896,13 @@
       ],
       "doc": "9e255d4b76e01042"
     },
+    "applyEdits": {
+      "kind": "function",
+      "signature": [
+        "function applyEdits(text: string, edits: readonly JsonObject[]): Result<string, string>;"
+      ],
+      "doc": "d1b4c7eb3e49dd79"
+    },
     "argErrors": {
       "kind": "function",
       "signature": [
@@ -719,6 +958,20 @@
         "function classifyConcurrency(tool: RegisteredTool | undefined, args: JsonObject): CallConcurrency;"
       ],
       "doc": "1aaac04182935129"
+    },
+    "classifyShell": {
+      "kind": "function",
+      "signature": [
+        "function classifyShell(args: JsonObject): EffectClass;"
+      ],
+      "doc": "f57db2ecf4beaa19"
+    },
+    "codingTools": {
+      "kind": "function",
+      "signature": [
+        "function codingTools(config: CodingToolsConfig, deps: CodingToolsDeps): CodingTools;"
+      ],
+      "doc": "6fa08108e82ff0e8"
     },
     "compileSurface": {
       "kind": "function",
@@ -912,12 +1165,34 @@
       ],
       "doc": "a191c65880abe34c"
     },
+    "placementOf": {
+      "kind": "function",
+      "signature": [
+        "function placementOf(definition: ToolDefinition): ToolPlacement;"
+      ],
+      "doc": "bcc51d891aa469dd"
+    },
     "planBatches": {
       "kind": "function",
       "signature": [
         "function planBatches(calls: readonly Plannable[], cap: number): readonly (readonly number[])[];"
       ],
       "doc": "b2b3f63e9f12d351"
+    },
+    "present": {
+      "kind": "function",
+      "signature": [
+        "function present(text: string, budget: OutputBudget, seam: SpillSeam): Promise<Presented>;"
+      ],
+      "doc": "2e50d1c0b7ec5286",
+      "async": true
+    },
+    "readOnlyForm": {
+      "kind": "function",
+      "signature": [
+        "function readOnlyForm(argv: readonly string[]): boolean;"
+      ],
+      "doc": "b11a226a0a650a2c"
     },
     "readSurfaceArtifact": {
       "kind": "function",
@@ -994,12 +1269,34 @@
       ],
       "doc": "8e838fbf6e1b9fb2"
     },
+    "sha256": {
+      "kind": "function",
+      "signature": [
+        "function sha256(bytes: Uint8Array): Promise<Digest>;"
+      ],
+      "doc": "5aacc2e97ffdbce2",
+      "async": true
+    },
+    "shellRequirement": {
+      "kind": "function",
+      "signature": [
+        "function shellRequirement(root: string, args: JsonObject): CapabilityRequirement;"
+      ],
+      "doc": "9b9d5fd33ed27570"
+    },
     "startsEarly": {
       "kind": "const",
       "signature": [
         "const startsEarly: (concurrency: CallConcurrency | undefined) => boolean;"
       ],
       "doc": "0a762ab4787fac45"
+    },
+    "stopKindOf": {
+      "kind": "const",
+      "signature": [
+        "const stopKindOf: (placement: ToolPlacement) => StopKind;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "strictRepresentable": {
       "kind": "function",
@@ -1028,12 +1325,33 @@
       ],
       "doc": "f1a3aba1066fda0f"
     },
+    "timeoutOutcome": {
+      "kind": "function",
+      "signature": [
+        "function timeoutOutcome(definition: ToolDefinition, effectClass: EffectClass, acknowledged: boolean): CallOutcome;"
+      ],
+      "doc": "297e8ad6da9c2b1b"
+    },
     "validators": {
       "kind": "function",
       "signature": [
         "function validators(): Validators;"
       ],
       "doc": "59c3f853aba196f4"
+    },
+    "withinBudget": {
+      "kind": "const",
+      "signature": [
+        "const withinBudget: (text: string, budget: OutputBudget) => boolean;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "workspacePath": {
+      "kind": "function",
+      "signature": [
+        "function workspacePath(root: string, path: string): string | undefined;"
+      ],
+      "doc": "00170b27fe415e53"
     }
   },
   "internal": {
