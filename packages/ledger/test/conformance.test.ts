@@ -1,6 +1,8 @@
-// T23 AC1–AC8, T24 AC7 and T25 AC1, AC2 and AC5 (SD-060, SD-061): the memory and SQLite stores pass every case of the one store
-// conformance suite, on each Node line the matrix runs. A case that is removed, or whose check stops
-// holding on either store, fails here. Each SQLite store is a file in a temporary directory removed after.
+// T23 AC1–AC8, T24 AC7, T25 AC1, AC2 and AC5, and T72 AC1 (SD-060, SD-061): the memory and SQLite
+// stores pass every case of the one store conformance suite, on each Node line the matrix runs, and
+// each C0 clause of REQ-RUN-207 has a case that a store breaking its rule fails. A case that is
+// removed, or whose check stops holding on either store, fails here. Each SQLite store is a file in a
+// temporary directory removed after.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -85,6 +87,77 @@ describe("the store conformance suite over the memory store (AC1)", () => {
     expect(results[0]?.holds).toBe(false);
     expect(kindTable.length).toBeGreaterThan(0);
   }, 30_000);
+});
+
+/** REQ-RUN-207's C0 clauses (the server tier's idempotent retry is C1) and the case that holds each on every store. */
+const RUN_207: readonly (readonly [string, string])[] = [
+  ["dense positions after an injected failure", "commits-a-group-atomically"],
+  ["fence refusal after a takeover", "takes-over-only-by-rule"],
+  ["intent uniqueness", "collapses-duplicate-intents"],
+  ["header order", "orders-the-header-group"],
+  ["chain verification and tamper detection", "verifies-the-chain"],
+  ["crypto-erasure", "erases-a-scope-by-its-keys-and-ciphertext"],
+  [
+    "no reference to an uncommitted blob after a takeover",
+    "sends-a-blob-until-a-commit-confirms-it",
+  ],
+];
+type Memory = ReturnType<typeof createMemoryStore>;
+/** A memory store with one rule broken, for each REQ-RUN-207 clause: the matching case must fail on it. */
+const BROKEN: Readonly<Record<string, (s: Memory) => Partial<Memory>>> = {
+  // A store that never compares an append's fence: a superseded writer's group still commits.
+  "takes-over-only-by-rule": (s) => ({
+    commit: (r) =>
+      s.commit({
+        ...r,
+        writes: r.writes.map((w) => (w.lease ? w : { ...w, fence: Number.MAX_SAFE_INTEGER })),
+      }),
+  }),
+  "collapses-duplicate-intents": (s) => ({
+    commit: (r) => s.commit({ ...r, writes: r.writes.map((w) => ({ ...w, intents: [] })) }),
+  }),
+  "orders-the-header-group": (s) => ({
+    async *read(x, range) {
+      const all = [];
+      for await (const e of s.read(x, range)) {
+        all.push(e);
+      }
+      yield* all.reverse();
+    },
+  }),
+  "verifies-the-chain": (s) => ({
+    async *read(x, range) {
+      for await (const e of s.read(x, range)) {
+        yield e.seq === 4 ? { ...e, payload: { n: 9 } } : e;
+      }
+    },
+  }),
+  "erases-a-scope-by-its-keys-and-ciphertext": (s) => ({
+    commit: ({ erase: _kept, ...r }) => s.commit(r),
+  }),
+  "sends-a-blob-until-a-commit-confirms-it": (s) => ({
+    commit: (r) => s.commit({ ...r, blobs: [] }),
+  }),
+};
+
+describe("the suite's closure over REQ-RUN-207 (T72 AC1)", () => {
+  it("registers a case for each C0 clause, on every store", () => {
+    const ids = STORE_CASES.map((c) => c.id);
+    for (const [clause, id] of RUN_207) {
+      expect(ids, clause).toContain(id);
+    }
+    expect(Object.keys(BROKEN).every((id) => RUN_207.some(([, c]) => c === id))).toBe(true);
+  });
+
+  it("fails the matching case on a store that breaks each clause's rule", async () => {
+    for (const [id, broken] of Object.entries(BROKEN)) {
+      const results = await ledgerConformance(
+        (deps) => ((s) => ({ ...s, ...broken(s) }))(createMemoryStore({ scope: SCOPE }, deps)),
+        STORE_CASES.filter((c) => c.id === id),
+      );
+      expect(results[0]?.holds, id).toBe(false);
+    }
+  }, 60_000);
 });
 
 describe("the store conformance suite over the SQLite store (T24 AC7)", () => {

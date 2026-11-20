@@ -3,12 +3,32 @@
   "package": "@heniochos/ledger",
   "entry": "./sqlite",
   "exports": {
+    "ByteScanReport": {
+      "kind": "interface",
+      "signature": [
+        "interface ByteScanReport {",
+        "    readonly files: readonly (StoreFile & {",
+        "        readonly bytes: number;",
+        "    })[];",
+        "    readonly findings: readonly ScanFinding[];",
+        "    readonly truncated: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "DEFAULT_BUSY_TIMEOUT_MS": {
       "kind": "const",
       "signature": [
         "const DEFAULT_BUSY_TIMEOUT_MS = 5000;"
       ],
       "doc": "d6231d6224a129bb"
+    },
+    "SCAN_FINDING_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const SCAN_FINDING_LIMIT = 100;"
+      ],
+      "doc": "9f2fbbddd6f71637"
     },
     "SQLITE_JOURNAL_LIMITS": {
       "kind": "const",
@@ -30,6 +50,31 @@
         "const SQLITE_SCHEMA_VERSION = 1;"
       ],
       "doc": "6f780714193fee5a"
+    },
+    "STORE_FILE_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const STORE_FILE_KINDS: readonly [",
+        "    \"database\",",
+        "    \"wal\",",
+        "    \"shm\",",
+        "    \"journal\"",
+        "];"
+      ],
+      "doc": "784120567c8f5681"
+    },
+    "ScanFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface ScanFinding {",
+        "    readonly path: string;",
+        "    readonly kind: StoreFileKind;",
+        "    readonly role: StoreFile[\"role\"];",
+        "    readonly canary: number;",
+        "    readonly offset: number;",
+        "}"
+      ],
+      "doc": "750387c795774038"
     },
     "SqliteRunMetadata": {
       "kind": "interface",
@@ -98,6 +143,24 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "StoreFile": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreFile {",
+        "    readonly path: string;",
+        "    readonly kind: StoreFileKind;",
+        "    readonly role: \"ledger\" | \"projection\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StoreFileKind": {
+      "kind": "type",
+      "signature": [
+        "type StoreFileKind = (typeof STORE_FILE_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "durabilityOf": {
       "kind": "function",
       "signature": [
@@ -146,6 +209,20 @@
         "}): void;"
       ],
       "doc": "4b4f86aae5b497a6"
+    },
+    "scanStoreFiles": {
+      "kind": "function",
+      "signature": [
+        "function scanStoreFiles(files: readonly StoreFile[], canaries: readonly Uint8Array[]): ByteScanReport;"
+      ],
+      "doc": "75d99bbd2c15079a"
+    },
+    "storeFiles": {
+      "kind": "function",
+      "signature": [
+        "function storeFiles(path: string, role?: StoreFile[\"role\"]): StoreFile[];"
+      ],
+      "doc": "a6a65c1437cabf33"
     }
   },
   "internal": {

@@ -249,3 +249,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-241](ADR-241-sd-071-the-system-stream-erasure-redaction-and-export-profiles.md) | SD-071, the system stream, erasure through the scope freeze/quiesce primitive, redaction and export profiles | T71 | Accepted |
 | [ADR-242](ADR-242-the-c0-provenance-index.md) | The C0 provenance index (gap MAP-RUN G-3) | T71 | Accepted |
 | [ADR-243](ADR-243-restore-into-a-new-store-id-under-recovery-hold.md) | Restore into a new StoreId under recovery hold, and store-bound projection cursors | T71 | Accepted |
+| [ADR-244](ADR-244-sd-186-the-ledger-invariant-checker-and-the-byte-scan.md) | SD-186, the ledger invariant checker, its invariant set and the captured-content byte scan | T72 | Accepted |
+| [ADR-245](ADR-245-the-ledger-suite-s-closure-and-its-append-rules.md) | The ledger suite's closure over REQ-RUN-207, its runner independence and two append rules | T72 | Accepted |
+| [ADR-246](ADR-246-the-nft-2-append-and-replay-benchmark.md) | The NFT-2 append and replay benchmark, its workload, its record and its held claim | T72 | Accepted |

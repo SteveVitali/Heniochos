@@ -4,6 +4,7 @@
     "assertRebuildEqualsIncremental",
     "bytesDigest",
     "chainHash",
+    "checkLedger",
     "ledgerConformance",
     "readContent",
     "readWaits",

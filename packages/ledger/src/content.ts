@@ -108,6 +108,8 @@ export interface RunContentWriter {
 /** The writer's side the ledger drives: the blobs a group's references need, and their confirmation once committed. */
 export interface ContentStaging {
   readonly api: RunContentWriter;
+  /** The erasure scope this staging captures into. */
+  readonly scope: ErasureScopeRef;
   blobs(keys: readonly string[]): readonly BlobWrite[];
   confirm(keys: readonly string[]): void;
 }
@@ -591,6 +593,7 @@ export function contentStaging(
   };
   return {
     api,
+    scope,
     blobs(keys) {
       const out = new Map<string, BlobWrite>();
       const add = (key: string): void => {

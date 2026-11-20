@@ -1,7 +1,7 @@
-// The ledger kit's T38 cases (deliverable 7), for T72's kit: the projection runner over the memory
-// store, P-search's rebuild check under the SD-187 wrapper, and P-live after commit. They run in the
-// package suite (projection.test.ts) until T72's kit takes them, and import only public entry points
-// and the shared fixtures.
+// The ledger kit's T38 cases (deliverable 7): the projection runner over the memory store, P-search's
+// rebuild check under the SD-187 wrapper, and P-live after commit. T72's kit runs them in S3, and the
+// package suite (projection.test.ts) runs them too; they import only public entry points and the
+// shared fixtures.
 import type { Scenario } from "@heniochos/testkit";
 import {
   LIVE_DECLARATION,

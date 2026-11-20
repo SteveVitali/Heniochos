@@ -94,6 +94,7 @@ import {
   contentStaging,
   conversationScope,
   credentialRedactor,
+  isArtifactRef,
   readContent,
   rebuildRequest,
   referencedDigests,
@@ -391,6 +392,28 @@ const refused = (
   why: string,
   path: readonly (string | number)[] = [],
 ): AppendError => ({ code: "refused", reason, index, detail: refusal(code, why, path) });
+/** The digests of the keyed content references in `value` into erasure scope `own`: what its writer captures, which its store must hold. */
+function ownContent(value: unknown, own: ErasureScopeRef, out = new Set<string>()): Set<string> {
+  if (isArtifactRef(value)) {
+    const o = (value as ContentRef).origin as StoreScope | undefined;
+    const scope = own.scope;
+    if (
+      value.digestDomain === "keyed-content@1" &&
+      (value as ContentRef).erasureScope === own.erasureScope &&
+      o?.deployment === scope.deployment &&
+      o.tenant === scope.tenant &&
+      o.store === scope.store &&
+      o.storeEpoch === scope.storeEpoch
+    ) {
+      out.add(value.digest);
+    }
+  } else if (typeof value === "object" && value !== null) {
+    for (const x of Object.values(value)) {
+      ownContent(x, own, out);
+    }
+  }
+  return out;
+}
 const freeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !Object.isFrozen(v)) {
     for (const x of Object.values(Object.freeze(v))) {
@@ -620,6 +643,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
             producerOf?.(i) ?? attribute((d as { kind?: unknown } | null)?.kind, ctx.producers),
           conversation: ctx.conversation,
           ...(ctx.correlate ? { correlate: ctx.correlate } : {}),
+          maxRecordBytes: limits.maxRecordBytes,
         },
         i,
       );
@@ -924,6 +948,31 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     const keys = [...referencedDigests(writes.map((w) => w.records.map((r) => r.payload)))];
     const sent = stagings.map((st) => st.blobs(keys));
     const blobs = [...new Map(sent.flat().map((b) => [b.digest, b])).values()];
+    // No record names captured content that no commit holds (REQ-RUN-207, REQ-RUN-219): a reference
+    // into the writer's own erasure scope is sent with the group or already committed, so a writer
+    // that took over cannot name a blob its predecessor staged and never committed (T72; ADR-245).
+    const sending = new Set(blobs.map((b) => b.digest));
+    for (const [g, w] of writes.entries()) {
+      const own = (
+        writers.get(groups[g]?.to as object)?.staging ?? (g === 0 ? extras.staging : undefined)
+      )?.scope;
+      for (const [i, r] of own ? w.records.entries() : []) {
+        for (const d of ownContent(r.payload, own as ErasureScopeRef)) {
+          if (!sending.has(d) && (await store.blob(d).catch(() => undefined)) === undefined) {
+            return err({
+              at: g,
+              error: refused(
+                i,
+                "ref_unresolved",
+                "content_unresolved",
+                "a content reference names a blob this store holds or the group commits",
+                ["payload"],
+              ),
+            });
+          }
+        }
+      }
+    }
     if (
       blobs.reduce((n, b) => n + b.bytes.byteLength, 0) >
       caps.limits.maxEncryptedContentBytesPerGroup
