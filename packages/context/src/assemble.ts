@@ -156,6 +156,18 @@ export interface AssemblyInput {
    * as the summariser's request does, which carries no previous block (REQ-KRN-523, T76a).
    */
   readonly excludeStateBlock?: boolean;
+  /** A `summarize` request's template and any repair nudge, rendered after the span (T76a; ADR-254). */
+  readonly summary?: SummaryInstruction;
+}
+/**
+ * The summariser's instruction (K2:706–711, :874): the template, a `framework` segment citing the
+ * template by reference; and for a repair nudge, the reply it repairs (a `model` segment naming its
+ * `model.call.completed`) and the nudge, a second `framework` segment.
+ */
+export interface SummaryInstruction {
+  readonly template: ImmutableRef;
+  readonly text: string;
+  readonly nudge?: { readonly reply: EventRef; readonly bytes: Uint8Array; readonly text: string };
 }
 /** The provider-neutral request parts `model` renders for the dialect, with any allowed-tools restriction. */
 export type RequestParts = Pick<ModelRequest, "system" | "messages"> & {
@@ -516,15 +528,19 @@ async function renderView(
     if (!history.ok) {
       return history;
     }
+    // The span by position in the view: from the first item `from` recorded through the last item
+    // `through` recorded. A later compaction's span starts at the earlier head, whose items carry the
+    // earlier record's seq, after the kept tail's (ADR-254), so a seq range would miss it.
     const { from, through } = need.span;
-    const span = history.value.filter((d) => {
-      // Every history draft names the event that recorded its item.
-      const { seq } = d.ref as EventRef;
-      return seq >= from.seq && seq <= through.seq;
-    });
-    return span.length > 0
-      ? ok(span)
-      : err(refuse("span_unknown", "the span covers no live history item"));
+    const isOf = (d: Draft, e: EventRef) => (d.ref as EventRef).seq === e.seq;
+    const start = history.value.findIndex((d) => isOf(d, from));
+    const end = history.value.findLastIndex((d) => isOf(d, through));
+    const span = start >= 0 && end >= start ? history.value.slice(start, end + 1) : [];
+    if (span.length === 0) {
+      return err(refuse("span_unknown", "the span covers no live history item"));
+    }
+    const tail = instructionOf(input.summary);
+    return tail.ok ? ok([...span, ...tail.value]) : tail;
   }
   const prepared = await prepareHistory(input.view, deps, options);
   if (!prepared.ok) {
@@ -535,6 +551,23 @@ async function renderView(
   }
   const text = descriptorText(prepared.value.items, need.previewBytes);
   return ok([...appended, content("history", "context", at, "untrusted", "user", text)]);
+}
+
+/** The summariser's instruction drafts after the span: the template, then any reply and its nudge. */
+function instructionOf(s: SummaryInstruction | undefined): Result<readonly Draft[], Refusal> {
+  if (!s) {
+    return ok([]);
+  }
+  const template = structural("history", "user", s.template, s.text, "framework");
+  if (!template.ok || !s.nudge) {
+    return template.ok ? ok([template.value]) : template;
+  }
+  const reply = {
+    ...content("history", "model", s.nudge.reply, "unknown", "assistant", ""),
+    bytes: s.nudge.bytes,
+  };
+  const nudge = structural("history", "user", s.template, s.nudge.text, "framework");
+  return nudge.ok ? ok([template.value, reply, nudge.value]) : nudge;
 }
 
 /** The volatile notices (K2 T6, T7): the providers' notices, then the step's recorded time when the knob is on. */

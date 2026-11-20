@@ -44,10 +44,20 @@ import {
   type TokenCount,
 } from "@heniochos/contracts/harness";
 import type { ArtifactRef, EventDraft, TerminalOutcome } from "@heniochos/contracts/run";
-import type { ChunkCounter } from "./assemble.js";
+import type { AssemblyInput, ChunkCounter } from "./assemble.js";
 import type { PrepareDeps } from "./edits.js";
 import { type HandleTable, bindHandles, nextHandle, printHandle } from "./handles.js";
 import { CONTEXT_SCHEMAS, refuse } from "./kinds.js";
+import {
+  SUMMARY_TEMPLATE,
+  SUMMARY_TEMPLATE_SCHEMA,
+  type SummaryTemplate,
+  capReply,
+  missingHeadings,
+  nudgeText,
+  templateRef,
+  templateText,
+} from "./summary.js";
 import { type TranscriptItem, type TranscriptView, liveContent } from "./transcript.js";
 
 type Body = ContextCompactionRecordedBody;
@@ -102,6 +112,15 @@ export interface CompactionNeed {
 export interface StrategyPlan {
   readonly through: number;
   readonly summarize: boolean;
+  /** A summarising plan's summariser parameters (K2 §4.3's `summarize`); absent, the knobs' defaults. */
+  readonly summary?: SummaryParams;
+}
+/** The summariser's parameters (K2 §4.4's knobs): the template, the output cap and the repair nudges allowed. */
+export interface SummaryParams {
+  readonly template: SummaryTemplate;
+  readonly maxOutputTokens: number;
+  /** `maxSummaryAttempts`: the repair nudges after the first reply, so a record's `attempts` is at most one more. */
+  readonly maxNudges: number;
 }
 /** One `context/compact` component (K2 §4.3): pure functions over a measured view. */
 export interface CompactionStrategy {
@@ -170,6 +189,12 @@ export const SUMMARIZE_OLDEST_KNOBS: KnobRegistration = registration([
     { share: 0.15, floorTokens: 16_000 },
   ),
   knob("targetFractionOfWindow", num(0, 1), 0.45),
+  // T76a (ADR-254): the summariser's knobs, K2 §4.4's, each changing the record's `summary` member.
+  knob("summaryMaxTokens", int(1), 2_000, { fields: ["summary", "replacement"] }),
+  knob("template", SUMMARY_TEMPLATE_SCHEMA, SUMMARY_TEMPLATE, { fields: ["summary", "applied"] }),
+  knob("maxSummaryAttempts", { type: "integer", minimum: 0, maximum: 7 }, 1, {
+    fields: ["summary", "applied"],
+  }),
   knob(
     "keepRecent",
     {
@@ -181,6 +206,18 @@ export const SUMMARIZE_OLDEST_KNOBS: KnobRegistration = registration([
     { tokens: 20_000, maxFractionOfWindow: 0.15 },
   ),
 ]);
+type SummaryKnobs = {
+  summaryMaxTokens: number;
+  template: { headings: string[] };
+  maxSummaryAttempts: number;
+};
+const paramsOfKnobs = (k: SummaryKnobs): SummaryParams => ({
+  template: k.template,
+  maxOutputTokens: k.summaryMaxTokens,
+  maxNudges: k.maxSummaryAttempts,
+});
+/** The summariser's parameters at the knobs' defaults, for a strategy whose summarising plan names none. */
+const DEFAULT_SUMMARY = paramsOfKnobs(readKnobs(SUMMARIZE_OLDEST_KNOBS, {}) as SummaryKnobs);
 /**
  * The runner's knobs (K2 §4.6, §5.3): the per-turn cap, the thrash guard's saving, the overflow
  * path's, and the state carrier. `stateCarrier: 'off'` is research-only (H-K2-1), so a production
@@ -261,7 +298,8 @@ export function summarizeOldest(
     reserve: { share: number; floorTokens: number };
     targetFractionOfWindow: number;
     keepRecent: { tokens: number; maxFractionOfWindow: number };
-  };
+  } & SummaryKnobs;
+  const summary = paramsOfKnobs(k);
   // The least input that fires: free context below the reserve, or the fraction of the usable window reached.
   const threshold = (w: ResolvedWindow, output: number): number =>
     k.trigger === "reserve"
@@ -305,7 +343,9 @@ export function summarizeOldest(
     plan(v: PlannerView, need: CompactionNeed): StrategyPlan | null {
       const keep = keepOf(v.window);
       const cut = cutPoint(v, need.target.historyTokens, keep);
-      return cut === null ? null : { through: cut - 1, summarize: !need.modelFree };
+      return cut === null
+        ? null
+        : { through: cut - 1, summarize: !need.modelFree, ...(need.modelFree ? {} : { summary }) };
     },
   });
   function keepOf(w: ResolvedWindow): number {
@@ -395,6 +435,27 @@ export interface RecordedSummary {
   readonly event: EventRef;
   readonly call: number;
   readonly response: ArtifactRef;
+  /** Its place among the compaction calls since the lineage's last record: 1, then one per repair nudge (default 1). */
+  readonly attempt?: number;
+}
+/** A summariser call the composition makes (K2 §4.3 group 1): its request, its output cap and its attempt. */
+export interface SummaryRequest {
+  readonly need: StepNeed;
+  readonly purpose: "compaction";
+  readonly spanDigest: Digest;
+  /** 1 for the first request, then one more per repair nudge. */
+  readonly attempt: number;
+  /** The call's output cap: `summaryMaxTokens`. */
+  readonly maxOutputTokens: number;
+  /** What the composition's `assemble` input takes for it: the view, the previous block left out, the template and any nudge. */
+  readonly assembly: Required<Pick<AssemblyInput, "need" | "excludeStateBlock" | "summary">>;
+}
+/** `finish`'s input: the lineage, and the recorded summary, or the guard's refusal of the summariser's reservation. */
+export interface FinishInput {
+  readonly lineage: readonly EventEnvelope[];
+  readonly summary?: RecordedSummary;
+  /** The summariser call's reservation was refused (K2:761, :850): the compaction evicts (ADR-254). */
+  readonly refused?: true;
 }
 /** The chain's walk (K2 §4.10): its outcome, the steps, the covered and kept items and the tokens. */
 export interface CompactionPlan {
@@ -409,6 +470,8 @@ export interface CompactionPlan {
   readonly before: number;
   readonly after: number;
   readonly summarize: boolean;
+  /** The summarising step's parameters, when `summarize`. */
+  readonly summary?: SummaryParams;
   readonly limit?: NonNullable<Body["failure"]>["limit"];
   readonly obs: CompactionObservation;
 }
@@ -440,21 +503,32 @@ export interface CompactionChain {
     lineage: readonly EventEnvelope[],
   ): Result<CompactionPlan, Refusal>;
   /** The summariser request a summarising plan needs, or null (K2 §4.3 group 1). */
-  summaryRequest(plan: CompactionPlan): {
-    readonly need: StepNeed;
-    readonly purpose: "compaction";
-    readonly spanDigest: Digest;
-  } | null;
+  summaryRequest(plan: CompactionPlan): SummaryRequest | null;
+  /**
+   * The repair nudge (K2:711): the next summariser request when the lineage's last compaction reply
+   * is off-template and a nudge is left, else null (no reply yet, on template, or the nudges spent).
+   */
+  nudge(
+    plan: CompactionPlan,
+    input: { readonly lineage: readonly EventEnvelope[] },
+    options?: CallOptions,
+  ): Promise<Result<SummaryRequest | null, Refusal>>;
   /** The plan's one `context.compaction.recorded` draft (K2 §4.3 group 3). */
   finish(
     plan: CompactionPlan,
-    input: { readonly lineage: readonly EventEnvelope[]; readonly summary?: RecordedSummary },
+    input: FinishInput,
     options?: CallOptions,
   ): Promise<Result<Finished, Refusal>>;
 }
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: false });
+/** A recorded reply as a record would apply it: capped, with the template headings it misses. */
+interface Reply {
+  readonly bytes: Uint8Array;
+  readonly missing: readonly string[];
+  readonly capped: boolean;
+}
 const OVERFLOW_END = Object.freeze({
   kind: "failed",
   reason: "context_overflow",
@@ -504,20 +578,24 @@ function limitsOf(lineage: readonly EventEnvelope[]) {
 export function pendingSummary(lineage: readonly EventEnvelope[]): RecordedSummary | null {
   let purpose: Record<number, string> = {};
   let found: RecordedSummary | null = null;
+  let attempt = 0;
   for (const e of lineage) {
     const p = (e.payload ?? {}) as { call?: number; purpose?: string; response?: ArtifactRef };
     if (e.kind === "model.call.requested" && typeof p.call === "number") {
       purpose = { ...purpose, [p.call]: purpose[p.call] ?? String(p.purpose) };
     } else if (e.kind === "model.call.completed" && typeof p.call === "number") {
       if (purpose[p.call] === "compaction" && p.response) {
+        attempt += 1;
         found = {
           event: { run: e.stream.ref, seq: e.seq, hash: e.hash } as EventRef,
           call: p.call,
           response: p.response,
+          attempt,
         };
       }
     } else if (e.kind === "context.compaction.recorded") {
       found = null;
+      attempt = 0;
     }
   }
   return found;
@@ -660,22 +738,80 @@ export function createCompactionChain(
       }
       return walk(obs, v.value, need, lineage);
     },
-    summaryRequest(plan) {
-      const first = plan.covered[0];
-      const last = plan.covered.at(-1);
-      if (!plan.summarize || plan.outcome !== "applied" || !first || !last) {
-        return null;
+    summaryRequest: (plan) => requestOf(plan, 1),
+    async nudge(plan, input, options = {}) {
+      const s = pendingSummary(input.lineage);
+      const params = paramsOf(plan);
+      if (!plan.summarize || !s) {
+        return ok(null);
       }
-      return {
-        need: { view: "summarize", span: { from: first.item.event, through: last.item.event } },
-        purpose: "compaction",
-        spanDigest: spanDigest(plan),
-      };
+      const reply = await replyOf(s, params, input.lineage, options);
+      if (!reply.ok) {
+        return reply;
+      }
+      const attempt = s.attempt ?? 1;
+      const { missing, bytes } = reply.value;
+      return missing.length === 0 || attempt > params.maxNudges
+        ? ok(null)
+        : ok(requestOf(plan, attempt + 1, { reply: s.event, bytes, text: nudgeText(missing) }));
     },
     finish: (plan, input, options = {}) => record(plan, input, options),
   };
   return ok(Object.freeze(chain));
 
+  function paramsOf(plan: CompactionPlan): SummaryParams {
+    return plan.summary ?? DEFAULT_SUMMARY;
+  }
+  /** A summariser request (K2:706–711): the span in the `summarize` view, the previous block left out, the template, any nudge. */
+  function requestOf(
+    plan: CompactionPlan,
+    attempt: number,
+    nudge?: NonNullable<AssemblyInput["summary"]>["nudge"],
+  ): SummaryRequest | null {
+    const first = plan.covered[0];
+    const last = plan.covered.at(-1);
+    if (!plan.summarize || plan.outcome !== "applied" || !first || !last) {
+      return null;
+    }
+    const { template, maxOutputTokens } = paramsOf(plan);
+    const need = {
+      view: "summarize",
+      span: { from: first.item.event, through: last.item.event },
+    } as const;
+    const summary = { template: templateRef(template), text: templateText(template) };
+    return {
+      need,
+      purpose: "compaction",
+      spanDigest: spanDigest(plan),
+      attempt,
+      maxOutputTokens,
+      assembly: { need, excludeStateBlock: true, summary: nudge ? { ...summary, nudge } : summary },
+    };
+  }
+  /** A recorded reply as the record would apply it: read, capped at `summaryMaxTokens`, and its missing headings. */
+  async function replyOf(
+    s: RecordedSummary,
+    params: SummaryParams,
+    lineage: readonly EventEnvelope[],
+    options: CallOptions,
+  ): Promise<Result<Reply, Refusal>> {
+    const purpose = lineage.find(
+      (e) => e.kind === "model.call.requested" && (e.payload as { call?: number }).call === s.call,
+    )?.payload as { purpose?: string } | undefined;
+    const isRecorded = lineage.some(
+      (e) => e.kind === "model.call.completed" && e.seq === s.event.seq,
+    );
+    if (purpose?.purpose !== "compaction" || !isRecorded) {
+      return err(refuse("summary_unrecorded", "the summary's compaction call is not recorded"));
+    }
+    const read = await deps.content(s.response, options);
+    if (read.state !== "ok") {
+      return err(refuse("content_unavailable", `the summary reads ${read.state}`));
+    }
+    const bytes = capReply(read.bytes, params.maxOutputTokens, deps.counter);
+    const missing = missingHeadings(decoder.decode(bytes), params.template);
+    return ok({ bytes, missing, capped: bytes.length < read.bytes.length });
+  }
   function directiveOf(need: CompactionNeed): CompactDirective {
     return {
       kind: "compact",
@@ -720,6 +856,7 @@ export function createCompactionChain(
     const kept: PlannerItem[] = [];
     const steps: Body["applied"][number][] = [];
     let summarize = false;
+    let summary: SummaryParams | undefined;
     const measured = () => (hasHead ? v.headTokens : 0) + sum(kept) + sum(items);
     for (const c of config.components) {
       if (measured() <= need.target.historyTokens) {
@@ -746,6 +883,7 @@ export function createCompactionChain(
       steps.push({ strategy: c.instance as never, op, items: span.length });
       if (op === "summarize") {
         summarize = true;
+        summary = p.summary ?? DEFAULT_SUMMARY;
         break;
       }
     }
@@ -760,7 +898,17 @@ export function createCompactionChain(
     if (inTurn >= limits.maxCompactionsPerTurn) {
       return ok({ ...base, outcome: "failed", limit: "max_compactions_per_turn" });
     }
-    return ok({ ...base, outcome: "applied", steps, covered, kept, tail: items, after, summarize });
+    return ok({
+      ...base,
+      outcome: "applied",
+      steps,
+      covered,
+      kept,
+      tail: items,
+      after,
+      summarize,
+      ...(summary ? { summary } : {}),
+    });
   }
   function headItem(v: PlannerView): PlannerItem {
     const head = { item: { event: {}, item: 1 }, source: "compaction", role: "user" } as never;
@@ -775,7 +923,7 @@ export function createCompactionChain(
   }
   async function record(
     plan: CompactionPlan,
-    input: { readonly lineage: readonly EventEnvelope[]; readonly summary?: RecordedSummary },
+    input: FinishInput,
     options: CallOptions,
   ): Promise<Result<Finished, Refusal>> {
     const { view } = plan.obs;
@@ -819,9 +967,54 @@ export function createCompactionChain(
     }
     return applied(plan, input, options, common);
   }
+  /**
+   * What a summarising plan applies (ADR-254): the capped summary when its reply is on template; an
+   * eviction with `summary.fallback: 'evict'` once the nudges are spent; an eviction with no `summary`
+   * member when the reservation was refused. An off-template reply with a nudge left is refused.
+   */
+  async function summaryOf(plan: CompactionPlan, input: FinishInput, options: CallOptions) {
+    const params = paramsOf(plan);
+    const s = input.summary;
+    if (input.refused) {
+      return ok({ applied: null, member: null });
+    }
+    if (!s) {
+      return err(refuse("summary_unrecorded", "the summary's compaction call is not recorded"));
+    }
+    const reply = await replyOf(s, params, input.lineage, options);
+    if (!reply.ok) {
+      return reply;
+    }
+    const attempts = s.attempt ?? 1;
+    const isSpent = attempts > params.maxNudges;
+    if (reply.value.missing.length > 0 && !isSpent) {
+      return err(
+        refuse("summary_off_template", "an off-template reply gets its repair nudge first"),
+      );
+    }
+    const tokens = deps.counter.count(reply.value.bytes);
+    const member = {
+      call: s.event,
+      spanDigest: spanDigest(plan),
+      template: templateRef(params.template) as never,
+      tokens: { value: tokens, method: deps.counter.method },
+      attempts,
+      ...(reply.value.missing.length > 0 ? { fallback: "evict" as const } : {}),
+    };
+    if (member.fallback) {
+      return ok({ applied: null, member });
+    }
+    const ref = reply.value.capped
+      ? await deps.capture(
+          { bytes: reply.value.bytes, mediaType: "text/plain", class: "content" },
+          options,
+        )
+      : ok({ ref: s.response });
+    return ref.ok ? ok({ applied: { ref: ref.value.ref, tokens }, member }) : ref;
+  }
   async function applied(
     plan: CompactionPlan,
-    input: { readonly lineage: readonly EventEnvelope[]; readonly summary?: RecordedSummary },
+    input: FinishInput,
     options: CallOptions,
     common: Pick<Body, "directive" | "model" | "tokens" | "trigger" | "rejected">,
   ): Promise<Result<Finished, Refusal>> {
@@ -829,21 +1022,12 @@ export function createCompactionChain(
     const first = plan.covered[0] as TranscriptItem;
     const last = plan.covered.at(-1) as TranscriptItem;
     const epoch = view.epoch + 1;
-    let summaryTokens = 0;
-    if (plan.summarize) {
-      const s = input.summary;
-      const call = s ? view.calls[String(s.call)] : undefined;
-      const inLineage =
-        s && input.lineage.some((e) => e.kind === "model.call.completed" && e.seq === s.event.seq);
-      if (!s || call?.purpose !== "compaction" || call.open || !inLineage) {
-        return err(refuse("summary_unrecorded", "the summary's compaction call is not recorded"));
-      }
-      const read = await deps.content(s.response, options);
-      if (read.state !== "ok") {
-        return err(refuse("content_unavailable", `the summary reads ${read.state}`));
-      }
-      summaryTokens = deps.counter.count(read.bytes);
+    const outcome = plan.summarize ? await summaryOf(plan, input, options) : null;
+    if (outcome && !outcome.ok) {
+      return outcome;
     }
+    const s = outcome?.value.applied ?? undefined;
+    const summaryTokens = s?.tokens ?? 0;
     const span = await spanText(plan, options);
     if (!span.ok) {
       return span;
@@ -906,7 +1090,7 @@ export function createCompactionChain(
     }
     const coveredTokens = plan.covered.reduce((n, i) => n + plan.obs.tokens(i), 0);
     const receipt = encoder.encode(
-      receiptText(plan.covered.length, coveredTokens, printHandle(binding.id), plan.summarize),
+      receiptText(plan.covered.length, coveredTokens, printHandle(binding.id), s !== undefined),
     );
     const captured = await deps.capture(
       { bytes: receipt, mediaType: "text/plain", class: "content" },
@@ -925,7 +1109,6 @@ export function createCompactionChain(
     if (block && !block.ok) {
       return block;
     }
-    const s = plan.summarize ? (input.summary as RecordedSummary) : undefined;
     const after =
       plan.obs.fixedTokens +
       summaryTokens +
@@ -934,11 +1117,12 @@ export function createCompactionChain(
       sum(plan.tail);
     const body: Body = {
       ...common,
-      model: s && config.summariser ? { role: config.summariser.role } : "none",
+      model: plan.summarize && config.summariser ? { role: config.summariser.role } : "none",
       tokens: { ...common.tokens, after: { value: after, method: plan.obs.method } },
       outcome: "applied",
       epoch,
-      applied: plan.steps,
+      // A summarising step that falls back, or whose reservation was refused, evicts its span.
+      applied: plan.steps.map((x) => (x.op === "summarize" && !s ? { ...x, op: "evict" } : x)),
       covered: {
         from: first.item,
         through: last.item,
@@ -946,9 +1130,7 @@ export function createCompactionChain(
         kept: plan.kept.map((k) => k.item.item),
       },
       replacement: [
-        ...(s
-          ? [{ kind: "summary" as const, role: "user" as const, ref: s.response as never }]
-          : []),
+        ...(s ? [{ kind: "summary" as const, role: "user" as const, ref: s.ref as never }] : []),
         { kind: "receipt", role: "user", ref: captured.value.ref as never },
         ...(block?.ok
           ? [{ kind: "state" as const, role: "user" as const, ref: block.value.ref as never }]
@@ -961,16 +1143,7 @@ export function createCompactionChain(
         overflow: [...named],
       },
       stateCarrier: block ? "immediate" : "none",
-      ...(s
-        ? {
-            summary: {
-              call: s.event,
-              spanDigest: spanDigest(plan),
-              tokens: { value: summaryTokens, method: deps.counter.method },
-              attempts: 1,
-            },
-          }
-        : {}),
+      ...(outcome?.value.member ? { summary: outcome.value.member } : {}),
     };
     const checked = checkCompactionBindings(body);
     return checked.ok ? ok({ draft: draftOf(body), body }) : checked;

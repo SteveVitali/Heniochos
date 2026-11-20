@@ -83,6 +83,7 @@
         "    readonly need?: ContextNeed;",
         "    readonly prior?: RecordedRequest;",
         "    readonly excludeStateBlock?: boolean;",
+        "    readonly summary?: SummaryInstruction;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -192,6 +193,7 @@
         "    compaction_reason_invalid: \"an explicit `compact` directive's reason is a non-threshold member of `CompactionReason`; threshold compaction is the driver's and overflow is the reactive path's\";",
         "    plan_invalid: \"a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result\";",
         "    summary_unrecorded: \"a summary is the response of a completed `compaction`-purpose call already in the lineage\";",
+        "    summary_off_template: \"an off-template summariser reply gets its repair nudge before the record; once the nudges are spent the compaction falls back to eviction\";",
         "    seam_missing: \"a required seam is not supplied at construction\";",
         "    state_block_missing: \"an applied compaction with the state carrier on has no code-rendered state block: no strategy or port omits it\";",
         "    state_overflow_unbound: \"an overflowing state class names a handle that the record does not bind after the span's (INV-K2-2)\";",
@@ -210,6 +212,17 @@
         "}>;"
       ],
       "doc": "0ae099f7c16edda0"
+    },
+    "CallUsage": {
+      "kind": "interface",
+      "signature": [
+        "interface CallUsage {",
+        "    readonly usage: UsageRecord;",
+        "    readonly iterations?: readonly UsageRecord[];",
+        "    readonly cost?: CostRecord;",
+        "}"
+      ],
+      "doc": "d327670643c68134"
     },
     "ChainConfig": {
       "kind": "interface",
@@ -270,15 +283,11 @@
         "        readonly end: Finished[\"end\"];",
         "    }, Refusal>;",
         "    plan(obs: CompactionObservation, need: CompactionNeed, lineage: readonly EventEnvelope[]): Result<CompactionPlan, Refusal>;",
-        "    summaryRequest(plan: CompactionPlan): {",
-        "        readonly need: StepNeed;",
-        "        readonly purpose: \"compaction\";",
-        "        readonly spanDigest: Digest;",
-        "    } | null;",
-        "    finish(plan: CompactionPlan, input: {",
+        "    summaryRequest(plan: CompactionPlan): SummaryRequest | null;",
+        "    nudge(plan: CompactionPlan, input: {",
         "        readonly lineage: readonly EventEnvelope[];",
-        "        readonly summary?: RecordedSummary;",
-        "    }, options?: CallOptions): Promise<Result<Finished, Refusal>>;",
+        "    }, options?: CallOptions): Promise<Result<SummaryRequest | null, Refusal>>;",
+        "    finish(plan: CompactionPlan, input: FinishInput, options?: CallOptions): Promise<Result<Finished, Refusal>>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -342,6 +351,7 @@
         "    readonly before: number;",
         "    readonly after: number;",
         "    readonly summarize: boolean;",
+        "    readonly summary?: SummaryParams;",
         "    readonly limit?: NonNullable<Body[\"failure\"]>[\"limit\"];",
         "    readonly obs: CompactionObservation;",
         "}"
@@ -459,6 +469,17 @@
         "};"
       ],
       "doc": "ccd0c110eaa6eaaa"
+    },
+    "FinishInput": {
+      "kind": "interface",
+      "signature": [
+        "interface FinishInput {",
+        "    readonly lineage: readonly EventEnvelope[];",
+        "    readonly summary?: RecordedSummary;",
+        "    readonly refused?: true;",
+        "}"
+      ],
+      "doc": "580ccdce60ec199d"
     },
     "Finished": {
       "kind": "interface",
@@ -670,6 +691,7 @@
         "    readonly event: EventRef;",
         "    readonly call: number;",
         "    readonly response: ArtifactRef;",
+        "    readonly attempt?: number;",
         "}"
       ],
       "doc": "668a3883d7f6796c"
@@ -837,6 +859,20 @@
       ],
       "doc": "fb9476ae5e91d086"
     },
+    "SUMMARY_TEMPLATE": {
+      "kind": "const",
+      "signature": [
+        "const SUMMARY_TEMPLATE: SummaryTemplate;"
+      ],
+      "doc": "b5e691f1b95b51dc"
+    },
+    "SUMMARY_TEMPLATE_DOCUMENT": {
+      "kind": "const",
+      "signature": [
+        "const SUMMARY_TEMPLATE_DOCUMENT: SchemaRef;"
+      ],
+      "doc": "f0707d8b6d685e9f"
+    },
     "StablePlan": {
       "kind": "interface",
       "signature": [
@@ -985,9 +1021,59 @@
         "interface StrategyPlan {",
         "    readonly through: number;",
         "    readonly summarize: boolean;",
+        "    readonly summary?: SummaryParams;",
         "}"
       ],
       "doc": "ae34f1e913738952"
+    },
+    "SummaryInstruction": {
+      "kind": "interface",
+      "signature": [
+        "interface SummaryInstruction {",
+        "    readonly template: ImmutableRef;",
+        "    readonly text: string;",
+        "    readonly nudge?: {",
+        "        readonly reply: EventRef;",
+        "        readonly bytes: Uint8Array;",
+        "        readonly text: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "d26d21dbb3f29b95"
+    },
+    "SummaryParams": {
+      "kind": "interface",
+      "signature": [
+        "interface SummaryParams {",
+        "    readonly template: SummaryTemplate;",
+        "    readonly maxOutputTokens: number;",
+        "    readonly maxNudges: number;",
+        "}"
+      ],
+      "doc": "e9dbe9d802a647cc"
+    },
+    "SummaryRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface SummaryRequest {",
+        "    readonly need: StepNeed;",
+        "    readonly purpose: \"compaction\";",
+        "    readonly spanDigest: Digest;",
+        "    readonly attempt: number;",
+        "    readonly maxOutputTokens: number;",
+        "    readonly assembly: Required<Pick<AssemblyInput, \"need\" | \"excludeStateBlock\" | \"summary\">>;",
+        "}"
+      ],
+      "doc": "0cae2d31be61043c"
+    },
+    "SummaryTemplate": {
+      "kind": "interface",
+      "signature": [
+        "interface SummaryTemplate {",
+        "    readonly headings: readonly string[];",
+        "}"
+      ],
+      "doc": "3c89b26b5a426ccb"
     },
     "TASK_STATE_FORMAT": {
       "kind": "const",
@@ -1111,6 +1197,20 @@
         "}"
       ],
       "doc": "cdeba62f3d186d0d"
+    },
+    "UsageLine": {
+      "kind": "interface",
+      "signature": [
+        "interface UsageLine {",
+        "    readonly charge: UsageCharge[\"quantities\"];",
+        "    readonly tokens: Value<UInt>;",
+        "    readonly cost: {",
+        "        readonly reported: Value<Money>;",
+        "        readonly estimated: Value<Money>;",
+        "    } | null;",
+        "}"
+      ],
+      "doc": "0560f904b7405dce"
     },
     "admitContext": {
       "kind": "function",
@@ -1279,6 +1379,13 @@
       ],
       "doc": "e707c49d4004d13a"
     },
+    "missingHeadings": {
+      "kind": "function",
+      "signature": [
+        "function missingHeadings(text: string, t: SummaryTemplate): readonly string[];"
+      ],
+      "doc": "e7ebe82ec7129869"
+    },
     "nextHandle": {
       "kind": "const",
       "signature": [
@@ -1402,12 +1509,33 @@
       ],
       "doc": "f1da19e3bd872617"
     },
+    "templateRef": {
+      "kind": "const",
+      "signature": [
+        "const templateRef: (t: SummaryTemplate) => ImmutableRef;"
+      ],
+      "doc": "82c43171b2ce4188"
+    },
+    "templateText": {
+      "kind": "const",
+      "signature": [
+        "const templateText: (t: SummaryTemplate) => string;"
+      ],
+      "doc": "9def27e04817bec4"
+    },
     "toolSetChange": {
       "kind": "function",
       "signature": [
         "function toolSetChange(view: TranscriptView, surface: RecordedSurface, layout: DialectLayout): Result<readonly EventDraft[], Refusal>;"
       ],
       "doc": "ce46ced44b127096"
+    },
+    "usageLines": {
+      "kind": "function",
+      "signature": [
+        "function usageLines(calls: readonly CallUsage[]): Result<Partial<Readonly<Record<UsagePurpose, UsageLine>>>, Refusal>;"
+      ],
+      "doc": "3a30dc4e7fb8f265"
     }
   },
   "internal": {

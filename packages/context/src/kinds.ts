@@ -71,6 +71,8 @@ export const CONTEXT_REFUSALS = Object.freeze({
     "a strategy's plan covers the oldest live span and keeps a tail that starts on a user or assistant item, never splitting a tool call from its result",
   summary_unrecorded:
     "a summary is the response of a completed `compaction`-purpose call already in the lineage",
+  summary_off_template:
+    "an off-template summariser reply gets its repair nudge before the record; once the nudges are spent the compaction falls back to eviction",
   seam_missing: "a required seam is not supplied at construction",
   state_block_missing:
     "an applied compaction with the state carrier on has no code-rendered state block: no strategy or port omits it",

@@ -17,7 +17,8 @@ import {
   summarizeOldest,
 } from "@heniochos/context";
 import { describe, expect, it } from "vitest";
-import { SCRIPT, STUBS, sized } from "./fixtures/state.fixture.js";
+import { SCRIPT, sized } from "./fixtures/state.fixture.js";
+import { SUMMARY_STUBS } from "./fixtures/summary.fixture.js";
 import {
   BLOCK,
   type BatteryInput,
@@ -86,7 +87,8 @@ describe("the battery's summarising path, for T76", () => {
       components: () => [summarizeOldest("compact-1")],
       summariser: { role: "compaction" },
     };
-    const input = { ...BLOCK, subject, stubs: { faithful: STUBS.faithful as never } };
+    // T76a: the faithful stub in template form, which the summariser's template check applies.
+    const input = { ...BLOCK, subject, stubs: { faithful: SUMMARY_STUBS.faithful as never } };
     const cells = await runBattery({ ...input, triggers: ["threshold"], repetitions: 1 });
     const t = await traceOf(input);
     const body = firstCompaction(t.lineage).payload as Body;

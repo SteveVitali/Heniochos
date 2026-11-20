@@ -27,12 +27,15 @@ import {
   type CompactionChain,
   type CompactionNeed,
   type CompactionObservation,
+  type CompactionPlan,
   type CompactionStrategy,
+  type Finished,
   type PlannerView,
   REACH_TRIGGER,
   SUMMARIZE_OLDEST,
   SUMMARIZE_OLDEST_KNOBS,
   type StatePort,
+  type SummaryRequest,
   createCompactionChain,
   dormantKnobs,
   messageDraft,
@@ -52,6 +55,7 @@ import {
   SHORT,
   WINDOW_TOKENS,
 } from "./fixtures/compaction.fixture.js";
+import { onTemplate } from "./fixtures/summary.fixture.js";
 import { harness, step, toolResult } from "./harness.js";
 import { RUN, type Rig, fx, rig } from "./support.js";
 
@@ -290,6 +294,66 @@ const viaChain =
     const chain = chainOf(r, { limits: config, ...(knobs ? { knobs } : {}) });
     return encoded(await run(chain, r));
   };
+export interface Summarised {
+  readonly r: Rig;
+  readonly chain: CompactionChain;
+  readonly plan: CompactionPlan;
+  readonly asked: readonly SummaryRequest[];
+  readonly finished: Result<Finished, Refusal>;
+  readonly body: Body | null;
+}
+/**
+ * One summarising compaction over the long history, as a driver runs it (T76a): the summariser's
+ * call answered by `reply`, a repair nudge answered the same while the chain asks one, then the record.
+ */
+export async function summarised(
+  reply: string | readonly string[],
+  config: JsonObject = {},
+  knobs?: KnobRegistration,
+  input: { readonly refused?: true; readonly nudges?: false } = {},
+): Promise<Summarised> {
+  const replies = typeof reply === "string" ? [reply] : reply;
+  const r = await history(LONG);
+  const chain = chainOf(r, {
+    components: [summarizeOldest("compact-1", config, knobs)],
+    summariser: { role: "compaction" },
+  });
+  const obs = await observe(r);
+  const plan = must(chain.plan(obs, must(chain.needs(obs)) as CompactionNeed, await r.events()));
+  const asked: SummaryRequest[] = [];
+  for (let next = input.refused ? null : chain.summaryRequest(plan), call = 90; next; call += 1) {
+    asked.push(next);
+    await r.fixture([fx.requested(call, "compaction")]);
+    const text = replies[Math.min(asked.length, replies.length) - 1] as string;
+    await r.fixture([fx.completed(call, await r.text(text))]);
+    next =
+      input.nudges === false ? null : must(await chain.nudge(plan, { lineage: await r.events() }));
+  }
+  const lineage = await r.events();
+  const summary = pendingSummary(lineage) ?? undefined;
+  const refused = input.refused ? { refused: true as const } : {};
+  const finished = await chain.finish(plan, {
+    lineage,
+    ...(summary ? { summary } : {}),
+    ...refused,
+  });
+  if (finished.ok) {
+    await r.append([finished.value.draft]);
+  }
+  return { r, chain, plan, asked, finished, body: finished.ok ? finished.value.body : null };
+}
+const viaSummary =
+  (reply: string) =>
+  async (config: JsonObject, knobs?: KnobRegistration): Promise<string> => {
+    const { body, asked } = await summarised(reply, config, knobs);
+    // The declared effect: the record's `summary` member, but its event references, and its steps.
+    const { call: _call, spanDigest: _span, ...summary } = body?.summary ?? {};
+    return encoded({
+      summary,
+      ops: body?.applied.map((x) => x.op),
+      asked: asked.length,
+    });
+  };
 /** One applied compaction, a step, more history, then the trigger again: what the thrash guard sees. */
 const reTrigger = async (chain: CompactionChain, r: Rig) => {
   await compact(r, chain);
@@ -328,6 +392,24 @@ export const COMPACTION_KNOB_EFFECTS: readonly KnobEffect[] = [
       { keepRecent: { tokens: 20_000, maxFractionOfWindow: 0.05 } },
     ],
     observe: viaComponent(LONG),
+  },
+  {
+    // T76a: the output cap; a reply over it is cut to it, so the summary's tokens differ.
+    knob: "summaryMaxTokens",
+    values: [{ summaryMaxTokens: 2_000 }, { summaryMaxTokens: 60 }],
+    observe: viaSummary(onTemplate({ "Critical Context": tok(400, "long") })),
+  },
+  {
+    // T76a: the template; a reply with one heading is on a one-heading template only.
+    knob: "template",
+    values: [{}, { template: { headings: ["Goal"] } }],
+    observe: viaSummary("## Goal\nFix the date test."),
+  },
+  {
+    // T76a: the repair nudges; an off-template reply is nudged once at the default, never at 0.
+    knob: "maxSummaryAttempts",
+    values: [{ maxSummaryAttempts: 1 }, { maxSummaryAttempts: 0 }],
+    observe: viaSummary("Summary: off the template."),
   },
   {
     // T76: the research-only carrier; off, the record carries no block.
@@ -462,7 +544,10 @@ export const COMPACTION_CASES: readonly Scenario[] = [
     });
     const summarise = async (r: Rig) => {
       await r.fixture([fx.requested(90, "compaction")]);
-      await r.fixture([fx.completed(90, await r.text("Summary: the tests were fixed."))]);
+      // T76a: an on-template reply, which the summariser's template check applies.
+      await r.fixture([
+        fx.completed(90, await r.text(onTemplate({ Progress: "The tests were fixed." }))),
+      ]);
     };
     await summarise(a.r);
     const run = async (r: Rig, chain: CompactionChain) => {

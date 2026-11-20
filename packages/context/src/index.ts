@@ -80,6 +80,7 @@ export {
   type AssemblerDeps,
   type AssemblyArtifact,
   type AssemblyInput,
+  type SummaryInstruction,
   CONTEXT_KNOBS,
   type Chunk,
   type ChunkCounter,
@@ -130,6 +131,7 @@ export {
   type PlannerItem,
   type PlannerView,
   REACH_TRIGGER,
+  type FinishInput,
   type RecordedSummary,
   type ResolvedWindow,
   SUMMARIZE_OLDEST,
@@ -137,6 +139,8 @@ export {
   type StatePort,
   type StateRecord,
   type StrategyPlan,
+  type SummaryParams,
+  type SummaryRequest,
   THRESHOLD_KNOBS,
   checkCompactionBindings,
   createCompactionChain,
@@ -145,6 +149,15 @@ export {
   resolveWindow,
   summarizeOldest,
 } from "./compact.js";
+export {
+  SUMMARY_TEMPLATE,
+  SUMMARY_TEMPLATE_DOCUMENT,
+  type SummaryTemplate,
+  missingHeadings,
+  templateRef,
+  templateText,
+} from "./summary.js";
+export { type CallUsage, type UsageLine, usageLines } from "./usage.js";
 export {
   STATE_CLASSES,
   type StateClass,

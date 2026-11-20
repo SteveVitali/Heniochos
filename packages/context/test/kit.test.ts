@@ -15,7 +15,7 @@ import { kit } from "./kit.js";
 describe("the context kit", () => {
   it("passes S0–S4 with every case, STATE-PRES-1 at S3, and each configuration key takes effect", async () => {
     const report: ConformanceReport = await runStandalone(kit, {
-      subject: { version: "0.5.0", implDigest: `sha256:${"7".repeat(64)}` },
+      subject: { version: "0.6.0", implDigest: `sha256:${"7".repeat(64)}` },
       stages: {
         S0: [{ name: "s0.fixture", outcome: "passed" }],
         S1: [{ name: "s1.fixture", outcome: "passed" }],
@@ -31,6 +31,7 @@ describe("the context kit", () => {
       .map((c) => c.id)
       .concat(
         "state-pres.grid summarize-oldest/evict",
+        "state-pres.grid summarize-oldest/summarise",
         "s3.refusal config.window",
         "s3.refusal deps.content",
         "s3.refusal deps.capture",

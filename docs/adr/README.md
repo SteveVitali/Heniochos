@@ -259,3 +259,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-251](ADR-251-the-compaction-chain-its-record-window-resolution-knobs-and-the-state-port.md) | The compaction chain, its record, window resolution, knobs and the state port | T75 | Accepted |
 | [ADR-252](ADR-252-the-task-state-fold-and-the-state-pres-1-battery.md) | The task-state fold and the STATE-PRES-1 battery | T75a | Accepted |
 | [ADR-253](ADR-253-the-state-block-its-budget-and-overflow-bindings-and-the-context-kit.md) | The state block, its budget and overflow bindings, and the context kit | T76 | Accepted |
+| [ADR-254](ADR-254-the-summariser-mode-and-compaction-charging.md) | The summariser mode and compaction charging | T76a | Accepted |
+| [ADR-255](ADR-255-the-conformance-kit-child-cap.md) | The conformance kit child's cap | T76a | Accepted |
