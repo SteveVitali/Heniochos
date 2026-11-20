@@ -125,6 +125,7 @@ export function createMemoryStore(
         }
       }
     },
+    streams: async () => [...streams.values()].flatMap((s) => (s.ref ? [s.ref] : [])),
     async intent(stream, key) {
       const s = at(streamKey(stream));
       const seq = s.intents.get(key);
@@ -215,6 +216,9 @@ export function createMemoryStore(
       }
       for (const [d, b] of stagedBlobs) {
         blobs.set(d, b);
+      }
+      for (const d of request.erase ?? []) {
+        blobs.delete(d);
       }
       maintenance = next;
       return { kind: "committed", heads: request.writes.map((w) => stateOf(w.stream).head) };

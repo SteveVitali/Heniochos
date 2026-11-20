@@ -64,6 +64,7 @@
       "kind": "interface",
       "signature": [
         "interface SqliteStore extends StoreAdapter {",
+        "    readonly restoredFrom: readonly string[];",
         "    settings(): SqliteSettings;",
         "    runMetadata(run: RunRef): SqliteRunMetadata | undefined;",
         "    close(): void;",
@@ -132,6 +133,19 @@
         "function openSqliteStore(config: SqliteStoreConfig, deps?: SqliteStoreDeps): SqliteStore;"
       ],
       "doc": "2f3f50dd3b48505a"
+    },
+    "restoreSqliteStore": {
+      "kind": "function",
+      "signature": [
+        "function restoreSqliteStore(config: {",
+        "    readonly backup: string;",
+        "    readonly path: string;",
+        "    readonly scope: StoreScope;",
+        "}, deps?: {",
+        "    readonly fault?: (step: number) => void;",
+        "}): void;"
+      ],
+      "doc": "4b4f86aae5b497a6"
     }
   },
   "internal": {
@@ -179,6 +193,7 @@
       "    readonly blobs: readonly BlobWrite[];",
       "    readonly maintenance?: MaintenanceState;",
       "    readonly migration?: StoreMigration;",
+      "    readonly erase?: readonly string[];",
       "}"
     ],
     "KeepOutcome": [
@@ -251,6 +266,8 @@
       "        readonly row: JsonValue;",
       "    }[]): Promise<boolean>;",
       "    clear(projection: string, schemaVersion: number): Promise<void>;",
+      "    bound(projection: string): Promise<string | undefined>;",
+      "    bind(projection: string, store: string): Promise<void>;",
       "}"
     ],
     "StoreAdapter": [
@@ -262,6 +279,7 @@
       "        readonly after?: number;",
       "        readonly until?: number;",
       "    }): AsyncIterable<EventEnvelope>;",
+      "    streams(): Promise<readonly StreamRef[]>;",
       "    intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;",
       "    blob(digest: string): Promise<Uint8Array | undefined>;",
       "    commit(request: CommitRequest): Promise<CommitOutcome>;",

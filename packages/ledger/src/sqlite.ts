@@ -22,7 +22,12 @@
  *   file gets step 1. Later steps run only through the ledger's `migrate`, in the commit that records
  *   them, and a step that raises a minimum only under the held maintenance fence. Every write checks
  *   the store's minimum writer version, and an open checks its minimum reader version.
+ * - **Restore (T71; SD-071; REQ-ARCH-928, REQ-PLAT-306).** `restoreSqliteStore` copies a backup into a
+ *   fresh file under a new StoreId, keeping every recovered record's bytes, so each recovered stream
+ *   still names its origin store. A store holding another store's streams is in recovery hold: its
+ *   descriptor says so and it refuses every write `recovery_hold`, until T84's recorded release.
  */
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { hostname } from "node:os";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import {
@@ -110,6 +115,8 @@ export interface SqliteRunMetadata {
   readonly settings: Omit<SqliteSettings, "foreignKeys" | "busyTimeoutMs">;
 }
 export interface SqliteStore extends StoreAdapter {
+  /** The StoreIds of the stores whose streams a restore carried here (empty unless restored). */
+  readonly restoredFrom: readonly string[];
   /** The connection's settings, read back now. */
   settings(): SqliteSettings;
   /** A run's row in this store, or undefined. */
@@ -422,6 +429,8 @@ export function openSqliteStore(
     intent: q("SELECT seq FROM intents WHERE tenant = ? AND store = ? AND stream = ? AND key = ?"),
     addIntent: q("INSERT INTO intents VALUES (?, ?, ?, ?, ?)"),
     blob: q("SELECT bytes FROM blobs WHERE tenant = ? AND store = ? AND digest = ?"),
+    dropBlob: q("DELETE FROM blobs WHERE tenant = ? AND store = ? AND digest = ?"),
+    streams: q("SELECT stream FROM streams WHERE tenant = ? AND store = ? ORDER BY id"),
     addBlob: q("INSERT OR IGNORE INTO blobs VALUES (?, ?, ?, ?)"),
     producer: q(
       "SELECT id FROM producers WHERE tenant = ? AND store = ? AND part = ? AND instance IS ? AND version IS ? AND participant IS ?",
@@ -453,6 +462,14 @@ export function openSqliteStore(
       WHERE e.tenant = ? AND e.store = ? AND e.stream = ? AND e.seq > ? AND e.seq <= ? ORDER BY e.seq`),
   };
   const Q = [tenant, storeId] as const;
+  const allStreams = () =>
+    (S.streams.all(...Q) as Row[]).map((r) => JSON.parse(r.stream as string) as StreamRef);
+  // A restored store holds streams written under the store it was restored from: it starts in recovery hold.
+  const restoredFrom = [
+    ...new Set(
+      allStreams().flatMap((r) => (r.ref.scope.store === storeId ? [] : [r.ref.scope.store])),
+    ),
+  ];
   const streamRow = (s: StreamRef): Row | undefined =>
     S.stream.get(...Q, streamKey(s)) as Row | undefined;
   const leaseOf = (row: Row | undefined): LeaseRecord | undefined =>
@@ -506,6 +523,9 @@ export function openSqliteStore(
   };
   /** Why this store code may not write now, if it may not: below the store's minimum writer version, or fenced out by maintenance. */
   const writeBlock = (m?: MaintenanceState): string | undefined => {
+    if (restoredFrom.length > 0) {
+      return "recovery_hold";
+    }
     const g = gate();
     if (writer < g.minWriter) {
       return "writer_below_minimum";
@@ -542,7 +562,7 @@ export function openSqliteStore(
       store: storeId,
       epoch: storeEpoch,
       createdAt,
-      recoveryHold: false,
+      recoveryHold: restoredFrom.length > 0,
       profile: ref("heniochos/ledger/sqlite-store@1", { schema: SQLITE_SCHEMA_VERSION }),
       capabilities: {
         atomicFencedAppend: true,
@@ -627,7 +647,9 @@ export function openSqliteStore(
 
   const store: SqliteStore = {
     scope,
+    restoredFrom,
     describe: descriptor,
+    streams: async () => allStreams(),
     settings,
     state: async (stream) => stateOf(stream),
     read,
@@ -710,6 +732,9 @@ export function openSqliteStore(
         for (const b of request.blobs) {
           deps.fault?.(point++);
           S.addBlob.run(...Q, b.digest, b.bytes);
+        }
+        for (const d of request.erase ?? []) {
+          S.dropBlob.run(...Q, d);
         }
         const heads: Head[] = [];
         for (const [index, w] of request.writes.entries()) {
@@ -928,10 +953,91 @@ export function openSqliteStore(
   return store;
 }
 
+/** The tables every row is qualified in by (tenant, store), rebound together by a restore. */
+const QUALIFIED_TABLES = [
+  "stores",
+  "producers",
+  "contexts",
+  "streams",
+  "runs",
+  "events",
+  "intents",
+  "blobs",
+] as const;
+/**
+ * Restores the store backed up at `config.backup` into a fresh file at `config.path` under
+ * `config.scope`, whose StoreId must be new (REQ-ARCH-928, REQ-PLAT-306; L5 §4.3). Every recovered
+ * record keeps its bytes, positions and head hashes, so each recovered stream still names its origin
+ * store and the opened store starts in recovery hold. The copy is made in a temporary file and only
+ * renamed into place once rebound, so a failure at any step leaves no store at `config.path`.
+ * `deps.fault` is called before each step (1: rebind, 2: rename) for the crash tests.
+ */
+export function restoreSqliteStore(
+  config: { readonly backup: string; readonly path: string; readonly scope: StoreScope },
+  deps: { readonly fault?: (step: number) => void } = {},
+): void {
+  const { tenant, deployment, store: storeId, storeEpoch } = config.scope;
+  if (existsSync(config.path)) {
+    throw refuse("restore_target_exists", "a restore writes a fresh store, never over one", [
+      "config",
+      "path",
+    ]);
+  }
+  const tmp = `${config.path}.restoring`;
+  rmSync(tmp, { force: true });
+  try {
+    const source = new DatabaseSync(config.backup, { readOnly: true });
+    let from: Row | undefined;
+    try {
+      const rows = source.prepare("SELECT * FROM stores").all() as Row[];
+      from = rows.length === 1 ? rows[0] : undefined;
+      if (from?.tenant !== tenant || from.deployment !== deployment || from.store === storeId) {
+        throw refuse(
+          "restore_scope_invalid",
+          "a restore keeps the backup's deployment and tenant and mints a new StoreId",
+          ["config", "scope"],
+        );
+      }
+      source.prepare("VACUUM INTO ?").run(tmp);
+    } finally {
+      source.close();
+    }
+    deps.fault?.(1);
+    const db = new DatabaseSync(tmp, { enableForeignKeyConstraints: true });
+    try {
+      // The copy is rebound in rollback-journal mode, so the rename moves one file; the store reopens it in WAL.
+      db.exec("PRAGMA journal_mode=DELETE; BEGIN IMMEDIATE; PRAGMA defer_foreign_keys=ON;");
+      for (const t of QUALIFIED_TABLES) {
+        db.prepare(`UPDATE ${t} SET store = ? WHERE tenant = ? AND store = ?`).run(
+          storeId,
+          tenant,
+          from.store as string,
+        );
+      }
+      db.prepare("UPDATE stores SET epoch = ? WHERE tenant = ? AND store = ?").run(
+        storeEpoch,
+        tenant,
+        storeId,
+      );
+      db.exec("COMMIT");
+    } finally {
+      db.close();
+    }
+    deps.fault?.(2);
+    renameSync(tmp, config.path);
+  } catch (e) {
+    rmSync(tmp, { force: true });
+    throw e instanceof RefusedError
+      ? e
+      : refuse("restore_failed", "the backup could not be restored", ["config", "backup"]);
+  }
+}
+
 const PROJECTION_SCHEMA = `
 CREATE TABLE IF NOT EXISTS projections (projection TEXT PRIMARY KEY, schema_version INTEGER NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS projection_cursors (projection TEXT NOT NULL, run TEXT NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (projection, run)) STRICT;
 CREATE TABLE IF NOT EXISTS projection_rows (projection TEXT NOT NULL, run TEXT NOT NULL, key TEXT NOT NULL, seq INTEGER NOT NULL, row TEXT NOT NULL, PRIMARY KEY (projection, run, key)) STRICT;
+CREATE TABLE IF NOT EXISTS projection_stores (projection TEXT PRIMARY KEY, store TEXT NOT NULL) STRICT;
 `;
 /**
  * The durable projection store (SD-069; ADR-156): a projector's rows and per-run cursors in their own
@@ -985,6 +1091,14 @@ export function openSqliteProjectionStore(config: {
       db.prepare("SELECT schema_version AS v FROM projections WHERE projection = ?").get(p)?.v as
         number | undefined,
     cursor: async (p, run) => cursor(p, run),
+    bound: async (p) =>
+      db.prepare("SELECT store FROM projection_stores WHERE projection = ?").get(p)?.store as
+        string | undefined,
+    async bind(p, store) {
+      db.prepare(
+        "INSERT INTO projection_stores (projection, store) VALUES (?, ?) ON CONFLICT (projection) DO UPDATE SET store = excluded.store",
+      ).run(p, store);
+    },
     async rows(p, run) {
       const all = (
         run === undefined

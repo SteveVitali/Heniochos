@@ -253,15 +253,23 @@ const portFor = (
  * Reads one artifact (REQ-RUN-224): a structural blob checked against its `sha256:` address, captured
  * content opened through the port of its scope, which authenticates it against its ref. A blob of an
  * unknown class is opened as captured content; a read never returns bytes that did not verify.
+ * `removed` answers for captured content the system stream erased or redacted (T71; REQ-RUN-222,
+ * -225): its `erased` or `redacted` state stands in for the bytes, whatever the store still holds.
  */
 export async function readContent(
   store: StoreAdapter,
   keystore: KeystoreProvider | undefined,
   ref: ArtifactRef,
   options?: CallOptions,
+  removed?: (ref: ContentRef) => Promise<ContentResult | undefined>,
 ): Promise<ContentResult> {
   if (!isArtifactRef(ref)) {
     return unavailable("content_ref_invalid", "an artifact is read by its ArtifactRef");
+  }
+  const gone =
+    ref.digestDomain === "keyed-content@1" ? await removed?.(ref as ContentRef) : undefined;
+  if (gone) {
+    return gone;
   }
   const blob = await store.blob(ref.digest).catch(() => null);
   if (blob === null) {

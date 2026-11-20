@@ -3,7 +3,7 @@
 // the memory and SQLite stores, and the feed wrapper honouring the delivery table. The world, the
 // model provider and the gate's executor are fakes that fail on any call, so a test fails if a
 // replay invokes anything. Synthetic values only.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type EventEnvelope, type RunRef, type StreamRef, check } from "@heniochos/contracts";
@@ -404,5 +404,45 @@ describe("the folds inspect shows (AC6) and the feed wrapper's delivery table (A
     expect(source.filter((e) => effectOf(e) !== 2).every((e) => count(e) === 2)).toBe(true);
     expect(out.map((e) => e.seq)).not.toEqual([...out.map((e) => e.seq)].sort((a, b) => a - b));
     expect(new Set(out.map((e) => e.seq))).toEqual(new Set(source.map((e) => e.seq)));
+  });
+});
+
+describe("no replay mode stores plaintext (T71 AC6; REQ-RUN-487)", () => {
+  it("leaves no captured plaintext in the store's files after each mode, and its folds and views hold none", async () => {
+    const path = join(dir, "t71-scan.db");
+    const s = openSqliteStore({ scope: SCOPE, path });
+    closers.push(() => s.close());
+    const { r } = await recordedRun(s);
+    const run = r.writer.run;
+    const plaintexts = [REPLY, '{"messages":["fixture"]}'];
+    const scan = () =>
+      readdirSync(dir)
+        .filter((f) => f.startsWith("t71-scan.db"))
+        .map((f) => readFileSync(join(dir, f)).toString("latin1"));
+    const clean = () => scan().every((f) => plaintexts.every((p) => !f.includes(p)));
+    const results: [string, boolean, boolean][] = [];
+    for (const [i, entry] of REPLAY_MODE_TABLE.entries()) {
+      let held: boolean;
+      if (entry.c0 === "served" && entry.mode === "inspect") {
+        const v = await inspect(
+          depsOf(r.ledger, { projections: { state: EFFECTS_PROJECTION } }),
+          run,
+          {
+            content: true,
+          },
+        );
+        // The view serves the bytes in memory; its folds, the state a snapshot would hold, carry refs only.
+        held =
+          v.ok && plaintexts.every((p) => !JSON.stringify({ ...v.value, content: [] }).includes(p));
+      } else if (entry.c0 === "served") {
+        held = (await r.takeOver(10 + i)).fence.fence > 1;
+      } else {
+        held = !admitReplay({ mode: entry.mode }).ok;
+      }
+      results.push([entry.mode, held, clean()]);
+    }
+    expect(scan().length).toBeGreaterThan(0);
+    expect(results.filter(([, held, ok]) => !held || !ok)).toEqual([]);
+    expect(results.map(([mode]) => mode)).toEqual(REPLAY_MODE_TABLE.map((e) => e.mode));
   });
 });

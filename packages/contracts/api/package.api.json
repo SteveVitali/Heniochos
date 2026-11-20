@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.30.1",
+  "version": "0.30.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -262,12 +262,15 @@
     "heniochos/lease-holder@1": "6cb5daf5b1e9222e",
     "heniochos/lease-request@1": "aeb191121c30b0f6",
     "heniochos/lease-status@1": "0069bff810acb593",
+    "heniochos/ledger/copy-published@1": "c0827c40a5d40cab",
+    "heniochos/ledger/erase-frozen@1": "80367f1c051eb34a",
     "heniochos/ledger/erasure-applied@1": "fc44e15aeec579f1",
     "heniochos/ledger/input-received@1": "b40d6192a052730b",
     "heniochos/ledger/input-steered@1": "73c0040901abc86d",
     "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
     "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
     "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
+    "heniochos/ledger/redaction-applied@1": "acb5b5e6f71b3a39",
     "heniochos/ledger/run-created@1": "afe5a8f6be40904f",
     "heniochos/ledger/run-parked@1": "8da1d0a3d06ca43d",
     "heniochos/ledger/run-resumed@1": "b1ddf05512bb78ff",
@@ -10149,12 +10152,16 @@
     "coord.task.offered": "unknown",
     "coord.task.result_adopted": "unknown",
     "coord.task.result_observed": "unknown",
-    "data.copy.published": "unknown",
+    "data.copy.published": [
+      1
+    ],
     "data.copy.reserved": "unknown",
     "data.erase.blocked": "unknown",
     "data.erase.completed": "unknown",
     "data.erase.copy_result": "unknown",
-    "data.erase.frozen": "unknown",
+    "data.erase.frozen": [
+      1
+    ],
     "data.erase.key_destroyed": "unknown",
     "data.erase.requested": "unknown",
     "data.policy.changed": "unknown",
@@ -10467,7 +10474,9 @@
       1
     ],
     "ledger.projection.rebuilt": "unknown",
-    "ledger.redaction.applied": "unknown",
+    "ledger.redaction.applied": [
+      1
+    ],
     "ledger.retention.applied": "unknown",
     "ledger.run.budget_exhausted": [
       1

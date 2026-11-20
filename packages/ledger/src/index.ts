@@ -15,7 +15,9 @@
  * `@heniochos/ledger/sqlite` subpath, the only place a built-in is loaded. T42 adds the C0 persisted
  * wait (`ledger.run.suspended`, trigger admission, the wait fold, the reconstructed stop and SD-199's
  * long-HITL refusal) and the listing, advance and start-up sweep over a store's open runs (SD-074,
- * SD-199). Nothing runs at import.
+ * SD-199). T71 adds the system stream, the governance module (the scope freeze/quiesce primitive,
+ * erasure, redaction, copies and exports through the C0 provenance index) and projection cursors bound
+ * to their store (SD-071). Nothing runs at import.
  */
 export {
   type KindLoadRefusal,
@@ -98,6 +100,7 @@ export {
   type OpenRun,
   type RunLedger,
   type StreamGroup,
+  type SystemWriter,
   type TransactError,
   type Wake,
   type WriterContext,
@@ -105,6 +108,29 @@ export {
   fencingKey,
 } from "./ledger.js";
 export { type ActionStep, checkActionBoundaries, traceActions } from "./boundaries.js";
+export {
+  SYSTEM_KINDS,
+  type SystemIndex,
+  foldSystem,
+  removedState,
+  scopeKey,
+  systemStream,
+} from "./system.js";
+export {
+  DEFAULT_EXPORT_PROFILE,
+  type EraseOutcome,
+  type ExportBundle,
+  type ExportLoss,
+  type ExportProfile,
+  GOVERNANCE_LIMITS,
+  GOVERNANCE_SCHEMAS,
+  type Governance,
+  type GovernanceDeps,
+  type HolderStop,
+  type QuiesceOutcome,
+  type QuiesceRequest,
+  createGovernance,
+} from "./governance.js";
 export { scopeJournal } from "./journal.js";
 export {
   type FixtureTime,

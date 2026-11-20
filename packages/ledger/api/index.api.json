@@ -245,6 +245,7 @@
         "    readonly blobs: readonly BlobWrite[];",
         "    readonly maintenance?: MaintenanceState;",
         "    readonly migration?: StoreMigration;",
+        "    readonly erase?: readonly string[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -259,6 +260,13 @@
         "}"
       ],
       "doc": "d69af6fb809c4877"
+    },
+    "DEFAULT_EXPORT_PROFILE": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_EXPORT_PROFILE: ExportProfile;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "DEFAULT_INLINE_CAP": {
       "kind": "const",
@@ -292,6 +300,68 @@
       ],
       "doc": "50b4d2527f1c21f0"
     },
+    "EraseOutcome": {
+      "kind": "type",
+      "signature": [
+        "type EraseOutcome = {",
+        "    readonly kind: \"erased\";",
+        "    readonly erased: readonly {",
+        "        readonly scope: ErasureScopeRef;",
+        "        readonly record: RecordRef;",
+        "        readonly deleted: number;",
+        "    }[];",
+        "    readonly external: readonly RecordRef[];",
+        "} | {",
+        "    readonly kind: \"blocked\";",
+        "    readonly unresolved: readonly RunRef[];",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExportBundle": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportBundle {",
+        "    readonly profile: string;",
+        "    readonly records: readonly EventEnvelope[];",
+        "    readonly content: readonly {",
+        "        readonly ref: ContentRef;",
+        "        readonly mediaType: string;",
+        "        readonly bytes: Uint8Array;",
+        "    }[];",
+        "    readonly losses: readonly ExportLoss[];",
+        "    readonly record: RecordRef;",
+        "}"
+      ],
+      "doc": "835b2aa3d1b77bf4"
+    },
+    "ExportLoss": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportLoss {",
+        "    readonly run: string;",
+        "    readonly seq: number;",
+        "    readonly path: readonly (string | number)[];",
+        "    readonly action: \"dropped\" | \"redacted\";",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "c347a5a138e63d4b"
+    },
+    "ExportProfile": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportProfile {",
+        "    readonly id: string;",
+        "    readonly content: \"none\" | \"include\";",
+        "    readonly redactors?: readonly {",
+        "        readonly rule: string;",
+        "        readonly redactor: Redactor;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "28970a4a6e6c4047"
+    },
     "Family": {
       "kind": "interface",
       "signature": [
@@ -324,6 +394,105 @@
         "}"
       ],
       "doc": "c6e980cb13339428"
+    },
+    "GOVERNANCE_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const GOVERNANCE_LIMITS: Readonly<{",
+        "    holders: 128;",
+        "    scopes: 16;",
+        "    copies: 16;",
+        "}>;"
+      ],
+      "doc": "dce4d6dc972f679c"
+    },
+    "GOVERNANCE_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const GOVERNANCE_SCHEMAS: {",
+        "    readonly \"data.erase.frozen\": {",
+        "        readonly id: \"heniochos/ledger/erase-frozen@1\";",
+        "        readonly digest: \"sha256:51f5147a8963bbc6f4c3f0bfc08a74776f0e3ea1132306b3134b059c2c85870c\";",
+        "    };",
+        "    readonly \"data.copy.published\": {",
+        "        readonly id: \"heniochos/ledger/copy-published@1\";",
+        "        readonly digest: \"sha256:5bcab2556a5abdd4ff63390dac8d4cd7413223ed48fae26b78a3021b7cd393c9\";",
+        "    };",
+        "    readonly \"ledger.redaction.applied\": {",
+        "        readonly id: \"heniochos/ledger/redaction-applied@1\";",
+        "        readonly digest: \"sha256:b2632c7f9039d9c5d734eddc591634273828f279fd4a05665df1460fd396c69a\";",
+        "    };",
+        "    readonly \"ledger.erasure.applied\": {",
+        "        readonly id: \"heniochos/ledger/erasure-applied@1\";",
+        "        readonly digest: \"sha256:d2620cb4e8f70f36fce3a46658b1ca8e2d9f963484ef32ccb2bc8e6dcf2cc21a\";",
+        "    };",
+        "};"
+      ],
+      "doc": "01c41b4cf53d1ccd"
+    },
+    "Governance": {
+      "kind": "interface",
+      "signature": [
+        "interface Governance {",
+        "    quiesce(request: QuiesceRequest, options?: CallOptions): Promise<Result<QuiesceOutcome, Refusal>>;",
+        "    erase(request: QuiesceRequest & {",
+        "        readonly rootExclusion: KeyDestructionProof[\"rootExclusion\"];",
+        "    }, options?: CallOptions): Promise<Result<EraseOutcome, Refusal>>;",
+        "    redact(request: {",
+        "        readonly target: {",
+        "            readonly run: RunRef;",
+        "            readonly seq: number;",
+        "            readonly hash: Digest;",
+        "        };",
+        "        readonly ref: ContentRef;",
+        "        readonly rule: string;",
+        "        readonly by: string;",
+        "        readonly redactor?: Redactor;",
+        "    }): Promise<Result<{",
+        "        readonly replacement: ContentRef;",
+        "        readonly record: RecordRef;",
+        "    }, Refusal>>;",
+        "    copy(refs: readonly ContentRef[], to: ErasureScope, record: {",
+        "        readonly by: string;",
+        "        readonly purpose: string;",
+        "    }): Promise<Result<{",
+        "        readonly refs: readonly ContentRef[];",
+        "        readonly record: RecordRef;",
+        "    }, Refusal>>;",
+        "    exportRuns(request: {",
+        "        readonly runs: readonly RunRef[];",
+        "        readonly destination: {",
+        "            readonly id: string;",
+        "            readonly recipient: string;",
+        "            readonly route: string;",
+        "        };",
+        "        readonly profile?: ExportProfile;",
+        "        readonly by: string;",
+        "        readonly purpose: string;",
+        "    }): Promise<Result<ExportBundle, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "GovernanceDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface GovernanceDeps<Receipt> {",
+        "    readonly keystore: KeystoreProvider;",
+        "    readonly erasureBody: (receipt: Receipt, record: {",
+        "        readonly reason: string;",
+        "        readonly by: string;",
+        "    }) => Result<ErasureAppliedBody, Refusal>;",
+        "    readonly stop?: (run: RunRef) => void | Promise<void>;",
+        "    readonly release?: {",
+        "        covers(ref: ContentRef, to: {",
+        "            readonly recipient: string;",
+        "            readonly route: string;",
+        "        }): boolean;",
+        "    };",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "HEADER_KINDS": {
       "kind": "const",
@@ -366,6 +535,18 @@
         "}"
       ],
       "doc": "cbbf010ad7aaa86b"
+    },
+    "HolderStop": {
+      "kind": "interface",
+      "signature": [
+        "interface HolderStop {",
+        "    readonly holder: string;",
+        "    readonly run: RunRef;",
+        "    readonly stopped: RecordRef;",
+        "    readonly released: RecordRef;",
+        "}"
+      ],
+      "doc": "5aac64d09f77b2b8"
     },
     "KeepOutcome": {
       "kind": "type",
@@ -561,6 +742,8 @@
         "    request(ref: ContentRef, options?: {",
         "        readonly signal?: AbortSignal;",
         "    }): Promise<Result<Uint8Array, Refusal>>;",
+        "    streams(): Promise<readonly StreamRef[]>;",
+        "    erasureScope(run: RunRef): Promise<ErasureScopeRef>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -796,6 +979,8 @@
         "        readonly row: JsonValue;",
         "    }[]): Promise<boolean>;",
         "    clear(projection: string, schemaVersion: number): Promise<void>;",
+        "    bound(projection: string): Promise<string | undefined>;",
+        "    bind(projection: string, store: string): Promise<void>;",
         "}"
       ],
       "doc": "e6ade930bfae1060"
@@ -830,6 +1015,34 @@
         "interface ProjectorDeps {",
         "    readonly reader: LedgerReader;",
         "    readonly store: ProjectionStore;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "QuiesceOutcome": {
+      "kind": "type",
+      "signature": [
+        "type QuiesceOutcome = {",
+        "    readonly kind: \"quiesced\";",
+        "    readonly freezes: readonly ScopeFreeze[];",
+        "    readonly stops: readonly HolderStop[];",
+        "} | {",
+        "    readonly kind: \"blocked\";",
+        "    readonly freeze: ScopeFreeze;",
+        "    readonly unresolved: readonly RunRef[];",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "QuiesceRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface QuiesceRequest {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly reason: string;",
+        "    readonly by: string;",
+        "    readonly cancelRuns?: boolean;",
+        "    readonly operation?: string;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -879,6 +1092,7 @@
         "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"], content?: RunContent): Promise<Result<LedgerWriter, AppendError>>;",
         "    transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;",
         "    onCommit(listener: (wake: Wake) => void): () => void;",
+        "    system(): Promise<Result<SystemWriter, AppendError>>;",
         "    verify(stream: StreamRef, options?: {",
         "        readonly anchor?: ChainAnchor;",
         "    }): Promise<ChainReport>;",
@@ -938,6 +1152,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SYSTEM_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const SYSTEM_KINDS: readonly string[];"
+      ],
+      "doc": "4377f1e2e0853489"
+    },
     "SearchRow": {
       "kind": "type",
       "signature": [
@@ -991,6 +1212,7 @@
         "        readonly after?: number;",
         "        readonly until?: number;",
         "    }): AsyncIterable<EventEnvelope>;",
+        "    streams(): Promise<readonly StreamRef[]>;",
         "    intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;",
         "    blob(digest: string): Promise<Uint8Array | undefined>;",
         "    commit(request: CommitRequest): Promise<CommitOutcome>;",
@@ -1196,6 +1418,41 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "SystemIndex": {
+      "kind": "interface",
+      "signature": [
+        "interface SystemIndex {",
+        "    readonly erased: ReadonlyMap<string, RecordRef>;",
+        "    readonly redacted: ReadonlyMap<string, {",
+        "        readonly by: RecordRef;",
+        "        readonly replacement?: ContentRef;",
+        "    }>;",
+        "    readonly frozen: ReadonlyMap<string, {",
+        "        readonly by: RecordRef;",
+        "        readonly body: EraseFrozenBody;",
+        "    }>;",
+        "    readonly copies: readonly {",
+        "        readonly by: RecordRef;",
+        "        readonly body: CopyPublishedBody;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "c3ac1aeb8620ac70"
+    },
+    "SystemWriter": {
+      "kind": "interface",
+      "signature": [
+        "interface SystemWriter {",
+        "    readonly stream: StreamRef;",
+        "    readonly fence: number;",
+        "    tryAppend(group: readonly EventDraft[], options?: {",
+        "        readonly erase?: readonly string[];",
+        "    }): Promise<Result<AppendReceipt, AppendError>>;",
+        "    content(scope: ErasureScopeRef): RunContentWriter;",
+        "}"
+      ],
+      "doc": "60042f6a29cf3c2a"
     },
     "TERMINAL_KINDS": {
       "kind": "const",
@@ -1414,6 +1671,13 @@
       ],
       "doc": "66c4e0ef8091b985"
     },
+    "createGovernance": {
+      "kind": "function",
+      "signature": [
+        "function createGovernance<Receipt>(ledger: RunLedger, deps: GovernanceDeps<Receipt>): Governance;"
+      ],
+      "doc": "13673a3445ffc147"
+    },
     "createLedger": {
       "kind": "function",
       "signature": [
@@ -1542,6 +1806,13 @@
       ],
       "doc": "d48025f115a98635"
     },
+    "foldSystem": {
+      "kind": "function",
+      "signature": [
+        "function foldSystem(records: Iterable<EventEnvelope>): SystemIndex;"
+      ],
+      "doc": "2d621e6fbf150d70"
+    },
     "headerGroup": {
       "kind": "function",
       "signature": [
@@ -1657,9 +1928,9 @@
     "readContent": {
       "kind": "function",
       "signature": [
-        "function readContent(store: StoreAdapter, keystore: KeystoreProvider | undefined, ref: ArtifactRef, options?: CallOptions): Promise<ContentResult>;"
+        "function readContent(store: StoreAdapter, keystore: KeystoreProvider | undefined, ref: ArtifactRef, options?: CallOptions, removed?: (ref: ContentRef) => Promise<ContentResult | undefined>): Promise<ContentResult>;"
       ],
-      "doc": "49e3ab649a89af5d",
+      "doc": "adbb24eb4cd20319",
       "async": true
     },
     "readWaits": {
@@ -1693,6 +1964,13 @@
       ],
       "doc": "a7228821ce4a3bb9"
     },
+    "removedState": {
+      "kind": "function",
+      "signature": [
+        "function removedState(index: SystemIndex, ref: ContentRef): ContentResult | undefined;"
+      ],
+      "doc": "eae30d69f1e67478"
+    },
     "runIds": {
       "kind": "function",
       "signature": [
@@ -1724,6 +2002,13 @@
       ],
       "doc": "1afb308653979b37"
     },
+    "scopeKey": {
+      "kind": "const",
+      "signature": [
+        "const scopeKey: (s: ErasureScopeRef, epoch: number) => string;"
+      ],
+      "doc": "213cf90b08b5a4e1"
+    },
     "scopeOf": {
       "kind": "const",
       "signature": [
@@ -1751,6 +2036,13 @@
         "function suspendedDraft(s: Suspension, deps?: AmbientDeps): Result<EventDraft, Refusal>;"
       ],
       "doc": "df1a6d319962f0e3"
+    },
+    "systemStream": {
+      "kind": "const",
+      "signature": [
+        "const systemStream: (scope: StoreScope) => StreamRef;"
+      ],
+      "doc": "c8424e323062755c"
     },
     "systemTimers": {
       "kind": "const",

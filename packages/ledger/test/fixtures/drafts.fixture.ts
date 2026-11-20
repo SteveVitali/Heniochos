@@ -645,6 +645,64 @@ export const STATED_DRAFTS = {
       signals: [{ by: "hook", effect: "ignored", code: "approve_all" }],
     },
   },
+  // T71's system-stream kinds (SD-071), T50's erasure body among them.
+  "ledger.erasure.applied": {
+    kind: "ledger.erasure.applied",
+    schema: schema("heniochos/ledger/erasure-applied@1"),
+    payload: {
+      scope: { scope: content.origin, erasureScope: "conv-1" },
+      epoch: 1,
+      reason: "user_request",
+      by: "p-1",
+      counts: { keys: 1 },
+      state: "complete",
+      escrowPending: false,
+      kekEpoch: 2,
+      completion: "complete",
+      receipt: H("7"),
+      ratchet: { from: 1, to: 2, liveKeys: 0 },
+      residuals: [],
+    },
+  },
+  "ledger.redaction.applied": {
+    kind: "ledger.redaction.applied",
+    schema: schema("heniochos/ledger/redaction-applied@1"),
+    payload: {
+      target: { run: { scope: content.origin, run: CONVERSATION }, seq: 1, hash: H("b") },
+      ref: content,
+      replacement: { ...content, digest: `hmac-sha256:${"f".repeat(64)}`, byteLength: 2040 },
+      rule: "fixture/pii@1",
+      by: "p-1",
+    },
+  },
+  "data.erase.frozen": {
+    kind: "data.erase.frozen",
+    schema: schema("heniochos/ledger/erase-frozen@1"),
+    payload: {
+      scope: { scope: content.origin, erasureScope: "conv-1" },
+      epoch: 1,
+      copies: [{ scope: content.origin, erasureScope: "dataset:ds-1" }],
+      holders: [{ holder: "h-1", run: CONVERSATION }],
+      cancelRuns: true,
+      reason: "user_request",
+      by: "p-1",
+    },
+  },
+  "data.copy.published": {
+    kind: "data.copy.published",
+    schema: schema("heniochos/ledger/copy-published@1"),
+    payload: {
+      sources: [{ scope: content.origin, erasureScope: "conv-1" }],
+      destination: {
+        kind: "scope",
+        scope: { scope: content.origin, erasureScope: "dataset:ds-1" },
+      },
+      copies: [{ from: content, to: { ...content, erasureScope: "dataset:ds-1" } }],
+      items: 1,
+      by: "p-1",
+      purpose: "dataset_build",
+    },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */

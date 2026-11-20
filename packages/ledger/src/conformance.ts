@@ -270,6 +270,7 @@ const delegate = (s: StoreAdapter, over: Partial<StoreAdapter>): StoreAdapter =>
   describe: () => s.describe(),
   state: (x) => s.state(x),
   read: (x, range) => s.read(x, range),
+  streams: () => s.streams(),
   intent: (x, key) => s.intent(x, key),
   blob: (d) => s.blob(d),
   commit: (req) => s.commit(req),

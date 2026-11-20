@@ -24,6 +24,7 @@ import { accountRef, boundedVector, decimal } from "./accounting.js";
 import {
   contentRef,
   digest,
+  eventRef,
   eventSeq,
   head,
   id,
@@ -536,4 +537,78 @@ export const ModelCallRequestedBodyV2Schema = object(
 );
 export const assemblyBodySources = {
   ModelCallRequestedBodyV2: ModelCallRequestedBodyV2Schema,
+} as const;
+
+const governanceScope = () =>
+  Type.Object(ErasureScopeRefSchema.properties, { additionalProperties: false });
+const governanceCode = () =>
+  Type.String({ pattern: "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$", maxLength: 64 });
+/**
+ * `ledger.redaction.applied` (SD-071; T71; R2 §7.1 item 2; X1r1 event-body-contracts
+ * `ledger-redaction-applied`; REQ-RUN-225): a post-capture redaction on the system stream. The target
+ * event and the redacted ref, the replacement ref in the same scope (the redacted bytes), the rule and
+ * the principal. The target's ciphertext is deleted in the same commit; the run is untouched.
+ */
+export const RedactionAppliedBodySchema = object(
+  {
+    target: eventRef(),
+    ref: contentRef(),
+    replacement: Type.Optional(contentRef()),
+    rule: Type.String({ pattern: "^[a-z][a-z0-9./_@-]{0,127}$" }),
+    by: id("principal"),
+  },
+  "heniochos/ledger/redaction-applied@1",
+);
+/**
+ * `data.erase.frozen` (SD-071; T71; spec §2.6 step 1; X1 §7's `ScopeFreeze`; REQ-ARCH-929): the
+ * irreversible freeze of one scope epoch and the scopes copied from it, recorded first, before any run
+ * is cancelled or key destroyed. `holders` is the inventory of the scope's open runs and their writers
+ * (at most 128, a C0 cap), `copies` the scopes the provenance index reaches (at most 16), and
+ * `operation` the erase operation that froze it, when T83's coordinator runs one.
+ */
+export const EraseFrozenBodySchema = object(
+  {
+    scope: governanceScope(),
+    epoch: safeUInt(),
+    copies: Type.Array(governanceScope(), { maxItems: 16 }),
+    holders: Type.Array(object({ holder: id("key-holder"), run: id("run") }), { maxItems: 128 }),
+    cancelRuns: Type.Boolean(),
+    reason: governanceCode(),
+    by: id("principal"),
+    operation: Type.Optional(id("operation")),
+  },
+  "heniochos/ledger/erase-frozen@1",
+);
+/**
+ * `data.copy.published` (SD-071; T71; the C0 provenance index of gap MAP-RUN G-3; R2 §4.4 and §7.4;
+ * REQ-RUN-222, -227): one copy or export, on the system stream. Its source scopes, its destination
+ * (another erasure scope of this store, or an external destination with the export profile's and the
+ * loss report's digests), each in-store copy's source and target refs (at most 16, so the copied
+ * blobs commit with the record), the item count, the principal and the purpose. Both bounds are C0
+ * caps that keep the body inside one 65,536-byte store record.
+ */
+export const CopyPublishedBodySchema = object(
+  {
+    sources: Type.Array(governanceScope(), { maxItems: 16 }),
+    destination: Type.Union([
+      object({ kind: Type.Literal("scope"), scope: governanceScope() }),
+      object({
+        kind: Type.Literal("external"),
+        id: id("destination"),
+        profile: digest(),
+        lossReport: digest(),
+      }),
+    ]),
+    copies: Type.Array(object({ from: contentRef(), to: contentRef() }), { maxItems: 16 }),
+    items: safeUInt(),
+    by: id("principal"),
+    purpose: governanceCode(),
+  },
+  "heniochos/ledger/copy-published@1",
+);
+/** Registered after every other source, so no earlier type's printed form changes. */
+export const governanceBodySources = {
+  RedactionAppliedBody: RedactionAppliedBodySchema,
+  EraseFrozenBody: EraseFrozenBodySchema,
+  CopyPublishedBody: CopyPublishedBodySchema,
 } as const;

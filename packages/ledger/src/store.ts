@@ -5,7 +5,8 @@
  * streams. It keeps the records the ledger built and never interprets them. The ledger validates,
  * positions and chains every group, and the adapter commits a transaction across any streams of its
  * scope under a compare-and-set on each stream's (fence, expected head), writing all of it or
- * nothing. There is no update or delete: a committed record is never rewritten. A run's lease is
+ * nothing. There is no update or delete of a record: a committed record is never rewritten. Only
+ * ciphertext is deleted, in the commit of the system-stream record that erases or redacts it (SD-071). A run's lease is
  * kept on its row beside the stream's writer fence (SD-061), and the store's maintenance fence on the
  * store's own record: the two fences never share a record (spec D.3).
  */
@@ -107,6 +108,8 @@ export interface CommitRequest {
   readonly maintenance?: MaintenanceState;
   /** A schema step, committed with the records; one that raises a minimum needs the held maintenance fence. */
   readonly migration?: StoreMigration;
+  /** Blob digests deleted in the same transaction: an erasure's or a redaction's ciphertext (SD-071). An absent blob is no failure. */
+  readonly erase?: readonly string[];
 }
 /** A transaction's outcome. Every outcome but `committed` wrote nothing; `index` names the refused write. */
 export type CommitOutcome =
@@ -130,6 +133,8 @@ export interface StoreAdapter {
     stream: StreamRef,
     range?: { readonly after?: number; readonly until?: number },
   ): AsyncIterable<EventEnvelope>;
+  /** Every stream the store holds, as each was first written. */
+  streams(): Promise<readonly StreamRef[]>;
   /** The committed record holding an intent key on `stream`. */
   intent(stream: StreamRef, key: string): Promise<EventEnvelope | undefined>;
   blob(digest: string): Promise<Uint8Array | undefined>;

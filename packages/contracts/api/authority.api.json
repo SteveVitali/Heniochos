@@ -1070,6 +1070,35 @@
       ],
       "doc": "75b4ccde7b43f29a"
     },
+    "CopyPublishedBody": {
+      "kind": "type",
+      "signature": [
+        "type CopyPublishedBody = {",
+        "    readonly destination: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"destination\";",
+        "        };",
+        "        readonly kind: \"external\";",
+        "        readonly profile: `sha256:${string}`;",
+        "        readonly lossReport: `sha256:${string}`;",
+        "    } | {",
+        "        readonly scope: ErasureScopeRef;",
+        "        readonly kind: \"scope\";",
+        "    };",
+        "    readonly sources: readonly ErasureScopeRef[];",
+        "    readonly items: number;",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly purpose: string;",
+        "    readonly copies: readonly {",
+        "        readonly from: ContentRef;",
+        "        readonly to: ContentRef;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "dea11c563a1c6a88"
+    },
     "CopyReservation": {
       "kind": "type",
       "signature": [
@@ -2992,6 +3021,33 @@
         "};"
       ],
       "doc": "c076c49e328c8074"
+    },
+    "EraseFrozenBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseFrozenBody = {",
+        "    readonly operation?: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly reason: string;",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly holders: readonly {",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "        readonly holder: string & {",
+        "            readonly identityKind: \"key-holder\";",
+        "        };",
+        "    }[];",
+        "    readonly copies: readonly ErasureScopeRef[];",
+        "    readonly cancelRuns: boolean;",
+        "};"
+      ],
+      "doc": "eb79b3249defcb62"
     },
     "ErasureAppliedBody": {
       "kind": "type",
@@ -5267,6 +5323,21 @@
         "};"
       ],
       "doc": "92ada5c28b47975e"
+    },
+    "RedactionAppliedBody": {
+      "kind": "type",
+      "signature": [
+        "type RedactionAppliedBody = {",
+        "    readonly replacement?: ContentRef;",
+        "    readonly ref: ContentRef;",
+        "    readonly rule: string;",
+        "    readonly target: EventRef;",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "};"
+      ],
+      "doc": "0bd6ff644285b1ea"
     },
     "ResolutionBody": {
       "kind": "type",

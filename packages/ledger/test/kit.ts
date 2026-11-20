@@ -4,7 +4,8 @@
 // the store conformance suite (SD-060) over the memory store and over SQLite stores in a temporary
 // directory that the scenario removes; `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4
 // runs its knobs and the journal limit. T42 adds `WAIT_CASES` to S3 and the wait adoption to S2's
-// bare-loop adoption (REQ-RUN-633). CI-11a runs it like
+// bare-loop adoption (REQ-RUN-633). T71 adds `GOVERNANCE_CASES` to S3: the system stream, erasure
+// through the scope freeze/quiesce primitive, redaction, export profiles and restore (SD-071). CI-11a runs it like
 // every part's kit, so it imports only public entry points (S1). S6 is a live leg against the disk
 // store, run through the live hook by the live-leg tickets (ADR-101), so the report stays blocked here.
 import { mkdtempSync, rmSync } from "node:fs";
@@ -52,6 +53,7 @@ import {
   extensionDraft,
   media,
 } from "./fixtures/drafts.fixture.js";
+import { GOVERNANCE_CASES } from "./governance-cases.js";
 import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
 
 const registry = loadKindRegistry({
@@ -701,7 +703,14 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
   construct: createLedger,
   required: { config: [], seams: ["store"] },
   adopt,
-  scenarios: [...LEDGER_CASES, ...WAIT_CASES, STORE_SCENARIO, SQLITE_SCENARIO, MIGRATION_SCENARIO],
+  scenarios: [
+    ...LEDGER_CASES,
+    ...WAIT_CASES,
+    STORE_SCENARIO,
+    SQLITE_SCENARIO,
+    MIGRATION_SCENARIO,
+    ...GOVERNANCE_CASES,
+  ],
   knobs: [
     {
       name: "workers",
