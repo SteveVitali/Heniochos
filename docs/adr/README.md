@@ -254,3 +254,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-246](ADR-246-the-nft-2-append-and-replay-benchmark.md) | The NFT-2 append and replay benchmark, its workload, its record and its held claim | T72 | Accepted |
 | [ADR-247](ADR-247-the-effects-kit-admits-the-ledger-store-in-its-module-load-probe.md) | The effects kit admits the ledger store in its module-load probe, and no other kit does | T73 | Accepted |
 | [ADR-248](ADR-248-the-crash-matrix-harness-and-oracle.md) | The crash-matrix harness and oracle (SD-077) | T73 | Accepted |
+| [ADR-249](ADR-249-the-c0-release-action-refusal-lives-in-authority.md) | The C0 release-action refusal lives in `authority` | T74 | Accepted |
+| [ADR-250](ADR-250-the-authority-kit-its-standalone-ports-claim-tiers-and-the-approval-revocation-suite.md) | The authority kit, its standalone ports, claim tiers and the approval and revocation suite | T74 | Accepted |

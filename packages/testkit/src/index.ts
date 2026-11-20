@@ -250,6 +250,7 @@ export {
   type ViewCheck,
   approvalViewSuite,
 } from "./approval-view.js";
+export { type ApprovalHarness, approvalRevocationSuite } from "./approval-revocation.js";
 export { type CatalogueWalk, WALK_CATALOGUE, type WalkBranch, checkWalkClaim } from "./walks.js";
 export {
   type ElapsedClaim,

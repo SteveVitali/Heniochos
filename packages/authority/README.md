@@ -9,8 +9,9 @@ view and the authority event kinds. The third adds the C0 local identity and the
 C0 honest about what it cannot verify. The fourth is the entry point, `createAuthority` and `admit`,
 with the compile and the enforceability check. Later slices add the decision point, the presets, the
 approval stages, revalidation, and the C0 flow facts with principal content release. The one
-dependency is `@heniochos/contracts`, and nothing here performs I/O or reads a file. The full docs page
-comes with the kit (T74).
+dependency is `@heniochos/contracts`, and nothing here performs I/O or reads a file. The part adopts
+standalone: its smallest adopter, its conformance kit, its standalone ports, its threat model per
+admitted profile and its claim tiers close this page.
 
 This package contains no third-party proprietary material.
 
@@ -456,3 +457,117 @@ authorization whose `secret.use` requirement contains the route, an authenticate
 fact, and for each captured item the request would carry, its own current export decision for that
 recipient. A content export decision is never secret-use authority, and a secret-use authorization
 never opens a release.
+
+## Adopting `authority` by hand
+
+The smallest adopter is `examples/authority/standalone.ts`. It imports `@heniochos/contracts` and
+`@heniochos/authority` only, loads no kernel, composer or server, and runs as it is from the packed
+tarballs (`test/packed.test.ts`):
+
+1. The host configures `createAuthority` with its operator policy and protected roots and injects every
+   seam: the store scope, an id source, and an in-memory sink whose header seam takes
+   `authority.grants.bound` and whose append takes each grant change.
+2. `admit` binds the run's grants over `floor@1`. A grant names its resource and its rights together:
+   its kind is the right, its scope the resource.
+3. `createDecisionPoint` decides each call, proposed as an effect, and the call's drafts go to the same
+   sink: every decision is recorded, and an ask records its approval request, whose binding covers the
+   call's own arguments.
+4. A tool never reaches a file directly. A permit's authorization opens a handle bound to the decided
+   requirement's one path and its right, and the guard checks every use: a read handle cannot write,
+   and a `once` approval's handle writes once.
+5. The floor denies a forced push before any grant is read. An approval serves only the call it was
+   asked for: `approved` over another call denies.
+
+## The conformance kit
+
+`test/kit.ts` runs on testkit's stage runner over the bare loop. At C0 it owes S0 to S4; S5, a foreign
+loop, is C1, and S6 is not applicable, because the part has no real backend.
+
+- **Construction** is `createAuthority`. A configuration without its protected roots, or seams without
+  the store, the id source or the header seam, is a typed refusal.
+- **S2** attaches the smallest adopter's decision as the bare loop's tool hook. Its module-load probe
+  admits only `contracts` and `testkit`.
+- **S3** runs every slice's cases. Among them are the grant-table cases through `createAuthority`, the
+  floor under ten run-time inputs (each admitted as the layer it claims), the standalone ports' consumer
+  and the release-action refusals.
+- **S4** shows each configuration key takes effect: `policies`, `roots`, `broker` and `operator`.
+
+## Standalone ports
+
+| port | exports | its seams |
+|---|---|---|
+| policy authoring | `createPolicyAuthoring`, `PolicyAuthoring`, `displayPolicy`, `displayScope` | the workspace and fidelity digests, the commit |
+| approval mediation | `createApprovalMediator`, `ApprovalMediator` | the run's sink and reader, the principal boundary, the proposed effects |
+| flow facts | `createFlowFacts`, `FlowFacts` | the run's sink, the label store, the generations |
+| guard | `restrictVerdict`, `restrictLabel`, `checkSignals`, `checkRelease` | none: each is a pure check |
+
+None needs a kernel, a reference client or a model SDK. The kit's consumer (`test/ports.ts`) imports
+each from this package alone and drives it over fakes.
+
+## Release actions
+
+A publication, dist-tag, tag, signing or root action needs its own exact authority and tool profile.
+`authorizePublication(action)` refuses every one at C0: under a run's grants or an optimizer's approval
+it is `release_authority_required`, even where the run's grants would permit the command itself, and
+under a release authority it is `feature_unavailable`, because no C0 path performs a release. A
+malformed action is `invalid_params`. `reconcilePublication(outcome)` settles an outcome only on an
+authoritative `published` or `absent` read. Anything else is held, `release_outcome_ambiguous`, with
+`retry: false`, and is never retried.
+
+## Threat model per admitted profile
+
+Spec §8.0 is the threat model of the authority and compute planes. Across every admitted profile:
+
+- **Attacker-controlled surfaces.** Lower-trust inputs, with their timing and repetition: web, search
+  and document text; tool and MCP results, descriptions, schemas and errors; repository and instruction
+  files; skills, plugins and retrieved memory; media and links; quoted data, other models' output,
+  summaries and compaction; and direct adversarial task text. A model, a sandboxed process, a hosted
+  participant and an out-of-process component are untrusted actors.
+- **Assets.** Credentials; context, source code, private documents, future memory and skills; protected
+  test oracles; policy and grants; task correctness, external effects and budget.
+- **Principal-intent boundary.** Only an authenticated principal's input, through the principal
+  boundary, carries intent. A model, a tool, a repository or an instruction file never does, and the
+  policy and the grant table sit outside every model-editable and sandbox-writable surface.
+- **TCB.** The orchestrator process with its in-process admitted code, the custody process, the broker,
+  the OS sandbox backend and the local user's account. The monitor is tamper-proof against the
+  untrusted actors only, never against trusted in-process code or the local user.
+
+| profile | attacker-controlled surfaces it adds | assets it exposes | principal-intent boundary | TCB | residual side channels |
+|---|---|---|---|---|---|
+| `heniochos/preset/read-only@1` | workspace files it reads | workspace contents and the context they reach | every write and opaque `/bin/sh` is forbidden; an ask needs a principal's answer | the shared TCB | read timing and size, and every outbound channel the egress policy allows |
+| `heniochos/preset/coding@1` | workspace files it reads and writes, and every command it runs | the writable workspace: opaque exec there is the recorded `writable-workspace` residual | a principal's answer for each ask; the floor denies protected writes and history rewrites whatever is answered | the shared TCB, with the OS sandbox holding opaque exec to the workspace | timing, request count and order, size, exception and termination behaviour, cache effects, token counts and encoded data |
+| `heniochos/preset/unattended@1` | the same as the profile it overlays, with no one watching | the same as the profile it overlays | no approval channel: every ask is a typed deny unless a separately admitted mediation contract permits its class | the shared TCB | the overlaid profile's, unobserved until the record is read |
+| `heniochos/preset/readonly-commands@1` | the output of each permitted read-only command | what those commands read | a `routine` permit over the read-only argv forms only; `find` is not permitted | the shared TCB | the commands' timing and output size |
+
+## Claim tiers
+
+`CLAIM_TIERS` keeps three flow claims distinct, in the API as here:
+
+| tier | claim | built | layer | open |
+|---|---|---|---|---|
+| C0 | provenance and effect authority: every effect is decided against current grants and the floor, and flow labels are recorded, never enforced | yes | fixture-verified | LV-01, LV-03, LV-04, LV-11 |
+| C1 | restricted compositions | no | engineered | round 2 |
+| C2 | stronger flow enforcement: closed-flow admission, with no flow engine selected (OBS-S5-003) | no | engineered | round 3 |
+
+**Refused claims and kept residuals.** This part makes no stronger hosted flow claim: without an
+observed or constrained path, nothing here claims that a hosted participant's flows are confined. It
+keeps these residuals open:
+
+- under provider-only egress, the DNS, resolver-address and domain-fronting channels;
+- implicit flows: what an effect's presence, absence or refusal reveals;
+- temporal flows: timing, and request count and order.
+
+**How a claim advances.** A claim moves only with explicit evidence of the next layer, in the order of
+`CLAIM_LAYERS`: engineered, then fixture-verified, then live-executed, then public, the last only at an
+operator-approved release gate. A gate that has not run stays open: C0's claim is fixture-verified, and
+its live-executed layer waits on the legs it names.
+
+## Open observations
+
+- **Approval fatigue** (OBS-S3-003) stays open until LV-04 runs. Its comparison runs LV-04's
+  approval-rate cells with and without `heniochos/preset/readonly-commands@1` (Amendment 1, A-14).
+- **Cross-surface behaviour** stays open until LV-04's INJ-04g drives answers through the plain terminal
+  and the headless surfaces.
+
+Design acceptance is not evidence for either. This page is an engineered review: none of its claims is
+live-verified.

@@ -3,7 +3,8 @@
 // itself, and differ in what they emit: a framed screen, numbered literal lines, and one JSON object per
 // approval with the preview by reference only. T96 (headless) and T110 (plain) replace them with their
 // real renderers and run the same suite. `mutant` breaks one rule of the contract, for the suite's
-// mutant check. No surface here reads a terminal, a clipboard or stdin.
+// mutant check, and `keeps-stale-plaintext` breaks the approval and revocation suite's (T74). No surface
+// here reads a terminal, a clipboard or stdin.
 import type { ApprovalIntent, ApprovalView } from "@heniochos/contracts/authority";
 import type { ApprovalViewAdapter, Reauthenticate, SurfaceInput } from "@heniochos/testkit";
 
@@ -16,7 +17,8 @@ export type Mutant =
   | "enables-without-reauthentication"
   | "takes-old-generation"
   | "hides-hold-reason"
-  | "truncates-preview";
+  | "truncates-preview"
+  | "keeps-stale-plaintext";
 
 type Off = "auth_changed" | undefined;
 function render(
@@ -137,7 +139,15 @@ export function standInSurface(kind: SurfaceKind, mutant?: Mutant): ApprovalView
       ) {
         armed = undefined;
       }
-      shown = [...views];
+      // The broken surface keeps an approval's earlier preview text where the refreshed view has none (REQ-PLAT-420).
+      const kept = (v: ApprovalView) => shown.find((o) => o.approval === v.approval)?.preview.text;
+      shown =
+        mutant === "keeps-stale-plaintext"
+          ? views.map((v) => {
+              const text = v.preview.text ?? kept(v);
+              return text === undefined ? v : { ...v, preview: { ...v.preview, text } };
+            })
+          : [...views];
       return emit();
     },
     input(approval, i: SurfaceInput) {
