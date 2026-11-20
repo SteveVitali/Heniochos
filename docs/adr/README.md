@@ -243,3 +243,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-235](ADR-235-sd-136-the-intake-pipeline-and-the-calloutcome-mapping.md) | SD-136, the intake pipeline and its `CallOutcome` mapping | T68 | Accepted |
 | [ADR-236](ADR-236-sd-137-the-final-output-pipeline.md) | SD-137, the final-output pipeline | T68 | Accepted |
 | [ADR-237](ADR-237-sd-138-the-concurrency-classifier-and-the-batch-planner.md) | SD-138, the concurrency classifier and the batch planner | T68 | Accepted |
+| [ADR-238](ADR-238-sd-139-the-stop-kind-from-placement.md) | SD-139, the stop kind from placement | T69 | Accepted |
+| [ADR-239](ADR-239-the-c0-built-in-coding-tools.md) | the C0 built-in coding tools, their output budget and handles | T69 | Accepted |

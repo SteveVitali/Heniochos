@@ -34,6 +34,7 @@ import {
 } from "@heniochos/contracts/run";
 import { refuse } from "./kinds.js";
 import { lintToolSchema } from "./lint.js";
+import { TOOL_PLACEMENTS, type ToolPlacement } from "./stop.js";
 
 /** Where a tool comes from (K3 `ToolProvenance`). An MCP tool names its configured server id; admitted mappings are C1 (S6). */
 export type ToolProvenance =
@@ -83,6 +84,8 @@ export interface ToolDefinition {
   readonly authority?: ToolAuthoritySpec;
   readonly execution: {
     readonly timeoutMs: { readonly default: number; readonly max: number };
+    /** Where the tool runs (K3 §4.7); its stop kind follows from it (SD-139, `stopKindOf`). Absent: `placementOf`'s default. */
+    readonly placement?: ToolPlacement;
     /** What a timeout yields (REQ-POS-602): a typed `timeout` result to the model (the default), or the run's failure. */
     readonly onTimeout?: "error_as_result" | "fail_run";
     /** The per-call concurrency classifier (REQ-KRN-418): never model-visible; absent, every call is `exclusive`. */
@@ -251,6 +254,7 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
     ],
     [
       member([undefined, "error_as_result", "fail_run"], d.execution?.onTimeout) &&
+        member([undefined, ...TOOL_PLACEMENTS], d.execution?.placement) &&
         (d.execution?.concurrency === undefined ||
           typeof d.execution.concurrency.classify === "function"),
       ["execution"],

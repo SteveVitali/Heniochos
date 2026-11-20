@@ -2,8 +2,10 @@
  * `@heniochos/tools`: its C0 registry and surface compiler (T54; SD-135; ADR-201, ADR-202; K3 §3, §5,
  * §7.7), and its call pipeline (T68; SD-136 to SD-138; ADR-235 to ADR-237; K3 §4, §9.3): intake with the
  * named repairs, the typed rejections and outcomes, the final-output check, the concurrency planner,
- * the approval preview and the dispatch path a hand-rolled loop runs. It imports `@heniochos/contracts`
- * only (REQ-KRN-405). The built-in tools and the tools kit are T69's, and the MCP client T82's.
+ * the approval preview and the dispatch path a hand-rolled loop runs; and its C0 built-in coding tools
+ * (T69; SD-139; ADR-238, ADR-239; K3 §4.7, §4.8, §6): `read`, `write`, `edit`, `glob`, `grep`, `shell`
+ * and `submit` over the injected `ExecHandle`, the output budget with off-context handles, and the
+ * stop kind from placement. It imports `@heniochos/contracts` only (REQ-KRN-405). The MCP client is T82's.
  */
 export {
   type McpListedTool,
@@ -20,6 +22,19 @@ export {
   mcpTool,
   mcpToolId,
 } from "./definition.js";
+export {
+  BUILTIN_PROVIDER,
+  BUILTIN_TOOLS,
+  type BuiltinCall,
+  type BuiltinContext,
+  type BuiltinRun,
+  type BuiltinTool,
+  CODING_KNOBS,
+  type CodingTools,
+  type CodingToolsConfig,
+  type CodingToolsDeps,
+  codingTools,
+} from "./coding.js";
 export {
   EXCLUSIVE,
   type Plannable,
@@ -83,6 +98,14 @@ export {
   rejectionText,
   resolveName,
 } from "./intake.js";
+export {
+  type Precondition,
+  READ_MAX_BYTES,
+  SEARCH_CAPS,
+  applyEdits,
+  sha256,
+  workspacePath,
+} from "./files.js";
 export { lintToolSchema } from "./lint.js";
 export { type FinalOutputCheck, type OutputCheckDeps, createOutputCheck } from "./output.js";
 export {
@@ -103,6 +126,29 @@ export {
   requirementsFor,
   resolvePath,
 } from "./requirements.js";
+export {
+  SHELL_PROGRAM,
+  SHELL_TIMEOUT_MS,
+  classifyShell,
+  readOnlyForm,
+  shellRequirement,
+} from "./shell.js";
+export {
+  DEFAULT_OUTPUT_BUDGET,
+  type HandlePage,
+  type OutputBudget,
+  type Presented,
+  type SpillSeam,
+  present,
+  withinBudget,
+} from "./spill.js";
+export {
+  TOOL_PLACEMENTS,
+  type ToolPlacement,
+  placementOf,
+  stopKindOf,
+  timeoutOutcome,
+} from "./stop.js";
 export {
   type StrictEchoCheck,
   type SurfaceRequest,
