@@ -278,6 +278,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "CompactionChecks": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionChecks {",
+        "    readonly compaction: EventRef;",
+        "    readonly epoch: number;",
+        "    readonly checks: readonly StateCheck[];",
+        "}"
+      ],
+      "doc": "b948dafe4b3b9736"
+    },
     "CompactionNeed": {
       "kind": "interface",
       "signature": [
@@ -700,6 +711,16 @@
       ],
       "doc": "a2505e1d6b6d9c74"
     },
+    "RequestRenderer": {
+      "kind": "type",
+      "signature": [
+        "type RequestRenderer = (lineage: readonly EventEnvelope[], options?: CallOptions) => Promise<Result<{",
+        "    readonly chunks: readonly Chunk[];",
+        "}, Refusal>>;"
+      ],
+      "doc": "70732399762926c9",
+      "async": true
+    },
     "ResolveDeps": {
       "kind": "interface",
       "signature": [
@@ -732,6 +753,43 @@
       ],
       "doc": "2674dae9e31389b4"
     },
+    "STATE_CHECKS": {
+      "kind": "const",
+      "signature": [
+        "const STATE_CHECKS: readonly [",
+        "    \"C1\",",
+        "    \"C2\",",
+        "    \"C3\",",
+        "    \"C4\",",
+        "    \"C5\",",
+        "    \"C6\",",
+        "    \"C7\",",
+        "    \"C8\",",
+        "    \"R1\",",
+        "    \"F1\",",
+        "    \"F2\",",
+        "    \"X\"",
+        "];"
+      ],
+      "doc": "ea56ddf17c6680da"
+    },
+    "STATE_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const STATE_CLASSES: readonly [",
+        "    \"S1\",",
+        "    \"S2\",",
+        "    \"S3\",",
+        "    \"S4\",",
+        "    \"S5\",",
+        "    \"S6\",",
+        "    \"S7\",",
+        "    \"S8\",",
+        "    \"S9\"",
+        "];"
+      ],
+      "doc": "8e45ffa9d11acbab"
+    },
     "SUMMARIZE_OLDEST": {
       "kind": "const",
       "signature": [
@@ -756,6 +814,51 @@
         "}"
       ],
       "doc": "5cfe437d318cf96c"
+    },
+    "StateCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface StateCheck {",
+        "    readonly id: StateCheckId;",
+        "    readonly outcome: \"passed\" | \"failed\" | \"not-applicable\";",
+        "    readonly reason?: string;",
+        "}"
+      ],
+      "doc": "9cc9e5a60ff7814d"
+    },
+    "StateCheckId": {
+      "kind": "type",
+      "signature": [
+        "type StateCheckId = (typeof STATE_CHECKS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StateClass": {
+      "kind": "type",
+      "signature": [
+        "type StateClass = (typeof STATE_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StateItem": {
+      "kind": "interface",
+      "signature": [
+        "interface StateItem {",
+        "    readonly class: StateClass;",
+        "    readonly text: string;",
+        "    readonly content?: ArtifactRef;",
+        "}"
+      ],
+      "doc": "14153b4dc80bbde2"
+    },
+    "StateOracleDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface StateOracleDeps extends RequestReader {",
+        "    readonly render: RequestRenderer;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "StatePort": {
       "kind": "interface",
@@ -818,6 +921,20 @@
       ],
       "doc": "ae34f1e913738952"
     },
+    "TASK_STATE_FORMAT": {
+      "kind": "const",
+      "signature": [
+        "const TASK_STATE_FORMAT = \"heniochos/context/task-state@1\";"
+      ],
+      "doc": "e41d8bb8cbe5507f"
+    },
+    "TASK_STATE_PORT": {
+      "kind": "const",
+      "signature": [
+        "const TASK_STATE_PORT: StatePort;"
+      ],
+      "doc": "43cebb2b94bec410"
+    },
     "THRESHOLD_KNOBS": {
       "kind": "const",
       "signature": [
@@ -848,6 +965,17 @@
         "];"
       ],
       "doc": "1317699737ddd115"
+    },
+    "TaskState": {
+      "kind": "interface",
+      "signature": [
+        "interface TaskState {",
+        "    readonly items: readonly StateItem[];",
+        "    readonly unfilled: readonly UnfilledState[];",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "e58c4e55a47f1630"
     },
     "TranscriptItem": {
       "kind": "interface",
@@ -904,6 +1032,16 @@
         "}"
       ],
       "doc": "5d2b7453b4c488b6"
+    },
+    "UnfilledState": {
+      "kind": "interface",
+      "signature": [
+        "interface UnfilledState {",
+        "    readonly class: StateClass;",
+        "    readonly reason: string;",
+        "}"
+      ],
+      "doc": "cdeba62f3d186d0d"
     },
     "admitContext": {
       "kind": "function",
@@ -963,6 +1101,16 @@
       ],
       "doc": "4a984bad9ba5f9f9"
     },
+    "checkStatePreservation": {
+      "kind": "function",
+      "signature": [
+        "function checkStatePreservation(lineage: readonly EventEnvelope[], deps: StateOracleDeps, options?: CallOptions & {",
+        "    readonly checks?: readonly StateCheckId[];",
+        "}): Promise<Result<readonly CompactionChecks[], Refusal>>;"
+      ],
+      "doc": "71feaa95f238d1db",
+      "async": true
+    },
     "createCompactionChain": {
       "kind": "function",
       "signature": [
@@ -997,6 +1145,13 @@
         "function foldLineage(lineage: readonly EventEnvelope[]): ContextFold;"
       ],
       "doc": "161faad9f7532067"
+    },
+    "foldTaskState": {
+      "kind": "function",
+      "signature": [
+        "function foldTaskState(lineage: readonly EventEnvelope[]): TaskState;"
+      ],
+      "doc": "e2b43a5fd90df3d9"
     },
     "handleKinds": {
       "kind": "function",
@@ -1129,6 +1284,14 @@
         "function resumeContext(reader: LedgerReader, run: RunRef, options?: CallOptions): Promise<Result<ContextFold, Refusal>>;"
       ],
       "doc": "6fa52b30d660bc46",
+      "async": true
+    },
+    "stateLines": {
+      "kind": "function",
+      "signature": [
+        "function stateLines(state: TaskState, deps: Pick<PrepareDeps, \"content\">, options?: CallOptions): Promise<Result<readonly string[], Refusal>>;"
+      ],
+      "doc": "ea67ca6d563a1933",
       "async": true
     },
     "summarizeOldest": {

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/context",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "graph": {
     "part": "context",
     "kind": "core",
@@ -15,14 +15,17 @@
     "."
   ],
   "asyncExports": [
+    "RequestRenderer",
     "admitContext",
     "assemble",
+    "checkStatePreservation",
     "lastRequest",
     "prepareHistory",
     "readHandle",
     "readRequest",
     "resolveHandle",
-    "resumeContext"
+    "resumeContext",
+    "stateLines"
   ],
   "schemas": {},
   "vocabularies": {},

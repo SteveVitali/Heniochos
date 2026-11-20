@@ -12,8 +12,9 @@
  * adds the compaction chain on the model-free path: pure planners applied as overlays, `summarize-oldest`
  * with its eviction mode, window resolution with provenance, the reactive overflow path, the
  * directives, the per-turn cap and thrash guard, declared knobs with `dormant` reporting, and one
- * `context.compaction.recorded` per directive. The state manifest fold (T75a) and the summariser, state
- * block and kit (T76) build on it.
+ * `context.compaction.recorded` per directive. T75a (SD-143; ADR-252) adds the task-state fold over
+ * K2's classes S1 to S9 with its digest, the real state port behind the chain, and STATE-PRES-1's
+ * recorded-run oracle. The summariser, state block and kit (T76) build on it.
  */
 export {
   CONTEXT_KINDS,
@@ -141,3 +142,23 @@ export {
   resolveWindow,
   summarizeOldest,
 } from "./compact.js";
+export {
+  STATE_CLASSES,
+  type StateClass,
+  type StateItem,
+  TASK_STATE_FORMAT,
+  TASK_STATE_PORT,
+  type TaskState,
+  type UnfilledState,
+  foldTaskState,
+  stateLines,
+} from "./state.js";
+export {
+  type CompactionChecks,
+  type RequestRenderer,
+  STATE_CHECKS,
+  type StateCheck,
+  type StateCheckId,
+  type StateOracleDeps,
+  checkStatePreservation,
+} from "./oracle.js";

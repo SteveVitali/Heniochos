@@ -7,7 +7,7 @@ import type { ImmutableRef } from "@heniochos/contracts";
 import type { ComponentIdentity } from "@heniochos/contracts/compose";
 import type { SkillIndexItem } from "@heniochos/contracts/harness";
 import type { ToolDeclaration } from "@heniochos/contracts/model";
-import type { ChunkCounter, DialectLayout, HostSnapshot, StablePlan } from "../../src/index.js";
+import type { ChunkCounter, DialectLayout, HostSnapshot, StablePlan } from "@heniochos/context";
 
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 const doc = (id: string, c: string) => ({ schema: { id, digest: H("0") }, digest: H(c) });

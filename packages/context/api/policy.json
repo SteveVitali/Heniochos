@@ -1,13 +1,16 @@
 {
   "asyncExports": [
+    "RequestRenderer",
     "admitContext",
     "assemble",
+    "checkStatePreservation",
     "lastRequest",
     "prepareHistory",
     "readHandle",
     "readRequest",
     "resolveHandle",
-    "resumeContext"
+    "resumeContext",
+    "stateLines"
   ],
   "runtimes": ["node"]
 }
