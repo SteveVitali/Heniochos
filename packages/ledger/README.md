@@ -85,7 +85,9 @@ conversation ids from injected sources.
 A store adapter (`StoreAdapter`) holds the streams of one `StoreScope`: run streams, the control
 streams and the per-subject recovery streams. It knows no database. The ledger validates, positions
 and chains every group. The adapter commits a transaction under a compare-and-set on each stream's
-writer fence and expected head, and writes all of it or nothing. It has no update or delete.
+writer fence and expected head, and writes all of it or nothing. It never updates or deletes a
+record. It deletes ciphertext only in the commit of the system-stream record that erases or
+redacts it (SD-071).
 `createMemoryStore({ scope })` is the reference store. It keeps records for its process's lifetime
 and declares durability `memory`.
 

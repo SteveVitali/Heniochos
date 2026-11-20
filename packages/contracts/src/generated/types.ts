@@ -10025,3 +10025,62 @@ export type DisclosureAuthorized = {
     readonly identityKind: "auth-session";
   };
 };
+
+/** Schema `heniochos/ledger/redaction-applied@1`. */
+export type RedactionAppliedBody = {
+  readonly replacement?: ContentRef;
+  readonly ref: ContentRef;
+  readonly rule: string;
+  readonly target: EventRef;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+};
+
+/** Schema `heniochos/ledger/erase-frozen@1`. */
+export type EraseFrozenBody = {
+  readonly operation?: string & {
+    readonly identityKind: "operation";
+  };
+  readonly scope: ErasureScopeRef;
+  readonly epoch: number;
+  readonly reason: string;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly holders: readonly {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+    readonly holder: string & {
+      readonly identityKind: "key-holder";
+    };
+  }[];
+  readonly copies: readonly ErasureScopeRef[];
+  readonly cancelRuns: boolean;
+};
+
+/** Schema `heniochos/ledger/copy-published@1`. */
+export type CopyPublishedBody = {
+  readonly destination: {
+    readonly id: string & {
+      readonly identityKind: "destination";
+    };
+    readonly kind: "external";
+    readonly profile: `sha256:${string}`;
+    readonly lossReport: `sha256:${string}`;
+  } | {
+    readonly scope: ErasureScopeRef;
+    readonly kind: "scope";
+  };
+  readonly sources: readonly ErasureScopeRef[];
+  readonly items: number;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly purpose: string;
+  readonly copies: readonly {
+    readonly from: ContentRef;
+    readonly to: ContentRef;
+  }[];
+};

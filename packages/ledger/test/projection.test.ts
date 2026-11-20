@@ -77,6 +77,8 @@ function droppingPositions(): ProjectionStore {
       true
     ),
     clear: async () => rows.clear(),
+    bound: async () => undefined,
+    bind: async () => undefined,
   };
 }
 

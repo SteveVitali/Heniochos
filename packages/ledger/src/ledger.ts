@@ -17,7 +17,11 @@
  *   raises a minimum version (REQ-ARCH-814, REQ-ARCH-920; ADR-119);
  * - the content store (SD-062 to SD-064; ADR-142 to ADR-145): each writer's `content` captures into
  *   the run's erasure scope, and the blobs a group references are committed in the group's own
- *   transaction; `reader.content` and `reader.request` read them back.
+ *   transaction; `reader.content` and `reader.request` read them back;
+ * - the system stream (SD-071; T71): `system()` takes its writer fence, so an earlier holder is
+ *   refused `superseded`; only maintenance kinds land there and nowhere else, and ciphertext is deleted
+ *   only in the commit of the erasure or redaction record that removes it, after which reads answer
+ *   `erased` or `redacted`. A fork's content shares its source's erasure scope.
  * Each draft is validated against its own producer, the producer of its kind's owner (ADR-103), so a
  * mixed group is checked draft by draft. Each record is chained as `sha256(prev ‖ JCS(record))`
  * before the store sees it. Intent kinds are unique per (run, correlation id, kind); a run is a line,
@@ -115,6 +119,7 @@ import {
   systemTimers,
 } from "./lease.js";
 import { type KindRegistry, type Tier, loadKindRegistry } from "./registry.js";
+import { SYSTEM_KINDS, foldSystem, removedState, systemStream } from "./system.js";
 import {
   type LeaseRecord,
   type LeaseWrite,
@@ -180,6 +185,18 @@ export interface LedgerWriter extends RunWriter {
   /** The run's content writer, at its erasure scope; what it captures is committed with the first append that references it. */
   readonly content: RunContentWriter;
 }
+/** The system stream's writer (SD-071; R2 §3.3 `system()`): the maintenance facts' one fenced writer. */
+export interface SystemWriter {
+  readonly stream: StreamRef;
+  readonly fence: number;
+  /** One group of maintenance kinds at the stream's head; `erase` deletes those blobs in the same commit, beside an erasure or redaction record only. */
+  tryAppend(
+    group: readonly EventDraft[],
+    options?: { readonly erase?: readonly string[] },
+  ): Promise<Result<AppendReceipt, AppendError>>;
+  /** A content writer at `scope`, whose captures and copies commit with this writer's next append that references them. */
+  content(scope: ErasureScopeRef): RunContentWriter;
+}
 /** The store's applied schema steps, and the maintenance generation they ran under. */
 export interface MigrationReport {
   readonly applied: readonly number[];
@@ -216,6 +233,10 @@ export interface LedgerStreamReader extends LedgerReader {
     ref: ContentRef,
     options?: { readonly signal?: AbortSignal },
   ): Promise<Result<Uint8Array, Refusal>>;
+  /** Every stream of the store. */
+  streams(): Promise<readonly StreamRef[]>;
+  /** A run's erasure scope: its conversation's, or its parent's or fork source's (REQ-RUN-221, -487). */
+  erasureScope(run: RunRef): Promise<ErasureScopeRef>;
 }
 /** A commit's wake-up: a stream and its new head. It carries no fact; a consumer reads facts from the ledger. */
 export interface Wake {
@@ -254,6 +275,8 @@ export interface RunLedger extends Ledger {
   ): Promise<Result<readonly AppendReceipt[], TransactError>>;
   /** Registers a wake-up listener, called after each commit returns; returns its unsubscribe function. */
   onCommit(listener: (wake: Wake) => void): () => void;
+  /** Takes the system stream's writer fence, superseding any earlier system writer (SD-071). */
+  system(): Promise<Result<SystemWriter, AppendError>>;
   /**
    * Recomputes a stream's chain from its genesis, or from `anchor`, up to its committed head, and
    * reports the first bad position (SD-059; REQ-RUN-230). A live leg calls it on its run at run end.
@@ -386,6 +409,14 @@ const CONFIG_SCHEMA = {
     leaseMs: { type: "integer", minimum: 3, maximum: 86_400_000 },
   },
 } as const;
+/** A run header's links to the run whose erasure scope it shares: its parent's, else its fork source's. */
+type CreatedLinks = {
+  readonly conversation?: string;
+  readonly parent?: { readonly run: string };
+  readonly forkOf?: { readonly run: string };
+};
+const linkOf = (h: CreatedLinks | undefined): string | undefined =>
+  h?.parent?.run ?? h?.forkOf?.run;
 const RESUMED = "ledger.run.resumed";
 const UNPARKED = "ledger.run.unparked";
 /** A resume's facts and unpark are the resumer's (T41), recorded as given: `heniochos/resume-facts@1` and `heniochos/ledger/run-unparked@1`, each bounded by its kind's body cap. */
@@ -413,12 +444,6 @@ const REQUEST_SCHEMA = {
     },
   },
 } as const;
-/** The store's own operations stream (X3 §5.1), where the maintenance facts are recorded. */
-const operations = (scope: StoreScope): StreamRef =>
-  ({
-    kind: "control",
-    ref: { scope, partition: "ledger", domain: "operations", stream: "maintenance" },
-  }) as StreamRef;
 /** What a commit carries beyond its groups: a new lease on the first write, or a maintenance move and schema step. */
 interface CommitExtras {
   readonly lease?: LeaseWrite;
@@ -426,6 +451,10 @@ interface CommitExtras {
   readonly migration?: StoreMigration;
   /** A new run's content staging, before its writer exists. */
   readonly staging?: ContentStaging;
+  /** A system writer's stagings. */
+  readonly stagings?: readonly ContentStaging[];
+  /** Blob digests the commit deletes (SD-071). */
+  readonly erase?: readonly string[];
 }
 
 /**
@@ -486,6 +515,8 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
   const host = deps.host ?? opaqueHost;
   const leaseMs = c.leaseMs ?? DEFAULT_LEASE_MS;
   const iso = (ms: number) => new Date(ms).toISOString();
+  const system = systemStream(store.scope);
+  const systemKey = streamKey(system);
 
   const attribute = (kind: unknown, producers: readonly ProducerRef[]): ProducerRef => {
     const k = registry.admit(kind);
@@ -503,7 +534,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     }
     return undefined;
   };
-  /** A run's erasure scope (REQ-RUN-221): its conversation's, or, for a child run, its parent's, through at most 64 parent links. */
+  /** A run's erasure scope (REQ-RUN-221, -487): its conversation's, or, for a child or a fork, its parent's or source's, through at most 64 links. */
   async function erasureScopeOf(
     conversation: string,
     parent: string | undefined,
@@ -513,9 +544,9 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       return conversationScope(store.scope, conversation);
     }
     const created = (await recordAt(runStream({ scope: store.scope, run: parent } as RunRef), 1))
-      ?.payload as { conversation?: string; parent?: { run: string } } | undefined;
+      ?.payload as CreatedLinks | undefined;
     return created?.conversation
-      ? erasureScopeOf(created.conversation, created.parent?.run, depth + 1)
+      ? erasureScopeOf(created.conversation, linkOf(created), depth + 1)
       : conversationScope(store.scope, conversation);
   }
 
@@ -602,6 +633,18 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
             "envelope_invalid",
             "stream_not_allowed",
             "the kind is not registered for this kind of stream",
+            ["kind"],
+          ),
+        );
+      }
+      // One stream per record (SD-071): a maintenance fact lands on the system stream, which takes nothing else.
+      if (SYSTEM_KINDS.includes(r.value.kind.kind) !== (streamKey(stream) === systemKey)) {
+        return err(
+          refused(
+            i,
+            "envelope_invalid",
+            streamKey(stream) === systemKey ? "system_kind_required" : "system_stream_only",
+            "maintenance facts are appended to the store's system stream, and only they are",
             ["kind"],
           ),
         );
@@ -850,10 +893,32 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       writes.push(g === 0 && extras.lease ? { ...r.value, lease: extras.lease } : r.value);
       earlier.set(streamKey(target.stream), r.value.records);
     }
-    const { maintenance, migration } = extras;
+    const { maintenance, migration, erase } = extras;
+    // Ciphertext is deleted only beside the system-stream record that erases or redacts it (SD-071).
+    if (
+      erase?.length &&
+      !(
+        writes.length === 1 &&
+        streamKey(writes[0]?.stream as StreamRef) === systemKey &&
+        writes[0]?.records.some((r) =>
+          ["ledger.erasure.applied", "ledger.redaction.applied"].includes(r.kind),
+        )
+      )
+    ) {
+      return err({
+        at: 0,
+        error: refused(
+          0,
+          "envelope_invalid",
+          "erase_without_record",
+          "ciphertext is deleted only in the commit of the erasure or redaction record that removes it",
+        ),
+      });
+    }
     // The blobs the records reference that no committed append has confirmed (REQ-RUN-219), staged by this transaction's writers.
     const stagings = [
       ...(extras.staging ? [extras.staging] : []),
+      ...(extras.stagings ?? []),
       ...groups.flatMap(({ to }) => writers.get(to)?.staging ?? []),
     ];
     const keys = [...referencedDigests(writes.map((w) => w.records.map((r) => r.payload)))];
@@ -880,6 +945,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         blobs,
         ...(maintenance ? { maintenance } : {}),
         ...(migration ? { migration } : {}),
+        ...(erase?.length ? { erase } : {}),
       })
       .catch(() => ({ kind: "unavailable" as const, cause: "store_error" }));
     if (outcome.kind === "unavailable") {
@@ -1011,18 +1077,17 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     );
   }
 
-  /** Records one maintenance fact on the store's operations stream, in the commit that moves the maintenance fence or applies a step. */
+  /** Records one maintenance fact on the system stream, at its current fence, in the commit that moves the maintenance fence or applies a step. */
   async function maintain(
     kind: keyof typeof LEASE_SCHEMAS,
     payload: unknown,
     extras: CommitExtras,
   ): Promise<Result<readonly AppendReceipt[], TransactError>> {
-    const ops = operations(store.scope);
-    const expected = (await store.state(ops)).head;
+    const { head: expected, fence } = await store.state(system);
     return transact(
       [
         {
-          to: { stream: ops, expected },
+          to: { stream: system, expected, fence },
           group: [{ kind, schema: LEASE_SCHEMAS[kind], payload } as EventDraft],
         },
       ],
@@ -1059,6 +1124,49 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         );
       });
     });
+  }
+
+  /** The system stream's index, folded again only when its head has moved. */
+  let index: { readonly hash: string; readonly value: ReturnType<typeof foldSystem> } | undefined;
+  async function removed(ref: ContentRef): Promise<ContentResult | undefined> {
+    const head = (await store.state(system)).head;
+    if (index?.hash !== head.hash) {
+      const records: EventEnvelope[] = [];
+      for await (const e of store.read(system)) {
+        records.push(e);
+      }
+      index = { hash: head.hash, value: foldSystem(records) };
+    }
+    return removedState(index.value, ref);
+  }
+  /** The system writer at `fence`: each group at the stream's current head, one at a time. */
+  function systemWriter(fence: number): SystemWriter {
+    const stagings: ContentStaging[] = [];
+    let queue: Promise<unknown> = Promise.resolve();
+    const ctx: WriterContext = { producers: [LEDGER_PRODUCER], conversation: store.scope.store };
+    return {
+      stream: system,
+      fence,
+      content(scope) {
+        const st = staging(scope);
+        stagings.push(st);
+        return st.api;
+      },
+      tryAppend(group, options = {}) {
+        const work = queue.then(async () => {
+          const expected = (await store.state(system)).head;
+          const r = await transact(
+            [{ to: { stream: system, expected, fence }, group }],
+            ctx,
+            () => LEDGER_PRODUCER,
+            { stagings, ...(options.erase ? { erase: options.erase } : {}) },
+          );
+          return r.ok ? ok(r.value[0] as AppendReceipt) : err(r.error.error);
+        });
+        queue = work.catch(() => undefined);
+        return work;
+      },
+    };
   }
 
   const reader: LedgerStreamReader = {
@@ -1101,8 +1209,13 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       sameScope(run.scope, store.scope)
         ? store.intent(runStream(run), JSON.stringify([kind, correlationId]))
         : undefined,
-    content: (ref, options) => readContent(store, deps.keystore, ref, options),
+    content: (ref, options) => readContent(store, deps.keystore, ref, options, removed),
     request: (ref, options) => rebuildRequest(store, deps.keystore, ref, options),
+    streams: () => store.streams(),
+    async erasureScope(run) {
+      const created = (await recordAt(runStream(run), 1))?.payload as CreatedLinks | undefined;
+      return erasureScopeOf(created?.conversation ?? "", linkOf(created));
+    },
   };
 
   return {
@@ -1185,7 +1298,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         ...(evidence ? { evidence } : {}),
       };
       // The run's task is captured content (D-T23-5): sealed into the run's erasure scope and committed with the header.
-      const own = staging(await erasureScopeOf(header.conversation, header.parent?.run));
+      const own = staging(await erasureScopeOf(header.conversation, linkOf(header)));
       const task = content?.task
         ? await own.api.capture({ ...content.task, class: "content" })
         : undefined;
@@ -1299,14 +1412,13 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         );
         if (r.ok) {
           // A writer that takes over starts from the store's committed set, never the old writer's staging (REQ-RUN-219).
-          const created = first?.payload as { parent?: { run: string } } | undefined;
           const w = await leased(
             stream,
             ctx,
             (r.value[0] as AppendReceipt).head,
             fence,
             holder,
-            staging(await erasureScopeOf(ctx.conversation, created?.parent?.run)),
+            staging(await erasureScopeOf(ctx.conversation, linkOf(first?.payload as CreatedLinks))),
           );
           return ok({ writer: w, lease: w.lease, resumed });
         }
@@ -1426,6 +1538,20 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
+    async system() {
+      // The fence moves by compare-and-set, so of two takers one wins and the other reads its fence and retries.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const { fence } = await store.state(system);
+        const r = await store.raiseFence(system, fence).catch(() => undefined);
+        if (!r) {
+          return err({ code: "unavailable", cause: "store_error" });
+        }
+        if (r.kind === "raised") {
+          return ok(systemWriter(r.fence));
+        }
+      }
+      return err({ code: "unavailable", cause: "fence_contended" });
+    },
     async verify(stream, options = {}) {
       const anchor = options.anchor ?? emptyHead(stream);
       if (!sameScope(scopeOf(stream), store.scope)) {
@@ -1439,7 +1565,14 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       }
       // The head is read first and the records up to it, so a commit landing meanwhile is not read as a break.
       const head = (await store.state(stream)).head;
-      return verifyChain(store.read(stream, { after: anchor.seq, until: head.seq }), anchor, head);
+      // A recovered stream chains from the genesis of the stream as first written, in its origin store (REQ-PLAT-306).
+      let from = anchor;
+      if (!options.anchor) {
+        for await (const e of store.read(stream, { until: 1 })) {
+          from = emptyHead(e.stream);
+        }
+      }
+      return verifyChain(store.read(stream, { after: from.seq, until: head.seq }), from, head);
     },
   };
 }

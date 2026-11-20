@@ -246,3 +246,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-238](ADR-238-sd-139-the-stop-kind-from-placement.md) | SD-139, the stop kind from placement | T69 | Accepted |
 | [ADR-239](ADR-239-the-c0-built-in-coding-tools.md) | the C0 built-in coding tools, their output budget and handles | T69 | Accepted |
 | [ADR-240](ADR-240-sd-121-flow-facts-and-the-content-export-decision.md) | SD-121, flow facts and the content export decision with revalidation at decrypt and handoff | T70 | Accepted |
+| [ADR-241](ADR-241-sd-071-the-system-stream-erasure-redaction-and-export-profiles.md) | SD-071, the system stream, erasure through the scope freeze/quiesce primitive, redaction and export profiles | T71 | Accepted |
+| [ADR-242](ADR-242-the-c0-provenance-index.md) | The C0 provenance index (gap MAP-RUN G-3) | T71 | Accepted |
+| [ADR-243](ADR-243-restore-into-a-new-store-id-under-recovery-hold.md) | Restore into a new StoreId under recovery hold, and store-bound projection cursors | T71 | Accepted |

@@ -10,6 +10,9 @@
  *   at or below the run's cursor. It is the one idempotency authority for every projector writing it.
  * - **Rebuild, never migrate.** A projection whose stored schema version differs is refused until
  *   rebuilt; `assertRebuildEqualsIncremental` checks the maintained rows against a rebuild from empty.
+ * - **Cursors name their store (T71; REQ-PLAT-306).** A projection's cursors are bound to the
+ *   `StoreScope` they were read from. Over another store, a restored one included, the projector
+ *   refuses `store_changed` until `rebuild` resyncs it from empty under the new store.
  * The memory store is here; the SQLite store is `@heniochos/ledger/sqlite`'s.
  */
 import {
@@ -19,6 +22,7 @@ import {
   type JsonValue,
   RefusedError,
   type RunRef,
+  type StoreScope,
   canonicalize,
   refusal,
   unwrap,
@@ -57,6 +61,9 @@ export interface ProjectionStore {
   ): Promise<boolean>;
   /** Drops the projection's rows and cursors and records `schemaVersion`: where a rebuild starts. */
   clear(projection: string, schemaVersion: number): Promise<void>;
+  /** The store the projection's cursors were read from, or `undefined` before its first catch-up. */
+  bound(projection: string): Promise<string | undefined>;
+  bind(projection: string, store: string): Promise<void>;
 }
 /** A feed of committed events, possibly across runs, redelivered or out of order; to a projector each item is a wake-up. */
 export type ProjectionFeed = AsyncIterable<EventEnvelope> | Iterable<EventEnvelope>;
@@ -84,11 +91,14 @@ export interface Projector<Row extends JsonValue> {
   cursor(run: RunRef): Promise<ProjectionCursor>;
   row(run: RunRef, key?: string): Promise<Row | undefined>;
   rows(run?: RunRef): Promise<readonly StoredRow<Row>[]>;
-  /** Drops every row and cursor, then catches each of `runs` up from position 0. */
+  /** Drops every row and cursor, binds the cursors to the reader's store, then catches each of `runs` up from position 0. */
   rebuild(runs: readonly RunRef[], options?: CallOptions): Promise<void>;
 }
 
 const encode = (row: JsonValue): string => unwrap(canonicalize(row), PART);
+/** A store's identity as a cursor binding: its deployment, tenant, StoreId and epoch. */
+const storeKey = (s: StoreScope): string =>
+  JSON.stringify([s.deployment, s.tenant, s.store, s.storeEpoch]);
 const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const byRunKey = (a: StoredRow, b: StoredRow) =>
   a.run === b.run ? order(a.key, b.key) : a.run < b.run ? -1 : 1;
@@ -96,6 +106,7 @@ const byRunKey = (a: StoredRow, b: StoredRow) =>
 /** The in-process projection store. */
 export function createMemoryProjectionStore(): ProjectionStore {
   const schemas = new Map<string, number>();
+  const stores = new Map<string, string>();
   const cursors = new Map<string, Map<string, number>>();
   const tables = new Map<
     string,
@@ -109,6 +120,8 @@ export function createMemoryProjectionStore(): ProjectionStore {
   return {
     schema: async (p) => schemas.get(p),
     cursor: async (p, run) => cursors.get(p)?.get(run) ?? 0,
+    bound: async (p) => stores.get(p),
+    bind: async (p, store) => void stores.set(p, store),
     rows: async (p, run) =>
       [...(tables.get(p)?.values() ?? [])]
         .filter((r) => run === undefined || r.run === run)
@@ -168,6 +181,20 @@ export function createProjector<Row extends JsonValue>(
           "projection_rebuild_required",
           `${id}'s rows were written under schema version ${stored}, and a schema change is a rebuild, never a migration of rows`,
           ["schemaVersion"],
+        ),
+      );
+    }
+    const here = storeKey(reader.scope);
+    const bound = await store.bound(id);
+    if (bound === undefined) {
+      await store.bind(id, here);
+    } else if (bound !== here) {
+      throw new RefusedError(
+        PART,
+        refusal(
+          "store_changed",
+          `${id}'s cursors were read from another store; rebuild it to resync before replay`,
+          ["store"],
         ),
       );
     }
@@ -235,6 +262,7 @@ export function createProjector<Row extends JsonValue>(
     rows: async (run) => (await store.rows(id, run?.run)) as readonly StoredRow<Row>[],
     async rebuild(runs, options = {}) {
       await store.clear(id, schemaVersion);
+      await store.bind(id, storeKey(reader.scope));
       applied.clear();
       for (const run of runs) {
         await self.catchUp(run, options);
