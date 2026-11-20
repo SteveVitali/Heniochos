@@ -10084,3 +10084,77 @@ export type CopyPublishedBody = {
     readonly to: ContentRef;
   }[];
 };
+
+/** Schema `heniochos/context/compaction-recorded@1`. */
+export type ContextCompactionRecordedBody = {
+  readonly summary?: {
+    readonly fallback?: "evict";
+    readonly template?: ImmutableRef;
+    readonly call: EventRef;
+    readonly tokens: TokenCount;
+    readonly attempts: number;
+    readonly spanDigest: `sha256:${string}`;
+  };
+  readonly rejected?: {
+    readonly attempt: Ordinal;
+    readonly inputTokens: number;
+    readonly error: "context_overflow" | "context_window_exceeded";
+  };
+  readonly failure?: {
+    readonly errorClass: "compaction_limit";
+    readonly limit: "max_compactions_per_turn" | "thrash";
+  };
+  readonly epoch: number;
+  readonly state: null | {
+    readonly overflow: readonly HandleId[];
+    readonly manifestDigest: `sha256:${string}`;
+    readonly lines: number;
+  };
+  readonly model: "none" | {
+    readonly role: string;
+  };
+  readonly tokens: {
+    readonly target: number;
+    readonly before: TokenCount;
+    readonly after: TokenCount;
+    readonly window: number;
+    readonly windowProvenance: "capability" | "declared" | "fallback";
+  };
+  readonly outcome: "applied" | "failed" | "insufficient" | "skipped" | "stale";
+  readonly applied: readonly {
+    readonly items: number;
+    readonly strategy: string & {
+      readonly identityKind: "component-instance";
+    };
+    readonly op: "clear" | "evict" | "provider" | "restructure" | "summarize";
+  }[];
+  readonly replacement: readonly {
+    readonly kind: "receipt" | "state" | "summary";
+    readonly ref: ContentRef;
+    readonly role: "assistant" | "developer" | "system" | "user";
+  }[];
+  readonly trigger: {
+    readonly firedBy?: string & {
+      readonly identityKind: "component-instance";
+    };
+    readonly resolved: {
+      readonly [x: string]: number;
+    };
+  };
+  readonly directive: {
+    readonly target?: {
+      readonly fractionOfWindow: number;
+    };
+    readonly kind: "compact";
+    readonly reason: "background" | "idle" | "manual" | "overflow" | "phase_boundary" | "provider" | "threshold";
+    readonly implicit: boolean;
+  };
+  readonly handles: readonly HandleBinding[];
+  readonly covered: null | {
+    readonly items: number;
+    readonly from: ContextItemRef;
+    readonly through: ContextItemRef;
+    readonly kept: readonly ContextItemRef[];
+  };
+  readonly stateCarrier: "deferred" | "immediate" | "none";
+};

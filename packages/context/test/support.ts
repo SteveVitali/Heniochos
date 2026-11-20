@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
+  type AmbientDeps,
   type ContentRef,
   type EventEnvelope,
   type RunRef,
@@ -165,9 +166,13 @@ export type ContentStore = ReturnType<typeof contentStore>;
 
 const enc = new TextEncoder();
 const owner = (kind: string) => kindTable.find((k) => k.kind === kind);
-/** One run's stream and content store; `append` admits the part's own drafts as a real store does, `fixture` appends another producer's. */
-export function rig() {
-  const ledger = createFakeLedger({ scope: SCOPE });
+/**
+ * One run's stream and content store; `append` admits the part's own drafts as a real store does,
+ * `fixture` appends another producer's. `deps` fixes the fake ledger's clock and ids, so two rigs fed
+ * alike hold byte-identical events.
+ */
+export function rig(deps: AmbientDeps = {}) {
+  const ledger = createFakeLedger({ scope: SCOPE }, deps);
   const store = contentStore();
   const sink = ledger.sink(RUN);
   const self = {
@@ -261,13 +266,15 @@ export const fx = {
     d("context.compaction.recorded", {
       outcome,
       epoch,
-      covered,
-      cleared: [],
+      // T75's span form (ADR-251): the first through the last covered item, nothing kept.
+      covered: { from: covered[0], through: covered.at(-1), items: covered.length, kept: [] },
       replacement: [{ kind: "summary", role: "user", ref: summary }],
       handles,
       state: { manifestDigest: H("5"), lines: 1, overflow: [] },
     }),
   resumed: () => d("ledger.run.resumed", { fence: 2, previousFence: 1, reason: "holder_dead" }),
+  turn: (turn: number) => d("ledger.turn.opened", { turn }),
+  step: (step: number) => d("ledger.step.opened", { step }),
   erasure: () => d("ledger.erasure.applied", { state: "applied" }),
 };
 /** A binding's other fields, for `bindHandles`. */

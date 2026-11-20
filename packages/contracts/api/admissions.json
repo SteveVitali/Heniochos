@@ -79,6 +79,7 @@
     {"name": "ContentRelease", "users": ["authority", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "ContentResult", "users": ["ledger", "context", "tools"], "use": "seam"},
     {"name": "ContextControl", "users": ["context", "engine-client"], "use": "seam"},
+    {"name": "ContextCompactionRecordedBody", "users": ["context", "kernel", "trace"], "use": "ledger-payload"},
     {"name": "ContextEdit", "users": ["context", "trace"], "use": "ledger-payload"},
     {"name": "ContextEditRecordedBody", "users": ["context", "trace"], "use": "ledger-payload"},
     {"name": "ContextEditReceipt", "users": ["context", "trace"], "use": "ledger-payload"},

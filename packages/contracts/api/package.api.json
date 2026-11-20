@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.30.2",
+  "version": "0.30.3",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -144,6 +144,7 @@
     "heniochos/context-need@1": "c5c076e6b236ec70",
     "heniochos/context-position@1": "d52930eab249c48a",
     "heniochos/context-rewind-receipt@1": "8920e31430d23d0e",
+    "heniochos/context/compaction-recorded@1": "ad4fd05823eb7aef",
     "heniochos/context/edit-recorded@1": "d304169ac23cfcfa",
     "heniochos/context/message-appended@1": "c366c51fb158e704",
     "heniochos/control-outcome@1": "cadbee36b93bfc39",
@@ -4240,6 +4241,88 @@
       "operations",
       "scheduler",
       "trace"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/applied/items/properties/op": [
+      "clear",
+      "evict",
+      "provider",
+      "restructure",
+      "summarize"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/directive/properties/reason": [
+      "background",
+      "idle",
+      "manual",
+      "overflow",
+      "phase_boundary",
+      "provider",
+      "threshold"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/failure/properties/limit": [
+      "max_compactions_per_turn",
+      "thrash"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/handles/items/properties/id/properties/kind": [
+      "hist",
+      "in",
+      "out",
+      "proc"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/outcome": [
+      "applied",
+      "failed",
+      "insufficient",
+      "skipped",
+      "stale"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/rejected/properties/error": [
+      "context_overflow",
+      "context_window_exceeded"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/replacement/items/properties/kind": [
+      "receipt",
+      "state",
+      "summary"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/replacement/items/properties/role": [
+      "assistant",
+      "developer",
+      "system",
+      "user"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/state/anyOf/0/properties/overflow/items/properties/kind": [
+      "hist",
+      "in",
+      "out",
+      "proc"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/stateCarrier": [
+      "deferred",
+      "immediate",
+      "none"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/summary/properties/tokens/properties/method": [
+      "heuristic",
+      "local_tokenizer",
+      "provider_count",
+      "reported_plus_delta"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/tokens/properties/after/properties/method": [
+      "heuristic",
+      "local_tokenizer",
+      "provider_count",
+      "reported_plus_delta"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/tokens/properties/before/properties/method": [
+      "heuristic",
+      "local_tokenizer",
+      "provider_count",
+      "reported_plus_delta"
+    ],
+    "heniochos/context/compaction-recorded@1#/properties/tokens/properties/windowProvenance": [
+      "capability",
+      "declared",
+      "fallback"
     ],
     "heniochos/context/edit-recorded@1#/properties/edit/anyOf/0/properties/reason": [
       "content_state",
@@ -10106,7 +10189,9 @@
     "content.disclosure.handed_off": "unknown",
     "content.disclosure.held": "unknown",
     "content.disclosure.reserved": "unknown",
-    "context.compaction.recorded": "unknown",
+    "context.compaction.recorded": [
+      1
+    ],
     "context.edit.recorded": [
       1
     ],

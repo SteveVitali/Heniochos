@@ -88,6 +88,16 @@ export const COMPACTION_REASONS = [
   "provider",
   "background",
 ] as const;
+/** K2 §4.9's closed outcomes: every `compact` directive has exactly one record with one of them (REQ-KRN-558). */
+export const COMPACTION_OUTCOMES = [
+  "applied",
+  "skipped",
+  "insufficient",
+  "failed",
+  "stale",
+] as const;
+/** K2 §4.9's applied-step operations; `clear`, `restructure` and `provider` are C1 strategies' (REQ-KRN-522). */
+export const COMPACTION_OPS = ["summarize", "evict", "clear", "restructure", "provider"] as const;
 
 /** X1 §8's handle kinds: tool output, history, input and a live process (`proc`, ended after resume unless reconnect is proved). */
 export const HANDLE_KINDS = ["out", "hist", "in", "proc"] as const;

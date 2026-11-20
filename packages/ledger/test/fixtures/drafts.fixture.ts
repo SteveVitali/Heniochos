@@ -81,6 +81,54 @@ export const STATED_DRAFTS = {
       handles: [],
     },
   },
+  // T75's family 9 compaction record: an applied eviction over one span, bound to `hist:1`, opening epoch 1.
+  "context.compaction.recorded": {
+    kind: "context.compaction.recorded",
+    schema: schema("heniochos/context/compaction-recorded@1"),
+    payload: {
+      directive: { kind: "compact", reason: "threshold", implicit: true },
+      outcome: "applied",
+      epoch: 1,
+      applied: [{ strategy: "compact-1", op: "evict", items: 4 }],
+      covered: {
+        from: {
+          event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") },
+          item: 1,
+        },
+        through: {
+          event: { run: { scope: content.origin, run: CONVERSATION }, seq: 5, hash: H("4") },
+          item: 1,
+        },
+        items: 4,
+        kept: [],
+      },
+      replacement: [{ kind: "receipt", role: "user", ref: content }],
+      handles: [
+        {
+          id: { kind: "hist", ordinal: 1 },
+          lineage: "lineage-1",
+          origin: { scope: content.origin, run: CONVERSATION },
+          introduced: {
+            event: { run: { scope: content.origin, run: CONVERSATION }, seq: 2, hash: H("3") },
+            item: 1,
+          },
+          at: { epoch: 1 },
+          content,
+        },
+      ],
+      state: { manifestDigest: H("5"), lines: 3, overflow: [] },
+      stateCarrier: "immediate",
+      model: "none",
+      tokens: {
+        before: { value: 9_700, method: "heuristic" },
+        after: { value: 2_100, method: "heuristic" },
+        target: 5_400,
+        window: 12_000,
+        windowProvenance: "capability",
+      },
+      trigger: { firedBy: "compact-1", resolved: { triggerTokens: 9_600, targetTokens: 5_400 } },
+    },
+  },
   "context.message.appended": {
     kind: "context.message.appended",
     schema: schema("heniochos/context/message-appended@1"),

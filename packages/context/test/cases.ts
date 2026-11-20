@@ -640,8 +640,8 @@ export const CONTEXT_CASES: readonly Scenario[] = [
         "overlays and edits apply in seq order",
         final.epoch === 2 &&
           final.prefix?.epoch === 1 &&
-          final.items[0]?.covered === 2 &&
-          final.items.at(-1)?.source === "compaction",
+          final.items[0]?.source === "compaction" &&
+          final.items[1]?.covered === 2,
       ),
       c(
         "rebuilt from empty it equals the incremental view",

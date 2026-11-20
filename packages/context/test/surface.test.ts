@@ -75,6 +75,8 @@ describe("the context part's surface", () => {
         kind,
       ).toMatchObject({ durability: "durable", streams: ["run"] });
     }
+    // All three family 9 kinds are stated, each under its committed schema (D-T52-1).
+    expect(Object.keys(CONTEXT_SCHEMAS).sort()).toEqual([...CONTEXT_KINDS].sort());
     for (const [kind, ref] of Object.entries(CONTEXT_SCHEMAS)) {
       expect(digest(committedSchema(ref.id) as never), kind).toEqual({
         ok: true,

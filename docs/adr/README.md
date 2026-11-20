@@ -256,3 +256,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-248](ADR-248-the-crash-matrix-harness-and-oracle.md) | The crash-matrix harness and oracle (SD-077) | T73 | Accepted |
 | [ADR-249](ADR-249-the-c0-release-action-refusal-lives-in-authority.md) | The C0 release-action refusal lives in `authority` | T74 | Accepted |
 | [ADR-250](ADR-250-the-authority-kit-its-standalone-ports-claim-tiers-and-the-approval-revocation-suite.md) | The authority kit, its standalone ports, claim tiers and the approval and revocation suite | T74 | Accepted |
+| [ADR-251](ADR-251-the-compaction-chain-its-record-window-resolution-knobs-and-the-state-port.md) | The compaction chain, its record, window resolution, knobs and the state port | T75 | Accepted |
