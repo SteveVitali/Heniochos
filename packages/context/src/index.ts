@@ -6,9 +6,10 @@
  * P-transcript projection on the `contracts/run` contract, re-folded with the rest on resume. It imports
  * `contracts` only. The assembler (T66; SD-133; ADR-232) renders the stable, context, history and
  * volatile tiers as provenance-tagged chunks with the `AssemblyRecord`, keeps each epoch's prefix stable,
- * reuses recorded chunks by reference on resume and rebuilds a request from the ledger alone. The
- * assembly budgets and notices (T67), tool-output offloading (T68), compaction (T75) and the summariser,
- * state block and kit (T76) build on it.
+ * reuses recorded chunks by reference on resume and rebuilds a request from the ledger alone. T67
+ * (ADR-233, ADR-234) adds `ContextNeed`'s four views, the static-tier budgets and the static-prefix
+ * refusal at admission through SD-198's injected helper, and the `budget` notice. Tool-output
+ * offloading (T68), compaction (T75) and the summariser, state block and kit (T76) build on it.
  */
 export {
   CONTEXT_KINDS,
@@ -83,10 +84,20 @@ export {
   type RunContext,
   type HostSnapshot,
   type StablePlan,
+  type StaticBudgets,
   type StepView,
   assemble,
   requestParts,
 } from "./assemble.js";
+export {
+  type AdmissionDeps,
+  type BudgetWarning,
+  type BudgetWarnings,
+  type ContextAdmission,
+  type StaticPrefixCheck,
+  admitContext,
+  budgetNotice,
+} from "./budgets.js";
 export {
   type PrefixFinding,
   REQUESTED_WITH_ASSEMBLY,

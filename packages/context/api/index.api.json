@@ -10,6 +10,16 @@
       ],
       "doc": "d383076428301530"
     },
+    "AdmissionDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionDeps extends Pick<PrepareDeps, \"content\"> {",
+        "    readonly counter: ChunkCounter;",
+        "    readonly checkStaticPrefix: StaticPrefixCheck;",
+        "}"
+      ],
+      "doc": "f4067a4d26c9d7ef"
+    },
     "Assembled": {
       "kind": "interface",
       "signature": [
@@ -34,6 +44,7 @@
         "    readonly layout: DialectLayout;",
         "    readonly notices?: readonly NoticeProvider[];",
         "    readonly stepTime?: boolean;",
+        "    readonly budgets?: StaticBudgets;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -69,9 +80,7 @@
         "    readonly context: RunContext;",
         "    readonly step: StepView;",
         "    readonly window: AssemblyRecord[\"window\"];",
-        "    readonly need?: {",
-        "        readonly view: string;",
-        "    };",
+        "    readonly need?: ContextNeed;",
         "    readonly prior?: RecordedRequest;",
         "}"
       ],
@@ -102,6 +111,25 @@
         "}"
       ],
       "doc": "2dccabc8581383a4"
+    },
+    "BudgetWarning": {
+      "kind": "interface",
+      "signature": [
+        "interface BudgetWarning {",
+        "    readonly event: EventRef;",
+        "    readonly dimension: BudgetDimension;",
+        "    readonly consumed: number | Decimal;",
+        "    readonly remaining: number | Decimal;",
+        "}"
+      ],
+      "doc": "3051d9c352e1ad75"
+    },
+    "BudgetWarnings": {
+      "kind": "type",
+      "signature": [
+        "type BudgetWarnings = (view: TranscriptView, step: StepView) => BudgetWarning | null;"
+      ],
+      "doc": "2d655e659040aa3d"
     },
     "CONTEXT_KINDS": {
       "kind": "const",
@@ -144,11 +172,13 @@
         "    content_corrupt: \"a referenced blob fails its authentication or digest, so assembly is refused\";",
         "    content_unavailable: \"the content read was refused (for example, the keystore is unavailable)\";",
         "    content_ref_invalid: \"a placeholder is captured content, referenced by a keyed content reference\";",
-        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles, assembly views other than `full`\";",
+        "    feature_unavailable: \"a later slice: rewind and omit, fork lineage folding, extension-kind bindings, reading `in` and `proc` handles; or a view outside `ContextNeed`\";",
         "    edits_pending: \"a history item renders as a placeholder whose edit is not committed: commit `prepareHistory`'s edits first\";",
         "    prefix_unstable: \"within an epoch a request's non-volatile chunks extend the last request's; any other change needs a recorded compaction or edit\";",
         "    surface_unbound: \"no recorded tool surface is the one the stable tier renders\";",
         "    tool_change_unrecorded: \"a tool-set change this dialect cannot render append-only needs a recorded `refresh_prefix` edit first\";",
+        "    span_unknown: \"a `summarize` view's span covers no live history item\";",
+        "    static_budget_exceeded: \"a static tier's tokens exceed its declared budget, so admission is refused (REQ-KRN-508)\";",
         "    request_unreadable: \"a recorded request's assembly or request-body chunks do not read back as the segments name them\";",
         "}>;"
       ],
@@ -184,6 +214,20 @@
         "}"
       ],
       "doc": "6a61c9f964d794b6"
+    },
+    "ContextAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface ContextAdmission {",
+        "    readonly staticPrefix: TokenCount;",
+        "    readonly tiers: {",
+        "        readonly stable: TokenCount;",
+        "        readonly context: TokenCount;",
+        "    };",
+        "    readonly errorBound: number;",
+        "}"
+      ],
+      "doc": "93ce8b2fae38e15c"
     },
     "ContextFold": {
       "kind": "interface",
@@ -474,6 +518,23 @@
       ],
       "doc": "5cfe437d318cf96c"
     },
+    "StaticBudgets": {
+      "kind": "interface",
+      "signature": [
+        "interface StaticBudgets {",
+        "    readonly stable?: number;",
+        "    readonly context?: number;",
+        "}"
+      ],
+      "doc": "dc0e40152725a7b1"
+    },
+    "StaticPrefixCheck": {
+      "kind": "type",
+      "signature": [
+        "type StaticPrefixCheck = (staticPrefixTokens: TokenCount | \"unknown\", ceilings: BudgetVector) => Result<unknown, Refusal>;"
+      ],
+      "doc": "9a7f6e610abe3fea"
+    },
     "StepView": {
       "kind": "interface",
       "signature": [
@@ -558,12 +619,20 @@
       ],
       "doc": "5d2b7453b4c488b6"
     },
+    "admitContext": {
+      "kind": "function",
+      "signature": [
+        "function admitContext(config: Pick<AssemblerConfig, \"layout\" | \"budgets\">, deps: AdmissionDeps, input: Pick<AssemblyInput, \"stable\" | \"surfaces\" | \"context\">, ceilings: BudgetVector, options?: CallOptions): Promise<Result<ContextAdmission, Refusal>>;"
+      ],
+      "doc": "fcbc22857670f2e5",
+      "async": true
+    },
     "assemble": {
       "kind": "function",
       "signature": [
         "function assemble(config: AssemblerConfig, deps: AssemblerDeps, input: AssemblyInput, options?: CallOptions): Promise<Result<Assembled, Refusal>>;"
       ],
-      "doc": "88b6469dd246f545",
+      "doc": "ac24ccf190efb69e",
       "async": true
     },
     "bindHandles": {
@@ -580,6 +649,13 @@
       ],
       "doc": "1faaadcb8d13f26c"
     },
+    "budgetNotice": {
+      "kind": "function",
+      "signature": [
+        "function budgetNotice(id: string, warnings: BudgetWarnings): NoticeProvider;"
+      ],
+      "doc": "dde461e471712877"
+    },
     "checkBindings": {
       "kind": "function",
       "signature": [
@@ -592,7 +668,7 @@
       "signature": [
         "function checkPrefixStability(requests: readonly RecordedRequest[], lineage: readonly EventEnvelope[]): readonly PrefixFinding[];"
       ],
-      "doc": "cfe74d396fc8b5d4"
+      "doc": "7cd6261c98fa8d8d"
     },
     "checkPrinted": {
       "kind": "function",
@@ -630,7 +706,7 @@
       "signature": [
         "function lastRequest(reader: Pick<LedgerReader, \"events\"> & RequestReader, run: RunRef, options?: CallOptions): Promise<Result<RecordedRequest | undefined, Refusal>>;"
       ],
-      "doc": "27b028ba1ed9bab9",
+      "doc": "a10ffe175fd8ba98",
       "async": true
     },
     "liveContent": {

@@ -24,8 +24,8 @@ describe("the context kit's T66 cases", () => {
 });
 
 describe("the assembler's refusals", () => {
-  it("serves the full view only; the other views are T67's", async () => {
-    const out = await next(await harness(LAYOUTS.bounded), { need: { view: "fresh" } });
+  it("refuses a view outside `ContextNeed`", async () => {
+    const out = await next(await harness(LAYOUTS.bounded), { need: { view: "rewind" } as never });
     expect(out.ok || out.error.code).toBe("feature_unavailable");
   });
   it("refuses while a placeholder edit is uncommitted", async () => {

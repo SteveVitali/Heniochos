@@ -243,6 +243,25 @@
         }
       },
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "view",
+        "previewBytes"
+      ],
+      "properties": {
+        "view": {
+          "type": "string",
+          "const": "metadata_only"
+        },
+        "previewBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        }
+      },
+      "additionalProperties": false
     }
   ]
 }

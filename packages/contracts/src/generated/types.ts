@@ -7623,12 +7623,29 @@ export type FinalOutput = {
 /** Schema `heniochos/compaction-reason@1`. */
 export type CompactionReason = "background" | "idle" | "manual" | "overflow" | "phase_boundary" | "provider" | "threshold";
 
+/** Schema `heniochos/step-need@1`. */
+export type StepNeed = {
+  readonly prompt: ContentRef;
+  readonly view: "fresh";
+} | {
+  readonly view: "full";
+} | {
+  readonly view: "summarize";
+  readonly span: {
+    readonly from: EventRef;
+    readonly through: EventRef;
+  };
+};
+
 /** Schema `heniochos/context-need@1`. */
 export type ContextNeed = {
   readonly prompt: ContentRef;
   readonly view: "fresh";
 } | {
   readonly view: "full";
+} | {
+  readonly view: "metadata_only";
+  readonly previewBytes: number;
 } | {
   readonly view: "summarize";
   readonly span: {
@@ -7686,7 +7703,7 @@ export type AssemblyRecord = {
     readonly volatile: TierRange;
   };
   readonly assembler: ComponentIdentity;
-  readonly need: "fresh" | "full" | "summarize";
+  readonly need: "fresh" | "full" | "metadata_only" | "summarize";
   readonly boundaries: {
     readonly lookbackGuard?: number;
     readonly stable: number;
@@ -7743,7 +7760,7 @@ export type Directive = {
   readonly modelRole?: string;
   readonly kind: "model_step";
   readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
-  readonly need: ContextNeed;
+  readonly need: StepNeed;
   readonly toolset: "all" | "none" | readonly string[];
 } | {
   readonly result?: ContentRef;
@@ -8717,7 +8734,7 @@ export type StepOpenedBody = {
     readonly modelRole?: string;
     readonly kind: "model_step";
     readonly purpose: "compaction" | "judge" | "main" | "plan" | "retry" | "subcall" | "tool" | "validation";
-    readonly need: ContextNeed;
+    readonly need: StepNeed;
     readonly toolset: "all" | "none" | readonly string[];
   };
 };
