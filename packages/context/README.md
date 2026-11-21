@@ -110,3 +110,70 @@ export async function adopt(): Promise<KitAdoption> {
   return { attach: { beforeModel: (request) => Promise.resolve(request) } };
 }
 ```
+
+## The summariser (T76a; ADR-254)
+
+- **The role and the request.** With `ChainConfig.summariser` bound to the plan's `compaction` role, `summarizeOldest` summarises at its trigger and stays model-free on the reactive path. `summaryRequest` gives the call the loop makes: the `summarize` view's span by position in the view, the previous state block left out (`excludeStateBlock`), the template as a `framework` segment, and `summaryMaxTokens` as the output cap. `context` makes no call itself: the guard's reservation, the call and its charge are the composition's.
+- **The template and the nudge.** `summarize-oldest`'s `template` knob holds K2's default headings (`SUMMARY_TEMPLATE`), and the record cites it by `templateRef`. A reply over the cap is cut to it; a reply that misses a heading gets one repair nudge (`nudge`, under `maxSummaryAttempts`), a second call that carries the reply it repairs. A second off-template reply falls back to eviction, recorded as `summary.fallback: 'evict'` with its attempts.
+- **Updates, replay and resume.** A later compaction's span starts at the earlier head, so its summary replaces the earlier one, which stays inside the record's `hist` handle. Each summary's size is `summary.tokens`. `pendingSummary` lets a replay or a resume reuse a recorded reply, and the repair nudge, without a second call.
+- **A refused reservation.** `finish` with `refused` evicts and records `model: { role }`, an `evict` step and no `summary` member: apart from a model-free plan's `model: 'none'` and from a nudge's fallback.
+- **Usage.** `usageLines` gives each purpose its own line from the calls' recorded usage and cost: the charge from contracts' `usageCharge` and `purposeLines` (one model call each, its tokens, and no step), the tokens with the provider's iterations combined by `combineIterations`, and the cost records checked by `checkCost` and summed by `sumMoney`, each valuation apart.
+
+The kit's S2 runs this file on the bare loop with a recorded summariser fixture:
+
+```ts
+// The summariser on the bare loop (K2:781; T76a; ADR-254): `summarize-oldest` with its role bound,
+// the loop making the call itself from the chain's request, answered by a recorded summariser fixture.
+// The kit's S2 runs it, and the docs page shows this file as it is.
+import type { ContextCompactionRecordedBody } from "@heniochos/contracts/harness";
+import {
+  createCompactionChain,
+  createStatePort,
+  pendingSummary,
+  summarizeOldest,
+} from "@heniochos/context";
+import { COUNTER } from "./fixtures/assembly.fixture.js";
+import { WINDOW_TOKENS } from "./fixtures/state.fixture.js";
+import { onTemplate } from "./fixtures/summary.fixture.js";
+import { assembler, must, observe, scenarioRun } from "./state-pres.js";
+import { RUN, fx } from "./support.js";
+
+/** One summarising compaction of a long synthetic transcript, and the request the loop sent for it. */
+export async function summariseTranscript() {
+  const h = await scenarioRun();
+  for (let n = 1; n <= 24; n += 1) {
+    await h.r.fixture([fx.requested(n, "main")]);
+    await h.r.fixture([fx.completed(n, await h.r.text(`step ${n}: `.padEnd(1_600, ".")))]);
+  }
+  const state = must(
+    createStatePort({}, { content: (a) => h.r.store.content(a), counter: COUNTER }),
+  );
+  const chain = must(
+    createCompactionChain(
+      {
+        components: [summarizeOldest("compact-1")],
+        window: WINDOW_TOKENS,
+        lineage: "lineage-1",
+        origin: RUN,
+        summariser: { role: "compaction" },
+      },
+      { ...h.r.store, counter: COUNTER, state },
+    ),
+  );
+  const obs = await observe(h);
+  const plan = must(chain.plan(obs, must(chain.needs(obs)) ?? never(), await h.r.events()));
+  // The loop's own call: the chain's request rendered, with its output cap, then the recorded reply.
+  const request = chain.summaryRequest(plan) ?? never();
+  await h.r.fixture([fx.step(1)]);
+  const sent = must(await assembler(h, { request: request.assembly })(await h.r.events()));
+  await h.r.fixture([fx.requested(90, "compaction")]);
+  await h.r.fixture([fx.completed(90, await h.r.text(onTemplate({ Goal: "Read 24 files." })))]);
+  const lineage = await h.r.events();
+  const summary = pendingSummary(lineage) ?? never();
+  const done = must(await chain.finish(plan, { lineage, summary }));
+  return { request, sent, record: done.body as ContextCompactionRecordedBody };
+}
+function never(): never {
+  throw new Error("the transcript does not reach a summarising compaction");
+}
+```

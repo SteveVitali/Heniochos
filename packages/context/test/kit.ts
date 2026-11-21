@@ -2,8 +2,8 @@
 // the compaction chain over `summarize-oldest` with the real state port, refused without a resolvable
 // window or any of its seams. S2 adopts the part as its smallest adopter does (`adopter.ts`: assemble,
 // then compact a synthetic transcript), with no kernel and no compose. S3 runs T52's, T66's, T67's,
-// T75's, T75a's and T76's cases, with STATE-PRES-1's grid over every C0 compaction component and
-// trigger (`STATE_PRES_GRID`). S4 shows each configuration key takes effect: the window, the runner's
+// T75's, T75a's, T76's and T76a's cases, with STATE-PRES-1's grid over every C0 compaction component,
+// summariser stub and trigger (`STATE_PRES_GRID`). S4 shows each configuration key takes effect: the window, the runner's
 // knobs and the block's budgets. `context` has no real backend, so S6 is not applicable. CI-11a runs
 // it from a transpiled copy, so it imports only public entry points (S1).
 import { type JsonObject, type JsonValue, canonicalize, unwrap } from "@heniochos/contracts";
@@ -25,6 +25,8 @@ import { COMPACTION_CASES, compact, history } from "./compaction.js";
 import { COUNTER } from "./fixtures/assembly.fixture.js";
 import { LINEAGE, LONG, WINDOW_TOKENS } from "./fixtures/compaction.fixture.js";
 import { STATE_PRES_CASES } from "./state-pres.js";
+import { SUMMARISER_CASES } from "./summariser.js";
+import { summariseTranscript } from "./summariser-adopter.js";
 import { RUN, rig } from "./support.js";
 
 export interface ContextKitConfig {
@@ -107,7 +109,15 @@ export const kit: StandaloneKit<ContextKitConfig, ContextKitDeps> = {
   deps: () => depsOf(rig()),
   construct,
   required: { config: ["window"], seams: ["content", "capture", "counter"] },
-  adopt,
+  // S2 (K2:781): the smallest adopter, after `summarize-oldest` summarising on the bare loop with a
+  // recorded summariser fixture (T76a).
+  adopt: async () => {
+    const { record } = await summariseTranscript();
+    if (record.applied[0]?.op !== "summarize" || record.summary === undefined) {
+      throw new Error("the recorded summariser fixture was not applied as the summary");
+    }
+    return adopt();
+  },
   scenarios: [
     ...CONTEXT_CASES,
     ...ASSEMBLY_CASES,
@@ -115,6 +125,7 @@ export const kit: StandaloneKit<ContextKitConfig, ContextKitDeps> = {
     ...COMPACTION_CASES,
     ...STATE_PRES_CASES,
     ...BLOCK_CASES,
+    ...SUMMARISER_CASES,
   ],
   knobs: KNOBS,
 };

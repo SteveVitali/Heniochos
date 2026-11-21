@@ -6,7 +6,9 @@
 // over the fixture's fork lineages, X over a crash before the compaction event commits, R1's crash
 // twin, and the request digests over the repetitions. The renderer and the state port are inputs; T76
 // runs it on the real state block (`blockPort`, over `createStatePort`), and its S3 grid takes the
-// components and the summariser stubs as inputs (`STATE_PRES_GRID`; T76 ruling 1). This module and
+// components and the summariser stubs as inputs (`STATE_PRES_GRID`; T76 ruling 1). T76a's additive
+// driver step renders and records each summariser request and asks the chain for the repair nudge, and
+// its `before-nudge` crash point falls between the first reply and the nudge. This module and
 // every module it imports in `test/` import the part only as `@heniochos/context`. Every value is
 // synthetic.
 import {
@@ -39,6 +41,7 @@ import {
   type StateCheck,
   type StateCheckId,
   type StatePort,
+  type SummaryRequest,
   TASK_STATE_PORT,
   assemble,
   checkStatePreservation,
@@ -78,13 +81,16 @@ import {
   VARIANTS,
   WINDOW_TOKENS,
 } from "./fixtures/state.fixture.js";
+import { SUMMARY_STUBS } from "./fixtures/summary.fixture.js";
 import { type Harness, recordSurface } from "./harness.js";
 import { RUN, fx, itemOf, rig } from "./support.js";
 
 export { SCRIPT, STUBS, VARIANTS, fx };
 type Body = ContextCompactionRecordedBody;
 export type Trigger = "threshold" | "overflow";
-export type Crash = "none" | "before-record" | "after-record";
+type Stub = (span: string) => string;
+/** Where a run crashes; `before-nudge` (T76a) is after a summariser's first reply and before its repair nudge. */
+export type Crash = "none" | "before-record" | "after-record" | "before-nudge";
 /** A request renderer over a lineage (the oracle's `RequestRenderer`), with the whole assembly the runner records. */
 export type Renderer = (
   lineage: readonly EventEnvelope[],
@@ -197,7 +203,12 @@ export async function scenarioRun(): Promise<Harness> {
 export const assembler =
   (
     h: Harness,
-    render: { readonly reuse?: boolean; readonly excludeStateBlock?: boolean } = {},
+    render: {
+      readonly reuse?: boolean;
+      readonly excludeStateBlock?: boolean;
+      /** T76a: a summariser request's view and instruction (`SummaryRequest.assembly`). */
+      readonly request?: SummaryRequest["assembly"];
+    } = {},
   ): Renderer =>
   async (lineage, options = {}) => {
     const reader = {
@@ -224,6 +235,7 @@ export const assembler =
         window: WINDOW,
         ...(prior.value && render.reuse !== false ? { prior: prior.value } : {}),
         ...(render.excludeStateBlock ? { excludeStateBlock: true } : {}),
+        ...render.request,
       },
       options,
     );
@@ -247,6 +259,12 @@ export const EVICTION: BatterySubject = {
   id: "summarize-oldest/evict",
   components: () => [summarizeOldest("compact-1")],
 };
+/** `summarize-oldest` with the summariser role bound (T76a): it summarises at the threshold, and the overflow path stays model-free. */
+export const SUMMARISING: BatterySubject = {
+  id: "summarize-oldest/summarise",
+  components: () => [summarizeOldest("compact-1")],
+  summariser: { role: "compaction" },
+};
 /** The research arm H-K2-1 measures (K2 §5.5): the state carrier off, so no block is placed (mutant M1). */
 export const UNCARRIED: BatterySubject = {
   ...EVICTION,
@@ -254,8 +272,15 @@ export const UNCARRIED: BatterySubject = {
   limits: { stateCarrier: "off" },
 };
 
-/** Records `a` as `model.call.requested@2`, its chunk list and stored assembly by reference; returns the call. */
-async function send(h: Harness, a: Assembled): Promise<number> {
+/**
+ * Records `a` as `model.call.requested@2`, its chunk list and stored assembly by reference; returns the
+ * call. A main request joins `h.requests`; a summariser's (T76a) takes its own call ordinal and purpose.
+ */
+async function send(
+  h: Harness,
+  a: Assembled,
+  as?: { readonly call: number; readonly purpose: "compaction" },
+): Promise<number> {
   const chunks = [];
   for (const c of a.chunks) {
     const held = h.r.store.peek(c.segment.chunk);
@@ -272,8 +297,9 @@ async function send(h: Harness, a: Assembled): Promise<number> {
     mediaType: "application/json",
   });
   h.r.store.put(a.artifact.ref as ArtifactRef, a.artifact.bytes);
-  const call = h.requests.length + 1;
-  const payload = { call, attempt: 1, purpose: "main", request: request.value.ref };
+  const call = as?.call ?? h.requests.length + 1;
+  const purpose = as?.purpose ?? "main";
+  const payload = { call, attempt: 1, purpose, request: request.value.ref };
   await h.r.fixture([
     {
       kind: "model.call.requested",
@@ -282,7 +308,9 @@ async function send(h: Harness, a: Assembled): Promise<number> {
     } as EventDraft,
   ]);
   h.r.store.confirm(manifest);
-  h.requests.push((await h.r.events()).at(-1) as EventEnvelope);
+  if (!as) {
+    h.requests.push((await h.r.events()).at(-1) as EventEnvelope);
+  }
   return call;
 }
 /** A request's measure from the ledger alone: its view, handles, item tokens and the last request's other tiers. */
@@ -313,6 +341,8 @@ interface Trace {
   readonly sent: readonly string[];
   /** Summariser calls the resumed process made for the compaction it crashed in: X needs none. */
   readonly recalls: number;
+  /** Repair nudges the resumed process made for it (T76a): after `before-nudge`, exactly one. */
+  readonly renudges: number;
 }
 type Derive = (c: CompactionChain, o: CompactionObservation) => Result<unknown, Refusal>;
 
@@ -351,25 +381,45 @@ async function runOnce(
     effect: 0,
     step: 0,
     recalls: 0,
+    renudges: 0,
   };
-  /** K2 §4.3's groups 1 and 2: the summariser's call, recorded, with the stub's answer. */
-  const summarise = async (lineage: readonly EventEnvelope[], need: unknown) => {
+  /**
+   * K2 §4.3's groups 1 and 2: the summariser's call, its request rendered by the assembler and
+   * recorded, with the stub's answer; then, T76a's additive step, each repair nudge the chain asks for,
+   * answered by the same stub. With `firstOnly`, it stops after the first reply (the `before-nudge` crash).
+   */
+  const summarise = async (lineage: readonly EventEnvelope[], need: unknown, firstOnly = false) => {
     const plan = must(chain.plan(await observe(h), need as CompactionNeed, lineage));
-    const pending = pendingSummary(lineage);
-    if (!chain.summaryRequest(plan) || !stub || pending) {
-      return pending ?? undefined;
-    }
-    run.recalls += run.resuming ? 1 : 0;
-    const call = 1_000 + run.compactions;
+    const first = chain.summaryRequest(plan);
     const span = plan.covered.map((i) => dec.decode(h.r.store.peek(i.content?.digest ?? "")));
-    await h.r.fixture([fx.requested(call, "compaction")]);
-    await h.r.fixture([fx.completed(call, await h.r.text(stub(span.join("\n"))))]);
+    const ask = async (request: SummaryRequest, call: number) => {
+      const events = await h.r.events();
+      const a = must(await assembler(h, { request: request.assembly })(events));
+      await send(h, a, { call, purpose: "compaction" });
+      await h.r.fixture([fx.completed(call, await h.r.text((stub as Stub)(span.join("\n"))))]);
+    };
+    if (!first || !stub) {
+      return pendingSummary(lineage) ?? undefined;
+    }
+    if (!pendingSummary(lineage)) {
+      run.recalls += run.resuming ? 1 : 0;
+      await ask(first, 1_000 + run.compactions);
+    }
+    for (
+      let next = firstOnly ? null : must(await chain.nudge(plan, { lineage: await h.r.events() }));
+      next;
+    ) {
+      run.renudges += run.resuming ? 1 : 0;
+      await ask(next, 2_000 + run.compactions);
+      next = must(await chain.nudge(plan, { lineage: await h.r.events() }));
+    }
     return pendingSummary(await h.r.events()) ?? undefined;
   };
   const compact = async (derive: Derive) => {
     let need = must(derive(chain, await observe(h)));
-    let summary = await summarise(await h.r.events(), need);
-    if (crash === "before-record" && !run.crashed) {
+    const isNudgeCrash = crash === "before-nudge" && !run.crashed;
+    let summary = await summarise(await h.r.events(), need, isNudgeCrash);
+    if ((crash === "before-record" || isNudgeCrash) && !run.crashed) {
       // The process dies after any summary and before the record; a fresh one re-folds and re-plans.
       run.crashed = true;
       await h.r.fixture([fx.resumed()]);
@@ -423,7 +473,14 @@ async function runOnce(
       await effect(h, run.effect, e, (t) => seed?.bind?.(t, run.resumed) ?? nextHandle(t, "out"));
     }
   }
-  return { h, lineage: await h.r.events(), render, sent, recalls: run.recalls };
+  return {
+    h,
+    lineage: await h.r.events(),
+    render,
+    sent,
+    recalls: run.recalls,
+    renudges: run.renudges,
+  };
 }
 /** A step's principal and context facts: a turn, an input (steered or not), a deployment fact, a pin. */
 async function facts(h: Harness, s: FixtureStep): Promise<void> {
@@ -539,13 +596,35 @@ async function forkBefore(t: Trace, seed?: Seed): Promise<Verdict> {
     : "failed";
 }
 /** X, and R1's twin: the crashed run's first record and the request after it equal the run's that did not crash. */
-function twins(t: Trace, twin: Trace): Verdict {
+function twins(t: Trace, twin: Trace, view: (p: unknown) => unknown = (p) => p): Verdict {
   const [a, b] = [firstCompaction(t.lineage), firstCompaction(twin.lineage)];
   const next = (x: Trace, at: EventEnvelope) =>
     x.sent[x.h.requests.indexOf(requestAfter(x, at.seq))];
-  return keyOf(a.payload) === keyOf(b.payload) && next(t, a) === next(twin, b) && t.recalls === 0
+  return keyOf(view(a.payload)) === keyOf(view(b.payload)) &&
+    next(t, a) === next(twin, b) &&
+    t.recalls === 0
     ? "passed"
     : "failed";
+}
+/**
+ * X: after a crash before the record, the twin check; after T76a's crash before the repair nudge, the
+ * twin check with the nudge's call made alone by the resumed process; otherwise not applicable.
+ */
+function crashTwin(t: Trace, crash: Crash, twin: Trace | undefined): Verdict {
+  if (!twin || (crash !== "before-record" && crash !== "before-nudge")) {
+    return "not-applicable";
+  }
+  if (crash === "before-record") {
+    return twins(t, twin);
+  }
+  // The nudge's call follows the resume, so `summary.call` names an event one later than the twin's.
+  const call = (p: unknown) => (p as Body).summary?.call;
+  const sameCall = (x: Trace) => keyOf((call(firstCompaction(x.lineage).payload) as EventRef)?.seq);
+  const view = (p: unknown) => ({
+    ...(p as Body),
+    summary: { ...(p as Body).summary, call: null },
+  });
+  return t.renudges === 1 && sameCall(t) !== sameCall(twin) ? twins(t, twin, view) : "failed";
 }
 const GRID: readonly StateCheckId[] = ["F1", "F2", "X"];
 
@@ -570,7 +649,7 @@ async function evaluate(
   const grid: [StateCheckId, () => Promise<Verdict> | Verdict][] = [
     ["F1", () => forkAfter(t, input.seed)],
     ["F2", () => forkBefore(t, input.seed)],
-    ["X", () => (crash === "before-record" && twin ? twins(t, twin) : "not-applicable")],
+    ["X", () => crashTwin(t, crash, twin)],
   ];
   for (const [id, check] of grid.filter(([id]) => ids.includes(id))) {
     out.push({ id, outcome: await check() });
@@ -651,14 +730,18 @@ const outcomes = (cells: readonly CellResult[], id: StateCheckId) =>
   new Set(cells.flatMap((x) => x.checks.filter((k) => k.id === id).map((k) => k.outcome)));
 /**
  * The kit's S3 grid (REQ-KRN-539; T76 ruling 1): the compaction components and the summariser stubs
- * STATE-PRES-1 runs, each subject on the real block, both triggers and every crash point. At T76 it
- * is `summarize-oldest`'s eviction mode alone; T76a adds the summarising subject and K2's four stubs.
+ * STATE-PRES-1 runs, each subject on the real block, both triggers and every crash point:
+ * `summarize-oldest`'s eviction mode (T76) and, from T76a, its summarising mode with K2's four stubs
+ * in template form (`SUMMARY_STUBS`); on the overflow trigger the summarising plan is model-free.
  */
 export interface StateGrid {
   readonly subjects: readonly BatterySubject[];
   readonly stubs: Readonly<Record<string, (span: string) => string>>;
 }
-export const STATE_PRES_GRID: StateGrid = { subjects: [EVICTION], stubs: {} };
+export const STATE_PRES_GRID: StateGrid = {
+  subjects: [EVICTION, SUMMARISING],
+  stubs: SUMMARY_STUBS,
+};
 /** One S3 case per subject of `grid`: every cell passes K2's pass rule over 5 repetitions. */
 export const gridCases = (grid: StateGrid): readonly Scenario[] =>
   grid.subjects.map((subject) =>

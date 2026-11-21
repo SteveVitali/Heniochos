@@ -34,6 +34,7 @@ import {
   entryUrls,
   mergedEntries,
   runExampleOnBareLoop,
+  KIT_CHILD_TIMEOUT_MS,
   runInChild,
 } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, exampleImports } from "../graph/examples.mjs";
@@ -290,7 +291,13 @@ export function runKit({ root, part, file, workspace = root, inputs = gateInputs
     target: ts.ScriptTarget.ES2024,
     types: [],
   });
-  const result = runInChild({ program, main, urls: entryUrls(entries), body: KIT_BODY(input) });
+  const result = runInChild({
+    program,
+    main,
+    urls: entryUrls(entries),
+    body: KIT_BODY(input),
+    timeout: KIT_CHILD_TIMEOUT_MS,
+  });
   return result?.status === "ran"
     ? { status: "ran", report: result.report }
     : { status: "fail", reason: result?.reason ?? "kit-run-crashed" };

@@ -2,10 +2,14 @@
 // violation through T8's rules, S1 a kit that reaches a non-public export, and S2's module-load probe a
 // part that loads a kernel module. AC6: the standalone-set check fails a C0 standalone-required part with
 // no kit or no smallest adopter, or one whose adopter loads a kernel, composer or server. AC9: testkit's
-// own kit passes through its own runner. Fixture parts are fixture packages, never product code.
+// own kit passes through its own runner. Fixture parts are fixture packages, never product code. T76a
+// (ADR-255): a kit's child runs under its own cap, and examples and censuses keep the default.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
+import { CHILD_TIMEOUT_MS, KIT_CHILD_TIMEOUT_MS } from "../graph/example-run.mjs";
 import { gateInputs } from "../graph/gate.mjs";
 import { loadTestkit } from "../kits/evidence.mjs";
 import {
@@ -310,4 +314,28 @@ describe("the standalone-set check (AC6)", () => {
     },
     WHOLE_TREE_TIMEOUT_MS,
   );
+});
+
+describe("the kit child's cap (ADR-255)", () => {
+  // The operator's answer of 2026-11-20T22:40:47Z: kits run under 180 s; examples and censuses keep 60 s.
+  const calls = (file, fn) => {
+    const sf = ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
+    const out = [];
+    const visit = (n) => {
+      const inside = ts.findAncestor(n, (a) => ts.isFunctionDeclaration(a) && a.name?.text === fn);
+      if (ts.isCallExpression(n) && n.expression.getText() === "runInChild" && inside) {
+        const member = n.arguments[0].properties.find((m) => m.name?.getText() === "timeout");
+        out.push(member ? member.initializer.getText() : "default");
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+    return out;
+  };
+  it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
+    expect(KIT_CHILD_TIMEOUT_MS).toBe(3 * CHILD_TIMEOUT_MS);
+    expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["KIT_CHILD_TIMEOUT_MS"]);
+    expect(calls("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toEqual(["default"]);
+    expect(calls("tooling/kits/census.mjs", "runCompositionCensus")).toEqual(["default"]);
+  });
 });
