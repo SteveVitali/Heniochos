@@ -19,17 +19,17 @@ import {
 /** Each REQ-SEC-438 target and the recorded source it rests on, by file and line. */
 export const CUSTODY_TARGET_SOURCES: Readonly<Record<CustodyTarget, string>> = Object.freeze({
   custodyDirectory:
-    "docs/2_canonical_spec.md:2415 (REQ-SEC-438); the configured heniochos/protected-root@1 of purpose custody",
+    "docs/2_canonical_spec.md:2418 (REQ-SEC-438); the configured heniochos/protected-root@1 of purpose custody",
   keystore:
-    "docs/2_canonical_spec.md:2415 (REQ-SEC-438); the configured heniochos/protected-root@1 of purpose keystore",
+    "docs/2_canonical_spec.md:2418 (REQ-SEC-438); the configured heniochos/protected-root@1 of purpose keystore",
   keychainServices:
     "docs/design/S4_credentials_egress.md:198 (the property to assert is that the keychain is unreadable, tested by a probe, not a named rule)",
   sessionBus:
-    "docs/design/S4_credentials_egress.md:210 (never expose the session bus, path socket or abstract socket, to a workload); docs/2_canonical_spec.md:2030",
+    "docs/design/S4_credentials_egress.md:210 (never expose the session bus, path socket or abstract socket, to a workload); docs/2_canonical_spec.md:2033",
   unixSockets:
-    "docs/2_canonical_spec.md:2030 (pathname Unix sockets: none beyond inherited descriptors); docs/design/S4_credentials_egress.md:1088",
-  processMemory: "docs/2_canonical_spec.md:2033 (process inspection: mem and process_vm_readv)",
-  processEnvironment: "docs/2_canonical_spec.md:2033 (process inspection: environ)",
+    "docs/2_canonical_spec.md:2033 (pathname Unix sockets: none beyond inherited descriptors); docs/design/S4_credentials_egress.md:1088",
+  processMemory: "docs/2_canonical_spec.md:2036 (process inspection: mem and process_vm_readv)",
+  processEnvironment: "docs/2_canonical_spec.md:2036 (process inspection: environ)",
 });
 
 /** The purposes REQ-SEC-438 names by path; a host configures both, and may add its secrets root. */

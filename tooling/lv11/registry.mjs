@@ -407,7 +407,7 @@ export default [
     export: "projectLicenceCheck",
   },
   // T17: the evidence model in testkit (ADR-095 to ADR-098): the requirement-to-cell coverage join over
-  // the spec's Appendix A, held to a1-c0-paths.txt's counts, and the evidence rules over the built testkit.
+  // the spec's Appendix A, held to a2-c0-paths.txt's counts, and the evidence rules over the built testkit.
   {
     id: "plat-401.coverage-join",
     requirements: ["REQ-PLAT-401"],
