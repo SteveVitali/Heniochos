@@ -68,3 +68,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **one l
   - OQ-01 (answered; A-06): CELL-02c's three GATE-LIVE-0 runs are in the 90-run share (AC1, AC3); they serve REQ-PLAT-315 and REQ-ARCH-220.
   - OQ-02 (answered Mixed; A-07): Amendment 1 defines LV-02's other residual rows (AC4); REQ-ARCH-802 and -908 stay unscorable and are decided at exit (AC6).
   - Gap MAP-LEGS 1 (class 3; OQ-01): the six-run shortfall is closed by the 90-run share.
+
+> Amended 2026-11-21: spec Amendment 2 adds REQ-KRN-136 (§5.3; T77a's), LV-02 COMPOSED at GATE-LIVE-0 and GATE-LIVE-1. It is observed in the mid-step kill during a model call (the cell REQ-OBS-322 uses), landing after the call's reservation and before its `model.call.completed` commits, with no added run, cell or spend: on resume, before the next model call, the open reservation is charged at its bound with provenance `estimated` and one `budget.reservation.released` is recorded. Deliverable 4's claim report goes from 93 to 94 C0 rows (COMPOSED 89 → 90), 11 of them spine rows (unchanged). AC2's mid-step kill also observes it. Load adds the row.
