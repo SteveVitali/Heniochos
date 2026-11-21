@@ -52,4 +52,5 @@ export const seamTypeHomes: Readonly<Record<string, ContractsSubpath>> = Object.
   Spawner: "./coordination",
   Scorer: "./measurement",
   StorageConnection: ".",
+  Engine: "./engine",
 });

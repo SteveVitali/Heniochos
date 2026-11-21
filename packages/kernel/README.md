@@ -70,3 +70,14 @@ Loop control is T65's (SD-129, SD-130; ADR-223 to ADR-225). Every policy below i
 - **The approval wait** (D-T57-5's kernel half). An `ask` closes the turn `awaiting_decision` and suspends the run, committing `ledger.run.suspended` over stage A's wait in the same group. With the `ApprovalWaits` wake bound, the kernel continues in place once woken or at the approval's deadline. Only the decision point answers it, through the injected `Revalidator`. Nothing before the wait runs again, and the call is dispatched or denied in a turn opened to continue. Without a wake the run stays suspended, and its resume is T78's. A run with no approval waits bound denies the call: a call site that cannot obtain approval denies.
 
 Resume is T78's. The binder `createKernelFromAssembly`, the census and the docs page are T90's.
+
+## The in-process engine
+
+`createEngine(config, deps)` is T77's (SD-141; ADR-256): the optional in-process engine, the C0 binding of the one operation set that `@heniochos/contracts/engine` declares (`heniochos/engine@1`, JSON-RPC 2.0). Every surface reaches the kernel through it and through no other part.
+
+- **The router** (REQ-DX-244). Only an exact registered method admits. Before a method runs, the router asks the injected `EngineAuthority` (T31's local identity) for the principal subject of the method's action, and a denied method never runs. An auth session's ceiling only caps what it may ask. The two discovery methods, `session/hello` and `server/discover`, declare no action.
+- **Receipts** (REQ-DX-204, REQ-POS-306). A mutating method carries its client-chosen `operationId`, which its handler records on the event the operation produces. An identical retry is answered with the original receipt and `replayed: true`, and the same id with another request is refused before any mutation. The receipts live in the injected `ReceiptJournal`, so a retry after a restart is answered too, and one operation runs at a time per id. `runs/receipts` lists the principal's receipts within the horizon (`RECEIPT_HORIZON`); a retry past it is `outcome-unknown`.
+- **Result classes** (REQ-POS-316). Each mutation answers exactly one of `success`, `refused-before-mutation` and `unavailable` (both not accepted), or `outcome-unknown`, which the engine never retries.
+- **Presentation** (REQ-ARCH-230). Results are metadata by default. Content is presented only when the request sets the method's explicit flag and the router authorized its action for the principal as the recipient. A value outside the method's declared result is never presented.
+
+The engine has no UI and no private import. The C0 methods' behaviour is T79's, and `runs.resume` and `runs.unpark` are T78's.

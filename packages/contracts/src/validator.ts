@@ -16,8 +16,8 @@ export const JSON_SCHEMA_2020_12 = "https://json-schema.org/draft/2020-12/schema
 
 export type Validate = (value: unknown) => Result<unknown, Issue[]>;
 
-type Engine = Parameters<typeof Check>[0];
-const metaSchema = (): Engine => Meta[JSON_SCHEMA_2020_12] as unknown as Engine;
+type CheckEngine = Parameters<typeof Check>[0];
+const metaSchema = (): CheckEngine => Meta[JSON_SCHEMA_2020_12] as unknown as CheckEngine;
 
 /** True when `schema` is a valid JSON Schema 2020-12 document, judged by the same engine against the 2020-12 meta-schema. */
 export function isSchema2020(schema: unknown): boolean {
@@ -64,7 +64,7 @@ export function validator(schema: JsonSchema): Validate {
       "the validator takes a valid JSON Schema 2020-12 document; normalise it first",
     );
   }
-  const s = schema as unknown as Engine;
+  const s = schema as unknown as CheckEngine;
   return (value) => {
     try {
       if (Check(s, value)) {

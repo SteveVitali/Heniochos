@@ -17,6 +17,7 @@ import {
   type PrincipalRef,
   type TenantRef,
 } from "@heniochos/contracts/authority";
+import { ENGINE_METHODS, type EngineAuthority } from "@heniochos/contracts/engine";
 import type { OperationRef } from "@heniochos/contracts/run";
 import * as authority from "@heniochos/authority";
 import {
@@ -346,5 +347,31 @@ describe("the closed principal-method registry and run credentials (AC3; REQ-PLA
     expect(
       codeOf(i.authorize(session(i), { method: "proxy.forward", action: "server.admin" })),
     ).toBe("method_not_found");
+  });
+});
+
+// T77 (REQ-DX-244; SD-141): the local identity is the engine router's authority. Every registered
+// engine method's action is admitted by the closed principal-method registry for a full ceiling, and an
+// auth session's ceiling caps what it may ask.
+describe("the engine router's authority", () => {
+  it("fits the engine's authority seam and admits every registered method's action", () => {
+    const i = home("engine", []);
+    expectTypeOf(i).toExtend<EngineAuthority>();
+    const full = session(i);
+    for (const m of ENGINE_METHODS.filter((x) => x.action !== "none")) {
+      const r = i.authorize(full, { method: m.name, action: m.action });
+      expect(r.ok && r.value.subject, m.name).toEqual(i.owner);
+    }
+  });
+  it("caps a session at its ceiling", () => {
+    const i = home("capped", []);
+    const s = i.openAuthSession(["run.observe"]);
+    if (!s.ok) {
+      throw new Error(s.error.code);
+    }
+    expect(i.authorize(s.value, { method: "runs/get", action: "run.observe" }).ok).toBe(true);
+    expect(codeOf(i.authorize(s.value, { method: "runs/send", action: "run.control" }))).toBe(
+      "forbidden",
+    );
   });
 });
