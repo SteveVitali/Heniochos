@@ -1,0 +1,30 @@
+REVIEW REVISE
+
+Checks 1, 2, 4 and 6 pass, and every finding from rounds 1 and 2 was applied as rulings 1 and 2 say. One new blocking finding comes under check 3.
+- **Replay (1).** `python3 -I -B a2_replay.py` gives 116c9cc4…fb36 (9,411 → 9,417 lines) and `a2-c0-paths.txt` 23299649…. All 22 old texts are unique in the base and when applied, and none overlap. A word-level diff removes only count and disposition tokens. Neither the base nor the result has an `ADR-[0-9]{3,}` token. All 23 record fences equal `a2_edits.py`.
+- **Validators (2).** I did not run `gen.sh`: its generator rewrites the main tree's FX3 `quotes.json`, which is outside a mktemp dir. Instead I confirmed that be015b1's manifest is the seed plus today's `extensions.json` (9/9 chain rows, 7/7 plan lines, at the end). I then ran `apply-extensions.mjs` with `a2-extensions.json` on that manifest: 1 chain row, 1 replacement, 3 insertions, 1 plan line, no refusal.
+  - **Plain run:** 0 violations and 13 warnings, exactly the 13 lines of `accepted-warnings.txt`, which be015b1 already has. None comes from A2. reqindex evaluated 2,336, and BM-ADR-04 is silent.
+  - **With every `ledger-lines.md` block applied and filled:** one more warning, "nextTicket 'T77a' is not the lowest … ('T68')". This only happens because the base is be015b1; at T77's tip §2c is right.
+  - **`--planning`:** 0/0. No errors in any run.
+  - **`--staged` (reasoned):** every act date the history checker reads is `<date>`/`<ts>` or carries `retro:`. That covers GATE column 1 (both rows have retro:), the PHASE LOG lead, updatedAt, the OPEN-adjacent D-row dates, the Spec-amendments and Plan-extensions leads, and T5's note.
+- **R01b (4).** The meaning is unchanged. ADR-039 is the only ADR titled "The glossary lint's target set", and ADR-039 itself excludes the spec, which R01b binds separately, as answer 1's "the ban stays for the spec" asks.
+- **T77a (5).** Every cited line in `guard.ts`, `meter.ts`, `run/budget.ts`, `kernel.ts:1163` and `identity.ts:14` matches. The `account` then `settle` path works with contracts' `BudgetMeter`: `account` draws from open reservations, and `settle` needs an accounted proof. About 725 lines against 1,400 is feasible.
+- **Records (6).** Both GATE rows have 7 columns and the retro clause. The PHASE LOG line is 1,321 B unfilled and 1,335 B filled. Both D-row annotations grow their rows, and the T103/T105 counts match their contracts.
+
+1. **BLOCKING: the expected reds miss two failures.** `checkGeneratedDrift`'s `registry` generator calls `checkRegistryDrift` (`tooling/release-gates/gates.mjs:44–48, :56`). So `tooling/test/release-gates.test.mjs:26–37` ("passes over the real tree", which expects `registry: "pass"`) fails, and so does the LV-11 check `plat-411.generated-drift` (`lv11/registry.mjs:189`). Deliverable 0's `pnpm registry` fixes both. No other spec reader depends on line numbers or counts (glossary baseline 10/10 unchanged, `§2.2` reads, row-anchor reads). Changes:
+   - **T77a:** "expected to fail four checks:" → "expected to fail six checks:", adding the bullets "- `tooling/test/release-gates.test.mjs`, its case \"passes over the real tree\" (`checkGeneratedDrift` runs the registry drift);" and "- the LV-11 check `plat-411.generated-drift`."
+   - **T77a deliverable 0's last bullet and AC0:** after "`tooling/test/evidence.test.mjs`" insert ", `tooling/test/release-gates.test.mjs`" and after "`arch-121.registry-drift`" insert ", `plat-411.generated-drift`". Load gains "`tooling/release-gates/gates.mjs` (`GENERATORS`, line 44)".
+   - **Record, after "so it fails with them.":** add "So does the generated-artifact drift gate, which runs it: `tooling/test/release-gates.test.mjs` (:29) and the LV-11 check `plat-411.generated-drift`." Add both to its "expected to fail" bullet.
+   - **PHASE LOG line:** "the registry and evidence tooling tests" → "the registry, release-gates and evidence tooling tests", and "arch-121.registry-drift and plat-401.coverage-join" → "arch-121.registry-drift, plat-411.generated-drift and plat-401.coverage-join". The line stays under 1.5 KiB.
+   - **planExtensions:** add the same two names.
+   - **GATE row 1:** "clears the four checks" → "clears the checks".
+   - No spec entry changes, so 116c9cc4 stands.
+2. **Advisory: the fold does not include the released charge.** In case (b), the charge lives only in the released body, but deliverable 5 folds "counters, warned set, trip and reconciled set". A third guard would then under-count. Deliverable 5: "has the same consumed totals (each released record's charge included), counters, …". AC5: "A second rebuild reconciles nothing, and its `view().consumed` still includes the released charge."
+3. **Advisory: case (a) needs a price.** "Charged as `afterResponse` would charge it" needs the tariff, but the resumed guard has none (`inFlight` lives only in memory, guard.ts:722–729). Change it to "…supplies the attempt's recorded usage and its tariff bound (or the ADR states how it is priced)…".
+4. **Advisory: placement and placeholders.**
+   - §4b names no cell. Make it "### 4b. D-T67-3: the coordinator's routing note, appended to its last cell (required; …)".
+   - `a2-amendment-record.md` § "The manifest's lines" commits three `<date>` lines. Add to the Placeholders paragraph: "The record's quoted Spec-amendments lines keep `<date>` as a template."
+
+**For the operator only (optional):** answer 3 presented three kinds. `budget.reservation.made` and `budget.limit.exhausted` (K1:869, :1089) also have no producer, but no spec row requires them, so OQ-5's default stands unless the operator extends answer 3.
+
+**What I wrote:** only the mktemp scratch tree and its validator JSON (`--json`), now deleted. Every input re-hashes unchanged, and no `__pycache__` was created. At the end I ran one `git status --porcelain` in the build worktree, and git can refresh the index's stat cache when it does that. The `packages/tools` changes it listed are not mine.

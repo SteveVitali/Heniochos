@@ -68,3 +68,5 @@ Recorded only from the operator's own words, never ticked or signed by an agent:
 (READOUT shape) appends a Signature block with the decision verbatim and flips its `Status:` line to
 PASSED | SKIPPED-BY-OPERATOR | NOT-PASSABLE (+ what would pass it); the same words, verbatim, go in
 `docs/build/LEDGER.md` GATE DECISIONS (`kind: decision`).
+
+> Amended 2026-11-21: spec Amendment 2 changes no line quoted above. Every quote holds verbatim, at the same line numbers, in `docs/2_canonical_spec.md` at SHA256 `116c9cc423b2f24c10cd43f9ab66168c1f0e78b327f852f70e2ded57d6cafb36`: the amendment adds no line above §5.3, and its replay checks each quoted line. No threshold moves. Its three new C0 rows are not spine rows, so the claim stays at most the 118 spine rows. REQ-KRN-134 and -135 (LV-10) and REQ-KRN-136 (LV-02) are observed at this gate in existing cells, and the gate does not claim them (REQ-ARCH-1300).

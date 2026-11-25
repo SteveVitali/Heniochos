@@ -473,4 +473,22 @@ export default [
     module: "../api/capabilities.mjs",
     export: "capabilityBrokerCheck",
   },
+  // T77: every surface is a client of the one Engine interface, and `createEngine` is kernel's alone
+  // (ADR-256). T106 re-reads it on LV-11 over the composed build.
+  {
+    id: "dx-200.surface-clients",
+    requirements: ["REQ-DX-200", "REQ-SCOPE-110", "REQ-SCOPE-313", "REQ-ARCH-230"],
+    decisions: ["SD-141"],
+    module: "../engine/surfaces.mjs",
+    export: "surfaceClientsCheck",
+  },
+  // T77: the engine registry's six generated artifacts equal a regeneration, and every method has its
+  // action, recorded transcript exchange and reference entry, every frame type and error code its entry.
+  {
+    id: "dx-251.engine-artifacts",
+    requirements: ["REQ-DX-250", "REQ-DX-251", "REQ-DX-253"],
+    decisions: ["SD-141"],
+    module: "../engine/generate.mjs",
+    export: "engineArtifactsCheck",
+  },
 ];

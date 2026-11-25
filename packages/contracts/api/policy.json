@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["abortable", "settleOnAbort"],
+  "asyncExports": ["EngineBinding", "EngineHandler", "abortable", "replayTranscript", "settleOnAbort"],
   "runtimes": ["node"]
 }

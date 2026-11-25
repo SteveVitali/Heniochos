@@ -8,8 +8,9 @@
  * admission seam, decide every effect through the run's decision point and run every command through
  * `ExecHandle`. Its loop control (T65; SD-129, SD-130; ADR-223 to ADR-225) adds the bounded retry
  * policy, the envelope's deadlines, output validation, principal input and the steering queue,
- * cancellation, and the durable approval wait. No part depends on the kernel, and it links no
- * provider, sandbox or store.
+ * cancellation, and the durable approval wait. `createEngine` (T77; SD-141) is the optional in-process
+ * engine over `contracts/engine`: the router, receipts and result classes every surface reaches the
+ * kernel through. No part depends on the kernel, and it links no provider, sandbox or store.
  */
 export {
   type AppliedInput,
@@ -29,6 +30,7 @@ export {
   type StepRecord,
   createKernel,
 } from "./kernel.js";
+export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
 export {
   type ApprovalWaits,
   type Ask,

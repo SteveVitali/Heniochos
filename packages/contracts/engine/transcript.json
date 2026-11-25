@@ -1,0 +1,461 @@
+{
+  "protocol": "heniochos/engine@1",
+  "revision": "1.0",
+  "exchanges": [
+    {
+      "method": "session/hello",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "session/hello",
+        "params": "#/$defs/session.hello.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/session.hello.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/protocol_unsupported"
+      ]
+    },
+    {
+      "method": "server/discover",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "server/discover",
+        "params": "#/$defs/server.discover.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/server.discover.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "runs/start",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/start",
+        "params": "#/$defs/runs.start.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.start.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found",
+        "engine/conflict"
+      ]
+    },
+    {
+      "method": "runs/send",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/send",
+        "params": "#/$defs/runs.send.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.send.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/cancel",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/cancel",
+        "params": "#/$defs/runs.cancel.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.cancel.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/close",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/close",
+        "params": "#/$defs/runs.close.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.close.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/get",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/get",
+        "params": "#/$defs/runs.get.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.get.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/list",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/list",
+        "params": "#/$defs/runs.list.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.list.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "runs/events",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/events",
+        "params": "#/$defs/runs.events.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.events.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/subscribe",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/subscribe",
+        "params": "#/$defs/runs.subscribe.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.subscribe.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    },
+    {
+      "method": "runs/watch",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/watch",
+        "params": "#/$defs/runs.watch.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.watch.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "runs/resume",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/resume",
+        "params": "#/$defs/runs.resume.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.resume.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found",
+        "engine/conflict"
+      ]
+    },
+    {
+      "method": "runs/unpark",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/unpark",
+        "params": "#/$defs/runs.unpark.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.unpark.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found",
+        "engine/conflict"
+      ]
+    },
+    {
+      "method": "runs/receipts",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "runs/receipts",
+        "params": "#/$defs/runs.receipts.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/runs.receipts.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "approvals/list",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "approvals/list",
+        "params": "#/$defs/approvals.list.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/approvals.list.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "approvals/watch",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "approvals/watch",
+        "params": "#/$defs/approvals.watch.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/approvals.watch.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable"
+      ]
+    },
+    {
+      "method": "approvals/answer",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "approvals/answer",
+        "params": "#/$defs/approvals.answer.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/approvals.answer.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found",
+        "engine/conflict"
+      ]
+    },
+    {
+      "method": "content/read",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "content/read",
+        "params": "#/$defs/content.read.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/content.read.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found",
+        "engine/payload_too_large"
+      ]
+    },
+    {
+      "method": "content/export",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "method": "content/export",
+        "params": "#/$defs/content.export.params"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "<id>",
+        "result": "#/$defs/content.export.result"
+      },
+      "errors": [
+        "engine/invalid_request",
+        "engine/method_not_found",
+        "engine/invalid_params",
+        "engine/not_authenticated",
+        "engine/forbidden",
+        "engine/overloaded",
+        "engine/feature_unavailable",
+        "engine/not_found"
+      ]
+    }
+  ]
+}

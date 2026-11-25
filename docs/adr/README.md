@@ -261,3 +261,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-253](ADR-253-the-state-block-its-budget-and-overflow-bindings-and-the-context-kit.md) | The state block, its budget and overflow bindings, and the context kit | T76 | Accepted |
 | [ADR-254](ADR-254-the-summariser-mode-and-compaction-charging.md) | The summariser mode and compaction charging | T76a | Accepted |
 | [ADR-255](ADR-255-the-conformance-kit-child-cap.md) | The conformance kit child's cap | T76a | Accepted |
+| [ADR-256](ADR-256-the-engine-registry-router-and-receipts.md) | The engine registry, router and receipts | T77 | Accepted |

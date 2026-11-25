@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/contracts",
-  "version": "0.30.4",
+  "version": "0.30.5",
   "private": true,
   "description": "Inert types, schemas and the public-API conventions every Heniochos part follows.",
   "license": "Apache-2.0",
@@ -14,6 +14,10 @@
     "./run": {
       "types": "./dist/run/index.d.ts",
       "default": "./dist/run/index.js"
+    },
+    "./engine": {
+      "types": "./dist/engine/index.d.ts",
+      "default": "./dist/engine/index.js"
     },
     "./compute": {
       "types": "./dist/compute/index.d.ts",

@@ -122,6 +122,29 @@
       ],
       "doc": "0c7c726489cd73bb"
     },
+    "EngineConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface EngineConfig {",
+        "    readonly store: StoreScope;",
+        "    readonly features?: readonly string[];",
+        "    readonly receiptHorizon?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EngineDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface EngineDeps {",
+        "    readonly authority: EngineAuthority;",
+        "    readonly receipts: ReceiptJournal;",
+        "    readonly commit: RequestCommitter;",
+        "    readonly methods?: EngineMethods;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "FACT_CLASSES": {
       "kind": "const",
       "signature": [
@@ -542,6 +565,13 @@
       ],
       "doc": "8cc0faf5916454a0"
     },
+    "RECEIPT_HORIZON": {
+      "kind": "const",
+      "signature": [
+        "const RECEIPT_HORIZON = 1024;"
+      ],
+      "doc": "066919aa7f2486ff"
+    },
     "REQUIRED_SEAMS": {
       "kind": "const",
       "signature": [
@@ -706,6 +736,13 @@
         "const budgetExtension: (dimension: BudgetDimension, by: Decimal) => CapabilityRequirement;"
       ],
       "doc": "3a8c07120e5fbb2e"
+    },
+    "createEngine": {
+      "kind": "function",
+      "signature": [
+        "function createEngine(config: EngineConfig, deps: EngineDeps): Engine;"
+      ],
+      "doc": "a31aa9b427e786ed"
     },
     "createKernel": {
       "kind": "function",

@@ -1,0 +1,5 @@
+C0 round-1 path kinds recounted from Appendix A of docs/2_canonical_spec.md at SHA256 116c9cc423b2f24c10cd43f9ab66168c1f0e78b327f852f70e2ded57d6cafb36 by docs/planning/work/BUILD/inserts/A2/a2_replay.py (2026-11-20T02:26:23Z), after Amendment 2
+total ids 2336; C0 956; kinds {"NONE":63,"COMPOSED":634,"CI":169,"HOST":90}; LV-12 rows 15; HOST+CI 259; HOST+CI bound to a composed run's build and stores 244
+before Amendment 2 (a1-c0-paths.txt): NONE 63, COMPOSED 631, CI 169, HOST 90
+moves: none; new ids 3, all COMPOSED: REQ-KRN-134 and REQ-KRN-135 on LV-10, REQ-KRN-136 on LV-02 (answer 3; spec 5.3); tier moves none
+NONE groups: review 13, property 12, later 16, release 22

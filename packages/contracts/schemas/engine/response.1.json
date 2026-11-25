@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/engine/response@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "result": {}
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "error"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "data"
+          ],
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "data": {
+              "type": "object",
+              "required": [
+                "code"
+              ],
+              "properties": {
+                "code": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "engine/parse"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/invalid_request"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/method_not_found"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/invalid_params"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/protocol_unsupported"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/not_authenticated"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/forbidden"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/not_found"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/conflict"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/overloaded"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/payload_too_large"
+                    },
+                    {
+                      "type": "string",
+                      "const": "engine/feature_unavailable"
+                    }
+                  ]
+                },
+                "class": {
+                  "type": "string",
+                  "const": "refused-before-mutation"
+                },
+                "accepted": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "refusal": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "code",
+                    "reason"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "refused"
+                    },
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

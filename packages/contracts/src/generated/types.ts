@@ -10158,3 +10158,119 @@ export type ContextCompactionRecordedBody = {
   };
   readonly stateCarrier: "deferred" | "immediate" | "none";
 };
+
+/** Schema `heniochos/engine/request@1`. */
+export type EngineRequest = {
+  readonly params?: {
+    readonly [x: string]: {};
+  };
+  readonly jsonrpc?: "2.0";
+  readonly id: number | string;
+  readonly method: string;
+};
+
+/** Schema `heniochos/engine/response@1`. */
+export type EngineResponse = {
+  readonly id: null | number | string;
+  readonly error: {
+    readonly code: number;
+    readonly message: string;
+    readonly data: {
+      readonly class?: "refused-before-mutation";
+      readonly accepted?: false;
+      readonly refusal?: Refusal;
+      readonly code: "engine/conflict" | "engine/feature_unavailable" | "engine/forbidden" | "engine/invalid_params" | "engine/invalid_request" | "engine/method_not_found" | "engine/not_authenticated" | "engine/not_found" | "engine/overloaded" | "engine/parse" | "engine/payload_too_large" | "engine/protocol_unsupported";
+    };
+  };
+  readonly jsonrpc: "2.0";
+} | {
+  readonly id: number | string;
+  readonly result: {};
+  readonly jsonrpc: "2.0";
+};
+
+/** Schema `heniochos/engine/frame@1`. */
+export type EngineFrame = {
+  readonly resumeFrom?: {
+    readonly run: RunRef;
+    readonly seq: number;
+  };
+  readonly type: "resync";
+  readonly reason: "history_unavailable" | "projection_rebuilt" | "replay_budget_exceeded" | "store_changed";
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+} | {
+  readonly type: "delta";
+  readonly after: {
+    readonly run: RunRef;
+    readonly seq: number;
+  };
+  readonly delta: {};
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+} | {
+  readonly type: "end";
+  readonly reason: string;
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+} | {
+  readonly type: "event";
+  readonly event: EventEnvelope;
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+  readonly cursor: {
+    readonly run: RunRef;
+    readonly seq: number;
+  };
+} | {
+  readonly type: "evicted";
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+  readonly resumeFrom: {
+    readonly run: RunRef;
+    readonly seq: number;
+  };
+} | {
+  readonly type: "heartbeat";
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+} | {
+  readonly type: "replay_complete";
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+  readonly cursor: {
+    readonly run: RunRef;
+    readonly seq: number;
+  };
+} | {
+  readonly type: "slow";
+  readonly subscription: string & {
+    readonly identityKind: "subscription";
+  };
+};
+
+/** Schema `heniochos/engine/mutation-result@1`. */
+export type EngineMutationResult = {
+  readonly class: "outcome-unknown";
+  readonly operation: OperationRef;
+  readonly refusal: Refusal;
+} | {
+  readonly class: "success";
+  readonly receipt: OperationReceipt;
+} | {
+  readonly class: "unavailable";
+  readonly accepted: false;
+  readonly refusal: Refusal;
+} | {
+  readonly operation?: OperationRef;
+  readonly class: "refused-before-mutation";
+  readonly accepted: false;
+  readonly refusal: Refusal;
+};

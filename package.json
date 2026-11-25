@@ -30,6 +30,8 @@
     "lint:glossary": "node tooling/glossary/lint.mjs",
     "api": "node tooling/bin/turbo.mjs run build && node tooling/api/report.mjs --write",
     "api:check": "node tooling/api/report.mjs",
+    "engine": "node tooling/bin/turbo.mjs run build && node tooling/engine/generate.mjs --write && node tooling/bin/turbo.mjs run build",
+    "engine:check": "node tooling/engine/generate.mjs",
     "semver": "node tooling/api/semver.mjs"
   },
   "devDependencies": {
