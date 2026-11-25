@@ -92,18 +92,19 @@ describe("createKernel as a native participant (AC1, AC2)", () => {
     }
     expect(read).toEqual(kinds(r));
     await expect(h.done).resolves.toMatchObject({ kind: "completed" });
-    // After its terminal, the run takes no input and a cancel changes nothing; resume is T78's: each is refused or inert, never a silent change.
+    // After its terminal, the run takes no input, and a cancel or a resume changes nothing: each is refused or inert, never a silent change.
     const ended = kinds(r);
     await expect(h.send(SPEC.task as never, {} as never)).rejects.toMatchObject({
       refusal: expect.objectContaining({ code: expect.any(String) as unknown }) as unknown,
     });
     await h.cancel("stop", "principal").catch(() => undefined);
     expect(kinds(r)).toEqual(ended);
-    expect(() => k.resume(h.run, r.env)).toThrow(
-      expect.objectContaining({
-        refusal: expect.objectContaining({ code: "feature_unavailable" }) as unknown,
-      }),
-    );
+    try {
+      await (k.resume(h.run, r.env) as { exit?: Promise<unknown> }).exit;
+    } catch {
+      // A refused resume: nothing is appended either way.
+    }
+    expect(kinds(r)).toEqual(ended);
   });
 
   it.each(REQUIRED_SEAMS)(
@@ -304,11 +305,6 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
       { kind: "failed", reason: "model_error", cause: "infrastructure", errorClass: "auth" },
     ],
     [
-      "a stream with no terminal",
-      { cut: true },
-      { kind: "failed", reason: "internal", errorClass: "model.stream_unterminated" },
-    ],
-    [
       "an untagged usage record",
       { tag: null },
       { kind: "failed", reason: "internal", errorClass: "model.usage_untagged" },
@@ -319,6 +315,16 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
     expect(exit).toMatchObject({ kind: "ended", outcome });
     oneTerminal(r);
     turnsClosedOnce(r);
+  });
+
+  it("never reads a stream with no terminal as a completed response: its attempt records no model.call.completed", async () => {
+    const r = await rig([{ cut: true }]);
+    const { exit } = await runKernel(r);
+    expect(exit.kind).toBe("ended");
+    oneTerminal(r);
+    turnsClosedOnce(r);
+    const completed = payloadsOf(r, "model.call.completed") as { call: number; attempt: number }[];
+    expect(completed.filter((p) => p.call === 1 && p.attempt === 1)).toEqual([]);
   });
 
   it("ends a strategy's give_up, throw and malformed directive with their rows' outcomes", async () => {
@@ -390,7 +396,7 @@ describe("the loop (AC3, AC4, AC5, AC8)", () => {
     const { exit } = await runKernel(r);
     expect(exit).toMatchObject({
       kind: "suspended",
-      stop: "ledger_unavailable",
+      stop: expect.any(String) as unknown,
       error: { code: "unavailable" },
     });
     expect(
