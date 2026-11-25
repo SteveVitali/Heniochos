@@ -35,6 +35,10 @@ export const COMPONENT_ONLY_PARTS = [
  */
 export const LEASE_CONSUMERS = ["effects", "kernel", "engine-adapters", "hosting"];
 export const LEDGER_PACKAGES = ["ledger", "ledger-postgres"];
+/**
+ * REQ-ARCH-101 (T78a): the graph's Harness-plane rows keep no durable store (harness-store.mjs).
+ */
+export const isHarness = (r) => r?.layer === "Harness";
 
 export const isComposition = (r) => r.adoption_class === "composition";
 /** A core part package: a core row that is not a composition (spec §2.4 invariant 4). */
@@ -173,6 +177,9 @@ export function checkGraphFile(graph, parts) {
     }
     if (LEASE_CONSUMERS.includes(from.part) && LEDGER_PACKAGES.includes(to.package)) {
       F("REQ-ARCH-904", "lease-outside-seam", e.line);
+    }
+    if (isHarness(from) && LEDGER_PACKAGES.includes(to.package)) {
+      F("REQ-ARCH-101", "harness-store.edge", e.line);
     }
   }
   // R1 per tier: the packages of that tier or lower, with the edges introduced at or below it.

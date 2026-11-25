@@ -21,6 +21,7 @@ import {
   LEDGER_PACKAGES,
   isComposition,
   isCorePart,
+  isHarness,
   mayCarryThirdParty,
   tierIndex,
   unscope,
@@ -30,6 +31,11 @@ export const RUNTIME_FIELDS = ["dependencies", "peerDependencies", "optionalDepe
 export const DEP_FIELDS = [...RUNTIME_FIELDS, "devDependencies"];
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall"];
 const AMBIENT_MODULE = /^(node:)?(async_hooks|diagnostics_channel)(\/.*)?$/;
+/**
+ * A module that opens a SQLite database: a durable store, which no Harness-plane package keeps
+ * (REQ-ARCH-101).
+ */
+const SQLITE_MODULE = /^(node:)?sqlite$/;
 /** SD-080 (ADR-048): the effects and budget suites may use ledger stores as devDependencies; those are not graph edges. */
 export const STORE_SUITES = new Set(["effects", "budget"]);
 export const LEDGER_STORES = new Set(["ledger", "ledger-postgres"]);
@@ -102,6 +108,10 @@ export function edgeRules(context, from, toPkg, { dev = false, optional = false 
   // Only SD-080's store suites may load a ledger store, as a devDependency; a runtime path takes the seams.
   if (LEASE_CONSUMERS.includes(from.part) && LEDGER_PACKAGES.includes(to.package) && !store) {
     codes.push(["REQ-ARCH-904", "lease-outside-seam"]);
+  }
+  // A Harness-plane package keeps no durable store at run time; a test's devDependency is R0's.
+  if (isHarness(from) && LEDGER_PACKAGES.includes(to.package) && !dev) {
+    codes.push(["REQ-ARCH-101", "harness-store.edge"]);
   }
   const introduced = declared?.tier ?? from.tier;
   if (tierIndex(to.tier) > tierIndex(introduced)) {
@@ -302,6 +312,9 @@ export function checkIsolation(built, entryGraphs = [], resolvedInstall = null, 
       }
       if (/^(\.|\/|file:)/.test(s)) {
         continue;
+      }
+      if (SQLITE_MODULE.test(s) && isHarness(row) && g.scope === "runtime") {
+        A("REQ-ARCH-101", "harness-store.sqlite");
       }
       if (AMBIENT_MODULE.test(s)) {
         if (isCorePart(row) && g.scope === "runtime") {

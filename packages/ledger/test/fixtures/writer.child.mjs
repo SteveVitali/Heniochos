@@ -2,10 +2,15 @@
 // JSON lines on stdout and waits for one line on stdin before it writes (`write`) or releases (`hold`),
 // so the parent starts every writer at once and decides when the lock is let go. T25's `lease` mode
 // creates a run under this host's lease and holds it until a line arrives, then releases it; the
-// parent may instead kill it. Synthetic values only.
+// parent may instead kill it. Synthetic values only. T78a's `kill` mode commits one group of a
+// leased run, then holds the next group's transaction open inside the store's fault hook, after its
+// first record, until the parent kills it (INJ-02p's mid-append branch). It writes its lines
+// synchronously, because it then blocks.
 //   node writer.child.mjs write <path> <scope-json> <groups>
 //   node writer.child.mjs hold <path>
 //   node writer.child.mjs lease <path> <scope-json>
+//   node writer.child.mjs kill <path> <scope-json>
+import { writeSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { createLedger } from "@heniochos/ledger";
@@ -57,6 +62,33 @@ if (mode === "lease") {
   await writer.value.lease.release();
   store.close();
   say({ released: true });
+} else if (mode === "kill") {
+  const tell = (o) => writeSync(1, `${JSON.stringify(o)}\n`);
+  let armed = false;
+  // Called before each blob and record of a transaction: point 1 is the second record, after the
+  // first is written.
+  const fault = (point) => {
+    if (armed && point === 1) {
+      tell({ faulted: point, pid: process.pid });
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
+    }
+  };
+  const store = openSqliteStore({ scope: JSON.parse(scope), path }, { fault });
+  const writer = await createLedger({ extensions: [NOTE] }, { store, host: localHost() }).createRun(
+    HEADER,
+    [{ part: "_t24" }],
+  );
+  if (!writer.ok) {
+    throw new Error(`header refused: ${writer.error.code}`);
+  }
+  const committed = await writer.value.tryAppend([note(0, 0), note(0, 1)]);
+  if (!committed.ok) {
+    throw new Error(`append refused: ${committed.error.code}`);
+  }
+  tell({ run: writer.value.run.run, pid: process.pid, head: committed.value.head });
+  armed = true;
+  await writer.value.tryAppend([note(1, 0), note(1, 1), note(1, 2)]);
+  tell({ unreachable: true });
 } else if (mode === "hold") {
   const db = new DatabaseSync(path, { timeout: 5000 });
   db.exec("BEGIN IMMEDIATE");

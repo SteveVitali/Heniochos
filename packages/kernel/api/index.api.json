@@ -708,6 +708,26 @@
       ],
       "doc": "66e632d49b1370ca"
     },
+    "ResumeHandlerDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeHandlerDeps {",
+        "    readonly kernel: Pick<Kernel, \"resume\" | \"unpark\">;",
+        "    readonly reader: Pick<LedgerReader, \"head\" | \"events\">;",
+        "    runEnv(run: RunRef): RunEnv | Promise<RunEnv>;",
+        "    hold(handle: KernelRunHandle): void;",
+        "    wake(run: RunRef, after: number, options?: CallOptions): Promise<void>;",
+        "}"
+      ],
+      "doc": "a46020009c373f9a"
+    },
+    "ResumeMethods": {
+      "kind": "type",
+      "signature": [
+        "type ResumeMethods = Readonly<Record<\"runs/resume\" | \"runs/unpark\", EngineHandler>>;"
+      ],
+      "doc": "45f86dd52ab82308"
+    },
     "ResumePort": {
       "kind": "interface",
       "signature": [
@@ -1025,6 +1045,13 @@
       ],
       "doc": "420fd8b5ae101137",
       "async": true
+    },
+    "resumeHandlers": {
+      "kind": "function",
+      "signature": [
+        "function resumeHandlers(deps: ResumeHandlerDeps): ResumeMethods;"
+      ],
+      "doc": "9d67cb1082765736"
     },
     "stopFact": {
       "kind": "function",

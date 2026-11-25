@@ -35,6 +35,7 @@ export {
   createKernel,
 } from "./kernel.js";
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
+export { type ResumeHandlerDeps, type ResumeMethods, resumeHandlers } from "./runs.js";
 export {
   type ResumeBinding,
   type ResumePort,
