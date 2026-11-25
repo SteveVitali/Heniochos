@@ -16,7 +16,17 @@ import {
 } from "../engine/vocabulary.js";
 import { EventEnvelopeSchema } from "./envelope.js";
 import { principalInput } from "./harness.js";
-import { contentRef, digest, head, id, literals, object, runRef, safeUInt } from "./identity.js";
+import {
+  contentRef,
+  digest,
+  head,
+  id,
+  literals,
+  object,
+  recordRef,
+  runRef,
+  safeUInt,
+} from "./identity.js";
 import { OperationReceiptSchema, operationRef } from "./run.js";
 
 const text = (maxLength = 256) => Type.String({ minLength: 1, maxLength });
@@ -121,7 +131,12 @@ const limit = () => Type.Optional(Type.Integer({ minimum: 1, maximum: 1024 }));
 const subscribed = () => object({ subscription: subscription() });
 const mutation = () => EngineMutationResultSchema;
 const CONTENT_STATES = ["available", "erased", "redacted", "expired", "missing", "denied"] as const;
-const contentRead = () => ({ ref: contentRef(), state: literals(CONTENT_STATES) });
+/** A `denied` read names the recorded decision that denied it (REQ-DX-213). */
+const contentRead = () => ({
+  ref: contentRef(),
+  state: literals(CONTENT_STATES),
+  decision: Type.Optional(recordRef()),
+});
 
 /** Each C0 method's params and result, by wire name; `presented` is the result an explicit, recipient-authorized request may carry. */
 export const ENGINE_METHOD_SCHEMAS = {

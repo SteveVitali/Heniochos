@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   type AccountRef,
+  type AmbientDeps,
   type ContentRef,
   type ProducerRef,
   type EventEnvelope,
@@ -235,8 +236,9 @@ export const HOLDER = {
 const owner = (kind: string) => kindTable.find((k) => k.kind === kind);
 const appendError = (e: AppendError) => Object.assign(new Error(e.code), { error: e });
 
-export function testLedger(): TestLedger {
-  const fake = createFakeLedger({ scope: SCOPE });
+/** The test ledger; `ambientDeps` fixes its envelopes' clock and commit ids for a recorded transcript. */
+export function testLedger(ambientDeps: AmbientDeps = {}): TestLedger {
+  const fake = createFakeLedger({ scope: SCOPE }, ambientDeps);
   /** Each run's current fence, whether its holder lives and its lease's observers. */
   const runs = new Map<
     string,
@@ -885,8 +887,8 @@ export async function rig(
   over: Partial<KernelDeps> = {},
   policy: ExecutionEnvelopePolicy = POLICY,
   replay?: readonly (readonly ModelEvent[])[],
+  ledger: TestLedger = testLedger(),
 ): Promise<Rig> {
-  const ledger = testLedger();
   const model = scriptedModel(turns, ledger, replay);
   const subject = guards(policy, ledger);
   await subject.opened;

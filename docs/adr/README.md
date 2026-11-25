@@ -267,3 +267,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-259](ADR-259-the-packed-declarations-case-packs-without-appledouble-members.md) | The packed-declarations case packs without AppleDouble members | T77a | Accepted |
 | [ADR-260](ADR-260-kernel-durability-resume-and-the-effect-seam.md) | Kernel durability, resume and the effect seam | T78 | Accepted |
 | [ADR-261](ADR-261-engine-resume-and-unpark-the-store-kill-and-the-no-harness-store-check.md) | The engine's resume and unpark, the store kill and the no-Harness-store check | T78a | Accepted |
+| [ADR-262](ADR-262-the-engine-c0-methods-frames-and-content-release.md) | The engine's C0 methods, frames and content release | T79 | Accepted |
+| [ADR-263](ADR-263-a-failed-conformance-kit-names-its-cases.md) | A failed conformance kit names its cases | T79 (a separate `test(tooling)` commit, outside T79's budget) | Accepted |

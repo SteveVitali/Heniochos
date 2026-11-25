@@ -3,7 +3,8 @@
 // part that loads a kernel module. AC6: the standalone-set check fails a C0 standalone-required part with
 // no kit or no smallest adopter, or one whose adopter loads a kernel, composer or server. AC9: testkit's
 // own kit passes through its own runner. Fixture parts are fixture packages, never product code. T76a
-// (ADR-255): a kit's child runs under its own cap, and examples and censuses keep the default.
+// (ADR-255): a kit's child runs under its own cap, and examples and censuses keep the default. ADR-263:
+// a failed kit names each failed case in the check's details and in the krn-221 case's message.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -16,6 +17,7 @@ import {
   KIT,
   conformanceKitsCheck,
   forbiddenModules,
+  kitOutcome,
   partsOf,
   publicApiFindings,
   runKit,
@@ -40,6 +42,11 @@ const KIT_FILE = (pkg) =>
 const kitAt = (pkg) => ({ [KIT]: KIT_FILE(pkg) });
 const INDEX = "part,example,packages,tier,status\n";
 const codes = (r) => r.findings.map((f) => `${f.code} ${f.path}`);
+/** Every failed kit case the check's details name, as `part stage name: reason` (ADR-263). */
+const failedCases = (result) =>
+  Object.entries(result.details?.parts ?? {})
+    .flatMap(([p, s]) => (s.failed ?? []).map((c) => `${p} ${c.stage} ${c.name}: ${c.reason}`))
+    .join("; ");
 /** A part run, a child process and the gate's import probes: seconds under the parallel suite. */
 const HEAVY = 120_000;
 
@@ -68,7 +75,7 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
     async () => {
       // Invariants of the real tree, whichever parts have landed (BM-TEST-01).
       const result = await conformanceKitsCheck.run({ root: REPO_ROOT });
-      expect(result.findings ?? []).toEqual([]);
+      expect(result.findings ?? [], failedCases(result)).toEqual([]);
       const parts = result.details.parts;
       expect(parts.contracts).toMatchObject({ status: "passed", required: ["S0"] });
       expect(parts.testkit.plan).toEqual({
@@ -82,6 +89,38 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
       );
     },
     WHOLE_TREE_TIMEOUT_MS,
+  );
+});
+
+describe("a failed kit names its cases (ADR-263)", () => {
+  it(
+    "puts an injected failing S3 case's stage, name and reason in the part's details and in the krn-221 message, with the finding's shape unchanged",
+    () => {
+      const kit = `import { attach } from "@heniochos/ledger";\nexport const kit = { part: "ledger", tier: "C0" as const, adopt: () => attach(), scenarios: [{ id: "s3.injected-failure", run: async () => [{ name: "held", holds: false }] }] };\n`;
+      const root = workspace({ contracts: {}, ledger: part(null, { files: { [KIT]: kit } }) });
+      const where = `packages/ledger/${KIT}`;
+      const r = runKit({ root, part: "ledger", file: where, workspace: REPO_ROOT });
+      expect(r.status).toBe("ran");
+      const { findings, entry } = kitOutcome(T, r.report, where);
+      expect(findings).toContainEqual({
+        rule: "REQ-KRN-222",
+        code: "kit.s3-failed",
+        path: where,
+        line: null,
+        column: null,
+      });
+      expect(entry.stages.S3).toBe("failed");
+      expect(entry.failed).toContainEqual({
+        stage: "S3",
+        name: "s3.injected-failure",
+        reason: "scenario-assertion-failed",
+      });
+      const result = { findings, details: { parts: { ledger: entry } } };
+      expect(() => expect(result.findings, failedCases(result)).toEqual([])).toThrow(
+        /ledger S3 s3\.injected-failure: scenario-assertion-failed/u,
+      );
+    },
+    HEAVY,
   );
 });
 

@@ -45,6 +45,38 @@
       ],
       "doc": "f5c552aab9e9e27d"
     },
+    "ApprovalMediatorPort": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalMediatorPort {",
+        "    list(credential: unknown, options?: CallOptions): Promise<Result<readonly ApprovalView[], Refusal>>;",
+        "    answer(credential: unknown, operation: string, submission: AuthenticatedSubmission, options?: CallOptions): Promise<Result<AnswerCallResult, Refusal>>;",
+        "}"
+      ],
+      "doc": "f664227f78595434"
+    },
+    "ApprovalMethodDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalMethodDeps {",
+        "    readonly store: StoreScope;",
+        "    runs(principal: EnginePrincipal, options?: CallOptions): Promise<readonly RunRef[]>;",
+        "    approvals(run: RunRef): RunApprovals | undefined;",
+        "    credential(principal: EnginePrincipal): unknown;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ApprovalMethods": {
+      "kind": "interface",
+      "signature": [
+        "interface ApprovalMethods {",
+        "    readonly methods: Readonly<Record<\"approvals/list\" | \"approvals/answer\", EngineHandler>>;",
+        "    views(principal: EnginePrincipal, run: RunRef, options?: CallOptions): Promise<Result<readonly EligibleView[], Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ApprovalWaits": {
       "kind": "interface",
       "signature": [
@@ -105,6 +137,42 @@
       ],
       "doc": "4cd2db99af12a3e1"
     },
+    "ContentMethodDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ContentMethodDeps {",
+        "    read(ref: ContentRef, options?: CallOptions): Promise<ContentResult>;",
+        "    owner(ref: ContentRef): string | undefined;",
+        "    decideRead?(principal: EnginePrincipal, ref: ContentRef, options?: CallOptions): Promise<{",
+        "        readonly permit: boolean;",
+        "        readonly decision: RecordRef;",
+        "    }>;",
+        "    readonly release: ReleasePort;",
+        "    credential(principal: EnginePrincipal): unknown;",
+        "    readonly exports?: readonly string[];",
+        "    provenance(record: ExportRecord, options?: CallOptions): Promise<Result<RecordRef, Refusal>>;",
+        "    readonly clock?: Clock;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ContentMethods": {
+      "kind": "type",
+      "signature": [
+        "type ContentMethods = Readonly<Record<\"content/read\" | \"content/export\", EngineHandler>>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CredentialedAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface CredentialedAuthority extends EngineAuthority {",
+        "    credential(principal: EnginePrincipal): unknown;",
+        "    drop(session: string): void;",
+        "}"
+      ],
+      "doc": "8983006493f80a93"
+    },
     "DEFAULT_RETRY_LIMITS": {
       "kind": "const",
       "signature": [
@@ -122,6 +190,31 @@
       ],
       "doc": "0c7c726489cd73bb"
     },
+    "DefinitionRef": {
+      "kind": "type",
+      "signature": [
+        "type DefinitionRef = {",
+        "    readonly digest: Digest;",
+        "} | {",
+        "    readonly tag: string;",
+        "} | {",
+        "    readonly inline: Readonly<Record<string, unknown>>;",
+        "};"
+      ],
+      "doc": "12a264e7793f6ca6"
+    },
+    "DefinitionStore": {
+      "kind": "interface",
+      "signature": [
+        "interface DefinitionStore {",
+        "    put(document: unknown, options?: CallOptions): Promise<Result<StoredDefinition, Refusal>>;",
+        "    get(digest: Digest, options?: CallOptions): Promise<StoredDefinition | undefined>;",
+        "    tag(name: string, to: Digest, expected: Digest | null, options?: CallOptions): Promise<Result<Digest, Refusal>>;",
+        "    pointer(name: string, options?: CallOptions): Promise<Digest | undefined>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "Divergence": {
       "kind": "interface",
       "signature": [
@@ -138,6 +231,29 @@
         "}"
       ],
       "doc": "2a3245e2b580576a"
+    },
+    "EXPORT_CHUNK_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const EXPORT_CHUNK_BYTES: number;"
+      ],
+      "doc": "6ef1e19ac30596bb"
+    },
+    "EXPORT_TTL_MS": {
+      "kind": "const",
+      "signature": [
+        "const EXPORT_TTL_MS: number;"
+      ],
+      "doc": "ac4709607d867e8c"
+    },
+    "EligibleView": {
+      "kind": "type",
+      "signature": [
+        "type EligibleView = ApprovalView & {",
+        "    readonly eligible: boolean;",
+        "};"
+      ],
+      "doc": "a5b90484597379db"
     },
     "EngineConfig": {
       "kind": "interface",
@@ -161,6 +277,62 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ExportChannel": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportChannel {",
+        "    decrypt(ref: ContentRef, options?: CallOptions): Promise<Result<Uint8Array, Refusal>>;",
+        "    enqueue(chunk: Uint8Array): Promise<Result<number, Refusal>>;",
+        "    handoff(): Promise<Result<number, Refusal>>;",
+        "}"
+      ],
+      "doc": "a0ca4a3f67e7e12b"
+    },
+    "ExportDecision": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportDecision {",
+        "    readonly body: {",
+        "        readonly decision: string;",
+        "        readonly delivery: \"plaintext\" | \"reference-only\";",
+        "    };",
+        "    readonly record: RecordRef;",
+        "}"
+      ],
+      "doc": "64faf148b21672d5"
+    },
+    "ExportRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportRecord {",
+        "    readonly decision: RecordRef;",
+        "    readonly destination: string;",
+        "    readonly delivery: \"plaintext\" | \"reference-only\";",
+        "    readonly selection: readonly ContentRef[];",
+        "    readonly items: number;",
+        "    readonly by: string;",
+        "    readonly purpose: string;",
+        "}"
+      ],
+      "doc": "eb2030f1b327fe60"
+    },
+    "ExportRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportRequest extends Omit<ExportUse, \"selection\" | \"recipient\"> {",
+        "    readonly operation: \"content.export\";",
+        "    readonly selection: readonly {",
+        "        readonly ref: ContentRef;",
+        "        readonly mediaType: string;",
+        "    }[];",
+        "    readonly recipient: ExportUse[\"recipient\"] & {",
+        "        readonly accepts: readonly string[];",
+        "    };",
+        "    readonly plaintext?: boolean;",
+        "}"
+      ],
+      "doc": "66fecbc7333730c4"
     },
     "FACT_CLASSES": {
       "kind": "const",
@@ -558,6 +730,17 @@
       ],
       "doc": "aa7d2af3a6889f88"
     },
+    "LaunchRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface LaunchRequest {",
+        "    readonly principal: EnginePrincipal;",
+        "    readonly operation: OperationRef;",
+        "    readonly task?: PrincipalInput;",
+        "}"
+      ],
+      "doc": "b3fd760b2e00bb55"
+    },
     "MODE_CEILING": {
       "kind": "const",
       "signature": [
@@ -694,6 +877,26 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RecordWatch": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordWatch {",
+        "    readonly reader: Pick<LedgerReader, \"head\" | \"events\">;",
+        "    wake(run: RunRef, after: number, options?: CallOptions): Promise<void>;",
+        "}"
+      ],
+      "doc": "8d6a207a565040c8"
+    },
+    "ReleasePort": {
+      "kind": "interface",
+      "signature": [
+        "interface ReleasePort {",
+        "    decide(credential: unknown, request: ExportRequest, options?: CallOptions): Promise<Result<ExportDecision, Refusal>>;",
+        "    open(decision: string, use: ExportUse): Promise<Result<ExportChannel, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "ResumeBinding": {
       "kind": "interface",
       "signature": [
@@ -799,6 +1002,45 @@
       ],
       "doc": "21582c5880ef2990"
     },
+    "RunApprovals": {
+      "kind": "interface",
+      "signature": [
+        "interface RunApprovals {",
+        "    readonly mediator: ApprovalMediatorPort;",
+        "    eligible(view: ApprovalView, principal: EnginePrincipal): boolean;",
+        "}"
+      ],
+      "doc": "af2b556c070d65b9"
+    },
+    "RunHost": {
+      "kind": "interface",
+      "signature": [
+        "interface RunHost {",
+        "    hold(handle: KernelRunHandle): void;",
+        "    held(run: RunRef): KernelRunHandle | undefined;",
+        "}"
+      ],
+      "doc": "00e14e92e0f2b4d0"
+    },
+    "RunMethodDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface RunMethodDeps extends RecordWatch {",
+        "    readonly definitions: DefinitionStore;",
+        "    launch(definition: StoredDefinition, request: LaunchRequest, options?: CallOptions): Promise<Result<KernelRunHandle, Refusal>>;",
+        "    readonly host: RunHost;",
+        "    runs(principal: EnginePrincipal, options?: CallOptions): Promise<readonly RunRef[]>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RunMethods": {
+      "kind": "type",
+      "signature": [
+        "type RunMethods = Readonly<Record<\"runs/start\" | \"runs/send\" | \"runs/cancel\" | \"runs/close\" | \"runs/get\" | \"runs/list\" | \"runs/events\", EngineHandler>>;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "RunMode": {
       "kind": "type",
       "signature": [
@@ -812,6 +1054,13 @@
         "const STOP_GRACE_MS = 5000;"
       ],
       "doc": "a6d60c84a1364891"
+    },
+    "STREAM_QUEUE": {
+      "kind": "const",
+      "signature": [
+        "const STREAM_QUEUE = 256;"
+      ],
+      "doc": "6d83ffd23f0f4f92"
     },
     "SUSPENDED_SCHEMA": {
       "kind": "const",
@@ -850,6 +1099,49 @@
         "}"
       ],
       "doc": "f53fdd24f3c793d1"
+    },
+    "StoredDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface StoredDefinition {",
+        "    readonly digest: Digest;",
+        "    readonly document: Readonly<Record<string, unknown>>;",
+        "}"
+      ],
+      "doc": "5bd895027845c289"
+    },
+    "StreamConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamConfig {",
+        "    readonly queue?: number;",
+        "    readonly slowAt?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StreamDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface StreamDeps extends RecordWatch {",
+        "    runs(principal: EnginePrincipal, options?: CallOptions): Promise<readonly RunRef[]>;",
+        "    readonly approvals?: Pick<ApprovalMethods, \"views\">;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Streams": {
+      "kind": "interface",
+      "signature": [
+        "interface Streams {",
+        "    readonly methods: Readonly<Record<\"runs/subscribe\" | \"runs/watch\" | \"approvals/watch\", EngineHandler>>;",
+        "    frames(subscription: string): AsyncIterable<EngineFrame>;",
+        "    delta(run: RunRef, body: Readonly<Record<string, unknown>>): void;",
+        "    heartbeat(): void;",
+        "    close(subscription: string): void;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "TRANSITIONS": {
       "kind": "const",
@@ -931,6 +1223,13 @@
       ],
       "doc": "3c405af44163c590"
     },
+    "approvalMethods": {
+      "kind": "function",
+      "signature": [
+        "function approvalMethods(deps: ApprovalMethodDeps): ApprovalMethods;"
+      ],
+      "doc": "8f13d748176a99ba"
+    },
     "attemptId": {
       "kind": "const",
       "signature": [
@@ -953,6 +1252,20 @@
       ],
       "doc": "3a8c07120e5fbb2e"
     },
+    "c0Methods": {
+      "kind": "function",
+      "signature": [
+        "function c0Methods(...groups: readonly EngineMethods[]): EngineMethods;"
+      ],
+      "doc": "2864bae92c1676d4"
+    },
+    "contentMethods": {
+      "kind": "function",
+      "signature": [
+        "function contentMethods(deps: ContentMethodDeps): ContentMethods;"
+      ],
+      "doc": "7d8b071d71984f6e"
+    },
     "createEngine": {
       "kind": "function",
       "signature": [
@@ -966,6 +1279,20 @@
         "function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "createStreams": {
+      "kind": "function",
+      "signature": [
+        "function createStreams(config: StreamConfig, deps: StreamDeps): Streams;"
+      ],
+      "doc": "cb6390aa3fb7a324"
+    },
+    "credentialed": {
+      "kind": "function",
+      "signature": [
+        "function credentialed(authority: EngineAuthority): CredentialedAuthority;"
+      ],
+      "doc": "2f15e56d5db8f961"
     },
     "defaultSeams": {
       "kind": "function",
@@ -1024,6 +1351,13 @@
       ],
       "doc": "6d343800054e18fc"
     },
+    "memoryDefinitions": {
+      "kind": "function",
+      "signature": [
+        "function memoryDefinitions(): DefinitionStore;"
+      ],
+      "doc": "dcfa94eeb58b5308"
+    },
     "noRetry": {
       "kind": "const",
       "signature": [
@@ -1046,12 +1380,34 @@
       "doc": "420fd8b5ae101137",
       "async": true
     },
+    "resolveDefinition": {
+      "kind": "function",
+      "signature": [
+        "function resolveDefinition(store: DefinitionStore, ref: DefinitionRef, options?: CallOptions): Promise<Result<StoredDefinition, Refusal>>;"
+      ],
+      "doc": "5e845a6250364530",
+      "async": true
+    },
     "resumeHandlers": {
       "kind": "function",
       "signature": [
         "function resumeHandlers(deps: ResumeHandlerDeps): ResumeMethods;"
       ],
       "doc": "9d67cb1082765736"
+    },
+    "runHost": {
+      "kind": "function",
+      "signature": [
+        "function runHost(): RunHost;"
+      ],
+      "doc": "c2cf5d0b2f9923af"
+    },
+    "runMethods": {
+      "kind": "function",
+      "signature": [
+        "function runMethods(deps: RunMethodDeps): RunMethods;"
+      ],
+      "doc": "54813c4d54b69bba"
     },
     "stopFact": {
       "kind": "function",
@@ -1080,6 +1436,22 @@
     ],
     "Awaitable (dist/wiring.d.ts)": [
       "type Awaitable<T> = T | Promise<T>;"
+    ],
+    "ExportUse": [
+      "interface ExportUse {",
+      "    readonly selection: readonly ContentRef[];",
+      "    readonly recipient: {",
+      "        readonly id: string;",
+      "        readonly route: string;",
+      "    };",
+      "    readonly purpose: string;",
+      "    readonly limits: {",
+      "        readonly bytes: number;",
+      "        readonly items: number;",
+      "        readonly chunks: number;",
+      "    };",
+      "    readonly expiresAt: string;",
+      "}"
     ],
     "ModelEnd": [
       "type ModelEnd = Extract<ModelEvent, {",
