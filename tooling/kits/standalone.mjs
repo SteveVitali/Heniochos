@@ -336,6 +336,40 @@ function planFor(T, root, part, report) {
 
 /** The rule a failed stage breaks: S3 is REQ-KRN-222's cases, S4 REQ-PLAT-407's knobs and limits, every other stage REQ-KRN-221's. */
 const STAGE_RULE = { S3: "REQ-KRN-222", S4: "REQ-PLAT-407" };
+/** The most failed cases a part's details name, and the characters kept of each name and reason. */
+export const FAILED_CASES = 32;
+const CASE_TEXT = 200;
+const cut = (v) => String(v ?? "").slice(0, CASE_TEXT);
+
+/**
+ * One part's kit report as the check reads it: a finding per failed stage, in the check's unchanged
+ * shape, and the part's details entry, which names every failed case of a failed stage (its stage,
+ * name and reason, as the report carries them, bounded), so a failure names its case (ADR-263).
+ */
+export function kitOutcome(T, report, where) {
+  const findings = [];
+  const failed = [];
+  for (const s of T.STAGES) {
+    const stage = report.stages[s];
+    if (stage.outcome !== "failed") {
+      continue;
+    }
+    findings.push(finding(STAGE_RULE[s] ?? "REQ-KRN-221", `kit.${s.toLowerCase()}-failed`, where));
+    for (const d of stage.details ?? []) {
+      if (d.outcome === "failed" && failed.length < FAILED_CASES) {
+        failed.push({ stage: s, name: cut(d.name), reason: cut(d.reason) });
+      }
+    }
+  }
+  const entry = {
+    status: report.summary.status,
+    required: report.summary.required,
+    stages: Object.fromEntries(T.STAGES.map((s) => [s, report.stages[s].outcome])),
+    implDigest: report.implDigest,
+    ...(failed.length ? { failed } : {}),
+  };
+  return { findings, entry };
+}
 
 export const conformanceKitsCheck = {
   async run({ root }) {
@@ -376,20 +410,9 @@ export const conformanceKitsCheck = {
       if (!T.validateConformanceReport(r).ok) {
         findings.push(finding("REQ-KRN-227", "kit-report-invalid", where));
       }
-      for (const s of T.STAGES) {
-        if (r.stages[s].outcome === "failed") {
-          findings.push(
-            finding(STAGE_RULE[s] ?? "REQ-KRN-221", `kit.${s.toLowerCase()}-failed`, where),
-          );
-        }
-      }
-      parts[part] = {
-        status: r.summary.status,
-        required: r.summary.required,
-        stages: Object.fromEntries(T.STAGES.map((s) => [s, r.stages[s].outcome])),
-        implDigest: r.implDigest,
-        ...(kitFile ? { plan: planFor(T, root, part, r) } : {}),
-      };
+      const outcome = kitOutcome(T, r, where);
+      findings.push(...outcome.findings);
+      parts[part] = { ...outcome.entry, ...(kitFile ? { plan: planFor(T, root, part, r) } : {}) };
     }
     const details = { parts };
     if (findings.length) {
