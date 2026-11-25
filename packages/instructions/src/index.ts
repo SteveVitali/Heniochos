@@ -5,9 +5,35 @@
  * explicit root, action and every target, refusing ambiguity; repository instructions captured as
  * labelled, encrypted, untrusted content; reveal of pre-bound bytes only, pending-next-run changes and
  * immediate suppression; compile-time version bindings re-folded on resume; and prompt accounting with
- * deterministic exclusions, static asset budgets and the one static-prefix consistency check. It
+ * deterministic exclusions, static asset budgets and the one static-prefix consistency check. And the
+ * C0 extension trust rules (T80; SD-142; ADR-264): digest identity, the load-time tree recheck, no
+ * install path, content-addressed admissions on the principal's authority stream with their
+ * append-only status, self-declared permissions as requests, inert repository resources, re-consent
+ * on a changed update, and the C0 `trust.*` facts, which this loader writes for `trust` (A-13). It
  * imports `contracts` only. Agent Skills and the instructions kit are T81's.
  */
+export {
+  ADMISSION_STREAM,
+  type AdmissionDecision,
+  type AdmissionEntry,
+  type CodeBearing,
+  type Consent,
+  type DeclaredPermissions,
+  admissionAddress,
+  admissionReader,
+  admissionStream,
+  admit,
+  checkAdmissionStore,
+  checkUpdate,
+  commitAdmission,
+  currentRecord,
+  declaredClaims,
+  foldAdmissions,
+  readAdmissions,
+  reconcileAdmissions,
+  selectLoadable,
+  statusChange,
+} from "./admission.js";
 export {
   type InstructionFold,
   foldInstructions,
@@ -67,5 +93,36 @@ export {
   INSTRUCTION_SCHEMAS,
   type InstructionKind,
   type InstructionRefusalCode,
+  TRUST_KINDS,
+  TRUST_PRODUCER,
+  TRUST_SCHEMAS,
+  type TrustKind,
+  trustDraft,
 } from "./kinds.js";
 export { type Applicable, type InstructionAction, type Target, forAction } from "./scope.js";
+export {
+  EXTENSION_KINDS,
+  type ExtensionIdentity,
+  type ExtensionKind,
+  type ExtensionRef,
+  type ExtensionResolver,
+  IDENTITY_DIGESTS,
+  IDENTITY_SCHEME,
+  INSTALL_HOOKS,
+  INSTALL_REASONS,
+  type IdentifyDeps,
+  type InstalledExtension,
+  type LoadRefused,
+  type LoadVerified,
+  RESOLUTION_FORMS,
+  type ResolutionForm,
+  TREE_LIMITS,
+  type Tree,
+  type TreeFile,
+  identify,
+  installSteps,
+  offersInstall,
+  subjectOf,
+  treeDigest,
+  verifyLoad,
+} from "./trust.js";

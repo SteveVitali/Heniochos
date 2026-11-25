@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/trust/load-refused@1",
+  "type": "object",
+  "required": [
+    "admission",
+    "recomputedDigest",
+    "result",
+    "issue"
+  ],
+  "properties": {
+    "admission": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "recomputedDigest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "result": {
+      "type": "string",
+      "const": "refused"
+    },
+    "issue": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "digest_mismatch"
+        },
+        {
+          "type": "string",
+          "const": "not_admitted"
+        },
+        {
+          "type": "string",
+          "const": "revoked"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -88,7 +88,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -144,7 +145,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -169,7 +171,8 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                          "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                          "maxLength": 256
                         },
                         "digest": {
                           "type": "string",
@@ -203,7 +206,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                      "maxLength": 256
                     },
                     "digest": {
                       "type": "string",
@@ -235,7 +239,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                      "maxLength": 256
                     },
                     "digest": {
                       "type": "string",
@@ -276,6 +281,169 @@
                 }
               },
               "additionalProperties": false
+            },
+            "placement": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "in-process"
+                },
+                {
+                  "type": "string",
+                  "const": "component-host"
+                },
+                {
+                  "type": "string",
+                  "const": "sandboxed-exec"
+                },
+                {
+                  "type": "string",
+                  "const": "mcp-stdio"
+                },
+                {
+                  "type": "string",
+                  "const": "mcp-http"
+                }
+              ]
+            },
+            "admissionScope": {
+              "type": "object",
+              "required": [
+                "level"
+              ],
+              "properties": {
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "machine"
+                    },
+                    {
+                      "type": "string",
+                      "const": "user"
+                    },
+                    {
+                      "type": "string",
+                      "const": "workspace"
+                    },
+                    {
+                      "type": "string",
+                      "const": "definition"
+                    }
+                  ]
+                },
+                "trustSet": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "definition": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "capabilitySummary": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "requests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "as",
+                  "digest"
+                ],
+                "properties": {
+                  "source": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "allowed-tools"
+                      },
+                      {
+                        "type": "string",
+                        "const": "declared-permissions"
+                      },
+                      {
+                        "type": "string",
+                        "const": "mcp-annotations"
+                      },
+                      {
+                        "type": "string",
+                        "const": "catalog-description"
+                      }
+                    ]
+                  },
+                  "as": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "request"
+                      },
+                      {
+                        "type": "string",
+                        "const": "claim"
+                      }
+                    ]
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 16
+            },
+            "mcp": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              },
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "expectations": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "decider": {
+              "type": "object",
+              "required": [
+                "principal",
+                "approvalClass"
+              ],
+              "properties": {
+                "principal": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "approvalClass": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "principal"
+                    },
+                    {
+                      "type": "string",
+                      "const": "human-interactive"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "supersedes": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
             }
           },
           "additionalProperties": false
@@ -402,7 +570,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -458,7 +627,8 @@
                           "properties": {
                             "id": {
                               "type": "string",
-                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                              "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                              "maxLength": 256
                             },
                             "digest": {
                               "type": "string",
@@ -483,7 +653,8 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                          "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                          "maxLength": 256
                         },
                         "digest": {
                           "type": "string",
@@ -517,7 +688,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                      "maxLength": 256
                     },
                     "digest": {
                       "type": "string",
@@ -549,7 +721,8 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$"
+                      "pattern": "^heniochos/[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:/[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*@(?:0|[1-9][0-9]*)$",
+                      "maxLength": 256
                     },
                     "digest": {
                       "type": "string",
@@ -594,6 +767,169 @@
                 }
               },
               "additionalProperties": false
+            },
+            "placement": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "in-process"
+                },
+                {
+                  "type": "string",
+                  "const": "component-host"
+                },
+                {
+                  "type": "string",
+                  "const": "sandboxed-exec"
+                },
+                {
+                  "type": "string",
+                  "const": "mcp-stdio"
+                },
+                {
+                  "type": "string",
+                  "const": "mcp-http"
+                }
+              ]
+            },
+            "admissionScope": {
+              "type": "object",
+              "required": [
+                "level"
+              ],
+              "properties": {
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "machine"
+                    },
+                    {
+                      "type": "string",
+                      "const": "user"
+                    },
+                    {
+                      "type": "string",
+                      "const": "workspace"
+                    },
+                    {
+                      "type": "string",
+                      "const": "definition"
+                    }
+                  ]
+                },
+                "trustSet": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "definition": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "capabilitySummary": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "requests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "as",
+                  "digest"
+                ],
+                "properties": {
+                  "source": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "allowed-tools"
+                      },
+                      {
+                        "type": "string",
+                        "const": "declared-permissions"
+                      },
+                      {
+                        "type": "string",
+                        "const": "mcp-annotations"
+                      },
+                      {
+                        "type": "string",
+                        "const": "catalog-description"
+                      }
+                    ]
+                  },
+                  "as": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "request"
+                      },
+                      {
+                        "type": "string",
+                        "const": "claim"
+                      }
+                    ]
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 16
+            },
+            "mcp": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              },
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "expectations": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "decider": {
+              "type": "object",
+              "required": [
+                "principal",
+                "approvalClass"
+              ],
+              "properties": {
+                "principal": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "approvalClass": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "principal"
+                    },
+                    {
+                      "type": "string",
+                      "const": "human-interactive"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "supersedes": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
             }
           },
           "additionalProperties": false

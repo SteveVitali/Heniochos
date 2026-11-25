@@ -56,6 +56,7 @@ import { JsonValueSchema, pairSources } from "./sources/pairs.js";
 import { registrySources } from "./sources/registry.js";
 import { runSources } from "./sources/run.js";
 import { strategySources } from "./sources/strategy.js";
+import { trustBodySources } from "./sources/trust.js";
 
 const Path = Type.Array(Type.Union([Type.String(), Type.Integer({ minimum: 0 })]));
 const ErrorCode = Type.Unsafe<`${string}/${string}`>(
@@ -192,7 +193,8 @@ type SchemaSources = {
   typeof governanceBodySources &
   typeof compactionBodySources &
   typeof engineSources &
-  typeof guardBodySources;
+  typeof guardBodySources &
+  typeof trustBodySources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -250,6 +252,7 @@ export const schemaSources: SchemaSources = {
   ...compactionBodySources,
   ...engineSources,
   ...guardBodySources,
+  ...trustBodySources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

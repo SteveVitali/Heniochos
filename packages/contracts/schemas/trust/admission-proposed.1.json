@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/trust/admission-proposed@1",
+  "type": "object",
+  "required": [
+    "proposalDigest",
+    "capabilitySummaryDigest",
+    "diffDigest",
+    "approvalClass"
+  ],
+  "properties": {
+    "proposalDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "capabilitySummaryDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "diffDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "approvalClass": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "principal"
+        },
+        {
+          "type": "string",
+          "const": "human-interactive"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

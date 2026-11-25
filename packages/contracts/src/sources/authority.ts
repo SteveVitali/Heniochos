@@ -14,8 +14,12 @@ import {
   Type,
 } from "typebox";
 import {
+  ADMISSION_LEVELS,
+  ADMISSION_LIMITS,
+  ADMISSION_PLACEMENTS,
   ADMISSION_STATES,
   APPROVAL_CLASSES,
+  DECLARED_PERMISSION_SOURCES,
   APPROVAL_SCOPES,
   APPROVER_KINDS,
   CAPABILITY_KINDS,
@@ -52,7 +56,6 @@ import {
   requestCommitment,
   runRef,
   safeUInt,
-  schemaRef,
   scope,
 } from "./identity.js";
 import { reason } from "./outcomes.js";
@@ -453,19 +456,26 @@ export const TrustMaterializationSchema = Type.Union(
 export const AdmissionStateSchema = Type.Union(literals(ADMISSION_STATES).anyOf, {
   $id: "heniochos/admission-state@1",
 });
-/** An executable closure with its installed tree, or a remote service by endpoint and protocol: a service has no local tree digest to fabricate. */
+/**
+ * An executable closure with its installed tree, or a remote service by endpoint and protocol: a
+ * service has no local tree digest to fabricate. Its references' schema ids are bounded, so an
+ * admission is a bounded record (T80).
+ */
 const subject = () =>
   Type.Union([
     object({
       kind: Type.Literal("executable"),
-      closure: immutableRef(),
+      closure: ref(SCOPE_BOUNDS),
       installedTree: digest(),
       transport: digest(),
     }),
     object({
       kind: Type.Literal("remote-service"),
-      endpoint: immutableRef(),
-      protocol: schemaRef(),
+      endpoint: ref(SCOPE_BOUNDS),
+      protocol: object({
+        id: Type.String({ pattern: identifierPatterns.schemaId, maxLength: SCOPE_BOUNDS.label }),
+        digest: digest(),
+      }),
       credentialAudience: digest(),
     }),
   ]);
@@ -486,10 +496,43 @@ const admitted = <const S extends readonly (typeof ADMISSION_STATES)[number][]>(
       scope: scope(),
       admission: id("admission"),
       subject: subject(),
-      evidence: immutableRef(),
-      policy: immutableRef(),
+      evidence: ref(SCOPE_BOUNDS),
+      policy: ref(SCOPE_BOUNDS),
       state: literals(states),
       tcb: Type.Optional(tcbStatement()),
+      // REQ-SEC-314's other members (S6 §3.4; T80, SD-142): structural only, since a path, an argv or
+      // a description is content and enters a record by digest. Optional, so T11's records still hold.
+      placement: Type.Optional(literals(ADMISSION_PLACEMENTS)),
+      admissionScope: Type.Optional(
+        object({
+          level: literals(ADMISSION_LEVELS),
+          trustSet: Type.Optional(digest()),
+          definition: Type.Optional(digest()),
+        }),
+      ),
+      capabilitySummary: Type.Optional(digest()),
+      requests: Type.Optional(
+        Type.Array(
+          object({
+            source: literals(DECLARED_PERMISSION_SOURCES),
+            as: literals(["request", "claim"] as const),
+            digest: digest(),
+          }),
+          { maxItems: ADMISSION_LIMITS.requests },
+        ),
+      ),
+      mcp: Type.Optional(digest()),
+      members: Type.Optional(
+        Type.Array(id("admission"), { maxItems: ADMISSION_LIMITS.members, uniqueItems: true }),
+      ),
+      expectations: Type.Optional(digest()),
+      decider: Type.Optional(
+        object({
+          principal: id("principal"),
+          approvalClass: literals(["principal", "human-interactive"] as const),
+        }),
+      ),
+      supersedes: Type.Optional(id("admission")),
     },
     $id,
   );

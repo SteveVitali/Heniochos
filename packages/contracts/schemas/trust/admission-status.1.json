@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/trust/admission-status@1",
+  "type": "object",
+  "required": [
+    "id",
+    "newStatus",
+    "cause",
+    "by"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+    },
+    "newStatus": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "type": "string",
+          "const": "superseded"
+        },
+        {
+          "type": "string",
+          "const": "revoked"
+        },
+        {
+          "type": "string",
+          "const": "quarantined"
+        }
+      ]
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "principal"
+        },
+        {
+          "type": "string",
+          "const": "malware_advisory"
+        },
+        {
+          "type": "string",
+          "const": "provenance_downgrade"
+        },
+        {
+          "type": "string",
+          "const": "digest_mismatch"
+        },
+        {
+          "type": "string",
+          "const": "expired"
+        },
+        {
+          "type": "string",
+          "const": "superseded"
+        },
+        {
+          "type": "string",
+          "const": "operator_policy"
+        },
+        {
+          "type": "string",
+          "const": "update"
+        }
+      ]
+    },
+    "by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        {
+          "type": "string",
+          "const": "feed"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

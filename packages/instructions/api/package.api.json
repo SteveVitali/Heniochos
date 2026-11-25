@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/instructions",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "graph": {
     "part": "instructions",
     "kind": "core",
@@ -15,11 +15,16 @@
     "."
   ],
   "asyncExports": [
+    "commitAdmission",
     "compileInstructions",
     "forAction",
+    "identify",
     "observeChanges",
+    "readAdmissions",
     "resumeInstructions",
-    "revealInstruction"
+    "revealInstruction",
+    "treeDigest",
+    "verifyLoad"
   ],
   "schemas": {},
   "vocabularies": {},

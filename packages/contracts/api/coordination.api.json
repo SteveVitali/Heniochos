@@ -416,6 +416,12 @@
     ],
     "PlanBinding": [
       "type PlanBinding = {",
+      "    readonly trust?: {",
+      "        readonly admissions: readonly (string & {",
+      "            readonly identityKind: \"admission\";",
+      "        })[];",
+      "        readonly domains: readonly `sha256:${string}`[];",
+      "    };",
       "    readonly plan: ContentRef;",
       "    readonly planDigest: `sha256:${string}`;",
       "    readonly definitionDigest: \"sdk-built\" | `sha256:${string}`;",

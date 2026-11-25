@@ -6,7 +6,7 @@
 // component is never in process and never effective in its authoring run; and C0 refuses a placement
 // that needs a component host.
 import { readFileSync } from "node:fs";
-import type { Issue } from "@heniochos/contracts";
+import { type Issue, check, unwrap } from "@heniochos/contracts";
 import { TRUST_REFUSAL_CODES } from "@heniochos/contracts/authority";
 import {
   COMPONENT_PLACEMENTS,
@@ -19,6 +19,8 @@ import {
   type CodePlan,
   type PlanComponent,
   type ResolveContext,
+  createPlanBinder,
+  planBoundDraft,
   resolvePlan,
   toPlan,
 } from "../src/index.js";
@@ -36,6 +38,7 @@ import {
   plan,
   use,
 } from "./fixtures/plans.fixture.js";
+import { planStore } from "./fixtures/assembly.fixture.js";
 
 const REMOTE = declare("@acme/tools#remoteTools", SLOT_KEYS.toolsProvider);
 const FIRST_PARTY = firstPartyOf(plan(REQUIRED));
@@ -261,5 +264,51 @@ describe("model-authored components and the component host (AC7, AC8; REQ-KRN-21
         placement,
       ).toEqual(["placement_unavailable"]);
     }
+  });
+});
+
+// T80 AC6 (REQ-SEC-342; S6 §3.4 rule 3; ADR-264): the binding, and so `compose.plan.bound`, lists
+// the in-process instances' admission ids outside the plan digest.
+describe("the trust facts beside the plan digest (T80 AC6; REQ-SEC-342)", () => {
+  const BOUND = JSON.parse(
+    readFileSync(
+      new URL("../../contracts/schemas/compose/plan-bound.1.json", import.meta.url),
+      "utf8",
+    ),
+  ) as unknown;
+  const resolved = (c: ResolveContext, p = third()) => {
+    const r = resolvePlan(p, c);
+    if (!r.ok) {
+      throw new Error("the fixture plan resolves");
+    }
+    return r.value;
+  };
+
+  it("lists an in-process admission id in the binding, and the plan digest is unchanged when only it changes", async () => {
+    const one = resolved(ctx(admitted({ tcb: TCB })));
+    const other = resolved(
+      ctx({ [REMOTE.kind]: admission(REMOTE.kind, { tcb: TCB, admission: "adm-other" as never }) }),
+    );
+    expect(one.binding.trust).toEqual({ admissions: ["adm-remoteTools"], domains: [] });
+    expect(other.binding.trust).toEqual({ admissions: ["adm-other"], domains: [] });
+    expect(other.planDigest).toBe(one.planDigest);
+    expect(other.plan).toEqual(one.plan);
+    const bound = unwrap(
+      await createPlanBinder({}, { plans: planStore() }).bind(RUN, one),
+      "compose",
+    );
+    const draft = planBoundDraft(bound);
+    expect((draft.payload as { binding: unknown }).binding).toEqual(bound.binding);
+    expect(bound.binding.trust).toEqual(one.binding.trust);
+    expect(check(BOUND, draft.payload).ok).toBe(true);
+  });
+
+  it("lists no sandboxed-exec admission, and a run that relied on none keeps its binding without trust facts", () => {
+    const sandboxed = resolved(ctx(admitted()), third({ placement: "sandboxed-exec" }));
+    expect(sandboxed.admissions).toHaveLength(1);
+    expect(sandboxed.binding.trust).toBeUndefined();
+    const firstPartyOnly = toPlan(plan(REQUIRED));
+    expect(firstPartyOnly.ok && firstPartyOnly.value.binding).not.toHaveProperty("trust");
+    expect(resolved(ctx(), plan(REQUIRED)).binding).not.toHaveProperty("trust");
   });
 });

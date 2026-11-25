@@ -173,6 +173,34 @@
             }
           },
           "additionalProperties": false
+        },
+        "trust": {
+          "type": "object",
+          "required": [
+            "admissions",
+            "domains"
+          ],
+          "properties": {
+            "admissions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              },
+              "maxItems": 256,
+              "uniqueItems": true
+            },
+            "domains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "maxItems": 256,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

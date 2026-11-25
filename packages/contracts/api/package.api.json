@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -37,9 +37,9 @@
     "heniochos/accounting-cursor@1": "01f1c29822847a79",
     "heniochos/accounting/quantity@1": "5e5ceb126d4e5d8e",
     "heniochos/admission-state@1": "0117a3ca068f8d96",
-    "heniochos/admission/imported@1": "fc66910cd778bd03",
-    "heniochos/admission/selection@1": "f58b3c7ec13ad88c",
-    "heniochos/admission@1": "dc29c5446191b204",
+    "heniochos/admission/imported@1": "4e5a616be6337b3a",
+    "heniochos/admission/selection@1": "b103c663d75c459c",
+    "heniochos/admission@1": "b4710f00a3a96cad",
     "heniochos/append-error@1": "3b4d3d55eb4680ab",
     "heniochos/append-receipt@1": "5863fa44eefa527a",
     "heniochos/approval-continuation/answer-receipt@1": "2461ca085e749900",
@@ -138,7 +138,7 @@
     "heniochos/component-placement@1": "ffd71093c8808e0d",
     "heniochos/compose/component-failed@1": "75f5af0e37c57489",
     "heniochos/compose/component-placed@1": "3e6a06dc8da93fa7",
-    "heniochos/compose/plan-bound@1": "17fb3fa8409d3953",
+    "heniochos/compose/plan-bound@1": "412d8e30631e4d11",
     "heniochos/compose/plan-resolved@1": "97f78f7676d75df9",
     "heniochos/connection@1": "841bd306bda0a639",
     "heniochos/content-class@1": "611d56b296a71aea",
@@ -324,7 +324,7 @@
     "heniochos/origin-event@1": "3e09d1a0202d6339",
     "heniochos/outcome@1": "3e5321c90a56e609",
     "heniochos/placement-credentials@1": "f8232df737d81cd5",
-    "heniochos/plan-binding@1": "78df06986affbe0f",
+    "heniochos/plan-binding@1": "fc8b6a4639b0ae1b",
     "heniochos/plan@1": "ae5732b48a46cbc2",
     "heniochos/presence-proof@1": "2c7a22e7ecd28df2",
     "heniochos/price@1": "93e5a8f5cfeca716",
@@ -368,13 +368,13 @@
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-completed-reason@1": "8783cd4a006a0faf",
     "heniochos/run-failed-reason@1": "c59c06d132363c2c",
-    "heniochos/run-header@1": "9512857f233d3398",
+    "heniochos/run-header@1": "37c12200d8d48954",
     "heniochos/run-identity@1": "5d209972b73f6022",
     "heniochos/run-outcome@1": "d3220bdd8752551a",
     "heniochos/run-ref@1": "2912e6b6db0e8dff",
     "heniochos/run-refusal-reason@1": "b207b86691bba638",
     "heniochos/run-settings@1": "5e22755a0938f3f6",
-    "heniochos/run-spec@1": "b39bd5b227c8f3c4",
+    "heniochos/run-spec@1": "baea5e721f849fdf",
     "heniochos/same-key-rewrap@1": "039b99a1c61d7e9c",
     "heniochos/sandbox-capabilities@1": "fef5de0f04dc318c",
     "heniochos/sandbox-fence-applied@1": "5dbc3ae96fbdd812",
@@ -396,7 +396,7 @@
     "heniochos/spawn-environment-record@1": "136c18c93c88ff1f",
     "heniochos/spawn-environment@1": "1af2632d2a0393ce",
     "heniochos/spawn-guard-verdict@1": "77e43a260371c496",
-    "heniochos/spawn-request@1": "206e27e7cf9f3eb7",
+    "heniochos/spawn-request@1": "ed02f2e8a4f6c144",
     "heniochos/step-failure@1": "e35b8cf4dab78a78",
     "heniochos/step-need@1": "96af166b88debd72",
     "heniochos/step@1": "e5d9825882adf1ba",
@@ -433,6 +433,10 @@
     "heniochos/trust-policy/extension@1": "9ed7f47bd49d7176",
     "heniochos/trust-policy/project@1": "15b6eb3ed6c91da4",
     "heniochos/trust-verdict@1": "b05d64f54d2cda3c",
+    "heniochos/trust/admission-proposed@1": "317ae55b75e74fd0",
+    "heniochos/trust/admission-status@1": "3d44ca4e95f89cf3",
+    "heniochos/trust/load-refused@1": "a4d38c24e72ead9a",
+    "heniochos/trust/load-verified@1": "1913b6b3086c2c79",
     "heniochos/turn-outcome-kind@1": "5ac93ee74d22a601",
     "heniochos/turn-outcome@1": "809a4110a3d1d824",
     "heniochos/turn@1": "c74491095b638099",
@@ -664,12 +668,93 @@
       "revoked",
       "superseded"
     ],
+    "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/admissionScope/properties/level": [
+      "definition",
+      "machine",
+      "user",
+      "workspace"
+    ],
+    "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/decider/properties/approvalClass": [
+      "human-interactive",
+      "principal"
+    ],
+    "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/placement": [
+      "component-host",
+      "in-process",
+      "mcp-http",
+      "mcp-stdio",
+      "sandboxed-exec"
+    ],
+    "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/requests/items/properties/as": [
+      "claim",
+      "request"
+    ],
+    "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/requests/items/properties/source": [
+      "allowed-tools",
+      "catalog-description",
+      "declared-permissions",
+      "mcp-annotations"
+    ],
     "heniochos/admission/selection@1#/anyOf/0/properties/subject/properties/state": [
       "admitted"
+    ],
+    "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/admissionScope/properties/level": [
+      "definition",
+      "machine",
+      "user",
+      "workspace"
+    ],
+    "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/decider/properties/approvalClass": [
+      "human-interactive",
+      "principal"
+    ],
+    "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/placement": [
+      "component-host",
+      "in-process",
+      "mcp-http",
+      "mcp-stdio",
+      "sandboxed-exec"
+    ],
+    "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/requests/items/properties/as": [
+      "claim",
+      "request"
+    ],
+    "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/requests/items/properties/source": [
+      "allowed-tools",
+      "catalog-description",
+      "declared-permissions",
+      "mcp-annotations"
     ],
     "heniochos/admission/selection@1#/anyOf/1/properties/subject/properties/state": [
       "admitted",
       "superseded"
+    ],
+    "heniochos/admission@1#/properties/admissionScope/properties/level": [
+      "definition",
+      "machine",
+      "user",
+      "workspace"
+    ],
+    "heniochos/admission@1#/properties/decider/properties/approvalClass": [
+      "human-interactive",
+      "principal"
+    ],
+    "heniochos/admission@1#/properties/placement": [
+      "component-host",
+      "in-process",
+      "mcp-http",
+      "mcp-stdio",
+      "sandboxed-exec"
+    ],
+    "heniochos/admission@1#/properties/requests/items/properties/as": [
+      "claim",
+      "request"
+    ],
+    "heniochos/admission@1#/properties/requests/items/properties/source": [
+      "allowed-tools",
+      "catalog-description",
+      "declared-permissions",
+      "mcp-annotations"
     ],
     "heniochos/admission@1#/properties/state": [
       "admitted",
@@ -9985,6 +10070,31 @@
       "consent",
       "reject"
     ],
+    "heniochos/trust/admission-proposed@1#/properties/approvalClass": [
+      "human-interactive",
+      "principal"
+    ],
+    "heniochos/trust/admission-status@1#/properties/cause": [
+      "digest_mismatch",
+      "expired",
+      "malware_advisory",
+      "operator_policy",
+      "principal",
+      "provenance_downgrade",
+      "superseded",
+      "update"
+    ],
+    "heniochos/trust/admission-status@1#/properties/newStatus": [
+      "active",
+      "quarantined",
+      "revoked",
+      "superseded"
+    ],
+    "heniochos/trust/load-refused@1#/properties/issue": [
+      "digest_mismatch",
+      "not_admitted",
+      "revoked"
+    ],
     "heniochos/turn-outcome-kind@1#": [
       "awaiting_decision",
       "awaiting_input",
@@ -11186,11 +11296,21 @@
     ],
     "tools.task.status": "unknown",
     "trace.export.recorded": "unknown",
-    "trust.admission.proposed": "unknown",
-    "trust.admission.recorded": "unknown",
-    "trust.admission.status": "unknown",
-    "trust.load.refused": "unknown",
-    "trust.load.verified": "unknown",
+    "trust.admission.proposed": [
+      1
+    ],
+    "trust.admission.recorded": [
+      1
+    ],
+    "trust.admission.status": [
+      1
+    ],
+    "trust.load.refused": [
+      1
+    ],
+    "trust.load.verified": [
+      1
+    ],
     "trust.verification.performed": "unknown",
     "trust.workspace.evaluated": "unknown",
     "verify.attempt.finished": "unknown",

@@ -2,6 +2,8 @@
  * The `instructions` part's ledger kinds, body schemas and refusals (T53; ADR-198; K5 §3.3). It writes
  * five of the six registered `instruction.*` kinds (owner `instructions`), each a bounded body stated
  * through the registry's kind fields. `instruction.refused` stays unstated: refusals are returned typed.
+ * At C0 it is also the writer of five `trust.*` kinds, which `trust` owns (T80; Amendment 1, A-13;
+ * ADR-264), appended under the `trust` producer.
  */
 import { type Refusal, type SchemaRef, digest, refusal } from "@heniochos/contracts";
 import type {
@@ -11,6 +13,13 @@ import type {
   InstructionSelectedBody,
   InstructionSuppressedBody,
 } from "@heniochos/contracts/harness";
+import type {
+  AdmittedSubject,
+  TrustAdmissionProposed,
+  TrustAdmissionStatus,
+  TrustLoadRefused,
+  TrustLoadVerified,
+} from "@heniochos/contracts/authority";
 import type { EventDraft } from "@heniochos/contracts/run";
 
 export const PART = "instructions";
@@ -66,7 +75,55 @@ type Bodies = {
 export const draft = <K extends InstructionKind>(kind: K, payload: Bodies[K]): EventDraft =>
   ({ kind, schema: INSTRUCTION_SCHEMAS[kind], payload }) as EventDraft;
 
-/** The part's refusal codes and what each refuses. Five reuse other parts' codes (sandbox, budget, context, effects, kernel). */
+/**
+ * The `trust.*` kinds the loader writes at C0 (REQ-SEC-342's C0 slice and spec §8.3 as amended): the
+ * three admission facts on the principal's authority stream and the two load facts on the run's.
+ * `trust.verification.performed` and `trust.workspace.evaluated` are C1 and stay unstated.
+ */
+export const TRUST_KINDS = Object.freeze([
+  "trust.admission.proposed",
+  "trust.admission.recorded",
+  "trust.admission.status",
+  "trust.load.verified",
+  "trust.load.refused",
+] as const);
+export type TrustKind = (typeof TRUST_KINDS)[number];
+/** The producer part each `trust.*` draft is appended under: its owner's (ADR-103), not the writer's. */
+export const TRUST_PRODUCER = "trust";
+/** The committed body schema of each `trust.*` kind the loader writes, by digest (a test holds each equal to its committed file). */
+export const TRUST_SCHEMAS = Object.freeze({
+  "trust.admission.proposed": schema(
+    "heniochos/trust/admission-proposed@1",
+    "55fa86f854814c5592a87e2c3397fc3a5e2afb99f43d5c9d9909984236dc8f73",
+  ),
+  "trust.admission.recorded": schema(
+    "heniochos/admission@1",
+    "21c1ce7bef21872d7b4bb706721f260d81dd13048eb86b197f1a00d5499176a8",
+  ),
+  "trust.admission.status": schema(
+    "heniochos/trust/admission-status@1",
+    "0e2dacee9b0548fa26c9d55a9da7f6d0ed7d715a0a809e3180874f4331b4d548",
+  ),
+  "trust.load.verified": schema(
+    "heniochos/trust/load-verified@1",
+    "d9110784a58242494a2e44674577035ac8d225a82ab61784a2d9e2023013cb27",
+  ),
+  "trust.load.refused": schema(
+    "heniochos/trust/load-refused@1",
+    "b4d348b559c9045c41ebc8f8d4198ced4a749cf9111c1028982b37087a1eb64a",
+  ),
+});
+type TrustBodies = {
+  "trust.admission.proposed": TrustAdmissionProposed;
+  "trust.admission.recorded": AdmittedSubject;
+  "trust.admission.status": TrustAdmissionStatus;
+  "trust.load.verified": TrustLoadVerified;
+  "trust.load.refused": TrustLoadRefused;
+};
+export const trustDraft = <K extends TrustKind>(kind: K, payload: TrustBodies[K]): EventDraft =>
+  ({ kind, schema: TRUST_SCHEMAS[kind], payload }) as EventDraft;
+
+/** The part's refusal codes and what each refuses. Most reuse other parts' codes (sandbox, budget, context, effects, kernel, the `trust/*` code parts and the C0 refusals). */
 export const INSTRUCTION_REFUSALS = Object.freeze({
   path_escape:
     "a path leaves its root: an absolute path, an empty, `.` or `..` segment, or a link whose target is outside the root",
@@ -90,8 +147,23 @@ export const INSTRUCTION_REFUSALS = Object.freeze({
   budget_insufficient:
     "the step or call ceiling times the static prefix exceeds the input-token ceiling",
   content_ref_invalid: "captured instruction content is a keyed content reference",
-  digest_mismatch: "the stored set does not match the digest the run recorded",
+  digest_mismatch:
+    "the stored set, or an extension's tree or executable, does not match the digest recorded for it",
   seam_missing: "a dependency the operation needs was not supplied",
+  feature_unavailable:
+    "C0 refuses an HTTP MCP server (Amendment 1, A-16); its identity clause is C1",
+  extension_invalid: "an extension names one resolution form, and a stdio server its executable",
+  install_script:
+    "an extension's install step, packaged or declared, is refused at C0 and never executed (T15's code)",
+  not_admitted: "a load or a status change needs an active, recorded admission",
+  revoked: "the admission is revoked or quarantined",
+  scope: "in-process placement needs a machine-scope admission carrying the tcb statement",
+  summary_changed:
+    "an update that changes its capability summary or provenance expectations needs full re-consent",
+  admission_rewrite: "an admission is recorded once, and its status history is only appended",
+  admission_not_recorded: "the admission group was not committed to the principal's stream",
+  admission_store_exposed:
+    "the admission store lies inside a repository or a root a compiled sandbox profile reaches",
 });
 export type InstructionRefusalCode = keyof typeof INSTRUCTION_REFUSALS;
 /** The reason an optional source is excluded: it does not fit the budget left after the sources before it. */
