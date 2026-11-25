@@ -92,6 +92,13 @@ export function envelopeIssue(policy: ExecutionEnvelopePolicy): Refusal | undefi
       ]);
     }
   }
+  // `continue_from_partial` is C1 vocabulary (ADR-072), refused at C0 like the guard refuses it (ADR-165): no run is driven under it.
+  if (policy.streamRecovery !== "retry_step") {
+    return refusal("limit_unsupported", "the declared stream recovery at C0 is retry_step", [
+      "envelope",
+      "streamRecovery",
+    ]);
+  }
   const removed = C0_FINITE_DIMENSIONS.find((d) => budget[d] === "not-enforced");
   return removed
     ? refusal(

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import {
   type AccountRef,
   type ContentRef,
+  type ProducerRef,
   type EventEnvelope,
   type JsonObject,
   type RecordRef,
@@ -43,12 +44,17 @@ import type {
 } from "@heniochos/contracts/model";
 import type {
   AppendError,
+  EffectGate,
   EventDraft,
   ExecutionEnvelopePolicy,
   JournalLimits,
+  LeaseRequest,
+  LeasedRun,
   Ledger,
   RunHeader,
+  RunLease,
   RunWriter,
+  TakeoverRefusal,
 } from "@heniochos/contracts/run";
 import {
   type ExecutionGuard,
@@ -204,14 +210,43 @@ export interface TestLedger extends Pick<Ledger, "createRun" | "describe"> {
   readonly contents: unknown[];
   /** Fails the n-th append after the header (1-based) with `unavailable`. */
   failAppend?: number;
+  /** Fails every append while set, as a store that accepts none (`unavailable`). */
+  down?: boolean;
   /** The journal limits the store's descriptor states (default: the stores'). */
   limits?: JournalLimits;
+  /** T25's takeover over the run's fence: refused `held` while its holder lives, else the fence raised with `ledger.run.resumed`. */
+  acquire(
+    run: RunRef,
+    producers: readonly ProducerRef[],
+    request?: LeaseRequest,
+  ): Promise<{ ok: true; value: LeasedRun } | { ok: false; error: TakeoverRefusal }>;
+  /** The run's holder process died: its lease lapses, so a takeover reads `holder_dead`. */
+  kill(run: RunRef): void;
+  /** The run's lease reports `lost` to its observers, as the store's renewal would. */
+  lose(run: RunRef, why: "superseded" | "unavailable"): void;
 }
+/** The fake host's lease holder, recorded on each takeover. */
+export const HOLDER = {
+  instance: "holder-1",
+  host: "host.invalid",
+  pid: 4242,
+  processStart: "2026-11-25T00:00:00.000Z",
+} as const;
 const owner = (kind: string) => kindTable.find((k) => k.kind === kind);
 const appendError = (e: AppendError) => Object.assign(new Error(e.code), { error: e });
 
 export function testLedger(): TestLedger {
   const fake = createFakeLedger({ scope: SCOPE });
+  /** Each run's current fence, whether its holder lives and its lease's observers. */
+  const runs = new Map<
+    string,
+    {
+      fence: number;
+      live: boolean;
+      released?: boolean;
+      lost: ((why: "superseded" | "unavailable") => void)[];
+    }
+  >();
   const self: TestLedger = {
     log: [],
     headers: [],
@@ -274,6 +309,7 @@ export function testLedger(): TestLedger {
         conversation: header.conversation,
         principal: header.principal,
         participantClass: header.participantClass,
+        ...(header.forkOf ? { forkOf: header.forkOf } : {}),
         ...(header.effectiveEnvelope ? { effectiveEnvelope: header.effectiveEnvelope } : {}),
       };
       const d = (kind: string, id: string, payload: unknown) =>
@@ -315,23 +351,104 @@ export function testLedger(): TestLedger {
       } catch (e) {
         return { ok: false, error: (e as { error: AppendError }).error };
       }
-      const writer: RunWriter = {
+      runs.set(run.run, { fence: 1, live: true, lost: [] });
+      const writerAt = (fence: number): RunWriter => ({
         run,
-        fence: 1 as unknown as RunWriter["fence"],
+        fence: fence as unknown as RunWriter["fence"],
         get head() {
           return { kind: "committed", seq: self.log.length, hash: H("f") } as RunWriter["head"];
         },
         async append(g) {
           appends += 1;
-          if (self.failAppend === appends) {
+          const current = runs.get(run.run)?.fence ?? fence;
+          if (current !== fence) {
+            throw appendError({ code: "superseded", fence, current } as AppendError);
+          }
+          if (self.failAppend === appends || self.down) {
             throw appendError({ code: "unavailable", cause: "fixture" } as AppendError);
           }
           return write(g);
         },
+      });
+      writers.set(run.run, { writerAt, write });
+      return ok(writerAt(1));
+    },
+    async acquire(run, _producers, request) {
+      const r = runs.get(run.run);
+      const w = writers.get(run.run);
+      if (!r || !w) {
+        return { ok: false, error: { code: "not_found" } as unknown as TakeoverRefusal };
+      }
+      if (r.live) {
+        return {
+          ok: false,
+          error: {
+            code: "held",
+            holder: HOLDER,
+            expiresAt: "2026-11-25T01:00:00.000Z",
+          } as unknown as TakeoverRefusal,
+        };
+      }
+      const resumed = {
+        fence: r.fence + 1,
+        previousFence: r.fence,
+        reason: r.released ? "released" : "holder_dead",
+        holder: HOLDER,
+        ...(request?.resume ? { resume: request.resume } : {}),
       };
-      return ok(writer);
+      const d = (kind: string, id: string, payload: unknown) =>
+        ({ kind, schema: { id, digest: H("0") }, payload }) as EventDraft;
+      try {
+        await w.write([
+          ...(request?.unpark
+            ? [d("ledger.run.unparked", "heniochos/ledger/run-unparked@1", request.unpark)]
+            : []),
+          d("ledger.run.resumed", "heniochos/ledger/run-resumed@1", resumed),
+        ]);
+      } catch (e) {
+        return { ok: false, error: (e as { error: TakeoverRefusal }).error };
+      }
+      Object.assign(r, { fence: r.fence + 1, live: true, released: false, lost: [] });
+      const mine = r.fence;
+      const lease: RunLease = {
+        fence: mine as unknown as RunLease["fence"],
+        expiresAt: "2026-11-25T01:00:00.000Z" as RunLease["expiresAt"],
+        renew: async () =>
+          runs.get(run.run)?.fence === mine
+            ? { kind: "held", expiresAt: lease.expiresAt }
+            : { kind: "lost", why: "superseded" },
+        release: async () => {
+          if (runs.get(run.run)?.fence === mine) {
+            Object.assign(r, { live: false, released: true });
+          }
+        },
+        onLost: (o) => (r.lost.push(o), () => void r.lost.splice(r.lost.indexOf(o), 1)),
+        assertDispatchable: async () => ({ kind: "held", expiresAt: lease.expiresAt }),
+      };
+      return {
+        ok: true,
+        value: { writer: w.writerAt(r.fence), lease, resumed } as unknown as LeasedRun,
+      };
+    },
+    kill(run) {
+      const r = runs.get(run.run);
+      if (r) {
+        r.live = false;
+      }
+    },
+    lose(run, why) {
+      for (const o of [...(runs.get(run.run)?.lost ?? [])]) {
+        o(why);
+      }
     },
   };
+  const writers = new Map<
+    string,
+    {
+      writerAt: (fence: number) => RunWriter;
+      write: (g: readonly EventDraft[]) => Promise<unknown>;
+    }
+  >();
   return self;
 }
 
@@ -630,6 +747,15 @@ export function plane(
   return self;
 }
 
+/** The run's effect gate, as the kernel hands it to the plane's executor: this plane runs its calls itself, so no member is called. */
+export const standInGate = (): EffectGate =>
+  new Proxy({} as EffectGate, {
+    get: (_t, k) =>
+      k === "then"
+        ? undefined
+        : () => Promise.reject(new Error(`the stand-in gate's ${String(k)} is not called`)),
+  });
+
 export type Decide = (o: Observation, kinds: readonly string[]) => Directive;
 const STEP: Directive = {
   kind: "model_step",
@@ -773,6 +899,7 @@ export async function rig(
     decide: createFakeDecisionPoint({ permit: ["fs.read"] }),
     budget: subject.meter,
     model,
+    effects: standInGate(),
   } as unknown as RunEnv;
   const deps: KernelDeps = {
     ledger,

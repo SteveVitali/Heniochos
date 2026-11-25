@@ -76,22 +76,26 @@ import {
   type ModelRequest,
   checkPurpose,
 } from "@heniochos/contracts/model";
-import type {
-  AppendError,
-  AttemptInfo,
-  BudgetMeter,
-  ControlOutcome,
-  DriverStop,
-  EventDraft,
-  EventSink,
-  ExecutionEnvelopePolicy,
-  Ledger,
-  OperationRef,
-  PlanBinding,
-  RunHeader,
-  RunWriter,
-  TerminalOutcome,
-  TurnOutcome,
+import {
+  type AppendError,
+  type AttemptInfo,
+  type BudgetMeter,
+  type CodeIdentity,
+  type ControlOutcome,
+  type DriverStop,
+  type EventDraft,
+  type EventSink,
+  type ExecutionEnvelopePolicy,
+  type Ledger,
+  type OperationRef,
+  type PlanBinding,
+  type ResumeRefusal,
+  type RunHeader,
+  type RunLease,
+  type RunWriter,
+  type TerminalOutcome,
+  type TurnOutcome,
+  projectEvent,
 } from "@heniochos/contracts/run";
 import type { Admission, CallBound, ExecutionGuard, TariffBound } from "@heniochos/budget";
 import { type ToolRegistry, mangle } from "@heniochos/tools";
@@ -111,7 +115,16 @@ import {
   bounded,
   hostTimer,
 } from "./control.js";
+import {
+  type ResumeBinding,
+  SUSPENDED_SCHEMA,
+  type UnparkRequest,
+  attemptId,
+  recordedCalls,
+  suspendedDraft,
+} from "./resume.js";
 import { type HostSeams, type SeamResult, callSeam, defaultSeams, policyRetry } from "./seams.js";
+import { type KernelState, type Position, foldRun, initialState, kernelState } from "./state.js";
 import {
   type FactClass,
   type Handling,
@@ -184,6 +197,7 @@ export const KERNEL_SCHEMAS = Object.freeze({
     "heniochos/ledger/step-closed@1",
     "137abd4ff764b634da42f930ba5327ab1bda9b9f6aba88de1c3966b8f8c9abfc",
   ),
+  "ledger.run.suspended": SUSPENDED_SCHEMA,
   terminal: schema(
     "heniochos/terminal-outcome@1",
     "8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4",
@@ -308,19 +322,43 @@ export interface KernelDeps extends AmbientDeps {
   readonly approvals?: ApprovalWaits;
   /** The final-output check a declared final output needs (K1 §5.9); without it, such a run is refused. */
   readonly output?: OutputCheck;
+  /** The resume binding (T41's resumer and recovery's inputs; T94); without it, a resume is refused `seam_missing`. */
+  readonly resume?: ResumeBinding;
 }
-/** How the kernel stopped driving a run: its one terminal outcome, or a driver stop that leaves it suspended. */
+/**
+ * How the kernel stopped driving a run: its one terminal outcome; a driver stop that leaves it suspended,
+ * with a failed append surfaced at once as `recording-degraded` (REQ-POS-706); a durable approval wait; or,
+ * for a resume or an unpark, a typed refusal, a park, or a repeated unpark, none of which drives the run.
+ */
 export type KernelExit =
   | { readonly kind: "ended"; readonly outcome: TerminalOutcome; readonly refusal?: Refusal }
-  | { readonly kind: "suspended"; readonly stop: DriverStop; readonly error?: AppendError }
-  /** An `ask` closed the turn `awaiting_decision` and suspended the run with stage A's wait; its resume is T78's (ADR-225). */
-  | { readonly kind: "awaiting_decision"; readonly approval: string };
+  | {
+      readonly kind: "suspended";
+      readonly stop: DriverStop | "recording-degraded";
+      readonly error?: AppendError;
+    }
+  /** An `ask` closed the turn `awaiting_decision` and suspended the run with stage A's wait (ADR-225). */
+  | { readonly kind: "awaiting_decision"; readonly approval: string }
+  | { readonly kind: "resume_refused"; readonly refusal: Refusal | ResumeRefusal }
+  | { readonly kind: "parked"; readonly at: Position; readonly resumesWithoutProgress: number }
+  | { readonly kind: "unparked"; readonly at: Position; readonly repeated: true };
+/** The host's driver stops of one run (K1 §6.2): drained at the next directive boundary, recorded, and the lease released. */
+export type HostStop = Extract<DriverStop, "evicted" | "host_shutdown">;
 export interface KernelRunHandle extends RunHandle {
   readonly exit: Promise<KernelExit>;
+  stop(stop: HostStop): void;
 }
 export interface Kernel extends Participant {
   readonly participantClass: "native";
   start(spec: RunSpec, env: RunEnv): KernelRunHandle;
+  /** Resumes a suspended run through the bound resumer (REQ-KRN-131, REQ-POS-107): refolded from its ledger, then driven on. */
+  resume(run: RunRef, env: RunEnv): KernelRunHandle;
+  /** A recorded unpark by a principal or operator, then the resume it allows (REQ-RUN-406); a repeat of its operation appends nothing. */
+  unpark(run: RunRef, request: UnparkRequest, env: RunEnv): KernelRunHandle;
+  /** The model-free replay (REQ-POS-406): the run's `KernelState` folded from its record, appending nothing, or the typed divergence. */
+  replay(run: RunRef): Promise<Result<KernelState, Refusal>>;
+  /** A fork (REQ-POS-107): a new run whose `ledger.run.created` carries `forkOf` with the source's exclusive position. */
+  fork(source: RunRef, before: EventSeq, spec: RunSpec, env: RunEnv): KernelRunHandle;
 }
 
 const CONFIG = {
@@ -493,7 +531,11 @@ class Stop extends HeniochosError {
           readonly before: readonly EventDraft[];
           readonly refusal?: Refusal;
         }
-      | { readonly suspended: DriverStop; readonly error?: AppendError }
+      | {
+          readonly suspended: DriverStop | "recording-degraded";
+          readonly error?: AppendError;
+          readonly record?: readonly EventDraft[];
+        }
       | { readonly awaiting: string }
       | { readonly cancel: true },
   ) {
@@ -522,9 +564,20 @@ interface Control {
   open(w: RunWriter | undefined): void;
   stopped: boolean;
   ended: boolean;
+  /** A driver stop the host or the lease asked for, drained like a cancellation but never ending the run (K1 §6.2). */
+  halt?: DriverStop;
+  /** A resumed run's lease, renewed at each directive boundary and released when the drive stops. */
+  lease?: RunLease;
   readonly children: RunHandle[];
   /** Serializes the run's appends, the loop's and principal input's, so each lands whole and in order. */
   serial<T>(f: () => Promise<T>): Promise<T>;
+}
+/** A resumed run as the loop takes it: the state its ledger folds to, its guard, the stop to record, and whether recovery's policy ends it. */
+interface Resuming {
+  readonly state: KernelState;
+  readonly guard: ExecutionGuard;
+  readonly stop?: DriverStop;
+  readonly end: boolean;
 }
 function control(): Control {
   let open: (w: RunWriter | undefined) => void = () => undefined;
@@ -588,6 +641,21 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
   const graceMs = def.stopGraceMs ?? STOP_GRACE_MS;
   const strategy = deps.strategy;
   const requiresExec = strategy.requires?.tools === "exec";
+  // The driver stops this kernel saw but could not record, by run: its next resume records them (REQ-POS-706).
+  const unrecorded = new Map<string, DriverStop>();
+  /** At resume and replay the strategy restarts from its recorded knobs (budget and task are observed afresh), then folds every fact after the header. */
+  const restart = () =>
+    strategy.init({ tools: [], knobs: def.strategy.knobs, budget: {} } as Parameters<
+      typeof strategy.init
+    >[0]);
+  const bound = strategyBody(def.strategy, strategy, def.mode);
+  /** The code resuming (REQ-RUN-404): the plan digest and the strategy binding the header records. */
+  const code: CodeIdentity = {
+    planDigest: def.plan.planDigest,
+    ...(bound
+      ? { strategy: { id: bound.id, version: bound.version, knobsHash: bound.knobsHash } }
+      : {}),
+  } as CodeIdentity;
   type Refused = { readonly outcome: Handling; readonly refusal: Refusal };
   const refusing = (fact: FactClass, r: Refusal): Refused => ({
     outcome: handle(fact),
@@ -694,7 +762,13 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     return { received, pending };
   }
 
-  async function drive(run: RunRef, spec: RunSpec, env: RunEnv, ctl: Control): Promise<KernelExit> {
+  async function drive(
+    run: RunRef,
+    spec: RunSpec,
+    env: RunEnv,
+    ctl: Control,
+    forkOf?: RunHeader["forkOf"],
+  ): Promise<KernelExit> {
     const missing = REQUIRED_SEAMS.find((n) => env[n] == null);
     const body = strategyBody(def.strategy, strategy, def.mode);
     const invalid = envelopeIssue(def.envelope);
@@ -824,6 +898,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       principal: spec.principal,
       participantClass: "native",
       plan: def.plan,
+      ...(forkOf ? { forkOf } : {}),
       ...(invalid ? {} : { effectiveEnvelope: effectiveEnvelope(def.envelope) }),
       ...(grantsBound && !outcome ? { grantsBound } : {}),
       ...(body
@@ -861,7 +936,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       settle(err(refusal("ledger_unavailable", "the header group was not committed", ["header"])));
       return {
         kind: "suspended",
-        stop: opened.error.code === "superseded" ? "superseded" : "ledger_unavailable",
+        stop: opened.error.code === "superseded" ? "superseded" : "recording-degraded",
         error: opened.error,
       };
     }
@@ -880,22 +955,26 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     return exit;
   }
 
+  /** The run's guard over its writer and meter, under the envelope it was admitted with. */
+  const guardOf = (run: RunRef, w: RunWriter, env: LoopEnv) =>
+    deps.guard(run, {
+      sink: w,
+      meter: env.budget,
+      policy: def.envelope,
+      ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}),
+    });
   async function loop(
     run: RunRef,
     spec: RunSpec,
     env: LoopEnv,
     w: RunWriter,
     ctl: Control,
+    resumed?: Resuming,
   ): Promise<KernelExit> {
     let guard: ExecutionGuard;
     let judge: ExecutionGuard | undefined;
     try {
-      guard = deps.guard(run, {
-        sink: w,
-        meter: env.budget,
-        policy: def.envelope,
-        ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}),
-      });
+      guard = resumed?.guard ?? guardOf(run, w, env);
       judge = deps.judge?.(run);
     } catch {
       return close(
@@ -905,8 +984,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         false,
       );
     }
-    let cursor: EventSeq | undefined = w.head.kind === "committed" ? w.head.seq : undefined;
-    let state: unknown;
+    // The run's state is the fold of its committed facts (G-11): the live loop folds each commit, a resume starts from its refold.
+    const projection = kernelState(strategy);
+    let ks: KernelState = resumed?.state ?? { ...initialState(undefined), started: true };
+    let cursor: EventSeq | undefined = resumed
+      ? (resumed.state.head?.seq as EventSeq | undefined)
+      : w.head.kind === "committed"
+        ? w.head.seq
+        : undefined;
+    const drivenAt = clock.now();
     let turn = 0;
     let open = false;
     let step = 0;
@@ -949,16 +1035,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       attach: (c, options) => (env.spawn as Spawner).attach(c, options),
     };
 
-    const commit = async (group: readonly EventDraft[]): Promise<void> => {
-      try {
-        await ctl.serial(() => w.append(group));
-      } catch (e) {
-        const error = (e as { error?: AppendError }).error;
-        throw new Stop({
-          suspended: error?.code === "superseded" ? "superseded" : "ledger_unavailable",
-          ...(error ? { error } : {}),
-        });
-      }
+    /** Folds the facts committed since the cursor into the run's state; a fact that breaks the sequence is a replay divergence. */
+    const catchUp = async (): Promise<void> => {
       const facts = [];
       try {
         for await (const e of deps.ledger.reader.events(
@@ -973,11 +1051,27 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       for (const e of facts) {
         cursor = e.seq;
         try {
-          state = strategy.reduce(state, e);
+          ks = projectEvent(projection, e, () => ks)?.row ?? ks;
         } catch {
           throw ending(handle("strategy.threw"), { errorClass: "reduce_threw" });
         }
       }
+      if (ks.diverged) {
+        throw ending(handle("ledger.replay_diverged"), { errorClass: "sequence_mismatch" });
+      }
+    };
+    // A failed append is the typed driver stop `recording-degraded`, surfaced at once (REQ-POS-706); a lost fence is `superseded`.
+    const commit = async (group: readonly EventDraft[]): Promise<void> => {
+      try {
+        await ctl.serial(() => w.append(group));
+      } catch (e) {
+        const error = (e as { error?: AppendError }).error;
+        throw new Stop({
+          suspended: error?.code === "superseded" ? "superseded" : "recording-degraded",
+          ...(error ? { error } : {}),
+        });
+      }
+      await catchUp();
     };
     const guarded = async (
       g: ExecutionGuard,
@@ -1076,6 +1170,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (ctl.cancel.signal.aborted) {
         throw CANCEL;
       }
+      // A resumed run's lease is renewed here; a lost one is a driver stop, never a terminal (REQ-KRN-131).
+      const held = await ctl.lease
+        ?.renew()
+        .catch(() => ({ kind: "lost", why: "unavailable" }) as const);
+      if (held?.kind === "lost") {
+        throw new Stop({
+          suspended: held.why === "superseded" ? "superseded" : "ledger_unavailable",
+        });
+      }
       if (!deps.inputs) {
         return [];
       }
@@ -1101,23 +1204,43 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       );
     }
 
-    /** One model step (K1 §3.6): admitted, opened with its directive, called with retries the retry seam decides under the envelope's deadlines, closed. */
-    async function modelStep(d: ModelStep): Promise<void> {
+    /**
+     * One model step (K1 §3.6): admitted, opened with its directive, called with retries the retry seam decides
+     * under the envelope's deadlines, closed. A resumed run re-enters its interrupted step at `resumeAt`, the
+     * attempt after every one a record names, by the envelope's declared `retry_step` (REQ-KRN-118).
+     */
+    async function modelStep(d: ModelStep, resumeAt?: number): Promise<void> {
       const g = d.purpose === "judge" ? judge : guard;
       if (!g) {
         throw ending(handle("strategy.invalid_directive"), { errorClass: "judge_budget_unbound" });
       }
-      await guarded(g, (x) => x.admit({ kind: "step" }));
-      step += 1;
-      call += 1;
-      const directive: StepOpenedBody["directive"] = {
-        kind: "model_step",
-        purpose: d.purpose,
-        need: d.need,
-        toolset: d.toolset,
-        ...(d.modelRole ? { modelRole: d.modelRole } : {}),
-      };
-      await commit([draft("ledger.step.opened", { turn, step, directive }, { turn, step })]);
+      if (resumeAt === undefined) {
+        await guarded(g, (x) => x.admit({ kind: "step" }));
+        step += 1;
+        call += 1;
+        const directive: StepOpenedBody["directive"] = {
+          kind: "model_step",
+          purpose: d.purpose,
+          need: d.need,
+          toolset: d.toolset,
+          ...(d.modelRole ? { modelRole: d.modelRole } : {}),
+        };
+        await commit([draft("ledger.step.opened", { turn, step, directive }, { turn, step })]);
+      } else if (resumeAt > 1) {
+        await commit([
+          draft(
+            "kernel.retry.scheduled",
+            {
+              call,
+              attempt: resumeAt,
+              delayMs: 0,
+              errorClass: "aborted",
+              decision: { by: "policy" },
+            },
+            { turn, step },
+          ),
+        ]);
+      }
       const startedAt = clock.now();
       let timeouts = 0;
       // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
@@ -1131,7 +1254,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         await commit([rec.value]);
       };
-      for (let attempt = 1; ; attempt += 1) {
+      for (let attempt = resumeAt ?? 1; ; attempt += 1) {
         if (ctl.cancel.signal.aborted) {
           throw CANCEL;
         }
@@ -1159,12 +1282,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           : prepared === "use"
             ? base
             : prepared.replace;
-        // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt.
-        const attemptId = `${run.run}:${call}:${attempt}`;
+        // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt, never a reconciled reservation's.
+        const attemptOf = attemptId(run, call, attempt);
         await guarded(g, (x) =>
           x.beforeModelCall({
             ...deps.bound?.(request),
-            attempt: attemptId,
+            attempt: attemptOf,
             purpose,
             output: request.output.maxTokens,
           }),
@@ -1250,8 +1373,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         } else if (timedOut && end?.type === "aborted") {
           events[events.length - 1] = end = { ...end, by: "timeout" };
         }
+        // A stream cut before its terminal recovers by the declared `retry_step` (REQ-KRN-118; ADR-072, ADR-165; the guard
+        // refuses `continue_from_partial` at C0): its attempt ends as a transport failure the retry policy decides on,
+        // charged like any attempt, and nothing it streamed is dispatched.
         if (!end || !["finish", "error", "aborted"].includes(end.type)) {
-          throw ending(handle("model.stream_unterminated"));
+          events.push((end = { type: "error", error: { class: "transport", retryable: true } }));
         }
         // Every usage record carries a closed purpose tag (REQ-KRN-133); an untagged one is a fact no row maps.
         if (end.usage && !checkPurpose(purposeOf(end.usage)).ok) {
@@ -1262,7 +1388,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           throw ending(handle("model.record_refused"));
         }
         await commit([rec.value]);
-        await guarded(g, (x) => x.afterResponse(attemptId, end.usage));
+        await guarded(g, (x) => x.afterResponse(attemptOf, end.usage));
         if (end.type === "finish" && !fired) {
           const calls = events.filter((e): e is ToolCall => e.type === "tool_call");
           const truncated = end.stop === "max_tokens";
@@ -1479,6 +1605,23 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       d: Extract<Decision, { verdict: "permit" }>,
       batchAt: number,
     ): Promise<Ran> {
+      // Checkpoint before side effect (REQ-POS-208, -108, -305): a call above `pure` runs only through the run's effect
+      // gate, which commits its intent and class before any dispatch; without the seam it is refused and never run.
+      if (p.effect.effectClass !== "pure" && !env.effects) {
+        return {
+          outcome: await planed(() =>
+            (deps.tools as ToolPlane).refused(
+              c,
+              refusal(
+                "seam_missing",
+                "a side-effecting call runs only through the run's effect gate, which records its intent first",
+                ["env", "effects"],
+              ),
+            ),
+          ),
+          sandboxMs: 0,
+        };
+      }
       const meter = { ms: 0, lost: false, killed: false };
       const coop = new AbortController();
       const kill = new AbortController();
@@ -1491,6 +1634,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         authorization: d.authorization,
         ...(exec ? { exec } : {}),
         ...(spawner ? { spawn: spawner } : {}),
+        ...(env.effects ? { effects: env.effects } : {}),
       };
       const running = Promise.resolve()
         .then(() => (deps.tools as ToolPlane).execute(c, permit, { signal: coop.signal }))
@@ -1737,24 +1881,82 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
     }
 
+    /**
+     * A resumed run's first steps (K1 §3.8; REQ-KRN-131, REQ-POS-207, REQ-KRN-136): the driver stop the previous
+     * holder left unrecorded, as `ledger.run.suspended` with its registered value; recovery's `fail` policy ends
+     * the run; the guard reconciles every crashed reservation before any model call; then the interrupted step is
+     * re-entered by `retry_step` at its next attempt, or closed when its call completed or may have run.
+     */
+    async function reenter(r: Resuming): Promise<void> {
+      [turn, step, call, maxTokensHit, open] = [
+        ks.turn,
+        ks.step,
+        ks.step,
+        ks.maxTokensHit,
+        ks.openTurn,
+      ];
+      if (r.stop) {
+        await commit([suspendedDraft(r.stop, ks, { now: new Date(clock.now()).toISOString() })]);
+      }
+      if (r.end) {
+        throw ending(handle("effects.unknown"));
+      }
+      let recorded: Awaited<ReturnType<typeof recordedCalls>>;
+      try {
+        recorded = await recordedCalls(
+          deps.ledger.reader,
+          run,
+          (completed) => (deps.resume as ResumeBinding).usage(completed),
+          deps.tariff?.(def.model),
+        );
+      } catch {
+        throw new Stop({ suspended: "ledger_unavailable" });
+      }
+      await guarded(guard, (x) => x.reconcile(recorded));
+      await catchUp();
+      if (!ks.openStep) {
+        return;
+      }
+      if (ks.directive && ks.callState !== "completed" && ks.callState !== "may_have_run") {
+        return modelStep(ks.directive as ModelStep, ks.attempt + 1);
+      }
+      // A call that completed (its response is content the kernel does not hold) or may have run is not sent again.
+      await commit([
+        draft(
+          "ledger.step.closed",
+          { turn, step, stop: "error", proposed: 0, truncated: false },
+          { turn, step },
+        ),
+      ]);
+    }
+
     /** The drive: the strategy's turns and steps, until a stop unwinds it. */
     async function drive(): Promise<never> {
-      const budget = await remaining();
-      try {
-        state = strategy.init({
-          ...(spec.task ? { task: spec.task } : {}),
-          tools: [],
-          knobs: def.strategy.knobs,
-          budget,
-        });
-      } catch {
-        throw ending(handle("strategy.threw"), { errorClass: "init_threw" });
+      if (resumed) {
+        await reenter(resumed);
+      } else {
+        const budget = await remaining();
+        try {
+          ks = {
+            ...ks,
+            strategy: strategy.init({
+              ...(spec.task ? { task: spec.task } : {}),
+              tools: [],
+              knobs: def.strategy.knobs,
+              budget,
+            }),
+          };
+        } catch {
+          throw ending(handle("strategy.threw"), { errorClass: "init_threw" });
+        }
       }
-      for (let trigger: "task" | "input" | "continue" = "task"; ;) {
+      for (let trigger: "task" | "input" | "continue" = resumed ? "continue" : "task"; ;) {
         if (ctl.cancel.signal.aborted) {
           throw CANCEL;
         }
-        await openTurn(trigger);
+        if (!open) {
+          await openTurn(trigger);
+        }
         for (;;) {
           const inputs = await boundary();
           // The wall clocks and the no-progress window, before each decision: so after each tool batch, tool time included.
@@ -1769,7 +1971,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           } as unknown as Observation;
           let d: unknown;
           try {
-            d = strategy.decide(state, observation);
+            d = strategy.decide(ks.strategy, observation);
           } catch {
             throw ending(handle("strategy.threw"), { errorClass: "decide_threw" });
           }
@@ -1846,6 +2048,29 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       return await drive();
     } catch (e) {
       let stop = e instanceof Stop ? e : ended(failure("internal", "kernel_exception"));
+      // A host's driver stop with the ledger reachable is recorded (K1 §6.2): the open turn closed `suspended` and the stop.
+      if ("cancel" in stop.exit && ctl.halt) {
+        const record =
+          ctl.halt === "evicted" || ctl.halt === "host_shutdown"
+            ? [
+                ...(ks.openStep
+                  ? [
+                      draft(
+                        "ledger.step.closed",
+                        { turn, step, stop: "error", proposed: 0, truncated: false },
+                        { turn, step },
+                      ),
+                    ]
+                  : []),
+                ...(open ? [closeTurn("suspended")] : []),
+                suspendedDraft(ctl.halt, ks, {
+                  now: new Date(clock.now()).toISOString(),
+                  activeMs: clock.now() - drivenAt,
+                }),
+              ]
+            : undefined;
+        stop = new Stop({ suspended: ctl.halt, ...(record ? { record } : {}) });
+      }
       if ("cancel" in stop.exit) {
         try {
           stop = await cancelling();
@@ -1888,7 +2113,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     }
   }
 
-  /** Records a stop: the drafts before it, the open turn's close, and the run's one terminal event, in one group; or the driver stop, or the durable wait already committed. */
+  /**
+   * Records a stop: the drafts before it, the open turn's close, and the run's one terminal event, in one
+   * group; or the driver stop, with its record when the ledger is reachable; or the durable wait already
+   * committed. A stop nobody could record is kept, so this kernel's next resume of the run records it, as
+   * the registered `run.driver-stop@1` value (`recording-degraded` is `ledger_unavailable` there).
+   */
   async function close(
     w: RunWriter,
     ctl: Control,
@@ -1896,11 +2126,22 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     closing: readonly EventDraft[] | false,
   ): Promise<KernelExit> {
     if ("suspended" in stop.exit) {
-      return {
-        kind: "suspended",
-        stop: stop.exit.suspended,
-        ...(stop.exit.error ? { error: stop.exit.error } : {}),
-      };
+      const { suspended, error, record } = stop.exit;
+      const recorded =
+        record !== undefined &&
+        (await ctl
+          .serial(() => w.append(record))
+          .then(
+            () => true,
+            () => false,
+          ));
+      if (!recorded) {
+        unrecorded.set(
+          w.run.run,
+          suspended === "recording-degraded" ? "ledger_unavailable" : suspended,
+        );
+      }
+      return { kind: "suspended", stop: suspended, ...(error ? { error } : {}) };
     }
     if ("awaiting" in stop.exit) {
       return { kind: "awaiting_decision", approval: stop.exit.awaiting };
@@ -1910,9 +2151,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       await ctl.serial(() => w.append([...before, ...(closing || []), terminalDraft(outcome)]));
     } catch (x) {
       const error = (x as { error?: AppendError }).error;
+      unrecorded.set(w.run.run, error?.code === "superseded" ? "superseded" : "ledger_unavailable");
       return {
         kind: "suspended",
-        stop: error?.code === "superseded" ? "superseded" : "ledger_unavailable",
+        stop: error?.code === "superseded" ? "superseded" : "recording-degraded",
         ...(error ? { error } : {}),
       };
     }
@@ -2035,7 +2277,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     reason: string,
     by: "principal" | "parent" | "operator",
   ): Promise<void> {
-    if (ctl.ended || ctl.cancelled) {
+    if (ctl.ended || ctl.cancelled || ctl.halt) {
       return;
     }
     if (ctl.stopped) {
@@ -2061,33 +2303,217 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     ctl.cancel.abort();
   }
 
+  /** The model-free fold of the run's record (REQ-POS-406), appending nothing: none for an unknown run. */
+  async function replayOf(run: RunRef, withStrategy: boolean) {
+    return foldRun(
+      deps.ledger.reader,
+      run,
+      withStrategy ? kernelState(strategy, restart()) : kernelState(undefined),
+    );
+  }
+  const declined = (r: Refusal | ResumeRefusal): KernelExit => ({
+    kind: "resume_refused",
+    refusal: r,
+  });
+  /**
+   * A resume (K1 §3.8; REQ-KRN-131, REQ-POS-107, REQ-RUN-400, -401): the model-free replay first, which
+   * refuses a broken sequence or a closed run and appends nothing; then T41's resumer takes the fenced claim,
+   * applies the crash-loop guard and recovers each effect by its plan, or refuses, parks or reports a repeated
+   * unpark. An unknown its policy cannot answer is never crossed, and a pending approval keeps the run
+   * suspended. Otherwise the run is refolded from its ledger and driven on under its lease.
+   */
+  async function resumeRun(
+    run: RunRef,
+    env: RunEnv,
+    ctl: Control,
+    unpark?: UnparkRequest,
+  ): Promise<KernelExit> {
+    const b = deps.resume;
+    const missing = b ? REQUIRED_SEAMS.find((n) => env[n] == null) : "resume";
+    if (!b || missing) {
+      return declined(
+        refusal("seam_missing", `a resume needs the ${missing} seam bound`, [String(missing)]),
+      );
+    }
+    const pre = await replayOf(run, false).catch(() => undefined);
+    if (!pre) {
+      return { kind: "suspended", stop: "ledger_unavailable" };
+    }
+    if (!pre.ok || !pre.value || pre.value.terminal) {
+      const t = pre.ok ? pre.value?.terminal : undefined;
+      return declined(
+        !pre.ok
+          ? pre.error
+          : t
+            ? ({ code: "closed", terminal: { seq: t.seq, hash: t.hash } } as ResumeRefusal)
+            : refusal("run_unknown", "the store holds no committed event of the run", ["run"]),
+      );
+    }
+    let answer: Awaited<ReturnType<ResumeBinding["resumer"]["unpark"]>>;
+    try {
+      const request = { code, ...(await b.recovery(run)) };
+      answer = unpark
+        ? await b.resumer.unpark(run, unpark, request)
+        : await b.resumer.resume(run, request);
+    } catch {
+      return { kind: "suspended", stop: "ledger_unavailable" };
+    }
+    if (!answer.ok) {
+      return declined(answer.error);
+    }
+    const o = answer.value;
+    if ("unparked" in o) {
+      return { kind: "unparked", at: o.unparked, repeated: true };
+    }
+    if ("refused" in o || "closed" in o) {
+      return declined("refused" in o ? o.refused : o.closed.refusal);
+    }
+    if ("parked" in o) {
+      return { kind: "parked", ...o.parked };
+    }
+    const { writer: w, lease } = o;
+    ctl.lease = lease;
+    const off = lease.onLost((why) => {
+      ctl.halt ??= why === "superseded" ? "superseded" : "ledger_unavailable";
+      ctl.cancel.abort();
+    });
+    const leave = async (exit: KernelExit): Promise<KernelExit> => {
+      off();
+      if (!(exit.kind === "suspended" && exit.stop === "superseded")) {
+        await lease.release().catch(() => undefined);
+      }
+      return exit;
+    };
+    const blocked = o.resumed.effects.unknown.find((u) => u.refused !== undefined);
+    if (blocked) {
+      return leave(
+        declined(
+          refusal(
+            "unresolved_effects",
+            "an in-doubt effect's unknown policy cannot be answered at C0, and the resume does not cross it",
+            ["effects", blocked.effect],
+          ),
+        ),
+      );
+    }
+    let state: KernelState | undefined;
+    let pending: number;
+    let guard: ExecutionGuard;
+    try {
+      pending = b.approvals ? (await b.approvals(run, w)).pending : o.resumed.approvals.pending;
+      guard = guardOf(run, w, env as LoopEnv);
+      const folded = await replayOf(run, true);
+      if (!folded.ok) {
+        return await leave(declined(folded.error));
+      }
+      state = folded.value;
+    } catch {
+      return leave({ kind: "suspended", stop: "crashed" });
+    }
+    if (!state || state.terminal) {
+      return leave(declined(refusal("run_unknown", "the resumed run has no open record", ["run"])));
+    }
+    if (pending > 0) {
+      const wait = state.waits.find(
+        (x) => (x as { source?: { kind?: string } }).source?.kind === "hitl_response",
+      ) as { source: { approval: string } } | undefined;
+      return leave({ kind: "awaiting_decision", approval: wait?.source.approval ?? "unknown" });
+    }
+    const t = state.takeover;
+    const stop =
+      t && !t.recorded && t.reason !== "released"
+        ? (unrecorded.get(run.run) ?? "crashed")
+        : undefined;
+    unrecorded.delete(run.run);
+    ctl.open(w);
+    const spec = {
+      conversation: { scope: run.scope, conversation: state.conversation },
+      principal: state.principal,
+    } as unknown as RunSpec;
+    const exit = await loop(run, spec, env as LoopEnv, w, ctl, {
+      state,
+      guard,
+      ...(stop ? { stop } : {}),
+      end: o.resumed.effects.end !== undefined,
+    });
+    ctl.ended = exit.kind === "ended";
+    return leave(exit);
+  }
+
+  /** A driven run's handle: its exit, its terminal, principal input, cancellation, the host's driver stop and its events. */
+  function handleOf(run: RunRef, ctl: Control, driving: Promise<KernelExit>): KernelRunHandle {
+    const exit = driving
+      .catch(
+        (): KernelExit => (
+          unrecorded.set(run.run, "crashed"),
+          { kind: "suspended", stop: "crashed" }
+        ),
+      )
+      .then(
+        (x) => ((ctl.stopped = true), (ctl.ended ||= x.kind === "ended"), ctl.open(undefined), x),
+      );
+    return {
+      run,
+      exit,
+      done: exit.then((x) =>
+        x.kind === "ended" ? x.outcome : new Promise<TerminalOutcome>(() => undefined),
+      ),
+      send: (input, operation, options) => send(run, ctl, input, operation, options),
+      cancel: (reason, by) => cancel(run, ctl, reason, by),
+      stop(s) {
+        if (!(s === "evicted" || s === "host_shutdown") || ctl.ended || ctl.stopped || ctl.halt) {
+          return;
+        }
+        ctl.halt = s;
+        ctl.cancel.abort();
+      },
+      events: (after, options) =>
+        deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
+    };
+  }
+  const fresh = (spec: RunSpec): RunRef =>
+    ({ scope: spec.conversation.scope, run: ids.next() }) as RunRef;
+
   return {
     participantClass: "native",
     start(spec, env) {
-      const run: RunRef = { scope: spec.conversation.scope, run: ids.next() } as RunRef;
+      const run = fresh(spec);
       const ctl = control();
-      const exit = drive(run, spec, env, ctl)
-        .catch((): KernelExit => ({ kind: "suspended", stop: "crashed" }))
-        .then(
-          (x) => ((ctl.stopped = true), (ctl.ended ||= x.kind === "ended"), ctl.open(undefined), x),
-        );
-      return {
-        run,
-        exit,
-        done: exit.then((x) =>
-          x.kind === "ended" ? x.outcome : new Promise<TerminalOutcome>(() => undefined),
-        ),
-        send: (input, operation, options) => send(run, ctl, input, operation, options),
-        cancel: (reason, by) => cancel(run, ctl, reason, by),
-        events: (after, options) =>
-          deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
-      };
+      return handleOf(run, ctl, drive(run, spec, env, ctl));
     },
-    resume() {
-      throw new RefusedError(
-        PART,
-        refusal("feature_unavailable", "resume is the durability slice (T78)"),
+    fork(source, before, spec, env) {
+      const run = fresh(spec);
+      const ctl = control();
+      return handleOf(
+        run,
+        ctl,
+        drive(run, spec, env, ctl, { run: source.run, before } as RunHeader["forkOf"]),
       );
+    },
+    resume(run, env) {
+      const ctl = control();
+      return handleOf(run, ctl, resumeRun(run, env, ctl));
+    },
+    unpark(run, request, env) {
+      const ctl = control();
+      return handleOf(run, ctl, resumeRun(run, env, ctl, request));
+    },
+    async replay(run) {
+      try {
+        const r = await replayOf(run, true);
+        return !r.ok
+          ? r
+          : r.value
+            ? ok(r.value)
+            : err(refusal("run_unknown", "the store holds no committed event of the run", ["run"]));
+      } catch {
+        return err(
+          refusal(
+            "replay_failed",
+            "the run's record could not be read, or the strategy's fold threw",
+          ),
+        );
+      }
     },
   };
 }
