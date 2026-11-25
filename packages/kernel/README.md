@@ -80,7 +80,7 @@ Durability is T78's (ADR-260). Harness state is a projection of the run's ledger
 - **The effect seam** (REQ-POS-208). A permitted call above `pure` runs only with `RunEnv.effects` bound, which the permit hands to the plane's executor, so its intent and class are durable before it is dispatched. Without the seam the call is refused, typed, and never run.
 - **`fork(source, before, spec, env)`** opens a new run whose `ledger.run.created` carries `forkOf`.
 
-The engine's `runs/resume` and `runs/unpark` handlers over these entry points are T78a's. The binder `createKernelFromAssembly`, the census and the docs page are T90's.
+The engine's `runs/resume` and `runs/unpark` handlers over these entry points are `resumeHandlers` (below). The binder `createKernelFromAssembly`, the census and the docs page are T90's.
 
 ## The in-process engine
 
@@ -89,6 +89,7 @@ The engine's `runs/resume` and `runs/unpark` handlers over these entry points ar
 - **The router** (REQ-DX-244). Only an exact registered method admits. Before a method runs, the router asks the injected `EngineAuthority` (T31's local identity) for the principal subject of the method's action, and a denied method never runs. An auth session's ceiling only caps what it may ask. The two discovery methods, `session/hello` and `server/discover`, declare no action.
 - **Receipts** (REQ-DX-204, REQ-POS-306). A mutating method carries its client-chosen `operationId`, which its handler records on the event the operation produces. An identical retry is answered with the original receipt and `replayed: true`, and the same id with another request is refused before any mutation. The receipts live in the injected `ReceiptJournal`, so a retry after a restart is answered too, and one operation runs at a time per id. `runs/receipts` lists the principal's receipts within the horizon (`RECEIPT_HORIZON`); a retry past it is `outcome-unknown`.
 - **Result classes** (REQ-POS-316). Each mutation answers exactly one of `success`, `refused-before-mutation` and `unavailable` (both not accepted), or `outcome-unknown`, which the engine never retries.
+- **`resumeHandlers(deps)`** (ADR-261) gives `createEngine`'s `methods` the `runs/resume` and `runs/unpark` handlers, which wrap the kernel's `resume` and `unpark`. A stale `expectedHead` is refused `conflict` and an unknown run `not_found`, before any mutation. Each handler answers once its result class is settled, read from the run's committed records, and never waits for the run's exit: an unpark at its own `ledger.run.unparked`, a resume at the first record of the kernel's loop after its takeover, or at the park. A refusal before the takeover is `refused-before-mutation` with the kernel's code. The host holds the run's handle (`hold`), and the run drives on after the answer. The handlers re-read the record at each `wake(run, after)` hint and at the run's exit.
 - **Presentation** (REQ-ARCH-230). Results are metadata by default. Content is presented only when the request sets the method's explicit flag and the router authorized its action for the principal as the recipient. A value outside the method's declared result is never presented.
 
-The engine has no UI and no private import. The C0 methods' behaviour is T79's, and the `runs.resume` and `runs.unpark` handlers are T78a's.
+The engine has no UI and no private import. The other C0 methods' behaviour is T79's.

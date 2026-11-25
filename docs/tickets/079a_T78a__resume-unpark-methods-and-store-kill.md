@@ -360,3 +360,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name:
   - T78's plan check sized T78 at about 2,490 changed lines with the margin, against 990 read at 1.75 times (about 1,730) and the proceed line of about 2,080.
   - It proposed this cut, and the coordinator accepted it (T78 ruling 1).
   - Fresh-context reviews of this contract are recorded under `docs/planning/reviews/` with the insert.
+
+> Amended 2026-11-25: by the coordinator's ruling 1 for T78a of 2026-11-25 (`2026-11-25-T78a-ruling-1.txt`, a gitignored work file, SHA256 `442498062abea2ebb8870215d9f2a33d0c091739081e8ebccb712a626aceba03`), the size budget above reads as 550 changed lines, not 400. Ruling 0's 400 assumed about 350 raw, before the five review rounds added deliverable 1's outcome classes and four AC cases. The worker's plan check sized the ticket at about 750 raw, about 1,050 with the margin, and the coordinator kept D4 here, with no cut. The ticket landed at about 1,130 changed lines, which its PR body records as an overrun.

@@ -5,6 +5,7 @@
 // assertion is made on a duration. T25 AC8 adds INJ-02l's resume branch at the fixture layer: a second
 // process's resume of a run a live child holds is refused held, and it is taken over at once once the
 // child is dead or has released it. Teardown kills every child still running and deletes every file.
+// T78a AC3 adds INJ-02p's mid-append branch: a child killed with a commit group held open.
 import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -310,6 +311,49 @@ describe("several local writers on one store, and independent homes (AC5; REQ-RU
       if (l) {
         await l.release();
       }
+    }
+  }, 30_000);
+
+  it("survives a SIGKILL with a commit group held open: the group truncated, the chain verified, one writer, durable settings (T78a AC3; REQ-POS-206, INJ-02p)", async () => {
+    const path = join(dir, "home-kill.db");
+    openStore(HOME_A, path).close();
+    const killed = child(["kill", path, JSON.stringify(HOME_A)]);
+    const { run, pid, head } = (await killed.next()) as {
+      run: string;
+      pid: number;
+      head: { seq: number; hash: string };
+    };
+    // The child's store fault hook blocks inside the group's BEGIN IMMEDIATE, its first record
+    // written.
+    expect(await killed.next()).toEqual({ faulted: 1, pid });
+    killed.process.kill("SIGKILL");
+    expect(await killed.exited).toBeNull();
+    const store = openStore(HOME_A, path);
+    const stream = runStream(HOME_A, run);
+    expect((await store.state(stream)).head).toMatchObject(head);
+    const read = await events(store, stream);
+    expect(read.at(-1)?.seq).toBe(head.seq);
+    expect(read.map((e) => e.payload)).not.toContainEqual({ g: 1, i: 0 });
+    const ledger = createLedger({ extensions: [NOTE] }, { store, host: sqlite.localHost() });
+    expect(await ledger.verify(stream)).toMatchObject({ kind: "verified", checked: head.seq });
+    // One exclusive writer: the dead holder's run is taken over once, and a second writer is
+    // refused while it holds.
+    const ref = { scope: HOME_A, run } as RunRef;
+    const taken = await ledger.acquire(ref, [{ part: "_t24" }]);
+    expect(taken.ok && taken.value.resumed.reason).toBe("holder_dead");
+    const second = await ledger.acquire(ref, [{ part: "_t24" }]);
+    expect(second.ok ? null : second.error).toMatchObject({ code: "held" });
+    // T24's durability, re-confirmed against REQ-POS-206: the run's recorded settings, then the
+    // store's own.
+    expect(store.runMetadata(ref)?.settings).toMatchObject({
+      journalMode: "wal",
+      synchronous: "FULL",
+      fullfsync: true,
+      durability: "durable",
+    });
+    expect(sqlite.durabilityOf(store.settings(), process.platform).durableCommit).toBe(true);
+    if (taken.ok) {
+      await taken.value.lease.release();
     }
   }, 30_000);
 

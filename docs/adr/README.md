@@ -266,3 +266,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-258](ADR-258-the-sandbox-loopback-probe-retry-after-a-host-change.md) | The sandbox loopback probe's retry after a host change | T77a | Accepted |
 | [ADR-259](ADR-259-the-packed-declarations-case-packs-without-appledouble-members.md) | The packed-declarations case packs without AppleDouble members | T77a | Accepted |
 | [ADR-260](ADR-260-kernel-durability-resume-and-the-effect-seam.md) | Kernel durability, resume and the effect seam | T78 | Accepted |
+| [ADR-261](ADR-261-engine-resume-and-unpark-the-store-kill-and-the-no-harness-store-check.md) | The engine's resume and unpark, the store kill and the no-Harness-store check | T78a | Accepted |

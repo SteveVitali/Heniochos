@@ -17,6 +17,7 @@ import { listMembers } from "../lib/workspace.mjs";
 import { probeFindings, sideEffectFindings } from "../kits/contracts-s0.mjs";
 import { ADMISSIONS } from "../language/admission.mjs";
 import { CODE_FILE, scanSource } from "../scan/imports.mjs";
+import { fsWrites } from "./harness-store.mjs";
 import {
   BUILD_TIER,
   TIERS,
@@ -24,6 +25,7 @@ import {
   cycleMembers,
   isComposition,
   isCorePart,
+  isHarness,
   loadGraph,
   readPartMap,
   sharedPackages,
@@ -268,6 +270,12 @@ function sourceFindings(root, m, row) {
       const { line, character } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       out.push(finding(rule, code, rel(root, file), line + 1, character + 1));
     };
+    // REQ-ARCH-101 (T78a): a Harness-plane package keeps no durable store, so writes no file.
+    if (isHarness(row)) {
+      for (const node of fsWrites(sf)) {
+        at(node, "REQ-ARCH-101", "harness-store.write");
+      }
+    }
     // REQ-DX-121: a core part does not rely on AsyncLocalStorage (or AsyncResource, AsyncContext) at all.
     if (isCorePart(row)) {
       const visit = (n) => {

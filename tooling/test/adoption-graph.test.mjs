@@ -3,9 +3,11 @@
 // injected violation is a fixture package or a mutated copy of the graph, never product code.
 import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsvRecords, run } from "../lib/common.mjs";
 import { checkAdoptionGraph } from "../graph/gate.mjs";
+import { fsWrites } from "../graph/harness-store.mjs";
 import { checkIsolation } from "../graph/isolation.mjs";
 import { SPEC_FILE, checkGraphFile, graphFrom, loadGraph, readPartMap } from "../graph/graph.mjs";
 import { GRAPH_FILE } from "../scan/rules.mjs";
@@ -126,7 +128,12 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
       "REQ-ARCH-904 a driver on a ledger store (T25 AC3)",
       (r) =>
         r.package === "hosting-codex" ? { ...r, deps: "hosting;contracts;ledger-postgres@C1" } : r,
-      ["lease-outside-seam hosting-codex"],
+      ["lease-outside-seam hosting-codex", "harness-store.edge hosting-codex"],
+    ],
+    [
+      "REQ-ARCH-101 a Harness row on a store package (T78a AC4)",
+      (r) => (r.package === "context" ? { ...r, deps: "contracts;ledger" } : r),
+      ["harness-store.edge context"],
     ],
     [
       "a package other than contracts shared by every part",
@@ -138,10 +145,22 @@ describe("the graph file (R0–R8 over package-graph.csv)", () => {
       [
         "lease-outside-seam effects",
         "lease-outside-seam engine-<name>",
+        "harness-store.edge context",
+        "harness-store.edge tools",
+        "harness-store.edge tools-mcp",
+        "harness-store.edge tools-mcp-serve",
+        "harness-store.edge tools-codemode",
+        "harness-store.edge instructions",
+        "harness-store.edge verify",
+        "harness-store.edge strategies",
         "lease-outside-seam hosting",
+        "harness-store.edge hosting",
         "lease-outside-seam hosting-claude",
+        "harness-store.edge hosting-claude",
         "lease-outside-seam hosting-codex",
+        "harness-store.edge hosting-codex",
         "lease-outside-seam hosting-acp",
+        "harness-store.edge hosting-acp",
         "lease-outside-seam engine-adapters",
         "shared-package-not-contracts ledger",
       ],
@@ -429,6 +448,61 @@ describe("the AdoptionGraph gate over the workspace", () => {
       expect(
         codes(suite("kernel")).filter((c) => c.startsWith("lease-outside-seam")).length,
       ).toBeGreaterThan(0);
+    });
+
+    // T78a AC4 (REQ-ARCH-101): a Harness-plane package keeps no durable store, so its state is
+    // rebuilt from Run-plane facts.
+    it("fails a Harness package on a store package, importing node:sqlite, or writing a file in runtime source, each at its location", () => {
+      const declared = base({
+        context: { manifest: manifest("context", { dependencies: dep("ledger") }) },
+      });
+      expect(codes(declared)).toContain(
+        `harness-store.edge ${at(declared, "context", "dependencies", S("ledger"))}`,
+      );
+      const findings = (text) =>
+        codes(base({ context: { files: { "src/index.ts": text } } })).filter((c) =>
+          c.startsWith("harness-store"),
+        );
+      expect(
+        findings('import { DatabaseSync } from "node:sqlite";\nexport const d = DatabaseSync;\n'),
+      ).toEqual(["harness-store.sqlite packages/context/src/index.ts:1"]);
+      const writes = [
+        ['import { writeFileSync } from "node:fs";\nexport const w = writeFileSync;\n', 1],
+        ['import * as fs from "node:fs";\nexport const w = () => fs.rmSync("x");\n', 2],
+        [
+          'import { promises } from "node:fs";\nexport const w = () => promises.appendFile("x", "y");\n',
+          2,
+        ],
+        ['import fs from "node:fs";\nexport const w = () => fs.promises.mkdir("x");\n', 2],
+        ['import { open } from "node:fs/promises";\nexport const w = () => open("x", "w");\n', 2],
+        ['export const w = () => import("node:fs");\n', 1],
+      ];
+      for (const [text, line] of writes) {
+        expect(findings(text)).toEqual([
+          `harness-store.write packages/context/src/index.ts:${line}`,
+        ]);
+      }
+    });
+
+    it("passes instructions' read-only file access and both ExecHandle.writeFile calls, and a Harness package's read-only open", () => {
+      const sources = {
+        "packages/instructions/src/files.ts": /\bopen\(/u,
+        "packages/kernel/src/wiring.ts": /\.writeFile\(/u,
+        "packages/tools/src/files.ts": /\.writeFile\(/u,
+      };
+      for (const [file, use] of Object.entries(sources)) {
+        const text = readFileSync(join(REPO_ROOT, file), "utf8");
+        expect(text).toMatch(use);
+        expect(fsWrites(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))).toEqual([]);
+      }
+      const read = [
+        'import { constants } from "node:fs";',
+        'import { open, readdir } from "node:fs/promises";',
+        "export const r = (p: string) => open(p, constants.O_RDONLY | constants.O_NOFOLLOW).then(() => readdir(p));",
+        'export const m = (h: { writeFile(p: string): void }) => h.writeFile("x");',
+      ].join("\n");
+      const root = base({ instructions: { files: { "src/index.ts": `${read}\n` } } });
+      expect(codes(root).filter((c) => c.startsWith("harness-store"))).toEqual([]);
     });
 
     it("fails contracts declaring a dependency on compose (T12 AC4)", () => {
