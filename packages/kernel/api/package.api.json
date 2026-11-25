@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/kernel",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "graph": {
     "part": "kernel",
     "kind": "core",
@@ -17,7 +17,9 @@
   "asyncExports": [
     "Materialize",
     "OutputCheck",
-    "bounded"
+    "bounded",
+    "foldRun",
+    "recordedCalls"
   ],
   "schemas": {},
   "vocabularies": {},

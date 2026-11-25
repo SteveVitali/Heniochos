@@ -122,6 +122,23 @@
       ],
       "doc": "0c7c726489cd73bb"
     },
+    "Divergence": {
+      "kind": "interface",
+      "signature": [
+        "interface Divergence {",
+        "    readonly at: number;",
+        "    readonly expected: {",
+        "        readonly seq: number;",
+        "        readonly previous?: string;",
+        "    };",
+        "    readonly found: {",
+        "        readonly seq: number;",
+        "        readonly previous: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "2a3245e2b580576a"
+    },
     "EngineConfig": {
       "kind": "interface",
       "signature": [
@@ -273,6 +290,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "HostStop": {
+      "kind": "type",
+      "signature": [
+        "type HostStop = Extract<DriverStop, \"evicted\" | \"host_shutdown\">;"
+      ],
+      "doc": "09b1128220d2bd3e"
+    },
     "InputPort": {
       "kind": "interface",
       "signature": [
@@ -360,6 +384,10 @@
         "        id: string;",
         "        digest: `sha256:${string}`;",
         "    };",
+        "    \"ledger.run.suspended\": {",
+        "        readonly id: \"heniochos/ledger/run-suspended@1\";",
+        "        readonly digest: \"sha256:04d32bf822b6be17b491a131f3543a123819d29c1bcd416935d1f124c41deecf\";",
+        "    };",
         "    terminal: {",
         "        id: string;",
         "        digest: `sha256:${string}`;",
@@ -374,6 +402,10 @@
         "interface Kernel extends Participant {",
         "    readonly participantClass: \"native\";",
         "    start(spec: RunSpec, env: RunEnv): KernelRunHandle;",
+        "    resume(run: RunRef, env: RunEnv): KernelRunHandle;",
+        "    unpark(run: RunRef, request: UnparkRequest, env: RunEnv): KernelRunHandle;",
+        "    replay(run: RunRef): Promise<Result<KernelState, Refusal>>;",
+        "    fork(source: RunRef, before: EventSeq, spec: RunSpec, env: RunEnv): KernelRunHandle;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -428,6 +460,7 @@
         "    readonly inputs?: InputPort;",
         "    readonly approvals?: ApprovalWaits;",
         "    readonly output?: OutputCheck;",
+        "    readonly resume?: ResumeBinding;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -441,23 +474,82 @@
         "    readonly refusal?: Refusal;",
         "} | {",
         "    readonly kind: \"suspended\";",
-        "    readonly stop: DriverStop;",
+        "    readonly stop: DriverStop | \"recording-degraded\";",
         "    readonly error?: AppendError;",
         "} | {",
         "    readonly kind: \"awaiting_decision\";",
         "    readonly approval: string;",
+        "} | {",
+        "    readonly kind: \"resume_refused\";",
+        "    readonly refusal: Refusal | ResumeRefusal;",
+        "} | {",
+        "    readonly kind: \"parked\";",
+        "    readonly at: Position;",
+        "    readonly resumesWithoutProgress: number;",
+        "} | {",
+        "    readonly kind: \"unparked\";",
+        "    readonly at: Position;",
+        "    readonly repeated: true;",
         "};"
       ],
-      "doc": "e8e1d7389e434f1f"
+      "doc": "9cb9d433324b3a7a"
     },
     "KernelRunHandle": {
       "kind": "interface",
       "signature": [
         "interface KernelRunHandle extends RunHandle {",
         "    readonly exit: Promise<KernelExit>;",
+        "    stop(stop: HostStop): void;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "KernelState": {
+      "kind": "interface",
+      "signature": [
+        "interface KernelState {",
+        "    readonly strategy: unknown;",
+        "    readonly started: boolean;",
+        "    readonly conversation?: string | undefined;",
+        "    readonly principal?: string | undefined;",
+        "    readonly turn: number;",
+        "    readonly step: number;",
+        "    readonly openTurn: boolean;",
+        "    readonly openStep: boolean;",
+        "    readonly maxTokensHit: boolean;",
+        "    readonly last?: {",
+        "        readonly stop: string;",
+        "        readonly proposed: number;",
+        "        readonly truncated: boolean;",
+        "    };",
+        "    readonly directive?: StepOpenedBody[\"directive\"] | undefined;",
+        "    readonly attempt: number;",
+        "    readonly callState?: \"requested\" | \"completed\" | \"failed\" | \"may_have_run\" | undefined;",
+        "    readonly counters: {",
+        "        readonly activeMs: number;",
+        "        readonly steps: number;",
+        "        readonly modelCalls: number;",
+        "        readonly effects: number;",
+        "    };",
+        "    readonly waits: readonly unknown[];",
+        "    readonly stopRecorded: boolean;",
+        "    readonly takeover?: {",
+        "        readonly at: string;",
+        "        readonly reason: string;",
+        "        readonly recorded: boolean;",
+        "        readonly from?: string;",
+        "    };",
+        "    readonly terminal?: Position & {",
+        "        readonly kind: string;",
+        "        readonly payload: unknown;",
+        "    };",
+        "    readonly head?: Position & {",
+        "        readonly at: string;",
+        "    };",
+        "    readonly diverged?: Divergence;",
+        "}"
+      ],
+      "doc": "b6f2337a915f5eeb"
     },
     "LIMIT_CHECKS": {
       "kind": "const",
@@ -504,9 +596,10 @@
         "    readonly authorization: Authorization;",
         "    readonly exec?: ExecHandle;",
         "    readonly spawn?: Spawner;",
+        "    readonly effects?: EffectGate;",
         "}"
       ],
-      "doc": "2a06b70e3acf7541"
+      "doc": "9c1ffaf6e424427e"
     },
     "PlaneCall": {
       "kind": "interface",
@@ -525,6 +618,16 @@
         "}"
       ],
       "doc": "9ac06cc340dcbcc3"
+    },
+    "Position": {
+      "kind": "interface",
+      "signature": [
+        "interface Position {",
+        "    readonly seq: number;",
+        "    readonly hash: string;",
+        "}"
+      ],
+      "doc": "e80ed264d6af502b"
     },
     "ProjectionView": {
       "kind": "interface",
@@ -591,6 +694,72 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ResumeBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeBinding {",
+        "    readonly resumer: ResumePort;",
+        "    recovery(run: RunRef): Awaitable<Pick<ResumeRequest, \"placements\" | \"context\" | \"actions\">>;",
+        "    usage(completed: EventEnvelope): Promise<UsageRecord | undefined>;",
+        "    approvals?(run: RunRef, writer: RunWriter): Promise<{",
+        "        readonly pending: number;",
+        "    }>;",
+        "}"
+      ],
+      "doc": "66e632d49b1370ca"
+    },
+    "ResumePort": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumePort {",
+        "    resume(run: RunRef, options: ResumeRequest): Promise<Result<Resumed, Refusal>>;",
+        "    unpark(run: RunRef, request: UnparkRequest, options: ResumeRequest): Promise<Result<Resumed | {",
+        "        readonly unparked: Position;",
+        "        readonly repeated: true;",
+        "    }, Refusal>>;",
+        "}"
+      ],
+      "doc": "336c89e3e4acaae4"
+    },
+    "ResumeRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ResumeRequest extends CallOptions {",
+        "    readonly code: CodeIdentity;",
+        "    readonly placements: FenceTarget[\"placements\"];",
+        "    readonly context: DecisionContext;",
+        "    readonly actions: RecoveryActions;",
+        "}"
+      ],
+      "doc": "0a9133b0cba24f6a"
+    },
+    "Resumed": {
+      "kind": "type",
+      "signature": [
+        "type Resumed = {",
+        "    readonly resumed: {",
+        "        readonly effects: RecoveryReport;",
+        "        readonly approvals: {",
+        "            readonly pending: number;",
+        "        };",
+        "    };",
+        "    readonly writer: RunWriter;",
+        "    readonly lease: RunLease;",
+        "} | {",
+        "    readonly parked: {",
+        "        readonly at: Position;",
+        "        readonly resumesWithoutProgress: number;",
+        "    };",
+        "} | {",
+        "    readonly closed: {",
+        "        readonly refusal: ResumeRefusal;",
+        "    };",
+        "} | {",
+        "    readonly refused: ResumeRefusal;",
+        "};"
+      ],
+      "doc": "ce641212541ebb69"
+    },
     "RetryCounts": {
       "kind": "interface",
       "signature": [
@@ -623,6 +792,16 @@
         "const STOP_GRACE_MS = 5000;"
       ],
       "doc": "a6d60c84a1364891"
+    },
+    "SUSPENDED_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const SUSPENDED_SCHEMA: {",
+        "    readonly id: \"heniochos/ledger/run-suspended@1\";",
+        "    readonly digest: \"sha256:04d32bf822b6be17b491a131f3543a123819d29c1bcd416935d1f124c41deecf\";",
+        "};"
+      ],
+      "doc": "9a66344fece706cd"
     },
     "SeamName": {
       "kind": "type",
@@ -712,6 +891,16 @@
       ],
       "doc": "14c0efcfb3145f53"
     },
+    "UnparkRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface UnparkRequest {",
+        "    readonly by: RunUnparkedBody[\"by\"];",
+        "    readonly operation: string;",
+        "}"
+      ],
+      "doc": "5d8626194975ccc7"
+    },
     "admitClosure": {
       "kind": "function",
       "signature": [
@@ -721,6 +910,13 @@
         "}[]): ClosureAdmission;"
       ],
       "doc": "3c405af44163c590"
+    },
+    "attemptId": {
+      "kind": "const",
+      "signature": [
+        "const attemptId: (run: RunRef, call: number, attempt: number) => string;"
+      ],
+      "doc": "2d4e801071bdb201"
     },
     "bounded": {
       "kind": "function",
@@ -772,6 +968,14 @@
       ],
       "doc": "e4b8bf862c3f1f4e"
     },
+    "foldRun": {
+      "kind": "function",
+      "signature": [
+        "function foldRun(reader: Pick<LedgerReader, \"events\">, run: RunRef, p: Projection<KernelState>): Promise<Result<KernelState | undefined, Refusal>>;"
+      ],
+      "doc": "e8e0beca21f38038",
+      "async": true
+    },
     "handle": {
       "kind": "function",
       "signature": [
@@ -785,6 +989,20 @@
         "const hostTimer: Timer;"
       ],
       "doc": "c1b05e11e5a9beb0"
+    },
+    "initialState": {
+      "kind": "const",
+      "signature": [
+        "const initialState: (init: unknown) => KernelState;"
+      ],
+      "doc": "7c9d14c3872a4268"
+    },
+    "kernelState": {
+      "kind": "function",
+      "signature": [
+        "function kernelState(strategy: Pick<ControlStrategy<unknown>, \"reduce\"> | undefined, init?: unknown): Projection<KernelState>;"
+      ],
+      "doc": "6d343800054e18fc"
     },
     "noRetry": {
       "kind": "const",
@@ -800,15 +1018,36 @@
       ],
       "doc": "41bb559ba4a8dc97"
     },
+    "recordedCalls": {
+      "kind": "function",
+      "signature": [
+        "function recordedCalls(reader: Pick<LedgerReader, \"events\">, run: RunRef, usage: ResumeBinding[\"usage\"], tariff?: TariffBound): Promise<RecordedCall[]>;"
+      ],
+      "doc": "420fd8b5ae101137",
+      "async": true
+    },
     "stopFact": {
       "kind": "function",
       "signature": [
         "function stopFact(stop: StopReason): FactClass;"
       ],
       "doc": "30180682f6dc5df7"
+    },
+    "suspendedDraft": {
+      "kind": "function",
+      "signature": [
+        "function suspendedDraft(stop: DriverStop, s: KernelState, at: {",
+        "    readonly now: string;",
+        "    readonly activeMs?: number;",
+        "}): EventDraft;"
+      ],
+      "doc": "a003a672c01ada70"
     }
   },
   "internal": {
+    "Awaitable (dist/resume.d.ts)": [
+      "type Awaitable<T> = T | Promise<T>;"
+    ],
     "Awaitable (dist/seams.d.ts)": [
       "type Awaitable<T> = T | Promise<T>;"
     ],

@@ -42,7 +42,12 @@ import type {
   StrategyBoundBody,
 } from "@heniochos/contracts/harness";
 import type { ModelEvent } from "@heniochos/contracts/model";
-import { BUDGET_METERS, type BudgetDimension, type EventSink } from "@heniochos/contracts/run";
+import {
+  BUDGET_METERS,
+  type BudgetDimension,
+  type EffectGate,
+  type EventSink,
+} from "@heniochos/contracts/run";
 import { type ToolRegistry, effectClassToolset, mangle } from "@heniochos/tools";
 
 type Awaitable<T> = T | Promise<T>;
@@ -77,12 +82,18 @@ export type Proposal =
       readonly facts?: ProposalFacts;
     }
   | { readonly outcome: CallOutcome };
-/** A permitted call's means: its effect, its `Authorization`, for a command-requiring strategy the run's `ExecHandle` under it, and the run's `Spawner`, whose children a cancellation reaches (T65). */
+/**
+ * A permitted call's means: its effect, its `Authorization`, for a command-requiring strategy the run's
+ * `ExecHandle` under it, the run's `Spawner`, whose children a cancellation reaches (T65), and the run's
+ * effect gate (`RunEnv.effects`), the one path a side-effecting call runs through: its intent and class
+ * commit before any dispatch (REQ-POS-208; T78). The kernel never runs a call above `pure` without it.
+ */
 export interface Permit {
   readonly effect: ProposedEffect;
   readonly authorization: Authorization;
   readonly exec?: ExecHandle;
   readonly spawn?: Spawner;
+  readonly effects?: EffectGate;
 }
 /** The tools plane (the composition binds it to `tools`' intake and output and the effect gate; T94). */
 export interface ToolPlane {

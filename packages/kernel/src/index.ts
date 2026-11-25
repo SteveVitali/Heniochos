@@ -10,12 +10,16 @@
  * policy, the envelope's deadlines, output validation, principal input and the steering queue,
  * cancellation, and the durable approval wait. `createEngine` (T77; SD-141) is the optional in-process
  * engine over `contracts/engine`: the router, receipts and result classes every surface reaches the
- * kernel through. No part depends on the kernel, and it links no provider, sandbox or store.
+ * kernel through. Its durability (T78; ADR-260) leaves every driver stop suspended, folds `KernelState`
+ * from the ledger (`P-replay`), resumes and unparks a run through the injected resumer, recovers an
+ * interrupted stream by `retry_step`, runs every side-effecting call through the effect gate, and forks.
+ * No part depends on the kernel, and it links no provider, sandbox or store.
  */
 export {
   type AppliedInput,
   type CallRecorder,
   type GuardFactory,
+  type HostStop,
   KERNEL_PRODUCERS,
   KERNEL_SCHEMAS,
   type Kernel,
@@ -31,6 +35,25 @@ export {
   createKernel,
 } from "./kernel.js";
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
+export {
+  type ResumeBinding,
+  type ResumePort,
+  type ResumeRequest,
+  type Resumed,
+  SUSPENDED_SCHEMA,
+  type UnparkRequest,
+  attemptId,
+  recordedCalls,
+  suspendedDraft,
+} from "./resume.js";
+export {
+  type Divergence,
+  type KernelState,
+  type Position,
+  foldRun,
+  initialState,
+  kernelState,
+} from "./state.js";
 export {
   type ApprovalWaits,
   type Ask,

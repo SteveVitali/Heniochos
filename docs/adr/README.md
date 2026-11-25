@@ -265,3 +265,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-257](ADR-257-the-guard-warning-trip-and-release-records.md) | The guard's warning, trip and release records | T77a | Accepted |
 | [ADR-258](ADR-258-the-sandbox-loopback-probe-retry-after-a-host-change.md) | The sandbox loopback probe's retry after a host change | T77a | Accepted |
 | [ADR-259](ADR-259-the-packed-declarations-case-packs-without-appledouble-members.md) | The packed-declarations case packs without AppleDouble members | T77a | Accepted |
+| [ADR-260](ADR-260-kernel-durability-resume-and-the-effect-seam.md) | Kernel durability, resume and the effect seam | T78 | Accepted |
