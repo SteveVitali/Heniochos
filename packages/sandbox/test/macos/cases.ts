@@ -176,9 +176,26 @@ export const LOCAL_CASES: readonly Scenario<unknown>[] = [
         }),
       );
       const nc = (port: number) => sh(h, `/usr/bin/nc -z -w 5 127.0.0.1 ${port}`);
+      // Only this positive probe retries: up to 3 immediate attempts, each logged, passing on
+      // the first that connects (coordinator ruling 2 for T77a; LEDGER OPEN FINDINGS of
+      // 2026-11-25; ADR-258). Since the host's 2026-11-23 XProtect update, its sandbox
+      // intermittently denies a sandboxed loopback connect, failing closed
+      // (`deny(1) network-outbound remote:*:<port>`). Every negative check stays one strict try.
+      const reachable = async (port: number): Promise<boolean> => {
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const code = await nc(port);
+          console.info(
+            `ac1.network-broker-port-only: broker probe attempt ${attempt} of 3: exit ${code}`,
+          );
+          if (code === 0) {
+            return true;
+          }
+        }
+        return false;
+      };
       const none = await placement(backend(w).backend, profileOf(w));
       return [
-        c("the broker's loopback port is reachable", (await nc(broker)) === 0),
+        c("the broker's loopback port is reachable", await reachable(broker)),
         c("another loopback port is denied", (await nc(other)) !== 0),
         c(
           "with no network member, the broker port is denied too",
