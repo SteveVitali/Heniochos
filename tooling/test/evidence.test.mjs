@@ -1,6 +1,6 @@
 // T17 AC6 over the spec, the two LV-11 checks and the check-result lift (SD-044, SD-043; ADR-095 to
-// ADR-098). The spec and a1-c0-paths.txt are ratified, frozen artifacts, so the expected counts are
-// read from a1-c0-paths.txt itself; the join must reproduce them from Appendix A with no gap.
+// ADR-098). The spec and a2-c0-paths.txt are ratified, frozen artifacts, so the expected counts are
+// read from a2-c0-paths.txt itself; the join must reproduce them from Appendix A with no gap.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -41,7 +41,7 @@ describe("the coverage join over the amended spec's Appendix A (AC6; REQ-PLAT-40
     }
   });
 
-  it("reproduces a1-c0-paths.txt's path-kind counts", () => {
+  it("reproduces a2-c0-paths.txt's path-kind counts", () => {
     expect(report.counts.kinds).toEqual(JSON.parse(/kinds (\{[^}]*\})/u.exec(a1)[1]));
     expect(pathCountFindings(report.counts, a1)).toEqual([]);
   });
@@ -101,7 +101,7 @@ describe("plat-401.coverage-join", () => {
     expect(codes(r).filter((c) => c.startsWith("path-count-mismatch"))).not.toEqual([]);
   });
 
-  it("fails when a1-c0-paths.txt states other counts, and when the testkit is not built", async () => {
+  it("fails when a2-c0-paths.txt states other counts, and when the testkit is not built", async () => {
     expect(
       codes(
         await coverageJoinCheck.run({ root: root((s) => s, a1.replace('"HOST":90', '"HOST":91')) }),

@@ -1,6 +1,6 @@
 // The evidence model's CI side (T17; ADR-095 to ADR-098), over the composed build's own `testkit`:
 // - `plat-401.coverage-join` (REQ-PLAT-401, SD-044): the coverage join over the spec's Appendix A,
-//   the authoritative index, with no gap, and its C0 path-kind counts equal to `a1-c0-paths.txt`'s;
+//   the authoritative index, with no gap, and its C0 path-kind counts equal to `a2-c0-paths.txt`'s;
 // - `plat-402.evidence-rules` (REQ-ARCH-225, REQ-PLAT-402, -416, -424, -426; SD-043): the built
 //   evidence functions keep failures, promote no non-pass, refuse a safety quarantine and a spent
 //   rerun budget, stop at a retention cap, export only authorized-safe artifacts and keep an
@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { finding } from "../lib/common.mjs";
 
 export const SPEC = "docs/2_canonical_spec.md";
-export const PATH_COUNTS = "docs/2_canonical_spec_artifacts/a1-c0-paths.txt";
+export const PATH_COUNTS = "docs/2_canonical_spec_artifacts/a2-c0-paths.txt";
 const DIST = "packages/testkit/dist/index.js";
 
 /** The class of each LV-11 not-run reason code: a missing subject, evidence, review or authority is blocked; a missing resource is unavailable. */
@@ -66,7 +66,7 @@ export async function loadTestkit(root) {
 const kebab = (code) => code.replaceAll("_", "-");
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
 
-/** Findings where the join's counts differ from a1-c0-paths.txt's statements, each at the statement's line. */
+/** Findings where the join's counts differ from a2-c0-paths.txt's statements, each at the statement's line. */
 export function pathCountFindings(counts, text) {
   const R = "REQ-PLAT-401";
   const read = (re) => {

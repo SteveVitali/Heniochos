@@ -16,6 +16,12 @@
  *   `wait` when the parallel-call permit is taken. Unpriced spend under a cost ceiling (a call with no
  *   tariff, or a response whose usage is unavailable) is a typed refusal or failure
  *   (`budget_unpriced`), or proceeds only under a recorded operator override.
+ * - **Warnings, trips and releases** (T77a; REQ-KRN-134 to -136). A charge that brings a dimension's
+ *   consumption to the warn fraction of its ceiling records `budget.limit.warned`, once a run; a
+ *   loop-shape guard that trips records `budget.guard.tripped` before its stop; and on resume,
+ *   `reconcile` charges each of the run's open reservations with no recorded consumption at its bound
+ *   and records `budget.reservation.released`. Each record carries the counters, and the fold reads all
+ *   four kinds.
  * All guard work runs in one serial order, so simultaneous attempts are admitted one at a time against
  * one another's bounds.
  */
@@ -32,6 +38,7 @@ import {
   ambient,
   canonicalize,
   compareDecimal,
+  digest,
   refusal,
   requireSeams,
   subtractDecimal,
@@ -45,13 +52,17 @@ import {
   BUDGET_DIMENSIONS,
   type AppendReceipt,
   type BudgetDimension,
+  type BudgetGuardTrippedBody,
+  type BudgetLimitWarnedBody,
   type BudgetMeter,
+  type BudgetReservationReleasedBody,
   type BudgetUsageConsumedBody,
   type BudgetVector,
   type EventDraft,
   type EventSink,
   type ExecutionEnvelopePolicy,
   type FundingState,
+  type InFlightBound,
   type LedgerReader,
   type OperationRef,
   type TerminalOutcome,
@@ -66,13 +77,29 @@ import {
 } from "./admission.js";
 
 const PART = "budget";
-/** The guard's run-stream kind and its committed body schema. */
+/** The guard's run-stream kinds and their committed body schemas. */
 export const GUARD_EVENT_SCHEMAS = Object.freeze({
   "budget.usage.consumed": {
     id: "heniochos/budget-usage-consumed@1",
     digest: "sha256:fa288253dd8aaedc36eae460c2b2a556d379a0dfd6697010d91dd640a23abdc1" as Digest,
   },
+  "budget.limit.warned": {
+    id: "heniochos/budget-limit-warned@1",
+    digest: "sha256:4055bc20959dfbe3e90db253dc746de882d354b2f11c1e975c139dedcc6313fe" as Digest,
+  },
+  "budget.guard.tripped": {
+    id: "heniochos/budget-guard-tripped@1",
+    digest: "sha256:2f064c160e642e86b45f81dd5382b309b1b81348066c7d2dc4e11438e74dc928" as Digest,
+  },
+  "budget.reservation.released": {
+    id: "heniochos/budget-reservation-released@1",
+    digest: "sha256:9f7932ed9aaa4f36bbcfa1186f0dabb60f4ed1b80405bf6e636035e097833a55" as Digest,
+  },
 } as const);
+type GuardKind = keyof typeof GUARD_EVENT_SCHEMAS;
+const GUARD_KINDS = Object.keys(GUARD_EVENT_SCHEMAS) as GuardKind[];
+/** The warn fraction a guard is built with when its config names none: K1:870's proposed 0.8 (REQ-KRN-134). */
+const DEFAULT_WARN_FRACTION: Decimal = Object.freeze({ coefficient: "8", scale: 1 });
 /** The dimensions K1 §5.5 rule 1 requires finite at C0 (`cost_usd` only when priced). */
 export const C0_FINITE_DIMENSIONS = [
   "steps",
@@ -85,6 +112,8 @@ export const C0_FINITE_DIMENSIONS = [
   "recursion_depth",
 ] as const satisfies readonly BudgetDimension[];
 const TOKENS = ["input_tokens", "output_tokens", "total_tokens"] as const;
+/** contracts' identifier grammar (sources/identity.ts `ID_PATTERN`), which a reservation id must fit. */
+const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
 const IDENTICAL_KEPT = 32;
 const ZERO: Decimal = { coefficient: "0", scale: 0 };
 const ZERO_HASH = `sha256:${"0".repeat(64)}` as Digest;
@@ -108,6 +137,14 @@ export type Admission =
   | { readonly verdict: "admit" }
   | { readonly verdict: "stop"; readonly outcome: TerminalOutcome }
   | { readonly verdict: "wait"; readonly guard: "maxParallelCalls" };
+type Stop = Extract<Admission, { readonly verdict: "stop" }>;
+/** A call whose response a resumed run's caller found recorded (its `model.call.completed`): the attempt, its purpose, its usage and the tariff it was admitted under. */
+export interface RecordedCall {
+  readonly attempt: string;
+  readonly purpose: UsagePurpose;
+  readonly usage: UsageRecord;
+  readonly tariff?: TariffBound;
+}
 /** The guard's view: consumed, in flight and remaining per dimension; the observed and the documented maximum USD overshoot; whether any spend was unpriced; the loop-shape counters. */
 export interface GuardView {
   readonly consumed: BudgetVector;
@@ -144,6 +181,13 @@ export interface ExecutionGuard {
   onChildUsage(child: RunRef, usage: BudgetVector): Promise<Admission>;
   /** The wall-clock and no-progress checks at `now` (default: the clock). */
   tick(now?: number): Promise<Admission>;
+  /**
+   * On resume, before the run's next model call (REQ-KRN-136): reconciles each open reservation of this
+   * guard's run that no record settled. A reservation whose attempt is in `recorded` is charged that
+   * usage, as `afterResponse` charges it; any other is charged its reserved bound, basis `estimated`,
+   * with one `budget.reservation.released` record; one a record already names is settled from it.
+   */
+  reconcile(recorded?: readonly RecordedCall[]): Promise<Admission>;
   view(): Promise<GuardView>;
 }
 export interface ExecutionGuardConfig {
@@ -162,6 +206,8 @@ export interface ExecutionGuardConfig {
   readonly hostedExposure?: Decimal;
   /** A recorded operator override that lets unpriced spend proceed under a cost ceiling (REQ-KRN-114 states it; T64). */
   readonly unpricedOverride?: RecordRef;
+  /** The fraction of a ceiling whose consumption records `budget.limit.warned`, exact, in (0, 1) (default 0.8). */
+  readonly warnFraction?: Decimal;
 }
 export interface ExecutionGuardDeps extends AmbientDeps {
   readonly meter: BudgetMeter;
@@ -196,6 +242,7 @@ const CONFIG = {
     moneyScale: { type: "integer", minimum: 0, maximum: 18 },
     hostedExposure: { type: "object" },
     unpricedOverride: { type: "object" },
+    warnFraction: { type: "object" },
   },
 };
 
@@ -222,6 +269,14 @@ const isDecimal = (v: unknown): v is Decimal =>
   Number.isInteger((v as Decimal).scale) &&
   (v as Decimal).scale >= 0 &&
   (v as Decimal).scale <= 18;
+/** A reservation id's run scope: `guard~` and 16 hex digits of the run's digest, then `~` and the attempt (REQ-KRN-136). */
+const reservationScope = (run: RunRef): string =>
+  `guard~${unwrap(digest(run), PART).slice("sha256:".length, "sha256:".length + 16)}~`;
+const toDecimal = (v: number | Decimal): Decimal =>
+  typeof v === "number" ? { coefficient: String(v), scale: 0 } : v;
+/** `v` as an integer over a power of ten, for exact comparison. */
+const exact = (v: number | Decimal): readonly [bigint, number] =>
+  typeof v === "number" ? [BigInt(v), 0] : [BigInt(v.coefficient), v.scale];
 const fail = (path: readonly (string | number)[], code: string, reason: string): never => {
   throw new RefusedError(PART, refusal(code, reason, ["config", ...path]));
 };
@@ -238,7 +293,15 @@ interface Settled {
   readonly reservation: string;
   readonly record: RecordRef;
   readonly charged: AccountVector;
+  /** Its record is already inside the meter's accounted range (a crash between the account step and the settle). */
+  readonly accounted?: boolean;
 }
+type Charges = Readonly<Partial<Record<BudgetDimension, number | Decimal>>>;
+/** The guard records that name a reservation, by reservation id. */
+type Named = Map<
+  string,
+  { readonly ref: RecordRef; readonly charged: BudgetUsageConsumedBody["charged"] }
+>;
 
 /**
  * Constructs the guard over the run's meter, sink and reader. A missing seam refuses `seam_missing`;
@@ -296,6 +359,18 @@ export function createExecutionGuard(
       "the hosted exposure is an exact non-negative decimal",
     );
   }
+  const fraction = c.warnFraction ?? DEFAULT_WARN_FRACTION;
+  if (
+    !isDecimal(fraction) ||
+    BigInt(fraction.coefficient) === 0n ||
+    BigInt(fraction.coefficient) >= 10n ** BigInt(fraction.scale)
+  ) {
+    fail(
+      ["warnFraction"],
+      "config_invalid",
+      "the warn fraction is an exact decimal in the open interval (0, 1)",
+    );
+  }
   const { meter, sink, reader } = deps;
   const { clock, ids } = ambient(deps);
   const scale = c.moneyScale ?? 9;
@@ -325,6 +400,13 @@ export function createExecutionGuard(
   const cumulative = new Map<string, { input: number; output: number }>();
   const inFlight = new Map<string, Attempt>();
   const settled: Settled[] = [];
+  // The dimensions warned in the run, the run's trip, and whether its open reservations were checked.
+  const warned = new Set<BudgetDimension>();
+  let trip: Stop | undefined;
+  let checked = false;
+  const scope = reservationScope(c.run);
+  const attemptOf = (reservation: string): string | undefined =>
+    reservation.startsWith(scope) ? reservation.slice(scope.length) : undefined;
   let turnStart = startedAt;
   let lastProgress = startedAt;
   let chain: Promise<unknown> = Promise.resolve();
@@ -336,34 +418,37 @@ export function createExecutionGuard(
   const operation = (): OperationRef =>
     ({ scope: c.run.scope, principal: c.principal, id: ids.next() }) as OperationRef;
 
+  /** Folds the run's guard records since the cursor: charges, warnings, the trip, and the counters each carries (K1 INV-10). */
   async function sync(): Promise<void> {
-    for await (const e of reader.events(c.run, {
-      after: cursor as never,
-      kinds: ["budget.usage.consumed"],
-    })) {
+    for await (const e of reader.events(c.run, { after: cursor as never, kinds: GUARD_KINDS })) {
       cursor = e.seq;
-      if (e.kind !== "budget.usage.consumed") {
+      if (!GUARD_KINDS.includes(e.kind as GuardKind)) {
         continue;
       }
-      const b = e.payload as unknown as BudgetUsageConsumedBody;
-      consumed.model_calls += b.charged.model_calls;
-      for (const d of TOKENS) {
-        consumed[d] += b.charged[d];
-      }
-      if (b.charged.cost_usd === "unpriced") {
-        consumed.unpriced = true;
+      const b = e.payload as unknown as { readonly counters: BudgetUsageConsumedBody["counters"] };
+      if (e.kind === "budget.usage.consumed" || e.kind === "budget.reservation.released") {
+        const { charged } = b as BudgetUsageConsumedBody | BudgetReservationReleasedBody;
+        consumed.model_calls += charged.model_calls;
+        for (const d of TOKENS) {
+          consumed[d] += charged[d];
+        }
+        if (charged.cost_usd === "unpriced") {
+          consumed.unpriced = true;
+        } else {
+          consumed.cost = plus(consumed.cost, charged.cost_usd);
+        }
+        const { cumulative: last } = b as BudgetUsageConsumedBody;
+        if (last) {
+          cumulative.set(last.scope, { input: last.input_tokens, output: last.output_tokens });
+        }
+      } else if (e.kind === "budget.limit.warned") {
+        warned.add((b as BudgetLimitWarnedBody).dimension);
       } else {
-        consumed.cost = plus(consumed.cost, b.charged.cost_usd);
+        trip ??= (b as BudgetGuardTrippedBody).admission;
       }
       const { identical, ...rest } = b.counters;
       Object.assign(counters, rest);
       counters.identical = new Map(identical.map((x) => [`${x.tool}\u0000${x.error}`, { ...x }]));
-      if (b.cumulative) {
-        cumulative.set(b.cumulative.scope, {
-          input: b.cumulative.input_tokens,
-          output: b.cumulative.output_tokens,
-        });
-      }
     }
   }
 
@@ -390,7 +475,7 @@ export function createExecutionGuard(
       guard?: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors";
       invariant?: string;
     } = {},
-  ): Admission => ({ verdict: "stop", outcome: { kind: "failed", reason, cause, ...extra } });
+  ): Stop => ({ verdict: "stop", outcome: { kind: "failed", reason, cause, ...extra } });
   const admit: Admission = { verdict: "admit" };
   const inFlightSum = (f: (a: Attempt) => number): number =>
     [...inFlight.values()].reduce((s, a) => s + f(a), 0);
@@ -409,7 +494,8 @@ export function createExecutionGuard(
       PART,
     );
 
-  function wall(now: number): Admission | undefined {
+  /** The wall clocks and the no-progress window at `now`; a no-progress trip is recorded before its stop. */
+  async function wall(now: number): Promise<Admission | undefined> {
     const turn = limit("turn_wall_ms");
     const run = limit("run_wall_ms");
     if (turn !== "not-enforced" && now - turnStart > turn) {
@@ -425,7 +511,7 @@ export function createExecutionGuard(
       });
     }
     if (now - lastProgress > p.guards.noProgressMs) {
-      return failed("no_progress", "subject");
+      return tripped("noProgressMs", now - lastProgress, failed("no_progress", "subject"));
     }
     return undefined;
   }
@@ -451,8 +537,8 @@ export function createExecutionGuard(
     const v = await meter.view(c.account);
     return "revision" in v ? v : undefined;
   }
-  /** Accounts the run's records since the meter's cursor with what the settled attempts consumed, then settles each of their reservations. */
-  async function reconcileMeter(through: AppendReceipt): Promise<boolean> {
+  /** Accounts the run's records since the meter's cursor (through `through`, else the stream's head) with what the settled attempts consumed, then settles each of their reservations. */
+  async function reconcileMeter(through?: AppendReceipt): Promise<boolean> {
     const f = await funding();
     if (!f) {
       return false;
@@ -462,12 +548,12 @@ export function createExecutionGuard(
     const suffix: RecordRef[] = [];
     for await (const e of reader.events(c.run, {
       after: (at?.seq ?? 0) as never,
-      until: through.last,
+      ...(through ? { until: through.last } : {}),
     })) {
       suffix.push({ stream: e.stream, seq: e.seq, hash: e.hash });
     }
     const total = new Map<string, bigint>();
-    for (const s of settled) {
+    for (const s of settled.filter((x) => !x.accounted)) {
       for (const [k, n] of Object.entries(s.charged)) {
         total.set(k, (total.get(k) ?? 0n) + BigInt(n));
       }
@@ -484,22 +570,26 @@ export function createExecutionGuard(
       }
     }
     const head = at ?? { kind: "empty" as const, seq: 0, hash: ZERO_HASH };
-    const accounted = await meter.account(
-      {
-        account: c.account,
-        expectedRevision: f.revision,
-        from: { stream, head },
-        through: { stream, head: through.head },
-        suffix,
-        consumed: used,
-        overrun,
-      } as never,
-      operation(),
-    );
-    if (accounted.kind !== "accepted") {
-      return false;
+    const end = suffix.at(-1);
+    let revision = f.revision;
+    if (end) {
+      const accounted = await meter.account(
+        {
+          account: c.account,
+          expectedRevision: f.revision,
+          from: { stream, head },
+          through: { stream, head: { kind: "committed", seq: end.seq, hash: end.hash } },
+          suffix,
+          consumed: used,
+          overrun,
+        } as never,
+        operation(),
+      );
+      if (accounted.kind !== "accepted") {
+        return false;
+      }
+      revision += 1;
     }
-    let revision = f.revision + 1;
     for (const s of settled.splice(0)) {
       const r = await meter.settle(
         {
@@ -531,15 +621,94 @@ export function createExecutionGuard(
       identical: identical as unknown as BudgetUsageConsumedBody["counters"]["identical"],
     };
   };
-  async function record(body: Omit<BudgetUsageConsumedBody, "counters">): Promise<AppendReceipt> {
+  /** Appends one guard record with the counters after it, and folds it back. */
+  async function append(kind: GuardKind, body: object): Promise<AppendReceipt> {
     const draft = {
-      kind: "budget.usage.consumed",
-      schema: GUARD_EVENT_SCHEMAS["budget.usage.consumed"],
+      kind,
+      schema: GUARD_EVENT_SCHEMAS[kind],
       payload: { ...body, counters: snapshot() },
     } as unknown as EventDraft;
     const receipt = await sink.append([draft]);
     await sync();
     return receipt;
+  }
+  const record = (body: Omit<BudgetUsageConsumedBody, "counters">): Promise<AppendReceipt> =>
+    append("budget.usage.consumed", body);
+  const refOf = (receipt: AppendReceipt): RecordRef =>
+    ({
+      stream: { kind: "run", ref: c.run },
+      seq: receipt.last,
+      hash: receipt.head.hash,
+    }) as RecordRef;
+  /** What the run has consumed of each consumable counter, the only dimensions a charge moves (Amendment 2, choice 6): the figures a warning names. */
+  const charges = (): Charges => ({
+    steps: counters.steps,
+    model_calls: consumed.model_calls,
+    input_tokens: consumed.input_tokens,
+    output_tokens: consumed.output_tokens,
+    total_tokens: consumed.total_tokens,
+    cost_usd: consumed.cost,
+    sandbox_ms: counters.sandbox_ms,
+    tool_calls: counters.tool_calls,
+    spawns: counters.spawns,
+  });
+  /** Whether `used` is at the warn fraction of `ceiling` or above, exactly: used × 10^s ≥ n × ceiling for a fraction n / 10^s. */
+  const reached = (used: number | Decimal, ceiling: number | Decimal): boolean => {
+    const [u, us] = exact(used);
+    const [l, ls] = exact(ceiling);
+    return (
+      u * 10n ** BigInt(fraction.scale + ls) >= BigInt(fraction.coefficient) * l * 10n ** BigInt(us)
+    );
+  };
+  /**
+   * After a charge, one `budget.limit.warned` per dimension the charge moved whose consumption, with no
+   * reservation in flight counted, reached the warn fraction of its ceiling, in `BUDGET_DIMENSIONS` order
+   * and once a run (REQ-KRN-134). A ceiling already at its threshold before any charge, such as 0, and a
+   * dimension not enforced never warn. A warning never changes the method's admission.
+   */
+  async function warn(before: Charges): Promise<AppendReceipt | undefined> {
+    const now = charges();
+    let last: AppendReceipt | undefined;
+    for (const d of BUDGET_DIMENSIONS) {
+      const [was, used, ceiling] = [before[d], now[d], limit(d)];
+      if (
+        was === undefined ||
+        used === undefined ||
+        ceiling === "not-enforced" ||
+        warned.has(d) ||
+        compareDecimal(toDecimal(used), toDecimal(was)) !== "greater" ||
+        reached(0, ceiling) ||
+        !reached(used, ceiling)
+      ) {
+        continue;
+      }
+      last = await append("budget.limit.warned", {
+        dimension: d,
+        ceiling,
+        consumed: used,
+        remaining:
+          typeof ceiling === "number"
+            ? Math.max(0, ceiling - (used as number))
+            : positive(minus(ceiling, used as Decimal)),
+        fraction,
+      });
+    }
+    return last;
+  }
+  /** Records a loop-shape guard's trip, then returns its stop (REQ-KRN-135). */
+  async function tripped(
+    guard: BudgetGuardTrippedBody["guard"],
+    counter: number,
+    stop: Stop,
+  ): Promise<Stop> {
+    await append("budget.guard.tripped", {
+      guard,
+      counter,
+      reason: (stop.outcome as BudgetGuardTrippedBody["admission"]["outcome"]).reason,
+      admission: stop,
+      policy: p.profile,
+    });
+    return stop;
   }
   /** A stop when a token or cost total is past its ceiling, with the measured overshoot. */
   function overshot(estimated: boolean): Admission | undefined {
@@ -595,15 +764,182 @@ export function createExecutionGuard(
     ) as BudgetVector;
   }
 
+  /** Whether unpriced spend ends the run: under a cost ceiling with no recorded override (K1 §5.5 rule 4). */
+  const unpricedFails = (cost: Decimal | "unpriced"): boolean =>
+    cost === "unpriced" && limit("cost_usd") !== "not-enforced" && c.unpricedOverride === undefined;
+  /** The meter's charge for a recorded charge: its counts, and its money (an unpriced charge's at the reserved bound), on the reserved keys. */
+  const meterCharge = (
+    charged: BudgetUsageConsumedBody["charged"],
+    bound: Decimal | "unpriced",
+    funded: readonly string[],
+  ): AccountVector => {
+    const money = charged.cost_usd !== "unpriced" ? charged.cost_usd : bound;
+    const vec: Record<string, string> = {
+      model_calls: String(charged.model_calls),
+      input_tokens: String(charged.input_tokens),
+      output_tokens: String(charged.output_tokens),
+      total_tokens: String(charged.total_tokens),
+      ...(money !== "unpriced" ? { "money:USD": quanta(money, scale).toString() } : {}),
+    };
+    return Object.fromEntries(funded.map((k) => [k, vec[k] ?? "0"]));
+  };
+  /** Charges one attempt's response: its `budget.usage.consumed`, its warnings, and its meter charge, settled at the next reconciliation. */
+  async function charge(
+    a: Attempt,
+    usage?: UsageRecord,
+  ): Promise<{ last: AppendReceipt; cost: Decimal | "unpriced"; estimated: boolean }> {
+    const before = charges();
+    const count = (v: UsageRecord["input"]["total"] | undefined, bound: number) =>
+      v?.state === "known" && Number.isSafeInteger(Number(v.value))
+        ? { n: Number(v.value), basis: v.basis }
+        : { n: bound, basis: "estimated" as const };
+    let input = count(usage?.input.total, a.bound.inputTokens);
+    let output = count(usage?.output.total, a.bound.outputTokens);
+    const accumulation = usage?.accumulation ?? "final";
+    let cumulativeNow: BudgetUsageConsumedBody["cumulative"];
+    if (
+      usage &&
+      accumulation === "cumulative" &&
+      input.basis !== "estimated" &&
+      output.basis !== "estimated"
+    ) {
+      // A cumulative report is differenced against the last one of its scope (REQ-POS-1003's accumulation rule).
+      const scopeId = usage.scope.id;
+      const prev = cumulative.get(scopeId) ?? { input: 0, output: 0 };
+      cumulativeNow = {
+        scope: scopeId as never,
+        input_tokens: input.n,
+        output_tokens: output.n,
+      };
+      input = { ...input, n: Math.max(0, input.n - prev.input) };
+      output = { ...output, n: Math.max(0, output.n - prev.output) };
+    }
+    // Usage with unavailable provenance: its tokens are charged at the reserved bound, and its cost is unpriced, never zero.
+    const estimated = input.basis === "estimated" || output.basis === "estimated";
+    const cost: Decimal | "unpriced" =
+      a.tariff && !estimated ? priceTokens(a.tariff, input.n, output.n) : "unpriced";
+    const charged = {
+      model_calls: 1,
+      input_tokens: input.n,
+      output_tokens: output.n,
+      total_tokens: input.n + output.n,
+      cost_usd: cost,
+    };
+    const receipt = await record({
+      attempt: a.attempt as never,
+      reservation: a.reservation as never,
+      purpose: a.purpose,
+      channel: usage?.channel ?? "estimator",
+      accumulation,
+      ...(usage ? { observation: usage.observationId } : {}),
+      charged,
+      basis: {
+        input_tokens: input.basis,
+        output_tokens: output.basis,
+        cost_usd: cost === "unpriced" ? "unpriced" : "priced",
+      },
+      ...(cumulativeNow ? { cumulative: cumulativeNow } : {}),
+    });
+    // The meter takes an unpriced call's money at its reserved bound: conservative, never zero.
+    settled.push({
+      reservation: a.reservation,
+      record: refOf(receipt),
+      charged: meterCharge(charged, a.bound.cost, a.funded),
+    });
+    return { last: (await warn(before)) ?? receipt, cost, estimated };
+  }
+  /** Charges a reservation with no recorded consumption at its bound, `estimated`, and records `budget.reservation.released` (REQ-KRN-136). */
+  async function release(a: Attempt): Promise<{ last: AppendReceipt; cost: Decimal | "unpriced" }> {
+    const before = charges();
+    const charged = {
+      model_calls: 1,
+      input_tokens: a.bound.inputTokens,
+      output_tokens: a.bound.outputTokens,
+      total_tokens: a.bound.totalTokens,
+      cost_usd: a.bound.cost,
+    };
+    const receipt = await append("budget.reservation.released", {
+      reservation: a.reservation,
+      attempt: a.attempt,
+      charged,
+      basis: {
+        input_tokens: "estimated",
+        output_tokens: "estimated",
+        cost_usd: a.bound.cost === "unpriced" ? "unpriced" : "priced",
+      },
+      reason: "no_recorded_consumption",
+    });
+    settled.push({
+      reservation: a.reservation,
+      record: refOf(receipt),
+      charged: meterCharge(charged, a.bound.cost, a.funded),
+    });
+    return { last: (await warn(before)) ?? receipt, cost: a.bound.cost };
+  }
+  const reservedMoney = (amount: AccountVector): Decimal | "unpriced" =>
+    amount["money:USD"] !== undefined ? { coefficient: amount["money:USD"], scale } : "unpriced";
+  /** The account's open reservations of this guard's run that this guard did not make: a resumed run's crashed calls. */
+  async function pending(): Promise<InFlightBound["exposures"] | undefined> {
+    const x = await meter.exposure(c.account);
+    if (!("exposures" in x)) {
+      return undefined;
+    }
+    const mine = new Set([...inFlight.values()].map((a) => a.reservation));
+    return x.exposures.filter(
+      (e) =>
+        e.cause === "dispatched" &&
+        attemptOf(e.reservation) !== undefined &&
+        !mine.has(e.reservation),
+    );
+  }
+  /**
+   * A reservation's bound, from the amounts the meter recorded before dispatch: its tokens, and its cost
+   * at the reserved quanta (a priced bound of zero reserves no money). A token dimension the account
+   * does not fund has no durable bound, so the reservation cannot be charged soundly (`undefined`).
+   */
+  function boundOf(amount: AccountVector, f: FundingState): HardBound | undefined {
+    const tokens = TOKENS.map((k) =>
+      Object.hasOwn(f.allocation, k) ? Number(amount[k] ?? "0") : NaN,
+    );
+    const [inputTokens, outputTokens, totalTokens] = tokens as [number, number, number];
+    if (tokens.some(Number.isNaN)) {
+      return undefined;
+    }
+    const required = limit("cost_usd") !== "not-enforced" && c.unpricedOverride === undefined;
+    const money = reservedMoney(amount);
+    const cost: Decimal | "unpriced" =
+      money === "unpriced" && Object.hasOwn(f.allocation, "money:USD") && required ? ZERO : money;
+    return { inputTokens, outputTokens, totalTokens, cost };
+  }
+  /** Each guard record that names a reservation, with its position: a resumed guard settles from these. */
+  async function named(): Promise<Named> {
+    const out: Named = new Map();
+    for await (const e of reader.events(c.run, {
+      kinds: ["budget.usage.consumed", "budget.reservation.released"],
+    })) {
+      const b = e.payload as unknown as Partial<BudgetReservationReleasedBody>;
+      if (b.reservation !== undefined && b.charged !== undefined) {
+        out.set(b.reservation, {
+          ref: { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef,
+          charged: b.charged,
+        });
+      }
+    }
+    return out;
+  }
+
   const guard: ExecutionGuard = {
     admit: (d) =>
       serial(async () => {
         await sync();
+        if (trip) {
+          return trip;
+        }
         const now = clock.now();
         if (d.kind === "turn") {
           turnStart = now;
         }
-        const w = wall(now);
+        const w = await wall(now);
         if (w) {
           return w;
         }
@@ -613,7 +949,9 @@ export function createExecutionGuard(
           if (steps !== "not-enforced" && counters.steps + 1 > steps) {
             return exhausted("steps", steps, counters.steps);
           }
+          const before = charges();
           counters.steps += 1;
+          await warn(before);
         }
         if (d.kind === "tool" && tools !== "not-enforced" && counters.tool_calls + 1 > tools) {
           return exhausted("tool_calls", tools, counters.tool_calls);
@@ -623,11 +961,26 @@ export function createExecutionGuard(
     beforeModelCall: (call) =>
       serial(async () => {
         await sync();
-        const w = wall(clock.now());
+        if (trip) {
+          return trip;
+        }
+        const w = await wall(clock.now());
         if (w) {
           return w;
         }
-        if (inFlight.has(call.attempt)) {
+        // A resumed run's crashed reservations are reconciled before new spend (REQ-KRN-136; CR-16).
+        if (!checked) {
+          const open = await pending().catch(() => undefined);
+          if (!open) {
+            return failed("budget_meter_unavailable", "infrastructure");
+          }
+          if (open.length > 0) {
+            return failed("invariant_violated", "subject", { invariant: "REQ-KRN-136" });
+          }
+          checked = true;
+        }
+        const reservation = `${scope}${call.attempt}`;
+        if (inFlight.has(call.attempt) || !ID.test(reservation)) {
           return failed("invariant_violated", "subject", { invariant: "INV-3" });
         }
         if (inFlight.size >= p.guards.maxParallelCalls) {
@@ -695,7 +1048,6 @@ export function createExecutionGuard(
         const funded = Object.keys(amount).filter(
           (k) => Object.hasOwn(f.allocation, k) && amount[k] !== "0",
         );
-        const reservation = ids.next();
         const r = await meter
           .reserve(
             {
@@ -709,6 +1061,12 @@ export function createExecutionGuard(
             operation(),
           )
           .catch(() => undefined);
+        if (
+          r?.kind === "refused" &&
+          (r.reason.code === "reservation_exists" || r.reason.code === "reservation_closed")
+        ) {
+          return failed("invariant_violated", "subject", { invariant: "INV-3" });
+        }
         if (r?.kind === "refused" && r.reason.code === "budget_exhausted") {
           return exhausted(
             meterDimension(funded, amount, f),
@@ -736,84 +1094,12 @@ export function createExecutionGuard(
         if (!a) {
           return failed("invariant_violated", "subject", { invariant: "INV-3" });
         }
-        const count = (v: UsageRecord["input"]["total"] | undefined, bound: number) =>
-          v?.state === "known" && Number.isSafeInteger(Number(v.value))
-            ? { n: Number(v.value), basis: v.basis }
-            : { n: bound, basis: "estimated" as const };
-        let input = count(usage?.input.total, a.bound.inputTokens);
-        let output = count(usage?.output.total, a.bound.outputTokens);
-        const accumulation = usage?.accumulation ?? "final";
-        let cumulativeNow: BudgetUsageConsumedBody["cumulative"];
-        if (
-          usage &&
-          accumulation === "cumulative" &&
-          input.basis !== "estimated" &&
-          output.basis !== "estimated"
-        ) {
-          // A cumulative report is differenced against the last one of its scope (REQ-POS-1003's accumulation rule).
-          const scopeId = usage.scope.id;
-          const prev = cumulative.get(scopeId) ?? { input: 0, output: 0 };
-          cumulativeNow = {
-            scope: scopeId as never,
-            input_tokens: input.n,
-            output_tokens: output.n,
-          };
-          input = { ...input, n: Math.max(0, input.n - prev.input) };
-          output = { ...output, n: Math.max(0, output.n - prev.output) };
-        }
-        // Usage with unavailable provenance: its tokens are charged at the reserved bound, and its cost is unpriced, never zero.
-        const estimated = input.basis === "estimated" || output.basis === "estimated";
-        const cost: Decimal | "unpriced" =
-          a.tariff && !estimated ? priceTokens(a.tariff, input.n, output.n) : "unpriced";
-        const charged = {
-          model_calls: 1,
-          input_tokens: input.n,
-          output_tokens: output.n,
-          total_tokens: input.n + output.n,
-          cost_usd: cost,
-        };
-        const receipt = await record({
-          attempt: attempt as never,
-          reservation: a.reservation as never,
-          purpose: a.purpose,
-          channel: usage?.channel ?? "estimator",
-          accumulation,
-          ...(usage ? { observation: usage.observationId } : {}),
-          charged,
-          basis: {
-            input_tokens: input.basis,
-            output_tokens: output.basis,
-            cost_usd: cost === "unpriced" ? "unpriced" : "priced",
-          },
-          ...(cumulativeNow ? { cumulative: cumulativeNow } : {}),
-        });
+        const { last, cost, estimated } = await charge(a, usage);
         inFlight.delete(attempt);
-        // The meter takes an unpriced call's money at its reserved bound: conservative, never zero.
-        const money = cost !== "unpriced" ? cost : a.bound.cost;
-        const vec: Record<string, string> = {
-          model_calls: "1",
-          input_tokens: String(input.n),
-          output_tokens: String(output.n),
-          total_tokens: String(input.n + output.n),
-          ...(money !== "unpriced" ? { "money:USD": quanta(money, scale).toString() } : {}),
-        };
-        settled.push({
-          reservation: a.reservation,
-          record: {
-            stream: { kind: "run", ref: c.run },
-            seq: receipt.last,
-            hash: receipt.head.hash,
-          } as RecordRef,
-          charged: Object.fromEntries(a.funded.map((k) => [k, vec[k] ?? "0"])),
-        });
-        if (inFlight.size === 0 && !(await reconcileMeter(receipt).catch(() => false))) {
+        if (inFlight.size === 0 && !(await reconcileMeter(last).catch(() => false))) {
           return failed("budget_meter_unavailable", "infrastructure");
         }
-        if (
-          cost === "unpriced" &&
-          limit("cost_usd") !== "not-enforced" &&
-          c.unpricedOverride === undefined
-        ) {
+        if (unpricedFails(cost)) {
           return failed("budget_unpriced", "policy");
         }
         return overshot(estimated) ?? admit;
@@ -821,6 +1107,10 @@ export function createExecutionGuard(
     onToolOutcome: (o, measured) =>
       serial(async () => {
         await sync();
+        if (trip) {
+          return trip;
+        }
+        const before = charges();
         counters.tool_calls += 1;
         counters.sandbox_ms += Math.max(0, Math.trunc(measured?.sandboxMs ?? 0));
         const m = CALL_OUTCOME_GUARDS[o.kind];
@@ -849,14 +1139,27 @@ export function createExecutionGuard(
         if (o.kind === "ok") {
           lastProgress = clock.now();
         }
+        await warn(before);
         if (counters.malformed >= p.guards.maxConsecutiveMalformed) {
-          return failed("malformed_output_limit", "subject", { guard: "maxConsecutiveMalformed" });
+          return tripped(
+            "maxConsecutiveMalformed",
+            counters.malformed,
+            failed("malformed_output_limit", "subject", { guard: "maxConsecutiveMalformed" }),
+          );
         }
         if (counters.toolErrors >= p.guards.maxConsecutiveToolErrors) {
-          return failed("tool_error_limit", "subject", { guard: "maxConsecutiveToolErrors" });
+          return tripped(
+            "maxConsecutiveToolErrors",
+            counters.toolErrors,
+            failed("tool_error_limit", "subject", { guard: "maxConsecutiveToolErrors" }),
+          );
         }
         if (identical >= p.guards.maxIdenticalToolErrors) {
-          return failed("tool_error_limit", "subject", { guard: "maxIdenticalToolErrors" });
+          return tripped(
+            "maxIdenticalToolErrors",
+            identical,
+            failed("tool_error_limit", "subject", { guard: "maxIdenticalToolErrors" }),
+          );
         }
         const sandbox = limit("sandbox_ms");
         if (sandbox !== "not-enforced" && counters.sandbox_ms > sandbox) {
@@ -894,12 +1197,15 @@ export function createExecutionGuard(
             );
           }
         }
+        const before = charges();
         counters.spawns += 1;
+        await warn(before);
         return { carve: { ...request } };
       }),
     onChildUsage: (child, usage) =>
       serial(async () => {
         await sync();
+        const before = charges();
         const n = (d: "model_calls" | "input_tokens" | "output_tokens"): number => usage[d] ?? 0;
         const cost: Decimal | "unpriced" = usage.cost_usd ?? "unpriced";
         await record({
@@ -921,11 +1227,8 @@ export function createExecutionGuard(
             cost_usd: cost === "unpriced" ? "unpriced" : "priced",
           },
         });
-        if (
-          cost === "unpriced" &&
-          limit("cost_usd") !== "not-enforced" &&
-          c.unpricedOverride === undefined
-        ) {
+        await warn(before);
+        if (unpricedFails(cost)) {
           return failed("budget_unpriced", "policy");
         }
         return overshot(false) ?? admit;
@@ -933,7 +1236,82 @@ export function createExecutionGuard(
     tick: (now) =>
       serial(async () => {
         await sync();
-        return wall(now ?? clock.now()) ?? admit;
+        return trip ?? (await wall(now ?? clock.now())) ?? admit;
+      }),
+    reconcile: (recorded = []) =>
+      serial(async () => {
+        await sync();
+        if (trip) {
+          return trip;
+        }
+        const f = await funding().catch(() => undefined);
+        const open = f && (await pending().catch(() => undefined));
+        if (!f || !open) {
+          return failed("budget_meter_unavailable", "infrastructure");
+        }
+        const prior = open.length > 0 ? await named() : (new Map() as Named);
+        const stream = { kind: "run" as const, ref: c.run };
+        const accountedTo = f.cursors.find((x) => same(x.stream, stream))?.head.seq ?? 0;
+        const calls = new Map(recorded.map((r) => [r.attempt, r]));
+        // Every bound is recovered before anything is written: a bound that is not durable fails closed, appending nothing.
+        const plan: { a: Attempt; call?: RecordedCall }[] = [];
+        const mark = settled.length;
+        for (const e of open) {
+          const attempt = attemptOf(e.reservation) as string;
+          const done = prior.get(e.reservation);
+          const bound = boundOf(e.amount, f);
+          const funded = Object.keys(e.amount);
+          if (done) {
+            settled.push({
+              reservation: e.reservation,
+              record: done.ref,
+              charged: meterCharge(done.charged, reservedMoney(e.amount), funded),
+              accounted: done.ref.seq <= accountedTo,
+            });
+          } else if (!bound) {
+            settled.splice(mark);
+            return failed("budget_meter_unavailable", "infrastructure");
+          } else {
+            const call = calls.get(attempt);
+            const a = { attempt, reservation: e.reservation, bound, funded };
+            plan.push(
+              call
+                ? {
+                    a: {
+                      ...a,
+                      purpose: call.purpose,
+                      ...(call.tariff ? { tariff: call.tariff } : {}),
+                    },
+                    call,
+                  }
+                : { a: { ...a, purpose: "main" } },
+            );
+          }
+        }
+        let last: AppendReceipt | undefined;
+        let estimated = false;
+        let unpriced = false;
+        for (const { a, call } of plan) {
+          const r = call ? await charge(a, call.usage) : { ...(await release(a)), estimated: true };
+          [last, estimated, unpriced] = [
+            r.last,
+            estimated || r.estimated,
+            unpriced || unpricedFails(r.cost),
+          ];
+        }
+        // As after a response, the meter is accounted and settled only once no attempt is in flight.
+        if (
+          inFlight.size === 0 &&
+          settled.length > 0 &&
+          !(await reconcileMeter(last).catch(() => false))
+        ) {
+          return failed("budget_meter_unavailable", "infrastructure");
+        }
+        checked = true;
+        if (unpriced) {
+          return failed("budget_unpriced", "policy");
+        }
+        return overshot(estimated) ?? admit;
       }),
     view: () =>
       serial(async () => {

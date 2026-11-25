@@ -29,7 +29,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/budget": "^0.3.0",
+    "@heniochos/budget": "^0.4.0",
     "@heniochos/contracts": "^0.30.0",
     "@heniochos/tools": "^0.3.0"
   },

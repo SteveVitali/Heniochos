@@ -222,3 +222,15 @@ export async function records(
   }
   return out;
 }
+
+/** Every record on `run`'s stream, in order: its kind, position and body (T77a). */
+export async function stream(
+  ledger: FakeLedger,
+  run: RunRef = RUN,
+): Promise<{ kind: string; seq: number; payload: Record<string, unknown> }[]> {
+  const out: { kind: string; seq: number; payload: Record<string, unknown> }[] = [];
+  for await (const e of ledger.events(run)) {
+    out.push({ kind: e.kind, seq: e.seq, payload: e.payload as Record<string, unknown> });
+  }
+  return out;
+}
