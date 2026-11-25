@@ -14,6 +14,7 @@ import {
 } from "../api/report.mjs";
 import { describeArtifact } from "../pack/harness.mjs";
 import { fixtureWorkspace, writeTree } from "./helpers.mjs";
+import { childEnv } from "./repo.mjs";
 import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const entry = (types) => ({ types, default: types.replace(/\.d\.ts$/, ".js") });
@@ -145,9 +146,14 @@ describe("API reports (REQ-DX-167, REQ-DX-113)", () => {
       for (const p of parts) {
         cpSync(join(dir, p), join(stage, "package", p), { recursive: true });
       }
-      expect(run("tar", ["-czf", join(root, `${name}.tgz`), "-C", stage, "package"]).status).toBe(
-        0,
-      );
+      // The stand-in for `pnpm pack`, whose own tar writes no AppleDouble member: without
+      // COPYFILE_DISABLE the system tar adds a `._*` member for each file carrying an extended
+      // attribute, as every file written on the build host has since 2026-11-25 (T77a ruling 3).
+      expect(
+        run("tar", ["-czf", join(root, `${name}.tgz`), "-C", stage, "package"], {
+          env: childEnv({ COPYFILE_DISABLE: "1" }),
+        }).status,
+      ).toBe(0);
       return describeArtifact(join(root, `${name}.tgz`));
     };
     expect(checkPacked(root, [pack("good")])).toEqual([]);
