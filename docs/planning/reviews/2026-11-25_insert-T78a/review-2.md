@@ -1,0 +1,34 @@
+REVIEW REVISE
+Validator: I ran it on a scratch copy of `git archive 4c97c94` plus the insert, with TMPDIR and `--json` inside it, then deleted the copy. As drafted it reports 0 violations and 22 warnings, against 17 at baseline. The new lines are the four reqindex lines, byte-identical and in order, plus `~ ledger: LEDGER nextTicket 'T79' is not the lowest chain row that has not landed ('T78a')`. With finding 5 applied it reports 21 warnings, exactly the four new lines, and the PHASE LOG line is 1,580 bytes.
+Checked clean at 4c97c94:
+- every cited line in registry.ts, sources/engine.ts, bodies.ts, run.ts, vocabulary.ts, effects resume.ts, sqlite.ts, graph.mjs, isolation.mjs, adoption-graph.test.mjs and whole-tree.mjs; the `layer` column; leg CSV lines 19 and 26; the four spec rows;
+- the split: nothing orphaned and nothing claimed by both; T79's quotes (080:29 and :41); the AC layers, the universal AC and the style clause; the host-safe kill;
+- review 1's twelve findings, all applied as worded.
+
+1. [blocking] Some refusals come after the takeover has written. kernel.ts:2387–2398 (`unresolved_effects`), :2407 (a refold error) and :2414 (`run_unknown`) exit `resume_refused` after the resumer wrote `ledger.run.resumed` (resume-support.ts:100–110). For an unpark, `ledger.run.unparked` is written too (run.ts:554, :587–591). `replay_diverged` and `run_unknown` also occur before it (kernel.ts:2338–2351), so the code alone cannot tell the two apart. Draft :109 sends every refusal to `refused-before-mutation` (engine.ts:249–255).
+   - Replace :109's first two sentences with: "A kernel refusal that appended nothing (each `RESUME_REFUSALS` value, an unpark's `not_parked`, a refusal from the kernel's first replay, kernel.ts:2338–2351) becomes the handler's `refused` answer, its typed reason as its `code`. A `resume_refused` exit after the takeover (kernel.ts:2387–2414) is never `refused-before-mutation`: the handler tells it apart by the run's head having moved past `expectedHead`, and the ADR states its class."
+   - AC1 add: "A resume over an unknown its policy cannot answer (`unresolved_effects`) is not `refused-before-mutation`, and its answer names the takeover the resumer wrote."
+   - AC7's mapping add: "a refusal after the takeover, in the class the ADR states".
+2. [blocking] The draft never says when the handler answers. `Kernel.resume` and `Kernel.unpark` return a handle whose `exit` settles only when the kernel stops driving the run (kernel.ts:333–350, :2493–2501). A driven exit carries no position for its `resumed` or `unparked` record; only a repeat carries one. The engine holds the operation id's lock while the handler runs (engine.ts:388–398).
+   - Deliverable 1's Receipts add: "The handler answers once its operation's record is committed, reading it from the run's events after `expectedHead`, and leaves the run driving on its handle; the ADR states how it waits for that record or for an exit that appended nothing, and who holds the handle."
+   - AC1 add: "With the stand-in model's next response held, `runs/resume` returns `success` before the run's exit."
+   - AC7 add: "when each handler answers, relative to the run's exit".
+3. [blocking] The kernel's `ResumePort` has no `cancel` (kernel resume.ts:63–70, and none in resume-support.ts). T41's `cancel` (effects resume.ts:917) is not on T78's seam. At :119 and :259, replace "the kernel's own close, or the injected resumer's `cancel`" with "the kernel's own close (the resumed loop's terminal), or `KernelRunHandle.cancel` (kernel.ts:347, :2462)".
+4. [blocking] Re-pin the draft to landed T78.
+   - (a) :60 is stale. Replace it with "`kernel.ts`: `KernelExit` (:333–344), `Kernel.resume`, `unpark` and `replay` (:355–359, :2493–2501), `resumeRun` (:2325)".
+   - (b) Write "ADR-260 decision 2" for "T78's ADR" (:33, :101, :106, :145, :250). Write `standInResumer` (resume-support.ts:28–32) at :34 and :116. Write D-T78-1 for "T78's leg-closure row" (:36, :88, :244).
+   - (c) Change `wiring.ts:246` to `wiring.ts:257–258` (:85, :138).
+   - (d) Notes :313: cite pr/T78.md:39–59 and runs/T78.md:129–149. Add "T78 did not re-confirm the boot sweep or the persisted counter; the PR cites T42's and T41's own tests".
+   - (e) Add rulings 2 (aeff0949…) and 3 (ab3c7db8…) for T78, and ruling 0 for T78a (550f4878…), to Load :26–28. At :170 and :248 write "rulings 1 and 2 for T78", as runs/T78.md:96 and D-T78-1 do.
+   - (f) :22: "at 98b73ea" becomes "at 4c97c94, T78's close".
+5. [blocking] The LEDGER state is stale. At 4c97c94, LEDGER.md:19 reads `nextTicket: T79` and :31 reads `chainTip: stevenvitali/heniochos-spec1-t78`. At ledger-lines.md:28, replace "chainTip → stevenvitali/heniochos-spec1-t77a (unchanged) · next → T78 (unchanged; T78a follows it)" with "chainTip → stevenvitali/heniochos-spec1-t78 (unchanged) · next → T78a". That is T76a's form (LEDGER.md:239). Also add a CURRENT STATE block: `nextTicket: T78a`, `updatedAt: <stamp>`.
+6. [advisory] T78's note (ledger-lines.md:36) reads as instructions to a ticket that has closed.
+   - Replace "It exports the kernel's resume … returns to the coordinator." with: "It exported `Kernel.resume`, `Kernel.unpark` and `Kernel.replay`, with the closed-run refusal `resume_refused { code: "closed" }` (ADR-260 decision 2), and built no engine handler, receipt, `operationId` idempotency or ledger store change."
+   - Cite "rulings 1 and 2", and write "D-T78-1" for "the leg-closure row this ticket opens".
+   - At :20, replace "and names them in its ADR" with "(ADR-260 decision 2)".
+7. [advisory] The store kill. writer.child.mjs `write` mode opens its ledger without a `host` (:69–72). Only `lease` mode passes `localHost()` (:47–51), and the dead-holder takeover needs it. Add a hint: "The child opens its ledger with `host: localHost()`, as `lease` mode does." The `runMetadata` settings are the child's, from the run's first group (sqlite.ts:118–126, :753–772). Optionally also assert the reopened store's `settings()` with `durabilityOf(…).durableCommit` (:131, :170–184).
+8. [advisory] Of the 13 `Harness` rows, only context, tools, instructions and kernel have workspace packages at 4c97c94. Add at :133: "a Harness row with no workspace package is checked on the graph file only".
+9. [advisory] Size. Findings 1 and 2 add about 60–80 lines raw. The Notes figure (:321–325) becomes about 430–530 raw, about 600–740 with the margin, against 700 and the 840 proceed line. That is still credible.
+
+Operator-only: none. The answer point in finding 2 is the coordinator's call.
+Writes: the mktemp scratch copy, deleted. One stray file was also written by mistake outside that copy: `/private/tmp/claude-501/-Users-stevenvitali-Heniochos/4a8458b2-ffe3-4b5d-8922-5b9ce31e1298/scratchpad/t78a-rev2-path.txt` (119 bytes, holding only the scratch path). I deleted it at once.
