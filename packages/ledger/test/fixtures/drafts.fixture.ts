@@ -16,6 +16,16 @@ export const content: ContentRef = {
 export const media = { mediaType: "image/png", content };
 const schema = (id: string) => ({ id, digest: H("a") });
 
+/** The guard's counters after a record, as every `budget.*` run-stream body carries them (T77a). */
+const GUARD_COUNTERS = {
+  steps: 2,
+  tool_calls: 3,
+  sandbox_ms: 1500,
+  spawns: 0,
+  malformed: 0,
+  toolErrors: 0,
+  identical: [{ tool: "exec", error: "execution_failed", count: 1 }],
+};
 const ISSUANCE_KEY = { approval: "ap-1", answer: "an-1", ordinal: 1 } as const;
 /** One conforming draft of each kind T21's input states, with the body its committed schema describes. */
 export const STATED_DRAFTS = {
@@ -764,6 +774,58 @@ export const STATED_DRAFTS = {
       items: 1,
       by: "p-1",
       purpose: "dataset_build",
+    },
+  },
+  // T77a's guard records, under producer `budget`: the warning, the trip and the release, each with the
+  // guard's counters; the fraction and USD figures exact decimals, never floats.
+  "budget.limit.warned": {
+    kind: "budget.limit.warned",
+    schema: schema("heniochos/budget-limit-warned@1"),
+    payload: {
+      dimension: "cost_usd",
+      ceiling: { coefficient: "500", scale: 2 },
+      consumed: { coefficient: "4", scale: 0 },
+      remaining: { coefficient: "100", scale: 2 },
+      fraction: { coefficient: "8", scale: 1 },
+      counters: GUARD_COUNTERS,
+    },
+  },
+  "budget.guard.tripped": {
+    kind: "budget.guard.tripped",
+    schema: schema("heniochos/budget-guard-tripped@1"),
+    payload: {
+      guard: "maxConsecutiveToolErrors",
+      counter: 3,
+      reason: "tool_error_limit",
+      admission: {
+        verdict: "stop",
+        outcome: {
+          kind: "failed",
+          reason: "tool_error_limit",
+          cause: "subject",
+          guard: "maxConsecutiveToolErrors",
+        },
+      },
+      policy: "default@1",
+      counters: { ...GUARD_COUNTERS, toolErrors: 3 },
+    },
+  },
+  "budget.reservation.released": {
+    kind: "budget.reservation.released",
+    schema: schema("heniochos/budget-reservation-released@1"),
+    payload: {
+      reservation: "guard~0123456789abcdef~run-1:2:1",
+      attempt: "run-1:2:1",
+      charged: {
+        model_calls: 1,
+        input_tokens: 1200,
+        output_tokens: 400,
+        total_tokens: 1600,
+        cost_usd: { coefficient: "2000000", scale: 9 },
+      },
+      basis: { input_tokens: "estimated", output_tokens: "estimated", cost_usd: "priced" },
+      reason: "no_recorded_consumption",
+      counters: GUARD_COUNTERS,
     },
   },
 } as const;

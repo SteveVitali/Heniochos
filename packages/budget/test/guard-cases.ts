@@ -3,7 +3,7 @@
 // execution envelope profiles, and the explicit refusal of each capability an adopter lacks. They
 // import only public entry points and the package's own test fixtures, so the kit runs them as they are
 // (S1); the package suite runs them too (cases.test.ts).
-import { RefusedError } from "@heniochos/contracts";
+import { RefusedError, canonicalize } from "@heniochos/contracts";
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import {
   checkEstimate,
@@ -27,6 +27,7 @@ import {
   op,
   records,
   rig,
+  stream,
   usageOf,
   usd,
   withLimit,
@@ -69,6 +70,14 @@ const NOW = {
   appended: ["40", "2"],
 } as const;
 const ALL = ["input_tokens", "output_tokens", "total_tokens", "cost_usd"] as const;
+/** Equal as canonical JSON, members in any order; a value with no canonical form is never equal. */
+const same = (a: unknown, b: unknown): boolean =>
+  ((x, y) => x.ok && y.ok && x.value === y.value)(canonicalize(a), canonicalize(b));
+/** A guard record's body without its counters snapshot. */
+const named = (payload: Record<string, unknown> | undefined) => {
+  const { counters: _, ...rest } = payload ?? {};
+  return rest;
+};
 const steps = (n: number, tools = 0) =>
   Array.from({ length: n }, (_, i) => ({
     usage: usageOf(100, 50),
@@ -727,6 +736,143 @@ export const GUARD_CASES: readonly Scenario[] = [
         {
           name: "a meter over a journal without atomic transfer refuses a carve transfer",
           holds: (await r.meter.transfer({} as never, op("t"))).kind === "refused",
+        },
+      ];
+    },
+  },
+  // T77a's three kinds (REQ-KRN-134 to -136; ADR-257), one case each.
+  {
+    id: "records-a-warning-once-at-the-warn-fraction",
+    run: async () => {
+      const r = await rig(withLimit(LOOSE, "steps", 10));
+      const verdicts: string[] = [];
+      for (let i = 1; i <= 8; i += 1) {
+        verdicts.push(await verdict(r.guard.admit({ kind: "step" })).then(String));
+      }
+      const [w] = (await stream(r.ledger)).map((e) => [e.kind, e.payload] as const);
+      await r.reopen().admit({ kind: "step" });
+      return [
+        {
+          name: "a charge reaching 0.8 of a ceiling records one warning with its figures, and the step is admitted",
+          holds:
+            verdicts.every((v) => v === "admit") &&
+            w?.[0] === "budget.limit.warned" &&
+            same(named(w[1]), {
+              dimension: "steps",
+              ceiling: 10,
+              consumed: 8,
+              remaining: 2,
+              fraction: { coefficient: "8", scale: 1 },
+            }),
+        },
+        {
+          name: "a guard rebuilt over the run warns the dimension no second time",
+          holds: (await stream(r.ledger)).length === 1,
+        },
+      ];
+    },
+  },
+  {
+    id: "records-a-guard-trip-before-its-stop",
+    run: async () => {
+      const r = await rig(withLimit(LOOSE, "maxConsecutiveToolErrors", 2));
+      const error = {
+        kind: "tool_error",
+        tool: "exec",
+        errorClass: "execution_failed",
+        message: {},
+      };
+      await r.guard.onToolOutcome(error as unknown as CallOutcome);
+      const stop = await r.guard.onToolOutcome(error as unknown as CallOutcome);
+      const trips = await stream(r.ledger);
+      const again = await r.reopen().admit({ kind: "step" });
+      return [
+        {
+          name: "the trip is recorded with its guard, counter, reason, stop and profile, and the stop is T43's",
+          holds:
+            trips.length === 1 &&
+            trips[0]?.kind === "budget.guard.tripped" &&
+            same(named(trips[0].payload), {
+              guard: "maxConsecutiveToolErrors",
+              counter: 2,
+              reason: "tool_error_limit",
+              admission: stop,
+              policy: LOOSE.profile,
+            }) &&
+            same(stop, {
+              verdict: "stop",
+              outcome: {
+                kind: "failed",
+                reason: "tool_error_limit",
+                cause: "subject",
+                guard: "maxConsecutiveToolErrors",
+              },
+            }),
+        },
+        {
+          name: "a guard rebuilt after the trip returns the same stop and records nothing",
+          holds: same(again, stop) && (await stream(r.ledger)).length === 1,
+        },
+      ];
+    },
+  },
+  {
+    id: "releases-an-unconsumed-reservation-on-resume-at-its-bound",
+    run: async () => {
+      const r = await rig();
+      const call = (attempt: string) => ({
+        attempt,
+        purpose: "main" as const,
+        request: estimate(100),
+        output: 50,
+        tariff: TARIFF,
+      });
+      await r.guard.beforeModelCall(call("k-1"));
+      const resumed = r.reopen();
+      const early = await verdict(resumed.beforeModelCall(call("k-2")));
+      const reconciled = await verdict(resumed.reconcile());
+      const [released] = await stream(r.ledger);
+      const f = (await r.meter.view(ACCOUNT)) as { reserved: object; committed: object };
+      return [
+        {
+          name: "a resumed guard refuses a model call before it reconciles",
+          holds: typeof early === "object" && early.reason === "invariant_violated",
+        },
+        {
+          name: "the reservation is charged its bound, estimated and priced, with one release",
+          holds:
+            reconciled === "admit" &&
+            released?.kind === "budget.reservation.released" &&
+            same(released.payload.charged, {
+              model_calls: 1,
+              input_tokens: 100,
+              output_tokens: 50,
+              total_tokens: 150,
+              cost_usd: usd("200000000", 9),
+            }) &&
+            same(released.payload.basis, {
+              input_tokens: "estimated",
+              output_tokens: "estimated",
+              cost_usd: "priced",
+            }),
+        },
+        {
+          name: "the meter commits the bound and frees none of it",
+          holds:
+            same(f.reserved, {}) &&
+            same(f.committed, {
+              model_calls: "1",
+              input_tokens: "100",
+              output_tokens: "50",
+              total_tokens: "150",
+              "money:USD": "200000000",
+            }),
+        },
+        {
+          name: "a second rebuild reconciles nothing",
+          holds:
+            (await verdict(r.reopen().reconcile())) === "admit" &&
+            (await stream(r.ledger)).length === 1,
         },
       ];
     },

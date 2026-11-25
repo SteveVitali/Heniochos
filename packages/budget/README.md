@@ -107,8 +107,9 @@ a capability its adopter lacks.
   value (`ledger_events` enforced, `yield_to_principal`, `continue_from_partial`) is refused
   `limit_unsupported`, so no configured limit is silently inert.
 - **Seven methods.** `admit` (a turn, a step or a tool call), `beforeModelCall`, `afterResponse`,
-  `onToolOutcome`, `onSpawn`, `onChildUsage` and `tick`, plus `view`. Each returns an `Admission`:
-  `admit`, `stop` with a typed `TerminalOutcome`, or `wait` when the parallel-call permit is taken.
+  `onToolOutcome`, `onSpawn`, `onChildUsage` and `tick`, plus `reconcile` on resume and `view`. Each
+  returns an `Admission`: `admit`, `stop` with a typed `TerminalOutcome`, or `wait` when the
+  parallel-call permit is taken.
 - **Reserve, then consume.** `beforeModelCall` refuses a call whose hard bound, with everything in
   flight, exceeds a token or USD ceiling, and reserves it on the meter. `afterResponse` charges the
   actuals and releases the rest; a count the response did not report is charged at its reserved bound,
@@ -125,7 +126,21 @@ a capability its adopter lacks.
   the same run has the same counters, and a retry cannot reset them.
 - **Loop-shape guards.** `onToolOutcome` follows `contracts/harness`' `CALL_OUTCOME_GUARDS`: malformed
   calls, consecutive tool errors and identical errors per tool and class, each failing the run with
-  its guard; `tick` checks the turn and run wall clocks and the no-progress window.
+  its guard; `tick` checks the turn and run wall clocks and the no-progress window. A trip records
+  `budget.guard.tripped` (the guard, its counter, the reason, the stop and the profile) before the stop
+  is returned, and a guard constructed again over the run returns that stop with no second record.
+- **Warnings.** When a charge brings a consumable counter to `warnFraction` of its ceiling (an exact
+  decimal in (0, 1), default 0.8), counting no reservation in flight, the guard records
+  `budget.limit.warned` with the dimension, its ceiling, the consumed and remaining figures and the
+  fraction, once a run. A warning is never a stop. The wall clocks and the depth are never charged, so
+  they never warn.
+- **Resume.** A guard constructed over a run that has open reservations of its own refuses a model call
+  until `reconcile(recorded?)` runs. Each such reservation whose call's usage the caller supplies is
+  charged that usage; any other is charged its reserved bound, basis `estimated` and priced at the
+  reserved money, never free, with one `budget.reservation.released`; one a record already names is
+  settled from it. The meter is then accounted and each reservation settled. Reservation ids are
+  derived from the run and the attempt, so the account must fund every token dimension for a bound to
+  be recoverable; a reservation without one fails closed.
 - **Foreign loops.** `turnBoundary(guard, { stop })` is the turn-boundary adapter: a check before each
   model turn and after its response, ending the host loop through its own typed exit or interrupt.
 

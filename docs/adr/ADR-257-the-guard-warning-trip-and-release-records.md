@@ -1,0 +1,75 @@
+# ADR-257: The guard's warning, trip and release records
+
+- **Status:** Accepted
+- **Date:** 2026-11-21 (retro: written in this run before its usage-limit pause of 2026-11-21 to 2026-11-25, `docs/build/runs/T77a.md` § Progress)
+- **Ticket:** T77a
+- **Requirement ids:** REQ-KRN-134, REQ-KRN-135, REQ-KRN-136 (spec Amendment 2, A2-01). Reads REQ-KRN-116, REQ-KRN-124, REQ-KRN-130, REQ-KRN-131, REQ-KRN-511, REQ-OBS-316, REQ-OBS-322 and REQ-POS-618. Consumes SD-056, SD-066, SD-075, SD-076, SD-128 and SD-129.
+- **Spec:** §5.3 (the three new rows and REQ-KRN-124), §9.6 (REQ-KRN-116, -130, -131), §9.1 (REQ-KRN-511); `a2-amendment-record.md` A2-01 (choices 1–12, OQ-1 to OQ-5) and entries N01, N02, E01, E02, which place this ADR in T77a; K1:695–742, :770–789, :866–891, :908–913, :923, :976, :1025, :1073–1107; X1r1 `canonical-event-registry.csv` lines 69, 89 and 110 and `event-body-contracts.md` `#budget-guard-tripped`, `#budget-limit-warned` and `#budget-reservation-released`.
+
+## Context
+
+The X1r1 registry lists three `budget.*` kinds that K1 adds (owner `accounting/guard`, run stream, durable) and nothing produced: `budget.limit.warned`, `budget.guard.tripped` and `budget.reservation.released`. T67's budget notice reads the first through an injected reader that T94 binds (D-T67-3). Amendment 2 adds REQ-KRN-134 to -136, which make the `budget` part write them, and leaves to this ADR the choices K1 leaves open: the bodies, the producer points, the warn fraction's home and default (choices 1 and 2), the dimensions warned (choice 6), the trip's ordering, and the resume reconciliation with its durable link and its meter path against REQ-OBS-322 (choice 10).
+
+At T77's tip the guard (T43) kept each attempt's reservation id (`ids.next()`) and bound only in memory (`inFlight`), so a guard rebuilt after a crash could not tell which open reservation was whose. The meter's `reserve` step records the reservation id, the owner run and the funded amounts durably before dispatch, and `exposure` lists the open reservations by id, with no pool or owner. The kernel's attempt id is deterministic, `${run}:${call}:${attempt}` (kernel.ts:1163), and fits contracts' identifier grammar (128 characters of `[A-Za-z0-9._~:-]`, identity.ts:14).
+
+## Decision
+
+1. **Three bounded bodies**, flat ids beside `heniochos/budget-usage-consumed@1` (`packages/contracts/src/sources/bodies.ts`, registered last as `guardBodySources`, exported from `contracts/run`). Each carries the guard's `counters` snapshot, as `budget.usage.consumed` does, so step and tool counters are durable at every guard record (D-T43-9). No content slot, no structural position, no array beyond the counters' 32 identical-error entries.
+   - `heniochos/budget-limit-warned@1` (`BudgetLimitWarnedBody`, 7,212 B): `dimension` (`BudgetDimension`'s domain), `ceiling`, `consumed` and `remaining` (`number | Decimal`, in the dimension's unit, USD as an exact decimal), `fraction` (an exact `Decimal`) and `counters`.
+   - `heniochos/budget-guard-tripped@1` (`BudgetGuardTrippedBody`, 8,292 B): X1r1's members. `guard` is one of `maxConsecutiveMalformed`, `maxConsecutiveToolErrors`, `maxIdenticalToolErrors` and `noProgressMs`; `counter` is a safe integer; `reason` is one of `malformed_output_limit`, `tool_error_limit` and `no_progress`; `admission` is the stop the guard returned, narrowed to the `failed` branch with cause `subject` (so the body holds no content member); `policy` is the envelope's profile, its `EnvelopeProfileRef`.
+   - `heniochos/budget-reservation-released@1` (`BudgetReservationReleasedBody`, 7,220 B): `reservation`, `attempt` (recovered from the reservation id, decision 5), `charged` (the consumption body's charge shape), `basis` (tokens `estimated`; cost `priced` or `unpriced`) and the closed `reason` `no_recorded_consumption`.
+
+   All three are stated in `tooling/registry/kind-fields.json`: versions `[1]`, retention `audit`, `contentSlots: []`, tier C0, `intent: false`, `owner: "budget"` (X1's `accounting/guard` names no part, so the ledger refuses it `owner_unresolved`, as for T36's and T43's kinds). `pnpm registry` derives each `maxBodyBytes`, all under the stores' 65,536-byte record limit. `GUARD_EVENT_SCHEMAS` names each body by its committed id and digest.
+
+2. **The warn fraction** (choices 1 and 2; OQ-2). `ExecutionGuardConfig.warnFraction` is an optional exact `Decimal`, default 0.8 (K1:870's proposal), validated in the open interval (0, 1), else refused `config_invalid`. It is a value the guard is built with and is recorded on every warning. It is not an `ExecutionEnvelopePolicy` member and not in `default@1`, so no run's recorded `effectiveEnvelope` changes (ADR-220). The default stays internal to the guard, because budget's runtime export set is a held invariant (T34's re-export test); T94 passes 0.8 or omits it.
+
+3. **Warnings** (choices 3–7; OQ-3). After each charge the guard checks each dimension the charge moved: `admit`'s step, `onToolOutcome`'s tool call and sandbox time, `afterResponse`'s, `onChildUsage`'s and the reconciliation's model calls, tokens and cost, and `onSpawn`'s spawn.
+   - The test is on the consumed amount, with no reservation in flight counted (K1:883's edge leaves `within`): consumed × 10^s ≥ n × ceiling for a fraction n / 10^s, in exact integer arithmetic over counts and decimals, never a float product.
+   - The record goes after the charge's own record where the charge has one (a model call's or a child's `budget.usage.consumed`, or the reconciliation's record), and before the method returns, in `BUDGET_DIMENSIONS` order.
+   - Only the consumable counters warn (`steps`, `model_calls`, the three token dimensions, `cost_usd`, `sandbox_ms`, `tool_calls`, `spawns`). The deadlines and `recursion_depth` are never charged. A `not-enforced` dimension never warns, nor one at its threshold at zero consumption (a ceiling of 0).
+   - The guard folds the run's warned records, so a dimension warns at most once in a run, across a resume too. A dimension charged past its threshold whose warning was lost to a crash warns at its next charge.
+   - A warning never changes the method's `Admission`; the run goes on to the ceiling's own typed exit.
+   - **For T94 (D-T67-3).** The body's `dimension`, `consumed` and `remaining` have exactly `BudgetWarning`'s types (`packages/context/src/budgets.ts`). The reader is a projection of the run's last committed warned record: `event` is that record's reference, and `dimension`, `consumed` and `remaining` are its members of the same names, with no conversion (`packages/context/test/budget-warning.test.ts`).
+
+4. **Trips** (choices 8 and 9). When `onToolOutcome` reaches `maxConsecutiveMalformed`, `maxConsecutiveToolErrors` or `maxIdenticalToolErrors`, or the wall check reaches `noProgressMs` (from `admit`, `beforeModelCall` and `tick`), the guard appends one tripped record and then returns T43's stop, unchanged. The counter is the guard's count, or the milliseconds since the last progress. The record therefore sits at a lower sequence than the terminal record the loop writes next. The guard folds the trip: a guard built over a run whose trip is committed returns that stop from `admit`, `beforeModelCall`, `onToolOutcome`, `tick` and `reconcile` at its first call, and appends nothing more (K1 §5.5 rule 8). `maxParallelCalls`' `wait` is a permit, not a trip, and records nothing.
+
+5. **The durable reservation-to-attempt link.** The guard derives each reservation id from the run and the attempt id: `guard~` + the first 16 hex digits of the run's canonical digest + `~` + the attempt id. A guard recognises its own run's reservations by that prefix among the account's, and recovers the attempt as the rest. No new kind is needed: the id is written by the meter's `reserve` step before dispatch. The id fits the grammar for every attempt id up to 105 characters; the kernel's are about 40. An attempt id that cannot carry the derivation is refused `failed/invariant_violated` (`INV-3`), as a duplicate attempt is. A reused attempt id (the meter's `reservation_exists` or `reservation_closed`) is refused the same way, so the derivation never reuses a reservation id. A resumed run must not reuse the attempt id of a reconciled reservation (T78's note).
+
+6. **The reconciliation** (choices 10 and 11; OQ-4): `ExecutionGuard.reconcile(recorded?: readonly RecordedCall[]): Promise<Admission>`, where `RecordedCall` is `{ attempt, purpose, usage, tariff? }`. A resumed run calls it before its next model call; T78's resume path is that caller (D-T77a-1). It lists the account's open reservations through `meter.exposure`, keeps those of this run's derivation that are `dispatched` (not held) and not this guard's own in flight, and for each:
+   - **(c)** a committed `budget.usage.consumed` or `budget.reservation.released` names it (a crash between a record and the meter's settle): it is settled from that record, accounted only if the record is past the meter's cursor, with no new record;
+   - **(a)** the caller supplies its attempt's recorded usage (its `model.call.completed` exists): that usage is charged as `afterResponse` charges it, priced by the supplied tariff (with none, the cost is `unpriced` and the meter takes the reserved money), and nothing is released;
+   - **(b)** otherwise: the reservation's bound is charged with basis `estimated`, and one `budget.reservation.released` is appended. Its tokens are the reserved amounts, and its cost is the reserved money in the account's quanta, which is the bound priced and rounded up. It is never zero and never `unpriced` when the bound was priced.
+
+   Every bound is recovered before anything is written. Then one `account` step runs through the last record, followed by a `settle` of each reservation. Warnings follow each charge. Under a cost ceiling with no override, an `unpriced` charge ends the run `failed/budget_unpriced`, and an overshoot stops it as `afterResponse` would. The guard folds released and consumption records, so a second resume reconciles nothing twice, a fresh run's guard finds nothing, and a guard rebuilt again has the same consumed totals, released charges included (K1 INV-10).
+   - **Before reconciling.** A guard whose first `beforeModelCall` finds an unreconciled reservation of its run refuses it `failed/invariant_violated` (invariant `REQ-KRN-136`): admission counts all exposure (CR-16, REQ-KRN-113), so the reconciliation comes before new spend. It does not reconcile by itself, because only the caller can supply a completed call's usage. That usage is content, held by reference on `model.call.completed`. Once `reconcile` succeeds, or the first check finds nothing, the guard admits as before.
+
+7. **The meter path against REQ-OBS-322: `account` then `settle`.** The released record is the evidence. The `account` step commits the bound (consumed equal to the reserved amounts, unused 0), and the `settle` releases nothing, so the account's view shows the reservation's amount committed and none of it returned as free. This path needs neither the guard's meter widened to budget's `AccountMeter` nor a `contracts` seam change: contracts' `BudgetMeter` has `account` and `settle`, and settle needs only an accounted proof on the owner's run stream. `hold` (cause `crash`) then `reconcile` would also meet REQ-OBS-322. It was not taken, because the kernel's `GuardFactory` and the guard's deps take contracts' `BudgetMeter`, which has neither.
+
+8. **A dimension the account does not fund.** The meter records only the funded keys of a bound, so an unfunded token dimension's bound is not durable. A reservation that needs one cannot be charged soundly. The reconciliation then fails closed, `failed/budget_meter_unavailable` (cause `infrastructure`, K1 §5.15), and writes nothing. Unfunded money gives cost `unpriced`, the typed never-zero value. Under a cost ceiling that has no override, that ends the run `failed/budget_unpriced`. Funded money absent from a reservation is a priced bound of 0 when cost is required, and `unpriced` otherwise. **The funding rule T94 applies:** the run's account funds `model_calls`, `input_tokens`, `output_tokens` and `total_tokens`, and `money:USD` whenever `cost_usd` is enforced.
+
+9. **A run that ends `failed` between a reservation and its charge** (kernel.ts:1254, :1258 and :1262; OQ-4) gets no released record. T40's run-close settlement (`EffectGate.close`) settles and lists the run's effects only and does not touch the meter. So that reservation stays reserved on the account: it is counted in every later admission against the account, and it is never released as free. A post-terminal accounting write is refused at C0 (`late`, `post_terminal_unsupported`, REQ-OBS-323). **For REC.2.**
+
+10. **Versions.** `contracts` 0.30.6 is additive (`pnpm semver`: export and schema added), so every peer range stays `^0.30.0` and `CONTRACTS_MAJOR` does not move. `budget` 0.4.0 is breaking-sized (`ExecutionGuard` gains a method, `ExecutionGuardConfig` a member, `GUARD_EVENT_SCHEMAS` three keys), so the kernel's `@heniochos/budget` peer range moves to `^0.4.0`, with no kernel version move (T68's pattern). The lockfile is unchanged: peer ranges are not in it.
+
+## Consequences
+
+- T94's notice reader, warn fraction and funding rule are bindings with no conversion. T78's resume path has one call to make, with a typed refusal if it forgets it.
+- The guard's reservation ids change from ids drawn from `ids` to the derivation. No T36 or T43 test depended on their values, and every one passes unchanged. The operation ids drawn from `ids` shift by one per call, which no test reads.
+- A guard's first `beforeModelCall` reads the meter's exposure once.
+- An attempt id over 105 characters, valid before, is now refused.
+- `budget.reservation.made` and `budget.limit.exhausted` stay unproduced (OQ-5), and D-T36-6 is met without its `budget.reservation.made` clause.
+
+## Alternatives considered
+
+- **A fourth kind recording the reservation at dispatch** (`budget.reservation.made`): no spec row names it (OQ-5), and the meter's `reserve` step already records the id durably. Not needed.
+- **A hash-only reservation id**: it fits the grammar but cannot be inverted to the attempt, which the released body and case (a)'s matching need (review 4, finding 2).
+- **Auto-reconciling in `beforeModelCall`**: it cannot see a completed call's usage, so it would release a call whose `model.call.completed` exists, which REQ-KRN-136 forbids.
+- **The warn fraction on `ExecutionEnvelopePolicy`**: that would change every run's recorded envelope (choice 2).
+- **Charging an unfunded token dimension at 0**: assumed free, which REQ-KRN-136 forbids.
+
+## Revisit trigger
+
+- T78's resume binding finds the reconciliation's shape insufficient (for example, it needs per-reservation results rather than one `Admission`).
+- T94's composition cannot fund every token dimension.
+- An account funds several runs (C1), when the run digest's 16-digit prefix is re-examined.
+- A C1 slice adds ceiling extension or `yield_to_principal`, so a warning may need to reset.

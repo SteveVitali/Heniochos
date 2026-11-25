@@ -416,6 +416,7 @@
         "    } | Refusal>;",
         "    onChildUsage(child: RunRef, usage: BudgetVector): Promise<Admission>;",
         "    tick(now?: number): Promise<Admission>;",
+        "    reconcile(recorded?: readonly RecordedCall[]): Promise<Admission>;",
         "    view(): Promise<GuardView>;",
         "}"
       ],
@@ -434,6 +435,7 @@
         "    readonly moneyScale?: number;",
         "    readonly hostedExposure?: Decimal;",
         "    readonly unpricedOverride?: RecordRef;",
+        "    readonly warnFraction?: Decimal;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -457,9 +459,21 @@
         "        readonly id: \"heniochos/budget-usage-consumed@1\";",
         "        readonly digest: Digest;",
         "    };",
+        "    readonly \"budget.limit.warned\": {",
+        "        readonly id: \"heniochos/budget-limit-warned@1\";",
+        "        readonly digest: Digest;",
+        "    };",
+        "    readonly \"budget.guard.tripped\": {",
+        "        readonly id: \"heniochos/budget-guard-tripped@1\";",
+        "        readonly digest: Digest;",
+        "    };",
+        "    readonly \"budget.reservation.released\": {",
+        "        readonly id: \"heniochos/budget-reservation-released@1\";",
+        "        readonly digest: Digest;",
+        "    };",
         "}>;"
       ],
-      "doc": "53ec57bd90217cde"
+      "doc": "b98bbd00b92beda7"
     },
     "GuardView": {
       "kind": "interface",
@@ -847,6 +861,18 @@
         "}"
       ],
       "doc": "6f5ef3ad2d80c420"
+    },
+    "RecordedCall": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedCall {",
+        "    readonly attempt: string;",
+        "    readonly purpose: UsagePurpose;",
+        "    readonly usage: UsageRecord;",
+        "    readonly tariff?: TariffBound;",
+        "}"
+      ],
+      "doc": "d55d9b651cc26660"
     },
     "RequestCommitter": {
       "kind": "type",

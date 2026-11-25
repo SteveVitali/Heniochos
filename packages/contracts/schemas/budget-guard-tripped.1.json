@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/budget-guard-tripped@1",
+  "type": "object",
+  "required": [
+    "guard",
+    "counter",
+    "reason",
+    "admission",
+    "policy",
+    "counters"
+  ],
+  "properties": {
+    "guard": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "maxConsecutiveMalformed"
+        },
+        {
+          "type": "string",
+          "const": "maxConsecutiveToolErrors"
+        },
+        {
+          "type": "string",
+          "const": "maxIdenticalToolErrors"
+        },
+        {
+          "type": "string",
+          "const": "noProgressMs"
+        }
+      ]
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "malformed_output_limit"
+        },
+        {
+          "type": "string",
+          "const": "tool_error_limit"
+        },
+        {
+          "type": "string",
+          "const": "no_progress"
+        }
+      ]
+    },
+    "admission": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "outcome"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "const": "stop"
+        },
+        "outcome": {
+          "type": "object",
+          "required": [
+            "kind",
+            "reason",
+            "cause"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "failed"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "malformed_output_limit"
+                },
+                {
+                  "type": "string",
+                  "const": "tool_error_limit"
+                },
+                {
+                  "type": "string",
+                  "const": "no_progress"
+                }
+              ]
+            },
+            "cause": {
+              "type": "string",
+              "const": "subject"
+            },
+            "guard": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "maxConsecutiveMalformed"
+                },
+                {
+                  "type": "string",
+                  "const": "maxConsecutiveToolErrors"
+                },
+                {
+                  "type": "string",
+                  "const": "maxIdenticalToolErrors"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^\\S+$"
+    },
+    "counters": {
+      "type": "object",
+      "required": [
+        "steps",
+        "tool_calls",
+        "sandbox_ms",
+        "spawns",
+        "malformed",
+        "toolErrors",
+        "identical"
+      ],
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sandbox_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "spawns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "malformed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "toolErrors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "identical": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tool",
+              "error",
+              "count"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "execution_failed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "output_invalid"
+                  },
+                  {
+                    "type": "string",
+                    "const": "precondition_failed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "provider_unavailable"
+                  },
+                  {
+                    "type": "string",
+                    "const": "remote_protocol_error"
+                  },
+                  {
+                    "type": "string",
+                    "const": "sandbox_refused"
+                  },
+                  {
+                    "type": "string",
+                    "const": "resource_limit"
+                  },
+                  {
+                    "type": "string",
+                    "const": "denied"
+                  },
+                  {
+                    "type": "string",
+                    "const": "timeout"
+                  }
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

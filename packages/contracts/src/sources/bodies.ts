@@ -45,7 +45,7 @@ import {
   StopReasonSchema,
   UsagePurposeSchema,
 } from "./model.js";
-import { EFFECT_CLASSES } from "../run/vocabulary.js";
+import { EFFECT_CLASSES, GUARD_COUNTERS } from "../run/vocabulary.js";
 import { TOOL_ERROR_CLASSES } from "../harness/vocabulary.js";
 import {
   ResumeFactsSchema,
@@ -55,7 +55,7 @@ import {
   operationRef,
   takeoverReason,
 } from "./run.js";
-import { DriverStopSchema, effectiveExecutionEnvelope } from "./control.js";
+import { BudgetDimensionSchema, DriverStopSchema, effectiveExecutionEnvelope } from "./control.js";
 import { ErasureScopeRefSchema } from "./custody.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -404,6 +404,33 @@ export const BudgetReservationHeldBodySchema = step(
 // ---- The ExecutionGuard's run-stream record (T43; SD-075; ADR-165; K1 §5.5 rules 2, 4, 7 and 8, §5.12) ----
 
 const tokenBasis = () => literals(["reported", "measured", "derived", "estimated"] as const);
+/** One charge: the call count, the three token counts and the cost, `unpriced` when nothing priced it, never zero. */
+const charge = () =>
+  object({
+    model_calls: safeUInt(),
+    input_tokens: safeUInt(),
+    output_tokens: safeUInt(),
+    total_tokens: safeUInt(),
+    cost_usd: Type.Union([decimal(), Type.Literal("unpriced")]),
+  });
+/** The guard's counters after a record, so every counter is a fold over the run's ledger (K1 INV-10). */
+const guardCounters = () =>
+  object({
+    steps: safeUInt(),
+    tool_calls: safeUInt(),
+    sandbox_ms: safeUInt(),
+    spawns: safeUInt(),
+    malformed: safeUInt(),
+    toolErrors: safeUInt(),
+    identical: Type.Array(
+      object({
+        tool: id("tool"),
+        error: literals([...TOOL_ERROR_CLASSES, "denied", "timeout"] as const),
+        count: safeUInt(),
+      }),
+      { maxItems: 32 },
+    ),
+  });
 /**
  * `budget.usage.consumed`: one model response, or one child's spend, charged by the `ExecutionGuard` on
  * the run's stream (REQ-KRN-124, REQ-POS-1003 under SR-11's vocabularies, REQ-OBS-303). It carries the
@@ -430,13 +457,7 @@ export const BudgetUsageConsumedBodySchema = object(
     ] as const),
     accumulation: literals(["final", "cumulative", "incremental"] as const),
     observation: Type.Optional(recordRef()),
-    charged: object({
-      model_calls: safeUInt(),
-      input_tokens: safeUInt(),
-      output_tokens: safeUInt(),
-      total_tokens: safeUInt(),
-      cost_usd: Type.Union([decimal(), Type.Literal("unpriced")]),
-    }),
+    charged: charge(),
     basis: object({
       input_tokens: tokenBasis(),
       output_tokens: tokenBasis(),
@@ -445,22 +466,7 @@ export const BudgetUsageConsumedBodySchema = object(
     cumulative: Type.Optional(
       object({ scope: id("usage-scope"), input_tokens: safeUInt(), output_tokens: safeUInt() }),
     ),
-    counters: object({
-      steps: safeUInt(),
-      tool_calls: safeUInt(),
-      sandbox_ms: safeUInt(),
-      spawns: safeUInt(),
-      malformed: safeUInt(),
-      toolErrors: safeUInt(),
-      identical: Type.Array(
-        object({
-          tool: id("tool"),
-          error: literals([...TOOL_ERROR_CLASSES, "denied", "timeout"] as const),
-          count: safeUInt(),
-        }),
-        { maxItems: 32 },
-      ),
-    }),
+    counters: guardCounters(),
   },
   "heniochos/budget-usage-consumed@1",
 );
@@ -611,4 +617,78 @@ export const governanceBodySources = {
   RedactionAppliedBody: RedactionAppliedBodySchema,
   EraseFrozenBody: EraseFrozenBodySchema,
   CopyPublishedBody: CopyPublishedBodySchema,
+} as const;
+
+// ---- The guard's warning, trip and release records (T77a; Amendment 2, REQ-KRN-134 to -136; K1:870, :883, :911, :923, :1025, :1090) ----
+
+const amount = () => Type.Union([safeUInt(), decimal()]);
+const TRIP_REASONS = ["malformed_output_limit", "tool_error_limit", "no_progress"] as const;
+/**
+ * `budget.limit.warned`: a charge brought one dimension's remainder, the ceiling less what is consumed
+ * with no reservation in flight counted, to (1 − `fraction`) × the ceiling or below (REQ-KRN-134). It
+ * names the dimension, its ceiling, the consumed and remaining figures in the dimension's unit (USD as
+ * an exact decimal), the fraction as an exact decimal, and the guard's counters after the charge.
+ */
+export const BudgetLimitWarnedBodySchema = object(
+  {
+    dimension: Type.Union(BudgetDimensionSchema.anyOf),
+    ceiling: amount(),
+    consumed: amount(),
+    remaining: amount(),
+    fraction: decimal(),
+    counters: guardCounters(),
+  },
+  "heniochos/budget-limit-warned@1",
+);
+/**
+ * `budget.guard.tripped`: a loop-shape guard reached its threshold (REQ-KRN-135; X1r1's guard, counter,
+ * reason, admission and policy). The counter is the guard's count, or for `noProgressMs` the
+ * milliseconds since the last progress; the admission is the stop the guard returned, ending the run
+ * `failed` with the guard's reason and cause `subject`; the policy is the envelope's profile.
+ */
+export const BudgetGuardTrippedBodySchema = object(
+  {
+    guard: literals([...GUARD_COUNTERS, "noProgressMs"] as const),
+    counter: safeUInt(),
+    reason: literals(TRIP_REASONS),
+    admission: object({
+      verdict: Type.Literal("stop"),
+      outcome: object({
+        kind: Type.Literal("failed"),
+        reason: literals(TRIP_REASONS),
+        cause: Type.Literal("subject"),
+        guard: Type.Optional(literals(GUARD_COUNTERS)),
+      }),
+    }),
+    policy: label(),
+    counters: guardCounters(),
+  },
+  "heniochos/budget-guard-tripped@1",
+);
+/**
+ * `budget.reservation.released`: on resume, a reservation whose call has no recorded consumption is
+ * charged its reserved estimate, basis `estimated`, never assumed free (REQ-KRN-136; K1 §5.15). It names
+ * the reservation, the attempt its id carries, the charge with its basis, the closed reason, and the
+ * guard's counters after the charge.
+ */
+export const BudgetReservationReleasedBodySchema = object(
+  {
+    reservation: reservation(),
+    attempt: id("attempt"),
+    charged: charge(),
+    basis: object({
+      input_tokens: Type.Literal("estimated"),
+      output_tokens: Type.Literal("estimated"),
+      cost_usd: literals(["priced", "unpriced"] as const),
+    }),
+    reason: literals(["no_recorded_consumption"] as const),
+    counters: guardCounters(),
+  },
+  "heniochos/budget-reservation-released@1",
+);
+/** Registered after every other source, so no earlier type's printed form changes. */
+export const guardBodySources = {
+  BudgetLimitWarnedBody: BudgetLimitWarnedBodySchema,
+  BudgetGuardTrippedBody: BudgetGuardTrippedBodySchema,
+  BudgetReservationReleasedBody: BudgetReservationReleasedBodySchema,
 } as const;

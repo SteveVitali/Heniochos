@@ -262,3 +262,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-254](ADR-254-the-summariser-mode-and-compaction-charging.md) | The summariser mode and compaction charging | T76a | Accepted |
 | [ADR-255](ADR-255-the-conformance-kit-child-cap.md) | The conformance kit child's cap | T76a | Accepted |
 | [ADR-256](ADR-256-the-engine-registry-router-and-receipts.md) | The engine registry, router and receipts | T77 | Accepted |
+| [ADR-257](ADR-257-the-guard-warning-trip-and-release-records.md) | The guard's warning, trip and release records | T77a | Accepted |

@@ -151,6 +151,7 @@ export {
   type ExecutionGuardDeps,
   GUARD_EVENT_SCHEMAS,
   type GuardView,
+  type RecordedCall,
   type TurnBoundary,
   type TurnBoundaryHost,
   createExecutionGuard,

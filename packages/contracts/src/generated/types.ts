@@ -10274,3 +10274,97 @@ export type EngineMutationResult = {
   readonly accepted: false;
   readonly refusal: Refusal;
 };
+
+/** Schema `heniochos/budget-limit-warned@1`. */
+export type BudgetLimitWarnedBody = {
+  readonly dimension: "cost_usd" | "input_tokens" | "ledger_events" | "model_calls" | "output_tokens" | "recursion_depth" | "run_wall_ms" | "sandbox_ms" | "spawns" | "steps" | "tool_calls" | "total_tokens" | "turn_wall_ms";
+  readonly consumed: number | Decimal;
+  readonly ceiling: number | Decimal;
+  readonly counters: {
+    readonly tool_calls: number;
+    readonly steps: number;
+    readonly spawns: number;
+    readonly sandbox_ms: number;
+    readonly malformed: number;
+    readonly toolErrors: number;
+    readonly identical: readonly {
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+      readonly error: "denied" | "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused" | "timeout";
+      readonly count: number;
+    }[];
+  };
+  readonly remaining: number | Decimal;
+  readonly fraction: Decimal;
+};
+
+/** Schema `heniochos/budget-guard-tripped@1`. */
+export type BudgetGuardTrippedBody = {
+  readonly reason: "malformed_output_limit" | "no_progress" | "tool_error_limit";
+  readonly policy: string;
+  readonly guard: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors" | "noProgressMs";
+  readonly admission: {
+    readonly verdict: "stop";
+    readonly outcome: {
+      readonly guard?: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors";
+      readonly kind: "failed";
+      readonly reason: "malformed_output_limit" | "no_progress" | "tool_error_limit";
+      readonly cause: "subject";
+    };
+  };
+  readonly counters: {
+    readonly tool_calls: number;
+    readonly steps: number;
+    readonly spawns: number;
+    readonly sandbox_ms: number;
+    readonly malformed: number;
+    readonly toolErrors: number;
+    readonly identical: readonly {
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+      readonly error: "denied" | "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused" | "timeout";
+      readonly count: number;
+    }[];
+  };
+  readonly counter: number;
+};
+
+/** Schema `heniochos/budget-reservation-released@1`. */
+export type BudgetReservationReleasedBody = {
+  readonly basis: {
+    readonly input_tokens: "estimated";
+    readonly output_tokens: "estimated";
+    readonly cost_usd: "priced" | "unpriced";
+  };
+  readonly reason: "no_recorded_consumption";
+  readonly attempt: string & {
+    readonly identityKind: "attempt";
+  };
+  readonly reservation: string & {
+    readonly identityKind: "reservation";
+  };
+  readonly counters: {
+    readonly tool_calls: number;
+    readonly steps: number;
+    readonly spawns: number;
+    readonly sandbox_ms: number;
+    readonly malformed: number;
+    readonly toolErrors: number;
+    readonly identical: readonly {
+      readonly tool: string & {
+        readonly identityKind: "tool";
+      };
+      readonly error: "denied" | "execution_failed" | "output_invalid" | "precondition_failed" | "provider_unavailable" | "remote_protocol_error" | "resource_limit" | "sandbox_refused" | "timeout";
+      readonly count: number;
+    }[];
+  };
+  readonly charged: {
+    readonly model_calls: number;
+    readonly input_tokens: number;
+    readonly output_tokens: number;
+    readonly total_tokens: number;
+    readonly cost_usd: "unpriced" | Decimal;
+  };
+};
