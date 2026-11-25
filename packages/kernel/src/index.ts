@@ -37,6 +37,52 @@ export {
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
 export { type ResumeHandlerDeps, type ResumeMethods, resumeHandlers } from "./runs.js";
 export {
+  type DefinitionRef,
+  type DefinitionStore,
+  type StoredDefinition,
+  memoryDefinitions,
+  resolveDefinition,
+} from "./definitions.js";
+export {
+  type CredentialedAuthority,
+  type LaunchRequest,
+  type RecordWatch,
+  type RunHost,
+  type RunMethodDeps,
+  type RunMethods,
+  c0Methods,
+  credentialed,
+  runHost,
+  runMethods,
+} from "./methods.js";
+export {
+  type ApprovalMediatorPort,
+  type ApprovalMethodDeps,
+  type ApprovalMethods,
+  type EligibleView,
+  type RunApprovals,
+  approvalMethods,
+} from "./approvals.js";
+export {
+  type ContentMethodDeps,
+  type ContentMethods,
+  EXPORT_CHUNK_BYTES,
+  EXPORT_TTL_MS,
+  type ExportChannel,
+  type ExportDecision,
+  type ExportRecord,
+  type ExportRequest,
+  type ReleasePort,
+  contentMethods,
+} from "./content.js";
+export {
+  STREAM_QUEUE,
+  type StreamConfig,
+  type StreamDeps,
+  type Streams,
+  createStreams,
+} from "./streams.js";
+export {
   type ResumeBinding,
   type ResumePort,
   type ResumeRequest,

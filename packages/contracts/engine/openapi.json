@@ -1801,6 +1801,9 @@
                 "const": "denied"
               }
             ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/RecordRef"
           }
         },
         "additionalProperties": false
@@ -1843,6 +1846,9 @@
                 "const": "denied"
               }
             ]
+          },
+          "decision": {
+            "$ref": "#/components/schemas/RecordRef"
           },
           "data": {
             "type": "string",

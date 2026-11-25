@@ -302,7 +302,9 @@ export function createEngine(config: EngineConfig, deps: EngineDeps): Engine {
     }
     const check = checks.get(spec.name);
     const shape = call.presentation === "content" ? check?.presented : check?.result;
-    if (handled.kind !== "value" || !shape?.(handled.value).ok) {
+    // An explicit request may still be answered with metadata alone, as a read of erased content is.
+    const isShaped = (v: unknown) => shape?.(v).ok === true || check?.result(v).ok === true;
+    if (handled.kind !== "value" || !isShaped(handled.value)) {
       // Metadata by default: a value the method's declared result does not admit is never presented.
       return error(
         id,

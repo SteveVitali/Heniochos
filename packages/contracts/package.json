@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/contracts",
-  "version": "0.30.6",
+  "version": "0.31.0",
   "private": true,
   "description": "Inert types, schemas and the public-API conventions every Heniochos part follows.",
   "license": "Apache-2.0",

@@ -11,6 +11,7 @@ import type {
   Head,
   OperationReceipt,
   PrincipalInput,
+  RecordRef,
   RunRef,
 } from "./types.js";
 
@@ -172,10 +173,12 @@ export interface EngineClient {
         | {
             readonly ref: ContentRef;
             readonly state: "available" | "erased" | "redacted" | "expired" | "missing" | "denied";
+            readonly decision?: RecordRef;
           }
         | {
             readonly ref: ContentRef;
             readonly state: "available" | "erased" | "redacted" | "expired" | "missing" | "denied";
+            readonly decision?: RecordRef;
             readonly data: string;
           }
       >

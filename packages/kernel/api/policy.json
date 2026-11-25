@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["Materialize", "OutputCheck", "bounded", "foldRun", "recordedCalls"],
+  "asyncExports": ["Materialize", "OutputCheck", "bounded", "foldRun", "recordedCalls", "resolveDefinition"],
   "runtimes": ["node"]
 }
