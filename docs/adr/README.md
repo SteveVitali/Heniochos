@@ -269,3 +269,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-261](ADR-261-engine-resume-and-unpark-the-store-kill-and-the-no-harness-store-check.md) | The engine's resume and unpark, the store kill and the no-Harness-store check | T78a | Accepted |
 | [ADR-262](ADR-262-the-engine-c0-methods-frames-and-content-release.md) | The engine's C0 methods, frames and content release | T79 | Accepted |
 | [ADR-263](ADR-263-a-failed-conformance-kit-names-its-cases.md) | A failed conformance kit names its cases | T79 (a separate `test(tooling)` commit, outside T79's budget) | Accepted |
+| [ADR-264](ADR-264-c0-extension-trust-rules-and-the-loader-as-trust-writer.md) | The C0 extension trust rules, and the instructions loader as the C0 writer of `trust`'s facts | T80 | Accepted |
