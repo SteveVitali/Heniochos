@@ -83,9 +83,9 @@ export function netFetch(
   }
   return { kind: "net.fetch", scope: { hosts: hs, methods: ms } } as CapabilityRequirement;
 }
-/** `mcp.call` on one tool of a configured server; `admitted` is false at C0 (no S6 mapping; K3 §7.7). */
-export const mcpCall = (server: string, tool: string): CapabilityRequirement =>
-  ({ kind: "mcp.call", scope: { server, tool, admitted: false } }) as CapabilityRequirement;
+/** `mcp.call` on one tool of a configured server; `admitted` only when its server's admission maps the tool (K3 §7.7; T82). */
+export const mcpCall = (server: string, tool: string, admitted = false): CapabilityRequirement =>
+  ({ kind: "mcp.call", scope: { server, tool, admitted } }) as CapabilityRequirement;
 
 const keyOf = (r: CapabilityRequirement): string => {
   const c = canonicalize(r);
@@ -106,7 +106,7 @@ export function requirementsFor(
   try {
     const raw =
       p.kind === "mcp"
-        ? [mcpCall(p.server, p.toolName)]
+        ? [mcpCall(p.server, p.toolName, p.trust === "admitted")]
         : tool.definition.authority?.requires(args);
     if (!Array.isArray(raw)) {
       return err(refuse("requirements_underived", "the requirement function returned no list"));

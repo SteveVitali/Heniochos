@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["connectServer", "mcpToolbox", "readAdmission"],
+  "runtimes": ["node"]
+}

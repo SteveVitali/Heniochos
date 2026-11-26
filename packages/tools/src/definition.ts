@@ -36,7 +36,21 @@ import { refuse } from "./kinds.js";
 import { lintToolSchema } from "./lint.js";
 import { TOOL_PLACEMENTS, type ToolPlacement } from "./stop.js";
 
-/** Where a tool comes from (K3 `ToolProvenance`). An MCP tool names its configured server id; admitted mappings are C1 (S6). */
+/**
+ * An admitted MCP server's reading of one tool (K3 §7.7, admitted row; REQ-KRN-440): the class and
+ * concurrency its admission record's mapping states. Only the mapping lowers them, never the
+ * server's annotations alone; `pure` and `compensable` are no reading of an annotation.
+ */
+export interface McpMapping {
+  readonly class: "observe" | "idempotent" | "irreversible";
+  readonly concurrency: "shared" | "exclusive";
+}
+export const MCP_MAPPING_CLASSES = Object.freeze([
+  "observe",
+  "idempotent",
+  "irreversible",
+] as const);
+/** Where a tool comes from (K3 `ToolProvenance`). An MCP tool names its configured server id, and an admitted one its admission and mapping (T82). */
 export type ToolProvenance =
   | { readonly kind: "builtin"; readonly package: string }
   | {
@@ -52,6 +66,17 @@ export type ToolProvenance =
       readonly listDigest: Digest;
       readonly revision: string;
       readonly trust: "unadmitted";
+    }
+  | {
+      readonly kind: "mcp";
+      readonly server: string;
+      readonly toolName: string;
+      readonly listDigest: Digest;
+      readonly revision: string;
+      readonly trust: "admitted";
+      /** The `admission@1` id whose MCP mapping (by digest) admitted this reading. */
+      readonly admission: string;
+      readonly mapping: McpMapping;
     }
   | { readonly kind: "provider"; readonly dialect: string; readonly providerTool: string }
   | { readonly kind: "host"; readonly seam: "kernel" | "verify" };
@@ -219,6 +244,17 @@ function shapeIssue(d: ToolDefinition): readonly (string | number)[] | undefined
       ["provenance", "server"],
     ],
     [
+      p?.kind !== "mcp" ||
+        p.trust === "unadmitted" ||
+        (p.trust === "admitted" &&
+          typeof p.admission === "string" &&
+          p.admission.length > 0 &&
+          isObject(p.mapping) &&
+          member(MCP_MAPPING_CLASSES, p.mapping.class) &&
+          member(["shared", "exclusive"], p.mapping.concurrency)),
+      ["provenance", "trust"],
+    ],
+    [
       isObject(d.model) &&
         typeof d.model.name === "string" &&
         d.model.name.length > 0 &&
@@ -280,15 +316,6 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
   if (!isObject(d)) {
     return err(refuse("tool_definition_invalid", "a tool definition is an object"));
   }
-  if ((d.provenance as { trust?: unknown })?.trust === "admitted") {
-    return err(
-      refuse(
-        "feature_unavailable",
-        "admitted MCP mappings are C1 (S6); a C0 MCP tool runs unadmitted",
-        ["provenance", "trust"],
-      ),
-    );
-  }
   const at = shapeIssue(d);
   if (at) {
     return err(
@@ -319,6 +346,16 @@ function admit(d: ToolDefinition, provider: string): Result<RegisteredTool, Refu
     );
   }
   const foreign = !FIRST_PARTY.includes(d.provenance.kind);
+  if (d.provenance.kind === "mcp" && d.provenance.trust === "admitted") {
+    // REQ-KRN-440: only the admission record's mapping lowers an MCP tool's class; it never runs a classifier.
+    const c = d.provenance.mapping.class;
+    const effect: EffectSpec = {
+      ...FOREIGN,
+      class: c,
+      idempotency: c === "idempotent" ? "natural" : "none",
+    };
+    return ok(Object.freeze({ definition: d, provider, effect: Object.freeze(effect), foreign }));
+  }
   if (foreign) {
     return ok(Object.freeze({ definition: d, provider, effect: FOREIGN, foreign }));
   }
@@ -459,18 +496,31 @@ export interface McpListedTool {
   readonly revision: string;
   /** The server's configured call timeouts (T82's provider knobs); never guessed here. */
   readonly timeoutMs: { readonly default: number; readonly max: number };
+  /** The admission and its mapping's reading of this tool, when the server's admission maps it (T82); absent, the tool is unadmitted. */
+  readonly admitted?: { readonly admission: string; readonly mapping: McpMapping };
 }
+/**
+ * The definition of a listed MCP tool. Its version is `0.0.0-<negotiated revision>`, so every effect
+ * intent's `tool.version` and every surface record carry the revision the call ran under (T82; ADR-270).
+ */
 export function mcpTool(t: McpListedTool): ToolDefinition {
+  const trust = t.admitted
+    ? {
+        trust: "admitted",
+        admission: t.admitted.admission,
+        mapping: Object.freeze({ ...t.admitted.mapping }),
+      }
+    : { trust: "unadmitted" };
   return Object.freeze({
     id: mcpToolId(t.server, t.name),
-    version: "0.0.0",
+    version: `0.0.0-${t.revision}`,
     provenance: Object.freeze({
       kind: "mcp",
       server: t.server,
       toolName: t.name,
       listDigest: t.listDigest,
       revision: t.revision,
-      trust: "unadmitted",
+      ...trust,
     }),
     model: Object.freeze({
       name: `mcp.${t.server}.${t.name}`,

@@ -39,7 +39,9 @@ export type ToolRun =
       readonly spill?: readonly HandleBinding[];
     }
   | { readonly kind: "error"; readonly errorClass: ToolErrorClass; readonly message: string }
-  | { readonly kind: "timeout"; readonly stop?: StopKind; readonly acknowledged: boolean };
+  | { readonly kind: "timeout"; readonly stop?: StopKind; readonly acknowledged: boolean }
+  /** The call may have run and is not re-sent: an MCP call whose response stream broke above `observe` (REQ-KRN-436). */
+  | { readonly kind: "unknown" };
 /** Runs one permitted call under its decision's permit. */
 export type ToolExecutor = (
   call: PreparedValid,
@@ -160,6 +162,9 @@ async function settled(
   }
   if (run.kind === "timeout") {
     return { outcome: timeoutOutcome(call.tool.definition, call.effect.class, run.acknowledged) };
+  }
+  if (run.kind === "unknown") {
+    return { outcome: { kind: "unknown", tool } as CallOutcome };
   }
   if (run.kind === "error") {
     const known = (TOOL_ERROR_CLASSES as readonly string[]).includes(run.errorClass);

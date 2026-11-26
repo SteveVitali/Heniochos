@@ -64,6 +64,35 @@ export interface ExecHandle {
   close(): Promise<void>;
 }
 
+/**
+ * One long-lived command a placement started (T82, ADR-270): its standard input, its output as it
+ * arrives, its one exit and its stop. An MCP stdio server is such a peer, so it cannot run as an
+ * `ExecHandle` command, which takes no input and answers at exit.
+ */
+export interface InteractiveCommand {
+  /** Writes `bytes` to the command's standard input, in order; refused once the command has exited. */
+  write(bytes: Uint8Array, options?: CallOptions): Promise<void>;
+  /** Standard output as it arrives, closed at exit. */
+  readonly stdout: ByteStream;
+  /** Standard error as it arrives, closed at exit. */
+  readonly stderr: ByteStream;
+  /** Settles once with the command's recorded completion, its environment record among it. */
+  readonly exit: Promise<ExecCompletion>;
+  /** Stops the command by its request's stop kind; `exit` then settles. Later calls are no-ops. */
+  kill(): Promise<void>;
+}
+/** A started command, or the typed refusal that started nothing (an unenforceable profile, a guard refusal, a stale fence). */
+export type InteractiveStart =
+  { readonly kind: "started"; readonly command: InteractiveCommand } | Refusal;
+/**
+ * The sandbox seam for long-lived commands, beside `ExecHandle` on the same placement: the same
+ * profile, spawn environment, guard and fence, with standard input open (T82; ADR-270). A placement
+ * that offers none refuses an MCP stdio server; the macOS backend implements it (T82a).
+ */
+export interface InteractiveExec {
+  start(command: Command, request: ExecRequest, options?: CallOptions): Promise<InteractiveStart>;
+}
+
 /** What the guard knows besides the environment: the run, the placement and the names a `process-env` exposure grant admits. */
 export interface SpawnGuardContext {
   readonly run: RunRef;

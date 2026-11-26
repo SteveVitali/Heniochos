@@ -289,6 +289,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "MCP_MAPPING_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const MCP_MAPPING_CLASSES: readonly [",
+        "    \"observe\",",
+        "    \"idempotent\",",
+        "    \"irreversible\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "MCP_SERVER_ID": {
       "kind": "const",
       "signature": [
@@ -310,9 +321,23 @@
         "        readonly default: number;",
         "        readonly max: number;",
         "    };",
+        "    readonly admitted?: {",
+        "        readonly admission: string;",
+        "        readonly mapping: McpMapping;",
+        "    };",
         "}"
       ],
       "doc": "40e299cbd1843e7d"
+    },
+    "McpMapping": {
+      "kind": "interface",
+      "signature": [
+        "interface McpMapping {",
+        "    readonly class: \"observe\" | \"idempotent\" | \"irreversible\";",
+        "    readonly concurrency: \"shared\" | \"exclusive\";",
+        "}"
+      ],
+      "doc": "2b54a682573d6769"
     },
     "ModelRepair": {
       "kind": "type",
@@ -652,7 +677,7 @@
         "    knob_undeclared: \"the configuration sets a field no tools knob declares\";",
         "    digest_mismatch: \"stored surface declarations are not the bytes the surface record names\";",
         "    capability_unsupported: \"the model's capability record marks tools unsupported, and the surface is not empty\";",
-        "    feature_unavailable: \"a later slice: profile tool-surface rules, text input forms or an admitted MCP mapping (C1)\";",
+        "    feature_unavailable: \"a later slice: profile tool-surface rules or text input forms (C1)\";",
         "    config_invalid: \"the coding tools' configuration lacks the workspace's absolute root or the placement's fence, or its budget is outside its knob\";",
         "    seam_missing: \"the coding tools are built without their content store and handle seam\";",
         "}>;"
@@ -796,6 +821,15 @@
         "    readonly revision: string;",
         "    readonly trust: \"unadmitted\";",
         "} | {",
+        "    readonly kind: \"mcp\";",
+        "    readonly server: string;",
+        "    readonly toolName: string;",
+        "    readonly listDigest: Digest;",
+        "    readonly revision: string;",
+        "    readonly trust: \"admitted\";",
+        "    readonly admission: string;",
+        "    readonly mapping: McpMapping;",
+        "} | {",
         "    readonly kind: \"provider\";",
         "    readonly dialect: string;",
         "    readonly providerTool: string;",
@@ -804,7 +838,7 @@
         "    readonly seam: \"kernel\" | \"verify\";",
         "};"
       ],
-      "doc": "506a0ffadf8fcf79"
+      "doc": "4569e967ecbc1491"
     },
     "ToolRegistry": {
       "kind": "interface",
@@ -837,6 +871,8 @@
         "    readonly kind: \"timeout\";",
         "    readonly stop?: StopKind;",
         "    readonly acknowledged: boolean;",
+        "} | {",
+        "    readonly kind: \"unknown\";",
         "};"
       ],
       "doc": "6c7b316ec053a54c"
@@ -1119,9 +1155,9 @@
     "mcpCall": {
       "kind": "const",
       "signature": [
-        "const mcpCall: (server: string, tool: string) => CapabilityRequirement;"
+        "const mcpCall: (server: string, tool: string, admitted?: boolean) => CapabilityRequirement;"
       ],
-      "doc": "4d7da7f2106b2930"
+      "doc": "bd921cb52cd8548b"
     },
     "mcpConnectedDraft": {
       "kind": "const",
@@ -1142,7 +1178,7 @@
       "signature": [
         "function mcpTool(t: McpListedTool): ToolDefinition;"
       ],
-      "doc": "8e2d0c61b0acc423"
+      "doc": "c843b124b0069e4d"
     },
     "mcpToolId": {
       "kind": "const",

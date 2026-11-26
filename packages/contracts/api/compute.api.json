@@ -314,6 +314,38 @@
       ],
       "doc": "1a11d79b49252168"
     },
+    "InteractiveCommand": {
+      "kind": "interface",
+      "signature": [
+        "interface InteractiveCommand {",
+        "    write(bytes: Uint8Array, options?: CallOptions): Promise<void>;",
+        "    readonly stdout: ByteStream;",
+        "    readonly stderr: ByteStream;",
+        "    readonly exit: Promise<ExecCompletion>;",
+        "    kill(): Promise<void>;",
+        "}"
+      ],
+      "doc": "385a71eba5c41a4c"
+    },
+    "InteractiveExec": {
+      "kind": "interface",
+      "signature": [
+        "interface InteractiveExec {",
+        "    start(command: Command, request: ExecRequest, options?: CallOptions): Promise<InteractiveStart>;",
+        "}"
+      ],
+      "doc": "9c9be0fdbb43c62e"
+    },
+    "InteractiveStart": {
+      "kind": "type",
+      "signature": [
+        "type InteractiveStart = {",
+        "    readonly kind: \"started\";",
+        "    readonly command: InteractiveCommand;",
+        "} | Refusal;"
+      ],
+      "doc": "679da17b55647909"
+    },
     "PREREQUISITES": {
       "kind": "const",
       "signature": [

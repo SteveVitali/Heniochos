@@ -427,8 +427,8 @@ export const TOOLS_CASES: readonly Scenario[] = [
         })(),
       ),
       c(
-        "an admitted mapping is C1 and refused feature_unavailable",
-        code(claimed) === "feature_unavailable",
+        "a claim of admission with no admission id and mapping admits nothing: refused (T82)",
+        code(claimed) === "tool_definition_invalid",
       ),
     ];
   }),

@@ -1,0 +1,30 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/tools-mcp",
+  "version": "0.1.0",
+  "graph": {
+    "part": "tools",
+    "kind": "satellite",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "connectServer",
+    "mcpToolbox",
+    "readAdmission"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

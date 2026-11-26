@@ -7,7 +7,8 @@
  * bodies (SD-100; T59); and the secret broker's records and vocabularies (SD-101, SD-102; T60); and the workspace manifest
  * with its materialised record (SD-092; ADR-184, ADR-185); and the probe report with its dimension,
  * prerequisite and custody-target vocabularies (SD-090, SD-113; ADR-188); and the local fence's
- * `sandbox.fence.applied` body (SD-097; T61).
+ * `sandbox.fence.applied` body (SD-097; T61); and the `InteractiveExec` seam for long-lived
+ * commands such as an MCP stdio server (T82; ADR-270).
  */
 import type { CallOptions } from "../cancellation.js";
 import type { FenceTarget, HolderGeneration, StopResult } from "../generated/types.js";
@@ -16,6 +17,9 @@ export type { FenceTarget, HolderGeneration } from "../generated/types.js";
 export type {
   ExecHandle,
   ExecResult,
+  InteractiveCommand,
+  InteractiveExec,
+  InteractiveStart,
   ReadFileResult,
   SpawnGuard,
   SpawnGuardContext,

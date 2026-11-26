@@ -5,11 +5,13 @@
  * the approval preview and the dispatch path a hand-rolled loop runs; and its C0 built-in coding tools
  * (T69; SD-139; ADR-238, ADR-239; K3 §4.7, §4.8, §6): `read`, `write`, `edit`, `glob`, `grep`, `shell`
  * and `submit` over the injected `ExecHandle`, the output budget with off-context handles, and the
- * stop kind from placement. It imports `@heniochos/contracts` only (REQ-KRN-405). The MCP client is T82's.
+ * stop kind from placement. It imports `@heniochos/contracts` only (REQ-KRN-405). The MCP client is `@heniochos/tools-mcp` (T82), whose admission mappings this registry honours.
  */
 export {
   type McpListedTool,
+  MCP_MAPPING_CLASSES,
   MCP_SERVER_ID,
+  type McpMapping,
   type RegisteredTool,
   type ToolAuthoritySpec,
   type ToolDefinition,
