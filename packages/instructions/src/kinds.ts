@@ -182,3 +182,55 @@ export const refuse = (
   reason: string,
   path?: readonly (string | number)[],
 ): Refusal => refusal(code, reason, path);
+
+/**
+ * The skills loader's refusal codes (T81) and what each refuses. A YAML refusal from the parse seam
+ * keeps its own code (`YAML_REFUSAL_CODES`), and a load check keeps T80's (`digest_mismatch`,
+ * `not_admitted`, `revoked`). A skill refused here is returned typed, with its input bytes as content:
+ * no ledger kind records it at C0.
+ */
+export const SKILL_REFUSALS = Object.freeze({
+  frontmatter_invalid:
+    "a SKILL.md is strict UTF-8 that opens and closes YAML frontmatter with `---` lines around a mapping",
+  field_missing: "a required field (`name`, `description`) is absent",
+  field_invalid:
+    "a field's value is out of its constraint; nothing is coerced, trimmed or repaired",
+  field_unknown: "the frontmatter holds a key the pinned format does not define",
+  unsupported_name_profile:
+    "a Unicode name the prose admits but the native profile, ASCII only, refuses",
+  unsupported_field_profile:
+    "a value the pinned prose admits but a native cap refuses: a length or count past it, or all whitespace",
+  name_mismatch: "the name differs from its parent directory's name",
+  skill_file_missing: "a skill directory holds no SKILL.md at its root",
+  skill_source_invalid: "a selected skill is a source namespace and the digest of an admitted tree",
+  skill_ambiguous:
+    "two skills in reach share a logical name, and no compiled mapping tells them apart",
+  skill_unavailable:
+    "the skill or activation is not in this catalogue, and no substitute is chosen",
+  invocation_not_explicit:
+    "only an authenticated explicit invocation activates a skill; a model proposal or a mention does not",
+  not_authenticated: "the invocation's auth session did not verify",
+  path_escape: "a resource path leaves the skill's immutable root, or names something outside it",
+  path_ambiguous: "two entries differ only by case or normalization, or a path names one by alias",
+  resource_missing: "the skill's verified tree holds no such file",
+  resource_cyclic: "a read returns to the body or to a resource on its own reference chain",
+  resource_unreached: "a read names as its referrer a resource this activation has not delivered",
+  bounds_exceeded:
+    "a skills cap (sources, entries, index, tree, body, read, depth or count) is exceeded; nothing is cut",
+  digest_mismatch:
+    "the resumed catalogue differs from the version the run recorded, or a tree from its digest",
+  not_admitted: "a disclosure or script needs an active admission of the skill's tree, read now",
+  sandbox_unavailable: "a script runs only in a placement that enforces a sandbox",
+  script_invalid:
+    "a script call names a contained file, an absolute interpreter and a bounded timeout, and its proposal is that call",
+  script_denied: "the decision point denied this script call",
+  seam_missing: "a dependency the skills loader needs was not supplied",
+  config_invalid: "a configured cap is a positive integer no larger than its C0 cap",
+  content_ref_invalid: "delivered skill content is captured as keyed content",
+});
+export type SkillRefusalCode = keyof typeof SKILL_REFUSALS;
+export const refuseSkill = (
+  code: SkillRefusalCode,
+  reason: string,
+  path?: readonly (string | number)[],
+): Refusal => refusal(code, reason, path);
