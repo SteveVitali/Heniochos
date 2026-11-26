@@ -11,7 +11,13 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { TEST_TIMEOUT_MS } from "../bin/turbo.mjs";
 import { REPO_ROOT, walk } from "../lib/common.mjs";
-import { REASONS, WHOLE_TREE, WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
+import {
+  BOUNDS,
+  KRN_221_TIMEOUT_MS,
+  REASONS,
+  WHOLE_TREE,
+  WHOLE_TREE_TIMEOUT_MS,
+} from "./whole-tree.mjs";
 
 const DIR = join(REPO_ROOT, "tooling", "test");
 const LIST = join(DIR, "whole-tree.mjs");
@@ -49,7 +55,7 @@ function scan(file, text) {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const api = new Map(); // local name → vitest export
   const spaces = new Set();
-  const whole = new Set(); // local names of the imported bound
+  const whole = new Map(); // local name → the named bound it imports (BOUNDS)
   const consts = new Map();
   for (const st of sf.statements) {
     if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier)) {
@@ -62,10 +68,10 @@ function scan(file, text) {
         if (from === "vitest") {
           api.set(el.name.text, (el.propertyName ?? el.name).text);
         } else if (
-          (el.propertyName ?? el.name).text === "WHOLE_TREE_TIMEOUT_MS" &&
+          Object.hasOwn(BOUNDS, (el.propertyName ?? el.name).text) &&
           resolve(DIR, dirname(file), from) === LIST
         ) {
-          whole.add(el.name.text);
+          whole.set(el.name.text, (el.propertyName ?? el.name).text);
         }
       }
     } else if (ts.isVariableStatement(st) && st.declarationList.flags & ts.NodeFlags.Const) {
@@ -85,7 +91,8 @@ function scan(file, text) {
       return null;
     }
     if (whole.has(x.text)) {
-      return { ms: WHOLE_TREE_TIMEOUT_MS, whole: true };
+      const name = whole.get(x.text);
+      return { ms: BOUNDS[name], whole: true, name };
     }
     return consts.has(x.text) ? bound(consts.get(x.text), seen.add(x.text)) : null;
   };
@@ -216,6 +223,8 @@ function guard(files, list = WHOLE_TREE) {
       findings.push(`entry-matches-${hits.length ? "many" : "none"} ${at}`);
     } else if (hits[0].bound && !hits[0].bound.whole) {
       findings.push(`listed-without-bound ${at}`);
+    } else if (hits[0].bound && hits[0].bound.name !== (e.bound ?? "WHOLE_TREE_TIMEOUT_MS")) {
+      findings.push(`listed-with-another-bound ${at}`);
     }
   }
   for (const r of records.filter((x) => !listed.has(x) && x.bound)) {
@@ -286,6 +295,11 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
       WHOLE_TREE.filter((e) => e.hook).length,
     );
     expect(WHOLE_TREE_TIMEOUT_MS).toBe(600_000);
+    // ADR-267 (addendum 11): only krn-221 takes its own bound.
+    expect(KRN_221_TIMEOUT_MS).toBe(900_000);
+    expect(WHOLE_TREE.filter((e) => e.bound).map((e) => [e.file, e.bound])).toEqual([
+      ["standalone.test.mjs", "KRN_221_TIMEOUT_MS"],
+    ]);
   });
 
   it("names each entry by file, describe path, exact title or hook kind, whole-tree reason and measurement", () => {
@@ -313,7 +327,7 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
     }
   });
 
-  it("fails each of the nine mutations with exactly the findings it targets", () => {
+  it("fails each of the ten mutations with exactly the findings it targets", () => {
     const census = entryAt(
       "census.test.mjs",
       "passes over the real tree, whose baseline is the pinned one",
@@ -327,7 +341,16 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
     const fixture = `${SN} › generated types name the registered sources they contain (ADR-056) › AC1(a): a fixture registry › prints the expected text: outermost names, roots kept, non-candidates and flattened unions inline`;
     const examples =
       "examples.test.mjs › the bare-loop example runner (D-T8-3; ADR-100) › compiles the landed contracts example and runs it against the bare loop: a pass";
+    const krn = WHOLE_TREE.find((e) => e.bound === "KRN_221_TIMEOUT_MS");
     const cases = [
+      [
+        "give krn-221 the general bound in place of its own",
+        mutate("standalone.test.mjs", [
+          "    KRN_221_TIMEOUT_MS,\n  );",
+          "    WHOLE_TREE_TIMEOUT_MS,\n  );",
+        ]),
+        [`listed-with-another-bound ${at(krn)}`],
+      ],
       [
         "drop the bound from one listed case",
         mutate("api-report.test.mjs", ["}, WHOLE_TREE_TIMEOUT_MS);", "});"]),

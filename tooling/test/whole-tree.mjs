@@ -6,6 +6,10 @@
 
 /** The bound of every listed case and hook: the worst whole-tree duration on record, 354,340 ms (runs/T56a.md:81), with headroom. */
 export const WHOLE_TREE_TIMEOUT_MS = 600_000;
+/** krn-221's own bound (ADR-267, on the operator's answer of 2026-11-26T03:13:15.210Z): 498,757 ms measured (runs/T81.md, gate 2), with headroom. */
+export const KRN_221_TIMEOUT_MS = 900_000;
+/** The named bounds a listed entry takes: `WHOLE_TREE_TIMEOUT_MS` unless its `bound` names another. */
+export const BOUNDS = Object.freeze({ WHOLE_TREE_TIMEOUT_MS, KRN_221_TIMEOUT_MS });
 
 /** The whole-tree work an entry's reason names, its first word. */
 export const REASONS = ["builds", "packs", "regenerates", "derives", "scans", "runs", "starts"];
@@ -182,6 +186,7 @@ export const WHOLE_TREE = Object.freeze([
       "krn-221.conformance-kits: no landed part's kit fails, contracts records its S0, and the check passes only when every part's report passed",
     reason: "runs every landed part's kit",
     measured: "167,750 ms (runs/T52.md:122)",
+    bound: "KRN_221_TIMEOUT_MS",
   },
   {
     file: "standalone.test.mjs",

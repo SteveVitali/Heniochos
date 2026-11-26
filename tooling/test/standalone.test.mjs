@@ -28,7 +28,7 @@ import {
   standaloneSetCheck,
 } from "../kits/standalone.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
-import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
+import { KRN_221_TIMEOUT_MS, WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const T = await loadTestkit(REPO_ROOT);
 /** A built fixture package whose entry exports `attach`, which loads `load` (a computed specifier) when given. */
@@ -94,7 +94,7 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
         Object.values(parts).every((s) => s.status === "passed") ? undefined : "kit-not-run",
       );
     },
-    WHOLE_TREE_TIMEOUT_MS,
+    KRN_221_TIMEOUT_MS,
   );
 });
 
@@ -422,7 +422,7 @@ describe("the standalone-set check (AC6)", () => {
 });
 
 describe("the kit child's cap (ADR-255)", () => {
-  // The operator's answer of 2026-11-20T22:40:47Z: kits run under 180 s; examples and censuses keep 60 s.
+  // The operator's answers of 2026-11-20T22:40:47Z and 2026-11-26T03:13:15.210Z (ADR-267): kits run under 300 s; examples and censuses keep 60 s.
   const calls = (file, fn) => {
     const sf = ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
     const out = [];
@@ -438,7 +438,7 @@ describe("the kit child's cap (ADR-255)", () => {
     return out;
   };
   it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
-    expect(KIT_CHILD_TIMEOUT_MS).toBe(3 * CHILD_TIMEOUT_MS);
+    expect(KIT_CHILD_TIMEOUT_MS).toBe(5 * CHILD_TIMEOUT_MS);
     // runKit's cap is a parameter for ADR-266's tests, whose default is the kit cap; no caller passes one.
     expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["cap"]);
     const source = readFileSync(join(REPO_ROOT, "tooling/kits/standalone.mjs"), "utf8");

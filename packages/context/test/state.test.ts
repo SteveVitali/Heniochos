@@ -49,18 +49,32 @@ function closure(file: string, seen = new Map<string, readonly string[]>()) {
   return seen;
 }
 
+/** The one case bound past ADR-197's 120 s default (ADR-267; addendum 11): measured at 123,554 ms under load. */
+const LONG_CASES: Readonly<Record<string, number>> = {
+  "state-pres.grid summarize-oldest/summarise": 300_000,
+};
 describe("the context kit's T75a cases", () => {
   it("names each case once", () => {
     expect(new Set(STATE_PRES_CASES.map((c) => c.id)).size).toBe(STATE_PRES_CASES.length);
+    for (const id of Object.keys(LONG_CASES)) {
+      expect(
+        STATE_PRES_CASES.map((c) => c.id),
+        id,
+      ).toContain(id);
+    }
   });
   for (const c of STATE_PRES_CASES) {
-    it(c.id, async () => {
-      const checks = await c.run(undefined as never);
-      expect(checks.length).toBeGreaterThan(0);
-      for (const r of checks) {
-        expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
-      }
-    });
+    it(
+      c.id,
+      async () => {
+        const checks = await c.run(undefined as never);
+        expect(checks.length).toBeGreaterThan(0);
+        for (const r of checks) {
+          expect(r.holds, `${c.id}: ${r.name}`).toBe(true);
+        }
+      },
+      LONG_CASES[c.id],
+    );
   }
 });
 

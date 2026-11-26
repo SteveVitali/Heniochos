@@ -89,8 +89,8 @@ const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " 
 
 /** The cap on the child that runs an example or a census: T18's tooling default, not a spec number. */
 export const CHILD_TIMEOUT_MS = 60_000;
-/** The cap on a conformance kit's child (ADR-255; the operator's answer of 2026-11-20T22:40:47Z). */
-export const KIT_CHILD_TIMEOUT_MS = 180_000;
+/** The cap on a conformance kit's child (ADR-255, raised by ADR-267 on the operator's answer of 2026-11-26T03:13:15.210Z). */
+export const KIT_CHILD_TIMEOUT_MS = 300_000;
 
 /**
  * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
