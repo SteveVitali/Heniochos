@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/instructions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "graph": {
     "part": "instructions",
     "kind": "core",
@@ -21,6 +21,7 @@
     "identify",
     "observeChanges",
     "readAdmissions",
+    "readSkillFile",
     "resumeInstructions",
     "revealInstruction",
     "treeDigest",

@@ -9,8 +9,12 @@
  * C0 extension trust rules (T80; SD-142; ADR-264): digest identity, the load-time tree recheck, no
  * install path, content-addressed admissions on the principal's authority stream with their
  * append-only status, self-declared permissions as requests, inert repository resources, re-consent
- * on a changed update, and the C0 `trust.*` facts, which this loader writes for `trust` (A-13). It
- * imports `contracts` only. Agent Skills and the instructions kit are T81's.
+ * on a changed update, and the C0 `trust.*` facts, which this loader writes for `trust` (A-13). And
+ * the C0 skills loader (T81; ADR-265): frontmatter read against the pinned format without coercion, a
+ * catalogue of qualified names bound to admitted trees, progressive labelled disclosure on an
+ * authenticated invocation only, contained bounded resources, the recheck at every disclosure and
+ * script call, and scripts as per-call sandboxed effects. It imports `contracts` only. The
+ * instructions kit, the conformance matrix and the docs page are T81a's.
  */
 export {
   ADMISSION_STREAM,
@@ -78,6 +82,47 @@ export {
   sourceConfiguration,
 } from "./compile.js";
 export {
+  FIELD_LIMITS,
+  SKILL_FIELDS,
+  SKILLS_PIN,
+  SKILLS_PROFILE,
+  SKILLS_PROFILE_DIGEST,
+  type SkillFile,
+  readSkillFile,
+} from "./frontmatter.js";
+export {
+  SCRIPT_TIMEOUT_MS,
+  SKILL_SCRIPT_SPEC,
+  SKILL_SCRIPT_TOOL,
+  type ScriptBudget,
+  type ScriptIntent,
+  type ScriptOutcome,
+  type ScriptRequest,
+  type ScriptRun,
+} from "./scripts.js";
+export {
+  type AuthSessionCheck,
+  type ResourceRequest,
+  SKILL_CATALOGUE_REQUEST,
+  SKILL_LIMITS,
+  SKILL_WRAPPER,
+  type SkillActivation,
+  type SkillAttribution,
+  type SkillCatalogue,
+  type SkillDelivery,
+  type SkillEntry,
+  type SkillIndex,
+  type SkillInvocation,
+  type SkillLimits,
+  type SkillRefused,
+  type SkillSource,
+  type Skills,
+  type SkillsConfig,
+  type SkillsDeps,
+  catalogueChannel,
+  createSkills,
+} from "./skills.js";
+export {
   type EntryKind,
   type InstructionFiles,
   type ListedEntry,
@@ -93,6 +138,8 @@ export {
   INSTRUCTION_SCHEMAS,
   type InstructionKind,
   type InstructionRefusalCode,
+  SKILL_REFUSALS,
+  type SkillRefusalCode,
   TRUST_KINDS,
   TRUST_PRODUCER,
   TRUST_SCHEMAS,

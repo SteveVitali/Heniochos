@@ -88,7 +88,7 @@ describe("pairing (AC3; REQ-KRN-517, REQ-POS-1301)", () => {
     }
     // The generator reaches the property: most histories compact.
     expect(applied).toBeGreaterThan(HISTORIES / 2);
-  }, 120_000);
+  }, 300_000); // ADR-267 (addendum 11): measured at 153,000 ms under load, past ADR-197's 120 s
 
   it("refuses a third-party plan that would split a pair, as a malformed plan", async () => {
     const r = await history("atatat");

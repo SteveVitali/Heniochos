@@ -57,6 +57,15 @@
       ],
       "doc": "797556bc1f21bdae"
     },
+    "AuthSessionCheck": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthSessionCheck {",
+        "    verify(authSession: PrincipalAuthSession, options?: CallOptions): Promise<boolean>;",
+        "}"
+      ],
+      "doc": "8cd6fd4f165e965e"
+    },
     "BoundInstructions": {
       "kind": "interface",
       "signature": [
@@ -258,6 +267,24 @@
         "}"
       ],
       "doc": "f650589759bf53ba"
+    },
+    "FIELD_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const FIELD_LIMITS: Readonly<{",
+        "    name: 64;",
+        "    description: 1024;",
+        "    license: 1024;",
+        "    compatibility: 500;",
+        "    metadataKeys: 64;",
+        "    metadataKey: 128;",
+        "    metadataValue: 2048;",
+        "    metadataBytes: 16384;",
+        "    allowedTools: 4096;",
+        "    tool: 256;",
+        "}>;"
+      ],
+      "doc": "9e827dccd2c7bb3b"
     },
     "IDENTITY_DIGESTS": {
       "kind": "const",
@@ -613,12 +640,255 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ResourceRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ResourceRequest {",
+        "    readonly path: string;",
+        "    readonly via?: string;",
+        "    readonly by: \"model\" | \"principal\";",
+        "    readonly maxBytes?: number;",
+        "}"
+      ],
+      "doc": "ab888224d3e1b8bc"
+    },
+    "SCRIPT_TIMEOUT_MS": {
+      "kind": "const",
+      "signature": [
+        "const SCRIPT_TIMEOUT_MS = 600000;"
+      ],
+      "doc": "4e7881836ceab0e8"
+    },
+    "SKILLS_PIN": {
+      "kind": "const",
+      "signature": [
+        "const SKILLS_PIN: Readonly<{",
+        "    repository: \"agentskills/agentskills\";",
+        "    commit: \"69ef37e9424c0a7ea9dd2293b559e43ec8176379\";",
+        "    file: \"docs/specification.mdx\";",
+        "    lines: Readonly<{",
+        "        directory: \"L8-L17\";",
+        "        envelope: \"L21\";",
+        "        fields: \"L25-L32\";",
+        "        name: \"L58-L65\";",
+        "        description: \"L91-L96\";",
+        "        license: \"L110-L114\";",
+        "        compatibility: \"L123-L128\";",
+        "        metadata: \"L147-L152\";",
+        "        allowedTools: \"L163-L167\";",
+        "        body: \"L176-L185\";",
+        "        disclosure: \"L216-L224\";",
+        "        references: \"L226-L237\";",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "f52244ffb3443d9b"
+    },
+    "SKILLS_PROFILE": {
+      "kind": "const",
+      "signature": [
+        "const SKILLS_PROFILE: Readonly<{",
+        "    name: \"heniochos-skills@1\";",
+        "    format: \"agentskills-69ef37e9424c\";",
+        "    pin: Readonly<{",
+        "        repository: \"agentskills/agentskills\";",
+        "        commit: \"69ef37e9424c0a7ea9dd2293b559e43ec8176379\";",
+        "        file: \"docs/specification.mdx\";",
+        "        lines: Readonly<{",
+        "            directory: \"L8-L17\";",
+        "            envelope: \"L21\";",
+        "            fields: \"L25-L32\";",
+        "            name: \"L58-L65\";",
+        "            description: \"L91-L96\";",
+        "            license: \"L110-L114\";",
+        "            compatibility: \"L123-L128\";",
+        "            metadata: \"L147-L152\";",
+        "            allowedTools: \"L163-L167\";",
+        "            body: \"L176-L185\";",
+        "            disclosure: \"L216-L224\";",
+        "            references: \"L226-L237\";",
+        "        }>;",
+        "    }>;",
+        "    stricter: readonly string[];",
+        "}>;"
+      ],
+      "doc": "59879f7ec63843a3"
+    },
+    "SKILLS_PROFILE_DIGEST": {
+      "kind": "const",
+      "signature": [
+        "const SKILLS_PROFILE_DIGEST: Digest;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SKILL_CATALOGUE_REQUEST": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_CATALOGUE_REQUEST: VersionRequest;"
+      ],
+      "doc": "738d8f7821c586fa"
+    },
+    "SKILL_FIELDS": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_FIELDS: readonly [",
+        "    \"name\",",
+        "    \"description\",",
+        "    \"license\",",
+        "    \"compatibility\",",
+        "    \"metadata\",",
+        "    \"allowed-tools\"",
+        "];"
+      ],
+      "doc": "8a88b571d158d6d6"
+    },
+    "SKILL_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_LIMITS: Readonly<{",
+        "    sources: 128;",
+        "    entries: 64;",
+        "    indexBytes: 65536;",
+        "    files: 256;",
+        "    treeBytes: number;",
+        "    bodyBytes: 65536;",
+        "    resourceBytes: 65536;",
+        "    depth: 4;",
+        "    reads: 32;",
+        "}>;"
+      ],
+      "doc": "7507a87ef5334144"
+    },
+    "SKILL_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_REFUSALS: Readonly<{",
+        "    frontmatter_invalid: \"a SKILL.md is strict UTF-8 that opens and closes YAML frontmatter with `---` lines around a mapping\";",
+        "    field_missing: \"a required field (`name`, `description`) is absent\";",
+        "    field_invalid: \"a field's value is out of its constraint; nothing is coerced, trimmed or repaired\";",
+        "    field_unknown: \"the frontmatter holds a key the pinned format does not define\";",
+        "    unsupported_name_profile: \"a Unicode name the prose admits but the native profile, ASCII only, refuses\";",
+        "    unsupported_field_profile: \"a value the pinned prose admits but a native cap refuses: a length or count past it, or all whitespace\";",
+        "    name_mismatch: \"the name differs from its parent directory's name\";",
+        "    skill_file_missing: \"a skill directory holds no SKILL.md at its root\";",
+        "    skill_source_invalid: \"a selected skill is a source namespace and the digest of an admitted tree\";",
+        "    skill_ambiguous: \"two skills in reach share a logical name, and no compiled mapping tells them apart\";",
+        "    skill_unavailable: \"the skill or activation is not in this catalogue, and no substitute is chosen\";",
+        "    invocation_not_explicit: \"only an authenticated explicit invocation activates a skill; a model proposal or a mention does not\";",
+        "    not_authenticated: \"the invocation's auth session did not verify\";",
+        "    path_escape: \"a resource path leaves the skill's immutable root, or names something outside it\";",
+        "    path_ambiguous: \"two entries differ only by case or normalization, or a path names one by alias\";",
+        "    resource_missing: \"the skill's verified tree holds no such file\";",
+        "    resource_cyclic: \"a read returns to the body or to a resource on its own reference chain\";",
+        "    resource_unreached: \"a read names as its referrer a resource this activation has not delivered\";",
+        "    bounds_exceeded: \"a skills cap (sources, entries, index, tree, body, read, depth or count) is exceeded; nothing is cut\";",
+        "    digest_mismatch: \"the resumed catalogue differs from the version the run recorded, or a tree from its digest\";",
+        "    not_admitted: \"a disclosure or script needs an active admission of the skill's tree, read now\";",
+        "    sandbox_unavailable: \"a script runs only in a placement that enforces a sandbox\";",
+        "    script_invalid: \"a script call names a contained file, an absolute interpreter and a bounded timeout, and its proposal is that call\";",
+        "    script_denied: \"the decision point denied this script call\";",
+        "    seam_missing: \"a dependency the skills loader needs was not supplied\";",
+        "    config_invalid: \"a configured cap is a positive integer no larger than its C0 cap\";",
+        "    content_ref_invalid: \"delivered skill content is captured as keyed content\";",
+        "}>;"
+      ],
+      "doc": "b0b3aed4f7fda644"
+    },
+    "SKILL_SCRIPT_SPEC": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_SCRIPT_SPEC: EffectSpec;"
+      ],
+      "doc": "2837e9038bfd7abe"
+    },
+    "SKILL_SCRIPT_TOOL": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_SCRIPT_TOOL = \"skill.script\";"
+      ],
+      "doc": "63ff386c72a4562b"
+    },
+    "SKILL_WRAPPER": {
+      "kind": "const",
+      "signature": [
+        "const SKILL_WRAPPER: Readonly<{",
+        "    open: \"<skill source=\\\"{source}\\\" version=\\\"{version}\\\" stage=\\\"{stage}\\\" trust=\\\"untrusted\\\">\";",
+        "    close: \"</skill>\";",
+        "}>;"
+      ],
+      "doc": "4e8fbc7acae4abac"
+    },
     "STATIC_ASSETS": {
       "kind": "const",
       "signature": [
         "const STATIC_ASSETS: readonly StaticAsset[];"
       ],
       "doc": "b513f8ad8e6bf2a5"
+    },
+    "ScriptBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptBudget {",
+        "    admit(intent: ScriptIntent, options?: CallOptions): Promise<Result<void, Refusal>>;",
+        "}"
+      ],
+      "doc": "68ddf877b1735d87"
+    },
+    "ScriptIntent": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptIntent {",
+        "    readonly tool: typeof SKILL_SCRIPT_TOOL;",
+        "    readonly placement: Extract<ComponentPlacement, \"sandboxed-exec\">;",
+        "    readonly skill: SkillIndexItem[\"id\"];",
+        "    readonly tree: Digest;",
+        "    readonly script: Digest;",
+        "    readonly argv: readonly string[];",
+        "    readonly requirement: CapabilityRequirement;",
+        "    readonly spec: EffectSpec;",
+        "    readonly timeoutMs: number;",
+        "}"
+      ],
+      "doc": "7501763937cf32da"
+    },
+    "ScriptOutcome": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptOutcome {",
+        "    readonly intent: ScriptIntent;",
+        "    readonly view: EffectView;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ScriptRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptRequest {",
+        "    readonly path: string;",
+        "    readonly interpreter: readonly string[];",
+        "    readonly args?: readonly string[];",
+        "    readonly timeoutMs: number;",
+        "}"
+      ],
+      "doc": "6a0b4ff24ed7a9a0"
+    },
+    "ScriptRun": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptRun {",
+        "    readonly gate: Pick<EffectGate, \"run\">;",
+        "    readonly context: DecisionContext;",
+        "    readonly exec: ExecHandle;",
+        "    readonly budget: ScriptBudget;",
+        "    readonly propose: (intent: ScriptIntent) => Promise<EffectProposal>;",
+        "    readonly mount: string;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly environment?: Readonly<Record<string, string>>;",
+        "}"
+      ],
+      "doc": "54ad5facb5d6f6ba"
     },
     "SegmentAccount": {
       "kind": "interface",
@@ -632,6 +902,190 @@
         "    readonly tokens: TokenCount | \"unknown\";",
         "    readonly inclusion: \"included\" | \"excluded\";",
         "    readonly reason?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillActivation": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillActivation {",
+        "    readonly id: Digest;",
+        "    readonly catalogue: Digest;",
+        "    readonly entry: SkillEntry;",
+        "    readonly body: SkillDelivery;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillAttribution": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillAttribution {",
+        "    readonly by: \"catalogue\" | \"principal\" | \"model\";",
+        "    readonly catalogue: Digest;",
+        "    readonly activation?: Digest;",
+        "    readonly principal?: PrincipalAuthSession[\"subject\"];",
+        "    readonly authSession?: PrincipalAuthSession[\"session\"];",
+        "}"
+      ],
+      "doc": "18b0bdc0185b110d"
+    },
+    "SkillCatalogue": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillCatalogue {",
+        "    readonly digest: Digest;",
+        "    readonly entries: readonly SkillEntry[];",
+        "    readonly refused: readonly SkillRefused[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillDelivery": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillDelivery {",
+        "    readonly stage: \"metadata\" | \"body\" | \"resource\";",
+        "    readonly text: string;",
+        "    readonly delivered: LabeledRef;",
+        "    readonly label: FlowLabel;",
+        "    readonly attribution: SkillAttribution;",
+        "    readonly bytes: number;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}"
+      ],
+      "doc": "c1436b5c71978ef8"
+    },
+    "SkillEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillEntry {",
+        "    readonly item: SkillIndexItem;",
+        "    readonly tree: Digest;",
+        "    readonly root: string;",
+        "    readonly bodyAt: number;",
+        "}"
+      ],
+      "doc": "de3b9fad2806ee31"
+    },
+    "SkillFile": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillFile {",
+        "    readonly name: string;",
+        "    readonly description: string;",
+        "    readonly license?: string;",
+        "    readonly compatibility?: string;",
+        "    readonly metadata: Readonly<Record<string, string>>;",
+        "    readonly requestedTools: readonly string[];",
+        "    readonly bodyAt: number;",
+        "}"
+      ],
+      "doc": "576f76310f9046ce"
+    },
+    "SkillIndex": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillIndex {",
+        "    readonly items: readonly SkillIndexItem[];",
+        "    readonly delivery: SkillDelivery;",
+        "    readonly refused: readonly SkillRefused[];",
+        "}"
+      ],
+      "doc": "202b45325e8b2cf7"
+    },
+    "SkillInvocation": {
+      "kind": "type",
+      "signature": [
+        "type SkillInvocation = {",
+        "    readonly by: \"principal\";",
+        "    readonly skill: string;",
+        "    readonly authSession: PrincipalAuthSession;",
+        "    readonly operation?: string;",
+        "} | {",
+        "    readonly by: \"model\";",
+        "    readonly skill: string;",
+        "} | {",
+        "    readonly by: \"mention\";",
+        "    readonly text: string;",
+        "};"
+      ],
+      "doc": "62d3f27a6db50a80"
+    },
+    "SkillLimits": {
+      "kind": "type",
+      "signature": [
+        "type SkillLimits = {",
+        "    readonly [K in keyof typeof SKILL_LIMITS]: number;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type SkillRefusalCode = keyof typeof SKILL_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillRefused": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillRefused {",
+        "    readonly refusal: Refusal;",
+        "    readonly drafts: readonly EventDraft[];",
+        "    readonly source?: SkillSource;",
+        "    readonly input?: ContentRef;",
+        "}"
+      ],
+      "doc": "57f588b784de63f2"
+    },
+    "SkillSource": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillSource {",
+        "    readonly namespace: string;",
+        "    readonly tree: Digest;",
+        "}"
+      ],
+      "doc": "ebf10832631fde3d"
+    },
+    "Skills": {
+      "kind": "interface",
+      "signature": [
+        "interface Skills {",
+        "    catalogue(selection: readonly SkillSource[], options?: CallOptions): Promise<Result<SkillCatalogue, SkillRefused>>;",
+        "    resume(recorded: Digest, selection: readonly SkillSource[], options?: CallOptions): Promise<Result<SkillCatalogue, SkillRefused>>;",
+        "    index(catalogue: SkillCatalogue, options?: CallOptions): Promise<Result<SkillIndex, SkillRefused>>;",
+        "    activate(catalogue: SkillCatalogue, invocation: SkillInvocation, options?: CallOptions): Promise<Result<SkillActivation, SkillRefused>>;",
+        "    read(activation: SkillActivation, request: ResourceRequest, options?: CallOptions): Promise<Result<SkillDelivery, SkillRefused>>;",
+        "    script(activation: SkillActivation, request: ScriptRequest, run: ScriptRun, options?: CallOptions): Promise<Result<ScriptOutcome, SkillRefused>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillsConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillsConfig {",
+        "    readonly generation: GenerationTuple;",
+        "    readonly limits?: Partial<SkillLimits>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "SkillsDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SkillsDeps {",
+        "    readonly files: InstructionFiles;",
+        "    readonly content: ContentPort;",
+        "    readonly yaml: YamlParser;",
+        "    readonly admissions: AdmissionReader;",
+        "    readonly resolver: ExtensionResolver;",
+        "    readonly authSessions: AuthSessionCheck;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -812,6 +1266,13 @@
       ],
       "doc": "eac5a789dcabd7bb"
     },
+    "catalogueChannel": {
+      "kind": "function",
+      "signature": [
+        "function catalogueChannel(catalogue: SkillCatalogue, next?: ChannelResolver): ChannelResolver;"
+      ],
+      "doc": "5da8fcef99bd885a"
+    },
     "checkAdmissionStore": {
       "kind": "function",
       "signature": [
@@ -865,6 +1326,13 @@
       ],
       "doc": "a7d698b965689216",
       "async": true
+    },
+    "createSkills": {
+      "kind": "function",
+      "signature": [
+        "function createSkills(config: SkillsConfig, deps: SkillsDeps): Skills;"
+      ],
+      "doc": "67fbea5db87087e8"
     },
     "currentRecord": {
       "kind": "const",
@@ -965,6 +1433,14 @@
         "function readAdmissions(journal: ScopeJournal, principal: string, options?: CallOptions): Promise<Result<ReadonlyMap<Admission, AdmissionEntry>, Refusal>>;"
       ],
       "doc": "02daeba7ba2b72e4",
+      "async": true
+    },
+    "readSkillFile": {
+      "kind": "function",
+      "signature": [
+        "function readSkillFile(bytes: Uint8Array, directory: string, yaml: YamlParser, options?: CallOptions): Promise<Result<SkillFile, Refusal>>;"
+      ],
+      "doc": "4da180cc730f70ed",
       "async": true
     },
     "reconcileAdmissions": {

@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { SCOPE, finding, isInside, rel } from "../lib/common.mjs";
-import { entryUrls, mergedEntries, runInChild } from "../graph/example-run.mjs";
+import { CHILD_TIMEOUT_MS, entryUrls, mergedEntries, runInChild } from "../graph/example-run.mjs";
 import { gateInputs } from "../graph/gate.mjs";
 import { isComposition, unscope } from "../graph/graph.mjs";
 
@@ -107,8 +107,12 @@ try {
 } catch { say({ status: "fail", reason: "census-run-threw" }); }
 `;
 
-/** Runs one composition's census module in a fresh process over the built packages: { status: "ran", … } or { status: "fail", reason }. */
-export function runCompositionCensus({ root, member, workspace = root }) {
+/**
+ * Runs one composition's census module in a fresh process over the built packages: { status: "ran", … }
+ * or { status: "fail", reason }, and for a child that printed no report its `cause` (ADR-268). `cap` is
+ * the child's cap (default `CHILD_TIMEOUT_MS`; a test injects a short one).
+ */
+export function runCompositionCensus({ root, member, workspace = root, cap = CHILD_TIMEOUT_MS }) {
   const entries = mergedEntries(root, workspace);
   if (!entries[COMPOSE] || !existsSync(entries[COMPOSE].js)) {
     return { status: "fail", reason: "compose-not-built" };
@@ -122,12 +126,18 @@ export function runCompositionCensus({ root, member, workspace = root }) {
     target: ts.ScriptTarget.ES2024,
     types: [],
   });
-  return (
-    runInChild({ program, main, urls: entryUrls(entries), body: BODY }) ?? {
-      status: "fail",
-      reason: "census-run-crashed",
-    }
-  );
+  let cause = null;
+  const result = runInChild({
+    program,
+    main,
+    urls: entryUrls(entries),
+    body: BODY,
+    timeout: cap,
+    onCrash: (c) => {
+      cause = c;
+    },
+  });
+  return result ?? { status: "fail", reason: "census-run-crashed", ...(cause ? { cause } : {}) };
 }
 
 export const compositionCensusCheck = {
@@ -162,6 +172,11 @@ export const compositionCensusCheck = {
       const r = runCompositionCensus({ root, member: m, workspace });
       if (r.status !== "ran") {
         findings.push(finding("REQ-KRN-224", r.reason, path));
+        details[m.name] = {
+          status: "fail",
+          reason: r.reason,
+          ...(r.cause ? { cause: r.cause } : {}),
+        };
         continue;
       }
       if (!r.result.report.passed) {

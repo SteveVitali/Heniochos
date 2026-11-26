@@ -89,17 +89,19 @@ const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " 
 
 /** The cap on the child that runs an example or a census: T18's tooling default, not a spec number. */
 export const CHILD_TIMEOUT_MS = 60_000;
-/** The cap on a conformance kit's child (ADR-255; the operator's answer of 2026-11-20T22:40:47Z). */
-export const KIT_CHILD_TIMEOUT_MS = 180_000;
+/** The cap on a conformance kit's child (ADR-255, raised by ADR-267 on the operator's answer of 2026-11-26T03:13:15.210Z). */
+export const KIT_CHILD_TIMEOUT_MS = 300_000;
 
 /**
  * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
  * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
  * fresh process after the prelude, killed after `timeout` ms. Returns the report with the modules the
  * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
- * removed before it returns.
+ * removed before it returns. When no report is printed, `onCrash` (if given) receives the child's
+ * cause: the spawn error's code (`ETIMEDOUT` at the cap), its signal, its exit status, its elapsed
+ * milliseconds and the cap, and never its output (ADR-266).
  */
-export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS }) {
+export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS, onCrash }) {
   const base = dirname(main);
   const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
   try {
@@ -123,6 +125,7 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
     writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
     const marker = `child-report-${randomUUID()}`;
     const url = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
+    const started = performance.now();
     const r = spawnSync(
       process.execPath,
       [
@@ -132,16 +135,28 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
       ],
       { cwd: out, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 },
     );
+    let report = null;
     try {
-      return JSON.parse(
-        r.stdout
+      report = JSON.parse(
+        (r.stdout ?? "")
           .split("\n")
           .find((l) => l.startsWith(`${marker} `))
           ?.slice(marker.length + 1) ?? "null",
       );
     } catch {
-      return null;
+      // A malformed report line is no report: the cause below says how the child ended.
+      report = null;
     }
+    if (report === null) {
+      onCrash?.({
+        code: r.error?.code ?? null,
+        signal: r.signal ?? null,
+        status: r.status ?? null,
+        ms: Math.round(performance.now() - started),
+        cap: timeout,
+      });
+    }
+    return report;
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -165,12 +180,24 @@ try {
 } catch { say({ status: "fail", reason: "example-run-threw" }); }
 `;
 
+/** A crashed child's cause as one line, for a check's details message (ADR-266, ADR-268): never its output. */
+export const causeText = (c) =>
+  `code ${c.code ?? "none"}, signal ${c.signal ?? "none"}, status ${c.status ?? "none"}, ${c.ms} ms of a ${c.cap} ms cap`;
+
 /**
  * Compiles and runs the example at `file` (relative to `root`) against the bare loop. `workspace` is
  * the tree whose built packages it imports (default `root`), apart from a part `root` declares itself. Returns R9's per-part result, and with
- * `record` the modules the run loaded (`loaded`), for the standalone-set check.
+ * `record` the modules the run loaded (`loaded`), for the standalone-set check. `cap` is the child's
+ * cap (default `CHILD_TIMEOUT_MS`; a test injects a short one), and a crashed run carries its `cause`
+ * (ADR-268).
  */
-export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
+export function runExampleOnBareLoop({
+  root,
+  file,
+  workspace = root,
+  record = false,
+  cap = CHILD_TIMEOUT_MS,
+}) {
   const entries = mergedEntries(root, workspace);
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) {
     return { status: "not-run", reason: "bare-loop-not-built" };
@@ -183,11 +210,22 @@ export function runExampleOnBareLoop({ root, file, workspace = root, record = fa
   if (ts.getPreEmitDiagnostics(program).length) {
     return { status: "fail", reason: "example-compile-failed" };
   }
-  const result = runInChild({ program, main, urls: entryUrls(entries), body: EXAMPLE_BODY });
+  let cause = null;
+  const result = runInChild({
+    program,
+    main,
+    urls: entryUrls(entries),
+    body: EXAMPLE_BODY,
+    timeout: cap,
+    onCrash: (c) => {
+      cause = c;
+    },
+  });
   if (result?.status !== "pass" && result?.status !== "fail") {
     return {
       status: "fail",
       reason: "example-run-crashed",
+      ...(cause ? { cause } : {}),
       ...(record ? { loaded: result?.loaded ?? [] } : {}),
     };
   }

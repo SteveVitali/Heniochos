@@ -4,7 +4,8 @@
 // no kit or no smallest adopter, or one whose adopter loads a kernel, composer or server. AC9: testkit's
 // own kit passes through its own runner. Fixture parts are fixture packages, never product code. T76a
 // (ADR-255): a kit's child runs under its own cap, and examples and censuses keep the default. ADR-263:
-// a failed kit names each failed case in the check's details and in the krn-221 case's message.
+// a failed kit names each failed case in the check's details and in the krn-221 case's message, and
+// ADR-266 a crashed kit child its cause.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -15,7 +16,9 @@ import { gateInputs } from "../graph/gate.mjs";
 import { loadTestkit } from "../kits/evidence.mjs";
 import {
   KIT,
+  causeText,
   conformanceKitsCheck,
+  failedEntry,
   forbiddenModules,
   kitOutcome,
   partsOf,
@@ -25,7 +28,7 @@ import {
   standaloneSetCheck,
 } from "../kits/standalone.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
-import { WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
+import { KRN_221_TIMEOUT_MS, WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const T = await loadTestkit(REPO_ROOT);
 /** A built fixture package whose entry exports `attach`, which loads `load` (a computed specifier) when given. */
@@ -42,10 +45,13 @@ const KIT_FILE = (pkg) =>
 const kitAt = (pkg) => ({ [KIT]: KIT_FILE(pkg) });
 const INDEX = "part,example,packages,tier,status\n";
 const codes = (r) => r.findings.map((f) => `${f.code} ${f.path}`);
-/** Every failed kit case the check's details name, as `part stage name: reason` (ADR-263). */
+/** Every failed kit case the check's details name, as `part stage name: reason` (ADR-263), and each crashed child's cause (ADR-266). */
 const failedCases = (result) =>
   Object.entries(result.details?.parts ?? {})
-    .flatMap(([p, s]) => (s.failed ?? []).map((c) => `${p} ${c.stage} ${c.name}: ${c.reason}`))
+    .flatMap(([p, s]) => [
+      ...(s.failed ?? []).map((c) => `${p} ${c.stage} ${c.name}: ${c.reason}`),
+      ...(s.cause ? [`${p} child ${s.reason}: ${causeText(s.cause)}`] : []),
+    ])
     .join("; ");
 /** A part run, a child process and the gate's import probes: seconds under the parallel suite. */
 const HEAVY = 120_000;
@@ -88,7 +94,7 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
         Object.values(parts).every((s) => s.status === "passed") ? undefined : "kit-not-run",
       );
     },
-    WHOLE_TREE_TIMEOUT_MS,
+    KRN_221_TIMEOUT_MS,
   );
 });
 
@@ -119,6 +125,66 @@ describe("a failed kit names its cases (ADR-263)", () => {
       expect(() => expect(result.findings, failedCases(result)).toEqual([])).toThrow(
         /ledger S3 s3\.injected-failure: scenario-assertion-failed/u,
       );
+    },
+    HEAVY,
+  );
+});
+
+describe("a crashed kit child names its cause (ADR-266)", () => {
+  // T81 ruling 3, on the operator's flake rule ("Name the case, rerun (Recommended)"): a child that
+  // prints no report carries its spawn error's code, signal, status, elapsed time and cap, and no output.
+  const crashed = (body, cap) => {
+    const root = workspace({ contracts: {}, ledger: part(null, { files: { [KIT]: body } }) });
+    const where = `packages/ledger/${KIT}`;
+    const r = runKit({
+      root,
+      part: "ledger",
+      file: where,
+      workspace: REPO_ROOT,
+      ...(cap ? { cap } : {}),
+    });
+    const result = {
+      findings: [{ code: r.reason }],
+      details: { parts: { ledger: failedEntry(r) } },
+    };
+    return { r, result, message: failedCases(result) };
+  };
+  it(
+    "names the timeout of a child that never exits, under an injected 1,500 ms cap, in the details and the message",
+    () => {
+      const { r, result, message } = crashed(
+        "await new Promise(() => setInterval(() => {}, 1_000));\nexport const kit = {};\n",
+        1_500,
+      );
+      expect(r).toMatchObject({ status: "fail", reason: "kit-run-crashed" });
+      expect(result.details.parts.ledger.cause).toMatchObject({
+        code: "ETIMEDOUT",
+        signal: "SIGTERM",
+        status: null,
+        cap: 1_500,
+      });
+      expect(result.details.parts.ledger.cause.ms).toBeGreaterThanOrEqual(1_500);
+      expect(message).toMatch(
+        /^ledger child kit-run-crashed: code ETIMEDOUT, signal SIGTERM, status none, \d+ ms of a 1500 ms cap$/u,
+      );
+    },
+    HEAVY,
+  );
+  it(
+    "names the exit status of a child that exits with no report, and carries none of its output",
+    () => {
+      const { r, message } = crashed(
+        'process.stdout.write("an output line"); process.exit(3);\nexport const kit = {};\n',
+      );
+      expect(r.cause).toMatchObject({
+        code: null,
+        signal: null,
+        status: 3,
+        cap: KIT_CHILD_TIMEOUT_MS,
+      });
+      expect(Object.keys(r.cause).sort()).toEqual(["cap", "code", "ms", "signal", "status"]);
+      expect(JSON.stringify(r)).not.toContain("an output line");
+      expect(message).toContain("code none, signal none, status 3,");
     },
     HEAVY,
   );
@@ -356,7 +422,7 @@ describe("the standalone-set check (AC6)", () => {
 });
 
 describe("the kit child's cap (ADR-255)", () => {
-  // The operator's answer of 2026-11-20T22:40:47Z: kits run under 180 s; examples and censuses keep 60 s.
+  // The operator's answers of 2026-11-20T22:40:47Z and 2026-11-26T03:13:15.210Z (ADR-267): kits run under 300 s; examples and censuses keep 60 s.
   const calls = (file, fn) => {
     const sf = ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
     const out = [];
@@ -371,10 +437,49 @@ describe("the kit child's cap (ADR-255)", () => {
     visit(sf);
     return out;
   };
+  const source = (file) =>
+    ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
+  /** The default of runner `fn`'s `cap` binding. */
+  const capDefault = (file, fn) => {
+    const decl = source(file).statements.find(
+      (st) => ts.isFunctionDeclaration(st) && st.name?.text === fn,
+    );
+    return decl.parameters[0].name.elements
+      .find((e) => e.name.getText() === "cap")
+      ?.initializer?.getText();
+  };
+  /** The member names a production module passes to any of `names` in a call's options object. */
+  const passedTo = (file, names) => {
+    const out = [];
+    const visit = (n) => {
+      if (ts.isCallExpression(n) && names.includes(n.expression.getText())) {
+        out.push(...(n.arguments[0]?.properties ?? []).map((m) => m.name?.getText()));
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(source(file));
+    return out;
+  };
+  const RUNNERS = ["runKit", "runExampleOnBareLoop", "runCompositionCensus"];
+  const PRODUCTION = [
+    "tooling/kits/standalone.mjs",
+    "tooling/graph/examples.mjs",
+    "tooling/kits/census.mjs",
+  ];
   it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
-    expect(KIT_CHILD_TIMEOUT_MS).toBe(3 * CHILD_TIMEOUT_MS);
-    expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["KIT_CHILD_TIMEOUT_MS"]);
-    expect(calls("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toEqual(["default"]);
-    expect(calls("tooling/kits/census.mjs", "runCompositionCensus")).toEqual(["default"]);
+    expect(KIT_CHILD_TIMEOUT_MS).toBe(5 * CHILD_TIMEOUT_MS);
+    // Each runner's cap is a parameter for ADR-266's and ADR-268's tests, whose default is its cap;
+    // no production caller passes one.
+    expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["cap"]);
+    expect(calls("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toEqual(["cap"]);
+    expect(calls("tooling/kits/census.mjs", "runCompositionCensus")).toEqual(["cap"]);
+    expect(capDefault("tooling/kits/standalone.mjs", "runKit")).toBe("KIT_CHILD_TIMEOUT_MS");
+    expect(capDefault("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toBe(
+      "CHILD_TIMEOUT_MS",
+    );
+    expect(capDefault("tooling/kits/census.mjs", "runCompositionCensus")).toBe("CHILD_TIMEOUT_MS");
+    const passed = PRODUCTION.flatMap((file) => passedTo(file, RUNNERS));
+    expect(passed.length).toBeGreaterThan(0);
+    expect(passed).not.toContain("cap");
   });
 });

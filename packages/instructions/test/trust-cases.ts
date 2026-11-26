@@ -186,6 +186,13 @@ async function committed(groups: readonly (readonly EventDraft[])[]) {
 }
 const byteScan = (v: unknown) => !MARKERS.some((m) => text(v).includes(m));
 
+/**
+ * A process API in a source file: an import of `node:child_process` or `node:worker_threads`, or a
+ * bare `spawn(` or `exec(` call. A member call on an injected seam, such as `ExecHandle`'s
+ * `handle.exec(`, is not one: the part spawns nothing itself (T81 ruling 2; ADR-265).
+ */
+export const PROCESS_API = /node:child_process|node:worker_threads|(?<![.\w$])(?:spawn|exec)\(/u;
+
 export const TRUST_CASES: readonly Scenario[] = [
   // AC1 (REQ-SEC-302): each kind resolves to the digest kind the row names; a resolution input is never the identity.
   scenario("trust/extensions-identified-by-digest", () =>
@@ -402,9 +409,7 @@ export const TRUST_CASES: readonly Scenario[] = [
       const after = selectLoadable(candidates, (await committed(grants)).entries);
       const src = fileURLToPath(new URL("../src/", import.meta.url));
       const spawns = readdirSync(src).filter((f) =>
-        /node:child_process|node:worker_threads|\bspawn\(|\bexec\(/u.test(
-          readFileSync(join(src, f), "utf8"),
-        ),
+        PROCESS_API.test(readFileSync(join(src, f), "utf8")),
       );
       return [
         c(

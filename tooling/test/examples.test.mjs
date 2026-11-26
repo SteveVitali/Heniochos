@@ -1,12 +1,13 @@
 // T8 AC9 (REQ-DX-150; SD-045): rule R9 over the example index. It fails on a missing part, an example
 // importing a composition or no package of its own part, a missing or drifted example, and a failed
 // run; a part whose example has not landed or not run is not-run, never a pass. T18 (D-T8-3; ADR-100):
-// the default runner compiles each landed example and runs it against the bare loop.
+// the default runner compiles each landed example and runs it against the bare loop. ADR-268: a
+// crashed example child names its cause in R9's details and in the real-tree case's message.
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT, parseCsvRecords } from "../lib/common.mjs";
-import { runExampleOnBareLoop } from "../graph/example-run.mjs";
+import { causeText, runExampleOnBareLoop } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, checkExampleIndex, exampleIndexCheck } from "../graph/examples.mjs";
 import { GRAPH_FILE } from "../scan/rules.mjs";
 import { fixtureWorkspace } from "./helpers.mjs";
@@ -57,6 +58,12 @@ const landed = (part, file, packages) => (r) =>
 const onBuild = (args) => runExampleOnBareLoop({ ...args, workspace: REPO_ROOT });
 /** A compile and a run read the built declarations and start a process: seconds under the parallel suite. */
 const HEAVY = 60_000;
+/** Each crashed example's cause R9's details name, as `part reason: cause` (ADR-268). */
+const crashed = (parts) =>
+  Object.entries(parts)
+    .filter(([, s]) => s.cause)
+    .map(([p, s]) => `${p} ${s.reason}: ${causeText(s.cause)}`)
+    .join("; ");
 
 describe("rule R9: the example index (REQ-DX-150)", () => {
   it(
@@ -64,7 +71,7 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
     async () => {
       // Invariants of the real tree, whichever examples have landed and run (BM-TEST-01).
       const { findings, parts } = checkExampleIndex(REPO_ROOT);
-      expect(findings).toEqual([]);
+      expect(findings, crashed(parts)).toEqual([]);
       const landedParts = new Set(
         parseCsvRecords(REAL)
           .filter((r) => r.row.example)
@@ -288,5 +295,57 @@ describe("the bare-loop example runner (D-T8-3; ADR-100)", () => {
       ]);
     },
     WHOLE_TREE_TIMEOUT_MS,
+  );
+});
+
+describe("a crashed example child names its cause (ADR-268)", () => {
+  // T81 ruling 5, widening ruling 3 on the operator's flake rule ("Name the case, rerun (Recommended)").
+  const root = (body) =>
+    fixtureWorkspace({ "package.json": { type: "module" }, "examples/x/main.ts": body });
+  it(
+    "names the timeout of a child that never exits, under an injected 1,500 ms cap, in R9's details and message",
+    () => {
+      const hang =
+        "await new Promise(() => setInterval(() => {}, 1_000));\nexport const adopt = () => ({});\n";
+      const at = tree(landed("contracts", "examples/contracts/hang.ts", "contracts"), [], {
+        "package.json": { type: "module" },
+        "examples/contracts/hang.ts": `import { ok } from "@heniochos/contracts";\nexport const value = ok(1);\n${hang}`,
+      });
+      const { findings, parts } = checkExampleIndex(at, {
+        // Only the hanging example runs, under the short cap; every other part's runner runs nothing.
+        runExample: (args) =>
+          args.part === "contracts" ? onBuild({ ...args, cap: 1_500 }) : unrun(),
+      });
+      expect(parts.contracts).toMatchObject({
+        status: "fail",
+        reason: "example-run-crashed",
+        cause: { code: "ETIMEDOUT", signal: "SIGTERM", status: null, cap: 1_500 },
+      });
+      expect(parts.contracts.cause.ms).toBeGreaterThanOrEqual(1_500);
+      expect(findings.map((f) => f.code)).toEqual(["r9.example-run-failed"]);
+      expect(crashed(parts)).toMatch(
+        /^contracts example-run-crashed: code ETIMEDOUT, signal SIGTERM, status none, \d+ ms of a 1500 ms cap$/u,
+      );
+    },
+    HEAVY,
+  );
+  it(
+    "names the exit status of a child that exits with no report, and carries none of its output",
+    () => {
+      const r = onBuild({
+        root: root(
+          'declare const process: { stdout: { write(s: string): void }; exit(code: number): never };\nprocess.stdout.write("an output line");\nprocess.exit(3);\nexport const adopt = () => ({});\n',
+        ),
+        file: "examples/x/main.ts",
+      });
+      expect(r).toMatchObject({
+        status: "fail",
+        reason: "example-run-crashed",
+        cause: { code: null, signal: null, status: 3, cap: 60_000 },
+      });
+      expect(Object.keys(r.cause).sort()).toEqual(["cap", "code", "ms", "signal", "status"]);
+      expect(JSON.stringify(r)).not.toContain("an output line");
+    },
+    HEAVY,
   );
 });

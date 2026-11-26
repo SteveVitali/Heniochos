@@ -31,6 +31,7 @@ import {
 } from "../lib/common.mjs";
 import { reportFile } from "../api/report.mjs";
 import {
+  causeText,
   entryUrls,
   mergedEntries,
   runExampleOnBareLoop,
@@ -261,10 +262,19 @@ try {
 
 /**
  * Runs one part's kit at `file` (relative to `root`): S0 and S1 here, then the kit in a fresh process
- * with the probe. `workspace` supplies the built testkit and contracts (default `root`). Returns
- * { status: "ran", report } or { status: "fail", reason }.
+ * with the probe. `workspace` supplies the built testkit and contracts (default `root`), and `cap`
+ * the child's cap (default `KIT_CHILD_TIMEOUT_MS`; a test injects a short one). Returns
+ * { status: "ran", report } or { status: "fail", reason }, and for a child that printed no report its
+ * `cause` (ADR-266).
  */
-export function runKit({ root, part, file, workspace = root, inputs = gateInputs(root) }) {
+export function runKit({
+  root,
+  part,
+  file,
+  workspace = root,
+  inputs = gateInputs(root),
+  cap = KIT_CHILD_TIMEOUT_MS,
+}) {
   const members = partsOf(inputs).get(part) ?? [];
   const entries = mergedEntries(root, workspace);
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) {
@@ -291,17 +301,35 @@ export function runKit({ root, part, file, workspace = root, inputs = gateInputs
     target: ts.ScriptTarget.ES2024,
     types: [],
   });
+  let cause = null;
   const result = runInChild({
     program,
     main,
     urls: entryUrls(entries),
     body: KIT_BODY(input),
-    timeout: KIT_CHILD_TIMEOUT_MS,
+    timeout: cap,
+    onCrash: (c) => {
+      cause = c;
+    },
   });
-  return result?.status === "ran"
-    ? { status: "ran", report: result.report }
-    : { status: "fail", reason: result?.reason ?? "kit-run-crashed" };
+  if (result?.status === "ran") {
+    return { status: "ran", report: result.report };
+  }
+  return {
+    status: "fail",
+    reason: result?.reason ?? "kit-run-crashed",
+    ...(cause ? { cause } : {}),
+  };
 }
+
+/** A kit run that failed, as the check's part details record it: its reason, and a crashed child's cause. */
+export const failedEntry = (result) => ({
+  status: "failed",
+  reason: result.reason,
+  ...(result.cause ? { cause: result.cause } : {}),
+});
+/** A crashed child's cause as one line (ADR-266), shared with R9 and the census (ADR-268). */
+export { causeText };
 
 /** The part version's digest-bound plan (REQ-PLAT-406) from its report and example: `{ digest }`, or the reason it has none. */
 function planFor(T, root, part, report) {
@@ -403,7 +431,7 @@ export const conformanceKitsCheck = {
       const where = kitFile ?? `${members[0].rel}/package.json`;
       if (result.status !== "ran") {
         findings.push(finding("REQ-KRN-221", result.reason, where));
-        parts[part] = { status: "failed", reason: result.reason };
+        parts[part] = failedEntry(result);
         continue;
       }
       const r = result.report;
