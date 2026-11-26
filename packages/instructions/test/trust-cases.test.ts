@@ -1,7 +1,7 @@
 import "./no-network.js";
 // T80 AC1–AC7 at the fixture layer: every case T80 hands T81's instructions kit holds by name (deliverable 8).
 import { describe, expect, it } from "vitest";
-import { TRUST_CASES } from "./trust-cases.js";
+import { PROCESS_API, TRUST_CASES } from "./trust-cases.js";
 
 describe("the instructions kit's T80 cases", () => {
   it("names each case once", () => {
@@ -16,4 +16,16 @@ describe("the instructions kit's T80 cases", () => {
       }
     });
   }
+
+  it("finds a process API by its import or a bare call, never a member call on an injected seam", () => {
+    for (const text of [
+      'import { spawn } from "node:child_process";',
+      'const { Worker } = await import("node:worker_threads");',
+      'spawn("sh", ["-c", "x"]);',
+      "const out = exec(command);",
+    ]) {
+      expect(PROCESS_API.test(text), text).toBe(true);
+    }
+    expect(PROCESS_API.test("const result = await handle.exec(command, request);")).toBe(false);
+  });
 });
