@@ -6,7 +6,7 @@
 // case ends.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type Digest,
@@ -56,7 +56,7 @@ import {
   statusChange,
   treeDigest,
   verifyLoad,
-} from "../src/index.js";
+} from "@heniochos/instructions";
 import { H, SCOPE, committedSchema, journal, rig, tree } from "./support.js";
 
 type Check = { readonly name: string; readonly holds: boolean };
@@ -407,9 +407,11 @@ export const TRUST_CASES: readonly Scenario[] = [
           ).drafts,
       );
       const after = selectLoadable(candidates, (await committed(grants)).entries);
-      const src = fileURLToPath(new URL("../src/", import.meta.url));
-      const spawns = readdirSync(src).filter((f) =>
-        PROCESS_API.test(readFileSync(join(src, f), "utf8")),
+      // The part's built modules beside the entry this module resolves: the kit's child holds only a
+      // transpiled copy of `test/`, so the scan reads what the entry loads, in the package suite too.
+      const built = dirname(fileURLToPath(import.meta.resolve("@heniochos/instructions")));
+      const spawns = readdirSync(built).filter((f) =>
+        PROCESS_API.test(readFileSync(join(built, f), "utf8")),
       );
       return [
         c(
