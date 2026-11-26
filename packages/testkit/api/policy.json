@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["Reauthenticate", "approvalRevocationSuite", "approvalViewSuite", "checkPlainLibrary", "crashOracle", "ledgerFacts", "observeElapsedWait", "raceOracle", "runMutants", "runStandalone", "sampleTiming"],
+  "asyncExports": ["Reauthenticate", "approvalRevocationSuite", "approvalViewSuite", "checkPlainLibrary", "crashOracle", "ledgerFacts", "observeElapsedWait", "raceOracle", "runMutants", "runShard", "runStandalone", "sampleTiming"],
   "runtimes": ["node"]
 }

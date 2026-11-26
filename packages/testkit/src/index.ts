@@ -189,7 +189,9 @@ export {
   type PolicyCase,
   type RunOptions,
   type Scenario,
+  type ShardResult,
   type StandaloneKit,
+  runShard,
   runStandalone,
 } from "./kit.js";
 export {

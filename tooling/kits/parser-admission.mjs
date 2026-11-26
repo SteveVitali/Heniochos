@@ -38,7 +38,7 @@ export const parserAdmissionCheck = {
       };
     }
     const { EXEC_PARSER_VERSION: parser } = await import(pathToFileURL(dist).href);
-    const result = runKit({ root, part: "authority", file, workspace });
+    const result = await runKit({ root, part: "authority", file, workspace });
     if (result.status !== "ran") {
       return { findings: [finding("REQ-PLAT-229", result.reason, file)] };
     }

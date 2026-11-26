@@ -200,10 +200,25 @@ part version's S0–S6 plan by digest: its kernel-free public adoption, its actu
 foreign-consumer stage. `checkConformancePlan` refuses a plan missing any of them, a stage weaker than
 the table, or a digest that does not match.
 
+**S3 in shards.** A kit whose owner scenarios take long may declare `shards`: a list of shards, each
+a list of scenario ids, with no id twice and no shard empty. `runShard(kit, index)` runs one shard's
+scenarios alone, as S3 runs them: each on a fresh fixture, with its events checked for the namespace
+and the event envelope. It returns a JSON `ShardResult`. `runStandalone(kit, { …, shards })` then
+takes each declared shard's verdicts from its one matching result, in the kit's own order, and runs
+the scenarios in no shard itself. It applies the kit's quarantine records at its own instant, so the
+merged report equals the in-process one in every member but `at` and the report's Node, OS and
+architecture record. A declared shard with no result is not-run `blocked`
+(`shard-result-not-supplied`), never a pass. A result from another kit, for an undeclared shard, a
+second result for one shard, or a result with other ids fails S3 by name, and so does a declaration
+that names an unknown id, names one twice or holds an empty shard. Without the option, every
+scenario runs in-process.
+
 **Running kits in CI.** A part's kit is `test/kit.ts` in its package, and it exports `kit`. The LV-11
 check `krn-221.conformance-kits` runs every landed kit in a fresh process over the built packages,
 with S0, S1 and the probe from the CI side, and seals each such part's plan once its example runs
-kernel-free. `testkit`'s own kit drives `runStandalone` over a bounded fake part kit. `arch-901.standalone-set` checks that each landed standalone-required part has its kit
+kernel-free. A kit that declares shards runs each one in its own process, at most three at once,
+then its main run with their results, all under the kit's one deadline; the probe covers every one
+of those processes. `testkit`'s own kit drives `runStandalone` over a bounded fake part kit. `arch-901.standalone-set` checks that each landed standalone-required part has its kit
 and a smallest adopter that loads no kernel, composer or server.
 
 **Example.** This is `examples/testkit/kit.ts`, the package's adoption example:

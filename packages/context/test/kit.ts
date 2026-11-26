@@ -5,7 +5,8 @@
 // T75's, T75a's, T76's and T76a's cases, with STATE-PRES-1's grid over every C0 compaction component,
 // summariser stub and trigger (`STATE_PRES_GRID`). S4 shows each configuration key takes effect: the window, the runner's
 // knobs and the block's budgets. `context` has no real backend, so S6 is not applicable. CI-11a runs
-// it from a transpiled copy, so it imports only public entry points (S1).
+// it from a transpiled copy, so it imports only public entry points (S1). S3's owner scenarios are
+// declared in three shards, each run in its own process (ADR-273).
 import { type JsonObject, type JsonValue, canonicalize, unwrap } from "@heniochos/contracts";
 import type { KnobCase, StandaloneKit } from "@heniochos/testkit";
 import {
@@ -128,4 +129,72 @@ export const kit: StandaloneKit<ContextKitConfig, ContextKitDeps> = {
     ...SUMMARISER_CASES,
   ],
   knobs: KNOBS,
+  // S3 in three shards (ADR-273), chosen from T82b's profile: the summarising grid case alone; the
+  // cases of T52, T66, T67 and T75; then those of T75a, T76 and T76a, which share the trace memo.
+  shards: [
+    ["state-pres.grid summarize-oldest/summarise"],
+    [
+      "context/family-9-epochs-and-versions",
+      "context/handle-grammar",
+      "context/ordinals-over-erasure",
+      "context/no-counter-outside-the-fold",
+      "context/bound-inline-in-its-group",
+      "context/proc-through-compaction-exit-and-resume",
+      "context/handle-table-states",
+      "context/edits-e1-to-e6",
+      "context/credential-placeholders",
+      "context/content-state-placeholders",
+      "context/p-transcript",
+      "context/resume-re-folds-from-the-lineage",
+      "assembly.stable-tier",
+      "assembly.context-tier",
+      "assembly.volatile-notices",
+      "context.step-time",
+      "assembly.segments-and-rebuild",
+      "assembly.boundaries",
+      "assembly.prefix-stability",
+      "assembly.tool-set-change",
+      "assembly.resume",
+      "budgets.token-accounting",
+      "budgets.static-tier-budgets",
+      "budgets.static-prefix-admission",
+      "needs.views",
+      "notices.budget",
+      "compact.planners-are-model-free-overlays",
+      "compact.summary-only-from-a-recorded-call",
+      "compact.chain-runs-in-order-and-stops-at-target",
+      "compact.one-record-per-directive",
+      "compact.eviction-mode-runs-without-a-model",
+      "compact.window-resolves-per-request-with-provenance",
+      "compact.share-and-floor-trigger",
+      "compact.pins-survive-and-the-receipt-names-the-evicted-history",
+      "compact.overflow-shrinks-geometrically-and-retries",
+      "compact.directives-implicit-and-explicit",
+      "compact.per-turn-cap-and-thrash",
+      "compact.record-carries-thresholds-window-tokens-and-the-epoch",
+      "compact.knobs-are-declared-and-effect-tested",
+      "compact.threshold-knobs-report-dormant",
+    ],
+    [
+      "state.classes-come-from-their-facts",
+      "state.model-text-and-arguments-change-no-class",
+      "state.refold-and-round-trip-agree-and-one-fact-moves-the-digest",
+      "state.the-real-port-records-within-the-bound",
+      "state-pres.grid summarize-oldest/evict",
+      "state-pres.no-state-block-fails-c1",
+      "state-pres.the-seeded-variants-pass",
+      "state-pres.the-recorded-run-oracle",
+      "state.block-is-code-rendered-and-heads-history",
+      "state.no-strategy-omits-the-block",
+      "state.overflow-moves-to-bound-handles",
+      "state.inv-k2-1-ends-the-run",
+      "state.inv-k2-2-binds-every-span",
+      "state.block-knobs-are-declared-and-effect-tested",
+      "summarise.the-request-holds-the-stable-tier-and-the-span",
+      "summarise.the-output-cap-the-nudge-and-the-fallback",
+      "summarise.an-update-replaces-the-earlier-summary",
+      "summarise.usage-is-its-own-line-and-charges-no-step",
+      "summarise.the-stub-cells-apply-nudge-and-resume",
+    ],
+  ],
 };

@@ -1089,7 +1089,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.9.0\";"
+        "const KIT_VERSION = \"0.10.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -1839,6 +1839,7 @@
         "        readonly S1?: readonly KitAssertion[];",
         "    };",
         "    probe?(): readonly KitAssertion[];",
+        "    readonly shards?: readonly ShardResult[];",
         "    readonly live?: LiveLeg;",
         "    fixture?(): LoopFixture;",
         "    readonly clock?: Clock;",
@@ -1941,6 +1942,22 @@
       ],
       "doc": "4594a525b4de4915"
     },
+    "ShardResult": {
+      "kind": "interface",
+      "signature": [
+        "interface ShardResult {",
+        "    readonly record: \"testkit.shard-result\";",
+        "    readonly kit: Digest;",
+        "    readonly shard: number;",
+        "    readonly scenarios: readonly {",
+        "        readonly assertion: KitAssertion;",
+        "        readonly events: readonly KitAssertion[];",
+        "    }[];",
+        "    readonly threw?: true;",
+        "}"
+      ],
+      "doc": "6343abfd11765395"
+    },
     "Stage": {
       "kind": "type",
       "signature": [
@@ -2011,6 +2028,7 @@
         "    readonly quarantines?: readonly QuarantineRecord[];",
         "    readonly fixtures?: readonly unknown[];",
         "    readonly mutants?: MutantSuite;",
+        "    readonly shards?: readonly (readonly string[])[];",
         "}"
       ],
       "doc": "f66725ec05881c16"
@@ -2597,6 +2615,14 @@
         "function runMutants<S>(suite: MutantSuite<S>): Promise<readonly KitAssertion[]>;"
       ],
       "doc": "3f62063c6f58fd9b",
+      "async": true
+    },
+    "runShard": {
+      "kind": "function",
+      "signature": [
+        "function runShard<C extends object, D extends object>(kit: StandaloneKit<C, D>, shard: number, options?: Pick<RunOptions, \"fixture\">): Promise<ShardResult>;"
+      ],
+      "doc": "72abd0a69323cdd1",
       "async": true
     },
     "runStandalone": {
