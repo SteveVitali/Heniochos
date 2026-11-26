@@ -7,7 +7,9 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { type Server, type Socket, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import {
+  type CallOptions,
   type Digest,
   type Id,
   type JsonObject,
@@ -17,12 +19,16 @@ import {
 } from "@heniochos/contracts";
 import { CREDENTIAL_LISTS, type SandboxProfile } from "@heniochos/contracts/authority";
 import type {
+  Command,
   ExecRequest,
   ExecResult,
   HolderGeneration,
+  InteractiveStart,
   SandboxFenceAppliedBody,
 } from "@heniochos/contracts/compute";
+import type { PlacementHandle } from "@heniochos/sandbox";
 import {
+  FenceRegistry,
   type LocalRoots,
   type MacosBackendConfig,
   type MacosBackendDeps,
@@ -253,3 +259,39 @@ export async function socketAt(path: string): Promise<{ close(): Promise<void> }
 }
 /** A fake credential value of a known pattern, built at run time so no committed file holds one. */
 export const fakeKey = (seed = 7) => fakeCredential("npm-token", seed);
+
+/** Starts one long-lived command on a backend handle (T82's `InteractiveExec`; T82a); a refusal is returned as it is. */
+export function startOn(
+  h: PlacementHandle,
+  command: Command,
+  over: Partial<ExecRequest> = {},
+  options?: CallOptions,
+): Promise<InteractiveStart> {
+  if (!h.interactive) {
+    throw new Error("the backend serves no long-lived command");
+  }
+  return h.interactive.start(command, request(over), options);
+}
+/** The run's executions as the backend's fence registry holds them. */
+export const registryRows = (w: World) =>
+  new FenceRegistry(join(w.roots.state, "fence")).read(RUN) ?? [];
+/** Whether a process group the registry recorded still has a member; a signal-0 probe sends nothing. */
+export function groupAlive(pgid: number): boolean {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+/** Polls `done` until it holds or `ms` passes, and answers whether it held. */
+export async function until(done: () => boolean, ms = 10_000): Promise<boolean> {
+  const deadline = performance.now() + ms;
+  while (!done()) {
+    if (performance.now() > deadline) {
+      return false;
+    }
+    await delay(20);
+  }
+  return true;
+}

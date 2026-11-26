@@ -109,6 +109,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "INTERACTIVE_BUFFER": {
+      "kind": "const",
+      "signature": [
+        "const INTERACTIVE_BUFFER: number;"
+      ],
+      "doc": "4689ad9b49e03938"
+    },
     "KEYCHAIN_SERVICES": {
       "kind": "const",
       "signature": [
@@ -140,7 +147,7 @@
     "MACOS_BACKEND_VERSION": {
       "kind": "const",
       "signature": [
-        "const MACOS_BACKEND_VERSION = \"0.4.1\";"
+        "const MACOS_BACKEND_VERSION = \"0.5.0\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -432,6 +439,11 @@
       "    readonly at: number;",
       "};"
     ],
+    "PlacementHandle": [
+      "interface PlacementHandle extends ExecHandle {",
+      "    readonly interactive?: InteractiveExec;",
+      "}"
+    ],
     "PlatformFacts": [
       "interface PlatformFacts {",
       "    readonly os: string;",
@@ -453,8 +465,8 @@
       "    readonly access: \"file-only\" | \"execution-capable\";",
       "    probe(profile: SandboxProfile, options?: CallOptions): Promise<ProbeReport>;",
       "    create(request: SandboxCreateRequest, options?: CallOptions): Promise<SandboxSessionRef | Refusal>;",
-      "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<ExecHandle | Refusal>;",
-      "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+      "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<PlacementHandle | Refusal>;",
+      "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<PlacementHandle | Refusal>;",
       "    list(by: {",
       "        readonly run: RunRef;",
       "    }, options?: CallOptions): EventStream<SandboxSessionRef>;",

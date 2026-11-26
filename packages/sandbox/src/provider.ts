@@ -21,6 +21,7 @@ import {
   type ComputeFence,
   type ExecHandle,
   type HolderGeneration,
+  type InteractiveExec,
   PREREQUISITES,
   PROBE_DIMENSIONS,
   type ProbeDimension,
@@ -58,6 +59,15 @@ export interface SandboxCreateRequest {
 }
 
 /**
+ * A placement's handle as its backend returns it: T10's `ExecHandle`, and T82's `InteractiveExec`
+ * for long-lived commands where the backend serves them (T82a; ADR-272). The core reaches a backend's
+ * long-lived commands only through `interactive`, behind the same checks a command passes.
+ */
+export interface PlacementHandle extends ExecHandle {
+  readonly interactive?: InteractiveExec;
+}
+
+/**
  * The provider interface, C0 local slice (REQ-SEC-500: create, resume, list by run, fence, delete
  * snapshot). Creation is split so that the core can record the reference before any fallible step:
  * `create` only allocates it, and `setup` renders the profile and starts the placement. A backend
@@ -76,8 +86,8 @@ export interface SandboxProvider {
     reference: SandboxSessionRef,
     request: SandboxCreateRequest,
     options?: CallOptions,
-  ): Promise<ExecHandle | Refusal>;
-  resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;
+  ): Promise<PlacementHandle | Refusal>;
+  resume(reference: SandboxSessionRef, options?: CallOptions): Promise<PlacementHandle | Refusal>;
   list(by: { readonly run: RunRef }, options?: CallOptions): EventStream<SandboxSessionRef>;
   readonly fence: ComputeFence;
   deleteSnapshot(snapshot: string, options?: CallOptions): Promise<Refusal>;

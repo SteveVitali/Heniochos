@@ -6,6 +6,9 @@
  *   under the placement's generated profile; there is no other path. Before each, the helper is checked
  *   again, no imported secret may remain in the orchestrator's environment, and the spawn environment
  *   is built and checked; any failure refuses with a typed reason and nothing starts.
+ * - **Long-lived commands** (T82's `InteractiveExec`; T82a, ADR-272) pass the same checks, by the same
+ *   function, run under the same rendered profile with a standard-input pipe and streamed output, and
+ *   are fenced and torn down as a command is; closing the handle kills every one still running.
  * - **Files.** The handle's own reads, writes and listings run in the orchestrator under the same
  *   profile's reading: both credential lists and every protected root refused, a read outside the
  *   preset refused as the ask it is (the box has no approval channel), writes only where the profile
@@ -52,10 +55,11 @@ import {
   CUSTODY_TARGETS,
   type Command,
   type DimensionProbe,
-  type ExecHandle,
+  type ExecCompletion,
   type ExecRequest,
   type ExecResult,
   type FileEntry,
+  type InteractiveStart,
   PROBE_DIMENSIONS,
   type ProbeReport,
   type SandboxCapabilities,
@@ -63,6 +67,7 @@ import {
 } from "@heniochos/contracts/compute";
 import { matchesCredentialList } from "../credentials.js";
 import {
+  type PlacementHandle,
   type SandboxProvider,
   type SandboxSessionRef,
   capabilitiesDigest,
@@ -70,7 +75,12 @@ import {
 } from "../provider.js";
 import type { SandboxRefusalCode } from "../refusals.js";
 import { type LegEvidence, dispatchPlatform } from "../support.js";
-import { type OrchestratorEnvironment, buildEnvironment, importedPresent } from "./environment.js";
+import {
+  type BuiltEnvironment,
+  type OrchestratorEnvironment,
+  buildEnvironment,
+  importedPresent,
+} from "./environment.js";
 import { type FenceRecorder, FenceRegistry, createProcessGroupFence } from "./fence.js";
 import {
   type HelperState,
@@ -90,9 +100,10 @@ import {
   within,
 } from "./profile.js";
 import { runSandboxed } from "./spawn.js";
+import { type SandboxedSession, startSandboxed } from "./spawn.js";
 
 export const MACOS_BACKEND_ID = "sandbox.macos-seatbelt";
-export const MACOS_BACKEND_VERSION = "0.4.1";
+export const MACOS_BACKEND_VERSION = "0.5.0";
 /** What the backend claims; the probe, under each real profile, decides. */
 export const MACOS_CAPABILITIES: SandboxCapabilities = Object.freeze({
   backend: {
@@ -255,7 +266,7 @@ export function createMacosBackend(
   const render = (profile: SandboxProfile, runTemp: string) =>
     renderProfile(canonicalProfile(profile), { roots, runTemp, variant, system });
 
-  function handle(stored: Stored, rendered: string): ExecHandle {
+  function handle(stored: Stored, rendered: string): PlacementHandle {
     const { reference, runTemp } = stored;
     const profile = canonicalProfile(stored.profile);
     const read = profile.fs?.read;
@@ -274,6 +285,8 @@ export function createMacosBackend(
     ];
     let closed = false;
     const gone = () => refuse("handle_closed", "the handle is closed");
+    /** The long-lived commands still running, which `close` kills. */
+    const live = new Set<SandboxedSession>();
 
     /** The profile's reading of one canonical path, for the handle's own reads and writes. */
     function decide(path: string, mode: "read" | "write"): Refusal | null {
@@ -377,11 +390,21 @@ export function createMacosBackend(
       };
     };
 
-    async function exec(
+    /**
+     * Every check a command passes before it starts, in order, shared by `exec` and `start` so the two
+     * cannot drift: a closed handle, the helper, imported secrets, the holder generation, the spawn
+     * environment, the argv, the time bound, the write set and the working directory.
+     */
+    function checkCommand(
       command: Command,
       request: ExecRequest,
-      options?: CallOptions,
-    ): Promise<ExecResult> {
+    ):
+      | Refusal
+      | {
+          readonly argv: readonly string[];
+          readonly built: BuiltEnvironment;
+          readonly cwd: string;
+        } {
       if (closed) {
         return gone();
       }
@@ -458,6 +481,19 @@ export function createMacosBackend(
       if (where) {
         return { ...where, path: ["request", "cwd", ...(where.path ?? [])] };
       }
+      return { argv, built, cwd };
+    }
+
+    async function exec(
+      command: Command,
+      request: ExecRequest,
+      options?: CallOptions,
+    ): Promise<ExecResult> {
+      const checked = checkCommand(command, request);
+      if (isRefusal(checked)) {
+        return checked;
+      }
+      const { argv, built, cwd } = checked;
       const before = request.writeSet === "diff" ? snapshot() : null;
       const id = randomUUID();
       registry.append(reference.run, {
@@ -500,10 +536,101 @@ export function createMacosBackend(
       };
     }
 
+    /**
+     * Starts one long-lived command (T82's `InteractiveExec`): exec's checks by `checkCommand`, the
+     * handle's own rendered profile, the fence registry's `starting`, `started` and `exited` rows, and
+     * the request's time bound as its whole life. Its exit carries the recorded environment and, for
+     * `diff`, the write set.
+     */
+    async function start(
+      command: Command,
+      request: ExecRequest,
+      options?: CallOptions,
+    ): Promise<InteractiveStart> {
+      const checked = checkCommand(command, request);
+      if (isRefusal(checked)) {
+        return checked;
+      }
+      const { argv, built, cwd } = checked;
+      const before = request.writeSet === "diff" ? snapshot() : null;
+      const id = randomUUID();
+      registry.append(reference.run, {
+        e: "starting",
+        id,
+        placement: reference.placement,
+        holder: reference.fence.holder,
+        generation: reference.fence.generation,
+        at: Date.now(),
+      });
+      const session = await startSandboxed({
+        profile: rendered,
+        argv,
+        env: built.env,
+        cwd,
+        timeoutMs: request.timeoutMs,
+        signal: options?.signal,
+        started: (pgid) =>
+          registry.append(reference.run, { e: "started", id, pgid, at: Date.now() }),
+      });
+      if (session.kind === "failed") {
+        registry.append(reference.run, { e: "exited", id, at: Date.now() });
+        return refuse(
+          "enforcement_unavailable",
+          `the fixed helper could not start (${session.reason}); nothing ran`,
+          ["helper", "spawn"],
+        );
+      }
+      live.add(session);
+      const exit = session.ended.then((end): ExecCompletion => {
+        if (end.kind === "failed") {
+          // The helper failed after the group existed: the group is killed before the exit is reported.
+          session.kill();
+        }
+        live.delete(session);
+        registry.append(reference.run, { e: "exited", id, at: Date.now() });
+        const writeSet = before ? diff(before, snapshot()) : undefined;
+        return {
+          ms: end.kind === "ended" ? end.ms : 0,
+          environment: built.record,
+          exit: end.kind === "ended" ? end.exit : { kind: "signal", signal: "unknown" },
+          ...(writeSet ? { writeSet } : {}),
+        };
+      });
+      if (closed) {
+        // The handle closed while this command started: it is killed, never handed out.
+        session.kill();
+        await exit;
+        return gone();
+      }
+      return {
+        kind: "started",
+        command: {
+          async write(data) {
+            if (!(await session.write(data))) {
+              throw new RefusedError(
+                "sandbox",
+                refuse("handle_closed", "the command has exited; its standard input is closed", [
+                  "stdin",
+                ]),
+              );
+            }
+          },
+          stdout: session.stdout,
+          stderr: session.stderr,
+          exit,
+          async kill() {
+            session.kill();
+            await exit;
+          },
+        },
+      };
+    }
+
     return {
       placement: reference.placement,
       capabilities: MACOS_CAPABILITIES,
       exec,
+      interactive: { start },
       async readFile(path, options) {
         if (closed) {
           return gone();
@@ -623,6 +750,11 @@ export function createMacosBackend(
       },
       async close() {
         closed = true;
+        const running = [...live];
+        for (const s of running) {
+          s.kill();
+        }
+        await Promise.all(running.map((s) => s.ended));
       },
     };
   }
