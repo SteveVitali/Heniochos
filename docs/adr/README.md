@@ -275,3 +275,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-267](ADR-267-three-load-bound-test-bounds-raised.md) | Three load-bound test bounds raised: the kit child cap, krn-221, and two context cases | T81 (a separate `test` commit, outside T81's budget) | Accepted |
 | [ADR-268](ADR-268-a-crashed-example-or-census-child-names-its-cause.md) | A crashed example or census child names its cause | T81 (a separate `test(tooling)` commit, outside T81's budget) | Accepted |
 | [ADR-269](ADR-269-the-instructions-kit-its-adopter-the-skills-conformance-matrix-and-the-docs-page.md) | The instructions kit, its adopter, the skills conformance matrix and the docs page | T81a | Accepted |
+| [ADR-270](ADR-270-the-tools-mcp-stdio-client-and-the-interactive-exec-seam.md) | The tools-mcp stdio client, the InteractiveExec seam and the admitted mapping | T82 | Accepted |
+| [ADR-271](ADR-271-the-context-kit-package-test-bound-raised-to-600-s.md) | The context kit's package test bound raised to 600 s | T82 | Accepted |

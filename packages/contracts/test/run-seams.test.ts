@@ -56,6 +56,10 @@ const DECLARED = new Set([
   "ExecResult",
   "ReadFileResult",
   "WriteFileResult",
+  // T82's interactive seam beside the ExecHandle (ADR-270).
+  "InteractiveCommand",
+  "InteractiveExec",
+  "InteractiveStart",
   "SpawnGuard",
   "SpawnGuardContext",
   // T13's seam, contract and ceiling types, declared over sourced records (ADR-072, ADR-078).

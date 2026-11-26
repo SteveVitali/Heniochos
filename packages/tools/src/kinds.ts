@@ -94,8 +94,7 @@ export const TOOLS_REFUSALS = Object.freeze({
   digest_mismatch: "stored surface declarations are not the bytes the surface record names",
   capability_unsupported:
     "the model's capability record marks tools unsupported, and the surface is not empty",
-  feature_unavailable:
-    "a later slice: profile tool-surface rules, text input forms or an admitted MCP mapping (C1)",
+  feature_unavailable: "a later slice: profile tool-surface rules or text input forms (C1)",
   config_invalid:
     "the coding tools' configuration lacks the workspace's absolute root or the placement's fence, or its budget is outside its knob",
   seam_missing: "the coding tools are built without their content store and handle seam",

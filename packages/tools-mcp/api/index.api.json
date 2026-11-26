@@ -1,0 +1,398 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/tools-mcp",
+  "entry": ".",
+  "exports": {
+    "ACCEPTED_REVISIONS": {
+      "kind": "const",
+      "signature": [
+        "const ACCEPTED_REVISIONS: readonly string[];"
+      ],
+      "doc": "c628c10550304b83"
+    },
+    "FRAME_LIMIT": {
+      "kind": "const",
+      "signature": [
+        "const FRAME_LIMIT: number;"
+      ],
+      "doc": "ce754cab56e754e7"
+    },
+    "FrameTap": {
+      "kind": "type",
+      "signature": [
+        "type FrameTap = (direction: \"in\" | \"out\", message: JSONRPCMessage) => void;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INPUT_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const INPUT_REFUSALS: Readonly<{",
+        "    \"elicitation/create\": \"elicitation_unsupported\";",
+        "    \"sampling/createMessage\": \"sampling_refused\";",
+        "    \"roots/list\": \"roots_unavailable\";",
+        "}>;"
+      ],
+      "doc": "479db4c04ae2ff0d"
+    },
+    "InteractiveTransport": {
+      "kind": "class",
+      "signature": [
+        "class InteractiveTransport implements Transport {",
+        "    #private;",
+        "    private readonly exec;",
+        "    private readonly argv;",
+        "    private readonly request;",
+        "    private readonly tap?;",
+        "    onclose?: () => void;",
+        "    onerror?: (error: Error) => void;",
+        "    onmessage?: <T extends JSONRPCMessage>(message: T) => void;",
+        "    readonly pid: undefined;",
+        "    readonly stderr: null;",
+        "    constructor(exec: InteractiveExec, argv: Command, request: ExecRequest, tap?: FrameTap | undefined);",
+        "    start(): Promise<void>;",
+        "    send(message: JSONRPCMessage): Promise<void>;",
+        "    close(): Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LEGACY_REVISIONS": {
+      "kind": "const",
+      "signature": [
+        "const LEGACY_REVISIONS: readonly [",
+        "    \"2025-11-25\",",
+        "    \"2025-06-18\",",
+        "    \"2025-03-26\"",
+        "];"
+      ],
+      "doc": "1c91bdc8e1f17795"
+    },
+    "McpAdmissionMapping": {
+      "kind": "interface",
+      "signature": [
+        "interface McpAdmissionMapping {",
+        "    readonly server: string;",
+        "    readonly tools: readonly {",
+        "        readonly name: string;",
+        "        readonly annotations: McpToolHints;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "d8b1ab7019ef8ccf"
+    },
+    "McpAdmitted": {
+      "kind": "interface",
+      "signature": [
+        "interface McpAdmitted {",
+        "    readonly admission: string;",
+        "    readonly mapping: McpAdmissionMapping;",
+        "}"
+      ],
+      "doc": "f77beaf4794eaff9"
+    },
+    "McpClientDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface McpClientDeps {",
+        "    readonly placement?: McpPlacement;",
+        "    readonly admissions?: AdmissionReader;",
+        "    readonly cache: McpListCache;",
+        "    readonly content: (value: JsonValue) => Promise<ContentRef>;",
+        "    readonly record: (draft: EventDraft) => Promise<void>;",
+        "    readonly now: () => number;",
+        "    readonly tap?: FrameTap;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "McpConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface McpConnection {",
+        "    readonly kind: \"connected\";",
+        "    readonly server: string;",
+        "    readonly era: \"modern\" | \"legacy\";",
+        "    readonly revision: string;",
+        "    readonly admission?: string;",
+        "    source(): ToolSource;",
+        "    readonly summaries: readonly McpSummary[];",
+        "    stale(): boolean;",
+        "    refresh(): Promise<boolean>;",
+        "    readonly execute: ToolExecutor;",
+        "    close(): Promise<void>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "McpListCache": {
+      "kind": "interface",
+      "signature": [
+        "interface McpListCache {",
+        "    get(key: string, now: number): McpListing | undefined;",
+        "    set(key: string, listing: McpListing): void;",
+        "}"
+      ],
+      "doc": "010c61f7a6d3fb84"
+    },
+    "McpListing": {
+      "kind": "interface",
+      "signature": [
+        "interface McpListing {",
+        "    readonly tools: readonly unknown[];",
+        "    readonly listDigest: Digest;",
+        "    readonly expiresAt: number;",
+        "}"
+      ],
+      "doc": "b88573bcf0d44a18"
+    },
+    "McpPlacement": {
+      "kind": "interface",
+      "signature": [
+        "interface McpPlacement {",
+        "    readonly exec: InteractiveExec;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly stop: \"cooperative\" | \"hard\";",
+        "    readonly lifetimeMs: number;",
+        "    readonly credentials?: PlacementCredentials;",
+        "    readonly protectedRoots: readonly string[];",
+        "}"
+      ],
+      "doc": "e882d2f49b37bb47"
+    },
+    "McpRefused": {
+      "kind": "interface",
+      "signature": [
+        "interface McpRefused {",
+        "    readonly kind: \"refused\";",
+        "    readonly server: string;",
+        "    readonly required: boolean;",
+        "    readonly refusal: Refusal;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "McpServerConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface McpServerConfig {",
+        "    readonly id: string;",
+        "    readonly transport: McpTransportConfig;",
+        "    readonly protocol?: ProtocolMode;",
+        "    readonly required?: boolean;",
+        "    readonly roots?: readonly string[];",
+        "    readonly listTtlMs?: number;",
+        "    readonly credentialIdentity?: string;",
+        "    readonly timeouts?: {",
+        "        readonly connectMs?: number;",
+        "        readonly callMs?: number;",
+        "    };",
+        "    readonly mapping?: McpAdmissionMapping;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "McpStartRefused": {
+      "kind": "class",
+      "signature": [
+        "class McpStartRefused extends HeniochosError {",
+        "    readonly refusal: Refusal;",
+        "    constructor(refusal: Refusal);",
+        "}"
+      ],
+      "doc": "e2d2ac541fef8f76"
+    },
+    "McpSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface McpSummary {",
+        "    readonly tool: string;",
+        "    readonly summary: string;",
+        "}"
+      ],
+      "doc": "7b138baa760b64b9"
+    },
+    "McpToolHints": {
+      "kind": "interface",
+      "signature": [
+        "interface McpToolHints {",
+        "    readonly readOnlyHint?: boolean;",
+        "    readonly idempotentHint?: boolean;",
+        "    readonly destructiveHint?: boolean;",
+        "    readonly openWorldHint?: boolean;",
+        "}"
+      ],
+      "doc": "e1117b74cfa54cc7"
+    },
+    "McpToolbox": {
+      "kind": "type",
+      "signature": [
+        "type McpToolbox = {",
+        "    readonly kind: \"ready\";",
+        "    readonly connections: readonly McpConnection[];",
+        "    readonly dropped: readonly McpRefused[];",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly reason: \"unsupported_requirement\";",
+        "    readonly server: string;",
+        "    readonly cause: Refusal;",
+        "};"
+      ],
+      "doc": "95a82d5b2ba5bfe5"
+    },
+    "McpTransportConfig": {
+      "kind": "type",
+      "signature": [
+        "type McpTransportConfig = {",
+        "    readonly kind: \"stdio\";",
+        "    readonly command: string;",
+        "    readonly args?: readonly string[];",
+        "    readonly env?: Readonly<Record<string, string>>;",
+        "    readonly cwd?: string;",
+        "    readonly binaryDigest?: Digest;",
+        "} | {",
+        "    readonly kind: \"http\";",
+        "    readonly url: string;",
+        "} | {",
+        "    readonly kind: \"sse\";",
+        "    readonly url: string;",
+        "};"
+      ],
+      "doc": "78091e49aa7f1267"
+    },
+    "PREFERRED_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const PREFERRED_REVISION = \"2026-07-28\";"
+      ],
+      "doc": "21539ae64c4a11ac"
+    },
+    "PROTOCOL_MODES": {
+      "kind": "const",
+      "signature": [
+        "const PROTOCOL_MODES: readonly [",
+        "    \"auto\",",
+        "    \"legacy\",",
+        "    \"2026-07-28\"",
+        "];"
+      ],
+      "doc": "37ad27fe6104f19b"
+    },
+    "ProtocolMode": {
+      "kind": "type",
+      "signature": [
+        "type ProtocolMode = (typeof PROTOCOL_MODES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TOOLS_MCP_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const TOOLS_MCP_REFUSALS: Readonly<{",
+        "    config_invalid: \"a server configuration is outside its shape\";",
+        "    feature_unavailable: \"C0 refuses a Streamable HTTP MCP server; its clauses are a later slice (Amendment 1, A-16)\";",
+        "    transport_unsupported: \"the deprecated HTTP+SSE transport is never served\";",
+        "    seam_missing: \"a stdio server needs the placement's interactive sandbox seam\";",
+        "    secret_export_refused: \"a secret reaches a server only by a destination-bound secret.use route, never in its environment or arguments\";",
+        "    env_name_conflict: \"an allowlisted name is also one of the placement's credential environment names\";",
+        "    credential_path_forbidden: \"the server's working directory or a root is inside a protected root (keystore, custody, secrets, admissions)\";",
+        "    no_common_revision: \"the server offers no revision the client accepts\";",
+        "    connect_failed: \"the server did not reach a usable era\";",
+        "    unsupported_requirement: \"a required server is unusable, so the run is refused\";",
+        "}>;"
+      ],
+      "doc": "e40d19329f546398"
+    },
+    "ToolsMcpRefusalCode": {
+      "kind": "type",
+      "signature": [
+        "type ToolsMcpRefusalCode = keyof typeof TOOLS_MCP_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "admittedReading": {
+      "kind": "function",
+      "signature": [
+        "function admittedReading(h: McpToolHints): McpMapping;"
+      ],
+      "doc": "28e9e85f73552042"
+    },
+    "checkConfig": {
+      "kind": "function",
+      "signature": [
+        "function checkConfig(c: McpServerConfig): Result<McpServerConfig, Refusal>;"
+      ],
+      "doc": "c683f1e956f48fd4"
+    },
+    "connectServer": {
+      "kind": "function",
+      "signature": [
+        "function connectServer(config: McpServerConfig, deps: McpClientDeps): Promise<McpConnection | McpRefused>;"
+      ],
+      "doc": "14fcd0558cca2286",
+      "async": true
+    },
+    "createListCache": {
+      "kind": "function",
+      "signature": [
+        "function createListCache(): McpListCache;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "headerAnnotationIssue": {
+      "kind": "function",
+      "signature": [
+        "function headerAnnotationIssue(inputSchema: unknown): string | undefined;"
+      ],
+      "doc": "e3e014d5e785674f"
+    },
+    "hintsOf": {
+      "kind": "function",
+      "signature": [
+        "function hintsOf(annotations: unknown): McpToolHints;"
+      ],
+      "doc": "092e61244b108b16"
+    },
+    "mappingDigest": {
+      "kind": "function",
+      "signature": [
+        "function mappingDigest(mapping: McpAdmissionMapping): Digest | undefined;"
+      ],
+      "doc": "f5e89516ea8c5521"
+    },
+    "mcpToolbox": {
+      "kind": "function",
+      "signature": [
+        "function mcpToolbox(servers: readonly McpServerConfig[], deps: McpClientDeps): Promise<McpToolbox>;"
+      ],
+      "doc": "1b1177a2869df58f",
+      "async": true
+    },
+    "readAdmission": {
+      "kind": "function",
+      "signature": [
+        "function readAdmission(server: string, binaryDigest: string | undefined, mapping: McpAdmissionMapping | undefined, reader: AdmissionReader | undefined, options?: CallOptions): Promise<McpAdmitted | undefined>;"
+      ],
+      "doc": "59d3866d5c5f14c7",
+      "async": true
+    },
+    "schemaValidator": {
+      "kind": "const",
+      "signature": [
+        "const schemaValidator: jsonSchemaValidator;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "toolMapping": {
+      "kind": "function",
+      "signature": [
+        "function toolMapping(admitted: McpAdmitted | undefined, name: string, annotations: unknown): {",
+        "    readonly admission: string;",
+        "    readonly mapping: McpMapping;",
+        "} | undefined;"
+      ],
+      "doc": "e476ef86ed97b258"
+    }
+  },
+  "internal": {}
+}

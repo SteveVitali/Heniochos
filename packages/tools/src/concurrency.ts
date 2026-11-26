@@ -2,7 +2,7 @@
  * Per-call concurrency (REQ-KRN-418, REQ-POS-203, -404; SD-138; ADR-237; K3 §4.6). A tool's classifier
  * is never model-visible: it sits in the definition's execution spec, which no surface declaration
  * carries. An absent or throwing classifier, an unknown tool and a malformed answer each mean
- * `exclusive`, and an unadmitted MCP tool is exclusive on its server. The planner walks calls in
+ * `exclusive`, and an unadmitted MCP tool is exclusive on its server (an admitted one only as its mapping states). The planner walks calls in
  * source order, never puts conflicting keys in one batch nor more than the execution envelope's
  * `maxParallelCalls`, and a model's ordering hint only splits a batch. Results report in source order.
  */
@@ -32,7 +32,9 @@ export function classifyConcurrency(
 ): CallConcurrency {
   const p = tool?.definition.provenance;
   if (p?.kind === "mcp") {
-    return { mode: "exclusive", keys: [`mcp:${p.server}`] };
+    // An unadmitted server's tool is exclusive on its server; only an admission mapping makes it shared (REQ-KRN-440).
+    const shared = p.trust === "admitted" && p.mapping.concurrency === "shared";
+    return { mode: shared ? "shared" : "exclusive", keys: [`mcp:${p.server}`] };
   }
   const classify = tool?.foreign ? undefined : tool?.definition.execution.concurrency?.classify;
   if (classify === undefined) {

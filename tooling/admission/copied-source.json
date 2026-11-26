@@ -204,6 +204,142 @@
           "THIRD_PARTY_NOTICES"
         ]
       }
+    },
+    {
+      "id": "mcp-client-licence-apache",
+      "upstream": {
+        "repository": "https://github.com/modelcontextprotocol/typescript-sdk",
+        "commit": null,
+        "artifact": {
+          "name": "@modelcontextprotocol/client",
+          "version": "2.4.0",
+          "integrity": "sha512:2e0ac3d8ea611ee1b5daf7ca14acfa48e9eaedb287426846248018743f8c6419f69e91c4cabcbab83f33be4b6876d97909033ce4c3b46a75320fd2709949b1c3"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "Apache-2.0",
+      "review": "sha256:cfccad7d1018c811c28628a732aa0fb3a9c726f885069790d397ec1a9799af73",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "fe4a583b91beb8e305e127709d91c7edfe351cc6f3e7fe8128891268b2b601f9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming both packages, their version, their repository and the reviewed expression Apache-2.0 AND MIT; this entry binds its Apache-2.0 grant. The package is a dependency, not bundled (T82 ruling 2; ADR-175's route).",
+      "destination": {
+        "package": "@heniochos/tools-mcp",
+        "files": [
+          {
+            "path": "packages/tools-mcp/THIRD_PARTY_NOTICES",
+            "sha256": "341e55482cdbe790a6e4f4856b24b092b6c1d4fb55e6e26f32f1f468e68ec7f8"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "mcp-client-licence-mit",
+      "upstream": {
+        "repository": "https://github.com/modelcontextprotocol/typescript-sdk",
+        "commit": null,
+        "artifact": {
+          "name": "@modelcontextprotocol/client",
+          "version": "2.4.0",
+          "integrity": "sha512:2e0ac3d8ea611ee1b5daf7ca14acfa48e9eaedb287426846248018743f8c6419f69e91c4cabcbab83f33be4b6876d97909033ce4c3b46a75320fd2709949b1c3"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "MIT",
+      "review": "sha256:cfccad7d1018c811c28628a732aa0fb3a9c726f885069790d397ec1a9799af73",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "fe4a583b91beb8e305e127709d91c7edfe351cc6f3e7fe8128891268b2b601f9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming both packages, their version, their repository and the reviewed expression Apache-2.0 AND MIT; this entry binds its MIT grant. The package is a dependency, not bundled (T82 ruling 2; ADR-175's route).",
+      "destination": {
+        "package": "@heniochos/tools-mcp",
+        "files": [
+          {
+            "path": "packages/tools-mcp/THIRD_PARTY_NOTICES",
+            "sha256": "341e55482cdbe790a6e4f4856b24b092b6c1d4fb55e6e26f32f1f468e68ec7f8"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "mcp-core-licence-apache",
+      "upstream": {
+        "repository": "https://github.com/modelcontextprotocol/typescript-sdk",
+        "commit": null,
+        "artifact": {
+          "name": "@modelcontextprotocol/core",
+          "version": "2.4.0",
+          "integrity": "sha512:cfc4012aa75f5cb3f390b42e1b8c69f21ad510c9b53d9d4883130ddac31b26216200a3965e7033a205e7d96e1aa880653f579ae94e728aa56abaf50d3350a3e9"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "Apache-2.0",
+      "review": "sha256:a91edda2f1c2c13d9f075a41c9c11cecaa615390c25c7198ba82a09f71c4080b",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "fe4a583b91beb8e305e127709d91c7edfe351cc6f3e7fe8128891268b2b601f9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming both packages, their version, their repository and the reviewed expression Apache-2.0 AND MIT; this entry binds its Apache-2.0 grant. The package is a dependency, not bundled (T82 ruling 2; ADR-175's route).",
+      "destination": {
+        "package": "@heniochos/tools-mcp",
+        "files": [
+          {
+            "path": "packages/tools-mcp/THIRD_PARTY_NOTICES",
+            "sha256": "341e55482cdbe790a6e4f4856b24b092b6c1d4fb55e6e26f32f1f468e68ec7f8"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
+    },
+    {
+      "id": "mcp-core-licence-mit",
+      "upstream": {
+        "repository": "https://github.com/modelcontextprotocol/typescript-sdk",
+        "commit": null,
+        "artifact": {
+          "name": "@modelcontextprotocol/core",
+          "version": "2.4.0",
+          "integrity": "sha512:cfc4012aa75f5cb3f390b42e1b8c69f21ad510c9b53d9d4883130ddac31b26216200a3965e7033a205e7d96e1aa880653f579ae94e728aa56abaf50d3350a3e9"
+        },
+        "path": "LICENSE"
+      },
+      "grant": "MIT",
+      "review": "sha256:a91edda2f1c2c13d9f075a41c9c11cecaa615390c25c7198ba82a09f71c4080b",
+      "notices": [
+        {
+          "path": "THIRD_PARTY_NOTICES",
+          "sha256": "fe4a583b91beb8e305e127709d91c7edfe351cc6f3e7fe8128891268b2b601f9"
+        }
+      ],
+      "modifications": "Reproduced unchanged in the package's THIRD_PARTY_NOTICES under a heading naming both packages, their version, their repository and the reviewed expression Apache-2.0 AND MIT; this entry binds its MIT grant. The package is a dependency, not bundled (T82 ruling 2; ADR-175's route).",
+      "destination": {
+        "package": "@heniochos/tools-mcp",
+        "files": [
+          {
+            "path": "packages/tools-mcp/THIRD_PARTY_NOTICES",
+            "sha256": "341e55482cdbe790a6e4f4856b24b092b6c1d4fb55e6e26f32f1f468e68ec7f8"
+          }
+        ],
+        "shipped": [
+          "THIRD_PARTY_NOTICES"
+        ]
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
