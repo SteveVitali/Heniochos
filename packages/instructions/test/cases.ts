@@ -34,7 +34,7 @@ import {
   revealInstruction,
   sourceConfiguration,
   suppressInstruction,
-} from "../src/index.js";
+} from "@heniochos/instructions";
 import {
   GENERATION,
   H,
