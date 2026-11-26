@@ -273,3 +273,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-265](ADR-265-agent-skills-at-c0-in-the-instructions-part.md) | Agent Skills at C0 in the instructions part: the native profile, the catalogue, labelled disclosure, the recheck and scripts as per-call effects | T81 | Accepted |
 | [ADR-266](ADR-266-a-crashed-kit-child-names-its-cause.md) | A crashed kit child names its cause | T81 (a separate `test(tooling)` commit, outside T81's budget) | Accepted |
 | [ADR-267](ADR-267-three-load-bound-test-bounds-raised.md) | Three load-bound test bounds raised: the kit child cap, krn-221, and two context cases | T81 (a separate `test` commit, outside T81's budget) | Accepted |
+| [ADR-268](ADR-268-a-crashed-example-or-census-child-names-its-cause.md) | A crashed example or census child names its cause | T81 (a separate `test(tooling)` commit, outside T81's budget) | Accepted |

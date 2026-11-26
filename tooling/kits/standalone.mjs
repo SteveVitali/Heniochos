@@ -31,6 +31,7 @@ import {
 } from "../lib/common.mjs";
 import { reportFile } from "../api/report.mjs";
 import {
+  causeText,
   entryUrls,
   mergedEntries,
   runExampleOnBareLoop,
@@ -327,9 +328,8 @@ export const failedEntry = (result) => ({
   reason: result.reason,
   ...(result.cause ? { cause: result.cause } : {}),
 });
-/** A crashed child's cause as one line, for a part's details message (no output text). */
-export const causeText = (c) =>
-  `code ${c.code ?? "none"}, signal ${c.signal ?? "none"}, status ${c.status ?? "none"}, ${c.ms} ms of a ${c.cap} ms cap`;
+/** A crashed child's cause as one line (ADR-266), shared with R9 and the census (ADR-268). */
+export { causeText };
 
 /** The part version's digest-bound plan (REQ-PLAT-406) from its report and example: `{ digest }`, or the reason it has none. */
 function planFor(T, root, part, report) {

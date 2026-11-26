@@ -30,8 +30,24 @@ const [KNOB] = nodes(
     ts.isCallExpression(n) && named(n.expression, "knob") && n.arguments[0]?.text === "deadlineMs",
 );
 const [MAXIMUM, DEFAULT] = [ms(KNOB?.arguments[1]), ms(KNOB?.arguments[2])];
-/** The cap on the example's child: `runInChild`'s default, which the example runner's call keeps (it passes no `timeout`). */
+/** The cap on the example's child: `runInChild`'s default, which the example runner's `cap` defaults to and no production caller overrides (ADR-268). */
 const CAP = CHILD_TIMEOUT_MS;
+const RUNNER = nodes(
+  "example-run.mjs",
+  read("tooling/graph/example-run.mjs"),
+  (n) => ts.isFunctionDeclaration(n) && n.name?.text === "runExampleOnBareLoop",
+);
+const CAP_DEFAULT = RUNNER[0]?.parameters[0]?.name.elements
+  .find((e) => e.name.getText() === "cap")
+  ?.initializer?.getText();
+/** Every option a production module passes to the example runner. */
+const PASSED = ["tooling/graph/examples.mjs", "tooling/kits/standalone.mjs"].flatMap((file) =>
+  nodes(
+    file,
+    read(file),
+    (n) => ts.isCallExpression(n) && named(n.expression, "runExampleOnBareLoop"),
+  ).flatMap((c) => (c.arguments[0]?.properties ?? []).map((m) => m.name?.getText())),
+);
 const RUNNER_CALLS = nodes(
   "example-run.mjs",
   read("tooling/graph/example-run.mjs"),
@@ -99,11 +115,15 @@ describe("the documents example's declared deadline (ADR-214)", () => {
       DEFAULT: expect.any(Number),
       CAP: expect.any(Number),
     });
-    const passes = (c) =>
-      c.arguments[0]?.properties?.some((m) => m.name && named(m.name, "timeout"));
+    const timeout = (c) =>
+      c.arguments[0]?.properties?.find((m) => m.name && named(m.name, "timeout"))?.initializer;
     expect(
-      RUNNER_CALLS.length === 1 && !passes(RUNNER_CALLS[0]),
-      "the example runner calls runInChild once, with its default cap",
+      RUNNER_CALLS.length === 1 &&
+        timeout(RUNNER_CALLS[0])?.getText() === "cap" &&
+        CAP_DEFAULT === "CHILD_TIMEOUT_MS" &&
+        PASSED.length > 0 &&
+        !PASSED.includes("cap"),
+      "the example runner calls runInChild once, with its cap, whose default is runInChild's and which no production caller passes",
     ).toBe(true);
     expect(check(read(EXAMPLE))).toEqual([]);
   });

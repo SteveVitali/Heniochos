@@ -437,30 +437,49 @@ describe("the kit child's cap (ADR-255)", () => {
     visit(sf);
     return out;
   };
-  it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
-    expect(KIT_CHILD_TIMEOUT_MS).toBe(5 * CHILD_TIMEOUT_MS);
-    // runKit's cap is a parameter for ADR-266's tests, whose default is the kit cap; no caller passes one.
-    expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["cap"]);
-    const source = readFileSync(join(REPO_ROOT, "tooling/kits/standalone.mjs"), "utf8");
-    const sf = ts.createSourceFile("standalone.mjs", source, 99, true);
-    const runKitDecl = sf.statements.find(
-      (st) => ts.isFunctionDeclaration(st) && st.name?.text === "runKit",
+  const source = (file) =>
+    ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
+  /** The default of runner `fn`'s `cap` binding. */
+  const capDefault = (file, fn) => {
+    const decl = source(file).statements.find(
+      (st) => ts.isFunctionDeclaration(st) && st.name?.text === fn,
     );
-    const capDefault = runKitDecl.parameters[0].name.elements.find(
-      (e) => e.name.getText() === "cap",
-    );
-    expect(capDefault.initializer.getText()).toBe("KIT_CHILD_TIMEOUT_MS");
-    const passed = [];
+    return decl.parameters[0].name.elements
+      .find((e) => e.name.getText() === "cap")
+      ?.initializer?.getText();
+  };
+  /** The member names a production module passes to any of `names` in a call's options object. */
+  const passedTo = (file, names) => {
+    const out = [];
     const visit = (n) => {
-      if (ts.isCallExpression(n) && n.expression.getText() === "runKit") {
-        passed.push(...n.arguments[0].properties.map((m) => m.name?.getText()));
+      if (ts.isCallExpression(n) && names.includes(n.expression.getText())) {
+        out.push(...(n.arguments[0]?.properties ?? []).map((m) => m.name?.getText()));
       }
       ts.forEachChild(n, visit);
     };
-    visit(sf);
+    visit(source(file));
+    return out;
+  };
+  const RUNNERS = ["runKit", "runExampleOnBareLoop", "runCompositionCensus"];
+  const PRODUCTION = [
+    "tooling/kits/standalone.mjs",
+    "tooling/graph/examples.mjs",
+    "tooling/kits/census.mjs",
+  ];
+  it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
+    expect(KIT_CHILD_TIMEOUT_MS).toBe(5 * CHILD_TIMEOUT_MS);
+    // Each runner's cap is a parameter for ADR-266's and ADR-268's tests, whose default is its cap;
+    // no production caller passes one.
+    expect(calls("tooling/kits/standalone.mjs", "runKit")).toEqual(["cap"]);
+    expect(calls("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toEqual(["cap"]);
+    expect(calls("tooling/kits/census.mjs", "runCompositionCensus")).toEqual(["cap"]);
+    expect(capDefault("tooling/kits/standalone.mjs", "runKit")).toBe("KIT_CHILD_TIMEOUT_MS");
+    expect(capDefault("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toBe(
+      "CHILD_TIMEOUT_MS",
+    );
+    expect(capDefault("tooling/kits/census.mjs", "runCompositionCensus")).toBe("CHILD_TIMEOUT_MS");
+    const passed = PRODUCTION.flatMap((file) => passedTo(file, RUNNERS));
     expect(passed.length).toBeGreaterThan(0);
     expect(passed).not.toContain("cap");
-    expect(calls("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toEqual(["default"]);
-    expect(calls("tooling/kits/census.mjs", "runCompositionCensus")).toEqual(["default"]);
   });
 });

@@ -180,12 +180,24 @@ try {
 } catch { say({ status: "fail", reason: "example-run-threw" }); }
 `;
 
+/** A crashed child's cause as one line, for a check's details message (ADR-266, ADR-268): never its output. */
+export const causeText = (c) =>
+  `code ${c.code ?? "none"}, signal ${c.signal ?? "none"}, status ${c.status ?? "none"}, ${c.ms} ms of a ${c.cap} ms cap`;
+
 /**
  * Compiles and runs the example at `file` (relative to `root`) against the bare loop. `workspace` is
  * the tree whose built packages it imports (default `root`), apart from a part `root` declares itself. Returns R9's per-part result, and with
- * `record` the modules the run loaded (`loaded`), for the standalone-set check.
+ * `record` the modules the run loaded (`loaded`), for the standalone-set check. `cap` is the child's
+ * cap (default `CHILD_TIMEOUT_MS`; a test injects a short one), and a crashed run carries its `cause`
+ * (ADR-268).
  */
-export function runExampleOnBareLoop({ root, file, workspace = root, record = false }) {
+export function runExampleOnBareLoop({
+  root,
+  file,
+  workspace = root,
+  record = false,
+  cap = CHILD_TIMEOUT_MS,
+}) {
   const entries = mergedEntries(root, workspace);
   if (!entries[TESTKIT] || !existsSync(entries[TESTKIT].js)) {
     return { status: "not-run", reason: "bare-loop-not-built" };
@@ -198,11 +210,22 @@ export function runExampleOnBareLoop({ root, file, workspace = root, record = fa
   if (ts.getPreEmitDiagnostics(program).length) {
     return { status: "fail", reason: "example-compile-failed" };
   }
-  const result = runInChild({ program, main, urls: entryUrls(entries), body: EXAMPLE_BODY });
+  let cause = null;
+  const result = runInChild({
+    program,
+    main,
+    urls: entryUrls(entries),
+    body: EXAMPLE_BODY,
+    timeout: cap,
+    onCrash: (c) => {
+      cause = c;
+    },
+  });
   if (result?.status !== "pass" && result?.status !== "fail") {
     return {
       status: "fail",
       reason: "example-run-crashed",
+      ...(cause ? { cause } : {}),
       ...(record ? { loaded: result?.loaded ?? [] } : {}),
     };
   }

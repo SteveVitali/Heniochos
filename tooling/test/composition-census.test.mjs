@@ -104,6 +104,32 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     ).toEqual(["REQ-SCOPE-301 entry-without-call-site"]);
   });
 
+  it("names a crashed census child's cause in the details, and carries none of its output (ADR-268)", async () => {
+    const root = workspace({
+      contracts: {},
+      "reference-agent": {
+        manifest: manifest("reference-agent", {
+          peerDependencies: undefined,
+          devDependencies: undefined,
+        }),
+        files: {
+          "src/index.ts": SRC,
+          "src/wire.ts": WIRE,
+          [CENSUS]:
+            'declare const process: { stdout: { write(s: string): void }; exit(code: number): never };\nprocess.stdout.write("an output line");\nprocess.exit(5);\nexport const census = {};\n',
+        },
+      },
+    });
+    const r = await check(root);
+    expect(codes(r)).toEqual(["REQ-KRN-224 census-run-crashed"]);
+    expect(r.details["@heniochos/reference-agent"]).toMatchObject({
+      status: "fail",
+      reason: "census-run-crashed",
+      cause: { code: null, signal: null, status: 5, cap: 60_000 },
+    });
+    expect(JSON.stringify(r)).not.toContain("an output line");
+  });
+
   it("counts a call site only for a value use of an imported export in a file reachable from src/index.ts: never a type-only import, a re-export, a property name or an unreachable file", () => {
     const root = tree({
       src: 'import { codingTools as t } from "@heniochos/tools";\nimport type { progress } from "@heniochos/trace";\nexport const compose = (o: { progress: unknown }) => [t, o.progress, { progress: 1 }];\nexport type P = typeof progress;\nexport { t as codingTools };\n',
