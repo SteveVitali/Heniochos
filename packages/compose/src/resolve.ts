@@ -542,6 +542,7 @@ export function resolvePlan(
   const { resolution, members } = r.value;
   const issues: Issue[] = [];
   const admissions: PlacementAdmission[] = [];
+  const inProcess = new Set<PlacementAdmission["admission"]>();
   members.forEach((m, i) => {
     const { issues: refused, admission } = checkPlacement(
       {
@@ -559,9 +560,21 @@ export function resolvePlan(
         instance: (resolution.plan.instances[i] as ComponentInstance).id,
         admission,
       });
+      if (m.placement === "in-process") {
+        inProcess.add(admission);
+      }
     }
   });
-  return issues.length > 0
-    ? err(issues)
-    : ok({ ...resolution, admissions: deepFreeze(admissions) });
+  if (issues.length > 0) {
+    return err(issues);
+  }
+  // REQ-SEC-342 (T80): the binding, and so `compose.plan.bound`, lists the in-process instances'
+  // admission ids beside the plan digest, never in it. C0 places nothing in a component host, so no
+  // trust domain arises; a run that relied on no admission keeps its binding unchanged.
+  const listed = [...inProcess].sort((a, b) => (a < b ? -1 : 1));
+  const binding: PlanResolution["binding"] =
+    listed.length === 0
+      ? resolution.binding
+      : deepFreeze({ ...resolution.binding, trust: { admissions: listed, domains: [] } });
+  return ok({ ...resolution, binding, admissions: deepFreeze(admissions) });
 }

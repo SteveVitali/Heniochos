@@ -238,6 +238,17 @@ export const planBinding = ($id?: string) =>
         sandboxConfig: Type.Optional(digest()),
         workspaceManifest: Type.Optional(digest()),
       }),
+      // The trust facts the run relied on, outside the plan digest (REQ-SEC-342; S6 §3.4 rule 3; T80):
+      // the admission ids of its in-process instances and the trust domains of its component hosts.
+      trust: Type.Optional(
+        object({
+          admissions: Type.Array(id("admission"), {
+            maxItems: PLAN_INSTANCE_LIMIT,
+            uniqueItems: true,
+          }),
+          domains: Type.Array(digest(), { maxItems: PLAN_INSTANCE_LIMIT, uniqueItems: true }),
+        }),
+      ),
     },
     $id,
   );

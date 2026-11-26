@@ -15,18 +15,23 @@ import {
   type ContentRef,
   type Digest,
   type EventEnvelope,
+  type Head,
   type RunRef,
   type StoreScope,
+  type StreamRef,
   canonicalize,
   check,
+  digest,
   kindTable,
 } from "@heniochos/contracts";
 import type { GenerationTuple } from "@heniochos/contracts/authority";
 import type {
+  AppendReceipt,
   ArtifactRef,
   ContentInput,
   ContentResult,
   EventDraft,
+  ScopeJournal,
 } from "@heniochos/contracts/run";
 import { createFakeLedger } from "@heniochos/testkit";
 import type { ChannelResolver, ContentPort, TokenCounter, VersionRequest } from "../src/index.js";
@@ -177,6 +182,85 @@ function slotsHold(v: unknown, slots: readonly string[], key?: string, inArray =
   return true;
 }
 
+/** Admits one draft as a real store does: a stated kind, a body valid against its committed schema and under its cap, content only in its declared slots, on a stream its entry allows. */
+function admitDraft(d: EventDraft, stream: "run" | "control" = "run") {
+  const spec = kindTable.find((k) => k.kind === d.kind);
+  if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown") {
+    throw new Error(`kind_unloaded ${d.kind}`);
+  }
+  const c = check(committedSchema(d.schema.id), d.payload);
+  if (!c.ok) {
+    throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
+  }
+  const text = canonicalize(d.payload);
+  if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) {
+    throw new Error(`body_too_large ${d.kind}`);
+  }
+  if (!slotsHold(d.payload, spec.contentSlots)) {
+    throw new Error(`slot_undeclared ${d.kind}`);
+  }
+  if (!(spec.streams as readonly string[]).includes(stream)) {
+    throw new Error(`stream_not_allowed ${d.kind}`);
+  }
+  return spec;
+}
+
+/**
+ * A memory `ScopeJournal` over `SCOPE` (T80): each group is admitted as a real store admits it,
+ * attributed to its kind owner's producer (ADR-103), and a group at a stale head conflicts and
+ * writes nothing.
+ */
+export function journal() {
+  const streams = new Map<string, EventEnvelope[]>();
+  const key = (s: StreamRef) => JSON.stringify(s);
+  const headOf = (s: StreamRef): Head => {
+    const last = streams.get(key(s))?.at(-1);
+    return (
+      last ? { kind: "committed", seq: last.seq, hash: last.hash } : { kind: "empty", seq: 0 }
+    ) as Head;
+  };
+  const self = {
+    streams,
+    commits: 0,
+    scope: SCOPE,
+    async commit(groups: Parameters<ScopeJournal["commit"]>[0]) {
+      for (const [at, g] of groups.entries()) {
+        const to = g.to as { readonly stream: StreamRef; readonly expected: Head };
+        if (headOf(to.stream).seq !== to.expected.seq) {
+          return { ok: false as const, error: { at, error: { code: "conflict" } } as never };
+        }
+        g.group.forEach((d) => admitDraft(d, (to.stream as { kind: "run" | "control" }).kind));
+      }
+      for (const g of groups) {
+        const to = g.to as { readonly stream: StreamRef };
+        const list = streams.get(key(to.stream)) ?? [];
+        for (const d of g.group) {
+          const seq = list.length + 1;
+          list.push({
+            kind: d.kind,
+            schema: d.schema,
+            payload: d.payload,
+            stream: to.stream,
+            seq,
+            hash: (digest({ seq, payload: d.payload }) as { value: Digest }).value,
+            producer: { part: kindTable.find((k) => k.kind === d.kind)?.owner },
+          } as unknown as EventEnvelope);
+        }
+        streams.set(key(to.stream), list);
+      }
+      self.commits += 1;
+      return { ok: true as const, value: [] as readonly AppendReceipt[] };
+    },
+    async head(s: StreamRef) {
+      return headOf(s);
+    },
+    async *read(s: StreamRef) {
+      yield* streams.get(key(s)) ?? [];
+    },
+  };
+  return self satisfies ScopeJournal;
+}
+
 /** One run's stream: `append` admits the part's own drafts as a real store does. */
 export function rig() {
   const ledger = createFakeLedger({ scope: SCOPE });
@@ -185,21 +269,7 @@ export function rig() {
     ledger,
     async append(group: readonly EventDraft[]) {
       for (const d of group) {
-        const spec = kindTable.find((k) => k.kind === d.kind);
-        if (!spec || spec.maxBodyBytes === "unknown" || spec.contentSlots === "unknown") {
-          throw new Error(`kind_unloaded ${d.kind}`);
-        }
-        const c = check(committedSchema(d.schema.id), d.payload);
-        if (!c.ok) {
-          throw new Error(`body_invalid ${d.kind} ${JSON.stringify(c.error)}`);
-        }
-        const text = canonicalize(d.payload);
-        if (!text.ok || enc.encode(text.value).length > spec.maxBodyBytes) {
-          throw new Error(`body_too_large ${d.kind}`);
-        }
-        if (!slotsHold(d.payload, spec.contentSlots)) {
-          throw new Error(`slot_undeclared ${d.kind}`);
-        }
+        admitDraft(d);
       }
       await sink.append(group);
     },

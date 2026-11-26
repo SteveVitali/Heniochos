@@ -85,6 +85,48 @@ export const ADMISSION_STATES = [
 ] as const;
 
 /**
+ * An admission record's append-only status history (S6 §3.4; REQ-SEC-314; T80): `active` from its
+ * recording, then `superseded`, `revoked` or `quarantined`. A status is not a phase of
+ * `ADMISSION_STATES`: an `active` record is the state `admitted`.
+ */
+export const ADMISSION_STATUSES = ["active", "superseded", "revoked", "quarantined"] as const;
+/** Why an admission's status changed (S6 §3.4 `RevocationCause`, and `update` for a supersession). */
+export const ADMISSION_CAUSES = [
+  "principal",
+  "malware_advisory",
+  "provenance_downgrade",
+  "digest_mismatch",
+  "expired",
+  "superseded",
+  "operator_policy",
+  "update",
+] as const;
+/** Where an admission places its extension (S6 §3.4; K7 §4.4 and K3 §7.3). */
+export const ADMISSION_PLACEMENTS = [
+  "in-process",
+  "component-host",
+  "sandboxed-exec",
+  "mcp-stdio",
+  "mcp-http",
+] as const;
+/** The scope an admission covers (S6 §3.4 `scope.level`); workspace scope never allows `in-process`. */
+export const ADMISSION_LEVELS = ["machine", "user", "workspace", "definition"] as const;
+/**
+ * The permissions an extension declares about itself (REQ-SEC-322; S6:1002), each recorded as a
+ * request or a claim and never as a grant.
+ */
+export const DECLARED_PERMISSION_SOURCES = [
+  "allowed-tools",
+  "declared-permissions",
+  "mcp-annotations",
+  "catalog-description",
+] as const;
+/** The most self-declared permissions, and the most plugin members, one admission names (a C0 cap, T80). */
+export const ADMISSION_LIMITS = { requests: 16, members: 32 } as const;
+/** A load-time check's issue (S6 §3.8 `trust.load.refused`): the code part of a `trust/*` refusal. */
+export const LOAD_ISSUES = ["digest_mismatch", "not_admitted", "revoked"] as const;
+
+/**
  * The placement refusals REQ-SEC-301 reserves (SD-051; ADR-108; S6 §3.6 `TrustIssue`), spelled
  * exactly: no admission that covers the placement, an installed digest that differs from the
  * admitted one, a revoked or quarantined admission, and an admission whose scope does not cover the

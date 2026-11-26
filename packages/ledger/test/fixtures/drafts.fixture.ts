@@ -828,6 +828,69 @@ export const STATED_DRAFTS = {
       counters: GUARD_COUNTERS,
     },
   },
+  // T80's C0 trust facts, under producer `trust` (their owner; the instructions loader writes them,
+  // A-13): the admission facts on a principal's authority stream, the load facts on the run's.
+  "trust.admission.proposed": {
+    kind: "trust.admission.proposed",
+    schema: schema("heniochos/trust/admission-proposed@1"),
+    payload: {
+      proposalDigest: H("1"),
+      capabilitySummaryDigest: H("2"),
+      diffDigest: H("3"),
+      approvalClass: "principal",
+    },
+  },
+  "trust.admission.recorded": {
+    kind: "trust.admission.recorded",
+    schema: schema("heniochos/admission@1"),
+    payload: {
+      scope: { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 },
+      admission: H("4"),
+      subject: {
+        kind: "executable",
+        closure: {
+          schema: { id: "heniochos/instructions/extension-identity@1", digest: H("5") },
+          digest: H("6"),
+        },
+        installedTree: H("7"),
+        transport: H("8"),
+      },
+      evidence: { schema: { id: "heniochos/evidence-bundle@1", digest: H("a") }, digest: H("b") },
+      policy: {
+        schema: { id: "heniochos/trust-policy/extension@1", digest: H("a") },
+        digest: H("c"),
+      },
+      state: "admitted",
+      placement: "mcp-stdio",
+      admissionScope: { level: "user" },
+      capabilitySummary: H("2"),
+      requests: [{ source: "allowed-tools", as: "request", digest: H("d") }],
+      mcp: H("e"),
+      expectations: H("f"),
+      decider: { principal: "p-1", approvalClass: "principal" },
+      supersedes: H("9"),
+    },
+  },
+  "trust.admission.status": {
+    kind: "trust.admission.status",
+    schema: schema("heniochos/trust/admission-status@1"),
+    payload: { id: H("9"), newStatus: "superseded", cause: "update", by: "p-1" },
+  },
+  "trust.load.verified": {
+    kind: "trust.load.verified",
+    schema: schema("heniochos/trust/load-verified@1"),
+    payload: { admission: H("4"), recomputedDigest: H("7"), result: "verified" },
+  },
+  "trust.load.refused": {
+    kind: "trust.load.refused",
+    schema: schema("heniochos/trust/load-refused@1"),
+    payload: {
+      admission: H("4"),
+      recomputedDigest: "unknown",
+      result: "refused",
+      issue: "digest_mismatch",
+    },
+  },
 } as const;
 
 /** An adopter's own kind, fully stated. */

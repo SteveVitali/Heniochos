@@ -513,7 +513,7 @@
         "    };",
         "    readonly \"compose.plan.bound\": {",
         "        readonly id: \"heniochos/compose/plan-bound@1\";",
-        "        readonly digest: \"sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be\";",
+        "        readonly digest: \"sha256:fa1f837092aac1a072729ce50c045f608c26507bfdad0bfe54187efb33951a2e\";",
         "    };",
         "    readonly \"ledger.run.started\": {",
         "        readonly id: \"heniochos/ledger/run-started@1\";",

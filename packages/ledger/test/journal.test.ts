@@ -172,4 +172,69 @@ describe.each(STORES)("the scope journal on the %s store (T58; ADR-209)", (_name
     ]);
     await writer.lease.release();
   });
+
+  // T80 AC4 and AC6 (REQ-SEC-314, REQ-SEC-342; A-13; ADR-264): the instructions loader writes `trust`'s
+  // C0 facts, its admissions to a principal's authority stream and its load checks to the run's, under
+  // the `trust` producer; the store loads the five kinds at C0 and refuses each on the other stream.
+  it("takes the loader's trust facts under producer trust, admissions on a principal's authority stream and loads on the run's", async () => {
+    const { ledger } = await rig();
+    // A run's writer appends under the producers its run was created with, so the composition adds `trust`.
+    const created = await ledger.createRun(HEADER, [{ part: "kernel" }, { part: "trust" }]);
+    if (!created.ok) {
+      throw new Error(JSON.stringify(created.error));
+    }
+    const writer = created.value;
+    const trust = scopeJournal(ledger, {
+      producers: [{ part: "trust" }],
+      conversation: CONVERSATION,
+    });
+    const admissions = {
+      kind: "control",
+      ref: { scope: SCOPE, partition: "p-1", domain: "authority", stream: "trust-admissions" },
+    } as unknown as StreamRef;
+    const facts = ["proposed", "recorded", "status"].map(
+      (k) => D[`trust.admission.${k}`] as EventDraft,
+    );
+    const loads = [D["trust.load.verified"], D["trust.load.refused"]] as EventDraft[];
+    const r = await trust.commit([
+      { to: { stream: admissions, expected: await trust.head(admissions) }, group: facts },
+      { to: writer, group: loads },
+    ]);
+    const control = await all(trust, admissions);
+    const runLoads: string[] = [];
+    for await (const e of ledger.reader.events(writer.run)) {
+      if (e.kind.startsWith("trust.")) {
+        runLoads.push(`${e.kind}:${e.producer.part}`);
+      }
+    }
+    const wrong = await Promise.all([
+      trust.commit([{ to: writer, group: [D["trust.admission.recorded"] as EventDraft] }]),
+      trust.commit([
+        {
+          to: { stream: admissions, expected: await trust.head(admissions) },
+          group: [D["trust.load.verified"] as EventDraft],
+        },
+      ]),
+    ]);
+    expect([
+      r.ok,
+      control.map((e) => e.kind),
+      control.every((e) => e.producer.part === "trust"),
+      runLoads,
+      wrong.map((w) => !w.ok && w.error.error.code === "refused" && w.error.error.detail.code),
+    ]).toEqual([
+      true,
+      ["trust.admission.proposed", "trust.admission.recorded", "trust.admission.status"],
+      true,
+      ["trust.load.verified:trust", "trust.load.refused:trust"],
+      ["stream_not_allowed", "stream_not_allowed"],
+    ]);
+    expect(
+      loadKindRegistry()
+        .refused()
+        .filter((x) => x.kind.startsWith("trust."))
+        .map((x) => x.kind),
+    ).toEqual(["trust.verification.performed", "trust.workspace.evaluated"]);
+    await writer.lease.release();
+  });
 });

@@ -15,6 +15,7 @@
  * with their vocabularies (SD-121, T70). Types, schemas and pure guards only.
  */
 export type {
+  AdmissionReader,
   AnswerCallResult,
   ApprovalContinuation,
   ApprovalHistoryItem,
@@ -47,7 +48,12 @@ export {
   untrustedSinceTrustedInput,
 } from "./labels.js";
 export {
+  ADMISSION_CAUSES,
+  ADMISSION_LEVELS,
+  ADMISSION_LIMITS,
+  ADMISSION_PLACEMENTS,
   ADMISSION_STATES,
+  ADMISSION_STATUSES,
   APPROVAL_CLASSES,
   APPROVAL_CONTROL_REASONS,
   APPROVAL_EVENT_BODIES,
@@ -64,6 +70,7 @@ export {
   CREDENTIAL_LISTS,
   DECISION_BASES,
   DECISION_GRANT_LIMIT,
+  DECLARED_PERMISSION_SOURCES,
   DISCLOSURE_DELIVERIES,
   DISCLOSURE_OPERATIONS,
   FLOW_INTEGRITY,
@@ -78,6 +85,7 @@ export {
   IDENTITY_KINDS,
   IDENTITY_STATUSES,
   ISSUANCE_GRANT_LIMIT,
+  LOAD_ISSUES,
   PRE_USE_REFUSALS,
   PRESENCE_VERIFIER_NOT_ADMITTED,
   PRINCIPAL_ACTIONS,
@@ -183,6 +191,10 @@ export type {
   StandingImportBinding,
   SubmissionRefusal,
   TenantRef,
+  TrustAdmissionProposed,
+  TrustAdmissionStatus,
+  TrustLoadRefused,
+  TrustLoadVerified,
   TrustMaterialization,
   TrustVerdict,
   UnsandboxedExecution,

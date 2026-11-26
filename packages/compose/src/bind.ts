@@ -181,7 +181,7 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
 export const COMPOSE_EVENT_SCHEMAS = Object.freeze({
   "compose.plan.bound": {
     id: "heniochos/compose/plan-bound@1",
-    digest: "sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be",
+    digest: "sha256:fa1f837092aac1a072729ce50c045f608c26507bfdad0bfe54187efb33951a2e",
   },
   "compose.plan.resolved": {
     id: "heniochos/compose/plan-resolved@1",

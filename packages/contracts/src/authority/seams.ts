@@ -16,6 +16,7 @@ import type {
 } from "./vocabulary.js";
 import type { CallOptions } from "../cancellation.js";
 import type {
+  AdmittedSubject,
   AnswerReceipt,
   AuthenticatedSubmission,
   Authorization,
@@ -23,6 +24,7 @@ import type {
   ContentRef,
   Decision,
   DecisionContext,
+  Digest,
   EffectRef,
   ErasureScopeRef,
   EvidenceBundle,
@@ -121,6 +123,17 @@ export interface TrustEvaluator {
 /** Materializes release-age and freshness at the bundle's explicit instant, then readies the evidence for the evaluator or holds it. */
 export interface TrustWrapper {
   materialize(input: EvidenceBundle, policy: TrustPolicy): TrustMaterialization;
+}
+/**
+ * The read seam over a principal's admissions in the run store's authority stream (REQ-SEC-314;
+ * spec §8.3 as amended, A-13; T80, SD-142). `tools-mcp` (T82) and a hand-rolled loop read the
+ * current admission of a subject through it, with no `ledger` or `instructions` edge; the
+ * instructions loader implements it over the stream it writes. A revoke reaches it only as a
+ * recorded status change, so a stale configuration is never current authority.
+ */
+export interface AdmissionReader {
+  /** The `active` admission whose subject is the installed tree or binary digest `subject`, as its current `admission@1`, or `undefined`. */
+  current(subject: Digest, options?: CallOptions): Promise<AdmittedSubject | undefined>;
 }
 
 // ---- approval-continuation@4: the public calls ----

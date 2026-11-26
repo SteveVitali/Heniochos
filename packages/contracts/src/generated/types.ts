@@ -3094,9 +3094,35 @@ export type AdmissionState = "admitted" | "held" | "proposed" | "quarantined" | 
 
 /** Schema `heniochos/admission@1`. */
 export type AdmittedSubject = {
+  readonly placement?: "component-host" | "in-process" | "mcp-http" | "mcp-stdio" | "sandboxed-exec";
   readonly tcb?: {
     readonly keys: "in-memory-reachable";
     readonly inProcess: true;
+  };
+  readonly admissionScope?: {
+    readonly definition?: `sha256:${string}`;
+    readonly trustSet?: `sha256:${string}`;
+    readonly level: "definition" | "machine" | "user" | "workspace";
+  };
+  readonly capabilitySummary?: `sha256:${string}`;
+  readonly requests?: readonly {
+    readonly digest: `sha256:${string}`;
+    readonly source: "allowed-tools" | "catalog-description" | "declared-permissions" | "mcp-annotations";
+    readonly as: "claim" | "request";
+  }[];
+  readonly mcp?: `sha256:${string}`;
+  readonly members?: readonly (string & {
+    readonly identityKind: "admission";
+  })[];
+  readonly expectations?: `sha256:${string}`;
+  readonly decider?: {
+    readonly principal: string & {
+      readonly identityKind: "principal";
+    };
+    readonly approvalClass: "human-interactive" | "principal";
+  };
+  readonly supersedes?: string & {
+    readonly identityKind: "admission";
   };
   readonly scope: StoreScope;
   readonly subject: {
@@ -3121,9 +3147,35 @@ export type AdmittedSubject = {
 /** Schema `heniochos/admission/selection@1`. */
 export type AdmissionSelection = {
   readonly subject: {
+    readonly placement?: "component-host" | "in-process" | "mcp-http" | "mcp-stdio" | "sandboxed-exec";
     readonly tcb?: {
       readonly keys: "in-memory-reachable";
       readonly inProcess: true;
+    };
+    readonly admissionScope?: {
+      readonly definition?: `sha256:${string}`;
+      readonly trustSet?: `sha256:${string}`;
+      readonly level: "definition" | "machine" | "user" | "workspace";
+    };
+    readonly capabilitySummary?: `sha256:${string}`;
+    readonly requests?: readonly {
+      readonly digest: `sha256:${string}`;
+      readonly source: "allowed-tools" | "catalog-description" | "declared-permissions" | "mcp-annotations";
+      readonly as: "claim" | "request";
+    }[];
+    readonly mcp?: `sha256:${string}`;
+    readonly members?: readonly (string & {
+      readonly identityKind: "admission";
+    })[];
+    readonly expectations?: `sha256:${string}`;
+    readonly decider?: {
+      readonly principal: string & {
+        readonly identityKind: "principal";
+      };
+      readonly approvalClass: "human-interactive" | "principal";
+    };
+    readonly supersedes?: string & {
+      readonly identityKind: "admission";
     };
     readonly scope: StoreScope;
     readonly subject: {
@@ -3148,9 +3200,35 @@ export type AdmissionSelection = {
   readonly plan: ImmutableRef;
 } | {
   readonly subject: {
+    readonly placement?: "component-host" | "in-process" | "mcp-http" | "mcp-stdio" | "sandboxed-exec";
     readonly tcb?: {
       readonly keys: "in-memory-reachable";
       readonly inProcess: true;
+    };
+    readonly admissionScope?: {
+      readonly definition?: `sha256:${string}`;
+      readonly trustSet?: `sha256:${string}`;
+      readonly level: "definition" | "machine" | "user" | "workspace";
+    };
+    readonly capabilitySummary?: `sha256:${string}`;
+    readonly requests?: readonly {
+      readonly digest: `sha256:${string}`;
+      readonly source: "allowed-tools" | "catalog-description" | "declared-permissions" | "mcp-annotations";
+      readonly as: "claim" | "request";
+    }[];
+    readonly mcp?: `sha256:${string}`;
+    readonly members?: readonly (string & {
+      readonly identityKind: "admission";
+    })[];
+    readonly expectations?: `sha256:${string}`;
+    readonly decider?: {
+      readonly principal: string & {
+        readonly identityKind: "principal";
+      };
+      readonly approvalClass: "human-interactive" | "principal";
+    };
+    readonly supersedes?: string & {
+      readonly identityKind: "admission";
     };
     readonly scope: StoreScope;
     readonly subject: {
@@ -3475,6 +3553,7 @@ export type AnswerReceipt = {
       readonly identityKind: "approval";
     };
   };
+  readonly decider: ImmutableRef;
   readonly answer: {
     readonly scope: StoreScope;
     readonly id: string & {
@@ -3482,7 +3561,6 @@ export type AnswerReceipt = {
     };
   };
   readonly presence: Presence;
-  readonly decider: ImmutableRef;
   readonly denial: Reason;
 } | {
   readonly schema: "heniochos/approval-continuation@4";
@@ -3511,6 +3589,7 @@ export type ResolutionBody = {
         readonly identityKind: "approval";
       };
     };
+    readonly decider: ImmutableRef;
     readonly answer: {
       readonly scope: StoreScope;
       readonly id: string & {
@@ -3518,7 +3597,6 @@ export type ResolutionBody = {
       };
     };
     readonly presence: Presence;
-    readonly decider: ImmutableRef;
     readonly denial: Reason;
   };
   readonly decision: {
@@ -3844,8 +3922,8 @@ export type DecisionFacts = {
   readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
   readonly target: EffectBinding;
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4112,15 +4190,15 @@ export type StandingGrantBinding = {
 } | {
   readonly kind: "receiving-run";
   readonly binding: StandingImportBinding;
+  readonly admission: {
+    readonly kind: "authority.grants.bound";
+    readonly record: RecordRef;
+  };
   readonly grant: {
     readonly scope: StoreScope;
     readonly id: string & {
       readonly identityKind: "grant";
     };
-  };
-  readonly admission: {
-    readonly kind: "authority.grants.bound";
-    readonly record: RecordRef;
   };
   readonly originGrant: {
     readonly scope: StoreScope;
@@ -4818,8 +4896,8 @@ export type EnforcedDecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4850,8 +4928,8 @@ export type EnforcedDecisionBody = {
   };
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4876,8 +4954,8 @@ export type EnforcedDecisionBody = {
   readonly key: IssuanceKey;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4901,8 +4979,8 @@ export type EnforcedDecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4931,8 +5009,8 @@ export type EnforcedDecisionBody = {
   };
   readonly verdict: "ask";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4962,8 +5040,8 @@ export type EnforcedDecisionBody = {
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -4991,8 +5069,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5016,8 +5094,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5047,8 +5125,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -5079,8 +5157,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: OnceAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
@@ -5122,8 +5200,8 @@ export type EnforcedDecisionBody = {
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5157,8 +5235,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5194,8 +5272,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -5231,8 +5309,8 @@ export type EnforcedDecisionBody = {
   readonly authorization: OnceAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
@@ -5287,8 +5365,8 @@ export type EnforcedDecisionBody = {
   };
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5343,8 +5421,8 @@ export type EnforcedDecisionBody = {
   };
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -5369,8 +5447,8 @@ export type EnforcedDecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5394,6 +5472,7 @@ export type EnforcedDecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
+  readonly decider: ImmutableRef;
   readonly consumption: {
     readonly consumed: readonly {
       readonly scope: StoreScope;
@@ -5406,7 +5485,6 @@ export type EnforcedDecisionBody = {
     readonly consumptionKind: "none";
   };
   readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5472,8 +5550,8 @@ export type DecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5504,8 +5582,8 @@ export type DecisionBody = {
   };
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5530,8 +5608,8 @@ export type DecisionBody = {
   readonly key: IssuanceKey;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5555,8 +5633,8 @@ export type DecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5585,8 +5663,8 @@ export type DecisionBody = {
   };
   readonly verdict: "ask";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5616,8 +5694,8 @@ export type DecisionBody = {
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5645,8 +5723,8 @@ export type DecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5670,8 +5748,8 @@ export type DecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5701,8 +5779,8 @@ export type DecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -5733,8 +5811,8 @@ export type DecisionBody = {
   readonly authorization: OnceAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
@@ -5776,8 +5854,8 @@ export type DecisionBody = {
   }[];
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -5811,8 +5889,8 @@ export type DecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5848,8 +5926,8 @@ export type DecisionBody = {
   readonly authorization: CurrentDispatchAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -5885,8 +5963,8 @@ export type DecisionBody = {
   readonly authorization: OnceAuthorization;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "once";
   readonly ruleIds: readonly {
@@ -5941,8 +6019,8 @@ export type DecisionBody = {
   };
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "run";
   readonly ruleIds: readonly {
@@ -5997,8 +6075,8 @@ export type DecisionBody = {
   };
   readonly verdict: "permit";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly scopeKind: "standing";
   readonly ruleIds: readonly {
@@ -6060,8 +6138,8 @@ export type DecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "deny";
   readonly evaluatedAt: string;
-  readonly generations: GenerationTuple;
   readonly decider: ImmutableRef;
+  readonly generations: GenerationTuple;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -6085,6 +6163,7 @@ export type DecisionBody = {
   readonly target: EffectBinding;
   readonly verdict: "permit";
   readonly evaluatedAt: string;
+  readonly decider: ImmutableRef;
   readonly consumption: {
     readonly consumed: readonly {
       readonly scope: StoreScope;
@@ -6097,7 +6176,6 @@ export type DecisionBody = {
     readonly consumptionKind: "none";
   };
   readonly generations: GenerationTuple;
-  readonly decider: ImmutableRef;
   readonly grantSet: ImmutableRef;
   readonly ruleIds: readonly {
     readonly scope: StoreScope;
@@ -6390,15 +6468,15 @@ export type ErasureStatus = {
 /** Schema `heniochos/redaction@1`. */
 export type Redaction = {
   readonly proof: KeyDestructionProof;
-  readonly keying: "independent";
   readonly claim: "erased";
+  readonly keying: "independent";
   readonly item: ContentRef;
   readonly independentFromFirstWrite: RecordRef;
 } | {
   readonly residual: readonly Reason[];
+  readonly claim: "partial";
   readonly cleanup: "best-effort" | "none";
   readonly keying: "shared";
-  readonly claim: "partial";
   readonly item: ContentRef;
   readonly accessDenied: RecordRef;
 };
@@ -6771,6 +6849,12 @@ export type RunSettings = {
 
 /** Schema `heniochos/plan-binding@1`. */
 export type PlanBinding = {
+  readonly trust?: {
+    readonly admissions: readonly (string & {
+      readonly identityKind: "admission";
+    })[];
+    readonly domains: readonly `sha256:${string}`[];
+  };
   readonly plan: ContentRef;
   readonly planDigest: `sha256:${string}`;
   readonly definitionDigest: "sdk-built" | `sha256:${string}`;
@@ -7667,8 +7751,8 @@ export type AssemblySegment = {
   readonly tier: "context" | "history" | "stable" | "volatile";
   readonly role: "assistant" | "developer" | "system" | "tool" | "tools" | "user";
   readonly source: "framework" | "plan";
-  readonly tokens: TokenCount;
   readonly trust: "endorsed" | "unknown" | "untrusted";
+  readonly tokens: TokenCount;
   readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;
 } | {
   readonly ref: ImmutableRef | EventRef;
@@ -7676,8 +7760,8 @@ export type AssemblySegment = {
   readonly tier: "context" | "history" | "stable" | "volatile";
   readonly role: "assistant" | "developer" | "system" | "tool" | "tools" | "user";
   readonly source: "compaction" | "context" | "instructions" | "model" | "notice" | "participant" | "principal" | "runtime" | "tool" | "verify";
-  readonly tokens: TokenCount;
   readonly trust: "endorsed" | "unknown" | "untrusted";
+  readonly tokens: TokenCount;
   readonly chunk: `hmac-sha256:${string}` | `sha256:${string}`;
 };
 
@@ -9400,14 +9484,14 @@ export type ApprovalResolved = {
     readonly identityKind: "approval";
   };
   readonly requested: RecordRef;
-  readonly answer: "deny";
-  readonly generations: GenerationTuple;
   readonly decider: {
     readonly id: string & {
       readonly identityKind: "principal";
     };
     readonly kind: "human" | "human-interactive" | "policy" | "reviewer";
   };
+  readonly answer: "deny";
+  readonly generations: GenerationTuple;
   readonly resolution: "denied";
   readonly bindingDigest: `sha256:${string}`;
   readonly answerId: string & {
@@ -9426,14 +9510,14 @@ export type ApprovalResolved = {
     readonly identityKind: "approval";
   };
   readonly requested: RecordRef;
-  readonly answer: "approve";
-  readonly generations: GenerationTuple;
   readonly decider: {
     readonly id: string & {
       readonly identityKind: "principal";
     };
     readonly kind: "human" | "human-interactive" | "policy" | "reviewer";
   };
+  readonly answer: "approve";
+  readonly generations: GenerationTuple;
   readonly resolution: "approved";
   readonly bindingDigest: `sha256:${string}`;
   readonly answerId: string & {
@@ -10303,7 +10387,6 @@ export type BudgetLimitWarnedBody = {
 export type BudgetGuardTrippedBody = {
   readonly reason: "malformed_output_limit" | "no_progress" | "tool_error_limit";
   readonly policy: string;
-  readonly guard: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors" | "noProgressMs";
   readonly admission: {
     readonly verdict: "stop";
     readonly outcome: {
@@ -10313,6 +10396,7 @@ export type BudgetGuardTrippedBody = {
       readonly cause: "subject";
     };
   };
+  readonly guard: "maxConsecutiveMalformed" | "maxConsecutiveToolErrors" | "maxIdenticalToolErrors" | "noProgressMs";
   readonly counters: {
     readonly tool_calls: number;
     readonly steps: number;
@@ -10367,4 +10451,43 @@ export type BudgetReservationReleasedBody = {
     readonly total_tokens: number;
     readonly cost_usd: "unpriced" | Decimal;
   };
+};
+
+/** Schema `heniochos/trust/admission-proposed@1`. */
+export type TrustAdmissionProposed = {
+  readonly approvalClass: "human-interactive" | "principal";
+  readonly proposalDigest: `sha256:${string}`;
+  readonly capabilitySummaryDigest: `sha256:${string}`;
+  readonly diffDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/trust/admission-status@1`. */
+export type TrustAdmissionStatus = {
+  readonly id: string & {
+    readonly identityKind: "admission";
+  };
+  readonly cause: "digest_mismatch" | "expired" | "malware_advisory" | "operator_policy" | "principal" | "provenance_downgrade" | "superseded" | "update";
+  readonly by: "feed" | (string & {
+    readonly identityKind: "principal";
+  });
+  readonly newStatus: "active" | "quarantined" | "revoked" | "superseded";
+};
+
+/** Schema `heniochos/trust/load-verified@1`. */
+export type TrustLoadVerified = {
+  readonly result: "verified";
+  readonly admission: string & {
+    readonly identityKind: "admission";
+  };
+  readonly recomputedDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/trust/load-refused@1`. */
+export type TrustLoadRefused = {
+  readonly result: "refused";
+  readonly admission: string & {
+    readonly identityKind: "admission";
+  };
+  readonly recomputedDigest: "unknown" | `sha256:${string}`;
+  readonly issue: "digest_mismatch" | "not_admitted" | "revoked";
 };

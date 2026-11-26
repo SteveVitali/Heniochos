@@ -3,6 +3,49 @@
   "package": "@heniochos/instructions",
   "entry": ".",
   "exports": {
+    "ADMISSION_STREAM": {
+      "kind": "const",
+      "signature": [
+        "const ADMISSION_STREAM = \"trust-admissions\";"
+      ],
+      "doc": "e3f9674f68525d6a"
+    },
+    "AdmissionDecision": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionDecision {",
+        "    readonly identity: ExtensionIdentity;",
+        "    readonly scope: StoreScope;",
+        "    readonly placement: NonNullable<AdmittedSubject[\"placement\"]>;",
+        "    readonly admissionScope: NonNullable<AdmittedSubject[\"admissionScope\"]>;",
+        "    readonly capabilitySummary: Digest;",
+        "    readonly declared?: DeclaredPermissions;",
+        "    readonly mcp?: Digest;",
+        "    readonly members?: readonly Admission[];",
+        "    readonly expectations?: Digest;",
+        "    readonly evidence: AdmittedSubject[\"evidence\"];",
+        "    readonly policy: AdmittedSubject[\"policy\"];",
+        "    readonly decider: NonNullable<AdmittedSubject[\"decider\"]>;",
+        "    readonly tcb?: AdmittedSubject[\"tcb\"];",
+        "    readonly update?: {",
+        "        readonly previous: AdmittedSubject;",
+        "        readonly consent?: Consent;",
+        "    };",
+        "}"
+      ],
+      "doc": "7edad00b661484b6"
+    },
+    "AdmissionEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmissionEntry {",
+        "    readonly record: AdmittedSubject;",
+        "    readonly status: Status;",
+        "    readonly history: readonly TrustAdmissionStatus[];",
+        "}"
+      ],
+      "doc": "5ad050c795ce4077"
+    },
     "Applicable": {
       "kind": "interface",
       "signature": [
@@ -89,6 +132,17 @@
       ],
       "doc": "46065a8348511db1"
     },
+    "CodeBearing": {
+      "kind": "interface",
+      "signature": [
+        "interface CodeBearing {",
+        "    readonly key: string;",
+        "    readonly kind: \"extension\" | \"plugin\" | \"mcp-config\" | \"hook\" | \"skill-with-scripts\" | \"package\" | \"foreign-config\";",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "2dd782fedd21e9fe"
+    },
     "CompileDeps": {
       "kind": "interface",
       "signature": [
@@ -100,6 +154,16 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "Consent": {
+      "kind": "interface",
+      "signature": [
+        "interface Consent {",
+        "    readonly capabilitySummary: Digest;",
+        "    readonly expectations?: Digest;",
+        "}"
+      ],
+      "doc": "065df4304eeb3d0e"
     },
     "ContentPort": {
       "kind": "interface",
@@ -113,6 +177,18 @@
       ],
       "doc": "2ff809d119440272"
     },
+    "DeclaredPermissions": {
+      "kind": "interface",
+      "signature": [
+        "interface DeclaredPermissions {",
+        "    readonly allowedTools?: readonly string[];",
+        "    readonly declaredPermissions?: unknown;",
+        "    readonly mcpAnnotations?: unknown;",
+        "    readonly catalogDescription?: string;",
+        "}"
+      ],
+      "doc": "7b236ae707f253cd"
+    },
     "EXCLUSION_REASON": {
       "kind": "const",
       "signature": [
@@ -120,12 +196,124 @@
       ],
       "doc": "5420ba75a8b437c7"
     },
+    "EXTENSION_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const EXTENSION_KINDS: readonly [",
+        "    \"skill\",",
+        "    \"plugin\",",
+        "    \"package\",",
+        "    \"mcp-stdio\",",
+        "    \"mcp-http\"",
+        "];"
+      ],
+      "doc": "5fd41a109ec7a399"
+    },
     "EntryKind": {
       "kind": "type",
       "signature": [
         "type EntryKind = \"file\" | \"directory\" | \"link\" | \"other\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ExtensionIdentity": {
+      "kind": "interface",
+      "signature": [
+        "interface ExtensionIdentity {",
+        "    readonly kind: Exclude<ExtensionKind, \"mcp-http\">;",
+        "    readonly tree: Digest;",
+        "    readonly binary?: Digest;",
+        "}"
+      ],
+      "doc": "6cf85daeea90a01e"
+    },
+    "ExtensionKind": {
+      "kind": "type",
+      "signature": [
+        "type ExtensionKind = (typeof EXTENSION_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ExtensionRef": {
+      "kind": "interface",
+      "signature": [
+        "interface ExtensionRef {",
+        "    readonly kind: ExtensionKind;",
+        "    readonly source: {",
+        "        readonly form: ResolutionForm;",
+        "        readonly value: string;",
+        "    };",
+        "    readonly install?: {",
+        "        readonly admitted?: boolean;",
+        "    };",
+        "}"
+      ],
+      "doc": "b6d0942c51e07ea0"
+    },
+    "ExtensionResolver": {
+      "kind": "interface",
+      "signature": [
+        "interface ExtensionResolver {",
+        "    resolve(ref: ExtensionRef, options?: CallOptions): Promise<Result<InstalledExtension, Refusal>>;",
+        "}"
+      ],
+      "doc": "f650589759bf53ba"
+    },
+    "IDENTITY_DIGESTS": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_DIGESTS: Readonly<{",
+        "    readonly skill: readonly [",
+        "        \"tree\"",
+        "    ];",
+        "    readonly plugin: readonly [",
+        "        \"tree\"",
+        "    ];",
+        "    readonly package: readonly [",
+        "        \"installed-tree\"",
+        "    ];",
+        "    readonly \"mcp-stdio\": readonly [",
+        "        \"binary\",",
+        "        \"package\"",
+        "    ];",
+        "}>;"
+      ],
+      "doc": "ec23c3d9d4ab3753"
+    },
+    "IDENTITY_SCHEME": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_SCHEME: Readonly<{",
+        "    scheme: \"heniochos/instructions/extension-identity\";",
+        "    tree: \"every entry in byte order of its path: a directory by path, a regular file by path, size and sha256; links refused; nothing excluded\";",
+        "}>;"
+      ],
+      "doc": "56fa2d2ba392b016"
+    },
+    "INSTALL_HOOKS": {
+      "kind": "const",
+      "signature": [
+        "const INSTALL_HOOKS: readonly [",
+        "    \"preinstall\",",
+        "    \"install\",",
+        "    \"postinstall\",",
+        "    \"prepare\",",
+        "    \"preprepare\",",
+        "    \"postprepare\"",
+        "];"
+      ],
+      "doc": "52d178150c8b9b41"
+    },
+    "INSTALL_REASONS": {
+      "kind": "const",
+      "signature": [
+        "const INSTALL_REASONS: Readonly<{",
+        "    readonly lifecycle: \"lifecycle-script\";",
+        "    readonly native: \"native-build-step\";",
+        "    readonly admitted: \"admitted-step-not-executable-at-c0\";",
+        "}>;"
+      ],
+      "doc": "c63baf13fa4a44f0"
     },
     "INSTRUCTIONS_SLOT": {
       "kind": "const",
@@ -172,11 +360,21 @@
         "    estimate_not_hard: \"a hard token limit needs an exact or conservative full-request bound\";",
         "    budget_insufficient: \"the step or call ceiling times the static prefix exceeds the input-token ceiling\";",
         "    content_ref_invalid: \"captured instruction content is a keyed content reference\";",
-        "    digest_mismatch: \"the stored set does not match the digest the run recorded\";",
+        "    digest_mismatch: \"the stored set, or an extension's tree or executable, does not match the digest recorded for it\";",
         "    seam_missing: \"a dependency the operation needs was not supplied\";",
+        "    feature_unavailable: \"C0 refuses an HTTP MCP server (Amendment 1, A-16); its identity clause is C1\";",
+        "    extension_invalid: \"an extension names one resolution form, and a stdio server its executable\";",
+        "    install_script: \"an extension's install step, packaged or declared, is refused at C0 and never executed (T15's code)\";",
+        "    not_admitted: \"a load or a status change needs an active, recorded admission\";",
+        "    revoked: \"the admission is revoked or quarantined\";",
+        "    scope: \"in-process placement needs a machine-scope admission carrying the tcb statement\";",
+        "    summary_changed: \"an update that changes its capability summary or provenance expectations needs full re-consent\";",
+        "    admission_rewrite: \"an admission is recorded once, and its status history is only appended\";",
+        "    admission_not_recorded: \"the admission group was not committed to the principal's stream\";",
+        "    admission_store_exposed: \"the admission store lies inside a repository or a root a compiled sandbox profile reaches\";",
         "}>;"
       ],
-      "doc": "f3ee0c22c7f8d814"
+      "doc": "3628a09000acbb94"
     },
     "INSTRUCTION_SCHEMAS": {
       "kind": "const",
@@ -202,6 +400,29 @@
         "}>;"
       ],
       "doc": "f2942e969caa1d54"
+    },
+    "IdentifyDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface IdentifyDeps {",
+        "    readonly files: InstructionFiles;",
+        "    readonly resolver: ExtensionResolver;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "InstalledExtension": {
+      "kind": "interface",
+      "signature": [
+        "interface InstalledExtension {",
+        "    readonly root: string;",
+        "    readonly binary?: {",
+        "        readonly dir: string;",
+        "        readonly name: string;",
+        "    };",
+        "}"
+      ],
+      "doc": "75f4f391931667fb"
     },
     "InstructionAccounting": {
       "kind": "interface",
@@ -320,6 +541,26 @@
       ],
       "doc": "cdfe9973268364b3"
     },
+    "LoadRefused": {
+      "kind": "type",
+      "signature": [
+        "type LoadRefused = {",
+        "    readonly refusal: Refusal;",
+        "    readonly draft: EventDraft;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LoadVerified": {
+      "kind": "type",
+      "signature": [
+        "type LoadVerified = {",
+        "    readonly tree: Tree;",
+        "    readonly draft: EventDraft;",
+        "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "NATIVE_PROFILE": {
       "kind": "const",
       "signature": [
@@ -348,6 +589,27 @@
         "    readonly text: string;",
         "    readonly required?: boolean;",
         "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RESOLUTION_FORMS": {
+      "kind": "const",
+      "signature": [
+        "const RESOLUTION_FORMS: readonly [",
+        "    \"digest\",",
+        "    \"range\",",
+        "    \"latest\",",
+        "    \"tag\",",
+        "    \"branch\",",
+        "    \"path\"",
+        "];"
+      ],
+      "doc": "f58e3a15b5f9b1b0"
+    },
+    "ResolutionForm": {
+      "kind": "type",
+      "signature": [
+        "type ResolutionForm = (typeof RESOLUTION_FORMS)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -398,6 +660,50 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "TREE_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const TREE_LIMITS: Readonly<{",
+        "    entries: 4096;",
+        "    depth: 32;",
+        "    bytes: number;",
+        "}>;"
+      ],
+      "doc": "fd6b9134d8d6369a"
+    },
+    "TRUST_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const TRUST_KINDS: readonly [",
+        "    \"trust.admission.proposed\",",
+        "    \"trust.admission.recorded\",",
+        "    \"trust.admission.status\",",
+        "    \"trust.load.verified\",",
+        "    \"trust.load.refused\"",
+        "];"
+      ],
+      "doc": "72aee47ada90d428"
+    },
+    "TRUST_PRODUCER": {
+      "kind": "const",
+      "signature": [
+        "const TRUST_PRODUCER = \"trust\";"
+      ],
+      "doc": "ec6d77c5a9dbb824"
+    },
+    "TRUST_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const TRUST_SCHEMAS: Readonly<{",
+        "    \"trust.admission.proposed\": SchemaRef;",
+        "    \"trust.admission.recorded\": SchemaRef;",
+        "    \"trust.admission.status\": SchemaRef;",
+        "    \"trust.load.verified\": SchemaRef;",
+        "    \"trust.load.refused\": SchemaRef;",
+        "}>;"
+      ],
+      "doc": "e272c736ebc62d1c"
+    },
     "Target": {
       "kind": "interface",
       "signature": [
@@ -419,6 +725,33 @@
         "}"
       ],
       "doc": "414923cf0a5a3f62"
+    },
+    "Tree": {
+      "kind": "interface",
+      "signature": [
+        "interface Tree {",
+        "    readonly digest: Digest;",
+        "    readonly files: readonly TreeFile[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TreeFile": {
+      "kind": "interface",
+      "signature": [
+        "interface TreeFile {",
+        "    readonly path: readonly string[];",
+        "    readonly bytes: Uint8Array;",
+        "}"
+      ],
+      "doc": "30e580ec64bf6261"
+    },
+    "TrustKind": {
+      "kind": "type",
+      "signature": [
+        "type TrustKind = (typeof TRUST_KINDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "VersionRequest": {
       "kind": "interface",
@@ -448,6 +781,47 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "admissionAddress": {
+      "kind": "function",
+      "signature": [
+        "function admissionAddress(record: AdmittedSubject): Admission;"
+      ],
+      "doc": "5cbd6a9a07f9ac65"
+    },
+    "admissionReader": {
+      "kind": "function",
+      "signature": [
+        "function admissionReader(journal: ScopeJournal, principal: string): AdmissionReader;"
+      ],
+      "doc": "6311a0dd9eeaec3c"
+    },
+    "admissionStream": {
+      "kind": "const",
+      "signature": [
+        "const admissionStream: (scope: StoreScope, principal: string) => StreamRef;"
+      ],
+      "doc": "11636fcc8556c158"
+    },
+    "admit": {
+      "kind": "function",
+      "signature": [
+        "function admit(decision: AdmissionDecision): Result<{",
+        "    readonly record: AdmittedSubject;",
+        "    readonly drafts: readonly EventDraft[];",
+        "}, Refusal>;"
+      ],
+      "doc": "eac5a789dcabd7bb"
+    },
+    "checkAdmissionStore": {
+      "kind": "function",
+      "signature": [
+        "function checkAdmissionStore(store: string, around: {",
+        "    readonly repositories: readonly string[];",
+        "    readonly profiles: readonly SandboxProfile[];",
+        "}): Result<void, Refusal>;"
+      ],
+      "doc": "5e5d348728b3e0e6"
+    },
     "checkStaticAssets": {
       "kind": "function",
       "signature": [
@@ -465,6 +839,21 @@
       ],
       "doc": "4acc4def56bd9355"
     },
+    "checkUpdate": {
+      "kind": "function",
+      "signature": [
+        "function checkUpdate(previous: AdmittedSubject, next: Consent, consent?: Consent): Result<\"unchanged\" | \"re-consented\", Refusal>;"
+      ],
+      "doc": "4907bd443c7d0cb7"
+    },
+    "commitAdmission": {
+      "kind": "function",
+      "signature": [
+        "function commitAdmission(journal: ScopeJournal, principal: string, drafts: readonly EventDraft[], options?: CallOptions): Promise<Result<void, Refusal>>;"
+      ],
+      "doc": "167e4090aeb83748",
+      "async": true
+    },
     "compileInstructions": {
       "kind": "function",
       "signature": [
@@ -476,6 +865,27 @@
       ],
       "doc": "a7d698b965689216",
       "async": true
+    },
+    "currentRecord": {
+      "kind": "const",
+      "signature": [
+        "const currentRecord: (e: AdmissionEntry) => AdmittedSubject;"
+      ],
+      "doc": "e0d21fee27b8fa6d"
+    },
+    "declaredClaims": {
+      "kind": "function",
+      "signature": [
+        "function declaredClaims(declared?: DeclaredPermissions): Requests;"
+      ],
+      "doc": "8d90362ff8a4a7e6"
+    },
+    "foldAdmissions": {
+      "kind": "function",
+      "signature": [
+        "function foldAdmissions(events: readonly EventEnvelope[]): Result<ReadonlyMap<Admission, AdmissionEntry>, Refusal>;"
+      ],
+      "doc": "7bc106fb5a42d664"
     },
     "foldInstructions": {
       "kind": "function",
@@ -503,6 +913,24 @@
       "doc": "f5fec5ab2a7c4aea",
       "async": true
     },
+    "identify": {
+      "kind": "function",
+      "signature": [
+        "function identify(ref: ExtensionRef, deps: IdentifyDeps, options?: CallOptions): Promise<Result<{",
+        "    readonly identity: ExtensionIdentity;",
+        "    readonly tree: Tree;",
+        "}, Refusal>>;"
+      ],
+      "doc": "b45f7e2a98b5a1d7",
+      "async": true
+    },
+    "installSteps": {
+      "kind": "function",
+      "signature": [
+        "function installSteps(tree: Tree): readonly Refusal[];"
+      ],
+      "doc": "8366944bd675a7fd"
+    },
     "nodeFiles": {
       "kind": "function",
       "signature": [
@@ -523,6 +951,28 @@
       ],
       "doc": "e31b14333491f117",
       "async": true
+    },
+    "offersInstall": {
+      "kind": "const",
+      "signature": [
+        "const offersInstall: (names: readonly string[]) => readonly string[];"
+      ],
+      "doc": "2b2a3c84d34409b3"
+    },
+    "readAdmissions": {
+      "kind": "function",
+      "signature": [
+        "function readAdmissions(journal: ScopeJournal, principal: string, options?: CallOptions): Promise<Result<ReadonlyMap<Admission, AdmissionEntry>, Refusal>>;"
+      ],
+      "doc": "02daeba7ba2b72e4",
+      "async": true
+    },
+    "reconcileAdmissions": {
+      "kind": "function",
+      "signature": [
+        "function reconcileAdmissions(entries: ReadonlyMap<Admission, AdmissionEntry>, configured: ReadonlySet<Admission>, by: string): readonly EventDraft[];"
+      ],
+      "doc": "bd663eca960fee00"
     },
     "resumeInstructions": {
       "kind": "function",
@@ -556,6 +1006,17 @@
       ],
       "doc": "aebb6f83ef42c06d"
     },
+    "selectLoadable": {
+      "kind": "function",
+      "signature": [
+        "function selectLoadable(candidates: readonly CodeBearing[], entries: ReadonlyMap<Admission, AdmissionEntry>): {",
+        "    readonly set: Digest;",
+        "    readonly load: readonly CodeBearing[];",
+        "    readonly inert: readonly CodeBearing[];",
+        "};"
+      ],
+      "doc": "bc4035a9cf84bcc1"
+    },
     "selectWithinBudget": {
       "kind": "function",
       "signature": [
@@ -572,6 +1033,20 @@
       ],
       "doc": "6f8679508ce012af"
     },
+    "statusChange": {
+      "kind": "function",
+      "signature": [
+        "function statusChange(entries: ReadonlyMap<Admission, AdmissionEntry>, change: TrustAdmissionStatus): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "3d82ebceb362e3d5"
+    },
+    "subjectOf": {
+      "kind": "const",
+      "signature": [
+        "const subjectOf: (identity: ExtensionIdentity) => AdmittedSubject[\"subject\"];"
+      ],
+      "doc": "92f22669eea41452"
+    },
     "suppressInstruction": {
       "kind": "function",
       "signature": [
@@ -582,6 +1057,31 @@
       ],
       "doc": "fad08913e6426862"
     },
+    "treeDigest": {
+      "kind": "function",
+      "signature": [
+        "function treeDigest(files: InstructionFiles, root: string, options?: CallOptions): Promise<Result<Tree, Refusal>>;"
+      ],
+      "doc": "7515551e1059d53f",
+      "async": true
+    },
+    "trustDraft": {
+      "kind": "const",
+      "signature": [
+        "const trustDraft: <K extends TrustKind>(kind: K, payload: TrustBodies[K]) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "verifyLoad": {
+      "kind": "function",
+      "signature": [
+        "function verifyLoad(admission: AdmittedSubject, at: InstalledExtension, files: InstructionFiles, options?: CallOptions & {",
+        "    readonly resume?: boolean;",
+        "}): Promise<Result<LoadVerified, LoadRefused>>;"
+      ],
+      "doc": "5aaeb5f6474c6b1d",
+      "async": true
+    },
     "wrapInstruction": {
       "kind": "const",
       "signature": [
@@ -590,5 +1090,24 @@
       "doc": "90842db322959996"
     }
   },
-  "internal": {}
+  "internal": {
+    "Admission": [
+      "type Admission = AdmittedSubject[\"admission\"];"
+    ],
+    "Requests": [
+      "type Requests = NonNullable<AdmittedSubject[\"requests\"]>;"
+    ],
+    "Status": [
+      "type Status = TrustAdmissionStatus[\"newStatus\"];"
+    ],
+    "TrustBodies": [
+      "type TrustBodies = {",
+      "    \"trust.admission.proposed\": TrustAdmissionProposed;",
+      "    \"trust.admission.recorded\": AdmittedSubject;",
+      "    \"trust.admission.status\": TrustAdmissionStatus;",
+      "    \"trust.load.verified\": TrustLoadVerified;",
+      "    \"trust.load.refused\": TrustLoadRefused;",
+      "};"
+    ]
+  }
 }

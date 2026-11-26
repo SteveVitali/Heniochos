@@ -46,7 +46,7 @@ export const HEADER_SCHEMAS = {
   },
   [PLAN_BOUND]: {
     id: "heniochos/compose/plan-bound@1",
-    digest: "sha256:e7fcd70f0e18a342a995f19eab8aa86d77a2010da6c5aa1b8a9313e540f305be",
+    digest: "sha256:fa1f837092aac1a072729ce50c045f608c26507bfdad0bfe54187efb33951a2e",
   },
   [STARTED]: {
     id: "heniochos/ledger/run-started@1",

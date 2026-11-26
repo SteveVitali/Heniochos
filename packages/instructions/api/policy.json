@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["compileInstructions", "forAction", "observeChanges", "revealInstruction", "resumeInstructions"],
+  "asyncExports": ["commitAdmission", "compileInstructions", "forAction", "identify", "observeChanges", "readAdmissions", "resumeInstructions", "revealInstruction", "treeDigest", "verifyLoad"],
   "runtimes": ["node"]
 }
