@@ -49,5 +49,5 @@ describe("the context kit", () => {
       "window passed",
     ]);
     expect([report.stages.S6.outcome, report.summary.status]).toEqual(["not-run", "passed"]);
-  }, 300_000);
+  }, 600_000); // ADR-271 (addendum 15): measured at 343,692 ms under load, past its 300 s bound
 });
