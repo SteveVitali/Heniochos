@@ -97,9 +97,11 @@ export const KIT_CHILD_TIMEOUT_MS = 180_000;
  * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
  * fresh process after the prelude, killed after `timeout` ms. Returns the report with the modules the
  * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
- * removed before it returns.
+ * removed before it returns. When no report is printed, `onCrash` (if given) receives the child's
+ * cause: the spawn error's code (`ETIMEDOUT` at the cap), its signal, its exit status, its elapsed
+ * milliseconds and the cap, and never its output (ADR-266).
  */
-export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS }) {
+export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS, onCrash }) {
   const base = dirname(main);
   const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
   try {
@@ -123,6 +125,7 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
     writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
     const marker = `child-report-${randomUUID()}`;
     const url = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
+    const started = performance.now();
     const r = spawnSync(
       process.execPath,
       [
@@ -132,16 +135,28 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
       ],
       { cwd: out, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 },
     );
+    let report = null;
     try {
-      return JSON.parse(
-        r.stdout
+      report = JSON.parse(
+        (r.stdout ?? "")
           .split("\n")
           .find((l) => l.startsWith(`${marker} `))
           ?.slice(marker.length + 1) ?? "null",
       );
     } catch {
-      return null;
+      // A malformed report line is no report: the cause below says how the child ended.
+      report = null;
     }
+    if (report === null) {
+      onCrash?.({
+        code: r.error?.code ?? null,
+        signal: r.signal ?? null,
+        status: r.status ?? null,
+        ms: Math.round(performance.now() - started),
+        cap: timeout,
+      });
+    }
+    return report;
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

@@ -271,3 +271,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-263](ADR-263-a-failed-conformance-kit-names-its-cases.md) | A failed conformance kit names its cases | T79 (a separate `test(tooling)` commit, outside T79's budget) | Accepted |
 | [ADR-264](ADR-264-c0-extension-trust-rules-and-the-loader-as-trust-writer.md) | The C0 extension trust rules, and the instructions loader as the C0 writer of `trust`'s facts | T80 | Accepted |
 | [ADR-265](ADR-265-agent-skills-at-c0-in-the-instructions-part.md) | Agent Skills at C0 in the instructions part: the native profile, the catalogue, labelled disclosure, the recheck and scripts as per-call effects | T81 | Accepted |
+| [ADR-266](ADR-266-a-crashed-kit-child-names-its-cause.md) | A crashed kit child names its cause | T81 (a separate `test(tooling)` commit, outside T81's budget) | Accepted |
