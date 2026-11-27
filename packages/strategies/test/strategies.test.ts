@@ -114,9 +114,14 @@ describe("the package's edges (T88 AC1; REQ-DX-111)", () => {
       devDependencies: object;
       dependencies?: object;
     };
+    // The peer covers exactly contracts' compatibility unit, `^0.y.0` in 0.x (ADR-052), read from its manifest.
+    const { version } = JSON.parse(
+      readFileSync(new URL("../../contracts/package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+    const unit = version.split(".").slice(0, 2).join(".");
     expect([manifest.dependencies, manifest.peerDependencies]).toEqual([
       undefined,
-      { "@heniochos/contracts": "^0.32.0" },
+      { "@heniochos/contracts": `^${unit}.0` },
     ]);
     expect(Object.keys(manifest.devDependencies)).toEqual([
       "@heniochos/contracts",
