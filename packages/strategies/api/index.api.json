@@ -1,0 +1,139 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/strategies",
+  "entry": ".",
+  "exports": {
+    "PART": {
+      "kind": "const",
+      "signature": [
+        "const PART = \"strategies\";"
+      ],
+      "doc": "31ee72621e3c7458"
+    },
+    "STRATEGIES": {
+      "kind": "const",
+      "signature": [
+        "const STRATEGIES: readonly ControlStrategy<unknown>[];"
+      ],
+      "doc": "c8df4c01c02e21d5"
+    },
+    "SelectedStrategy": {
+      "kind": "interface",
+      "signature": [
+        "interface SelectedStrategy {",
+        "    readonly strategy: ControlStrategy<unknown>;",
+        "    readonly binding: StrategyBinding;",
+        "}"
+      ],
+      "doc": "48f146ff9a5828b2"
+    },
+    "TASK_VALIDATORS": {
+      "kind": "const",
+      "signature": [
+        "const TASK_VALIDATORS: ValidatorId;"
+      ],
+      "doc": "f682c4c004c5e880"
+    },
+    "TOOL_LOOP_ID": {
+      "kind": "const",
+      "signature": [
+        "const TOOL_LOOP_ID = \"@heniochos/strategies#ToolLoop\";"
+      ],
+      "doc": "0e203d5429c4f5ca"
+    },
+    "ToolLoopState": {
+      "kind": "interface",
+      "signature": [
+        "interface ToolLoopState {",
+        "    readonly onFinal: \"finish\" | \"yield\";",
+        "    readonly fresh: boolean;",
+        "}"
+      ],
+      "doc": "6e4858876e3b6058"
+    },
+    "VERIFY_RETRY_ID": {
+      "kind": "const",
+      "signature": [
+        "const VERIFY_RETRY_ID = \"@heniochos/strategies#VerifyRetry\";"
+      ],
+      "doc": "2eae9da169e4022e"
+    },
+    "VerificationOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface VerificationOptions {",
+        "    readonly id: StrategyDeclaration[\"id\"];",
+        "    readonly version?: string;",
+        "    readonly validator?: ValidatorId;",
+        "}"
+      ],
+      "doc": "a7baa21edcc3d025"
+    },
+    "VerificationState": {
+      "kind": "interface",
+      "signature": [
+        "interface VerificationState<S> {",
+        "    readonly inner: S;",
+        "    readonly maxRounds: number;",
+        "    readonly failed: number;",
+        "    readonly decision?: string;",
+        "}"
+      ],
+      "doc": "c1ed0b39932fb71d"
+    },
+    "knobIssue": {
+      "kind": "function",
+      "signature": [
+        "function knobIssue(strategy: Pick<StrategyDeclaration, \"id\" | \"knobs\">, knobs: Readonly<Record<string, unknown>>): Refusal | undefined;"
+      ],
+      "doc": "3276613d304d8839"
+    },
+    "knobRegistration": {
+      "kind": "function",
+      "signature": [
+        "function knobRegistration(strategy: Pick<StrategyDeclaration, \"knobs\">): KnobRegistration;"
+      ],
+      "doc": "d1af5196b2e94780"
+    },
+    "readStrategyKnobs": {
+      "kind": "function",
+      "signature": [
+        "function readStrategyKnobs(strategy: Pick<StrategyDeclaration, \"id\" | \"knobs\">, knobs?: Readonly<Record<string, unknown>>): JsonObject;"
+      ],
+      "doc": "3016ba3dcc68eb29"
+    },
+    "selectStrategy": {
+      "kind": "function",
+      "signature": [
+        "function selectStrategy(binding: StrategyBinding, catalogue?: readonly ControlStrategy<unknown>[]): Result<SelectedStrategy, Refusal>;"
+      ],
+      "doc": "721496b403d26d48"
+    },
+    "toolLoop": {
+      "kind": "const",
+      "signature": [
+        "const toolLoop: ControlStrategy<ToolLoopState>;"
+      ],
+      "doc": "9d5f5c7c180aa625"
+    },
+    "verifyRetry": {
+      "kind": "const",
+      "signature": [
+        "const verifyRetry: ControlStrategy<VerificationState<ToolLoopState>>;"
+      ],
+      "doc": "9ea6b947b7631b3d"
+    },
+    "withVerification": {
+      "kind": "function",
+      "signature": [
+        "function withVerification<S>(inner: ControlStrategy<S>, options: VerificationOptions): ControlStrategy<VerificationState<S>>;"
+      ],
+      "doc": "d9fa0756b3e3904c"
+    }
+  },
+  "internal": {
+    "ValidatorId": [
+      "type ValidatorId = NonNullable<StrategyDeclaration[\"requires\"][\"validators\"]>[number];"
+    ]
+  }
+}
