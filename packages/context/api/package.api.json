@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/context",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "graph": {
     "part": "context",
     "kind": "core",
@@ -15,6 +15,7 @@
     "."
   ],
   "asyncExports": [
+    "ContextAssembler",
     "RequestRenderer",
     "admitContext",
     "assemble",

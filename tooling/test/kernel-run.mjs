@@ -146,13 +146,15 @@ export function strategy(
 /**
  * One kernel run's world over a memory store: `run(n)` drives a kernel run whose id ends in `n`; its
  * writer is the one the validator commits through. `producers` maps the kernel's producers (default:
- * `{ part: "effects" }` added).
+ * `{ part: "effects" }` added); `build(definition, deps)` makes the kernel (default `createKernel`;
+ * T90's binder test builds it from an assembly).
  */
 export function world(options = {}) {
   const store = ledgers.createMemoryStore({ scope: SCOPE });
   const ledger = ledgers.createLedger({}, { store });
   const writers = new Map();
   const extend = options.producers ?? ((p) => [...p, { part: "effects" }]);
+  const build = options.build ?? ((definition, deps) => kernel.createKernel(definition, deps));
   const wrapped = {
     reader: ledger.reader,
     describe: () => ledger.describe(),
@@ -180,7 +182,7 @@ export function world(options = {}) {
     async run(n, deps = {}, binding = DEFINITION.strategy) {
       const id = `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a${String(n).padStart(2, "0")}`;
       const definition = { ...DEFINITION, strategy: binding };
-      const k = kernel.createKernel(definition, {
+      const k = build(definition, {
         ledger: wrapped,
         strategy: strategy(),
         guard,
@@ -210,7 +212,7 @@ export function world(options = {}) {
 }
 
 /** The validator's control contract and its requirement: a binary assertion, its pass rule, retried on failure. */
-const DECLARATION = {
+export const DECLARATION = {
   scorer: { id: "@heniochos/kernel-run#validator", version: "0.1.0" },
   scale: { kind: "binary" },
   direction: "higher",
@@ -218,7 +220,7 @@ const DECLARATION = {
   threshold: true,
 };
 const ORACLE = { instance: "tests-pass", version: "0.1.0", implDigest: H("9") };
-const BINDING = {
+export const BINDING = {
   instance: ORACLE.instance,
   component: {
     kind: DECLARATION.scorer.id,

@@ -943,6 +943,13 @@
         "function usageFromRaw(table: DialectTable, facts: RawCallFacts, context: UsageContext): Result<UsageRecord, Refusal>;"
       ],
       "doc": "0175e18dc2803a25"
+    },
+    "withRequestChain": {
+      "kind": "function",
+      "signature": [
+        "function withRequestChain(model: ModelClient, assembly: Assembly): ModelClient;"
+      ],
+      "doc": "debfa73546712c5c"
     }
   },
   "internal": {}

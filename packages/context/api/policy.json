@@ -1,5 +1,6 @@
 {
   "asyncExports": [
+    "ContextAssembler",
     "RequestRenderer",
     "admitContext",
     "assemble",

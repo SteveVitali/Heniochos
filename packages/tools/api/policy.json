@@ -3,6 +3,7 @@
     "FinalOutputCheck",
     "ModelRepair",
     "ToolExecutor",
+    "ToolOutputStrategy",
     "dispatch",
     "dispatchAll",
     "intake",

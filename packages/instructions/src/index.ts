@@ -173,3 +173,4 @@ export {
   treeDigest,
   verifyLoad,
 } from "./trust.js";
+export { instructionsFromAssembly } from "./assembly.js";

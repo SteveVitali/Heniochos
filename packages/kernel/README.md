@@ -103,3 +103,36 @@ The engine has no UI and no private import.
 - **`approvalMethods(deps)`** (REQ-DX-210, REQ-POS-412). Approvals are listed and pushed with an `eligible` flag for the asking principal, and answered with their binding digest through each run's `ApprovalMediator`, which decides every answer. The engine sends no server-initiated request.
 - **`contentMethods(deps)`** (REQ-DX-213, REQ-DX-214, REQ-ARCH-809, REQ-POS-215). The owner reads with no per-read decision; another principal's denied read answers `denied` with its decision; erased, redacted, expired and missing content passes through; and bytes are decrypted only in this process and returned only on an explicit request. An export goes only to an explicitly configured destination (none by default). It is always the content release's recorded `content.export` decision, reference-only unless the call says `plaintext: true`, re-checked before each decrypt, enqueue and handoff, and recorded with its destination through the injected provenance recorder.
 - **`credentialed(authority)`** wraps the router's authority and holds each authorized auth session's credential in memory only, so a handler can call the mediator and the release as the principal. The credential is never recorded, logged, serialized or returned, and it is dropped once the authority no longer authorizes it or `drop` names its auth session.
+
+## Building the kernel from an assembly
+
+`createKernelFromAssembly(binding, assembly, deps)` (T90; SD-145; ADR-287; REQ-DX-146) builds the kernel from `contracts`' one `Assembly` type over the run's `PlanBinding`. It reads only the five slots the kernel owns: `kernel/control-strategy@1`, `kernel/decision-prepare-request@1`, `kernel/decision-finish-turn@1`, `kernel/decision-retry@1` and the `kernel/observe-outcome@1` observers, called in plan order. A decision left unfilled keeps the kernel's default. An assembly of another plan is refused `digest_mismatch`, and one with no strategy filler `seam_missing`. The binder does no I/O.
+
+Every other slot's object comes from the part that owns the slot, through that part's own pure binder, and reaches the kernel in `deps` (`AssemblyDeps`). The kernel imports none of them:
+
+| part | binder | what it returns |
+|---|---|---|
+| `context` | `contextFromAssembly` | the assembler, the compaction strategies and the notice providers |
+| `tools` | `toolsFromAssembly` | the providers' tools in one registry, the argument chain and the output strategy |
+| `model` | `withRequestChain` | the model client with the `model/request@1` chain in front of each stream |
+| `verify` | `validatorsFromAssembly` | the validators, for the completion gate |
+| `instructions` | `instructionsFromAssembly` | the bound instruction sets |
+
+`AssemblyDeps` also carries what a composition of the completion gate needs. `completion` is the gate's factory, which a composition binds to `verify`'s `createCompletionGate` with its one validator, the run's head reader, the run's ledger reader as `history`, and its clock. `producers` adds producers to every run's header beside `KERNEL_PRODUCERS`, such as `{ part: "effects" }` for the validator's effect records. `opened` is handed each run's writer once its header commits, so a validation record appends through the writer and never through the part sink, which waits on the completion section. The composed run that binds all three is T94's.
+
+```ts
+import type { Assembly } from "@heniochos/contracts/compose";
+import type { PlanBinding } from "@heniochos/contracts/run";
+import { type AssemblyDeps, type Kernel, createKernelFromAssembly } from "@heniochos/kernel";
+
+/** A composition's kernel: its plan's binding, its assembly, and each other part's binder output in `deps`. */
+export function kernelOf(binding: PlanBinding, assembly: Assembly, deps: AssemblyDeps): Kernel {
+  return createKernelFromAssembly(binding, assembly, {
+    ...deps,
+    // The validator's effect records land on the run under `effects` (D-T87a-6).
+    producers: [...(deps.producers ?? []), { part: "effects" }],
+  });
+}
+```
+
+Each claim here is `fixture-verified`: by the kernel's own suite over stand-ins of `contracts` types, and by `tooling/test/binders.test.mjs`, where one assembly from `compose` builds the kernel, a hand-rolled loop and an experiment cell. The kernel's composition census (`test/census.ts`) runs under `krn-224.composition-census`, and each of its missing-binder mutants fails. REQ-DX-146's CI-11b leg on LV-11 is owed to T106 at GATE-LIVE-0, then T121 at GATE-LIVE-1.

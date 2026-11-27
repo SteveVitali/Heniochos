@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/context",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "description": "The context part, its C0 event-sourced core: R1 family 9's events and epochs, one handle grammar with lineage-monotonic ordinals and the handle table, the replace and refresh_prefix edits, typed placeholders for credential-pattern segments and for erased, redacted or expired content, and the P-transcript projection, with resume re-folding all of it from the lineage.",
   "license": "Apache-2.0",

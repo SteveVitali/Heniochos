@@ -104,6 +104,38 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     ).toEqual(["REQ-SCOPE-301 entry-without-call-site"]);
   });
 
+  it("hands each census the built compose module, so a composition with no compose edge imports none of it (T90; ADR-287)", async () => {
+    const injected =
+      'export const census = { composition: "injected", registered: [], async run(compose: { runCensus?: unknown; checkCensus?: unknown }) {\n  if (typeof compose?.runCensus !== "function" || typeof compose.checkCensus !== "function") { throw new Error("no compose"); }\n  return { passed: true, report: { passed: true, rows: [], seams: [], invariants: [] }, mutants: [{ removed: { seam: "sink" }, failed: true }] };\n} };\n';
+    const root = workspace({
+      contracts: {},
+      "reference-agent": {
+        manifest: manifest("reference-agent", {
+          peerDependencies: undefined,
+          devDependencies: undefined,
+        }),
+        files: { "src/index.ts": SRC, "src/wire.ts": WIRE, [CENSUS]: injected },
+      },
+    });
+    const r = await check(root);
+    expect(r.findings).toEqual([]);
+    expect(r.details["@heniochos/reference-agent"]).toMatchObject({
+      composition: "injected",
+      passed: true,
+      mutants: 1,
+    });
+  });
+
+  it("runs the kernel's census on the real tree: it passes, every missing-binder mutant fails, and every registered entry has a production call site (T90; D-T51-5)", async () => {
+    const real = await check(REPO_ROOT);
+    expect(real.findings).toEqual([]);
+    const kernel = real.details["@heniochos/kernel"];
+    expect(kernel).toMatchObject({ composition: "kernel", passed: true });
+    expect(kernel.mutants).toBeGreaterThan(0);
+    expect(kernel.entries.length).toBeGreaterThan(0);
+    expect(kernel.entries.every((e) => e.callSites > 0)).toBe(true);
+  });
+
   it("names a crashed census child's cause in the details, and carries none of its output (ADR-268)", async () => {
     const root = workspace({
       contracts: {},

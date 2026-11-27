@@ -1399,6 +1399,13 @@
       ],
       "doc": "8366944bd675a7fd"
     },
+    "instructionsFromAssembly": {
+      "kind": "function",
+      "signature": [
+        "function instructionsFromAssembly(assembly: Assembly): readonly BoundInstructions[];"
+      ],
+      "doc": "22c32fcf41f44d12"
+    },
     "nodeFiles": {
       "kind": "function",
       "signature": [

@@ -25,6 +25,17 @@
       ],
       "doc": "e3f6fa6e8adc33e2"
     },
+    "AssembledTools": {
+      "kind": "interface",
+      "signature": [
+        "interface AssembledTools {",
+        "    readonly registry: ToolRegistry;",
+        "    readonly args: (call: ProposedCall, options?: CommonCallOptions) => Promise<ProposedCall>;",
+        "    readonly output: ToolOutputStrategy;",
+        "}"
+      ],
+      "doc": "9810f121ae54db29"
+    },
     "BUILTIN_PROVIDER": {
       "kind": "const",
       "signature": [
@@ -795,6 +806,14 @@
       "doc": "f4dac88ca90bc36d",
       "async": true
     },
+    "ToolOutputStrategy": {
+      "kind": "type",
+      "signature": [
+        "type ToolOutputStrategy = typeof present;"
+      ],
+      "doc": "731e869d7731585e",
+      "async": true
+    },
     "ToolPlacement": {
       "kind": "type",
       "signature": [
@@ -1367,6 +1386,13 @@
         "function timeoutOutcome(definition: ToolDefinition, effectClass: EffectClass, acknowledged: boolean): CallOutcome;"
       ],
       "doc": "297e8ad6da9c2b1b"
+    },
+    "toolsFromAssembly": {
+      "kind": "function",
+      "signature": [
+        "function toolsFromAssembly(assembly: Assembly): Result<AssembledTools, Refusal>;"
+      ],
+      "doc": "301c7d17fcfe8764"
     },
     "validators": {
       "kind": "function",

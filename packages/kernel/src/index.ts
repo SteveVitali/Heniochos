@@ -15,6 +15,8 @@
  * interrupted stream by `retry_step`, runs every side-effecting call through the effect gate, and forks.
  * Its terminal admission (T87a; SD-140; ADR-282) passes every finish through the run's completion gate,
  * typed by `contracts` alone, committing each decision's verdicts before it acts on them.
+ * `createKernelFromAssembly` (T90; SD-145) builds it from the one `Assembly` type over a `PlanBinding`,
+ * reading only the kernel's own slots; every other part's binder output arrives injected.
  * No part depends on the kernel, and it links no provider, sandbox or store.
  */
 export {
@@ -37,6 +39,7 @@ export {
   type StepRecord,
   createKernel,
 } from "./kernel.js";
+export { type AssemblyDeps, createKernelFromAssembly } from "./assembly.js";
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
 export { type ResumeHandlerDeps, type ResumeMethods, resumeHandlers } from "./runs.js";
 export {

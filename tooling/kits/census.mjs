@@ -3,7 +3,9 @@
 // package-graph.csv row is a composition) carries a census at `test/census.ts` exporting `census`:
 // its `composition`, its `registered` part, tool, hook and surface entries ({ entry, class, module,
 // export }), and `run()`, which returns compose's `runCensus` result over one fixture run and its
-// missing-binder mutants. The gate runs it in a fresh process against the built packages (T19's child
+// missing-binder mutants. `run` is given the built compose module (T90; ADR-287): a composition whose
+// graph row has no compose edge, as the kernel's has none, types the surface it uses and imports none
+// of it. The gate runs it in a fresh process against the built packages (T19's child
 // runner), requires the census to pass and every mutant to fail, and checks statically that every
 // registered entry has a production call site: a reference to the named export, imported from its
 // module, in a source file reachable from the composition's `src/index.ts`. Until a composition lands,
@@ -101,7 +103,7 @@ try {
   const mod = await import(MAIN);
   if (!mod.census || typeof mod.census.run !== "function") say({ status: "fail", reason: "census-export-missing" });
   else {
-    const result = await mod.census.run();
+    const result = await mod.census.run(await import(COMPOSE));
     say({ status: "ran", composition: mod.census.composition, registered: mod.census.registered ?? [], result: { passed: result.passed, report: { passed: result.report.passed, rows: result.report.rows.map((r) => r.verdict), seams: result.report.seams.map((s) => s.verdict), invariants: result.report.invariants }, mutants: result.mutants.map((m) => m.failed) } });
   }
 } catch { say({ status: "fail", reason: "census-run-threw" }); }
@@ -131,7 +133,7 @@ export function runCompositionCensus({ root, member, workspace = root, cap = CHI
     program,
     main,
     urls: entryUrls(entries),
-    body: BODY,
+    body: `const COMPOSE = ${JSON.stringify(COMPOSE)};\n${BODY}`,
     timeout: cap,
     onCrash: (c) => {
       cause = c;

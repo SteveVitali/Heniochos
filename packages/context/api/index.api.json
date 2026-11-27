@@ -35,6 +35,17 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "AssembledContext": {
+      "kind": "interface",
+      "signature": [
+        "interface AssembledContext {",
+        "    readonly assemble: ContextAssembler;",
+        "    readonly compaction: readonly CompactionStrategy[];",
+        "    readonly notices: readonly NoticeProvider[];",
+        "}"
+      ],
+      "doc": "affccad6c347d2a0"
+    },
     "AssemblerConfig": {
       "kind": "interface",
       "signature": [
@@ -385,6 +396,14 @@
         "}"
       ],
       "doc": "93ce8b2fae38e15c"
+    },
+    "ContextAssembler": {
+      "kind": "type",
+      "signature": [
+        "type ContextAssembler = typeof assemble;"
+      ],
+      "doc": "c03d03874c053a51",
+      "async": true
     },
     "ContextFold": {
       "kind": "interface",
@@ -1297,6 +1316,13 @@
       ],
       "doc": "71feaa95f238d1db",
       "async": true
+    },
+    "contextFromAssembly": {
+      "kind": "function",
+      "signature": [
+        "function contextFromAssembly(assembly: Assembly): AssembledContext;"
+      ],
+      "doc": "bcbe3ac7a8c50f3c"
     },
     "createCompactionChain": {
       "kind": "function",

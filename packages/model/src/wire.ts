@@ -67,7 +67,7 @@ export const ANTHROPIC_WIRE_EVENTS: readonly string[] = Object.freeze(
 
 const WIRE_KIND = "@heniochos/model#wire-anthropic-messages";
 /** The wire backend's version, held equal to the package version by a test. */
-export const WIRE_VERSION = "0.4.0";
+export const WIRE_VERSION = "0.5.0";
 
 /** The most of a provider's error text the backend keeps for the redacted error body. */
 const ERROR_TEXT_LIMIT = 65_536;

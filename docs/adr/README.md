@@ -292,3 +292,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-284](ADR-284-the-strategies-part-tool-loop-and-verify-retry-over-the-completion-gate-and-selection-by-data.md) | The strategies part: tool-loop and verify-retry over the completion gate, and selection by data | T88 | Accepted |
 | [ADR-285](ADR-285-finite-durable-verification-attempts-holds-until-resolution-and-the-verify-kit.md) | Finite, durable verification attempts, holds until resolution, and the verify kit | T89 | Accepted |
 | [ADR-286](ADR-286-the-protected-oracle-verification-content-custody-and-the-verify-docs-page.md) | The protected oracle, verification content custody and the verify docs page | T89a | Accepted |
+| [ADR-287](ADR-287-the-kernel-binder-the-part-binders-and-the-kernel-census.md) | The kernel binder, the part binders and the kernel's composition census (SD-145) | T90 | Accepted |

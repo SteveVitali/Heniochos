@@ -105,3 +105,4 @@ export {
   judged,
   verdictOf,
 } from "./verdict.js";
+export { validatorsFromAssembly } from "./assembly.js";

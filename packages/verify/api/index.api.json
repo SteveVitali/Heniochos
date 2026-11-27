@@ -726,6 +726,13 @@
       ],
       "doc": "e418cbb5a637cdf0"
     },
+    "validatorsFromAssembly": {
+      "kind": "function",
+      "signature": [
+        "function validatorsFromAssembly(assembly: Assembly): readonly TaskValidator[];"
+      ],
+      "doc": "4ed11d51a6c1d999"
+    },
     "verdictOf": {
       "kind": "function",
       "signature": [
