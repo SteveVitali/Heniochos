@@ -6,6 +6,7 @@ import "./no-network.js";
 import type { EventEnvelope } from "@heniochos/contracts";
 import type { ControlStrategy, RunEnv } from "@heniochos/contracts/harness";
 import type { ModelClient, UsageRecord } from "@heniochos/contracts/model";
+import { createFakeExec, createFakeProbe, seededRandom } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import {
   KERNEL_PRODUCERS,
@@ -26,6 +27,7 @@ import {
   type Turn,
   kinds,
   manualTimer,
+  okOutcome,
   payloadsOf,
   plane,
   rig,
@@ -514,5 +516,85 @@ describe("every side-effecting call checkpoints through the effect seam (AC4; RE
       refusal: { code: "closed", terminal: { seq: record.length } },
     });
     expect(kinds(r)).toEqual(record);
+  });
+});
+
+describe("K1's `any` at resume (T90a AC4; ADR-288): the start's judgement re-read through the binding", () => {
+  const probe = (level: "full" | "none") => createFakeProbe({ level }).probe({} as never);
+  const ECHO = { kind: "argv", argv: ["echo", "tests"] } as const;
+  const REQUEST = { stop: "cooperative", environment: { exposures: [], allowlist: {} } };
+  /** A run of `tools` admitted under a full probe at start, cut by a crash, then resumed by a second kernel whose binding's `probes` is `probes` (absent when undefined). */
+  async function resumed(tools: "any" | "exec", probes?: ResumeBinding["probes"]) {
+    const fence = { holder: "h-1", generation: 1 } as never;
+    const sandbox = createFakeExec({ placement: "p-1", fence }, { random: seededRandom(1) });
+    const seen: string[] = [];
+    const toolPlane = plane(
+      async (tool, permit) => (
+        permit.exec &&
+          seen.push((await permit.exec.exec(ECHO, { ...REQUEST, fence } as never)).kind),
+        okOutcome(tool)
+      ),
+      undefined,
+      () => ({ command: ECHO }),
+    );
+    const over = {
+      strategy: Object.assign(strategy(), { requires: { tools } }),
+      tools: toolPlane,
+      admission: {
+        admit: async () => ({ kind: "admitted", probes: [await probe("full")] }) as const,
+      },
+    } as Partial<KernelDeps>;
+    // As `crashed`, with the run's ExecHandle bound at start too, which an `exec` strategy's admission requires.
+    const r = await rig([{ text: "cut by the crash" }], { timer: manualTimer().timer, ...over });
+    createKernel(DEFINITION, r.deps).start(SPEC, {
+      ...r.env,
+      model: hangs(r.model, 1),
+      exec: sandbox,
+    });
+    await until(() => kinds(r).at(-1) === "model.call.requested");
+    r.ledger.kill(RUN);
+    const { b } = binding(r);
+    const { k, env } = second(
+      r,
+      { ...b, ...(probes ? { probes } : {}) },
+      [{ calls: ["read"] }, { text: "done" }],
+      over,
+    );
+    const exit = await k.resume(RUN, { ...env, exec: sandbox }).exit;
+    return { exit, seen, executed: toolPlane.executed.length, r };
+  }
+
+  it("a resumed `any` run whose binding's probes show enforcement gets the handle", async () => {
+    const { exit, seen } = await resumed("any", async () => [await probe("full")]);
+    expect([exit, seen]).toMatchObject([
+      { kind: "ended", outcome: { kind: "completed" } },
+      ["completed"],
+    ]);
+  });
+
+  it.each([
+    ["no probes member", undefined],
+    ["a member that throws", () => Promise.reject(new Error("fault"))],
+    ["a member that answers no report", async () => []],
+    ["a report at none", async () => [await probe("none")]],
+  ] as const)(
+    "with %s, a resumed `any` run fails closed: its first exec call ends refused/enforcement_unavailable",
+    async (_name, probes) => {
+      const { exit, seen, executed, r } = await resumed("any", probes as ResumeBinding["probes"]);
+      expect(exit).toMatchObject({
+        kind: "ended",
+        outcome: { kind: "refused", by: "sandbox", reason: "enforcement_unavailable" },
+        refusal: { code: "enforcement_unavailable" },
+      });
+      expect([seen, executed, terminals(r)]).toEqual([[], 0, ["ledger.run.refused"]]);
+    },
+  );
+
+  it("a resumed `exec` run is offered the handle on its start's admission, as at T90's close", async () => {
+    const { exit, seen } = await resumed("exec");
+    expect([exit, seen]).toMatchObject([
+      { kind: "ended", outcome: { kind: "completed" } },
+      ["completed"],
+    ]);
   });
 });

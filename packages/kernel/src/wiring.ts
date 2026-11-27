@@ -6,7 +6,8 @@
  * - **Admission** (D-T49-4; REQ-KRN-126): one call per run, before the header commits. The composition
  *   runs authority's admission over the run's sandbox backend, probing once, and answers with the probe
  *   reports and the `authority.grants.bound` body the header records; the kernel judges the probe and
- *   the body's bounds, then reports the committed record back.
+ *   the body's bounds, then reports the committed record back. The same probe judgement decides whether
+ *   an `any` strategy's run is admitted with enforcement, and so offered the handle (ADR-288).
  * - **Effects** (D-T55-6, D-T56-5; REQ-DX-151): the tools plane proposes each call's effect, the kernel
  *   decides it through the run's `DecisionPoint` with the injected decision context, and only a permit
  *   reaches the plane's executor, with its `Authorization` stamped on every command through `ExecHandle`.
@@ -83,8 +84,8 @@ export type Proposal =
     }
   | { readonly outcome: CallOutcome };
 /**
- * A permitted call's means: its effect, its `Authorization`, for a command-requiring strategy the run's
- * `ExecHandle` under it, the run's `Spawner`, whose children a cancellation reaches (T65), and the run's
+ * A permitted call's means: its effect, its `Authorization`, the run's `ExecHandle` under it for an `exec`
+ * strategy, or an `any` one whose run's placement is admitted with enforcement (ADR-288), the run's `Spawner`, whose children a cancellation reaches (T65), and the run's
  * effect gate (`RunEnv.effects`), the one path a side-effecting call runs through: its intent and class
  * commit before any dispatch (REQ-POS-208; T78). The kernel never runs a call above `pure` without it.
  */
@@ -158,7 +159,7 @@ export function grantsBoundIssue(payload: GrantsBoundBodyV4): Refusal | undefine
   }
   return undefined;
 }
-/** Why a command-requiring run is refused at admission (REQ-KRN-126): no probe report, or one reporting no enforcement; C0 records no weaker grant. */
+/** Why an `exec` run is refused at admission (REQ-KRN-126), and an `any` run is not admitted with enforcement (ADR-288): no probe report, or one reporting no enforcement; C0 records no weaker grant. */
 export function probeIssue(probes: readonly ProbeReport[] | undefined): Refusal | undefined {
   const at = probes?.findIndex((p) => p?.level === "none") ?? -1;
   if (!probes?.length) {
@@ -176,6 +177,11 @@ export function probeIssue(probes: readonly ProbeReport[] | undefined): Refusal 
       )
     : undefined;
 }
+/** The capability kinds whose C0 built-ins run through `ExecHandle` (`tools`' coding.ts; ADR-221 decision 6): a command, a file read and a file write. */
+const COMMAND_PATH_KINDS: readonly string[] = Object.freeze(["exec", "fs.read", "fs.write"]);
+/** Whether a proposed call is on the command path (ADR-288): it names a command, or its effect requires a kind the `ExecHandle` serves. */
+export const onCommandPath = (p: Extract<Proposal, { effect: unknown }>): boolean =>
+  p.command !== undefined || p.effect.requirements.some((r) => COMMAND_PATH_KINDS.includes(r.kind));
 /** The tools a read-only or plan run keeps: those at or below `observe` by declared class, by id and by surface name; none without a registry. */
 export function modeTools(registry: ToolRegistry | undefined): {
   readonly ids: ReadonlySet<string>;

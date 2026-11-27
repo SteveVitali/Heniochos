@@ -17,7 +17,7 @@ import type {
   RunUnparkedBody,
 } from "@heniochos/contracts";
 import type { DecisionContext } from "@heniochos/contracts/authority";
-import type { FenceTarget } from "@heniochos/contracts/compute";
+import type { FenceTarget, ProbeReport } from "@heniochos/contracts/compute";
 import type { UsageRecord } from "@heniochos/contracts/model";
 import type {
   CodeIdentity,
@@ -77,6 +77,12 @@ export interface ResumeBinding {
   usage(completed: EventEnvelope): Promise<UsageRecord | undefined>;
   /** T63's `resumeApprovals` over the run's unanswered approvals (D-T63-3): how many stay pending. */
   approvals?(run: RunRef, writer: RunWriter): Promise<{ readonly pending: number }>;
+  /**
+   * The probe reports the run's placements were admitted under, which the composition keeps with each
+   * `SandboxAdmission` (T94). A resumed `any` run is offered the handle only when they show enforcement;
+   * without the member, on a throw or with no report, it fails closed (ADR-288).
+   */
+  probes?(run: RunRef): Awaitable<readonly ProbeReport[]>;
 }
 
 /** The kernel's attempt id, unique per run, call and attempt; `budget` derives the reservation id from it. */

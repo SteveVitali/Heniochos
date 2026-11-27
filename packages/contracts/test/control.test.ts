@@ -14,12 +14,14 @@ import {
   valueEntries,
 } from "../src/index.js";
 import { schemaSources } from "../src/schemas.js";
-import type {
-  ControlStrategy,
-  Directive,
-  RunHandle,
-  StrategyBinding,
-  StrategyDeclaration,
+import {
+  type ControlStrategy,
+  type Directive,
+  NON_EXEC_TOOLS,
+  type RunHandle,
+  STRATEGY_TOOLS,
+  type StrategyBinding,
+  type StrategyDeclaration,
 } from "../src/harness/index.js";
 import { MODEL_ERROR_CLASSES, type ModelErrorClass } from "../src/model/index.js";
 import {
@@ -42,7 +44,7 @@ import {
 } from "../src/run/index.js";
 import { ResolvedPlanSchema, RunSettingsSchema } from "../src/sources/compose.js";
 import * as sources from "../src/sources/control.js";
-import { DirectiveSchema } from "../src/sources/strategy.js";
+import { DirectiveSchema, StrategyDeclarationSchema } from "../src/sources/strategy.js";
 import { PACKAGE_DIR } from "./support/node.js";
 import { H, envelope, scope } from "./support/values.js";
 
@@ -234,6 +236,59 @@ describe("the loop-control domains (AC1; SD-042)", () => {
     expectTypeOf<ControlStrategy<number>>().toMatchTypeOf<StrategyDeclaration>();
     expectTypeOf<ReturnType<ControlStrategy<number>["decide"]>>().toEqualTypeOf<Directive>();
     expectTypeOf<StrategyBinding["id"]>().toEqualTypeOf<`${string}#${string}`>();
+  });
+
+  it("a strategy's tools requirement is K1's none, any or exec, with non-exec kept and deprecated, spelled once (T90a; ADR-288)", () => {
+    const schema = JSON.parse(
+      readFileSync(`${PACKAGE_DIR}schemas/control-strategy.1.json`, "utf8"),
+    ) as { properties: { requires: { properties: { tools: { anyOf: { const: string }[] } } } } };
+    // The committed values in source order: `any` appended, the three earlier members at their positions.
+    expect(schema.properties.requires.properties.tools.anyOf.map((m) => m.const)).toEqual([
+      ...STRATEGY_TOOLS,
+    ]);
+    expect(STRATEGY_TOOLS.slice(0, 3)).toEqual(["none", "non-exec", "exec"]);
+    expect(STRATEGY_TOOLS).toContain(NON_EXEC_TOOLS);
+    const declaration = (tools: string) => ({
+      id: "@heniochos/kernel-test#Strategy",
+      version: "0.1.0",
+      family: "tool-loop",
+      knobs: [],
+      requires: { tools },
+    });
+    for (const tools of STRATEGY_TOOLS) {
+      expect(valid(StrategyDeclarationSchema, declaration(tools)), tools).toBe(true);
+    }
+    expect(valid(StrategyDeclarationSchema, declaration("shell"))).toBe(false);
+    // The generated type prints the union sorted (ADR-062), whatever the source order.
+    const types = readFileSync(`${PACKAGE_DIR}src/generated/types.ts`, "utf8");
+    const printed = [...STRATEGY_TOOLS]
+      .sort()
+      .map((v) => `"${v}"`)
+      .join(" | ");
+    expect(types).toContain(`readonly tools: ${printed};`);
+    expectTypeOf<StrategyDeclaration["requires"]["tools"]>().toEqualTypeOf<
+      (typeof STRATEGY_TOOLS)[number]
+    >();
+    // T2's record: the deprecated value is listed like a deprecated type, by its named declaration,
+    // with the four fields its tag carries in the API report (generated from the one source).
+    const listed = JSON.parse(readFileSync(`${PACKAGE_DIR}api/deprecations.json`, "utf8")) as {
+      deprecations: { code: string }[];
+    };
+    const tag = (
+      report("harness").exports as Record<string, { deprecated?: Record<string, string> }>
+    ).NON_EXEC_TOOLS?.deprecated;
+    expect(tag).toMatchObject({
+      since: expect.stringMatching(/^\d+\.\d+\.\d+$/u) as unknown,
+      removal: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u) as unknown,
+      use: '"any"',
+    });
+    expect(listed.deprecations.find((d) => d.code === "HENIOCHOS_DEP_0001")).toEqual({
+      code: "HENIOCHOS_DEP_0001",
+      symbol: "NON_EXEC_TOOLS",
+      since: tag?.since,
+      removal: tag?.removal,
+      use: tag?.use,
+    });
   });
 
   it("the C0 directives validate; a C1 directive, an unknown kind or a finish reason outside the completed set fails", () => {

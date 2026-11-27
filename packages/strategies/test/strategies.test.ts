@@ -226,13 +226,13 @@ describe("the declarations and the selection (T88 AC3; REQ-KRN-107)", () => {
       return [id, version, family, knobs.map((k) => k.name), requires];
     });
     expect(declared).toEqual([
-      [TOOL_LOOP_ID, "0.1.0", "tool-loop", ["onFinal"], { tools: "non-exec" }],
+      [TOOL_LOOP_ID, "0.1.0", "tool-loop", ["onFinal"], { tools: "any" }],
       [
         VERIFY_RETRY_ID,
         "0.1.0",
         "verify-retry",
         ["onFinal", "maxRounds"],
-        { tools: "non-exec", validators: ["task-contract"] },
+        { tools: "any", validators: ["task-contract"] },
       ],
     ]);
   });

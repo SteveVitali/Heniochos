@@ -157,6 +157,10 @@
             {
               "type": "string",
               "const": "exec"
+            },
+            {
+              "type": "string",
+              "const": "any"
             }
           ]
         },

@@ -36,8 +36,11 @@ export {
   COMPACTION_REASONS,
   CONTENT_SOURCES,
   HANDLE_KINDS,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the deprecated value's own export from its entry point, which T2's record lists (ADR-288)
+  NON_EXEC_TOOLS,
   REJECTION_GUARDS,
   STOP_KINDS,
+  STRATEGY_TOOLS,
   STRUCTURAL_SOURCES,
   TIERS,
   TOOL_ERROR_CLASSES,

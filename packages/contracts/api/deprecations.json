@@ -1,5 +1,13 @@
 {
   "registry": "heniochos/deprecation-registry@1",
   "package": "@heniochos/contracts",
-  "deprecations": []
+  "deprecations": [
+    {
+      "code": "HENIOCHOS_DEP_0001",
+      "symbol": "NON_EXEC_TOOLS",
+      "since": "0.33.0",
+      "removal": "2027-12-01",
+      "use": "\"any\""
+    }
+  ]
 }

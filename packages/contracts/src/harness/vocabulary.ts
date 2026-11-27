@@ -101,3 +101,17 @@ export const COMPACTION_OPS = ["summarize", "evict", "clear", "restructure", "pr
 
 /** X1 §8's handle kinds: tool output, history, input and a live process (`proc`, ended after resume unless reconnect is proved). */
 export const HANDLE_KINDS = ["out", "hist", "in", "proc"] as const;
+
+/**
+ * K1 §4.3's tools requirement of a strategy (K1:509; REQ-KRN-107): `none`, `any` or `exec`, with T13's
+ * `non-exec` kept as a deprecated spelling of `any` (ADR-071; ADR-288). Only `exec` is probed at
+ * admission. An `any` strategy is offered the run's `ExecHandle` only when the run's placement is
+ * admitted with enforcement, and otherwise its first call on the command path ends the run refused.
+ */
+export const STRATEGY_TOOLS = ["none", "non-exec", "exec", "any"] as const;
+/**
+ * T13's spelling of K1's `any`. Every declaration that names it stays valid, and the kernel treats it
+ * as before: a `non-exec` strategy is offered no command path.
+ * @deprecated since 0.33.0 removal 2027-12-01 use "any" code HENIOCHOS_DEP_0001
+ */
+export const NON_EXEC_TOOLS = "non-exec";

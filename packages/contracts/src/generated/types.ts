@@ -8031,7 +8031,7 @@ export type StrategyDeclaration = {
     readonly codeIsolate?: boolean;
     readonly subCalls?: boolean;
     readonly children?: boolean;
-    readonly tools: "exec" | "non-exec" | "none";
+    readonly tools: "any" | "exec" | "non-exec" | "none";
   };
   readonly knobs: readonly KnobSpec[];
   readonly family: "code-mode" | "plan-execute" | "state-graph" | "tool-loop" | "verify-retry";
