@@ -1,0 +1,39 @@
+REVIEW REVISE
+
+Findings 1 and 2 block. The rest are advisory. I read only d57f0ea (via `git show`/`ls-tree`/`grep`) and the re-hashed drafts and rulings, and every hash matched. I opened nothing under the build worktree.
+
+1. **[blocking] S4 under ruling 0.** `knobStage` fails every top-level `kit.config` key that has no case (`kit.ts:584–589`). So ruling 0's rule, "a key with no observable effect is listed in the ADR, never given a vacuous case", needs a stated home for such a key, and "over the construction under test" needs a test. Replace draft L121 with: "**S4.** `knobs` holds one case per top-level key of `kit.config`, and `limits` one per numeric limit T85's code trips (named `limits.<key>`, as T81a's kit names them), each observed through the construction under test, passed in as T45's `knobsFor(make)` takes it (`packages/model-aisdk/test/kit.ts:112`). A key with no observable effect at C0 is left out of `kit.config`, and the ADR lists it with its reason. `test/kit.test.ts` also runs each case against a construction that ignores its key, and that case fails `knob-inert` (`packages/model-aisdk/test/knobs.test.ts:21–35`)." Add to the stop rule (L239–246): "T85's constructor refuses without a key that has no observable effect at C0."
+2. **[blocking] The host-safety scan (L222, AC6 L310) cannot pass as written.** `test/packed.test.ts` must name `HOME` and `XDG_*` in order to set them (L150, L221; T72 `packages/ledger/test/packed.test.ts:26–34`), and the scan's own test names every pattern. Replace L222's first sentence with: "A source scan of those files finds no `homedir` or `userInfo` identifier, no read or spread of a `process.env` member, and no string or template literal that starts with `~`; `test/packed.test.ts` names `HOME` and `XDG_*` only as keys of the fresh environment object it builds, and the scan's own test is not among its targets." In L150, after "inside the test's box", add: ", in a fresh environment of `PATH`, `HOME`, the four `XDG_*` variables and `npm_config_update_notifier` only, never a copy of `process.env` (T72's `packed.test.ts:26–34`)".
+3. **[advisory] The kit test's summary.** Run through `runStandalone` with no `stages` or `probe`, S0, S1 and `s2.module-load` read `blocked` (`kit.ts:668–671`, :751–753), so the summary is `blocked` (`conformance.ts:224–236`). L132 says `skipped` (and `passed` once S4 is added). In L128, add: "with fixture S0 and S1 assertions and a passing `s2.module-load` probe, as `packages/tools/test/kit.test.ts:19–26` supplies them".
+4. **[advisory] AC1 L286.** "the check's verdict is the one it had at T85's close" becomes false if `platform` was the only part holding krn-221 back. Read instead: "the check is never failed, and it is not-run `kit-not-run` unless every part reads passed (`standalone.mjs:613–619`)".
+5. **[advisory] R9's word is `pass`, not `passed`** (`example-run.mjs:260`; `examples.mjs:130–131`, :150). In AC3 L297 and AC10 L343, read "`platform` `pass`". Optionally, every landed example sits under `examples/<part>/` even where the package name differs (`examples/index.csv:4`, :9). So consider `examples/platform/local.ts`, or have the ADR say why the directory is `deployment/`.
+6. **[advisory] L154, the packed box.** T85's fakes are TypeScript. A plain Node box runs them only under type stripping, with erasable syntax and no relative `.js` imports between them. T82c copied `memory.ts`, whose only imports are `@heniochos/contracts` types (`memory.ts:8–15`). T72 used `.mjs` fixtures (`packed.test.ts:58–66`). The package cannot gain `typescript` to transpile them (L230). Add: "Each copied module is erasable TypeScript that imports only `@heniochos/*` entries, as T82c's `memory.ts` does, and the loop runs under Node's type stripping with `--disable-warning=ExperimentalWarning`, as T74's does." Add a matching case to the stop rule.
+7. **[advisory] The template and published-text checks.** `scanPublishedText` reads only each package's `package.json` and `README.md` (`tooling/admission/project-licence.mjs:89–91`), yet L366 holds the template to the neutral phrase. In L215, add: "and none of the docs test's refused phrases". I found no reason against the template's path or its exclusion from `files`, so ruling 0 point 3 stands.
+8. **[advisory] The size estimate is not credible on precedent.**
+   - T81a ran 47% over its plan check (`docs/build/pr/T81a.md:146`: adopter 228, README 349, docs test 215, kit 182).
+   - T82c ran 62% over (`docs/build/pr/T82c.md:97`: adopter 214, packed test 198).
+   - This draft's figures for the same items (L407) are adopter 50, docs test 55, packed loop 85, kit with its test 115.
+   - Adding S4 (40–70) and its ignore-key test (about 30), 565–760 is a floor, not a centre. notes.md:20 counts the headroom those two tickets were given, not that both overran it.
+   - Proposal: L10 reads "600 changed lines … (read at up to 1.75 times, about 1,050)", L410 reads "about 1,050", and the plan check sizes each file against T81a's and T82c's landed counts. The example stays the first cut.
+9. **[advisory] L265 may orphan the real-home binding.** It gives "the binding that reads the real home" to T94, but T94's contract at d57f0ea says nothing about a home or layout. Only `T85-plan-check.md:11` does. Read: "the binding that reads the real home (T85's plan check names T94's port; T94's contract does not state it, so T85's ADR names its owner)". The coordinator may route it.
+
+**Lines ruling 0 changes:**
+- Contract: L10 and L406–410 (the budget). L15, L354 and L382 ("S0–S2" becomes "S0–S4"). L30–31 (add `2026-11-27-T85a-ruling-0.txt`, SHA256 `4345a188…`). L121 and L131–132 (S4). L166 and L384–391 (the example, kept by ruling 0 point 2; the drop paragraph remains only as the size fallback). L208 (the template's path, ruling 0 point 3). L250–253, L267, and the S4 wording in L311 and L315 (dropped). L282–283 and L286 (AC1). L323–326 (AC9 cites ruling 0 and records the "S0–S2 to S0–S4" change).
+- `ledger-lines.md`: L18 and L26 (S4 added; "**Deferrals:**" drops "and S4"; re-measure the bytes). L43 ("(S0–S2 …)" gains "; S0–S4 in T85a, by its ruling 0").
+
+**What held:**
+- **The split.** Every item on ruling 1's list is placed, none is orphaned or claimed by both, and T85a changes no `src`, `contracts`, API, graph or lockfile.
+- **The spec.** §13.4 (spec lines 4659–4661 and 4688–4689), Appendix A (6402–6403), §3.6 (974) and graph row 59 match the ACs that stamp them, and REQ-PLAT-325's split is defined on both sides.
+- **S2's probe** admits exactly `contracts`, `testkit` and `deployment` (`standalone.mjs:186–203`).
+- **`platform` reads passed** once S4 passes, with a digest-bound plan (`conformance.ts:186–197`; `standalone.mjs:462–491`).
+- **The packed loop** follows T72's, T74's and T82c's form, fetches nothing, and with a fresh environment reads nothing from the real home.
+- **The ACs** carry their layers, the universal phase-gate AC and T82c's style-gate clause.
+- **Later contracts.** None, and no DEFERRALS row or HUMAN or GATE marker, names T85 as the source of what moves. T106's and T119's T81a notes exist because those contracts named T81, and nothing names T85 that way.
+
+**Validator run.** It ran on a `mktemp -d` copy built from `git archive d57f0ea`, with TMPDIR and `--json` inside it, and the copy is deleted.
+- d57f0ea as it stands: 0 violations and 29 warnings, exactly the accepted lines.
+- With the insert applied (the contract, chain row, Plan extensions line, T85's note, the PHASE LOG line at 1,596 bytes with sample fills, and the CURRENT STATE edit): 0 violations and 32 warnings. These are the 29, the two drafted `reqindex` lines word for word, and the expected `ledger: LEDGER nextTicket 'T85a' is not the lowest chain row that has not landed ('T85'; …)`, which appears only because T85 has not landed at d57f0ea.
+
+**Points only the operator can decide:** none.
+
+**Writes:** none, apart from that scratch copy, now deleted.

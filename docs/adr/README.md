@@ -284,3 +284,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-276](ADR-276-the-append-time-generation-guard-and-the-one-data-writer.md) | The append-time generation guard, its fallbacks, and the one `data.*` writer | T83 | Accepted |
 | [ADR-277](ADR-277-sd-125-governance-policy-retention-defaults-and-the-generation-gate.md) | SD-125, the governance policy's retention defaults, its versioned changes, and the generation gate | T84 | Accepted |
 | [ADR-278](ADR-278-restore-under-recovery-hold-and-the-restored-stores-own-streams.md) | Restore under recovery hold, the hold's one exempt lane, and the restored store's own streams | T84 | Accepted |
+| [ADR-279](ADR-279-a12-the-deployment-package-and-sd-017-the-c0-supervisor.md) | A-12, the kernel-free `deployment` package, and SD-017, the C0 deployment supervisor and the home and data-root layout | T85 | Accepted |
