@@ -2,7 +2,8 @@
 // runs them in S3: AC1 to AC3 and AC4's gate-side clauses, over the stand-ins in `support.ts`. Each
 // imports only public entry points and reads no file (S1). T87a adds the verdict drafts every
 // decision carries and the token's head after the validation's own records (T87a ruling 2); the
-// kernel's binding and the `completed` summary's recording are the kernel's.
+// kernel's binding and the `completed` summary's recording are the kernel's. T89's cases are in
+// `integrity.ts`, and `VERIFY_CASES` runs them with these; T89 holds a lost response (ADR-285).
 import { type EventSeq, RefusedError, digest } from "@heniochos/contracts";
 import type { TaskContract } from "@heniochos/contracts/harness";
 import type { ScorerDeclaration } from "@heniochos/contracts/measurement";
@@ -17,6 +18,7 @@ import {
   createTestCommand,
   taskVerdictDraft,
 } from "@heniochos/verify";
+import { INTEGRITY_CASES } from "./integrity.js";
 import {
   CONFIG,
   EXHAUSTED,
@@ -63,7 +65,7 @@ const gateOf = (options: WorldOptions = {}, over: Partial<TaskContract> = {}) =>
   const w = world(options);
   const gate = createCompletionGate(
     { task: taskOf(w.config, over) },
-    { run: RUN, validators: [w.command], snapshot: w.snapshot },
+    { run: RUN, validator: w.command, snapshot: w.snapshot },
   );
   return { ...w, gate };
 };
@@ -186,7 +188,7 @@ const sharedRecord: Scenario<LoopFixture> = {
   async run() {
     const w = world();
     const target = { run: RUN, head: HEAD, snapshot: H("1") };
-    const v = await w.command.validate(REQUIREMENT, target);
+    const v = await w.judge(REQUIREMENT, target);
     const { threshold: _, ...rest } = VALIDATOR.declaration;
     const scorer: ScorerDeclaration = { ...rest, gating: false };
     const frozenSubject = { schema: { id: "heniochos/case@1", digest: H("c") }, digest: H("5") };
@@ -246,7 +248,7 @@ const declaredPolicy: Scenario<LoopFixture> = {
       { oracle: { ...REQUIREMENT.oracle, configDigest: H("8") } },
     );
     const gate = (task: TaskContract) => () =>
-      createCompletionGate({ task }, { run: RUN, validators: [w.command], snapshot: w.snapshot });
+      createCompletionGate({ task }, { run: RUN, validator: w.command, snapshot: w.snapshot });
     return [
       check(
         "no pass rule: pass_rule_missing",
@@ -285,7 +287,7 @@ const reasons: Scenario<LoopFixture> = {
   async run() {
     const target = { run: RUN, head: HEAD, snapshot: H("1") };
     const run = async (options: WorldOptions, requirement = REQUIREMENT) =>
-      world(options).command.validate(requirement, target);
+      world(options).judge(requirement, target);
     const schemaPredicate = {
       ...REQUIREMENT,
       predicate: { ...REQUIREMENT.predicate, kind: "schema" as const },
@@ -354,15 +356,15 @@ const zeroAssertions: Scenario<LoopFixture> = {
   id: "verify.verdict.exit-zero-no-assertions",
   async run() {
     const target = { run: RUN, head: HEAD, snapshot: H("1") };
-    const empty = await world({ scripts: [{ code: 0, stdout: receipt(0, 0) }] }).command.validate(
+    const empty = await world({ scripts: [{ code: 0, stdout: receipt(0, 0) }] }).judge(
       REQUIREMENT,
       target,
     );
     const few = await world({
       scripts: [{ code: 0, stdout: receipt(2, 0) }],
       config: { minExecuted: 3 },
-    }).command.validate(REQUIREMENT, target);
-    const covered = await world({ scripts: [{ code: 0, stdout: receipt(3, 0) }] }).command.validate(
+    }).judge(REQUIREMENT, target);
+    const covered = await world({ scripts: [{ code: 0, stdout: receipt(3, 0) }] }).judge(
       REQUIREMENT,
       target,
     );
@@ -399,10 +401,10 @@ const ownAuthority: Scenario<LoopFixture> = {
   id: "verify.test-command.own-authority",
   async run() {
     const w = world();
-    await w.command.validate(REQUIREMENT, { run: RUN, head: HEAD, snapshot: H("1") });
+    await w.judge(REQUIREMENT, { run: RUN, head: HEAD, snapshot: H("1") });
     const [decision] = w.validatorDecide.journal;
     const bare = world({ isolation: "none" });
-    const unboxed = await bare.command.validate(REQUIREMENT, {
+    const unboxed = await bare.judge(REQUIREMENT, {
       run: RUN,
       head: HEAD,
       snapshot: H("1"),
@@ -455,7 +457,7 @@ const noCleanup: Scenario<LoopFixture> = {
     const checks: Check[] = [];
     for (const s of scripts) {
       const w = world({ scripts: [s] });
-      await w.command.validate(REQUIREMENT, { run: RUN, head: HEAD, snapshot: H("1") });
+      await w.judge(REQUIREMENT, { run: RUN, head: HEAD, snapshot: H("1") });
       const label = "code" in s ? `exit ${s.code}` : "killed" in s ? "a timeout" : "a refusal";
       checks.push(
         check(
@@ -469,30 +471,46 @@ const noCleanup: Scenario<LoopFixture> = {
   },
 };
 
-/** AC3, REQ-KRN-618: an irreversible validation step is not run again after an unknown outcome. */
+/**
+ * AC3, REQ-KRN-618: an irreversible validation step is not run again after an outcome in doubt. A
+ * lost response is held (T89, REQ-KRN-619: no verdict until an authoritative result), and a step
+ * stopped at its timeout is judged `verifier_timeout` and blocks unless its class may re-run.
+ */
 const noIrreversibleRetry: Scenario<LoopFixture> = {
   id: "verify.test-command.no-irreversible-retry",
   async run() {
     const g = gateOf({ lose: true });
     const first = await g.gate.beforeFinish(candidate());
     const again = await g.gate.beforeFinish(candidate());
+    const stopped = gateOf({ scripts: [{ killed: "timeout" }] });
+    const timedOut = await stopped.gate.beforeFinish(candidate());
+    const stoppedAgain = await stopped.gate.beforeFinish(candidate());
     const idem = gateOf({
-      lose: true,
+      scripts: [{ killed: "timeout" }],
       config: { spec: { class: "idempotent", idempotency: "natural", boundary: "workspace" } },
     });
     const retried = await idem.gate.beforeFinish(candidate());
     return [
       check(
-        "a lost response, declared retry, still blocks: unavailable",
-        first.kind === "block" && first.reason === "verification_unavailable",
+        "a lost response is held: no feedback and nothing to commit",
+        first.kind === "escalate" && first.feedback.length === 0 && first.drafts.length === 0,
       ),
       check(
-        "its feedback says the evidence is missing",
-        first.feedback[0]?.kind === "not-scorable" &&
-          first.feedback[0].reason.code === "evidence_missing",
+        "a later candidate runs nothing again",
+        again.kind === "escalate" && g.calls.length === 1,
       ),
-      check("a later candidate runs nothing again", again.kind === "block" && g.calls.length === 1),
-      check("an idempotent step may retry its round", retried.kind === "retry"),
+      check(
+        "an irreversible step stopped at its timeout blocks unavailable, as verifier_timeout",
+        timedOut.kind === "block" &&
+          timedOut.reason === "verification_unavailable" &&
+          timedOut.feedback[0]?.kind === "not-scorable" &&
+          timedOut.feedback[0].reason.code === "verifier_timeout",
+      ),
+      check("and is not run again", stoppedAgain.kind === "block" && stopped.calls.length === 1),
+      check(
+        "an idempotent step stopped at its timeout may retry its round",
+        retried.kind === "retry",
+      ),
     ];
   },
 };
@@ -667,7 +685,7 @@ const unverified: Scenario<LoopFixture> = {
       acceptance: { required: [], mode: "all", class: "unverified" },
       binding: { stopOn: [], aggregation: taskOf().binding.aggregation },
     });
-    const gate = createCompletionGate({ task }, { run: RUN, validators: [], snapshot: w.snapshot });
+    const gate = createCompletionGate({ task }, { run: RUN, snapshot: w.snapshot });
     const d = await gate.beforeFinish(candidate({ reason: "answered" }));
     const wrong = await gate.beforeFinish(
       candidate({ run: { ...RUN, run: "run-other" } as typeof RUN }),
@@ -770,7 +788,7 @@ const headAfterValidation: Scenario<LoopFixture> = {
     const w = world({ onExec: () => void (head = moved) });
     const gate = createCompletionGate(
       { task: taskOf(w.config) },
-      { run: RUN, validators: [w.command], snapshot: w.snapshot, head: async () => head },
+      { run: RUN, validator: w.command, snapshot: w.snapshot, head: async () => head },
     );
     const d = await gate.beforeFinish(candidate());
     if (d.kind !== "allow") {
@@ -794,6 +812,7 @@ const headAfterValidation: Scenario<LoopFixture> = {
   },
 };
 
+/** Every case the verify kit runs in S3: T87's, T87a's and T89's (`INTEGRITY_CASES`). */
 export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   boundFields,
   identity,
@@ -811,4 +830,5 @@ export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   unverified,
   verdictDrafts,
   headAfterValidation,
+  ...INTEGRITY_CASES,
 ];

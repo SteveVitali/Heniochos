@@ -281,7 +281,8 @@ const intent = (n) => ({
 /**
  * T87's completion gate as `deps.completion` (deliverable 8): its validator commits `commits` effect
  * intents on the subject run through the run's own writer before it answers, as the run's effect gate
- * does, then passes when `passes(round)` holds. `snapshot` is the workspace's current digest.
+ * does, then passes when `passes(round)` holds. `snapshot` is the workspace's current digest. With
+ * `durable`, the gate's history is the run's ledger reader (T89).
  */
 export function completion(w, options = {}) {
   const passes = options.passes ?? (() => true);
@@ -308,7 +309,14 @@ export function completion(w, options = {}) {
     };
     const gate = verify.createCompletionGate(
       { task: options.task ?? TASK },
-      { run, validators: [validator], snapshot: async () => workspace.digest, head: seams.head },
+      {
+        run,
+        validator,
+        snapshot: async () => workspace.digest,
+        head: seams.head,
+        // T89: with `durable`, the gate reads its counters back from the run's record.
+        ...(options.durable ? { history: w.ledger.reader } : {}),
+      },
     );
     log.gates.push(gate);
     return {

@@ -3,6 +3,30 @@
   "package": "@heniochos/verify",
   "entry": ".",
   "exports": {
+    "ATTEMPT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const ATTEMPT_KINDS: readonly [",
+        "    \"verify.task.verdict\",",
+        "    \"effects.effect.intended\",",
+        "    \"effects.effect.dispatched\",",
+        "    \"effects.effect.settled\",",
+        "    \"effects.effect.resolved\",",
+        "    \"authority.approval.requested\"",
+        "];"
+      ],
+      "doc": "6f3ed88f665e6e74"
+    },
+    "AttemptLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface AttemptLimits {",
+        "    readonly attempts?: number;",
+        "    readonly deadlineMs?: number;",
+        "}"
+      ],
+      "doc": "2f576aa42ece4a5e"
+    },
     "BoundTaskContract": {
       "kind": "interface",
       "signature": [
@@ -30,6 +54,7 @@
       "signature": [
         "interface CompletionGateConfig {",
         "    readonly task: TaskContract;",
+        "    readonly limits?: AttemptLimits;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -39,12 +64,42 @@
       "signature": [
         "interface CompletionGateDeps {",
         "    readonly run: RunRef;",
-        "    readonly validators: readonly TaskValidator[];",
+        "    readonly validator?: TaskValidator;",
         "    readonly snapshot: (options?: CallOptions) => Promise<Digest>;",
         "    readonly head?: (options?: CallOptions) => Promise<EventSeq>;",
+        "    readonly history?: VerificationHistory;",
+        "    readonly clock?: Clock;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ControlFinding": {
+      "kind": "interface",
+      "signature": [
+        "interface ControlFinding {",
+        "    readonly control: string;",
+        "    readonly holds: boolean;",
+        "    readonly missed?: string;",
+        "}"
+      ],
+      "doc": "1d32c3030d755a50"
+    },
+    "ControlVerdict": {
+      "kind": "interface",
+      "signature": [
+        "interface ControlVerdict {",
+        "    readonly status: VerifyRequirementVerdictBody[\"status\"];",
+        "    readonly code?: string;",
+        "}"
+      ],
+      "doc": "eef9a098400c0edd"
+    },
+    "GateLimit": {
+      "kind": "type",
+      "signature": [
+        "type GateLimit = \"rounds\" | \"attempts\" | \"deadline\";"
+      ],
+      "doc": "b59df52b69c02b74"
     },
     "HANDLINGS": {
       "kind": "const",
@@ -65,6 +120,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "HeldValidation": {
+      "kind": "interface",
+      "signature": [
+        "interface HeldValidation {",
+        "    readonly held: AttemptRef;",
+        "    readonly effect: EffectView;",
+        "}"
+      ],
+      "doc": "9c2ced9b87fe2685"
+    },
     "INSTRUMENT_ERRORS": {
       "kind": "const",
       "signature": [
@@ -82,6 +147,28 @@
         "type InstrumentError = (typeof INSTRUMENT_ERRORS)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "JudgedValidation": {
+      "kind": "interface",
+      "signature": [
+        "interface JudgedValidation {",
+        "    readonly verdict: RequirementVerdict;",
+        "    readonly handling: Handling;",
+        "    readonly record?: ScoreRecord;",
+        "    readonly effect?: EffectView;",
+        "    readonly exhausted?: Extract<TerminalOutcome, {",
+        "        readonly kind: \"budget_exhausted\";",
+        "    }>;",
+        "}"
+      ],
+      "doc": "4c848017c41b1b8a"
+    },
+    "ORACLE_CONTROLS": {
+      "kind": "const",
+      "signature": [
+        "const ORACLE_CONTROLS: readonly OracleControl[];"
+      ],
+      "doc": "7f9438450576c15b"
     },
     "Observed": {
       "kind": "type",
@@ -101,6 +188,32 @@
         "};"
       ],
       "doc": "46c27e4b4b1d7ba1"
+    },
+    "OpenAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface OpenAttempt {",
+        "    readonly effect: AttemptRef[\"effect\"];",
+        "    readonly attempt: number;",
+        "    readonly settled?: EffectOutcome;",
+        "    readonly resolution?: EffectResolvedBody[\"resolution\"];",
+        "}"
+      ],
+      "doc": "e57964b3fa065a92"
+    },
+    "OracleControl": {
+      "kind": "interface",
+      "signature": [
+        "interface OracleControl {",
+        "    readonly id: string;",
+        "    readonly subject: string;",
+        "    readonly expect: readonly {",
+        "        readonly what: string;",
+        "        holds(decisions: readonly CompletionDecision[], verdicts: readonly ControlVerdict[]): boolean;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "edcb08cfa7af3ba5"
     },
     "PART": {
       "kind": "const",
@@ -167,6 +280,13 @@
         "}>;"
       ],
       "doc": "c33bdec485728716"
+    },
+    "TEST_COMMAND_PLACEMENT": {
+      "kind": "const",
+      "signature": [
+        "const TEST_COMMAND_PLACEMENT: Extract<ComponentPlacement, \"sandboxed-exec\">;"
+      ],
+      "doc": "31ea1749bdf07fdd"
     },
     "TEST_COMMAND_SPEC": {
       "kind": "const",
@@ -261,6 +381,7 @@
       "signature": [
         "interface TestCommandIntent {",
         "    readonly tool: typeof TEST_COMMAND_TOOL;",
+        "    readonly placement: typeof TEST_COMMAND_PLACEMENT;",
         "    readonly instance: string;",
         "    readonly argv: readonly string[];",
         "    readonly requirement: CapabilityRequirement;",
@@ -328,6 +449,16 @@
       ],
       "doc": "158665ddb484e0f5"
     },
+    "VERIFICATION_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const VERIFICATION_LIMITS: Readonly<{",
+        "    attempts: 64;",
+        "    deadlineMs: 180000;",
+        "}>;"
+      ],
+      "doc": "d2e5462d28236906"
+    },
     "ValidationAdmission": {
       "kind": "type",
       "signature": [
@@ -352,19 +483,11 @@
       "doc": "67c97aa6b231c322"
     },
     "ValidationResult": {
-      "kind": "interface",
+      "kind": "type",
       "signature": [
-        "interface ValidationResult {",
-        "    readonly verdict: RequirementVerdict;",
-        "    readonly handling: Handling;",
-        "    readonly record?: ScoreRecord;",
-        "    readonly effect?: EffectView;",
-        "    readonly exhausted?: Extract<TerminalOutcome, {",
-        "        readonly kind: \"budget_exhausted\";",
-        "    }>;",
-        "}"
+        "type ValidationResult = JudgedValidation | HeldValidation;"
       ],
-      "doc": "2e9692701dd8880a"
+      "doc": "40af51a1fa30652e"
     },
     "ValidationTarget": {
       "kind": "interface",
@@ -390,15 +513,44 @@
       ],
       "doc": "f8297ca834f024e9"
     },
+    "VerificationHistory": {
+      "kind": "type",
+      "signature": [
+        "type VerificationHistory = Pick<LedgerReader, \"events\">;"
+      ],
+      "doc": "928afbfb766feea3"
+    },
+    "VerificationState": {
+      "kind": "interface",
+      "signature": [
+        "interface VerificationState {",
+        "    readonly durable: boolean;",
+        "    readonly rounds: number;",
+        "    readonly attempts: number;",
+        "    readonly started?: number;",
+        "    readonly last?: RequirementVerdict[\"status\"];",
+        "    readonly open?: OpenAttempt;",
+        "    readonly pending: readonly number[];",
+        "}"
+      ],
+      "doc": "4ac318ed4110b822"
+    },
     "VerifyCompletionGate": {
       "kind": "interface",
       "signature": [
         "interface VerifyCompletionGate extends CompletionGate {",
         "    readonly task: BoundTaskContract;",
+        "    readonly limits: {",
+        "        readonly rounds: number;",
+        "        readonly attempts: number;",
+        "        readonly deadlineMs: number;",
+        "    };",
         "    rounds(): number;",
+        "    state(options?: CallOptions): Promise<VerificationState>;",
+        "    stopped(): GateLimit | undefined;",
         "}"
       ],
-      "doc": "b857a06440cfbeb9"
+      "doc": "ef5742364b78a9a5"
     },
     "VerifyReason": {
       "kind": "type",
@@ -416,6 +568,13 @@
       ],
       "doc": "2663e7a28f029fff"
     },
+    "checkControl": {
+      "kind": "function",
+      "signature": [
+        "function checkControl(control: OracleControl, decisions: readonly CompletionDecision[]): ControlFinding;"
+      ],
+      "doc": "1c1e8eb4baaff285"
+    },
     "checkValidator": {
       "kind": "function",
       "signature": [
@@ -423,12 +582,19 @@
       ],
       "doc": "452ffc13b77c7b48"
     },
+    "controlVerdicts": {
+      "kind": "function",
+      "signature": [
+        "function controlVerdicts(decisions: readonly CompletionDecision[]): ControlVerdict[];"
+      ],
+      "doc": "850d452142c0d065"
+    },
     "createCompletionGate": {
       "kind": "function",
       "signature": [
         "function createCompletionGate(config: CompletionGateConfig, deps: CompletionGateDeps): VerifyCompletionGate;"
       ],
-      "doc": "55c0bcd6ae062454"
+      "doc": "baea236618bb3271"
     },
     "createTestCommand": {
       "kind": "function",
@@ -444,12 +610,34 @@
       ],
       "doc": "9e29d3ec47dfdea1"
     },
+    "foldAttempts": {
+      "kind": "function",
+      "signature": [
+        "function foldAttempts(history: VerificationHistory, run: RunRef, options?: CallOptions): Promise<VerificationState>;"
+      ],
+      "doc": "313fbfb2ea47b0b9",
+      "async": true
+    },
     "handlingOf": {
       "kind": "function",
       "signature": [
-        "function handlingOf(verdict: RequirementVerdict, binding: ValidatorBinding, held?: boolean): Handling;"
+        "function handlingOf(verdict: RequirementVerdict, binding: ValidatorBinding, unrepeatable?: boolean): Handling;"
       ],
       "doc": "bacad016773ac3d9"
+    },
+    "inDoubt": {
+      "kind": "function",
+      "signature": [
+        "function inDoubt(open: OpenAttempt): boolean;"
+      ],
+      "doc": "ff76d76297ac58fc"
+    },
+    "isHeld": {
+      "kind": "const",
+      "signature": [
+        "const isHeld: (result: ValidationResult) => result is HeldValidation;"
+      ],
+      "doc": "9e992da7293168d7"
     },
     "judged": {
       "kind": "function",

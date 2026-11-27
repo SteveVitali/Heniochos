@@ -7,9 +7,12 @@
  * predicate is an assertion group: the command exits 0 and its receipt (the last line of its output,
  * a JSON object) reports at least `minExecuted` executed assertions and no failure. Exit 0 with too
  * few assertions demonstrates nothing (not-scorable `evidence_incomplete`); an exit code and a
- * receipt that disagree are `inconclusive`; an outcome in doubt is held, and an irreversible step is
- * never run again after it. The same command also serves as a scorer, over a frozen subject, with
- * the shared record only.
+ * receipt that disagree are `inconclusive`. An outcome in doubt (a lost response, or a cooperative
+ * stop nobody acknowledged) is held (T89; REQ-KRN-619): the attempt keeps its effect's identity and
+ * its holds, and no record or verdict is made until an authoritative result resolves it. An
+ * irreversible step is never run again after it. The command runs on the `sandboxed-exec` path
+ * (K7 §4.4): one sandboxed command per call, each call its own decided effect. The same command also
+ * serves as a scorer, over a frozen subject, with the shared record only.
  */
 import {
   type ByteStream,
@@ -33,6 +36,7 @@ import type {
   DecisionContext,
   LabeledRef,
 } from "@heniochos/contracts/authority";
+import type { ComponentPlacement } from "@heniochos/contracts/compose";
 import type { Command, ExecHandle, HolderGeneration } from "@heniochos/contracts/compute";
 import type {
   ScoreRecord,
@@ -40,6 +44,7 @@ import type {
   ValidatorDeclaration,
 } from "@heniochos/contracts/measurement";
 import type {
+  AttemptRef,
   DispatchPermit,
   EffectGate,
   EffectOutcome,
@@ -51,8 +56,8 @@ import type {
 import { PART, type Requirement } from "./contract.js";
 import { type Observed, type ValidatorBinding, checkValidator, shareRecord } from "./record.js";
 import {
+  type JudgedValidation,
   type TaskValidator,
-  type ValidationResult,
   type ValidationTarget,
   handlingOf,
   judged,
@@ -61,6 +66,9 @@ import {
 
 /** The tool id a test-command effect is proposed and settled under. */
 export const TEST_COMMAND_TOOL = "verify.test-command";
+/** The placement a test command runs on (K7 §4.4, the C0 test-command validator's path): one sandboxed command per call, each call an effect. */
+export const TEST_COMMAND_PLACEMENT: Extract<ComponentPlacement, "sandboxed-exec"> =
+  "sandboxed-exec";
 /** The validator's component kind, which a task contract's oracle names exactly. */
 export const TEST_COMMAND_KIND = "@heniochos/verify#testCommand" as const;
 /** A test command may change what its placement lets it touch, so by default it is never re-run or presumed undone. */
@@ -95,6 +103,7 @@ export interface TestCommandConfig {
 /** The one command an attempt runs, as its effect names it. */
 export interface TestCommandIntent {
   readonly tool: typeof TEST_COMMAND_TOOL;
+  readonly placement: typeof TEST_COMMAND_PLACEMENT;
   readonly instance: string;
   readonly argv: readonly string[];
   readonly requirement: CapabilityRequirement;
@@ -170,8 +179,8 @@ const canon = (v: unknown): string | undefined => {
   const c = canonicalize(v);
   return c.ok ? c.value : undefined;
 };
-/** The settled outcomes no fresh attempt may follow for a non-retryable class: the effect may have run. */
-const IN_DOUBT = new Set<EffectOutcome["kind"]>(["unknown", "timeout"]);
+/** The settled outcome no fresh attempt may follow for a non-retryable class: a stopped command may have partly run. */
+const PARTLY_RUN = new Set<EffectOutcome["kind"]>(["timeout"]);
 const RETRYABLE = new Set<EffectSpec["class"]>(["pure", "observe", "idempotent"]);
 
 /** The output, up to the cap; a longer output reads as truncated, which never demonstrates anything. */
@@ -204,6 +213,8 @@ function receiptOf(
   }
 }
 
+/** What a settled attempt gives: an observation, a step that did not run, or an attempt held in doubt. */
+type Seen = Observed | { readonly notRun: string } | { readonly held: true };
 /** The facts one attempt observed beside its effect outcome. */
 interface Facts {
   exit?: number | "killed";
@@ -233,6 +244,7 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
   const minExecuted = c.minExecuted ?? 1;
   const intentOf = (purpose: TestCommandIntent["purpose"]): TestCommandIntent => ({
     tool: TEST_COMMAND_TOOL,
+    placement: TEST_COMMAND_PLACEMENT,
     instance: c.instance,
     argv: c.argv,
     requirement: {
@@ -296,18 +308,23 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
       : { kind: "tool_error", tool: TOOL, errorClass: "execution_failed", message: out.content };
   }
 
-  /** What one settled attempt observed, over T5's outcomes. */
-  function observe(view: EffectView, facts: Facts): Observed | { readonly notRun: string } {
+  /**
+   * What one settled attempt observed, over T5's outcomes. An `unknown` outcome and a cooperative
+   * stop nobody acknowledged leave the attempt in doubt: held, with nothing observed (REQ-KRN-619).
+   */
+  function observe(view: EffectView, facts: Facts): Seen {
     const o = view.outcome;
     if (o.kind === "denied" || o.kind === "abandoned" || o.kind === "cancelled") {
       return { notRun: o.kind === "denied" ? "validation_denied" : `validation_${o.kind}` };
     }
+    if (o.kind === "unknown" || (o.kind === "timeout" && !o.acknowledged)) {
+      return { held: true };
+    }
     if (o.kind === "timeout") {
       return { kind: "not-scorable", reason: "verifier_timeout", cause: "instrument" };
     }
-    if (o.kind === "unknown" || (o.kind === "tool_error" && facts.exit === undefined)) {
-      const reason = o.kind === "unknown" ? "evidence_missing" : "oracle_unavailable";
-      return { kind: "not-scorable", reason, cause: "infrastructure" };
+    if (o.kind === "tool_error" && facts.exit === undefined) {
+      return { kind: "not-scorable", reason: "oracle_unavailable", cause: "infrastructure" };
     }
     if (facts.exit === "killed") {
       return { kind: "errored", code: "command_killed" };
@@ -334,8 +351,8 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
     purpose: TestCommandIntent["purpose"],
     options: CallOptions,
   ): Promise<
-    | { readonly notRun: string; readonly exhausted?: ValidationResult["exhausted"] }
-    | { readonly view: EffectView; readonly observed: Observed | { readonly notRun: string } }
+    | { readonly notRun: string; readonly exhausted?: JudgedValidation["exhausted"] }
+    | { readonly view: EffectView; readonly observed: Seen }
   > {
     if ((deps.exec.capabilities?.isolation ?? "none") === "none") {
       return { notRun: "sandbox_unavailable" };
@@ -384,9 +401,15 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
         : {
             observed: { kind: "not-scorable", reason: "unsupported", cause: "task" } as Observed,
           };
-      const observed = "observed" in ran ? ran.observed : { notRun: ran.notRun };
-      const recorded =
-        "notRun" in observed ? undefined : shareRecord(declaration, subject, observed);
+      const effect = "view" in ran ? ran.view : undefined;
+      const observed: Seen = "observed" in ran ? ran.observed : { notRun: ran.notRun };
+      if ("held" in observed && effect) {
+        // In doubt: the effect's identity and holds stand, and nothing is recorded (REQ-KRN-619).
+        const attempt = effect.attempts as AttemptRef["attempt"];
+        return { held: { effect: effect.effect, attempt }, effect };
+      }
+      const seen = observed as Observed | { readonly notRun: string };
+      const recorded = "notRun" in seen ? undefined : shareRecord(declaration, subject, seen);
       if (recorded && !recorded.ok) {
         throw new RefusedError(PART, recorded.error);
       }
@@ -394,14 +417,13 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
       const verdict = verdictOf(
         requirement,
         declaration,
-        record ? { record } : (observed as { notRun: string }),
+        record ? { record } : (seen as { notRun: string }),
       );
-      const effect = "view" in ran ? ran.view : undefined;
-      const held =
-        effect !== undefined && IN_DOUBT.has(effect.outcome.kind) && !RETRYABLE.has(spec.class);
+      const unrepeatable =
+        effect !== undefined && PARTLY_RUN.has(effect.outcome.kind) && !RETRYABLE.has(spec.class);
       return {
         verdict,
-        handling: handlingOf(verdict, binding, held),
+        handling: handlingOf(verdict, binding, unrepeatable),
         ...(record ? { record } : {}),
         ...(effect ? { effect } : {}),
         ...("exhausted" in ran && ran.exhausted ? { exhausted: ran.exhausted } : {}),
@@ -412,6 +434,9 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
       if ("notRun" in ran || "notRun" in ran.observed) {
         const why = "notRun" in ran ? ran.notRun : (ran.observed as { notRun: string }).notRun;
         return err(refusal("not_run", `the scoring command did not run: ${why}`, ["score"]));
+      }
+      if ("held" in ran.observed) {
+        return err(refusal("attempt_held", "the scoring command's outcome is in doubt", ["score"]));
       }
       return shareRecord(declaration, target, ran.observed);
     },
