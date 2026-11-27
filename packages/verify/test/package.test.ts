@@ -122,6 +122,8 @@ describe("the oracle controls (T89 AC6; REQ-KRN-632, T89's part)", () => {
         "stale",
         "semantic-output",
         "finite-recovery",
+        "tampered-evidence",
+        "outside-the-executor",
       ]),
     );
     for (const c of ORACLE_CONTROLS) {

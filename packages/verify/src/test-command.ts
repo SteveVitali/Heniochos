@@ -12,7 +12,10 @@
  * its holds, and no record or verdict is made until an authoritative result resolves it. An
  * irreversible step is never run again after it. The command runs on the `sandboxed-exec` path
  * (K7 §4.4): one sandboxed command per call, each call its own decided effect. The same command also
- * serves as a scorer, over a frozen subject, with the shared record only.
+ * serves as a scorer, over a frozen subject, with the shared record only. A command that declares its
+ * protected entries is strong verification (T89a; REQ-KRN-628): it runs nothing unless the oracle's
+ * protection holds over the two admissions' view, and a protected entry that changed is never a pass.
+ * A declared custody scope keeps every captured output keyed in it (REQ-KRN-629).
  */
 import {
   type ByteStream,
@@ -34,6 +37,7 @@ import {
 import type {
   CapabilityRequirement,
   DecisionContext,
+  ErasureScopeRef,
   LabeledRef,
 } from "@heniochos/contracts/authority";
 import type { ComponentPlacement } from "@heniochos/contracts/compose";
@@ -54,6 +58,15 @@ import type {
   TerminalOutcome,
 } from "@heniochos/contracts/run";
 import { PART, type Requirement } from "./contract.js";
+import {
+  CUSTODY_SCHEMA,
+  ORACLE_FILES_SCHEMA,
+  type OracleFiles,
+  type ProtectionView,
+  checkProtection,
+  inCustody,
+  intact,
+} from "./protect.js";
 import { type Observed, type ValidatorBinding, checkValidator, shareRecord } from "./record.js";
 import {
   type JudgedValidation,
@@ -99,6 +112,10 @@ export interface TestCommandConfig {
   readonly environment?: Readonly<Record<string, string>>;
   /** The effect's declared class (default `TEST_COMMAND_SPEC`). */
   readonly spec?: EffectSpec;
+  /** Strong verification (T89a): the oracle's protected code and expectations, part of its identity. */
+  readonly oracleFiles?: OracleFiles;
+  /** The custody scope every captured output must be keyed in (T89a). */
+  readonly custody?: ErasureScopeRef;
 }
 /** The one command an attempt runs, as its effect names it. */
 export interface TestCommandIntent {
@@ -135,6 +152,8 @@ export interface TestCommandDeps {
   readonly propose: (intent: TestCommandIntent) => Promise<EffectProposal>;
   /** The command's output, captured as labelled content. */
   readonly capture: (bytes: Uint8Array) => Promise<Result<LabeledRef, Refusal>>;
+  /** The two admissions' view (T89a), required with `oracleFiles`: the protection is checked through it before each attempt. */
+  readonly protection?: (options?: CallOptions) => Promise<ProtectionView | Refusal>;
 }
 export interface TestCommand extends TaskValidator {
   /** The scorer face (REQ-KRN-608): the same command over a frozen subject, under a scorer's declaration, giving the shared record only. */
@@ -170,6 +189,8 @@ const CONFIG: JsonSchema = {
     onFail: {},
     environment: { type: "object", additionalProperties: { type: "string" } },
     spec: { type: "object", required: ["class", "idempotency", "boundary"] },
+    oracleFiles: ORACLE_FILES_SCHEMA,
+    custody: CUSTODY_SCHEMA,
   },
 } as JsonSchema;
 
@@ -219,6 +240,8 @@ type Seen = Observed | { readonly notRun: string } | { readonly held: true };
 interface Facts {
   exit?: number | "killed";
   output?: Uint8Array | undefined;
+  /** Every output the attempt captured. */
+  readonly captured: LabeledRef[];
 }
 
 /**
@@ -228,7 +251,16 @@ interface Facts {
  */
 export function createTestCommand(config: TestCommandConfig, deps: TestCommandDeps): TestCommand {
   const c = validateConfig<TestCommandConfig>(PART, CONFIG, config);
-  requireSeams(PART, deps, ["gate", "context", "exec", "fence", "budget", "propose", "capture"]);
+  requireSeams(PART, deps, [
+    "gate",
+    "context",
+    "exec",
+    "fence",
+    "budget",
+    "propose",
+    "capture",
+    ...(c.oracleFiles ? (["protection"] as const) : []),
+  ]);
   const spec = c.spec ?? TEST_COMMAND_SPEC;
   const binding: ValidatorBinding = Object.freeze({
     instance: c.instance as ValidatorBinding["instance"],
@@ -279,6 +311,9 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
     );
     const captured = async (bytes: Uint8Array) => {
       const ref = await deps.capture(bytes);
+      if (ref.ok) {
+        facts.captured.push(ref.value);
+      }
       return ref.ok ? ref.value : undefined;
     };
     if (result.kind === "refused") {
@@ -346,7 +381,25 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
       : { kind: "scored", value: { kind: "assertion", value: false } };
   }
 
-  /** Runs the command once as its effect, after the budget and the proposal checks. */
+  /**
+   * A judged attempt's reading once it settled (T89a): a protected entry read again and found changed
+   * is tampered evidence, and a capture outside the declared custody scope is not scored. A held
+   * attempt, or a step that did not run, is as it was.
+   */
+  async function settled(seen: Seen, facts: Facts, options: CallOptions): Promise<Seen> {
+    if ("held" in seen || "notRun" in seen) {
+      return seen;
+    }
+    if (c.oracleFiles && !(await intact(c.oracleFiles, deps.exec, options))) {
+      return { kind: "not-scorable", reason: "evidence_tampered", cause: "instrument" };
+    }
+    if (c.custody && !inCustody(c.custody, facts.captured)) {
+      return { kind: "not-scorable", reason: "scope_mismatch", cause: "infrastructure" };
+    }
+    return seen;
+  }
+
+  /** Runs the command once as its effect, after the protection, budget and proposal checks. */
   async function run(
     purpose: TestCommandIntent["purpose"],
     options: CallOptions,
@@ -356,6 +409,12 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
   > {
     if ((deps.exec.capabilities?.isolation ?? "none") === "none") {
       return { notRun: "sandbox_unavailable" };
+    }
+    if (c.oracleFiles) {
+      const refused = await checkProtection(c.oracleFiles, deps.exec, deps.protection, options);
+      if (refused) {
+        return { notRun: refused };
+      }
     }
     const intent = intentOf(purpose);
     const admitted = await deps.budget.admit(intent, options);
@@ -374,7 +433,7 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
     if (!isThisCall) {
       return { notRun: "proposal_mismatch" };
     }
-    const facts: Facts = {};
+    const facts: Facts = { captured: [] };
     const view = await deps.gate.run(
       proposal,
       deps.context,
@@ -387,7 +446,7 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
     // An `ask` leaves the effect pending its approval: nothing ran, and no approval is awaited here.
     return view.value.state === "pending_approval"
       ? { notRun: "validation_pending" }
-      : { view: view.value, observed: observe(view.value, facts) };
+      : { view: view.value, observed: await settled(observe(view.value, facts), facts, options) };
   }
 
   return {

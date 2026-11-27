@@ -215,12 +215,61 @@
       ],
       "doc": "edcb08cfa7af3ba5"
     },
+    "OracleFiles": {
+      "kind": "interface",
+      "signature": [
+        "interface OracleFiles {",
+        "    readonly root: string;",
+        "    readonly entries: readonly ProtectedEntry[];",
+        "}"
+      ],
+      "doc": "e9bf4547457d35f5"
+    },
     "PART": {
       "kind": "const",
       "signature": [
         "const PART = \"verify\";"
       ],
       "doc": "1b41122d2285807c"
+    },
+    "PlacementView": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementView {",
+        "    readonly placement: string;",
+        "    readonly profile: SandboxProfile;",
+        "    readonly probe: ProbeReport;",
+        "    readonly capabilities: SandboxCapabilities;",
+        "}"
+      ],
+      "doc": "98ce49b45c2a28cc"
+    },
+    "ProtectedEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface ProtectedEntry {",
+        "    readonly path: WorkspacePath;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "37b815d66d78a094"
+    },
+    "ProtectionRefusal": {
+      "kind": "type",
+      "signature": [
+        "type ProtectionRefusal = \"oracle_unprotected\" | \"evidence_tampered\";"
+      ],
+      "doc": "98a9c7a64b42768d"
+    },
+    "ProtectionView": {
+      "kind": "interface",
+      "signature": [
+        "interface ProtectionView {",
+        "    readonly subject: PlacementView;",
+        "    readonly oracle: PlacementView;",
+        "}"
+      ],
+      "doc": "d54ed42674c20376"
     },
     "RECORD_SCHEMAS": {
       "kind": "const",
@@ -357,6 +406,8 @@
         "    readonly onFail: Requirement[\"onFail\"];",
         "    readonly environment?: Readonly<Record<string, string>>;",
         "    readonly spec?: EffectSpec;",
+        "    readonly oracleFiles?: OracleFiles;",
+        "    readonly custody?: ErasureScopeRef;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -372,6 +423,7 @@
         "    readonly budget: ValidationBudget;",
         "    readonly propose: (intent: TestCommandIntent) => Promise<EffectProposal>;",
         "    readonly capture: (bytes: Uint8Array) => Promise<Result<LabeledRef, Refusal>>;",
+        "    readonly protection?: (options?: CallOptions) => Promise<ProtectionView | Refusal>;",
         "}"
       ],
       "doc": "10924997c4fc7faa"

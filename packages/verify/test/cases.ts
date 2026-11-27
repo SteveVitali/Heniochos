@@ -19,6 +19,7 @@ import {
   taskVerdictDraft,
 } from "@heniochos/verify";
 import { INTEGRITY_CASES } from "./integrity.js";
+import { PROTECTED_CASES } from "./protected-cases.js";
 import {
   CONFIG,
   EXHAUSTED,
@@ -812,7 +813,7 @@ const headAfterValidation: Scenario<LoopFixture> = {
   },
 };
 
-/** Every case the verify kit runs in S3: T87's, T87a's and T89's (`INTEGRITY_CASES`). */
+/** Every case the verify kit runs in S3: T87's, T87a's, T89's (`INTEGRITY_CASES`) and T89a's (`PROTECTED_CASES`). */
 export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   boundFields,
   identity,
@@ -831,4 +832,5 @@ export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   verdictDrafts,
   headAfterValidation,
   ...INTEGRITY_CASES,
+  ...PROTECTED_CASES,
 ];
