@@ -279,3 +279,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-271](ADR-271-the-context-kit-package-test-bound-raised-to-600-s.md) | The context kit's package test bound raised to 600 s | T82 | Accepted |
 | [ADR-272](ADR-272-the-macos-interactive-exec-and-the-cores-pass-through.md) | The macOS backend's InteractiveExec, the sandbox core's pass-through and the real-sandbox MCP test | T82a | Accepted |
 | [ADR-273](ADR-273-the-context-kits-s3-in-parallel-shards.md) | The context kit's S3 in parallel shards | T82b | Accepted |
+| [ADR-274](ADR-274-the-tools-mcp-kit-krn-221s-member-kits-and-the-packed-loop.md) | The tools-mcp kit, krn-221's member kits and the offline packed-tarball loop | T82c | Accepted |
