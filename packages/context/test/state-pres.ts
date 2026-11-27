@@ -20,6 +20,7 @@ import {
   type Result,
   canonicalize,
   digest,
+  kindTable,
   ok,
 } from "@heniochos/contracts";
 import type {
@@ -798,6 +799,21 @@ export async function seedLineage() {
 }
 const linesOf = async (t: Trace, lineage: readonly EventEnvelope[]) =>
   must(await stateLines(foldTaskState(lineage), t.h.r.store));
+/** K6's requirement verdict (D-T75a-1): S6 reads it once its kind is stated. */
+const VERDICT_KIND = "verify.requirement.verdict";
+const stated = (kind: string) =>
+  kindTable.some((k) => k.kind === kind && k.maxBodyBytes !== "unknown");
+/** K2:912's S6 lines a lineage's verdict facts give: the latest per validator, in first-verdict order. */
+const verdictLines = (lineage: readonly EventEnvelope[]): string[] => {
+  const latest = new Map<string, string>();
+  for (const e of lineage) {
+    const p = e.payload as { validator?: unknown; status?: unknown };
+    if (e.kind === VERDICT_KIND && typeof p.validator === "string") {
+      latest.set(p.validator, `verify: ${p.validator} ${String(p.status)}`);
+    }
+  }
+  return [...latest.values()];
+};
 /** `lineage` with event `seq`'s payload changed by `patch`. */
 const patched = (lineage: readonly EventEnvelope[], seq: number, patch: (p: never) => object) =>
   lineage.map((e) => (e.seq === seq ? { ...e, payload: patch(e.payload as never) } : e));
@@ -846,9 +862,16 @@ export const STATE_PRES_CASES: readonly Scenario[] = [
           of("handle: ").every((l) => /^handle: out:\d \d+ bytes — shell pnpm test$/u.test(l)),
       ),
       c(
-        "S5 and S6 are empty, each recorded with its reason, as are S4's paths and S7's snapshot",
-        !state.items.some((i) => i.class === "S5" || i.class === "S6") &&
-          keyOf(state.unfilled.map((u) => u.class)) === keyOf(["S4", "S5", "S6", "S7"]) &&
+        "S6 is the latest verdict per validator, from its verdict facts, and listed unfilled only while their kind is unstated",
+        keyOf(of("verify: ")) === keyOf(verdictLines(lineage)) &&
+          state.items.filter((i) => i.class === "S6").length === verdictLines(lineage).length &&
+          state.unfilled.some((u) => u.class === "S6") === !stated(VERDICT_KIND),
+      ),
+      c(
+        "S5 is empty, recorded with its reason, as are S4's paths and S7's snapshot",
+        !state.items.some((i) => i.class === "S5") &&
+          keyOf(state.unfilled.map((u) => u.class).filter((k) => k !== "S6")) ===
+            keyOf(["S4", "S5", "S7"]) &&
           state.unfilled.every((u) => u.reason.length > 0),
       ),
     ];
