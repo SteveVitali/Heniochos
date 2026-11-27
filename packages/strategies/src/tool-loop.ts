@@ -37,13 +37,13 @@ const STEP: Directive = {
   toolset: "all",
 };
 
-/** `tool-loop` 0.1.0: requires tools that run no command, and declares one knob, `onFinal`. */
+/** `tool-loop` 0.1.0: requires K1's `tools: any`, so it runs commands only when its run's placement is admitted with enforcement (ADR-288), and declares one knob, `onFinal`. */
 export const toolLoop: ControlStrategy<ToolLoopState> = Object.freeze({
   id: TOOL_LOOP_ID,
   version: "0.1.0",
   family: "tool-loop",
   knobs: [ON_FINAL],
-  requires: { tools: "non-exec" },
+  requires: { tools: "any" },
   init(context) {
     const onFinal = readStrategyKnobs(toolLoop, context.knobs).onFinal as ToolLoopState["onFinal"];
     return { onFinal, fresh: false };

@@ -293,3 +293,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-285](ADR-285-finite-durable-verification-attempts-holds-until-resolution-and-the-verify-kit.md) | Finite, durable verification attempts, holds until resolution, and the verify kit | T89 | Accepted |
 | [ADR-286](ADR-286-the-protected-oracle-verification-content-custody-and-the-verify-docs-page.md) | The protected oracle, verification content custody and the verify docs page | T89a | Accepted |
 | [ADR-287](ADR-287-the-kernel-binder-the-part-binders-and-the-kernel-census.md) | The kernel binder, the part binders and the kernel's composition census (SD-145) | T90 | Accepted |
+| [ADR-288](ADR-288-k1-s-any-restored-the-c0-strategies-command-path-under-an-enforced-placement.md) | K1's `any` restored: the C0 strategies' command path under an enforced placement | T90a | Accepted |

@@ -17,11 +17,15 @@
  *   requirements, the envelope, unpriced spend and the run's closure; a refusal ends the header. The
  *   header records `effectiveEnvelope` on `ledger.run.created`, and the guard is built from that envelope.
  * - **Authority and sandbox** (ADR-221, ADR-222; T64a; `wiring.ts`). Admission calls the injected seam
- *   before the closure: its refusal, a command-requiring run's probe reporting none, or grants past
+ *   before the closure: its refusal, an `exec` run's probe reporting none, or grants past
  *   `GRANTS_BOUND_LIMITS` end the header; otherwise the header records `authority.grants.bound`. Every
  *   call is proposed by the tools plane and decided through `RunEnv.decide`; only a permit executes, its
  *   `Authorization` on every command through `ExecHandle`, each command's time charged as sandbox time.
  *   A read-only or plan run keeps only tools at or below `observe`.
+ * - **K1's `any`** (ADR-288; K1:375, :509). An `any` strategy's permits carry the run's `ExecHandle` only
+ *   when its placement is admitted with enforcement, judged by the `exec` probe rule once at start and
+ *   from the resume binding's probe reports at resume. Otherwise its first call on the command path ends
+ *   the run `refused/enforcement_unavailable` before it is decided; `non-exec` and `none` get no handle.
  * - **Loop control** (T65; SD-129, SD-130; ADR-223 to ADR-225; `control.ts`). The retry seam's default is
  *   SD-129's bounded policy, every attempt and decision recorded and charged. The envelope's deadlines
  *   abort the stream through its signal and stop a tool cooperatively, then by the sandbox kill. A
@@ -59,7 +63,7 @@ import {
   validateConfig,
 } from "@heniochos/contracts";
 import { type Decision, PRESENCE_VERIFIER_NOT_ADMITTED } from "@heniochos/contracts/authority";
-import type { ExecHandle } from "@heniochos/contracts/compute";
+import type { ExecHandle, ProbeReport } from "@heniochos/contracts/compute";
 import type { Spawner } from "@heniochos/contracts/coordination";
 import type {
   CallOutcome,
@@ -156,6 +160,7 @@ import {
   type ToolPlane,
   grantsBoundIssue,
   modeTools,
+  onCommandPath,
   permitExec,
   probeIssue,
 } from "./wiring.js";
@@ -575,6 +580,12 @@ class Stop extends HeniochosError {
   }
 }
 const CANCEL = new Stop({ cancel: true });
+/** The exit's refusal when an `any` run's first call on the command path meets no enforced placement (K1:375, row 25; ADR-288). */
+const UNENFORCED = refusal(
+  "enforcement_unavailable",
+  "an `any` strategy's command path needs the run's placement admitted with enforcement and its ExecHandle bound, so its first exec call is refused",
+  ["admission"],
+);
 
 /** `verify`'s two verdict kinds, which the kernel commits as the gate gives them and never builds (T87a). */
 const REQUIREMENT_VERDICT = "verify.requirement.verdict";
@@ -684,16 +695,17 @@ const isInput = (v: unknown): v is PrincipalInput =>
         ? typeof p.text === "string" && p.text.length > 0
         : p.kind === "content" && typeof p.ref === "object" && p.ref !== null),
   );
-const ended = (outcome: TerminalOutcome, before: readonly EventDraft[] = []) =>
-  new Stop({ outcome, before });
-/** The outcome a handling row gives a fact, or the stop it implies. */
+const ended = (outcome: TerminalOutcome, before: readonly EventDraft[] = [], why?: Refusal) =>
+  new Stop({ outcome, before, ...(why ? { refusal: why } : {}) });
+/** The outcome a handling row gives a fact, or the stop it implies, with the refusal its exit carries. */
 const ending = (
   h: Handling,
   detail: { errorClass?: string; seam?: string } = {},
   before: readonly EventDraft[] = [],
+  why?: Refusal,
 ) =>
   "end" in h
-    ? ended(withDetail(h.end, detail), before)
+    ? ended(withDetail(h.end, detail), before, why)
     : ended(failure("internal", "unhandled_transition"), before);
 
 export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel {
@@ -707,6 +719,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
   const graceMs = def.stopGraceMs ?? STOP_GRACE_MS;
   const strategy = deps.strategy;
   const requiresExec = strategy.requires?.tools === "exec";
+  // K1's `any` (ADR-288): the run's command handle only under a placement admitted with enforcement.
+  const requiresAny = strategy.requires?.tools === "any";
+  /** Whether a permit carries the run's `ExecHandle`: an `exec` strategy's always (ADR-221), an `any` strategy's only when enforced and bound (ADR-288). */
+  const execOffered = (enforced: boolean, env: RunEnv) =>
+    requiresExec || (requiresAny && enforced && env.exec != null);
   // The driver stops this kernel saw but could not record, by run: its next resume records them (REQ-POS-706).
   const unrecorded = new Map<string, DriverStop>();
   /** At resume and replay the strategy restarts from its recorded knobs (budget and task are observed afresh), then folds every fact after the header. */
@@ -735,7 +752,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     ["unsupported_requirement", "admission.unsupported_requirement"],
   ]);
 
-  /** The admission seam's step (D-T49-4; REQ-KRN-126): one call and one probe; its refusal, a command-requiring run's probe reporting none, or grants past their bounds. */
+  /**
+   * The admission seam's step (D-T49-4; REQ-KRN-126): one call and one probe; its refusal, an `exec` run's
+   * probe reporting none, or grants past their bounds. `enforced` is the probe judgement an `any` run's
+   * handle needs (ADR-288): admitted with at least one report and none at `none`, by the `exec` rule.
+   */
   async function admission(
     run: RunRef,
     spec: RunSpec,
@@ -744,6 +765,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     readonly refused?: Refused;
     readonly grantsBound?: RunHeader["grantsBound"];
     readonly offered?: boolean;
+    readonly enforced?: boolean;
   }> {
     if (!deps.admission) {
       return requiresExec
@@ -784,7 +806,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           : refusing("admission.definition_invalid", over as Refusal),
       };
     }
-    return a.grantsBound ? { offered, grantsBound: a.grantsBound as RunHeader["grantsBound"] } : {};
+    const enforced = probeIssue(a.probes) === undefined;
+    return a.grantsBound
+      ? { offered, enforced, grantsBound: a.grantsBound as RunHeader["grantsBound"] }
+      : { enforced };
   }
   /** The committed `authority.grants.bound`, read back from the run's header group. */
   async function boundRecord(run: RunRef): Promise<Result<RecordRef, Refusal>> {
@@ -948,9 +973,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     let refusedBy = firstRefusal();
     let grantsBound: RunHeader["grantsBound"];
     let offered = false;
+    let enforced = false;
     if (!refusedBy) {
       const a = await admission(run, spec, sink);
-      ({ refused: refusedBy, grantsBound, offered = false } = a);
+      ({ refused: refusedBy, grantsBound, offered = false, enforced = false } = a);
     }
     if (!refusedBy) {
       const fit = closure();
@@ -1026,7 +1052,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     }
     writer = opened.value;
     ctl.open(opened.value);
-    const exit = await loop(run, spec, env as LoopEnv, opened.value, ctl);
+    const exit = await loop(
+      run,
+      spec,
+      env as LoopEnv,
+      opened.value,
+      ctl,
+      execOffered(enforced, env),
+    );
     ctl.ended = exit.kind === "ended";
     return exit;
   }
@@ -1039,12 +1072,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       policy: def.envelope,
       ...(def.unpricedOverride ? { unpricedOverride: def.unpricedOverride } : {}),
     });
+  /** The run's loop; `withExec` is whether its permits carry the run's `ExecHandle`, judged once before it (ADR-288). */
   async function loop(
     run: RunRef,
     spec: RunSpec,
     env: LoopEnv,
     w: RunWriter,
     ctl: Control,
+    withExec: boolean,
     resumed?: Resuming,
   ): Promise<KernelExit> {
     let guard: ExecutionGuard;
@@ -1648,6 +1683,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (typeof p.tool !== "string" || p.effect?.effect?.run?.run !== run.run) {
         throw ending(handle("tools.proposal_invalid"));
       }
+      // K1:375 (ADR-288): an `any` run offered no handle ends at its first call on the command path, never decided, never run.
+      if (requiresAny && !withExec && onCommandPath(p)) {
+        throw ending(handle("sandbox.probe_none"), {}, [], UNENFORCED);
+      }
       const d = await decide(p);
       const h = handle(`authority.${d.verdict}`);
       // C0 admits no weaker sandbox mode, acknowledged or granted, and the kernel has no exec path outside `ExecHandle` (REQ-ARCH-1500; INJ-04f).
@@ -1708,7 +1747,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       const coop = new AbortController();
       const kill = new AbortController();
       const exec =
-        env.exec && requiresExec
+        env.exec && withExec
           ? permitExec(env.exec, d.authorization, ready, meter, kill.signal)
           : undefined;
       const permit = {
@@ -2394,7 +2433,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     if ("recorded" in stop.exit) {
       return { kind: "ended", outcome: stop.exit.recorded };
     }
-    const { outcome, before } = stop.exit as Extract<Stop["exit"], { outcome: unknown }>;
+    const {
+      outcome,
+      before,
+      refusal: why,
+    } = stop.exit as Extract<Stop["exit"], { outcome: unknown }>;
     try {
       await ctl.serial(() => w.append([...before, ...(closing || []), terminalDraft(outcome)]));
     } catch (x) {
@@ -2406,7 +2449,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         ...(error ? { error } : {}),
       };
     }
-    return { kind: "ended", outcome };
+    return { kind: "ended", outcome, ...(why ? { refusal: why } : {}) };
   }
 
   const no = (code: string, why: string, path: readonly (string | number)[] = []) =>
@@ -2677,17 +2720,33 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         ? (unrecorded.get(run.run) ?? "crashed")
         : undefined;
     unrecorded.delete(run.run);
+    // An `any` run's start judgement is not on the record (ADR-288): its placements' probe reports come
+    // from the binding, by the same rule; without the member, on a throw or with no report it fails closed.
+    let reports: readonly ProbeReport[] | undefined;
+    try {
+      reports = requiresAny ? await b.probes?.(run) : undefined;
+    } catch {
+      reports = undefined;
+    }
     ctl.open(w);
     const spec = {
       conversation: { scope: run.scope, conversation: state.conversation },
       principal: state.principal,
     } as unknown as RunSpec;
-    const exit = await loop(run, spec, env as LoopEnv, w, ctl, {
-      state,
-      guard,
-      ...(stop ? { stop } : {}),
-      end: o.resumed.effects.end !== undefined,
-    });
+    const exit = await loop(
+      run,
+      spec,
+      env as LoopEnv,
+      w,
+      ctl,
+      execOffered(!probeIssue(reports), env),
+      {
+        state,
+        guard,
+        ...(stop ? { stop } : {}),
+        end: o.resumed.effects.end !== undefined,
+      },
+    );
     ctl.ended = exit.kind === "ended";
     return leave(exit);
   }

@@ -956,6 +956,19 @@
       ],
       "doc": "468b84e88d39f5b9"
     },
+    "NON_EXEC_TOOLS": {
+      "kind": "const",
+      "signature": [
+        "const NON_EXEC_TOOLS = \"non-exec\";"
+      ],
+      "doc": "3a9107a1faf961a3",
+      "deprecated": {
+        "since": "0.33.0",
+        "removal": "2027-12-01",
+        "use": "\"any\"",
+        "code": "HENIOCHOS_DEP_0001"
+      }
+    },
     "Observation": {
       "kind": "type",
       "signature": [
@@ -1165,6 +1178,18 @@
       ],
       "doc": "542003d49191fa8a"
     },
+    "STRATEGY_TOOLS": {
+      "kind": "const",
+      "signature": [
+        "const STRATEGY_TOOLS: readonly [",
+        "    \"none\",",
+        "    \"non-exec\",",
+        "    \"exec\",",
+        "    \"any\"",
+        "];"
+      ],
+      "doc": "0425afcb7d69a2b9"
+    },
     "STRUCTURAL_SOURCES": {
       "kind": "const",
       "signature": [
@@ -1335,7 +1360,7 @@
         "        readonly codeIsolate?: boolean;",
         "        readonly subCalls?: boolean;",
         "        readonly children?: boolean;",
-        "        readonly tools: \"exec\" | \"non-exec\" | \"none\";",
+        "        readonly tools: \"any\" | \"exec\" | \"non-exec\" | \"none\";",
         "    };",
         "    readonly knobs: readonly KnobSpec[];",
         "    readonly family: \"code-mode\" | \"plan-execute\" | \"state-graph\" | \"tool-loop\" | \"verify-retry\";",

@@ -7,6 +7,7 @@
  * map (ADR-023).
  */
 import { Type } from "typebox";
+import { STRATEGY_TOOLS } from "../harness/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import type { RUN_COMPLETED_REASONS } from "../run/vocabulary.js";
 import { CallOutcomeSchema, CompactionReasonSchema, contextNeed } from "./calls.js";
@@ -95,7 +96,7 @@ export const StrategyDeclarationSchema = object(
     knobs: Type.Array(knobSpec()),
     // K1:1417's requirement list (REQ-KRN-111): what admission checks the bound parts against, with no fallback strategy (T64).
     requires: object({
-      tools: literals(["none", "non-exec", "exec"] as const),
+      tools: literals(STRATEGY_TOOLS),
       structuredOutputs: Type.Optional(Type.Array(schemaRef())),
       validators: Type.Optional(Type.Array(id("component-instance"))),
       codeIsolate: Type.Optional(Type.Boolean()),

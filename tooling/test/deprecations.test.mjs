@@ -150,6 +150,27 @@ describe("the deprecation record and its lint (REQ-DX-163)", () => {
     WHOLE_TREE_TIMEOUT_MS,
   );
 
+  it("lints contracts' deprecated `non-exec` clean, as a value that emits nothing, and a copy with a field removed fails (T90a; ADR-288)", () => {
+    const contracts = join(REPO_ROOT, "packages/contracts");
+    const found = collectDeprecations(REPO_ROOT, contracts).filter(
+      (r) => r.fields.code === "HENIOCHOS_DEP_0001",
+    );
+    expect(found.map((r) => [r.symbol, r.callable, r.emits, r.fields.use])).toEqual([
+      ["NON_EXEC_TOOLS", false, null, '"any"'],
+    ]);
+    expect(lint(found)).toEqual([]);
+    const text = readFileSync(join(REPO_ROOT, found[0].path), "utf8");
+    expect(text).toMatch(/ removal \d{4}-\d{2}-\d{2} /u);
+    const root = fixtureWorkspace({
+      "packages/contracts/src/harness/vocabulary.ts": text.replace(
+        / removal \d{4}-\d{2}-\d{2}/u,
+        "",
+      ),
+    });
+    const copied = collectDeprecations(root, join(root, "packages/contracts"));
+    expect(lint(copied)).toEqual(["deprecation-removal-missing"]);
+  });
+
   it("warns once per process through T2's emitter, however often the deprecated call runs", () => {
     const contracts = pathToFileURL(join(REPO_ROOT, "packages/contracts/dist/index.js")).href;
     const script = `const { emitDeprecation } = await import(${JSON.stringify(contracts)});

@@ -54,7 +54,12 @@ describe("the deployment package at import (AC1)", () => {
       string,
       unknown
     >;
-    expect(manifest.peerDependencies).toEqual({ "@heniochos/contracts": "^0.32.0" });
+    // The peer covers exactly contracts' compatibility unit, `^0.y.0` in 0.x (ADR-052), read from its manifest.
+    const { version } = JSON.parse(
+      readFileSync(`${PACKAGE_DIR}../contracts/package.json`, "utf8"),
+    ) as { version: string };
+    const unit = version.split(".").slice(0, 2).join(".");
+    expect(manifest.peerDependencies).toEqual({ "@heniochos/contracts": `^${unit}.0` });
     expect(manifest.devDependencies).toEqual({
       "@heniochos/contracts": "workspace:*",
       "@heniochos/testkit": "workspace:*",

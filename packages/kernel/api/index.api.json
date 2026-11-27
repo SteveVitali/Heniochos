@@ -809,7 +809,7 @@
         "    readonly effects?: EffectGate;",
         "}"
       ],
-      "doc": "9c1ffaf6e424427e"
+      "doc": "d605db487abfc77f"
     },
     "PlaneCall": {
       "kind": "interface",
@@ -934,6 +934,7 @@
         "    approvals?(run: RunRef, writer: RunWriter): Promise<{",
         "        readonly pending: number;",
         "    }>;",
+        "    probes?(run: RunRef): Awaitable<readonly ProbeReport[]>;",
         "}"
       ],
       "doc": "66e632d49b1370ca"

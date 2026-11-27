@@ -8,6 +8,7 @@ import ts from "typescript";
 import { type Refusal, check, refusal } from "@heniochos/contracts";
 import {
   GRANTS_BOUND_LIMITS,
+  type CapabilityRequirement,
   type DecisionContext,
   type DecisionPoint,
   type ProposedEffect,
@@ -41,6 +42,7 @@ import {
   type AdmissionRequest,
   HANDLING,
   type KernelAdmission,
+  type KernelDeps,
   type Materialize,
   budgetExtension,
   createKernel,
@@ -843,4 +845,170 @@ describe("the handling table's decision-point row (AC3; REQ-DX-151)", () => {
     });
     expect(HANDLING["seam.fault"]).toMatchObject({ end: { cause: "subject" } });
   });
+});
+
+describe("K1's `any` at run start (T90a AC3; ADR-288; K1:375, :509; rows 20, 23–25)", () => {
+  const anyStrategy = () => Object.assign(strategy(), { requires: { tools: "any" } });
+  const need = (kind: string) => ({ kind, scope: {} }) as unknown as CapabilityRequirement;
+  const NET = need("net.fetch");
+  const ECHO = { kind: "argv", argv: ["echo", "tests"] } as const;
+  /** A plane where `fetch` needs only `net.fetch` and names no command, and every other call reads with a command, run through the permit's handle when it has one. */
+  const onPath = () =>
+    plane(
+      async (tool, permit) => (
+        permit.exec && (await permit.exec.exec(ECHO, REQUEST())),
+        okOutcome(tool, permit.exec ? "exec" : "none")
+      ),
+      (c) => (c.tool === "fetch" ? [NET] : [READ]),
+      (c) => (c.tool === "fetch" ? {} : { command: ECHO }),
+    );
+  const REFUSED = {
+    kind: "ended",
+    outcome: {
+      kind: "refused",
+      by: "sandbox",
+      reason: "enforcement_unavailable",
+      cause: "infrastructure",
+    },
+    refusal: { code: "enforcement_unavailable", path: ["admission"] },
+  };
+
+  it.each(["full", "partial"] as const)(
+    "an `any` run admitted under a %s probe gets the handle: the permit's Authorization on the command, its time charged, the materialise hook first",
+    async (level) => {
+      const order: string[] = [];
+      const sandbox = sandboxStandIn(700);
+      const tracked: ExecHandle = {
+        ...sandbox.handle,
+        exec: (c, q, o) => (order.push("command"), sandbox.handle.exec(c, q, o)),
+      };
+      const tools = onPath();
+      const policy = withBudget({ sandbox_ms: 5_000 });
+      const r = await rig(
+        [{ calls: ["read"] }, { text: "done" }],
+        {
+          strategy: anyStrategy(),
+          tools,
+          admission: admitting(level).admission,
+          materialize: async (p) => (order.push(`materialize ${p}`), null),
+        },
+        policy,
+      );
+      const { exit } = await runKernel(
+        r,
+        { ...DEFINITION, envelope: policy },
+        { ...r.env, exec: tracked },
+      );
+      expect(exit).toMatchObject({ outcome: { kind: "completed" } });
+      expect(sandbox.seen).toEqual([
+        { ...REQUEST(), authorization: tools.executed[0]?.permit.authorization },
+      ]);
+      expect(order).toEqual(["materialize p-1", "command"]);
+      expect((await r.subject.made[0]!.view()).consumed.sandbox_ms).toBe(700);
+    },
+  );
+
+  it.each([
+    ["a probe at none", () => ({ admission: admitting("none").admission }), true],
+    [
+      "no probe report",
+      () => ({ admission: { admit: async () => ({ kind: "admitted", probes: [] }) } }),
+      true,
+    ],
+    ["no admission seam", () => ({}), true],
+    [
+      "a full probe but no ExecHandle bound",
+      () => ({ admission: admitting("full").admission }),
+      false,
+    ],
+  ] as const)(
+    "an `any` run with %s starts and runs a call off the command path with no handle; its first exec call ends it refused, never decided",
+    async (_name, over, bound) => {
+      const sandbox = sandboxStandIn();
+      const point = spying(createFakeDecisionPoint({ permit: ["fs.read", "net.fetch"] }));
+      const tools = onPath();
+      const r = await rig([{ calls: ["fetch", "read", "read"] }, { text: "never" }], {
+        strategy: anyStrategy(),
+        tools,
+        ...(over() as Partial<KernelDeps>),
+      });
+      const { exit } = await runKernel(r, DEFINITION, {
+        ...r.env,
+        decide: point.point,
+        ...(bound ? { exec: sandbox.handle } : {}),
+      });
+      expect(exit).toMatchObject(REFUSED);
+      expect([
+        point.asked.length,
+        tools.executed.map((e) => [e.call.tool, e.permit.exec]),
+        sandbox.seen.length,
+        r.model.requests.length,
+      ]).toEqual([1, [["fetch", undefined]], 0, 1]);
+      const k = kinds(r);
+      expect(k).toContain("ledger.run.started");
+      expect(k.filter((x) => x === "ledger.turn.closed")).toHaveLength(1);
+      expect(k.slice(-2)).toEqual(["ledger.turn.closed", "ledger.run.refused"]);
+    },
+  );
+
+  it.each([
+    ["a named command", [NET], true],
+    ["an exec requirement", [need("exec")], false],
+    ["an fs.read requirement", [READ], false],
+    ["an fs.write requirement", [need("fs.write")], false],
+    ["exec and sandbox.weaken", [need("exec"), need("sandbox.weaken")], false],
+  ] as const)(
+    "an unenforced `any` run's call with %s is on the command path: refused at the check, before any decision",
+    async (_name, requirements, command) => {
+      const point = spying(
+        createFakeDecisionPoint({
+          permit: ["exec", "fs.read", "fs.write", "net.fetch", "sandbox.weaken"],
+        }),
+      );
+      const tools = plane(
+        (tool) => okOutcome(tool),
+        () => requirements,
+        () => (command ? { command: ECHO } : {}),
+      );
+      const r = await rig([{ calls: ["call"] }, { text: "never" }], {
+        strategy: anyStrategy(),
+        tools,
+        admission: admitting("none").admission,
+      });
+      const { exit } = await runKernel(r, DEFINITION, { ...r.env, decide: point.point });
+      expect(exit).toMatchObject(REFUSED);
+      expect([point.asked.length, tools.executed.length, tools.refusals.length]).toEqual([0, 0, 0]);
+    },
+  );
+
+  it("refuses an `any` strategy with no tools plane bound refused/unsupported_requirement, before any probe", async () => {
+    const a = admitting("full");
+    const r = await rig([{ text: "never" }], { strategy: anyStrategy(), admission: a.admission });
+    expect((await runKernel(r)).exit).toMatchObject({
+      outcome: { kind: "refused", by: "kernel", reason: "unsupported_requirement" },
+      refusal: { path: ["strategy", "requires", "tools"] },
+    });
+    expect([kinds(r), a.probe.probed.length]).toEqual([[...HEADER, "ledger.run.refused"], 0]);
+  });
+
+  it.each(["non-exec", "none"] as const)(
+    "offers a %s strategy no handle and never refuses its command path, enforced or not",
+    async (value) => {
+      for (const level of ["full", "none"] as const) {
+        const sandbox = sandboxStandIn();
+        const tools = onPath();
+        const r = await rig([{ calls: ["read"] }, { text: "done" }], {
+          strategy: Object.assign(strategy(), { requires: { tools: value } }),
+          tools,
+          admission: admitting(level).admission,
+        });
+        const { exit } = await runKernel(r, DEFINITION, { ...r.env, exec: sandbox.handle });
+        expect(exit, level).toMatchObject({ outcome: { kind: "completed" } });
+        expect([tools.executed.map((e) => e.permit.exec), sandbox.seen.length], level).toEqual([
+          [undefined],
+          0,
+        ]);
+      }
+    },
+  );
 });

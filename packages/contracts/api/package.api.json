@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.6",
+  "version": "0.33.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -156,7 +156,7 @@
     "heniochos/context/message-appended@1": "c366c51fb158e704",
     "heniochos/control-outcome@1": "cadbee36b93bfc39",
     "heniochos/control-ref@1": "e402ee487a8456b9",
-    "heniochos/control-strategy@1": "687ab8fc828940ff",
+    "heniochos/control-strategy@1": "944600fcb8b1aacd",
     "heniochos/conversation@1": "6feac945ebb1c2a2",
     "heniochos/coordination/belief-claim@1": "a9a1371d7199fecb",
     "heniochos/coordination/delegation-task-contract@1": "c895e7ed814af7cc",
@@ -4612,6 +4612,7 @@
       "verify-retry"
     ],
     "heniochos/control-strategy@1#/properties/requires/properties/tools": [
+      "any",
       "exec",
       "non-exec",
       "none"

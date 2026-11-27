@@ -114,7 +114,7 @@
       "signature": [
         "const toolLoop: ControlStrategy<ToolLoopState>;"
       ],
-      "doc": "9d5f5c7c180aa625"
+      "doc": "c8fc7e90e11ac09e"
     },
     "verifyRetry": {
       "kind": "const",

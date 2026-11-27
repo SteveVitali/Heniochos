@@ -147,7 +147,7 @@ export function strategy(
  * One kernel run's world over a memory store: `run(n)` drives a kernel run whose id ends in `n`; its
  * writer is the one the validator commits through. `producers` maps the kernel's producers (default:
  * `{ part: "effects" }` added); `build(definition, deps)` makes the kernel (default `createKernel`;
- * T90's binder test builds it from an assembly).
+ * T90's binder test builds it from an assembly); `env` is merged over each run's env (T90a).
  */
 export function world(options = {}) {
   const store = ledgers.createMemoryStore({ scope: SCOPE });
@@ -200,6 +200,7 @@ export function world(options = {}) {
         decide: testkit.createFakeDecisionPoint({ permit: [] }),
         budget: {},
         model,
+        ...options.env,
       };
       const run = { scope: SCOPE, run: id };
       const handle = k.start(
@@ -348,4 +349,229 @@ export function completion(w, options = {}) {
     };
   };
   return { factory, log, workspace };
+}
+
+/** One slot filler's declaration, as compose's plan takes it. */
+const declare = (kind, slot, version = "0.1.0") => ({
+  kind,
+  version,
+  fills: [slot],
+  knobs: [],
+  needs: [],
+  emits: [],
+  placement: "in-process",
+});
+const PLAN_BINDINGS = {
+  model: {
+    ref: DEFINITION.model,
+    adapter: { kind: "@heniochos/model#fixtureAdapter", version: "0.1.0", implDigest: H("3") },
+  },
+  authority: { policyDigest: H("4"), vocabulary: "heniochos/capability@2" },
+  sandbox: { backend: "local", configDigest: H("5") },
+  effects: { policyDigest: H("7") },
+  secrets: [],
+  envelope: POLICY,
+};
+const FENCE = { holder: "h-1", generation: 1 };
+export const COMMAND = { kind: "argv", argv: ["echo", "tests", "pass"] };
+const EXEC = { kind: "exec", scope: { placement: "p-1", commands: "opaque" } };
+/** The effect gate a call above `pure` needs (the kernel refuses one without it); the plane runs its calls itself, so no member is called. */
+const unusedGate = () =>
+  new Proxy(
+    {},
+    { get: (_t, k) => (k === "then" ? undefined : () => Promise.reject(new Error(String(k)))) },
+  );
+
+/**
+ * T90a deliverable 6's command-path world (ADR-288), which T90b extends: a `world` whose `build` is
+ * `createKernelFromAssembly` over a plan compose assembles, its control-strategy slot holding the
+ * strategy `selectStrategy` returns for `binding`. The kernel takes verify's real completion gate over
+ * the assembly's validator (`validatorsFromAssembly`), `{ part: "effects" }` among the run's producers
+ * and each run's writer handed to `opened`, as `binders.test.mjs`'s `kernelFrom` does. Each run's env
+ * binds testkit's sandbox fake as `exec`, its scripted model, a decision point that permits `permit`
+ * and the effect gate `effects`; the admission seam is over testkit's probe fake at `probe` (no seam
+ * when `null`). Every option defaults to Run A's: `binding` (`verify-retry` around `tool-loop`),
+ * `probe` (`full`), `steps` (the model's turns, each with the calls it proposes), `propose` (a call's
+ * requirements and command), `execute` (the plane's executor), `permit`, `effects`, `fillers` (more
+ * slot fillers) and `deps`. Resolves the world and what its runs saw: `seen` (each request reaching
+ * the sandbox fake), `permits` (each permit the plane got), `model` and `probe`.
+ */
+export async function commandWorld(options = {}) {
+  const [compose, strategies] = await Promise.all([load("compose"), load("strategies")]);
+  const { SLOT_KEYS } = await import(join(REPO_ROOT, "packages/contracts/dist/compose/index.js"));
+  const selected = strategies.selectStrategy(
+    options.binding ?? { id: strategies.VERIFY_RETRY_ID, version: "0.1.0", knobs: {} },
+  );
+  if (!selected.ok) {
+    throw new Error(selected.error.code);
+  }
+  const { strategy: chosen, binding } = selected.value;
+  const opened = new Map();
+  let intents = 0;
+  const validator = {
+    binding: BINDING,
+    // As a run's effect gate would, it commits one intent through the handed writer, then passes.
+    async validate(requirement, target) {
+      await opened.get(target.run.run).append([intent((intents += 1))]);
+      const record = verify.shareRecord(DECLARATION, verify.judged(target), {
+        kind: "scored",
+        value: { kind: "assertion", value: true },
+      }).value;
+      const verdict = verify.verdictOf(requirement, DECLARATION, { record });
+      return { verdict, handling: verify.handlingOf(verdict, BINDING), record };
+    },
+  };
+  const fillers = [
+    [declare(chosen.id, SLOT_KEYS.controlStrategy, chosen.version), chosen],
+    [
+      declare("@heniochos/kernel-run#assemble", SLOT_KEYS.contextAssemble),
+      async () => ({ ok: false }),
+    ],
+    [
+      declare("@heniochos/kernel-run#output", SLOT_KEYS.toolsOutput),
+      async (text) => ({ text, spill: [] }),
+    ],
+    [declare(BINDING.component.kind, SLOT_KEYS.verifyValidator), validator],
+    ...(options.fillers ?? []),
+  ];
+  const resolved = compose.toPlan({
+    components: fillers.map(([declaration]) => ({ declaration, implDigest: H("1") })),
+    bindings: PLAN_BINDINGS,
+  });
+  if (!resolved.ok) {
+    throw new Error(JSON.stringify(resolved.error));
+  }
+  const texts = new Map();
+  const plans = {
+    put: async (p) => (texts.set(p.planDigest, p.canonical), content(5)),
+    get: async (d) => texts.get(d),
+  };
+  const planRun = { scope: SCOPE, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a00" };
+  const bound = await compose.createPlanBinder({}, { plans }).bind(planRun, resolved.value);
+  const assembly = bound.ok
+    ? await compose.assemble(bound.value, {
+        components: fillers.map(([declaration, value]) => ({
+          declaration,
+          create: () => ({ value, dispose: () => undefined }),
+        })),
+        seams: {},
+      })
+    : bound;
+  if (!assembly.ok) {
+    throw new Error(JSON.stringify(assembly.error));
+  }
+  const a = assembly.value;
+  const sandbox = testkit.createFakeExec(
+    { placement: "p-1", fence: FENCE },
+    { random: testkit.seededRandom(1) },
+  );
+  const seen = [];
+  const exec = {
+    ...sandbox,
+    exec: (command, request, o) => (
+      seen.push({ command, request }),
+      sandbox.exec(command, request, o)
+    ),
+  };
+  const model = testkit.createFakeModel({
+    scope: SCOPE,
+    turns: options.steps ?? [{ toolCalls: [{ name: "shell", args: {} }] }, { text: "done" }],
+  });
+  const probe = testkit.createFakeProbe({ level: options.probe ?? "full" });
+  const permits = [];
+  let ordinal = 0;
+  const propose = options.propose ?? (() => ({ requirements: [EXEC], command: COMMAND }));
+  const execute =
+    options.execute ??
+    (async (call, permit) => {
+      const r = await permit.exec.exec(COMMAND, {
+        fence: FENCE,
+        stop: "cooperative",
+        environment: { exposures: [], allowlist: { PATH: "/bin" } },
+        timeoutMs: 1_000,
+        writeSet: "none",
+      });
+      return { kind: "ok", tool: call.tool, result: { completed: r.kind === "completed" } };
+    });
+  const tools = {
+    propose(call) {
+      const { requirements, command } = propose(call);
+      ordinal += 1;
+      const effect = {
+        origin: "model",
+        effect: { run: call.at.run, ordinal },
+        args: content(10 + ordinal),
+        argsDigest: `hmac-sha256:${"d".repeat(64)}`,
+        requirements,
+        effectClass: "irreversible",
+        preview: content(20 + ordinal),
+        mediation: { origin: "mediated", placement: "host", missing: [], coverage: [] },
+      };
+      return { effect, tool: call.tool, ...(command ? { command } : {}) };
+    },
+    execute: (call, permit, o) => (permits.push(permit), execute(call, permit, o)),
+    refused: (call) => ({
+      kind: "tool_error",
+      tool: call.tool,
+      errorClass: "sandbox_refused",
+      message: content(30),
+    }),
+  };
+  const w = world({
+    producers: (p) => p,
+    build: (definition, deps) =>
+      kernel.createKernelFromAssembly(bound.value.binding, a, {
+        ...deps,
+        definition,
+        producers: [{ part: "effects" }],
+        opened: (writer) => opened.set(writer.run.run, writer),
+        completion: (run, seams) =>
+          verify.createCompletionGate(
+            { task: TASK },
+            {
+              run,
+              validator: verify.validatorsFromAssembly(a)[0],
+              snapshot: async () => H("1"),
+              head: seams.head,
+              history: w.ledger.reader,
+              clock: testkit.steppedClock(0, 1),
+            },
+          ),
+      }),
+    env: {
+      exec,
+      model,
+      decide: testkit.createFakeDecisionPoint({ permit: options.permit ?? ["exec"] }),
+      effects: options.effects ?? unusedGate(),
+    },
+  });
+  const admission = {
+    admit: async () => ({
+      kind: "admitted",
+      probes: [await probe.probe({ fs: { forbid: [] } })],
+    }),
+  };
+  const GENERATION = { authority: 1, writer: 1, scopeFreeze: 0 };
+  return {
+    ...w,
+    binding,
+    assembly: a,
+    seen,
+    permits,
+    model,
+    probe,
+    /** Starts run `n` under the selected binding, with the plane, the decision inputs and the admission seam bound, and `deps` over them. */
+    run: (n, deps = {}) =>
+      w.run(
+        n,
+        {
+          tools,
+          decisions: { context: (run) => ({ run, generation: GENERATION }) },
+          ...(options.probe === null ? {} : { admission }),
+          ...options.deps,
+          ...deps,
+        },
+        binding,
+      ),
+  };
 }

@@ -10,13 +10,13 @@ C0 ships two strategies. Each declares a stable id, a semver version, a family, 
 
 | strategy | id | family | requirements | knobs |
 |---|---|---|---|---|
-| `toolLoop` | `TOOL_LOOP_ID` | `tool-loop` | `tools: non-exec` | `onFinal`: `finish` (default) or `yield` |
-| `verifyRetry` | `VERIFY_RETRY_ID` | `verify-retry` | `tools: non-exec`; one validator, `TASK_VALIDATORS` | `onFinal`; `maxRounds`: 1 to 64, default 3 |
+| `toolLoop` | `TOOL_LOOP_ID` | `tool-loop` | `tools: any` | `onFinal`: `finish` (default) or `yield` |
+| `verifyRetry` | `VERIFY_RETRY_ID` | `verify-retry` | `tools: any`; one validator, `TASK_VALIDATORS` | `onFinal`; `maxRounds`: 1 to 64, default 3 |
 
 - **`toolLoop`.** The model chooses the next action at each step. The strategy dispatches every call a step proposed, steps again after a truncated or errored step, and ends the turn when a step proposes none: `finish` with `answered`, or `yield_turn` under `onFinal: "yield"`. The observation's last step outlives a turn, so the state folds one fact, `ledger.turn.opened`, and a fresh turn steps first.
 - **`verifyRetry`** is `toolLoop` inside `withVerification`, the C0 combinator, which takes the composite's id and the validator it declares. The inner strategy chooses, and acceptance is the run's completion gate's. The inner `finish` becomes `finish` with `submitted`, and the gate runs the task contract's validators on it. Its decision is a committed `verify.task.verdict`, and its outcomes reach the next observation as `validations`. On the gate's `retry` feedback the strategy repairs with a model step whose purpose is `retry`, so a repair round's steps are their own cost line.
 - **Which bound ends the rounds.** The gate's own rounds come from the task contract, and its final `block` ends the run `failed/verification_failed`. With `maxRounds` equal to the contract's rounds, that is how every exhausted run ends. When `maxRounds` is smaller, the strategy gives up first, after `maxRounds` failed rounds, and the run ends `failed/strategy_gave_up` with the error class `verification_failed`. The strategy never decides `validate`, which stays unbound at C0.
-- **Not at C0.** K1's `feedback` knob is not declared: choosing between the verifier's output and a summary of it needs a content port, which a strategy does not hold, and a knob without a reader and an effect is not admitted. Neither strategy declares `tools: exec`, so a kernel run offers it no command path: a composition whose tools run commands binds a strategy that declares `exec`. `plan-execute`, `state-graph` and `code-mode` are C1.
+- **Not at C0.** K1's `feedback` knob is not declared: choosing between the verifier's output and a summary of it needs a content port, which a strategy does not hold, and a knob without a reader and an effect is not admitted. Both strategies declare K1's `tools: any`, so admission never refuses them for want of enforcement. Their commands run through the permit's `ExecHandle` only when the run's placement is admitted with enforcement, at start and at resume. Otherwise the first exec call, a command or a file call through the handle, ends the run `refused/enforcement_unavailable`. `plan-execute`, `state-graph` and `code-mode` are C1.
 
 ## Selecting a strategy by data
 
@@ -134,4 +134,5 @@ Each claim names the layer its evidence reached, in BM-STATUS-01's words. Nothin
 | `tool-loop` and `verify-retry` pass their published fixtures, and `verify-retry` follows the completion gate | fixture-verified | the kit's S3, and `tooling/test/strategies-kernel.test.mjs` over T87's gate | LV-01 (T101, then T121) |
 | The declarations, the knobs and the recorded binding and knob hash | fixture-verified | `test/strategies.test.ts`, the kit's S4 and `tooling/test/strategies-kernel.test.mjs` | LV-01 (T101, then T121) |
 | Swapping by data keeps the execution envelope, parts, event kinds and terminal vocabulary | fixture-verified | `tooling/test/strategies-kernel.test.mjs` and the kit's S4 | LV-01's host condition HOST-01h (T101, then T121) |
+| `verify-retry` around `tool-loop` runs a command through the permit's handle under an enforced placement, and is refused at its first exec call without one | fixture-verified | `tooling/test/strategies-command-path.test.mjs`, over the kernel and testkit's probe and sandbox fakes | LV-01 (T101, then T121) and LV-03 (T102, then T121) |
 | This page and its adopter, as shown | fixture-verified | `test/docs.test.ts` | LV-11's CI-11a (T121) |

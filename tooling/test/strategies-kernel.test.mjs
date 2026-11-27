@@ -16,7 +16,7 @@ import { TASK, completion, contracts, world } from "./kernel-run.mjs";
 const strategies = await import(join(REPO_ROOT, "packages/strategies/dist/index.js"));
 const { TOOL_LOOP_ID, VERIFY_RETRY_ID, selectStrategy } = strategies;
 const binding = (id, knobs = {}) => ({ id, version: "0.1.0", knobs });
-/** The tools plane a `non-exec` strategy requires; these runs propose no call, so none is reached. */
+/** The tools plane an `any` strategy requires; these runs propose no call, so none is reached. */
 const unreached = () => {
   throw new Error("no call is proposed in these runs");
 };
