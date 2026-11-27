@@ -2,6 +2,7 @@
   "asyncExports": [
     "ComputeStop",
     "EraseAuthorize",
+    "GovernanceAuthorize",
     "OpenStore",
     "assertRebuildEqualsIncremental",
     "bytesDigest",

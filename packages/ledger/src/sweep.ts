@@ -9,7 +9,8 @@
  *   eligible run is `actionable` when it has work to resume, otherwise `waiting`.
  * - **Advance.** Only an actionable run is advanced, and only through the injected resume, which
  *   takes the run's lease and raises its fence by compare-and-set (T25, T41): a live holder refuses it
- *   `held` and nothing is written. A reconstructed stop is recorded after the takeover.
+ *   `held` and nothing is written. A reconstructed stop is recorded after the takeover. The gate is
+ *   asked again at `moment: 'resume'` just before (T84), and a refusal skips the run, appending nothing.
  * - **Sweep.** Roots before children, at most `limit` advances, and no child is advanced
  *   independently when its parent was held or did not resume.
  */
@@ -51,7 +52,7 @@ export interface SweeperDeps extends AmbientDeps {
   resume(run: RunRef, options?: CallOptions): Promise<SweepOutcome>;
   /** The composer's engine bindings (REQ-ARCH-220, REQ-RUN-612): a bound run is advanced only by its adapter. C0 records none. */
   bound?(run: RunRef): boolean | Promise<boolean>;
-  /** The start-up and resume gate (SD-195; T84): a refused run is not advanced. */
+  /** The start-up and resume gate (SD-195; T84's generation gate): a refused run is not advanced. */
   readonly gate?: ResumeGate;
 }
 export type AdvanceResult =
@@ -80,6 +81,8 @@ export interface Sweeper {
 export function createSweeper(deps: SweeperDeps): Sweeper {
   const { clock } = ambient(deps);
   const { reader } = deps.ledger;
+  // Each listed run's committed head, for the gate's resume-moment check before its advance.
+  const heads = new WeakMap<RunStanding, NonNullable<WaitFacts["head"]>>();
 
   async function list(options?: CallOptions): Promise<readonly RunStanding[]> {
     const open = await deps.ledger.open();
@@ -128,20 +131,21 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
       } else if (o.lease === "expired") {
         standing = "unproven";
       } else if (
-        f.head &&
         deps.gate &&
-        (
-          await deps.gate.check(
-            { run: o.run, moment: "start-up", head: { kind: "committed", ...f.head } } as never,
-            options,
-          )
-        ).verdict !== "admit"
+        // A run this store's reader cannot read, such as one a restore recovered, is never admitted.
+        (!f.head ||
+          (
+            await deps.gate.check(
+              { run: o.run, moment: "start-up", head: { kind: "committed", ...f.head } } as never,
+              options,
+            )
+          ).verdict !== "admit")
       ) {
         standing = "gate_refused";
       } else {
         standing = f.ready ? "actionable" : "waiting";
       }
-      out.push({
+      const s: RunStanding = {
         run: o.run,
         standing,
         lease: o.lease,
@@ -149,7 +153,11 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
         ...(f.parent ? { parent: f.parent } : {}),
         ...(f.parked ? { parked: f.parked } : {}),
         waits: f.waits,
-      });
+      };
+      if (f.head) {
+        heads.set(s, f.head);
+      }
+      out.push(s);
     }
     // Roots before children; within a depth, by run id, so a sweep's order is reproducible.
     return out.sort(
@@ -160,6 +168,19 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
   async function step(s: RunStanding, options?: CallOptions): Promise<AdvanceResult> {
     if (s.standing !== "actionable") {
       return { skipped: s.standing };
+    }
+    const head = heads.get(s);
+    if (
+      deps.gate &&
+      (!head ||
+        (
+          await deps.gate.check(
+            { run: s.run, moment: "resume", head: { kind: "committed", ...head } } as never,
+            options,
+          )
+        ).verdict !== "admit")
+    ) {
+      return { skipped: "gate_refused" };
     }
     const advanced = await deps.resume(s.run, options);
     if (advanced.kind !== "resumed" || !advanced.writer) {
@@ -213,6 +234,10 @@ export function createSweeper(deps: SweeperDeps): Sweeper {
           }
           visited.push({ run: s.run, standing: s.standing, advanced: r.advanced });
         } else {
+          // An actionable run the gate refused at its resume moment holds its children too.
+          if (s.standing === "actionable") {
+            blocked.add(s.run.run);
+          }
           visited.push({ run: s.run, standing: s.standing });
         }
       }

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.2",
+  "version": "0.32.3",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -288,6 +288,7 @@
     "heniochos/ledger/maintenance-fence-released@1": "b076f52641a04107",
     "heniochos/ledger/maintenance-fence-taken@1": "4bdecfc56a259527",
     "heniochos/ledger/migration-step-applied@1": "928ccf2aac16e9f8",
+    "heniochos/ledger/policy-changed@1": "47e4a93d997bfda3",
     "heniochos/ledger/redaction-applied@1": "acb5b5e6f71b3a39",
     "heniochos/ledger/run-created@1": "afe5a8f6be40904f",
     "heniochos/ledger/run-parked@1": "8da1d0a3d06ca43d",
@@ -7667,6 +7668,26 @@
     "heniochos/ledger/maintenance-fence-taken@1#/properties/purpose": [
       "migration"
     ],
+    "heniochos/ledger/policy-changed@1#/properties/change/anyOf/0/properties/class": [
+      "backups",
+      "content",
+      "datasets",
+      "exports",
+      "metadata",
+      "sessions"
+    ],
+    "heniochos/ledger/policy-changed@1#/properties/change/anyOf/3/properties/hold/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/ledger/run-created@1#/properties/effectiveEnvelope/properties/toolBatch/properties/cost_usd": [
       "after",
       "before",
@@ -10883,7 +10904,9 @@
     "data.erase.requested": [
       1
     ],
-    "data.policy.changed": "unknown",
+    "data.policy.changed": [
+      1
+    ],
     "data.retention.expired": "unknown",
     "deployment.degraded": "unknown",
     "deployment.draining": "unknown",

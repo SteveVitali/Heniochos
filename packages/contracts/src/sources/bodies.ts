@@ -22,6 +22,7 @@ import { StructuralRefSchema } from "./content.js";
 import { eventCorrelation } from "./envelope.js";
 import { accountRef, boundedVector, decimal } from "./accounting.js";
 import {
+  contentDigest,
   contentRef,
   digest,
   eventRef,
@@ -64,6 +65,7 @@ import {
   ERASURE_METADATA_DUTIES,
   ERASURE_OUTCOMES,
   ERASURE_RESERVATION_CLASSES,
+  RETENTION_CLASSES,
 } from "../authority/vocabulary.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -820,4 +822,69 @@ export const eraseBodySources = {
   EraseKeyDestroyedBody: EraseKeyDestroyedBodySchema,
   EraseCopyResultBody: EraseCopyResultBodySchema,
   EraseCompletedBody: EraseCompletedBodySchema,
+} as const;
+
+// ---- Retention governance and the recovery hold (T84; SD-125; L6 §6.2, §4.4; REQ-PLAT-514, -524, -525) ----
+
+/**
+ * `data.policy.changed`: one authorized, versioned change to the store's governance policy, decided
+ * against the version it names (`previous`) and producing `version`. A `retention` change sets one
+ * class's finite expiry in days (at most ten years) for a stated purpose; a `restriction` holds one
+ * erasure scope for a reason until a finite review instant, reviewed apart from overrides; a
+ * `recovery_hold` records a restore's terms (the StoreIds it came from, the fresh installation and
+ * credential generations, the source fence, the deletion journal it carried in, and the recovered runs
+ * still open); a `recovery_release` is the operator's recorded release of that hold.
+ */
+export const PolicyChangedBodySchema = object(
+  {
+    version: digest(),
+    previous: digest(),
+    change: Type.Union([
+      object({
+        kind: Type.Literal("retention"),
+        class: literals(RETENTION_CLASSES),
+        days: Type.Integer({ minimum: 1, maximum: 3650 }),
+        purpose: governanceCode(),
+      }),
+      object({
+        kind: Type.Literal("restriction"),
+        scope: governanceScope(),
+        reason: governanceCode(),
+        reviewAt: instant(),
+      }),
+      object({
+        kind: Type.Literal("recovery_hold"),
+        restoredFrom: Type.Array(id("store"), { minItems: 1, maxItems: ERASURE_LIMITS.scopes }),
+        installation: id("installation"),
+        credentials: ordinal(),
+        source: Type.Union([
+          object({ state: Type.Literal("fenced"), evidence: digest() }),
+          object({ state: Type.Literal("unproven") }),
+        ]),
+        journal: Type.Union([
+          object({
+            state: Type.Literal("checked"),
+            head: digest(),
+            erased: Type.Array(object({ scope: governanceScope(), epoch: safeUInt() }), {
+              maxItems: ERASURE_LIMITS.scopes,
+            }),
+            redacted: Type.Array(contentDigest(), { maxItems: ERASURE_LIMITS.outcomes }),
+          }),
+          object({ state: Type.Literal("unavailable") }),
+        ]),
+        open: safeUInt(),
+      }),
+      object({
+        kind: Type.Literal("recovery_release"),
+        hold: recordRef(),
+        reason: governanceCode(),
+      }),
+    ]),
+    by: id("principal"),
+  },
+  "heniochos/ledger/policy-changed@1",
+);
+/** Registered after every other source, so no earlier type's printed form changes. */
+export const policyBodySources = {
+  PolicyChangedBody: PolicyChangedBodySchema,
 } as const;

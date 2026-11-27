@@ -18,6 +18,7 @@ import type {
   EraseFrozenBody,
   ErasureAppliedBody,
   ErasureScopeRef,
+  PolicyChangedBody,
   RedactionAppliedBody,
 } from "@heniochos/contracts/authority";
 import type { ContentResult } from "@heniochos/contracts/run";
@@ -25,8 +26,8 @@ import type { ContentResult } from "@heniochos/contracts/run";
 /**
  * The maintenance kinds, which only the system stream takes and which take no other stream: the
  * composition swaps (REQ-RUN-214), the registered `data.*` facts (L6:469) and the ledger's family-15
- * and store kinds. T83 states the erase coordinator's `data.erase.*` and `data.copy.reserved` kinds;
- * the swap, retention, projection and policy kinds are unstated until their tickets (C1, T84).
+ * and store kinds. T83 states the erase coordinator's `data.erase.*` and `data.copy.reserved` kinds,
+ * and T84 `data.policy.changed`; the swap, retention and projection kinds are unstated (C1, REC.2).
  */
 export const SYSTEM_KINDS: readonly string[] = Object.freeze([
   "compose.swap.attempted",
@@ -57,6 +58,23 @@ export const systemStream = (scope: StoreScope): StreamRef =>
     kind: "control",
     ref: { scope, partition: "ledger", domain: "operations", stream: "maintenance" },
   }) as StreamRef;
+
+/**
+ * The system streams a store's index folds, in order: each recovered one that a restore carried here
+ * (first written under another StoreId, T71), then the store's own. A restored store keeps the backup's
+ * deletion journal and freezes this way, while its own system stream is a new stream (T84; D-T71-7).
+ */
+export function systemStreamsOf(streams: readonly StreamRef[], scope: StoreScope): StreamRef[] {
+  const recovered = streams.filter(
+    (s) =>
+      s.kind === "control" &&
+      s.ref.scope.store !== scope.store &&
+      s.ref.partition === "ledger" &&
+      s.ref.domain === "operations" &&
+      s.ref.stream === "maintenance",
+  );
+  return [...recovered, systemStream(scope)];
+}
 
 /** An erasure scope epoch's key in the index, field by field so the key's member order never matters. */
 export const scopeKey = (s: ErasureScopeRef, epoch: number): string =>
@@ -103,6 +121,13 @@ export function foldSystem(records: Iterable<EventEnvelope>): SystemIndex {
       frozen.set(scopeKey(b.scope, b.epoch), { by, body: b });
     } else if (e.kind === "data.copy.published") {
       copies.push({ by, body: e.payload as CopyPublishedBody });
+    } else if (e.kind === "data.policy.changed") {
+      // A restore's hold carries in the latest deletion journal's entries the backup lacked (T84).
+      const c = (e.payload as PolicyChangedBody).change;
+      if (c.kind === "recovery_hold" && c.journal.state === "checked") {
+        c.journal.erased.forEach((x) => erased.set(scopeKey(x.scope, x.epoch), by));
+        c.journal.redacted.forEach((d) => redacted.set(d, { by }));
+      }
     }
   }
   return { erased, redacted, frozen, copies };

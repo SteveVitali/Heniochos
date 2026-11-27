@@ -10603,3 +10603,54 @@ export type EraseCompletedBody = {
   readonly assurance: "engineering-only";
   readonly legal: "unresolved";
 };
+
+/** Schema `heniochos/ledger/policy-changed@1`. */
+export type PolicyChangedBody = {
+  readonly version: `sha256:${string}`;
+  readonly previous: `sha256:${string}`;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly change: {
+    readonly kind: "recovery_hold";
+    readonly source: {
+      readonly state: "fenced";
+      readonly evidence: `sha256:${string}`;
+    } | {
+      readonly state: "unproven";
+    };
+    readonly restoredFrom: readonly (string & {
+      readonly identityKind: "store";
+    })[];
+    readonly credentials: Ordinal;
+    readonly installation: string & {
+      readonly identityKind: "installation";
+    };
+    readonly journal: {
+      readonly head: `sha256:${string}`;
+      readonly state: "checked";
+      readonly redacted: readonly `hmac-sha256:${string}`[];
+      readonly erased: readonly {
+        readonly scope: ErasureScopeRef;
+        readonly epoch: number;
+      }[];
+    } | {
+      readonly state: "unavailable";
+    };
+    readonly open: number;
+  } | {
+    readonly kind: "recovery_release";
+    readonly reason: string;
+    readonly hold: RecordRef;
+  } | {
+    readonly kind: "retention";
+    readonly class: "backups" | "content" | "datasets" | "exports" | "metadata" | "sessions";
+    readonly purpose: string;
+    readonly days: number;
+  } | {
+    readonly scope: ErasureScopeRef;
+    readonly kind: "restriction";
+    readonly reason: string;
+    readonly reviewAt: string;
+  };
+};

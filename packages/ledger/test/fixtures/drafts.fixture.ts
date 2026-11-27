@@ -863,6 +863,30 @@ export const STATED_DRAFTS = {
       purpose: "dataset_build",
     },
   },
+  // T84's governance policy change, here a restore's recovery hold (the widest of its four changes).
+  "data.policy.changed": {
+    kind: "data.policy.changed",
+    schema: schema("heniochos/ledger/policy-changed@1"),
+    payload: {
+      version: H("5"),
+      previous: H("6"),
+      change: {
+        kind: "recovery_hold",
+        restoredFrom: ["store-0"],
+        installation: "inst-1",
+        credentials: 2,
+        source: { state: "fenced", evidence: H("7") },
+        journal: {
+          state: "checked",
+          head: H("8"),
+          erased: [{ scope: { scope: content.origin, erasureScope: "conv-2" }, epoch: 1 }],
+          redacted: [content.digest],
+        },
+        open: 1,
+      },
+      by: "p-1",
+    },
+  },
   // T77a's guard records, under producer `budget`: the warning, the trip and the release, each with the
   // guard's counters; the fraction and USD figures exact decimals, never floats.
   "budget.limit.warned": {

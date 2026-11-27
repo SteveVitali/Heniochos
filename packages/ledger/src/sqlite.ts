@@ -25,7 +25,9 @@
  * - **Restore (T71; SD-071; REQ-ARCH-928, REQ-PLAT-306).** `restoreSqliteStore` copies a backup into a
  *   fresh file under a new StoreId, keeping every recovered record's bytes, so each recovered stream
  *   still names its origin store. A store holding another store's streams is in recovery hold: its
- *   descriptor says so and it refuses every write `recovery_hold`, until T84's recorded release.
+ *   descriptor says so and it refuses every write `recovery_hold`, until the operator's recorded
+ *   release (T84). The hold admits one lane: its own system stream's hold and release records. Its own
+ *   control streams are keyed under its StoreId, so none shares a recovered stream's key (D-T71-7).
  */
 import { existsSync, renameSync, rmSync } from "node:fs";
 import { hostname } from "node:os";
@@ -62,8 +64,10 @@ export {
   storeFiles,
 } from "./scan.js";
 import type { ProjectionStore, StoredRow } from "./projection.js";
+import { systemStream } from "./system.js";
 import {
   type CommitOutcome,
+  type CommitRequest,
   type LeaseRecord,
   type MaintenanceState,
   type StoreAdapter,
@@ -76,6 +80,9 @@ import {
 } from "./store.js";
 
 const PART = "ledger";
+/** The governance records a held store admits on its own system stream: a restore's hold and its release (T84). */
+const HOLD_KIND = "data.policy.changed";
+const HOLD_CHANGES: readonly string[] = ["recovery_hold", "recovery_release"];
 /** The physical schema's version, in `PRAGMA user_version` (forward-only migrations, R2 §7.5). */
 export const SQLITE_SCHEMA_VERSION = 1;
 /** The default busy timeout: how long a writer waits for another process's write lock before `store_busy`. */
@@ -442,6 +449,9 @@ export function openSqliteStore(
     dropBlob: q("DELETE FROM blobs WHERE tenant = ? AND store = ? AND digest = ?"),
     streams: q("SELECT stream FROM streams WHERE tenant = ? AND store = ? ORDER BY id"),
     addBlob: q("INSERT OR IGNORE INTO blobs VALUES (?, ?, ?, ?)"),
+    kindBodies: q(
+      "SELECT body FROM events WHERE tenant = ? AND store = ? AND stream = ? AND kind = ? ORDER BY seq",
+    ),
     producer: q(
       "SELECT id FROM producers WHERE tenant = ? AND store = ? AND part = ? AND instance IS ? AND version IS ? AND participant IS ?",
     ),
@@ -480,8 +490,37 @@ export function openSqliteStore(
       allStreams().flatMap((r) => (r.ref.scope.store === storeId ? [] : [r.ref.scope.store])),
     ),
   ];
+  // A restored store's own control streams are keyed under its StoreId, so none shares a recovered
+  // stream's scope-free key; a run or recovery stream is keyed by a run id, which never repeats (T84).
+  const keyOf = (s: StreamRef): string =>
+    restoredFrom.length > 0 && s.kind === "control" && s.ref.scope.store === storeId
+      ? `store/${storeId}/${streamKey(s)}`
+      : streamKey(s);
   const streamRow = (s: StreamRef): Row | undefined =>
-    S.stream.get(...Q, streamKey(s)) as Row | undefined;
+    S.stream.get(...Q, keyOf(s)) as Row | undefined;
+  const ownSystem = keyOf(systemStream(c.scope));
+  const changeOf = (payload: unknown): string =>
+    (payload as { readonly change?: { readonly kind?: unknown } } | null)?.change?.kind as string;
+  /** The recovery hold's own lane: a group on this store's system stream of the hold's records only (T84). */
+  const holdLane = (writes: CommitRequest["writes"]): boolean =>
+    writes.length > 0 &&
+    writes.every(
+      (w) =>
+        keyOf(w.stream) === ownSystem &&
+        w.records.every((r) => r.kind === HOLD_KIND && HOLD_CHANGES.includes(changeOf(r.payload))),
+    );
+  // The hold lasts until the operator's recorded release, read from the records, never a stored flag.
+  const releasedOnDisk = (): boolean => {
+    const row = S.stream.get(...Q, ownSystem) as Row | undefined;
+    return (
+      row !== undefined &&
+      (S.kindBodies.all(...Q, row.id as number, HOLD_KIND) as Row[]).some(
+        (r) => changeOf(JSON.parse(r.body as string)) === "recovery_release",
+      )
+    );
+  };
+  let released = restoredFrom.length > 0 && releasedOnDisk();
+  const held = (): boolean => restoredFrom.length > 0 && !released;
   const leaseOf = (row: Row | undefined): LeaseRecord | undefined =>
     row?.lease_instance == null
       ? undefined
@@ -532,8 +571,8 @@ export function openSqliteStore(
     };
   };
   /** Why this store code may not write now, if it may not: below the store's minimum writer version, or fenced out by maintenance. */
-  const writeBlock = (m?: MaintenanceState): string | undefined => {
-    if (restoredFrom.length > 0) {
+  const writeBlock = (m?: MaintenanceState, lane = false): string | undefined => {
+    if (held() && !lane) {
       return "recovery_hold";
     }
     const g = gate();
@@ -549,7 +588,7 @@ export function openSqliteStore(
   const ensureStream = (s: StreamRef, row = streamRow(s)): number =>
     row
       ? (row.id as number)
-      : (S.newStream.get(...Q, ...Q, streamKey(s), JSON.stringify(s), 1, emptyHead(s).hash)
+      : (S.newStream.get(...Q, ...Q, keyOf(s), JSON.stringify(s), 1, emptyHead(s).hash)
           ?.id as number);
   const intern = (
     find: { get(...a: SQLInputValue[]): unknown },
@@ -572,7 +611,7 @@ export function openSqliteStore(
       store: storeId,
       epoch: storeEpoch,
       createdAt,
-      recoveryHold: restoredFrom.length > 0,
+      recoveryHold: held(),
       profile: ref("heniochos/ledger/sqlite-store@1", { schema: SQLITE_SCHEMA_VERSION }),
       capabilities: {
         atomicFencedAppend: true,
@@ -688,7 +727,8 @@ export function openSqliteStore(
         return { kind: "unavailable", cause: busy(e) ? "store_busy" : "store_error" };
       }
       try {
-        const blocked = writeBlock(request.maintenance);
+        const lane = !request.maintenance && !request.migration && holdLane(request.writes);
+        const blocked = writeBlock(request.maintenance, lane);
         if (blocked) {
           return rollback({ kind: "refused", code: blocked });
         }
@@ -846,6 +886,11 @@ export function openSqliteStore(
           S.setMinimums.run(step.minWriter, step.minReader, ...Q);
         }
         db.exec("COMMIT");
+        released ||=
+          lane &&
+          request.writes.some((w) =>
+            w.records.some((r) => changeOf(r.payload) === "recovery_release"),
+          );
         return { kind: "committed", heads };
       } catch (e) {
         if (db.isTransaction) {
