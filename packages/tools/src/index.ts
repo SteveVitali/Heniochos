@@ -167,3 +167,4 @@ export {
   surfaceArtifact,
 } from "./surface.js";
 export { ARG_ERROR_LIMIT, type Validators, argErrors, jsonKind, validators } from "./validate.js";
+export { type AssembledTools, type ToolOutputStrategy, toolsFromAssembly } from "./assembly.js";

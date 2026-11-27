@@ -97,6 +97,17 @@
       ],
       "doc": "abc42f4ca15e4361"
     },
+    "AssemblyDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface AssemblyDeps extends Omit<KernelDeps, \"strategy\" | \"seams\"> {",
+        "    readonly definition: Omit<KernelDefinition, \"plan\">;",
+        "    readonly producers?: readonly ProducerRef[];",
+        "    readonly opened?: (writer: RunWriter) => void;",
+        "}"
+      ],
+      "doc": "737963ff2f0bbc95"
+    },
     "Bounded": {
       "kind": "type",
       "signature": [
@@ -1295,6 +1306,13 @@
         "function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "createKernelFromAssembly": {
+      "kind": "function",
+      "signature": [
+        "function createKernelFromAssembly(binding: PlanBinding, assembly: Assembly, deps: AssemblyDeps): Kernel;"
+      ],
+      "doc": "88dfde6728ae25ee"
     },
     "createStreams": {
       "kind": "function",

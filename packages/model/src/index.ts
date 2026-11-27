@@ -103,3 +103,4 @@ export {
   bindOfflinePlan,
   offlineTransport,
 } from "./offline.js";
+export { withRequestChain } from "./assembly.js";

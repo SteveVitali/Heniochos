@@ -189,3 +189,4 @@ export {
   type StateOracleDeps,
   checkStatePreservation,
 } from "./oracle.js";
+export { type AssembledContext, type ContextAssembler, contextFromAssembly } from "./assembly.js";
