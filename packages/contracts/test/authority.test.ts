@@ -3,7 +3,10 @@
 // decision seam sits in `./authority` over sourced records; `capability@2` is exactly the registered
 // vocabulary; mediation evidence keeps per-rule grades and no scalar score; the trust evaluator takes
 // two arguments, `held` is operational state, and import evidence is never current local authority.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import ts from "typescript";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type {
   AdmittedSubject,
@@ -579,10 +582,46 @@ describe("ExecRequest.authorization (D-T10-4)", () => {
   });
 });
 
+/**
+ * The T11 generation guard's findings over a generated types file: any `elided` text (the checker's
+ * `/*elided*\/ any`), and every `any` type node, read with the TypeScript parser. The string literal
+ * `"any"` is a value, never a type, so it is admitted (T90a; ADR-288, superseding ADR-071's spelling).
+ */
+function generationHoles(path: string): string[] {
+  const text = readFileSync(path, "utf8");
+  const out = text.includes("elided") ? ["elided"] : [];
+  const visit = (n: ts.Node): void => {
+    if (n.kind === ts.SyntaxKind.AnyKeyword) {
+      out.push(`any at ${n.getStart()}`);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+
 describe("the generated types are complete", () => {
-  it("no generated type holds an elided placeholder or an any", () => {
-    const text = readFileSync(`${PACKAGE_DIR}src/generated/types.ts`, "utf8");
-    expect(text).not.toMatch(/elided|\bany\b/);
+  it("no generated type holds an elided placeholder or an any type; a string literal `any` is admitted, and each seeded copy fails", () => {
+    const types = `${PACKAGE_DIR}src/generated/types.ts`;
+    expect(generationHoles(types)).toEqual([]);
+    const copies = mkdtempSync(join(tmpdir(), "heniochos-contracts-guard-"));
+    try {
+      const copy = (name: string, line: string) => {
+        const path = join(copies, `${name}.ts`);
+        writeFileSync(path, `${readFileSync(types, "utf8")}\n${line}\n`);
+        return generationHoles(path);
+      };
+      expect(copy("literal", 'export type Seeded = { readonly x: "any" | "exec" };')).toEqual([]);
+      for (const [name, line] of [
+        ["elided", "export type Seeded = { readonly x: /*elided*/ any };"],
+        ["member", "export type Seeded = { readonly x: any };"],
+        ["array", "export type Seeded = { readonly x: any[] };"],
+      ] as const) {
+        expect(copy(name, line), name).not.toEqual([]);
+      }
+    } finally {
+      rmSync(copies, { recursive: true, force: true });
+    }
   });
 });
 
