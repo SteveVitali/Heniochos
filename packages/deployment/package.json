@@ -1,0 +1,38 @@
+{
+  "name": "@heniochos/deployment",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The kernel-free C0 deployment-validation package (part label platform): the local DeploymentProfile and DeploymentSupervisor over injected custody, store and engine ports, the start order custody then store then engine, fail-closed custody loss with an exposed degraded state, the run and maintenance readiness limits, and the home and data-root layout.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.32.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

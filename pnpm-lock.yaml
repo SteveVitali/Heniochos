@@ -88,6 +88,15 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
 
+  packages/deployment:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   packages/documents-yaml:
     dependencies:
       yaml:

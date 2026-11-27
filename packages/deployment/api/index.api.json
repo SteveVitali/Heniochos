@@ -1,0 +1,599 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/deployment",
+  "entry": ".",
+  "exports": {
+    "AdmittedLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface AdmittedLimits {",
+        "    readonly activeRuns: number;",
+        "    readonly gcBatch: number;",
+        "}"
+      ],
+      "doc": "ae15455d1331465c"
+    },
+    "C0_PLATFORMS": {
+      "kind": "const",
+      "signature": [
+        "const C0_PLATFORMS: readonly [",
+        "    \"darwin\",",
+        "    \"linux\"",
+        "];"
+      ],
+      "doc": "03014d0866b98339"
+    },
+    "CUSTODY_MODES": {
+      "kind": "const",
+      "signature": [
+        "const CUSTODY_MODES: Readonly<{",
+        "    readonly custodyRoot: 448;",
+        "    readonly kekFile: 384;",
+        "}>;"
+      ],
+      "doc": "cc9cee1fc9194ce6"
+    },
+    "CustodyConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyConnection extends RoleConnection {",
+        "    readonly generation: number;",
+        "    call(request: JsonValue): Promise<JsonValue>;",
+        "    verify(token: CustodyToken): Promise<boolean>;",
+        "}"
+      ],
+      "doc": "ba9edf3a1414f529"
+    },
+    "CustodyPort": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyPort {",
+        "    check(binding: RoleBinding): Promise<RoleCheck>;",
+        "    start(binding: RoleBinding, roots: CustodyRoots): Promise<CustodyConnection | RoleUnavailable>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CustodyRoots": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyRoots {",
+        "    readonly keys: string;",
+        "    readonly keysDb: string;",
+        "    readonly custodyRoot: string;",
+        "}"
+      ],
+      "doc": "44c2ac77c8b1050a"
+    },
+    "CustodyToken": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodyToken {",
+        "    readonly generation: number;",
+        "    readonly value: string;",
+        "}"
+      ],
+      "doc": "fece253a3fd8315c"
+    },
+    "DEPLOYMENT_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const DEPLOYMENT_LIMITS: Readonly<{",
+        "    readonly activeRuns: \"C0\";",
+        "    readonly gcBatch: \"C0\";",
+        "    readonly uploadBytes: \"C1\";",
+        "    readonly clientQueueBytes: \"C1\";",
+        "}>;"
+      ],
+      "doc": "6adca77dcc9f6f14"
+    },
+    "DEPLOYMENT_ROLES": {
+      "kind": "const",
+      "signature": [
+        "const DEPLOYMENT_ROLES: readonly [",
+        "    \"custody\",",
+        "    \"store\",",
+        "    \"engine\"",
+        "];"
+      ],
+      "doc": "f7b3b939f1131fb3"
+    },
+    "DEPLOYMENT_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const DEPLOYMENT_SCHEMA = \"heniochos/deployment@1\";"
+      ],
+      "doc": "83169629414953b9"
+    },
+    "DeploymentConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentConfig {",
+        "    readonly deployment: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentDeps extends AmbientDeps {",
+        "    readonly host: HostPort;",
+        "    readonly custody: CustodyPort;",
+        "    readonly store: StorePort;",
+        "    readonly engine: EnginePort;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentGate": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentGate {",
+        "    admit(): {",
+        "        readonly kind: \"admitted\";",
+        "    } | GateRefusal;",
+        "    call(request: JsonValue): Promise<{",
+        "        readonly kind: \"answered\";",
+        "        readonly answer: JsonValue;",
+        "    } | GateRefusal>;",
+        "    verify(token: CustodyToken): Promise<{",
+        "        readonly kind: \"valid\";",
+        "    } | GateRefusal>;",
+        "}"
+      ],
+      "doc": "9e2bac31a073c9f3"
+    },
+    "DeploymentHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentHandle {",
+        "    readonly kind: \"started\";",
+        "    readonly report: DeploymentReport;",
+        "    readonly gate: DeploymentGate;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentHealth": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentHealth {",
+        "    readonly state: DeploymentState;",
+        "    readonly reason?: string;",
+        "    readonly since?: Instant;",
+        "    readonly roles: Readonly<Record<DeploymentRole, RoleState>>;",
+        "    readonly limits?: AdmittedLimits;",
+        "    readonly custodyGeneration?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentLayout": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentLayout {",
+        "    readonly root: string;",
+        "    readonly dataRoot: string;",
+        "    readonly ledger: string;",
+        "    readonly trust: string;",
+        "    readonly keys: string;",
+        "    readonly keysDb: string;",
+        "    readonly custodyRoot: string;",
+        "}"
+      ],
+      "doc": "90f43a71d2fdfc16"
+    },
+    "DeploymentLimitName": {
+      "kind": "type",
+      "signature": [
+        "type DeploymentLimitName = keyof typeof DEPLOYMENT_LIMITS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentLimits {",
+        "    readonly activeRuns?: number;",
+        "    readonly gcBatch?: number;",
+        "    readonly uploadBytes?: number;",
+        "    readonly clientQueueBytes?: number;",
+        "}"
+      ],
+      "doc": "0ba2cf92e8e8ccd4"
+    },
+    "DeploymentProfile": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentProfile {",
+        "    readonly schema: typeof DEPLOYMENT_SCHEMA;",
+        "    readonly topology: string;",
+        "    readonly target: {",
+        "        readonly platform: string;",
+        "    };",
+        "    readonly roles: Readonly<Partial<Record<DeploymentRole, RoleBinding>>>;",
+        "    readonly limits: DeploymentLimits;",
+        "    readonly listen?: string;",
+        "}"
+      ],
+      "doc": "1385ecf9805b4c58"
+    },
+    "DeploymentRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentRefusal extends Refusal {",
+        "    readonly issues: readonly Issue[];",
+        "}"
+      ],
+      "doc": "07a5a2348eb6fe6b"
+    },
+    "DeploymentReport": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentReport {",
+        "    readonly kind: \"valid\";",
+        "    readonly deployment: string;",
+        "    readonly topology: \"local\";",
+        "    readonly platform: string;",
+        "    readonly profileDigest: Digest;",
+        "    readonly roleVersions: Readonly<Record<DeploymentRole, string>>;",
+        "    readonly limits: AdmittedLimits;",
+        "}"
+      ],
+      "doc": "1589bc06d157e3e2"
+    },
+    "DeploymentRole": {
+      "kind": "type",
+      "signature": [
+        "type DeploymentRole = (typeof DEPLOYMENT_ROLES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentState": {
+      "kind": "type",
+      "signature": [
+        "type DeploymentState = \"idle\" | \"starting\" | \"ready\" | \"degraded\" | \"draining\" | \"stopped\" | \"refused\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DeploymentSupervisor": {
+      "kind": "interface",
+      "signature": [
+        "interface DeploymentSupervisor {",
+        "    validate(profile: DeploymentProfile): Promise<DeploymentReport | DeploymentRefusal>;",
+        "    start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;",
+        "    recover(): Promise<DeploymentHealth | DeploymentRefusal>;",
+        "    drain(deadline: Instant): Promise<DrainReport | DeploymentRefusal>;",
+        "    status(): DeploymentHealth;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DrainReport": {
+      "kind": "interface",
+      "signature": [
+        "interface DrainReport {",
+        "    readonly kind: \"drained\";",
+        "    readonly completed: boolean;",
+        "    readonly suspended: number;",
+        "    readonly stopped: readonly DeploymentRole[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EngineConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface EngineConnection extends RoleConnection {",
+        "    drain(deadline: Instant): Promise<EngineDrain>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EngineDrain": {
+      "kind": "interface",
+      "signature": [
+        "interface EngineDrain {",
+        "    readonly completed: boolean;",
+        "    readonly suspended: number;",
+        "}"
+      ],
+      "doc": "8f2ea27afdd8f203"
+    },
+    "EnginePort": {
+      "kind": "interface",
+      "signature": [
+        "interface EnginePort {",
+        "    check(binding: RoleBinding): Promise<RoleCheck>;",
+        "    start(binding: RoleBinding, input: EngineStart): Promise<EngineConnection | RoleUnavailable>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EngineStart": {
+      "kind": "interface",
+      "signature": [
+        "interface EngineStart {",
+        "    readonly limits: AdmittedLimits;",
+        "    readonly storeId: string;",
+        "    readonly gate: DeploymentGate;",
+        "}"
+      ],
+      "doc": "29429f79978c4525"
+    },
+    "GateRefusal": {
+      "kind": "interface",
+      "signature": [
+        "interface GateRefusal {",
+        "    readonly kind: \"refused\";",
+        "    readonly code: string;",
+        "}"
+      ],
+      "doc": "e7c83d5aea78b0a8"
+    },
+    "HostFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface HostFacts {",
+        "    readonly platform: string;",
+        "    readonly home: string;",
+        "}"
+      ],
+      "doc": "b3d26e86a96e1ef3"
+    },
+    "HostPort": {
+      "kind": "interface",
+      "signature": [
+        "interface HostPort {",
+        "    facts(): HostFacts;",
+        "}"
+      ],
+      "doc": "f0afecba0784db0a"
+    },
+    "INSTALLATION_DIRECTORY": {
+      "kind": "const",
+      "signature": [
+        "const INSTALLATION_DIRECTORY = \".heniochos\";"
+      ],
+      "doc": "2d00fa4d21eba11c"
+    },
+    "LAYOUT_PLATFORMS": {
+      "kind": "const",
+      "signature": [
+        "const LAYOUT_PLATFORMS: readonly [",
+        "    \"darwin\",",
+        "    \"linux\"",
+        "];"
+      ],
+      "doc": "9baab2374774bdc1"
+    },
+    "PROFILE_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const PROFILE_SCHEMA: {",
+        "    readonly type: \"object\";",
+        "    readonly additionalProperties: false;",
+        "    readonly required: readonly [",
+        "        \"schema\",",
+        "        \"topology\",",
+        "        \"target\",",
+        "        \"roles\",",
+        "        \"limits\"",
+        "    ];",
+        "    readonly properties: {",
+        "        readonly schema: {",
+        "            readonly const: \"heniochos/deployment@1\";",
+        "        };",
+        "        readonly topology: {",
+        "            type: string;",
+        "            minLength: number;",
+        "            maxLength: number;",
+        "            pattern: string;",
+        "        };",
+        "        readonly target: {",
+        "            readonly type: \"object\";",
+        "            readonly additionalProperties: false;",
+        "            readonly required: readonly [",
+        "                \"platform\"",
+        "            ];",
+        "            readonly properties: {",
+        "                readonly platform: {",
+        "                    type: string;",
+        "                    minLength: number;",
+        "                    maxLength: number;",
+        "                    pattern: string;",
+        "                };",
+        "            };",
+        "        };",
+        "        readonly roles: {",
+        "            readonly type: \"object\";",
+        "            readonly additionalProperties: false;",
+        "            readonly properties: {",
+        "                readonly custody: {",
+        "                    type: string;",
+        "                    additionalProperties: boolean;",
+        "                    required: string[];",
+        "                    properties: {",
+        "                        kind: {",
+        "                            type: string;",
+        "                            minLength: number;",
+        "                            maxLength: number;",
+        "                            pattern: string;",
+        "                        };",
+        "                    };",
+        "                };",
+        "                readonly store: {",
+        "                    type: string;",
+        "                    additionalProperties: boolean;",
+        "                    required: string[];",
+        "                    properties: {",
+        "                        kind: {",
+        "                            type: string;",
+        "                            minLength: number;",
+        "                            maxLength: number;",
+        "                            pattern: string;",
+        "                        };",
+        "                    };",
+        "                };",
+        "                readonly engine: {",
+        "                    type: string;",
+        "                    additionalProperties: boolean;",
+        "                    required: string[];",
+        "                    properties: {",
+        "                        kind: {",
+        "                            type: string;",
+        "                            minLength: number;",
+        "                            maxLength: number;",
+        "                            pattern: string;",
+        "                        };",
+        "                    };",
+        "                };",
+        "            };",
+        "        };",
+        "        readonly limits: {",
+        "            readonly type: \"object\";",
+        "            readonly additionalProperties: false;",
+        "            readonly properties: {",
+        "                readonly activeRuns: {",
+        "                    type: string;",
+        "                    minimum: number;",
+        "                    maximum: number;",
+        "                };",
+        "                readonly gcBatch: {",
+        "                    type: string;",
+        "                    minimum: number;",
+        "                    maximum: number;",
+        "                };",
+        "                readonly uploadBytes: {",
+        "                    type: string;",
+        "                    minimum: number;",
+        "                    maximum: number;",
+        "                };",
+        "                readonly clientQueueBytes: {",
+        "                    type: string;",
+        "                    minimum: number;",
+        "                    maximum: number;",
+        "                };",
+        "            };",
+        "        };",
+        "        readonly listen: {",
+        "            type: string;",
+        "            minLength: number;",
+        "            maxLength: number;",
+        "            pattern: string;",
+        "        };",
+        "    };",
+        "};"
+      ],
+      "doc": "846cf7316e8a6d61"
+    },
+    "RoleBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface RoleBinding {",
+        "    readonly kind: string;",
+        "}"
+      ],
+      "doc": "b31650362dee36cd"
+    },
+    "RoleCheck": {
+      "kind": "type",
+      "signature": [
+        "type RoleCheck = {",
+        "    readonly kind: \"ok\";",
+        "    readonly version: string;",
+        "} | {",
+        "    readonly kind: \"issues\";",
+        "    readonly issues: readonly Issue[];",
+        "};"
+      ],
+      "doc": "a71393999b6a3fde"
+    },
+    "RoleConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface RoleConnection {",
+        "    readonly kind: \"ready\";",
+        "    onLost(listener: () => void): void;",
+        "    stop(): Promise<void>;",
+        "}"
+      ],
+      "doc": "e6ff3cb489b9c2d1"
+    },
+    "RoleState": {
+      "kind": "type",
+      "signature": [
+        "type RoleState = \"stopped\" | \"ready\" | \"lost\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RoleUnavailable": {
+      "kind": "interface",
+      "signature": [
+        "interface RoleUnavailable {",
+        "    readonly kind: \"unavailable\";",
+        "}"
+      ],
+      "doc": "0ffcb5ece58655c3"
+    },
+    "StoreConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreConnection extends RoleConnection {",
+        "    readonly storeId: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StorePort": {
+      "kind": "interface",
+      "signature": [
+        "interface StorePort {",
+        "    check(binding: RoleBinding): Promise<RoleCheck>;",
+        "    start(binding: RoleBinding, roots: StoreRoots): Promise<StoreConnection | RoleUnavailable>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StoreRoots": {
+      "kind": "interface",
+      "signature": [
+        "interface StoreRoots {",
+        "    readonly dataRoot: string;",
+        "    readonly ledger: string;",
+        "    readonly trust: string;",
+        "}"
+      ],
+      "doc": "9f1860cdfe68f274"
+    },
+    "TOPOLOGIES": {
+      "kind": "const",
+      "signature": [
+        "const TOPOLOGIES: Readonly<{",
+        "    readonly local: \"C0\";",
+        "    readonly \"local-daemon\": \"C1\";",
+        "    readonly \"team-server\": \"C1\";",
+        "    readonly \"cloud-template\": \"C4\";",
+        "    readonly hosted: \"none\";",
+        "}>;"
+      ],
+      "doc": "9914b11ae6cb9843"
+    },
+    "createDeploymentSupervisor": {
+      "kind": "function",
+      "signature": [
+        "function createDeploymentSupervisor(config: DeploymentConfig, deps: DeploymentDeps): DeploymentSupervisor;"
+      ],
+      "doc": "d9d90fe3492775e6"
+    },
+    "defaultLayout": {
+      "kind": "function",
+      "signature": [
+        "function defaultLayout(host: HostFacts): Result<DeploymentLayout, Refusal>;"
+      ],
+      "doc": "be218d9b8935029a"
+    }
+  },
+  "internal": {}
+}
