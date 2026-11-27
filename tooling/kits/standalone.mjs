@@ -527,6 +527,57 @@ export function kitOutcome(T, report, where) {
   return { findings, entry };
 }
 
+/** A kit report's findings, its validity among them, and its details entry. */
+function reportOutcome(T, report, where) {
+  const invalid = T.validateConformanceReport(report).ok
+    ? []
+    : [finding("REQ-KRN-227", "kit-report-invalid", where)];
+  const outcome = kitOutcome(T, report, where);
+  return { findings: [...invalid, ...outcome.findings], entry: outcome.entry };
+}
+
+/** One member kit's run through `runKit`: its findings at its own path, its details entry and its report. */
+async function memberKit(T, { root, part, file, inputs, workspace }) {
+  const result = await runKit({ root, part, file, inputs, workspace });
+  if (result.status !== "ran") {
+    return { findings: [finding("REQ-KRN-221", result.reason, file)], entry: failedEntry(result) };
+  }
+  return { ...reportOutcome(T, result.report, file), report: result.report };
+}
+
+/** A part's status over its member kits: passed only when every one passed (T82c; ADR-274). */
+const partStatus = (entries) =>
+  entries.every((e) => e.status === "passed")
+    ? "passed"
+    : (entries.find((e) => e.status === "failed") ?? entries.find((e) => e.status !== "passed"))
+        .status;
+
+/**
+ * Every member kit of one part (each member's `test/kit.ts`), each through `runKit` in its landed
+ * form, one after another: the next starts only once the previous call has returned, so at most one
+ * kit's children run at once (T82c; ADR-274). A one-kit part's details entry is as before. A part
+ * with two kits or more gets `status`, passed only when every member kit passed, `kits` (each member
+ * kit's entry by its path) and the core member's `plan`. `workspace` supplies the built testkit and
+ * contracts (default `root`), as for `runKit`.
+ */
+export async function partKits(T, { root, part, members, inputs, workspace = root }) {
+  const files = members.map((m) => `${m.rel}/${KIT}`).filter((f) => existsSync(join(root, f)));
+  const runs = [];
+  for (const file of files) {
+    runs.push({ file, ...(await memberKit(T, { root, part, file, inputs, workspace })) });
+  }
+  const findings = runs.flatMap((r) => r.findings);
+  // The plan stays the core member's report's, or the only kit's.
+  const core = members.find((m) => m.row.kind === "core");
+  const planned = runs.find((r) => r.file === `${core?.rel}/${KIT}`) ?? runs[0];
+  const plan = planned.report ? { plan: planFor(T, root, part, planned.report) } : {};
+  if (runs.length === 1) {
+    return { findings, entry: { ...planned.entry, ...plan } };
+  }
+  const kits = Object.fromEntries(runs.map((r) => [r.file, r.entry]));
+  return { findings, entry: { status: partStatus(runs.map((r) => r.entry)), kits, ...plan } };
+}
+
 export const conformanceKitsCheck = {
   async run({ root }) {
     const T = await loadTestkit(root);
@@ -539,36 +590,25 @@ export const conformanceKitsCheck = {
     const findings = [];
     const parts = {};
     for (const [part, members] of partsOf(inputs)) {
-      const kitFile = members.map((m) => `${m.rel}/${KIT}`).find((f) => existsSync(join(root, f)));
-      let result;
       if (part === "contracts") {
         const S0 = assertions((await contractsS0Check.run({ root })).findings, "s0");
-        result = {
-          status: "ran",
-          report: await T.runStandalone(
-            { part, tier: "C0" },
-            { subject: subjectOf(members), stages: { S0 } },
-          ),
-        };
-      } else if (!kitFile) {
+        const report = await T.runStandalone(
+          { part, tier: "C0" },
+          { subject: subjectOf(members), stages: { S0 } },
+        );
+        const where = `${members[0].rel}/package.json`;
+        const kit = reportOutcome(T, report, where);
+        findings.push(...kit.findings);
+        parts[part] = kit.entry;
+        continue;
+      }
+      if (!members.some((m) => existsSync(join(root, m.rel, KIT)))) {
         parts[part] = { status: "not-run", reason: "kit-not-landed" };
         continue;
-      } else {
-        result = await runKit({ root, part, file: kitFile, inputs });
       }
-      const where = kitFile ?? `${members[0].rel}/package.json`;
-      if (result.status !== "ran") {
-        findings.push(finding("REQ-KRN-221", result.reason, where));
-        parts[part] = failedEntry(result);
-        continue;
-      }
-      const r = result.report;
-      if (!T.validateConformanceReport(r).ok) {
-        findings.push(finding("REQ-KRN-227", "kit-report-invalid", where));
-      }
-      const outcome = kitOutcome(T, r, where);
-      findings.push(...outcome.findings);
-      parts[part] = { ...outcome.entry, ...(kitFile ? { plan: planFor(T, root, part, r) } : {}) };
+      const kits = await partKits(T, { root, part, members, inputs });
+      findings.push(...kits.findings);
+      parts[part] = kits.entry;
     }
     const details = { parts };
     if (findings.length) {

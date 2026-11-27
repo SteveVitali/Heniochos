@@ -6,7 +6,7 @@
 // (ADR-255): a kit's child runs under its own cap, and examples and censuses keep the default. ADR-263:
 // a failed kit names each failed case in the check's details and in the krn-221 case's message, and
 // ADR-266 a crashed kit child its cause.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -21,6 +21,7 @@ import {
   failedEntry,
   forbiddenModules,
   kitOutcome,
+  partKits,
   partsOf,
   publicApiFindings,
   runKit,
@@ -28,6 +29,7 @@ import {
   standaloneSetCheck,
 } from "../kits/standalone.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
+import { tempDir } from "./helpers.mjs";
 import { KRN_221_TIMEOUT_MS, WHOLE_TREE_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const T = await loadTestkit(REPO_ROOT);
@@ -45,9 +47,12 @@ const KIT_FILE = (pkg) =>
 const kitAt = (pkg) => ({ [KIT]: KIT_FILE(pkg) });
 const INDEX = "part,example,packages,tier,status\n";
 const codes = (r) => r.findings.map((f) => `${f.code} ${f.path}`);
-/** Every failed kit case the check's details name, as `part stage name: reason` (ADR-263), and each crashed child's cause (ADR-266), with its child for a sharded kit (ADR-273). */
+/** Every failed kit case the check's details name, as `part stage name: reason` (ADR-263), and each crashed child's cause (ADR-266), with its child for a sharded kit (ADR-273), and the member kit's path for a part with two kits or more (ADR-274). */
 const failedCases = (result) =>
   Object.entries(result.details?.parts ?? {})
+    .flatMap(([p, s]) =>
+      s.kits ? Object.entries(s.kits).map(([kit, entry]) => [`${p} ${kit}`, entry]) : [[p, s]],
+    )
     .flatMap(([p, s]) => [
       ...(s.failed ?? []).map((c) => `${p} ${c.stage} ${c.name}: ${c.reason}`),
       ...(s.cause
@@ -94,11 +99,182 @@ describe("testkit's own kit through its own runner (AC9) and CI-11a over the tre
       for (const [p, s] of Object.entries(parts)) {
         expect(["passed", "not-run", "blocked", "unavailable", "skipped"], p).toContain(s.status);
       }
+      // A part with two member kits or more reads each of them (ADR-274).
+      for (const [p, members] of partsOf(gateInputs(REPO_ROOT))) {
+        const kits = members
+          .map((m) => `${m.rel}/${KIT}`)
+          .filter((f) => existsSync(join(REPO_ROOT, f)));
+        if (kits.length > 1) {
+          expect(Object.keys(parts[p].kits ?? {}), p).toEqual(kits);
+          const passed = Object.values(parts[p].kits).every((k) => k.status === "passed");
+          expect(parts[p].status === "passed", p).toBe(passed);
+        }
+      }
       expect(result.notRun).toBe(
         Object.values(parts).every((s) => s.status === "passed") ? undefined : "kit-not-run",
       );
     },
     KRN_221_TIMEOUT_MS,
+  );
+});
+
+describe("krn-221 runs every member kit of a part, one after another (T82c; ADR-274)", () => {
+  const CORE = `packages/tools/${KIT}`;
+  const SATELLITE = `packages/tools-mcp/${KIT}`;
+  const api = (...names) => ({
+    "api/index.api.json": { exports: Object.fromEntries(names.map((n) => [n, {}])) },
+  });
+  const SATELLITE_MANIFEST = manifest("tools-mcp", {
+    dependencies: { "@modelcontextprotocol/client": "2.4.0" },
+    peerDependencies: { "@heniochos/contracts": "^0", "@heniochos/tools": "^0" },
+    devDependencies: { "@heniochos/contracts": "workspace:*", "@heniochos/tools": "workspace:*" },
+  });
+  /** A passing `tools` member kit over `pkg` that appends `<pkg> <phase> <pid>` to `log`; `b` fails when asked, and `shards` puts each scenario in its own shard. */
+  const memberKit = (pkg, log, { shards = false, failing = false, body = "" } = {}) => `${body}
+import { appendFileSync } from "node:fs";
+import { RefusedError, refusal } from "@heniochos/contracts";
+import { attach } from "@heniochos/${pkg}";
+const note = (phase: string) => appendFileSync(${JSON.stringify(log)}, \`${pkg} \${phase} \${process.pid}\\n\`);
+const held = (id: string, holds: boolean) => ({ id, run: async () => (note(id), [{ name: "held", holds }]) });
+export const kit = {
+  part: "tools",
+  tier: "C0" as const,
+  config: { size: 1 },
+  deps: () => ({ seam: {} }),
+  construct: (c: { size?: number }, d: { seam?: object }) => {
+    if (c.size === undefined) { throw new RefusedError("tools", refusal("config_invalid", "a size", ["size"])); }
+    if (!d.seam) { throw new RefusedError("tools", refusal("seam_missing", "a seam", ["deps", "seam"])); }
+    return {};
+  },
+  required: { config: ["size"], seams: ["seam"] },
+  adopt: () => (note("adopt"), attach()),
+  scenarios: [held("${pkg}.a", true), held("${pkg}.b", ${!failing})],
+  knobs: [{ name: "size", values: [1, 2], observe: async (_c: unknown, v: unknown) => v }],
+  ${shards ? `shards: [["${pkg}.a"], ["${pkg}.b"]],` : ""}
+};
+`;
+  /** A fixture `tools` part whose members carry the given kit texts. */
+  const toolsPart = (kits) =>
+    workspace({
+      contracts: { files: api("RefusedError", "refusal") },
+      tools: part(null, {
+        files: { ...api("attach"), ...(kits.tools ? { [KIT]: kits.tools } : {}) },
+      }),
+      "tools-mcp": part(null, {
+        manifest: SATELLITE_MANIFEST,
+        files: { ...api("attach"), [KIT]: kits["tools-mcp"] },
+      }),
+    });
+  const given = process.env.VITEST_MAX_WORKERS;
+  /** The part's member kits with w fixed at 2 for the call, as T82b's runKit tests fix it. */
+  const run = async (root) => {
+    process.env.VITEST_MAX_WORKERS = "2";
+    try {
+      const inputs = gateInputs(root);
+      const members = partsOf(inputs).get("tools");
+      return await partKits(T, { root, part: "tools", members, inputs, workspace: REPO_ROOT });
+    } finally {
+      if (given === undefined) {
+        delete process.env.VITEST_MAX_WORKERS;
+      } else {
+        process.env.VITEST_MAX_WORKERS = given;
+      }
+    }
+  };
+  const lines = (log) =>
+    readFileSync(log, "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => l.split(" "));
+  const logAt = () => join(tempDir(), "kits.log");
+
+  it(
+    "passes a two-kit part only with both kits passed, runs the satellite's sharded kit in its shard children, and starts it after the core's returned",
+    async () => {
+      const log = logAt();
+      const root = toolsPart({
+        tools: memberKit("tools", log),
+        "tools-mcp": memberKit("tools-mcp", log, { shards: true }),
+      });
+      const r = await run(root);
+      expect(r.findings, failedCases({ details: { parts: { tools: r.entry } } })).toEqual([]);
+      expect(Object.keys(r.entry).sort()).toEqual(["kits", "plan", "status"]);
+      expect(r.entry.status).toBe("passed");
+      expect(Object.entries(r.entry.kits).map(([k, e]) => `${k} ${e.status}`)).toEqual([
+        `${CORE} passed`,
+        `${SATELLITE} passed`,
+      ]);
+      expect(r.entry.plan).toEqual({ reason: "plan-without-example" });
+      const seen = lines(log);
+      const last = seen.findLastIndex(([pkg]) => pkg === "tools");
+      const first = seen.findIndex(([pkg]) => pkg === "tools-mcp");
+      expect(last).toBeLessThan(first);
+      const pids = (phase) =>
+        seen.filter(([pkg, p]) => pkg === "tools-mcp" && p === phase).map(([, , pid]) => pid);
+      const shardPids = new Set([...pids("tools-mcp.a"), ...pids("tools-mcp.b")]);
+      expect(shardPids.size).toBe(2);
+      expect(shardPids.has(pids("adopt")[0])).toBe(false);
+    },
+    HEAVY,
+  );
+
+  it(
+    "fails the part with a failing shard case of the satellite's kit, naming that member, its case and its reason",
+    async () => {
+      const log = logAt();
+      const root = toolsPart({
+        tools: memberKit("tools", log),
+        "tools-mcp": memberKit("tools-mcp", log, { shards: true, failing: true }),
+      });
+      const r = await run(root);
+      expect(r.findings).toEqual([
+        { rule: "REQ-KRN-222", code: "kit.s3-failed", path: SATELLITE, line: null, column: null },
+      ]);
+      expect(r.entry.status).toBe("failed");
+      expect(r.entry.kits[CORE].status).toBe("passed");
+      expect(failedCases({ details: { parts: { tools: r.entry } } })).toBe(
+        `tools ${SATELLITE} S3 tools-mcp.b: scenario-assertion-failed`,
+      );
+    },
+    HEAVY,
+  );
+
+  it(
+    "names a crashed member kit's cause at its own path, after the core's kit ran",
+    async () => {
+      const log = logAt();
+      const root = toolsPart({
+        tools: memberKit("tools", log),
+        "tools-mcp": memberKit("tools-mcp", log, { body: "process.exit(3);" }),
+      });
+      const r = await run(root);
+      expect(r.findings.map((f) => `${f.code} ${f.path}`)).toEqual([
+        `kit-run-crashed ${SATELLITE}`,
+      ]);
+      expect(r.entry.kits[CORE].status).toBe("passed");
+      expect(failedCases({ details: { parts: { tools: r.entry } } })).toMatch(
+        new RegExp(`^tools ${SATELLITE} child kit-run-crashed: code none, signal none, status 3, `),
+      );
+    },
+    HEAVY,
+  );
+
+  it(
+    "keeps a part whose only kit is its satellite's in the one-kit entry",
+    async () => {
+      const root = toolsPart({ "tools-mcp": memberKit("tools-mcp", logAt()) });
+      const r = await run(root);
+      expect(r.findings).toEqual([]);
+      expect(Object.keys(r.entry).sort()).toEqual([
+        "implDigest",
+        "plan",
+        "required",
+        "stages",
+        "status",
+      ]);
+      expect(r.entry.status).toBe("passed");
+    },
+    HEAVY,
   );
 });
 
