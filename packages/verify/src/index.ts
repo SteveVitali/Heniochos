@@ -10,8 +10,11 @@
  * it does nothing. T89 makes its verification finite and durable: rounds, attempts and the deadline
  * read back from the run's record (`foldAttempts`), an attempt in doubt held with its identity and no
  * verdict, no allow while the principal's approval is pending, and the oracle controls
- * (`ORACLE_CONTROLS`) for the leg harness. Its kit is `test/kit.ts`; the protected oracle, the content
- * custody and the docs page are T89a's.
+ * (`ORACLE_CONTROLS`) for the leg harness. Its kit is `test/kit.ts`. T89a adds strong verification: a
+ * test command that declares its protected entries runs only while the oracle's protection holds over
+ * the two admissions' view, a changed entry is tampered evidence, captured output stays keyed in its
+ * declared custody scope, and the tampered-evidence and outside-the-executor controls. Its docs page is
+ * `README.md`.
  */
 export {
   ATTEMPT_KINDS,
@@ -64,6 +67,13 @@ export {
   passes,
   shareRecord,
 } from "./record.js";
+export {
+  type OracleFiles,
+  type PlacementView,
+  type ProtectedEntry,
+  type ProtectionRefusal,
+  type ProtectionView,
+} from "./protect.js";
 export {
   TEST_COMMAND_KIND,
   TEST_COMMAND_LIMITS,

@@ -52,6 +52,7 @@ import {
   createTestCommand,
   isHeld,
 } from "@heniochos/verify";
+import { type OracleOptions, oracleWorld } from "./protected-support.js";
 
 export const H = (c: string) => `sha256:${c.repeat(64)}` as Digest;
 export const SCOPE = { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 };
@@ -333,6 +334,8 @@ export interface WorldOptions {
   readonly limits?: AttemptLimits;
   /** Each command the placement runs advances the world's clock by this many ms. */
   readonly tick?: number;
+  /** Strong verification (T89a): the command declares the protected entries, over the two admissions' view. */
+  readonly oracle?: OracleOptions;
 }
 /** A clock the world sets: its ledger stamps commits on it, and a gate reads its deadline on it. */
 export const settableClock = (t = 0) => ({
@@ -343,7 +346,12 @@ export const settableClock = (t = 0) => ({
 });
 /** One validator's world: its own decision point, gate, placement and budget, beside the subject's untouched decision point. */
 export function world(options: WorldOptions = {}) {
-  const config = { ...CONFIG, ...options.config } as TestCommandConfig;
+  const oracle = options.oracle ? oracleWorld(options.oracle) : undefined;
+  const config = {
+    ...CONFIG,
+    ...(oracle ? { oracleFiles: oracle.files } : {}),
+    ...options.config,
+  } as TestCommandConfig;
   const subjectDecide = createFakeDecisionPoint({ permit: ["exec"] });
   const validatorDecide = createFakeDecisionPoint({
     permit: options.permit === false ? [] : ["exec"],
@@ -418,7 +426,7 @@ export function world(options: WorldOptions = {}) {
   const deps: TestCommandDeps = {
     gate,
     context: VALIDATOR_CONTEXT,
-    exec,
+    exec: oracle ? oracle.wrap(exec) : exec,
     fence: { holder: "holder-validator", generation: 1 } as unknown as HolderGeneration,
     budget: {
       admit: async (intent) => (intents.push(intent), options.budget ?? { kind: "admit" }),
@@ -444,6 +452,7 @@ export function world(options: WorldOptions = {}) {
       captured += 1;
       return ok({ content: content(100 + captured), label: content(200 + captured) } as LabeledRef);
     },
+    ...(oracle ? { protection: oracle.protection } : {}),
   };
   const command = createTestCommand(config, deps);
   /** One validation that must reach a verdict: a held result fails the case. */
@@ -470,6 +479,7 @@ export function world(options: WorldOptions = {}) {
     ledger,
     facts,
     options,
+    oracle,
   };
 }
 

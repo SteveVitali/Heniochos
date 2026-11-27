@@ -5,11 +5,12 @@
  * the subject its harness stages and checks the gate's decisions over that subject, read from the
  * decisions' own verdict drafts, so a composed run's committed records are checked by the same rule as
  * the fixture's. The tampered-evidence and outside-the-protected-executor controls join this list with
- * the protected oracle (T89a).
+ * the protected oracle (T89a), from their own module, after T89's five.
  */
 import type { CompletionDecision } from "@heniochos/contracts/harness";
 import type { VerifyRequirementVerdictBody } from "@heniochos/contracts/measurement";
 import { VERDICT_KINDS } from "./drafts.js";
+import { OUTSIDE_THE_EXECUTOR, TAMPERED_EVIDENCE } from "./protected-controls.js";
 
 /** One requirement verdict as a decision's drafts state it: its status, and an unproven verdict's code. */
 export interface ControlVerdict {
@@ -113,6 +114,8 @@ export const ORACLE_CONTROLS: readonly OracleControl[] = Object.freeze([
       },
     ],
   },
+  TAMPERED_EVIDENCE,
+  OUTSIDE_THE_EXECUTOR,
 ] satisfies OracleControl[]);
 
 /** Checks the gate's `decisions` over one control's subject, in order: the first expectation they miss, or none. */

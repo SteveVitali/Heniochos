@@ -329,6 +329,8 @@ const SUBJECTS: Readonly<Record<string, WorldOptions>> = {
   stale: { scripts: PASS, moveOnExec: true },
   "semantic-output": { scripts: FAIL, config: { onFail: "block" } },
   "finite-recovery": { scripts: FAIL },
+  "tampered-evidence": { scripts: PASS, oracle: { tamper: "during" } },
+  "outside-the-executor": { scripts: PASS, oracle: { outside: true } },
 };
 /** AC6, REQ-KRN-632 (T89's part): each oracle control holds over its subject, and rejects the positive control's run unless it is the positive one. */
 const oracleControls: Scenario<LoopFixture> = {
