@@ -293,6 +293,7 @@
     {"name": "PlanBinding", "users": ["ledger", "compose", "kernel"], "use": "ledger-payload"},
     {"name": "PlanBound", "users": ["compose", "ledger", "trace"], "use": "ledger-payload"},
     {"name": "PlanResolved", "users": ["compose", "trace", "experiments"], "use": "ledger-payload"},
+    {"name": "PolicyChangedBody", "users": ["ledger", "keystore", "authority"], "use": "ledger-payload"},
     {"name": "Prerequisite", "users": ["sandbox", "authority", "kernel"], "use": "seam"},
     {"name": "Presence", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
     {"name": "PresenceConsumedBody", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},

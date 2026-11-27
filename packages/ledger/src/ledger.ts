@@ -129,6 +129,7 @@ import {
   removedState,
   scopeKey,
   systemStream,
+  systemStreamsOf,
 } from "./system.js";
 import {
   type LeaseRecord,
@@ -505,6 +506,17 @@ export function governanceSystem(ledger: RunLedger): Promise<Result<SystemWriter
   return take
     ? take()
     : Promise.resolve(err({ code: "unavailable", cause: "governance_writer_unavailable" }));
+}
+/** Each ledger's system index at its committed head: its recovered system streams', then its own (T84). */
+const SYSTEM_INDEXES = new WeakMap<RunLedger, () => Promise<SystemIndex>>();
+/**
+ * The ledger's system index, the one its content reads answer from: the deletion journal, freezes
+ * and copies of a restored store's recovered system streams and of its own. The recovered streams
+ * name another store, so its reader does not read them. Internal: `index.ts` does not export it.
+ */
+export function systemIndexOf(ledger: RunLedger): Promise<SystemIndex> {
+  const read = SYSTEM_INDEXES.get(ledger);
+  return read ? read() : Promise.resolve(foldSystem([]));
 }
 
 /**
@@ -998,15 +1010,19 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       return err(held);
     }
     const { maintenance, migration, erase } = extras;
-    // Ciphertext is deleted only beside the system-stream record that erases or redacts it (SD-071).
+    // Ciphertext is deleted only beside the system-stream record that erases or redacts it (SD-071),
+    // or a restore's recovery hold, which carries in the latest deletion journal's entries (T84).
+    const removes = (r: EventEnvelope) =>
+      ["ledger.erasure.applied", "ledger.redaction.applied"].includes(r.kind) ||
+      (r.kind === "data.policy.changed" &&
+        (r.payload as { readonly change?: { readonly kind?: string } }).change?.kind ===
+          "recovery_hold");
     if (
       erase?.length &&
       !(
         writes.length === 1 &&
         streamKey(writes[0]?.stream as StreamRef) === systemKey &&
-        writes[0]?.records.some((r) =>
-          ["ledger.erasure.applied", "ledger.redaction.applied"].includes(r.kind),
-        )
+        writes[0]?.records.some(removes)
       )
     ) {
       return err({
@@ -1255,12 +1271,26 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     });
   }
 
-  /** The system stream's index at `at` (default its committed head), folded again only when that head has moved. */
+  /**
+   * The system stream's index at `at` (default its committed head), folded again only when that head has
+   * moved. A restored store's recovered system streams are folded first: they keep the backup's deletion
+   * journal, and no write reaches them (T84).
+   */
   let index: { readonly hash: string; readonly value: SystemIndex } | undefined;
+  let recovered: Promise<readonly EventEnvelope[]> | undefined;
   async function systemIndex(at?: Head): Promise<SystemIndex> {
     const head = at ?? (await store.state(system)).head;
     if (index?.hash !== head.hash) {
-      const records: EventEnvelope[] = [];
+      recovered ??= (async () => {
+        const out: EventEnvelope[] = [];
+        for (const s of systemStreamsOf(await store.streams(), store.scope).slice(0, -1)) {
+          for await (const e of store.read(s)) {
+            out.push(e);
+          }
+        }
+        return out;
+      })();
+      const records: EventEnvelope[] = [...(await recovered)];
       for await (const e of store.read(system, { until: head.seq })) {
         records.push(e);
       }
@@ -1714,5 +1744,6 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     },
   };
   GOVERNANCE_WRITERS.set(ledger, () => takeSystem(true));
+  SYSTEM_INDEXES.set(ledger, () => systemIndex());
   return ledger;
 }

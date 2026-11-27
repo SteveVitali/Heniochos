@@ -312,6 +312,13 @@
       ],
       "doc": "8a6adec4652db05e"
     },
+    "DEFAULT_RETENTION_CEILINGS": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_RETENTION_CEILINGS: RetentionCeilings;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "DecodedEvent": {
       "kind": "interface",
       "signature": [
@@ -614,9 +621,31 @@
         "        readonly id: \"heniochos/ledger/erasure-applied@1\";",
         "        readonly digest: \"sha256:d2620cb4e8f70f36fce3a46658b1ca8e2d9f963484ef32ccb2bc8e6dcf2cc21a\";",
         "    };",
+        "    readonly \"data.policy.changed\": {",
+        "        readonly id: \"heniochos/ledger/policy-changed@1\";",
+        "        readonly digest: \"sha256:586fc4f136223312d93b34d28589aafaa422231379543397215d880cdebec85c\";",
+        "    };",
         "};"
       ],
       "doc": "01c41b4cf53d1ccd"
+    },
+    "GenerationGate": {
+      "kind": "interface",
+      "signature": [
+        "interface GenerationGate extends ResumeGate {",
+        "    expiry(run: RunRef): Promise<RunExpiry | undefined>;",
+        "}"
+      ],
+      "doc": "8fa25b0d6366632b"
+    },
+    "GenerationGateDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface GenerationGateDeps extends AmbientDeps {",
+        "    readonly ceilings?: RetentionCeilings;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "Governance": {
       "kind": "interface",
@@ -636,9 +665,12 @@
         "        readonly rule: string;",
         "        readonly by: string;",
         "        readonly redactor?: Redactor;",
+        "        readonly claim?: \"current\" | \"backup_wide\";",
         "    }): Promise<Result<{",
         "        readonly replacement: ContentRef;",
         "        readonly record: RecordRef;",
+        "        readonly suppressed: readonly RecordRef[];",
+        "        readonly assurance: RedactionAssurance;",
         "    }, Refusal>>;",
         "    copy(refs: readonly ContentRef[], to: ErasureScope, record: {",
         "        readonly by: string;",
@@ -658,14 +690,45 @@
         "        readonly by: string;",
         "        readonly purpose: string;",
         "    }): Promise<Result<ExportBundle, Refusal>>;",
+        "    policy(): Promise<GovernancePolicy>;",
+        "    override(request: OverrideRequest, options?: CallOptions): Promise<Result<{",
+        "        readonly version: Digest;",
+        "        readonly record: RecordRef;",
+        "    }, Refusal>>;",
+        "    restrict(request: RestrictionRequest, options?: CallOptions): Promise<Result<{",
+        "        readonly version: Digest;",
+        "        readonly record: RecordRef;",
+        "    }, Refusal>>;",
+        "    holdRestored(request: {",
+        "        readonly session: PrincipalAuthSession;",
+        "    }, options?: CallOptions): Promise<Result<NonNullable<GovernancePolicy[\"hold\"]>, Refusal>>;",
+        "    releaseHold(request: {",
+        "        readonly session: PrincipalAuthSession;",
+        "        readonly reason: string;",
+        "    }, options?: CallOptions): Promise<Result<RecordRef, Refusal>>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "GovernanceAuthorize": {
+      "kind": "type",
+      "signature": [
+        "type GovernanceAuthorize = (request: {",
+        "    readonly session: PrincipalAuthSession;",
+        "    readonly action: \"data.policy\";",
+        "    readonly change: PolicyChange[\"kind\"];",
+        "    readonly scopes: readonly ErasureScopeRef[];",
+        "}, options?: CallOptions) => Promise<Result<{",
+        "    readonly principal: string;",
+        "}, Refusal>>;"
+      ],
+      "doc": "2a32dba0c61a6f23",
+      "async": true
+    },
     "GovernanceDeps": {
       "kind": "interface",
       "signature": [
-        "interface GovernanceDeps<Receipt> {",
+        "interface GovernanceDeps<Receipt> extends AmbientDeps {",
         "    readonly keystore: KeystoreProvider;",
         "    readonly erasureBody: (receipt: Receipt, record: {",
         "        readonly reason: string;",
@@ -678,9 +741,40 @@
         "            readonly route: string;",
         "        }): boolean;",
         "    };",
+        "    readonly authorize?: GovernanceAuthorize;",
+        "    readonly ceilings?: RetentionCeilings;",
+        "    readonly restore?: RestorePorts;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "GovernancePolicy": {
+      "kind": "interface",
+      "signature": [
+        "interface GovernancePolicy {",
+        "    readonly version: Digest;",
+        "    readonly defaults: \"finite\";",
+        "    readonly retention: Readonly<Record<RetentionClass, {",
+        "        readonly days: number;",
+        "        readonly decision?: RecordRef;",
+        "    }>>;",
+        "    readonly ceilings: RetentionCeilings;",
+        "    readonly restrictions: readonly {",
+        "        readonly scope: ErasureScopeRef;",
+        "        readonly reason: string;",
+        "        readonly reviewAt: string;",
+        "        readonly decision: RecordRef;",
+        "    }[];",
+        "    readonly hold?: {",
+        "        readonly record: RecordRef;",
+        "        readonly change: Extract<PolicyChange, {",
+        "            kind: \"recovery_hold\";",
+        "        }>;",
+        "        readonly released?: RecordRef;",
+        "    };",
+        "}"
+      ],
+      "doc": "0327dd8384a5e2b8"
     },
     "HEADER_KINDS": {
       "kind": "const",
@@ -1210,6 +1304,19 @@
       "doc": "296275adbcccea34",
       "async": true
     },
+    "OverrideRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface OverrideRequest {",
+        "    readonly class: RetentionClass;",
+        "    readonly days: number;",
+        "    readonly purpose: string;",
+        "    readonly base: Digest;",
+        "    readonly session: PrincipalAuthSession;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PERSISTENCE_POLICY": {
       "kind": "const",
       "signature": [
@@ -1228,6 +1335,13 @@
         "const PROVIDER_ID_FIELDS: readonly string[];"
       ],
       "doc": "1578d939a29fe429"
+    },
+    "PolicyChange": {
+      "kind": "type",
+      "signature": [
+        "type PolicyChange = PolicyChangedBody[\"change\"];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ProcessProbe": {
       "kind": "type",
@@ -1337,6 +1451,31 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RESTRICTION_REVIEW_DAYS": {
+      "kind": "const",
+      "signature": [
+        "const RESTRICTION_REVIEW_DAYS = 90;"
+      ],
+      "doc": "5a17e929dca009a9"
+    },
+    "RETENTION_DEFAULTS": {
+      "kind": "const",
+      "signature": [
+        "const RETENTION_DEFAULTS: Readonly<Record<RetentionClass, RetentionDefault>>;"
+      ],
+      "doc": "0870e571733d4d31"
+    },
+    "RedactionAssurance": {
+      "kind": "interface",
+      "signature": [
+        "interface RedactionAssurance {",
+        "    readonly reads: \"denied\";",
+        "    readonly ciphertext: \"deleted\";",
+        "    readonly backups: \"residual\";",
+        "}"
+      ],
+      "doc": "a602e015d634aa7a"
+    },
     "ReserveRequest": {
       "kind": "interface",
       "signature": [
@@ -1351,12 +1490,70 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "RestorePorts": {
+      "kind": "interface",
+      "signature": [
+        "interface RestorePorts {",
+        "    credentials(installation: string, options?: CallOptions): Promise<Result<{",
+        "        readonly generation: number;",
+        "    }, Refusal>>;",
+        "    source(options?: CallOptions): Promise<{",
+        "        readonly kind: \"fenced\";",
+        "        readonly evidence: Digest;",
+        "    } | {",
+        "        readonly kind: \"unproven\";",
+        "    }>;",
+        "    journal(options?: CallOptions): Promise<readonly EventEnvelope[] | \"unavailable\">;",
+        "}"
+      ],
+      "doc": "db08b701831e5949"
+    },
+    "RestrictionRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface RestrictionRequest {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly reason: string;",
+        "    readonly reviewAt: string;",
+        "    readonly base: Digest;",
+        "    readonly session: PrincipalAuthSession;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "Retention": {
       "kind": "type",
       "signature": [
         "type Retention = \"replay\" | \"audit\" | \"eval\" | \"debug\" | \"none\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RetentionCeilings": {
+      "kind": "type",
+      "signature": [
+        "type RetentionCeilings = Readonly<Record<RetentionClass, number>>;"
+      ],
+      "doc": "e62452c4ecbc6885"
+    },
+    "RetentionClass": {
+      "kind": "type",
+      "signature": [
+        "type RetentionClass = (typeof RETENTION_CLASSES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RetentionDefault": {
+      "kind": "interface",
+      "signature": [
+        "interface RetentionDefault {",
+        "    readonly days: number;",
+        "    readonly from: \"closure\" | \"session_close\" | \"version\" | \"export\" | \"backup\";",
+        "    readonly purpose: string;",
+        "    readonly ceiling: number;",
+        "    readonly rationale: string;",
+        "}"
+      ],
+      "doc": "817c7ad716181d17"
     },
     "RunContentWriter": {
       "kind": "interface",
@@ -1378,6 +1575,23 @@
         "}"
       ],
       "doc": "211646c9d14c3ebe"
+    },
+    "RunExpiry": {
+      "kind": "interface",
+      "signature": [
+        "interface RunExpiry {",
+        "    readonly policy: Digest;",
+        "    readonly created: string;",
+        "    readonly closed?: string;",
+        "    readonly content: string;",
+        "    readonly metadata: string;",
+        "    readonly restricted?: {",
+        "        readonly reviewAt: string;",
+        "        readonly decision: RecordRef;",
+        "    };",
+        "}"
+      ],
+      "doc": "c5970159776c5cd6"
     },
     "RunLedger": {
       "kind": "interface",
@@ -1442,6 +1656,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SUMMARY_SUPPRESSED_RULE": {
+      "kind": "const",
+      "signature": [
+        "const SUMMARY_SUPPRESSED_RULE = \"heniochos/redaction/summary-suppressed@1\";"
+      ],
+      "doc": "24087adebd5751cc"
+    },
     "SUSPENDED_KIND": {
       "kind": "const",
       "signature": [
@@ -1454,7 +1675,7 @@
       "signature": [
         "const SYSTEM_KINDS: readonly string[];"
       ],
-      "doc": "865ec0bb2c08375d"
+      "doc": "660ee586705c7086"
     },
     "SearchRow": {
       "kind": "type",
@@ -1985,6 +2206,13 @@
       ],
       "doc": "52223c1eee1ec2f7"
     },
+    "createGenerationGate": {
+      "kind": "function",
+      "signature": [
+        "function createGenerationGate(ledger: RunLedger, deps?: GenerationGateDeps): GenerationGate;"
+      ],
+      "doc": "8a0fa82b4da313e5"
+    },
     "createGovernance": {
       "kind": "function",
       "signature": [
@@ -2119,6 +2347,13 @@
         "function fixtureTime(startMs?: number): FixtureTime;"
       ],
       "doc": "d48025f115a98635"
+    },
+    "foldPolicy": {
+      "kind": "function",
+      "signature": [
+        "function foldPolicy(records: Iterable<EventEnvelope>, ceilings?: RetentionCeilings): GovernancePolicy;"
+      ],
+      "doc": "c1141df9fe81f656"
     },
     "foldSystem": {
       "kind": "function",

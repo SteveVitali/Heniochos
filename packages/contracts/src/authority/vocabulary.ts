@@ -496,3 +496,16 @@ export const ERASURE_LIMITS = Object.freeze({
   evidence: 8,
   duties: 16,
 });
+/**
+ * The retention classes a governance policy bounds (SD-125; T84; L6 §6.2; REQ-PLAT-524): captured
+ * content, run metadata (structural history and ordinary audit), sessions, datasets, exports and
+ * backups. Each has a finite, purpose-linked default under a deployment ceiling; none is unbounded.
+ */
+export const RETENTION_CLASSES = [
+  "content",
+  "metadata",
+  "sessions",
+  "datasets",
+  "exports",
+  "backups",
+] as const;

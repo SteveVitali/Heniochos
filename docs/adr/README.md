@@ -282,3 +282,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-274](ADR-274-the-tools-mcp-kit-krn-221s-member-kits-and-the-packed-loop.md) | The tools-mcp kit, krn-221's member kits and the offline packed-tarball loop | T82c | Accepted |
 | [ADR-275](ADR-275-sd-124-the-erase-coordinator-copy-reservations-and-the-erasure-receipt.md) | SD-124, the erase coordinator, copy reservations and inventory, and the erasure receipt | T83 | Accepted |
 | [ADR-276](ADR-276-the-append-time-generation-guard-and-the-one-data-writer.md) | The append-time generation guard, its fallbacks, and the one `data.*` writer | T83 | Accepted |
+| [ADR-277](ADR-277-sd-125-governance-policy-retention-defaults-and-the-generation-gate.md) | SD-125, the governance policy's retention defaults, its versioned changes, and the generation gate | T84 | Accepted |
+| [ADR-278](ADR-278-restore-under-recovery-hold-and-the-restored-stores-own-streams.md) | Restore under recovery hold, the hold's one exempt lane, and the restored store's own streams | T84 | Accepted |

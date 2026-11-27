@@ -240,6 +240,8 @@ export async function recordsOf(ledger: RunLedger, run: RunRef): Promise<EventEn
 
 export interface Rig {
   readonly store: StoreAdapter;
+  /** The rig's fixture time, which every ledger of it reads. */
+  readonly time: ReturnType<typeof fixtureTime>;
   readonly dead: Set<number>;
   readonly log: string[];
   readonly keys: ReturnType<typeof custody>;
@@ -297,12 +299,14 @@ export function rig(
   const gov = ledger(9);
   return {
     store,
+    time,
     dead,
     log,
     keys,
     ledger,
     gov,
-    governance: (over = {}) => createGovernance(gov, { keystore: keys, erasureBody, ...over }),
+    governance: (over = {}) =>
+      createGovernance(gov, { keystore: keys, erasureBody, clock: time.clock, ...over }),
     async run(pid, conversation, task, over = {}) {
       const r = await ledger(pid).createRun(header(conversation, over), [...PRODUCERS], undefined, {
         task: { bytes: utf8(task), mediaType: "text/plain" },
