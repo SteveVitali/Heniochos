@@ -1,0 +1,38 @@
+{
+  "name": "@heniochos/verify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The verify part's C0 slice: the task contract bound immutably by version with its identity, validators and scorers over contracts' shared score record with distinct control contracts, declared pass rules and block, retry or escalate policies with non-behavioural reasons kept apart, the test-command validator run under its own authority through the decision, effect and sandbox gates, and the completion gate that keeps a valid submission a finish candidate until its required predicate is demonstrated on the current snapshot.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.32.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}
