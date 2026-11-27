@@ -444,3 +444,55 @@ export const FLOW_LIMITS = Object.freeze({ inputs: 32, signals: 16, selection: 3
 /** The principal content actions a `content.disclosure.authorized` decision records (REQ-SEC-241), and how its bytes may leave. */
 export const DISCLOSURE_OPERATIONS = ["content.read", "content.export"] as const;
 export const DISCLOSURE_DELIVERIES = ["plaintext", "reference-only"] as const;
+
+/**
+ * The erase coordinator's vocabularies (SD-124; T83; L6 §6.3, §6.5; REQ-PLAT-528, -531, -533). The copy
+ * classes the copy inventory tracks (an inherited run shares its source's scope, so only the others
+ * reserve a copy); the kinds of destination the report gives one outcome each; L6 §6.5's outcome
+ * states, which are proposals for X1's convergence; and the metadata duties kept after content deletion.
+ */
+export const ERASURE_COPY_CLASSES = [
+  "inherited",
+  "own_child",
+  "dataset",
+  "summary",
+  "derivation",
+  "export",
+] as const;
+export const ERASURE_RESERVATION_CLASSES = [
+  "own_child",
+  "dataset",
+  "summary",
+  "derivation",
+  "export",
+] as const;
+export const ERASURE_DESTINATION_KINDS = [
+  "scope",
+  "destination",
+  "raw_batch",
+  "backup",
+  "cache",
+  "recipient_copy",
+] as const;
+export const ERASURE_OUTCOMES = [
+  "verified_deleted",
+  "acknowledged_unverified",
+  "retention_pending",
+  "unsupported",
+  "failed",
+  "unknown",
+  "out_of_control",
+] as const;
+export const ERASURE_METADATA_DUTIES = [
+  "structural_history",
+  "provenance_journal",
+  "metadata_export",
+] as const;
+/** The C0 caps the erase bodies state, each sized to keep a body inside one 65,536-byte store record. */
+export const ERASURE_LIMITS = Object.freeze({
+  holders: 128,
+  scopes: 16,
+  outcomes: 64,
+  evidence: 8,
+  duties: 16,
+});

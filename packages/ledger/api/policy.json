@@ -1,5 +1,7 @@
 {
   "asyncExports": [
+    "ComputeStop",
+    "EraseAuthorize",
     "OpenStore",
     "assertRebuildEqualsIncremental",
     "bytesDigest",

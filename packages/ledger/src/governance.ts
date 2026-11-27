@@ -14,6 +14,8 @@
  * - **The provenance index at C0** (gap MAP-RUN G-3): the system stream's `data.copy.published` records.
  *   `copy` commits an in-store copy's blobs with its record, and `exportRuns` records every export with
  *   its destination, its profile's digest and its loss report's digest.
+ * With T83's erase coordinator (`erase.ts`) it is the governance module, the one writer of the `data.*`
+ * facts (gap MAP-AUTH R6): it appends through the ledger's governance writer, which no other writer holds.
  */
 import {
   type CallOptions,
@@ -49,7 +51,13 @@ import {
   isArtifactRef,
 } from "./content.js";
 import { HEADER_SCHEMAS, TERMINAL_KINDS } from "./header.js";
-import type { LedgerWriter, OpenRun, RunLedger, SystemWriter } from "./ledger.js";
+import {
+  type LedgerWriter,
+  type OpenRun,
+  type RunLedger,
+  type SystemWriter,
+  governanceSystem,
+} from "./ledger.js";
 import { type SystemIndex, foldSystem, scopeKey, systemStream } from "./system.js";
 
 const PART = "ledger";
@@ -242,6 +250,30 @@ function refsIn(
   return out;
 }
 
+/** Takes over a stopped holder's run and cancels it, its reason captured; a run that turned live or closed meanwhile is left as it is. Whether the cancel committed. */
+export async function cancelRun(ledger: RunLedger, run: RunRef, reason: string): Promise<boolean> {
+  const t = await ledger.acquire(run, LEDGER);
+  if (!t.ok) {
+    return false;
+  }
+  const w: LedgerWriter = t.value.writer;
+  const why = await w.content.capture({
+    bytes: new TextEncoder().encode(`erasure: ${reason}`),
+    mediaType: "text/plain",
+  });
+  if (!why.ok) {
+    return false;
+  }
+  const done = await w.tryAppend([
+    {
+      kind: "ledger.run.cancelled",
+      schema: HEADER_SCHEMAS.terminal,
+      payload: { kind: "cancelled", by: "operator", reason: why.value.ref, cause: "operator" },
+    } as EventDraft,
+  ]);
+  return done.ok;
+}
+
 /** The governance module over `ledger`, destroying keys through `deps.keystore`. */
 export function createGovernance<Receipt>(
   ledger: RunLedger,
@@ -257,7 +289,7 @@ export function createGovernance<Receipt>(
     return foldSystem(out);
   };
   const writer = async (): Promise<Result<SystemWriter, Refusal>> => {
-    const w = await ledger.system();
+    const w = await governanceSystem(ledger);
     return w.ok ? w : err(failed(w.error));
   };
   const append = async (
@@ -270,7 +302,12 @@ export function createGovernance<Receipt>(
       [{ kind, schema: GOVERNANCE_SCHEMAS[kind], payload } as EventDraft],
       erase ? { erase } : {},
     );
-    return r.ok ? ok(at(sys, r.value.head)) : err(failed(r.error));
+    if (r.ok) {
+      return ok(at(sys, r.value.head));
+    }
+    // The generation guard's refusal is the caller's to read (T83): a copy of a frozen scope.
+    const frozen = r.error.code === "refused" && r.error.detail.code === "scope_frozen";
+    return err(frozen ? r.error.detail : failed(r.error));
   };
   const valid = (r: { readonly reason?: string; readonly by: string; readonly purpose?: string }) =>
     ID.test(r.by) && [r.reason, r.purpose].every((c) => c === undefined || CODE.test(c));
@@ -309,27 +346,6 @@ export function createGovernance<Receipt>(
     return last && TERMINAL_KINDS.includes(last.kind)
       ? { holder, run, stopped: stopped ?? at(last.stream, last), released: at(last.stream, last) }
       : undefined;
-  }
-  /** Takes over a stopped holder's run and cancels it; a run that turned live or closed meanwhile is left as it is. */
-  async function cancel(run: OpenRun, reason: string): Promise<void> {
-    const t = await ledger.acquire(run.run, LEDGER);
-    if (!t.ok) {
-      return;
-    }
-    const w: LedgerWriter = t.value.writer;
-    const why = await w.content.capture({
-      bytes: new TextEncoder().encode(`erasure: ${reason}`),
-      mediaType: "text/plain",
-    });
-    if (why.ok) {
-      await w.tryAppend([
-        {
-          kind: "ledger.run.cancelled",
-          schema: HEADER_SCHEMAS.terminal,
-          payload: { kind: "cancelled", by: "operator", reason: why.value.ref, cause: "operator" },
-        } as EventDraft,
-      ]);
-    }
   }
 
   async function quiesce(request: QuiesceRequest): Promise<Result<QuiesceOutcome, Refusal>> {
@@ -390,7 +406,7 @@ export function createGovernance<Receipt>(
     const unresolved: RunRef[] = [];
     for (const r of inScope) {
       if (r.lease === "released" || r.lease === "holder_dead") {
-        await cancel(r, request.reason);
+        await cancelRun(ledger, r.run, request.reason);
       } else {
         await Promise.resolve(deps.stop?.(r.run)).catch(() => undefined);
       }

@@ -1276,6 +1276,33 @@
       ],
       "doc": "81c73f8d33edcc22"
     },
+    "CopyReservedBody": {
+      "kind": "type",
+      "signature": [
+        "type CopyReservedBody = {",
+        "    readonly destination: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"destination\";",
+        "        };",
+        "        readonly kind: \"external\";",
+        "    } | {",
+        "        readonly scope: ErasureScopeRef;",
+        "        readonly kind: \"scope\";",
+        "    };",
+        "    readonly epoch: number;",
+        "    readonly class: \"dataset\" | \"derivation\" | \"export\" | \"own_child\" | \"summary\";",
+        "    readonly sources: readonly ErasureScopeRef[];",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly reservation: string & {",
+        "        readonly identityKind: \"copy\";",
+        "    };",
+        "    readonly purpose: string;",
+        "};"
+      ],
+      "doc": "26dd37bd510e4962"
+    },
     "CurrentDenial": {
       "kind": "type",
       "signature": [
@@ -2396,6 +2423,86 @@
       ],
       "doc": "eee24e2e58f569ff"
     },
+    "ERASURE_COPY_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_COPY_CLASSES: readonly [",
+        "    \"inherited\",",
+        "    \"own_child\",",
+        "    \"dataset\",",
+        "    \"summary\",",
+        "    \"derivation\",",
+        "    \"export\"",
+        "];"
+      ],
+      "doc": "13e1df09e543579f"
+    },
+    "ERASURE_DESTINATION_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_DESTINATION_KINDS: readonly [",
+        "    \"scope\",",
+        "    \"destination\",",
+        "    \"raw_batch\",",
+        "    \"backup\",",
+        "    \"cache\",",
+        "    \"recipient_copy\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ERASURE_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_LIMITS: Readonly<{",
+        "    holders: 128;",
+        "    scopes: 16;",
+        "    outcomes: 64;",
+        "    evidence: 8;",
+        "    duties: 16;",
+        "}>;"
+      ],
+      "doc": "e8013b0b7c093571"
+    },
+    "ERASURE_METADATA_DUTIES": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_METADATA_DUTIES: readonly [",
+        "    \"structural_history\",",
+        "    \"provenance_journal\",",
+        "    \"metadata_export\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ERASURE_OUTCOMES": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_OUTCOMES: readonly [",
+        "    \"verified_deleted\",",
+        "    \"acknowledged_unverified\",",
+        "    \"retention_pending\",",
+        "    \"unsupported\",",
+        "    \"failed\",",
+        "    \"unknown\",",
+        "    \"out_of_control\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ERASURE_RESERVATION_CLASSES": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_RESERVATION_CLASSES: readonly [",
+        "    \"own_child\",",
+        "    \"dataset\",",
+        "    \"summary\",",
+        "    \"derivation\",",
+        "    \"export\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "EffectBinding": {
       "kind": "type",
       "signature": [
@@ -3184,6 +3291,79 @@
       ],
       "doc": "c076c49e328c8074"
     },
+    "EraseBlockedBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseBlockedBody = {",
+        "    readonly reason: string;",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly phase: \"destroying\" | \"quiescing\";",
+        "    readonly holders: readonly {",
+        "        readonly holder?: string & {",
+        "            readonly identityKind: \"key-holder\";",
+        "        };",
+        "        readonly run: string & {",
+        "            readonly identityKind: \"run\";",
+        "        };",
+        "    }[];",
+        "};"
+      ],
+      "doc": "3cdbede6c04ce362"
+    },
+    "EraseCompletedBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseCompletedBody = {",
+        "    readonly keys: \"destroyed\";",
+        "    readonly state: \"complete\" | \"residual\";",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly escrow: \"none\" | \"pending\";",
+        "    readonly metadata: readonly {",
+        "        readonly record?: RecordRef;",
+        "        readonly duty: \"metadata_export\" | \"provenance_journal\" | \"structural_history\";",
+        "    }[];",
+        "    readonly outcomes: readonly {",
+        "        readonly target: {",
+        "            readonly id: string & {",
+        "                readonly identityKind: \"destination\";",
+        "            };",
+        "            readonly kind: \"backup\" | \"cache\" | \"destination\" | \"raw_batch\" | \"recipient_copy\" | \"scope\";",
+        "        };",
+        "        readonly outcome: \"acknowledged_unverified\" | \"failed\" | \"out_of_control\" | \"retention_pending\" | \"unknown\" | \"unsupported\" | \"verified_deleted\";",
+        "    }[];",
+        "    readonly ciphertext: \"deleted\" | \"residual\";",
+        "    readonly compute: number;",
+        "    readonly assurance: \"engineering-only\";",
+        "    readonly legal: \"unresolved\";",
+        "};"
+      ],
+      "doc": "b77faf5416000c94"
+    },
+    "EraseCopyResultBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseCopyResultBody = {",
+        "    readonly class?: \"dataset\" | \"derivation\" | \"export\" | \"inherited\" | \"own_child\" | \"summary\";",
+        "    readonly evidence: readonly RecordRef[];",
+        "    readonly target: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"destination\";",
+        "        };",
+        "        readonly kind: \"backup\" | \"cache\" | \"destination\" | \"raw_batch\" | \"recipient_copy\" | \"scope\";",
+        "    };",
+        "    readonly attempt: Ordinal;",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly outcome: \"acknowledged_unverified\" | \"failed\" | \"out_of_control\" | \"retention_pending\" | \"unknown\" | \"unsupported\" | \"verified_deleted\";",
+        "};"
+      ],
+      "doc": "09fc73d87c06d270"
+    },
     "EraseFrozenBody": {
       "kind": "type",
       "signature": [
@@ -3210,6 +3390,42 @@
         "};"
       ],
       "doc": "eb79b3249defcb62"
+    },
+    "EraseKeyDestroyedBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseKeyDestroyedBody = {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly deleted: number;",
+        "    readonly erasure: RecordRef;",
+        "};"
+      ],
+      "doc": "649b60f4ac5885db"
+    },
+    "EraseRequestedBody": {
+      "kind": "type",
+      "signature": [
+        "type EraseRequestedBody = {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly request: `sha256:${string}`;",
+        "    readonly reason: string;",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly operation: string & {",
+        "        readonly identityKind: \"operation\";",
+        "    };",
+        "    readonly inventory: `sha256:${string}`;",
+        "    readonly copies: number;",
+        "    readonly collateral: readonly ErasureScopeRef[];",
+        "};"
+      ],
+      "doc": "fd4ee6500e642162"
     },
     "ErasureAppliedBody": {
       "kind": "type",

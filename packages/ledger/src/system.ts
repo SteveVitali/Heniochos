@@ -25,8 +25,8 @@ import type { ContentResult } from "@heniochos/contracts/run";
 /**
  * The maintenance kinds, which only the system stream takes and which take no other stream: the
  * composition swaps (REQ-RUN-214), the registered `data.*` facts (L6:469) and the ledger's family-15
- * and store kinds. The swap, retention, projection and other `data.*` kinds are unstated until their
- * tickets (C1, T83, T84).
+ * and store kinds. T83 states the erase coordinator's `data.erase.*` and `data.copy.reserved` kinds;
+ * the swap, retention, projection and policy kinds are unstated until their tickets (C1, T84).
  */
 export const SYSTEM_KINDS: readonly string[] = Object.freeze([
   "compose.swap.attempted",

@@ -280,3 +280,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-272](ADR-272-the-macos-interactive-exec-and-the-cores-pass-through.md) | The macOS backend's InteractiveExec, the sandbox core's pass-through and the real-sandbox MCP test | T82a | Accepted |
 | [ADR-273](ADR-273-the-context-kits-s3-in-parallel-shards.md) | The context kit's S3 in parallel shards | T82b | Accepted |
 | [ADR-274](ADR-274-the-tools-mcp-kit-krn-221s-member-kits-and-the-packed-loop.md) | The tools-mcp kit, krn-221's member kits and the offline packed-tarball loop | T82c | Accepted |
+| [ADR-275](ADR-275-sd-124-the-erase-coordinator-copy-reservations-and-the-erasure-receipt.md) | SD-124, the erase coordinator, copy reservations and inventory, and the erasure receipt | T83 | Accepted |
+| [ADR-276](ADR-276-the-append-time-generation-guard-and-the-one-data-writer.md) | The append-time generation guard, its fallbacks, and the one `data.*` writer | T83 | Accepted |

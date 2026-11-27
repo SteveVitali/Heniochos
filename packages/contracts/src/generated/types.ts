@@ -10491,3 +10491,115 @@ export type TrustLoadRefused = {
   readonly recomputedDigest: "unknown" | `sha256:${string}`;
   readonly issue: "digest_mismatch" | "not_admitted" | "revoked";
 };
+
+/** Schema `heniochos/ledger/copy-reserved@1`. */
+export type CopyReservedBody = {
+  readonly destination: {
+    readonly id: string & {
+      readonly identityKind: "destination";
+    };
+    readonly kind: "external";
+  } | {
+    readonly scope: ErasureScopeRef;
+    readonly kind: "scope";
+  };
+  readonly epoch: number;
+  readonly class: "dataset" | "derivation" | "export" | "own_child" | "summary";
+  readonly sources: readonly ErasureScopeRef[];
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly reservation: string & {
+    readonly identityKind: "copy";
+  };
+  readonly purpose: string;
+};
+
+/** Schema `heniochos/ledger/erase-requested@1`. */
+export type EraseRequestedBody = {
+  readonly scope: ErasureScopeRef;
+  readonly epoch: number;
+  readonly request: `sha256:${string}`;
+  readonly reason: string;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+  readonly inventory: `sha256:${string}`;
+  readonly copies: number;
+  readonly collateral: readonly ErasureScopeRef[];
+};
+
+/** Schema `heniochos/ledger/erase-blocked@1`. */
+export type EraseBlockedBody = {
+  readonly reason: string;
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+  readonly phase: "destroying" | "quiescing";
+  readonly holders: readonly {
+    readonly holder?: string & {
+      readonly identityKind: "key-holder";
+    };
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  }[];
+};
+
+/** Schema `heniochos/ledger/erase-key-destroyed@1`. */
+export type EraseKeyDestroyedBody = {
+  readonly scope: ErasureScopeRef;
+  readonly epoch: number;
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+  readonly deleted: number;
+  readonly erasure: RecordRef;
+};
+
+/** Schema `heniochos/ledger/erase-copy-result@1`. */
+export type EraseCopyResultBody = {
+  readonly class?: "dataset" | "derivation" | "export" | "inherited" | "own_child" | "summary";
+  readonly evidence: readonly RecordRef[];
+  readonly target: {
+    readonly id: string & {
+      readonly identityKind: "destination";
+    };
+    readonly kind: "backup" | "cache" | "destination" | "raw_batch" | "recipient_copy" | "scope";
+  };
+  readonly attempt: Ordinal;
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+  readonly outcome: "acknowledged_unverified" | "failed" | "out_of_control" | "retention_pending" | "unknown" | "unsupported" | "verified_deleted";
+};
+
+/** Schema `heniochos/ledger/erase-completed@1`. */
+export type EraseCompletedBody = {
+  readonly keys: "destroyed";
+  readonly state: "complete" | "residual";
+  readonly operation: string & {
+    readonly identityKind: "operation";
+  };
+  readonly escrow: "none" | "pending";
+  readonly metadata: readonly {
+    readonly record?: RecordRef;
+    readonly duty: "metadata_export" | "provenance_journal" | "structural_history";
+  }[];
+  readonly outcomes: readonly {
+    readonly target: {
+      readonly id: string & {
+        readonly identityKind: "destination";
+      };
+      readonly kind: "backup" | "cache" | "destination" | "raw_batch" | "recipient_copy" | "scope";
+    };
+    readonly outcome: "acknowledged_unverified" | "failed" | "out_of_control" | "retention_pending" | "unknown" | "unsupported" | "verified_deleted";
+  }[];
+  readonly ciphertext: "deleted" | "residual";
+  readonly compute: number;
+  readonly assurance: "engineering-only";
+  readonly legal: "unresolved";
+};

@@ -5,7 +5,9 @@
 // `MIGRATION_SCENARIO` holds the SQLite migration gate (T25). S4 runs its knobs and the journal limit.
 // T42 adds `WAIT_CASES` to S3 and the wait adoption to S2's bare-loop adoption (REQ-RUN-633). T71 adds
 // `GOVERNANCE_CASES` to S3: the system stream, erasure through the scope freeze/quiesce primitive,
-// redaction, export profiles and restore (SD-071). T72 adds T38's projection cases to S3, the invariant
+// redaction, export profiles and restore (SD-071). T83 adds `ERASE_CASES` to S3: the erase operation,
+// the stop evidence before destruction, the copy reservations with their crash fixture, and the
+// per-destination report with the one-writer check (SD-124). T72 adds T38's projection cases to S3, the invariant
 // checker as T20's oracle with one seeded corruption per invariant as its required mutants (SD-186), and
 // `LIVE_CASES` as S6. CI-11a runs it like every part's kit, so it imports only public entry points (S1).
 // S6 is a live leg against the disk store, run through the live hook by LV-11's tickets (T106, T121;
@@ -66,6 +68,7 @@ import {
   media,
 } from "./fixtures/drafts.fixture.js";
 import { CHECKER_REGISTRY, CORRUPTIONS, cleanStore } from "./fixtures/checker.fixture.js";
+import { ERASE_CASES } from "./erase-cases.js";
 import { GOVERNANCE_CASES } from "./governance-cases.js";
 import { LEDGER_PROJECTION_CASES } from "./projection-cases.js";
 import { WAIT_CASES, waitAdoption } from "./wait-cases.js";
@@ -782,6 +785,7 @@ export const kit: StandaloneKit<LedgerConfig, LedgerDeps> = {
     SQLITE_SCENARIO,
     MIGRATION_SCENARIO,
     ...GOVERNANCE_CASES,
+    ...ERASE_CASES,
     ...LEDGER_PROJECTION_CASES,
   ],
   knobs: [

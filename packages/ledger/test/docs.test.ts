@@ -6,7 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StoreScope } from "@heniochos/contracts";
-import { LEDGER_INVARIANTS, createMemoryStore } from "@heniochos/ledger";
+import { ERASURE_OUTCOMES } from "@heniochos/contracts/authority";
+import {
+  ERASE_SCHEMAS,
+  ERASURE_LANE_KINDS,
+  LEDGER_INVARIANTS,
+  createMemoryStore,
+} from "@heniochos/ledger";
 import { openSqliteStore } from "@heniochos/ledger/sqlite";
 import { describe, expect, it } from "vitest";
 import { audit, failingCases } from "./docs-snippets.js";
@@ -37,6 +43,28 @@ describe("the ledger's docs page (T72 AC2)", () => {
       expect(PAGE, name).toContain(name);
     }
     expect(/```ts\n([\s\S]*?)```/u.exec(section)?.[1]).toBe(read("./docs-snippets.ts"));
+  });
+
+  it("has the erasure section (T83 AC5): the coordinator, its kinds, the guard's codes and every outcome state", () => {
+    const start = PAGE.indexOf("## Erasure and data governance");
+    const section = PAGE.slice(start, PAGE.indexOf("\n## ", start + 1));
+    expect(start).toBeGreaterThan(0);
+    for (const name of [
+      "createEraseCoordinator",
+      "ERASE_CASES",
+      "ERASURE_LANE_KINDS",
+      "scope_frozen",
+      "erasure_hold",
+      "operation_conflict",
+      "collateral_unaccepted",
+      "governance_writer_only",
+      "engineering-only",
+      ...Object.keys(ERASE_SCHEMAS),
+      ...ERASURE_OUTCOMES,
+    ]) {
+      expect(section, name).toContain(name);
+    }
+    expect(ERASURE_LANE_KINDS).toContain("ledger.run.cancelled");
   });
 
   it("runs the snippets: the memory store fails no case, and a clean store audits clean", async () => {

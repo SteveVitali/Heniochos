@@ -22,6 +22,7 @@ import {
   assemblyBodySources,
   bodySources,
   erasureBodySources,
+  eraseBodySources,
   governanceBodySources,
   guardBodySources,
 } from "./sources/bodies.js";
@@ -194,7 +195,8 @@ type SchemaSources = {
   typeof compactionBodySources &
   typeof engineSources &
   typeof guardBodySources &
-  typeof trustBodySources;
+  typeof trustBodySources &
+  typeof eraseBodySources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -253,6 +255,7 @@ export const schemaSources: SchemaSources = {
   ...engineSources,
   ...guardBodySources,
   ...trustBodySources,
+  ...eraseBodySources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */
