@@ -1,0 +1,47 @@
+REVIEW REVISE
+1. **Blocking, from START.** The draft names T90a's helper only by description, at draft :32, :68, :149, :201, :313 and :430 and in ledger-lines §2, §3 and §5a. T90a's draft (:157–163, :263) names it `commandWorld`, exported from `tooling/test/kernel-run.mjs`. Fix: N1–N6, L1, L2, L4, and L3 for the new byte count (1,763 bytes as written, 1,762 filled). The worker still re-confirms the name against T90a's landed code.
+2. **Advisory, the hard-stop deadline (draft :214, :316).** With no `deps.registry`, `toolCallMs` is every call's deadline (`kernel.ts:1625–1628`, :1724–1729), and that includes the MCP echo over a real child process. The word "small" invites a deadline the loaded matrix will miss, so the test turns flaky. Fix: D1, D2.
+3. **Advisory, the never-ending program (draft :167, :320).** Its signal is `exec`'s third argument (`contracts/src/compute/seams.ts:49`; `wiring.ts:230–239`), not the request's. A killed completion without an integer `ms` sets `meter.lost`, and the run then ends `sandbox.lost` (`wiring.ts:242–249`; `kernel.ts:1746–1748`). Fix: W1, W2.
+4. **Advisory, when the writer exists (draft :159).** `opened` is synchronous and not awaited (`assembly.ts:45–56`). But `env` is handed over at `start`, and `connectServer` records `tools.mcp.connected` while it connects (`client.ts:396–406`). Unless the contract says this, the worker may trip the stop rule's MCP case for no reason. Fix: O1.
+5. **Advisory, the meter (draft :161).** The kernel passes `env.budget` to the guard as its meter (`kernel.ts:1034–1040`), and the kernel suite's rig opens it before the run (`support.ts:835–839`, :893–902). `world` binds `budget: {}` (`kernel-run.mjs:201`). Fix: G1.
+6. **Advisory, the clean pass (draft :231).** C0 product source already holds names a vector pattern could match: testkit's `src/vectors.ts` and its `*Vector` interfaces, and `contracts`' `vector`, `boundedVector`, `AccountVector` and `BudgetVector` (`sources/accounting.ts:99–115`, `sources/control.ts:162–170`). The draft names only `*_VECTORS`. Fix: V1.
+7. **Advisory, the MCP intent's version (draft :210, :285).** The harness's tools plane writes the proposal's `tool.version`, not the client; D-T82-4 has T94 build it "from the definition's version". A literal would pass the revision check vacuously. Fix: M1, M2.
+8. **Advisory, where the validator sits (draft :204).** `commandWorld` takes the gate's validator from `validatorsFromAssembly` (T90a draft :159), so the test command must fill the `verify/validator@1` slot. Fix: J1.
+
+**Validator.** I ran it on a fresh `git archive 44fcfa0` in a `mktemp -d` scratch, with TMPDIR and `--json` inside it. The copy held T90a's draft as the 91a file with its row and lines, then T90b's row, plan-extensions line, PHASE LOG line, `nextTicket: T90a`, `updatedAt` and T90's note.
+- Tree mode: 0 violations, 44 warnings, byte-identical to the 41 accepted lines plus T90b's three.
+- `--staged`: 0 violations, 0 warnings, 6 record dates, 841 lines judged.
+- With every replacement below applied: the same results. Each old string occurs once, and reversing the replacements restores both files byte for byte.
+
+**Checked clean.**
+- Review 1's findings 1–8 and ruling 0's seven points are all in the draft's text.
+- The `createKernel(` scan cannot match `createKernelFromAssembly(`.
+- Nothing is orphaned or claimed twice between T90 (:31–56), ruling 1, D-T90-2 and T90a's §8.
+- Every cited line holds at 44fcfa0, except that `effect` ends at :1678, not :1683.
+- The three requirement rows, INJ-01k (CSV line 5), line 111 and REQ-ARCH-1502 (2) match the spec.
+- The 800 budget, read at 1,400 against about 1,170, is credible but tight.
+- The records hold.
+
+```
+N1 «T90a's tooling test builds its run through an exported helper: `verifyRetry` around `toolLoop`» ⇒ «T90a's tooling test builds its run through an exported helper, `commandWorld`, exported from `tooling/test/kernel-run.mjs` beside `world` (T90a deliverable 6): `verifyRetry` around `toolLoop`»
+N2 «T90a's exported run helper and its module (T90a rulings 0, point 5, and 1):» ⇒ «T90a's exported run helper, `commandWorld` in `tooling/test/kernel-run.mjs`, with its options and `world`'s additive `env` option (T90a rulings 0, point 5, and 1; T90a deliverable 6):»
+N3 «that extends T90a's exported helper (its name re-confirmed against T90a's landed code)» ⇒ «that extends T90a's exported helper, `commandWorld` in `tooling/test/kernel-run.mjs` (its name, module and options re-confirmed against T90a's landed code)»
+N4 «It is T90a's importable helper's run:» ⇒ «It is the run of T90a's importable helper, `commandWorld` (`tooling/test/kernel-run.mjs`):»
+N5 «Over the built packages, T90a's helper's run, extended, with no test-only strategy:» ⇒ «Over the built packages, the run of T90a's helper `commandWorld` (`tooling/test/kernel-run.mjs`), extended, with no test-only strategy:»
+N6 «the exported helper and its module;» ⇒ «the exported helper `commandWorld`, its module `tooling/test/kernel-run.mjs`, its options and `world`'s `env` option;»
+D1 «**Its deadline** is the envelope's `toolCallMs`, set small through `resolveExecutionEnvelope`'s `timeouts`, with no `deps.registry`, or else the run's timer through `deps.timer` (`kernel.ts:1625–1628`).» ⇒ «**Its deadline** is the envelope's `toolCallMs`, set through `resolveExecutionEnvelope`'s `timeouts`, with no `deps.registry`, or else the run's timer through `deps.timer` (`kernel.ts:1625–1628`). Without a registry that deadline binds every call of the run, the MCP call over its real child among them, so it is set well above those calls' latency under the matrix's load, or `deps.timer` releases only that call's deadline and grace (`control.ts:30–44`, :72–102).»
+D2 «One `shell` call past its small `toolCallMs` deadline» ⇒ «One `shell` call past its `toolCallMs` deadline»
+W1 «a program that never completes until its request's signal aborts, and then records that abort and reports a killed exit.» ⇒ «a program that never completes until the signal in its call options aborts (`exec`'s third argument, which `permitExec` merges with the kill, `wiring.ts:230–239`), and then records that abort and reports a killed exit with an integer `ms` of 0 or more, since a completion without one marks the backend lost and ends the run `sandbox.lost` (`wiring.ts:242–249`; `kernel.ts:1746–1748`).»
+W2 «With a handle that drops the request's signal,» ⇒ «With a handle that drops the call options' signal,»
+O1 «`opened(writer)`, over whose writer the run's effect gate is built;» ⇒ «`opened(writer)`, over whose writer the run's effect gate is built. The hook is synchronous and unawaited, and `env` is handed over at `start` (`assembly.ts:45–56`), so the gate behind `env.effects`, the test command's gate and the MCP connection's `record` reach the writer only after `opened` hands it over: the connection is opened, or its records held, until then;»
+G1 «It is never the stand-in guard of `kernel-run.mjs:71–83`.» ⇒ «It is never the stand-in guard of `kernel-run.mjs:71–83`. `env.budget` is that guard's meter, opened before the run (`support.ts:835–839`, :893–902), through `world`'s `env` option: `world`'s env binds `budget: {}` (`kernel-run.mjs:201`), and the kernel hands `env.budget` to the guard as its meter (`kernel.ts:1034–1040`).»
+V1 «Its name patterns are specific enough that the clean tree passes, so testkit's `*_VECTORS` test-vector names never match.» ⇒ «Its name patterns are specific enough that the clean tree passes. None matches the vectors already in C0 product source: testkit's `src/vectors.ts` and its `*_VECTORS` and `*Vector` names, and `contracts`' budget and account vectors (`vector`, `boundedVector`, `AccountVector`, `BudgetVector` and their generated types).»
+M1 «Both equal the revision the client and the stub negotiated, which the test fixes through the stub's behaviour argument.» ⇒ «Both equal the revision the client and the stub negotiated, which the test fixes through the stub's behaviour argument. The plane builds the MCP proposal's `tool.version` from the registry definition's version, never a literal, as D-T82-4 has T94 build it.»
+M2 «`{ part: "tools" }` among the run's `producers`, and the MCP start» ⇒ «`{ part: "tools" }` among the run's `producers`, the MCP proposal's `tool.version` from the definition's version, and the MCP start»
+J1 «as `verify-run.mjs:195–217` builds one;» ⇒ «as `verify-run.mjs:195–217` builds one, filling the plan's `verify/validator@1` slot and read through `validatorsFromAssembly`, as `commandWorld` binds the gate's validator;»
+L:L1 «a coding-run harness extends T90a's exported helper,» ⇒ «a coding-run harness extends T90a's exported helper `commandWorld` (`tooling/test/kernel-run.mjs`),»
+L:L2 «a coding-run harness in tooling/test extending T90a's helper,» ⇒ «a coding-run harness in tooling/test extending T90a's commandWorld helper,»
+L:L3 «The line is below 2 KiB: 1,750 bytes as written here, and 1,749 with» ⇒ «The line is below 2 KiB: 1,763 bytes as written here, and 1,762 with»
+L:L4 «T90b's coding run is T90a's exported helper's run, extended:» ⇒ «T90b's coding run is the run of T90a's exported helper `commandWorld` (`tooling/test/kernel-run.mjs`), extended:»
+```
+**Operator-only:** none. If T90a's round 2 renames `commandWorld` or moves its module, the coordinator carries the new name into N1–N6 and L1–L4. **Writes:** only the `mktemp -d` scratch copy and its git-initialised twin, now deleted; nothing else, and both draft hashes are unchanged.
