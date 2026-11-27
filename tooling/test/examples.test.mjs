@@ -134,7 +134,8 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
   it("checks a planned row's packages too: a composition, an unknown package, none of its own part", () => {
     const root = tree((r) => {
       if (r.part === "evals") {
-        return { ...r, packages: "sdk;evals" };
+        // Held planned here, whether or not the part's own example has landed.
+        return { ...r, example: "", packages: "sdk;evals" };
       }
       return r.part === "verify"
         ? { ...r, packages: "nope;verify" }

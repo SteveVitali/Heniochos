@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.3",
+  "version": "0.32.4",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -209,6 +209,7 @@
     "heniochos/erasure-scope@1": "872ccd8f4a4bda91",
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
     "heniochos/error@1": "b4c75af542cbe706",
+    "heniochos/evals/score-recorded@1": "cb9812305ded41ce",
     "heniochos/event-correlation@1": "b92e68417fa579ae",
     "heniochos/event-draft@1": "f1d7e5c7bdb06d37",
     "heniochos/event-envelope@1": "4ece1a6858c57d9c",
@@ -320,6 +321,7 @@
     "heniochos/model/call-timing@1": "f38b5bef5c5665cf",
     "heniochos/model/endpoint@1": "12721b84191b5149",
     "heniochos/money@1": "85335b9ed64bef99",
+    "heniochos/not-scorable-reason@1": "7c57e4314610d8c4",
     "heniochos/observation@1": "1f0fcb6324a8ed5a",
     "heniochos/open-subject@1": "9b6377978b8aad62",
     "heniochos/operation-lookup@1": "3949a01e317a6e0a",
@@ -389,6 +391,11 @@
     "heniochos/schema-ref@1": "242dde8357085c85",
     "heniochos/scope-freeze@1": "f3c54d72b0c3f26e",
     "heniochos/scope-provenance@1": "2df89ea208cbe39f",
+    "heniochos/score-record@1": "399060de1cace69a",
+    "heniochos/score-scalar@1": "0d8e589648a2ab8e",
+    "heniochos/score-value@1": "345010379004ada3",
+    "heniochos/scorer-declaration@1": "ef92c3e464e545f8",
+    "heniochos/scorer-ref@1": "4322d6481f4a86eb",
     "heniochos/scoring-subject@1": "cfd3aad2079e0a89",
     "heniochos/secret-ref@1": "fdae953add87ca4c",
     "heniochos/secrets-bindings-bound@1": "6fcc3036e361b23a",
@@ -450,6 +457,7 @@
     "heniochos/uint@1": "2b905415b72ba24d",
     "heniochos/usage-purpose@1": "d38ea12d01399a05",
     "heniochos/usage@1": "fcf9b3ad986f9948",
+    "heniochos/validator-declaration@1": "6d43df7b00bbba13",
     "heniochos/value-entry@1": "d7707d23c689370d",
     "heniochos/verification-evidence@1": "f1caa419219f0e0d",
     "heniochos/verification/task-contract@1": "bbd562f441c7326c",
@@ -6241,6 +6249,30 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/evals/score-recorded@1#/properties/cause": [
+      "infrastructure",
+      "instrument",
+      "policy",
+      "task",
+      "unknown"
+    ],
+    "heniochos/evals/score-recorded@1#/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/evals/score-recorded@1#/properties/outcome": [
+      "errored",
+      "not-scorable",
+      "scored"
+    ],
     "heniochos/event-draft@1#/properties/attrs/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -9604,6 +9636,35 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/score-record@1#/properties/outcome/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/score-record@1#/properties/outcome/anyOf/1/properties/cause": [
+      "infrastructure",
+      "instrument",
+      "policy",
+      "task",
+      "unknown"
+    ],
+    "heniochos/score-record@1#/properties/outcome/anyOf/2/properties/cause": [
+      "infrastructure",
+      "instrument",
+      "unknown"
+    ],
+    "heniochos/scorer-declaration@1#/properties/direction": [
+      "higher",
+      "lower",
+      "unordered"
+    ],
     "heniochos/scoring-subject@1#/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -10401,6 +10462,16 @@
       "hosted",
       "native"
     ],
+    "heniochos/validator-declaration@1#/properties/declaration/properties/direction": [
+      "higher",
+      "lower",
+      "unordered"
+    ],
+    "heniochos/validator-declaration@1#/properties/onNotScorable": [
+      "block",
+      "escalate",
+      "retry"
+    ],
     "heniochos/value-entry@1#/properties/role": [
       "action",
       "reason",
@@ -10999,7 +11070,9 @@
     "evals.reproduction.reported": "unknown",
     "evals.rollout.exported": "unknown",
     "evals.rollout.refused": "unknown",
-    "evals.score.recorded": "unknown",
+    "evals.score.recorded": [
+      1
+    ],
     "evals.suite.sealed": "unknown",
     "evals.verifier.started": "unknown",
     "experiments.analysis.recorded": "unknown",

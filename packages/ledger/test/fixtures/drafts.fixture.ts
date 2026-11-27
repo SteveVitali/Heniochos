@@ -540,6 +540,31 @@ export const STATED_DRAFTS = {
       enforcement: H("7"),
     },
   },
+  "evals.score.recorded": {
+    kind: "evals.score.recorded",
+    schema: schema("heniochos/evals/score-recorded@1"),
+    payload: {
+      target: { run: { scope: content.origin, run: "run-1" }, seq: 9, hash: H("9") },
+      scorer: { id: "@heniochos/evals#testCommand", version: "1.0.0" },
+      declaration: H("d"),
+      outcome: "scored",
+      value: {
+        kind: "mapping",
+        values: {
+          unit: { kind: "assertion", value: true, reason: content },
+          lint: { kind: "number", value: 0.5 },
+        },
+      },
+      scale: { schema: { id: "heniochos/scorer-declaration@1", digest: H("a") }, digest: H("d") },
+      evidence: [
+        {
+          stream: { kind: "run", ref: { scope: content.origin, run: "run-1" } },
+          seq: 9,
+          hash: H("9"),
+        },
+      ],
+    },
+  },
   "egress.broker.lifecycle": {
     kind: "egress.broker.lifecycle",
     schema: schema("heniochos/egress-broker-lifecycle@1"),

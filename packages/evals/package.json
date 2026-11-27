@@ -1,0 +1,38 @@
+{
+  "name": "@heniochos/evals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The evals part's measurement records (C0): scorer declarations and score values over contracts' shared score record, the one-outcome rule, the source-qualified not-scorable vocabulary, per-scorer aggregates that keep not-scorable out of denominators, per-cause trial retry and grade policy, content-addressed dataset versions with stable case ids, the benchmark-fixture format, and read-only measurement that appends only its own kinds.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.32.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/evals",
+  "version": "0.1.0",
+  "graph": {
+    "part": "evals",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "appendOwned"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}
