@@ -3,25 +3,55 @@
 // (support.ts), through the public entry point only, and returns its checks; cases.test.ts runs them now.
 // Each denial is paired with an allowed counterpart. No case reads the real home, touches the keychain or
 // dials anything but loopback listeners and sockets it opens itself.
+// T82a adds the `session.*` cases: T82's `InteractiveExec` on the backend (ADR-272), each run under the
+// same rules, with a teardown that holds every process group the fence registry recorded gone.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ExecHandle } from "@heniochos/contracts/compute";
-import { matchesCredentialList } from "@heniochos/sandbox";
-import { KEYCHAIN_SERVICES, canonical, renderProfile } from "@heniochos/sandbox/macos";
+import {
+  type RecordRef,
+  type RefusedError,
+  credentialFingerprint,
+  unwrap,
+} from "@heniochos/contracts";
+import type { Authorization } from "@heniochos/contracts/authority";
+import type {
+  Command,
+  ExecHandle,
+  InteractiveCommand,
+  InteractiveStart,
+} from "@heniochos/contracts/compute";
+import { createSandbox, matchesCredentialList } from "@heniochos/sandbox";
+import {
+  KEYCHAIN_SERVICES,
+  canonical,
+  macosFacts,
+  renderProfile,
+  spawnGuard,
+} from "@heniochos/sandbox/macos";
 import type { Scenario } from "@heniochos/testkit";
 import {
+  FENCE,
   HOME_SECRETS,
+  PLACEMENT,
+  RUN,
   WORKSPACE_SECRETS,
   type World,
   backend,
   dispose,
+  fakeKey,
+  groupAlive,
   listeners,
   outcome,
   placement,
   profileOf,
+  registryRows,
   request,
   socketAt,
+  startOn,
+  text,
+  until,
   world,
 } from "./support.js";
 
@@ -87,6 +117,50 @@ const inWorld = (id: string, body: (w: World) => Promise<Check[]>): Scenario<unk
     }
   },
 });
+
+const encode = (s: string) => new TextEncoder().encode(s);
+/** The next chunk a reader gives, as text, or null at the stream's end. */
+const next = async (r: ReadableStreamDefaultReader<Uint8Array>) => {
+  const chunk = await r.read();
+  return chunk.done ? null : new TextDecoder().decode(chunk.value);
+};
+/** The group of the one execution the registry holds as running. */
+const liveGroup = (w: World) =>
+  registryRows(w).find((x) => x.pgid !== undefined && !x.exited)?.pgid ?? 0;
+const pidAlive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/** A started command's exit, or the refusal's code. */
+const exitOf = async (s: InteractiveStart) =>
+  s.kind === "started" ? JSON.stringify((await s.command.exit).exit) : s.code;
+const SLEEP: Command = { kind: "argv", argv: ["/bin/sleep", "30"] };
+const ON_PATH = { environment: { allowlist: { PATH }, exposures: [] } };
+/**
+ * A session case: `body` runs in its own world, then every process group the fence registry recorded
+ * must be gone. Only those groups are ever signalled, each by its own id, and only if one is left.
+ */
+const inSessionWorld = (id: string, body: (w: World) => Promise<Check[]>): Scenario<unknown> =>
+  inWorld(id, async (w) => {
+    const recorded = () => registryRows(w).flatMap((x) => (x.pgid ? [x.pgid] : []));
+    try {
+      const checks = await body(w);
+      const gone = await until(() => recorded().every((g) => !groupAlive(g)));
+      return [...checks, c("every process group the fence registry recorded is gone", gone)];
+    } finally {
+      for (const g of recorded().filter(groupAlive)) {
+        try {
+          process.kill(-g, "SIGKILL");
+        } catch {
+          // already gone
+        }
+      }
+    }
+  });
 
 export const LOCAL_CASES: readonly Scenario<unknown>[] = [
   inWorld("ac1.writes-confined", async (w) => {
@@ -490,5 +564,329 @@ export const LOCAL_CASES: readonly Scenario<unknown>[] = [
         // already gone
       }
     }
+  }),
+  inSessionWorld("session.streams-before-exit", async (w) => {
+    const h = await placement(backend(w).backend, profileOf(w));
+    const s = await startOn(
+      h,
+      { kind: "shell", script: 'echo ready; read line; echo "got:$line"' },
+      ON_PATH,
+    );
+    if (s.kind !== "started") {
+      return [c(`the session starts (${s.code})`, false)];
+    }
+    const out = s.command.stdout.getReader();
+    const first = await next(out);
+    const running = liveGroup(w) > 0;
+    await s.command.write(encode("hello\n"));
+    let rest = "";
+    for (let chunk = await next(out); chunk !== null; chunk = await next(out)) {
+      rest += chunk;
+    }
+    const done = await s.command.exit;
+    return [
+      c("the first line reaches the reader before the test writes", first === "ready\n"),
+      c("the registry holds the running session's group before its start is reported", running),
+      c("standard input is open: the command answers what the test writes", rest === "got:hello\n"),
+      c(
+        "the exit is reported with its kind",
+        JSON.stringify(done.exit) === '{"kind":"code","code":0}',
+      ),
+      c(
+        "the registry records the session exited",
+        registryRows(w).every((x) => x.exited),
+      ),
+    ];
+  }),
+  inSessionWorld("session.exit-kinds", async (w) => {
+    const h = await placement(backend(w).backend, profileOf(w));
+    const coded = await exitOf(await startOn(h, { kind: "shell", script: "exit 3" }));
+    const killed = await startOn(h, SLEEP);
+    await (killed.kind === "started" ? killed.command.kill() : undefined);
+    const timed = await exitOf(await startOn(h, SLEEP, { timeoutMs: 300 }));
+    const abort = new AbortController();
+    const aborted = await startOn(h, SLEEP, {}, { signal: abort.signal });
+    abort.abort();
+    const ended = await startOn(h, { kind: "shell", script: "exit 0" });
+    let late = "no session";
+    if (ended.kind === "started") {
+      await ended.command.exit;
+      late = await ended.command.write(encode("late\n")).then(
+        () => "written",
+        (e: unknown) => (e as RefusedError).refusal?.code ?? "untyped",
+      );
+    }
+    const made = await startOn(
+      h,
+      { kind: "shell", script: `echo x > ${q(join(w.ws, "made.txt"))}` },
+      { writeSet: "diff" },
+    );
+    const writeSet = made.kind === "started" ? (await made.command.exit).writeSet : undefined;
+    return [
+      c("an exit code is data", coded === '{"kind":"code","code":3}'),
+      c("kill ends it killed by stop", (await exitOf(killed)) === '{"kind":"killed","by":"stop"}'),
+      c("the time bound ends it killed by timeout", timed === '{"kind":"killed","by":"timeout"}'),
+      c(
+        "an abort ends it killed by stop",
+        (await exitOf(aborted)) === '{"kind":"killed","by":"stop"}',
+      ),
+      c(
+        "a write after the exit is the typed handle_closed refusal, never an EPIPE",
+        late === "handle_closed",
+      ),
+      c("a diff write set rides the exit", writeSet?.created.includes("made.txt") === true),
+    ];
+  }),
+  inSessionWorld("session.teardown", async (w) => {
+    const h = await placement(backend(w).backend, profileOf(w));
+    const tree: Command = { kind: "shell", script: "/bin/sleep 30 & echo $!; wait" };
+    /** Starts `script`, reads its background child's pid, ends it by `how`, and answers whether the session's group and the child are gone. */
+    const ends = async (
+      how: (s: InteractiveCommand, abort: AbortController) => Promise<void>,
+      script: Command = tree,
+    ) => {
+      const abort = new AbortController();
+      const s = await startOn(h, script, ON_PATH, { signal: abort.signal });
+      if (s.kind !== "started") {
+        return false;
+      }
+      const pgid = liveGroup(w);
+      const pid = Number((await next(s.command.stdout.getReader()))?.trim());
+      await how(s.command, abort);
+      await s.command.exit;
+      return pgid > 0 && pid > 0 && (await until(() => !groupAlive(pgid) && !pidAlive(pid)));
+    };
+    const byKill = await ends((s) => s.kill());
+    const byAbort = await ends(async (_s, abort) => abort.abort());
+    const byLeader = await ends(async () => undefined, {
+      kind: "shell",
+      script: "/bin/sleep 30 & echo $!",
+    });
+    const byClose = await ends(() => h.close());
+    // A start still spawning when its handle closes is killed and refused, never handed out.
+    const other = await placement(backend(w).backend, profileOf(w));
+    const racing = startOn(other, SLEEP);
+    await other.close();
+    const raced = await racing;
+    return [
+      c("kill leaves no process of the session's group", byKill),
+      c("an abort leaves no process of the session's group", byAbort),
+      c("the leader's exit leaves no process of its group", byLeader),
+      c("close() on the handle leaves no process of the session's group", byClose),
+      c(
+        "a start racing close() is killed and refused handle_closed",
+        raced.kind === "refused" && raced.code === "handle_closed",
+      ),
+      c(
+        "a start on the closed handle is refused handle_closed",
+        (await exitOf(await startOn(h, SLEEP))) === "handle_closed",
+      ),
+    ];
+  }),
+  inSessionWorld("session.fence-stop", async (w) => {
+    const h = await placement(backend(w).backend, profileOf(w));
+    const s = await startOn(h, SLEEP);
+    if (s.kind !== "started") {
+      return [c(`the session starts (${s.code})`, false)];
+    }
+    const pgid = liveGroup(w);
+    const takeover = backend(w);
+    const result = await takeover.backend.fence.stop(FENCE, {
+      run: RUN,
+      placements: [PLACEMENT],
+      deadline: new Date(Date.now() + 30_000).toISOString(),
+    });
+    const exit = await s.command.exit;
+    return [
+      c("a stop of the previous holder generation is confirmed", result.kind === "confirmed"),
+      c(
+        "the stop is recorded, confirmed",
+        takeover.bodies.length === 1 && takeover.bodies[0]?.confirmed === true,
+      ),
+      c("the live session's group is gone", pgid > 0 && !groupAlive(pgid)),
+      c("the session's exit settles, not by its own exit code", exit.exit.kind !== "code"),
+    ];
+  }),
+  inSessionWorld("session.exec-checks", async (w) => {
+    const plain = await placement(backend(w).backend, profileOf(w));
+    const closed = await placement(backend(w).backend, profileOf(w));
+    await closed.close();
+    const helperless = await placement(
+      backend(
+        w,
+        {},
+        { helper: () => ({ state: "missing", reason: "the fixture helper is absent" }) },
+      ).backend,
+      profileOf(w),
+    );
+    const imported = await placement(
+      backend(
+        w,
+        { importedSecrets: ["FIXTURE_IMPORTED"] },
+        { environment: { FIXTURE_IMPORTED: "x" } },
+      ).backend,
+      profileOf(w),
+    );
+    const echo: Command = { kind: "argv", argv: ["/bin/echo", "started"] };
+    const checks: [
+      string,
+      ExecHandle & Parameters<typeof startOn>[0],
+      Command,
+      Parameters<typeof startOn>[2],
+      string,
+    ][] = [
+      ["a closed handle", closed, echo, {}, "handle_closed"],
+      ["the helper re-check", helperless, echo, {}, "enforcement_unavailable"],
+      [
+        "an imported secret left in the orchestrator's environment",
+        imported,
+        echo,
+        {},
+        "secret_in_environment",
+      ],
+      [
+        "another holder generation",
+        plain,
+        echo,
+        { fence: { ...FENCE, generation: 2 } },
+        "stale_fence",
+      ],
+      [
+        "a credential value in the environment",
+        plain,
+        echo,
+        { environment: { allowlist: { TOKEN: fakeKey(4) }, exposures: [] } },
+        "credential_pattern_in_environment",
+      ],
+      ["an empty argv", plain, { kind: "argv", argv: [] }, {}, "invalid_params"],
+      ["no time bound", plain, echo, { timeoutMs: 0 }, "invalid_params"],
+      ["a watched write set", plain, echo, { writeSet: "watch" }, "capability_unsupported"],
+      [
+        "a working directory the profile does not reach",
+        plain,
+        echo,
+        { cwd: w.outside },
+        "unauthorized",
+      ],
+    ];
+    const out: Check[] = [];
+    for (const [name, h, command, over, code] of checks) {
+      const before = registryRows(w).length;
+      const one = await h.exec(command, request(over));
+      const started = await startOn(h, command, over);
+      out.push(
+        c(
+          `${name}: the start is refused ${code}, as exec is, and nothing starts`,
+          one.kind === "refused" &&
+            started.kind === "refused" &&
+            one.code === code &&
+            started.code === code &&
+            registryRows(w).length === before,
+        ),
+      );
+    }
+    return out;
+  }),
+  inSessionWorld("session.environment", async (w) => {
+    const bound = "fixture-bound-secret-value";
+    const key = new Uint8Array(randomBytes(32));
+    const fingerprints = { key, fingerprints: [unwrap(credentialFingerprint(key, bound), "test")] };
+    const h = await placement(
+      backend(w, {}, { fingerprints: () => fingerprints }).backend,
+      profileOf(w),
+    );
+    const env: Command = { kind: "argv", argv: ["/usr/bin/env"] };
+    const s = await startOn(h, env, {
+      environment: { allowlist: { PATH, FIXTURE_NAME: "plain" }, exposures: [] },
+    });
+    if (s.kind !== "started") {
+      return [c(`the session starts (${s.code})`, false)];
+    }
+    // macOS adds its text-encoding variable to every process it launches; it is no ambient credential.
+    const seen = (await text(s.command.stdout))
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => l.slice(0, l.indexOf("=")))
+      .filter((n) => n !== "__CF_USER_TEXT_ENCODING")
+      .sort();
+    const record = (await s.command.exit).environment;
+    const value = fakeKey(5);
+    const shaped = await startOn(h, env, {
+      environment: { allowlist: { FIXTURE_VALUE: value }, exposures: [] },
+    });
+    const secret = await startOn(h, env, {
+      environment: { allowlist: { FIXTURE_VALUE: bound }, exposures: [] },
+    });
+    return [
+      c(
+        "the recorded environment names only the allowlisted names",
+        JSON.stringify(record.names) === '["FIXTURE_NAME","PATH"]',
+      ),
+      c(
+        "the box sees only the allowlisted names",
+        JSON.stringify(seen) === '["FIXTURE_NAME","PATH"]',
+      ),
+      c(
+        "a credential-shaped value refuses the placement",
+        shaped.kind === "refused" && shaped.code === "credential_pattern_in_environment",
+      ),
+      c(
+        "a bound secret's fingerprint refuses the placement",
+        secret.kind === "refused" && secret.code === "secret_in_environment",
+      ),
+      c(
+        "no refusal carries the value",
+        !JSON.stringify([shaped, secret]).includes(value) &&
+          !JSON.stringify(secret).includes(bound),
+      ),
+    ];
+  }),
+  inSessionWorld("session.core-admission", async (w) => {
+    const sandbox = createSandbox(
+      { run: RUN },
+      {
+        record: async () =>
+          ({
+            stream: { kind: "run", ref: RUN },
+            seq: 1,
+            hash: `sha256:${"e".repeat(64)}`,
+          }) as RecordRef,
+        macos: backend(w).backend,
+        platform: () => macosFacts(),
+        guard: spawnGuard(),
+      },
+    );
+    const admission = await sandbox.admit(profileOf(w));
+    if ("kind" in admission) {
+      return [c(`the profile is admitted (${admission.code})`, false)];
+    }
+    const handle = sandbox.handle(admission, { fence: FENCE });
+    if ("kind" in handle) {
+      return [c(`a handle is issued (${handle.code})`, false)];
+    }
+    const said: Command = { kind: "shell", script: "echo inside" };
+    const unauthorized = await handle.interactive.start(said, request(ON_PATH));
+    const nothing = registryRows(w).length === 0;
+    const authorization = {
+      expiresAt: "2999-01-01T00:00:00.000Z",
+      decision: { stream: { kind: "run", ref: RUN }, seq: 1, hash: `sha256:${"d".repeat(64)}` },
+    } as unknown as Authorization;
+    const s = await handle.interactive.start(said, request({ ...ON_PATH, authorization }));
+    const out = s.kind === "started" ? await text(s.command.stdout) : s.code;
+    const exit = await exitOf(s);
+    const background = await handle.start(said);
+    await handle.close();
+    return [
+      c(
+        "without the caller's authorization the start is refused, and nothing starts",
+        unauthorized.kind === "refused" && unauthorized.code === "unauthorized" && nothing,
+      ),
+      c(
+        "an authorized start reaches the backend's session under the admitted profile",
+        out === "inside\n" && exit === '{"kind":"code","code":0}',
+      ),
+      c("start keeps its background-start refusal", background.code === "capability_unsupported"),
+      c("features() answers start as a later slice", handle.features().start.kind === "n/a"),
+    ];
   }),
 ];

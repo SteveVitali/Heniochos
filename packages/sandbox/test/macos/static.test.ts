@@ -3,6 +3,8 @@ import "./no-network.js";
 // tests. No module of the backend starts a process except `src/spawn.ts`; that module imports only
 // `spawn` and `execFile`, and each starts one of two fixed absolute paths, never through a shell; every
 // command a placement runs goes through `runSandboxed`. Each mutation below fails with its finding.
+// T82a (ADR-272): a long-lived command starts through `startSandboxed`, at the same one call site
+// (`launch`) as a one-shot command; a session started from another path or through a shell fails.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -119,6 +121,23 @@ export function spawnFindings(files: ReadonlyMap<string, string>): string[] {
   return out;
 }
 
+/** How many calls of the function named `name` the source makes, read from its syntax tree. */
+function callsOf(text: string, name: string): number {
+  let n = 0;
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === name
+    ) {
+      n += 1;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("x.ts", text, ts.ScriptTarget.Latest, true));
+  return n;
+}
+
 const sources = (): Map<string, string> =>
   new Map(
     readdirSync(SRC)
@@ -176,6 +195,16 @@ describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
       squeeze('spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv]').text,
     );
   });
+  it("starts a long-lived command at the one start site too: spawn.ts has one spawn call, reached by both starters, and the backend starts sessions only through startSandboxed", () => {
+    const spawnTs = sources().get("spawn.ts") as string;
+    const backend = sources().get("backend.ts") as string;
+    expect([callsOf(spawnTs, "spawn"), callsOf(spawnTs, "execFile")]).toEqual([1, 1]);
+    expect(callsOf(spawnTs, "launch")).toBe(2);
+    for (const site of ['launch(run, "ignore")', 'launch(run, "pipe")']) {
+      expect(squeeze(spawnTs).text, site).toContain(squeeze(site).text);
+    }
+    expect([callsOf(backend, "runSandboxed"), callsOf(backend, "startSandboxed")]).toEqual([2, 1]);
+  });
   const mutate = (file: string, from: string, to: string) => {
     const files = sources();
     const mutated = replaceSqueezed(files.get(file) as string, from, to);
@@ -220,6 +249,18 @@ describe("no spawn path bypasses sandbox-exec (AC3, static)", () => {
       'import { readFileSync, statSync } from "node:fs";',
       'import { readFileSync, statSync } from "node:fs";\nconst cp = await import("node:child_process");',
       "host.ts: a computed or required import",
+    ],
+    [
+      "spawn.ts",
+      'const child = launch(run, "pipe");',
+      'const child = spawn(run.argv[0], run.argv.slice(1), { stdio: "pipe" });',
+      "spawn.ts: a process started from run.argv[0]",
+    ],
+    [
+      "spawn.ts",
+      'const child = launch(run, "pipe");',
+      'const child = spawn(SANDBOX_EXEC, ["-p", run.profile, "--", ...run.argv], { shell: true, stdio: "pipe" });',
+      "spawn.ts: a shell option that is not false",
     ],
   ])("%s mutated (%s) fails", (file, from, to, finding) => {
     expect(mutate(file, from, to)).toContain(finding);

@@ -277,3 +277,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-269](ADR-269-the-instructions-kit-its-adopter-the-skills-conformance-matrix-and-the-docs-page.md) | The instructions kit, its adopter, the skills conformance matrix and the docs page | T81a | Accepted |
 | [ADR-270](ADR-270-the-tools-mcp-stdio-client-and-the-interactive-exec-seam.md) | The tools-mcp stdio client, the InteractiveExec seam and the admitted mapping | T82 | Accepted |
 | [ADR-271](ADR-271-the-context-kit-package-test-bound-raised-to-600-s.md) | The context kit's package test bound raised to 600 s | T82 | Accepted |
+| [ADR-272](ADR-272-the-macos-interactive-exec-and-the-cores-pass-through.md) | The macOS backend's InteractiveExec, the sandbox core's pass-through and the real-sandbox MCP test | T82a | Accepted |

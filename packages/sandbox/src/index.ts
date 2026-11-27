@@ -45,6 +45,7 @@ export {
 export {
   type BackendPolicy,
   type DimensionProbe,
+  type PlacementHandle,
   PROBE_DIMENSIONS,
   type ProbeDimension,
   type ProbeReport,

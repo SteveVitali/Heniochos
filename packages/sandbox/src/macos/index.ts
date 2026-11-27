@@ -58,4 +58,10 @@ export {
   SYSTEM_READ_PATHS,
   renderProfile,
 } from "./profile.js";
-export { OUTPUT_LIMIT, PROCESS_TABLE, type ProcessRow, SANDBOX_EXEC } from "./spawn.js";
+export {
+  OUTPUT_LIMIT,
+  PROCESS_TABLE,
+  type ProcessRow,
+  SANDBOX_EXEC,
+  INTERACTIVE_BUFFER,
+} from "./spawn.js";

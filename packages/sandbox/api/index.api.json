@@ -272,6 +272,15 @@
       ],
       "doc": "42be165b94150326"
     },
+    "PlacementHandle": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementHandle extends ExecHandle {",
+        "    readonly interactive?: InteractiveExec;",
+        "}"
+      ],
+      "doc": "06d0fb5a3f6a28f7"
+    },
     "PlatformFacts": {
       "kind": "interface",
       "signature": [
@@ -554,6 +563,7 @@
       "signature": [
         "interface SandboxHandle extends ExecHandle {",
         "    readonly admission: SandboxAdmission;",
+        "    readonly interactive: InteractiveExec;",
         "    reference(): SandboxSessionRef | null;",
         "    features(): Readonly<Record<(typeof SANDBOX_FEATURES)[number], FeatureAnswer>>;",
         "    start(command: Command): Promise<Refusal>;",
@@ -572,8 +582,8 @@
         "    readonly access: \"file-only\" | \"execution-capable\";",
         "    probe(profile: SandboxProfile, options?: CallOptions): Promise<ProbeReport>;",
         "    create(request: SandboxCreateRequest, options?: CallOptions): Promise<SandboxSessionRef | Refusal>;",
-        "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<ExecHandle | Refusal>;",
-        "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<ExecHandle | Refusal>;",
+        "    setup(reference: SandboxSessionRef, request: SandboxCreateRequest, options?: CallOptions): Promise<PlacementHandle | Refusal>;",
+        "    resume(reference: SandboxSessionRef, options?: CallOptions): Promise<PlacementHandle | Refusal>;",
         "    list(by: {",
         "        readonly run: RunRef;",
         "    }, options?: CallOptions): EventStream<SandboxSessionRef>;",

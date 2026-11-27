@@ -13,6 +13,10 @@
  *   are data; refusals are typed, each transient or permanent (`refusalClass`). `close` tears the
  *   placement down: the design row (REQ-SEC-500, S2 §4.9) governs run end, not REQ-POS-503's
  *   superseded "no teardown at run end".
+ * - **A long-lived command** (T82's `InteractiveExec`, the handle's `interactive`; T82a, ADR-272) passes
+ *   every check a command passes, by the same pre-checks, and reaches the backend's `interactive` on
+ *   the placement's handle. It is an attached process bounded by its handle, not REQ-SEC-500's
+ *   background start, which `start` still refuses as a later slice.
  */
 import {
   type AmbientDeps,
@@ -43,6 +47,7 @@ import type {
   ExecHandle,
   ExecRequest,
   HolderGeneration,
+  InteractiveExec,
   SpawnGuard,
   WorkspaceMaterializedBody,
 } from "@heniochos/contracts/compute";
@@ -56,6 +61,7 @@ import {
 } from "./layers.js";
 import {
   type BackendPolicy,
+  type PlacementHandle,
   type ProbeReport,
   type SandboxCreateRequest,
   type SandboxProvider,
@@ -131,6 +137,8 @@ export type FeatureAnswer =
 /** T10's `ExecHandle`, lazily created over one admission, with what the C0 slice answers for the rest of REQ-SEC-500's operations. */
 export interface SandboxHandle extends ExecHandle {
   readonly admission: SandboxAdmission;
+  /** Long-lived commands (T82's seam), behind every check `exec` applies; a backend that serves none refuses `capability_unsupported`. */
+  readonly interactive: InteractiveExec;
   /** The placement's reference once it is recorded, or null before the first call. */
   reference(): SandboxSessionRef | null;
   features(): Readonly<Record<(typeof SANDBOX_FEATURES)[number], FeatureAnswer>>;
@@ -364,7 +372,7 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
   ): SandboxHandle {
     let closed = false;
     let reference = attached;
-    let opening: Promise<ExecHandle | Refusal> | null = null;
+    let opening: Promise<PlacementHandle | Refusal> | null = null;
     const gone = () => refuse("handle_closed", "the handle is closed");
     const request: SandboxCreateRequest = {
       run: admission.run,
@@ -374,11 +382,11 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
     };
     const unreachable = () =>
       refuse("backend_unreachable", "the backend did not answer", ["backend"]);
-    const open = (options?: CallOptions): Promise<ExecHandle | Refusal> =>
+    const open = (options?: CallOptions): Promise<PlacementHandle | Refusal> =>
       closed
         ? Promise.resolve(gone())
         : (opening ??= (async () => {
-            let ready: ExecHandle | Refusal;
+            let ready: PlacementHandle | Refusal;
             if (reference) {
               ready = await provider.resume(reference, options).catch(unreachable);
             } else {
@@ -481,6 +489,13 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
           )
         : null;
     };
+    /** Every check a command passes here, in order, shared by `exec` and `interactive.start`; the guard is last, so a single-use authorization is consumed only by a command that passed the rest. */
+    const preChecks = (command: Command, r: ExecRequest): Refusal | null =>
+      closed
+        ? gone()
+        : admission.access === "file-only"
+          ? refuse("exec_not_capable", "this placement is file-only; it runs no command")
+          : (authorized(r) ?? secretFree(command, r) ?? guarded(r));
     return {
       placement: admission.placement,
       capabilities: provider.capabilities,
@@ -488,16 +503,29 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       reference: () => reference,
       features: () => FEATURES,
       async exec(command, r, options) {
-        const pre = closed
-          ? gone()
-          : admission.access === "file-only"
-            ? refuse("exec_not_capable", "this placement is file-only; it runs no command")
-            : (authorized(r) ?? secretFree(command, r) ?? guarded(r));
+        const pre = preChecks(command, r);
         if (pre) {
           return pre;
         }
         const h = await open(options);
         return isRefusal(h) ? h : h.exec(command, r, options);
+      },
+      interactive: {
+        async start(command, r, options) {
+          const pre = preChecks(command, r);
+          if (pre) {
+            return pre;
+          }
+          const h = await open(options);
+          if (isRefusal(h)) {
+            return h;
+          }
+          return h.interactive
+            ? h.interactive.start(command, r, options)
+            : refuse("capability_unsupported", "this backend starts no long-lived command", [
+                "interactive",
+              ]);
+        },
       },
       async readFile(path, options) {
         const h = closed ? gone() : (forbidden(path) ?? (await open(options)));

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/sandbox",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "graph": {
     "part": "sandbox",
     "kind": "core",

@@ -73,6 +73,12 @@ handle refuses every command `exec_not_capable`. A handle never runs a credentia
 spawn guard when one is given). It refuses reads and writes of `heniochos/credential-files@1` paths
 (`credential_path_forbidden`), and lists them without digests.
 
+`handle.interactive` is T82's `InteractiveExec`: one long-lived command with its standard input open
+and its output streamed, such as a stdio MCP server (T82a, ADR-272). A start passes every check a
+command passes, by the same pre-checks, and reaches the backend's `interactive` on the placement's
+handle; a backend that serves none refuses it `capability_unsupported`. It is an attached process
+bounded by its handle and its request's time bound, not a background start.
+
 Background start, snapshots, terminals and port exposure are not served at C0. Each answers
 `capability_unsupported`, and `handle.features()` gives each as `n/a` with its reason, never a
 fabricated result or a zero.
@@ -197,6 +203,11 @@ const sandbox = createSandbox({ run }, { record, macos: backend, guard: spawnGua
 - **An explicit spawn environment** (`buildEnvironment`): the allowlist plus the placement's
   placeholders, never the parent's environment. Both sets of names are recorded. A bound secret, by the
   run's keyed fingerprint, or a credential-shaped value refuses the placement, with no exception at C0.
+- **Long-lived commands** (`handle.interactive`, T82a): the same checks as a command, by the same
+  function, under the same rendered profile, with a standard-input pipe. Each output stream holds at
+  most `INTERACTIVE_BUFFER` bytes ahead of its reader. The fence registry records each one. The time
+  bound, a kill, an abort, the handle's `close`, a fence stop and the leader's exit each kill its
+  group.
 - **The start-up probe**: a no-op under the real profile. It reports the enforcement level, the
   platform facts (the macOS version and build, the kernel, the support entry's tier) and each custody
   target.
