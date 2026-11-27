@@ -15,6 +15,11 @@ export const content: ContentRef = {
 } as ContentRef;
 export const media = { mediaType: "image/png", content };
 const schema = (id: string) => ({ id, digest: H("a") });
+/** The system stream of the fixtures' store, for the governance records' references. */
+const SYSTEM = {
+  kind: "control",
+  ref: { scope: content.origin, partition: "ledger", domain: "operations", stream: "maintenance" },
+};
 
 /** The guard's counters after a record, as every `budget.*` run-stream body carries them (T77a). */
 const GUARD_COUNTERS = {
@@ -772,6 +777,88 @@ export const STATED_DRAFTS = {
       },
       copies: [{ from: content, to: { ...content, erasureScope: "dataset:ds-1" } }],
       items: 1,
+      by: "p-1",
+      purpose: "dataset_build",
+    },
+  },
+  // T83's erase coordinator records (SD-124), under producer `ledger`: the operation, a blocked phase, a
+  // scope's keys destroyed, one destination's outcome, the report and a copy reservation.
+  "data.erase.requested": {
+    kind: "data.erase.requested",
+    schema: schema("heniochos/ledger/erase-requested@1"),
+    payload: {
+      operation: "op-1",
+      request: H("1"),
+      scope: { scope: content.origin, erasureScope: "conv-1" },
+      epoch: 1,
+      inventory: H("2"),
+      copies: 1,
+      collateral: [{ scope: content.origin, erasureScope: "dataset:ds-1" }],
+      reason: "user_request",
+      by: "p-1",
+    },
+  },
+  "data.erase.blocked": {
+    kind: "data.erase.blocked",
+    schema: schema("heniochos/ledger/erase-blocked@1"),
+    payload: {
+      operation: "op-1",
+      phase: "quiescing",
+      reason: "holder_stop_unobserved",
+      holders: [{ run: CONVERSATION, holder: "h-1" }],
+    },
+  },
+  "data.erase.key_destroyed": {
+    kind: "data.erase.key_destroyed",
+    schema: schema("heniochos/ledger/erase-key-destroyed@1"),
+    payload: {
+      operation: "op-1",
+      scope: { scope: content.origin, erasureScope: "conv-1" },
+      epoch: 1,
+      erasure: { stream: SYSTEM, seq: 4, hash: H("4") },
+      deleted: 3,
+    },
+  },
+  "data.erase.copy_result": {
+    kind: "data.erase.copy_result",
+    schema: schema("heniochos/ledger/erase-copy-result@1"),
+    payload: {
+      operation: "op-1",
+      class: "export",
+      target: { kind: "recipient_copy", id: "dest-1" },
+      outcome: "out_of_control",
+      evidence: [],
+      attempt: 1,
+    },
+  },
+  "data.erase.completed": {
+    kind: "data.erase.completed",
+    schema: schema("heniochos/ledger/erase-completed@1"),
+    payload: {
+      operation: "op-1",
+      state: "residual",
+      keys: "destroyed",
+      ciphertext: "deleted",
+      escrow: "none",
+      compute: 1,
+      outcomes: [{ target: { kind: "backup", id: "nightly" }, outcome: "failed" }],
+      metadata: [{ duty: "provenance_journal", record: { stream: SYSTEM, seq: 1, hash: H("3") } }],
+      assurance: "engineering-only",
+      legal: "unresolved",
+    },
+  },
+  "data.copy.reserved": {
+    kind: "data.copy.reserved",
+    schema: schema("heniochos/ledger/copy-reserved@1"),
+    payload: {
+      reservation: "rs-1",
+      class: "dataset",
+      sources: [{ scope: content.origin, erasureScope: "conv-1" }],
+      epoch: 1,
+      destination: {
+        kind: "scope",
+        scope: { scope: content.origin, erasureScope: "dataset:ds-1" },
+      },
       by: "p-1",
       purpose: "dataset_build",
     },

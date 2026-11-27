@@ -251,6 +251,19 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ComputeStop": {
+      "kind": "type",
+      "signature": [
+        "type ComputeStop = (holder: {",
+        "    readonly run: RunRef;",
+        "    readonly holder: string;",
+        "}, options?: CallOptions) => Promise<StopResult | {",
+        "    readonly kind: \"none\";",
+        "}>;"
+      ],
+      "doc": "9d5af789a0c4ce1c",
+      "async": true
+    },
     "ContentStaging": {
       "kind": "interface",
       "signature": [
@@ -262,6 +275,21 @@
         "}"
       ],
       "doc": "d69af6fb809c4877"
+    },
+    "CopyInventoryEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface CopyInventoryEntry {",
+        "    readonly class: NonNullable<EraseCopyResultBody[\"class\"]>;",
+        "    readonly id: string;",
+        "    readonly state: \"inherited\" | \"reserved\" | \"published\";",
+        "    readonly target: ErasureTarget;",
+        "    readonly collateral?: ErasureScopeRef;",
+        "    readonly mixed?: boolean;",
+        "    readonly record?: RecordRef;",
+        "}"
+      ],
+      "doc": "7f084f4bcefdc23b"
     },
     "DEFAULT_EXPORT_PROFILE": {
       "kind": "const",
@@ -302,6 +330,82 @@
       ],
       "doc": "50b4d2527f1c21f0"
     },
+    "ERASE_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const ERASE_SCHEMAS: {",
+        "    readonly \"data.copy.reserved\": {",
+        "        readonly id: \"heniochos/ledger/copy-reserved@1\";",
+        "        readonly digest: \"sha256:e452f00e9454d950df69748ff9799dfbd863cc2f517ff9d2fc2f036c35bf76ee\";",
+        "    };",
+        "    readonly \"data.erase.requested\": {",
+        "        readonly id: \"heniochos/ledger/erase-requested@1\";",
+        "        readonly digest: \"sha256:3639bb3e809ed41aa68a280be3a2ec409f6ad385cec3ff7edf7cef25d50dfed8\";",
+        "    };",
+        "    readonly \"data.erase.blocked\": {",
+        "        readonly id: \"heniochos/ledger/erase-blocked@1\";",
+        "        readonly digest: \"sha256:9db0b4244a30fb1a65a5a17921fdcadc3f95ae55c0336376220411283666ae8d\";",
+        "    };",
+        "    readonly \"data.erase.key_destroyed\": {",
+        "        readonly id: \"heniochos/ledger/erase-key-destroyed@1\";",
+        "        readonly digest: \"sha256:2a28001442c24778746d974d2723bcc77bd42bdc51d712d57d7ba3d493e559e5\";",
+        "    };",
+        "    readonly \"data.erase.copy_result\": {",
+        "        readonly id: \"heniochos/ledger/erase-copy-result@1\";",
+        "        readonly digest: \"sha256:cd434d50a9b71e48be789f5e44c8c9928226c4f62fed1bab64f175c3b0c88eeb\";",
+        "    };",
+        "    readonly \"data.erase.completed\": {",
+        "        readonly id: \"heniochos/ledger/erase-completed@1\";",
+        "        readonly digest: \"sha256:57853393c6917bcdaf5fcb264483f529bc3682fc305f590e89bde8334a1a7376\";",
+        "    };",
+        "};"
+      ],
+      "doc": "8ee4816f63048c99"
+    },
+    "ERASURE_LANE_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const ERASURE_LANE_KINDS: readonly string[];"
+      ],
+      "doc": "fe4841a9d816be0d"
+    },
+    "EraseAuthorize": {
+      "kind": "type",
+      "signature": [
+        "type EraseAuthorize = (request: {",
+        "    readonly session: PrincipalAuthSession;",
+        "    readonly action: \"data.erase\" | \"content.export\";",
+        "    readonly scopes: readonly ErasureScopeRef[];",
+        "}, options?: CallOptions) => Promise<Result<{",
+        "    readonly principal: string;",
+        "}, Refusal>>;"
+      ],
+      "doc": "78b02b7fc990ef90",
+      "async": true
+    },
+    "EraseCoordinator": {
+      "kind": "interface",
+      "signature": [
+        "interface EraseCoordinator {",
+        "    inventory(scope: ErasureScopeRef): Promise<Result<readonly CopyInventoryEntry[], Refusal>>;",
+        "    reserve(request: ReserveRequest, options?: CallOptions): Promise<Result<RecordRef, Refusal>>;",
+        "    erase(request: EraseRequest, options?: CallOptions): Promise<Result<ErasureReceipt, Refusal>>;",
+        "    status(operation: string, session: PrincipalAuthSession, options?: CallOptions): Promise<Result<ErasureReceipt, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EraseCoordinatorDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface EraseCoordinatorDeps {",
+        "    readonly authorize: EraseAuthorize;",
+        "    readonly compute: ComputeStop;",
+        "    readonly destinations?: readonly ErasureDestination[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "EraseOutcome": {
       "kind": "type",
       "signature": [
@@ -317,6 +421,88 @@
         "    readonly kind: \"blocked\";",
         "    readonly unresolved: readonly RunRef[];",
         "};"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "EraseRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface EraseRequest {",
+        "    readonly operation: string;",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly reason: string;",
+        "    readonly session: PrincipalAuthSession;",
+        "    readonly collateral?: readonly ErasureScopeRef[];",
+        "    readonly rootExclusion: KeyDestructionProof[\"rootExclusion\"];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ErasureCopyResult": {
+      "kind": "interface",
+      "signature": [
+        "interface ErasureCopyResult {",
+        "    readonly target: ErasureTarget;",
+        "    readonly class?: EraseCopyResultBody[\"class\"];",
+        "    readonly outcome: ErasureOutcome;",
+        "    readonly evidence: readonly RecordRef[];",
+        "    readonly attempt: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ErasureDestination": {
+      "kind": "interface",
+      "signature": [
+        "interface ErasureDestination {",
+        "    readonly kind: Exclude<ErasureTarget[\"kind\"], \"scope\">;",
+        "    readonly id: string;",
+        "    erase(request: {",
+        "        readonly operation: string;",
+        "        readonly scope: ErasureScopeRef;",
+        "        readonly epoch: number;",
+        "    }, options?: CallOptions): Promise<{",
+        "        readonly outcome: ErasureOutcome;",
+        "        readonly evidence?: readonly RecordRef[];",
+        "    }>;",
+        "}"
+      ],
+      "doc": "faf929d08e4150f8"
+    },
+    "ErasureOutcome": {
+      "kind": "type",
+      "signature": [
+        "type ErasureOutcome = (typeof ERASURE_OUTCOMES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ErasureReceipt": {
+      "kind": "interface",
+      "signature": [
+        "interface ErasureReceipt {",
+        "    readonly operation: string;",
+        "    readonly phase: \"pending\" | \"blocked\" | EraseCompletedBody[\"state\"];",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly epoch: number;",
+        "    readonly requested: RecordRef;",
+        "    readonly blocked?: Pick<EraseBlockedBody, \"phase\" | \"reason\" | \"holders\">;",
+        "    readonly keys: \"pending\" | \"destroyed\";",
+        "    readonly compute: number;",
+        "    readonly copies: readonly ErasureCopyResult[];",
+        "    readonly escrow?: EraseCompletedBody[\"escrow\"];",
+        "    readonly ciphertext?: EraseCompletedBody[\"ciphertext\"];",
+        "    readonly metadata: EraseCompletedBody[\"metadata\"];",
+        "    readonly report?: RecordRef;",
+        "    readonly assurance: \"engineering-only\";",
+        "    readonly legalDisposition: \"unresolved\";",
+        "}"
+      ],
+      "doc": "a140f54f307abfc1"
+    },
+    "ErasureTarget": {
+      "kind": "type",
+      "signature": [
+        "type ErasureTarget = EraseCopyResultBody[\"target\"];"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1151,6 +1337,20 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ReserveRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ReserveRequest {",
+        "    readonly reservation: string;",
+        "    readonly class: CopyReservedBody[\"class\"];",
+        "    readonly sources: readonly ErasureScopeRef[];",
+        "    readonly destination: CopyReservedBody[\"destination\"];",
+        "    readonly session: PrincipalAuthSession;",
+        "    readonly purpose: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "Retention": {
       "kind": "type",
       "signature": [
@@ -1254,7 +1454,7 @@
       "signature": [
         "const SYSTEM_KINDS: readonly string[];"
       ],
-      "doc": "4377f1e2e0853489"
+      "doc": "865ec0bb2c08375d"
     },
     "SearchRow": {
       "kind": "type",
@@ -1777,6 +1977,13 @@
         "const conversationScope: (store: StoreScope, conversation: string) => ErasureScopeRef;"
       ],
       "doc": "66c4e0ef8091b985"
+    },
+    "createEraseCoordinator": {
+      "kind": "function",
+      "signature": [
+        "function createEraseCoordinator(ledger: RunLedger, governance: Governance, deps: EraseCoordinatorDeps): EraseCoordinator;"
+      ],
+      "doc": "52223c1eee1ec2f7"
     },
     "createGovernance": {
       "kind": "function",

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.1",
+  "version": "0.32.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -275,7 +275,13 @@
     "heniochos/lease-request@1": "aeb191121c30b0f6",
     "heniochos/lease-status@1": "0069bff810acb593",
     "heniochos/ledger/copy-published@1": "c0827c40a5d40cab",
+    "heniochos/ledger/copy-reserved@1": "949baf869a6244de",
+    "heniochos/ledger/erase-blocked@1": "3501686ba53126a1",
+    "heniochos/ledger/erase-completed@1": "aacec65ec0d7295e",
+    "heniochos/ledger/erase-copy-result@1": "73284d63e68eb4a4",
     "heniochos/ledger/erase-frozen@1": "80367f1c051eb34a",
+    "heniochos/ledger/erase-key-destroyed@1": "dd5d9c53b72dab7c",
+    "heniochos/ledger/erase-requested@1": "3f29308382ba15aa",
     "heniochos/ledger/erasure-applied@1": "fc44e15aeec579f1",
     "heniochos/ledger/input-received@1": "b40d6192a052730b",
     "heniochos/ledger/input-steered@1": "73c0040901abc86d",
@@ -7526,6 +7532,112 @@
       "superseded",
       "unavailable"
     ],
+    "heniochos/ledger/copy-reserved@1#/properties/class": [
+      "dataset",
+      "derivation",
+      "export",
+      "own_child",
+      "summary"
+    ],
+    "heniochos/ledger/erase-blocked@1#/properties/phase": [
+      "destroying",
+      "quiescing"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/ciphertext": [
+      "deleted",
+      "residual"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/escrow": [
+      "none",
+      "pending"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/metadata/items/properties/duty": [
+      "metadata_export",
+      "provenance_journal",
+      "structural_history"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/metadata/items/properties/record/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/outcomes/items/properties/outcome": [
+      "acknowledged_unverified",
+      "failed",
+      "out_of_control",
+      "retention_pending",
+      "unknown",
+      "unsupported",
+      "verified_deleted"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/outcomes/items/properties/target/properties/kind": [
+      "backup",
+      "cache",
+      "destination",
+      "raw_batch",
+      "recipient_copy",
+      "scope"
+    ],
+    "heniochos/ledger/erase-completed@1#/properties/state": [
+      "complete",
+      "residual"
+    ],
+    "heniochos/ledger/erase-copy-result@1#/properties/class": [
+      "dataset",
+      "derivation",
+      "export",
+      "inherited",
+      "own_child",
+      "summary"
+    ],
+    "heniochos/ledger/erase-copy-result@1#/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/ledger/erase-copy-result@1#/properties/outcome": [
+      "acknowledged_unverified",
+      "failed",
+      "out_of_control",
+      "retention_pending",
+      "unknown",
+      "unsupported",
+      "verified_deleted"
+    ],
+    "heniochos/ledger/erase-copy-result@1#/properties/target/properties/kind": [
+      "backup",
+      "cache",
+      "destination",
+      "raw_batch",
+      "recipient_copy",
+      "scope"
+    ],
+    "heniochos/ledger/erase-key-destroyed@1#/properties/erasure/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/ledger/erasure-applied@1#/properties/completion": [
       "applied",
       "boundary-qualified",
@@ -10750,15 +10862,27 @@
     "data.copy.published": [
       1
     ],
-    "data.copy.reserved": "unknown",
-    "data.erase.blocked": "unknown",
-    "data.erase.completed": "unknown",
-    "data.erase.copy_result": "unknown",
+    "data.copy.reserved": [
+      1
+    ],
+    "data.erase.blocked": [
+      1
+    ],
+    "data.erase.completed": [
+      1
+    ],
+    "data.erase.copy_result": [
+      1
+    ],
     "data.erase.frozen": [
       1
     ],
-    "data.erase.key_destroyed": "unknown",
-    "data.erase.requested": "unknown",
+    "data.erase.key_destroyed": [
+      1
+    ],
+    "data.erase.requested": [
+      1
+    ],
     "data.policy.changed": "unknown",
     "data.retention.expired": "unknown",
     "deployment.degraded": "unknown",

@@ -57,6 +57,14 @@ import {
 } from "./run.js";
 import { BudgetDimensionSchema, DriverStopSchema, effectiveExecutionEnvelope } from "./control.js";
 import { ErasureScopeRefSchema } from "./custody.js";
+import {
+  ERASURE_COPY_CLASSES,
+  ERASURE_DESTINATION_KINDS,
+  ERASURE_LIMITS,
+  ERASURE_METADATA_DUTIES,
+  ERASURE_OUTCOMES,
+  ERASURE_RESERVATION_CLASSES,
+} from "../authority/vocabulary.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
 
@@ -691,4 +699,125 @@ export const guardBodySources = {
   BudgetLimitWarnedBody: BudgetLimitWarnedBodySchema,
   BudgetGuardTrippedBody: BudgetGuardTrippedBodySchema,
   BudgetReservationReleasedBody: BudgetReservationReleasedBodySchema,
+} as const;
+
+// ---- The erase coordinator's records (T83; SD-124; L6:469, §6.3, §6.5; REQ-PLAT-527 to -529, -531, -533) ----
+
+const governanceOperation = () => id("operation");
+const erasureTarget = () =>
+  object({ kind: literals(ERASURE_DESTINATION_KINDS), id: id("destination") });
+/**
+ * `data.copy.reserved`: a copy, derivation or export reserved against its sources' erasure generation
+ * before anything is visible. Its class, the source scopes and their epoch, and the destination: another
+ * erasure scope of this store, whose content an erasure of a source destroys with it (the collateral
+ * scope), or an external destination. A reservation committed before a freeze joins that erasure's copy
+ * inventory, and none publishes after it.
+ */
+export const CopyReservedBodySchema = object(
+  {
+    reservation: id("copy"),
+    class: literals(ERASURE_RESERVATION_CLASSES),
+    sources: Type.Array(governanceScope(), { minItems: 1, maxItems: ERASURE_LIMITS.scopes }),
+    epoch: safeUInt(),
+    destination: Type.Union([
+      object({ kind: Type.Literal("scope"), scope: governanceScope() }),
+      object({ kind: Type.Literal("external"), id: id("destination") }),
+    ]),
+    by: id("principal"),
+    purpose: governanceCode(),
+  },
+  "heniochos/ledger/copy-reserved@1",
+);
+/**
+ * `data.erase.requested`: the persisted, authorized erase operation. Its id, the digest of the request
+ * that binds it (a repeat with another payload is refused), the source scope epoch, the copy inventory's
+ * digest and size at plan time, the collateral scopes the plan destroys beyond the source (at most 16),
+ * the reason code and the principal.
+ */
+export const EraseRequestedBodySchema = object(
+  {
+    operation: governanceOperation(),
+    request: digest(),
+    scope: governanceScope(),
+    epoch: safeUInt(),
+    inventory: digest(),
+    copies: safeUInt(),
+    collateral: Type.Array(governanceScope(), { maxItems: ERASURE_LIMITS.scopes }),
+    reason: governanceCode(),
+    by: id("principal"),
+  },
+  "heniochos/ledger/erase-requested@1",
+);
+/**
+ * `data.erase.blocked`: the operation cannot advance past a phase. The phase, a fixed reason code, and
+ * the holders whose writer or compute stop is unobserved (at most 128), by run and key holder.
+ */
+export const EraseBlockedBodySchema = object(
+  {
+    operation: governanceOperation(),
+    phase: literals(["quiescing", "destroying"] as const),
+    reason: governanceCode(),
+    holders: Type.Array(object({ run: id("run"), holder: Type.Optional(id("key-holder")) }), {
+      maxItems: ERASURE_LIMITS.holders,
+    }),
+  },
+  "heniochos/ledger/erase-blocked@1",
+);
+/** `data.erase.key_destroyed`: one scope epoch's keys destroyed for the operation, naming the `ledger.erasure.applied` record custody's receipt was recorded in. */
+export const EraseKeyDestroyedBodySchema = object(
+  {
+    operation: governanceOperation(),
+    scope: governanceScope(),
+    epoch: safeUInt(),
+    erasure: recordRef(),
+    deleted: safeUInt(),
+  },
+  "heniochos/ledger/erase-key-destroyed@1",
+);
+/** `data.erase.copy_result`: one destination's outcome, in one of L6 §6.5's states, with the copy class it holds, its evidence (at most 8 records) and the attempt. */
+export const EraseCopyResultBodySchema = object(
+  {
+    operation: governanceOperation(),
+    class: Type.Optional(literals(ERASURE_COPY_CLASSES)),
+    target: erasureTarget(),
+    outcome: literals(ERASURE_OUTCOMES),
+    evidence: Type.Array(recordRef(), { maxItems: ERASURE_LIMITS.evidence }),
+    attempt: ordinal(),
+  },
+  "heniochos/ledger/erase-copy-result@1",
+);
+/**
+ * `data.erase.completed`: the report. `complete` only when every destination is `verified_deleted`, no
+ * escrow is pending and no ciphertext residual is named; otherwise `residual`. Each destination's
+ * outcome (at most 64), the observed compute stops, the metadata duties still kept after content
+ * deletion (at most 16), and an engineering-only assurance with the legal disposition unresolved.
+ */
+export const EraseCompletedBodySchema = object(
+  {
+    operation: governanceOperation(),
+    state: literals(["complete", "residual"] as const),
+    keys: Type.Literal("destroyed"),
+    ciphertext: literals(["deleted", "residual"] as const),
+    escrow: literals(["none", "pending"] as const),
+    compute: safeUInt(),
+    outcomes: Type.Array(object({ target: erasureTarget(), outcome: literals(ERASURE_OUTCOMES) }), {
+      maxItems: ERASURE_LIMITS.outcomes,
+    }),
+    metadata: Type.Array(
+      object({ duty: literals(ERASURE_METADATA_DUTIES), record: Type.Optional(recordRef()) }),
+      { maxItems: ERASURE_LIMITS.duties },
+    ),
+    assurance: Type.Literal("engineering-only"),
+    legal: Type.Literal("unresolved"),
+  },
+  "heniochos/ledger/erase-completed@1",
+);
+/** Registered after every other source, so no earlier type's printed form changes. */
+export const eraseBodySources = {
+  CopyReservedBody: CopyReservedBodySchema,
+  EraseRequestedBody: EraseRequestedBodySchema,
+  EraseBlockedBody: EraseBlockedBodySchema,
+  EraseKeyDestroyedBody: EraseKeyDestroyedBodySchema,
+  EraseCopyResultBody: EraseCopyResultBodySchema,
+  EraseCompletedBody: EraseCompletedBodySchema,
 } as const;

@@ -88,6 +88,7 @@ import {
   verifyChain,
 } from "./chain.js";
 import {
+  CONTENT_EPOCH,
   type ContentStaging,
   type KeystoreProvider,
   type RunContentWriter,
@@ -120,7 +121,15 @@ import {
   systemTimers,
 } from "./lease.js";
 import { type KindRegistry, type Tier, loadKindRegistry } from "./registry.js";
-import { SYSTEM_KINDS, foldSystem, removedState, systemStream } from "./system.js";
+import { copyRefusal, frozenKeys, laneRefusal } from "./guard.js";
+import {
+  SYSTEM_KINDS,
+  type SystemIndex,
+  foldSystem,
+  removedState,
+  scopeKey,
+  systemStream,
+} from "./system.js";
 import {
   type LeaseRecord,
   type LeaseWrite,
@@ -478,6 +487,24 @@ interface CommitExtras {
   readonly stagings?: readonly ContentStaging[];
   /** Blob digests the commit deletes (SD-071). */
   readonly erase?: readonly string[];
+  /** The governance module's system writer: the one writer of the `data.*` facts (T83; gap MAP-AUTH R6). */
+  readonly governance?: boolean;
+}
+/** Each ledger's governance writer, held off the package's export map: only the governance module takes it. */
+const GOVERNANCE_WRITERS = new WeakMap<
+  RunLedger,
+  () => Promise<Result<SystemWriter, AppendError>>
+>();
+/**
+ * The system writer the governance module (`governance.ts`, `erase.ts`) appends the `data.*` facts
+ * through (T83; gap MAP-AUTH R6). Every other writer and producer is refused those kinds
+ * `owner_mismatch{governance_writer_only}`. Internal to the package: `index.ts` does not export it.
+ */
+export function governanceSystem(ledger: RunLedger): Promise<Result<SystemWriter, AppendError>> {
+  const take = GOVERNANCE_WRITERS.get(ledger);
+  return take
+    ? take()
+    : Promise.resolve(err({ code: "unavailable", cause: "governance_writer_unavailable" }));
 }
 
 /**
@@ -583,6 +610,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     stamp: { commit: string; at: string },
     earlier: ReadonlyMap<string, readonly EventEnvelope[]>,
     producerOf?: (i: number) => ProducerRef,
+    governance = false,
   ): Promise<Result<StreamWrite, AppendError>> {
     if (!sameScope(scopeOf(stream), store.scope)) {
       return err(
@@ -669,6 +697,18 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
             "envelope_invalid",
             streamKey(stream) === systemKey ? "system_kind_required" : "system_stream_only",
             "maintenance facts are appended to the store's system stream, and only they are",
+            ["kind"],
+          ),
+        );
+      }
+      // One writer of the governance facts (T83; gap MAP-AUTH R6): the governance module's system writer.
+      if (r.value.kind.kind.startsWith("data.") && !governance) {
+        return err(
+          refused(
+            i,
+            "owner_mismatch",
+            "governance_writer_only",
+            "the data.* governance facts are appended by the ledger's governance module only",
             ["kind"],
           ),
         );
@@ -834,6 +874,41 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     return hit?.hash === cause.hash;
   }
 
+  /**
+   * The append-time generation guard (SD-124; T83; gap MAP-AUTH R7; src/guard.ts), over the system
+   * stream's freezes at its committed head, or at the head a system group expects, so a copy and a
+   * freeze serialize on that stream's compare-and-set. A run group in a frozen scope must be on the
+   * bookkeeping lane; a copy may name no frozen scope. A run group racing a freeze's commit is
+   * covered by the freeze's holder inventory, whose observed stop precedes any key destruction.
+   */
+  async function guard(
+    writes: readonly StreamWrite[],
+    groups: readonly StreamGroup[],
+    extras: CommitExtras,
+  ): Promise<TransactError | undefined> {
+    const at = writes.find((w) => streamKey(w.stream) === systemKey)?.expected;
+    const frozen = frozenKeys(await systemIndex(at));
+    for (const [g, w] of frozen.size > 0 ? writes.entries() : []) {
+      let hit;
+      if (w.stream.kind === "run") {
+        const scope =
+          writers.get(groups[g]?.to as object)?.staging.scope ??
+          (g === 0 ? extras.staging?.scope : undefined) ??
+          (await reader.erasureScope(w.stream.ref));
+        hit = frozen.has(scopeKey(scope, CONTENT_EPOCH)) ? laneRefusal(w.records) : undefined;
+      } else if (streamKey(w.stream) === systemKey) {
+        hit = copyRefusal(w.records, frozen);
+      }
+      if (hit) {
+        return {
+          at: g,
+          error: refused(hit.index, "envelope_invalid", hit.code, hit.why, ["kind"]),
+        };
+      }
+    }
+    return undefined;
+  }
+
   /** A lost lease's refusal: `superseded` at the run's current fence, or `unavailable` with why the holder stopped. */
   const lostError = async (stream: StreamRef, lease: HeldLease): Promise<AppendError> =>
     lease.lost === "superseded"
@@ -910,12 +985,17 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         stamp,
         earlier,
         groups.length === 1 ? producerOf : undefined,
+        extras.governance === true,
       );
       if (!r.ok) {
         return err({ at: g, error: r.error });
       }
       writes.push(g === 0 && extras.lease ? { ...r.value, lease: extras.lease } : r.value);
       earlier.set(streamKey(target.stream), r.value.records);
+    }
+    const held = await guard(writes, groups, extras);
+    if (held) {
+      return err(held);
     }
     const { maintenance, migration, erase } = extras;
     // Ciphertext is deleted only beside the system-stream record that erases or redacts it (SD-071).
@@ -1175,21 +1255,23 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     });
   }
 
-  /** The system stream's index, folded again only when its head has moved. */
-  let index: { readonly hash: string; readonly value: ReturnType<typeof foldSystem> } | undefined;
-  async function removed(ref: ContentRef): Promise<ContentResult | undefined> {
-    const head = (await store.state(system)).head;
+  /** The system stream's index at `at` (default its committed head), folded again only when that head has moved. */
+  let index: { readonly hash: string; readonly value: SystemIndex } | undefined;
+  async function systemIndex(at?: Head): Promise<SystemIndex> {
+    const head = at ?? (await store.state(system)).head;
     if (index?.hash !== head.hash) {
       const records: EventEnvelope[] = [];
-      for await (const e of store.read(system)) {
+      for await (const e of store.read(system, { until: head.seq })) {
         records.push(e);
       }
       index = { hash: head.hash, value: foldSystem(records) };
     }
-    return removedState(index.value, ref);
+    return index.value;
   }
-  /** The system writer at `fence`: each group at the stream's current head, one at a time. */
-  function systemWriter(fence: number): SystemWriter {
+  const removed = async (ref: ContentRef): Promise<ContentResult | undefined> =>
+    removedState(await systemIndex(), ref);
+  /** The system writer at `fence`, the governance module's when `governance`: each group at the stream's current head, one at a time. */
+  function systemWriter(fence: number, governance: boolean): SystemWriter {
     const stagings: ContentStaging[] = [];
     let queue: Promise<unknown> = Promise.resolve();
     const ctx: WriterContext = { producers: [LEDGER_PRODUCER], conversation: store.scope.store };
@@ -1208,7 +1290,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
             [{ to: { stream: system, expected, fence }, group }],
             ctx,
             () => LEDGER_PRODUCER,
-            { stagings, ...(options.erase ? { erase: options.erase } : {}) },
+            { stagings, governance, ...(options.erase ? { erase: options.erase } : {}) },
           );
           return r.ok ? ok(r.value[0] as AppendReceipt) : err(r.error.error);
         });
@@ -1267,7 +1349,22 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
     },
   };
 
-  return {
+  /** Takes the system stream's writer fence by compare-and-set: of two takers one wins, and the other reads its fence and retries. */
+  async function takeSystem(governance: boolean): Promise<Result<SystemWriter, AppendError>> {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const { fence } = await store.state(system);
+      const r = await store.raiseFence(system, fence).catch(() => undefined);
+      if (!r) {
+        return err({ code: "unavailable", cause: "store_error" });
+      }
+      if (r.kind === "raised") {
+        return ok(systemWriter(r.fence, governance));
+      }
+    }
+    return err({ code: "unavailable", cause: "fence_contended" });
+  }
+
+  const ledger: RunLedger = {
     registry,
     reader,
     describe: () => store.describe(),
@@ -1477,7 +1574,12 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
           e.code === "conflict" ||
           (e.code === "unavailable" && e.cause === "lease_changed")
         )) {
-          return err({ code: "unavailable", cause: e.code === "unavailable" ? e.cause : e.code });
+          // A resume or an unpark in a frozen scope waits on the erasure's cancellation hold (T83).
+          const hold = e.code === "refused" && e.detail.code === "erasure_hold";
+          return err({
+            code: "unavailable",
+            cause: e.code === "unavailable" ? e.cause : hold ? "erasure_hold" : e.code,
+          });
         }
       }
       return err({ code: "unavailable", cause: "takeover_contended" });
@@ -1587,20 +1689,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    async system() {
-      // The fence moves by compare-and-set, so of two takers one wins and the other reads its fence and retries.
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        const { fence } = await store.state(system);
-        const r = await store.raiseFence(system, fence).catch(() => undefined);
-        if (!r) {
-          return err({ code: "unavailable", cause: "store_error" });
-        }
-        if (r.kind === "raised") {
-          return ok(systemWriter(r.fence));
-        }
-      }
-      return err({ code: "unavailable", cause: "fence_contended" });
-    },
+    system: () => takeSystem(false),
     async verify(stream, options = {}) {
       const anchor = options.anchor ?? emptyHead(stream);
       if (!sameScope(scopeOf(stream), store.scope)) {
@@ -1624,4 +1713,6 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       return verifyChain(store.read(stream, { after: from.seq, until: head.seq }), from, head);
     },
   };
+  GOVERNANCE_WRITERS.set(ledger, () => takeSystem(true));
+  return ledger;
 }

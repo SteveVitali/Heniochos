@@ -17,7 +17,9 @@
  * long-HITL refusal) and the listing, advance and start-up sweep over a store's open runs (SD-074,
  * SD-199). T71 adds the system stream, the governance module (the scope freeze/quiesce primitive,
  * erasure, redaction, copies and exports through the C0 provenance index) and projection cursors bound
- * to their store (SD-071). Nothing runs at import.
+ * to their store (SD-071). T83 adds the erase coordinator, the copy reservations and inventory, the
+ * append-time generation guard with its bookkeeping lane, and the governance module as the one
+ * writer of the `data.*` facts (SD-124). Nothing runs at import.
  */
 export {
   type KindLoadRefusal,
@@ -131,6 +133,23 @@ export {
   type QuiesceRequest,
   createGovernance,
 } from "./governance.js";
+export {
+  type ComputeStop,
+  type CopyInventoryEntry,
+  ERASE_SCHEMAS,
+  type EraseAuthorize,
+  type EraseCoordinator,
+  type EraseCoordinatorDeps,
+  type EraseRequest,
+  type ErasureCopyResult,
+  type ErasureDestination,
+  type ErasureOutcome,
+  type ErasureReceipt,
+  type ErasureTarget,
+  type ReserveRequest,
+  createEraseCoordinator,
+} from "./erase.js";
+export { ERASURE_LANE_KINDS } from "./guard.js";
 export { scopeJournal } from "./journal.js";
 export {
   type FixtureTime,

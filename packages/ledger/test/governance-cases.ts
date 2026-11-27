@@ -120,8 +120,11 @@ const systemStreamCase: Scenario = {
         { by: "p-1", purpose: "dataset_build" },
       );
       const second = await r.gov.system();
+      // A maintenance kind other than `data.*`, which only the governance writer appends (T83).
       const stale = first.ok
-        ? await first.value.tryAppend([STATED_DRAFTS["data.erase.frozen"] as unknown as EventDraft])
+        ? await first.value.tryAppend([
+            STATED_DRAFTS["ledger.redaction.applied"] as unknown as EventDraft,
+          ])
         : undefined;
       const created = (await recordsOf(r.gov, w.run))[0] as EventEnvelope;
       await gov.redact({
