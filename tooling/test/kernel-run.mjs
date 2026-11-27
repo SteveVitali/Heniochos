@@ -176,10 +176,11 @@ export function world(options = {}) {
       }
       return out;
     },
-    /** Starts a kernel run with `deps` over the store; resolves its exit and handle. */
-    async run(n, deps = {}) {
+    /** Starts a kernel run with `deps` and the strategy `binding` (default the stand-in's) over the store; resolves its exit and handle. */
+    async run(n, deps = {}, binding = DEFINITION.strategy) {
       const id = `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a${String(n).padStart(2, "0")}`;
-      const k = kernel.createKernel(DEFINITION, {
+      const definition = { ...DEFINITION, strategy: binding };
+      const k = kernel.createKernel(definition, {
         ledger: wrapped,
         strategy: strategy(),
         guard,

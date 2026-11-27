@@ -140,7 +140,8 @@ describe("rule R9: the example index (REQ-DX-150)", () => {
       return r.part === "verify"
         ? { ...r, packages: "nope;verify" }
         : r.part === "strategies"
-          ? { ...r, packages: "" }
+          ? // Held planned here, whether or not the part's own example has landed.
+            { ...r, example: "", packages: "" }
           : r;
     });
     expect(codes(root)).toEqual([

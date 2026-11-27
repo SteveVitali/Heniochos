@@ -1,0 +1,38 @@
+{
+  "name": "@heniochos/strategies",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The strategies part's C0 slice: pure control strategies over contracts' ControlStrategy contract, tool-loop and verify-retry with the withVerification combinator, each with a stable id, a semver version, a family, declared requirements and a knob schema read through registered readers, selected from a definition's StrategyBinding as data with every knob resolved; no strategy calls a model, tool, sandbox or store, and none imports the kernel.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/contracts": "^0.32.0"
+  },
+  "devDependencies": {
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
+  }
+}
