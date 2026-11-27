@@ -41,6 +41,7 @@
         "    readonly run: RunRef;",
         "    readonly validators: readonly TaskValidator[];",
         "    readonly snapshot: (options?: CallOptions) => Promise<Digest>;",
+        "    readonly head?: (options?: CallOptions) => Promise<EventSeq>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -191,6 +192,23 @@
       ],
       "doc": "0083cdf4440e0470"
     },
+    "TaskVerdict": {
+      "kind": "interface",
+      "signature": [
+        "interface TaskVerdict {",
+        "    readonly task: Digest;",
+        "    readonly target?: ValidationTarget;",
+        "    readonly verdicts: readonly {",
+        "        readonly validator: ValidatorBinding[\"instance\"];",
+        "        readonly verdict: RequirementVerdict;",
+        "    }[];",
+        "    readonly decision: VerifyTaskVerdictBody[\"decision\"];",
+        "    readonly fence?: EventSeq;",
+        "    readonly token?: CompletionToken;",
+        "}"
+      ],
+      "doc": "37ebf6dda26aa537"
+    },
     "TestCommand": {
       "kind": "interface",
       "signature": [
@@ -272,6 +290,32 @@
         "type UnprovenDetail = (typeof UNPROVEN_DETAILS)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "VERDICT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const VERDICT_KINDS: Readonly<{",
+        "    readonly requirement: \"verify.requirement.verdict\";",
+        "    readonly task: \"verify.task.verdict\";",
+        "}>;"
+      ],
+      "doc": "1f0ea30b4bb99054"
+    },
+    "VERDICT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const VERDICT_SCHEMAS: Readonly<{",
+        "    readonly requirement: {",
+        "        readonly id: \"heniochos/verify/requirement-verdict@1\";",
+        "        readonly digest: \"sha256:3cf0ebce6e8f362f683115b8288bbf38d5fdd544908a8937103ec8875b951e0a\";",
+        "    };",
+        "    readonly task: {",
+        "        readonly id: \"heniochos/verify/task-verdict@1\";",
+        "        readonly digest: \"sha256:aed583afdf4bcda72de840a8ddd6dfadd993ac86633c2d7e94ffa2e0a9418ab6\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "de933daa1c9abc92"
     },
     "VERDICT_STATUSES": {
       "kind": "const",
@@ -421,12 +465,26 @@
       ],
       "doc": "0de9853791b673bd"
     },
+    "requirementVerdictDraft": {
+      "kind": "function",
+      "signature": [
+        "function requirementVerdictDraft(validator: ValidatorBinding[\"instance\"], verdict: RequirementVerdict, record?: ScoreRecord): EventDraft;"
+      ],
+      "doc": "ebe24365b1c55619"
+    },
     "shareRecord": {
       "kind": "function",
       "signature": [
         "function shareRecord(declaration: ScorerDeclaration, target: ImmutableRef, observed: Observed): Result<ScoreRecord, Refusal>;"
       ],
       "doc": "5a084a8f120912e4"
+    },
+    "taskVerdictDraft": {
+      "kind": "function",
+      "signature": [
+        "function taskVerdictDraft(v: TaskVerdict): EventDraft;"
+      ],
+      "doc": "e418cbb5a637cdf0"
     },
     "verdictOf": {
       "kind": "function",

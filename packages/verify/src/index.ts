@@ -5,8 +5,9 @@
  * with unsupported, inconclusive, not-scorable, not-run and instrument-error verdicts kept apart from
  * behavioural failure; the test-command validator under its own authority through the decision,
  * effect and sandbox gates; and the completion gate, `contracts`' `CompletionGate`, whose decisions
- * are values. `contracts` is its only dependency, and importing it does nothing. The verdict kinds
- * and their recording are T87a's; the kit and the docs page are T89's.
+ * are values, each carrying its verdict drafts, `verify.requirement.verdict` and `verify.task.verdict`
+ * (T87a), which the caller commits before it acts. `contracts` is its only dependency, and importing
+ * it does nothing. The kit and the docs page are T89's.
  */
 export {
   type BoundTaskContract,
@@ -15,6 +16,13 @@ export {
   type Requirement,
   bindTaskContract,
 } from "./contract.js";
+export {
+  type TaskVerdict,
+  VERDICT_KINDS,
+  VERDICT_SCHEMAS,
+  requirementVerdictDraft,
+  taskVerdictDraft,
+} from "./drafts.js";
 export {
   type CompletionGateConfig,
   type CompletionGateDeps,

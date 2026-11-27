@@ -123,12 +123,13 @@ export function effectiveEnvelope(policy: ExecutionEnvelopePolicy): EffectiveExe
 
 /**
  * The first declared requirement the bound parts cannot meet (K1:1417), or none. The C0 kernel drives
- * no child, sub-call, code isolate, declared final output or validator, so a strategy declaring one is
- * refused whatever else is bound; tools need the bound dispatch, and exec an `ExecHandle`.
+ * no child, sub-call, code isolate or declared final output, so a strategy declaring one is refused
+ * whatever else is bound; validators need the completion gate bound (T87a), tools the bound dispatch,
+ * and exec an `ExecHandle`.
  */
 export function unmetRequirement(
   requires: StrategyDeclaration["requires"] | undefined,
-  bound: { readonly tools: boolean; readonly exec: boolean },
+  bound: { readonly tools: boolean; readonly exec: boolean; readonly validators?: boolean },
 ): string | undefined {
   if (!requires) {
     return "requires";
@@ -145,7 +146,7 @@ export function unmetRequirement(
   if (requires.structuredOutputs?.length) {
     return "structuredOutputs";
   }
-  if (requires.validators?.length) {
+  if (requires.validators?.length && !bound.validators) {
     return "validators";
   }
   if (requires.tools !== "none" && !bound.tools) {

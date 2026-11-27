@@ -137,6 +137,18 @@
       ],
       "doc": "4cd2db99af12a3e1"
     },
+    "CompletionFactory": {
+      "kind": "type",
+      "signature": [
+        "type CompletionFactory = (run: RunRef, seams: {",
+        "    readonly head: () => Promise<EventSeq>;",
+        "    readonly exec?: ExecHandle;",
+        "    readonly effects?: EffectGate;",
+        "    readonly decisions?: DecisionInputs;",
+        "}) => CompletionGate;"
+      ],
+      "doc": "8ac39c927e15bec2"
+    },
     "ContentMethodDeps": {
       "kind": "interface",
       "signature": [
@@ -503,10 +515,13 @@
         "    },",
         "    {",
         "        readonly part: \"sandbox\";",
+        "    },",
+        "    {",
+        "        readonly part: \"verify\";",
         "    }",
         "];"
       ],
-      "doc": "da7a67e867fe09b8"
+      "doc": "235cf73fef78f822"
     },
     "KERNEL_SCHEMAS": {
       "kind": "const",
@@ -633,6 +648,7 @@
         "    readonly approvals?: ApprovalWaits;",
         "    readonly output?: OutputCheck;",
         "    readonly resume?: ResumeBinding;",
+        "    readonly completion?: CompletionFactory;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

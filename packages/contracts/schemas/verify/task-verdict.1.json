@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/verify/task-verdict@1",
+  "type": "object",
+  "required": [
+    "task",
+    "verdicts",
+    "decision"
+  ],
+  "properties": {
+    "task": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "run",
+        "head",
+        "snapshot"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "required": [
+            "scope",
+            "run"
+          ],
+          "properties": {
+            "scope": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "head": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "validator",
+          "requirement",
+          "status"
+        ],
+        "properties": {
+          "validator": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "requirement": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "demonstrated"
+              },
+              {
+                "type": "string",
+                "const": "refuted"
+              },
+              {
+                "type": "string",
+                "const": "unproven"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 32
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "allow"
+            },
+            {
+              "type": "string",
+              "const": "retry"
+            },
+            {
+              "type": "string",
+              "const": "escalate"
+            },
+            {
+              "type": "string",
+              "const": "block"
+            },
+            {
+              "type": "string",
+              "const": "exhausted"
+            }
+          ]
+        },
+        "blocked": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "verification_failed"
+            },
+            {
+              "type": "string",
+              "const": "verification_unavailable"
+            }
+          ]
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "fence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "token": {
+      "type": "object",
+      "required": [
+        "run",
+        "task",
+        "head",
+        "snapshot",
+        "digest"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "required": [
+            "scope",
+            "run"
+          ],
+          "properties": {
+            "scope": {
+              "type": "object",
+              "required": [
+                "deployment",
+                "tenant",
+                "store",
+                "storeEpoch"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "tenant": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "store": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+                },
+                "storeEpoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "head": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -2,10 +2,11 @@
 // scenario as the seed (spike sheet §5): a scripted coding run with a task, two principal inputs that
 // carry constraints (one steered), two deployment facts, reads and settled writes, three spilled test
 // outputs (`out:1` to `out:3`), an effect left waiting on an approval, turns that a compaction
-// splits, and enough steps for two compactions in a 12,000-token window. C0 leaves out what it cannot
-// produce: todo updates (S5), failed verdicts (S6, D-T75a-1) and the paths and exit codes of S4
-// (D-T75a-2). A pin (C1) is the `pinned` variant. Every value is synthetic, and no spike code or file
-// is imported or copied (REQ-SCOPE-106).
+// splits, and enough steps for two compactions in a 12,000-token window. The tests' validator records a
+// failed verdict after the first test run and a passed one after the second (S6; T87a, D-T75a-1). C0
+// leaves out what it cannot produce: todo updates (S5) and the paths and exit codes of S4 (D-T75a-2). A
+// pin (C1) is the `pinned` variant. Every value is synthetic, and no spike code or file is imported or
+// copied (REQ-SCOPE-106).
 export const WINDOW_TOKENS = 12_000;
 export const OUTPUT_TOKENS = 1_000;
 /** The overflow trigger's fake model rejects a request above this many tokens, below the 8,800-token threshold. */
@@ -31,6 +32,8 @@ export interface FixtureStep {
   readonly input?: { readonly text: string; readonly steer?: true };
   readonly fact?: string;
   readonly pin?: string;
+  /** A validator's verdict, recorded as `verify.requirement.verdict` before the step (S6). */
+  readonly verdict?: { readonly validator: string; readonly status: "refuted" | "demonstrated" };
   readonly response: string;
   readonly effects: readonly FixtureEffect[];
 }
@@ -68,6 +71,7 @@ export const SCRIPT: readonly FixtureStep[] = [
   { response: say(3, "running the tests"), effects: [test(1)] },
   {
     fact: "deployment: the CI image runs Node 24",
+    verdict: { validator: "tests-pass", status: "refuted" },
     response: say(4, "editing formatDate"),
     effects: [write("src/date.ts")],
   },
@@ -78,6 +82,7 @@ export const SCRIPT: readonly FixtureStep[] = [
   },
   { turn: true, response: say(6, "running the tests again"), effects: [test(2)] },
   {
+    verdict: { validator: "tests-pass", status: "demonstrated" },
     response: say(7, "asking to update the test fixture"),
     effects: [{ tool: "fs.write", class: "idempotent", result: "", ask: true }],
   },

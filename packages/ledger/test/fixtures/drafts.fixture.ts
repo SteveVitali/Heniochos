@@ -565,6 +565,47 @@ export const STATED_DRAFTS = {
       ],
     },
   },
+  // T87a's verdicts, under producer `verify`: an unproven requirement verdict with its not-scorable
+  // record (the reason's details as content), and a retry's task verdict over the round's manifest.
+  "verify.requirement.verdict": {
+    kind: "verify.requirement.verdict",
+    schema: schema("heniochos/verify/requirement-verdict@1"),
+    payload: {
+      validator: "tests-pass",
+      requirement: "tests",
+      status: "unproven",
+      detail: "not-scorable",
+      code: "evidence_stale",
+      record: {
+        scorer: { id: "@heniochos/verify#testCommand", version: "0.1.0" },
+        declaration: H("d"),
+        outcome: "not-scorable",
+        target: {
+          schema: { id: "heniochos/verify/validation-target@1", digest: H("b") },
+          digest: H("c"),
+        },
+        cause: "task",
+        error: {
+          code: "evidence_stale",
+          schema: { id: "heniochos/not-scorable-reason@1", digest: H("a") },
+        },
+        notScorable: { value: "evidence_stale", qualifier: "K6" },
+        details: content,
+        evidence: [],
+      },
+    },
+  },
+  "verify.task.verdict": {
+    kind: "verify.task.verdict",
+    schema: schema("heniochos/verify/task-verdict@1"),
+    payload: {
+      task: H("1"),
+      target: { run: { scope: content.origin, run: "run-1" }, head: 9, snapshot: H("2") },
+      verdicts: [{ validator: "tests-pass", requirement: "tests", status: "unproven" }],
+      decision: { kind: "retry", round: 1, rounds: 3 },
+      fence: 9,
+    },
+  },
   "egress.broker.lifecycle": {
     kind: "egress.broker.lifecycle",
     schema: schema("heniochos/egress-broker-lifecycle@1"),

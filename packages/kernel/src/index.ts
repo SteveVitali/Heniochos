@@ -13,11 +13,14 @@
  * kernel through. Its durability (T78; ADR-260) leaves every driver stop suspended, folds `KernelState`
  * from the ledger (`P-replay`), resumes and unparks a run through the injected resumer, recovers an
  * interrupted stream by `retry_step`, runs every side-effecting call through the effect gate, and forks.
+ * Its terminal admission (T87a; SD-140; ADR-282) passes every finish through the run's completion gate,
+ * typed by `contracts` alone, committing each decision's verdicts before it acts on them.
  * No part depends on the kernel, and it links no provider, sandbox or store.
  */
 export {
   type AppliedInput,
   type CallRecorder,
+  type CompletionFactory,
   type GuardFactory,
   type HostStop,
   KERNEL_PRODUCERS,

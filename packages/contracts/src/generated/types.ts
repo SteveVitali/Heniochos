@@ -10805,3 +10805,62 @@ export type PolicyChangedBody = {
     readonly reviewAt: string;
   };
 };
+
+/** Schema `heniochos/verify/requirement-verdict@1`. */
+export type VerifyRequirementVerdictBody = {
+  readonly code?: string;
+  readonly detail?: "inconclusive" | "instrument-error" | "not-run" | "not-scorable" | "unsupported";
+  readonly record?: {
+    readonly value?: ScoreValue;
+    readonly scale?: ImmutableRef;
+    readonly cause?: "infrastructure" | "instrument" | "policy" | "task" | "unknown";
+    readonly error?: {
+      readonly schema: SchemaRef;
+      readonly code: string;
+    };
+    readonly details?: ContentRef;
+    readonly notScorable?: NotScorableReason;
+    readonly evidence: readonly RecordRef[];
+    readonly target: ImmutableRef;
+    readonly outcome: "errored" | "not-scorable" | "scored";
+    readonly scorer: ScorerRef;
+    readonly declaration: `sha256:${string}`;
+  };
+  readonly adequacy?: "bounded-fixture" | "formal" | "reviewed-invariant" | "unassessed";
+  readonly status: "demonstrated" | "refuted" | "unproven";
+  readonly validator: string & {
+    readonly identityKind: "component-instance";
+  };
+  readonly requirement: string;
+};
+
+/** Schema `heniochos/verify/task-verdict@1`. */
+export type VerifyTaskVerdictBody = {
+  readonly fence?: EventSeq;
+  readonly token?: {
+    readonly run: RunRef;
+    readonly digest: `sha256:${string}`;
+    readonly head: EventSeq;
+    readonly task: `sha256:${string}`;
+    readonly snapshot: `sha256:${string}`;
+  };
+  readonly target?: {
+    readonly run: RunRef;
+    readonly head: EventSeq;
+    readonly snapshot: `sha256:${string}`;
+  };
+  readonly task: `sha256:${string}`;
+  readonly decision: {
+    readonly round?: number;
+    readonly blocked?: "verification_failed" | "verification_unavailable";
+    readonly rounds?: number;
+    readonly kind: "allow" | "block" | "escalate" | "exhausted" | "retry";
+  };
+  readonly verdicts: readonly {
+    readonly status: "demonstrated" | "refuted" | "unproven";
+    readonly validator: string & {
+      readonly identityKind: "component-instance";
+    };
+    readonly requirement: string;
+  }[];
+};

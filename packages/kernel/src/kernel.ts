@@ -30,6 +30,10 @@
  *   A cancellation is drained at every directive boundary, to the stream, the tools and the children.
  *   An `ask` closes the turn `awaiting_decision` and suspends the run with stage A's wait; only the
  *   decision point answers it, and nothing before it runs again.
+ * - **The completion gate** (T87a; SD-140; ADR-282 decision 2; K6 §4.2). With `deps.completion` bound,
+ *   both completion paths pass the run's gate: the candidate's head, `beforeFinish`, an allow's `admit`
+ *   and the terminal group run in one section under the run's serial. Every decision's verdict drafts
+ *   commit before the kernel acts on it, and `Observation.validations` holds only committed verdicts.
  */
 import {
   type AmbientDeps,
@@ -37,6 +41,7 @@ import {
   type EventSeq,
   HeniochosError,
   type JsonValue,
+  type OutcomeRecord,
   type RecordRef,
   type Refusal,
   RefusedError,
@@ -54,11 +59,15 @@ import {
   validateConfig,
 } from "@heniochos/contracts";
 import { type Decision, PRESENCE_VERIFIER_NOT_ADMITTED } from "@heniochos/contracts/authority";
+import type { ExecHandle } from "@heniochos/contracts/compute";
 import type { Spawner } from "@heniochos/contracts/coordination";
 import type {
   CallOutcome,
+  CompletionDecision,
+  CompletionGate,
   ControlStrategy,
   Directive,
+  FinishCandidate,
   Observation,
   Participant,
   PrincipalInput,
@@ -69,6 +78,7 @@ import type {
   StrategyBinding,
   StrategyBoundBody,
 } from "@heniochos/contracts/harness";
+import type { VerifyRequirementVerdictBody } from "@heniochos/contracts/measurement";
 import {
   type CredentialHandle,
   type ModelEvent,
@@ -83,6 +93,7 @@ import {
   type CodeIdentity,
   type ControlOutcome,
   type DriverStop,
+  type EffectGate,
   type EventDraft,
   type EventSink,
   type ExecutionEnvelopePolicy,
@@ -210,7 +221,7 @@ const INPUT_SCHEMA = schema(
 );
 /** How long a stopped tool, stream or child has to acknowledge before the kernel moves to the next stop (K1 §5.10; ADR-225). */
 export const STOP_GRACE_MS = 5_000;
-/** The producers a kernel run's writer appends under, one per owning part of the kinds the run carries (ADR-103). */
+/** The producers a kernel run's writer appends under, one per owning part of the kinds the run carries (ADR-103); `verify` for the completion gate's verdict drafts (T87a). */
 export const KERNEL_PRODUCERS = Object.freeze([
   { part: "ledger" },
   { part: "compose" },
@@ -219,6 +230,7 @@ export const KERNEL_PRODUCERS = Object.freeze([
   { part: "budget" },
   { part: "authority" },
   { part: "sandbox" },
+  { part: "verify" },
 ] as const);
 /** The `RunEnv` seams a kernel run requires; a run missing one is refused, naming it. */
 export const REQUIRED_SEAMS = Object.freeze(["sink", "decide", "budget", "model"] as const);
@@ -287,6 +299,22 @@ export type GuardFactory = (
     readonly unpricedOverride?: RecordRef;
   },
 ) => ExecutionGuard;
+/**
+ * A run's completion gate (SD-140; ADR-282 decision 2; T87a), built once per drive over what its
+ * validators need of the run and the kernel holds: the run's committed head, which an allow's token
+ * binds after the validation's own records (T87a ruling 2), and the run's `ExecHandle`, effect gate
+ * and decision inputs where bound. Typed by `contracts` alone; the composition binds `verify`'s
+ * `createCompletionGate` (T90, T94).
+ */
+export type CompletionFactory = (
+  run: RunRef,
+  seams: {
+    readonly head: () => Promise<EventSeq>;
+    readonly exec?: ExecHandle;
+    readonly effects?: EffectGate;
+    readonly decisions?: DecisionInputs;
+  },
+) => CompletionGate;
 export interface KernelDeps extends AmbientDeps {
   /** The Run plane's ledger: the kernel admits each run's closure against its store, opens the run through it and reads its committed facts back. */
   readonly ledger: Pick<Ledger, "createRun" | "reader" | "describe">;
@@ -324,6 +352,8 @@ export interface KernelDeps extends AmbientDeps {
   readonly output?: OutputCheck;
   /** The resume binding (T41's resumer and recovery's inputs; T94); without it, a resume is refused `seam_missing`. */
   readonly resume?: ResumeBinding;
+  /** The completion gate's factory (T87a): every finish passes it, and only with it may a strategy declare validators; without it, a finish completes with verification not run. */
+  readonly completion?: CompletionFactory;
 }
 /**
  * How the kernel stopped driving a run: its one terminal outcome; a driver stop that leaves it suspended,
@@ -537,12 +567,48 @@ class Stop extends HeniochosError {
           readonly record?: readonly EventDraft[];
         }
       | { readonly awaiting: string }
-      | { readonly cancel: true },
+      | { readonly cancel: true }
+      /** A terminal the completion section already committed with its group (T87a). */
+      | { readonly recorded: TerminalOutcome },
   ) {
     super("kernel/stop", "the run's drive stopped");
   }
 }
 const CANCEL = new Stop({ cancel: true });
+
+/** `verify`'s two verdict kinds, which the kernel commits as the gate gives them and never builds (T87a). */
+const REQUIREMENT_VERDICT = "verify.requirement.verdict";
+const TASK_VERDICT = "verify.task.verdict";
+/** The T5 outcome a committed requirement verdict's record rebuilds to, the gate's feedback for it; none when the step did not run. */
+const outcomeOf = (body: unknown): OutcomeRecord | undefined => {
+  const r = (body as VerifyRequirementVerdictBody | undefined)?.record;
+  if (!r) {
+    return undefined;
+  }
+  if (r.outcome === "scored") {
+    const { target, scale, value: raw, evidence } = r;
+    return { kind: "scored", target, scale, raw, evidence } as OutcomeRecord;
+  }
+  const reason = { ...r.error, ...(r.details ? { detailsRef: r.details } : {}) };
+  return { kind: r.outcome, target: r.target, cause: r.cause, reason } as OutcomeRecord;
+};
+const DECISION_KINDS: readonly string[] = ["allow", "retry", "escalate", "block", "exhausted"];
+/** Whether the gate answered a typed decision; a required gate allows only with its required verification passed. */
+function decisionOf(d: unknown, required: boolean): CompletionDecision | undefined {
+  const x = d as CompletionDecision | undefined;
+  if (!x || !DECISION_KINDS.includes(x.kind) || !Array.isArray(x.drafts)) {
+    return undefined;
+  }
+  const typed =
+    x.kind === "allow"
+      ? typeof x.token === "object" &&
+        x.token !== null &&
+        (!required || (x.verification?.required === true && x.verification.status === "passed"))
+      : x.kind === "block"
+        ? x.reason === "verification_failed" || x.reason === "verification_unavailable"
+        : x.kind !== "exhausted" || x.outcome?.kind === "budget_exhausted";
+  return typed ? x : undefined;
+}
 /** One admitted input, as its committed record holds it. */
 interface Received {
   readonly operationId: string;
@@ -775,6 +841,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     const unmet = unmetRequirement(strategy.requires, {
       tools: deps.tools !== undefined && deps.decisions !== undefined,
       exec: env.exec != null,
+      validators: deps.completion !== undefined,
     });
     const unpriced = () =>
       def.envelope.budget.cost_usd !== "not-enforced" &&
@@ -813,7 +880,16 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             ]),
           );
         }
-        return ctl.serial(() => w.append(group, options));
+        // Re-checked in turn: a sink append queued behind the terminal's group lands nowhere (T87a).
+        return ctl.serial(async () => {
+          if (ctl.ended) {
+            throw new RefusedError(
+              PART,
+              refusal("after_terminal", "a terminal run takes no later fact", ["sink"]),
+            );
+          }
+          return w.append(group, options);
+        });
       },
     };
     // In order, each checked only when the ones before it pass: the closure is evaluated once, last.
@@ -1001,6 +1077,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     let last: Observation["last"];
     let outcomes: CallOutcome[] = [];
     let proposed: readonly ToolCall[] = [];
+    // The verdicts committed since the strategy's last decision, rebuilt from their committed facts alone (T87a).
+    let validations: OutcomeRecord[] = [];
     const history: StepRecord[] = [];
     const applied: AppliedInput[] = [];
     // The follow-ups a turn opened for input delivers at its first boundary.
@@ -1054,6 +1132,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           ks = projectEvent(projection, e, () => ks)?.row ?? ks;
         } catch {
           throw ending(handle("strategy.threw"), { errorClass: "reduce_threw" });
+        }
+        const v = e.kind === REQUIREMENT_VERDICT ? outcomeOf(e.payload) : undefined;
+        if (v) {
+          validations.push(v);
         }
       }
       if (ks.diverged) {
@@ -1838,6 +1920,171 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         throw CANCEL;
       }
     }
+    const headOf = () => (w.head.kind === "committed" ? w.head.seq : 0) as EventSeq;
+    // The run's completion gate, built once per drive over the run's head reader and its bound seams (T87a).
+    let gate: CompletionGate | undefined;
+    const completionGate = (bind: CompletionFactory): CompletionGate =>
+      (gate ??= bind(run, {
+        head: () => Promise.resolve(headOf()),
+        ...(env.exec ? { exec: env.exec } : {}),
+        ...(env.effects ? { effects: env.effects } : {}),
+        ...(deps.decisions ? { decisions: deps.decisions } : {}),
+      }));
+    const completedWith = (
+      reason: FinishCandidate["reason"],
+      result: ContentRef | undefined,
+      verification: Extract<TerminalOutcome, { kind: "completed" }>["verification"],
+    ): TerminalOutcome => ({
+      kind: "completed",
+      reason,
+      cause: "subject",
+      verification,
+      ...(result ? { result } : {}),
+    });
+    /** A block's terminal: K1's rows 18 and 19, `verification_failed` · subject or `verification_unavailable` · instrument. */
+    const blockedWith = (reason: Extract<CompletionDecision, { kind: "block" }>["reason"]) =>
+      (
+        handle(reason === "verification_failed" ? "verify.failed" : "verify.unavailable") as {
+          readonly end: TerminalOutcome;
+        }
+      ).end;
+    type Settled =
+      | { readonly ended: TerminalOutcome }
+      | { readonly first: readonly EventDraft[]; readonly escalate?: true }
+      | { readonly fault: string }
+      | { readonly cancelled: true }
+      | { readonly lost: unknown };
+    /**
+     * Terminal admission (SD-140; ADR-282 decision 2; K6 §4.2; T87a): the finish candidate passes the
+     * run's completion gate, and the run completes only on an `allow` its `admit` accepts. The candidate's
+     * head, `beforeFinish`, the `admit` and the terminal group run in one section under the run's serial,
+     * appended through the writer itself, so the run gains only the gate's own validation records between
+     * the candidate and the terminal (T87a ruling 2, guard 1). An allow, a block and an exhausted decision
+     * commit their drafts in the terminal's group; a retry, an escalate and a refused admission leave the
+     * section and commit theirs first, before the loop decides again. A decision settled after a
+     * cancellation appends nothing, and a gate that throws or answers no typed decision ends the run
+     * `failed/verification_unavailable`. Returns how the loop goes on; every other way out is a stop.
+     */
+    async function complete(
+      reason: FinishCandidate["reason"],
+      result: ContentRef | undefined,
+      d: Directive,
+    ): Promise<"retry" | "escalate"> {
+      const verification = { required: false, status: "not-run" } as const;
+      if (!deps.completion) {
+        throw ended(completedWith(reason, result, verification), [closeTurn("run_ended", d)]);
+      }
+      const options = { signal: ctl.cancel.signal };
+      const settled = await ctl.serial(async (): Promise<Settled> => {
+        let g: CompletionGate;
+        let decision: CompletionDecision | undefined;
+        try {
+          g = completionGate(deps.completion as CompletionFactory);
+          const candidate = { run, reason, ...(result ? { result } : {}), head: headOf() };
+          decision = decisionOf(await g.beforeFinish(candidate, options), g.required);
+        } catch {
+          return { fault: "gate_threw" };
+        }
+        if (ctl.cancel.signal.aborted) {
+          return { cancelled: true };
+        }
+        if (!decision) {
+          return { fault: "decision_untyped" };
+        }
+        if (decision.kind === "retry" || decision.kind === "escalate") {
+          return {
+            first: decision.drafts,
+            ...(decision.kind === "escalate" ? { escalate: true } : {}),
+          };
+        }
+        let outcome: TerminalOutcome;
+        if (decision.kind === "allow") {
+          let admitted: Awaited<ReturnType<CompletionGate["admit"]>> | undefined;
+          try {
+            admitted = await g.admit(decision.token, { head: headOf() }, options);
+          } catch {
+            return { fault: "admit_threw" };
+          }
+          if (ctl.cancel.signal.aborted) {
+            return { cancelled: true };
+          }
+          // A refused admission records no completion: the allow's drafts commit first, and a later finish asks again (K6:265).
+          if (admitted?.ok !== true) {
+            return { first: decision.drafts };
+          }
+          outcome = completedWith(reason, result, decision.verification);
+        } else {
+          outcome = decision.kind === "block" ? blockedWith(decision.reason) : decision.outcome;
+        }
+        try {
+          await w.append([...decision.drafts, closeTurn("run_ended", d), terminalDraft(outcome)]);
+        } catch (x) {
+          return { lost: x };
+        }
+        ctl.ended = true;
+        return { ended: outcome };
+      });
+      if ("ended" in settled) {
+        throw new Stop({ recorded: settled.ended });
+      }
+      if ("lost" in settled) {
+        const error = (settled.lost as { error?: AppendError }).error;
+        throw new Stop({
+          suspended: error?.code === "superseded" ? "superseded" : "recording-degraded",
+          ...(error ? { error } : {}),
+        });
+      }
+      if ("cancelled" in settled) {
+        throw CANCEL;
+      }
+      if ("fault" in settled) {
+        throw ending(handle("verify.unavailable"), { errorClass: settled.fault }, [
+          closeTurn("run_ended", d),
+        ]);
+      }
+      if (settled.escalate) {
+        // K1:1028 at C0: the principal is asked by the turn's `awaiting_input` close; no escalation kind is stated.
+        await commit([...settled.first, closeTurn("awaiting_input", d)]);
+        return "escalate";
+      }
+      if (settled.first.length) {
+        await commit(settled.first);
+      }
+      return "retry";
+    }
+    /** After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop continues. */
+    async function reopen(): Promise<"input" | "continue"> {
+      open = false;
+      const waiting = deps.inputs ? await pendingInputs() : [];
+      opening = waiting.filter((x) => x.whenBusy === "follow_up");
+      return waiting.length ? "input" : "continue";
+    }
+    /**
+     * A resumed run's first validations (T87a): the latest gate decision's requirement verdicts, read from
+     * the record, unless a model step opened after them. The decide boundary is not recorded at C0, so
+     * this is what the live run decided on at that point (ADR; REC.2).
+     */
+    async function reseed(): Promise<OutcomeRecord[]> {
+      let seed: OutcomeRecord[] = [];
+      let decision: OutcomeRecord[] = [];
+      try {
+        for await (const e of deps.ledger.reader.events(run, {
+          kinds: [REQUIREMENT_VERDICT, TASK_VERDICT, "ledger.step.opened"],
+        })) {
+          const v = e.kind === REQUIREMENT_VERDICT ? outcomeOf(e.payload) : undefined;
+          if (v) {
+            decision.push(v);
+          } else if (e.kind === TASK_VERDICT) {
+            [seed, decision] = [decision, []];
+          } else if (e.kind === "ledger.step.opened") {
+            [seed, decision] = [[], []];
+          }
+        }
+      } catch {
+        throw new Stop({ suspended: "ledger_unavailable" });
+      }
+      return seed;
+    }
     /** A declared final output (K1 §5.9): validated, with at most `maxRepairAttempts` repair steps; each failure is a typed malformed outcome the guard counts. Its result, or null when refused. */
     async function finalOutput(): Promise<ContentRef | undefined | null> {
       const schema = def.envelope.validation.finalOutput;
@@ -1934,6 +2181,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     async function drive(): Promise<never> {
       if (resumed) {
         await reenter(resumed);
+        validations = await reseed();
       } else {
         const budget = await remaining();
         try {
@@ -1964,11 +2212,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           const observation = {
             ...(last ? { last } : {}),
             outcomes,
-            validations: [],
+            validations,
             budget: await remaining(),
             turn: { turn, step: step + 1 },
             inputs,
           } as unknown as Observation;
+          validations = [];
           let d: unknown;
           try {
             d = strategy.decide(ks.strategy, observation);
@@ -2000,14 +2249,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             if (result === null) {
               continue;
             }
-            const done: TerminalOutcome = {
-              kind: "completed",
-              reason: d.reason,
-              cause: "subject",
-              verification: { required: false, status: "not-run" },
-              ...(result ? { result } : d.result ? { result: d.result } : {}),
-            };
-            throw ended(done, [closeTurn("run_ended", d)]);
+            // The valid submission is the finish candidate, never repaired by the gate (K3 FO-10).
+            if ((await complete(d.reason, result ?? d.result, d)) === "retry") {
+              continue;
+            }
+            trigger = await reopen();
+            break;
           } else if (h.next === "close_turn") {
             const kind = d.kind === "await_input" ? "awaiting_input" : "idle";
             // A pending input opens the next turn for itself, a follow-up delivered at its first boundary (SD-130).
@@ -2022,16 +2269,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             const next = await seam(
               callSeam(seams, "finishTurn", { run, turn, steps: step, outcome: turnOutcome(kind) }),
             );
-            if (next === "end") {
-              throw ended(
-                {
-                  kind: "completed",
-                  reason: "answered",
-                  cause: "subject",
-                  verification: { required: false, status: "not-run" },
-                },
-                [closeTurn("run_ended", d)],
-              );
+            // An idle close passes the gate too (K6:269); a retry keeps the turn open, as a refused final output does.
+            const then = next === "end" ? await complete("answered", undefined, d) : undefined;
+            if (then === "retry") {
+              continue;
+            }
+            if (then === "escalate") {
+              trigger = await reopen();
+              break;
             }
             await commit([closeTurn(kind, d)]);
             open = false;
@@ -2146,6 +2391,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     if ("awaiting" in stop.exit) {
       return { kind: "awaiting_decision", approval: stop.exit.awaiting };
     }
+    if ("recorded" in stop.exit) {
+      return { kind: "ended", outcome: stop.exit.recorded };
+    }
     const { outcome, before } = stop.exit as Extract<Stop["exit"], { outcome: unknown }>;
     try {
       await ctl.serial(() => w.append([...before, ...(closing || []), terminalDraft(outcome)]));
@@ -2226,6 +2474,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     }
     const request = port.commit(run.scope, { input, whenBusy });
     return ctl.serial(async () => {
+      // An input queued behind the terminal's group lands nowhere (T87a).
+      if (ctl.ended) {
+        throw no("after_terminal", "a terminal run takes no input");
+      }
       const { received, pending } = await readInputs(run);
       const prior = received.find((x) => x.operationId === operation.id);
       if (prior) {
