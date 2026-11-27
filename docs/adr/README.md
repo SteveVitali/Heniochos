@@ -294,3 +294,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-286](ADR-286-the-protected-oracle-verification-content-custody-and-the-verify-docs-page.md) | The protected oracle, verification content custody and the verify docs page | T89a | Accepted |
 | [ADR-287](ADR-287-the-kernel-binder-the-part-binders-and-the-kernel-census.md) | The kernel binder, the part binders and the kernel's composition census (SD-145) | T90 | Accepted |
 | [ADR-288](ADR-288-k1-s-any-restored-the-c0-strategies-command-path-under-an-enforced-placement.md) | K1's `any` restored: the C0 strategies' command path under an enforced placement | T90a | Accepted |
+| [ADR-289](ADR-289-the-kernel-and-tools-c0-acceptance-fixtures-and-the-no-vector-index-check.md) | The kernel and tools C0 acceptance fixtures, the no-vector-index check and the Linux record | T90b | Accepted |
