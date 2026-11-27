@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/scorer-declaration@1",
+  "type": "object",
+  "required": [
+    "scorer",
+    "scale",
+    "direction",
+    "gating"
+  ],
+  "properties": {
+    "scorer": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*#[A-Za-z_$][A-Za-z0-9_$]*$",
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z.+-]{1,64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scale": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "binary"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "levels"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ordinal"
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "minItems": 2,
+              "maxItems": 32
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "numeric"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "categories"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "categorical"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "minItems": 1,
+              "maxItems": 32
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "direction": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "higher"
+        },
+        {
+          "type": "string",
+          "const": "lower"
+        },
+        {
+          "type": "string",
+          "const": "unordered"
+        }
+      ]
+    },
+    "gating": {
+      "type": "boolean"
+    },
+    "threshold": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

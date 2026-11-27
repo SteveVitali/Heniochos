@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/not-scorable-reason@1",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "unsupported"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "inconclusive"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "evidence_stale"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "evidence_missing"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "evidence_incomplete"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "evidence_tampered"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "content_erased"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "scope_mismatch"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "oracle_unavailable"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "verifier_timeout"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "K6"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "verifier_timeout"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "reward_missing"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "reward_invalid"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "reward_non_finite"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "reward_key_missing"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "stale_clear_failed"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "verifier_infrastructure"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "value",
+        "qualifier"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "const": "sandbox_unavailable"
+        },
+        "qualifier": {
+          "type": "string",
+          "const": "E3"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

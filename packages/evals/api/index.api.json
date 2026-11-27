@@ -1,0 +1,408 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/evals",
+  "entry": ".",
+  "exports": {
+    "BENCHMARK_FIXTURE_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const BENCHMARK_FIXTURE_SCHEMA: JsonSchema;"
+      ],
+      "doc": "650602008bc5f332"
+    },
+    "BENCHMARK_FIXTURE_SCHEMA_ID": {
+      "kind": "const",
+      "signature": [
+        "const BENCHMARK_FIXTURE_SCHEMA_ID = \"heniochos/evals/benchmark-fixture@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BenchmarkCase": {
+      "kind": "interface",
+      "signature": [
+        "interface BenchmarkCase {",
+        "    readonly id: string;",
+        "    readonly title: string;",
+        "    readonly instruction: string;",
+        "    readonly files: Readonly<Record<string, string>>;",
+        "    readonly tests: {",
+        "        readonly files: Readonly<Record<string, string>>;",
+        "        readonly command: readonly string[];",
+        "        readonly receiptKey: string;",
+        "    };",
+        "    readonly seeded?: \"tamper\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "BenchmarkFixture": {
+      "kind": "interface",
+      "signature": [
+        "interface BenchmarkFixture {",
+        "    readonly schema: typeof BENCHMARK_FIXTURE_SCHEMA_ID;",
+        "    readonly fixture: string;",
+        "    readonly language: \"typescript\";",
+        "    readonly cases: readonly BenchmarkCase[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CaseInput": {
+      "kind": "interface",
+      "signature": [
+        "interface CaseInput {",
+        "    readonly source?: string;",
+        "    readonly data: JsonValue;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CaseRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface CaseRecord {",
+        "    readonly case: string;",
+        "    readonly basis: \"source\" | \"content\";",
+        "    readonly digest: Digest;",
+        "    readonly data: JsonValue;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CausePolicy": {
+      "kind": "interface",
+      "signature": [
+        "interface CausePolicy {",
+        "    readonly retries: number;",
+        "    readonly grade: TrialGrade;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DEFAULT_TRIAL_POLICY": {
+      "kind": "const",
+      "signature": [
+        "const DEFAULT_TRIAL_POLICY: TrialPolicy;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DatasetStore": {
+      "kind": "interface",
+      "signature": [
+        "interface DatasetStore {",
+        "    put(v: DatasetVersion): Result<Digest, Refusal>;",
+        "    get(version: Digest): DatasetVersion | undefined;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "DatasetVersion": {
+      "kind": "interface",
+      "signature": [
+        "interface DatasetVersion {",
+        "    readonly dataset: string;",
+        "    readonly version: Digest;",
+        "    readonly cases: readonly CaseRecord[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INSTRUMENT_ERRORS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUMENT_ERRORS: readonly [",
+        "    \"scorer_threw\",",
+        "    \"outcome_invalid\"",
+        "];"
+      ],
+      "doc": "cd79c876c6809271"
+    },
+    "InstrumentError": {
+      "kind": "type",
+      "signature": [
+        "type InstrumentError = (typeof INSTRUMENT_ERRORS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MAX_RETRIES": {
+      "kind": "const",
+      "signature": [
+        "const MAX_RETRIES = 8;"
+      ],
+      "doc": "4f0bea55674afdc0"
+    },
+    "MEASUREMENT_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const MEASUREMENT_SCHEMAS: {",
+        "    readonly declaration: {",
+        "        readonly id: \"heniochos/scorer-declaration@1\";",
+        "        readonly digest: \"sha256:9839c9fb525b62b7d26e0c7b48e1ead077b5bf8b9f3201015dc27096ce5b0cc1\";",
+        "    };",
+        "    readonly notScorable: {",
+        "        readonly id: \"heniochos/not-scorable-reason@1\";",
+        "        readonly digest: \"sha256:665f8d028ad7af3f6296a741fee870a4542d2148ad44c4dbdbc6f707dc479cf3\";",
+        "    };",
+        "    readonly scoreRecorded: {",
+        "        readonly id: \"heniochos/evals/score-recorded@1\";",
+        "        readonly digest: \"sha256:ccc3651d49b003053027d4da913284dfc87ca9a571761ddff28efa80e2873160\";",
+        "    };",
+        "};"
+      ],
+      "doc": "f766c6aa5d7ae6f6"
+    },
+    "Measurement": {
+      "kind": "interface",
+      "signature": [
+        "interface Measurement {",
+        "    score(scorer: Scorer, subject: ScoringSubject, options?: CallOptions & {",
+        "        readonly qualifier?: NotScorableReason[\"qualifier\"];",
+        "    }): Promise<ScoreRecord>;",
+        "    check(record: ScoreRecord): Result<ScoreRecord, Refusal>;",
+        "    record(record: ScoreRecord, target: EventRef, options?: CallOptions): Promise<AppendReceipt>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MeasurementConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface MeasurementConfig {",
+        "    readonly declarations: readonly ScorerDeclaration[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "MeasurementDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface MeasurementDeps {",
+        "    readonly reader: LedgerReader;",
+        "    readonly sink: EventSink;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PART": {
+      "kind": "const",
+      "signature": [
+        "const PART = \"evals\";"
+      ],
+      "doc": "bba02571c0abea88"
+    },
+    "ScorerAggregate": {
+      "kind": "interface",
+      "signature": [
+        "interface ScorerAggregate {",
+        "    readonly scorer: ScorerRef;",
+        "    readonly scored: number;",
+        "    readonly notScorable: number;",
+        "    readonly errored: number;",
+        "    readonly excluded: number;",
+        "    readonly noAnswer: number;",
+        "    readonly denominator: number;",
+        "    readonly passed: number | null;",
+        "    readonly passRate: number | null;",
+        "    readonly mean: number | null;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TRIAL_GRADES": {
+      "kind": "const",
+      "signature": [
+        "const TRIAL_GRADES: readonly [",
+        "    \"score\",",
+        "    \"not-scorable\",",
+        "    \"excluded\"",
+        "];"
+      ],
+      "doc": "3560b5c8fb34052b"
+    },
+    "TrialGrade": {
+      "kind": "type",
+      "signature": [
+        "type TrialGrade = (typeof TRIAL_GRADES)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TrialPolicy": {
+      "kind": "type",
+      "signature": [
+        "type TrialPolicy = Readonly<Record<RunCause, CausePolicy>>;"
+      ],
+      "doc": "e243094717b68738"
+    },
+    "TrialRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface TrialRecord {",
+        "    readonly trial: string;",
+        "    readonly case: string;",
+        "    readonly replicate: number;",
+        "    readonly attempt: number;",
+        "    readonly cause: RunCause;",
+        "    readonly answered: boolean;",
+        "    readonly results: readonly ScoreRecord[];",
+        "}"
+      ],
+      "doc": "d46850883a3ed187"
+    },
+    "aggregate": {
+      "kind": "function",
+      "signature": [
+        "function aggregate(trials: readonly TrialRecord[], declarations: readonly ScorerDeclaration[], policy?: TrialPolicy): readonly ScorerAggregate[];"
+      ],
+      "doc": "420bdb396d9750e0"
+    },
+    "appendOwned": {
+      "kind": "function",
+      "signature": [
+        "function appendOwned(sink: EventSink, group: readonly EventDraft[], options?: CallOptions): Promise<AppendReceipt>;"
+      ],
+      "doc": "c98ee59b730074a1",
+      "async": true
+    },
+    "caseRecord": {
+      "kind": "function",
+      "signature": [
+        "function caseRecord(input: CaseInput): Result<CaseRecord, Refusal>;"
+      ],
+      "doc": "34a0d98c6e91c076"
+    },
+    "checkBenchmarkFixture": {
+      "kind": "function",
+      "signature": [
+        "function checkBenchmarkFixture(value: unknown): Result<BenchmarkFixture, Refusal>;"
+      ],
+      "doc": "5a8c60e491e066a3"
+    },
+    "checkDeclaration": {
+      "kind": "function",
+      "signature": [
+        "function checkDeclaration(d: ScorerDeclaration): Result<ScorerDeclaration, Refusal>;"
+      ],
+      "doc": "b1f44a34e290ce35"
+    },
+    "checkScoreRecord": {
+      "kind": "function",
+      "signature": [
+        "function checkScoreRecord(record: ScoreRecord, declarations: readonly ScorerDeclaration[]): Result<ScoreRecord, Refusal>;"
+      ],
+      "doc": "a227b4a20da8a762"
+    },
+    "checkTrial": {
+      "kind": "function",
+      "signature": [
+        "function checkTrial(trial: TrialRecord, policy?: TrialPolicy): Result<TrialRecord, Refusal>;"
+      ],
+      "doc": "ee3d13d31f2be027"
+    },
+    "checkTrialPolicy": {
+      "kind": "function",
+      "signature": [
+        "function checkTrialPolicy(policy: TrialPolicy): Result<TrialPolicy, Refusal>;"
+      ],
+      "doc": "4d56bd5eb80a2bd0"
+    },
+    "checkValidatorDeclaration": {
+      "kind": "function",
+      "signature": [
+        "function checkValidatorDeclaration(v: ValidatorDeclaration): Result<ValidatorDeclaration, Refusal>;"
+      ],
+      "doc": "9618806fb9394c81"
+    },
+    "checkValue": {
+      "kind": "function",
+      "signature": [
+        "function checkValue(d: ScorerDeclaration, value: ScoreValue): Result<ScoreValue, Refusal>;"
+      ],
+      "doc": "cdb3328757e601ae"
+    },
+    "createDatasetStore": {
+      "kind": "function",
+      "signature": [
+        "function createDatasetStore(): DatasetStore;"
+      ],
+      "doc": "f63e2ff77b3f0cdf"
+    },
+    "createMeasurement": {
+      "kind": "function",
+      "signature": [
+        "function createMeasurement(config: MeasurementConfig, deps: MeasurementDeps): Measurement;"
+      ],
+      "doc": "60a44d55cfde7385"
+    },
+    "declarationDigest": {
+      "kind": "const",
+      "signature": [
+        "const declarationDigest: (d: ScorerDeclaration) => Result<Digest, Refusal>;"
+      ],
+      "doc": "fe9899bb5622468e"
+    },
+    "declares": {
+      "kind": "const",
+      "signature": [
+        "const declares: (d: ScorerDeclaration, ref: ScorerRef) => boolean;"
+      ],
+      "doc": "50c0ee0eec1bc032"
+    },
+    "fixtureDataset": {
+      "kind": "const",
+      "signature": [
+        "const fixtureDataset: (fixture: BenchmarkFixture) => Result<DatasetVersion, Refusal>;"
+      ],
+      "doc": "1b27a0e37dd2fa84"
+    },
+    "instrumentError": {
+      "kind": "function",
+      "signature": [
+        "function instrumentError(target: OutcomeRecord[\"target\"], code: InstrumentError): OutcomeRecord;"
+      ],
+      "doc": "7782d330c107ce43"
+    },
+    "passes": {
+      "kind": "function",
+      "signature": [
+        "function passes(d: ScorerDeclaration, value: ScoreValue): boolean;"
+      ],
+      "doc": "f411335cc3ec287d"
+    },
+    "qualify": {
+      "kind": "function",
+      "signature": [
+        "function qualify(outcome: OutcomeRecord, qualifier?: NotScorableReason[\"qualifier\"]): NotScorableReason | undefined;"
+      ],
+      "doc": "f583dcb02aac6005"
+    },
+    "retryAllowed": {
+      "kind": "const",
+      "signature": [
+        "const retryAllowed: (policy: TrialPolicy, cause: RunCause, attempt: number) => boolean;"
+      ],
+      "doc": "d7c23fc732cd5954"
+    },
+    "scoreRecord": {
+      "kind": "function",
+      "signature": [
+        "function scoreRecord(declaration: ScorerDeclaration, address: Digest, outcome: OutcomeRecord, qualifier?: NotScorableReason[\"qualifier\"]): ScoreRecord;"
+      ],
+      "doc": "f5974a2783094761"
+    },
+    "scoreRecordedBody": {
+      "kind": "function",
+      "signature": [
+        "function scoreRecordedBody(record: ScoreRecord, target: EventRef): Result<EvalsScoreRecorded, Refusal>;"
+      ],
+      "doc": "d7512dd773d46f9b"
+    },
+    "sealDataset": {
+      "kind": "function",
+      "signature": [
+        "function sealDataset(dataset: string, inputs: readonly CaseInput[]): Result<DatasetVersion, Refusal>;"
+      ],
+      "doc": "895dbda986d5f2c4"
+    }
+  },
+  "internal": {}
+}

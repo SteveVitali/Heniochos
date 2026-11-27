@@ -7223,6 +7223,157 @@ export type ScoringSubject = {
   readonly case: ImmutableRef;
 };
 
+/** Schema `heniochos/scorer-ref@1`. */
+export type ScorerRef = {
+  readonly id: `${string}#${string}`;
+  readonly version: string;
+};
+
+/** Schema `heniochos/scorer-declaration@1`. */
+export type ScorerDeclaration = {
+  readonly threshold?: boolean | number | readonly string[] | string;
+  readonly scale: {
+    readonly kind: "binary";
+  } | {
+    readonly kind: "categorical";
+    readonly categories: readonly string[];
+  } | {
+    readonly kind: "numeric";
+    readonly min: number;
+    readonly max: number;
+  } | {
+    readonly kind: "ordinal";
+    readonly levels: readonly string[];
+  };
+  readonly scorer: ScorerRef;
+  readonly direction: "higher" | "lower" | "unordered";
+  readonly gating: boolean;
+};
+
+/** Schema `heniochos/score-scalar@1`. */
+export type ScoreScalar = {
+  readonly reason?: ContentRef;
+  readonly kind: "assertion";
+  readonly value: boolean;
+} | {
+  readonly reason?: ContentRef;
+  readonly kind: "label";
+  readonly value: string;
+} | {
+  readonly reason?: ContentRef;
+  readonly kind: "number";
+  readonly value: number;
+};
+
+/** Schema `heniochos/score-value@1`. */
+export type ScoreValue = {
+  readonly reason?: ContentRef;
+  readonly kind: "assertion";
+  readonly value: boolean;
+} | {
+  readonly reason?: ContentRef;
+  readonly kind: "label";
+  readonly value: string;
+} | {
+  readonly reason?: ContentRef;
+  readonly kind: "number";
+  readonly value: number;
+} | {
+  readonly values: {
+    readonly [x: string]: ScoreScalar;
+  };
+  readonly kind: "mapping";
+};
+
+/** Schema `heniochos/not-scorable-reason@1`. */
+export type NotScorableReason = {
+  readonly value: "content_erased";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "evidence_incomplete";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "evidence_missing";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "evidence_stale";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "evidence_tampered";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "inconclusive";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "oracle_unavailable";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "reward_invalid";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "reward_key_missing";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "reward_missing";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "reward_non_finite";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "sandbox_unavailable";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "scope_mismatch";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "stale_clear_failed";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "unsupported";
+  readonly qualifier: "K6";
+} | {
+  readonly value: "verifier_infrastructure";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "verifier_timeout";
+  readonly qualifier: "E3";
+} | {
+  readonly value: "verifier_timeout";
+  readonly qualifier: "K6";
+};
+
+/** Schema `heniochos/validator-declaration@1`. */
+export type ValidatorDeclaration = {
+  readonly onNotScorable: "block" | "escalate" | "retry";
+  readonly declaration: ScorerDeclaration;
+};
+
+/** Schema `heniochos/score-record@1`. */
+export type ScoreRecord = {
+  readonly notScorable?: NotScorableReason;
+  readonly outcome: OutcomeRecord;
+  readonly scorer: ScorerRef;
+  readonly declaration: `sha256:${string}`;
+};
+
+/** Schema `heniochos/evals/score-recorded@1`. */
+export type EvalsScoreRecorded = {
+  readonly value?: ScoreValue;
+  readonly scale?: ImmutableRef;
+  readonly cause?: {};
+  readonly error?: {
+    readonly schema: SchemaRef;
+    readonly code: string;
+  };
+  readonly details?: ContentRef;
+  readonly notScorable?: NotScorableReason;
+  readonly evidence: readonly RecordRef[];
+  readonly target: EventRef;
+  readonly outcome: "errored" | "not-scorable" | "scored";
+  readonly scorer: ScorerRef;
+  readonly declaration: `sha256:${string}`;
+};
+
 /** Schema `heniochos/run-cause@1`. */
 export type RunCause = "infrastructure" | "instrument" | "operator" | "policy" | "subject" | "unknown";
 

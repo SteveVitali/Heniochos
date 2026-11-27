@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["appendOwned"],
+  "runtimes": ["node"]
+}
