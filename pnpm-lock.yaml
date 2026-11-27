@@ -250,6 +250,15 @@ importers:
         specifier: workspace:*
         version: link:../tools
 
+  packages/verify:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+
   tooling/package-template: {}
 
 packages:

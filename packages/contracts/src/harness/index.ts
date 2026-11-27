@@ -12,9 +12,20 @@
  * `context.edit.recorded` and `context.message.appended` bodies (SD-131; ADR-194), with
  * `context.compaction.recorded`'s and its outcome and operation vocabularies (T75; ADR-251); and the
  * instruction set with the five `instruction.*` bodies (T53; ADR-198); and the `tools.call.rejected` and
- * `tools.mcp.*` bodies (T54; ADR-201). Types and pure functions only.
+ * `tools.mcp.*` bodies (T54; ADR-201); and the completion gate a run's finish passes, with its finish
+ * candidate, decision and token (T87; SD-140; ADR-282). Types and pure functions only.
  */
-export type { ContextControl, ControlStrategy, Participant, RunEnv, RunHandle } from "./seams.js";
+export type {
+  CompletionDecision,
+  CompletionGate,
+  CompletionToken,
+  ContextControl,
+  ControlStrategy,
+  FinishCandidate,
+  Participant,
+  RunEnv,
+  RunHandle,
+} from "./seams.js";
 export { checkRewindReceipt, checkTaskContract, narrowBy, repairRounds } from "./rules.js";
 export {
   CALL_OUTCOME_GUARDS,

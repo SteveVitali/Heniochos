@@ -1,0 +1,444 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/verify",
+  "entry": ".",
+  "exports": {
+    "BoundTaskContract": {
+      "kind": "interface",
+      "signature": [
+        "interface BoundTaskContract {",
+        "    readonly contract: TaskContract;",
+        "    readonly identity: Digest;",
+        "    readonly required: readonly Requirement[];",
+        "}"
+      ],
+      "doc": "5d575d3f071eb6b4"
+    },
+    "C0_TASK_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const C0_TASK_LIMITS: Readonly<{",
+        "    requirements: 128;",
+        "    evidence: 256;",
+        "    required: 1;",
+        "}>;"
+      ],
+      "doc": "c39275dc2e55d53b"
+    },
+    "CompletionGateConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletionGateConfig {",
+        "    readonly task: TaskContract;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "CompletionGateDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletionGateDeps {",
+        "    readonly run: RunRef;",
+        "    readonly validators: readonly TaskValidator[];",
+        "    readonly snapshot: (options?: CallOptions) => Promise<Digest>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "HANDLINGS": {
+      "kind": "const",
+      "signature": [
+        "const HANDLINGS: readonly [",
+        "    \"pass\",",
+        "    \"retry\",",
+        "    \"block\",",
+        "    \"escalate\"",
+        "];"
+      ],
+      "doc": "047343271db5d902"
+    },
+    "Handling": {
+      "kind": "type",
+      "signature": [
+        "type Handling = (typeof HANDLINGS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "INSTRUMENT_ERRORS": {
+      "kind": "const",
+      "signature": [
+        "const INSTRUMENT_ERRORS: readonly [",
+        "    \"receipt_invalid\",",
+        "    \"command_killed\",",
+        "    \"validator_threw\"",
+        "];"
+      ],
+      "doc": "9d38247dace905a5"
+    },
+    "InstrumentError": {
+      "kind": "type",
+      "signature": [
+        "type InstrumentError = (typeof INSTRUMENT_ERRORS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "Observed": {
+      "kind": "type",
+      "signature": [
+        "type Observed = {",
+        "    readonly kind: \"scored\";",
+        "    readonly value: ScoreValue;",
+        "} | {",
+        "    readonly kind: \"not-scorable\";",
+        "    readonly reason: VerifyReason;",
+        "    readonly cause: Extract<OutcomeRecord, {",
+        "        readonly kind: \"not-scorable\";",
+        "    }>[\"cause\"];",
+        "} | {",
+        "    readonly kind: \"errored\";",
+        "    readonly code: InstrumentError;",
+        "};"
+      ],
+      "doc": "46c27e4b4b1d7ba1"
+    },
+    "PART": {
+      "kind": "const",
+      "signature": [
+        "const PART = \"verify\";"
+      ],
+      "doc": "1b41122d2285807c"
+    },
+    "RECORD_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const RECORD_SCHEMAS: Readonly<{",
+        "    readonly declaration: {",
+        "        readonly id: \"heniochos/scorer-declaration@1\";",
+        "        readonly digest: \"sha256:9839c9fb525b62b7d26e0c7b48e1ead077b5bf8b9f3201015dc27096ce5b0cc1\";",
+        "    };",
+        "    readonly notScorable: {",
+        "        readonly id: \"heniochos/not-scorable-reason@1\";",
+        "        readonly digest: \"sha256:665f8d028ad7af3f6296a741fee870a4542d2148ad44c4dbdbc6f707dc479cf3\";",
+        "    };",
+        "}>;"
+      ],
+      "doc": "7bf73f5bd93ae310"
+    },
+    "Requirement": {
+      "kind": "type",
+      "signature": [
+        "type Requirement = TaskContract[\"requirements\"][number];"
+      ],
+      "doc": "421bf9e7c98d64b5"
+    },
+    "RequirementVerdict": {
+      "kind": "type",
+      "signature": [
+        "type RequirementVerdict = {",
+        "    readonly status: \"demonstrated\";",
+        "    readonly requirement: string;",
+        "    readonly adequacy: Requirement[\"coverage\"][\"adequacy\"];",
+        "} | {",
+        "    readonly status: \"refuted\";",
+        "    readonly requirement: string;",
+        "} | {",
+        "    readonly status: \"unproven\";",
+        "    readonly requirement: string;",
+        "    readonly detail: UnprovenDetail;",
+        "    readonly reason: string;",
+        "};"
+      ],
+      "doc": "cc297678d121e5fb"
+    },
+    "TEST_COMMAND_KIND": {
+      "kind": "const",
+      "signature": [
+        "const TEST_COMMAND_KIND: \"@heniochos/verify#testCommand\";"
+      ],
+      "doc": "7e4d34a0dabd20ec"
+    },
+    "TEST_COMMAND_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const TEST_COMMAND_LIMITS: Readonly<{",
+        "    timeoutMs: 60000;",
+        "    outputBytes: 1048576;",
+        "}>;"
+      ],
+      "doc": "c33bdec485728716"
+    },
+    "TEST_COMMAND_SPEC": {
+      "kind": "const",
+      "signature": [
+        "const TEST_COMMAND_SPEC: EffectSpec;"
+      ],
+      "doc": "3e8543c2a1f095c9"
+    },
+    "TEST_COMMAND_TOOL": {
+      "kind": "const",
+      "signature": [
+        "const TEST_COMMAND_TOOL = \"verify.test-command\";"
+      ],
+      "doc": "e745ebf58568dad8"
+    },
+    "TaskValidator": {
+      "kind": "interface",
+      "signature": [
+        "interface TaskValidator {",
+        "    readonly binding: ValidatorBinding;",
+        "    validate(requirement: Requirement, target: ValidationTarget, options?: CallOptions): Promise<ValidationResult>;",
+        "}"
+      ],
+      "doc": "0083cdf4440e0470"
+    },
+    "TestCommand": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommand extends TaskValidator {",
+        "    score(target: ImmutableRef, declaration: ScorerDeclaration, options?: CallOptions): Promise<Result<ScoreRecord, Refusal>>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TestCommandConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommandConfig {",
+        "    readonly instance: string;",
+        "    readonly version: string;",
+        "    readonly implDigest: Digest;",
+        "    readonly argv: readonly string[];",
+        "    readonly cwd: string;",
+        "    readonly timeoutMs: number;",
+        "    readonly receipt: {",
+        "        readonly executed: string;",
+        "        readonly failed: string;",
+        "    };",
+        "    readonly minExecuted: number;",
+        "    readonly validator: ValidatorDeclaration;",
+        "    readonly onFail: Requirement[\"onFail\"];",
+        "    readonly environment?: Readonly<Record<string, string>>;",
+        "    readonly spec?: EffectSpec;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TestCommandDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommandDeps {",
+        "    readonly gate: Pick<EffectGate, \"run\">;",
+        "    readonly context: DecisionContext;",
+        "    readonly exec: ExecHandle;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly budget: ValidationBudget;",
+        "    readonly propose: (intent: TestCommandIntent) => Promise<EffectProposal>;",
+        "    readonly capture: (bytes: Uint8Array) => Promise<Result<LabeledRef, Refusal>>;",
+        "}"
+      ],
+      "doc": "10924997c4fc7faa"
+    },
+    "TestCommandIntent": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommandIntent {",
+        "    readonly tool: typeof TEST_COMMAND_TOOL;",
+        "    readonly instance: string;",
+        "    readonly argv: readonly string[];",
+        "    readonly requirement: CapabilityRequirement;",
+        "    readonly spec: EffectSpec;",
+        "    readonly timeoutMs: number;",
+        "    readonly purpose: \"validation\" | \"judge\";",
+        "}"
+      ],
+      "doc": "ce59da7a4496d8cd"
+    },
+    "UNPROVEN_DETAILS": {
+      "kind": "const",
+      "signature": [
+        "const UNPROVEN_DETAILS: readonly [",
+        "    \"unsupported\",",
+        "    \"inconclusive\",",
+        "    \"not-scorable\",",
+        "    \"not-run\",",
+        "    \"instrument-error\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "UnprovenDetail": {
+      "kind": "type",
+      "signature": [
+        "type UnprovenDetail = (typeof UNPROVEN_DETAILS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "VERDICT_STATUSES": {
+      "kind": "const",
+      "signature": [
+        "const VERDICT_STATUSES: readonly [",
+        "    \"demonstrated\",",
+        "    \"refuted\",",
+        "    \"unproven\"",
+        "];"
+      ],
+      "doc": "158665ddb484e0f5"
+    },
+    "ValidationAdmission": {
+      "kind": "type",
+      "signature": [
+        "type ValidationAdmission = {",
+        "    readonly kind: \"admit\";",
+        "} | {",
+        "    readonly kind: \"stop\";",
+        "    readonly outcome: Extract<TerminalOutcome, {",
+        "        readonly kind: \"budget_exhausted\";",
+        "    }>;",
+        "} | Refusal;"
+      ],
+      "doc": "3e32c656ae16a6f2"
+    },
+    "ValidationBudget": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidationBudget {",
+        "    admit(intent: TestCommandIntent, options?: CallOptions): Promise<ValidationAdmission>;",
+        "}"
+      ],
+      "doc": "67c97aa6b231c322"
+    },
+    "ValidationResult": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidationResult {",
+        "    readonly verdict: RequirementVerdict;",
+        "    readonly handling: Handling;",
+        "    readonly record?: ScoreRecord;",
+        "    readonly effect?: EffectView;",
+        "    readonly exhausted?: Extract<TerminalOutcome, {",
+        "        readonly kind: \"budget_exhausted\";",
+        "    }>;",
+        "}"
+      ],
+      "doc": "2e9692701dd8880a"
+    },
+    "ValidationTarget": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidationTarget {",
+        "    readonly run: RunRef;",
+        "    readonly head: EventSeq;",
+        "    readonly snapshot: Digest;",
+        "}"
+      ],
+      "doc": "8086dd685f31d486"
+    },
+    "ValidatorBinding": {
+      "kind": "interface",
+      "signature": [
+        "interface ValidatorBinding {",
+        "    readonly instance: Requirement[\"oracle\"][\"instance\"];",
+        "    readonly component: ComponentIdentity;",
+        "    readonly configDigest: Digest;",
+        "    readonly validator: ValidatorDeclaration;",
+        "    readonly onFail: Requirement[\"onFail\"];",
+        "}"
+      ],
+      "doc": "f8297ca834f024e9"
+    },
+    "VerifyCompletionGate": {
+      "kind": "interface",
+      "signature": [
+        "interface VerifyCompletionGate extends CompletionGate {",
+        "    readonly task: BoundTaskContract;",
+        "    rounds(): number;",
+        "}"
+      ],
+      "doc": "b857a06440cfbeb9"
+    },
+    "VerifyReason": {
+      "kind": "type",
+      "signature": [
+        "type VerifyReason = Extract<NotScorableReason, {",
+        "    readonly qualifier: \"K6\";",
+        "}>[\"value\"];"
+      ],
+      "doc": "715093c991d559f5"
+    },
+    "bindTaskContract": {
+      "kind": "function",
+      "signature": [
+        "function bindTaskContract(value: unknown): Result<BoundTaskContract, Issue[]>;"
+      ],
+      "doc": "2663e7a28f029fff"
+    },
+    "checkValidator": {
+      "kind": "function",
+      "signature": [
+        "function checkValidator(v: ValidatorBinding, requirement?: Requirement): Result<ValidatorBinding, Refusal>;"
+      ],
+      "doc": "452ffc13b77c7b48"
+    },
+    "createCompletionGate": {
+      "kind": "function",
+      "signature": [
+        "function createCompletionGate(config: CompletionGateConfig, deps: CompletionGateDeps): VerifyCompletionGate;"
+      ],
+      "doc": "55c0bcd6ae062454"
+    },
+    "createTestCommand": {
+      "kind": "function",
+      "signature": [
+        "function createTestCommand(config: TestCommandConfig, deps: TestCommandDeps): TestCommand;"
+      ],
+      "doc": "c5b403ce29f4117a"
+    },
+    "declarationDigest": {
+      "kind": "const",
+      "signature": [
+        "const declarationDigest: (d: ScorerDeclaration) => Result<Digest, Refusal>;"
+      ],
+      "doc": "9e29d3ec47dfdea1"
+    },
+    "handlingOf": {
+      "kind": "function",
+      "signature": [
+        "function handlingOf(verdict: RequirementVerdict, binding: ValidatorBinding, held?: boolean): Handling;"
+      ],
+      "doc": "bacad016773ac3d9"
+    },
+    "judged": {
+      "kind": "function",
+      "signature": [
+        "function judged(target: ValidationTarget): ImmutableRef;"
+      ],
+      "doc": "3ee02319cb5bded2"
+    },
+    "passes": {
+      "kind": "function",
+      "signature": [
+        "function passes(d: ScorerDeclaration, value: ScoreValue): boolean;"
+      ],
+      "doc": "0de9853791b673bd"
+    },
+    "shareRecord": {
+      "kind": "function",
+      "signature": [
+        "function shareRecord(declaration: ScorerDeclaration, target: ImmutableRef, observed: Observed): Result<ScoreRecord, Refusal>;"
+      ],
+      "doc": "5a084a8f120912e4"
+    },
+    "verdictOf": {
+      "kind": "function",
+      "signature": [
+        "function verdictOf(requirement: Requirement, declaration: ScorerDeclaration, observed: {",
+        "    readonly record: ScoreRecord;",
+        "} | {",
+        "    readonly notRun: string;",
+        "}): RequirementVerdict;"
+      ],
+      "doc": "fd7b358fd476e39f"
+    }
+  },
+  "internal": {}
+}

@@ -516,7 +516,11 @@
     {"name": "ScoreValue", "users": ["evals", "verify"], "use": "ledger-payload"},
     {"name": "ScorerDeclaration", "users": ["evals", "verify"], "use": "ledger-payload"},
     {"name": "ScorerRef", "users": ["evals", "verify"], "use": "ledger-payload"},
-    {"name": "ValidatorDeclaration", "users": ["evals", "verify"], "use": "document"}
+    {"name": "ValidatorDeclaration", "users": ["evals", "verify"], "use": "document"},
+    {"name": "CompletionDecision", "users": ["verify", "kernel"], "use": "seam"},
+    {"name": "CompletionGate", "users": ["verify", "kernel"], "use": "seam"},
+    {"name": "CompletionToken", "users": ["verify", "kernel"], "use": "seam"},
+    {"name": "FinishCandidate", "users": ["verify", "kernel"], "use": "seam"}
   ],
   "baseline": [
     "AmbientDeps",

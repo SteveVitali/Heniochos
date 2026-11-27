@@ -271,6 +271,69 @@
       ],
       "doc": "572ad7f69c5c2483"
     },
+    "CompletionDecision": {
+      "kind": "type",
+      "signature": [
+        "type CompletionDecision = {",
+        "    readonly kind: \"allow\";",
+        "    readonly verification: Extract<TerminalOutcome, {",
+        "        readonly kind: \"completed\";",
+        "    }>[\"verification\"];",
+        "    readonly token: CompletionToken;",
+        "    readonly feedback: readonly OutcomeRecord[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "} | {",
+        "    readonly kind: \"retry\";",
+        "    readonly round: number;",
+        "    readonly rounds: number;",
+        "    readonly feedback: readonly OutcomeRecord[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "} | {",
+        "    readonly kind: \"escalate\";",
+        "    readonly feedback: readonly OutcomeRecord[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "} | {",
+        "    readonly kind: \"block\";",
+        "    readonly reason: \"verification_failed\" | \"verification_unavailable\";",
+        "    readonly feedback: readonly OutcomeRecord[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "} | {",
+        "    readonly kind: \"exhausted\";",
+        "    readonly outcome: Extract<TerminalOutcome, {",
+        "        readonly kind: \"budget_exhausted\";",
+        "    }>;",
+        "    readonly feedback: readonly OutcomeRecord[];",
+        "    readonly drafts: readonly EventDraft[];",
+        "};"
+      ],
+      "doc": "a68f7a3236718800"
+    },
+    "CompletionGate": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletionGate {",
+        "    readonly required: boolean;",
+        "    beforeFinish(candidate: FinishCandidate, options?: CallOptions): Promise<CompletionDecision>;",
+        "    admit(token: CompletionToken, current: {",
+        "        readonly head: EventSeq;",
+        "    }, options?: CallOptions): Promise<Result<CompletionToken, Refusal>>;",
+        "}"
+      ],
+      "doc": "f12000d5f77d75a8"
+    },
+    "CompletionToken": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletionToken {",
+        "    readonly run: RunRef;",
+        "    readonly task: Digest;",
+        "    readonly head: EventSeq;",
+        "    readonly snapshot: Digest;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "eee268ceed7bfeab"
+    },
     "ContextCompactionRecordedBody": {
       "kind": "type",
       "signature": [
@@ -588,6 +651,20 @@
         "};"
       ],
       "doc": "dc544d20f2f83655"
+    },
+    "FinishCandidate": {
+      "kind": "interface",
+      "signature": [
+        "interface FinishCandidate {",
+        "    readonly run: RunRef;",
+        "    readonly reason: Extract<Directive, {",
+        "        readonly kind: \"finish\";",
+        "    }>[\"reason\"];",
+        "    readonly result?: ContentRef;",
+        "    readonly head: EventSeq;",
+        "}"
+      ],
+      "doc": "cd8ae445695c28fb"
     },
     "HANDLE_KINDS": {
       "kind": "const",
