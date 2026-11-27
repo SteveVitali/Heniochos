@@ -15,7 +15,7 @@
 // checks each landed standalone-required C0 part for its kit and its smallest adopter (its example, run
 // against the bare loop over the built packages), and that the adopter loads no kernel, composer or server.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -30,13 +30,15 @@ import {
   walk,
 } from "../lib/common.mjs";
 import { reportFile } from "../api/report.mjs";
+import { chooseBound } from "../bin/turbo.mjs";
 import {
   causeText,
   entryUrls,
   mergedEntries,
   runExampleOnBareLoop,
   KIT_CHILD_TIMEOUT_MS,
-  runInChild,
+  startChild,
+  transpileInto,
 } from "../graph/example-run.mjs";
 import { EXAMPLE_INDEX, exampleImports } from "../graph/examples.mjs";
 import { gateInputs, packageFindings } from "../graph/gate.mjs";
@@ -242,38 +244,169 @@ export function subjectOf(members) {
   };
 }
 
-const KIT_BODY = (input) => `
-const input = ${JSON.stringify(input)};
-const probe = () => {
+// The S2 probe's codes over the modules this child loaded (`loaded`, the prelude's).
+const PROBE_CODES = `
+const codes = () => {
   const hits = new Set();
   for (const u of loaded) {
     for (const f of input.forbidden) if (u.startsWith(f.prefix)) hits.add(f.code);
     if (/^node:(async_hooks|diagnostics_channel)$/.test(u)) hits.add("ambient-context-loaded");
   }
+  return [...hits];
+};
+`;
+// The main child: the kit's run, with the shard children's results and probe codes when it has any.
+const KIT_BODY = (input) => `
+const input = ${JSON.stringify(input)};
+${PROBE_CODES}
+const probe = () => {
+  const hits = new Set([...codes(), ...(input.shardCodes ?? [])]);
   return hits.size ? [...hits].map((reason) => ({ name: "s2.module-load", outcome: "failed", reason })) : [{ name: "s2.module-load", outcome: "passed" }];
 };
 try {
   const { runStandalone } = await import(urls[${JSON.stringify(TESTKIT)}]);
   const mod = await import(MAIN);
   if (!mod.kit || typeof mod.kit !== "object") say({ status: "fail", reason: "kit-export-missing" });
-  else say({ status: "ran", report: await runStandalone(mod.kit, { subject: input.subject, stages: input.stages, probe }) });
+  else say({ status: "ran", report: await runStandalone(mod.kit, { subject: input.subject, stages: input.stages, probe, ...(input.shards ? { shards: input.shards } : {}) }) });
+} catch { say({ status: "fail", reason: "kit-run-threw" }); }
+`;
+// A shard child: one declared shard's run (ADR-273), and its probe codes, never its module list.
+const SHARD_BODY = (input) => `
+const input = ${JSON.stringify(input)};
+${PROBE_CODES}
+try {
+  const { runShard } = await import(urls[${JSON.stringify(TESTKIT)}]);
+  const mod = await import(MAIN);
+  if (!mod.kit || typeof mod.kit !== "object") say({ status: "fail", reason: "kit-export-missing" });
+  else say({ status: "ran", result: await runShard(mod.kit, input.shard), codes: codes() });
 } catch { say({ status: "fail", reason: "kit-run-threw" }); }
 `;
 
+/** The most children one kit's run starts at once (ADR-273; T82b ruling 0, point 2). */
+export const MAX_KIT_CHILDREN = 3;
+
+/** w, T37a's per-task vitest worker count: a positive `VITEST_MAX_WORKERS`, else ADR-155's. */
+function vitestWorkers() {
+  const given = process.env.VITEST_MAX_WORKERS ?? "";
+  return /^\d+$/.test(given) && Number(given) >= 1 ? Number(given) : chooseBound().workers;
+}
+
 /**
- * Runs one part's kit at `file` (relative to `root`): S0 and S1 here, then the kit in a fresh process
- * with the probe. `workspace` supplies the built testkit and contracts (default `root`), and `cap`
- * the child's cap (default `KIT_CHILD_TIMEOUT_MS`; a test injects a short one). Returns
- * { status: "ran", report } or { status: "fail", reason }, and for a child that printed no report its
- * `cause` (ADR-266).
+ * The number of S3 shards the kit at `main` declares: the length of its `kit` export's `shards`
+ * array literal, read with the TypeScript parser. It is 0 when the kit declares none or the literal
+ * cannot be read, and the kit then runs in one child. A miscount cannot pass: a declared shard with
+ * no result is not-run, and a result for an undeclared one fails S3 (ADR-273).
  */
-export function runKit({
+export function declaredShards(main) {
+  const sf = ts.createSourceFile(main, readFileSync(main, "utf8"), ts.ScriptTarget.Latest, true);
+  const exported = (st) => st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  const decl = sf.statements
+    .filter((st) => ts.isVariableStatement(st) && exported(st))
+    .flatMap((st) => st.declarationList.declarations)
+    .find((d) => ts.isIdentifier(d.name) && d.name.text === "kit");
+  let value = decl?.initializer;
+  while (value && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value))) {
+    value = value.expression;
+  }
+  const shards =
+    value && ts.isObjectLiteralExpression(value)
+      ? value.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText(sf) === "shards")
+          ?.initializer
+      : undefined;
+  return shards && ts.isArrayLiteralExpression(shards) ? shards.elements.length : 0;
+}
+
+/**
+ * Runs one kit's children over its transpiled directory under one deadline, `cap` ms from the
+ * first child's start, each child under what is left (ADR-273): its `count` shard children, at most
+ * `slots` at once, then the main child with their results and `mainInput()`, read meanwhile. The
+ * first child that fails ends the run: the children still running are ended and not named, and no
+ * further child starts. Its cause gains `child` when the kit declares shards (`named`), and so does
+ * the result each child's time.
+ */
+async function runChildren({ dir, url, urls, forbidden, mainInput, count, slots, named, cap }) {
+  let started = null;
+  const left = () => Math.max(1, cap - Math.round(performance.now() - started));
+  const since = () => Math.round(performance.now() - started);
+  const live = new Set();
+  const children = [];
+  let failure = null;
+  const one = async (child, body) => {
+    // The deadline runs from the first child's start.
+    started ??= performance.now();
+    let cause = null;
+    const from = since();
+    const handle = startChild({
+      dir,
+      url,
+      urls,
+      body,
+      timeout: left(),
+      onCrash: (c) => {
+        cause = named ? { ...c, child } : c;
+      },
+    });
+    live.add(handle);
+    const report = await handle.done;
+    live.delete(handle);
+    children.push({ child, from, to: since() });
+    if (report?.status !== "ran" && !failure) {
+      failure = { status: "fail", reason: report?.reason ?? "kit-run-crashed" };
+      failure = cause ? { ...failure, cause } : failure;
+      for (const h of live) {
+        h.stop();
+      }
+    }
+    return failure ? null : report;
+  };
+  try {
+    const results = [];
+    let next = 0;
+    const lane = async () => {
+      while (!failure && next < count) {
+        const n = next++;
+        results[n] = await one(`shard ${n + 1}`, SHARD_BODY({ forbidden, shard: n }));
+      }
+    };
+    const lanes = Promise.all(Array.from({ length: Math.min(slots, count) }, lane));
+    // S0, S1 and the subject are the main child's input alone, so they are read while shards run.
+    const [, input] = await Promise.all([lanes, Promise.resolve().then(mainInput)]);
+    if (failure) {
+      return failure;
+    }
+    // The shards' probe codes go to the main child in declaration order, never their module lists.
+    const taken = {
+      shards: results.map((r) => r.result),
+      shardCodes: results.flatMap((r) => r.codes ?? []),
+    };
+    const main = await one("main", KIT_BODY(count ? { ...input, ...taken } : input));
+    return failure ?? { status: "ran", report: main.report, ...(named ? { children } : {}) };
+  } finally {
+    for (const h of live) {
+      h.stop();
+    }
+    await Promise.all([...live].map((h) => h.done));
+  }
+}
+
+/**
+ * Runs one part's kit at `file` (relative to `root`): S0 and S1 here, then the kit in fresh
+ * processes with the probe. A kit that declares S3 shards runs each in its own child, at most
+ * `MAX_KIT_CHILDREN` and w at once, then the main child; one that declares none runs in one child
+ * (ADR-273). `workspace` supplies the built testkit and contracts (default `root`), and `cap` the
+ * kit's deadline over all its children (default `KIT_CHILD_TIMEOUT_MS`; a test injects a short
+ * one). `unsharded` (test-only) runs a declaring kit in one child. Resolves to { status: "ran",
+ * report } or { status: "fail", reason }, with a child that printed no report's `cause` (ADR-266),
+ * and for a declaring kit each child's `from` and `to` milliseconds.
+ */
+export async function runKit({
   root,
   part,
   file,
   workspace = root,
   inputs = gateInputs(root),
   cap = KIT_CHILD_TIMEOUT_MS,
+  unsharded = false,
 }) {
   const members = partsOf(inputs).get(part) ?? [];
   const entries = mergedEntries(root, workspace);
@@ -282,16 +415,19 @@ export function runKit({
   }
   const main = join(root, file);
   const example = exampleOf(root, part)?.file;
-  const s1 = [
-    ...publicApiFindings(root, main, join(root, dirname(file)), inputs.members),
-    ...(example
-      ? publicApiFindings(root, join(root, example), join(root, dirname(example)), inputs.members)
-      : []),
-  ];
-  const input = {
-    subject: subjectOf(members),
-    stages: { S0: staticStage(root, members, inputs), S1: assertions(s1, "s1") },
-    forbidden: forbiddenModules(inputs, members),
+  const forbidden = forbiddenModules(inputs, members);
+  const mainInput = () => {
+    const s1 = [
+      ...publicApiFindings(root, main, join(root, dirname(file)), inputs.members),
+      ...(example
+        ? publicApiFindings(root, join(root, example), join(root, dirname(example)), inputs.members)
+        : []),
+    ];
+    return {
+      subject: subjectOf(members),
+      stages: { S0: staticStage(root, members, inputs), S1: assertions(s1, "s1") },
+      forbidden,
+    };
   };
   const program = ts.createProgram([main], {
     noEmit: true,
@@ -301,25 +437,17 @@ export function runKit({
     target: ts.ScriptTarget.ES2024,
     types: [],
   });
-  let cause = null;
-  const result = runInChild({
-    program,
-    main,
-    urls: entryUrls(entries),
-    body: KIT_BODY(input),
-    timeout: cap,
-    onCrash: (c) => {
-      cause = c;
-    },
-  });
-  if (result?.status === "ran") {
-    return { status: "ran", report: result.report };
+  const declared = declaredShards(main);
+  const slots = Math.min(MAX_KIT_CHILDREN, vitestWorkers(), declared);
+  const count = unsharded || slots < 2 ? 0 : declared;
+  const { dir, url } = transpileInto(program, main);
+  try {
+    const urls = entryUrls(entries);
+    const named = declared > 0;
+    return await runChildren({ dir, url, urls, forbidden, mainInput, count, slots, named, cap });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
-  return {
-    status: "fail",
-    reason: result?.reason ?? "kit-run-crashed",
-    ...(cause ? { cause } : {}),
-  };
 }
 
 /** A kit run that failed, as the check's part details record it: its reason, and a crashed child's cause. */
@@ -426,7 +554,7 @@ export const conformanceKitsCheck = {
         parts[part] = { status: "not-run", reason: "kit-not-landed" };
         continue;
       } else {
-        result = runKit({ root, part, file: kitFile, inputs });
+        result = await runKit({ root, part, file: kitFile, inputs });
       }
       const where = kitFile ?? `${members[0].rel}/package.json`;
       if (result.status !== "ran") {

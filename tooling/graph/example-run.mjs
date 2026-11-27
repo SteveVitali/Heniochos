@@ -10,7 +10,7 @@
 // so the example runs on the same build LV-11 composed. The transpiled example lives in a temporary
 // directory removed after the run. T19's kit runner (tooling/kits/standalone.mjs) runs each kit through
 // the same child, whose prelude also records every module loaded (S2's module-load probe).
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -94,22 +94,17 @@ export const KIT_CHILD_TIMEOUT_MS = 300_000;
 
 /**
  * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
- * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
- * fresh process after the prelude, killed after `timeout` ms. Returns the report with the modules the
- * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
- * removed before it returns. When no report is printed, `onCrash` (if given) receives the child's
- * cause: the spawn error's code (`ETIMEDOUT` at the cap), its signal, its exit status, its elapsed
- * milliseconds and the cap, and never its output (ADR-266).
+ * directory: `{ dir, url }`, with `url` the module URL of `main` there. The caller removes `dir`.
  */
-export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS, onCrash }) {
+export function transpileInto(program, main) {
   const base = dirname(main);
-  const out = mkdtempSync(join(tmpdir(), "heniochos-child-"));
+  const dir = mkdtempSync(join(tmpdir(), "heniochos-child-"));
   try {
     for (const sf of program.getSourceFiles()) {
       if (sf.isDeclarationFile || !isInside(base, sf.fileName)) {
         continue;
       }
-      const dest = join(out, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
+      const dest = join(dir, relative(base, sf.fileName)).replace(/\.ts$/, ".js");
       mkdirSync(dirname(dest), { recursive: true });
       writeFileSync(
         dest,
@@ -122,31 +117,60 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
         }).outputText,
       );
     }
-    writeFileSync(join(out, "package.json"), '{ "type": "module" }\n');
-    const marker = `child-report-${randomUUID()}`;
-    const url = pathToFileURL(join(out, relative(base, main)).replace(/\.ts$/, ".js")).href;
-    const started = performance.now();
-    const r = spawnSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`,
-      ],
-      { cwd: out, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 },
+    writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
+  } catch (e) {
+    rmSync(dir, { recursive: true, force: true });
+    throw e;
+  }
+  return { dir, url: pathToFileURL(join(dir, relative(base, main)).replace(/\.ts$/, ".js")).href };
+}
+
+/** The child's arguments: the prelude, `MAIN` and `body`, behind a fresh report marker. */
+function childArgs(urls, url, body) {
+  const marker = `child-report-${randomUUID()}`;
+  const code = `${prelude(urls, marker)}\nconst MAIN = ${JSON.stringify(url)};\n${body}`;
+  return { marker, args: ["--input-type=module", "-e", code] };
+}
+
+/** The report line behind `marker` in `stdout`, or null: a malformed line is no report. */
+function reportOf(stdout, marker) {
+  try {
+    return JSON.parse(
+      (stdout ?? "")
+        .split("\n")
+        .find((l) => l.startsWith(`${marker} `))
+        ?.slice(marker.length + 1) ?? "null",
     );
-    let report = null;
-    try {
-      report = JSON.parse(
-        (r.stdout ?? "")
-          .split("\n")
-          .find((l) => l.startsWith(`${marker} `))
-          ?.slice(marker.length + 1) ?? "null",
-      );
-    } catch {
-      // A malformed report line is no report: the cause below says how the child ended.
-      report = null;
-    }
+  } catch {
+    // The cause the caller records says how the child ended.
+    return null;
+  }
+}
+
+/** The most a child may print before it is ended, as spawnSync's `maxBuffer` (64 MiB). */
+const MAX_OUTPUT = 64 * 1024 * 1024;
+
+/**
+ * Transpiles `main` and every source file of `program` inside its directory into a fresh temporary
+ * directory, then runs `body` (module code that calls `say(report)`, with `main`'s URL as `MAIN`) in a
+ * fresh process after the prelude, killed after `timeout` ms. Returns the report with the modules the
+ * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
+ * removed before it returns. When no report is printed, `onCrash` (if given) receives the child's
+ * cause: the spawn error's code (`ETIMEDOUT` at the cap), its signal, its exit status, its elapsed
+ * milliseconds and the cap, and never its output (ADR-266).
+ */
+export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS, onCrash }) {
+  const { dir, url } = transpileInto(program, main);
+  try {
+    const { marker, args } = childArgs(urls, url, body);
+    const started = performance.now();
+    const r = spawnSync(process.execPath, args, {
+      cwd: dir,
+      encoding: "utf8",
+      timeout,
+      maxBuffer: MAX_OUTPUT,
+    });
+    const report = reportOf(r.stdout, marker);
     if (report === null) {
       onCrash?.({
         code: r.error?.code ?? null,
@@ -158,8 +182,66 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
     }
     return report;
   } finally {
-    rmSync(out, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/**
+ * Starts `body` after the prelude in a fresh process over `dir`, a directory `transpileInto` made,
+ * with `url` as `MAIN`, ended after `timeout` ms (ADR-273: a kit's concurrent children). Returns
+ * `{ done, stop }`. `done` resolves to the report, or to null when none was printed, with `onCrash`
+ * given the cause as `runInChild` gives it (`ETIMEDOUT` at the timeout, `ENOBUFS` past 64 MiB of
+ * output). `stop()` ends the child; a child so ended is not reported as crashed.
+ */
+export function startChild({ dir, url, urls, body, timeout, onCrash }) {
+  const { marker, args } = childArgs(urls, url, body);
+  const started = performance.now();
+  const child = spawn(process.execPath, args, { cwd: dir, stdio: ["ignore", "pipe", "ignore"] });
+  let out = "";
+  let code = null;
+  let isStopped = false;
+  const end = (why) => {
+    code ??= why;
+    child.kill("SIGTERM");
+  };
+  const timer = setTimeout(() => end("ETIMEDOUT"), timeout);
+  child.stdout.setEncoding("utf8");
+  child.stdout.on("data", (chunk) => {
+    out += chunk;
+    if (out.length > MAX_OUTPUT) {
+      end("ENOBUFS");
+    }
+  });
+  let isSettled = false;
+  const done = new Promise((resolve) => {
+    const finish = (status, signal) => {
+      if (isSettled) {
+        return;
+      }
+      isSettled = true;
+      clearTimeout(timer);
+      const report = reportOf(out, marker);
+      if (report === null && !isStopped) {
+        const ms = Math.round(performance.now() - started);
+        onCrash?.({ code, signal: signal ?? null, status: status ?? null, ms, cap: timeout });
+      }
+      resolve(report);
+    };
+    child.on("error", (e) => {
+      code ??= e.code ?? "ERR_CHILD";
+      if (child.pid === undefined) {
+        finish(null, null);
+      }
+    });
+    child.on("close", finish);
+  });
+  return {
+    done,
+    stop: () => {
+      isStopped = true;
+      child.kill("SIGTERM");
+    },
+  };
 }
 
 /** The module URL of each first-party entry point, for the child's resolve hook. */
