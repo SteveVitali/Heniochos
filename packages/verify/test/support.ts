@@ -36,6 +36,7 @@ import {
   type TestCommandConfig,
   type TestCommandDeps,
   type ValidationAdmission,
+  createCompletionGate,
   createTestCommand,
 } from "@heniochos/verify";
 
@@ -272,6 +273,8 @@ export interface WorldOptions {
   readonly budget?: ValidationAdmission;
   /** Moves the workspace snapshot when the command runs (the subject wrote meanwhile). */
   readonly moveOnExec?: boolean;
+  /** Called when the command runs, as the run's effect gate moving its head would be (T87a). */
+  readonly onExec?: () => void;
 }
 /** One validator's world: its own decision point, gate, placement and budget, beside the subject's untouched decision point. */
 export function world(options: WorldOptions = {}) {
@@ -288,6 +291,7 @@ export function world(options: WorldOptions = {}) {
       if (options.moveOnExec) {
         workspace.digest = H("2");
       }
+      options.onExec?.();
     },
   });
   const intents: unknown[] = [];
@@ -345,3 +349,38 @@ export const candidate = (over: Partial<FinishCandidate> = {}): FinishCandidate 
   head: HEAD,
   ...over,
 });
+
+/** A completion gate over one validator's world. */
+export const gateOf = (options: WorldOptions = {}, over: Partial<TaskContract> = {}) => {
+  const w = world(options);
+  const gate = createCompletionGate(
+    { task: taskOf(w.config, over) },
+    { run: RUN, validators: [w.command], snapshot: w.snapshot },
+  );
+  return { ...w, gate };
+};
+/** One decision of each value (T87a), each from its own gate: allow, retry, escalate, block, exhausted, and an unverified allow. */
+export async function everyDecision() {
+  const failing = [{ code: 1, stdout: receipt(3, 1) }];
+  const unverified = taskOf(CONFIG, {
+    acceptance: { required: [], mode: "all", class: "unverified" },
+    binding: { stopOn: [], aggregation: taskOf().binding.aggregation },
+  });
+  return {
+    allow: await gateOf().gate.beforeFinish(candidate()),
+    retry: await gateOf({ scripts: failing }).gate.beforeFinish(candidate()),
+    escalate: await gateOf({ scripts: failing, config: { onFail: "escalate" } }).gate.beforeFinish(
+      candidate(),
+    ),
+    block: await gateOf({ scripts: failing, config: { onFail: "block" } }).gate.beforeFinish(
+      candidate(),
+    ),
+    exhausted: await gateOf({ budget: { kind: "stop", outcome: EXHAUSTED } }).gate.beforeFinish(
+      candidate(),
+    ),
+    unverified: await createCompletionGate(
+      { task: unverified },
+      { run: RUN, validators: [], snapshot: world().snapshot },
+    ).beforeFinish(candidate()),
+  };
+}

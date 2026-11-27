@@ -57,14 +57,13 @@ export interface TaskState {
 }
 /** The digest's domain: a change to the items' form or order is a new version. */
 export const TASK_STATE_FORMAT = "heniochos/context/task-state@1";
-/** What C0 records no fact for, at the tree T75 left (ADR-252; D-T75a-1, D-T75a-2). */
+/** What C0 records no fact for (ADR-252; D-T75a-2); S6 reads `verify.requirement.verdict` since T87a (D-T75a-1). */
 const UNFILLED: readonly UnfilledState[] = Object.freeze([
   {
     class: "S4",
     reason: "paths and exit codes: `effects.effect.settled` records neither at C0 (D-T75a-2)",
   },
   { class: "S5", reason: "no C0 tool records todo state; `kernel.plan.item_*` is C1" },
-  { class: "S6", reason: "no `verify` verdict kind is stated (D-T75a-1)" },
   { class: "S7", reason: "the host snapshot is an assembler input, not a recorded fact" },
 ]);
 
@@ -100,6 +99,20 @@ function effectsOf(lineage: readonly EventEnvelope[]) {
   }
   return { classes, settled, resolved, waiting: new Set(approvals.values()) };
 }
+/**
+ * S6: the latest verdict per validator, in first-verdict order, as K2:912's `verify: <validator> <outcome>`.
+ * A C0 verdict binds no handle to its output, so no `(<handle>)` is printed (T87a; ADR).
+ */
+function verdictItems(lineage: readonly EventEnvelope[]): StateItem[] {
+  const latest = new Map<string, StateItem>();
+  for (const e of lineage) {
+    const p = isObject(e.payload) ? e.payload : {};
+    if (e.kind === "verify.requirement.verdict" && typeof p.validator === "string") {
+      latest.set(p.validator, { class: "S6", text: `verify: ${p.validator} ${String(p.status)}` });
+    }
+  }
+  return [...latest.values()];
+}
 /** S8: each bound handle, by kind and ordinal, with its blob's size and its label by reference. */
 function handleItems(table: HandleTable): StateItem[] {
   return Object.values(table.bound)
@@ -118,9 +131,9 @@ function handleItems(table: HandleTable): StateItem[] {
  * Folds `lineage` (events in seq order, up to the compaction point) into the task state, in K2's line
  * order: S1 `task:` (the run's task, else its first input); S2 `user:` for each later input, newest
  * first; S3 `pin:` and S7 `fact:` in recorded order; S4 `settled:` for each settled effect, with its
- * tool, its intent's effect class and its outcome, by ordinal; S8 `handle:` for each bound handle; S9
- * `open:` for each effect intended and not settled, settled `unknown` and not resolved, or awaiting an
- * approval, by ordinal. S5 and S6 are unfilled at C0.
+ * tool, its intent's effect class and its outcome, by ordinal; S6 `verify:` for each validator's latest
+ * verdict; S8 `handle:` for each bound handle; S9 `open:` for each effect intended and not settled,
+ * settled `unknown` and not resolved, or awaiting an approval, by ordinal. S5 is unfilled at C0.
  */
 export function foldTaskState(lineage: readonly EventEnvelope[]): TaskState {
   let task: StateItem | null = null;
@@ -171,6 +184,7 @@ export function foldTaskState(lineage: readonly EventEnvelope[]): TaskState {
     ...inputs.reverse(),
     ...pins,
     ...workspace,
+    ...verdictItems(lineage),
     ...facts,
     ...handleItems(table),
     ...open,

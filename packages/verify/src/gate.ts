@@ -8,7 +8,10 @@
  * finite (`maxRounds` counts the initial round): exhaustion blocks `verification_failed` or
  * `verification_unavailable`, never an allow, and a block is final. A verifier the budget ceiling
  * removed ends with the ceiling's own exit. The candidate's result is never repaired (K3 FO-10).
- * Decisions carry no verdict drafts yet: their kinds and their recording are T87a's.
+ * Each decision carries its drafts (T87a): the round's requirement verdict and one task verdict, which
+ * the caller commits before it acts. With the run's head reader bound, an allow's token binds the
+ * head read once the round's validation records have committed, not the candidate's, since the
+ * validation's own effect records move the run's head (T87a ruling 2, amending ADR-282 decision 7).
  */
 import {
   type CallOptions,
@@ -32,8 +35,11 @@ import type {
   FinishCandidate,
   TaskContract,
 } from "@heniochos/contracts/harness";
+import type { VerifyTaskVerdictBody } from "@heniochos/contracts/measurement";
+import type { EventDraft } from "@heniochos/contracts/run";
 import { type BoundTaskContract, PART, bindTaskContract } from "./contract.js";
-import { checkValidator, shareRecord } from "./record.js";
+import { requirementVerdictDraft, taskVerdictDraft } from "./drafts.js";
+import { type ValidatorBinding, checkValidator, shareRecord } from "./record.js";
 import {
   type TaskValidator,
   type ValidationResult,
@@ -54,6 +60,8 @@ export interface CompletionGateDeps {
   readonly validators: readonly TaskValidator[];
   /** The workspace's current sealed snapshot, as a digest. */
   readonly snapshot: (options?: CallOptions) => Promise<Digest>;
+  /** The run's committed head (T87a ruling 2): an allow's token binds it, read after the round's validation; without it, the candidate's head. */
+  readonly head?: (options?: CallOptions) => Promise<EventSeq>;
 }
 /** The gate, with its bound contract and the rounds it has run so far. */
 export interface VerifyCompletionGate extends CompletionGate {
@@ -67,7 +75,6 @@ const same = (a: unknown, b: unknown): boolean => {
   const [x, y] = [digest(a), digest(b)];
   return x.ok && y.ok && x.value === y.value;
 };
-const decided = { feedback: [], drafts: [] } as const;
 
 /**
  * `createCompletionGate`: binds the task contract (`task_invalid` at its first issue's field) and
@@ -120,6 +127,35 @@ export function createCompletionGate(
     issued.add(token.digest);
     return token;
   };
+  /** A decision's drafts: the round's requirement verdict, when one ran, then the task verdict over it. */
+  const drafts = (
+    decision: VerifyTaskVerdictBody["decision"],
+    judged?: {
+      readonly target: ValidationTarget;
+      readonly ran?: {
+        readonly instance: ValidatorBinding["instance"];
+        readonly result: ValidationResult;
+      };
+      readonly token?: CompletionToken;
+    },
+  ): readonly EventDraft[] => {
+    const ran = judged?.ran;
+    const verdicts = ran ? [{ validator: ran.instance, verdict: ran.result.verdict }] : [];
+    return [
+      ...(ran
+        ? [requirementVerdictDraft(ran.instance, ran.result.verdict, ran.result.record)]
+        : []),
+      taskVerdictDraft({
+        task: task.identity,
+        verdicts,
+        decision,
+        ...(judged
+          ? { target: judged.target, fence: judged.token?.head ?? judged.target.head }
+          : {}),
+        ...(judged?.token ? { token: judged.token } : {}),
+      }),
+    ];
+  };
 
   /** One round of the required predicate on `target`, with a moved snapshot read as stale evidence. */
   async function validate(
@@ -159,13 +195,18 @@ export function createCompletionGate(
         return final;
       }
       if (!same(candidate?.run, deps.run) || !Number.isSafeInteger(candidate?.head)) {
-        return { kind: "block", reason: "verification_unavailable", ...decided };
+        const reason = "verification_unavailable";
+        const unjudged = drafts({ kind: "block", blocked: reason });
+        return { kind: "block", reason, feedback: [], drafts: unjudged };
       }
       const [pair] = pairs;
       if (!pair) {
         const verification = { required: false, status: "not-run" } as const;
-        const token = mint(candidate.head, await deps.snapshot(options));
-        return { kind: "allow", verification, token, ...decided };
+        const snapshot = await deps.snapshot(options);
+        const token = mint(candidate.head, snapshot);
+        const target = { run: deps.run, head: candidate.head, snapshot };
+        const allowed = drafts({ kind: "allow" }, { target, token });
+        return { kind: "allow", verification, token, feedback: [], drafts: allowed };
       }
       round += 1;
       const target = {
@@ -175,26 +216,38 @@ export function createCompletionGate(
       };
       const result = await validate(pair, target, options);
       const feedback = result.record ? [result.record.outcome] : [];
+      const ran = { instance: pair.validator.binding.instance, result };
       if (result.exhausted) {
-        final = { kind: "exhausted", outcome: result.exhausted, feedback, drafts: [] };
+        const exhausted = drafts({ kind: "exhausted" }, { target, ran });
+        final = { kind: "exhausted", outcome: result.exhausted, feedback, drafts: exhausted };
         return final;
       }
       if (result.handling === "pass") {
         const verification = { required: true, status: "passed" } as const;
-        const token = mint(candidate.head, target.snapshot);
-        return { kind: "allow", verification, token, feedback, drafts: [] };
+        // The head after the round's own validation records (T87a ruling 2), else the candidate's.
+        const head = deps.head ? await deps.head(options) : candidate.head;
+        const token = mint(head, target.snapshot);
+        const allowed = drafts({ kind: "allow" }, { target, ran, token });
+        return { kind: "allow", verification, token, feedback, drafts: allowed };
       }
       if (round < maxRounds && result.handling !== "block") {
         return result.handling === "retry"
-          ? { kind: "retry", round, rounds: maxRounds, feedback, drafts: [] }
-          : { kind: "escalate", feedback, drafts: [] };
+          ? {
+              kind: "retry",
+              round,
+              rounds: maxRounds,
+              feedback,
+              drafts: drafts({ kind: "retry", round, rounds: maxRounds }, { target, ran }),
+            }
+          : { kind: "escalate", feedback, drafts: drafts({ kind: "escalate" }, { target, ran }) };
       }
       const failed = result.verdict.status === "refuted";
+      const reason = failed ? "verification_failed" : "verification_unavailable";
       final = {
         kind: "block",
-        reason: failed ? "verification_failed" : "verification_unavailable",
+        reason,
         feedback,
-        drafts: [],
+        drafts: drafts({ kind: "block", blocked: reason }, { target, ran }),
       };
       return final;
     },

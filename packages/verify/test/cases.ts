@@ -1,17 +1,21 @@
 // The verify kit's cases for T87 (deliverable 6; SD-140; ADR-282), written so T89's `verify` kit
 // runs them in S3: AC1 to AC3 and AC4's gate-side clauses, over the stand-ins in `support.ts`. Each
-// imports only public entry points and reads no file (S1). The verdict kinds, the kernel's binding
-// and the `completed` summary's recording are T87a's (ruling 1).
-import { RefusedError, digest } from "@heniochos/contracts";
+// imports only public entry points and reads no file (S1). T87a adds the verdict drafts every
+// decision carries and the token's head after the validation's own records (T87a ruling 2); the
+// kernel's binding and the `completed` summary's recording are the kernel's.
+import { type EventSeq, RefusedError, digest } from "@heniochos/contracts";
 import type { TaskContract } from "@heniochos/contracts/harness";
 import type { ScorerDeclaration } from "@heniochos/contracts/measurement";
 import type { LoopFixture, Scenario } from "@heniochos/testkit";
 import {
   type TestCommandConfig,
   bindTaskContract,
+  VERDICT_KINDS,
+  VERDICT_SCHEMAS,
   checkValidator,
   createCompletionGate,
   createTestCommand,
+  taskVerdictDraft,
 } from "@heniochos/verify";
 import {
   CONFIG,
@@ -24,6 +28,7 @@ import {
   VALIDATOR_CONTEXT,
   type WorldOptions,
   candidate,
+  everyDecision,
   receipt,
   taskOf,
   world,
@@ -679,6 +684,116 @@ const unverified: Scenario<LoopFixture> = {
   },
 };
 
+/** Whether two values have one canonical form. */
+const sameAs = (a: unknown, b: unknown): boolean => {
+  const [x, y] = [digest(a), digest(b)];
+  return x.ok && y.ok && x.value === y.value;
+};
+type Payload = Record<string, unknown> & {
+  readonly decision?: Record<string, unknown>;
+  readonly record?: Record<string, unknown>;
+};
+/** T87a deliverable 2, REQ-KRN-621: every decision carries its verdicts as drafts, the token on allow only. */
+const verdictDrafts: Scenario<LoopFixture> = {
+  id: "verify.gate.verdict-drafts",
+  async run() {
+    const all = await everyDecision();
+    const verified = [all.allow, all.retry, all.escalate, all.block, all.exhausted];
+    const payloads = (d: (typeof verified)[number]) => d.drafts.map((x) => x.payload as Payload);
+    const taskOfDecision = (d: (typeof verified)[number]) => payloads(d).at(-1) as Payload;
+    const kinds = verified.map((d) => d.drafts.map((x) => x.kind).join());
+    const both = `${VERDICT_KINDS.requirement},${VERDICT_KINDS.task}`;
+    const schemas = Object.values(all).flatMap((d) => d.drafts.map((x) => [x.kind, x.schema]));
+    const named = schemas.every(([kind, schema]) =>
+      kind === VERDICT_KINDS.task
+        ? schema === VERDICT_SCHEMAS.task
+        : schema === VERDICT_SCHEMAS.requirement,
+    );
+    const allow = all.allow.kind === "allow" ? all.allow : undefined;
+    const token = allow ? taskOfDecision(allow).token : undefined;
+    const block = all.block.kind === "block" ? all.block : undefined;
+    const records = verified.map((d) => {
+      const r = payloads(d)[0]?.record;
+      const f = d.feedback[0];
+      return f ? r?.outcome === f.kind && sameAs(r?.target, f.target) : !r;
+    });
+    return [
+      check(
+        "each verified decision carries the round's requirement verdict, then its task verdict",
+        kinds.every((k) => k === both),
+      ),
+      check(
+        "an unverified allow carries its task verdict alone",
+        all.unverified.drafts.map((x) => x.kind).join() === VERDICT_KINDS.task,
+      ),
+      check("each draft names its committed schema", named),
+      check(
+        "the task verdict states the decision's kind, a block's reason and a retry's round",
+        verified.every((d) => taskOfDecision(d).decision?.kind === d.kind) &&
+          taskOfDecision(all.block).decision?.blocked === block?.reason &&
+          taskOfDecision(all.retry).decision?.round === 1 &&
+          taskOfDecision(all.retry).decision?.rounds === 3,
+      ),
+      check(
+        "the token is recorded on allow only, as the decision's, with the fence at its head",
+        sameAs(token, allow?.token) &&
+          taskOfDecision(all.allow).fence === allow?.token.head &&
+          [all.retry, all.escalate, all.block, all.exhausted].every(
+            (d) => taskOfDecision(d).token === undefined,
+          ) &&
+          (
+            taskVerdictDraft({
+              task: H("1"),
+              verdicts: [],
+              decision: { kind: "retry" },
+              ...(allow ? { token: allow.token } : {}),
+            }).payload as Payload
+          ).token === undefined,
+      ),
+      check(
+        "the requirement verdict holds the feedback's outcome, and no record when the step did not run",
+        records.every(Boolean) &&
+          payloads(all.exhausted)[0]?.record === undefined &&
+          payloads(all.allow)[0]?.status === "demonstrated" &&
+          payloads(all.retry)[0]?.status === "refuted",
+      ),
+    ];
+  },
+};
+
+/** T87a deliverable 3, REQ-KRN-612: the token binds the head after the validation's own records. */
+const headAfterValidation: Scenario<LoopFixture> = {
+  id: "verify.gate.head-after-validation",
+  async run() {
+    let head = HEAD;
+    const moved = (HEAD + 2) as EventSeq;
+    const w = world({ onExec: () => void (head = moved) });
+    const gate = createCompletionGate(
+      { task: taskOf(w.config) },
+      { run: RUN, validators: [w.command], snapshot: w.snapshot, head: async () => head },
+    );
+    const d = await gate.beforeFinish(candidate());
+    if (d.kind !== "allow") {
+      return [check("the passing fixture allows", false)];
+    }
+    const target = (d.drafts.at(-1)?.payload as { target?: { head?: number } }).target;
+    const past = await gate.admit(d.token, { head: (moved + 1) as EventSeq });
+    const at = await gate.admit(d.token, { head: moved });
+    return [
+      check(
+        "the token binds the head the reader returns after the validation",
+        d.token.head === moved,
+      ),
+      check("the verdict's target keeps the candidate's head", target?.head === HEAD),
+      check(
+        "a head past the token's is refused stale at the head",
+        !past.ok && past.error.code === "completion_stale" && past.error.path?.[0] === "head",
+      ),
+      check("admit at the token's head passes", at.ok),
+    ];
+  },
+};
+
 export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   boundFields,
   identity,
@@ -694,4 +809,6 @@ export const VERIFY_CASES: readonly Scenario<LoopFixture>[] = [
   exhaustion,
   budgetRemoved,
   unverified,
+  verdictDrafts,
+  headAfterValidation,
 ];

@@ -483,7 +483,7 @@ async function runOnce(
     renudges: run.renudges,
   };
 }
-/** A step's principal and context facts: a turn, an input (steered or not), a deployment fact, a pin. */
+/** A step's principal and context facts: a turn, an input (steered or not), a deployment fact, a pin, a verdict. */
 async function facts(h: Harness, s: FixtureStep): Promise<void> {
   const n = (await h.r.events()).length;
   if (s.turn) {
@@ -506,6 +506,10 @@ async function facts(h: Harness, s: FixtureStep): Promise<void> {
       const ref = await h.r.text(text);
       await h.r.fixture([messageDraft({ purpose, role: "user", ref: ref as never, source: {} })]);
     }
+  }
+  if (s.verdict) {
+    const body = { ...s.verdict, requirement: "tests" };
+    await h.r.fixture([draft("verify.requirement.verdict", body)]);
   }
 }
 /** An effect's intent and settle (with a spill bound by `bind`), or its intent and an approval wait. */

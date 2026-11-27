@@ -1,13 +1,15 @@
 // T87 deliverable 6 and the package template (ADR-282): every kit case's checks hold by name; the
 // records the validator and its scorer face emit round-trip through T86's committed score-record
-// schema, whose referenced schema digests the package pins; and importing the package does nothing.
+// schema, whose referenced schema digests the package pins; every decision's verdict drafts validate
+// against their committed body schemas, whose digests the package pins (T87a AC2); and importing the
+// package does nothing.
 import { readFileSync } from "node:fs";
 import { type JsonSchema, digest, validator } from "@heniochos/contracts";
 import { createLoopFixture } from "@heniochos/testkit";
 import { describe, expect, it, vi } from "vitest";
-import { RECORD_SCHEMAS } from "../src/index.js";
+import { RECORD_SCHEMAS, VERDICT_SCHEMAS } from "../src/index.js";
 import { VERIFY_CASES } from "./cases.js";
-import { H, HEAD, RUN, type Script, receipt, taskOf, world } from "./support.js";
+import { H, HEAD, RUN, type Script, everyDecision, receipt, taskOf, world } from "./support.js";
 
 const SCHEMAS = new URL("../../contracts/schemas/", import.meta.url);
 const committed = (path: string): unknown =>
@@ -51,6 +53,35 @@ describe("the shared record against T86's committed schemas (T87 AC1)", () => {
       kinds.push(r.record?.outcome.kind ?? "none");
     }
     expect(kinds).toEqual(["scored", "not-scorable", "errored"]);
+  });
+});
+
+describe("the verdict drafts against their committed schemas (T87a AC2)", () => {
+  it("pins each body schema's digest equal to its committed file", () => {
+    for (const ref of Object.values(VERDICT_SCHEMAS)) {
+      expect(digest(committed(fileOf(ref.id))), ref.id).toEqual({ ok: true, value: ref.digest });
+    }
+  });
+
+  it("validates every draft of every decision value against its body schema, the token on allow only", async () => {
+    const all = await everyDecision();
+    const checks = Object.fromEntries(
+      Object.values(VERDICT_SCHEMAS).map((r) => [
+        r.id,
+        validator(committed(fileOf(r.id)) as JsonSchema),
+      ]),
+    );
+    for (const [name, d] of Object.entries(all)) {
+      expect(d.drafts.length, name).toBeGreaterThan(0);
+      for (const draft of d.drafts) {
+        const v = checks[draft.schema.id];
+        expect(v?.(JSON.parse(JSON.stringify(draft.payload))).ok, `${name} ${draft.kind}`).toBe(
+          true,
+        );
+      }
+      const token = (d.drafts.at(-1)?.payload as { token?: unknown }).token;
+      expect(token !== undefined, name).toBe(d.kind === "allow");
+    }
   });
 });
 

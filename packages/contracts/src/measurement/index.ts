@@ -3,7 +3,8 @@
  * ADR-066; spec §4.1; U1 §3.5), and T86's measurement records (SD-159; ADR-281): the scorer
  * declaration, the score value, the source-qualified not-scorable reason, the validator
  * declaration, the one result record and the `evals.score.recorded` body. `evals` implements the
- * port and checks the records; `verify` shares them.
+ * port and checks the records; `verify` shares them. `verify`'s two verdict bodies over the same
+ * record (T87a): the gate's decisions carry them as drafts, and the kernel commits them before it acts.
  */
 export type { Scorer } from "./seams.js";
 export type {
@@ -16,6 +17,8 @@ export type {
   ScorerRef,
   ScoringSubject,
   ValidatorDeclaration,
+  VerifyRequirementVerdictBody,
+  VerifyTaskVerdictBody,
 } from "../generated/types.js";
 export {
   NOT_SCORABLE_HANDLING,

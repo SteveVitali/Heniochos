@@ -1345,7 +1345,7 @@
       "signature": [
         "function foldTaskState(lineage: readonly EventEnvelope[]): TaskState;"
       ],
-      "doc": "e2b43a5fd90df3d9"
+      "doc": "aae8f3da9186f3d2"
     },
     "handleKinds": {
       "kind": "function",

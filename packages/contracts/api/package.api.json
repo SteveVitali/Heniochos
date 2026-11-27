@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.32.5",
+  "version": "0.32.6",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -461,6 +461,8 @@
     "heniochos/value-entry@1": "d7707d23c689370d",
     "heniochos/verification-evidence@1": "f1caa419219f0e0d",
     "heniochos/verification/task-contract@1": "bbd562f441c7326c",
+    "heniochos/verify/requirement-verdict@1": "7c99d8d0669d86ae",
+    "heniochos/verify/task-verdict@1": "0027e6455fdc5cb9",
     "heniochos/wait-counters@1": "151f07e399a61a10",
     "heniochos/wait-record@1": "f523eebca8a77342",
     "heniochos/workspace-manifest@1": "ccdc698fe2cb67f8",
@@ -10525,6 +10527,64 @@
       "post-effect",
       "pre-finish"
     ],
+    "heniochos/verify/requirement-verdict@1#/properties/adequacy": [
+      "bounded-fixture",
+      "formal",
+      "reviewed-invariant",
+      "unassessed"
+    ],
+    "heniochos/verify/requirement-verdict@1#/properties/detail": [
+      "inconclusive",
+      "instrument-error",
+      "not-run",
+      "not-scorable",
+      "unsupported"
+    ],
+    "heniochos/verify/requirement-verdict@1#/properties/record/properties/cause": [
+      "infrastructure",
+      "instrument",
+      "policy",
+      "task",
+      "unknown"
+    ],
+    "heniochos/verify/requirement-verdict@1#/properties/record/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/verify/requirement-verdict@1#/properties/record/properties/outcome": [
+      "errored",
+      "not-scorable",
+      "scored"
+    ],
+    "heniochos/verify/requirement-verdict@1#/properties/status": [
+      "demonstrated",
+      "refuted",
+      "unproven"
+    ],
+    "heniochos/verify/task-verdict@1#/properties/decision/properties/blocked": [
+      "verification_failed",
+      "verification_unavailable"
+    ],
+    "heniochos/verify/task-verdict@1#/properties/decision/properties/kind": [
+      "allow",
+      "block",
+      "escalate",
+      "exhausted",
+      "retry"
+    ],
+    "heniochos/verify/task-verdict@1#/properties/verdicts/items/properties/status": [
+      "demonstrated",
+      "refuted",
+      "unproven"
+    ],
     "heniochos/wait-record@1#/properties/tier": [
       "deadline",
       "manual",
@@ -11548,9 +11608,13 @@
     "verify.evidence.admitted": "unknown",
     "verify.evidence.refused": "unknown",
     "verify.repair.requested": "unknown",
-    "verify.requirement.verdict": "unknown",
+    "verify.requirement.verdict": [
+      1
+    ],
     "verify.task.bound": "unknown",
-    "verify.task.verdict": "unknown",
+    "verify.task.verdict": [
+      1
+    ],
     "verify.verdict.invalidated": "unknown",
     "workflows.branch.selected": "unknown",
     "workflows.graph.bound": "unknown",

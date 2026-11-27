@@ -520,7 +520,9 @@
     {"name": "CompletionDecision", "users": ["verify", "kernel"], "use": "seam"},
     {"name": "CompletionGate", "users": ["verify", "kernel"], "use": "seam"},
     {"name": "CompletionToken", "users": ["verify", "kernel"], "use": "seam"},
-    {"name": "FinishCandidate", "users": ["verify", "kernel"], "use": "seam"}
+    {"name": "FinishCandidate", "users": ["verify", "kernel"], "use": "seam"},
+    {"name": "VerifyRequirementVerdictBody", "users": ["verify", "kernel"], "use": "ledger-payload"},
+    {"name": "VerifyTaskVerdictBody", "users": ["verify", "kernel"], "use": "ledger-payload"}
   ],
   "baseline": [
     "AmbientDeps",

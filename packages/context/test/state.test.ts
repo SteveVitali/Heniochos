@@ -1,7 +1,8 @@
 import "./no-network.js";
 // T75a at the fixture layer: the battery's kit cases hold by name (deliverable 5; AC1 to AC3 and AC5);
 // the cases module's import closure meets CI-11a's S1 rule (AC5); and T75's chain with the real fold
-// behind its port records a body that a real store admits (AC2).
+// behind its port records a body that a real store admits (AC2). T87a: S6 is read from the verdict
+// kind, and the seed's verdicts are held across both compactions (AC7; D-T75a-1).
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,8 +12,10 @@ import {
   type NoticeProvider,
   STATE_CHECKS,
   type StateCheckId,
+  TASK_STATE_FORMAT,
   TASK_STATE_PORT,
   foldLineage,
+  foldTaskState,
   nextHandle,
   summarizeOldest,
 } from "@heniochos/context";
@@ -27,6 +30,7 @@ import {
   UNCARRIED,
   assembler,
   blockPort,
+  blockTrace,
   failures,
   firstCompaction,
   runBattery,
@@ -53,6 +57,50 @@ function closure(file: string, seen = new Map<string, readonly string[]>()) {
 const LONG_CASES: Readonly<Record<string, number>> = {
   "state-pres.grid summarize-oldest/summarise": 300_000,
 };
+describe("S6 from the verdict kind (T87a AC7; D-T75a-1)", () => {
+  const verdict = (seq: number, validator: string, status: string) =>
+    ({
+      kind: "verify.requirement.verdict",
+      seq,
+      payload: { validator, requirement: "r", status },
+    }) as unknown as EventEnvelope;
+  it("folds the latest verdict per validator in K2's line form, between S4 and S7, and no longer lists S6 unfilled", () => {
+    const state = foldTaskState([
+      verdict(1, "tests-pass", "refuted"),
+      verdict(2, "lint-clean", "unproven"),
+      verdict(3, "tests-pass", "demonstrated"),
+    ]);
+    expect(state.items).toEqual([
+      { class: "S6", text: "verify: tests-pass demonstrated" },
+      { class: "S6", text: "verify: lint-clean unproven" },
+    ]);
+    expect(state.unfilled.map((u) => u.class)).toEqual(["S4", "S5", "S7"]);
+    expect(kindTable.find((k) => k.kind === "verify.requirement.verdict")?.maxBodyBytes).not.toBe(
+      "unknown",
+    );
+    expect(TASK_STATE_FORMAT).toBe("heniochos/context/task-state@1");
+  });
+
+  it("holds the seed's failed then passed verdict in the state block of each compaction's next request", async () => {
+    const t = await blockTrace();
+    const compactions = t.lineage.filter(
+      (e) =>
+        e.kind === "context.compaction.recorded" &&
+        (e.payload as { outcome?: string }).outcome === "applied",
+    );
+    expect(compactions.length).toBeGreaterThanOrEqual(2);
+    const states = foldTaskState(t.lineage.filter((e) => e.seq < firstCompaction(t.lineage).seq));
+    expect(states.items.filter((i) => i.class === "S6").map((i) => i.text)).toEqual([
+      "verify: tests-pass demonstrated",
+    ]);
+    for (const c of compactions) {
+      const next = t.h.requests.findIndex((e) => e.seq > c.seq);
+      expect(next, `after ${c.seq}`).toBeGreaterThan(-1);
+      expect(t.sent[next], `after ${c.seq}`).toContain("verify: tests-pass demonstrated");
+    }
+  });
+});
+
 describe("the context kit's T75a cases", () => {
   it("names each case once", () => {
     expect(new Set(STATE_PRES_CASES.map((c) => c.id)).size).toBe(STATE_PRES_CASES.length);

@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/verify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "The verify part's C0 slice: the task contract bound immutably by version with its identity, validators and scorers over contracts' shared score record with distinct control contracts, declared pass rules and block, retry or escalate policies with non-behavioural reasons kept apart, the test-command validator run under its own authority through the decision, effect and sandbox gates, and the completion gate that keeps a valid submission a finish candidate until its required predicate is demonstrated on the current snapshot.",
   "license": "Apache-2.0",

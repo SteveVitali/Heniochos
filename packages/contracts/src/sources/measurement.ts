@@ -21,6 +21,7 @@ import {
   contentRef,
   digest,
   eventRef,
+  eventSeq,
   id,
   immutableRef,
   literals,
@@ -200,6 +201,115 @@ export const EvalsScoreRecordedSchema = object(
   },
   "heniochos/evals/score-recorded@1",
 );
+
+/** A ledger-bounded artifact reference: a bounded schema reference and a digest. */
+const boundedRef = () => object({ schema: boundedSchemaRef(), digest: digest() });
+/** A task contract's requirement id (T12's form). */
+const requirementId = () => Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" });
+/** A validator: its oracle's component instance. */
+const validatorInstance = () => id("component-instance");
+/** X1:516's `OutcomeCause`, outcome@1's not-scorable member's domain, typed as its members. */
+const verdictCause = () =>
+  literals(["task", "policy", "instrument", "infrastructure", "unknown"] as const);
+/** K6:229–233's verdict statuses, `verify`'s `RequirementVerdict`. */
+const verdictStatus = () => literals(["demonstrated", "refuted", "unproven"] as const);
+
+/**
+ * `verify.requirement.verdict` (K6 §4.1, §4.5; X1r1's row, its placeholder body replaced; SD-140;
+ * T87a): one validator's verdict on one requirement, with the shared record it rests on, bounded as
+ * `evals.score.recorded` bounds it, so a consumer rebuilds the record's T5 outcome from the committed
+ * fact alone. `code` is an unproven verdict's reason code; `record.error` a non-scored outcome's reason
+ * code and its schema, and `record.details` its encrypted details; a scored value's reason is content.
+ * There is no record when the validation step did not run.
+ */
+export const VerifyRequirementVerdictBodySchema = object(
+  {
+    validator: validatorInstance(),
+    requirement: requirementId(),
+    status: verdictStatus(),
+    adequacy: Type.Optional(
+      literals(["bounded-fixture", "reviewed-invariant", "formal", "unassessed"] as const),
+    ),
+    detail: Type.Optional(
+      literals([
+        "unsupported",
+        "inconclusive",
+        "not-scorable",
+        "not-run",
+        "instrument-error",
+      ] as const),
+    ),
+    code: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
+    record: Type.Optional(
+      object({
+        scorer: scorerRef(),
+        declaration: digest(),
+        outcome: literals(OUTCOME_KINDS),
+        target: boundedRef(),
+        scale: Type.Optional(boundedRef()),
+        value: Type.Optional(scoreValue()),
+        cause: Type.Optional(verdictCause()),
+        error: Type.Optional(
+          object({
+            code: Type.String({ minLength: 1, maxLength: 256 }),
+            schema: boundedSchemaRef(),
+          }),
+        ),
+        notScorable: Type.Optional(notScorableReason()),
+        details: Type.Optional(contentRef()),
+        evidence: Type.Array(recordRef(), { maxItems: 8 }),
+      }),
+    ),
+  },
+  "heniochos/verify/requirement-verdict@1",
+);
+/**
+ * `verify.task.verdict` (K6 §4.2, §4.5; X1r1's row, its placeholder body replaced; SD-140; T87a): the
+ * gate's whole decision on one finish candidate. `target` is the judged run, the candidate's head and
+ * the workspace snapshot; `verdicts` the round's verdict manifest (K6:341's ≤32 validators); `decision`
+ * the decision's kind, a block's reason as `blocked`, and a retry's round of `rounds`; `fence` the
+ * head the decision binds (an allow's token head, after the gate's own validation records; T87a
+ * ruling 2); and `token` the completion token, on `allow` only.
+ */
+export const VerifyTaskVerdictBodySchema = object(
+  {
+    task: digest(),
+    target: Type.Optional(object({ run: runRef(), head: eventSeq(), snapshot: digest() })),
+    verdicts: Type.Array(
+      object({
+        validator: validatorInstance(),
+        requirement: requirementId(),
+        status: verdictStatus(),
+      }),
+      { maxItems: 32 },
+    ),
+    decision: object({
+      kind: literals(["allow", "retry", "escalate", "block", "exhausted"] as const),
+      blocked: Type.Optional(
+        literals(["verification_failed", "verification_unavailable"] as const),
+      ),
+      round: Type.Optional(Type.Integer({ minimum: 1, maximum: 64 })),
+      rounds: Type.Optional(Type.Integer({ minimum: 1, maximum: 64 })),
+    }),
+    fence: Type.Optional(eventSeq()),
+    token: Type.Optional(
+      object({
+        run: runRef(),
+        task: digest(),
+        head: eventSeq(),
+        snapshot: digest(),
+        digest: digest(),
+      }),
+    ),
+  },
+  "heniochos/verify/task-verdict@1",
+);
+
+/** `verify`'s two verdict bodies (T87a), stated in the kind table with producer `verify`. */
+export const verdictBodySources = {
+  VerifyRequirementVerdictBody: VerifyRequirementVerdictBodySchema,
+  VerifyTaskVerdictBody: VerifyTaskVerdictBodySchema,
+} as const;
 
 export const measurementSources = {
   ScoringSubject: ScoringSubjectSchema,
