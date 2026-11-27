@@ -3,11 +3,11 @@
 // schema, whose referenced schema digests the package pins; every decision's verdict drafts validate
 // against their committed body schemas, whose digests the package pins (T87a AC2); and importing the
 // package does nothing.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { type JsonSchema, digest, validator } from "@heniochos/contracts";
 import { createLoopFixture } from "@heniochos/testkit";
 import { describe, expect, it, vi } from "vitest";
-import { RECORD_SCHEMAS, VERDICT_SCHEMAS } from "../src/index.js";
+import { ORACLE_CONTROLS, RECORD_SCHEMAS, VERDICT_SCHEMAS } from "../src/index.js";
 import { VERIFY_CASES } from "./cases.js";
 import { H, HEAD, RUN, type Script, everyDecision, receipt, taskOf, world } from "./support.js";
 
@@ -47,7 +47,7 @@ describe("the shared record against T86's committed schemas (T87 AC1)", () => {
     for (const s of scripts) {
       const w = world({ scripts: s });
       const requirement = taskOf().requirements[0] as Parameters<typeof w.command.validate>[0];
-      const r = await w.command.validate(requirement, { run: RUN, head: HEAD, snapshot: H("1") });
+      const r = await w.judge(requirement, { run: RUN, head: HEAD, snapshot: H("1") });
       const copy: unknown = JSON.parse(JSON.stringify(r.record));
       expect(check(copy).ok, r.record?.outcome.kind).toBe(true);
       kinds.push(r.record?.outcome.kind ?? "none");
@@ -97,5 +97,36 @@ describe("the package (T21's template)", () => {
       0, 0, 0,
     ]);
     vi.restoreAllMocks();
+  });
+});
+
+describe("no critic or validator satisfies a principal action (T89 AC5; REQ-KRN-630)", () => {
+  it("verify's source answers no approval, resolves no effect, and imports no part that could", () => {
+    const src = new URL("../src/", import.meta.url);
+    for (const f of readdirSync(src).filter((n) => n.endsWith(".ts"))) {
+      const text = readFileSync(new URL(f, src), "utf8");
+      expect(text, f).not.toMatch(/\.(?:answer|recover|approved)\(|(?<!Promise)\.resolve\(/u);
+      expect(text, f).not.toMatch(/@heniochos\/(?:authority|effects|kernel|sandbox)\b/u);
+    }
+  });
+});
+
+describe("the oracle controls (T89 AC6; REQ-KRN-632, T89's part)", () => {
+  it("hold T89's five among uniquely named controls, each staging its subject with an expectation", () => {
+    const ids = ORACLE_CONTROLS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "positive",
+        "negative",
+        "stale",
+        "semantic-output",
+        "finite-recovery",
+      ]),
+    );
+    for (const c of ORACLE_CONTROLS) {
+      expect(c.subject.length, c.id).toBeGreaterThan(0);
+      expect(c.expect.length, c.id).toBeGreaterThan(0);
+    }
   });
 });

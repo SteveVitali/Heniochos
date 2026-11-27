@@ -7,8 +7,30 @@
  * effect and sandbox gates; and the completion gate, `contracts`' `CompletionGate`, whose decisions
  * are values, each carrying its verdict drafts, `verify.requirement.verdict` and `verify.task.verdict`
  * (T87a), which the caller commits before it acts. `contracts` is its only dependency, and importing
- * it does nothing. The kit and the docs page are T89's.
+ * it does nothing. T89 makes its verification finite and durable: rounds, attempts and the deadline
+ * read back from the run's record (`foldAttempts`), an attempt in doubt held with its identity and no
+ * verdict, no allow while the principal's approval is pending, and the oracle controls
+ * (`ORACLE_CONTROLS`) for the leg harness. Its kit is `test/kit.ts`; the protected oracle, the content
+ * custody and the docs page are T89a's.
  */
+export {
+  ATTEMPT_KINDS,
+  type AttemptLimits,
+  type OpenAttempt,
+  VERIFICATION_LIMITS,
+  type VerificationHistory,
+  type VerificationState,
+  foldAttempts,
+  inDoubt,
+} from "./attempts.js";
+export {
+  type ControlFinding,
+  type ControlVerdict,
+  ORACLE_CONTROLS,
+  type OracleControl,
+  checkControl,
+  controlVerdicts,
+} from "./controls.js";
 export {
   type BoundTaskContract,
   C0_TASK_LIMITS,
@@ -26,6 +48,7 @@ export {
 export {
   type CompletionGateConfig,
   type CompletionGateDeps,
+  type GateLimit,
   type VerifyCompletionGate,
   createCompletionGate,
 } from "./gate.js";
@@ -44,6 +67,7 @@ export {
 export {
   TEST_COMMAND_KIND,
   TEST_COMMAND_LIMITS,
+  TEST_COMMAND_PLACEMENT,
   TEST_COMMAND_SPEC,
   TEST_COMMAND_TOOL,
   type TestCommand,
@@ -57,6 +81,8 @@ export {
 export {
   HANDLINGS,
   type Handling,
+  type HeldValidation,
+  type JudgedValidation,
   type RequirementVerdict,
   type TaskValidator,
   UNPROVEN_DETAILS,
@@ -65,6 +91,7 @@ export {
   type ValidationResult,
   type ValidationTarget,
   handlingOf,
+  isHeld,
   judged,
   verdictOf,
 } from "./verdict.js";

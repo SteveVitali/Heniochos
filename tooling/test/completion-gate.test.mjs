@@ -147,6 +147,43 @@ describe("T87's completion gate bound in the kernel over the memory store (T87a 
   });
 });
 
+describe("an allow vetoed at every admission spends its round (T89 AC1; REQ-KRN-616)", () => {
+  for (const durable of [false, true]) {
+    it(`the gate blocks at the contract's rounds and the run ends failed/verification_unavailable (${durable ? "on the record" : "in memory"})`, async () => {
+      const w = world();
+      const g = completion(w, {
+        durable,
+        // Each allow is followed by an edit that moves the head, so its admission is refused.
+        after: async (d, at) => {
+          if (d.kind === "allow") {
+            const edit = at.intent();
+            const tool = { id: "fixture.edit", version: "0.1.0" };
+            await at.writer.append([{ ...edit, payload: { ...edit.payload, tool } }]);
+          }
+        },
+      });
+      const { run, exit } = await w.run(durable ? 21 : 20, { completion: g.factory });
+      expect(exit).toMatchObject({
+        kind: "ended",
+        outcome: { kind: "failed", reason: "verification_unavailable" },
+      });
+      expect(g.log.decisions.map((d) => d.kind)).toEqual(["allow", "allow", "allow", "block"]);
+      expect(g.log.admits.map((a) => [a.ok, a.code])).toEqual([
+        [false, "completion_stale"],
+        [false, "completion_stale"],
+        [false, "completion_stale"],
+      ]);
+      const decisions = (await w.events(run)).filter((e) => e.kind === TASK);
+      expect(decisions.map((e) => e.payload.decision.kind)).toEqual([
+        "allow",
+        "allow",
+        "allow",
+        "block",
+      ]);
+    });
+  }
+});
+
 describe("no verification fact after the subject's terminal (T87a deliverable 5, AC3; REQ-KRN-621)", () => {
   it("refuses either verdict kind through the run's writer closed, leaves the records unchanged, and refuses a takeover closed", async () => {
     const w = world();

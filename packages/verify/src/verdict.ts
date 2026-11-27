@@ -6,8 +6,9 @@
  * predicate within admitted coverage: a run whose coverage is unmet records not-scorable
  * `evidence_incomplete`, never a pass, so its verdict stays unproven. The
  * handling is the validator's declared policy: a failure takes `onFail`, every non-behavioural
- * verdict `onNotScorable`, and an unrecoverable one (unsupported, not run, or an outcome held in
- * doubt) blocks whatever the policy says, so no retry repeats an irreversible validation step.
+ * verdict `onNotScorable`, and an unrecoverable one (unsupported, not run, or an irreversible step
+ * that may have partly run) blocks whatever the policy says, so no retry repeats an irreversible
+ * validation step. An attempt whose outcome is in doubt reaches no verdict at all: it is held (T89).
  */
 import {
   type CallOptions,
@@ -19,7 +20,7 @@ import {
   unwrap,
 } from "@heniochos/contracts";
 import type { ScoreRecord, ScoreValue, ScorerDeclaration } from "@heniochos/contracts/measurement";
-import type { EffectView, TerminalOutcome } from "@heniochos/contracts/run";
+import type { AttemptRef, EffectView, TerminalOutcome } from "@heniochos/contracts/run";
 import { PART, type Requirement } from "./contract.js";
 import { type ValidatorBinding, passes } from "./record.js";
 
@@ -81,21 +82,22 @@ export function verdictOf(
     : { status: "refuted", requirement: id };
 }
 
-/** Whether a fresh round could change an unproven verdict: not for an unsupported predicate, a step that did not run, or an outcome held in doubt. */
-const recoverable = (v: RequirementVerdict, held: boolean): boolean =>
-  !held && !(v.status === "unproven" && (v.detail === "unsupported" || v.detail === "not-run"));
+/** Whether a fresh round could change an unproven verdict: not for an unsupported predicate, a step that did not run, or an irreversible step that may have partly run. */
+const recoverable = (v: RequirementVerdict, unrepeatable: boolean): boolean =>
+  !unrepeatable &&
+  !(v.status === "unproven" && (v.detail === "unsupported" || v.detail === "not-run"));
 
 /** REQ-KRN-609: the declared handling of `verdict`. */
 export function handlingOf(
   verdict: RequirementVerdict,
   binding: ValidatorBinding,
-  held = false,
+  unrepeatable = false,
 ): Handling {
   if (verdict.status === "demonstrated") {
     return "pass";
   }
   const policy = verdict.status === "refuted" ? binding.onFail : binding.validator.onNotScorable;
-  return policy === "block" || recoverable(verdict, held) ? policy : "block";
+  return policy === "block" || recoverable(verdict, unrepeatable) ? policy : "block";
 }
 
 /** What a validation judges: the run, its committed head, and the workspace snapshot read before it ran. */
@@ -118,8 +120,8 @@ export function judged(target: ValidationTarget): ImmutableRef {
     digest: unwrap(digest(target), PART),
   };
 }
-/** One validation of one requirement: its verdict and handling, its shared record and its settled effect when it ran. */
-export interface ValidationResult {
+/** One validation of one requirement that reached a verdict: its verdict and handling, its shared record and its settled effect when it ran. */
+export interface JudgedValidation {
   readonly verdict: RequirementVerdict;
   readonly handling: Handling;
   readonly record?: ScoreRecord;
@@ -127,6 +129,20 @@ export interface ValidationResult {
   /** The budget ceiling's own exit when the ceiling refused the validation (REQ-SCOPE-311). */
   readonly exhausted?: Extract<TerminalOutcome, { readonly kind: "budget_exhausted" }>;
 }
+/**
+ * An attempt held in doubt (T89; REQ-KRN-619): its effect may have run and no authoritative result
+ * says how (a lost response, an unacknowledged cooperative stop), so it keeps its identity, the
+ * validator's effect and its durable attempt (`contracts`' `AttemptRef`), and its holds, and no
+ * record or verdict is made for it.
+ */
+export interface HeldValidation {
+  readonly held: AttemptRef;
+  readonly effect: EffectView;
+}
+/** One validation: judged, or held until an authoritative result resolves it. */
+export type ValidationResult = JudgedValidation | HeldValidation;
+/** Whether `result` is held, with no verdict. */
+export const isHeld = (result: ValidationResult): result is HeldValidation => "held" in result;
 /** A validator as the completion gate runs it: its control contract and one validation of its requirement. */
 export interface TaskValidator {
   readonly binding: ValidatorBinding;

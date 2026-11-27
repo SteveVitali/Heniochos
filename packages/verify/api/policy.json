@@ -1,4 +1,4 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["foldAttempts"],
   "runtimes": ["node"]
 }
