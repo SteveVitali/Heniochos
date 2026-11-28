@@ -3,8 +3,9 @@
 // run with its own scorer under a binary, gating declaration. It reads the run's events and never
 // writes one: the score goes to the scoring run's sink (here an in-memory one) as
 // `evals.score.recorded`, the aggregate counts the trial, and every run-stream record reads the same
-// before and after. No kernel, composer or server is loaded. The local-task runner that walks a
-// dataset version is a later slice of the part.
+// before and after. No kernel, composer or server is loaded. Then `local-task.ts` runs the part's
+// local-task runner over a dataset version with hand-rolled seams, and the loop fails unless its
+// trials, their separate scoring runs, the aggregate and the identity closure all hold.
 import { type Digest, type EventRef, type ImmutableRef, digest } from "@heniochos/contracts";
 import type { ScorerDeclaration, Scorer, ScoringSubject } from "@heniochos/contracts/measurement";
 import type { AppendReceipt, EventDraft, EventSink, LedgerReader } from "@heniochos/contracts/run";
@@ -14,6 +15,7 @@ import {
   createMeasurement,
   declarationDigest,
 } from "@heniochos/evals";
+import { runLocalTask } from "./local-task.js";
 
 /** The loop's scorer: did the run end `completed`? */
 const DECLARATION: ScorerDeclaration = {
@@ -127,6 +129,7 @@ export function adopt(seams: { readonly reader: LedgerReader }): {
         if (problems.length) {
           throw new Error(problems.join("; "));
         }
+        await runLocalTask();
       },
     },
   };
