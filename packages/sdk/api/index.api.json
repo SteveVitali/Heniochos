@@ -76,6 +76,13 @@
       ],
       "doc": "8018d8b0433b13c9"
     },
+    "CONVERSATION_DEFINITION": {
+      "kind": "const",
+      "signature": [
+        "const CONVERSATION_DEFINITION: Pick<ConversationDefinition, \"name\" | \"version\">;"
+      ],
+      "doc": "0c37944e9dfa5c33"
+    },
     "CalibrationObligation": {
       "kind": "interface",
       "signature": [
@@ -115,6 +122,16 @@
       ],
       "doc": "a86ac56aebf3e5ef"
     },
+    "CodingTaskFields": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingTaskFields extends Pick<TaskContract, \"id\" | \"revision\" | \"instruction\" | \"authoredBy\" | \"scope\"> {",
+        "    readonly aggregation: TaskContract[\"binding\"][\"aggregation\"];",
+        "    readonly requirement: Pick<TaskContract[\"requirements\"][number], \"id\" | \"statement\" | \"predicate\" | \"evidence\" | \"coverage\">;",
+        "}"
+      ],
+      "doc": "2bbfa4db1766c03f"
+    },
     "CodingValues": {
       "kind": "interface",
       "signature": [
@@ -127,6 +144,48 @@
         "}"
       ],
       "doc": "45e8c03f9490f8d1"
+    },
+    "CompiledDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface CompiledDefinition {",
+        "    readonly run: RunRef;",
+        "    readonly assembly: Assembly;",
+        "}"
+      ],
+      "doc": "8f601387dc09f382"
+    },
+    "CompletionGateFactory": {
+      "kind": "type",
+      "signature": [
+        "type CompletionGateFactory = (run: RunRef, seams: {",
+        "    readonly head?: CompletionGateDeps[\"head\"];",
+        "}) => VerifyCompletionGate;"
+      ],
+      "doc": "f3638d06b8a92786"
+    },
+    "CompletionInputs": {
+      "kind": "interface",
+      "signature": [
+        "interface CompletionInputs {",
+        "    readonly task?: TaskContract;",
+        "    readonly limits?: AttemptLimits;",
+        "    readonly snapshot: CompletionGateDeps[\"snapshot\"];",
+        "    readonly history?: VerificationHistory;",
+        "    readonly clock?: Clock;",
+        "}"
+      ],
+      "doc": "3b07e7572fd896e5"
+    },
+    "ConversationDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface ConversationDefinition extends Omit<CodingDefinition, \"name\" | \"version\"> {",
+        "    readonly name: \"reference-conversation\";",
+        "    readonly version: \"0.1.0\";",
+        "}"
+      ],
+      "doc": "1bd6a8d355a31bb6"
     },
     "DECLARATION_VERSION": {
       "kind": "const",
@@ -191,12 +250,43 @@
       ],
       "doc": "0f13aa3f3a03c537"
     },
+    "VERIFICATION_POLICIES": {
+      "kind": "const",
+      "signature": [
+        "const VERIFICATION_POLICIES: {",
+        "    readonly onFail: \"retry\";",
+        "    readonly onNotScorable: \"block\";",
+        "};"
+      ],
+      "doc": "0bbbfde8769b1839"
+    },
+    "bindCodingTask": {
+      "kind": "function",
+      "signature": [
+        "function bindCodingTask(definition: Pick<CodingDefinition, \"strategy\" | \"verify\" | \"plan\">, config: TestCommandConfig | undefined, fields: CodingTaskFields): TaskContract;"
+      ],
+      "doc": "9e344982d78b93fd"
+    },
+    "pairCompletionGate": {
+      "kind": "function",
+      "signature": [
+        "function pairCompletionGate(definition: Pick<CodingDefinition, \"strategy\">, compiled: CompiledDefinition, inputs: CompletionInputs): CompletionGateFactory | undefined;"
+      ],
+      "doc": "d7ed723525292148"
+    },
     "referenceCodingDefinition": {
       "kind": "function",
       "signature": [
         "function referenceCodingDefinition(inputs: CodingInputs): CodingDefinition;"
       ],
       "doc": "af9ef05b430bc927"
+    },
+    "referenceConversationDefinition": {
+      "kind": "function",
+      "signature": [
+        "function referenceConversationDefinition(inputs: CodingInputs): ConversationDefinition;"
+      ],
+      "doc": "5f8a4b8fcfed3acc"
     },
     "valueAt": {
       "kind": "const",
