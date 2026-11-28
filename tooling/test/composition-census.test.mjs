@@ -1,7 +1,7 @@
 // T26 (SD-046, SD-052; ADR-120, ADR-123): the composition-census gate over a synthetic composition
 // (AC7), and `compose.plan.bound` in the ledger's header group before any later event (AC4), on the
 // built compose and ledger packages. The census module is tooling/test/fixtures/census/census.ts.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
@@ -134,6 +134,17 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     expect(kernel.mutants).toBeGreaterThan(0);
     expect(kernel.entries.length).toBeGreaterThan(0);
     expect(kernel.entries.every((e) => e.callSites > 0)).toBe(true);
+  });
+
+  it("lists each unpublished composition with no census as pending on the real tree, never run or passed (D-T51-5's note; T93)", async () => {
+    const pending = compositionsOf(gateInputs(REPO_ROOT))
+      .filter((m) => m.private && !existsSync(join(m.dir, CENSUS)))
+      .map((m) => m.name);
+    const real = await check(REPO_ROOT);
+    expect(real.details?.pending ?? []).toEqual(pending);
+    for (const name of pending) {
+      expect(real.details?.[name], name).toBeUndefined();
+    }
   });
 
   it("names a crashed census child's cause in the details, and carries none of its output (ADR-268)", async () => {

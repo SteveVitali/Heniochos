@@ -1,0 +1,10 @@
+{
+  "asyncExports": [],
+  "runtimes": ["node"],
+  "safetyDefaults": {
+    "sandbox": { "value": "on", "ladder": ["on"] },
+    "network": { "value": "none", "ladder": ["none", "broker"] },
+    "approvalReviewer": { "value": "none", "ladder": ["none"] },
+    "spawns": { "value": "0", "ladder": ["0"] }
+  }
+}

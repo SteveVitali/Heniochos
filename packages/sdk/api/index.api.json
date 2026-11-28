@@ -1,0 +1,224 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/sdk",
+  "entry": ".",
+  "exports": {
+    "ABLATE_COMPACTION": {
+      "kind": "const",
+      "signature": [
+        "const ABLATE_COMPACTION: DefinitionOverlay;"
+      ],
+      "doc": "d436d4996ac667e5"
+    },
+    "ABLATE_VALIDATOR": {
+      "kind": "const",
+      "signature": [
+        "const ABLATE_VALIDATOR: DefinitionOverlay;"
+      ],
+      "doc": "e3382034ab5bf825"
+    },
+    "CODING_COMPONENTS": {
+      "kind": "const",
+      "signature": [
+        "const CODING_COMPONENTS: readonly PlanComponent[];"
+      ],
+      "doc": "a0985b2e5d34a256"
+    },
+    "CODING_DEBT": {
+      "kind": "const",
+      "signature": [
+        "const CODING_DEBT: readonly DebtRecord[];"
+      ],
+      "doc": "a093544c0c1534e0"
+    },
+    "CODING_DEFINITION": {
+      "kind": "const",
+      "signature": [
+        "const CODING_DEFINITION: {",
+        "    readonly name: \"reference-coding\";",
+        "    readonly version: \"0.1.0\";",
+        "};"
+      ],
+      "doc": "50bf55818280a051"
+    },
+    "CODING_MODE": {
+      "kind": "const",
+      "signature": [
+        "const CODING_MODE: ModeRequest;"
+      ],
+      "doc": "36c70fdda59e2ee7"
+    },
+    "CODING_OVERLAYS": {
+      "kind": "const",
+      "signature": [
+        "const CODING_OVERLAYS: readonly DefinitionOverlay[];"
+      ],
+      "doc": "c03291d2c2b6cdcc"
+    },
+    "CODING_SETTINGS": {
+      "kind": "const",
+      "signature": [
+        "const CODING_SETTINGS: RunSettings;"
+      ],
+      "doc": "599f8cd86dafaf9f"
+    },
+    "CODING_VALUES": {
+      "kind": "const",
+      "signature": [
+        "const CODING_VALUES: CodingValues;"
+      ],
+      "doc": "135486ef8edcab7a"
+    },
+    "COMPACTION_KNOBS": {
+      "kind": "const",
+      "signature": [
+        "const COMPACTION_KNOBS: readonly KnobSpec[];"
+      ],
+      "doc": "8018d8b0433b13c9"
+    },
+    "CalibrationObligation": {
+      "kind": "interface",
+      "signature": [
+        "interface CalibrationObligation {",
+        "    readonly owner: string;",
+        "    readonly readout: string;",
+        "    readonly observation?: string;",
+        "    readonly revisit: string;",
+        "}"
+      ],
+      "doc": "0f86415d0d84bb72"
+    },
+    "CodingDefinition": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingDefinition {",
+        "    readonly name: typeof CODING_DEFINITION.name;",
+        "    readonly version: typeof CODING_DEFINITION.version;",
+        "    readonly settings: RunSettings;",
+        "    readonly mode: ModeRequest;",
+        "    readonly strategy: StrategyBinding;",
+        "    readonly verify: {",
+        "        readonly stopOn: readonly string[];",
+        "    };",
+        "    readonly plan: CodePlan;",
+        "    readonly debt: readonly DebtRecord[];",
+        "}"
+      ],
+      "doc": "f653a656c6e1d23e"
+    },
+    "CodingInputs": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingInputs {",
+        "    readonly model: ModelRef;",
+        "}"
+      ],
+      "doc": "a86ac56aebf3e5ef"
+    },
+    "CodingValues": {
+      "kind": "interface",
+      "signature": [
+        "interface CodingValues {",
+        "    readonly envelope: ExecutionEnvelopePolicy;",
+        "    readonly compaction: JsonObject;",
+        "    readonly repair: {",
+        "        readonly maxRounds: number;",
+        "    };",
+        "}"
+      ],
+      "doc": "45e8c03f9490f8d1"
+    },
+    "DECLARATION_VERSION": {
+      "kind": "const",
+      "signature": [
+        "const DECLARATION_VERSION = \"0.1.0\";"
+      ],
+      "doc": "a65d05abcbc18928"
+    },
+    "DebtRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface DebtRecord {",
+        "    readonly id: \"AD-U2-01\" | \"AD-U2-02\" | \"AD-U2-03\";",
+        "    readonly assumption: string;",
+        "    readonly because: \"design-hypothesis\";",
+        "    readonly sources: readonly string[];",
+        "    readonly predicate: {",
+        "        readonly models: \"any\";",
+        "        readonly capabilities: readonly string[];",
+        "    };",
+        "    readonly values: readonly string[];",
+        "    readonly profile: {",
+        "        readonly id: string;",
+        "        readonly digest: Digest;",
+        "    };",
+        "    readonly onModelChange: true;",
+        "    readonly recheckDays: 90;",
+        "    readonly obligation: CalibrationObligation;",
+        "}"
+      ],
+      "doc": "77ad9086f619019a"
+    },
+    "DefinitionOverlay": {
+      "kind": "interface",
+      "signature": [
+        "interface DefinitionOverlay {",
+        "    readonly name: string;",
+        "    readonly cell: \"A1\" | \"A3\";",
+        "    readonly plan: PlanOverlay;",
+        "    readonly strategy?: StrategyBinding;",
+        "    readonly verify?: {",
+        "        readonly stopOn: readonly string[];",
+        "    };",
+        "}"
+      ],
+      "doc": "df6b1a7824f2c601"
+    },
+    "READONLY_COMMAND_RULES": {
+      "kind": "const",
+      "signature": [
+        "const READONLY_COMMAND_RULES = \"heniochos/preset/readonly-commands@1\";"
+      ],
+      "doc": "800668e5cbc41c60"
+    },
+    "U2_COMPACTION_VALUES": {
+      "kind": "const",
+      "signature": [
+        "const U2_COMPACTION_VALUES: {",
+        "    stateBlockBudgetTokens: number;",
+        "    minSavingsTokens: number;",
+        "};"
+      ],
+      "doc": "0f13aa3f3a03c537"
+    },
+    "referenceCodingDefinition": {
+      "kind": "function",
+      "signature": [
+        "function referenceCodingDefinition(inputs: CodingInputs): CodingDefinition;"
+      ],
+      "doc": "af9ef05b430bc927"
+    },
+    "valueAt": {
+      "kind": "const",
+      "signature": [
+        "const valueAt: (path: string) => JsonValue;"
+      ],
+      "doc": "31de7e42122707fa"
+    },
+    "valuePaths": {
+      "kind": "function",
+      "signature": [
+        "function valuePaths(v: unknown, prefix: string): string[];"
+      ],
+      "doc": "11b5d4a9b8356685"
+    }
+  },
+  "internal": {
+    "name": [
+      "readonly name: \"reference-coding\";"
+    ],
+    "version": [
+      "readonly version: \"0.1.0\";"
+    ]
+  }
+}
