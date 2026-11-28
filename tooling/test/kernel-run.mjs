@@ -147,11 +147,15 @@ export function strategy(
  * One kernel run's world over a memory store: `run(n)` drives a kernel run whose id ends in `n`; its
  * writer is the one the validator commits through. `producers` maps the kernel's producers (default:
  * `{ part: "effects" }` added); `build(definition, deps)` makes the kernel (default `createKernel`;
- * T90's binder test builds it from an assembly); `env` is merged over each run's env (T90a).
+ * T90's binder test builds it from an assembly); `env` is merged over each run's env (T90a);
+ * `keystore` seals the runs' captured content (T90b; without it, capture is refused).
  */
 export function world(options = {}) {
   const store = ledgers.createMemoryStore({ scope: SCOPE });
-  const ledger = ledgers.createLedger({}, { store });
+  const ledger = ledgers.createLedger(
+    {},
+    { store, ...(options.keystore ? { keystore: options.keystore } : {}) },
+  );
   const writers = new Map();
   const extend = options.producers ?? ((p) => [...p, { part: "effects" }]);
   const build = options.build ?? ((definition, deps) => kernel.createKernel(definition, deps));
@@ -394,7 +398,12 @@ const unusedGate = () =>
  * `probe` (`full`), `steps` (the model's turns, each with the calls it proposes), `propose` (a call's
  * requirements and command), `execute` (the plane's executor), `permit`, `effects`, `fillers` (more
  * slot fillers) and `deps`. Resolves the world and what its runs saw: `seen` (each request reaching
- * the sandbox fake), `permits` (each permit the plane got), `model` and `probe`.
+ * the sandbox fake), `permits` (each permit the plane got), `model` and `probe`. T90b's additive
+ * options (ADR-289), each absent by default: `validator` (`{ kind, version, value }`, the validator
+ * slot's filler), `task` (the gate's task), `producers` (beyond `effects`), `opened` (a further hook
+ * over each run's writer), `files` (the fake's workspace), `sandbox` (wraps the fake), `env` (merged
+ * over each run's env), `definition` (merged over each run's definition), `keystore` (`world`'s)
+ * and `completion: false` (no gate). It also resolves `fake`, the sandbox fake itself.
  */
 export async function commandWorld(options = {}) {
   const [compose, strategies] = await Promise.all([load("compose"), load("strategies")]);
@@ -431,7 +440,12 @@ export async function commandWorld(options = {}) {
       declare("@heniochos/kernel-run#output", SLOT_KEYS.toolsOutput),
       async (text) => ({ text, spill: [] }),
     ],
-    [declare(BINDING.component.kind, SLOT_KEYS.verifyValidator), validator],
+    options.validator
+      ? [
+          declare(options.validator.kind, SLOT_KEYS.verifyValidator, options.validator.version),
+          options.validator.value,
+        ]
+      : [declare(BINDING.component.kind, SLOT_KEYS.verifyValidator), validator],
     ...(options.fillers ?? []),
   ];
   const resolved = compose.toPlan({
@@ -461,10 +475,11 @@ export async function commandWorld(options = {}) {
     throw new Error(JSON.stringify(assembly.error));
   }
   const a = assembly.value;
-  const sandbox = testkit.createFakeExec(
-    { placement: "p-1", fence: FENCE },
+  const fake = testkit.createFakeExec(
+    { placement: "p-1", fence: FENCE, ...(options.files ? { files: options.files } : {}) },
     { random: testkit.seededRandom(1) },
   );
+  const sandbox = options.sandbox ? options.sandbox(fake) : fake;
   const seen = [];
   const exec = {
     ...sandbox,
@@ -518,31 +533,37 @@ export async function commandWorld(options = {}) {
     }),
   };
   const w = world({
+    keystore: options.keystore,
     producers: (p) => p,
     build: (definition, deps) =>
       kernel.createKernelFromAssembly(bound.value.binding, a, {
         ...deps,
-        definition,
-        producers: [{ part: "effects" }],
-        opened: (writer) => opened.set(writer.run.run, writer),
-        completion: (run, seams) =>
-          verify.createCompletionGate(
-            { task: TASK },
-            {
-              run,
-              validator: verify.validatorsFromAssembly(a)[0],
-              snapshot: async () => H("1"),
-              head: seams.head,
-              history: w.ledger.reader,
-              clock: testkit.steppedClock(0, 1),
-            },
-          ),
+        definition: { ...definition, ...options.definition },
+        producers: [{ part: "effects" }, ...(options.producers ?? [])],
+        opened: (writer) => (opened.set(writer.run.run, writer), options.opened?.(writer)),
+        ...(options.completion === false
+          ? {}
+          : {
+              completion: (run, seams) =>
+                verify.createCompletionGate(
+                  { task: options.task ?? TASK },
+                  {
+                    run,
+                    validator: verify.validatorsFromAssembly(a)[0],
+                    snapshot: async () => H("1"),
+                    head: seams.head,
+                    history: w.ledger.reader,
+                    clock: testkit.steppedClock(0, 1),
+                  },
+                ),
+            }),
       }),
     env: {
       exec,
       model,
       decide: testkit.createFakeDecisionPoint({ permit: options.permit ?? ["exec"] }),
       effects: options.effects ?? unusedGate(),
+      ...options.env,
     },
   });
   const admission = {
@@ -556,6 +577,7 @@ export async function commandWorld(options = {}) {
     ...w,
     binding,
     assembly: a,
+    fake,
     seen,
     permits,
     model,

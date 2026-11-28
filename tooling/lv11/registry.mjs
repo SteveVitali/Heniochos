@@ -491,4 +491,13 @@ export default [
     module: "../engine/generate.mjs",
     export: "engineArtifactsCheck",
   },
+  // T90b: C0 ships no vector index over code: no listed package in a C0 package's shipped dependencies or
+  // lock closure, and no vector-index module in its product source, with no allow list (ADR-289). T106
+  // re-reads it on LV-11 over the composed build.
+  {
+    id: "pos-1308.no-code-vector-index",
+    requirements: ["REQ-POS-1308"],
+    module: "../scan/vector-index.mjs",
+    export: "vectorIndexCheck",
+  },
 ];
