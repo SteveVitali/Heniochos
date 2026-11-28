@@ -7374,6 +7374,33 @@ export type EvalsScoreRecorded = {
   readonly declaration: `sha256:${string}`;
 };
 
+/** Schema `heniochos/evals/verifier-started@1`. */
+export type EvalsVerifierStarted = {
+  readonly subject: EventRef;
+  readonly runClass: "scoring";
+  readonly trial: string & {
+    readonly identityKind: "trial";
+  };
+  readonly profile: `sha256:${string}`;
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly attempt: number;
+  readonly mode: "separate";
+  readonly network: "none";
+  readonly verifier: {
+    readonly kind: "reward-file";
+    readonly instrument: `sha256:${string}`;
+    readonly contract: "heniochos/verifier@1";
+  };
+  readonly scorer: ScorerRef;
+  readonly declaration: `sha256:${string}`;
+  readonly artifacts: readonly {
+    readonly digest: `sha256:${string}`;
+    readonly index: number;
+  }[];
+};
+
 /** Schema `heniochos/run-cause@1`. */
 export type RunCause = "infrastructure" | "instrument" | "operator" | "policy" | "subject" | "unknown";
 

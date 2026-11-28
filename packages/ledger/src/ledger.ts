@@ -267,17 +267,26 @@ export interface OpenRun {
   readonly expiresAt: string;
 }
 /** The ledger over a store adapter: `contracts`' `Ledger` seam, with the part's own registry, multi-stream transaction and wake-ups. */
+/** The ledger's own run-creation input beside `RunHeader`: the header's envelope causes (T91). */
+export interface CreateRunOptions {
+  readonly causes?: readonly RecordRef[];
+}
 export interface RunLedger extends Ledger {
   /** The store's open runs and their lease standing, read with no client and no writer: what a start-up sweep and a listing start from (REQ-PLAT-315, -316). */
   open(): Promise<readonly OpenRun[]>;
   readonly registry: KindRegistry;
   readonly reader: LedgerStreamReader;
-  /** Commits the header group (REQ-RUN-202), with the run's task captured and referenced from `ledger.run.created`, and returns the run's writer, at fence 1. */
+  /**
+   * Commits the header group (REQ-RUN-202), with the run's task captured and referenced from
+   * `ledger.run.created`, and returns the run's writer, at fence 1. `options.causes` is every header
+   * draft's envelope cause, each resolved at append like any cause in the scope (T91; SD-161).
+   */
   createRun(
     header: RunHeader,
     producers: readonly ProducerRef[],
     evidence?: EventEnvelope["evidence"],
     content?: RunContent,
+    options?: CreateRunOptions,
   ): Promise<Result<LedgerWriter, AppendError>>;
   /** Commits `groups` in one transaction of the store's scope, or nothing (REQ-ARCH-903). A writer's group uses its own context. */
   transact(
@@ -1411,7 +1420,7 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
           }
         : { kind: "admitted", profile: now.profile };
     },
-    async createRun(header, producers, evidence, content) {
+    async createRun(header, producers, evidence, content, options = {}) {
       const id = header?.run ?? ids.next();
       if (!isUuidV7(id)) {
         return err(
@@ -1433,6 +1442,13 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
             "a writer names the producers its drafts are appended under",
             ["producers"],
           ),
+        );
+      }
+      if (options.causes !== undefined && !Array.isArray(options.causes)) {
+        return err(
+          refused(0, "envelope_invalid", "causes_invalid", "causes are record references", [
+            "causes",
+          ]),
         );
       }
       for (const name of ["parent", "forkOf", "continues"] as const) {
@@ -1481,7 +1497,12 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       if (task && !task.ok) {
         return err({ code: "unavailable", cause: task.error.code });
       }
-      const group = headerGroup(header, run, task?.value.ref as ContentRef | undefined);
+      const group = headerGroup(
+        header,
+        run,
+        task?.value.ref as ContentRef | undefined,
+        options.causes,
+      );
       const ledgerOwns = (i: number) =>
         [CREATED, STARTED, REFUSED].includes(group[i]?.kind as string);
       // The header takes fence 1 and the run's first lease in one commit (R3 §5.2 "Acquire").

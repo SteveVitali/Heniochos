@@ -40,3 +40,10 @@ export const NOT_SCORABLE_REASONS = [
   { value: "verifier_infrastructure", qualifier: "E3", cause: "infrastructure" },
   { value: "sandbox_unavailable", qualifier: "E3", cause: "infrastructure" },
 ] as const;
+
+/**
+ * The verifier contract (REQ-EVAL-304; E3:452–464; SD-162; T91): a reserved id, not a schema id, so
+ * it is stated here as data, and its one C0 kind, the reward-file verifier.
+ */
+export const VERIFIER_CONTRACT = "heniochos/verifier@1";
+export const VERIFIER_KINDS = ["reward-file"] as const;

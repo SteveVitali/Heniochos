@@ -15,6 +15,8 @@ import {
   NOT_SCORABLE_HANDLING,
   NOT_SCORABLE_REASONS,
   SCORE_DIRECTIONS,
+  VERIFIER_CONTRACT,
+  VERIFIER_KINDS,
 } from "../measurement/vocabulary.js";
 import { OUTCOME_KINDS } from "../outcomes.js";
 import {
@@ -202,6 +204,39 @@ export const EvalsScoreRecordedSchema = object(
   "heniochos/evals/score-recorded@1",
 );
 
+/**
+ * `evals.verifier.started` (E3:484; SD-161, SD-162; T91): a scoring run's first event after its
+ * header. It names the judged subject's terminal event (also the header's cause), the trial and the
+ * scoring attempt, the run class, the scorer and its declaration, the verifier contract with its
+ * validated instrument tuple, and the verifier's own placement (`mode`, `placement`, its profile's
+ * digest, `network`). Staged subject artifacts are named by their index in the declared list and their
+ * digest, because a path is content (T53's targets by index).
+ */
+export const EvalsVerifierStartedSchema = object(
+  {
+    subject: eventRef(),
+    trial: id("trial"),
+    attempt: Type.Integer({ minimum: 1, maximum: 64 }),
+    runClass: Type.Literal("scoring"),
+    scorer: scorerRef(),
+    declaration: digest(),
+    verifier: object({
+      contract: Type.Literal(VERIFIER_CONTRACT),
+      kind: literals(VERIFIER_KINDS),
+      instrument: digest(),
+    }),
+    mode: Type.Literal("separate"),
+    placement: id("placement"),
+    profile: digest(),
+    network: Type.Literal("none"),
+    artifacts: Type.Array(
+      object({ index: Type.Integer({ minimum: 0, maximum: 31 }), digest: digest() }),
+      { maxItems: 32 },
+    ),
+  },
+  "heniochos/evals/verifier-started@1",
+);
+
 /** A ledger-bounded artifact reference: a bounded schema reference and a digest. */
 const boundedRef = () => object({ schema: boundedSchemaRef(), digest: digest() });
 /** A task contract's requirement id (T12's form). */
@@ -321,4 +356,5 @@ export const measurementSources = {
   ValidatorDeclaration: ValidatorDeclarationSchema,
   ScoreRecord: ScoreRecordSchema,
   EvalsScoreRecorded: EvalsScoreRecordedSchema,
+  EvalsVerifierStarted: EvalsVerifierStartedSchema,
 } as const;

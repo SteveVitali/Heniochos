@@ -242,6 +242,22 @@ describe("the C0 taxonomy (AC6, REQ-RUN-213)", () => {
     expect(taxonomyOf("ledger.store.created")).toBeNull();
   });
 
+  it("admits a scoring run's evals.verifier.started at C0 by its exact name, and no other measurement kind beside the score kinds (T91 ruling 2)", () => {
+    expect(taxonomyOf("evals.verifier.started")?.c0).toBe(true);
+    expect(registry.loaded().map((k) => k.kind)).toContain("evals.verifier.started");
+    for (const kind of [
+      "evals.verifier.completed",
+      "evals.verifier.started.extra",
+      "xevals.verifier.started",
+      "evals.case.imported",
+      "evals.suite.sealed",
+    ]) {
+      expect(taxonomyOf(kind)?.c0, kind).not.toBe(true);
+    }
+    const sibling = kindTable.find((k) => k.kind === "evals.verifier.started") as KindSpec;
+    expect(first(sibling, { kind: "evals.verifier.completed" })?.code).toBe("outside_c0_taxonomy");
+  });
+
   it("refuses a C1 family kind at a C0 load and a C1 kind above the registry's tier; a C1 registry loads the C1 kind", () => {
     const c1 = {
       ...anyStated,

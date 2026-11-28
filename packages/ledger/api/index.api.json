@@ -291,6 +291,15 @@
       ],
       "doc": "7f084f4bcefdc23b"
     },
+    "CreateRunOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface CreateRunOptions {",
+        "    readonly causes?: readonly RecordRef[];",
+        "}"
+      ],
+      "doc": "5461bd2a5104a1c3"
+    },
     "DEFAULT_EXPORT_PROFILE": {
       "kind": "const",
       "signature": [
@@ -1600,7 +1609,7 @@
         "    open(): Promise<readonly OpenRun[]>;",
         "    readonly registry: KindRegistry;",
         "    readonly reader: LedgerStreamReader;",
-        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"], content?: RunContent): Promise<Result<LedgerWriter, AppendError>>;",
+        "    createRun(header: RunHeader, producers: readonly ProducerRef[], evidence?: EventEnvelope[\"evidence\"], content?: RunContent, options?: CreateRunOptions): Promise<Result<LedgerWriter, AppendError>>;",
         "    transact(groups: readonly StreamGroup[], context: WriterContext): Promise<Result<readonly AppendReceipt[], TransactError>>;",
         "    onCommit(listener: (wake: Wake) => void): () => void;",
         "    system(): Promise<Result<SystemWriter, AppendError>>;",
@@ -1618,7 +1627,7 @@
         "    }): Promise<Result<MigrationReport, MigrationRefusal>>;",
         "}"
       ],
-      "doc": "428152283ec56808"
+      "doc": "8e2d0c61b0acc423"
     },
     "RunStanding": {
       "kind": "interface",
@@ -2365,9 +2374,9 @@
     "headerGroup": {
       "kind": "function",
       "signature": [
-        "function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef): readonly EventDraft[];"
+        "function headerGroup(header: RunHeader, run: RunRef, task?: ContentRef, causes?: readonly RecordRef[]): readonly EventDraft[];"
       ],
-      "doc": "ae69f33d5206747b"
+      "doc": "5857c3b5f5a910e7"
     },
     "headerOrderBreak": {
       "kind": "function",

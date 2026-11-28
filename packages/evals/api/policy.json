@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["appendOwned"],
+  "asyncExports": ["OpenScoringRun", "appendOwned"],
   "runtimes": ["node"]
 }

@@ -11,6 +11,7 @@
 import {
   type ContentRef,
   RUN_OUTCOMES,
+  type RecordRef,
   type RunCreatedBody,
   type RunRef,
   type SchemaRef,
@@ -85,11 +86,16 @@ export function headerOrderBreak(kinds: readonly string[], first: boolean): numb
   return at === kinds.length - 1 ? -1 : at + 1;
 }
 
-/** The header group a `RunHeader` states, for `run`, at writer fence 1, with the run's captured task by reference. */
+/**
+ * The header group a `RunHeader` states, for `run`, at writer fence 1, with the run's captured task by
+ * reference. `causes`, when given, is every header draft's envelope cause: a scoring run's header is
+ * caused by its subject's terminal event (REQ-EVAL-306; SD-161; T91).
+ */
 export function headerGroup(
   header: RunHeader,
   run: RunRef,
   task?: ContentRef,
+  causes: readonly RecordRef[] = [],
 ): readonly EventDraft[] {
   const created: RunCreatedBody = {
     specVersion: SPEC_VERSION,
@@ -105,7 +111,7 @@ export function headerGroup(
     ...(header.effectiveEnvelope ? { effectiveEnvelope: header.effectiveEnvelope } : {}),
   } as RunCreatedBody;
   const draft = (kind: string, schema: SchemaRef, payload: unknown): EventDraft =>
-    ({ kind, schema, payload }) as EventDraft;
+    ({ kind, schema, ...(causes.length ? { causes: [...causes] } : {}), payload }) as EventDraft;
   return [
     draft(CREATED, HEADER_SCHEMAS[CREATED], created),
     ...(header.plan

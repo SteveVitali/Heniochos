@@ -25,6 +25,37 @@
       ],
       "doc": "cbf00875c5229b28"
     },
+    "EvalsVerifierStarted": {
+      "kind": "type",
+      "signature": [
+        "type EvalsVerifierStarted = {",
+        "    readonly subject: EventRef;",
+        "    readonly runClass: \"scoring\";",
+        "    readonly trial: string & {",
+        "        readonly identityKind: \"trial\";",
+        "    };",
+        "    readonly profile: `sha256:${string}`;",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly attempt: number;",
+        "    readonly mode: \"separate\";",
+        "    readonly network: \"none\";",
+        "    readonly verifier: {",
+        "        readonly kind: \"reward-file\";",
+        "        readonly instrument: `sha256:${string}`;",
+        "        readonly contract: \"heniochos/verifier@1\";",
+        "    };",
+        "    readonly scorer: ScorerRef;",
+        "    readonly declaration: `sha256:${string}`;",
+        "    readonly artifacts: readonly {",
+        "        readonly digest: `sha256:${string}`;",
+        "        readonly index: number;",
+        "    }[];",
+        "};"
+      ],
+      "doc": "17dd1feff6a7ee41"
+    },
     "NOT_SCORABLE_HANDLING": {
       "kind": "const",
       "signature": [
@@ -326,6 +357,22 @@
         "};"
       ],
       "doc": "0a34322bf3380742"
+    },
+    "VERIFIER_CONTRACT": {
+      "kind": "const",
+      "signature": [
+        "const VERIFIER_CONTRACT = \"heniochos/verifier@1\";"
+      ],
+      "doc": "669b9453225ce5d0"
+    },
+    "VERIFIER_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const VERIFIER_KINDS: readonly [",
+        "    \"reward-file\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "ValidatorDeclaration": {
       "kind": "type",
