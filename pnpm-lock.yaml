@@ -219,6 +219,48 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/sdk:
+    devDependencies:
+      '@heniochos/authority':
+        specifier: workspace:*
+        version: link:../authority
+      '@heniochos/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@heniochos/compose':
+        specifier: workspace:*
+        version: link:../compose
+      '@heniochos/context':
+        specifier: workspace:*
+        version: link:../context
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/effects':
+        specifier: workspace:*
+        version: link:../effects
+      '@heniochos/instructions':
+        specifier: workspace:*
+        version: link:../instructions
+      '@heniochos/model-aisdk':
+        specifier: workspace:*
+        version: link:../model-aisdk
+      '@heniochos/sandbox':
+        specifier: workspace:*
+        version: link:../sandbox
+      '@heniochos/strategies':
+        specifier: workspace:*
+        version: link:../strategies
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
+      '@heniochos/tools':
+        specifier: workspace:*
+        version: link:../tools
+      '@heniochos/verify':
+        specifier: workspace:*
+        version: link:../verify
+
   packages/strategies:
     devDependencies:
       '@heniochos/contracts':

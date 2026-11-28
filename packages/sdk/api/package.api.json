@@ -1,0 +1,52 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/sdk",
+  "version": "0.1.0",
+  "graph": {
+    "part": "sdk",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {
+    "approvalReviewer": {
+      "value": "none",
+      "ladder": [
+        "none"
+      ]
+    },
+    "network": {
+      "value": "none",
+      "ladder": [
+        "none",
+        "broker"
+      ]
+    },
+    "sandbox": {
+      "value": "on",
+      "ladder": [
+        "on"
+      ]
+    },
+    "spawns": {
+      "value": "0",
+      "ladder": [
+        "0"
+      ]
+    }
+  },
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

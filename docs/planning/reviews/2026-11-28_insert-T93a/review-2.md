@@ -1,0 +1,43 @@
+REVIEW REVISE: T93a round 2, read only at 17f9720 (`git show`, `ls-tree`, `grep`). Every input hash matched before reading, and the three drafts still match after.
+
+**Validator.** 17f9720 alone: exit 0, 0 violations, 46 warnings. With the insert applied (the clock's stamp and date, 2 rounds): exit 0, 0 violations, 48 warnings. The only new warnings are ledger-lines §7's two reqindex lines, byte for byte, with no `ledger` or `clock` warning. The filled PHASE LOG line is 1,966 B.
+
+**What holds.**
+- Review 1's findings 1–10 and ruling 0's points are all in the text: draft:174–184, :198–199, :210–214, :237–240, :308, :356.
+- The split matches ruling 1, ADR-293 decision 12 and D-T93-3, with nothing orphaned or claimed twice; AC7 holds T93's digest and tests.
+- The cited lines hold. Nits only: `terminal-outcome.1.json` is :42–97, the unverified allow `gate.ts:314–322`, the kernel case `completion.test.ts:446–462`.
+- The spec rows (spec:4100–4101, :5273, :5275), U2:150–182 and U2:154 match the ACs.
+- The chain row, the Plan extensions line, CURRENT STATE (LEDGER.md:19, :37), both notes and D-T93-3's "met, not flipped" are right.
+- The size is credible: the centre (about 1,100) is under the read budget (about 1,140), the 1,250 top needs the rounds-run cut, and the cut order holds.
+
+1. **BLOCKING. A verified definition can run unverified.** A contract with class `unverified` and empty required and `stopOn` sets passes `bindTaskContract`, because `required_empty` fires only for `verified` (rules.ts:48). The gate's `required` is then false (gate.ts:301) and it allows `not-run` (:314–322). The kernel only checks that a gate is bound (kernel.ts:866–870) and `decisionOf` takes that allow (:608–622). So under `verifyRetry` the run completes `not-run`, reason `submitted`, and no AC catches it. Separately, AC2 (draft:356) has variant (d) refused by the pairing function, but (d) is deliverable 1's refusal (draft:220). Fix: D2-rule, AC2-a.
+2. **BLOCKING. The conversation definition keeps `verifyRetry`'s control component.** "Every component except `tests-pass`" (draft:229) leaves `control` as `verifyRetry`'s (coding.ts:98) under a `toolLoop` binding. The kernel ends that run `refused/definition_invalid` (kernel.ts:425–439, :928–936), and A3 rebinds `control` for this reason (overlays.ts:36). Fix: D3-comp, AC2-c.
+3. **Advisory.** `createTestCommand` refuses `seam_missing` before it derives the binding (test-command.ts:254–263), so the contract should say the oracle is computed from the configuration, as verify-run.mjs:172–180 does. Fix: D2-bind.
+4. **Advisory.** The binding's third input leaves out fields `bindTaskContract` requires: id, revision, `authoredBy`, predicate, evidence and `binding.aggregation` (contract.ts:52–90). Fix: D1-in.
+5. **Advisory (hunt 4).** The draft's lists of what the two published-text checks refuse are partial.
+   - The glossary rules list (lint.mjs:34–147) has more forms, plus the mode rule (:162–199) and exported names read as identifiers (:229–284). Code blanking is at :201–219.
+   - The handle pattern (project-licence.mjs:22) also catches a JSDoc tag such as `@param` in the shown snippet.
+   - Fix: N1–N5.
+6. **Advisory.** T100 also names T93, as SD-165's data (`101_T100…md:23`); the conclusion is unchanged. Fix: L:N.
+```
+D2-rule «Otherwise it is refused before any factory is returned and before any run starts.» ⇒ «Otherwise it is refused before any factory is returned and before any run starts. Verify's constructor accepts a contract that pairs no requirement (`gate.ts:301`, :314–322), and the kernel asks only that a gate be bound (`kernel.ts:866–870`), so for such a definition the pairing function itself refuses variant (f), the contract's class set to `unverified` with its required set and `stopOn` emptied, `config_invalid` at `["config", "task", "acceptance", "class"]`; unrefused, that run would complete `{ required: false, status: "not-run" }` with reason `submitted`.»
+AC2-a «variants (a) to (d) are each refused when the pairing function is called, before it returns a factory, with the code and path deliverable 2 names, each verify's own or the construction convention's.» ⇒ «variants (a) to (c) and (f) are each refused when the pairing function is called, before it returns a factory, and variant (d) by deliverable 1's binding before the pairing function is reached, each with the code and path deliverable 2 names, verify's own or the construction convention's.»
+D3-comp «every component except `tests-pass`. Its strategy is `toolLoop` (`tool-loop.ts:15`),» ⇒ «every component except `tests-pass` and `control`, which it rebinds to `toolLoop` through T93's `strategyComponent` (`coding.ts:80–89`), as A3 does (`overlays.ts:36`), since the kernel refuses a strategy binding that is not its strategy slot's filler (`kernel.ts:425–439`, :928–936). Its strategy binding is `toolLoop` (`tool-loop.ts:15`),»
+AC2-c «The A3 overlay and the conversation definition compile with no gate, and are not refused.» ⇒ «The A3 overlay and the conversation definition compile with no gate, and are not refused; the conversation definition's `control` component is `toolLoop`'s, as its strategy binding is.»
+D2-bind «But its other deps are the run's (D-T87a-6), so a composition's validator filler must answer `binding` before any run opens.» ⇒ «But `createTestCommand` checks every seam before it derives that binding (`test-command.ts:254–263`), and its other deps are the run's (D-T87a-6), so a composition's validator filler must answer `binding` before any run opens, and deliverable 1 computes the oracle from the configuration as `verify-run.mjs:172–180` does, with no stand-in seam in `src`; AC1 holds it equal to the binding `createTestCommand` derives.»
+D1-in «the task's own content references (the instruction, the requirement's statement and coverage, and the workspace scope), which a composition captures (T94).» ⇒ «the task's own fields that `bindTaskContract` checks and the definition does not fix (its id, revision and author; the instruction; the requirement's id, statement, predicate, evidence and coverage; the workspace scope; and the aggregation reference; `contract.ts:52–90`), which a composition captures (T94).»
+N1 «The glossary lint blanks code spans (`lint.mjs:34–147`). It refuses:» ⇒ «The glossary lint blanks code blocks, code spans, link targets, URLs and comments (`lint.mjs:201–219`). Its rules (`lint.mjs:34–147`) refuse:»
+N2 «"arm", "thread" and "Lab";» ⇒ «"arm", "artefact", "thread", "Lab", "meta-harness", "trace store", "control plane", "execution plane", "HIR", "Harness IR", "comparison plane", "object level", "instrument level", "policy stack", "harness step operator", "model boundary", "environment boundary", "eval harness", "evaluation harness", "benchmark harness" and "planning ledger";»
+N3 «θβΔκΨ.» ⇒ «θβΔκΨ, and a model-facing mode named with an authority verb in one clause, unnegated (REQ-POS-521; `lint.mjs:162–199`).»
+N4 «It reads `package.json`'s description too.» ⇒ «It reads `package.json`'s description too, and each name `src/index.ts` exports, split into words (`lint.mjs:229–284`), so every new export's name obeys the same rules.»
+N5 «It refuses a contact form, such as a bare `@name`, provenance wording and a trademark claim (`project-licence.mjs:18–48`).» ⇒ «It refuses a contact form, such as a bare `@name` (a JSDoc tag such as `@param` in the shown snippet counts), provenance wording (such as "inspired by", "internal implementation" or "derived from the existing") and a trademark claim (`project-licence.mjs:20–48`).»
+L:N «- T95, T96 and T101 name T93 only as SD-165, the default definition's data, which T93 keeps.» ⇒ «- T95, T96, T100 and T101 name T93 only as SD-165, the default definition's data, which T93 keeps.»
+```
+**For the coordinator.** Draft:336–337 assigns U2:154's onboarding to T95 and the headless refusal to T96. At 17f9720 neither contract names a test command or a conversation definition. Choose one:
+- open a hand-off row in AC6, by replacing «No row is deleted.» with «A hand-off row for T95 and T96 records U2:154's onboarding (the test argv asked for, or the conversation definition presented) and the headless refusal of the verified definition without a test command, over this ticket's binding and conversation definition. No row is deleted.»;
+- add dated notes to both contracts;
+- or leave it to REC.2.
+
+**For the operator:** nothing.
+
+**Writes:** only the allowed `mktemp -d` copy under the scratchpad, with TMPDIR and `--json` inside it, now deleted. Nothing else was written, and no test or build ran.

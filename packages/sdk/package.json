@@ -1,0 +1,60 @@
+{
+  "name": "@heniochos/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The sdk composition's default definitions as data: the reference coding definition built from the parts' public exports, with U2 §3.2's finite default@1 execution envelope and compaction values, its run settings, its debt records and calibration obligations, and its ablation overlays. It adds no mechanism, and importing it does nothing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "api",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@heniochos/authority": "^0.8.0",
+    "@heniochos/budget": "^0.4.0",
+    "@heniochos/compose": "^0.4.0",
+    "@heniochos/context": "^0.6.0",
+    "@heniochos/contracts": "^0.33.0",
+    "@heniochos/effects": "^0.5.0",
+    "@heniochos/instructions": "^0.2.0",
+    "@heniochos/model-aisdk": "^0.1.0",
+    "@heniochos/sandbox": "^0.5.0",
+    "@heniochos/strategies": "^0.1.0",
+    "@heniochos/tools": "^0.4.0",
+    "@heniochos/verify": "^0.4.0"
+  },
+  "devDependencies": {
+    "@heniochos/authority": "workspace:*",
+    "@heniochos/budget": "workspace:*",
+    "@heniochos/compose": "workspace:*",
+    "@heniochos/context": "workspace:*",
+    "@heniochos/contracts": "workspace:*",
+    "@heniochos/effects": "workspace:*",
+    "@heniochos/instructions": "workspace:*",
+    "@heniochos/model-aisdk": "workspace:*",
+    "@heniochos/sandbox": "workspace:*",
+    "@heniochos/strategies": "workspace:*",
+    "@heniochos/testkit": "workspace:*",
+    "@heniochos/tools": "workspace:*",
+    "@heniochos/verify": "workspace:*"
+  }
+}
