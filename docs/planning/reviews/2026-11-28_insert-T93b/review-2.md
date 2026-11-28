@@ -1,0 +1,42 @@
+REVIEW REVISE. The START and every input hash matched, and every line was read at 720f65e. Findings 1 and 2 are blocking: one would make AC6's matching resume fail on both stores, and the other is wrong in the same way as review 1's finding 1.
+1. **Blocking: the matching takeover is refused `held` on both real stores.** The kernel releases only a resumed run's lease (`kernel.ts:2646–2647`, :2669–2681), and there is no other `release` anywhere in kernel `src`. A fresh run's writer keeps the lease its header took, renewed by the ledger's timer (`ledger.ts:1508–1523`, :585). The default host never finds a holder dead (`lease.ts:69–77`), so `acquire` refuses `held` (`ledger.ts:1551–1565`). The kernel suite only resumes after `r.ledger.kill` (`resume.test.ts:95`, :167). Draft :171 and notes.md:84 claim the stop releases the lease. Fix: A1 to A4 (the test releases the lease; AC8, AC9 and T94's note record it).
+2. **Blocking: `verifyRetry`'s refusal also differs in `knobsHash`.** Its resolved knobs add `maxRounds` (`verify-retry.ts:89`), and T88's test holds the two bodies differing in `family`, `id`, `knobs` and `knobsHash` (`strategies-kernel.test.mjs:103`). Draft :183 and :185 are affected, and notes.md:88 has the same error. The knob case's "only `knobsHash`" holds, because the declarations carry `knobs: []` (`kernel-run.mjs:363`). Fix: B1 and B2.
+3. **Advisory: finding 6's sentence is still literally false.** Under `onRefusal: "close"`, T41 commits a `mismatch` takeover carrying the caller's running identity (`effects/src/resume.ts:617–645`), and `cancel` does the same (:925–936). A kernel never does either: `ResumeRequest` has no `onRefusal` and `ResumePort` no `cancel` (`kernel/src/resume.ts:38–43`, :63–70). Separately, `ledger/src/conformance.ts:153–156` commits a non-component strategy id, which the worker should leave alone. Draft :347–348 and ledger-lines :24 and :32. Fix: C1 to C4. The PHASE LOG line goes from 1,779 to 1,811 bytes filled.
+4. **Advisory: the operator's two answers (addendum 18) are cited nowhere.** T90a's precedent cites the answer by its text. Fix: D1 to D3.
+5. **Advisory: the fill rule at ledger-lines :3–7 gives two wrong dates.**
+   - It would name the reviews directory with a full stamp, where precedent uses the day (`2026-11-28_insert-T93a/`).
+   - It would give the notes' "line of <date>" a bare day, where precedent uses the line's full stamp (T94:92).
+   - The drafts also use `<date>` and `<n>`, not `<stamp>` and `<rounds>`.
+
+   Fix: E1.
+
+**What holds:**
+- Review 1's findings 1 to 8 and ruling 0's six points are all in the text.
+- The fix is exactly `identifierPatterns.componentKind` at 256, never retyped, and the module cycle is real.
+- Of the five canonical digests, only run-resumed's is pinned (`lease.ts:22`, `api/index.api.json:905`). The cap goes 3,951 → 5,359.
+- The 0.34.0 move is fully listed: 22 peer ranges, `CONTRACTS_MAJOR`, the reference literal and both versions, with the lockfile unchanged.
+- `effects` and `kernel` `src` typecheck unchanged, because their casts at `resume.ts:327–331` and `kernel.ts:736–741` compare.
+- Nothing claims a real store refuses a bad body. The helper options do not overlap T93a's `completion` option. The size estimate is credible.
+- The records are right: the 94b row after 94a, the Plan extensions line, the PHASE LOG line (base 720f65e, chainTip unchanged, 1,779 bytes), the CURRENT STATE move T94 → T93b, the T94 and T103 notes appended at their ends, and D-T78-3's note in T90a's form with AC9's date rule.
+
+**Validator** (tree mode). 720f65e alone: 0 violations and 48 reqindex warnings. With every draft applied (dates 2026-11-28 and 2026-11-28T18:03:05Z, "two" rounds): 0 violations and the same 48, with nothing new.
+
+**Operator-only:** nothing new. Addendum 18 settles review 1's (i) and (ii).
+
+**What I wrote:** only one `mktemp -d` subdirectory of the scratchpad (the archive copy, its TMPDIR and the JSON reports), deleted afterwards.
+```
+A1 «so the ledger records the stop and its lease is released.» ⇒ «so the ledger records the stop. The kernel releases only a resumed run's lease (`kernel.ts:2669–2681`), and the ledger's default host finds no holder dead (`lease.ts:69–77`), so the stopped run's lease stays held and renewed, and the match's takeover would be refused `held`. After the stop the test releases it through the run's writer (`writer().lease.release()`), standing in for the composition (D-T78-4), so each takeover's reason is `released`.»
+A2 «which is met. It edits neither (BM-ADR-01).» ⇒ «which is met; and decision 3, whose lease release the kernel makes only for a resumed run (deliverable 7). It edits neither (BM-ADR-01).»
+A3 «and the composed binding is still T94's.» ⇒ «and the composed binding is still T94's, with the release of a fresh run's lease after a recorded driver stop, which the kernel does not make (deliverable 7).»
+L:A4 «not `createRun`'s. Nothing else here changes.» ⇒ «not `createRun`'s. The kernel does not release a fresh run's lease after a recorded driver stop (`kernel.ts:2669–2681`), so until the composition releases it a resume of that run is refused `held`; T93b's test releases it through the run's writer. Nothing else here changes.»
+B1 «so its refusal differs in `planDigest` and `strategy.id`:» ⇒ «so its refusal differs in `planDigest`, `strategy.id` and `strategy.knobsHash`, its resolved knobs adding `maxRounds` (`verify-retry.ts:89`; `strategies-kernel.test.mjs:103`):»
+B2 «T88's `verifyRetry`, so `id` differs.» ⇒ «T88's `verifyRetry`, so `id` and `knobsHash` differ.»
+C1 «So no run whose records all met their registered schemas could commit a takeover with a `strategy` member, and records without one validate unchanged.» ⇒ «A kernel's resume takes a run over only on a passed check, since it sets no `onRefusal` and its `ResumePort` has no `cancel` (`kernel/src/resume.ts:38–43`, :63–70), so its takeover records the run's own bound id; only T41's `onRefusal: "close"` and `cancel`, which no kernel calls, record a caller's running identity as given (`effects/src/resume.ts:617–645`, :925–936). So no kernel run whose records all met their registered schemas could commit a takeover with a `strategy` member the old grammar admits, and records without one validate unchanged.»
+C2 «The only committed non-component value is T41's synthetic fixture `react`, and it had a fixture schema id of its own (`resume.fixture.ts:108`).» ⇒ «The only committed non-component code-identity value is T41's synthetic fixture `react`, and it had a fixture schema id of its own (`resume.fixture.ts:108`). `ledger`'s conformance header records `strategies/tool-loop#1` in a `kernel.strategy.bound` payload that fails that body's schema (`ledger/src/conformance.ts:153–156`); no code identity comes from it, and it stays unchanged.»
+L:C3 «no run whose records all met their registered schemas could commit a takeover with a `strategy` member» ⇒ «no kernel run whose records all met their registered schemas could commit a takeover with a `strategy` member the old grammar admits»
+L:C4 «no run whose records all met their schemas could commit a takeover with a strategy member» ⇒ «no kernel run whose records all met their schemas could commit a takeover with a strategy member the old grammar admits»
+D1 «`614784ce0569758d07dd5a7b5815036f189d3c459d69ab88e012a7b94736c5b5`), points 1 to 6.» ⇒ «`614784ce0569758d07dd5a7b5815036f189d3c459d69ab88e012a7b94736c5b5`), points 1 to 6, and the operator's answers of 2026-11-28 that settled points 1 and 4 (operator decisions addendum 18): "Honest type, 0.34.0 (Recommended)" and "Edit @1 in place (Recommended)".»
+D2 «both type forms, each with the semver gate's verdict;» ⇒ «both type forms, each with the semver gate's verdict, and the operator's two answers by their text and addendum (18);»
+L:D3 «in place under `@1` (T93b ruling 0, point 4)» ⇒ «in place under `@1` (T93b ruling 0, points 1 and 4, which the operator's answers of 2026-11-28 settled, "Honest type, 0.34.0 (Recommended)" and "Edit @1 in place (Recommended)", operator decisions addendum 18)»
+L:E1 «`<n>` is the number of review rounds.» ⇒ «`<n>` is the number of review rounds, in words. Two `<date>`s break the rule above: the reviews directory at the end of the `## Plan extensions` line takes `date -u +%F` (precedent `2026-11-28_insert-T93a/`), and each note's "`## Plan extensions` line of <date>" takes that line's own `date -u +%FT%TZ` stamp (precedent T94:92).»
+```

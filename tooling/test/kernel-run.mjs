@@ -403,7 +403,11 @@ const unusedGate = () =>
  * slot's filler), `task` (the gate's task), `producers` (beyond `effects`), `opened` (a further hook
  * over each run's writer), `files` (the fake's workspace), `sandbox` (wraps the fake), `env` (merged
  * over each run's env), `definition` (merged over each run's definition), `keystore` (`world`'s)
- * and `completion: false` (no gate). It also resolves `fake`, the sandbox fake itself.
+ * and `completion: false` (no gate). T93a's form of `completion`, absent by default: a function of the
+ * compile (`{ run, assembly, history, clock }`: the bound plan's run, the assembly and what the default
+ * factory binds), called once when the world is built, so its refusals come before any run; the
+ * factory it returns is bound, and none when it returns `undefined`. It also resolves `fake`, the
+ * sandbox fake itself.
  */
 export async function commandWorld(options = {}) {
   const [compose, strategies] = await Promise.all([load("compose"), load("strategies")]);
@@ -541,7 +545,8 @@ export async function commandWorld(options = {}) {
         definition: { ...definition, ...options.definition },
         producers: [{ part: "effects" }, ...(options.producers ?? [])],
         opened: (writer) => (opened.set(writer.run.run, writer), options.opened?.(writer)),
-        ...(options.completion === false
+        ...(paired !== undefined ? { completion: paired } : {}),
+        ...(options.completion === false || typeof options.completion === "function"
           ? {}
           : {
               completion: (run, seams) =>
@@ -566,6 +571,15 @@ export async function commandWorld(options = {}) {
       ...options.env,
     },
   });
+  const paired =
+    typeof options.completion === "function"
+      ? options.completion({
+          run: planRun,
+          assembly: a,
+          history: w.ledger.reader,
+          clock: testkit.steppedClock(0, 1),
+        })
+      : undefined;
   const admission = {
     admit: async () => ({
       kind: "admitted",

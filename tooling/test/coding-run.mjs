@@ -398,6 +398,11 @@ function toolsPlane(h) {
  * (a mutant: the kernel's cooperative stop passed to the command), `dropSignal` (a mutant: the handle
  * drops the call's signal, so the kill never reaches the command) and `guard` (`false`: the stand-in
  * guard that admits everything). Resolves the world, `run(n)`, `close()` and what the run saw.
+ * T93a's options, each absent by default: `config` (a function over the fixed test-command
+ * configuration, for example to carry U2:154's policies), `earlyBinding` (the validator's `binding`
+ * is the one `createTestCommand` derives from that configuration before any run opens, so a pairing
+ * at compile can read it), and `completion` as a function of the compile, which also receives the
+ * world's `config`.
  */
 export async function codingWorld(options = {}) {
   const root = tempDir();
@@ -421,7 +426,21 @@ export async function codingWorld(options = {}) {
         }),
       ).ref,
   };
-  const config = configOf([CHECK], root);
+  const config = (options.config ?? ((c) => c))(configOf([CHECK], root));
+  // `earlyBinding`: verify's own derivation over seams no run has opened yet, none of them called.
+  const unopened = () => Promise.reject(new Error("no run is open"));
+  const unopenedSeams = {
+    gate: { run: unopened },
+    context: {},
+    exec: {},
+    fence: {},
+    budget: { admit: unopened },
+    propose: unopened,
+    capture: unopened,
+  };
+  const early = options.earlyBinding
+    ? verify.createTestCommand(config, unopenedSeams).binding
+    : undefined;
   const point = testkit.createFakeDecisionPoint({ permit: ["exec"] });
   /** The gate's decide port: the kernel's decision for its own call, else testkit's decision point for the test command's effect. */
   const router = {
@@ -500,7 +519,7 @@ export async function codingWorld(options = {}) {
   /** The plan's validator filler: verify's test command over the run's gate, resolved when it validates. */
   const validator = {
     get binding() {
-      return h.command.binding;
+      return early ?? h.command.binding;
     },
     validate: (requirement, target, o) => h.command.validate(requirement, target, o),
   };
@@ -556,7 +575,10 @@ export async function codingWorld(options = {}) {
     },
     env: { effects: gate, budget: meter },
     definition: { envelope: executionEnvelope(options.budget), stopGraceMs: 1_000 },
-    completion: options.completion,
+    completion:
+      typeof options.completion === "function"
+        ? (compiled) => options.completion({ ...compiled, config })
+        : options.completion,
   });
   h.reader = w.ledger.reader;
   return {
