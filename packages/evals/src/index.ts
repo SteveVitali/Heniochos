@@ -7,8 +7,10 @@
  * format, and read-only measurement. `contracts` is its only dependency, and importing it does
  * nothing. T91's slice: the C0 scorer, the reward-file verifier `heniochos/verifier@1` in a sandbox
  * placement of its own, with its protected instruments and cause-based missingness (SD-162), and one
- * scoring run per scoring attempt, its header caused by the subject's terminal (SD-161; ADR-290). The
- * local-task runner, the kit and the docs page are T92's.
+ * scoring run per scoring attempt, its header caused by the subject's terminal (SD-161; ADR-290). T92's
+ * slice (SD-163; ADR-291): the `local-task` runner, which walks one dataset version over K replicates
+ * through an injected engine and scores each trial in its own scoring run, and the C0 identity
+ * closure. The kit's adoption and knob stages, the docs page and the full example are T92a's.
  */
 export { type ScorerAggregate, aggregate } from "./aggregate.js";
 export {
@@ -52,6 +54,32 @@ export {
   qualify,
   scoreRecord,
 } from "./record.js";
+export {
+  type ClosureAttempt,
+  type ClosureInput,
+  type ClosureScoring,
+  type ClosureTrial,
+  IDENTITY_CLOSURE_SCHEMA,
+  IDENTITY_CLOSURE_SCHEMA_ID,
+  type IdentityClosure,
+  type Position,
+  type SourceCut,
+  checkIdentityClosure,
+  identityClosure,
+} from "./identity.js";
+export {
+  LOCAL_TASK_RUNNER,
+  type LocalTaskConfig,
+  type LocalTaskDeps,
+  type LocalTaskReport,
+  type LocalTaskRunner,
+  type LocalTrial,
+  RUNNER_LIMITS,
+  type SubjectAttempt,
+  type TrialIdentity,
+  createLocalTaskRunner,
+  trialId,
+} from "./runner.js";
 export {
   type CausePolicy,
   DEFAULT_TRIAL_POLICY,

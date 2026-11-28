@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["OpenScoringRun", "appendOwned"],
+  "asyncExports": ["OpenScoringRun", "appendOwned", "identityClosure"],
   "runtimes": ["node"]
 }

@@ -100,6 +100,68 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ClosureAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface ClosureAttempt {",
+        "    readonly attempt: number;",
+        "    readonly run: string;",
+        "    readonly cause: RunCause;",
+        "    readonly rerunOf?: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ClosureInput": {
+      "kind": "interface",
+      "signature": [
+        "interface ClosureInput {",
+        "    readonly scope: StoreScope;",
+        "    readonly experiment: string;",
+        "    readonly cell: string;",
+        "    readonly dataset: IdentityClosure[\"dataset\"];",
+        "    readonly declarations: readonly ScorerDeclaration[];",
+        "    readonly trials: readonly ClosureTrial[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ClosureScoring": {
+      "kind": "interface",
+      "signature": [
+        "interface ClosureScoring {",
+        "    readonly run: string;",
+        "    readonly scorer: ScorerRef;",
+        "    readonly causedBy: Position & {",
+        "        readonly run: string;",
+        "    };",
+        "    readonly score: Position;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ClosureTrial": {
+      "kind": "interface",
+      "signature": [
+        "interface ClosureTrial {",
+        "    readonly trial: string;",
+        "    readonly case: string;",
+        "    readonly replicate: number;",
+        "    readonly attempts: readonly {",
+        "        readonly attempt: number;",
+        "        readonly run: RunRef;",
+        "        readonly cause: RunCause;",
+        "    }[];",
+        "    readonly scoring: readonly {",
+        "        readonly run: RunRef;",
+        "        readonly scorer: ScorerRef;",
+        "        readonly causedBy: EventRef;",
+        "        readonly score: EventRef;",
+        "    }[];",
+        "}"
+      ],
+      "doc": "dd6d16cfd4c10b87"
+    },
     "DEFAULT_TRIAL_POLICY": {
       "kind": "const",
       "signature": [
@@ -141,6 +203,20 @@
       ],
       "doc": "8b7f4ad07ac66ff8"
     },
+    "IDENTITY_CLOSURE_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_CLOSURE_SCHEMA: JsonSchema;"
+      ],
+      "doc": "81790f5f5758f618"
+    },
+    "IDENTITY_CLOSURE_SCHEMA_ID": {
+      "kind": "const",
+      "signature": [
+        "const IDENTITY_CLOSURE_SCHEMA_ID = \"heniochos/evals/identity-closure@1\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "INSTRUMENT_ERRORS": {
       "kind": "const",
       "signature": [
@@ -151,10 +227,124 @@
       ],
       "doc": "cd79c876c6809271"
     },
+    "IdentityClosure": {
+      "kind": "interface",
+      "signature": [
+        "interface IdentityClosure {",
+        "    readonly schema: typeof IDENTITY_CLOSURE_SCHEMA_ID;",
+        "    readonly runner: \"local-task\";",
+        "    readonly scope: StoreScope;",
+        "    readonly experiment: string;",
+        "    readonly cell: string;",
+        "    readonly dataset: {",
+        "        readonly dataset: string;",
+        "        readonly version: Digest;",
+        "        readonly cases: readonly {",
+        "            readonly case: string;",
+        "            readonly digest: Digest;",
+        "        }[];",
+        "    };",
+        "    readonly scorers: readonly {",
+        "        readonly scorer: ScorerRef;",
+        "        readonly declaration: Digest;",
+        "    }[];",
+        "    readonly trials: readonly {",
+        "        readonly trial: string;",
+        "        readonly case: string;",
+        "        readonly replicate: number;",
+        "        readonly attempts: readonly ClosureAttempt[];",
+        "        readonly scoring: readonly ClosureScoring[];",
+        "    }[];",
+        "    readonly cuts: readonly SourceCut[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "InstrumentError": {
       "kind": "type",
       "signature": [
         "type InstrumentError = (typeof INSTRUMENT_ERRORS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LOCAL_TASK_RUNNER": {
+      "kind": "const",
+      "signature": [
+        "const LOCAL_TASK_RUNNER: \"local-task\";"
+      ],
+      "doc": "fa28491f6dc272cd"
+    },
+    "LocalTaskConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalTaskConfig {",
+        "    readonly runner: typeof LOCAL_TASK_RUNNER;",
+        "    readonly experiment: string;",
+        "    readonly cell: string;",
+        "    readonly replicates: number;",
+        "    readonly definition: {",
+        "        readonly digest: Digest;",
+        "    } | {",
+        "        readonly tag: string;",
+        "    };",
+        "    readonly principal: string;",
+        "    readonly policy?: TrialPolicy;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LocalTaskDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalTaskDeps {",
+        "    readonly engine: Engine;",
+        "    readonly credential: () => unknown;",
+        "    readonly reader: LedgerReader;",
+        "    readonly wake: (run: RunRef, after: number, options?: CallOptions) => Promise<void>;",
+        "    readonly datasets: Pick<DatasetStore, \"get\">;",
+        "    readonly open: OpenScoringRun;",
+        "    readonly verifier: (record: CaseRecord) => RewardFileVerifier;",
+        "    readonly seams: (trial: TrialIdentity, subject: ScoringSubject) => AttemptSeams;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LocalTaskReport": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalTaskReport {",
+        "    readonly runner: typeof LOCAL_TASK_RUNNER;",
+        "    readonly dataset: {",
+        "        readonly dataset: string;",
+        "        readonly version: Digest;",
+        "    };",
+        "    readonly trials: readonly LocalTrial[];",
+        "    readonly aggregate: readonly ScorerAggregate[];",
+        "    readonly closure: IdentityClosure;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LocalTaskRunner": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalTaskRunner {",
+        "    readonly config: LocalTaskConfig;",
+        "    run(version: Digest, options?: CallOptions): Promise<LocalTaskReport>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LocalTrial": {
+      "kind": "interface",
+      "signature": [
+        "interface LocalTrial {",
+        "    readonly identity: TrialIdentity;",
+        "    readonly caseDigest: Digest;",
+        "    readonly attempts: readonly SubjectAttempt[];",
+        "    readonly scoring: ScoringAttempt;",
+        "    readonly record: TrialRecord;",
+        "}"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -249,6 +439,16 @@
       ],
       "doc": "687d2aa997461b60"
     },
+    "Position": {
+      "kind": "interface",
+      "signature": [
+        "interface Position {",
+        "    readonly seq: number;",
+        "    readonly hash: Digest;",
+        "}"
+      ],
+      "doc": "82604115e349f411"
+    },
     "PrepareSeams": {
       "kind": "interface",
       "signature": [
@@ -289,6 +489,15 @@
         "const REWARD_FILE_KIND: \"@heniochos/evals#rewardFile\";"
       ],
       "doc": "b0afa42ab29da74a"
+    },
+    "RUNNER_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const RUNNER_LIMITS: Readonly<{",
+        "    replicates: 64;",
+        "}>;"
+      ],
+      "doc": "e2e00823cf0c22d3"
     },
     "RewardFileConfig": {
       "kind": "interface",
@@ -442,6 +651,20 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SourceCut": {
+      "kind": "interface",
+      "signature": [
+        "interface SourceCut {",
+        "    readonly source: string;",
+        "    readonly class: \"subject\" | \"scoring\";",
+        "    readonly through: number;",
+        "    readonly head: Digest;",
+        "    readonly state: \"closed\" | \"prefix\";",
+        "    readonly terminal?: Position;",
+        "}"
+      ],
+      "doc": "846ad184c20024fb"
+    },
     "StagedFile": {
       "kind": "interface",
       "signature": [
@@ -453,6 +676,19 @@
         "}"
       ],
       "doc": "ac02de6d70cb17be"
+    },
+    "SubjectAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface SubjectAttempt {",
+        "    readonly attempt: number;",
+        "    readonly run: RunRef;",
+        "    readonly terminal: EventRef;",
+        "    readonly cause: RunCause;",
+        "    readonly answered: boolean;",
+        "}"
+      ],
+      "doc": "75addb18615a1965"
     },
     "TRIAL_GRADES": {
       "kind": "const",
@@ -471,6 +707,19 @@
         "type TrialGrade = (typeof TRIAL_GRADES)[number];"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "TrialIdentity": {
+      "kind": "interface",
+      "signature": [
+        "interface TrialIdentity {",
+        "    readonly trial: string;",
+        "    readonly experiment: string;",
+        "    readonly cell: string;",
+        "    readonly case: string;",
+        "    readonly replicate: number;",
+        "}"
+      ],
+      "doc": "4dfd20c0c9877f9d"
     },
     "TrialPolicy": {
       "kind": "type",
@@ -589,6 +838,13 @@
       ],
       "doc": "b1f44a34e290ce35"
     },
+    "checkIdentityClosure": {
+      "kind": "function",
+      "signature": [
+        "function checkIdentityClosure(value: unknown): Result<IdentityClosure, Refusal>;"
+      ],
+      "doc": "a1382aea2eea28ae"
+    },
     "checkScoreRecord": {
       "kind": "function",
       "signature": [
@@ -631,6 +887,13 @@
       ],
       "doc": "f63e2ff77b3f0cdf"
     },
+    "createLocalTaskRunner": {
+      "kind": "function",
+      "signature": [
+        "function createLocalTaskRunner(config: LocalTaskConfig, deps: LocalTaskDeps): LocalTaskRunner;"
+      ],
+      "doc": "c45e32355d2a574c"
+    },
     "createMeasurement": {
       "kind": "function",
       "signature": [
@@ -672,6 +935,14 @@
         "const fixtureDataset: (fixture: BenchmarkFixture) => Result<DatasetVersion, Refusal>;"
       ],
       "doc": "1b27a0e37dd2fa84"
+    },
+    "identityClosure": {
+      "kind": "function",
+      "signature": [
+        "function identityClosure(input: ClosureInput, reader: LedgerReader, options?: CallOptions): Promise<IdentityClosure>;"
+      ],
+      "doc": "6e6685f22b55a572",
+      "async": true
     },
     "instrumentDigest": {
       "kind": "const",
@@ -742,6 +1013,13 @@
         "function sealDataset(dataset: string, inputs: readonly CaseInput[]): Result<DatasetVersion, Refusal>;"
       ],
       "doc": "895dbda986d5f2c4"
+    },
+    "trialId": {
+      "kind": "function",
+      "signature": [
+        "function trialId(identity: Omit<TrialIdentity, \"trial\">): string;"
+      ],
+      "doc": "1a5b70e5d8ab428c"
     }
   },
   "internal": {
