@@ -509,13 +509,21 @@ const semverText = () =>
  * The code a run is resumed on (REQ-RUN-404; R4 §3.4): the resolved plan digest and the strategy
  * binding a native run recorded at start, a hand-rolled loop's declared code identity, or a hosted
  * participant's declared package and version. A run resumes only on code whose identity equals the
- * recorded one, member by member.
+ * recorded one, member by member. The strategy binding is `kernel.strategy.bound`'s
+ * `{ id, version, knobsHash }` (R4 §3.4; ADR-161 decision 5), so its id is a component id
+ * (`<package>#<export>`) at that body's bound (ADR-295).
  */
 export const CodeIdentitySchema = object(
   {
     planDigest: Type.Optional(digest()),
     strategy: Type.Optional(
-      object({ id: id("strategy"), version: semverText(), knobsHash: digest() }),
+      object({
+        id: Type.Unsafe<`${string}#${string}`>(
+          Type.String({ pattern: identifierPatterns.componentKind, maxLength: 256 }),
+        ),
+        version: semverText(),
+        knobsHash: digest(),
+      }),
     ),
     codeIdentity: Type.Optional(digest()),
     participant: Type.Optional(

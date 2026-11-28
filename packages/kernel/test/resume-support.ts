@@ -95,11 +95,10 @@ export function standInResumer(
         refused: { code: "parked", at: f.parked, resumesWithoutProgress: f.resumes } as never,
       });
     }
-    // `heniochos/code-identity@1` types `strategy.id` with the generic id pattern, which refuses every component-id
-    // strategy binding (`…#Name`), so this record carries the plan digest alone (D-T78-3, routed to the coordinator).
+    // The running code identity, whole, as T41's resumer records it (its `strategy` the run's component-id binding).
     const taken = await ledger.acquire(run, KERNEL_PRODUCERS, {
       resume: {
-        code: { check: "pinned", result: "equal", identity: { planDigest: o.code.planDigest } },
+        code: { check: "pinned", result: "equal", identity: o.code },
         resumesWithoutProgress: unpark ? 1 : f.resumes + 1,
       },
       ...(unpark ? { unpark: { by: unpark.by, operation: unpark.operation } as never } : {}),

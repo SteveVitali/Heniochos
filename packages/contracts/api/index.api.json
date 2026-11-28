@@ -111,7 +111,7 @@
     "CONTRACTS_MAJOR": {
       "kind": "const",
       "signature": [
-        "const CONTRACTS_MAJOR = \"0.33\";"
+        "const CONTRACTS_MAJOR = \"0.34\";"
       ],
       "doc": "4abfe3d54a7a4e3d"
     },
@@ -2276,9 +2276,7 @@
       "    };",
       "    readonly planDigest?: `sha256:${string}`;",
       "    readonly strategy?: {",
-      "        readonly id: string & {",
-      "            readonly identityKind: \"strategy\";",
-      "        };",
+      "        readonly id: `${string}#${string}`;",
       "        readonly version: string;",
       "        readonly knobsHash: `sha256:${string}`;",
       "    };",

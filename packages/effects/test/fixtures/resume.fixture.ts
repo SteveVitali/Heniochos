@@ -87,7 +87,7 @@ export const PLACEMENTS = ["placement-1"] as never;
 const hex = (c: string) => c.repeat(64);
 export const PLAN = `sha256:${hex("7")}` as Digest;
 export const STRATEGY = {
-  id: "react",
+  id: "@heniochos/t41-fixture#react",
   version: "1.0.0",
   knobsHash: `sha256:${hex("8")}` as Digest,
 } as const;

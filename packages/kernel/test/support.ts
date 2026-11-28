@@ -2,8 +2,9 @@
 // (T51; ADR-193). The kernel has no `ledger` or `model` edge (package-graph.csv row 33), so a ledger
 // over testkit's fake ledger plays the `Ledger` seam: it opens a run with T23's header order, appends
 // each draft under its kind's registry owner among the run's producers, and refuses what a real store
-// refuses here (an unknown or unstated kind, a body over its cap, an owner the writer lacks, a body that
-// fails its committed schema). The scripted model client holds its request until the pull after `start`,
+// refuses here (an unknown or unstated kind, a body over its cap, an owner the writer lacks). It also
+// refuses a body that fails its committed schema, a check of its own that a real store does not make
+// (D-T93b-1). The scripted model client holds its request until the pull after `start`,
 // as `model`'s dispatch gate does (ADR-167). The guard is budget's real `ExecutionGuard` over its memory
 // journal. Each fixture is synthetic; nothing reads the network, the home directory or a secret.
 import { readFileSync } from "node:fs";
