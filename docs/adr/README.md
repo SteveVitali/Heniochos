@@ -297,3 +297,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-289](ADR-289-the-kernel-and-tools-c0-acceptance-fixtures-and-the-no-vector-index-check.md) | The kernel and tools C0 acceptance fixtures, the no-vector-index check and the Linux record | T90b | Accepted |
 | [ADR-290](ADR-290-the-reward-file-verifier-its-separate-placement-and-protected-instruments-and-the-scoring-run-shape.md) | The reward-file verifier, its separate placement and protected instruments, and the scoring-run shape | T91 | Accepted |
 | [ADR-291](ADR-291-the-local-task-runner-trial-identity-the-seal-rule-and-the-c0-identity-closure.md) | The local-task runner, trial identity, the seal rule and the C0 identity closure | T92 | Accepted |
+| [ADR-292](ADR-292-the-full-evals-kit-its-adopter-the-local-task-adoption-example-and-the-docs-page.md) | The full evals kit, its adopter, the local-task adoption example and the docs page | T92a | Accepted |
