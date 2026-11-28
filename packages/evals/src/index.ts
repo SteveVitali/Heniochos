@@ -5,7 +5,10 @@
  * results out of every denominator, the per-cause trial retry and grade policy over T13's
  * `run.cause@1`, content-addressed dataset versions with stable case ids, the benchmark-fixture
  * format, and read-only measurement. `contracts` is its only dependency, and importing it does
- * nothing. The local-task runner, the kit and the docs page are T92's.
+ * nothing. T91's slice: the C0 scorer, the reward-file verifier `heniochos/verifier@1` in a sandbox
+ * placement of its own, with its protected instruments and cause-based missingness (SD-162), and one
+ * scoring run per scoring attempt, its header caused by the subject's terminal (SD-161; ADR-290). The
+ * local-task runner, the kit and the docs page are T92's.
  */
 export { type ScorerAggregate, aggregate } from "./aggregate.js";
 export {
@@ -61,3 +64,37 @@ export {
   checkTrialPolicy,
   retryAllowed,
 } from "./trial.js";
+export {
+  type AttemptSeams,
+  MAX_SCORING_ATTEMPTS,
+  type OpenScoringRun,
+  SCORING_PRODUCERS,
+  SCORING_SCHEMAS,
+  type ScoringAttempt,
+  type ScoringRuns,
+  type ScoringRunsConfig,
+  type ScoringRunsDeps,
+  createScoringRuns,
+} from "./scoring.js";
+export {
+  CLEAR_PROGRAM,
+  type ExecuteSeams,
+  type PlacementView,
+  type PrepareSeams,
+  type Prepared,
+  REWARD_FILE_KIND,
+  type RewardFileConfig,
+  type RewardFileSpec,
+  type RewardFileVerifier,
+  type RewardReading,
+  type StagedFile,
+  VERIFIER_LIMITS,
+  VERIFIER_SPEC,
+  VERIFIER_TOOL,
+  type VerifierIntent,
+  type VerifierRun,
+  createRewardFileVerifier,
+  instrumentDigest,
+  readRewards,
+  rewardValue,
+} from "./verifier.js";

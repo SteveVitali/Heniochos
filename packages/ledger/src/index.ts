@@ -92,6 +92,7 @@ export {
 } from "./header.js";
 export {
   AppendFailed,
+  type CreateRunOptions,
   EFFECT_CAPABLE_RUN,
   type LedgerConfig,
   type LedgerDeps,

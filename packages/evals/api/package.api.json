@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/evals",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "graph": {
     "part": "evals",
     "kind": "core",
@@ -15,6 +15,7 @@
     "."
   ],
   "asyncExports": [
+    "OpenScoringRun",
     "appendOwned"
   ],
   "schemas": {},

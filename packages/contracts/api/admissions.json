@@ -510,6 +510,7 @@
     {"name": "EngineClient", "users": ["engine-client", "reference-agent"], "use": "seam"},
     {"name": "EngineReply", "users": ["engine-client", "reference-agent"], "use": "process-boundary"},
     {"name": "EvalsScoreRecorded", "users": ["evals", "experiments"], "use": "ledger-payload"},
+    {"name": "EvalsVerifierStarted", "users": ["evals", "experiments"], "use": "ledger-payload"},
     {"name": "NotScorableReason", "users": ["evals", "verify"], "use": "ledger-payload"},
     {"name": "ScoreRecord", "users": ["evals", "verify"], "use": "ledger-payload"},
     {"name": "ScoreScalar", "users": ["evals", "verify"], "use": "ledger-payload"},

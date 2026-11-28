@@ -565,6 +565,26 @@ export const STATED_DRAFTS = {
       ],
     },
   },
+  // T91's scoring-run opening, under producer `evals`: the subject's terminal, the trial and attempt, the
+  // scorer and the reward-file verifier's validated tuple, in its own separate placement, one staged artifact.
+  "evals.verifier.started": {
+    kind: "evals.verifier.started",
+    schema: schema("heniochos/evals/verifier-started@1"),
+    payload: {
+      subject: { run: { scope: content.origin, run: "run-1" }, seq: 9, hash: H("9") },
+      trial: "trial-1",
+      attempt: 1,
+      runClass: "scoring",
+      scorer: { id: "@heniochos/evals#rewardFile", version: "0.2.0" },
+      declaration: H("d"),
+      verifier: { contract: "heniochos/verifier@1", kind: "reward-file", instrument: H("e") },
+      mode: "separate",
+      placement: "placement-verifier",
+      profile: H("f"),
+      network: "none",
+      artifacts: [{ index: 0, digest: H("b") }],
+    },
+  },
   // T87a's verdicts, under producer `verify`: an unproven requirement verdict with its not-scorable
   // record (the reason's details as content), and a retry's task verdict over the round's manifest.
   "verify.requirement.verdict": {

@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -210,6 +210,7 @@
     "heniochos/erasure-status@1": "13a2f8d7607e708b",
     "heniochos/error@1": "b4c75af542cbe706",
     "heniochos/evals/score-recorded@1": "cb9812305ded41ce",
+    "heniochos/evals/verifier-started@1": "6fa2a49c04ec232b",
     "heniochos/event-correlation@1": "b92e68417fa579ae",
     "heniochos/event-draft@1": "f1d7e5c7bdb06d37",
     "heniochos/event-envelope@1": "4ece1a6858c57d9c",
@@ -6276,6 +6277,9 @@
       "not-scorable",
       "scored"
     ],
+    "heniochos/evals/verifier-started@1#/properties/verifier/properties/kind": [
+      "reward-file"
+    ],
     "heniochos/event-draft@1#/properties/attrs/properties/provenance/anyOf/2/properties/sources/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -11135,7 +11139,9 @@
       1
     ],
     "evals.suite.sealed": "unknown",
-    "evals.verifier.started": "unknown",
+    "evals.verifier.started": [
+      1
+    ],
     "experiments.analysis.recorded": "unknown",
     "experiments.block.dispatched": "unknown",
     "experiments.block.settled": "unknown",

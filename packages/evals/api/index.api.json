@@ -3,6 +3,16 @@
   "package": "@heniochos/evals",
   "entry": ".",
   "exports": {
+    "AttemptSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface AttemptSeams {",
+        "    readonly prepare: PrepareSeams;",
+        "    readonly bind: (writer: RunWriter) => ExecuteSeams;",
+        "}"
+      ],
+      "doc": "fca0207438558457"
+    },
     "BENCHMARK_FIXTURE_SCHEMA": {
       "kind": "const",
       "signature": [
@@ -46,6 +56,17 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "CLEAR_PROGRAM": {
+      "kind": "const",
+      "signature": [
+        "const CLEAR_PROGRAM: readonly [",
+        "    \"/bin/rm\",",
+        "    \"-f\",",
+        "    \"--\"",
+        "];"
+      ],
+      "doc": "ee9d0ac73dc86318"
     },
     "CaseInput": {
       "kind": "interface",
@@ -107,6 +128,19 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ExecuteSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface ExecuteSeams {",
+        "    readonly gate: Pick<EffectGate, \"run\">;",
+        "    readonly context: DecisionContext;",
+        "    readonly fence: HolderGeneration;",
+        "    readonly propose: (intent: VerifierIntent) => Promise<EffectProposal>;",
+        "    readonly capture: (bytes: Uint8Array) => Promise<Result<LabeledRef, Refusal>>;",
+        "}"
+      ],
+      "doc": "8b7f4ad07ac66ff8"
+    },
     "INSTRUMENT_ERRORS": {
       "kind": "const",
       "signature": [
@@ -130,6 +164,13 @@
         "const MAX_RETRIES = 8;"
       ],
       "doc": "4f0bea55674afdc0"
+    },
+    "MAX_SCORING_ATTEMPTS": {
+      "kind": "const",
+      "signature": [
+        "const MAX_SCORING_ATTEMPTS = 64;"
+      ],
+      "doc": "c20151e40a00794c"
     },
     "MEASUREMENT_SCHEMAS": {
       "kind": "const",
@@ -183,12 +224,159 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "OpenScoringRun": {
+      "kind": "type",
+      "signature": [
+        "type OpenScoringRun = (header: RunHeader, producers: readonly ProducerRef[], causes: readonly RecordRef[]) => Promise<Result<RunWriter, AppendError>>;"
+      ],
+      "doc": "6b1fc8bbb6469fe8",
+      "async": true
+    },
     "PART": {
       "kind": "const",
       "signature": [
         "const PART = \"evals\";"
       ],
       "doc": "bba02571c0abea88"
+    },
+    "PlacementView": {
+      "kind": "interface",
+      "signature": [
+        "interface PlacementView {",
+        "    readonly placement: string;",
+        "    readonly profile: Digest;",
+        "}"
+      ],
+      "doc": "687d2aa997461b60"
+    },
+    "PrepareSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface PrepareSeams {",
+        "    readonly reader: LedgerReader;",
+        "    readonly exec: ExecHandle;",
+        "    readonly placements: {",
+        "        readonly subject: PlacementView;",
+        "        readonly verifier: PlacementView;",
+        "    };",
+        "    readonly artifacts: Pick<ExecHandle, \"readFile\">;",
+        "    readonly instrument: (file: string, options?: CallOptions) => Promise<Uint8Array | undefined>;",
+        "}"
+      ],
+      "doc": "6c5987b141adeeba"
+    },
+    "Prepared": {
+      "kind": "type",
+      "signature": [
+        "type Prepared = {",
+        "    readonly kind: \"ready\";",
+        "    readonly subject: ScoringSubject;",
+        "    readonly staged: readonly StagedFile[];",
+        "    readonly instrument: readonly {",
+        "        readonly file: string;",
+        "        readonly bytes: Uint8Array;",
+        "    }[];",
+        "} | {",
+        "    readonly kind: \"settled\";",
+        "    readonly run: VerifierRun;",
+        "};"
+      ],
+      "doc": "8931a22b5efb491e"
+    },
+    "REWARD_FILE_KIND": {
+      "kind": "const",
+      "signature": [
+        "const REWARD_FILE_KIND: \"@heniochos/evals#rewardFile\";"
+      ],
+      "doc": "b0afa42ab29da74a"
+    },
+    "RewardFileConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface RewardFileConfig {",
+        "    readonly spec: RewardFileSpec;",
+        "    readonly instrument: Digest;",
+        "    readonly declaration: ScorerDeclaration;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RewardFileSpec": {
+      "kind": "interface",
+      "signature": [
+        "interface RewardFileSpec {",
+        "    readonly contract: typeof VERIFIER_CONTRACT;",
+        "    readonly kind: \"reward-file\";",
+        "    readonly argv: readonly string[];",
+        "    readonly cwd: string;",
+        "    readonly outputs: {",
+        "        readonly json: string;",
+        "        readonly txt: string;",
+        "    };",
+        "    readonly keys: readonly string[];",
+        "    readonly receiptKey?: string;",
+        "    readonly artifacts: readonly string[];",
+        "    readonly instrument: readonly {",
+        "        readonly file: string;",
+        "        readonly digest: Digest;",
+        "    }[];",
+        "    readonly environment: Readonly<Record<string, string>>;",
+        "    readonly timeoutMs: number;",
+        "}"
+      ],
+      "doc": "0a722b60b26865e4"
+    },
+    "RewardFileVerifier": {
+      "kind": "interface",
+      "signature": [
+        "interface RewardFileVerifier {",
+        "    readonly config: RewardFileConfig;",
+        "    readonly address: Digest;",
+        "    prepare(subject: ScoringSubject, seams: PrepareSeams, options?: CallOptions): Promise<Prepared>;",
+        "    execute(prepared: Prepared, seams: PrepareSeams & ExecuteSeams, options?: CallOptions): Promise<VerifierRun>;",
+        "    scorer(seams: PrepareSeams & ExecuteSeams): Scorer;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "RewardReading": {
+      "kind": "type",
+      "signature": [
+        "type RewardReading = {",
+        "    readonly kind: \"rewards\";",
+        "    readonly file: \"reward.json\" | \"reward.txt\";",
+        "    readonly rewards: Readonly<Record<string, number>>;",
+        "    readonly executed?: number;",
+        "} | {",
+        "    readonly kind: \"not-scorable\";",
+        "    readonly reason: ReasonValue;",
+        "    readonly qualifier: \"E3\" | \"K6\";",
+        "};"
+      ],
+      "doc": "b762bf4123822d54"
+    },
+    "SCORING_PRODUCERS": {
+      "kind": "const",
+      "signature": [
+        "const SCORING_PRODUCERS: readonly ProducerRef[];"
+      ],
+      "doc": "02e38423e0e37e9f"
+    },
+    "SCORING_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const SCORING_SCHEMAS: {",
+        "    readonly verifierStarted: {",
+        "        readonly id: \"heniochos/evals/verifier-started@1\";",
+        "        readonly digest: \"sha256:fa4fcb662938dbd263518f034940da781eb6f8ff87ef601f889d753db497bdd0\";",
+        "    };",
+        "    readonly terminal: {",
+        "        readonly id: \"heniochos/terminal-outcome@1\";",
+        "        readonly digest: \"sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4\";",
+        "    };",
+        "};"
+      ],
+      "doc": "6aaf7eb769e7c486"
     },
     "ScorerAggregate": {
       "kind": "interface",
@@ -207,6 +395,64 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "ScoringAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface ScoringAttempt {",
+        "    readonly run: RunRef;",
+        "    readonly attempt: number;",
+        "    readonly record: ScoreRecord;",
+        "    readonly verifier: VerifierRun;",
+        "    readonly started?: EventRef;",
+        "    readonly score: EventRef;",
+        "    readonly scoring: {",
+        "        readonly run: RunRef;",
+        "        readonly causedBy: EventRef;",
+        "    };",
+        "}"
+      ],
+      "doc": "72abad7c6266843c"
+    },
+    "ScoringRuns": {
+      "kind": "interface",
+      "signature": [
+        "interface ScoringRuns {",
+        "    attempt(subject: ScoringSubject, verifier: RewardFileVerifier, seams: AttemptSeams, options?: CallOptions): Promise<ScoringAttempt>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ScoringRunsConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ScoringRunsConfig {",
+        "    readonly principal: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ScoringRunsDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ScoringRunsDeps {",
+        "    readonly reader: LedgerReader;",
+        "    readonly open: OpenScoringRun;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "StagedFile": {
+      "kind": "interface",
+      "signature": [
+        "interface StagedFile {",
+        "    readonly index: number;",
+        "    readonly file: string;",
+        "    readonly bytes: Uint8Array;",
+        "    readonly digest: Digest;",
+        "}"
+      ],
+      "doc": "ac02de6d70cb17be"
     },
     "TRIAL_GRADES": {
       "kind": "const",
@@ -247,6 +493,65 @@
         "}"
       ],
       "doc": "d46850883a3ed187"
+    },
+    "VERIFIER_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const VERIFIER_LIMITS: Readonly<{",
+        "    timeoutMs: 600000;",
+        "    rewardBytes: 65536;",
+        "    artifactBytes: 1048576;",
+        "    artifacts: 32;",
+        "    keys: 8;",
+        "    files: 16;",
+        "}>;"
+      ],
+      "doc": "df726468ec73b3bd"
+    },
+    "VERIFIER_SPEC": {
+      "kind": "const",
+      "signature": [
+        "const VERIFIER_SPEC: EffectSpec;"
+      ],
+      "doc": "b8641027d5be6c53"
+    },
+    "VERIFIER_TOOL": {
+      "kind": "const",
+      "signature": [
+        "const VERIFIER_TOOL = \"evals.verifier\";"
+      ],
+      "doc": "985975e882d2440c"
+    },
+    "VerifierIntent": {
+      "kind": "interface",
+      "signature": [
+        "interface VerifierIntent {",
+        "    readonly tool: typeof VERIFIER_TOOL;",
+        "    readonly argv: readonly string[];",
+        "    readonly clear: readonly string[];",
+        "    readonly requirement: CapabilityRequirement;",
+        "    readonly spec: EffectSpec;",
+        "    readonly timeoutMs: number;",
+        "    readonly purpose: \"judge\";",
+        "}"
+      ],
+      "doc": "1ca3e0b0c99af677"
+    },
+    "VerifierRun": {
+      "kind": "interface",
+      "signature": [
+        "interface VerifierRun {",
+        "    readonly outcome: OutcomeRecord;",
+        "    readonly qualifier?: NotScorableReason[\"qualifier\"];",
+        "    readonly executed: boolean;",
+        "    readonly staged: readonly {",
+        "        readonly index: number;",
+        "        readonly digest: Digest;",
+        "    }[];",
+        "    readonly effect?: EffectView;",
+        "}"
+      ],
+      "doc": "205947497de0496c"
     },
     "aggregate": {
       "kind": "function",
@@ -333,6 +638,20 @@
       ],
       "doc": "60a44d55cfde7385"
     },
+    "createRewardFileVerifier": {
+      "kind": "function",
+      "signature": [
+        "function createRewardFileVerifier(config: RewardFileConfig): RewardFileVerifier;"
+      ],
+      "doc": "4f8dbd9cb8ca2870"
+    },
+    "createScoringRuns": {
+      "kind": "function",
+      "signature": [
+        "function createScoringRuns(config: ScoringRunsConfig, deps: ScoringRunsDeps): ScoringRuns;"
+      ],
+      "doc": "c6bf0282e4112007"
+    },
     "declarationDigest": {
       "kind": "const",
       "signature": [
@@ -353,6 +672,13 @@
         "const fixtureDataset: (fixture: BenchmarkFixture) => Result<DatasetVersion, Refusal>;"
       ],
       "doc": "1b27a0e37dd2fa84"
+    },
+    "instrumentDigest": {
+      "kind": "const",
+      "signature": [
+        "const instrumentDigest: (spec: RewardFileSpec) => Result<Digest, Refusal>;"
+      ],
+      "doc": "a3d04d8fafde425d"
     },
     "instrumentError": {
       "kind": "function",
@@ -375,12 +701,26 @@
       ],
       "doc": "f583dcb02aac6005"
     },
+    "readRewards": {
+      "kind": "function",
+      "signature": [
+        "function readRewards(spec: Pick<RewardFileSpec, \"keys\" | \"receiptKey\">, json: Uint8Array | undefined, txt: Uint8Array | undefined): RewardReading;"
+      ],
+      "doc": "512ff77cb49e545a"
+    },
     "retryAllowed": {
       "kind": "const",
       "signature": [
         "const retryAllowed: (policy: TrialPolicy, cause: RunCause, attempt: number) => boolean;"
       ],
       "doc": "d7c23fc732cd5954"
+    },
+    "rewardValue": {
+      "kind": "function",
+      "signature": [
+        "function rewardValue(declaration: ScorerDeclaration, rewards: Readonly<Record<string, number>>): ScoreValue | undefined;"
+      ],
+      "doc": "bed7f3e620a89aa9"
     },
     "scoreRecord": {
       "kind": "function",
@@ -404,5 +744,9 @@
       "doc": "895dbda986d5f2c4"
     }
   },
-  "internal": {}
+  "internal": {
+    "ReasonValue": [
+      "type ReasonValue = NotScorableReason[\"value\"];"
+    ]
+  }
 }
