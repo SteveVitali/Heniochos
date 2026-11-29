@@ -155,6 +155,27 @@
       ],
       "doc": "8f601387dc09f382"
     },
+    "CompiledPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface CompiledPlan {",
+        "    readonly definition: PublishedDefinition[\"name\"];",
+        "    readonly cell: ShippedCell;",
+        "    readonly source: CodePlan;",
+        "    readonly resolution: PlanResolution;",
+        "    readonly plan: ResolvedPlan;",
+        "    readonly planDigest: Digest;",
+        "    readonly settings: RunSettings;",
+        "    readonly settingsDigest: Digest;",
+        "    readonly strategy: StrategyBinding;",
+        "    readonly verify: {",
+        "        readonly stopOn: readonly string[];",
+        "    };",
+        "    readonly components: readonly PublishedComponent[];",
+        "}"
+      ],
+      "doc": "c89e41f16a6aeebd"
+    },
     "CompletionGateFactory": {
       "kind": "type",
       "signature": [
@@ -218,6 +239,27 @@
       ],
       "doc": "77ad9086f619019a"
     },
+    "DefinitionCompileOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface DefinitionCompileOptions {",
+        "    readonly overlay?: DefinitionOverlay;",
+        "    readonly implDigests?: Readonly<Record<string, Digest>>;",
+        "}"
+      ],
+      "doc": "d016549582ce6df7"
+    },
+    "DefinitionFillers": {
+      "kind": "interface",
+      "signature": [
+        "interface DefinitionFillers {",
+        "    readonly tools: CodingTools;",
+        "    readonly instructions: BoundInstructions;",
+        "    readonly validator?: TaskValidator;",
+        "}"
+      ],
+      "doc": "767110e7c49be8b4"
+    },
     "DefinitionOverlay": {
       "kind": "interface",
       "signature": [
@@ -233,12 +275,38 @@
       ],
       "doc": "df6b1a7824f2c601"
     },
+    "PublishedComponent": {
+      "kind": "interface",
+      "signature": [
+        "interface PublishedComponent {",
+        "    readonly instance: ComponentInstance[\"id\"];",
+        "    readonly kind: ComponentInstance[\"identity\"][\"kind\"];",
+        "    readonly version: string;",
+        "    readonly slot: SlotKey;",
+        "}"
+      ],
+      "doc": "636e4e6dcab5cdf7"
+    },
+    "PublishedDefinition": {
+      "kind": "type",
+      "signature": [
+        "type PublishedDefinition = CodingDefinition | ConversationDefinition;"
+      ],
+      "doc": "35675dcf583c65ff"
+    },
     "READONLY_COMMAND_RULES": {
       "kind": "const",
       "signature": [
         "const READONLY_COMMAND_RULES = \"heniochos/preset/readonly-commands@1\";"
       ],
       "doc": "800668e5cbc41c60"
+    },
+    "ShippedCell": {
+      "kind": "type",
+      "signature": [
+        "type ShippedCell = \"reference\" | DefinitionOverlay[\"cell\"] | \"conversation\";"
+      ],
+      "doc": "6dfd1c95c69989d0"
     },
     "U2_COMPACTION_VALUES": {
       "kind": "const",
@@ -260,12 +328,257 @@
       ],
       "doc": "0bbbfde8769b1839"
     },
+    "authority": {
+      "kind": "namespace",
+      "signature": [
+        "* as authority from \"@heniochos/authority\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/authority"
+    },
     "bindCodingTask": {
       "kind": "function",
       "signature": [
         "function bindCodingTask(definition: Pick<CodingDefinition, \"strategy\" | \"verify\" | \"plan\">, config: TestCommandConfig | undefined, fields: CodingTaskFields): TaskContract;"
       ],
       "doc": "9e344982d78b93fd"
+    },
+    "budget": {
+      "kind": "namespace",
+      "signature": [
+        "* as budget from \"@heniochos/budget\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/budget"
+    },
+    "compileDefinition": {
+      "kind": "function",
+      "signature": [
+        "function compileDefinition(definition: PublishedDefinition, options?: DefinitionCompileOptions): Result<CompiledPlan, readonly Issue[]>;"
+      ],
+      "doc": "5aec16b90808759a"
+    },
+    "compileShipped": {
+      "kind": "function",
+      "signature": [
+        "function compileShipped(inputs: CodingInputs, options?: Pick<DefinitionCompileOptions, \"implDigests\">): Result<readonly CompiledPlan[], readonly Issue[]>;"
+      ],
+      "doc": "daf572b22ec167cb"
+    },
+    "compose": {
+      "kind": "namespace",
+      "signature": [
+        "* as compose from \"@heniochos/compose\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/compose"
+    },
+    "context": {
+      "kind": "namespace",
+      "signature": [
+        "* as context from \"@heniochos/context\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/context"
+    },
+    "contracts": {
+      "kind": "namespace",
+      "signature": [
+        "* as contracts from \"@heniochos/contracts\";"
+      ],
+      "doc": "f1a82bfeb7224791",
+      "from": "@heniochos/contracts"
+    },
+    "contractsAuthority": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsAuthority from \"@heniochos/contracts/authority\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/authority"
+    },
+    "contractsCompose": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsCompose from \"@heniochos/contracts/compose\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/compose"
+    },
+    "contractsCompute": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsCompute from \"@heniochos/contracts/compute\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/compute"
+    },
+    "contractsCoordination": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsCoordination from \"@heniochos/contracts/coordination\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/coordination"
+    },
+    "contractsEngine": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsEngine from \"@heniochos/contracts/engine\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/engine"
+    },
+    "contractsHarness": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsHarness from \"@heniochos/contracts/harness\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/harness"
+    },
+    "contractsMeasurement": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsMeasurement from \"@heniochos/contracts/measurement\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/measurement"
+    },
+    "contractsModel": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsModel from \"@heniochos/contracts/model\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/model"
+    },
+    "contractsRun": {
+      "kind": "namespace",
+      "signature": [
+        "* as contractsRun from \"@heniochos/contracts/run\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/contracts/run"
+    },
+    "definitionComponents": {
+      "kind": "function",
+      "signature": [
+        "function definitionComponents(compiled: Pick<CompiledPlan, \"source\" | \"plan\">, fillers: DefinitionFillers): readonly Component<unknown>[];"
+      ],
+      "doc": "fc0ec4fa2b3053cf"
+    },
+    "deployment": {
+      "kind": "namespace",
+      "signature": [
+        "* as deployment from \"@heniochos/deployment\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/deployment"
+    },
+    "documentsYaml": {
+      "kind": "namespace",
+      "signature": [
+        "* as documentsYaml from \"@heniochos/documents-yaml\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/documents-yaml"
+    },
+    "effects": {
+      "kind": "namespace",
+      "signature": [
+        "* as effects from \"@heniochos/effects\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/effects"
+    },
+    "effectsReplay": {
+      "kind": "namespace",
+      "signature": [
+        "* as effectsReplay from \"@heniochos/effects/replay\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/effects/replay"
+    },
+    "egress": {
+      "kind": "namespace",
+      "signature": [
+        "* as egress from \"@heniochos/egress\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/egress"
+    },
+    "evals": {
+      "kind": "namespace",
+      "signature": [
+        "* as evals from \"@heniochos/evals\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/evals"
+    },
+    "instructions": {
+      "kind": "namespace",
+      "signature": [
+        "* as instructions from \"@heniochos/instructions\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/instructions"
+    },
+    "kernel": {
+      "kind": "namespace",
+      "signature": [
+        "* as kernel from \"@heniochos/kernel\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/kernel"
+    },
+    "keystore": {
+      "kind": "namespace",
+      "signature": [
+        "* as keystore from \"@heniochos/keystore\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/keystore"
+    },
+    "ledger": {
+      "kind": "namespace",
+      "signature": [
+        "* as ledger from \"@heniochos/ledger\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/ledger"
+    },
+    "ledgerSqlite": {
+      "kind": "namespace",
+      "signature": [
+        "* as ledgerSqlite from \"@heniochos/ledger/sqlite\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/ledger/sqlite"
+    },
+    "model": {
+      "kind": "namespace",
+      "signature": [
+        "* as model from \"@heniochos/model\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/model"
+    },
+    "modelAisdk": {
+      "kind": "namespace",
+      "signature": [
+        "* as modelAisdk from \"@heniochos/model-aisdk\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/model-aisdk"
+    },
+    "modelWire": {
+      "kind": "namespace",
+      "signature": [
+        "* as modelWire from \"@heniochos/model/wire\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/model/wire"
     },
     "pairCompletionGate": {
       "kind": "function",
@@ -288,6 +601,46 @@
       ],
       "doc": "5f8a4b8fcfed3acc"
     },
+    "sandbox": {
+      "kind": "namespace",
+      "signature": [
+        "* as sandbox from \"@heniochos/sandbox\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/sandbox"
+    },
+    "sandboxMacos": {
+      "kind": "namespace",
+      "signature": [
+        "* as sandboxMacos from \"@heniochos/sandbox/macos\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/sandbox/macos"
+    },
+    "strategies": {
+      "kind": "namespace",
+      "signature": [
+        "* as strategies from \"@heniochos/strategies\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/strategies"
+    },
+    "tools": {
+      "kind": "namespace",
+      "signature": [
+        "* as tools from \"@heniochos/tools\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/tools"
+    },
+    "toolsMcp": {
+      "kind": "namespace",
+      "signature": [
+        "* as toolsMcp from \"@heniochos/tools-mcp\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/tools-mcp"
+    },
     "valueAt": {
       "kind": "const",
       "signature": [
@@ -301,6 +654,14 @@
         "function valuePaths(v: unknown, prefix: string): string[];"
       ],
       "doc": "11b5d4a9b8356685"
+    },
+    "verify": {
+      "kind": "namespace",
+      "signature": [
+        "* as verify from \"@heniochos/verify\";"
+      ],
+      "doc": "8e2d0c61b0acc423",
+      "from": "@heniochos/verify"
     }
   },
   "internal": {

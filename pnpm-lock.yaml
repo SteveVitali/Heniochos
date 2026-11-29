@@ -236,12 +236,36 @@ importers:
       '@heniochos/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@heniochos/deployment':
+        specifier: workspace:*
+        version: link:../deployment
+      '@heniochos/documents-yaml':
+        specifier: workspace:*
+        version: link:../documents-yaml
       '@heniochos/effects':
         specifier: workspace:*
         version: link:../effects
+      '@heniochos/egress':
+        specifier: workspace:*
+        version: link:../egress
+      '@heniochos/evals':
+        specifier: workspace:*
+        version: link:../evals
       '@heniochos/instructions':
         specifier: workspace:*
         version: link:../instructions
+      '@heniochos/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@heniochos/keystore':
+        specifier: workspace:*
+        version: link:../keystore
+      '@heniochos/ledger':
+        specifier: workspace:*
+        version: link:../ledger
+      '@heniochos/model':
+        specifier: workspace:*
+        version: link:../model
       '@heniochos/model-aisdk':
         specifier: workspace:*
         version: link:../model-aisdk
@@ -257,6 +281,9 @@ importers:
       '@heniochos/tools':
         specifier: workspace:*
         version: link:../tools
+      '@heniochos/tools-mcp':
+        specifier: workspace:*
+        version: link:../tools-mcp
       '@heniochos/verify':
         specifier: workspace:*
         version: link:../verify

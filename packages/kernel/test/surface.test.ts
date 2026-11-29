@@ -52,24 +52,39 @@ describe("the kernel's surface (AC1, AC2)", () => {
     }
   });
 
-  it("is imported by no part: no other package declares it", () => {
+  it("is imported by no part: only a composition whose package-graph.csv row lists the kernel declares it", () => {
+    // REQ-DX-103: no part depends on a composition. A composition may, where its graph row lists the kernel (sdk's, T94).
+    const rows = new Map(
+      read("docs/2_canonical_spec_artifacts/package-graph.csv")
+        .split("\n")
+        .slice(1)
+        .map((l) => l.split(","))
+        .map((c) => [c[0], { adoption: c[4], deps: (c[6] ?? "").split(";") }] as const),
+    );
     for (const dir of readdirSync(root("packages"))) {
       if (dir === "kernel") {
         continue;
       }
-      let m: Record<string, Record<string, string> | undefined>;
+      let m: Readonly<Record<string, unknown>>;
       try {
         m = JSON.parse(read(`packages/${dir}/package.json`)) as typeof m;
       } catch {
         continue;
       }
-      for (const field of [
+      const fields = [
         "dependencies",
         "peerDependencies",
         "optionalDependencies",
         "devDependencies",
-      ]) {
-        expect(Object.keys(m[field] ?? {}), `${dir} ${field}`).not.toContain("@heniochos/kernel");
+      ];
+      const declares = fields.some((f) =>
+        Object.keys((m[f] ?? {}) as Readonly<Record<string, string>>).includes("@heniochos/kernel"),
+      );
+      if (declares) {
+        const name = typeof m.name === "string" ? m.name : dir;
+        const row = rows.get(name.replace(/^@heniochos\//u, ""));
+        expect(row?.adoption, dir).toBe("composition");
+        expect(row?.deps, dir).toContain("kernel");
       }
     }
   });

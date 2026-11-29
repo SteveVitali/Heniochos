@@ -196,6 +196,18 @@ export function entryReport(dtsPath, pkgDir, { name, entry }) {
   };
   const exports = {};
   for (const sym of exported) {
+    // A namespace re-export (`export * as x from "<entry>"`, the `sdk` composition's form; T94) is
+    // reported as itself, naming the entry point it resolves to, whose own report lists its exports.
+    const reexport = sym.declarations?.find((d) => ts.isNamespaceExport(d));
+    if (reexport && ts.isStringLiteral(reexport.parent.moduleSpecifier)) {
+      exports[sym.name] = {
+        kind: "namespace",
+        signature: print(reexport.parent),
+        doc: sha256(doc(reexport.parent)).slice(0, 16),
+        from: reexport.parent.moduleSpecifier.text,
+      };
+      continue;
+    }
     const target = resolveAlias(sym);
     const decls = target.declarations ?? [];
     const leaks = new Set();

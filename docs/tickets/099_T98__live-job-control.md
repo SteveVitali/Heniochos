@@ -77,3 +77,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **libra
   - Gaps MAP-F R-9, MAP-MC R3 and MAP-LEGS item 4 (class 1): pre-G0 provider fixtures are synthetic or come from released legs (spec §3.8); this PR re-confirms L7 §4.1 (AC1).
   - Gap MAP-F R-4 (class 2): this ticket lands late, after the real parts it witnesses.
   - OQ-02 (answered, Mixed): Amendment 1 defines INJ-09a for REQ-KRN-223 (AC5); nothing here is withheld.
+
+> Amended 2026-11-29: SD-182, the custody+broker sidecar entry point that this ticket names as T94's, and "T94's sidecar" in deliverable 2, are T94a's. T94a is the run-time insert at chain row 95a of `00_MANIFEST.md` (`095a_T94a__sidecar-entry-and-policy-reader.md`; see that manifest's `## Plan extensions` line of 2026-11-29T19:27:24Z). They moved by the coordinator's ruling 1 for T94 of 2026-11-28 (`2026-11-28-T94-ruling-1.txt`, a gitignored work file, SHA256 `a9ba588a2a60193f926cc012cd5aaff631c25ff50aa4844363fff83ff0cb91d0`). Read T94a's SD-182 ADR for the sidecar a child's model keys reach through the broker. SD-164 stays T94's. Nothing else here changes.
