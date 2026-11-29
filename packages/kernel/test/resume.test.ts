@@ -22,6 +22,7 @@ import {
   RUN,
   RUN_ID,
   SPEC,
+  STRATEGY_ID,
   type Rig,
   type ScriptedModel,
   type Turn,
@@ -247,6 +248,30 @@ describe("resume refolds the run from its ledger under the fenced claim (AC2; RE
     const [first, at] = s.seen[0] ?? [];
     expect(first).toEqual(kinds(r).slice(started + 1, at));
     expect(tools.executed).toHaveLength(1);
+  });
+
+  it("records the run's code identity on its takeover: the header's plan digest and the strategy binding kernel.strategy.bound records (T93b; D-T78-3)", async () => {
+    const { r } = await crashed([{ text: "cut" }], 1);
+    const { b } = binding(r);
+    const { k, env } = second(r, b, [{ text: "done" }]);
+    await k.resume(RUN, env).exit;
+    const [plan] = payloadsOf(r, "compose.plan.bound") as unknown as {
+      binding: { planDigest: string };
+    }[];
+    const [bound] = payloadsOf(r, "kernel.strategy.bound");
+    expect(bound?.id).toBe(STRATEGY_ID);
+    const [taken] = payloadsOf(r, "ledger.run.resumed") as unknown as {
+      resume: { code: unknown };
+    }[];
+    // Valid against the committed run-resumed@1: the test ledger checks every body it is given.
+    expect(taken?.resume.code).toEqual({
+      check: "pinned",
+      result: "equal",
+      identity: {
+        planDigest: plan?.binding.planDigest,
+        strategy: { id: bound?.id, version: bound?.version, knobsHash: bound?.knobsHash },
+      },
+    });
   });
 
   it("takes the fenced claim: a second resumer is refused held while the first drives, and appends nothing", async () => {

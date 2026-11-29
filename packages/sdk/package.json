@@ -33,7 +33,7 @@
     "@heniochos/budget": "^0.4.0",
     "@heniochos/compose": "^0.4.0",
     "@heniochos/context": "^0.6.0",
-    "@heniochos/contracts": "^0.33.0",
+    "@heniochos/contracts": "^0.34.0",
     "@heniochos/effects": "^0.5.0",
     "@heniochos/instructions": "^0.2.0",
     "@heniochos/model-aisdk": "^0.1.0",

@@ -1001,9 +1001,7 @@ export type CodeIdentity = {
   };
   readonly planDigest?: `sha256:${string}`;
   readonly strategy?: {
-    readonly id: string & {
-      readonly identityKind: "strategy";
-    };
+    readonly id: `${string}#${string}`;
     readonly version: string;
     readonly knobsHash: `sha256:${string}`;
   };

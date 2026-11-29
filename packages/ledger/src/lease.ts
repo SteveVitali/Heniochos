@@ -19,7 +19,7 @@ export const DEFAULT_LEASE_MS = 30_000;
 export const LEASE_SCHEMAS = {
   "ledger.run.resumed": {
     id: "heniochos/ledger/run-resumed@1",
-    digest: "sha256:70509359d8ba100ed62ac5a6ae5a9a33fe0e7b538c4992e3e9203bb4e13e8a44",
+    digest: "sha256:63facb5f98d17696cfdfc3802d016b106f472e4f8d6ef61026149312d4d81c79",
   },
   "ledger.run.unparked": {
     id: "heniochos/ledger/run-unparked@1",

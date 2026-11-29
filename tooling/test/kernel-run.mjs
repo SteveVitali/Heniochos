@@ -148,10 +148,13 @@ export function strategy(
  * writer is the one the validator commits through. `producers` maps the kernel's producers (default:
  * `{ part: "effects" }` added); `build(definition, deps)` makes the kernel (default `createKernel`;
  * T90's binder test builds it from an assembly); `env` is merged over each run's env (T90a);
- * `keystore` seals the runs' captured content (T90b; without it, capture is refused).
+ * `keystore` seals the runs' captured content (T90b; without it, capture is refused). T93b's
+ * additive options (ADR-295), each absent by default: `store` (the store the world's ledger opens
+ * over, a memory store without it) and `started(handle)`, called with each run's handle before its
+ * exit is awaited.
  */
 export function world(options = {}) {
-  const store = ledgers.createMemoryStore({ scope: SCOPE });
+  const store = options.store ?? ledgers.createMemoryStore({ scope: SCOPE });
   const ledger = ledgers.createLedger(
     {},
     { store, ...(options.keystore ? { keystore: options.keystore } : {}) },
@@ -182,38 +185,45 @@ export function world(options = {}) {
       }
       return out;
     },
-    /** Starts a kernel run with `deps` and the strategy `binding` (default the stand-in's) over the store; resolves its exit and handle. */
+    /** Builds the kernel and env of run `n` with `deps` and the strategy `binding`, and starts no run (T93b). */
+    kernelOf,
+    /** Starts a kernel run with `deps` and the strategy `binding` (default the stand-in's) over the store; resolves its exit and handle, with its kernel and env. */
     async run(n, deps = {}, binding = DEFINITION.strategy) {
-      const id = `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a${String(n).padStart(2, "0")}`;
-      const definition = { ...DEFINITION, strategy: binding };
-      const k = build(definition, {
-        ledger: wrapped,
-        strategy: strategy(),
-        guard,
-        project: () => ({ system: [], messages: [] }),
-        calls,
-        bound,
-        ids: { next: () => id },
-        clock: testkit.steppedClock(0, 1),
-        ...deps,
-      });
-      const env = {
-        sink: {
-          append: async () => Promise.reject(new Error("the kernel appends through its writer")),
-        },
-        decide: testkit.createFakeDecisionPoint({ permit: [] }),
-        budget: {},
-        model,
-        ...options.env,
-      };
-      const run = { scope: SCOPE, run: id };
+      const { run, kernel: k, env } = kernelOf(n, deps, binding);
       const handle = k.start(
         { conversation: { scope: SCOPE, conversation: CONVERSATION }, principal: "principal-1" },
         env,
       );
-      return { run, handle, exit: await handle.exit, writer: () => writers.get(id) };
+      options.started?.(handle);
+      const exit = await handle.exit;
+      return { run, handle, exit, writer: () => writers.get(run.run), kernel: k, env };
     },
   };
+  function kernelOf(n, deps = {}, binding = DEFINITION.strategy) {
+    const id = `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a${String(n).padStart(2, "0")}`;
+    const definition = { ...DEFINITION, strategy: binding };
+    const k = build(definition, {
+      ledger: wrapped,
+      strategy: strategy(),
+      guard,
+      project: () => ({ system: [], messages: [] }),
+      calls,
+      bound,
+      ids: { next: () => id },
+      clock: testkit.steppedClock(0, 1),
+      ...deps,
+    });
+    const env = {
+      sink: {
+        append: async () => Promise.reject(new Error("the kernel appends through its writer")),
+      },
+      decide: testkit.createFakeDecisionPoint({ permit: [] }),
+      budget: {},
+      model,
+      ...options.env,
+    };
+    return { run: { scope: SCOPE, run: id }, kernel: k, env };
+  }
 }
 
 /** The validator's control contract and its requirement: a binary assertion, its pass rule, retried on failure. */
@@ -407,7 +417,8 @@ const unusedGate = () =>
  * compile (`{ run, assembly, history, clock }`: the bound plan's run, the assembly and what the default
  * factory binds), called once when the world is built, so its refusals come before any run; the
  * factory it returns is bound, and none when it returns `undefined`. It also resolves `fake`, the
- * sandbox fake itself.
+ * sandbox fake itself. T93b's additive options (ADR-295), each absent by default: `store` and
+ * `started`, passed to `world`; it also resolves `kernelOf`, `run`'s kernel and env without a start.
  */
 export async function commandWorld(options = {}) {
   const [compose, strategies] = await Promise.all([load("compose"), load("strategies")]);
@@ -538,6 +549,8 @@ export async function commandWorld(options = {}) {
   };
   const w = world({
     keystore: options.keystore,
+    store: options.store,
+    started: options.started,
     producers: (p) => p,
     build: (definition, deps) =>
       kernel.createKernelFromAssembly(bound.value.binding, a, {
@@ -587,6 +600,13 @@ export async function commandWorld(options = {}) {
     }),
   };
   const GENERATION = { authority: 1, writer: 1, scopeFreeze: 0 };
+  const depsOf = (deps) => ({
+    tools,
+    decisions: { context: (run) => ({ run, generation: GENERATION }) },
+    ...(options.probe === null ? {} : { admission }),
+    ...options.deps,
+    ...deps,
+  });
   return {
     ...w,
     binding,
@@ -597,17 +617,8 @@ export async function commandWorld(options = {}) {
     model,
     probe,
     /** Starts run `n` under the selected binding, with the plane, the decision inputs and the admission seam bound, and `deps` over them. */
-    run: (n, deps = {}) =>
-      w.run(
-        n,
-        {
-          tools,
-          decisions: { context: (run) => ({ run, generation: GENERATION }) },
-          ...(options.probe === null ? {} : { admission }),
-          ...options.deps,
-          ...deps,
-        },
-        binding,
-      ),
+    run: (n, deps = {}) => w.run(n, depsOf(deps), binding),
+    /** Builds run `n`'s kernel and env as `run` does, and starts no run (T93b). */
+    kernelOf: (n, deps = {}) => w.kernelOf(n, depsOf(deps), binding),
   };
 }
