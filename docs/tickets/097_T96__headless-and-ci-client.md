@@ -84,3 +84,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **libra
 - **Open questions and gaps:**
   - Gap MAP-AUTH R12 (class 2): T62 owns the `ApprovalView` contract; this ticket renders it (deliverable 5).
   - OQ-02 (answered, Mixed): Amendment 1 defines INJ-10i and INJ-01r for this ticket's residual rows (AC8); nothing here is withheld.
+
+> Amended 2026-11-29: by the coordinator's ruling 1 for T94 of 2026-11-28 (`2026-11-28-T94-ruling-1.txt`, a gitignored work file, SHA256 `a9ba588a2a60193f926cc012cd5aaff631c25ff50aa4844363fff83ff0cb91d0`), T94's `LiveCoreComposition` assembly moved to T94b, the run-time insert at chain row 95b of `00_MANIFEST.md` (`095b_T94b__live-core-assembly-and-start-order.md`; see that manifest's `## Plan extensions` line of 2026-11-29T22:43:28Z). Where this ticket names T94 (SD-164) as the source of `LiveCoreComposition`, read T94b's ADR for the assembly and its start order, and T94's ADR for the `sdk` re-export surface. Nothing else here changes.
