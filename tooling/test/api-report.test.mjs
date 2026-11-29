@@ -74,6 +74,27 @@ describe("API reports (REQ-DX-167, REQ-DX-113)", () => {
     expect(again.exports.Digest.doc).not.toBe(r.exports.Digest.doc);
   });
 
+  it("reports a namespace re-export as itself, naming the entry point it resolves to (T94)", () => {
+    const root = workspace({
+      ...CONTRACTS,
+      "packages/contracts/dist/index.d.ts": `${CONTRACTS["packages/contracts/dist/index.d.ts"]}/** The run seams. */\nexport * as run from "./run/index.js";\n`,
+    });
+    const dir = join(root, "packages/contracts");
+    const r = entryReport(join(dir, "dist/index.d.ts"), dir, {
+      name: "@heniochos/contracts",
+      entry: ".",
+    });
+    expect(r.exports.run).toEqual({
+      kind: "namespace",
+      signature: ['* as run from "./run/index.js";'],
+      doc: expect.stringMatching(/^[0-9a-f]{16}$/),
+      from: "./run/index.js",
+    });
+    // The re-exported entry's own declarations are its report's, never walked into this one.
+    expect(r.internal).toEqual({});
+    expect(r.exports.Digest.kind).toBe("type");
+  });
+
   it("gives each contracts subpath its own report, and fails on a removed, drifted or orphaned one", async () => {
     const root = workspace({
       ...CONTRACTS,

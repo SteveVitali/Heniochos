@@ -1,13 +1,60 @@
 /**
- * `@heniochos/sdk`, T93's slice (SD-165; spec §12.1, §4.2; U2 §3.2; K7 §5.8): the default coding
- * definition as data, ahead of the composition that re-exports the parts and census-checks it (T94).
- * It holds the reference coding definition's plan over the parts' public exports, its `RunSettings`
- * with the `default@1` execution envelope, its authority mode, its compaction values, its debt records
- * with their calibration obligations, and its ablation overlays A1 and A3. T93a adds the definition's
- * verification binding (its task contract and the completion gate's pairing at compile) and the
- * explicitly unverified conversation definition. The definitions live under `src/defaults/`, and this
- * entry point only re-exports them. Importing it does nothing.
+ * `@heniochos/sdk` (SD-164, SD-165; REQ-DX-110, REQ-KRN-231; spec §12.6, §12.1, §4.2; U1 P10; U2 §3.2;
+ * K7 §5.8): the round-1 composition's re-exports and default compositions. It re-exports every C0
+ * part and satellite of its `package-graph.csv` row, each entry point as one namespace that is that
+ * entry point itself. It also exports the default compositions:
+ * - the reference coding definition as data, with its `RunSettings`, debt records and overlays (T93);
+ * - its verification binding and the conversation definition (T93a);
+ * - the assembly code that compiles each shipped cell and builds the components filling each
+ *   declared kind (T94).
+ * The definitions and the assembly code live under `src/defaults/`. This entry point only re-exports,
+ * so `sdk` adds no mechanism, and importing it does nothing.
  */
+export * as contracts from "@heniochos/contracts";
+export * as contractsAuthority from "@heniochos/contracts/authority";
+export * as contractsCompose from "@heniochos/contracts/compose";
+export * as contractsCompute from "@heniochos/contracts/compute";
+export * as contractsCoordination from "@heniochos/contracts/coordination";
+export * as contractsEngine from "@heniochos/contracts/engine";
+export * as contractsHarness from "@heniochos/contracts/harness";
+export * as contractsMeasurement from "@heniochos/contracts/measurement";
+export * as contractsModel from "@heniochos/contracts/model";
+export * as contractsRun from "@heniochos/contracts/run";
+export * as authority from "@heniochos/authority";
+export * as budget from "@heniochos/budget";
+export * as compose from "@heniochos/compose";
+export * as context from "@heniochos/context";
+export * as deployment from "@heniochos/deployment";
+export * as documentsYaml from "@heniochos/documents-yaml";
+export * as effects from "@heniochos/effects";
+export * as effectsReplay from "@heniochos/effects/replay";
+export * as egress from "@heniochos/egress";
+export * as evals from "@heniochos/evals";
+export * as instructions from "@heniochos/instructions";
+export * as kernel from "@heniochos/kernel";
+export * as keystore from "@heniochos/keystore";
+export * as ledger from "@heniochos/ledger";
+export * as ledgerSqlite from "@heniochos/ledger/sqlite";
+export * as model from "@heniochos/model";
+export * as modelWire from "@heniochos/model/wire";
+export * as modelAisdk from "@heniochos/model-aisdk";
+export * as sandbox from "@heniochos/sandbox";
+export * as sandboxMacos from "@heniochos/sandbox/macos";
+export * as strategies from "@heniochos/strategies";
+export * as tools from "@heniochos/tools";
+export * as toolsMcp from "@heniochos/tools-mcp";
+export * as verify from "@heniochos/verify";
+export {
+  type CompiledPlan,
+  type DefinitionCompileOptions,
+  type DefinitionFillers,
+  type PublishedComponent,
+  type PublishedDefinition,
+  type ShippedCell,
+  compileDefinition,
+  compileShipped,
+  definitionComponents,
+} from "./defaults/assembly.js";
 export {
   CODING_COMPONENTS,
   CODING_DEFINITION,
