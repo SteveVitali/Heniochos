@@ -155,6 +155,8 @@ export interface DestructionReceipt {
 export type CustodyRequest = { readonly op: string } & Readonly<Record<string, unknown>>;
 export interface Custody {
   handle(request: CustodyRequest): unknown;
+  /** A stored secret's value, for the broker in this same process only (SD-182; S4 §3.1); no request reaches it, so no frame answers with a value. */
+  read(name: string): Buffer | Refusal;
   close(): void;
 }
 /** The crash points of a destroy and a ratchet (S4 §5.3), for the package's crash tests: a hook that throws there stands in for the process dying. */
@@ -1243,6 +1245,30 @@ export function openCustody(
         return e instanceof RefusedError
           ? e.refusal
           : refusal("custody_failed", "the custody request failed");
+      }
+    },
+    read(name) {
+      if (!open) {
+        return refusal("custody_unavailable", "custody is closed");
+      }
+      if (typeof name !== "string" || !NAME.test(name)) {
+        return refusal("secret_name_invalid", "a secret name is an opaque identifier", ["name"]);
+      }
+      try {
+        sync();
+        const row = q.row.get("secret", name, 0);
+        if (!row) {
+          return refusal("secret_unavailable", "no secret of this name is stored");
+        }
+        return (
+          unwrapRow(row, "secret", name) ??
+          refusal(
+            "key_unwrap_failed",
+            "the wrapped secret does not authenticate under this epoch's KEK and its place",
+          )
+        );
+      } catch {
+        return refusal("custody_failed", "the secret could not be read");
       }
     },
     close() {

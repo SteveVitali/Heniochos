@@ -73,6 +73,14 @@ const sameRoots = (a: KeystoreConfig, b: KeystoreConfig) => {
   return x.ok && y.ok && x.value === y.value;
 };
 
+/** Each custody server this process serves, with its open custody once the first frame opened it: for custody's in-process read only. */
+const SERVED = new WeakMap<CustodyServer, () => Custody | undefined>();
+/** The custody `server` serves in this process, or `null` when no frame has opened it yet; `undefined` for a server this process does not serve. */
+export const servedCustody = (server: CustodyServer): Custody | null | undefined => {
+  const open = SERVED.get(server);
+  return open ? (open() ?? null) : undefined;
+};
+
 /** Serves the custody module on `channel`: its first frame opens custody with the client's configuration, and every later frame is answered by it. */
 export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): CustodyServer {
   let custody: { readonly config: KeystoreConfig; readonly core: Custody } | undefined;
@@ -116,7 +124,9 @@ export function serveCustody(channel: CustodyChannel, deps: AmbientDeps = {}): C
   };
   channel.on("message", onMessage);
   channel.on("disconnect", close);
-  return { closed, close };
+  const server = { closed, close };
+  SERVED.set(server, () => custody?.core);
+  return server;
 }
 
 /** The client side of one keystore: how it reaches custody. */

@@ -6,7 +6,10 @@
  * - the reference coding definition as data, with its `RunSettings`, debt records and overlays (T93);
  * - its verification binding and the conversation definition (T93a);
  * - the assembly code that compiles each shipped cell and builds the components filling each
- *   declared kind (T94).
+ *   declared kind (T94);
+ * - the custody and broker sidecar's starter, the placement table of the authority-bearing
+ *   components, and the policy-file reader (T94a). The sidecar's executable entry is
+ *   `child/sidecar.mjs`, outside `src/`.
  * The definitions and the assembly code live under `src/defaults/`. This entry point only re-exports,
  * so `sdk` adds no mechanism, and importing it does nothing.
  */
@@ -90,6 +93,21 @@ export {
   CODING_OVERLAYS,
   type DefinitionOverlay,
 } from "./defaults/overlays.js";
+export { AUTHORITY_PLACEMENTS, type AuthorityPlacement } from "./defaults/placement.js";
+export {
+  type HostPolicies,
+  type HostPolicyLayer,
+  type PolicyFile,
+  type PolicyFileDeps,
+  type PolicyFileOptions,
+  readPolicyFiles,
+} from "./defaults/policy-files.js";
+export {
+  type CustodySidecar,
+  type CustodySidecarOptions,
+  type SidecarChannel,
+  startCustodySidecar,
+} from "./defaults/sidecar.js";
 export {
   CODING_VALUES,
   COMPACTION_KNOBS,

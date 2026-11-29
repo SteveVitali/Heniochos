@@ -79,6 +79,17 @@ prompt's input, wraps it under the KEK and zero-fills what it read; nothing pass
 command-line argument. `secrets.has` and `secrets.remove` answer by name. No method returns a secret's
 value.
 
+Inside the custody and broker child, the broker module reads a bound secret in that process only, and
+no frame carries the value back:
+- `custodySecretSource(server)` reads a secret stored through `secrets.put` from the custody module
+  `server` this process serves. No custody request reaches it. Before the keystore client's first frame
+  opens custody, it refuses `custody_locked`.
+- `holdImportedSecrets(channel)` holds the values a composition imports from its environment at broker
+  start, which read with custody `env-import`, a lower-assurance development source. It zero-fills them
+  when the channel goes.
+
+Each read hands back a fresh copy, which the broker owns and zero-fills.
+
 ## The custody report and first-write evidence
 
 `custody()` gives the record each run states: the placement, the provider per key class, the escrow

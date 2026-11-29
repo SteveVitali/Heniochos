@@ -17,6 +17,25 @@
       ],
       "doc": "e3382034ab5bf825"
     },
+    "AUTHORITY_PLACEMENTS": {
+      "kind": "const",
+      "signature": [
+        "const AUTHORITY_PLACEMENTS: readonly AuthorityPlacement[];"
+      ],
+      "doc": "c527898ac76542a5"
+    },
+    "AuthorityPlacement": {
+      "kind": "interface",
+      "signature": [
+        "interface AuthorityPlacement {",
+        "    readonly component: \"decision-point\" | \"ledger\" | \"budget-guard\" | \"broker\" | \"keystore\" | \"spawner\";",
+        "    readonly implementation: string;",
+        "    readonly process: \"orchestrator\" | \"sidecar\";",
+        "    readonly basis: string;",
+        "}"
+      ],
+      "doc": "eeaf82684caacae3"
+    },
     "CODING_COMPONENTS": {
       "kind": "const",
       "signature": [
@@ -208,6 +227,27 @@
       ],
       "doc": "1bd6a8d355a31bb6"
     },
+    "CustodySidecar": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodySidecar {",
+        "    readonly channel: SidecarChannel;",
+        "    readonly pid: number;",
+        "    readonly lost: Promise<void>;",
+        "    stop(): Promise<void>;",
+        "}"
+      ],
+      "doc": "af27cf30d996ed2c"
+    },
+    "CustodySidecarOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodySidecarOptions {",
+        "    readonly imported?: ReadonlyMap<string, string>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "DECLARATION_VERSION": {
       "kind": "const",
       "signature": [
@@ -275,6 +315,51 @@
       ],
       "doc": "df6b1a7824f2c601"
     },
+    "HostPolicies": {
+      "kind": "interface",
+      "signature": [
+        "interface HostPolicies {",
+        "    readonly policies: readonly PolicyLayerInput[];",
+        "    readonly absent: readonly HostPolicyLayer[];",
+        "}"
+      ],
+      "doc": "9b1603af1f5320f4"
+    },
+    "HostPolicyLayer": {
+      "kind": "type",
+      "signature": [
+        "type HostPolicyLayer = \"operator\" | \"user\";"
+      ],
+      "doc": "93b32a8f2785daae"
+    },
+    "PolicyFile": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyFile {",
+        "    readonly layer: HostPolicyLayer;",
+        "    readonly path: string;",
+        "}"
+      ],
+      "doc": "30ed3f882a4ef037"
+    },
+    "PolicyFileDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyFileDeps {",
+        "    readonly yaml?: YamlParser;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "PolicyFileOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface PolicyFileOptions extends CallOptions {",
+        "    readonly maxBytes?: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
     "PublishedComponent": {
       "kind": "interface",
       "signature": [
@@ -307,6 +392,15 @@
         "type ShippedCell = \"reference\" | DefinitionOverlay[\"cell\"] | \"conversation\";"
       ],
       "doc": "6dfd1c95c69989d0"
+    },
+    "SidecarChannel": {
+      "kind": "type",
+      "signature": [
+        "type SidecarChannel = CustodyChannel & BrokerChannel & {",
+        "    once(event: \"exit\", listener: () => void): unknown;",
+        "};"
+      ],
+      "doc": "0d789bc0d3268d29"
     },
     "U2_COMPACTION_VALUES": {
       "kind": "const",
@@ -386,7 +480,7 @@
       "signature": [
         "* as contracts from \"@heniochos/contracts\";"
       ],
-      "doc": "f1a82bfeb7224791",
+      "doc": "85917c4781e54397",
       "from": "@heniochos/contracts"
     },
     "contractsAuthority": {
@@ -587,6 +681,14 @@
       ],
       "doc": "d7ed723525292148"
     },
+    "readPolicyFiles": {
+      "kind": "function",
+      "signature": [
+        "function readPolicyFiles(files: readonly PolicyFile[], deps?: PolicyFileDeps, options?: PolicyFileOptions): Promise<Result<HostPolicies, Refusal>>;"
+      ],
+      "doc": "f9daa3472edd3a03",
+      "async": true
+    },
     "referenceCodingDefinition": {
       "kind": "function",
       "signature": [
@@ -616,6 +718,14 @@
       ],
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/sandbox/macos"
+    },
+    "startCustodySidecar": {
+      "kind": "function",
+      "signature": [
+        "function startCustodySidecar(options?: CustodySidecarOptions): Promise<Result<CustodySidecar, Refusal>>;"
+      ],
+      "doc": "38548e6f168b90dd",
+      "async": true
     },
     "strategies": {
       "kind": "namespace",

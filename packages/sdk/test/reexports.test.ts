@@ -115,12 +115,15 @@ const OWNERS: Readonly<Record<string, readonly [string, () => Promise<unknown>]>
 };
 /**
  * ADR-296's classes for every export that is not a namespace. Definition data is the published
- * definitions, values, overlays and debt records with their types. Assembly code is what compiles,
- * binds and fills them. No other class exists.
+ * definitions, values, overlays and debt records with their types, and the placement table (T94a).
+ * Assembly code is what compiles, binds and fills them, with the sidecar's starter and the policy-file
+ * reader (T94a; ADR-297, ADR-298). No other class exists.
  */
 const DATA = new Set([
   "ABLATE_COMPACTION",
   "ABLATE_VALIDATOR",
+  "AUTHORITY_PLACEMENTS",
+  "AuthorityPlacement",
   "CODING_COMPONENTS",
   "CODING_DEBT",
   "CODING_DEFINITION",
@@ -152,14 +155,24 @@ const ASSEMBLY = new Set([
   "CompiledPlan",
   "CompletionGateFactory",
   "CompletionInputs",
+  "CustodySidecar",
+  "CustodySidecarOptions",
   "DefinitionCompileOptions",
   "DefinitionFillers",
+  "HostPolicies",
+  "HostPolicyLayer",
+  "PolicyFile",
+  "PolicyFileDeps",
+  "PolicyFileOptions",
   "PublishedComponent",
+  "SidecarChannel",
   "bindCodingTask",
   "compileDefinition",
   "compileShipped",
   "definitionComponents",
   "pairCompletionGate",
+  "readPolicyFiles",
+  "startCustodySidecar",
   "valueAt",
   "valuePaths",
 ]);

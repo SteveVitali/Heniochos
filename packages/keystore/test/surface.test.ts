@@ -1,4 +1,4 @@
-// T32's package checks (T50 extends the docs page's names): `keystore` depends on `contracts` alone, as package-graph.csv row 54 states;
+// T32's package checks (T50 and T94a extend the docs page's names): `keystore` depends on `contracts` alone, as package-graph.csv row 54 states;
 // its source imports no other first-party package and no OS credential store; every refusal code it
 // writes is snake_case (the refusal schema's form); the docs page names the surface and uses the
 // neutral phrase.
@@ -112,6 +112,9 @@ describe("the keystore docs page", () => {
       "backup_epoch_retired",
       "destruction_evidence_required",
       "keystore_settings_unenforced",
+      "custodySecretSource",
+      "holdImportedSecrets",
+      "custody_locked",
     ]) {
       expect(page, name).toContain(name);
     }

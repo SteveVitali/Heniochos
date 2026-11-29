@@ -147,6 +147,15 @@
       ],
       "doc": "07aa8f21b2ccfa28"
     },
+    "CustodySecretSource": {
+      "kind": "interface",
+      "signature": [
+        "interface CustodySecretSource {",
+        "    resolve(secret: SecretRef): Promise<SecretRead<\"keystore\">>;",
+        "}"
+      ],
+      "doc": "29b64a6bda40acc4"
+    },
     "CustodyServer": {
       "kind": "interface",
       "signature": [
@@ -216,6 +225,19 @@
         "}"
       ],
       "doc": "088c67b70cad1518"
+    },
+    "ImportedSecrets": {
+      "kind": "interface",
+      "signature": [
+        "interface ImportedSecrets {",
+        "    put(name: string, value: Uint8Array): {",
+        "        readonly kind: \"stored\";",
+        "    } | Refusal;",
+        "    has(name: string): boolean;",
+        "    resolve(secret: SecretRef): Promise<SecretRead<\"env-import\">>;",
+        "}"
+      ],
+      "doc": "9fa37bec33a01f26"
     },
     "KEYSTORE_CHANNEL": {
       "kind": "const",
@@ -442,12 +464,29 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SecretRead": {
+      "kind": "type",
+      "signature": [
+        "type SecretRead<C extends string> = {",
+        "    readonly value: Uint8Array;",
+        "    readonly custody: C;",
+        "} | Refusal;"
+      ],
+      "doc": "5652c24d1b646072"
+    },
     "createKeystore": {
       "kind": "function",
       "signature": [
         "function createKeystore(config: KeystoreConfig, deps?: KeystoreDeps): CustodyKeystore;"
       ],
       "doc": "7fa69f6be1120795"
+    },
+    "custodySecretSource": {
+      "kind": "function",
+      "signature": [
+        "function custodySecretSource(server: CustodyServer): CustodySecretSource;"
+      ],
+      "doc": "01b68ab5667e763b"
     },
     "erasureAppliedBody": {
       "kind": "function",
@@ -465,6 +504,13 @@
         "function firstWriteEvidence(result: SealResult): Result<FirstWriteEvidence, Refusal>;"
       ],
       "doc": "e1c1d446b6b7edd8"
+    },
+    "holdImportedSecrets": {
+      "kind": "function",
+      "signature": [
+        "function holdImportedSecrets(channel: CustodyChannel): ImportedSecrets;"
+      ],
+      "doc": "e6aaa573aae7ba09"
     },
     "serveCustody": {
       "kind": "function",

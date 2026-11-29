@@ -6,7 +6,8 @@
  * the KEK, wrapped scope keys and HKDF data and MAC keys; the release rule; the custody report;
  * first-write evidence; destroy with the KEK ratchet and its crash recovery; destruction receipts and
  * the `ledger.erasure.applied` body; the purpose-tagged MAC masters with mint and verify in custody;
- * and the backup export and restore that regenerate the masters.
+ * and the backup export and restore that regenerate the masters. In the custody and broker child, the
+ * broker module reads a bound secret through `custodySecretSource` and `holdImportedSecrets` (T94a).
  */
 export {
   BACKUP_PROFILES,
@@ -32,6 +33,13 @@ export {
 } from "./custody.js";
 export { SEALED_FORMAT } from "./hierarchy.js";
 export { type CustodyChannel, type CustodyServer, KEYSTORE_CHANNEL, serveCustody } from "./ipc.js";
+export {
+  type CustodySecretSource,
+  type ImportedSecrets,
+  type SecretRead,
+  custodySecretSource,
+  holdImportedSecrets,
+} from "./sidecar.js";
 export {
   type BackupSet,
   type CustodyKeystore,
