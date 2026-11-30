@@ -1,0 +1,189 @@
+import "./no-network.js";
+// T94b AC7 (deliverable 7; D-T85-3's host clause; T85a's host-safety scan is the model; ADR-299). A
+// source scan of `sdk`'s `src/` and `child/` finds the host reads only in the host port module: a
+// `homedir` or `userInfo` identifier, `process.env`, `process.platform`, `import.meta.resolve`, a
+// `macosFacts` or `checkHelper` call, `createRequire`, and an import of `node:fs`, `node:fs/promises`,
+// `node:os` or `node:module`, or of bare `fs` or `os`. It admits one other file-system import, the
+// policy-file reader's `node:fs/promises` (ADR-298), and finds no literal that starts with `~`
+// anywhere. A `homedir()` call or a file-system import put into another module fails it. Beside it, a
+// scan of this ticket's tests finds every host port built with all of its readers injected, and no
+// test reaching for the real home or Node's own environment object.
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+const PKG = fileURLToPath(new URL("..", import.meta.url));
+const HOST = "src/defaults/host.ts";
+const FS_IMPORTS = [
+  "node:fs",
+  "node:fs/promises",
+  "node:os",
+  "node:module",
+  "fs",
+  "fs/promises",
+  "os",
+];
+/** The host-reading imports admitted outside the host port, by module. */
+const ADMITTED: Readonly<Record<string, readonly string[]>> = {
+  "src/defaults/policy-files.ts": ["node:fs/promises"],
+};
+const walk = (dir: string): string[] =>
+  readdirSync(join(PKG, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? walk(join(dir, e.name))
+      : /\.(m?[jt]s)$/u.test(e.name)
+        ? [join(dir, e.name)]
+        : [],
+  );
+const read = (f: string) => readFileSync(join(PKG, f), "utf8");
+const isId = (n: ts.Node | undefined, text: string) =>
+  n !== undefined && ts.isIdentifier(n) && n.text === text;
+
+/** Every host read in `text`, and every `~` literal, as `<file>: <what>`. */
+function hostReads(file: string, text: string): string[] {
+  const out: string[] = [];
+  const at = (what: string) => out.push(`${file}: ${what}`);
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node) && ["homedir", "userInfo", "createRequire"].includes(node.text)) {
+      at(node.text);
+    }
+    if (ts.isPropertyAccessExpression(node) && isId(node.expression, "process")) {
+      if (node.name.text === "env" || node.name.text === "platform") {
+        at(`process.${node.name.text}`);
+      }
+    }
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      node.name.text === "resolve" &&
+      ts.isMetaProperty(node.expression)
+    ) {
+      at("import.meta.resolve");
+    }
+    if (
+      ts.isCallExpression(node) &&
+      (isId(node.expression, "macosFacts") || isId(node.expression, "checkHelper"))
+    ) {
+      at(`${(node.expression as ts.Identifier).text}()`);
+    }
+    const spec =
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier
+        ? node.moduleSpecifier
+        : undefined;
+    if (spec && ts.isStringLiteral(spec) && FS_IMPORTS.includes(spec.text)) {
+      at(`import ${spec.text}`);
+    }
+    if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) && node.text.startsWith("~")) {
+      out.push(`${file}: literal ~`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+/** The reads the rule does not admit: any `~` literal, and any host read outside the host port or its admitted imports. */
+const stray = (file: string, text: string) =>
+  hostReads(file, text).filter((f) => {
+    const what = f.slice(file.length + 2);
+    return (
+      what === "literal ~" ||
+      (file !== HOST && !(ADMITTED[file] ?? []).some((s) => what === `import ${s}`))
+    );
+  });
+
+describe("the host-safety scan of sdk's source (AC7)", () => {
+  const files = [...walk("src"), ...walk("child")];
+
+  it("finds the host reads in the host port only, besides the policy reader's file-system import", () => {
+    expect(files).toContain(HOST);
+    expect(files.flatMap((f) => stray(f, read(f)))).toEqual([]);
+    // The host port holds each read the scan looks for.
+    expect(
+      hostReads(HOST, read(HOST))
+        .map((f) => f.slice(HOST.length + 2))
+        .sort(),
+    ).toEqual(
+      expect.arrayContaining([
+        "checkHelper()",
+        "homedir",
+        "import node:fs",
+        "import node:os",
+        "import.meta.resolve",
+        "macosFacts()",
+        "process.env",
+        "process.platform",
+      ]),
+    );
+  });
+
+  it("fails on a homedir() call, a file-system import or a ~ path put into another module", () => {
+    const live = "src/defaults/live.ts";
+    for (const [line, finding] of [
+      ['import { homedir } from "node:os";\nexport const h = () => homedir();', "homedir"],
+      ['import { readFileSync } from "node:fs";', "import node:fs"],
+      ['import { readFile } from "node:fs/promises";', "import node:fs/promises"],
+      ['import { createRequire } from "node:module";', "createRequire"],
+      ["export const p = () => process.platform;", "process.platform"],
+      ["export const e = () => process.env;", "process.env"],
+      ['export const t = "~/.heniochos";', "literal ~"],
+    ] as const) {
+      expect(stray(live, `${read(live)}\n${line}\n`)).toContain(`${live}: ${finding}`);
+    }
+    expect(
+      stray(
+        "src/defaults/policy-files.ts",
+        `${read("src/defaults/policy-files.ts")}\nimport os from "node:os";\n`,
+      ),
+    ).toEqual(["src/defaults/policy-files.ts: import node:os"]);
+  });
+});
+
+// This ticket's tests: every host port has all six readers injected, and none reads the real host.
+const TESTS = [
+  "test/live-support.ts",
+  "test/live-start.test.ts",
+  "test/live-fields.test.ts",
+  "test/host-port.test.ts",
+  "test/model-route.test.ts",
+];
+const READERS = ["platform", "home", "environment", "macosFacts", "checkHelper", "packageDir"];
+/** Each host port built without all six readers, and each real-host reach, in a test file. */
+function testReaches(file: string, text: string): string[] {
+  const out: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && isId(node.expression, "createCompositionHost")) {
+      const arg = node.arguments[0];
+      const keys =
+        arg && ts.isObjectLiteralExpression(arg)
+          ? arg.properties.flatMap((p) => (p.name && ts.isIdentifier(p.name) ? [p.name.text] : []))
+          : [];
+      if (!READERS.every((r) => keys.includes(r))) {
+        out.push(`${file}: a host port with a production reader`);
+      }
+    }
+    if (ts.isIdentifier(node) && (node.text === "homedir" || node.text === "userInfo")) {
+      out.push(`${file}: ${node.text}`);
+    }
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      isId(node.expression, "process") &&
+      node.name.text === "env"
+    ) {
+      out.push(`${file}: process.env`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+
+describe("this ticket's tests inject every host reader (AC7)", () => {
+  it("builds each host port with all six readers and reaches for no real home or environment", () => {
+    expect(TESTS.flatMap((t) => testReaches(t, read(t)))).toEqual([]);
+    const mutant = `${read("test/live-support.ts")}\nexport const real = createCompositionHost({ platform: () => "darwin" });\n`;
+    expect(testReaches("test/live-support.ts", mutant)).toEqual([
+      "test/live-support.ts: a host port with a production reader",
+    ]);
+  });
+});

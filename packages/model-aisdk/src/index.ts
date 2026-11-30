@@ -275,7 +275,8 @@ async function* openAiSdk(
       ctx.warn("strict_not_applied", { tool: t.surfaceName.slice(0, 64) });
     }
   }
-  const target = new URL(ANTHROPIC_WIRE.path, ctx.baseUrl).href;
+  // The wire path goes under the base's own path (a brokered route base or a gateway's), never in its place.
+  const target = new URL(`${ctx.baseUrl.replace(/\/+$/u, "")}${ANTHROPIC_WIRE.path}`).href;
   const expected = expectedBody(request, signatures);
   // The provider layer's one transport call: its rendering is checked against the oracle's before the gate sees it; the transport's status and retry-after are kept raw.
   const seen: { diverged?: string; dispatched?: boolean; status?: number; retryAfter?: string } =

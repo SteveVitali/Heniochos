@@ -455,7 +455,8 @@ async function* openWire(
   }
   let res: Response;
   try {
-    res = await ctx.fetch(new URL(ANTHROPIC_WIRE.path, ctx.baseUrl), {
+    // The wire path goes under the base's own path (a brokered route base or a gateway's), never in its place.
+    res = await ctx.fetch(new URL(`${ctx.baseUrl.replace(/\/+$/u, "")}${ANTHROPIC_WIRE.path}`), {
       method: "POST",
       headers: { ...ANTHROPIC_WIRE.headers },
       body: body.value,

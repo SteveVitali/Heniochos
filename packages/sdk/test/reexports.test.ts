@@ -117,7 +117,8 @@ const OWNERS: Readonly<Record<string, readonly [string, () => Promise<unknown>]>
  * ADR-296's classes for every export that is not a namespace. Definition data is the published
  * definitions, values, overlays and debt records with their types, and the placement table (T94a).
  * Assembly code is what compiles, binds and fills them, with the sidecar's starter and the policy-file
- * reader (T94a; ADR-297, ADR-298). No other class exists.
+ * reader (T94a; ADR-297, ADR-298), and the `LiveCoreComposition` assembly, its host port, its run
+ * sandbox and its model route (T94b; ADR-299). The model route's id is data. No other class exists.
  */
 const DATA = new Set([
   "ABLATE_COMPACTION",
@@ -141,6 +142,7 @@ const DATA = new Set([
   "DECLARATION_VERSION",
   "DebtRecord",
   "DefinitionOverlay",
+  "MODEL_ROUTE",
   "PublishedDefinition",
   "READONLY_COMMAND_RULES",
   "ShippedCell",
@@ -155,21 +157,38 @@ const ASSEMBLY = new Set([
   "CompiledPlan",
   "CompletionGateFactory",
   "CompletionInputs",
+  "CompositionHost",
+  "CompositionRoots",
   "CustodySidecar",
   "CustodySidecarOptions",
   "DefinitionCompileOptions",
   "DefinitionFillers",
   "HostPolicies",
   "HostPolicyLayer",
+  "HostReaders",
+  "ImplementationDigests",
+  "LiveCoreComposition",
+  "LiveCoreConfig",
+  "LiveCoreDeps",
+  "LiveEngine",
+  "LiveStore",
+  "ModelRoute",
+  "ModelRouteRequest",
   "PolicyFile",
   "PolicyFileDeps",
   "PolicyFileOptions",
   "PublishedComponent",
+  "RunSandbox",
+  "RunSandboxRequest",
   "SidecarChannel",
   "bindCodingTask",
   "compileDefinition",
   "compileShipped",
+  "compositionRoots",
+  "createCompositionHost",
+  "createLiveCoreComposition",
   "definitionComponents",
+  "modelRoutePolicy",
   "pairCompletionGate",
   "readPolicyFiles",
   "startCustodySidecar",

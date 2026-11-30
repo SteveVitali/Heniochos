@@ -9,7 +9,9 @@
  *   declared kind (T94);
  * - the custody and broker sidecar's starter, the placement table of the authority-bearing
  *   components, and the policy-file reader (T94a). The sidecar's executable entry is
- *   `child/sidecar.mjs`, outside `src/`.
+ *   `child/sidecar.mjs`, outside `src/`;
+ * - the `LiveCoreComposition` assembly, its start order through the deployment supervisor, the
+ *   production host port and the macOS backend's per-run wiring (T94b).
  * The definitions and the assembly code live under `src/defaults/`. This entry point only re-exports,
  * so `sdk` adds no mechanism, and importing it does nothing.
  */
@@ -58,6 +60,28 @@ export {
   compileShipped,
   definitionComponents,
 } from "./defaults/assembly.js";
+export {
+  type CompositionHost,
+  type CompositionRoots,
+  type HostReaders,
+  type ImplementationDigests,
+  compositionRoots,
+  createCompositionHost,
+} from "./defaults/host.js";
+export {
+  type LiveCoreComposition,
+  type LiveCoreConfig,
+  type LiveCoreDeps,
+  createLiveCoreComposition,
+} from "./defaults/live.js";
+export {
+  MODEL_ROUTE,
+  type ModelRoute,
+  type ModelRouteRequest,
+  modelRoutePolicy,
+} from "./defaults/model-route.js";
+export type { LiveEngine, LiveStore } from "./defaults/roles.js";
+export type { RunSandbox, RunSandboxRequest } from "./defaults/run-sandbox.js";
 export {
   CODING_COMPONENTS,
   CODING_DEFINITION,
