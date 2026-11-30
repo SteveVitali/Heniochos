@@ -10935,3 +10935,17 @@ export type SandboxSessionCreatedBody = {
   readonly backend: string;
   readonly enforcement: "full" | "partial";
 };
+
+/** Schema `heniochos/effect-dispatched@2`. */
+export type EffectDispatchedBodyV2 = {
+  readonly precondition?: {
+    readonly post?: `sha256:${string}`;
+    readonly pre: "absent" | `sha256:${string}`;
+  };
+  readonly preimage?: ContentRef;
+  readonly fence: number;
+  readonly attempt: Ordinal;
+  readonly deadline: string;
+  readonly round: 0;
+  readonly correlationId: string;
+};

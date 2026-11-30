@@ -67,6 +67,7 @@ export {
 } from "./gate.js";
 export {
   EFFECT_EVENT_SCHEMAS,
+  EFFECT_MARKER_REVISION,
   intendedDraft,
   markerDraft,
   resolvedDraft,

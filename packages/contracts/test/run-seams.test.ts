@@ -188,14 +188,11 @@ describe("the run and compute subpaths (AC1)", () => {
         if (!["type", "interface"].includes(e.kind) || DECLARED.has(name)) {
           continue;
         }
+        // A record type names its schema at its revision (`@1`, or a later revision registered beside it).
         const id = sources[name]?.$id;
-        expect(id, name).toMatch(/^heniochos\/[a-z-]+@1$/);
-        expect(
-          existsSync(
-            `${PACKAGE_DIR}schemas/${(id as string).slice("heniochos/".length, -2)}.1.json`,
-          ),
-          name,
-        ).toBe(true);
+        expect(id, name).toMatch(/^heniochos\/[a-z-]+@[1-9][0-9]*$/);
+        const [base, revision] = (id as string).slice("heniochos/".length).split("@");
+        expect(existsSync(`${PACKAGE_DIR}schemas/${base}.${revision}.json`), name).toBe(true);
       }
     }
     // The seam modules reach only generated record types, T2's call, result and stream conventions,

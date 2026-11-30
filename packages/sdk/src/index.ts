@@ -89,6 +89,7 @@ export {
 } from "./defaults/model-route.js";
 export type { LiveEngine, LiveStore } from "./defaults/roles.js";
 export type { RunSandbox, RunSandboxRequest } from "./defaults/run-sandbox.js";
+export type { ComposedToolPlane } from "./defaults/run-tools.js";
 export {
   CODING_COMPONENTS,
   CODING_DEFINITION,

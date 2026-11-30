@@ -883,6 +883,24 @@
       ],
       "doc": "0c3a05db2a4f29b7"
     },
+    "EffectDispatchedBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type EffectDispatchedBodyV2 = {",
+        "    readonly precondition?: {",
+        "        readonly post?: `sha256:${string}`;",
+        "        readonly pre: \"absent\" | `sha256:${string}`;",
+        "    };",
+        "    readonly preimage?: ContentRef;",
+        "    readonly fence: number;",
+        "    readonly attempt: Ordinal;",
+        "    readonly deadline: string;",
+        "    readonly round: 0;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "bd2a3bf4aaf80467"
+    },
     "EffectGate": {
       "kind": "interface",
       "signature": [

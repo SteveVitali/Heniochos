@@ -10,17 +10,24 @@
  * The run's `env.exec` is a handle on the run's one placement that refuses `not_admitted` until
  * admission has placed the run, then dispatches to the sandbox core's handle over the placement's
  * admitted profile. Every seam a later insert binds is a typed input of `ComposedRunSeams`.
+ * T94d binds the tools plane, the built-ins, the final-output check, the model client's per-run ports
+ * and call recorder, and the run's decision point in its three places (ADR-302, ADR-303).
  */
 import {
   type AmbientDeps,
   type ContentRef,
   type Digest,
+  type JsonObject,
+  type JsonValue,
   type Issue,
   type ProducerRef,
   type Refusal,
   type Result,
   type RunRef,
+  type SchemaRef,
+  err,
   ok,
+  refusal,
 } from "@heniochos/contracts";
 import type {
   Authorization,
@@ -30,17 +37,24 @@ import type {
 } from "@heniochos/contracts/authority";
 import type { ExecHandle, HolderGeneration } from "@heniochos/contracts/compute";
 import type { RunEnv, RunSpec } from "@heniochos/contracts/harness";
-import type { DecisionDrafts, EffectGate, RunWriter } from "@heniochos/contracts/run";
+import type { EffectGate, RunWriter } from "@heniochos/contracts/run";
 import type { AuthorityConfig, AuthorityDeps, PlacementInput } from "@heniochos/authority";
 import { assemble, createPlanBinder } from "@heniochos/compose";
 import { createEffectGate } from "@heniochos/effects";
 import {
   type AssemblyDeps,
   type KernelDefinition,
+  type RunMode,
   createKernelFromAssembly,
 } from "@heniochos/kernel";
 import type { LedgerWriter } from "@heniochos/ledger";
 import type { LoadedWorkspace } from "@heniochos/sandbox";
+import {
+  type OutputBudget,
+  type ToolRegistry,
+  createOutputCheck,
+  toolsFromAssembly,
+} from "@heniochos/tools";
 import {
   type AttemptLimits,
   type TaskValidator,
@@ -60,8 +74,11 @@ import type { LiveCoreComposition } from "./live.js";
 import type { ModelRouteRequest } from "./model-route.js";
 import type { DefinitionOverlay } from "./overlays.js";
 import { runAdmission } from "./run-admission.js";
+import { runDecisions } from "./run-decide.js";
+import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
+import { type ComposedToolPlane, composedToolPlane, runCodingTools } from "./run-tools.js";
 import { type CodingTaskFields, bindCodingTask } from "./task.js";
 
 /** One run to start: the definition, the run's identity, its workspace and its verification. */
@@ -78,6 +95,8 @@ export interface ComposedRunRequest {
   };
   /** The workspace the hook materialises into the placement's root before its first command. */
   readonly workspace?: { readonly manifest: LoadedWorkspace; readonly root: string };
+  /** The run's minimal C0 mode (REQ-POS-1306; A-11): its tool set and its sandbox variant; none for a full run. */
+  readonly mode?: RunMode;
   /** The run's admission facts and its definition and repository layers. */
   readonly admission: Pick<Parameters<typeof runAdmission>[0], "facts" | "layers">;
   /** The test command and the task a verified definition binds; none for one that declares no validator. */
@@ -90,23 +109,21 @@ export interface ComposedRunRequest {
 /** The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert). */
 export interface ComposedRunSeams extends Pick<
   AssemblyDeps,
-  "guard" | "project" | "calls" | "tools" | "decisions" | "bound" | "tariff"
+  "guard" | "project" | "tools" | "decisions" | "bound" | "tariff"
 > {
   /** The run's budget meter (`env.budget`) and the validator's budget admission (T94e). */
   readonly budget: RunEnv["budget"];
   readonly validationBudget: TestCommandDeps["budget"];
   /** The validator's own decision context (T94f). */
   readonly validationContext: (run: RunRef) => DecisionContext;
-  /** The decide port (T94d): the run's and its effect gate's `decide`, its drafts, and the sandbox core's guard. */
-  readonly decide: {
-    readonly point: DecisionPoint;
-    readonly drafts: DecisionDrafts;
-    readonly guard: AuthorizationGuard;
-  };
-  /** `definitionComponents`' host-held `tools` (T94d) and `instructions` (T94g) fillers. */
-  readonly fillers: Pick<DefinitionFillers, "tools" | "instructions">;
-  /** The model route's request: its placement's minted credentials (T94e) and the call identity (T94d). */
-  readonly model: ModelRouteRequest;
+  /** `definitionComponents`' host-held `instructions` filler (T94g). */
+  readonly fillers: Pick<DefinitionFillers, "instructions">;
+  /** The model route's request: its placement's minted credentials (T94e) and its bound capability records; the run binds `identify` and `content`. */
+  readonly model: Omit<ModelRouteRequest, "identify" | "content">;
+  /** The plan's schema store: a declared final output's schema by its `SchemaRef`; without it, a run declaring one is refused at start. */
+  readonly output?: { readonly schemas: (ref: SchemaRef) => JsonObject | undefined };
+  /** The run's tool registry; default the assembly's (`toolsFromAssembly`). */
+  readonly registry?: ToolRegistry;
 }
 export interface ComposedRunDeps extends AmbientDeps {
   /** A started composition: its store, model and sandbox fields. */
@@ -127,6 +144,8 @@ export interface ComposedRun {
   readonly handle: ReturnType<ReturnType<typeof createKernelFromAssembly>["start"]>;
   /** The run's effect gate, once the header committed. */
   readonly gate: () => EffectGate | undefined;
+  /** The run's tools plane, when its decision inputs are bound. */
+  readonly tools: () => ComposedToolPlane | undefined;
 }
 
 const MEDIATION = {
@@ -163,22 +182,48 @@ export async function startComposedRun(
   if (!producers.ok) {
     return producers;
   }
-  const route = deps.composition.model(deps.seams.model);
-  if (!route.ok) {
-    return route;
-  }
   const { ledger } = live.value;
   let writer: LedgerWriter | undefined;
   let gate: EffectGate | undefined;
+  const envelope = compiled.value.plan.bindings.envelope as KernelDefinition["envelope"];
+  const model = compiled.value.plan.bindings.model.ref;
+  // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
+  let base = "";
+  const calls = runCalls({
+    run,
+    ledger,
+    reader: ledger.reader,
+    writer: () => writer,
+    client: () => (route as Extract<typeof route, { ok: true }>).value.client,
+    baseUrl: () => base,
+    observer: "sdk.composed-run",
+  });
+  const route = deps.composition.model({
+    ...deps.seams.model,
+    identify: calls.identify,
+    content: calls.content,
+  });
+  if (!route.ok) {
+    return route;
+  }
+  base = route.value.credentials.baseUrl;
+  const capabilities = (deps.seams.model.capabilities ?? []).find(
+    (c) => c.model.endpoint === model.endpoint && c.model.model === model.model,
+  );
   let completing = 0;
   const handed = () => writer as RunWriter | undefined;
   const records = (sink: RunEnv["sink"]) => {
     const r = { sink, writer: handed, completing: () => completing > 0 };
     return { record: runRecorder(run, r), sink: recordSink(r) };
   };
-  // The sandbox core's guard answers `absent` until the run's authority is taken, then defers to the decide port's.
+  // The run's decision point, built once admission has taken the run's authority (ADR-303).
+  const decisions = runDecisions(() => admission.authority(), {
+    approvalDeadlineMs: envelope.timeouts.approvalDeadlineMs,
+    permitTtlMs: envelope.timeouts.stepMs,
+  });
+  // The sandbox core's guard answers `absent` until the run's authority is taken, then defers to the point's.
   const authorizations: AuthorizationGuard = {
-    use: (ref, call) => (admission.authority() ? deps.seams.decide.guard.use(ref, call) : "absent"),
+    use: (ref, call) => (admission.authority() ? decisions.guard.use(ref, call) : "absent"),
   };
   const admission = runAdmission({
     scope: live.value.scope,
@@ -206,9 +251,9 @@ export async function startComposedRun(
   // its own effect was minted, stamped as T64a's permit handle stamps a tool call's (D-T87a-6).
   const minted = new Map<number, Authorization>();
   const point: DecisionPoint = {
-    ...deps.seams.decide.point,
+    ...decisions.gate,
     async decide(effect, context, options) {
-      const d = await deps.seams.decide.point.decide(effect, context, options);
+      const d = await decisions.gate.decide(effect, context, options);
       if (d.verdict === "permit") {
         minted.set(effect.effect.ordinal, d.authorization);
       }
@@ -273,6 +318,31 @@ export async function startComposedRun(
       validate: (requirement, target, options) =>
         (command as TaskValidator).validate(requirement, target, options),
     } as TaskValidator);
+  // The run's built-ins: `definitionComponents`' `tools` filler, built per run before its assembly (ADR-302).
+  const store = { writer: () => writer, reader: ledger.reader };
+  const finalOutput = envelope.validation.finalOutput;
+  const submit = finalOutput ? deps.seams.output?.schemas(finalOutput) : undefined;
+  const knob = compiled.value.plan.instances.find(
+    (i) => i.identity.kind === "@heniochos/tools#codingTools",
+  )?.knobs.output as OutputBudget | undefined;
+  const root = request.placement.workspace?.[0];
+  if (root === undefined) {
+    return err(
+      refusal("config_invalid", "the run's placement names its workspace root", [
+        "placement",
+        "workspace",
+      ]),
+    );
+  }
+  const coding = runCodingTools(
+    {
+      root,
+      fence: request.placement.fence,
+      ...(knob ? { output: knob } : {}),
+      ...(submit ? { submit } : {}),
+    },
+    store,
+  );
   const plans = planStore(live.value.scope);
   const bound = await createPlanBinder({}, { plans }).bind(run, compiled.value.resolution);
   if (!bound.ok) {
@@ -282,6 +352,7 @@ export async function startComposedRun(
     components: [
       ...definitionComponents(compiled.value, {
         ...deps.seams.fillers,
+        tools: coding,
         ...(validator ? { validator } : {}),
       }),
     ],
@@ -290,6 +361,11 @@ export async function startComposedRun(
   if (!assembled.ok) {
     return assembled;
   }
+  const assembledTools = toolsFromAssembly(assembled.value);
+  if (!assembledTools.ok) {
+    return assembledTools;
+  }
+  const registry = deps.seams.registry ?? assembledTools.value.registry;
   const strategy = overlay?.strategy ?? definition.strategy;
   const task =
     config && request.verification
@@ -337,7 +413,7 @@ export async function startComposedRun(
         reader: ledger.reader,
         lease: (w as LedgerWriter).lease,
         decide: point,
-        decisionDrafts: deps.seams.decide.drafts,
+        decisionDrafts: decisions.drafts,
         ...(deps.clock ? { clock: deps.clock } : {}),
       },
     );
@@ -375,6 +451,46 @@ export async function startComposedRun(
       });
     }
   };
+  // The tools plane, with the run's decision inputs (ADR-302); the kernel binds tools only with them.
+  const inputs = deps.seams.decisions;
+  let plane: ComposedToolPlane | undefined;
+  if (inputs) {
+    if (!capabilities) {
+      return err(
+        refusal(
+          "capabilities_unknown",
+          "the run's surface is compiled over its model's bound capability record",
+          ["seams", "model", "capabilities"],
+        ),
+      );
+    }
+    const built = composedToolPlane({
+      ...store,
+      run,
+      ...(request.mode ? { mode: request.mode } : {}),
+      registry,
+      coding,
+      capabilities,
+      model: model.model,
+      gate: () => gate,
+      context: (r, e) => inputs.context(r, e),
+      decide: decisions.point,
+      placement: exec,
+    });
+    if (!built.ok) {
+      return built;
+    }
+    plane = built.value;
+  }
+  // The final-output check, over the plan's schema store and the run's content writer (D-T68-5, D-T65-5).
+  const output =
+    deps.seams.output && finalOutput
+      ? createOutputCheck({
+          schema: (ref) => deps.seams.output?.schemas(ref),
+          store: async (v: JsonValue) => capture(utf8(JSON.stringify(v)), "application/json"),
+          maxRepairAttempts: envelope.validation.maxRepairAttempts,
+        })
+      : undefined;
   const effects = new Proxy({} as EffectGate, {
     get: (_t, k) =>
       k === "then"
@@ -388,23 +504,38 @@ export async function startComposedRun(
   const kernel = createKernelFromAssembly(bound.value.binding, assembled.value, {
     definition: {
       strategy,
-      envelope: compiled.value.plan.bindings.envelope as KernelDefinition["envelope"],
-      model: compiled.value.plan.bindings.model.ref,
+      envelope,
+      model,
       ...request.limits,
+      ...(request.mode ? { mode: request.mode } : {}),
     },
-    ledger,
+    ledger: calls.ledger,
     guard: seams.guard,
     project: seams.project,
-    calls: seams.calls,
-    ...(seams.tools ? { tools: seams.tools } : {}),
-    ...(seams.decisions ? { decisions: seams.decisions } : {}),
+    calls: calls.recorder,
+    ...((seams.tools ?? plane) ? { tools: seams.tools ?? plane } : {}),
+    ...(inputs
+      ? {
+          decisions: {
+            ...inputs,
+            facts: (e, f) => {
+              inputs.facts?.(e, f);
+              decisions.facts(e, f);
+            },
+          },
+        }
+      : {}),
+    registry,
+    ...(output ? { output } : {}),
+    // The composed run stores each request's body (K4 §3.3; ruling 0 for T94d, point 2).
+    capture: { requestBody: "digest+artifact" },
     ...(seams.bound ? { bound: seams.bound } : {}),
     ...(seams.tariff ? { tariff: seams.tariff } : {}),
     credentials: route.value.credentials,
     admission,
     materialize: ready,
     ...(completion ? { completion } : {}),
-    producers: [{ part: "effects" }, ...producers.value],
+    producers: [{ part: "effects" }, { part: "tools" }, ...producers.value],
     opened,
     ids: { next: () => run.run },
     ...(deps.clock ? { clock: deps.clock } : {}),
@@ -421,8 +552,8 @@ export async function startComposedRun(
   });
   const handle = kernel.start(request.spec, {
     sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
-    decide: seams.decide.point,
-    budget: seams.budget,
+    decide: decisions.point,
+    budget: calls.meter(seams.budget),
     model: route.value.client,
     effects,
     exec,
@@ -434,5 +565,6 @@ export async function startComposedRun(
     producers: producers.value,
     handle,
     gate: () => gate,
+    tools: () => plane,
   });
 }

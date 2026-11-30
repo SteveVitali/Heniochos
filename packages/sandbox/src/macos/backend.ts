@@ -103,7 +103,7 @@ import { runSandboxed } from "./spawn.js";
 import { type SandboxedSession, startSandboxed } from "./spawn.js";
 
 export const MACOS_BACKEND_ID = "sandbox.macos-seatbelt";
-export const MACOS_BACKEND_VERSION = "0.6.0";
+export const MACOS_BACKEND_VERSION = "0.7.0";
 /** What the backend claims; the probe, under each real profile, decides. */
 export const MACOS_CAPABILITIES: SandboxCapabilities = Object.freeze({
   backend: {
