@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/kernel",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "The kernel composition, its C0 driver core: createKernel, a native Participant over a RunSpec and injected seams that opens each run's header group through the Ledger seam and drives the turn and step loop, mapping every observed fact through one exhaustive handling table to a transition or one typed terminal outcome, with the four C0 host seams guarded into seam_fault.",
   "license": "Apache-2.0",
@@ -30,7 +30,7 @@
   },
   "peerDependencies": {
     "@heniochos/budget": "^0.4.0",
-    "@heniochos/contracts": "^0.34.0",
+    "@heniochos/contracts": "^0.35.0",
     "@heniochos/tools": "^0.4.0"
   },
   "devDependencies": {

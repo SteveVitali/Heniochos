@@ -399,6 +399,22 @@
       ],
       "doc": "8a1db6d9dc88487a"
     },
+    "SANDBOX_RECORD_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const SANDBOX_RECORD_SCHEMAS: Readonly<{",
+        "    readonly \"sandbox.probe.recorded\": Readonly<{",
+        "        id: \"heniochos/sandbox-probe-recorded@1\";",
+        "        digest: \"sha256:b0428ac3418b290a07adabc36b6a8f7502284b935e9a2ef8c4ca449d51e9e903\";",
+        "    }>;",
+        "    readonly \"sandbox.session.created\": Readonly<{",
+        "        id: \"heniochos/sandbox-session-created@1\";",
+        "        digest: \"sha256:b89bb51251a01b31aabe3d3098daf0f14adff1c12919d4eab8eb92a06276665a\";",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "3555a55a27fba3e2"
+    },
     "SANDBOX_REFUSALS": {
       "kind": "const",
       "signature": [
@@ -565,6 +581,7 @@
         "    readonly admission: SandboxAdmission;",
         "    readonly interactive: InteractiveExec;",
         "    reference(): SandboxSessionRef | null;",
+        "    open(options?: CallOptions): Promise<SandboxSessionRef | Refusal>;",
         "    features(): Readonly<Record<(typeof SANDBOX_FEATURES)[number], FeatureAnswer>>;",
         "    start(command: Command): Promise<Refusal>;",
         "    snapshot(kind: string): Promise<Refusal>;",
@@ -832,6 +849,13 @@
       ],
       "doc": "84cb4b50b1e3da9f"
     },
+    "placementCreatedDraft": {
+      "kind": "function",
+      "signature": [
+        "function placementCreatedDraft(reference: SandboxSessionRef, admission: SandboxAdmission): EventDraft;"
+      ],
+      "doc": "91fe8d371a1eca98"
+    },
     "platformsClaimed": {
       "kind": "function",
       "signature": [
@@ -841,6 +865,13 @@
         "}[];"
       ],
       "doc": "c5e18b3c563fa2ce"
+    },
+    "probeRecordedDraft": {
+      "kind": "function",
+      "signature": [
+        "function probeRecordedDraft(admission: SandboxAdmission): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "40d572728438e5e1"
     },
     "profileDigest": {
       "kind": "const",

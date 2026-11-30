@@ -304,7 +304,12 @@ export async function assemble(
       if (typeof made?.dispose !== "function") {
         throw new TypeError("create returns its disposer");
       }
-      if (contract.kind === "chain" && typeof made.value !== "function") {
+      // The catalogue names a chain's filler form: a stage function unless it names the strategy form (ADR-300).
+      if (
+        contract.kind === "chain" &&
+        contract.chainFiller !== "strategy" &&
+        typeof made.value !== "function"
+      ) {
         throw new TypeError("a chain filler is a stage function");
       }
     } catch (e) {
@@ -398,6 +403,7 @@ export async function assemble(
       return CATALOGUE.get(key)?.cardinality.max === 1 ? (fillers[0] as C) : fillers;
     },
     // A chain filler is a stage: it takes the input and returns the next one. A stage that degrades passes its input on.
+    // A strategy-form slot is read through `slot(key)`; here each of its objects fails its call and degrades (ADR-300).
     chain<I, O>(key: SlotKey): (input: I, options?: CommonCallOptions) => Promise<O> {
       return async (input, options) => {
         let x: unknown = input;

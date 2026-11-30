@@ -43,7 +43,14 @@ function ledgerOf(deps: AssemblyDeps): KernelDeps["ledger"] {
     reader: ledger.reader,
     describe: () => ledger.describe(),
     async createRun(header, producers, evidence, content) {
-      const all = [...producers, ...extra.filter((p) => !producers.some((q) => same(p, q)))];
+      // A composed instance's producer precedes the kernel's part-only producer of its part, so the
+      // ledger attributes that part's kinds to the instance (REQ-RUN-216; ADR-301); else appended.
+      const named = (q: ProducerRef) =>
+        q.instance === undefined
+          ? extra.filter((p) => p.part === q.part && p.instance !== undefined)
+          : [];
+      const ahead = producers.flatMap((q) => [...named(q), q]);
+      const all = [...ahead, ...extra.filter((p) => !ahead.some((q) => same(p, q)))];
       const result = await ledger.createRun(header, all, evidence, content);
       if (result.ok) {
         try {

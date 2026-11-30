@@ -33,7 +33,13 @@ import { compactionBodySources, contextBodySources } from "./sources/context.js"
 import { instructionSources } from "./sources/instructions.js";
 import { toolsSources } from "./sources/tools.js";
 import { controlSources } from "./sources/control.js";
-import { computeSources, fenceSources, probeSources, workspaceSources } from "./sources/compute.js";
+import {
+  computeSources,
+  fenceSources,
+  probeSources,
+  sandboxRecordSources,
+  workspaceSources,
+} from "./sources/compute.js";
 import { coordinationSources } from "./sources/coordination.js";
 import { custodySources } from "./sources/custody.js";
 import { effectSources } from "./sources/effects.js";
@@ -199,7 +205,8 @@ type SchemaSources = {
   typeof trustBodySources &
   typeof eraseBodySources &
   typeof policyBodySources &
-  typeof verdictBodySources;
+  typeof verdictBodySources &
+  typeof sandboxRecordSources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -261,6 +268,7 @@ export const schemaSources: SchemaSources = {
   ...eraseBodySources,
   ...policyBodySources,
   ...verdictBodySources,
+  ...sandboxRecordSources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

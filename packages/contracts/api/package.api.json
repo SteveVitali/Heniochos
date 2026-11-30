@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -388,7 +388,9 @@
     "heniochos/same-key-rewrap@1": "039b99a1c61d7e9c",
     "heniochos/sandbox-capabilities@1": "fef5de0f04dc318c",
     "heniochos/sandbox-fence-applied@1": "5dbc3ae96fbdd812",
+    "heniochos/sandbox-probe-recorded@1": "6ef5298ed6a855cf",
     "heniochos/sandbox-profile@1": "890994a8b520e0c5",
+    "heniochos/sandbox-session-created@1": "6ecf54d4d1d80d6e",
     "heniochos/schema-ref@1": "242dde8357085c85",
     "heniochos/scope-freeze@1": "f3c54d72b0c3f26e",
     "heniochos/scope-provenance@1": "2df89ea208cbe39f",
@@ -405,7 +407,7 @@
     "heniochos/secrets-reflection-scrubbed@1": "adbbf553530d51ff",
     "heniochos/selected-import@1": "7b0343a6463d05dd",
     "heniochos/skill-index-item@1": "cb9c284e92414c5b",
-    "heniochos/slot-contract@1": "6655c0a7b2cd3aa9",
+    "heniochos/slot-contract@1": "615b0f0f870059b8",
     "heniochos/slot-key@1": "c1fff6820a3ff54d",
     "heniochos/slot-kind@1": "f8fa0b1ddbaf0d6b",
     "heniochos/spawn-environment-record@1": "136c18c93c88ff1f",
@@ -9580,6 +9582,93 @@
       "none",
       "os-sandbox"
     ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/custodyDirectory": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/keychainServices": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/keystore": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/processEnvironment": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/processMemory": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/sessionBus": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/custody/properties/unixSockets": [
+      "reachable",
+      "unreachable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/env/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/env/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/fsRead/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/fsRead/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/fsWrite/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/fsWrite/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/net/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/net/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/proc/anyOf/1/properties/prerequisite": [
+      "helper_missing",
+      "os_unsupported",
+      "procfs_unavailable",
+      "user_namespaces_unavailable"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/dimensions/properties/proc/anyOf/1/properties/state": [
+      "none",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/enforcement": [
+      "full",
+      "partial"
+    ],
+    "heniochos/sandbox-probe-recorded@1#/properties/level": [
+      "full",
+      "none",
+      "partial"
+    ],
     "heniochos/sandbox-profile@1#/properties/extensions/items/properties/authorization/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -9630,6 +9719,10 @@
     "heniochos/sandbox-profile@1#/properties/net/anyOf/1/properties/endpoints/items/anyOf/0/properties/host": [
       "127.0.0.1",
       "::1"
+    ],
+    "heniochos/sandbox-session-created@1#/properties/enforcement": [
+      "full",
+      "partial"
     ],
     "heniochos/scope-freeze@1#/properties/freeze/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
@@ -9746,6 +9839,10 @@
     "heniochos/skill-index-item@1#/properties/validity": [
       "invalid",
       "valid"
+    ],
+    "heniochos/slot-contract@1#/properties/chainFiller": [
+      "stage",
+      "strategy"
     ],
     "heniochos/slot-contract@1#/properties/kind": [
       "chain",
@@ -11481,9 +11578,13 @@
       1
     ],
     "sandbox.port.exposed": "unknown",
-    "sandbox.probe.recorded": "unknown",
+    "sandbox.probe.recorded": [
+      1
+    ],
     "sandbox.residue.found": "unknown",
-    "sandbox.session.created": "unknown",
+    "sandbox.session.created": [
+      1
+    ],
     "sandbox.session.killed": "unknown",
     "sandbox.session.paused": "unknown",
     "sandbox.session.resumed": "unknown",

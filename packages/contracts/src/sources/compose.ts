@@ -55,6 +55,8 @@ export const SlotContractSchema = object(
     default: Type.Optional(Type.Union([componentKind(), Type.Literal("owner-default")])),
     removable: Type.Boolean(),
     owner: partId(),
+    /** A `chain` slot's filler form: a `stage` function (the default when absent) or a `strategy` object, an ordered strategy list (K7 §3.4; ADR-300). */
+    chainFiller: Type.Optional(literals(["stage", "strategy"] as const)),
   },
   "heniochos/slot-contract@1",
 );

@@ -153,6 +153,10 @@ const DATA = new Set([
 ]);
 const ASSEMBLY = new Set([
   "CodingTaskFields",
+  "ComposedRun",
+  "ComposedRunDeps",
+  "ComposedRunRequest",
+  "ComposedRunSeams",
   "CompiledDefinition",
   "CompiledPlan",
   "CompletionGateFactory",
@@ -191,6 +195,7 @@ const ASSEMBLY = new Set([
   "modelRoutePolicy",
   "pairCompletionGate",
   "readPolicyFiles",
+  "startComposedRun",
   "startCustodySidecar",
   "valueAt",
   "valuePaths",

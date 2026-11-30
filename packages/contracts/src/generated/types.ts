@@ -6676,6 +6676,7 @@ export type SlotKind = "chain" | "decision" | "observer" | "provider" | "strateg
 /** Schema `heniochos/slot-contract@1`. */
 export type SlotContract = {
   readonly default?: "owner-default" | `${string}#${string}`;
+  readonly chainFiller?: "stage" | "strategy";
   readonly kind: "chain" | "decision" | "observer" | "provider" | "strategy";
   readonly owner: string;
   readonly key: `${string}/${string}@${number}`;
@@ -10888,4 +10889,49 @@ export type VerifyTaskVerdictBody = {
     };
     readonly requirement: string;
   }[];
+};
+
+/** Schema `heniochos/sandbox-probe-recorded@1`. */
+export type SandboxProbeRecordedBody = {
+  readonly custody?: {
+    readonly keystore?: "reachable" | "unreachable";
+    readonly custodyDirectory?: "reachable" | "unreachable";
+    readonly keychainServices?: "reachable" | "unreachable";
+    readonly sessionBus?: "reachable" | "unreachable";
+    readonly unixSockets?: "reachable" | "unreachable";
+    readonly processMemory?: "reachable" | "unreachable";
+    readonly processEnvironment?: "reachable" | "unreachable";
+  };
+  readonly at: string;
+  readonly level: "full" | "none" | "partial";
+  readonly profile: `sha256:${string}`;
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly capabilities: `sha256:${string}`;
+  readonly admission: `sha256:${string}`;
+  readonly backend: string;
+  readonly enforcement: "full" | "partial";
+  readonly facts: {
+    readonly [x: string]: string;
+  };
+  readonly dimensions: {
+    readonly env: DimensionProbe;
+    readonly fsRead: DimensionProbe;
+    readonly fsWrite: DimensionProbe;
+    readonly net: DimensionProbe;
+    readonly proc: DimensionProbe;
+  };
+};
+
+/** Schema `heniochos/sandbox-session-created@1`. */
+export type SandboxSessionCreatedBody = {
+  readonly fence: HolderGeneration;
+  readonly placement: string & {
+    readonly identityKind: "placement";
+  };
+  readonly provider: string;
+  readonly capabilities: `sha256:${string}`;
+  readonly backend: string;
+  readonly enforcement: "full" | "partial";
 };

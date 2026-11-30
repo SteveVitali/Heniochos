@@ -61,6 +61,13 @@ export {
   definitionComponents,
 } from "./defaults/assembly.js";
 export {
+  type ComposedRun,
+  type ComposedRunDeps,
+  type ComposedRunRequest,
+  type ComposedRunSeams,
+  startComposedRun,
+} from "./defaults/composed-run.js";
+export {
   type CompositionHost,
   type CompositionRoots,
   type HostReaders,

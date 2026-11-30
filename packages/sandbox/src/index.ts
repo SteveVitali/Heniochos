@@ -58,6 +58,7 @@ export {
   checkProfile,
   profileDigest,
 } from "./provider.js";
+export { SANDBOX_RECORD_SCHEMAS, probeRecordedDraft, placementCreatedDraft } from "./records.js";
 export {
   PREREQUISITES,
   type Prerequisite,

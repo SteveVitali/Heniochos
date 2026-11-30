@@ -217,6 +217,77 @@
       ],
       "doc": "3b07e7572fd896e5"
     },
+    "ComposedRun": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRun {",
+        "    readonly planDigest: Digest;",
+        "    readonly identified: boolean;",
+        "    readonly unread: readonly string[];",
+        "    readonly producers: readonly ProducerRef[];",
+        "    readonly handle: ReturnType<ReturnType<typeof createKernelFromAssembly>[\"start\"]>;",
+        "    readonly gate: () => EffectGate | undefined;",
+        "}"
+      ],
+      "doc": "3cbb486a36b2e88a"
+    },
+    "ComposedRunDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRunDeps extends AmbientDeps {",
+        "    readonly composition: Pick<LiveCoreComposition, \"store\" | \"model\" | \"sandbox\">;",
+        "    readonly host: CompositionHost;",
+        "    readonly authority: AuthorityConfig;",
+        "    readonly identity?: AuthorityDeps[\"identity\"];",
+        "    readonly seams: ComposedRunSeams;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "ComposedRunRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRunRequest {",
+        "    readonly definition: PublishedDefinition;",
+        "    readonly overlay?: DefinitionOverlay;",
+        "    readonly run: RunRef;",
+        "    readonly spec: RunSpec;",
+        "    readonly limits: Pick<KernelDefinition, \"maxOutputTokens\" | \"closure\">;",
+        "    readonly placement: Pick<PlacementInput, \"id\" | \"workspace\" | \"forbids\" | \"presets\"> & {",
+        "        readonly fence: HolderGeneration;",
+        "    };",
+        "    readonly workspace?: {",
+        "        readonly manifest: LoadedWorkspace;",
+        "        readonly root: string;",
+        "    };",
+        "    readonly admission: Pick<Parameters<typeof runAdmission>[0], \"facts\" | \"layers\">;",
+        "    readonly verification?: {",
+        "        readonly config: TestCommandConfig;",
+        "        readonly task: CodingTaskFields;",
+        "        readonly limits?: AttemptLimits;",
+        "    };",
+        "}"
+      ],
+      "doc": "68b113a2132464b7"
+    },
+    "ComposedRunSeams": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRunSeams extends Pick<AssemblyDeps, \"guard\" | \"project\" | \"calls\" | \"tools\" | \"decisions\" | \"bound\" | \"tariff\"> {",
+        "    readonly budget: RunEnv[\"budget\"];",
+        "    readonly validationBudget: TestCommandDeps[\"budget\"];",
+        "    readonly validationContext: (run: RunRef) => DecisionContext;",
+        "    readonly decide: {",
+        "        readonly point: DecisionPoint;",
+        "        readonly drafts: DecisionDrafts;",
+        "        readonly guard: AuthorizationGuard;",
+        "    };",
+        "    readonly fillers: Pick<DefinitionFillers, \"tools\" | \"instructions\">;",
+        "    readonly model: ModelRouteRequest;",
+        "}"
+      ],
+      "doc": "ab0f95f4940d466b"
+    },
     "CompositionHost": {
       "kind": "interface",
       "signature": [
@@ -915,6 +986,14 @@
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/sandbox/macos"
     },
+    "startComposedRun": {
+      "kind": "function",
+      "signature": [
+        "function startComposedRun(request: ComposedRunRequest, deps: ComposedRunDeps): Promise<Result<ComposedRun, Refusal | readonly Issue[]>>;"
+      ],
+      "doc": "557e7e8655eac68c",
+      "async": true
+    },
     "startCustodySidecar": {
       "kind": "function",
       "signature": [
@@ -971,8 +1050,37 @@
     }
   },
   "internal": {
+    "RunAdmissionInputs": [
+      "interface RunAdmissionInputs {",
+      "    readonly scope: StoreScope;",
+      "    readonly config: AuthorityConfig;",
+      "    readonly identity?: AuthorityDeps[\"identity\"];",
+      "    readonly ids: () => string;",
+      "    readonly facts: AdmissionFacts;",
+      "    readonly layers?: readonly PolicyLayerInput[];",
+      "    readonly placement: PlacementInput;",
+      "    readonly selection?: ModeRequest;",
+      "    readonly sandbox: (request: RunSandboxRequest) => Result<RunSandbox, Refusal>;",
+      "    readonly record: (sink: EventSink) => {",
+      "        readonly record: SandboxRecorder;",
+      "        readonly sink: EventSink;",
+      "    };",
+      "    readonly authorizations: AuthorizationGuard;",
+      "    readonly writer: () => RunWriter | undefined;",
+      "}"
+    ],
+    "RunAdmissionSeam": [
+      "interface RunAdmissionSeam extends KernelAdmission {",
+      "    readonly authority: () => RunAuthority | undefined;",
+      "    readonly sandbox: () => RunSandbox | undefined;",
+      "    readonly recorder: () => SandboxRecorder | undefined;",
+      "}"
+    ],
     "name": [
       "readonly name: \"reference-coding\";"
+    ],
+    "runAdmission": [
+      "function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam;"
     ],
     "version": [
       "readonly version: \"0.1.0\";"

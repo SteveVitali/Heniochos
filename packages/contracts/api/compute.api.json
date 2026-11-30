@@ -558,6 +558,59 @@
       ],
       "doc": "f16b437014d24e01"
     },
+    "SandboxProbeRecordedBody": {
+      "kind": "type",
+      "signature": [
+        "type SandboxProbeRecordedBody = {",
+        "    readonly custody?: {",
+        "        readonly keystore?: \"reachable\" | \"unreachable\";",
+        "        readonly custodyDirectory?: \"reachable\" | \"unreachable\";",
+        "        readonly keychainServices?: \"reachable\" | \"unreachable\";",
+        "        readonly sessionBus?: \"reachable\" | \"unreachable\";",
+        "        readonly unixSockets?: \"reachable\" | \"unreachable\";",
+        "        readonly processMemory?: \"reachable\" | \"unreachable\";",
+        "        readonly processEnvironment?: \"reachable\" | \"unreachable\";",
+        "    };",
+        "    readonly at: string;",
+        "    readonly level: \"full\" | \"none\" | \"partial\";",
+        "    readonly profile: `sha256:${string}`;",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly capabilities: `sha256:${string}`;",
+        "    readonly admission: `sha256:${string}`;",
+        "    readonly backend: string;",
+        "    readonly enforcement: \"full\" | \"partial\";",
+        "    readonly facts: {",
+        "        readonly [x: string]: string;",
+        "    };",
+        "    readonly dimensions: {",
+        "        readonly env: DimensionProbe;",
+        "        readonly fsRead: DimensionProbe;",
+        "        readonly fsWrite: DimensionProbe;",
+        "        readonly net: DimensionProbe;",
+        "        readonly proc: DimensionProbe;",
+        "    };",
+        "};"
+      ],
+      "doc": "c14e7baa61eac3c2"
+    },
+    "SandboxSessionCreatedBody": {
+      "kind": "type",
+      "signature": [
+        "type SandboxSessionCreatedBody = {",
+        "    readonly fence: HolderGeneration;",
+        "    readonly placement: string & {",
+        "        readonly identityKind: \"placement\";",
+        "    };",
+        "    readonly provider: string;",
+        "    readonly capabilities: `sha256:${string}`;",
+        "    readonly backend: string;",
+        "    readonly enforcement: \"full\" | \"partial\";",
+        "};"
+      ],
+      "doc": "e035daf4f6dc3948"
+    },
     "SecretRef": {
       "kind": "type",
       "signature": [

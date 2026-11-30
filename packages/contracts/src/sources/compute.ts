@@ -459,3 +459,71 @@ export const SandboxFenceAppliedBodySchema = object(
 export const fenceSources = {
   SandboxFenceAppliedBody: SandboxFenceAppliedBodySchema,
 } as const;
+
+// ---- The sandbox core's admission and reference records (D-T46-7; S2 §4.8; T94c; ADR-301) ----
+
+const backendId = () => Type.String({ minLength: 1, maxLength: 128 });
+/**
+ * The `sandbox.probe.recorded` body (S2 §4.8, "per-dimension result, facts"): one placement's
+ * admission, recorded before the core answers it. It names the placement, the backend and its record,
+ * the admitted profile and the admission by digest, the enforcement the core admitted, and the probe's
+ * level, dimensions, platform facts and custody targets. At most 16 facts, each a short value.
+ * Digests and enforcement facts only, never a path, profile body or environment value.
+ */
+export const SandboxProbeRecordedBodySchema = object(
+  {
+    placement: id("placement"),
+    backend: backendId(),
+    capabilities: digest(),
+    profile: digest(),
+    admission: digest(),
+    at: instant(),
+    level: literals(["full", "partial", "none"] as const),
+    enforcement: literals(["full", "partial"] as const),
+    dimensions: object({
+      fsRead: DimensionProbeSchema,
+      fsWrite: DimensionProbeSchema,
+      net: DimensionProbeSchema,
+      proc: DimensionProbeSchema,
+      env: DimensionProbeSchema,
+    }),
+    facts: Type.Record(
+      Type.String({ pattern: "^[a-z][a-zA-Z0-9]{0,63}$" }),
+      Type.String({ maxLength: 256 }),
+      { additionalProperties: false, maxProperties: 16 },
+    ),
+    custody: Type.Optional(
+      object({
+        custodyDirectory: reach(),
+        keystore: reach(),
+        keychainServices: reach(),
+        sessionBus: reach(),
+        unixSockets: reach(),
+        processMemory: reach(),
+        processEnvironment: reach(),
+      }),
+    ),
+  },
+  "heniochos/sandbox-probe-recorded@1",
+);
+/**
+ * The `sandbox.session.created` body (S2 §4.8, "backend, providerId, placement, fence, isolation,
+ * capabilities digest"): a placement's reference, recorded before its setup. Ids, digests and the
+ * admitted enforcement only.
+ */
+export const SandboxSessionCreatedBodySchema = object(
+  {
+    backend: backendId(),
+    provider: backendId(),
+    placement: id("placement"),
+    fence: HolderGenerationSchema,
+    capabilities: digest(),
+    enforcement: literals(["full", "partial"] as const),
+  },
+  "heniochos/sandbox-session-created@1",
+);
+/** The two records, registered after every other source so that the printed member order of earlier types stays as it was. */
+export const sandboxRecordSources = {
+  SandboxProbeRecordedBody: SandboxProbeRecordedBodySchema,
+  SandboxSessionCreatedBody: SandboxSessionCreatedBodySchema,
+} as const;

@@ -86,6 +86,11 @@ const FILLERS = [
     { provider: "p", tools: [] },
   ],
   [declare("@heniochos/binder-test#args", SLOT_KEYS.toolsArgs), (call) => call],
+  // A strategy-form chain: the compaction slot's filler is a strategy object (ADR-300).
+  [
+    declare("@heniochos/binder-test#compact", SLOT_KEYS.contextCompact),
+    { id: "compact", instance: "binder-compact", plan: () => null },
+  ],
   [
     declare("@heniochos/binder-test#request", SLOT_KEYS.modelRequest),
     (q) => (staged.push(q.call), q),
@@ -215,10 +220,10 @@ describe("one Assembly through the exported binders (T90 AC1; REQ-DX-146)", () =
     expect(staged.length).toBeGreaterThan(0);
     expect(assembly.calls(ids[SLOT_KEYS.modelRequest])).toBe(staged.length);
     const c = context.contextFromAssembly(assembly);
-    expect([typeof c.assemble, c.notices.map((n) => n.id), c.compaction]).toEqual([
+    expect([typeof c.assemble, c.notices.map((n) => n.id), c.compaction.map((s) => s.id)]).toEqual([
       "function",
       ["notice"],
-      [],
+      ["compact"],
     ]);
     expect(instructions.instructionsFromAssembly(assembly).map((s) => s.digest)).toEqual([H("b")]);
 

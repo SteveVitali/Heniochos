@@ -414,6 +414,7 @@
       "signature": [
         "type SlotContract = {",
         "    readonly default?: \"owner-default\" | `${string}#${string}`;",
+        "    readonly chainFiller?: \"stage\" | \"strategy\";",
         "    readonly kind: \"chain\" | \"decision\" | \"observer\" | \"provider\" | \"strategy\";",
         "    readonly owner: string;",
         "    readonly key: `${string}/${string}@${number}`;",
