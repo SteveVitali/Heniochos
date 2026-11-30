@@ -233,6 +233,10 @@
         "    readonly session: SandboxSessionRef;",
         "    readonly root: string;",
         "    readonly mode: \"copy\" | \"bind\";",
+        "    readonly scope?: {",
+        "        readonly include: readonly string[];",
+        "        readonly except: readonly string[];",
+        "    };",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

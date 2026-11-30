@@ -102,6 +102,7 @@ export function foldEvent(
       r.approvalBinding = requirementDigest;
     }
   } else if (e.kind === DISPATCHED_KIND) {
+    // Revision 1 and revision 2 read alike; revision 2 adds only a create's `absent` pre-image.
     const { attempt, fence, deadline, precondition } = e.payload as EffectDispatchedBody;
     r.markers.push({ attempt, fence, deadline, ...(precondition ? { precondition } : {}) });
   } else if (e.kind === SETTLED_KIND) {

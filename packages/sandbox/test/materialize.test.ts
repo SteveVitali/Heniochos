@@ -242,3 +242,83 @@ describe("workspace.include and the floor (AC3)", () => {
     expect([unattended.proposals.length, existsSync(request.root)]).toEqual([0, false]);
   });
 });
+
+describe("the materialised tree held to the write scope the effect was decided on (T94d worker ruling 3)", () => {
+  /** A manifest of `entries` with its request into `<dir>/ws`, the scope the root less `except` (relative to the root). */
+  function scoped(
+    files: Readonly<Record<string, string>>,
+    entries: (dir: string) => Record<string, unknown>,
+    except: readonly string[],
+  ) {
+    const t = tempTree(files);
+    drops.push(() => t.drop());
+    const w = loadWorkspaceManifest({
+      schema: "heniochos/workspace-manifest@1",
+      entries: entries(t.dir),
+    });
+    if (!w.ok) {
+      throw new Error(w.error.code);
+    }
+    const root = join(t.dir, "ws");
+    const request = {
+      workspace: w.value,
+      session: SESSION,
+      root,
+      mode: "copy",
+      scope: { include: [`${root}/**`], except: except.map((x) => `${root}/${x}`) },
+    } as MaterializeRequest;
+    return { root, request };
+  }
+  /** Materialises `request` and resolves its result, the facts it recorded and whether anything reached the root. */
+  async function attempt(request: MaterializeRequest, root: string) {
+    const m = await materializeDeps({ log: gateLog() });
+    const r = await materializeWorkspace(request, m.deps);
+    return {
+      r,
+      bodies: m.bodies(),
+      reached: existsSync(root),
+      staged: existsSync(`${root}.materializing`),
+    };
+  }
+
+  it("refuses a staged file entry on a protected path, writing nothing to the root and recording nothing", async () => {
+    const { root, request } = scoped(
+      {},
+      () => ({
+        "a.txt": { kind: "file", content: { text: "a\n" } },
+        "AGENTS.md": { kind: "file", content: { text: "fixture instructions\n" } },
+      }),
+      ["AGENTS.md", ".claude/**"],
+    );
+    const a = await attempt(request, root);
+    // The attempt is refused `forbidden` at `["scope"]`, so the effect never settles ok.
+    expect(a.r).toMatchObject({ ok: false, error: { code: "workspace_partial" } });
+    expect([a.bodies.length, a.reached, a.staged]).toEqual([0, false, false]);
+  });
+
+  it("refuses a protected file inside a local source the same way", async () => {
+    const { root, request } = scoped(
+      { "src/a.ts": "a\n", "src/.claude/settings.json": "{}\n" },
+      (dir) => ({ app: { kind: "local", src: join(dir, "src"), select: "all" } }),
+      ["AGENTS.md", "app/.claude/**"],
+    );
+    const a = await attempt(request, root);
+    expect(a.r).toMatchObject({ ok: false, error: { code: "workspace_partial" } });
+    expect([a.bodies.length, a.reached, a.staged]).toEqual([0, false, false]);
+  });
+
+  it("leaves an allowed tree unchanged", async () => {
+    const { root, request } = scoped(
+      { "src/a.ts": "a\n", "src/b/b.ts": "b\n" },
+      (dir) => ({
+        "README.md": { kind: "file", content: { text: "hi\n" } },
+        app: { kind: "local", src: join(dir, "src"), select: "all" },
+      }),
+      ["AGENTS.md", ".claude/**"],
+    );
+    const a = await attempt(request, root);
+    expect(a.r.ok).toBe(true);
+    expect(a.bodies).toHaveLength(1);
+    expect(Object.keys(treeOf(root)).sort()).toEqual(["README.md", "app/a.ts", "app/b/b.ts"]);
+  });
+});

@@ -135,6 +135,16 @@
       ],
       "doc": "9840ce7effa93824"
     },
+    "EFFECT_MARKER_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_MARKER_REVISION: Readonly<{",
+        "    readonly id: \"heniochos/effect-dispatched@2\";",
+        "    readonly digest: \"sha256:9bff38b8f2da045fc31514bcdaac5a53c8e462aadc62bb54e03ab8b9b9bd38e8\";",
+        "}>;"
+      ],
+      "doc": "1ff412d4a38946da"
+    },
     "EFFECT_SPEC_REFUSALS": {
       "kind": "const",
       "signature": [

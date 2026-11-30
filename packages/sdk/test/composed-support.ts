@@ -6,11 +6,19 @@
 //   testkit's exec and probe fakes, given the request's `record` and `authorizations`;
 // - the model route is T94b's, over `replayExchanges` as the composition's transport, on credentials
 //   the broker client mints for the model placement over stand-in broker deps;
-// - the guard is budget's real guard over its memory journal; the projection, call recorder, tools
-//   plane, decision contexts, admission bound, tariff and decide port are stand-ins.
+// - the guard is budget's real guard over its memory journal; the projection, decision contexts,
+//   admission bound and tariff are stand-ins. T94d binds the tools plane, the call recorder, the model
+//   ports and the decision point (ADR-302, ADR-303); the model's capability record is a fixture.
 // Fake credentials only; no network; every root is temporary.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { type RecordRef, type RunRef, fakeCredential, ok } from "@heniochos/contracts";
+import {
+  type EventEnvelope,
+  type Issue,
+  type Refusal,
+  type RunRef,
+  fakeCredential,
+  ok,
+} from "@heniochos/contracts";
 import { CUSTODY_TARGETS, type HolderGeneration } from "@heniochos/contracts/compute";
 import type { EventDraft } from "@heniochos/contracts/run";
 import {
@@ -19,11 +27,12 @@ import {
   createMemoryJournal,
   requestCommitter,
 } from "@heniochos/budget";
-import { bootstrapLocalIdentity } from "@heniochos/authority";
+import { POLICY_SCHEMA, bootstrapLocalIdentity } from "@heniochos/authority";
 import { compileBindings } from "@heniochos/egress";
-import { type SandboxProvider, createSandbox } from "@heniochos/sandbox";
+import { type SandboxProvider, createSandbox, loadWorkspaceManifest } from "@heniochos/sandbox";
 import { spawnGuard } from "@heniochos/sandbox/macos";
 import {
+  type ComposedRun,
   type ComposedRunDeps,
   type ComposedRunRequest,
   type ComposedRunSeams,
@@ -32,14 +41,10 @@ import {
   type PublishedDefinition,
   MODEL_ROUTE,
   modelRoutePolicy,
+  referenceCodingDefinition,
+  startComposedRun,
 } from "@heniochos/sdk";
-import {
-  createFakeDecisionPoint,
-  createFakeExec,
-  createFakeProbe,
-  standInDecisionDrafts,
-  steppedClock,
-} from "@heniochos/testkit";
+import { createFakeExec, createFakeProbe, steppedClock } from "@heniochos/testkit";
 import { FIELDS, H, configOf } from "./support.js";
 import { PROFILE, SCOPE, type World, compose, world } from "./live-support.js";
 import {
@@ -51,14 +56,15 @@ import {
 
 export const MODEL = { endpoint: "fixture-endpoint", model: "fixture-model" } as const;
 export const CHECK = "/fixture/bin/check";
+/** A command whose output is over the built-ins' budget, and one that runs until the kernel's kill. */
+export const BIG = "/fixture/bin/big";
+export const HANG = "/fixture/bin/hang";
 export const PLACEMENT = "exec-t94c";
 export const FENCE = { holder: "holder-t94c", generation: 1 } as unknown as HolderGeneration;
 const KEY = fakeCredential("anthropic-api-key", 94);
 const NAME = "FIXTURE_PROVIDER_KEY";
 const runId = (n: number) => `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4c${String(n).padStart(2, "0")}`;
 export const runOf = (n: number) => ({ scope: SCOPE, run: runId(n) }) as unknown as RunRef;
-const REF = (run: RunRef, seq: number) =>
-  ({ stream: { kind: "run", ref: run }, seq, hash: H(String(seq % 10)) }) as unknown as RecordRef;
 const RECEIPT = (passed: boolean) => `${JSON.stringify({ executed: 1, failed: passed ? 0 : 1 })}\n`;
 export const contextOf = (run: RunRef, principal: string) =>
   ({
@@ -93,15 +99,47 @@ const TARIFF = {
   rates: [{ input: { coefficient: "1", scale: 3 }, output: { coefficient: "2", scale: 3 } }],
   change: { kind: "agreed" },
 } as const;
-const recorded = (kind: string, payload: object) =>
-  ({
-    kind,
-    schema: { id: `heniochos/model/call-${kind.split(".").at(-1)}@1`, digest: H("0") },
-    payload,
-  }) as never;
+/** The model's capability record: tools supported, no strict schemas, no provider tools (test-only, D-T35-3). */
+export const CAPABILITIES = {
+  model: MODEL,
+  tools: { supported: true, strictSchemas: false, providerTools: [] },
+} as never;
 
-/** One synthetic Messages exchange answering "Done", at `path` (T94b's fixture form). */
-export function exchange(path: string): RecordedExchange {
+/** One block of a scripted answer: text, or a tool call with its arguments as sent (`json`, default `input`'s JSON). */
+export type Block =
+  | { readonly text: string }
+  | { readonly tool: string; readonly id: string; readonly input?: object; readonly json?: string };
+/** One synthetic Messages exchange at `path` answering `blocks` (default "Done"), stopping at `stop` (T94b's fixture form). */
+export function exchange(
+  path: string,
+  blocks: readonly Block[] = [{ text: "Done" }],
+  stop?: string,
+): RecordedExchange {
+  const body = blocks.flatMap((b, index): object[] =>
+    "text" in b
+      ? [
+          { type: "content_block_start", index, content_block: { type: "text", text: "" } },
+          { type: "content_block_delta", index, delta: { type: "text_delta", text: b.text } },
+          { type: "content_block_stop", index },
+        ]
+      : [
+          {
+            type: "content_block_start",
+            index,
+            content_block: { type: "tool_use", id: b.id, name: b.tool, input: {} },
+          },
+          {
+            type: "content_block_delta",
+            index,
+            delta: {
+              type: "input_json_delta",
+              partial_json: b.json ?? JSON.stringify(b.input ?? {}),
+            },
+          },
+          { type: "content_block_stop", index },
+        ],
+  );
+  const reason = stop ?? (blocks.some((b) => "tool" in b) ? "tool_use" : "end_turn");
   const events = [
     {
       type: "message_start",
@@ -116,21 +154,21 @@ export function exchange(path: string): RecordedExchange {
         },
       },
     },
-    { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
-    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Done" } },
-    { type: "content_block_stop", index: 0 },
-    { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 2 } },
+    ...body,
+    { type: "message_delta", delta: { stop_reason: reason }, usage: { output_tokens: 2 } },
     { type: "message_stop" },
   ];
   return {
     format: EXCHANGE_FORMAT,
     dialect: "anthropic-messages",
-    provenance: { kind: "synthetic", basis: "hand-built from T45's fixture events (T94c)" },
+    provenance: { kind: "synthetic", basis: "hand-built from T45's fixture events (T94c, T94d)" },
     request: { method: "POST", path, headers: {} },
     response: {
       status: 200,
       headers: { "content-type": "text/event-stream" },
-      chunks: eventChunks(events.map((data) => ({ event: data.type, data }))),
+      chunks: eventChunks(
+        events.map((data) => ({ event: (data as { type: string }).type, data: data as never })),
+      ),
     },
   } as RecordedExchange;
 }
@@ -142,19 +180,43 @@ export interface Backend {
 }
 /** A test-local provider over testkit's probe and exec fakes; its test command passes when `passes(round)`. */
 export function backend(
-  o: { level?: "full" | "partial" | "none"; passes?: (n: number) => boolean } = {},
+  o: {
+    level?: "full" | "partial" | "none";
+    passes?: (n: number) => boolean;
+    /** The workspace's files, by relative path. */
+    files?: Record<string, string>;
+    /** A program's own answer, by argv[0], given the command's options; testkit's fake runs any other. */
+    programs?: Record<string, (options?: { signal?: AbortSignal }) => Promise<unknown>>;
+    /** A read's own answer, by path, given the read's options. */
+    reads?: Record<string, (options?: { signal?: AbortSignal }) => Promise<unknown>>;
+    /** Each command's request, as the backend received it. */
+    seen?: unknown[];
+  } = {},
 ): Backend {
   const calls: string[] = [];
   const probe = createFakeProbe({ level: o.level ?? "full" });
   let rounds = 0;
   const handleOf = (ref: { placement: string; fence: typeof FENCE }) => {
-    const fake = createFakeExec({ placement: ref.placement, fence: ref.fence });
+    const fake = createFakeExec({
+      placement: ref.placement,
+      fence: ref.fence,
+      ...(o.files ? { files: o.files } : {}),
+    });
     return {
       ...fake,
       capabilities: probe.capabilities,
+      readFile: async (path: string, options?: never) => {
+        const own = o.reads?.[path];
+        return own ? own(options) : fake.readFile(path, options);
+      },
       exec: async (command: never, request: never, options?: never) => {
         calls.push("exec");
+        o.seen?.push({ command, request });
         const argv = (command as { argv?: string[] }).argv ?? [];
+        const own = argv[0] === undefined ? undefined : o.programs?.[argv[0]];
+        if (own) {
+          return own(options);
+        }
         if (argv[0] === CHECK) {
           rounds += 1;
           const passed = (o.passes ?? (() => true))(rounds);
@@ -255,16 +317,33 @@ export interface Composed {
   readonly w: World;
   readonly c: LiveCoreComposition;
   readonly sent: string[];
+  /** Each request's body as sent, in order. */
+  readonly bodies: Uint8Array[];
+  /** Called as each request reaches the transport, before it is answered. */
+  before: (() => Promise<void>) | undefined;
   readonly modelPlacement: () => Promise<{ credentials: never; base: string }>;
   replay(paths: readonly string[]): void;
+  /** Replays exactly `exchanges`, in order. */
+  script(exchanges: readonly RecordedExchange[]): void;
 }
 export async function composed(label: string): Promise<Composed> {
   const w = world(label);
   w.env[NAME] = KEY;
   const sent: string[] = [];
+  const bodies: Uint8Array[] = [];
   let replay = replayExchanges([]);
+  const self = { before: undefined as (() => Promise<void>) | undefined };
   const transport = (async (input: string | URL | Request, init?: RequestInit) => {
+    await self.before?.();
     sent.push(input instanceof Request ? input.url : input instanceof URL ? input.href : input);
+    const body = init?.body;
+    bodies.push(
+      typeof body === "string"
+        ? new TextEncoder().encode(body)
+        : body instanceof Uint8Array
+          ? body
+          : new Uint8Array(),
+    );
     return replay.fetch(input, init);
   }) as typeof fetch;
   const c = compose(w, { importedSecrets: [NAME] }, transport);
@@ -278,7 +357,15 @@ export async function composed(label: string): Promise<Composed> {
     w,
     c,
     sent,
+    bodies,
+    get before() {
+      return self.before;
+    },
+    set before(f) {
+      self.before = f;
+    },
     replay: (paths) => void (replay = replayExchanges(paths.map((p) => exchange(p)))),
+    script: (exchanges) => void (replay = replayExchanges(exchanges)),
     async modelPlacement() {
       await last?.close();
       const broker = await c.egress(
@@ -322,9 +409,9 @@ export async function composed(label: string): Promise<Composed> {
   };
 }
 
-/** What a test records of one run's kernel seams. */
+/** What a test records of one run's kernel seams: each request's history, as the projection was handed it. */
 export interface Seen {
-  readonly calls: { credentialMode?: string }[];
+  readonly history: unknown[][];
 }
 /** The stand-in seams for run `run`, over `credentials`, recording what the kernel hands them. */
 export async function seamsFor(
@@ -335,53 +422,22 @@ export async function seamsFor(
   over: Partial<ComposedRunSeams> = {},
 ): Promise<ComposedRunSeams> {
   const g = await realGuard(run, reader);
-  const point = createFakeDecisionPoint({ permit: ["exec", "fs.read", "fs.write"] });
-  const requirements = {
-    origin: SCOPE,
-    erasureScope: "conversation:fixture-requirements",
-    epoch: 0,
-    digest: `hmac-sha256:${"9".repeat(64)}`,
-    digestDomain: "keyed-content@1",
-    byteLength: 64,
-  } as never;
   return {
     guard: g.factory as never,
     budget: g.meter as never,
     validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
     validationContext: (r) => contextOf(r, "principal-validator"),
-    project: () =>
-      ({
+    project: ((q: { history: unknown[] }) => (
+      seen.history.push([...q.history]),
+      {
         system: [{ type: "text", text: "You are a test." }],
         messages: [{ role: "user", content: [{ type: "text", text: "Fix it." }] }],
-      }) as never,
-    calls: {
-      requested: async (q: { call: string; attempt: number }, _start: unknown, mode?: string) => (
-        seen.calls.push({ ...(mode ? { credentialMode: mode } : {}) }),
-        ok(recorded("model.call.requested", { call: q.call, attempt: q.attempt }))
-      ),
-      ended: async (q: { call: string; attempt: number }) =>
-        ok(recorded("model.call.completed", { call: q.call, attempt: q.attempt })),
-    } as never,
-    tools: {
-      propose: () => {
-        throw new Error("the fixture exchange proposes no call");
-      },
-      execute: async () => Promise.reject(new Error("the fixture exchange runs no call")),
-      refused: () => {
-        throw new Error("the fixture exchange refuses no call");
-      },
-    } as never,
+      } as never
+    )) as never,
     decisions: { context: (r: RunRef) => contextOf(r, "principal-subject") } as never,
     bound: bound as never,
     tariff: () => TARIFF as never,
-    // The decide port's guard stand-in admits any present authorization (T94d binds the point's own guard).
-    decide: {
-      point,
-      drafts: standInDecisionDrafts(requirements),
-      guard: { use: (a) => (a ? null : "absent") },
-    },
     fillers: {
-      tools: { source: {}, read: {}, write: {} } as never,
       instructions: {
         set: {},
         digest: H("7"),
@@ -390,18 +446,7 @@ export async function seamsFor(
         suppressed: new Set(),
       } as never,
     },
-    model: {
-      endpoint: MODEL.endpoint,
-      credentials,
-      identify: () =>
-        ({
-          run,
-          charge: { scope: SCOPE, id: "charge-1" },
-          observation: REF(run, 5),
-          enforcement: REF(run, 2),
-          observer: "sdk.t94c",
-        }) as never,
-    },
+    model: { endpoint: MODEL.endpoint, credentials, capabilities: [CAPABILITIES] },
     ...over,
   };
 }
@@ -460,8 +505,32 @@ export function requestOf(
   };
 }
 
+/** The user layer's command grant for `program` in the workspace. */
+const command = (k: Composed, program: string) => ({
+  kind: "exec",
+  scope: {
+    program,
+    commands: "opaque",
+    cwd: { include: [`${k.w.root}/workspace/**`], except: [] },
+    network: "none",
+    pty: false,
+  },
+  mode: "permit",
+});
+/** How a start's host differs: its user layer's forbid rules, and the sandbox core's backend policy (the permissive setting of T64a's cell). */
+export interface HostOptions {
+  /** Further programs the user layer grants in the workspace. */
+  readonly programs?: readonly string[];
+  readonly forbid?: readonly string[];
+  readonly policy?: { readonly isolation?: readonly string[] };
+}
 /** The deps of a start over `k` with `seams` and `sandbox` as the composition's sandbox field. */
-export function depsOf(k: Composed, seams: ComposedRunSeams, b: Backend): ComposedRunDeps {
+export function depsOf(
+  k: Composed,
+  seams: ComposedRunSeams,
+  b: Backend,
+  o: HostOptions = {},
+): ComposedRunDeps {
   const ids = ["dep-c", "ten-c", "principal-1", "dev-c", "s-1", "s-2", "s-3", "s-4"];
   const identity = bootstrapLocalIdentity(
     {
@@ -482,13 +551,15 @@ export function depsOf(k: Composed, seams: ComposedRunSeams, b: Backend): Compos
       sandbox: (r) =>
         ok({
           sandbox: createSandbox(
-            { run: r.run },
+            { run: r.run, ...(o.policy ? { policy: o.policy as never } : {}) },
             {
               record: r.record,
               macos: b.provider,
               platform: () => ({ os: "darwin", arch: "arm64", version: "14.4" }),
               guard: spawnGuard(() => r.fingerprints),
               ...(r.authorizations ? { authorizations: r.authorizations } : {}),
+              // The fixture's clock, before the stand-in contexts' recorded instant, so a permit is current.
+              clock: steppedClock(Date.UTC(2026, 0, 1), 1000),
             },
           ),
           provider: b.provider,
@@ -496,7 +567,21 @@ export function depsOf(k: Composed, seams: ComposedRunSeams, b: Backend): Compos
     },
     host: k.w.host,
     authority: {
-      policies: [],
+      // A user layer grants the fixture's commands in the workspace, so the run's point permits the
+      // validator's effect and the scripted shell calls; `o.forbid` forbids a program whatever is granted.
+      policies: [
+        {
+          layer: "user",
+          document: {
+            schema: POLICY_SCHEMA,
+            grants: [CHECK, BIG, HANG, ...(o.programs ?? [])].map((p) => command(k, p)),
+            forbid: (o.forbid ?? []).map((p) => {
+              const { mode: _mode, ...rule } = command(k, p);
+              return rule;
+            }),
+          },
+        },
+      ] as never,
       roots: [
         {
           root: `${k.w.home}/.heniochos/custody`,
@@ -527,4 +612,115 @@ export function install(w: World, kinds: readonly string[], skip: readonly strin
     writeFileSync(`${dir}/package.json`, JSON.stringify({ name, version: "0.0.0-fixture" }));
     writeFileSync(`${dir}/dist/index.js`, `export const fixture = ${JSON.stringify(name)};\n`);
   }
+}
+
+/** Every committed event of `run`, in order. */
+export async function eventsOf(k: Composed, run: RunRef): Promise<EventEnvelope[]> {
+  const store = k.c.store();
+  const out: EventEnvelope[] = [];
+  if (store.ok) {
+    for await (const e of store.value.ledger.reader.events(run)) {
+      out.push(e);
+    }
+  }
+  return out;
+}
+/** How one scripted run differs from the reference coding run over the fixture backend. */
+export interface ScriptOptions {
+  readonly backend?: Parameters<typeof backend>[0];
+  readonly definition?: PublishedDefinition;
+  readonly seams?: Partial<ComposedRunSeams>;
+  readonly edit?: (
+    request: ComposedRunRequest,
+    deps: ComposedRunDeps,
+  ) => readonly [ComposedRunRequest, ComposedRunDeps];
+  readonly host?: HostOptions;
+  /** Called with the started run, before its exit. */
+  readonly started?: (run: ComposedRun) => void;
+}
+/** One scripted run: its start's refusal, or the started run, its exit and its committed events. */
+export interface Scripted {
+  readonly refused?: Refusal | readonly Issue[];
+  readonly started?: ComposedRun;
+  readonly exit?: { readonly outcome?: Record<string, unknown> };
+  readonly events?: readonly EventEnvelope[];
+  readonly seen: Seen;
+  readonly b: Backend;
+  readonly placed: { readonly credentials: never; readonly base: string };
+  readonly path: string;
+}
+/** Starts run `n` over `k`, its model answering `turns` in order and then "Done", and resolves its exit and its committed events. */
+export async function runScripted(
+  k: Composed,
+  n: number,
+  turns: readonly (
+    | readonly Block[]
+    | RecordedExchange
+    | { readonly blocks: readonly Block[]; readonly stop: string }
+  )[],
+  o: ScriptOptions = {},
+): Promise<Scripted> {
+  const placed = await k.modelPlacement();
+  const path = `${new URL(placed.base).pathname}/v1/messages`;
+  k.script([
+    ...turns.map((t) =>
+      "format" in t ? t : "stop" in t ? exchange(path, t.blocks, t.stop) : exchange(path, t),
+    ),
+    exchange(path),
+    exchange(path),
+  ]);
+  const store = k.c.store();
+  const seen: Seen = { history: [] };
+  const definition = o.definition ?? referenceCodingDefinition({ model: MODEL });
+  const b = backend(o.backend);
+  const reader = (store.ok ? store.value.ledger.reader : undefined) as never;
+  const base = requestOf(k.w, n, definition);
+  const seams = await seamsFor(base.run, reader, placed.credentials, seen, o.seams);
+  const host = depsOf(k, seams, b, o.host);
+  const [request, deps] = o.edit ? o.edit(base, host) : [base, host];
+  const started = await startComposedRun(request, deps);
+  if (!started.ok) {
+    return { refused: started.error, seen, b, placed, path } as const;
+  }
+  o.started?.(started.value);
+  const exit = (await started.value.handle.exit) as { outcome?: Record<string, unknown> };
+  return {
+    started: started.value,
+    exit,
+    events: await eventsOf(k, request.run),
+    seen,
+    b,
+    placed,
+    path,
+  } as const;
+}
+/** The committed events of `kind`. */
+export const ofKind = (events: readonly EventEnvelope[], kind: string) =>
+  events.filter((e) => e.kind === kind);
+
+/** A run of the reference coding definition whose workspace is `files` as `file` entries, materialised into the placement's root. */
+export async function materialized(
+  label: string,
+  n: number,
+  files: Record<string, string>,
+): Promise<{ readonly k: Composed; readonly r: Scripted; readonly root: string }> {
+  const k = await composed(label);
+  install(
+    k.w,
+    referenceCodingDefinition({ model: MODEL }).plan.components.map((c) => c.declaration.kind),
+  );
+  const loaded = loadWorkspaceManifest({
+    schema: "heniochos/workspace-manifest@1",
+    entries: Object.fromEntries(
+      Object.entries(files).map(([path, text]) => [path, { kind: "file", content: { text } }]),
+    ),
+  });
+  const root = `${k.w.root}/workspace`;
+  const r = await runScripted(k, n, [], {
+    edit: (req, d) => [
+      { ...req, workspace: { manifest: loaded.ok ? loaded.value : (undefined as never), root } },
+      d,
+    ],
+  });
+  return { k, r, root };
 }

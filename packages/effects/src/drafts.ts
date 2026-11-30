@@ -7,7 +7,7 @@
 import type { ContentRef, Digest, SchemaRef } from "@heniochos/contracts";
 import type {
   EffectDelivery,
-  EffectDispatchedBody,
+  EffectDispatchedBodyV2,
   EffectIntendedBody,
   EffectOutcome,
   EffectProposal,
@@ -42,6 +42,15 @@ export const EFFECT_EVENT_SCHEMAS = Object.freeze({
   },
 } as const satisfies Record<string, SchemaRef>);
 type EffectKind = keyof typeof EFFECT_EVENT_SCHEMAS;
+/**
+ * The marker's revision 2 (T94d worker ruling 5; ADR-302 decision 4), which every marker is written
+ * at: its precondition admits a create's `absent` pre-image beside a digest. The table above keeps
+ * revision 1, whose stored markers keep their meaning; a test holds this equal to its committed file.
+ */
+export const EFFECT_MARKER_REVISION = Object.freeze({
+  id: "heniochos/effect-dispatched@2",
+  digest: "sha256:9bff38b8f2da045fc31514bcdaac5a53c8e462aadc62bb54e03ab8b9b9bd38e8",
+} as const satisfies SchemaRef);
 
 const draft = (kind: EffectKind, effect: number, payload: unknown): EventDraft =>
   ({
@@ -91,8 +100,8 @@ export function markerDraft(
     deadline,
     ...(precondition ? { precondition } : {}),
     ...(preimage ? { preimage } : {}),
-  } as EffectDispatchedBody;
-  return draft("effects.effect.dispatched", effect, body);
+  } as EffectDispatchedBodyV2;
+  return { ...draft("effects.effect.dispatched", effect, body), schema: EFFECT_MARKER_REVISION };
 }
 
 /** CG-4's one settle; `mediation` is `reconstructed` when recovery writes it about an earlier writer's attempt. */

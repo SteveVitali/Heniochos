@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.0",
+  "version": "0.35.1",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -178,6 +178,7 @@
     "heniochos/effect-class@1": "fcf6bdd8369bfae0",
     "heniochos/effect-delivery@1": "6b706a4dfd73e932",
     "heniochos/effect-dispatched@1": "f330536031a7495c",
+    "heniochos/effect-dispatched@2": "2b29698f7d65f107",
     "heniochos/effect-intended@1": "5b1228b09348ac56",
     "heniochos/effect-outcome@1": "003cebd2997bdfcb",
     "heniochos/effect-proposal@1": "19a9329815ccd0e6",
@@ -11168,7 +11169,8 @@
     "effects.effect.accepted": "unknown",
     "effects.effect.checkpointed": "unknown",
     "effects.effect.dispatched": [
-      1
+      1,
+      2
     ],
     "effects.effect.input_required": "unknown",
     "effects.effect.intended": [

@@ -1,0 +1,287 @@
+/**
+ * The model client's per-run ports and the call recorder (D-T44-8, whole; ruling 0 for T94d, points 2
+ * and 5; T94d worker ruling 1, point 1; ADR-302). Over one run:
+ * - two observe-only wraps learn what the kernel and the guard committed: the run's ledger, whose
+ *   writer keeps each committed `model.call.requested` record's reference, and the run's meter
+ *   (`env.budget`), which keeps each reservation's accepted reply. Neither changes, adds or reorders
+ *   anything the ledger or the meter does;
+ * - `identify` names, when each terminal is built, the run, the committed request record as the usage
+ *   observation, and the guard's reservation for that attempt as the charge (its id) and the
+ *   enforcement (the reply's accepted record, on the run's control stream). A call refused before
+ *   `start` has no request record: it names the run's committed head;
+ * - `content` is the ledger's run content writer (`request`, `capture`) and the store's reader
+ *   (`content`), late-bound to the writer the header hands over;
+ * - the recorder is `model`'s `requestedDraft`, `completedDraft` and `failedDraft`, with each terminal
+ *   record's structural artifacts stored through the run's content writer before the draft returns.
+ */
+import {
+  type ContentRef,
+  type EventSeq,
+  type RecordRef,
+  type Refusal,
+  type Result,
+  type RunRef,
+  canonicalize,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import type { CallContent, ModelClient, ModelEvent } from "@heniochos/contracts/model";
+import { callMetadata, type ModelRequest, type CredentialHandle } from "@heniochos/contracts/model";
+import type { BudgetMeter, EventDraft, RunWriter } from "@heniochos/contracts/run";
+import { type CallRecorder, type KernelDeps, attemptId } from "@heniochos/kernel";
+import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
+import {
+  type CallIdentity,
+  type TerminalRecord,
+  abortedError,
+  completedDraft,
+  failedDraft,
+  requestedDraft,
+} from "@heniochos/model";
+
+const REQUESTED = "model.call.requested";
+const utf8 = (s: string) => new TextEncoder().encode(s);
+const keyOf = (call: number, attempt: number) => `${call}:${attempt}`;
+
+/** What the composition learns of one run's model calls, and the ports and recorder built over it. */
+export interface RunCalls {
+  /** The run's ledger, observed: each committed request record's reference is kept. */
+  readonly ledger: KernelDeps["ledger"];
+  /** The run's meter, observed: each reservation's accepted reply is kept. */
+  readonly meter: (meter: BudgetMeter) => BudgetMeter;
+  readonly identify: (request: ModelRequest) => CallIdentity;
+  readonly content: CallContent;
+  readonly recorder: CallRecorder;
+}
+export interface RunCallsInputs {
+  readonly run: RunRef;
+  readonly ledger: KernelDeps["ledger"];
+  /** The store's reader, whose `content` reads a stored item back. */
+  readonly reader: Pick<LedgerStreamReader, "content">;
+  /** The writer the header hands over, once it commits. */
+  readonly writer: () => LedgerWriter | undefined;
+  /** The run's model client (its pure estimate) and the route base its calls go to. */
+  readonly client: () => Pick<ModelClient, "estimate">;
+  readonly baseUrl: () => string;
+  /** The observer the usage records name. */
+  readonly observer: string;
+}
+
+/** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
+async function refsOf(
+  run: RunRef,
+  group: readonly EventDraft[],
+  head: { readonly seq: EventSeq; readonly hash: string },
+  reader: KernelDeps["ledger"]["reader"],
+): Promise<(RecordRef | undefined)[]> {
+  const last = Number(head.seq);
+  const out: (RecordRef | undefined)[] = [];
+  for (const [i, d] of group.entries()) {
+    if (d.kind !== REQUESTED) {
+      out.push(undefined);
+      continue;
+    }
+    const seq = last - (group.length - 1 - i);
+    let hash: string | undefined = i === group.length - 1 ? head.hash : undefined;
+    if (hash === undefined) {
+      for await (const e of reader.events(run, {
+        after: (seq - 1) as EventSeq,
+        until: seq as EventSeq,
+      })) {
+        hash = (e as { hash?: string }).hash;
+      }
+    }
+    out.push(
+      hash === undefined
+        ? undefined
+        : ({ stream: { kind: "run", ref: run }, seq, hash } as unknown as RecordRef),
+    );
+  }
+  return out;
+}
+
+/** The model ports and recorder of one run. */
+export function runCalls(inputs: RunCallsInputs): RunCalls {
+  const { run } = inputs;
+  const requested = new Map<string, RecordRef>();
+  const reservations = new Map<string, RecordRef>();
+  const writer = () => {
+    const w = inputs.writer();
+    if (!w) {
+      throw new RangeError("no run is open");
+    }
+    return w;
+  };
+  const observe = (w: RunWriter): RunWriter =>
+    new Proxy(w, {
+      get(t, k) {
+        if (k !== "append") {
+          const v: unknown = Reflect.get(t, k, t);
+          return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+        }
+        return async (
+          group: readonly EventDraft[],
+          options?: Parameters<RunWriter["append"]>[1],
+        ) => {
+          const receipt = await t.append(group, options);
+          const refs = await refsOf(run, group, receipt.head, inputs.ledger.reader);
+          for (const [i, d] of group.entries()) {
+            const ref = refs[i];
+            const p = d.payload as { readonly call?: number; readonly attempt?: number };
+            if (ref && p.call !== undefined && p.attempt !== undefined) {
+              requested.set(keyOf(p.call, p.attempt), ref);
+            }
+          }
+          return receipt;
+        };
+      },
+    });
+  const ledger: KernelDeps["ledger"] = {
+    reader: inputs.ledger.reader,
+    describe: () => inputs.ledger.describe(),
+    async createRun(...a) {
+      const r = await inputs.ledger.createRun(...a);
+      return r.ok ? ok(observe(r.value)) : r;
+    },
+  };
+  const meter = (m: BudgetMeter): BudgetMeter =>
+    new Proxy(m, {
+      get(t, k) {
+        const v: unknown = Reflect.get(t, k, t);
+        if (k !== "reserve") {
+          return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+        }
+        return async (...a: Parameters<BudgetMeter["reserve"]>) => {
+          const r = await t.reserve(...a);
+          if (r.kind === "accepted") {
+            reservations.set(a[0].reservation, r.receipt.accepted);
+          }
+          return r;
+        };
+      },
+    });
+  const head = (): RecordRef => {
+    const h = writer().head as unknown as { readonly seq: EventSeq; readonly hash: string };
+    return { stream: { kind: "run", ref: run }, seq: h.seq, hash: h.hash } as unknown as RecordRef;
+  };
+  const identify = (request: ModelRequest): CallIdentity => {
+    const attempt = attemptId(run, request.call, request.attempt);
+    const held = [...reservations.entries()].find(([id]) => id.endsWith(attempt));
+    const at = head();
+    return {
+      run,
+      charge: { scope: run.scope, id: held?.[0] ?? attempt } as CallIdentity["charge"],
+      observation: requested.get(keyOf(request.call, request.attempt)) ?? at,
+      enforcement: held?.[1] ?? at,
+      observer: inputs.observer,
+    };
+  };
+  const content: CallContent = {
+    request: async (segments, options) => {
+      const r = await writer().content.request(segments, options);
+      return r.ok ? ok({ ref: r.value.ref }) : r;
+    },
+    capture: async (input, options) => {
+      const r = await writer().content.capture(input, options);
+      return r.ok ? ok({ ref: r.value.ref }) : r;
+    },
+    content: (ref, options) => inputs.reader.content(ref, options),
+  };
+  const endpoint = () => {
+    const base = new URL(inputs.baseUrl());
+    return {
+      host: base.hostname,
+      port: Number(base.port) || (base.protocol === "https:" ? 443 : 80),
+    };
+  };
+  /** Stores a terminal record's structural artifacts, then answers its draft. */
+  const stored = async (
+    t: Result<TerminalRecord, Refusal>,
+  ): Promise<Result<EventDraft, Refusal>> => {
+    if (!t.ok) {
+      return t;
+    }
+    for (const a of t.value.artifacts) {
+      const r = await writer().content.capture(a.input);
+      if (!r.ok) {
+        return r;
+      }
+    }
+    return ok(t.value.draft);
+  };
+  const recorder: CallRecorder = {
+    requested(request, start, credentialMode?: CredentialHandle["kind"]) {
+      const meta = callMetadata({
+        maxTokens: request.output.maxTokens,
+        stream: true,
+        endpoint: endpoint(),
+      });
+      if (!meta.ok) {
+        return Promise.resolve(meta);
+      }
+      if (!start.request.ref) {
+        return Promise.resolve(
+          err(refusal("request_not_stored", "the run's request body is stored with each call")),
+        );
+      }
+      return Promise.resolve(
+        requestedDraft({
+          request,
+          metadata: meta.value,
+          route: { endpointClass: "provider", dialect: start.dialect as never },
+          adapter: start.adapter,
+          estimate: inputs.client().estimate(request),
+          strict: { requested: false, applied: false },
+          requestRef: start.request.ref as ContentRef,
+          ...(credentialMode ? { credentialMode } : {}),
+        }),
+      );
+    },
+    async ended(request, end) {
+      if (end.type !== "finish") {
+        return stored(
+          failedDraft({
+            call: request.call,
+            attempt: request.attempt,
+            error: end.type === "error" ? end.error : abortedError(),
+            ...(end.usage ? { usage: end.usage } : {}),
+            ...(end.cost ? { cost: end.cost } : {}),
+          }),
+        );
+      }
+      const text = canonicalize(terminalOf(end));
+      const response = text.ok
+        ? await writer().content.capture({ bytes: utf8(text.value), mediaType: "application/json" })
+        : text;
+      if (!response.ok) {
+        return response;
+      }
+      return stored(
+        completedDraft({
+          call: request.call,
+          attempt: request.attempt,
+          stop: { stop: end.stop, raw: end.rawStop },
+          ...(end.responseModel ? { responseModel: end.responseModel } : {}),
+          usage: end.usage,
+          cost: end.cost,
+          reasoningBlocks: end.reasoningBlocks,
+          toolCalls: end.toolCalls,
+          timing: { firstChunkMs: "unknown" },
+          responseRef: response.value.ref as ContentRef,
+        }),
+      );
+    },
+  };
+  return { ledger, meter, identify, content, recorder };
+}
+
+/** The finished call as the recorder stores its response: the terminal's own members, less its accounting records, which the draft carries. */
+const terminalOf = (end: Extract<ModelEvent, { type: "finish" }>) => ({
+  type: end.type,
+  stop: end.stop,
+  ...(end.rawStop === undefined ? {} : { rawStop: end.rawStop }),
+  ...(end.responseModel ? { responseModel: end.responseModel } : {}),
+  reasoningBlocks: end.reasoningBlocks,
+  toolCalls: end.toolCalls,
+});

@@ -307,3 +307,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-299](ADR-299-the-livecorecomposition-assembly-its-start-order-and-the-production-host-port.md) | The LiveCoreComposition assembly, its start order and the production host port | T94b | Accepted |
 | [ADR-300](ADR-300-the-compaction-slots-filler-form.md) | The compaction slot's filler form | T94c | Accepted |
 | [ADR-301](ADR-301-the-composed-coding-runs-start.md) | The composed coding run's start | T94c | Accepted |
+| [ADR-302](ADR-302-the-composed-runs-tools-plane-and-model-ports.md) | The composed run's tools plane and model ports | T94d | Accepted |
+| [ADR-303](ADR-303-the-composed-runs-decision-point-and-real-backend.md) | The composed run's decision point and real backend | T94d | Accepted |

@@ -35,7 +35,7 @@ import type {
   EffectProposal,
   EffectSpec,
 } from "@heniochos/contracts/run";
-import type { CredentialRoots } from "./credentials.js";
+import { type CredentialRoots, compile } from "./credentials.js";
 import type { SandboxSessionRef } from "./provider.js";
 import { refuse } from "./refusals.js";
 import type { SandboxAdmission, SandboxRecorder } from "./sandbox.js";
@@ -59,6 +59,8 @@ export interface MaterializeRequest {
   /** The placement's workspace directory on the host: empty or absent before the first materialisation. */
   readonly root: string;
   readonly mode: "copy" | "bind";
+  /** The write scope the effect was decided on, as host path patterns: every staged path must lie in `include` and outside `except`, or nothing reaches the root. */
+  readonly scope?: { readonly include: readonly string[]; readonly except: readonly string[] };
 }
 /** What the effect's intent names, for the composer to store as the proposal's arguments. */
 export interface MaterializeIntent {
@@ -194,6 +196,27 @@ async function attempt(
   });
   if (!scan.ok) {
     throw new RefusedError("sandbox", scan.error);
+  }
+  // The staged tree is held to the decided write scope before anything is recorded or reaches the root.
+  if (request.scope) {
+    const [inside, outside] = [request.scope.include, request.scope.except].map((p) =>
+      p.map(compile),
+    ) as [RegExp[], RegExp[]];
+    const stray = (await readdir(staging, { recursive: true })).find((rel) => {
+      const path = `${request.root}/${rel}`;
+      return !inside.some((x) => x.test(path)) || outside.some((x) => x.test(path));
+    });
+    if (stray !== undefined) {
+      await rm(staging, { recursive: true, force: true });
+      throw new RefusedError(
+        "sandbox",
+        refuse(
+          "forbidden",
+          "a staged path lies outside the write scope the effect was decided on",
+          ["scope"],
+        ),
+      );
+    }
   }
   const { entries, tree, excluded, included } = scan.value;
   const body: WorkspaceMaterializedBody = {

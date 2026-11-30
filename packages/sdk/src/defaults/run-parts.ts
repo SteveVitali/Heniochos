@@ -24,6 +24,7 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { DecisionContext } from "@heniochos/contracts/authority";
+import { PROTECTED_PATHS } from "@heniochos/authority";
 import { componentProducer, type PlanStore } from "@heniochos/compose";
 import type {
   ExecHandle,
@@ -203,8 +204,17 @@ export function materializeHook(inputs: MaterializeInputs): Materialize {
         "effects",
       ]);
     }
+    // The copy writes the placement's workspace root less the floor's protected paths (ADR-303): the
+    // effect is decided on this scope, and the materialiser holds the staged tree to it.
+    const { root } = inputs.workspace;
+    const scope = {
+      include: [`${root}/**`],
+      except: Object.values(PROTECTED_PATHS)
+        .flat()
+        .map((p) => `${root}/${p}`),
+    };
     const done = await materializeWorkspace(
-      { workspace: inputs.workspace.manifest, session, root: inputs.workspace.root, mode: "copy" },
+      { workspace: inputs.workspace.manifest, session, root, mode: "copy", scope },
       {
         gate,
         context: inputs.context(inputs.run),
@@ -212,8 +222,7 @@ export function materializeHook(inputs: MaterializeInputs): Materialize {
         record,
         propose: async (intent) => {
           const args = await inputs.capture(utf8(JSON.stringify(intent)), "application/json");
-          // The copy writes the placement's workspace root and nothing else.
-          const write = { paths: { include: [`${intent.root}/**`], except: [] }, mode: "modify" };
+          const write = { paths: scope, mode: "modify" };
           return {
             origin: "kernel",
             tool: { id: intent.tool, version: "1" },

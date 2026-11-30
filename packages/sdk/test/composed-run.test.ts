@@ -50,7 +50,7 @@ async function runOnce(
   const path = `${new URL(placed.base).pathname}/v1/messages`;
   k.replay([path, path, path]);
   const store = k.c.store();
-  const seen: Seen = { calls: [] };
+  const seen: Seen = { history: [] };
   const request = requestOf(k.w, n, definition, overlay);
   const b = backend(o);
   const reader = (store.ok ? store.value.ledger.reader : undefined) as never;
@@ -117,9 +117,13 @@ describe("the composed coding run's start (AC2, AC3, AC7)", () => {
       kinds.indexOf("effects.effect.settled"),
     );
     expect(r.b.calls.filter((c) => c !== "probe")).toEqual(["create", "setup", "exec"]);
-    // Each model request went under the placement's route base, and the kernel handed the recorder a brokered handle.
+    // Each model request went under the placement's route base, and the recorder recorded the brokered handle's mode.
     expect(k.sent).toEqual([`${r.placed.base}/v1/messages`]);
-    expect(r.seen.calls).toEqual([{ credentialMode: "brokered" }]);
+    expect(
+      r.events
+        .filter((e) => e.kind === "model.call.requested")
+        .map((e) => (e.payload as { credentialMode?: string }).credentialMode),
+    ).toEqual(["brokered"]);
 
     // A3 and the conversation definition, on the same sidecar after it: completed, no gate.
     for (const [n, def, overlay] of [

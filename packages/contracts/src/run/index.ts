@@ -130,6 +130,7 @@ export type {
   EffectClass,
   EffectDelivery,
   EffectDispatchedBody,
+  EffectDispatchedBodyV2,
   EffectIntendedBody,
   EffectOutcome,
   EffectProposal,

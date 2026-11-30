@@ -85,6 +85,7 @@ import type {
 import type { VerifyRequirementVerdictBody } from "@heniochos/contracts/measurement";
 import {
   type CredentialHandle,
+  type ModelCallOptions,
   type ModelEvent,
   type ModelRef,
   type ModelRequest,
@@ -346,6 +347,8 @@ export interface KernelDeps extends AmbientDeps {
   /** The bound model's tariff, from the run's price table; without one, a cost ceiling with no recorded override is refused at admission (REQ-KRN-114). */
   readonly tariff?: (model: ModelRef) => TariffBound | undefined;
   readonly credentials?: CredentialHandle;
+  /** The run's request-body capture (K4 §3.3, request bodies by policy): `digest+artifact` stores each request's body; without it, every call asks `digest` only. */
+  readonly capture?: { readonly requestBody: ModelCallOptions["capture"]["requestBody"] };
   readonly seams?: Partial<HostSeams>;
   /** The run's timer, which every deadline and backoff waits on (default: the host's). */
   readonly timer?: Timer;
@@ -1421,7 +1424,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           const stream = env.model.stream(
             request,
             {
-              capture: { requestBody: "digest", raw: false },
+              capture: { requestBody: deps.capture?.requestBody ?? "digest", raw: false },
               ...(deps.credentials ? { credentials: deps.credentials } : {}),
             },
             { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },

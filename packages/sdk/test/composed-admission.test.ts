@@ -88,7 +88,7 @@ async function run(
     base.run,
     (store.ok ? store.value.ledger.reader : undefined) as never,
     placed.credentials,
-    { calls: [] },
+    { history: [] },
   );
   const [request, deps] = edit(base, depsOf(k, seams, b));
   const started = await startComposedRun(request, deps);

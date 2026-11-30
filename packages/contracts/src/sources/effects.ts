@@ -262,3 +262,25 @@ export const effectSources = {
   EffectResolvedBody: EffectResolvedBodySchema,
   RecoveryReport: RecoveryReportSchema,
 } as const;
+
+/**
+ * `effects.effect.dispatched`, revision 2 (T94d worker rulings 4 and 5; ADR-302 decision 4):
+ * revision 1's members, with the precondition's pre-image `absent` beside a digest for a create, as
+ * `tools` models a mutation's pre-image. A revision-1 marker keeps its meaning. Registered after
+ * every other source, so no earlier type's printed form changes.
+ */
+export const EffectDispatchedBodyV2Schema = object(
+  {
+    ...EffectDispatchedBodySchema.properties,
+    precondition: Type.Optional(
+      object({
+        pre: Type.Union([digest(), Type.Literal("absent")]),
+        post: Type.Optional(digest()),
+      }),
+    ),
+  },
+  "heniochos/effect-dispatched@2",
+);
+export const markerRevisionSources = {
+  EffectDispatchedBodyV2: EffectDispatchedBodyV2Schema,
+} as const;

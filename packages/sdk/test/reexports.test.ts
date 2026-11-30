@@ -157,6 +157,7 @@ const ASSEMBLY = new Set([
   "ComposedRunDeps",
   "ComposedRunRequest",
   "ComposedRunSeams",
+  "ComposedToolPlane",
   "CompiledDefinition",
   "CompiledPlan",
   "CompletionGateFactory",
