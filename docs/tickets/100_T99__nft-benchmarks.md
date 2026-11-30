@@ -70,3 +70,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **live-
   - Gap MAP-F R-5 (class 2): NFT-5 comes from T97's measurement on the shared timing record, and NFT-6 relies on each part's S4 stage (AC3).
   - Gap MAP-RUN G-9 (class 1): a missed target holds the performance claim (REQ-ARCH-909; AC1).
   - No Amendment 1 condition serves these rows, and no open question withholds an AC.
+
+> Amended 2026-11-29: by the coordinator's ruling 1 for T94 of 2026-11-28 (`2026-11-28-T94-ruling-1.txt`, a gitignored work file, SHA256 `a9ba588a2a60193f926cc012cd5aaff631c25ff50aa4844363fff83ff0cb91d0`), the `sdk` composition's assembly moved from T94 to T94b, the run-time insert at chain row 95b of `00_MANIFEST.md` (`095b_T94b__live-core-assembly-and-start-order.md`; see that manifest's `## Plan extensions` line of 2026-11-29T22:43:28Z). Where this ticket names T94 (SD-164) as the source of the C0 composition, read T94b's ADR. Deliverable 2's per-role cold start and resident memory measure the roles T94b starts through T85's supervisor: custody (T94a's sidecar), the SQLite store and the in-process engine, in that order. Nothing else here changes.

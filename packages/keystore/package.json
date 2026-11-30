@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/keystore",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "The keystore part: the custody module of the custody and broker child process and its in-process standalone mode, the kek-file provider over its own key database, the key hierarchy and the scope-key release rule.",
   "license": "Apache-2.0",
