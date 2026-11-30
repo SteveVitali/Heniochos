@@ -213,7 +213,11 @@ function createGate(
     } catch {
       return refuse("destination_invalid", "the request goes to a URL");
     }
-    if (url.origin !== new URL(baseUrl).origin) {
+    // Under the base only: its origin, and a path at or below the base's own path.
+    const base = new URL(baseUrl);
+    const prefix = base.pathname.replace(/\/+$/u, "");
+    const under = prefix === "" || url.pathname === prefix || url.pathname.startsWith(`${prefix}/`);
+    if (url.origin !== base.origin || !under) {
       return refuse(
         "destination_mismatch",
         "the request goes to the endpoint or the brokered route",

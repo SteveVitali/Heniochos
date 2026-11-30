@@ -217,6 +217,32 @@
       ],
       "doc": "3b07e7572fd896e5"
     },
+    "CompositionHost": {
+      "kind": "interface",
+      "signature": [
+        "interface CompositionHost extends HostPort {",
+        "    facts(): HostFacts;",
+        "    environment(): OrchestratorEnvironment;",
+        "    macosFacts(): MacosFacts;",
+        "    checkHelper(): HelperState;",
+        "    prepare(layout: DeploymentLayout): Result<CompositionRoots, Refusal>;",
+        "    implDigests(kinds: readonly string[]): ImplementationDigests;",
+        "}"
+      ],
+      "doc": "8a8c031f271c6b12"
+    },
+    "CompositionRoots": {
+      "kind": "interface",
+      "signature": [
+        "interface CompositionRoots {",
+        "    readonly layout: DeploymentLayout;",
+        "    readonly sandbox: LocalRoots;",
+        "    readonly temp: string;",
+        "    readonly policyFiles: readonly PolicyFile[];",
+        "}"
+      ],
+      "doc": "cd21ee5ba3da130d"
+    },
     "ConversationDefinition": {
       "kind": "interface",
       "signature": [
@@ -332,6 +358,124 @@
       ],
       "doc": "93b32a8f2785daae"
     },
+    "HostReaders": {
+      "kind": "interface",
+      "signature": [
+        "interface HostReaders {",
+        "    readonly platform: () => string;",
+        "    readonly home: () => string;",
+        "    readonly environment: () => OrchestratorEnvironment;",
+        "    readonly macosFacts: () => MacosFacts;",
+        "    readonly checkHelper: () => HelperState;",
+        "    readonly packageDir: (name: string) => string | undefined;",
+        "}"
+      ],
+      "doc": "50460944677020f0"
+    },
+    "ImplementationDigests": {
+      "kind": "interface",
+      "signature": [
+        "interface ImplementationDigests {",
+        "    readonly digests: Readonly<Record<string, Digest>>;",
+        "    readonly unread: readonly string[];",
+        "    readonly issues: readonly Issue[];",
+        "}"
+      ],
+      "doc": "7de9871d2080c65a"
+    },
+    "LiveCoreComposition": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveCoreComposition {",
+        "    engine(): Result<LiveEngine, Refusal>;",
+        "    model(request: ModelRouteRequest): Result<ModelRoute, Refusal>;",
+        "    sandbox(request: RunSandboxRequest): Result<RunSandbox, Refusal>;",
+        "    store(): Result<LiveStore, Refusal>;",
+        "    keystore(): Result<CustodyKeystore, Refusal>;",
+        "    egress(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;",
+        "    start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;",
+        "    admit(): ReturnType<DeploymentGate[\"admit\"]>;",
+        "    recover(): Promise<DeploymentHealth | DeploymentRefusal>;",
+        "    drain(deadline: Instant): Promise<DrainReport | DeploymentRefusal>;",
+        "    status(): DeploymentHealth;",
+        "}"
+      ],
+      "doc": "9cc56c48d11e7337"
+    },
+    "LiveCoreConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveCoreConfig {",
+        "    readonly deployment: string;",
+        "    readonly scope: StoreScope;",
+        "    readonly importedSecrets?: readonly string[];",
+        "}"
+      ],
+      "doc": "dc0ee8a6a0cc6107"
+    },
+    "LiveCoreDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveCoreDeps extends AmbientDeps {",
+        "    readonly host: CompositionHost;",
+        "    readonly fetch: typeof fetch;",
+        "    readonly engine: EngineDeps;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LiveEngine": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveEngine {",
+        "    readonly scope: StoreScope;",
+        "    readonly engine: Engine;",
+        "}"
+      ],
+      "doc": "707817432538a113"
+    },
+    "LiveStore": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveStore {",
+        "    readonly scope: StoreScope;",
+        "    readonly store: SqliteStore;",
+        "    readonly ledger: RunLedger;",
+        "}"
+      ],
+      "doc": "0063757698dfd38b"
+    },
+    "MODEL_ROUTE": {
+      "kind": "const",
+      "signature": [
+        "const MODEL_ROUTE = \"anthropic-messages\";"
+      ],
+      "doc": "574e4f9efbb49edc"
+    },
+    "ModelRoute": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelRoute {",
+        "    readonly client: ModelClient;",
+        "    readonly credentials: BrokeredHandle;",
+        "}"
+      ],
+      "doc": "2cda6e00f4341ea6"
+    },
+    "ModelRouteRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface ModelRouteRequest {",
+        "    readonly endpoint: string;",
+        "    readonly credentials: PlacementCredentials;",
+        "    readonly identify: ModelClientDeps[\"identify\"];",
+        "    readonly content?: CallContent;",
+        "    readonly prices?: PriceTable;",
+        "    readonly capabilities?: readonly ModelCapabilities[];",
+        "}"
+      ],
+      "doc": "e27e5ef40b10f371"
+    },
     "PolicyFile": {
       "kind": "interface",
       "signature": [
@@ -385,6 +529,30 @@
         "const READONLY_COMMAND_RULES = \"heniochos/preset/readonly-commands@1\";"
       ],
       "doc": "800668e5cbc41c60"
+    },
+    "RunSandbox": {
+      "kind": "interface",
+      "signature": [
+        "interface RunSandbox {",
+        "    readonly sandbox: Sandbox;",
+        "    readonly provider?: SandboxProvider;",
+        "}"
+      ],
+      "doc": "973e151ebd2d7188"
+    },
+    "RunSandboxRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface RunSandboxRequest {",
+        "    readonly run: RunRef;",
+        "    readonly mode?: RunMode;",
+        "    readonly sink: EventSink;",
+        "    readonly record: SandboxRecorder;",
+        "    readonly fingerprints?: RegisteredFingerprints;",
+        "    readonly authorizations?: AuthorizationGuard;",
+        "}"
+      ],
+      "doc": "33bfd44b792d619f"
     },
     "ShippedCell": {
       "kind": "type",
@@ -467,6 +635,13 @@
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/compose"
     },
+    "compositionRoots": {
+      "kind": "function",
+      "signature": [
+        "function compositionRoots(layout: DeploymentLayout, home: string): CompositionRoots;"
+      ],
+      "doc": "6027b61eb493cea9"
+    },
     "context": {
       "kind": "namespace",
       "signature": [
@@ -480,7 +655,7 @@
       "signature": [
         "* as contracts from \"@heniochos/contracts\";"
       ],
-      "doc": "85917c4781e54397",
+      "doc": "5b6bbb2de563e3c6",
       "from": "@heniochos/contracts"
     },
     "contractsAuthority": {
@@ -554,6 +729,20 @@
       ],
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/contracts/run"
+    },
+    "createCompositionHost": {
+      "kind": "function",
+      "signature": [
+        "function createCompositionHost(readers?: Partial<HostReaders>): CompositionHost;"
+      ],
+      "doc": "ec2381a7b2d54ebc"
+    },
+    "createLiveCoreComposition": {
+      "kind": "function",
+      "signature": [
+        "function createLiveCoreComposition(config: LiveCoreConfig, deps: LiveCoreDeps): LiveCoreComposition;"
+      ],
+      "doc": "d9950833e44ee43e"
     },
     "definitionComponents": {
       "kind": "function",
@@ -665,6 +854,13 @@
       ],
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/model-aisdk"
+    },
+    "modelRoutePolicy": {
+      "kind": "function",
+      "signature": [
+        "function modelRoutePolicy(placement: string, grantSet: Digest): Result<EgressPolicy, Refusal>;"
+      ],
+      "doc": "22e80aae51b8621a"
     },
     "modelWire": {
       "kind": "namespace",

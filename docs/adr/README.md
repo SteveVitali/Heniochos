@@ -304,3 +304,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-296](ADR-296-the-sdk-re-export-surface-its-default-compositions-assembly-code-and-the-shipped-cells-plan-digests.md) | The sdk re-export surface, its default compositions' assembly code and the shipped cells' plan digests | T94 | Accepted |
 | [ADR-297](ADR-297-the-custody-and-broker-sidecar-entry-its-starter-the-in-process-secret-reads-and-the-placement-table.md) | The custody and broker sidecar entry, its starter, the in-process secret reads and the placement table | T94a | Accepted |
 | [ADR-298](ADR-298-the-compositions-policy-file-reader.md) | The compositions' policy-file reader | T94a | Accepted |
+| [ADR-299](ADR-299-the-livecorecomposition-assembly-its-start-order-and-the-production-host-port.md) | The LiveCoreComposition assembly, its start order and the production host port | T94b | Accepted |
