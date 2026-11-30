@@ -379,6 +379,8 @@
     {"name": "SameKeyRewrap", "users": ["keystore", "ledger", "authority"], "use": "ledger-payload"},
     {"name": "SandboxCapabilities", "users": ["sandbox", "authority", "hosting"], "use": "seam"},
     {"name": "SandboxFenceAppliedBody", "users": ["sandbox", "ledger", "effects"], "use": "ledger-payload"},
+    {"name": "SandboxProbeRecordedBody", "users": ["sandbox", "ledger", "sdk"], "use": "ledger-payload"},
+    {"name": "SandboxSessionCreatedBody", "users": ["sandbox", "ledger", "sdk"], "use": "ledger-payload"},
     {"name": "SandboxProfile", "users": ["authority", "sandbox", "kernel"], "use": "seam"},
     {"name": "ScopeFreeze", "users": ["keystore", "ledger", "authority"], "use": "ledger-payload"},
     {"name": "ScopeGroup", "users": ["ledger", "authority"], "use": "seam"},

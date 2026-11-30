@@ -53,6 +53,8 @@ export type {
   ProbeReport,
   SandboxCapabilities,
   SandboxFenceAppliedBody,
+  SandboxProbeRecordedBody,
+  SandboxSessionCreatedBody,
   SecretRef,
   SecretsBindingsBoundBody,
   SecretsPlacementMintedBody,

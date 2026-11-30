@@ -157,12 +157,14 @@ export const recordRef = (seq: number): RecordRef =>
   ({ stream: { kind: "run", ref: RUN }, seq, hash: sha("d") }) as RecordRef;
 
 /** A recorder that keeps every fact and answers with a record; `fail` makes it reject. */
-export function recorder(options: { readonly fail?: boolean } = {}) {
+export function recorder(
+  options: { readonly fail?: boolean; readonly failOn?: SandboxFact["kind"] } = {},
+) {
   const facts: SandboxFact[] = [];
   return {
     facts,
     record: async (fact: SandboxFact) =>
-      options.fail
+      options.fail || options.failOn === fact.kind
         ? Promise.reject(new Error("store down"))
         : (facts.push(fact), recordRef(facts.length)),
   };
@@ -209,6 +211,8 @@ export interface FakeProviderOptions {
   /** Rewrites the report the probe would give, for a report about something else. */
   readonly report?: (r: ProbeReport) => ProbeReport;
   readonly setup?: Refusal;
+  /** What `create` answers instead of a reference. */
+  readonly create?: Refusal;
   readonly spawn?: Spawner;
   readonly files?: Readonly<Record<string, string>>;
 }
@@ -300,6 +304,9 @@ export function fakeProvider(options: FakeProviderOptions = {}): FakeProvider {
     },
     async create(request) {
       calls.push("create");
+      if (options.create) {
+        return options.create;
+      }
       return {
         backend: capabilities.backend.id,
         provider: `fixture-${request.placement}`,

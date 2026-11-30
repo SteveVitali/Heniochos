@@ -305,3 +305,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-297](ADR-297-the-custody-and-broker-sidecar-entry-its-starter-the-in-process-secret-reads-and-the-placement-table.md) | The custody and broker sidecar entry, its starter, the in-process secret reads and the placement table | T94a | Accepted |
 | [ADR-298](ADR-298-the-compositions-policy-file-reader.md) | The compositions' policy-file reader | T94a | Accepted |
 | [ADR-299](ADR-299-the-livecorecomposition-assembly-its-start-order-and-the-production-host-port.md) | The LiveCoreComposition assembly, its start order and the production host port | T94b | Accepted |
+| [ADR-300](ADR-300-the-compaction-slots-filler-form.md) | The compaction slot's filler form | T94c | Accepted |
+| [ADR-301](ADR-301-the-composed-coding-runs-start.md) | The composed coding run's start | T94c | Accepted |

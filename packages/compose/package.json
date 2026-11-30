@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/compose",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "The composer: resolves a code-built plan into a canonical, identified resolved plan, binds it to a run by digest, assembles its components, and checks a composition with the census.",
   "license": "Apache-2.0",
@@ -29,7 +29,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@heniochos/contracts": "^0.34.0"
+    "@heniochos/contracts": "^0.35.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

@@ -170,6 +170,37 @@ describe("createKernelFromAssembly (T90 D1; REQ-DX-146)", () => {
     ).toMatchObject({ outcome: { kind: "completed" } });
   });
 
+  it("places a composition producer naming an instance before the kernel's part-only producer of its part, keeping every other order (T94c; REQ-RUN-216)", async () => {
+    const r = await rig([{ text: "done" }]);
+    const given: (readonly ProducerRef[])[] = [];
+    const ledger = {
+      ...r.ledger,
+      createRun: (async (header, producers, ...rest) => (
+        given.push(producers),
+        r.ledger.createRun(header, producers, ...rest)
+      )) as Rig["ledger"]["createRun"],
+    };
+    const tests = { part: "verify", instance: "inst-tests", version: "0.4.0" } as ProducerRef;
+    const compact = { part: "context", instance: "inst-compact", version: "0.6.0" } as ProducerRef;
+    const { assembly } = assemblyOf({ [SLOT_KEYS.controlStrategy]: r.strategy });
+    const exit = await drive(r, assembly, {
+      ledger,
+      producers: [{ part: "effects" }, tests, { part: "kernel" }, compact],
+    });
+    expect(exit).toMatchObject({ outcome: { kind: "completed" } });
+    const at = KERNEL_PRODUCERS.findIndex((p) => p.part === "verify");
+    // The ledger takes the first producer of a kind's owning part, so `verify`'s verdicts carry the instance.
+    expect(given).toEqual([
+      [
+        ...KERNEL_PRODUCERS.slice(0, at),
+        tests,
+        ...KERNEL_PRODUCERS.slice(at),
+        { part: "effects" },
+        compact,
+      ],
+    ]);
+  });
+
   it("passes the composition's completion factory through: every finish passes its gate (D-T89-5)", async () => {
     const r = await rig([{ text: "done" }]);
     const built: string[] = [];

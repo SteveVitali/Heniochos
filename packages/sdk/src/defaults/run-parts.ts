@@ -1,0 +1,257 @@
+/**
+ * The composed run's parts beside its start (ADR-301): its producers, its plan store, the handle on
+ * its one placement, and its materialise hook.
+ * - **Producers** (REQ-RUN-216's composed binding): one `{ part, instance, version }` for each
+ *   non-silent instance of the compiled plan, its part the slot's owner. Attribution is by part, so
+ *   a plan with two non-silent instances of one part is refused `producer_ambiguous` (for REC.2).
+ * - **The plan store** keeps each run's plan text in process, by its digest, for the binder.
+ * - **The placement handle** is the run's `env.exec`: it refuses `not_admitted` until admission has
+ *   taken the run's authority, then admits the placement's compiled profile on the run's sandbox
+ *   core once, and dispatches every call to the core's handle.
+ * - **The hook** opens the placement (`SandboxHandle.open`), then materialises the workspace through
+ *   the run's effect gate, keyed on the recorded reference, before the placement's first command.
+ */
+import {
+  type ContentRef,
+  type Digest,
+  type ProducerRef,
+  type Refusal,
+  type Result,
+  type RunRef,
+  type StoreScope,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import type { DecisionContext } from "@heniochos/contracts/authority";
+import { componentProducer, type PlanStore } from "@heniochos/compose";
+import type {
+  ExecHandle,
+  HolderGeneration,
+  WorkspaceMaterializedBody,
+} from "@heniochos/contracts/compute";
+import type { EffectGate, LedgerReader } from "@heniochos/contracts/run";
+import type { Materialize } from "@heniochos/kernel";
+import {
+  type LoadedWorkspace,
+  MATERIALIZE_TOOL,
+  type SandboxHandle,
+  type SandboxRecorder,
+  materializeWorkspace,
+} from "@heniochos/sandbox";
+import type { CompiledPlan } from "./assembly.js";
+import type { RunAdmissionSeam } from "./run-admission.js";
+
+const isRefusal = (v: unknown): v is Refusal =>
+  typeof v === "object" && v !== null && (v as { kind?: unknown }).kind === "refused";
+
+/** Each non-silent instance's producer, or `producer_ambiguous` when two share a part. */
+export function producersOf(
+  compiled: Pick<CompiledPlan, "plan" | "source">,
+): Result<readonly ProducerRef[], Refusal> {
+  const declared = [
+    ...compiled.source.components,
+    ...(compiled.source.overlays ?? []).flatMap((o) => o.components ?? []),
+  ].map((c) => c.declaration);
+  const out: ProducerRef[] = [];
+  for (const i of compiled.plan.instances) {
+    const d = declared.find((x) => x.kind === i.identity.kind);
+    if (d === undefined || d.silent !== undefined) {
+      continue;
+    }
+    const part = i.slot.slice(0, i.slot.indexOf("/"));
+    if (out.some((p) => p.part === part)) {
+      return err(
+        refusal(
+          "producer_ambiguous",
+          `the ledger attributes by part, so one run carries at most one non-silent ${part} instance`,
+          ["plan", "instances", i.id],
+        ),
+      );
+    }
+    out.push(componentProducer(i, part));
+  }
+  return ok(out);
+}
+
+/** The composition's in-process plan store over `scope`: each plan's canonical text by its digest. */
+export function planStore(scope: StoreScope): PlanStore {
+  const texts = new Map<string, string>();
+  return {
+    put: async (p) => (
+      texts.set(p.planDigest, p.canonical),
+      {
+        origin: scope,
+        erasureScope: "plans",
+        epoch: scope.storeEpoch,
+        digest: `hmac-sha256:${p.planDigest.slice("sha256:".length)}`,
+        digestDomain: "keyed-content@1",
+        byteLength: p.canonical.length,
+      } as ContentRef
+    ),
+    get: async (d) => texts.get(d),
+  };
+}
+
+/** The run's `env.exec`: one placement, placed once admission has taken the run's authority. */
+export interface PlacementHandle extends ExecHandle {
+  /** The sandbox core's handle on the admitted placement, or why it is not placed. */
+  placed(): Promise<SandboxHandle | Refusal>;
+}
+export function placementHandle(
+  placement: { readonly id: string; readonly fence: HolderGeneration },
+  admission: Pick<RunAdmissionSeam, "authority" | "sandbox">,
+  /** The materialise hook's one answer, awaited before every command and file call (D-T48-3). */
+  ready: () => Promise<Refusal | null> = async () => null,
+): PlacementHandle {
+  let placing: Promise<SandboxHandle | Refusal> | undefined;
+  const place = async (): Promise<SandboxHandle | Refusal> => {
+    const authority = admission.authority();
+    const made = admission.sandbox();
+    if (!authority || !made) {
+      return refusal("not_admitted", "no command runs before admission places the run", ["exec"]);
+    }
+    const compiled = authority.compile().placements.find((p) => p.placement === placement.id);
+    if (!compiled) {
+      return refusal("not_admitted", "the admission compiled no profile for this placement", [
+        "exec",
+      ]);
+    }
+    const admitted = await made.sandbox.admit(compiled.profile);
+    return isRefusal(admitted)
+      ? admitted
+      : made.sandbox.handle(admitted, { fence: placement.fence });
+  };
+  const placed = () => {
+    // A refusal before admission is not kept: the next call after admission places the run.
+    if (!admission.authority()) {
+      return place();
+    }
+    return (placing ??= place());
+  };
+  const via = async <T>(f: (h: SandboxHandle) => Promise<T>): Promise<T | Refusal> => {
+    const held = await ready();
+    if (held) {
+      return held;
+    }
+    const h = await placed();
+    return isRefusal(h) ? h : f(h);
+  };
+  return {
+    placement: placement.id as ExecHandle["placement"],
+    get capabilities() {
+      return admission.sandbox()?.provider?.capabilities as ExecHandle["capabilities"];
+    },
+    placed,
+    exec: (command, request, options) =>
+      via((h) => h.exec(command, request, options)) as ReturnType<ExecHandle["exec"]>,
+    readFile: (path, options) =>
+      via((h) => h.readFile(path, options)) as ReturnType<ExecHandle["readFile"]>,
+    writeFile: (path, bytes, options) =>
+      via((h) => h.writeFile(path, bytes, options)) as ReturnType<ExecHandle["writeFile"]>,
+    async *list(path, options) {
+      const h = await placed();
+      if (!isRefusal(h)) {
+        yield* h.list(path, options);
+      }
+    },
+    close: async () => {
+      const h = await placing;
+      if (h && !isRefusal(h)) {
+        await h.close();
+      }
+    },
+  };
+}
+
+/** What the materialise hook binds: the run's workspace, its handle, gate, writer, records and content. */
+export interface MaterializeInputs {
+  readonly run: RunRef;
+  readonly workspace?: { readonly manifest: LoadedWorkspace; readonly root: string };
+  readonly handle: () => Promise<SandboxHandle | Refusal>;
+  readonly gate: () => EffectGate | undefined;
+  /** The run's sandbox recorder, which admission built over the run's part sink. */
+  readonly record: () => SandboxRecorder | undefined;
+  readonly reader: LedgerReader;
+  readonly context: (run: RunRef) => DecisionContext;
+  readonly capture: (bytes: Uint8Array, mediaType: string) => Promise<ContentRef>;
+}
+const utf8 = (s: string) => new TextEncoder().encode(s);
+/** A host-side copy's mediation, as sandbox's own materialisation proposes it. */
+const HOST_MEDIATION = {
+  origin: "mediated",
+  placement: "host",
+  coverage: [],
+  completeness: "complete",
+  missing: [],
+} as const;
+
+/** The kernel's materialise hook (D-T48-3): open the placement, then materialise once through the run's gate. */
+export function materializeHook(inputs: MaterializeInputs): Materialize {
+  return async () => {
+    const h = await inputs.handle();
+    if (isRefusal(h)) {
+      return h;
+    }
+    const session = await h.open();
+    const [gate, record] = [inputs.gate(), inputs.record()];
+    if (isRefusal(session) || !inputs.workspace) {
+      return isRefusal(session) ? session : null;
+    }
+    if (!gate || !record) {
+      return refusal("not_admitted", "the run's effect gate and recorder open with its header", [
+        "effects",
+      ]);
+    }
+    const done = await materializeWorkspace(
+      { workspace: inputs.workspace.manifest, session, root: inputs.workspace.root, mode: "copy" },
+      {
+        gate,
+        context: inputs.context(inputs.run),
+        admission: h.admission,
+        record,
+        propose: async (intent) => {
+          const args = await inputs.capture(utf8(JSON.stringify(intent)), "application/json");
+          // The copy writes the placement's workspace root and nothing else.
+          const write = { paths: { include: [`${intent.root}/**`], except: [] }, mode: "modify" };
+          return {
+            origin: "kernel",
+            tool: { id: intent.tool, version: "1" },
+            args,
+            preview: args,
+            requirements: [{ kind: "fs.write", scope: write }],
+            timeoutMs: 60_000,
+            mediation: HOST_MEDIATION,
+            spec: intent.spec,
+          } as never;
+        },
+        result: async (body) => {
+          const content = await inputs.capture(utf8(JSON.stringify(body)), "application/json");
+          return { content, label: content } as never;
+        },
+        prior: async (key: Digest) => prior(inputs, key),
+      },
+    );
+    return done.ok ? null : done.error;
+  };
+}
+
+/** The run's earlier materialisation effect and its latest fact under `key`, from the run's records. */
+async function prior(
+  inputs: Pick<MaterializeInputs, "reader" | "run">,
+  key: Digest,
+): Promise<{ readonly effect: number; readonly body?: WorkspaceMaterializedBody } | undefined> {
+  let effect: number | undefined;
+  let body: WorkspaceMaterializedBody | undefined;
+  for await (const e of inputs.reader.events(inputs.run, {
+    kinds: ["effects.effect.intended", "sandbox.workspace.materialized"],
+  })) {
+    const p = e.payload as { tool?: { id?: string }; key?: string };
+    if (e.kind === "effects.effect.intended" && p.tool?.id === MATERIALIZE_TOOL) {
+      effect = (e.scope as { effect?: number } | undefined)?.effect;
+    } else if (e.kind === "sandbox.workspace.materialized" && p.key === key) {
+      body = e.payload as WorkspaceMaterializedBody;
+    }
+  }
+  return effect === undefined ? undefined : { effect, ...(body ? { body } : {}) };
+}

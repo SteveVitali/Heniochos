@@ -90,6 +90,18 @@
     "owner": {
       "type": "string",
       "pattern": "^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "chainFiller": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "stage"
+        },
+        {
+          "type": "string",
+          "const": "strategy"
+        }
+      ]
     }
   },
   "additionalProperties": false

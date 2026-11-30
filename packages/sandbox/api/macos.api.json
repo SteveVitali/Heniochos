@@ -147,7 +147,7 @@
     "MACOS_BACKEND_VERSION": {
       "kind": "const",
       "signature": [
-        "const MACOS_BACKEND_VERSION = \"0.5.0\";"
+        "const MACOS_BACKEND_VERSION = \"0.6.0\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },

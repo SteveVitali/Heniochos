@@ -77,6 +77,7 @@ const slot = (
   cardinality: SlotContract["cardinality"],
   removable: boolean,
   defaulted?: SlotContract["default"],
+  chainFiller?: SlotContract["chainFiller"],
 ): SlotContract =>
   Object.freeze({
     key: key as SlotContract["key"],
@@ -85,6 +86,7 @@ const slot = (
     removable,
     owner: key.slice(0, key.indexOf("/")),
     ...(defaulted ? { default: defaulted } : {}),
+    ...(chainFiller ? { chainFiller } : {}),
   });
 
 /**
@@ -99,7 +101,8 @@ export const SLOT_CATALOGUE: readonly SlotContract[] = Object.freeze([
   slot(SLOT_KEYS.retry, "decision", one, false, "owner-default"),
   slot(SLOT_KEYS.observeOutcome, "observer", many, true),
   slot(SLOT_KEYS.contextAssemble, "strategy", one, false),
-  slot(SLOT_KEYS.contextCompact, "chain", many, true),
+  // An ordered strategy list (K7 §3.4; REQ-KRN-516, REQ-KRN-522): its fillers are compaction strategy objects.
+  slot(SLOT_KEYS.contextCompact, "chain", many, true, undefined, "strategy"),
   slot(SLOT_KEYS.contextNotice, "provider", many, true),
   slot(SLOT_KEYS.modelRequest, "chain", many, true),
   slot(SLOT_KEYS.toolsProvider, "provider", many, true),

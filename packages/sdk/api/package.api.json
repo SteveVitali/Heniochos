@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/sdk",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "graph": {
     "part": "sdk",
     "kind": "core",
@@ -16,6 +16,7 @@
   ],
   "asyncExports": [
     "readPolicyFiles",
+    "startComposedRun",
     "startCustodySidecar"
   ],
   "schemas": {},

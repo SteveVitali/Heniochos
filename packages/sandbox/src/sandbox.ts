@@ -141,6 +141,8 @@ export interface SandboxHandle extends ExecHandle {
   readonly interactive: InteractiveExec;
   /** The placement's reference once it is recorded, or null before the first call. */
   reference(): SandboxSessionRef | null;
+  /** Opens the placement with no command, through the one opening its first call takes (create, record the reference, setup; or resume an attached one), and answers the recorded reference (ADR-301). */
+  open(options?: CallOptions): Promise<SandboxSessionRef | Refusal>;
   features(): Readonly<Record<(typeof SANDBOX_FEATURES)[number], FeatureAnswer>>;
   start(command: Command): Promise<Refusal>;
   snapshot(kind: string): Promise<Refusal>;
@@ -501,6 +503,10 @@ export function createSandbox(config: SandboxConfig, deps: SandboxDeps): Sandbox
       capabilities: provider.capabilities,
       admission,
       reference: () => reference,
+      async open(options) {
+        const h = await open(options);
+        return isRefusal(h) ? h : (reference as SandboxSessionRef);
+      },
       features: () => FEATURES,
       async exec(command, r, options) {
         const pre = preChecks(command, r);
