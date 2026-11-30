@@ -64,14 +64,17 @@ export {
   type EffectGateDeps,
   GATE_REFUSALS,
   createEffectGate,
+  settleWithSpill,
 } from "./gate.js";
 export {
   EFFECT_EVENT_SCHEMAS,
   EFFECT_MARKER_REVISION,
+  EFFECT_SETTLE_REVISION,
   intendedDraft,
   markerDraft,
   resolvedDraft,
   settledDraft,
+  spilledSettleDraft,
 } from "./drafts.js";
 export {
   APPROVAL_REQUESTED_KIND,

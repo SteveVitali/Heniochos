@@ -10949,3 +10949,77 @@ export type EffectDispatchedBodyV2 = {
   readonly round: 0;
   readonly correlationId: string;
 };
+
+/** Schema `heniochos/run-custody-report@1`. */
+export type RunCustodyReport = {
+  readonly epoch: number;
+  readonly placement: "in-process" | "sidecar";
+  readonly roots: readonly {
+    readonly root: string;
+    readonly purpose: "custody" | "keystore";
+    readonly backup: {
+      readonly excluded: true;
+      readonly exclusion: {
+        readonly kind: "observed";
+        readonly evidence: readonly RecordRef[];
+      } | {
+        readonly kind: "unobserved";
+      };
+    };
+  }[];
+  readonly escrow: "no-escrow";
+  readonly providers: {
+    readonly "scope-key": "kek-file";
+    readonly secret: "kek-file";
+    readonly kek: "kek-file";
+    readonly master: "kek-file";
+  };
+  readonly ledgerBackup: {
+    readonly kind: "unverified";
+  } | {
+    readonly kind: "verified";
+    readonly files: number;
+    readonly backupSet: `sha256:${string}`;
+  } | {
+    readonly kind: "violated";
+    readonly included: number;
+    readonly files: number;
+    readonly backupSet: `sha256:${string}`;
+  };
+};
+
+/** Schema `heniochos/secrets-bindings-bound@2`. */
+export type SecretsBindingsBoundBodyV2 = {
+  readonly custody: RunCustodyReport;
+  readonly bindings: readonly {
+    readonly custody?: "env-import" | "keystore" | "macos-keychain";
+    readonly id: string & {
+      readonly identityKind: "binding";
+    };
+    readonly destination: {
+      readonly origin: string;
+      readonly methods: readonly ("DELETE" | "GET" | "HEAD" | "OPTIONS" | "PATCH" | "POST" | "PUT")[];
+      readonly port: number;
+      readonly pathPrefix: ContentRef;
+    };
+    readonly slot: {
+      readonly header: string;
+      readonly scheme: "bearer" | "raw";
+    };
+    readonly grant: string & {
+      readonly identityKind: "grant";
+    };
+    readonly exposure: "header" | "process-env";
+    readonly outcome: "custody_locked" | "resolved" | "secret_unavailable";
+    readonly secret: SecretRef;
+  }[];
+};
+
+/** Schema `heniochos/effect-settled@2`. */
+export type EffectSettledBodyV2 = {
+  readonly attempt?: Ordinal;
+  readonly spill?: readonly HandleBinding[];
+  readonly mediation: "mediated" | "reconstructed" | "reported";
+  readonly outcome: EffectOutcome;
+  readonly correlationId: string;
+};

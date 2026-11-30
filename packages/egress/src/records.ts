@@ -12,6 +12,7 @@ import type {
   EgressPolicyLoadedBody,
   EgressRequestDecidedBody,
   SecretsBindingsBoundBody,
+  SecretsBindingsBoundBodyV2,
   SecretsPlacementMintedBody,
   SecretsPlacementRevokedBody,
   SecretsReflectionScrubbedBody,
@@ -80,6 +81,20 @@ export const journalGapDraft = (body: EgressJournalGapBody): EventDraft =>
   draft("egress.journal.gap", body);
 export const bindingsBoundDraft = (body: SecretsBindingsBoundBody): EventDraft =>
   draft("secrets.bindings.bound", body);
+/**
+ * `secrets.bindings.bound` revision 2 (D-T32-5; ADR-304): the bindings, none or more, with the run's
+ * custody report. The table above keeps revision 1, which a client given no report still records; a
+ * test holds this equal to its committed file.
+ */
+export const SECRET_BINDINGS_REVISION = Object.freeze({
+  id: "heniochos/secrets-bindings-bound@2",
+  digest: "sha256:5a419427045ca1efd4dcdc4a6fdd191dac81503b5c90d0e5c9b68f8343783caa",
+} as const);
+export const custodyBoundDraft = (body: SecretsBindingsBoundBodyV2): EventDraft =>
+  ({
+    ...draft("secrets.bindings.bound", body),
+    schema: { ...SECRET_BINDINGS_REVISION },
+  }) as EventDraft;
 /** A placement's credentials, with its origin effect's group when it has one; its revocation likewise. */
 export const placementMintedDraft = (body: SecretsPlacementMintedBody): EventDraft =>
   draft("secrets.placement.minted", body, body.origin);

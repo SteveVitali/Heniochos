@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.1",
+  "version": "0.35.2",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -186,6 +186,7 @@
     "heniochos/effect-resolution@1": "10c8750cc25e030e",
     "heniochos/effect-resolved@1": "1aea7b6eac973d85",
     "heniochos/effect-settled@1": "b49097121c2b842f",
+    "heniochos/effect-settled@2": "1e7d1a3452b57229",
     "heniochos/effect-settlement@1": "a92e1d043827f50c",
     "heniochos/effect-spec@1": "e7bba4a96b23578e",
     "heniochos/effect-state@1": "0ff5fca07408de2b",
@@ -378,6 +379,7 @@
     "heniochos/run-cause@1": "8ea6ccfe41cb7044",
     "heniochos/run-class@1": "43bb6e91c734b457",
     "heniochos/run-completed-reason@1": "8783cd4a006a0faf",
+    "heniochos/run-custody-report@1": "408b3aaff7a321ed",
     "heniochos/run-failed-reason@1": "c59c06d132363c2c",
     "heniochos/run-header@1": "37c12200d8d48954",
     "heniochos/run-identity@1": "5d209972b73f6022",
@@ -403,6 +405,7 @@
     "heniochos/scoring-subject@1": "cfd3aad2079e0a89",
     "heniochos/secret-ref@1": "fdae953add87ca4c",
     "heniochos/secrets-bindings-bound@1": "6fcc3036e361b23a",
+    "heniochos/secrets-bindings-bound@2": "4710d54d9be56097",
     "heniochos/secrets-placement-minted@1": "3a801ba3c987546e",
     "heniochos/secrets-placement-revoked@1": "d4d6f95674150a57",
     "heniochos/secrets-reflection-scrubbed@1": "adbbf553530d51ff",
@@ -5407,6 +5410,40 @@
       "recheck_denied",
       "run_ended"
     ],
+    "heniochos/effect-settled@2#/properties/mediation": [
+      "mediated",
+      "reconstructed",
+      "reported"
+    ],
+    "heniochos/effect-settled@2#/properties/outcome/anyOf/1/properties/errorClass": [
+      "execution_failed",
+      "output_invalid",
+      "precondition_failed",
+      "provider_unavailable",
+      "remote_protocol_error",
+      "resource_limit",
+      "sandbox_refused"
+    ],
+    "heniochos/effect-settled@2#/properties/outcome/anyOf/3/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-settled@2#/properties/outcome/anyOf/4/properties/stop": [
+      "cooperative",
+      "hard"
+    ],
+    "heniochos/effect-settled@2#/properties/outcome/anyOf/7/properties/reason": [
+      "approval_expired",
+      "cancelled",
+      "recheck_denied",
+      "run_ended"
+    ],
+    "heniochos/effect-settled@2#/properties/spill/items/properties/id/properties/kind": [
+      "hist",
+      "in",
+      "out",
+      "proc"
+    ],
     "heniochos/effect-settlement@1#/anyOf/0/properties/settled/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
@@ -9328,6 +9365,26 @@
       "plan_complete",
       "submitted"
     ],
+    "heniochos/run-custody-report@1#/properties/placement": [
+      "in-process",
+      "sidecar"
+    ],
+    "heniochos/run-custody-report@1#/properties/roots/items/properties/backup/properties/exclusion/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/run-custody-report@1#/properties/roots/items/properties/purpose": [
+      "custody",
+      "keystore"
+    ],
     "heniochos/run-failed-reason@1#": [
       "budget_meter_unavailable",
       "budget_unpriced",
@@ -9816,6 +9873,59 @@
     "heniochos/secrets-bindings-bound@1#/properties/bindings/items/properties/slot/properties/scheme": [
       "bearer",
       "raw"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/custody": [
+      "env-import",
+      "keystore",
+      "macos-keychain"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/destination/properties/methods/items": [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/exposure": [
+      "header",
+      "process-env"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/outcome": [
+      "custody_locked",
+      "resolved",
+      "secret_unavailable"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/secret/properties/class": [
+      "oauth-token-set",
+      "provider-key",
+      "run-capability",
+      "service-token"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/bindings/items/properties/slot/properties/scheme": [
+      "bearer",
+      "raw"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/custody/properties/placement": [
+      "in-process",
+      "sidecar"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/custody/properties/roots/items/properties/backup/properties/exclusion/anyOf/0/properties/evidence/items/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/secrets-bindings-bound@2#/properties/custody/properties/roots/items/properties/purpose": [
+      "custody",
+      "keystore"
     ],
     "heniochos/secrets-placement-revoked@1#/properties/cause": [
       "revoked",
@@ -11180,7 +11290,8 @@
       1
     ],
     "effects.effect.settled": [
-      1
+      1,
+      2
     ],
     "effects.replay.diverged": "unknown",
     "egress.broker.lifecycle": [
@@ -11629,7 +11740,8 @@
     "scheduler.wait.created": "unknown",
     "scheduler.wake.held": "unknown",
     "secrets.bindings.bound": [
-      1
+      1,
+      2
     ],
     "secrets.exposure.granted": "unknown",
     "secrets.oauth.authorized": "unknown",

@@ -63,6 +63,8 @@ export interface RunAdmissionInputs {
 /** The kernel's admission seam, and what it took: the run's authority and its sandbox. */
 export interface RunAdmissionSeam extends KernelAdmission {
   readonly authority: () => RunAuthority | undefined;
+  /** The run's authority once authority's `admit` has returned after its header settled; none if it refused (T94e). */
+  readonly authorized: () => Promise<RunAuthority | undefined>;
   readonly sandbox: () => RunSandbox | undefined;
   /** The sandbox core's recorder admission built over the run's part sink. */
   readonly recorder: () => SandboxRecorder | undefined;
@@ -79,6 +81,10 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
   let made: RunSandbox | undefined;
   let recorder: SandboxRecorder | undefined;
   let settle: ((r: Result<RecordRef, Refusal>) => void) | undefined;
+  let taken: (a: RunAuthority | undefined) => void = () => undefined;
+  const authorized = new Promise<RunAuthority | undefined>((resolve) => {
+    taken = resolve;
+  });
   const append = async (draft: EventDraft): Promise<RecordRef> => {
     const writer = inputs.writer();
     if (!writer) {
@@ -93,6 +99,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
   };
   return {
     authority: () => authority,
+    authorized: () => authorized,
     sandbox: () => made,
     recorder: () => recorder,
     admit(request: AdmissionRequest): Promise<AdmissionAnswer> {
@@ -116,6 +123,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
           ...(inputs.identity ? { identity: inputs.identity } : {}),
         });
         if (!built.ok) {
+          taken(undefined);
           answer(refused("definition_invalid", built.error));
           return;
         }
@@ -159,14 +167,17 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
               } else {
                 answer(refused(r.error.cause, r.error.refusal));
               }
+              taken(authority);
             },
-            () =>
+            () => {
+              taken(undefined);
               answer(
                 refused(
                   "definition_invalid",
                   refusal("admission_failed", "authority's admission threw"),
                 ),
-              ),
+              );
+            },
           );
       });
     },

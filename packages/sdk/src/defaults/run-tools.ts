@@ -37,7 +37,9 @@ import type { ExecHandle, HolderGeneration } from "@heniochos/contracts/compute"
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type { EffectGate, EffectTicket } from "@heniochos/contracts/run";
-import { readHandle } from "@heniochos/context";
+import type { HandleBinding } from "@heniochos/contracts/harness";
+import { HANDLE_TABLE, type HandleTable, bindHandles, readHandle } from "@heniochos/context";
+import { settleWithSpill } from "@heniochos/effects";
 import {
   MODE_CEILING,
   type PlaneCall,
@@ -66,8 +68,6 @@ import {
 } from "@heniochos/tools";
 
 const PART = "sdk";
-/** `bind`'s refusal until `effects.effect.settled` revision 2 gives a spill binding its durable home (T94e). */
-const SPILL_UNRECORDED = "spill_unrecorded";
 const MEDIATION = {
   origin: "mediated",
   missing: [],
@@ -83,7 +83,7 @@ const refused = (r: Refusal): never => {
 /** The run's content writer and reader, late-bound to the writer the header hands over. */
 export interface RunStore {
   readonly writer: () => LedgerWriter | undefined;
-  readonly reader: Pick<LedgerStreamReader, "content">;
+  readonly reader: Pick<LedgerStreamReader, "content" | "events">;
 }
 const writerOf = (s: RunStore): LedgerWriter =>
   s.writer() ?? refused(refusal("not_admitted", "no run is open"));
@@ -96,7 +96,11 @@ const storeJson = async (s: RunStore, value: JsonValue): Promise<ContentRef> => 
   return r.ok ? (r.value.ref as ContentRef) : refused(r.error);
 };
 
-/** The built-ins' spill seam over the run: the content writer stores, `context`'s `readHandle` reads, and `bind` refuses typed until T94e's revision. */
+/**
+ * The built-ins' spill seam over the run: the content writer stores, `context`'s `readHandle` reads,
+ * and `bind` binds the run's next `out` handle, its ordinal folded from the ledger over `HANDLE_TABLE`.
+ * The binding commits in its call's settle group, at `effects.effect.settled` revision 2 (ADR-304).
+ */
 export function runSpill(store: RunStore): SpillSeam {
   return {
     async store(bytes, mediaType) {
@@ -105,16 +109,28 @@ export function runSpill(store: RunStore): SpillSeam {
       const r = await writerOf(store).content.capture({ bytes, mediaType: essence });
       return r.ok ? (r.value.ref as ContentRef) : refused(r.error);
     },
-    bind: () =>
-      Promise.reject(
-        new RefusedError(
-          PART,
-          refusal(
-            SPILL_UNRECORDED,
-            "a spill binding has no durable home on the run until effects.effect.settled revision 2",
-          ),
-        ),
-      ),
+    async bind(content) {
+      const w = writerOf(store);
+      let table: HandleTable | undefined;
+      for await (const e of store.reader.events(w.run, {
+        kinds: HANDLE_TABLE.declaration.sources as readonly string[],
+      })) {
+        table = HANDLE_TABLE.apply(e, table) ?? table;
+      }
+      // The handle is introduced at the run's head, the call's own committed dispatch (ADR-304).
+      const head = w.head as unknown as { readonly seq: number; readonly hash: string };
+      const r = bindHandles(table, [
+        {
+          kind: "out",
+          lineage: w.run.run,
+          origin: w.run,
+          introduced: { event: { run: w.run, seq: head.seq, hash: head.hash }, item: 1 },
+          at: { head: w.head },
+          content,
+        } as never,
+      ]);
+      return r.ok ? (r.value[0] as HandleBinding) : refused(r.error);
+    },
     async read(handle, offset, limit) {
       const r = await readHandle(
         undefined,
@@ -341,7 +357,11 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
           refused(d.error);
         }
       },
-      async settle(_effect: ProposedEffect, outcome: CallOutcome) {
+      async settle(
+        _effect: ProposedEffect,
+        outcome: CallOutcome,
+        facts?: { readonly spill?: readonly HandleBinding[] },
+      ) {
         // The kernel's applied stop (ADR-225), never the placement's (SD-139; D-T69-6).
         const applied = signal?.aborted
           ? {
@@ -351,7 +371,15 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
               acknowledged: !killed(),
             }
           : outcome;
-        const s = await gate.settle((ticket as EffectTicket).effect.ordinal, applied as never);
+        // A spilled call's bindings commit in its settle's group, whatever outcome it applies, on the
+        // run's own gate: `settleWithSpill` keys on the gate effects built, not the kernel's proxy.
+        // Every other settle goes through the permit's gate, as before (ADR-304).
+        const ordinal = (ticket as EffectTicket).effect.ordinal;
+        const spill = facts?.spill ?? [];
+        const s =
+          spill.length > 0
+            ? await settleWithSpill(inputs.gate() ?? gate, ordinal, applied as never, spill)
+            : await gate.settle(ordinal, applied as never);
         if (!s.ok) {
           refused(s.error);
         }

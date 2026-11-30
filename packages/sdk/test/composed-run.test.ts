@@ -8,6 +8,7 @@ import "./no-network.js";
 import type { EventEnvelope, RunRef } from "@heniochos/contracts";
 import {
   ABLATE_VALIDATOR,
+  MODEL_ROUTE,
   compileDefinition,
   referenceCodingDefinition,
   referenceConversationDefinition,
@@ -17,6 +18,7 @@ import { describe, expect, it } from "vitest";
 import {
   type Composed,
   MODEL,
+  ROUTE_PATH,
   type Seen,
   backend,
   composed,
@@ -46,21 +48,19 @@ async function runOnce(
   overlay?: typeof ABLATE_VALIDATOR,
   o: Parameters<typeof backend>[0] = {},
 ) {
-  const placed = await k.modelPlacement();
-  const path = `${new URL(placed.base).pathname}/v1/messages`;
-  k.replay([path, path, path]);
-  const store = k.c.store();
+  k.replay([ROUTE_PATH, ROUTE_PATH, ROUTE_PATH]);
   const seen: Seen = { history: [] };
   const request = requestOf(k.w, n, definition, overlay);
   const b = backend(o);
-  const reader = (store.ok ? store.value.ledger.reader : undefined) as never;
-  const seams = await seamsFor(request.run, reader, placed.credentials, seen);
+  const seams = seamsFor(seen);
   const started = await startComposedRun(request, depsOf(k, seams, b));
   if (!started.ok) {
     throw new Error(JSON.stringify(started.error));
   }
   const exit = await started.value.handle.exit;
-  return { started: started.value, exit, events: await events(k, request.run), seen, b, placed };
+  // The run's own route base, from its model placement's minted credentials (ADR-305).
+  const base = k.minted.at(-1)?.routes[MODEL_ROUTE]?.baseUrl;
+  return { started: started.value, exit, events: await events(k, request.run), seen, b, base };
 }
 const outcome = (exit: unknown) => (exit as { outcome?: Record<string, unknown> }).outcome;
 
@@ -118,7 +118,7 @@ describe("the composed coding run's start (AC2, AC3, AC7)", () => {
     );
     expect(r.b.calls.filter((c) => c !== "probe")).toEqual(["create", "setup", "exec"]);
     // Each model request went under the placement's route base, and the recorder recorded the brokered handle's mode.
-    expect(k.sent).toEqual([`${r.placed.base}/v1/messages`]);
+    expect(k.sent).toEqual([`${r.base}/v1/messages`]);
     expect(
       r.events
         .filter((e) => e.kind === "model.call.requested")

@@ -13,6 +13,7 @@ import {
 } from "@heniochos/contracts";
 import type { Authorization } from "@heniochos/contracts/authority";
 import type { CallOutcome } from "@heniochos/contracts/harness";
+import { HANDLE_TABLE, type HandleTable } from "@heniochos/context";
 import type { ToolPlane } from "@heniochos/kernel";
 import type { ComposedRun, ComposedRunDeps, ComposedToolPlane } from "@heniochos/sdk";
 import {
@@ -314,7 +315,7 @@ describe("the composed run's tools plane (AC1)", () => {
 });
 
 describe("the built-ins and the decision point (AC3; AC8's T94c cut 2)", () => {
-  it("edits with prepare's digest pair on its marker, creates with none, refuses an over-budget output at bind, and commits each call with the kernel's one decision", async () => {
+  it("edits with prepare's digest pair on its marker, creates with none, stores an over-budget output with its binding in the settle (T94e), and commits each call with the kernel's one decision", async () => {
     const k = await world("builtins");
     const seen: { command: { argv?: string[] }; request: { authorization?: Authorization } }[] = [];
     const r = await runScripted(
@@ -370,18 +371,35 @@ describe("the built-ins and the decision point (AC3; AC8's T94c cut 2)", () => {
     ]);
     expect([edit, write].map((e) => bodyOk(e?.markers[0]))).toEqual([true, true]);
     expect([edit?.settle?.kind, write?.settle?.kind]).toEqual(["ok", "ok"]);
-    // The over-budget output: a typed tool error from `bind`'s refusal, no handle printed, no binding.
-    expect(shell?.settle).toMatchObject({ kind: "tool_error", errorClass: "execution_failed" });
-    const settled = ofKind(r.events ?? [], "effects.effect.settled").map((e) => e.payload);
-    expect(settled.some((p) => "spill" in (p as object))).toBe(false);
+    // The over-budget output (T94e; D-T69-5; ADR-304): stored once, its one binding committed in its
+    // settle's group at revision 2, which the handle table folds; the model sees one handle line.
+    expect(shell?.settle).toMatchObject({ kind: "ok" });
+    const spilled = ofKind(r.events ?? [], "effects.effect.settled").filter(
+      (e) => "spill" in (e.payload as object),
+    );
+    expect(spilled.map((e) => [(e.schema as { id: string }).id, e.scope?.effect])).toEqual([
+      ["heniochos/effect-settled@2", shell?.intent?.scope?.effect],
+    ]);
+    let table: HandleTable | undefined;
+    for (const e of r.events ?? []) {
+      table = HANDLE_TABLE.apply(e, table) ?? table;
+    }
+    expect(Object.keys(table?.bound ?? {})).toEqual(["out:1"]);
     const store = k.c.store();
-    const message = store.ok
-      ? await store.value.ledger.reader.content(shell?.settle?.message as never)
+    const result = (shell?.settle as { result?: { content?: unknown } } | undefined)?.result;
+    const read = store.ok
+      ? await store.value.ledger.reader.content(result?.content as never)
       : undefined;
-    const text =
-      message && "bytes" in message ? new TextDecoder().decode(message.bytes as Uint8Array) : "";
-    expect(text).toContain("spill");
-    expect(text).not.toMatch(/out:\d/u);
+    const shown = JSON.parse(
+      read && "bytes" in read ? new TextDecoder().decode(read.bytes as Uint8Array) : '""',
+    ) as string;
+    // The model sees the head and the tail of the 40,000 characters around one line naming `out:1`.
+    expect([
+      shown.startsWith("x"),
+      shown.includes("x\n[exit code 0]"),
+      shown.length < 40_000,
+    ]).toEqual([true, true, true]);
+    expect(shown.split("\n").filter((l) => /out:1(?!\d)/u.test(l))).toHaveLength(1);
     // Each tool call's intent commits with the kernel's one decision, and its command carries that decision's authorization.
     for (const e of [edit, write, shell]) {
       expect(e?.decisions.map((d) => payload<{ verdict: string }>(d).verdict)).toEqual(["permit"]);
