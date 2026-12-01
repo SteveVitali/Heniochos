@@ -39,7 +39,7 @@ export {
   type StepRecord,
   createKernel,
 } from "./kernel.js";
-export { type AssemblyDeps, createKernelFromAssembly } from "./assembly.js";
+export { type AssemblyDeps, createKernelFromAssembly, headerProducers } from "./assembly.js";
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
 export { type ResumeHandlerDeps, type ResumeMethods, resumeHandlers } from "./runs.js";
 export {

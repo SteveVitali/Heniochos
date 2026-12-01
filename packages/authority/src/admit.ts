@@ -22,11 +22,13 @@
  */
 import {
   type Digest,
+  type JsonValue,
   type RecordRef,
   type Refusal,
   type Result,
   type SchemaRef,
   type StoreScope,
+  canonicalize,
   digest,
   err,
   ok,
@@ -37,7 +39,8 @@ import {
   type EgressPreset,
   GRANTS_BOUND_LIMITS,
   type GrantIssued,
-  type GrantsBoundBodyV4,
+  type GrantRevoked,
+  type GrantsBoundBodyV4R2,
   type ProtectedRoot,
   type STANDING_IMPORT_REFUSALS,
 } from "@heniochos/contracts/authority";
@@ -63,6 +66,7 @@ import {
   type GrantSetView,
   type GrantTable,
   type NarrowingProposal,
+  type ReopenedSet,
   type RevocationCause,
   openGrantTable,
 } from "./grants.js";
@@ -91,7 +95,7 @@ export interface AuthorityDeps {
   /** Places `authority.grants.bound` in the run's header group (`RunHeader.grantsBound`) and returns its committed record. */
   readonly header: (grantsBound: {
     readonly schema: SchemaRef;
-    readonly payload: GrantsBoundBodyV4;
+    readonly payload: GrantsBoundBodyV4R2;
   }) => Promise<RecordRef>;
   /** Appends a mid-run grant change's draft, such as `authority.grant.revoked`, and returns its committed record. */
   readonly append?: (draft: EventDraft) => Promise<RecordRef>;
@@ -164,6 +168,124 @@ const refused = (
   cause: AdmissionRefusal["cause"] = "definition_invalid",
   issues: readonly EnforceabilityIssue[] = [],
 ): AdmissionRefusal => Object.freeze({ refusal: r, cause, issues });
+/** What a reopen brings in place of a policy resolution: the recorded resolution, operator layer, set and record (T94f). */
+interface Reopen {
+  readonly resolution: PolicyResolution;
+  readonly operator?: OperatorLayer;
+  readonly set: ReopenedSet;
+  readonly ref: RecordRef;
+}
+type Reopener = (
+  r: RunAdmission,
+  recorded: Reopen,
+) => Promise<Result<RunAuthority, AdmissionRefusal>>;
+/** Each authority's reopen, kept off its interface (a member there would change `Authority`'s signature). */
+const REOPENS = new WeakMap<Authority, Reopener>();
+/** A run's authority records, as the composition reads them from the run's stream (T94f; ADR-306). */
+export interface RecordedAuthority {
+  readonly runId: string;
+  /** The run's `authority.grants.bound` record: its committed reference, its schema and its body. */
+  readonly bound: {
+    readonly ref: RecordRef;
+    readonly schema: { readonly id: string };
+    readonly payload: unknown;
+  };
+  /** The run's later `authority.grant.revoked` bodies in commit order; a mint's `authority.grant.issued` is T94j's. */
+  readonly revoked?: readonly GrantRevoked[];
+  /** The run's placements, compiled as at admission. */
+  readonly placements?: readonly PlacementInput[];
+  /** The bound backend, which judges a later narrowing; a revocation is never judged. */
+  readonly backend?: RunAdmission["backend"];
+}
+/**
+ * Reopens a run's `RunAuthority` from its records alone (T94f; ADR-306; REQ-RUN-400): the set its
+ * revision-2 `authority.grants.bound` holds, with the recorded grant ids, and each later revocation
+ * applied. No policy is resolved again and nothing is appended; each version's digest must equal its
+ * record's. The table registers where `tableOf` finds it. Refusals: `schema_version_unsupported` (a run
+ * recorded before revision 2), `body_invalid`, `digest_mismatch`, and `config_invalid` for an authority
+ * `createAuthority` did not make.
+ */
+export async function reopenAuthority(
+  authority: Authority,
+  recorded: RecordedAuthority,
+): Promise<Result<RunAuthority, AdmissionRefusal>> {
+  const reopen = REOPENS.get(authority);
+  if (!reopen) {
+    return err(
+      refused(
+        refusal("config_invalid", "a reopen is over an authority createAuthority made", [
+          "authority",
+        ]),
+      ),
+    );
+  }
+  if (recorded?.bound?.schema?.id !== ADMISSION_SCHEMAS["authority.grants.bound"].id) {
+    return err(
+      refused(
+        refusal(
+          "schema_version_unsupported",
+          "a run recorded before revision 2 of authority.grants.bound holds no grant set to reopen from the ledger",
+          ["bound", "schema"],
+        ),
+        "unsupported_requirement",
+      ),
+    );
+  }
+  const body = recorded.bound.payload as Partial<GrantsBoundBodyV4R2> | undefined;
+  const set = body?.set;
+  if (
+    !set ||
+    !Array.isArray(set.grants) ||
+    !Array.isArray(set.forbids) ||
+    typeof set.floor?.digest !== "string" ||
+    typeof body.grantSetDigest !== "string"
+  ) {
+    return err(
+      refused(
+        refusal("body_invalid", "the bound record's body holds the run's grant set", [
+          "bound",
+          "payload",
+          "set",
+        ]),
+      ),
+    );
+  }
+  const resolution = {
+    grants: [],
+    forbids: (
+      set.forbids as readonly {
+        readonly id: string;
+        readonly layer: string;
+        readonly capability: unknown;
+      }[]
+    ).map((f) => ({ ruleId: f.id, layer: f.layer, capability: f.capability })),
+    floor: set.floor,
+    unmatched: set.unmatched,
+    outcomes: [],
+    presets: [],
+    approvals: [],
+    policyDigests: [],
+    mode: body.mode,
+  } as unknown as PolicyResolution;
+  return reopen(
+    {
+      runId: recorded.runId,
+      facts: {} as AdmissionFacts,
+      ...(recorded.placements ? { placements: recorded.placements } : {}),
+      ...(recorded.backend ? { backend: recorded.backend } : {}),
+    },
+    {
+      resolution,
+      ...(set.operator ? { operator: set.operator as OperatorLayer } : {}),
+      set: {
+        grants: set.grants as readonly Grant[],
+        digest: body.grantSetDigest,
+        revoked: recorded.revoked ?? [],
+      },
+      ref: recorded.bound.ref,
+    },
+  );
+}
 const fromIssues = (issues: readonly EnforceabilityIssue[]): AdmissionRefusal => {
   const first = issues[0] as EnforceabilityIssue;
   return refused(
@@ -260,14 +382,29 @@ function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
   return null;
 }
 
-/** The v4 body of `authority.grants.bound` for the bound change, with the enforcement admission judged (D-T30-5, D-T31-4). */
+/**
+ * Authority's C0 cap on `authority.grants.bound`'s encoded body (T94f; ADR-306): three quarters of one
+ * 65,536-byte store record, the rest the envelope's headroom. The reference agent's measured at 22,122.
+ */
+export const GRANTS_BOUND_MAX_BYTES = 49_152;
+const encodedBytes = (v: unknown): number => {
+  const c = canonicalize(v as JsonValue);
+  return c.ok ? new TextEncoder().encode(c.value).length : Number.POSITIVE_INFINITY;
+};
+
+/**
+ * Revision 2 of the v4 body of `authority.grants.bound` for the bound change, with the enforcement
+ * admission judged (D-T30-5, D-T31-4) and the run's grant set inline (T94f; ADR-306): the grants with
+ * their ids, the policy forbids by the table's own ids, the bound floor, the unmatched default and the
+ * operator layer, so a resume reopens the set from the ledger alone.
+ */
 function boundBody(
   change: Extract<GrantChange, { op: "bound" }>,
   resolution: PolicyResolution,
   compiled: CompiledAuthority,
   probe: Digest,
   presets: readonly EgressPreset[],
-): GrantsBoundBodyV4 {
+): GrantsBoundBodyV4R2 {
   const grantPresets = resolution.presets.map((id) => ({
     schema: { ...ADMISSION_SCHEMAS.grantPreset },
     digest: (GRANT_PRESETS[id] as { digest: Digest }).digest,
@@ -313,7 +450,18 @@ function boundBody(
     },
     mode: resolution.mode,
     standingImports: [],
-  } as unknown as GrantsBoundBodyV4;
+    set: {
+      grants: change.grants,
+      forbids: resolution.forbids.map((f, i) => ({
+        id: f.ruleId ?? `${f.layer}/forbid/${i}`,
+        layer: f.layer,
+        capability: f.capability,
+      })),
+      floor: resolution.floor,
+      unmatched: resolution.unmatched,
+      ...(change.operator ? { operator: change.operator } : {}),
+    },
+  } as unknown as GrantsBoundBodyV4R2;
 }
 
 /** The authority part for one host configuration; refuses a configuration that fails to parse or validate. */
@@ -328,7 +476,12 @@ export function createAuthority(
   const roots = [...config.roots];
   const broker = [...(config.broker ?? [])];
   const approvedSockets = broker.flatMap((e) => (e.kind === "unix" ? [e.path] : []));
-  const admit = async (r: RunAdmission): Promise<Result<RunAuthority, AdmissionRefusal>> => {
+  // One path for a fresh admission and a reopen (T94f): a reopen brings its recorded resolution, operator
+  // layer and set, so no policy is resolved again and nothing is recorded.
+  const admitWith = async (
+    r: RunAdmission,
+    recorded?: Reopen,
+  ): Promise<Result<RunAuthority, AdmissionRefusal>> => {
     if (r?.fallback === "human-interactive") {
       return err(
         refused(
@@ -395,11 +548,13 @@ export function createAuthority(
         }),
       );
     }
-    const resolution = resolvePolicy(
-      [...(config.policies ?? []), ...layers],
-      r.facts,
-      selection?.ok ? selection.value.presets : [],
-    );
+    const resolution = recorded
+      ? ok(recorded.resolution)
+      : resolvePolicy(
+          [...(config.policies ?? []), ...layers],
+          r.facts,
+          selection?.ok ? selection.value.presets : [],
+        );
     if (!resolution.ok) {
       const e = resolution.error;
       return err(
@@ -432,8 +587,8 @@ export function createAuthority(
         ),
       );
     }
-    let operator: OperatorLayer | undefined;
-    if (deps.identity) {
+    let operator: OperatorLayer | undefined = recorded?.operator;
+    if (!recorded && deps.identity) {
       const layer = deps.identity.bindOperatorLayer(resolution.value.floor, config.operator);
       if (!layer.ok) {
         return err(refused(layer.error));
@@ -503,10 +658,23 @@ export function createAuthority(
         issues = found;
         return fromIssues(found).refusal;
       }
-      (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = unwrap(
+      const probe = unwrap(
         digest(c.value.placements.map((p) => reports[p.placement] ?? null)),
         "authority",
       );
+      (cache.get(`${pending.version}:${pending.digest}`) as { probe: Digest }).probe = probe;
+      // The bound record holds the set inline (T94f): past the C0 cap, nothing is recorded.
+      if (
+        change.op === "bound" &&
+        encodedBytes(boundBody(change, resolution.value, c.value, probe, presets)) >
+          GRANTS_BOUND_MAX_BYTES
+      ) {
+        return refusal(
+          "bounds_exceeded",
+          `authority.grants.bound's encoded body holds at most ${GRANTS_BOUND_MAX_BYTES} bytes, inside one store record`,
+          ["set"],
+        );
+      }
       // Only an approval's mint has a record body at C0: stage B commits it with its issuance result (T58; ADR-209). A derivation or a narrowing's replacement still has none.
       return change.op === "issued" && change.grant.origin !== "approval"
         ? refusal(
@@ -531,21 +699,25 @@ export function createAuthority(
       }
       throw new Error("unrecorded");
     };
-    let bound: RecordRef | undefined;
-    const table = await openGrantTable(resolution.value, {
-      runId: r.runId,
-      store: deps.store,
-      ids: deps.ids,
-      ...(operator ? { operator } : {}),
-      check,
-      record: async (change) => {
-        const ref = await record(change);
-        if (change.op === "bound") {
-          bound = ref;
-        }
-        return ref;
+    let bound: RecordRef | undefined = recorded?.ref;
+    const table = await openGrantTable(
+      resolution.value,
+      {
+        runId: r.runId,
+        store: deps.store,
+        ids: deps.ids,
+        ...(operator ? { operator } : {}),
+        check,
+        record: async (change) => {
+          const ref = await record(change);
+          if (change.op === "bound") {
+            bound = ref;
+          }
+          return ref;
+        },
       },
-    });
+      recorded?.set,
+    );
     if (!table.ok) {
       return err(issues.length > 0 ? fromIssues(issues) : refused(table.error));
     }
@@ -569,5 +741,7 @@ export function createAuthority(
     TABLES.set(run, t);
     return ok(Object.freeze(run));
   };
-  return ok(Object.freeze({ admit }));
+  const authority: Authority = Object.freeze({ admit: (r: RunAdmission) => admitWith(r) });
+  REOPENS.set(authority, (r, recorded) => admitWith(r, recorded));
+  return ok(authority);
 }

@@ -348,6 +348,12 @@ describe("structural positions skip only the name check, only at the declared me
     expect(registry.get("authority.grants.bound")?.structuralPositions).toEqual([
       "/admissionOutcomes/*/request/scope/paths",
       "/admissionOutcomes/*/request/scope/cwd",
+      // Revision 2's recorded set (T94f; ADR-306), resolving in @2 only.
+      "/set/grants/*/scope/paths",
+      "/set/grants/*/scope/cwd",
+      "/set/forbids/*/capability/scope/paths",
+      "/set/forbids/*/capability/scope/cwd",
+      "/set/floor/protected/*/scope/paths",
     ]);
     expect(at(bound.payload)).toEqual(["ok"]);
   });

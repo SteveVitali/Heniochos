@@ -1101,3 +1101,115 @@ export const submissionSources = {
     $id: idOf("submission-refusal"),
   }),
 } as const;
+
+// ---- `authority.grants.bound`, revision 2 (T94f; ADR-306) ----
+
+/** The recorded set's C0 bounds: authority refuses a body past its encoded cap before it records, so these only bound the schema. */
+const SET_BOUNDS = {
+  grants: 128,
+  forbids: 256,
+  rules: 16,
+  roots: 64,
+  protected: 64,
+  operator: 256,
+} as const;
+const text = (max: number) => Type.String({ minLength: 1, maxLength: max });
+const floorRule = () => Type.String({ pattern: "^floor/[a-z][a-z-]*$", maxLength: 64 });
+const lifted = () =>
+  Type.Array(object({ rule: floorRule(), by: Type.Literal("operator"), policyDigest: digest() }), {
+    maxItems: SET_BOUNDS.rules,
+  });
+const strings = (max: number) => Type.Array(text(4096), { maxItems: max });
+/**
+ * The run's bound grant set, inline: each grant with its capability in the `byKind` form (bounded
+ * scopes) and its id, holder, mode and provenance beside it; each policy forbid with its capability;
+ * the bound floor, whose six rules are the floor's forbids; the unmatched default; and the operator
+ * layer bound at admission. Exactly what `authority`'s reopen rebuilds the view from.
+ */
+const recordedGrantSetOf = () =>
+  object({
+    grants: Type.Array(
+      byKind(
+        {
+          mode: literals(["permit", "ask"] as const),
+          approvalClass: Type.Optional(literals(APPROVAL_CLASSES)),
+          issuer: literals(["operator", "user", "authority"] as const),
+          origin: literals([
+            "operator-policy",
+            "user-policy",
+            "preset",
+            "definition-request",
+            "approval",
+            "parent",
+            "self-narrowing",
+          ] as const),
+          uses: Type.Optional(safeUInt()),
+          expiresAt: Type.Optional(instant()),
+          holder: id("run"),
+          id: q("grant"),
+          parent: Type.Optional(q("grant")),
+          provenance: object({
+            policyDigest: Type.Optional(digest()),
+            ruleId: Type.Optional(text(256)),
+            approvalId: Type.Optional(q("approval")),
+            decision: Type.Optional(
+              object({
+                kind: Type.String({ pattern: identifierPatterns.eventKind, maxLength: 256 }),
+                record: rec(),
+              }),
+            ),
+          }),
+        },
+        undefined,
+        true,
+      ),
+      { maxItems: SET_BOUNDS.grants },
+    ),
+    forbids: Type.Array(
+      object({
+        id: text(256),
+        layer: literals(["operator", "user", "definition", "repository"] as const),
+        capability: byKind({}, undefined, true),
+      }),
+      { maxItems: SET_BOUNDS.forbids },
+    ),
+    floor: object({
+      schema: Type.Literal(GRANT_SET_VOCABULARIES.floor),
+      rules: Type.Array(floorRule(), { maxItems: SET_BOUNDS.rules }),
+      lifted: lifted(),
+      context: object({
+        writableRoots: strings(SET_BOUNDS.roots),
+        principal: text(256),
+        mode: literals(["interactive", "unattended"] as const),
+      }),
+      protected: Type.Array(byKind({}, undefined, true), { maxItems: SET_BOUNDS.protected }),
+      digest: digest(),
+    }),
+    unmatched: literals(["ask", "deny"] as const),
+    operator: Type.Optional(
+      object({
+        holder: object({ kind: Type.Literal("machine-operator"), id: text(256) }),
+        floor: object({ digest: digest(), lifted: lifted() }),
+        workspaceInclude: strings(SET_BOUNDS.operator),
+        direct: strings(SET_BOUNDS.operator),
+        digest: digest(),
+      }),
+    ),
+  });
+const grantsBoundBodyV4R2Of = ($id?: string) =>
+  object({ ...grantsBoundBodyOf().properties, set: recordedGrantSetOf() }, $id);
+export interface TGrantsBoundBodyV4R2 extends ReturnType<typeof grantsBoundBodyV4R2Of> {}
+/**
+ * Revision 2 of `authority.grants.bound`'s v4 body (T94f; ADR-306): revision 1's members, with the run's
+ * grant set inline, so a resumed run's `RunAuthority` is reopened from the ledger alone (REQ-RUN-400).
+ * `admit` writes it for every run; revision 1 keeps its meaning. Registered after every other source,
+ * so no earlier type's printed form changes.
+ */
+export const grantsBoundRevisionSources = {
+  GrantsBoundBodyV4R2: factored(
+    "GrantsBoundBodyV4R2",
+    grantsBoundBodyV4R2Of(
+      "heniochos/approval-continuation/grants-bound-body-v4@2",
+    ) as TGrantsBoundBodyV4R2,
+  ),
+} as const;

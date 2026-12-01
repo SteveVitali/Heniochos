@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/sandbox",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "The sandbox part, its backend-neutral core: createSandbox over the ExecHandle seam, the local slice of the SandboxProvider interface, admission against each backend's versioned capability record and a per-dimension probe under the real profile, typed refusals for every missing prerequisite, unenforceable grant and weaker mode, narrow-only settings layers, the support statement with platform dispatch, the credential path lists as data, the ExecHandle crash and timeout injection seam, and the workspace manifest's C0 slice with its one materialise effect through the EffectGate; and, at ./macos, the default-on macOS backend: every command a placement starts runs under /usr/bin/sandbox-exec at its fixed path with a deny-default profile generated from the placement's compiled profile, an explicit spawn environment with recorded names, the start-up probe and support entry, admission state kept outside the box, and the one local process-group ComputeFence.",
   "license": "Apache-2.0",

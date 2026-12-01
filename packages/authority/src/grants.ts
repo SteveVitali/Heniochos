@@ -104,6 +104,15 @@ export interface GrantTableDeps {
   /** Judges the version a change would make before it is recorded (T49; ADR-187); a refusal records nothing. */
   readonly check?: (pending: GrantSetView, change: GrantChange) => Promise<Refusal | null>;
 }
+/**
+ * A run's set as its revision-2 `authority.grants.bound` record holds it, with its later revocations in
+ * commit order (T94f; ADR-306): the table reopens over it, recording nothing, and keeps the recorded ids.
+ */
+export interface ReopenedSet {
+  readonly grants: readonly Grant[];
+  readonly digest: Digest;
+  readonly revoked: readonly GrantRevoked[];
+}
 export interface NarrowingProposal {
   readonly drop?: readonly string[];
   readonly lower?: readonly string[];
@@ -183,11 +192,14 @@ const FLOOR_KINDS: Readonly<Record<(typeof FLOOR_RULES)[number], CapabilityKind>
 
 /**
  * Opens a run's grant table from its admission resolution. The bound set (version 1) is recorded
- * first; until that record exists the table does not open, so no admitted grant can match.
+ * first; until that record exists the table does not open, so no admitted grant can match. Given a
+ * `reopened` set (T94f), the table is rebuilt from its records instead: nothing is recorded, and each
+ * version's digest must equal its record's, or the reopen is refused `digest_mismatch`.
  */
 export async function openGrantTable(
   resolution: PolicyResolution,
   deps: GrantTableDeps,
+  reopened?: ReopenedSet,
 ): Promise<Result<GrantTable, Refusal>> {
   if (
     !deps ||
@@ -292,8 +304,8 @@ export async function openGrantTable(
       );
     }
   };
-  const initial: Grant[] = [];
-  for (const [i, g] of resolution.grants.entries()) {
+  const initial: Grant[] = (reopened?.grants ?? []).map((g) => freeze({ ...g }));
+  for (const [i, g] of (reopened ? [] : resolution.grants).entries()) {
     const at = ["grants", i, "capability", "kind"];
     const held = principalAction(g.capability?.kind, at);
     if (held) {
@@ -317,24 +329,45 @@ export async function openGrantTable(
     }
     initial.push(built.value);
   }
-  const bound = await record(
-    {
-      op: "bound",
-      runId,
-      version: 1,
-      digest: setDigest(initial),
-      grants: initial,
-      floorDigest: resolution.floor.digest,
-      policyDigests: resolution.policyDigests,
-      outcomes: resolution.outcomes,
-      ...(deps.operator ? { operator: deps.operator } : {}),
-    },
-    viewOf(initial, 1),
-  );
+  const mismatch = (at: number) =>
+    err(
+      refusal(
+        "digest_mismatch",
+        "the reopened set's digest is its record's grant-set digest",
+        at === 0 ? ["bound", "grantSetDigest"] : ["revoked", at - 1, "grantSetDigest"],
+      ),
+    );
+  const bound = reopened
+    ? setDigest(initial) === reopened.digest
+      ? ok(undefined)
+      : mismatch(0)
+    : await record(
+        {
+          op: "bound",
+          runId,
+          version: 1,
+          digest: setDigest(initial),
+          grants: initial,
+          floorDigest: resolution.floor.digest,
+          policyDigests: resolution.policyDigests,
+          outcomes: resolution.outcomes,
+          ...(deps.operator ? { operator: deps.operator } : {}),
+        },
+        viewOf(initial, 1),
+      );
   if (!bound.ok) {
     return bound;
   }
   active = initial;
+  // A revocation's chunks share one version and the final digest, so each version is checked once applied.
+  for (const [i, b] of (reopened?.revoked ?? []).entries()) {
+    const gone = new Set([b.grant, ...b.cascade]);
+    active = active.filter((g) => !gone.has(g.id.id));
+    version = b.version;
+    if (reopened?.revoked[i + 1]?.version !== b.version && setDigest(active) !== b.grantSetDigest) {
+      return mismatch(i + 1);
+    }
+  }
   // One change at a time, so a version and its record never interleave with another change's.
   let queue: Promise<unknown> = Promise.resolve();
   const serial = <T>(f: () => Promise<T>): Promise<T> => {

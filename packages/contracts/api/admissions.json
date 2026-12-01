@@ -200,6 +200,7 @@
     {"name": "GrantPreset", "users": ["authority", "compose"], "use": "document"},
     {"name": "GrantRevoked", "users": ["authority", "trace", "evals"], "use": "ledger-payload"},
     {"name": "GrantsBoundBodyV4", "users": ["authority", "effects", "identity"], "use": "ledger-payload"},
+    {"name": "GrantsBoundBodyV4R2", "users": ["authority", "effects", "identity", "sdk"], "use": "ledger-payload"},
     {"name": "HandleBinding", "users": ["context", "tools", "trace"], "use": "ledger-payload"},
     {"name": "HandleId", "users": ["context", "tools", "trace"], "use": "ledger-payload"},
     {"name": "HandleKind", "users": ["context", "tools", "trace"], "use": "ledger-payload"},

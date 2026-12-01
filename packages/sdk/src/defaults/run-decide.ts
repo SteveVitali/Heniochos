@@ -9,7 +9,7 @@
  * - the guard behind the sandbox core's `authorizations`, through T94c's deferring guard.
  * Each decision reads the facts the kernel handed `DecisionInputs.facts` for its effect.
  */
-import { type Refusal, RefusedError } from "@heniochos/contracts";
+import { type RecordRef, type Refusal, RefusedError } from "@heniochos/contracts";
 import type {
   AuthorizationGuard,
   Decision,
@@ -40,12 +40,20 @@ export interface RunDecisions {
   readonly guard: AuthorizationGuard;
   /** `DecisionInputs.facts`: the proposal's facts, read back by the point for that effect. */
   readonly facts: (effect: ProposedEffect, facts: ProposalFacts) => void;
+  /** The point's decision for an approved ask (T58), which the run's revalidator re-decides through (T94f). */
+  readonly approved: AuthorityDecisions["approved"];
+}
+/** What a re-decision reads (T94f; ADR-307): the context current at the call, and a repeat's recorded stop evidence. */
+export interface RunDecisionsCurrent {
+  readonly current?: (effect: ProposedEffect) => DecisionContext;
+  readonly repeatFence?: (effect: ProposedEffect) => RecordRef | undefined;
 }
 
 /** The decision point of one run over `authority()`, which admission takes before any decision. */
 export function runDecisions(
   authority: () => RunAuthority | undefined,
   config: DecisionPointConfig,
+  now: RunDecisionsCurrent = {},
 ): RunDecisions {
   const facts = new Map<string, DecideFacts>();
   const remembered = new Map<string, Decision>();
@@ -64,7 +72,11 @@ export function runDecisions(
     const r = createDecisionPoint(config, {
       grants: () => taken.view(),
       bound: taken.bound,
-      facts: (effect) => facts.get(effect.argsDigest) ?? {},
+      facts: (effect) => {
+        const repeatFence = now.repeatFence?.(effect);
+        return { ...(repeatFence ? { repeatFence } : {}), ...facts.get(effect.argsDigest) };
+      },
+      ...(now.current ? { current: now.current } : {}),
     });
     if (!r.ok) {
       throw new RefusedError(PART, r.error);
@@ -94,5 +106,6 @@ export function runDecisions(
     drafts: (decision, effect, context) => decisions().drafts(decision, effect, context),
     guard: { use: (ref, call) => decisions().guard.use(ref, call) },
     facts: (effect, f) => void facts.set(effect.argsDigest, f as DecideFacts),
+    approved: (...a) => decisions().approved(...a),
   };
 }

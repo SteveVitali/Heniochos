@@ -167,6 +167,7 @@ export type {
   GrantPreset,
   GrantRevoked,
   GrantsBoundBodyV4,
+  GrantsBoundBodyV4R2,
   IdentityRecord,
   ImportedAdmission,
   IssuanceIssued,

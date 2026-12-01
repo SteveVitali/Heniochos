@@ -311,3 +311,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-303](ADR-303-the-composed-runs-decision-point-and-real-backend.md) | The composed run's decision point and real backend | T94d | Accepted |
 | [ADR-304](ADR-304-the-additive-record-revisions-custody-and-spill.md) | The additive record revisions: the run's custody report and the spill binding | T94e | Accepted |
 | [ADR-305](ADR-305-the-composed-runs-spend-and-broker-at-admission.md) | The composed run's spend and its broker at admission | T94e | Accepted |
+| [ADR-306](ADR-306-the-grant-set-on-the-record-and-the-resumed-runs-authority.md) | The grant set on the record and the resumed run's authority | T94f | Accepted |
+| [ADR-307](ADR-307-the-composed-runs-resume-and-takeover.md) | The composed run's resume and takeover | T94f | Accepted |

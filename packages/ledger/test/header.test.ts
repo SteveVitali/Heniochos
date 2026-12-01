@@ -131,6 +131,12 @@ describe("authority.grants.bound in the header group (T49 AC1; REQ-ARCH-1008)", 
     expect(registry().get(G)?.structuralPositions).toEqual([
       "/admissionOutcomes/*/request/scope/paths",
       "/admissionOutcomes/*/request/scope/cwd",
+      // Revision 2's recorded set (T94f; ADR-306), resolving in @2 only.
+      "/set/grants/*/scope/paths",
+      "/set/grants/*/scope/cwd",
+      "/set/forbids/*/capability/scope/paths",
+      "/set/forbids/*/capability/scope/cwd",
+      "/set/floor/protected/*/scope/paths",
     ]);
     const sqlite = openSqliteStore({
       scope: SCOPE,

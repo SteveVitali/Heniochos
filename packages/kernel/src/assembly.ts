@@ -32,6 +32,25 @@ export interface AssemblyDeps extends Omit<KernelDeps, "strategy" | "seams"> {
 const PART = "kernel";
 const same = (a: ProducerRef, b: ProducerRef) => a.part === b.part && a.instance === b.instance;
 
+/**
+ * The producers a run's header carries (T94f; ADR-307, the typed seam ADR-301 decision 4 called for):
+ * `producers` in their order, each composed instance producer of a part ahead of that part's part-only
+ * entry, so the ledger attributes the part's kinds to the instance (REQ-RUN-216), then every other
+ * `extra` producer in its order. The binder orders each header by it, and a composition's resume orders
+ * its takeover's producers by it, since a resume never calls `createRun`.
+ */
+export function headerProducers(
+  producers: readonly ProducerRef[],
+  extra: readonly ProducerRef[],
+): ProducerRef[] {
+  const named = (q: ProducerRef) =>
+    q.instance === undefined
+      ? extra.filter((p) => p.part === q.part && p.instance !== undefined)
+      : [];
+  const ahead = producers.flatMap((q) => [...named(q), q]);
+  return [...ahead, ...extra.filter((p) => !ahead.some((q) => same(p, q)))];
+}
+
 /** The run's ledger with the composition's producers on each header and its writer handed over; the ledger itself when neither is given. */
 function ledgerOf(deps: AssemblyDeps): KernelDeps["ledger"] {
   const { ledger, opened } = deps;
@@ -43,15 +62,13 @@ function ledgerOf(deps: AssemblyDeps): KernelDeps["ledger"] {
     reader: ledger.reader,
     describe: () => ledger.describe(),
     async createRun(header, producers, evidence, content) {
-      // A composed instance's producer precedes the kernel's part-only producer of its part, so the
-      // ledger attributes that part's kinds to the instance (REQ-RUN-216; ADR-301); else appended.
-      const named = (q: ProducerRef) =>
-        q.instance === undefined
-          ? extra.filter((p) => p.part === q.part && p.instance !== undefined)
-          : [];
-      const ahead = producers.flatMap((q) => [...named(q), q]);
-      const all = [...ahead, ...extra.filter((p) => !ahead.some((q) => same(p, q)))];
-      const result = await ledger.createRun(header, all, evidence, content);
+      // A composed instance's producer precedes the kernel's part-only producer of its part (ADR-301).
+      const result = await ledger.createRun(
+        header,
+        headerProducers(producers, extra),
+        evidence,
+        content,
+      );
       if (result.ok) {
         try {
           opened?.(result.value);

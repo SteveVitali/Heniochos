@@ -14,6 +14,7 @@ import {
   type AccountRef,
   type Decimal,
   type Digest,
+  type EventEnvelope,
   type Head,
   type Refusal,
   type Result,
@@ -41,7 +42,13 @@ import {
   requestCommitter,
 } from "@heniochos/budget";
 import type { GuardFactory, KernelDeps } from "@heniochos/kernel";
-import { AppendFailed, type RunLedger, type StreamGroup, emptyHead } from "@heniochos/ledger";
+import {
+  AppendFailed,
+  type RunLedger,
+  type StreamGroup,
+  emptyHead,
+  scopeJournal,
+} from "@heniochos/ledger";
 
 const PART = "sdk";
 /** The warn fraction the guard records `budget.limit.warned` at: T77a's default (ADR-257 decision 2), passed so the binding is visible. */
@@ -89,6 +96,12 @@ export interface RunBudgetInputs {
   readonly envelope: ExecutionEnvelopePolicy;
   /** The scope's ledger: its `transact`, its reader and its store profile. */
   readonly ledger: Pick<RunLedger, "transact" | "reader" | "describe">;
+  /**
+   * A takeover's account (T94f; ADR-307; D-T36-6, ADR-305 decision 1): the accounting stream's committed
+   * records, which the journal folds at construction, and its last head, where the sink starts. The
+   * account is open already, so the hand-over's `open` binds the request key and funds nothing again.
+   */
+  readonly taken?: { readonly history: readonly EventEnvelope[]; readonly start: Head };
 }
 /** One run's meter, guard factory and the step that opens the account once the header commits. */
 export interface RunBudget {
@@ -131,20 +144,51 @@ export function accountingSink(
   };
 }
 
+/** Run `run`'s accounting stream (ADR-305 decision 1): `acct-<run>` on the principal's accounting partition. */
+export function accountingStream(run: RunRef, principal: string): StreamRef {
+  return {
+    kind: "control",
+    ref: {
+      scope: run.scope,
+      partition: principal,
+      domain: "accounting",
+      stream: `acct-${run.run}`,
+    },
+  } as unknown as StreamRef;
+}
+/** A takeover's view of the run's account (T94f): the accounting stream's committed records and its head. */
+export async function takenAccount(
+  ledger: RunLedger,
+  run: RunRef,
+  principal: string,
+  conversation: string,
+): Promise<NonNullable<RunBudgetInputs["taken"]>> {
+  const stream = accountingStream(run, principal);
+  const journal = scopeJournal(ledger, { producers: [{ part: "budget" }], conversation } as never);
+  const history: EventEnvelope[] = [];
+  for await (const e of journal.read(stream)) {
+    history.push(e);
+  }
+  return { history, start: await journal.head(stream) };
+}
+
 /** The run's spend over the scope's ledger. */
 export function runBudget(inputs: RunBudgetInputs): RunBudget {
   const { run, principal, ledger } = inputs;
   const account = { scope: run.scope, id: `acct-${run.run}` } as AccountRef;
-  const stream = {
-    kind: "control",
-    ref: { scope: run.scope, partition: principal, domain: "accounting", stream: account.id },
-  } as unknown as StreamRef;
+  const stream = accountingStream(run, principal);
   const journal = createLedgerJournal(
     { stream },
     {
-      sink: accountingSink(ledger, stream, inputs.conversation),
+      sink: accountingSink(
+        ledger,
+        stream,
+        inputs.conversation,
+        inputs.taken ? { start: inputs.taken.start } : {},
+      ),
       store: ledger as never,
       reader: ledger.reader,
+      ...(inputs.taken ? { history: inputs.taken.history } : {}),
     },
   );
   let commit: ReturnType<typeof requestCommitter> | undefined;
@@ -181,6 +225,9 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
     stream,
     async open(key, epoch) {
       commit = requestCommitter(key, epoch);
+      if (inputs.taken) {
+        return ok(undefined);
+      }
       const operation = { scope: run.scope, principal, id: `op-open-${run.run}` } as OperationRef;
       const opened = await meter.open(operation).catch(() => undefined);
       return opened?.kind === "accepted"

@@ -38,6 +38,7 @@ import {
   MATERIALIZE_TOOL,
   type SandboxHandle,
   type SandboxRecorder,
+  type SandboxSessionRef,
   materializeWorkspace,
 } from "@heniochos/sandbox";
 import type { CompiledPlan } from "./assembly.js";
@@ -100,12 +101,24 @@ export interface PlacementHandle extends ExecHandle {
   placed(): Promise<SandboxHandle | Refusal>;
 }
 export function placementHandle(
-  placement: { readonly id: string; readonly fence: HolderGeneration },
+  placement: {
+    readonly id: string;
+    /**
+     * The run's holder generation, read from the ledger at the writer's hand-over (T94f; ADR-307): the
+     * lease's on a fresh run, the taker's after a takeover. It is stamped on every command, as the
+     * permit's authorization is, so a later takeover's fence reaches each one (REQ-POS-801).
+     */
+    readonly fence: () => Promise<HolderGeneration>;
+    /** A resumed run's recorded placement, attached at the run's generation instead of placed anew. */
+    readonly reference?: () => SandboxSessionRef | undefined;
+  },
   admission: Pick<RunAdmissionSeam, "authority" | "sandbox">,
   /** The materialise hook's one answer, awaited before every command and file call (D-T48-3). */
   ready: () => Promise<Refusal | null> = async () => null,
 ): PlacementHandle {
   let placing: Promise<SandboxHandle | Refusal> | undefined;
+  // The generation the placement was placed at: every command is stamped with it.
+  let generation: HolderGeneration | undefined;
   const place = async (): Promise<SandboxHandle | Refusal> => {
     const authority = admission.authority();
     const made = admission.sandbox();
@@ -119,9 +132,16 @@ export function placementHandle(
       ]);
     }
     const admitted = await made.sandbox.admit(compiled.profile);
-    return isRefusal(admitted)
-      ? admitted
-      : made.sandbox.handle(admitted, { fence: placement.fence });
+    if (isRefusal(admitted)) {
+      return admitted;
+    }
+    const fence = await placement.fence();
+    generation = fence;
+    const recorded = placement.reference?.();
+    // A recorded placement is served, at the taker's generation, so its workspace root is the same (D-T48-3).
+    return recorded
+      ? made.sandbox.attach({ ...recorded, fence }, admitted)
+      : made.sandbox.handle(admitted, { fence });
   };
   const placed = () => {
     // A refusal before admission is not kept: the next call after admission places the run.
@@ -145,7 +165,9 @@ export function placementHandle(
     },
     placed,
     exec: (command, request, options) =>
-      via((h) => h.exec(command, request, options)) as ReturnType<ExecHandle["exec"]>,
+      via((h) =>
+        h.exec(command, generation ? { ...request, fence: generation } : request, options),
+      ) as ReturnType<ExecHandle["exec"]>,
     readFile: (path, options) =>
       via((h) => h.readFile(path, options)) as ReturnType<ExecHandle["readFile"]>,
     writeFile: (path, bytes, options) =>
