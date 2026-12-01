@@ -72,6 +72,8 @@ export interface RunAdmissionSeam extends KernelAdmission {
   readonly sandbox: () => RunSandbox | undefined;
   /** The sandbox core's recorder admission built over the run's part sink. */
   readonly recorder: () => SandboxRecorder | undefined;
+  /** The probe reports the run's admission answered with (T94j; ADR-317): its placement's enforcement. */
+  readonly probes: () => readonly ProbeReport[];
   /**
    * A resume's form of the seam (T94f; ADR-307): the kernel calls no admission on a resume, so the
    * reopened authority is taken, and the run's sandbox core and recorder are built over `sink`, the
@@ -90,6 +92,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
   let authority: RunAuthority | undefined;
   let made: RunSandbox | undefined;
   let recorder: SandboxRecorder | undefined;
+  let admitted: readonly ProbeReport[] = [];
   let settle: ((r: Result<RecordRef, Refusal>) => void) | undefined;
   let taken: (a: RunAuthority | undefined) => void = () => undefined;
   const authorized = new Promise<RunAuthority | undefined>((resolve) => {
@@ -112,6 +115,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
     authorized: () => authorized,
     sandbox: () => made,
     recorder: () => recorder,
+    probes: () => admitted,
     resumed(reopened, sink) {
       const { record, sink: part } = inputs.record(sink);
       recorder = record;
@@ -135,7 +139,8 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
       return new Promise<AdmissionAnswer>((answer) => {
         const probes: ProbeReport[] = [];
         const header: AuthorityDeps["header"] = (grantsBound) => {
-          answer({ kind: "admitted", probes: [...probes], grantsBound });
+          admitted = [...probes];
+          answer({ kind: "admitted", probes: admitted, grantsBound });
           return new Promise<RecordRef>((resolve, reject) => {
             settle = (r) => (r.ok ? resolve(r.value) : reject(new RangeError(r.error.reason)));
           });

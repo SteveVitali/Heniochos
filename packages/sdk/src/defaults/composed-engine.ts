@@ -411,9 +411,13 @@ export async function startEnginePlane(
     const { handle } = started.run;
     approvalsOf.set(handle.run.run, started.approvals);
     // Once the run has exited, its scope's content port is closed; a later read opens one again.
+    // A store drained while the exit settles reads nothing here: the scope's port is closed with it (T94j).
     const done = async () => {
       release();
-      await i.custody.retire(await reader.erasureScope(handle.run)).catch(() => undefined);
+      await reader
+        .erasureScope(handle.run)
+        .then((scope) => i.custody.retire(scope))
+        .catch(() => undefined);
     };
     void handle.exit.then(done, done);
     host.hold(handle);
@@ -464,6 +468,8 @@ export async function startEnginePlane(
       {
         definitionDigest: stored.digest,
         commit,
+        // An approval route serves the run while the engine holds it (T94j; ADR-317).
+        channel: () => host.held(run) !== undefined,
         ...(unpark ? { unpark } : {}),
       },
     );
@@ -533,6 +539,8 @@ export async function startEnginePlane(
       const started = await startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
         definitionDigest: definition.digest,
         commit,
+        // An approval route serves the run while the engine holds it (T94j; ADR-317).
+        channel: () => host.held(launch.run) !== undefined,
       });
       if (!started.ok) {
         release.value();
