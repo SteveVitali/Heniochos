@@ -118,7 +118,8 @@ const OWNERS: Readonly<Record<string, readonly [string, () => Promise<unknown>]>
  * definitions, values, overlays and debt records with their types, and the placement table (T94a).
  * Assembly code is what compiles, binds and fills them, with the sidecar's starter and the policy-file
  * reader (T94a; ADR-297, ADR-298), and the `LiveCoreComposition` assembly, its host port, its run
- * sandbox and its model route (T94b; ADR-299). The model route's id is data. No other class exists.
+ * sandbox and its model route (T94b; ADR-299), and the eval field's request (T94i; ADR-313). The model
+ * route's id is data. No other class exists.
  */
 const DATA = new Set([
   "ABLATE_COMPACTION",
@@ -168,6 +169,7 @@ const ASSEMBLY = new Set([
   "CustodySidecarOptions",
   "DefinitionCompileOptions",
   "DefinitionFillers",
+  "EvalRequest",
   "HostPolicies",
   "HostPolicyLayer",
   "HostReaders",

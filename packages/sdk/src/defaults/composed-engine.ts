@@ -35,7 +35,7 @@ import type {
   EnginePrincipal,
 } from "@heniochos/contracts/engine";
 import type { PrincipalInput, RunEnv } from "@heniochos/contracts/harness";
-import type { OperationReceipt } from "@heniochos/contracts/run";
+import type { OperationReceipt, OperationRef } from "@heniochos/contracts/run";
 import type { CallOptions } from "@heniochos/contracts";
 import { type AuthorityConfig, type LocalIdentity, eligibleAnswer } from "@heniochos/authority";
 import { requestCommitter } from "@heniochos/budget";
@@ -81,12 +81,14 @@ const SUBSCRIBING: ReadonlySet<string> = new Set([
   "approvals/watch",
 ]);
 
-/** One run the engine drives: its id, its principal, the stored definition and, on a start, its task. */
+/** One run the engine drives: its id, its principal, the stored definition and, on a start, its task and operation. */
 export interface LiveRunLaunch {
   readonly run: RunRef;
   readonly principal: string;
   readonly definition: PublishedDefinition;
   readonly task?: PrincipalInput;
+  /** The start's operation (`runs/start`'s); none on a resume or the sweep (T94i). */
+  readonly operation?: OperationRef;
 }
 /** One run's inputs that no published data, host port or composition field carries (ADR-299 decision 12). */
 export interface LiveRunInputs {
@@ -122,6 +124,12 @@ export interface EnginePlane {
   heartbeat(): void;
   drain(deadline: Instant): Promise<EngineDrain>;
 }
+/**
+ * The eval path's ask (T94i; ADR-313): the inputs of the running eval's own subject, by the start's
+ * operation or, on a resume, by the run its start recorded; a typed refusal for an eval operation that
+ * maps to no case; or undefined for any other launch, which `LiveRuns.run` answers.
+ */
+export type EvalRunInputs = (launch: LiveRunLaunch) => Result<LiveRunInputs, Refusal> | undefined;
 /** What the engine role starts over: the supervisor's start, the started store and custody, and the composition. */
 export interface EnginePlaneInputs {
   readonly start: EngineStart;
@@ -134,6 +142,8 @@ export interface EnginePlaneInputs {
     "store" | "model" | "sandbox" | "keystore" | "egress"
   >;
   readonly ambient: AmbientDeps;
+  /** The eval path's ask, before `runs.run` (T94i). */
+  readonly evals?: EvalRunInputs;
 }
 
 const runKey = (run: RunRef) => `${run.scope.store}/${run.run}`;
@@ -410,6 +420,9 @@ export async function startEnginePlane(
     return handle;
   };
 
+  /** A launch's inputs: the eval path's for its own subjects (T94i), else the host's `runs.run`. */
+  const inputsOf = (launch: LiveRunLaunch): Result<LiveRunInputs, Refusal> =>
+    i.evals?.(launch) ?? ok(runs.run(launch));
   /** The resume handlers' `kernel` (deliverable 9): the stored definition's run, resumed through `buildRun`. */
   async function resumed(
     run: RunRef,
@@ -439,7 +452,12 @@ export async function startEnginePlane(
       principal: header.principal as string,
       definition: stored.document as unknown as PublishedDefinition,
     };
-    const inputs = runs.run(launch);
+    const asked = inputsOf(launch);
+    if (!asked.ok) {
+      release.value();
+      return asked;
+    }
+    const inputs = asked.value;
     const r = await resumeRun(
       requestOf(launch, header.conversation as string, inputs),
       depsOf(inputs),
@@ -504,8 +522,14 @@ export async function startEnginePlane(
         principal: request.principal.subject.principal,
         definition: definition.document as unknown as PublishedDefinition,
         ...(request.task ? { task: request.task } : {}),
+        operation: request.operation,
       };
-      const inputs = runs.run(launch);
+      const asked = inputsOf(launch);
+      if (!asked.ok) {
+        release.value();
+        return asked;
+      }
+      const inputs = asked.value;
       const started = await startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
         definitionDigest: definition.digest,
         commit,

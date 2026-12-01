@@ -44,7 +44,7 @@ const SCOPE = {
   store: "store-t91",
   storeEpoch: 0,
 } as StoreScope;
-const SUBJECT: RunRef = { scope: SCOPE, run: "run-subject" } as RunRef;
+export const SUBJECT: RunRef = { scope: SCOPE, run: "run-subject" } as RunRef;
 const H = (c: string) => `sha256:${c.repeat(64)}` as Digest;
 const FENCE = { holder: "holder-verifier", generation: 1 } as never;
 const PROGRAM = "/fixture/bin/run-tests";
@@ -122,7 +122,7 @@ interface WorldOptions {
 }
 
 /** One trial's world: the subject run and its frozen workspace, the verifier's placement, gate and scoring runs. */
-async function world(o: WorldOptions = {}) {
+export async function world(o: WorldOptions = {}) {
   const ledger = createFakeLedger({ scope: SCOPE, conversation: "conv-t91" });
   const sink = ledger.sink(SUBJECT);
   await sink.append([
@@ -320,7 +320,8 @@ async function world(o: WorldOptions = {}) {
     }
     return out;
   };
-  const attempt = (attempts = 0) => scoring.attempt(subject(attempts), verifier, seams);
+  const attempt = (attempts = 0, s: AttemptSeams = seams) =>
+    scoring.attempt(subject(attempts), verifier, s);
   return {
     verifier,
     seams,
@@ -337,13 +338,13 @@ async function world(o: WorldOptions = {}) {
 }
 
 /** The recorded not-scorable reason of an attempt, or `scored:<value>`. */
-const reading = (a: ScoringAttempt) =>
+export const reading = (a: ScoringAttempt) =>
   a.record.notScorable
     ? `${a.record.notScorable.value}/${a.record.outcome.kind === "not-scorable" ? a.record.outcome.cause : "?"}`
     : a.record.outcome.kind === "scored"
       ? `scored:${JSON.stringify((a.record.outcome.raw as { value: unknown }).value)}`
       : a.record.outcome.kind;
-const passing = { json: '{"reward":1,"assertions_executed":3}' };
+export const passing = { json: '{"reward":1,"assertions_executed":3}' };
 const failing = { json: '{"reward":0,"assertions_executed":3}', code: 1 };
 const refused = async (p: Promise<unknown>) =>
   p.then(

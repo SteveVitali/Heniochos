@@ -18,6 +18,7 @@ import {
   type EventSeq,
   type ProducerRef,
   type RecordRef,
+  type Refusal,
   RefusedError,
   type Result,
   type RunRef,
@@ -42,8 +43,10 @@ import { MEASUREMENT_SCHEMAS, checkScoreRecord, instrumentError, scoreRecord } f
 import {
   type ExecuteSeams,
   type PrepareSeams,
+  type Prepared,
   type RewardFileVerifier,
   type VerifierRun,
+  notScorable,
   sealed,
 } from "./verifier.js";
 
@@ -83,10 +86,22 @@ export interface ScoringRunsDeps {
   readonly reader: LedgerReader;
   readonly open: OpenScoringRun;
 }
+/** The verifier's placement as its admission answers it: its own handle and the two views. */
+export type VerifierPlacement = Pick<PrepareSeams, "exec" | "placements">;
 /** One attempt's seams: the verifier's reads, and its effect's seams bound to the new scoring run's writer. */
 export interface AttemptSeams {
-  readonly prepare: PrepareSeams;
+  /** The verifier's reads; with `admit`, its handle and views are the admission's, so they may be left out here. */
+  readonly prepare: Omit<PrepareSeams, keyof VerifierPlacement> & Partial<VerifierPlacement>;
   readonly bind: (writer: RunWriter) => ExecuteSeams;
+  /**
+   * Admits the verifier under the opened scoring run (T94i, form (a)): given, the scoring run is opened
+   * before `prepare`, and this answers the verifier's handle and both views from that run's writer; a
+   * refusal is not-scorable `sandbox_unavailable` on the opened run. Without it, the order is T91's.
+   */
+  readonly admit?: (
+    writer: RunWriter,
+    options?: CallOptions,
+  ) => Promise<Result<VerifierPlacement, Refusal>>;
 }
 /** One scoring attempt as recorded: its scoring run, its number, the score and the trial's new entry. */
 export interface ScoringAttempt {
@@ -152,7 +167,30 @@ export function createScoringRuns(config: ScoringRunsConfig, deps: ScoringRunsDe
           "scoring",
         ]);
       }
-      const prepared = await verifier.prepare(subject, seams.prepare, options);
+      // T91's order prepares the verifier before its run opens. With `admit`, the run opens first, and
+      // its admission answers the verifier's handle and views; a refusal settles `sandbox_unavailable`.
+      const { admit, prepare: given } = seams;
+      if (!admit && !(given.exec && given.placements)) {
+        refuse("seam_missing", "the verifier's handle and views, or its admission", [
+          "seams",
+          "admit",
+        ]);
+      }
+      const readied = async (s: PrepareSeams) => ({
+        prepare: s,
+        prepared: await verifier.prepare(subject, s, options),
+      });
+      const admitted = async (
+        writer: RunWriter,
+      ): Promise<{ prepare?: PrepareSeams; prepared: Prepared }> => {
+        const a = await (admit as NonNullable<AttemptSeams["admit"]>)(writer, options);
+        if (a.ok) {
+          return readied({ ...given, ...a.value });
+        }
+        const none = notScorable(subject, "sandbox_unavailable", "E3");
+        return { prepared: { kind: "settled", run: { executed: false, staged: [], ...none } } };
+      };
+      const early = admit ? undefined : await readied(given as PrepareSeams);
       let created: { conversation?: unknown } | undefined;
       let correlate: EventCorrelation | undefined;
       for await (const e of deps.reader.events(terminal.run, {
@@ -190,10 +228,11 @@ export function createScoringRuns(config: ScoringRunsConfig, deps: ScoringRunsDe
         );
       }
       const writer = opened.value;
+      const { prepare, prepared } = early ?? (await admitted(writer));
       let started: EventRef | undefined;
       let run: VerifierRun;
-      if (prepared.kind === "ready") {
-        const { placement, profile } = seams.prepare.placements.verifier;
+      if (prepared.kind === "ready" && prepare) {
+        const { placement, profile } = prepare.placements.verifier;
         const body: EvalsVerifierStarted = {
           subject: terminal,
           trial: subject.trial.trial,
@@ -224,13 +263,10 @@ export function createScoringRuns(config: ScoringRunsConfig, deps: ScoringRunsDe
           options,
         );
         started = refOf(writer.run, r.last, r.head.hash);
-        run = await verifier.execute(
-          prepared,
-          { ...seams.prepare, ...seams.bind(writer) },
-          options,
-        );
+        run = await verifier.execute(prepared, { ...prepare, ...seams.bind(writer) }, options);
       } else {
-        run = prepared.run;
+        // Settled before it started: `prepare`'s answer, or the refused admission's (which has no seams).
+        run = (prepared as Extract<Prepared, { kind: "settled" }>).run;
       }
       // REQ-EVAL-117: the record is admitted before it is appended; an inadmissible one is an instrument error.
       const declaration = verifier.config.declaration;

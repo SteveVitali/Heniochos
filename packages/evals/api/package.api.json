@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/evals",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "graph": {
     "part": "evals",
     "kind": "core",

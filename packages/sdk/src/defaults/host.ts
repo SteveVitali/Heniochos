@@ -6,7 +6,9 @@
  * - the orchestrator's live environment object, which start-up takes the imported secrets from and
  *   the macOS backend is given;
  * - the macOS host facts (`macosFacts`) and the helper's state (`checkHelper`);
- * - each component-owning package's installed `dist/` files, for its implementation digest.
+ * - each component-owning package's installed `dist/` files, for its implementation digest;
+ * - an eval subject's frozen workspace, one declared artifact at a time, and an eval verifier's
+ *   workspace, made fresh for each attempt (T94i; ADR-313).
  * It also makes the layout's `data/` and `trust/`, the backend's state root and the temp parent,
  * owner-only, when they are absent. It reads each only when called, never at import or construction,
  * and every reader can be injected, so a test passes a platform, a home under its own temporary root,
@@ -14,7 +16,7 @@
  * layout and handed on unread: `readPolicyFiles` reads them for T94c's admission.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +52,10 @@ export interface HostReaders {
   readonly checkHelper: () => HelperState;
   /** The installed package's directory, or undefined when it does not resolve. */
   readonly packageDir: (name: string) => string | undefined;
+  /** One file of a workspace, by its path under `root`, or undefined when it is not a readable file (T94i). */
+  readonly workspaceFile: (root: string, path: string) => Uint8Array | undefined;
+  /** Empties `root` and makes it and `dirs` under it, owner-only (T94i's verifier workspace). */
+  readonly freshWorkspace: (root: string, dirs: readonly string[]) => void;
 }
 /** Where a run's sandbox and its policy layers live under one installation. */
 export interface CompositionRoots {
@@ -77,6 +83,10 @@ export interface CompositionHost extends HostPort {
   prepare(layout: DeploymentLayout): Result<CompositionRoots, Refusal>;
   /** The digest of each kind's owning package over its installed `dist/` (K7:408's packed local build). */
   implDigests(kinds: readonly string[]): ImplementationDigests;
+  /** An eval subject's frozen workspace: one file under `root`, or undefined when absent (T94i). */
+  workspaceFile(root: string, path: string): Uint8Array | undefined;
+  /** An eval verifier's workspace: `root` emptied, then made with `dirs`, owner-only (T94i). */
+  freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;
 }
 
 /** The roots under one installation; those L5 §5.1 does not list sit under its directory too (ADR-299). */
@@ -135,6 +145,25 @@ function packageDigest(name: string, dir: string): Digest | undefined {
   return `sha256:${h.digest("hex")}`;
 }
 
+/** The production reader of one workspace file: a regular file under `root`, never a link out of it. */
+function readWorkspaceFile(root: string, path: string): Uint8Array | undefined {
+  const file = join(root, path);
+  try {
+    return relative(root, file).startsWith("..") || !statSync(file).isFile()
+      ? undefined
+      : readFileSync(file);
+  } catch {
+    return undefined;
+  }
+}
+/** The production maker of a fresh workspace: `root` removed with what it held, then made with `dirs`. */
+function makeFreshWorkspace(root: string, dirs: readonly string[]): void {
+  rmSync(root, { recursive: true, force: true });
+  for (const dir of ["", ...dirs]) {
+    mkdirSync(join(root, dir), { recursive: true, mode: OWNER_ONLY });
+  }
+}
+
 /** The production reader of an installed package's directory, from its exported `package.json`. */
 function installedDir(name: string): string | undefined {
   try {
@@ -153,6 +182,8 @@ export function createCompositionHost(readers: Partial<HostReaders> = {}): Compo
     macosFacts: () => macosFacts(),
     checkHelper: () => checkHelper(),
     packageDir: installedDir,
+    workspaceFile: readWorkspaceFile,
+    freshWorkspace: makeFreshWorkspace,
     ...readers,
   };
   return Object.freeze({
@@ -215,6 +246,18 @@ export function createCompositionHost(readers: Partial<HostReaders> = {}): Compo
           "the installed package or its dist/ could not be read, so its components have no digest",
       }));
       return Object.freeze({ digests, unread, issues });
+    },
+    workspaceFile: (root: string, path: string) => read.workspaceFile(root, path),
+    freshWorkspace(root: string, dirs: readonly string[]) {
+      try {
+        read.freshWorkspace(root, dirs);
+        return ok(undefined);
+      } catch {
+        // The error may hold a private path, so only the code is reported.
+        return err(
+          refusal("host_unavailable", "the verifier's workspace could not be made", ["cwd"]),
+        );
+      }
     },
   });
 }

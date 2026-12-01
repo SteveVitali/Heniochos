@@ -9,7 +9,9 @@
  * - `sandbox`: the sandbox core per run over the macOS backend (`sandbox.macos-seatbelt`) at C0;
  * - `store`: the scope's one SQLite store, under `createLedger`;
  * - `keystore`: the keystore port with `custody: "sidecar"` over the custody child;
- * - `egress`: the broker client over the same child (deny by default, the model-provider preset).
+ * - `egress`: the broker client over the same child (deny by default, the model-provider preset);
+ * - `eval`: `evals`' local-task runner over the engine and the store, each trial scored in its own
+ *   scoring run, its verifier admitted in a placement of its own (T94i; `eval-path.ts`).
  * It starts through T85's supervisor, custody, then the store, then the engine, after taking the
  * imported secrets from the orchestrator's environment, and admits no engine while custody is not
  * ready. Construction checks the configuration and the seams and calls no port, reads no file, clock
@@ -46,8 +48,11 @@ import {
   connectBroker,
 } from "@heniochos/egress";
 import type { CustodyKeystore } from "@heniochos/keystore";
+import { uuidv7 } from "@heniochos/ledger";
 import { takeImportedSecrets } from "@heniochos/sandbox/macos";
+import type { LocalTaskReport } from "@heniochos/evals";
 import { type LiveRuns, startEnginePlane } from "./composed-engine.js";
+import { type EvalRequest, evalPath } from "./eval-path.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import { type ModelRoute, type ModelRouteRequest, buildModelRoute } from "./model-route.js";
 import {
@@ -79,7 +84,7 @@ export interface LiveCoreDeps extends AmbientDeps {
   /** The engine's run inputs (ADR-311): the host's identity and authority configuration, the shipped definitions and each run's inputs. */
   readonly runs: LiveRuns;
 }
-/** Six of §3.2's fields, each bound to its kind; `eval` is T94i's. */
+/** §3.2's seven fields, each bound to its kind, and the supervisor's calls. */
 export interface LiveCoreComposition {
   /** The in-process engine of the started engine role, and the store scope it serves. */
   engine(): Result<LiveEngine, Refusal>;
@@ -93,6 +98,8 @@ export interface LiveCoreComposition {
   keystore(): Result<CustodyKeystore, Refusal>;
   /** Connects a run's broker client over the same custody child. */
   egress(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;
+  /** Runs one eval over the engine and the store: each trial's subject started, ended and scored in its own scoring run (T94i). */
+  eval(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>>;
   /** Takes the imported secrets, then starts custody, the store and the engine through the supervisor. */
   start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;
   /** The composition's one run-admission check: the supervisor gate's `admit`. */
@@ -157,6 +164,18 @@ export function createLiveCoreComposition(
   const slots: RoleSlots = {};
   // The composition itself, which the engine's runs reach through its fields once started.
   const self: { value?: LiveCoreComposition } = {};
+  // The eval path (T94i): its runner's subjects start through the engine, which asks it for their inputs.
+  const evals = evalPath({
+    fields: () => self.value as LiveCoreComposition,
+    custody: () => custodyOf(),
+    host,
+    runs: deps.runs,
+    // A scoring run's id is a UUIDv7 its creator mints, as the engine mints a run's, on the composition's clock.
+    ids: (
+      (minted) => () =>
+        minted.next()
+    )(uuidv7(deps.clock ? { clock: deps.clock } : {})),
+  });
   // The values taken at start-up, handed to the first custody start only and then dropped.
   let pending: ReadonlyMap<string, string> = new Map();
   const take = () => {
@@ -184,6 +203,7 @@ export function createLiveCoreComposition(
               host,
               fields: () => self.value as LiveCoreComposition,
               ambient,
+              evals: evals.ask,
             })
           : Promise.resolve(unavailable("store")),
       ),
@@ -238,6 +258,7 @@ export function createLiveCoreComposition(
         : unavailable("custody");
     },
     model: (request: ModelRouteRequest) => buildModelRoute(deps.fetch, request, ambient),
+    eval: (request: EvalRequest) => evals.run(request),
     sandbox: (request: RunSandboxRequest) => {
       const facts = host.facts();
       const layout = defaultLayout(facts);

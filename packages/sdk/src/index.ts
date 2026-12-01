@@ -74,6 +74,7 @@ export type {
   LiveRunLaunch,
   LiveRuns,
 } from "./defaults/composed-engine.js";
+export type { EvalRequest } from "./defaults/eval-path.js";
 export {
   type CompositionHost,
   type CompositionRoots,

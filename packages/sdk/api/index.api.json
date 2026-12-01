@@ -311,6 +311,8 @@
         "    checkHelper(): HelperState;",
         "    prepare(layout: DeploymentLayout): Result<CompositionRoots, Refusal>;",
         "    implDigests(kinds: readonly string[]): ImplementationDigests;",
+        "    workspaceFile(root: string, path: string): Uint8Array | undefined;",
+        "    freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;",
         "}"
       ],
       "doc": "8a8c031f271c6b12"
@@ -426,6 +428,19 @@
       ],
       "doc": "df6b1a7824f2c601"
     },
+    "EvalRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface EvalRequest {",
+        "    readonly config: LocalTaskConfig;",
+        "    readonly version: Digest;",
+        "    readonly datasets: Pick<DatasetStore, \"get\">;",
+        "    readonly verifier: (record: CaseRecord) => RewardFileConfig;",
+        "    readonly sandbox?: LiveCoreComposition[\"sandbox\"];",
+        "}"
+      ],
+      "doc": "e3516afdeaff6d02"
+    },
     "HostPolicies": {
       "kind": "interface",
       "signature": [
@@ -453,6 +468,8 @@
         "    readonly macosFacts: () => MacosFacts;",
         "    readonly checkHelper: () => HelperState;",
         "    readonly packageDir: (name: string) => string | undefined;",
+        "    readonly workspaceFile: (root: string, path: string) => Uint8Array | undefined;",
+        "    readonly freshWorkspace: (root: string, dirs: readonly string[]) => void;",
         "}"
       ],
       "doc": "50460944677020f0"
@@ -488,6 +505,7 @@
         "    store(): Result<LiveStore, Refusal>;",
         "    keystore(): Result<CustodyKeystore, Refusal>;",
         "    egress(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;",
+        "    eval(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>>;",
         "    start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;",
         "    admit(): ReturnType<DeploymentGate[\"admit\"]>;",
         "    recover(): Promise<DeploymentHealth | DeploymentRefusal>;",
@@ -495,7 +513,7 @@
         "    status(): DeploymentHealth;",
         "}"
       ],
-      "doc": "9cc56c48d11e7337"
+      "doc": "23b7c31b56312d6c"
     },
     "LiveCoreConfig": {
       "kind": "interface",
@@ -551,9 +569,10 @@
         "    readonly principal: string;",
         "    readonly definition: PublishedDefinition;",
         "    readonly task?: PrincipalInput;",
+        "    readonly operation?: OperationRef;",
         "}"
       ],
-      "doc": "7b6bbb3c4339ea4a"
+      "doc": "09111cd2913fc3a9"
     },
     "LiveRuns": {
       "kind": "interface",

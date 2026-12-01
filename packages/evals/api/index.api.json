@@ -7,8 +7,9 @@
       "kind": "interface",
       "signature": [
         "interface AttemptSeams {",
-        "    readonly prepare: PrepareSeams;",
+        "    readonly prepare: Omit<PrepareSeams, keyof VerifierPlacement> & Partial<VerifierPlacement>;",
         "    readonly bind: (writer: RunWriter) => ExecuteSeams;",
+        "    readonly admit?: (writer: RunWriter, options?: CallOptions) => Promise<Result<VerifierPlacement, Refusal>>;",
         "}"
       ],
       "doc": "fca0207438558457"
@@ -785,6 +786,13 @@
         "}"
       ],
       "doc": "1ca3e0b0c99af677"
+    },
+    "VerifierPlacement": {
+      "kind": "type",
+      "signature": [
+        "type VerifierPlacement = Pick<PrepareSeams, \"exec\" | \"placements\">;"
+      ],
+      "doc": "5db697f82c5ad6e6"
     },
     "VerifierRun": {
       "kind": "interface",

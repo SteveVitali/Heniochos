@@ -165,6 +165,10 @@ export function exchange(
 export interface Backend {
   readonly calls: string[];
   readonly provider: SandboxProvider;
+  /** The latest set-up placement's files, by placement id (T94i's frozen-workspace reads). */
+  readonly files: Map<string, Map<string, Uint8Array>>;
+  /** Each profile the probe was given, in order (T94i). */
+  readonly probed: unknown[];
 }
 /** A test-local provider over testkit's probe and exec fakes; its test command passes when `passes(round)`. */
 export function backend(
@@ -179,9 +183,16 @@ export function backend(
     reads?: Record<string, (options?: { signal?: AbortSignal }) => Promise<unknown>>;
     /** Each command's request, as the backend received it. */
     seen?: unknown[];
+    /** A program that reads and writes its placement's files, by argv[0]: it answers its stdout (T94i). */
+    scripts?: Record<
+      string,
+      (files: Map<string, Uint8Array>, argv: readonly string[], cwd: string) => string
+    >;
   } = {},
 ): Backend {
   const calls: string[] = [];
+  const placements = new Map<string, Map<string, Uint8Array>>();
+  const probed: unknown[] = [];
   const probe = createFakeProbe({ level: o.level ?? "full" });
   let rounds = 0;
   const handleOf = (ref: { placement: string; fence: typeof FENCE }) => {
@@ -190,6 +201,7 @@ export function backend(
       fence: ref.fence,
       ...(o.files ? { files: o.files } : {}),
     });
+    placements.set(ref.placement, fake.files as Map<string, Uint8Array>);
     return {
       ...fake,
       capabilities: probe.capabilities,
@@ -204,6 +216,12 @@ export function backend(
         const own = argv[0] === undefined ? undefined : o.programs?.[argv[0]];
         if (own) {
           return own(options);
+        }
+        const script = argv[0] === undefined ? undefined : o.scripts?.[argv[0]];
+        if (script) {
+          const cwd = (request as { cwd?: string }).cwd ?? "";
+          const out = script(fake.files as Map<string, Uint8Array>, argv, cwd);
+          return fake.exec({ kind: "argv", argv: ["echo", out] } as never, request, options);
         }
         if (argv[0] === CHECK) {
           rounds += 1;
@@ -224,6 +242,7 @@ export function backend(
     // The macOS probe's custody section: every REQ-SEC-438 target unreachable (T94b's AC5).
     probe: async (p: never) => (
       calls.push("probe"),
+      probed.push(p),
       {
         ...(await probe.probe(p)),
         custody: Object.fromEntries(CUSTODY_TARGETS.map((t) => [t, "unreachable"])),
@@ -251,7 +270,7 @@ export function backend(
       reason: "none",
     }),
   } as unknown as SandboxProvider;
-  return { calls, provider };
+  return { calls, provider, files: placements, probed };
 }
 
 /** One started composition over a fresh world, its broker's minted model credentials and the transport's requests. */
