@@ -26,6 +26,7 @@ import {
   type CredentialMode,
   type ModelCallTiming,
   type ModelError,
+  type ModelEvent,
   type ModelRequest,
   type UsageRecord,
   checkPurpose,
@@ -321,6 +322,46 @@ export function failedDraft(input: FailedInput): Result<TerminalRecord, Refusal>
       (a): a is StructuralArtifact => a !== undefined,
     ),
   });
+}
+
+/** A stored response's parts: `ModelRequest`'s message vocabulary. */
+type ResponsePart = ModelRequest["messages"][number]["content"][number];
+/**
+ * A completed call's stored response (K4 §8, the response by reference; ADR-310), built from that
+ * attempt's normalized events: the assistant turn in `ModelRequest`'s message parts, in block order.
+ * Each text block is one text part, each reasoning block keeps its continuation reference, and each tool
+ * call keeps the provider's call id, its name and its arguments as sent. A text block the stream never
+ * ended follows the ended ones. `context`'s `requestParts` renders it as that turn.
+ */
+export function responseOf(events: readonly ModelEvent[]): {
+  readonly v: "heniochos/model/response@1";
+  readonly role: "assistant";
+  readonly content: readonly ResponsePart[];
+} {
+  const texts = new Map<number, string>();
+  const content: ResponsePart[] = [];
+  for (const e of events) {
+    if (e.type === "text_delta") {
+      texts.set(e.block, (texts.get(e.block) ?? "") + e.delta);
+    } else if (e.type === "text_end") {
+      content.push({ type: "text", text: texts.get(e.block) ?? "" });
+      texts.delete(e.block);
+    } else if (e.type === "reasoning_end") {
+      content.push({ type: "reasoning", block: e.reasoning });
+    } else if (e.type === "tool_call") {
+      content.push({
+        type: "tool_call",
+        call: e.call,
+        name: e.name,
+        argumentsJson: e.argumentsJson,
+      });
+    }
+  }
+  const unended = [...texts.entries()].sort(([a], [b]) => a - b);
+  for (const [, text] of unended) {
+    content.push({ type: "text", text });
+  }
+  return { v: "heniochos/model/response@1", role: "assistant", content };
 }
 
 /** The error of an aborted call: never retried by default, and never a separate kind. */

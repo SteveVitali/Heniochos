@@ -12,6 +12,7 @@ import {
   type Refusal,
   type Result,
   credentialPatterns,
+  digest,
   err,
   findCredentials,
   ok,
@@ -31,7 +32,7 @@ import type {
 } from "@heniochos/contracts/run";
 import { type HandleTable, checkBindings } from "./handles.js";
 import { CONTEXT_SCHEMAS, refuse } from "./kinds.js";
-import { type TranscriptItem, type TranscriptView, liveContent } from "./transcript.js";
+import { type TranscriptItem, type TranscriptView, answerText, liveContent } from "./transcript.js";
 
 /** An edit as a caller asks for it: a C0 `ContextEdit`, or a C1 operation, which is refused. */
 export type EditRequest = ContextEdit | { readonly op: "rewind" | "omit" };
@@ -167,6 +168,14 @@ const redactSpans = (text: string, spans: ReturnType<typeof findCredentials>): s
   return out + text.slice(from);
 };
 
+/** A typed answer's bytes by structural digest, which `assemble` captures as the request's chunk. */
+const answerRef = (bytes: Uint8Array): ArtifactRef | undefined => {
+  const sum = digest(JSON.parse(decoder.decode(bytes)) as unknown);
+  return sum.ok
+    ? ({ digest: sum.value, digestDomain: "structural@1", byteLength: bytes.length } as ArtifactRef)
+    : undefined;
+};
+
 /**
  * The pre-dispatch pass over `view`'s live items: each renders as its text, or as a typed placeholder
  * whose `replace` edit is drafted to commit before the next request (K2 §7, group 2): a credential-pattern
@@ -211,15 +220,36 @@ export async function prepareHistory(
     items.push({ item, text, bytes, ref: captured.value.ref, placeholder: p });
     return ok(true);
   };
-  for (const { item, ref } of liveContent(view)) {
+  const live = new Map(liveContent(view).map((l) => [l.item, l.ref]));
+  for (const item of view.items.filter((i) => i.covered === undefined)) {
     options.signal?.throwIfAborted();
-    const read = await deps.content(ref as ArtifactRef, options);
+    const ref = live.get(item);
+    // A typed answer has no blob: its bytes are its canonical JSON, captured as the chunk's (ADR-310).
+    // An item with neither (an effect still pending) renders nothing.
+    const answer = !ref && item.answer ? answerText(item.answer) : undefined;
+    if (!ref && answer === undefined) {
+      continue;
+    }
+    const read: ContentResult = ref
+      ? await deps.content(ref as ArtifactRef, options)
+      : {
+          state: "ok",
+          bytes: new TextEncoder().encode(answer),
+          mediaType: "application/json",
+          losses: [],
+        };
     let placed: Result<true, Refusal> = ok(true);
     if (read.state === "ok") {
       const text = decoder.decode(read.bytes);
       const spans = findCredentials(text, deps.patterns ?? credentialPatterns);
       if (spans.length === 0) {
-        items.push({ item, text, bytes: read.bytes, ref: ref as ArtifactRef });
+        // A typed answer's ref is its bytes' structural digest: no blob holds it until the request's
+        // chunk is captured (ADR-310).
+        const held = ref ?? answerRef(read.bytes);
+        if (!held) {
+          return err(refuse("content_ref_invalid", "a typed answer is plain JSON data"));
+        }
+        items.push({ item, text, bytes: read.bytes, ref: held as ArtifactRef });
       } else {
         placed = await place(item, redactSpans(text, spans), "credential_pattern");
       }

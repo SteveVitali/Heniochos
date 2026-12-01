@@ -472,6 +472,31 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         throw e;
       }
     },
+    // The calls the kernel rejects itself (ADR-309 decision 11), recorded as an intake rejection is, the
+    // raw call stored as content, so the P-transcript answers each (ADR-310). An invoke has no proposal.
+    async rejected(c, outcome) {
+      if (outcome.kind !== "rejected") {
+        return;
+      }
+      const prepared = {
+        valid: false,
+        call: c.proposed?.call ?? "",
+        surfaceName: c.proposed?.name ?? c.tool,
+        model: inputs.model,
+        origin: "model",
+        depth: 0,
+        outcome,
+        repairsTried: [],
+        nearest: [],
+        text: "",
+      } as unknown as Exclude<PreparedCall, PreparedValid>;
+      if (c.proposed) {
+        await reject(prepared, c.proposed);
+        return;
+      }
+      const raw = await storeJson(inputs, { name: c.tool });
+      await writerOf(inputs).append([rejectedDraft(prepared, surface, raw)]);
+    },
     refused: async (c, why) =>
       ({
         kind: "tool_error",
