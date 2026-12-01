@@ -21,15 +21,18 @@ import {
   type RecordRef,
   type Refusal,
   type RunRef,
+  digest,
   err,
   ok,
   refusal,
 } from "@heniochos/contracts";
 import type {
   Authorization,
+  AuthorizationGuard,
   CapabilityRequirement,
   DecisionPoint,
   LabeledRef,
+  ProposedEffect,
 } from "@heniochos/contracts/authority";
 import type { ExecHandle, HolderGeneration } from "@heniochos/contracts/compute";
 import type { ScoringSubject } from "@heniochos/contracts/measurement";
@@ -58,7 +61,7 @@ import type { LiveCoreComposition } from "./live.js";
 import type { LiveStore } from "./roles.js";
 import { type RunAdmissionSeam, runAdmission } from "./run-admission.js";
 import { runContext } from "./run-approvals.js";
-import { runDecisions } from "./run-decide.js";
+import { type RunDecisions, runDecisions } from "./run-decide.js";
 import { placementHandle } from "./run-parts.js";
 import { recordSink, runRecorder } from "./run-records.js";
 
@@ -105,14 +108,65 @@ interface Admitted {
   seam?: RunAdmissionSeam;
   decisions?: ReturnType<typeof runDecisions>;
   generation?: HolderGeneration;
-  dispatching?: Authorization | undefined;
-  /** The commands the dispatching authorization has served: the clear, then the protected test. */
-  uses?: number | undefined;
+  dispatching?: Dispatching | undefined;
+}
+/** The verifier's dispatching permit: its authorization, the effect it was minted for, and its uses so far. */
+export interface Dispatching {
+  readonly authorization: Authorization;
+  readonly effect: ProposedEffect;
+  uses: number;
 }
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const isRefusal = (v: unknown): v is Refusal =>
   typeof v === "object" && v !== null && typeof (v as { code?: unknown }).code === "string";
 const unavailable = (cause: string) => err({ code: "unavailable" as const, cause });
+
+/** Whether `a` and `b` have one canonical form (`contracts`' digest). */
+const same = (a: unknown, b: unknown): boolean => {
+  const [x, y] = [digest(a as never), digest(b as never)];
+  return x.ok && y.ok && x.value === y.value;
+};
+
+/**
+ * The scoring run's sandbox guard (worker ruling 2 for T94i; ADR-313's addendum to decision 12). The
+ * verifier's one effect is two commands, the clear and the protected test (E3:463 rule 1), which its one
+ * single-use permit's requirement declares. Every use goes through the run point's guard unchanged,
+ * except the dispatching authorization's second: that one is checked as the guard checks it, minted and
+ * unchanged for its effect (the point's own `verify`, which consumes nothing), the call's effect and run
+ * the authorization's, and its args absent or the authorization's, so only its consumption is relaxed,
+ * once. The first use consumes the permit, so a third is refused `reused` by the guard.
+ */
+export function verifierGuard(
+  decisions: Pick<RunDecisions, "guard" | "point">,
+  dispatching: () => Dispatching | undefined,
+  admitted: () => boolean,
+): AuthorizationGuard {
+  return {
+    use(ref, call) {
+      if (!admitted()) {
+        return "absent";
+      }
+      const held = dispatching();
+      const ours = held !== undefined && ref !== undefined && same(ref, held.authorization);
+      if (!ours || held.uses !== 1) {
+        const why = decisions.guard.use(ref, call);
+        if (ours && why === null) {
+          held.uses += 1;
+        }
+        return why;
+      }
+      const checked =
+        decisions.point.verify(ref, { effect: held.effect, generation: ref.generation }) &&
+        same(call.effect ?? ref.effect, ref.effect) &&
+        same(call.run, ref.effect.run) &&
+        (call.args === undefined || call.args === ref.args);
+      if (checked) {
+        held.uses += 1;
+      }
+      return checked ? null : "mismatched";
+    },
+  };
+}
 
 /** The verifier's `exec` requirement, exactly as `evals` proposes it (`verifier.ts`). */
 export function verifierRequirement(spec: RewardFileSpec): CapabilityRequirement {
@@ -202,21 +256,13 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
         const route = { sink, writer, completing: () => false };
         return { record: runRecorder(run, route), sink: recordSink(route) };
       },
-      // The point's guard, last of the core's checks. The verifier's one effect is two commands, the
-      // clear and the protected test (E3:463 rule 1), which its one permit's requirement declares: its
-      // authorization serves those two, consumed by the first and checked unchanged for the second.
-      authorizations: {
-        use: (ref, call) => {
-          if (!seam.authority()) {
-            return "absent";
-          }
-          const again = ref !== undefined && ref === state.dispatching && state.uses === 1;
-          const why = again ? null : decisions.guard.use(ref, call);
-          state.uses =
-            ref === state.dispatching && why === null ? (state.uses ?? 0) + 1 : state.uses;
-          return why;
-        },
-      },
+      // The point's guard, last of the core's checks, with the verifier's second command checked as it
+      // checks, all but consumption (worker ruling 2 for T94i; `verifierGuard`).
+      authorizations: verifierGuard(
+        decisions,
+        () => state.dispatching,
+        () => seam.authority() !== undefined,
+      ),
       writer,
     });
     // The scoring run's part sink: the sandbox's own kinds, once its header has committed.
@@ -316,7 +362,9 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
           exec: (command, r, o) =>
             handle.exec(
               command,
-              admitted.dispatching ? { ...r, authorization: admitted.dispatching } : r,
+              admitted.dispatching
+                ? { ...r, authorization: admitted.dispatching.authorization }
+                : r,
               o,
             ),
           readFile: (path, o) => handle.readFile(path, o),
@@ -336,13 +384,13 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
     if (!seam || !decisions || !own || !generation) {
       throw new RangeError("the verifier's effect is bound after its admission");
     }
-    const minted = new Map<number, Authorization>();
+    const minted = new Map<number, Omit<Dispatching, "uses">>();
     const point: DecisionPoint = {
       ...decisions.gate,
       async decide(effect, context, options) {
         const d = await decisions.gate.decide(effect, context, options);
         if (d.verdict === "permit") {
-          minted.set(effect.effect.ordinal, d.authorization);
+          minted.set(effect.effect.ordinal, { authorization: d.authorization, effect });
         }
         return d;
       },
@@ -387,8 +435,8 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
             proposal,
             ctx,
             (permit) => {
-              admitted.dispatching = minted.get(permit.effect);
-              admitted.uses = 0;
+              const held = minted.get(permit.effect);
+              admitted.dispatching = held && { ...held, uses: 0 };
               return attempt(permit);
             },
             options,
