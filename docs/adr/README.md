@@ -313,3 +313,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-305](ADR-305-the-composed-runs-spend-and-broker-at-admission.md) | The composed run's spend and its broker at admission | T94e | Accepted |
 | [ADR-306](ADR-306-the-grant-set-on-the-record-and-the-resumed-runs-authority.md) | The grant set on the record and the resumed run's authority | T94f | Accepted |
 | [ADR-307](ADR-307-the-composed-runs-resume-and-takeover.md) | The composed run's resume and takeover | T94f | Accepted |
+| [ADR-308](ADR-308-the-composed-resumes-moved-cases.md) | The composed resume's moved cases and its interim action table | T94f | Accepted |
