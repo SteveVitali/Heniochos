@@ -320,3 +320,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-312](ADR-312-the-run-submissions-receipt-an-in-memory-journal-until-t94n.md) | The run submission's receipt: an in-memory journal until T94n | T94h | Accepted |
 | [ADR-313](ADR-313-the-composed-eval-path.md) | The composed eval path | T94i | Accepted |
 | [ADR-314](ADR-314-the-sdk-s0-stage-for-a-composition.md) | The `sdk` S0 stage for a composition | T94i | Accepted |
+| [ADR-315](ADR-315-the-scoring-runs-guard-for-the-verifiers-two-commands.md) | The scoring run's guard for the verifier's two commands | T94i | Accepted |
