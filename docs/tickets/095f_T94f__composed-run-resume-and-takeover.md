@@ -762,3 +762,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name:
   - T94's plan check sized T94 at about 8,600 changed lines raw, against 1,000 read at 1.75 times (about 1,750). The coordinator accepted its eight-way cut (T94 ruling 1).
   - T94c's ruling 0 re-lettered this slice, and the rulings for T94c to T94f routed its items.
   - Fresh-context reviews of this contract are recorded under `docs/planning/reviews/` with the insert.
+
+> Amended 2026-12-01: by the coordinator's worker ruling 1 for T94g of 2026-12-01 (`2026-12-01-T94g-worker-ruling-1.txt`, a gitignored work file, SHA256 `d095fb5752cdb98ec2fcd27f10e520053e84d8da482b54f4e68611ac9a454e36`), where this contract gives T94g context and instructions (:40), the message projection's refold after a resume (:211, :490, :519, :692) or D-T69-5's later request (:496, :519), read T94g.1, the run-time insert at chain row 95g after T94g (`095g_T94g.1__context-plane-composition.md`). Nothing else here changes.

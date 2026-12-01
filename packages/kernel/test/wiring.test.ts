@@ -44,6 +44,7 @@ import {
   type KernelAdmission,
   type KernelDeps,
   type Materialize,
+  type ToolPlane,
   budgetExtension,
   createKernel,
 } from "../src/index.js";
@@ -685,7 +686,7 @@ describe("the minimal C0 read-only and plan mode (AC7; REQ-POS-1306; A-11; HOST-
     description: name,
     input: { form: "json", schema: { type: "object" }, strict: false },
   });
-  const run = async (mode?: "read-only" | "plan") => {
+  const run = async (mode?: "read-only" | "plan", rejected?: ToolPlane["rejected"]) => {
     const tools = plane();
     const toolsets: unknown[] = [];
     const a = admitting("full");
@@ -693,7 +694,7 @@ describe("the minimal C0 read-only and plan mode (AC7; REQ-POS-1306; A-11; HOST-
       throw new Error(registry.error.code);
     }
     const r = await rig([{ calls: ["write", "shell", "read"] }, { text: "done" }], {
-      tools,
+      tools: rejected ? { ...tools, rejected } : tools,
       admission: a.admission,
       registry: registry.value,
       project: (v) =>
@@ -742,6 +743,21 @@ describe("the minimal C0 read-only and plan mode (AC7; REQ-POS-1306; A-11; HOST-
     expect(tools.proposedEffects).toHaveLength(3);
     expect(payloadsOf(r, "kernel.strategy.bound")[0]).not.toHaveProperty("mode");
     expect(requests.map((q) => q.mode)).toEqual([undefined]);
+  });
+
+  it("hands each mode-filtered call's unknown_tool to the plane's rejected member, never proposed (worker ruling 2 for T94g; ADR-309)", async () => {
+    const handed: [string, unknown][] = [];
+    const { exit, tools, outcomes } = await run("read-only", (call, outcome) => {
+      handed.push([call.tool, outcome]);
+    });
+    expect(exit).toMatchObject({ outcome: { kind: "completed" } });
+    const unknown = { kind: "rejected", rejection: "unknown_tool", errors: [] };
+    expect(handed).toEqual([
+      ["write", unknown],
+      ["shell", unknown],
+    ]);
+    expect(outcomes.slice(0, 2)).toEqual([unknown, unknown]);
+    expect(tools.proposedEffects).toHaveLength(1);
   });
 });
 

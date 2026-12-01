@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/kernel",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "graph": {
     "part": "kernel",
     "kind": "core",
@@ -16,6 +16,7 @@
   ],
   "asyncExports": [
     "Materialize",
+    "MessageProjection",
     "OutputCheck",
     "bounded",
     "foldRun",

@@ -42,6 +42,7 @@
 import {
   type AmbientDeps,
   type ContentRef,
+  type EventEnvelope,
   type EventSeq,
   HeniochosError,
   type JsonValue,
@@ -122,6 +123,7 @@ import {
   envelopeIssue,
   unmetRequirement,
 } from "./admission.js";
+import { type CompactionDriver, type CompactionPlane, compactionDriver } from "./compaction.js";
 import {
   type ApprovalWaits,
   type Ask,
@@ -259,6 +261,14 @@ export interface KernelDefinition {
 type ModelStep = Extract<Directive, { kind: "model_step" }>;
 type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
 type ModelEnd = Extract<ModelEvent, { type: "finish" | "error" | "aborted" }>;
+/** One model attempt's result: its events, its terminal, which deadline fired, whether the stream was cut and whether the request was sent. */
+interface Attempted {
+  readonly events: readonly ModelEvent[];
+  readonly end: ModelEnd;
+  readonly fired: "chunk" | "call" | "step" | "cancelled" | undefined;
+  readonly cut: boolean;
+  readonly sent: boolean;
+}
 /** One completed step as the projection sees it: the response's events and the outcomes of its calls. */
 export interface StepRecord {
   readonly response: readonly ModelEvent[];
@@ -282,10 +292,16 @@ export interface AppliedInput {
   readonly whenBusy: "steer" | "follow_up";
   readonly input: ContentRef;
 }
+/** The message projection (REQ-POS-300): the request's parts, or a promise of them, which the kernel awaits (ADR-309). */
 export type MessageProjection = (
   view: ProjectionView,
-) => Pick<ModelRequest, "system" | "messages"> &
-  Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>;
+) =>
+  | (Pick<ModelRequest, "system" | "messages"> &
+      Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>)
+  | Promise<
+      Pick<ModelRequest, "system" | "messages"> &
+        Partial<Pick<ModelRequest, "tools" | "reasoning" | "cache">>
+    >;
 /** The model plane's builders of its own records (ADR-103: `model` is the sole writer of model attempts); `model`'s payload builders, bound by the composition. */
 export interface CallRecorder {
   requested(
@@ -362,6 +378,13 @@ export interface KernelDeps extends AmbientDeps {
   readonly resume?: ResumeBinding;
   /** The completion gate's factory (T87a): every finish passes it, and only with it may a strategy declare validators; without it, a finish completes with verification not run. */
   readonly completion?: CompletionFactory;
+  /**
+   * The context plane (T94g; ADR-309): the plan's compaction chain and the composition's observation,
+   * summariser request and state check. With it, the kernel compacts before each `model_step`, takes a
+   * `compact` directive and answers an overflow with a compaction and a retried step (REQ-KRN-519 to
+   * -521); without it, none of these happens. Its records need a `context` producer on the header.
+   */
+  readonly compaction?: CompactionPlane;
 }
 /**
  * How the kernel stopped driving a run: its one terminal outcome; a driver stop that leaves it suspended,
@@ -1324,6 +1347,187 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       );
     }
 
+    /** The run's committed lineage, read through the ledger's reader; an unreadable store is a driver stop. */
+    const lineageOf = async (): Promise<EventEnvelope[]> => {
+      const out: EventEnvelope[] = [];
+      try {
+        for await (const e of deps.ledger.reader.events(run, {})) {
+          out.push(e);
+        }
+      } catch {
+        throw new Stop({ suspended: "ledger_unavailable" });
+      }
+      return out;
+    };
+    /**
+     * One model attempt (K1 §3.6, §5.8; ADR-309): the request dispatched through the run's model seam
+     * under the envelope's deadlines from `startedAt`, `model.call.requested` committed from `start`
+     * before the next pull, and its terminal recorded and charged to the attempt's reservation. A step's
+     * attempts and the summariser's call share it.
+     */
+    async function attempted(
+      g: ExecutionGuard,
+      request: ModelRequest,
+      attemptOf: string,
+      startedAt: number,
+    ): Promise<Attempted> {
+      // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
+      const requested = async (start: Extract<ModelEvent, { type: "start" }>) => {
+        const rec = await deps.calls.requested(request, start, deps.credentials?.kind);
+        if (!rec.ok) {
+          throw ending(handle("model.record_refused"));
+        }
+        await commit([rec.value]);
+      };
+      const events: ModelEvent[] = [];
+      let sent = false;
+      let dispatchedAt = 0;
+      // Which deadline fired, or the cancellation; the stream is then aborted through its signal and drained within the grace (K1 §5.8).
+      let fired: "chunk" | "call" | "step" | "cancelled" | undefined;
+      let cut = false;
+      let drainBy = 0;
+      const stop = new AbortController();
+      try {
+        const stream = env.model.stream(
+          request,
+          {
+            capture: { requestBody: deps.capture?.requestBody ?? "digest", raw: false },
+            ...(deps.credentials ? { credentials: deps.credentials } : {}),
+          },
+          { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
+        );
+        const it = stream[Symbol.asyncIterator]();
+        // A pull that lost its race to a deadline or the cancellation stays the one the drain waits on.
+        let pull: Promise<IteratorResult<ModelEvent>> | undefined;
+        for (;;) {
+          const now = clock.now();
+          let which: NonNullable<typeof fired> = "step";
+          let ms = fired ? drainBy - now : T.stepMs - (now - startedAt);
+          if (!fired && sent && T.modelCallMs - (now - dispatchedAt) < ms) {
+            [which, ms] = ["call", T.modelCallMs - (now - dispatchedAt)];
+          }
+          if (
+            !fired &&
+            sent &&
+            events.length === 1 &&
+            T.modelFirstChunkMs - (now - dispatchedAt) < ms
+          ) {
+            [which, ms] = ["chunk", T.modelFirstChunkMs - (now - dispatchedAt)];
+          }
+          pull ??= it.next();
+          const r = await bounded(timer, pull, ms, fired ? undefined : ctl.cancel.signal);
+          if (r.kind !== "done" && fired) {
+            cut = true;
+            void Promise.resolve(it.return?.()).catch(() => undefined);
+            break;
+          }
+          if (r.kind !== "done") {
+            fired = r.kind === "cancelled" ? "cancelled" : which;
+            drainBy = clock.now() + graceMs;
+            stop.abort();
+            continue;
+          }
+          pull = undefined;
+          if (r.value.done) {
+            break;
+          }
+          const e = r.value.value;
+          if (e.type === "start" && !sent && !fired) {
+            await requested(e);
+            sent = true;
+            dispatchedAt = clock.now();
+          }
+          events.push(e);
+        }
+      } catch (e) {
+        if (e instanceof Stop) {
+          throw e;
+        }
+        events.push({ type: "error", error: { class: "unknown", retryable: false } });
+      }
+      let end = events.at(-1) as ModelEnd | undefined;
+      const timedOut = fired !== undefined && fired !== "cancelled";
+      // A stopped stream that ended without its terminal is closed by the kernel; an abort the kernel's deadline caused is a timeout (K1 §5.8).
+      if (fired && (!end || !["finish", "error", "aborted"].includes(end.type))) {
+        events.push(
+          (end = {
+            type: "error",
+            error: timedOut
+              ? { class: "timeout", retryable: true }
+              : { class: "aborted", retryable: false },
+          }),
+        );
+      } else if (timedOut && end?.type === "aborted") {
+        events[events.length - 1] = end = { ...end, by: "timeout" };
+      }
+      // A stream cut before its terminal recovers by the declared `retry_step` (REQ-KRN-118; ADR-072, ADR-165; the guard
+      // refuses `continue_from_partial` at C0): its attempt ends as a transport failure the retry policy decides on,
+      // charged like any attempt, and nothing it streamed is dispatched.
+      if (!end || !["finish", "error", "aborted"].includes(end.type)) {
+        events.push((end = { type: "error", error: { class: "transport", retryable: true } }));
+      }
+      // Every usage record carries a closed purpose tag (REQ-KRN-133); an untagged one is a fact no row maps.
+      if (end.usage && !checkPurpose(purposeOf(end.usage)).ok) {
+        throw ending(handle("model.usage_untagged"));
+      }
+      const rec = await deps.calls.ended(request, end);
+      if (!rec.ok) {
+        throw ending(handle("model.record_refused"));
+      }
+      await commit([rec.value]);
+      await guarded(g, (x) => x.afterResponse(attemptOf, end.usage));
+      return { events, end, fired, cut, sent };
+    }
+    /**
+     * The summariser's call (ADR-254 decision 11; ADR-309): reserved through the run's guard under purpose
+     * `compaction`, so charged to model calls, tokens and cost and never to a step; recorded by the call
+     * recorder; outside the transcript. A refused reservation, or an attempt that ends without a
+     * completion, answers `refused`, and the compaction evicts.
+     */
+    const summaryCall = async (request: ModelRequest): Promise<"completed" | "refused"> => {
+      const attemptOf = attemptId(run, request.call, request.attempt);
+      let admitted: Admission;
+      try {
+        admitted = await guard.beforeModelCall({
+          ...deps.bound?.(request),
+          attempt: attemptOf,
+          purpose: "compaction",
+          output: request.output.maxTokens,
+        });
+      } catch {
+        throw ending(handle("guard.meter_unavailable"));
+      }
+      if (admitted.verdict === "stop") {
+        return "refused";
+      }
+      if (admitted.verdict !== "admit") {
+        throw ending(handle(`guard.${admitted.verdict}`));
+      }
+      const { end, fired, cut } = await attempted(guard, request, attemptOf, clock.now());
+      if (fired === "cancelled") {
+        await commit([interrupted("stream", cut ? "hard" : "cooperative")]);
+        throw CANCEL;
+      }
+      return end.type === "finish" && !fired ? "completed" : "refused";
+    };
+    // The context plane's driver at K1's points, over the run's own ports (ADR-309).
+    const compaction =
+      deps.compaction &&
+      compactionDriver(deps.compaction, {
+        run,
+        output: def.maxOutputTokens,
+        lineage: lineageOf,
+        commit,
+        next: () => {
+          call += 1;
+          return { call, model: def.model } as Pick<ModelRequest, "call" | "model">;
+        },
+        call: summaryCall,
+        end: (outcome, before) => ended(outcome, before),
+        fault: (code, before) =>
+          ending(handle("seam.fault"), { seam: "compaction", errorClass: code }, before),
+      });
+
     /**
      * One model step (K1 §3.6): admitted, opened with its directive, called with retries the retry seam decides
      * under the envelope's deadlines, closed. A resumed run re-enters its interrupted step at `resumeAt`, the
@@ -1363,16 +1567,17 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
       const startedAt = clock.now();
       let timeouts = 0;
-      // Committed before the next pull, which is what dispatches the request (ADR-167; D-T44-8).
-      const requested = async (
-        request: ModelRequest,
-        start: Extract<ModelEvent, { type: "start" }>,
+      /** Row 8 with the context plane bound (REQ-KRN-519): a model-free compaction, then the step retried, recorded. */
+      const overflowed = async (
+        error: "context_overflow" | "context_window_exceeded",
+        attempt: number,
+        closed: EventDraft,
       ) => {
-        const rec = await deps.calls.requested(request, start, deps.credentials?.kind);
-        if (!rec.ok) {
-          throw ending(handle("model.record_refused"));
-        }
-        await commit([rec.value]);
+        await (compaction as CompactionDriver).overflow(error, [closed]);
+        const retry = { call, attempt: attempt + 1, delayMs: 0, errorClass: "context_overflow" };
+        await commit([
+          draft("kernel.retry.scheduled", { ...retry, decision: { by: "policy" } }, { turn, step }),
+        ]);
       };
       for (let attempt = resumeAt ?? 1; ; attempt += 1) {
         if (ctl.cancel.signal.aborted) {
@@ -1385,7 +1590,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           model: def.model,
           purpose,
           output: { maxTokens: def.maxOutputTokens },
-          ...deps.project({
+          // The projection may answer a promise, which the kernel awaits (ADR-309; REQ-POS-300).
+          ...(await deps.project({
             run,
             spec,
             turn,
@@ -1393,7 +1599,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             directive: kept ? { ...d, toolset: narrowed(d.toolset, kept.ids) } : d,
             history: [...history],
             inputs: [...applied],
-          }),
+          })),
         } as ModelRequest;
         const prepared = await seam(callSeam(seams, "prepareRequest", base, { run, turn, step }));
         // The mode removes write tools from the request itself, after every seam (A-11): never prompt text.
@@ -1402,6 +1608,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           : prepared === "use"
             ? base
             : prepared.replace;
+        // INV-K2-1 before each main request, over the chunks the composition assembled for it (ADR-309).
+        if (compaction && d.purpose === "main") {
+          await compaction.check(call, attempt);
+        }
         // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt, never a reconciled reservation's.
         const attemptOf = attemptId(run, call, attempt);
         await guarded(g, (x) =>
@@ -1412,103 +1622,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             output: request.output.maxTokens,
           }),
         );
-        const events: ModelEvent[] = [];
-        let sent = false;
-        let dispatchedAt = 0;
-        // Which deadline fired, or the cancellation; the stream is then aborted through its signal and drained within the grace (K1 §5.8).
-        let fired: "chunk" | "call" | "step" | "cancelled" | undefined;
-        let cut = false;
-        let drainBy = 0;
-        const stop = new AbortController();
-        try {
-          const stream = env.model.stream(
-            request,
-            {
-              capture: { requestBody: deps.capture?.requestBody ?? "digest", raw: false },
-              ...(deps.credentials ? { credentials: deps.credentials } : {}),
-            },
-            { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
-          );
-          const it = stream[Symbol.asyncIterator]();
-          // A pull that lost its race to a deadline or the cancellation stays the one the drain waits on.
-          let pull: Promise<IteratorResult<ModelEvent>> | undefined;
-          for (;;) {
-            const now = clock.now();
-            let which: NonNullable<typeof fired> = "step";
-            let ms = fired ? drainBy - now : T.stepMs - (now - startedAt);
-            if (!fired && sent && T.modelCallMs - (now - dispatchedAt) < ms) {
-              [which, ms] = ["call", T.modelCallMs - (now - dispatchedAt)];
-            }
-            if (
-              !fired &&
-              sent &&
-              events.length === 1 &&
-              T.modelFirstChunkMs - (now - dispatchedAt) < ms
-            ) {
-              [which, ms] = ["chunk", T.modelFirstChunkMs - (now - dispatchedAt)];
-            }
-            pull ??= it.next();
-            const r = await bounded(timer, pull, ms, fired ? undefined : ctl.cancel.signal);
-            if (r.kind !== "done" && fired) {
-              cut = true;
-              void Promise.resolve(it.return?.()).catch(() => undefined);
-              break;
-            }
-            if (r.kind !== "done") {
-              fired = r.kind === "cancelled" ? "cancelled" : which;
-              drainBy = clock.now() + graceMs;
-              stop.abort();
-              continue;
-            }
-            pull = undefined;
-            if (r.value.done) {
-              break;
-            }
-            const e = r.value.value;
-            if (e.type === "start" && !sent && !fired) {
-              await requested(request, e);
-              sent = true;
-              dispatchedAt = clock.now();
-            }
-            events.push(e);
-          }
-        } catch (e) {
-          if (e instanceof Stop) {
-            throw e;
-          }
-          events.push({ type: "error", error: { class: "unknown", retryable: false } });
-        }
-        let end = events.at(-1) as ModelEnd | undefined;
+        const { events, end, fired, cut, sent } = await attempted(g, request, attemptOf, startedAt);
         const timedOut = fired !== undefined && fired !== "cancelled";
-        // A stopped stream that ended without its terminal is closed by the kernel; an abort the kernel's deadline caused is a timeout (K1 §5.8).
-        if (fired && (!end || !["finish", "error", "aborted"].includes(end.type))) {
-          events.push(
-            (end = {
-              type: "error",
-              error: timedOut
-                ? { class: "timeout", retryable: true }
-                : { class: "aborted", retryable: false },
-            }),
-          );
-        } else if (timedOut && end?.type === "aborted") {
-          events[events.length - 1] = end = { ...end, by: "timeout" };
-        }
-        // A stream cut before its terminal recovers by the declared `retry_step` (REQ-KRN-118; ADR-072, ADR-165; the guard
-        // refuses `continue_from_partial` at C0): its attempt ends as a transport failure the retry policy decides on,
-        // charged like any attempt, and nothing it streamed is dispatched.
-        if (!end || !["finish", "error", "aborted"].includes(end.type)) {
-          events.push((end = { type: "error", error: { class: "transport", retryable: true } }));
-        }
-        // Every usage record carries a closed purpose tag (REQ-KRN-133); an untagged one is a fact no row maps.
-        if (end.usage && !checkPurpose(purposeOf(end.usage)).ok) {
-          throw ending(handle("model.usage_untagged"));
-        }
-        const rec = await deps.calls.ended(request, end);
-        if (!rec.ok) {
-          throw ending(handle("model.record_refused"));
-        }
-        await commit([rec.value]);
-        await guarded(g, (x) => x.afterResponse(attemptOf, end.usage));
         if (end.type === "finish" && !fired) {
           const calls = events.filter((e): e is ToolCall => e.type === "tool_call");
           const truncated = end.stop === "max_tokens";
@@ -1518,6 +1633,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             { turn, step },
           );
           const h = handle(stopFact(end.stop));
+          if ("end" in h && compaction && end.stop === "context_window_exceeded") {
+            await overflowed(end.stop, attempt, closed);
+            continue;
+          }
           if ("end" in h) {
             throw ending(h, { errorClass: end.stop }, [closed]);
           }
@@ -1534,6 +1653,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
               : [];
           if (h.next === "truncate") {
             maxTokensHit = true;
+            // The plane records each call the kernel rejects itself, before its outcome reaches the history (ADR-309).
+            for (const [i, c] of calls.entries()) {
+              await rejectedBy({ proposed: c, tool: c.name, at: { run, turn, step } }, outcomes[i]);
+            }
           }
           history.push({ response: events, outcomes });
           for (const o of outcomes) {
@@ -1565,6 +1688,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             ? end.error
             : ({ class: "aborted", retryable: false } as const);
         const fact = errorFact(error, def.envelope.retry);
+        if (compaction && fact === "model.error.context_overflow") {
+          await overflowed("context_overflow", attempt, closed);
+          continue;
+        }
         if (fact !== "model.error.retryable") {
           throw ending(handle(fact), { errorClass: error.class }, [closed]);
         }
@@ -1617,6 +1744,18 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
     }
 
+    /** A call the kernel rejects itself, handed with its outcome to the plane's `rejected` where bound (ADR-309). */
+    const rejectedBy = async (
+      c: Parameters<NonNullable<ToolPlane["rejected"]>>[0],
+      outcome: CallOutcome | undefined,
+    ): Promise<CallOutcome> => {
+      const o = outcome as CallOutcome;
+      const plane = deps.tools;
+      if (plane?.rejected) {
+        await planed(() => plane.rejected?.(c, o));
+      }
+      return o;
+    };
     /** A plane call, its faults ending the run as the table's unmapped `tools.*` facts do. */
     const planed = async <T>(f: () => Promise<T> | T): Promise<T> => {
       try {
@@ -1673,11 +1812,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       const none = (outcome: CallOutcome) => ({ outcome, sandboxMs: 0 });
       // Outside a read-only or plan run's tool set: an unknown tool, never proposed, decided or run.
       if (kept && !(c.proposed ? kept.names : kept.ids).has(c.tool)) {
-        return none({ kind: "rejected", rejection: "unknown_tool", errors: [] });
+        return none(
+          await rejectedBy(c, { kind: "rejected", rejection: "unknown_tool", errors: [] }),
+        );
       }
       // Malformed output: an unparseable call reaches the model as its typed error, never proposed (REQ-KRN-120).
       if (c.proposed && "malformed" in c.proposed.parsed) {
-        return none({ kind: "rejected", rejection: "unparseable", errors: [] });
+        return none(
+          await rejectedBy(c, { kind: "rejected", rejection: "unparseable", errors: [] }),
+        );
       }
       const p = await planed(() => plane.propose(c));
       if ("outcome" in p) {
@@ -2177,10 +2320,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
      * re-entered by `retry_step` at its next attempt, or closed when its call completed or may have run.
      */
     async function reenter(r: Resuming): Promise<void> {
+      // The open step's call, else the highest any record names: a summariser's call takes its own (ADR-309).
       [turn, step, call, maxTokensHit, open] = [
         ks.turn,
         ks.step,
-        ks.step,
+        Math.max(ks.call, ks.calls),
         ks.maxTokensHit,
         ks.openTurn,
       ];
@@ -2283,7 +2427,17 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             );
           }
           if (h.next === "step") {
+            // The implicit directive before each model step (REQ-KRN-520; ADR-309).
+            await compaction?.before();
             await modelStep(d as ModelStep);
+          } else if (h.next === "compact" && compaction) {
+            // A strategy's `compact` directive, for a non-threshold reason only (REQ-KRN-520).
+            const refused = await compaction.directive(
+              d as Parameters<CompactionDriver["directive"]>[0],
+            );
+            if (refused) {
+              throw ending(handle("strategy.invalid_directive"), { errorClass: refused.code });
+            }
           } else if (h.next === "dispatch") {
             await dispatch(d as Extract<Directive, { kind: "dispatch" | "invoke" }>);
           } else if (h.next === "finish" && d.kind === "finish") {

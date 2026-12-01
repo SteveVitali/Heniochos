@@ -16,7 +16,8 @@
  * Its terminal admission (T87a; SD-140; ADR-282) passes every finish through the run's completion gate,
  * typed by `contracts` alone, committing each decision's verdicts before it acts on them.
  * `createKernelFromAssembly` (T90; SD-145) builds it from the one `Assembly` type over a `PlanBinding`,
- * reading only the kernel's own slots; every other part's binder output arrives injected.
+ * reading only the kernel's own slots; every other part's binder output arrives injected. Its context
+ * plane (T94g; ADR-309) drives the injected compaction chain at K1's points and awaits the projection.
  * No part depends on the kernel, and it links no provider, sandbox or store.
  */
 export {
@@ -40,6 +41,7 @@ export {
   createKernel,
 } from "./kernel.js";
 export { type AssemblyDeps, createKernelFromAssembly, headerProducers } from "./assembly.js";
+export { type CompactionInput, type CompactionPlane } from "./compaction.js";
 export { type EngineConfig, type EngineDeps, RECEIPT_HORIZON, createEngine } from "./engine.js";
 export { type ResumeHandlerDeps, type ResumeMethods, resumeHandlers } from "./runs.js";
 export {

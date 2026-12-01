@@ -103,6 +103,16 @@ export interface ToolPlane {
   execute(call: PlaneCall, permit: Permit, options?: CallOptions): Promise<CallOutcome>;
   /** The typed tool result of a call the kernel refuses to dispatch (K1 row 24): a weaker sandbox mode at C0. */
   refused(call: PlaneCall, why: Refusal): Awaitable<CallOutcome>;
+  /**
+   * A call the kernel rejects itself, never proposed, with the outcome the model is answered with (T94g;
+   * ADR-309): a truncated call's `truncated_arguments` (no directive yet), an unknown or mode-filtered
+   * tool's `unknown_tool`, a malformed call's `unparseable`. The plane records it; the kernel writes no
+   * record. Without it, the kernel answers these calls as before.
+   */
+  rejected?(
+    call: Omit<PlaneCall, "directive"> & Partial<Pick<PlaneCall, "directive">>,
+    outcome: CallOutcome,
+  ): Awaitable<void>;
 }
 /** Each decision's inputs (D-T56-5, D-T55-6): its context, current at the call, and the proposal's facts, which the decision point reads back for that effect. */
 export interface DecisionInputs {

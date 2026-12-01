@@ -598,3 +598,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name:
   - T94c's drafter found the T94c slice about 3,600 raw, and the coordinator cut it in three, giving this insert spend and secrets (the coordinator's ruling 0 for T94c).
   - This contract's drafter found spend and secrets about 1,820 raw, and the coordinator cut the broker's run-time gates out (the coordinator's ruling 0 for T94e).
   - Fresh-context reviews of this contract are recorded under `docs/planning/reviews/` with the insert.
+
+> Amended 2026-12-01: by the coordinator's worker ruling 1 for T94g of 2026-12-01 (`2026-12-01-T94g-worker-ruling-1.txt`, a gitignored work file, SHA256 `d095fb5752cdb98ec2fcd27f10e520053e84d8da482b54f4e68611ac9a454e36`), where this contract gives T94g D-T69-5's later request (`checkPrinted` over this ticket's binding) or `model.call.requested` revision 2 (:337, :363, :535), read T94g.1, the run-time insert at chain row 95g after T94g (`095g_T94g.1__context-plane-composition.md`). Nothing else here changes.
