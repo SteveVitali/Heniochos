@@ -1,22 +1,23 @@
 // Shared fixtures for T94b's `LiveCoreComposition` tests. Every root is a per-test temporary directory,
 // and the host port's readers are all injected: a platform, a home under that root, an environment
 // object the test owns and an installed-release root beside it, so no test reads the real host. The
-// engine's seams are stand-ins until T94h binds them (D-T77-4, D-T79-8). Every credential is a fake
-// one, and each sidecar child is stopped by the drain of the composition its test started, or killed
-// by its own pid.
+// engine's seams are the composition's own since T94h (ADR-311); its run inputs here are a local
+// identity over the scope, no policy layer, no shipped definition and no run. Every credential is a
+// fake one, and each sidecar child is stopped by the drain of the composition its test started, or
+// killed by its own pid.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type StoreScope, err, refusal } from "@heniochos/contracts";
-import { requestCommitter } from "@heniochos/budget";
+import type { Clock, StoreScope } from "@heniochos/contracts";
+import { type LocalIdentity, bootstrapLocalIdentity } from "@heniochos/authority";
 import type { DeploymentProfile } from "@heniochos/deployment";
-import type { EngineDeps } from "@heniochos/kernel";
 import {
   type CompositionHost,
   type HostReaders,
   type LiveCoreComposition,
   type LiveCoreConfig,
+  type LiveRuns,
   createCompositionHost,
   createLiveCoreComposition,
 } from "@heniochos/sdk";
@@ -84,14 +85,41 @@ export async function until(ready: () => boolean, turns = 200_000): Promise<void
   }
 }
 
-/** The engine's seams as stand-ins (T94h binds them): no principal is authorized, no receipt is kept. */
-export function engineSeams(): EngineDeps {
-  return {
-    authority: {
-      authorize: () => err(refusal("unauthorized", "the stand-in authority authorizes nothing")),
+/** The host's local identity over the scope's store, as the trusted local host bootstraps it (T31). */
+export function localIdentity(): LocalIdentity {
+  const ids = [
+    "dep-c",
+    "ten-c",
+    "principal-1",
+    "dev-c",
+    ...Array.from({ length: 64 }, (_, n) => `s-${n}`),
+  ];
+  const identity = bootstrapLocalIdentity(
+    {
+      channel: "in-process",
+      installation: `sha256:${"1".repeat(64)}`,
+      operator: "op-c",
+      ids: () => ids.shift() ?? "none",
     },
-    receipts: { load: () => Promise.resolve([]), record: () => Promise.resolve() },
-    commit: requestCommitter(new Uint8Array(32).fill(0x5a), 0),
+    {
+      stores: [{ store: SCOPE.store, storeEpoch: SCOPE.storeEpoch }],
+      reader: () => ({ run: async () => undefined, receipt: async () => undefined }) as never,
+    },
+  );
+  if (!identity.ok) {
+    throw new Error(identity.error.code);
+  }
+  return identity.value;
+}
+/** The engine's run inputs where a test drives no run: the local identity, no policy layer, no definition. */
+export function runInputs(): LiveRuns {
+  return {
+    identity: localIdentity(),
+    authority: { roots: [] },
+    definitions: {},
+    run: () => {
+      throw new Error("this test drives no run");
+    },
   };
 }
 /** One test's world: its root, its home, its environment object and its installed-release root. */
@@ -124,10 +152,12 @@ export function compose(
   w: World,
   config: Partial<LiveCoreConfig> = {},
   fetch: typeof globalThis.fetch = () => Promise.reject(new Error("no transport in this test")),
+  runs: LiveRuns = runInputs(),
+  clock: Clock = steppedClock(Date.UTC(2026, 0, 1), 1000),
 ): LiveCoreComposition {
   const c = createLiveCoreComposition(
     { deployment: "local-t94b", scope: SCOPE, ...config },
-    { host: w.host, fetch, engine: engineSeams(), clock: steppedClock(Date.UTC(2026, 0, 1), 1000) },
+    { host: w.host, fetch, runs, clock },
   );
   later(async () => {
     const { state } = c.status();

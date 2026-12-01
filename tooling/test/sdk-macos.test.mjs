@@ -62,7 +62,7 @@ globalThis.fetch = async () => blocked();
 const dist = (path) => import(join(REPO_ROOT, "packages", path));
 const { digest, fakeCredential, unwrap } = await dist("contracts/dist/index.js");
 const { CREDENTIAL_LISTS } = await dist("contracts/dist/authority/index.js");
-const { requestCommitter } = await dist("budget/dist/index.js");
+const { bootstrapLocalIdentity } = await dist("authority/dist/index.js");
 const { compileBindings } = await dist("egress/dist/index.js");
 const { FenceRegistry, checkHelper, macosFacts } = await dist("sandbox/dist/macos/index.js");
 const { createCompositionHost, createLiveCoreComposition, modelRoutePolicy } =
@@ -146,12 +146,28 @@ beforeAll(async () => {
     {
       host,
       fetch: () => Promise.reject(new Error("no model call in this test")),
-      engine: {
-        authority: {
-          authorize: () => ({ ok: false, error: { kind: "refused", code: "unauthorized" } }),
+      // The engine's run inputs since T94h (ADR-311): a local identity over the scope, and no run.
+      runs: {
+        identity: bootstrapLocalIdentity(
+          {
+            channel: "in-process",
+            installation: `sha256:${"1".repeat(64)}`,
+            operator: "op-c",
+            ids: (
+              (n) => () =>
+                `id-${(n += 1)}`
+            )(0),
+          },
+          {
+            stores: [{ store: SCOPE.store, storeEpoch: SCOPE.storeEpoch }],
+            reader: () => ({ run: async () => undefined, receipt: async () => undefined }),
+          },
+        ).value,
+        authority: { roots: [] },
+        definitions: {},
+        run: () => {
+          throw new Error("this test drives no run");
         },
-        receipts: { load: async () => [], record: async () => undefined },
-        commit: requestCommitter(new Uint8Array(32).fill(0x5a), 0),
       },
     },
   );

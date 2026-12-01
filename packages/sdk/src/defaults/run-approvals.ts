@@ -7,8 +7,9 @@
  *   point's `current` and the validator take the same provider, so no re-decision reuses a context.
  * - `runApprovals` builds the run's `createApprovalMediator` and `createRevalidator` over the run's
  *   writer, handed over at the start or at a takeover. Only the mediator holds the writer for stage A,
- *   and the revalidator is the run's effect gate's. T94h's recovery operations and T94j's approval flows
- *   call this builder; until T94j binds an approver, nobody can answer, so the approval plane fails closed.
+ *   and the revalidator is the run's effect gate's. Its principal boundary is the host's `LocalIdentity`
+ *   behind the engine's closed-session check (T94h; ADR-311), so a listing takes the principal's own
+ *   credential; until T94j binds the approval waits, nothing is pending, so the approval plane fails closed.
  */
 import {
   type AccountRef,
@@ -17,7 +18,9 @@ import {
   type Refusal,
   type Result,
   type RunRef,
+  err,
   ok,
+  refusal,
 } from "@heniochos/contracts";
 import type {
   DecisionContext,
@@ -29,7 +32,9 @@ import type { LedgerReader, RunWriter } from "@heniochos/contracts/run";
 import {
   ADMISSION_SCHEMAS,
   type ApprovalMediator,
+  type ApprovalRoute,
   type AuthorityDecisions,
+  type LocalIdentity,
   type ModeRequest,
   type RunAuthority,
   createApprovalMediator,
@@ -90,6 +95,8 @@ export function runContext(inputs: RunContextInputs): Result<RunContext, Refusal
 export interface RunApprovals {
   readonly mediator: ApprovalMediator;
   readonly revalidator: Revalidator;
+  /** The run's approval route, current at the call: the engine's eligibility check reads it (T57's rule). */
+  readonly route: () => ApprovalRoute;
 }
 export interface RunApprovalsInputs {
   readonly run: RunRef;
@@ -103,23 +110,31 @@ export interface RunApprovalsInputs {
   readonly principal: string;
   /** Whether the run's approval route is bound and reachable; none at C0 until T94j. */
   readonly channel?: () => boolean;
+  /** The principal boundary: the host's `LocalIdentity` (T31) behind the engine's closed-session check; without it, no credential authenticates. */
+  readonly identity?: Pick<LocalIdentity, "authorize">;
 }
+const NOBODY: Pick<LocalIdentity, "authorize"> = {
+  authorize: () => err(refusal("not_authenticated", "no principal boundary is bound to this run")),
+};
 
 /** One builder for every run's mediator and revalidator (ADR-307): at the start's `opened` and at a takeover. */
 export function runApprovals(inputs: RunApprovalsInputs): Result<RunApprovals, Refusal> {
   const { run } = inputs;
   const channel = inputs.channel ?? (() => false);
   const current = () => inputs.context(run);
+  const route = (): ApprovalRoute => ({
+    principal: inputs.principal,
+    eligibility: current().approverEligibility,
+  });
   const mediator = createApprovalMediator({
     run,
     sink: inputs.writer,
     reader: inputs.reader,
-    route: { principal: inputs.principal, eligibility: current().approverEligibility },
+    route: route(),
     point: inputs.point,
     current,
     wait: approvalWait,
-    // T94j binds the host's local identity; until then no operation authenticates, so no answer lands.
-    identity: { authorize: () => undefined } as never,
+    identity: inputs.identity ?? NOBODY,
     proposed: () => undefined,
     channel,
   });
@@ -134,6 +149,6 @@ export function runApprovals(inputs: RunApprovalsInputs): Result<RunApprovals, R
     bound: inputs.authority.bound as RecordRef,
   });
   return revalidator.ok
-    ? ok({ mediator: mediator.value, revalidator: revalidator.value })
+    ? ok({ mediator: mediator.value, revalidator: revalidator.value, route })
     : revalidator;
 }

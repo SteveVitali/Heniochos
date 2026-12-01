@@ -10,31 +10,34 @@
  *   through the supervisor's gate, and a token's value is bound to the start that minted it.
  * - **The store** opens the scope's one SQLite store at the layout's ledger path, under `createLedger`,
  *   which seals captured content through the keystore port of the current custody start.
- * - **The engine** is the in-process engine, scoped to that store, over the engine seams the caller
- *   gives until T94h binds them.
+ * - **The engine** is the in-process engine, scoped to that store. Its four seams are bound when the
+ *   role starts, over the started store, the custody start and the supervisor's gate (T94h; ADR-311),
+ *   and its drain stops each run the composition drives.
  */
 import {
   type AmbientDeps,
   type JsonValue,
   type Refusal,
   RefusedError,
+  type Result,
   type StoreScope,
   refusal,
 } from "@heniochos/contracts";
-import { ENGINE_REVISION, type Engine } from "@heniochos/contracts/engine";
+import type { ErasureScopeRef } from "@heniochos/contracts/authority";
+import { ENGINE_REVISION, type Engine, type EngineFrame } from "@heniochos/contracts/engine";
 import type {
   CustodyConnection,
   CustodyPort,
   CustodyToken,
   EngineConnection,
   EnginePort,
+  EngineStart,
   RoleBinding,
   RoleCheck,
   RoleUnavailable,
   StoreConnection,
   StorePort,
 } from "@heniochos/deployment";
-import { type EngineDeps, createEngine } from "@heniochos/kernel";
 import {
   type CustodyKeystore,
   MAC_PURPOSES,
@@ -48,6 +51,7 @@ import {
   localHost,
   openSqliteStore,
 } from "@heniochos/ledger/sqlite";
+import type { EnginePlane, LiveClient } from "./composed-engine.js";
 import { type CustodySidecar, startCustodySidecar } from "./sidecar.js";
 
 const PART = "sdk";
@@ -58,6 +62,13 @@ export interface CustodyStart {
   readonly sidecar: CustodySidecar;
   readonly keystore: CustodyKeystore;
   readonly generation: number;
+  /**
+   * The content port of one erasure scope, over the same channel: custody lets a content writer hold one
+   * scope's keys (`scope_not_current`), so the ledger seals each scope through its own port (T94h; ADR-311).
+   */
+  scoped(scope: ErasureScopeRef): CustodyKeystore;
+  /** Closes a scope's port once its run has exited; a later read of the scope opens one again. */
+  retire(scope: ErasureScopeRef): Promise<void>;
 }
 /** The scope's started store: its SQLite store and the ledger over it. */
 export interface LiveStore {
@@ -65,10 +76,16 @@ export interface LiveStore {
   readonly store: SqliteStore;
   readonly ledger: RunLedger;
 }
-/** The started in-process engine and the store scope it serves. */
+/** The started in-process engine, the store scope it serves, and its in-process clients (ADR-311). */
 export interface LiveEngine {
   readonly scope: StoreScope;
   readonly engine: Engine;
+  /** Binds `credential`, or the owner's new auth session, as one in-process client, which the host closes. */
+  connect(credential?: unknown): Result<LiveClient, Refusal>;
+  /** A subscription's frames, in order, delivered to its in-process client. */
+  frames(subscription: string): AsyncIterable<EngineFrame>;
+  /** The host's beat: a heartbeat frame to every open subscription. */
+  heartbeat(): void;
 }
 /** Where each port keeps its started role, for the composition's fields. */
 export interface RoleSlots {
@@ -221,7 +238,32 @@ export function custodyPort(
         return UNAVAILABLE;
       }
       generations += 1;
-      const c: CustodyStart = { sidecar, keystore, generation: generations };
+      const ports = new Map<string, CustodyKeystore>();
+      const keyOf = ({ scope: s, erasureScope }: ErasureScopeRef) =>
+        JSON.stringify([s.deployment, s.tenant, s.store, s.storeEpoch, erasureScope]);
+      const c: CustodyStart = {
+        sidecar,
+        keystore,
+        generation: generations,
+        scoped(scope) {
+          const key = keyOf(scope);
+          let port = ports.get(key);
+          if (!port) {
+            port = createKeystore(
+              { dir: roots.keys, custodyDir: roots.custodyRoot, custody: "sidecar" },
+              { ...deps, channel: sidecar.channel },
+            );
+            ports.set(key, port);
+          }
+          return port;
+        },
+        async retire(scope) {
+          const key = keyOf(scope);
+          const port = ports.get(key);
+          ports.delete(key);
+          await port?.close();
+        },
+      };
       slots.custody = c;
       return {
         kind: "ready",
@@ -231,6 +273,10 @@ export function custodyPort(
           if (slots.custody === c) {
             delete slots.custody;
           }
+          for (const port of ports.values()) {
+            await port.close();
+          }
+          ports.clear();
           await keystore.close();
           await sidecar.stop();
         },
@@ -277,21 +323,35 @@ export function storePort(
   };
 }
 
-/** The engine port: the in-process engine over `seams`, scoped to the started store. */
-export function enginePort(slots: RoleSlots, scope: StoreScope, seams: EngineDeps): EnginePort {
+/** The engine port: the in-process engine whose seams `plane` binds at the role's start, scoped to the started store. */
+export function enginePort(
+  slots: RoleSlots,
+  scope: StoreScope,
+  plane: (start: EngineStart) => Promise<Result<EnginePlane, Refusal>>,
+): EnginePort {
   return {
     check: accepts("embedded", `kernel/embedded@${ENGINE_REVISION}`),
     // T85's `launch` starts the engine only once the store is ready, so the store serves `scope`.
-    start(): Promise<EngineConnection | RoleUnavailable> {
-      let engine: Engine;
+    async start(_binding, input): Promise<EngineConnection | RoleUnavailable> {
+      let built: Result<EnginePlane, Refusal>;
       try {
-        engine = createEngine({ store: scope }, seams);
+        built = await plane(input);
       } catch {
-        return Promise.resolve(UNAVAILABLE);
+        return UNAVAILABLE;
       }
-      const e: LiveEngine = { scope, engine };
+      if (!built.ok) {
+        return UNAVAILABLE;
+      }
+      const p = built.value;
+      const e: LiveEngine = {
+        scope,
+        engine: p.engine,
+        connect: (credential) => p.connect(credential),
+        frames: (subscription) => p.frames(subscription),
+        heartbeat: () => p.heartbeat(),
+      };
       slots.engine = e;
-      return Promise.resolve({
+      return {
         kind: "ready",
         // An in-process engine is lost only with the orchestrator itself.
         onLost: () => undefined,
@@ -301,9 +361,9 @@ export function enginePort(slots: RoleSlots, scope: StoreScope, seams: EngineDep
           }
           return Promise.resolve();
         },
-        // Runs are admitted through `launch` (T94h); none is left to drain before that binding.
-        drain: () => Promise.resolve({ completed: true, suspended: 0 }),
-      });
+        // Each driven run is stopped with the host-shutdown driver stop, and reported by the deadline.
+        drain: (deadline) => p.drain(deadline),
+      };
     },
   };
 }

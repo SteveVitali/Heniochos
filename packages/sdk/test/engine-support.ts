@@ -1,0 +1,239 @@
+// Shared fixtures for T94h's composed-engine tests (ADR-311). The world is T94c's (composed-support.ts):
+// a per-test temporary home and root, injected host readers, the scope's SQLite store, T94a's one
+// sidecar child, and T94e's scripted exchanges as the composition's transport. The composition's engine
+// run inputs are the host's local identity, each `authorize` it answers counted; T94c's user policy
+// layer; the shipped coding definition, tagged `coding`; and each run's inputs from T94c's request over
+// the fixture backend. A restart composes again over the same world, after the earlier composition's
+// drain. Fake credentials only; no network; every root is temporary; each child is stopped by its drain.
+import type { Clock, EventEnvelope, RunRef } from "@heniochos/contracts";
+import type { EngineRequest, EngineResponse } from "@heniochos/contracts/engine";
+import type { LocalIdentity } from "@heniochos/authority";
+import {
+  type ComposedRunSeams,
+  type LiveClient,
+  type LiveEngine,
+  type LiveRuns,
+  referenceCodingDefinition,
+} from "@heniochos/sdk";
+import {
+  type Backend,
+  type Composed,
+  HANG,
+  type HostOptions,
+  MODEL,
+  ROUTE_PATH,
+  authorityOf,
+  backend,
+  composed,
+  depsOf,
+  exchange,
+  requestOf,
+  seamsFor,
+} from "./composed-support.js";
+import { type World, localIdentity } from "./live-support.js";
+
+export const CODING = referenceCodingDefinition({ model: MODEL });
+export const LATER = new Date(Date.UTC(2026, 0, 2)).toISOString();
+/** The terminal kinds of a run. */
+const TERMINAL = new Set(
+  ["completed", "failed", "cancelled", "budget_exhausted", "refused"].map((o) => `ledger.run.${o}`),
+);
+
+/** One engine answer, loosely typed: a read's value, or a mutation's class and receipt, or the error. */
+export type Answer = EngineResponse & {
+  readonly result?: Record<string, unknown> & {
+    readonly class?: string;
+    readonly receipt?: { readonly result: Record<string, unknown> };
+  };
+  readonly error?: { readonly code: string; readonly data?: Record<string, unknown> };
+};
+export interface EngineWorld {
+  readonly k: Composed;
+  readonly identity: LocalIdentity;
+  /** Each method the host's identity was asked to authorize, in order. */
+  readonly asked: string[];
+  /** How the next run differs: its backend, its host's policy and its seams. */
+  backend: Backend;
+  host: HostOptions;
+  seams: Partial<ComposedRunSeams>;
+  engine(): LiveEngine;
+  /** The owner's client, connected at the world's start. */
+  readonly owner: LiveClient;
+  call(method: string, params: Record<string, unknown>, client?: LiveClient): Promise<Answer>;
+}
+/** A started composition whose engine drives composed runs; `w` composes over an earlier world again. */
+export async function engineWorld(
+  label: string,
+  o: {
+    readonly w?: World;
+    readonly clock?: Clock;
+    readonly before?: (init?: RequestInit) => Promise<void>;
+  } = {},
+): Promise<EngineWorld> {
+  const asked: string[] = [];
+  const base = localIdentity();
+  const identity: LocalIdentity = {
+    ...base,
+    authorize: (credential, call) => (asked.push(call.method), base.authorize(credential, call)),
+  };
+  const self = {
+    backend: backend(),
+    host: {} as HostOptions,
+    seams: {} as Partial<ComposedRunSeams>,
+  };
+  const runs = (w: World): LiveRuns => ({
+    identity,
+    authority: authorityOf({ w }, self.host),
+    definitions: { coding: CODING },
+    run(launch) {
+      const at = k;
+      const r = requestOf(at.w, 0, launch.definition);
+      const seams = seamsFor({ history: [] }, self.seams);
+      return {
+        request: {
+          limits: r.limits,
+          placement: r.placement,
+          admission: r.admission,
+          ...(r.verification ? { verification: r.verification } : {}),
+        },
+        seams,
+        sandbox: depsOf(at, seams, self.backend, self.host).composition.sandbox,
+      };
+    },
+  });
+  const k: Composed = await composed(label, {
+    ...(o.w ? { w: o.w } : {}),
+    ...(o.clock ? { clock: o.clock } : {}),
+    ...(o.before ? { before: o.before } : {}),
+    runs,
+  });
+  const at = k;
+  at.script(Array.from({ length: 8 }, () => exchange(ROUTE_PATH)));
+  const engine = () => {
+    const e = at.c.engine();
+    if (!e.ok) {
+      throw new Error(e.error.code);
+    }
+    return e.value;
+  };
+  const owner = engine().connect();
+  if (!owner.ok) {
+    throw new Error(owner.error.code);
+  }
+  let rpc = 0;
+  return Object.assign(self, {
+    k: at,
+    identity,
+    asked,
+    engine,
+    owner: owner.value,
+    call: async (method: string, params: Record<string, unknown>, client = owner.value) =>
+      (await client.call({
+        jsonrpc: "2.0",
+        id: (rpc += 1),
+        method,
+        params,
+      } as EngineRequest)) as Answer,
+  });
+}
+
+/** The run a `runs/start` answer names. */
+export const runOf = (a: Answer): RunRef => (a.result?.receipt?.result as { run: RunRef }).run;
+/** Every committed event of `run`. */
+export async function recordsOf(k: Composed, run: RunRef): Promise<EventEnvelope[]> {
+  const store = k.c.store();
+  const out: EventEnvelope[] = [];
+  if (store.ok) {
+    for await (const e of store.value.ledger.reader.events(run)) {
+      out.push(e);
+    }
+  }
+  return out;
+}
+/** Every run stream of the store. */
+export async function runsOf(k: Composed): Promise<string[]> {
+  const store = k.c.store();
+  return store.ok
+    ? (await store.value.ledger.reader.streams()).flatMap((s) =>
+        s.kind === "run" ? [(s.ref as RunRef).run as string] : [],
+      )
+    : [];
+}
+/** Waits, on the store's commit wake-ups and never a wall-clock sleep, until `holds` is true of the run's records. */
+export async function until(
+  k: Composed,
+  run: RunRef,
+  holds: (events: readonly EventEnvelope[]) => boolean,
+): Promise<EventEnvelope[]> {
+  const store = k.c.store();
+  if (!store.ok) {
+    throw new Error(store.error.code);
+  }
+  for (;;) {
+    const next = new Promise<void>((resolve) => {
+      const off = store.value.ledger.onCommit(() => (off(), resolve()));
+    });
+    const events = await recordsOf(k, run);
+    if (holds(events)) {
+      return events;
+    }
+    await next;
+  }
+}
+/** The run's terminal record, once committed. */
+export const terminalOf = async (k: Composed, run: RunRef) =>
+  (await until(k, run, (es) => es.some((e) => TERMINAL.has(e.kind)))).find((e) =>
+    TERMINAL.has(e.kind),
+  ) as EventEnvelope;
+/** Holds every model request at the transport until `release` is called; an aborted request rejects, as a fetch does. */
+export function hold(k: Composed): {
+  readonly release: () => void;
+  readonly reached: Promise<void>;
+} {
+  let release = () => undefined as void;
+  let reached = () => undefined as void;
+  const held = new Promise<void>((r) => (release = r));
+  const at = new Promise<void>((r) => (reached = r));
+  k.before = (init) => {
+    reached();
+    const signal = init?.signal;
+    const aborted = new Promise<void>((_, reject) =>
+      signal?.addEventListener("abort", () => reject(signal.reason as Error), { once: true }),
+    );
+    return Promise.race([held, aborted]);
+  };
+  return { release: () => release(), reached: at };
+}
+/**
+ * Scripts the next run's first step as a shell call of the hung command, which ends only when the
+ * kernel's stop reaches its signal (T94d's form): the run is driven, between directives, in a tool call.
+ */
+export function hangingShell(e: EngineWorld): { readonly reached: Promise<void> } {
+  let reached = () => undefined as void;
+  const at = new Promise<void>((r) => (reached = r));
+  const killed = {
+    kind: "completed",
+    completion: {
+      environment: { placement: "p", exposures: [], names: [], credentialNames: [] },
+      exit: { kind: "killed", by: "stop" },
+      ms: 1,
+    },
+    stdout: new Blob([]).stream(),
+    stderr: new Blob([]).stream(),
+  };
+  e.backend = backend({
+    programs: {
+      [HANG]: (o) => (
+        reached(),
+        new Promise((resolve) =>
+          o?.signal?.addEventListener("abort", () => resolve(killed), { once: true }),
+        )
+      ),
+    },
+  });
+  e.k.script([
+    exchange(ROUTE_PATH, [{ tool: "shell", id: "toolu_1", input: { argv: [HANG] } }]),
+    ...Array.from({ length: 6 }, () => exchange(ROUTE_PATH)),
+  ]);
+  return { reached: at };
+}

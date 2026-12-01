@@ -18,7 +18,9 @@
  * model route that the kernel's handle and client resolve to (ADR-304, ADR-305). T94g.1 binds the run's
  * context plane: the message projection over the plan's assembler and `KernelDeps.compaction` over the
  * plan's chain and the real state port (`runContextPlane`), the model client's observe-only wrap that
- * gives each completed call its response, and the tools plane's `rejected` (ADR-310).
+ * gives each completed call its response, and the tools plane's `rejected` (ADR-310). T94h binds the
+ * kernel's input port, given the scope's request committer, and the engine's start, which keeps each
+ * run's approvals and records the stored definition's digest on the plan binding (ADR-311).
  */
 import {
   type AmbientDeps,
@@ -56,6 +58,7 @@ import type {
 import {
   type AuthorityConfig,
   type AuthorityDeps,
+  type LocalIdentity,
   type PlacementInput,
   type RunAuthority,
   type WorkspaceResidual,
@@ -63,12 +66,14 @@ import {
   unknownPolicy,
 } from "@heniochos/authority";
 import { assemble, createPlanBinder } from "@heniochos/compose";
+import type { RequestCommitter } from "@heniochos/budget";
 import { type DormantKnob, HANDLE_TABLE, TRANSCRIPT } from "@heniochos/context";
 import { createEffectGate } from "@heniochos/effects";
 import { createResumer } from "@heniochos/effects/replay";
 import {
   type AssemblyDeps,
   type DecisionInputs,
+  type InputPort,
   KERNEL_PRODUCERS,
   type KernelDefinition,
   type ResumeBinding,
@@ -218,6 +223,18 @@ export interface Resumption {
   /** Told the taken-over writer at the hand-over, for the reopened authority's later grant changes. */
   readonly handed?: (writer: RunWriter) => void;
 }
+/** What the engine binds beside the request (ADR-311): the stored definition's digest, and its request committer. */
+export interface BuildOptions {
+  /** Recorded on the plan binding as the run's definition (`compose.plan.bound`'s `definitionDigest`). */
+  readonly definitionDigest?: Digest;
+  /** The engine's request committer: given, the run's input port is bound, so it takes input and a cancellation. */
+  readonly commit?: RequestCommitter;
+}
+/** A started run, with its approvals kept for the engine (ADR-311); `startComposedRun` drops them. */
+export interface StartedRun {
+  readonly run: ComposedRun;
+  readonly approvals: () => RunApprovals | undefined;
+}
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly kernel: ReturnType<typeof createKernelFromAssembly>;
@@ -246,6 +263,16 @@ export async function startComposedRun(
   request: ComposedRunRequest,
   deps: ComposedRunDeps,
 ): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
+  const started = await startRun(request, deps);
+  return started.ok ? ok(started.value.run) : started;
+}
+
+/** `startComposedRun`'s body, which keeps the run's approvals and binds `options` (the engine's `launch`). */
+export async function startRun(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  options: BuildOptions = {},
+): Promise<Result<StartedRun, Refusal | readonly Issue[]>> {
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
@@ -272,19 +299,22 @@ export async function startComposedRun(
   if (!broker.ok) {
     return broker;
   }
-  const built = await buildRun(request, deps, live.value, broker.value, calls);
+  const built = await buildRun(request, deps, live.value, broker.value, calls, undefined, options);
   if (!built.ok) {
     broker.value.abandon();
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer, approvals: _approvals, ...started } = built.value;
+  const { kernel, env, writer, approvals, ...started } = built.value;
   const handle = kernel.start(request.spec, env);
   return ok({
-    ...started,
-    handle: closingWith(handle, broker.value, () =>
-      releaseRecordedStop(live.value.ledger, writer()),
-    ),
+    run: {
+      ...started,
+      handle: closingWith(handle, broker.value, () =>
+        releaseRecordedStop(live.value.ledger, writer()),
+      ),
+    },
+    approvals,
   });
 }
 
@@ -354,6 +384,7 @@ export async function buildRun(
   broker: RunBroker,
   late: { identify: ModelRouteRequest["identify"]; content: ModelRouteRequest["content"] },
   resumption?: Resumption,
+  options: BuildOptions = {},
 ): Promise<Result<BuiltRun, Refusal | readonly Issue[]>> {
   const { run, definition, overlay } = request;
   const live = { value: liveStore };
@@ -600,7 +631,16 @@ export async function buildRun(
     store,
   );
   const plans = planStore(live.value.scope);
-  const bound = await createPlanBinder({}, { plans }).bind(run, compiled.value.resolution);
+  // The engine's stored definition is named on the plan binding as data: compose writes `sdk-built`
+  // after `planDigest` is taken, so no plan digest covers it (ADR-311).
+  const { resolution } = compiled.value;
+  const resolved = options.definitionDigest
+    ? {
+        ...resolution,
+        binding: { ...resolution.binding, definitionDigest: options.definitionDigest },
+      }
+    : resolution;
+  const bound = await createPlanBinder({}, { plans }).bind(run, resolved);
   if (!bound.ok) {
     return bound;
   }
@@ -662,6 +702,12 @@ export async function buildRun(
     });
   // The writer's hand-over (deliverable 3): at the start's `opened`, or in a resume's `effects` factory.
   let approvals: RunApprovals | undefined;
+  // The mediator's principal boundary: the host's `LocalIdentity`, when the deps give the whole identity (T94h).
+  const given = deps.identity as Partial<Pick<LocalIdentity, "authorize">> | undefined;
+  const boundary =
+    typeof given?.authorize === "function"
+      ? (given as Pick<LocalIdentity, "authorize">)
+      : undefined;
   const handOver = (w: RunWriter, lease: RunLease): EffectGate => {
     writer = w as LedgerWriter;
     const built = runApprovals({
@@ -673,6 +719,7 @@ export async function buildRun(
       authority: admission.authority() as RunAuthority,
       context: contextOf,
       principal: request.spec.principal as string,
+      ...(boundary ? { identity: boundary } : {}),
     });
     if (!built.ok) {
       throw new RefusedError("sdk", built.error);
@@ -920,6 +967,18 @@ export async function buildRun(
       return funded.ok ? opened : err(funded.error as never);
     },
   };
+  // The run's input port (D-T65-5; ADR-311): an input or a cancellation's reason is captured into the
+  // run's erasure scope through its content writer, and committed under the engine's request key.
+  const inputPort: InputPort | undefined = options.commit && {
+    async capture(_run, content) {
+      const r = await (writer as LedgerWriter).content.capture(content);
+      if (!r.ok) {
+        throw new RefusedError("sdk", r.error);
+      }
+      return r.value.ref as ContentRef;
+    },
+    commit: options.commit,
+  };
   const { seams } = deps;
   const kernel = createKernelFromAssembly(bound.value.binding, assembled.value, {
     definition: {
@@ -948,6 +1007,7 @@ export async function buildRun(
       : {}),
     registry,
     ...(output ? { output } : {}),
+    ...(inputPort ? { inputs: inputPort } : {}),
     // The composed run stores each request's body (K4 §3.3; ruling 0 for T94d, point 2).
     capture: { requestBody: "digest+artifact" },
     bound: runBound(() => broker.client, seams.tariff, capabilities),

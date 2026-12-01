@@ -14,6 +14,7 @@
 // Fake credentials only; no network; every root is temporary.
 import { mkdirSync, writeFileSync } from "node:fs";
 import {
+  type Clock,
   type EventEnvelope,
   type Issue,
   type Refusal,
@@ -34,6 +35,7 @@ import {
   type ComposedRunSeams,
   type DefinitionOverlay,
   type LiveCoreComposition,
+  type LiveRuns,
   type PublishedDefinition,
   referenceCodingDefinition,
   startComposedRun,
@@ -261,8 +263,8 @@ export interface Composed {
   readonly bodies: Uint8Array[];
   /** Each request's headers as sent, in order. */
   readonly heads: Record<string, string>[];
-  /** Called as each request reaches the transport, before it is answered. */
-  before: (() => Promise<void>) | undefined;
+  /** Called as each request reaches the transport, before it is answered, with the request's init. */
+  before: ((init?: RequestInit) => Promise<void>) | undefined;
   /** Each run's broker client as the composition connected it, and each placement's minted credentials, in order. */
   readonly brokers: EgressBrokerHandle[];
   readonly minted: PlacementCredentials[];
@@ -272,18 +274,28 @@ export interface Composed {
 }
 export async function composed(
   label: string,
-  o: { readonly env?: Readonly<Record<string, string>> } = {},
+  o: {
+    readonly env?: Readonly<Record<string, string>>;
+    /** The world to compose over again, as a restart does (T94h); default a fresh one. */
+    readonly w?: World;
+    /** The engine's run inputs (T94h); default `live-support`'s, which drive no run. */
+    readonly runs?: (w: World) => LiveRuns;
+    /** The composition's clock (T94h); default `live-support`'s stepped clock. */
+    readonly clock?: Clock;
+    /** The transport's hold, set before the composition starts (T94h's sweep). */
+    readonly before?: (init?: RequestInit) => Promise<void>;
+  } = {},
 ): Promise<Composed> {
-  const w = world(label);
+  const w = o.w ?? world(label);
   w.env[NAME] = KEY;
   Object.assign(w.env, o.env ?? {});
   const sent: string[] = [];
   const bodies: Uint8Array[] = [];
   const heads: Record<string, string>[] = [];
   let replay = replayExchanges([]);
-  const self = { before: undefined as (() => Promise<void>) | undefined };
+  const self = { before: o.before };
   const transport = (async (input: string | URL | Request, init?: RequestInit) => {
-    await self.before?.();
+    await self.before?.(init);
     const url = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
     sent.push(url);
     heads.push(Object.fromEntries(new Headers(init?.headers).entries()));
@@ -299,7 +311,13 @@ export async function composed(
     const u = new URL(url);
     return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
   }) as typeof fetch;
-  const c = compose(w, { importedSecrets: [NAME, ...Object.keys(o.env ?? {})] }, transport);
+  const c = compose(
+    w,
+    { importedSecrets: [NAME, ...Object.keys(o.env ?? {})] },
+    transport,
+    o.runs?.(w),
+    ...(o.clock ? [o.clock] : []),
+  );
   if ((await c.start(PROFILE)).kind !== "started") {
     throw new Error("the composition did not start");
   }
@@ -408,7 +426,7 @@ export const SECRET_USE = (destination = "api.anthropic.com:443", name = NAME) =
   mode: "permit",
 });
 /** The user layer's command grant for `program` in the workspace. */
-const command = (k: Composed, program: string) => ({
+const command = (k: Pick<Composed, "w">, program: string) => ({
   kind: "exec",
   scope: {
     program,
@@ -429,6 +447,46 @@ export interface HostOptions {
   readonly grants?: readonly object[];
   readonly forbid?: readonly string[];
   readonly policy?: { readonly isolation?: readonly string[] };
+}
+/** The host's authority configuration over `k`'s world: T94c's user layer and the custody and keystore roots. */
+export function authorityOf(
+  k: Pick<Composed, "w">,
+  o: HostOptions = {},
+): ComposedRunDeps["authority"] {
+  return {
+    // A user layer grants the fixture's commands in the workspace, so the run's point permits the
+    // validator's effect and the scripted shell calls; `o.forbid` forbids a program whatever is granted.
+    policies: [
+      {
+        layer: "user",
+        document: {
+          schema: POLICY_SCHEMA,
+          grants: [
+            ...[CHECK, BIG, HANG, ...(o.programs ?? [])].map((p) => command(k, p)),
+            // The model route's credential (ADR-305): granted by the host's user layer, as host policy data.
+            ...(o.secret === null ? [] : [SECRET_USE(o.secret)]),
+            ...(o.grants ?? []),
+          ],
+          forbid: (o.forbid ?? []).map((p) => {
+            const { mode: _mode, ...rule } = command(k, p);
+            return rule;
+          }),
+        },
+      },
+    ] as never,
+    roots: [
+      {
+        root: `${k.w.home}/.heniochos/custody`,
+        purpose: "custody",
+        backup: { excluded: true, exclusion: { kind: "unobserved" } },
+      },
+      {
+        root: `${k.w.home}/.heniochos/keys`,
+        purpose: "keystore",
+        backup: { excluded: true, exclusion: { kind: "unobserved" } },
+      },
+    ] as never,
+  };
 }
 /** The deps of a start over `k` with `seams` and `sandbox` as the composition's sandbox field. */
 export function depsOf(
@@ -492,40 +550,7 @@ export function depsOf(
         }),
     },
     host: k.w.host,
-    authority: {
-      // A user layer grants the fixture's commands in the workspace, so the run's point permits the
-      // validator's effect and the scripted shell calls; `o.forbid` forbids a program whatever is granted.
-      policies: [
-        {
-          layer: "user",
-          document: {
-            schema: POLICY_SCHEMA,
-            grants: [
-              ...[CHECK, BIG, HANG, ...(o.programs ?? [])].map((p) => command(k, p)),
-              // The model route's credential (ADR-305): granted by the host's user layer, as host policy data.
-              ...(o.secret === null ? [] : [SECRET_USE(o.secret)]),
-              ...(o.grants ?? []),
-            ],
-            forbid: (o.forbid ?? []).map((p) => {
-              const { mode: _mode, ...rule } = command(k, p);
-              return rule;
-            }),
-          },
-        },
-      ] as never,
-      roots: [
-        {
-          root: `${k.w.home}/.heniochos/custody`,
-          purpose: "custody",
-          backup: { excluded: true, exclusion: { kind: "unobserved" } },
-        },
-        {
-          root: `${k.w.home}/.heniochos/keys`,
-          purpose: "keystore",
-          backup: { excluded: true, exclusion: { kind: "unobserved" } },
-        },
-      ] as never,
-    },
+    authority: authorityOf(k, o),
     ...(identity.ok ? { identity: identity.value } : {}),
     seams,
     clock: steppedClock(Date.UTC(2026, 0, 1), 1000),

@@ -68,6 +68,12 @@ export {
   startComposedRun,
 } from "./defaults/composed-run.js";
 export { composedSweeper, resumeComposedRun } from "./defaults/composed-resume.js";
+export type {
+  LiveClient,
+  LiveRunInputs,
+  LiveRunLaunch,
+  LiveRuns,
+} from "./defaults/composed-engine.js";
 export {
   type CompositionHost,
   type CompositionRoots,

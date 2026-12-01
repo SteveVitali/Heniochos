@@ -1,0 +1,643 @@
+/**
+ * The composed engine (T94h; ADR-311; D-T79-8's and D-T79-6's engine clauses, D-T85-3's `admit`
+ * clause, D-T65-5's input port, D-T84-5's handler clause, D-T77-4's notes; REQ-DX-110 as a part).
+ * `startEnginePlane` binds the in-process engine's four seams when the supervisor starts the engine
+ * role, over the started store, the custody start, the supervisor's gate and the host's `LocalIdentity`:
+ * - `authority` is `credentialed` over the identity behind the closed-session check;
+ * - `commit` is budget's `requestCommitter` over the engine's store-scoped request key, the MAC key of
+ *   the engine's own erasure scope, which custody creates on its first release and keeps; it is
+ *   released once here and held, and the run's input port commits under the same committer;
+ * - `receipts` is an in-memory journal, T94n's seam (worker ruling 1 for T94h, cut 1);
+ * - `methods` is `c0Methods` over the run methods (`launch` asks the gate's `admit` first), the
+ *   approval methods over each run's mediator, the content read, the streams and T78a's handlers,
+ *   whose `kernel` resumes through `resumeComposedRun`'s body.
+ * The composition's run host holds every run it drives; at most one is live at a time, and `drain`
+ * stops each with the host-shutdown driver stop. Every composed run is the stored definition's run.
+ */
+import {
+  type AmbientDeps,
+  type Digest,
+  type Instant,
+  type Issue,
+  type Refusal,
+  RefusedError,
+  type Result,
+  RUN_OUTCOMES,
+  type RunRef,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
+import type {
+  Engine,
+  EngineBinding,
+  EngineFrame,
+  EnginePrincipal,
+} from "@heniochos/contracts/engine";
+import type { PrincipalInput, RunEnv } from "@heniochos/contracts/harness";
+import type { OperationReceipt } from "@heniochos/contracts/run";
+import type { CallOptions } from "@heniochos/contracts";
+import { type AuthorityConfig, type LocalIdentity, eligibleAnswer } from "@heniochos/authority";
+import { requestCommitter } from "@heniochos/budget";
+import type { EngineDrain, EngineStart } from "@heniochos/deployment";
+import {
+  type KernelExit,
+  type KernelRunHandle,
+  type ReleasePort,
+  type RunHost,
+  type UnparkRequest,
+  approvalMethods,
+  c0Methods,
+  contentMethods,
+  createEngine,
+  createStreams,
+  credentialed,
+  memoryDefinitions,
+  resumeHandlers,
+  runMethods,
+} from "@heniochos/kernel";
+import { uuidv7 } from "@heniochos/ledger";
+import type { PublishedDefinition } from "./assembly.js";
+import { composedSweeper, resumeRun } from "./composed-resume.js";
+import {
+  type ComposedRun,
+  type ComposedRunDeps,
+  type ComposedRunRequest,
+  type ComposedRunSeams,
+  type StartedRun,
+  startRun,
+} from "./composed-run.js";
+import type { CompositionHost } from "./host.js";
+import type { LiveCoreComposition } from "./live.js";
+import type { CustodyStart, LiveStore } from "./roles.js";
+
+const PART = "sdk";
+/** The engine's own erasure scope: its MAC key is the store-scoped request key, and no run captures into it. */
+const REQUEST_SCOPE = "heniochos.engine.requests";
+const TERMINAL = RUN_OUTCOMES.map((o) => `ledger.run.${o}`);
+const SUBSCRIBING: ReadonlySet<string> = new Set([
+  "runs/subscribe",
+  "runs/watch",
+  "approvals/watch",
+]);
+
+/** One run the engine drives: its id, its principal, the stored definition and, on a start, its task. */
+export interface LiveRunLaunch {
+  readonly run: RunRef;
+  readonly principal: string;
+  readonly definition: PublishedDefinition;
+  readonly task?: PrincipalInput;
+}
+/** One run's inputs that no published data, host port or composition field carries (ADR-299 decision 12). */
+export interface LiveRunInputs {
+  readonly request: Pick<ComposedRunRequest, "limits" | "placement" | "admission"> &
+    Partial<Pick<ComposedRunRequest, "overlay" | "workspace" | "mode" | "verification">>;
+  readonly seams: ComposedRunSeams;
+  /** The run's sandbox field, in place of the composition's (a test's fixture backend); default the composition's. */
+  readonly sandbox?: LiveCoreComposition["sandbox"];
+}
+/** The composition's engine inputs, in place of the engine's seams (ADR-311): none of them is a seam. */
+export interface LiveRuns {
+  /** The host's `LocalIdentity` (authority's `bootstrapLocalIdentity`): the router, each run's admission and its mediator ask it. */
+  readonly identity: LocalIdentity;
+  /** The host's authority configuration (ADR-301 decision 5): its policy layers, roots, broker and operator settings. */
+  readonly authority: AuthorityConfig;
+  /** The shipped definitions, each stored and tagged by its key at every engine start. */
+  readonly definitions: Readonly<Record<string, PublishedDefinition>>;
+  /** One run's inputs, for a start, a resume or the sweep. */
+  run(launch: LiveRunLaunch): LiveRunInputs;
+}
+/** One in-process client of the engine, over one auth session's credential. */
+export interface LiveClient {
+  readonly call: EngineBinding;
+  /** Closes the client: its session's credential is dropped and refused from then on, and its subscriptions end. */
+  close(): void;
+}
+/** The started engine role's plane, behind the engine field and the supervisor's engine connection. */
+export interface EnginePlane {
+  readonly engine: Engine;
+  /** Binds `credential`, or the owner's new auth session, as an in-process client. */
+  connect(credential?: unknown): Result<LiveClient, Refusal>;
+  frames(subscription: string): AsyncIterable<EngineFrame>;
+  heartbeat(): void;
+  drain(deadline: Instant): Promise<EngineDrain>;
+}
+/** What the engine role starts over: the supervisor's start, the started store and custody, and the composition. */
+export interface EnginePlaneInputs {
+  readonly start: EngineStart;
+  readonly live: LiveStore;
+  readonly custody: Pick<CustodyStart, "keystore" | "retire">;
+  readonly runs: LiveRuns;
+  readonly host: CompositionHost;
+  readonly fields: () => Pick<
+    LiveCoreComposition,
+    "store" | "model" | "sandbox" | "keystore" | "egress"
+  >;
+  readonly ambient: AmbientDeps;
+}
+
+const runKey = (run: RunRef) => `${run.scope.store}/${run.run}`;
+const refusalOf = (e: Refusal | readonly Issue[]): Refusal =>
+  Array.isArray(e)
+    ? refusal("definition_invalid", "the stored definition does not compile", ["definition"])
+    : (e as Refusal);
+
+/** The run's header facts: its principal, its conversation and the definition digest its plan binding names. */
+async function headerOf(reader: LiveStore["ledger"]["reader"], run: RunRef) {
+  type Created = { readonly principal?: string; readonly conversation?: string };
+  let created: Created | undefined;
+  let definition: unknown;
+  for await (const e of reader.events(run, {
+    kinds: ["ledger.run.created", "compose.plan.bound"],
+  })) {
+    if (e.kind === "ledger.run.created") {
+      created ??= e.payload as Created;
+    } else {
+      definition ??= (e.payload as { binding?: { definitionDigest?: unknown } }).binding
+        ?.definitionDigest;
+    }
+  }
+  return created ? { ...created, definition } : undefined;
+}
+
+/**
+ * The composition's run host (deliverable 1): it lists its handles, which `runHost()` cannot, so the
+ * drain reaches each driven run. One run is live at a time: the lesser of the profile's `activeRuns`
+ * and the sidecar's one broker (ADR-297 decision 3); a claim past it is refused `run_limit_reached`.
+ */
+function composedHost(limit: number) {
+  const handles = new Map<string, KernelRunHandle>();
+  let live = 0;
+  const host: RunHost & {
+    readonly handles: () => readonly KernelRunHandle[];
+    claim(): Result<() => void, Refusal>;
+  } = {
+    hold(handle) {
+      const key = runKey(handle.run);
+      if (handles.get(key) === handle) {
+        return;
+      }
+      handles.set(key, handle);
+      void handle.exit.then(() => handles.get(key) === handle && handles.delete(key));
+    },
+    held: (run) => handles.get(runKey(run)),
+    handles: () => [...handles.values()],
+    claim() {
+      if (live >= limit) {
+        return err(
+          refusal("run_limit_reached", `at most ${limit} composed run is live at a time`, ["run"]),
+        );
+      }
+      live += 1;
+      let held = true;
+      return ok(() => {
+        live -= held ? 1 : 0;
+        held = false;
+      });
+    },
+  };
+  return host;
+}
+
+/**
+ * A handle returned at once over a resume that settles later (deliverable 9): its exit is the resumed
+ * run's, or `resume_refused` with the refusal the gate, the reopen or the host gave, appending nothing.
+ */
+function lateHandle(
+  run: RunRef,
+  pending: Promise<Result<KernelRunHandle, Refusal>>,
+  reader: LiveStore["ledger"]["reader"],
+): KernelRunHandle {
+  let real: KernelRunHandle | undefined;
+  let stop: Parameters<KernelRunHandle["stop"]>[0] | undefined;
+  const settled = pending.then((r) => {
+    if (r.ok) {
+      real = r.value;
+      if (stop) {
+        real.stop(stop);
+      }
+    }
+    return r;
+  });
+  const exit: Promise<KernelExit> = settled.then((r) =>
+    r.ok ? r.value.exit : { kind: "resume_refused", refusal: r.error },
+  );
+  const driven = async () => {
+    const r = await settled;
+    if (!r.ok) {
+      throw new RefusedError(PART, refusal("run_not_driven", "the run's resume was refused"));
+    }
+    return r.value;
+  };
+  return {
+    run,
+    exit,
+    done: exit.then((x) => (x.kind === "ended" ? x.outcome : new Promise<never>(() => undefined))),
+    send: async (...a) => (await driven()).send(...a),
+    cancel: async (...a) => (await driven()).cancel(...a),
+    stop(s) {
+      stop = s;
+      real?.stop(s);
+    },
+    events: (after, options) =>
+      reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
+  };
+}
+
+/** Binds the engine's four seams at the engine role's start (deliverable 1); a refusal starts no engine. */
+export async function startEnginePlane(
+  i: EnginePlaneInputs,
+): Promise<Result<EnginePlane, Refusal>> {
+  const { start, live, runs, ambient } = i;
+  const { scope, ledger } = live;
+  const { reader } = ledger;
+  // A run's and a conversation's id: a UUIDv7 its creator mints (`ledger`'s source), on the composition's clock.
+  const minted = uuidv7(ambient.clock ? { clock: ambient.clock } : {});
+  const ids = () => minted.next();
+  // The store-scoped request key: custody creates the engine scope's keys on their first release and
+  // keeps them, so the key is the same across engine and custody restarts, and no run's erasure reaches it.
+  const released = await i.custody.keystore.scopeKeys({
+    scope: { scope, erasureScope: REQUEST_SCOPE } as never,
+    epoch: 0,
+  });
+  if ("code" in released) {
+    return err(released);
+  }
+  const commit = requestCommitter(new Uint8Array(released.keys.mac), 0);
+  await released.keys.close();
+
+  // The closed-session check (deliverable 5): a session the host's close named is refused before the identity is asked.
+  const closed = new Set<string>();
+  const sessionOf = (c: unknown) =>
+    typeof c === "object" && c !== null ? (c as { session?: unknown }).session : undefined;
+  const guarded: Pick<LocalIdentity, "authorize"> = {
+    authorize(credential, call) {
+      const session = sessionOf(credential);
+      return typeof session === "string" && closed.has(session)
+        ? err(
+            refusal("not_authenticated", "the auth session was closed by its client", [
+              "credential",
+            ]),
+          )
+        : runs.identity.authorize(credential, call);
+    },
+  };
+  const identity = { ...runs.identity, authorize: guarded.authorize } as LocalIdentity;
+  const authority = credentialed(guarded as never);
+
+  // The shipped definitions, stored under their canonical digests and tagged by name (deliverable 3).
+  const definitions = memoryDefinitions();
+  for (const [name, definition] of Object.entries(runs.definitions)) {
+    const stored = await definitions.put(definition);
+    if (!stored.ok) {
+      return stored;
+    }
+    const was = (await definitions.pointer(name)) ?? null;
+    await definitions.tag(name, stored.value.digest, was);
+  }
+
+  const host = composedHost(Math.min(start.limits.activeRuns, 1));
+  const ended = async (run: RunRef) => {
+    for await (const e of reader.events(run, { kinds: TERMINAL })) {
+      return TERMINAL.includes(e.kind);
+    }
+    return false;
+  };
+  /** A live-run slot; a held run whose terminal is committed is only closing its broker, so its exit is awaited. */
+  const claim = async (): Promise<Result<() => void, Refusal>> => {
+    const first = host.claim();
+    const held = host.handles();
+    if (first.ok || !(await Promise.all(held.map((h) => ended(h.run)))).every(Boolean)) {
+      return first;
+    }
+    await Promise.all(held.map((h) => h.exit));
+    return host.claim();
+  };
+  const approvalsOf = new Map<string, StartedRun["approvals"]>();
+  // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`.
+  const owners = new Map<string, string>();
+  const indexed = new Set<string>();
+  const index = async (run: RunRef) => {
+    if (indexed.has(run.run)) {
+      return;
+    }
+    const header = await headerOf(reader, run);
+    if (typeof header?.principal === "string") {
+      indexed.add(run.run);
+      owners.set((await reader.erasureScope(run)).erasureScope, header.principal);
+    }
+  };
+  const runStreams = async () =>
+    (await reader.streams()).flatMap((s) => (s.kind === "run" ? [s.ref as RunRef] : []));
+  for (const run of await runStreams()) {
+    await index(run);
+  }
+  ledger.onCommit((w) => {
+    if (w.stream.kind === "run") {
+      void index(w.stream.ref as RunRef).catch(() => undefined);
+    }
+  });
+
+  /** The commit hint (deliverable 8): the run's head passed `after`, or the run's held handle exited. */
+  const wake = (run: RunRef, after: number, options?: CallOptions) =>
+    new Promise<void>((resolve) => {
+      const done = () => {
+        off();
+        options?.signal?.removeEventListener("abort", done);
+        resolve();
+      };
+      const off = ledger.onCommit((w) => {
+        if (w.stream.kind === "run" && (w.stream.ref as RunRef).run === run.run) {
+          if (w.head.kind === "committed" && w.head.seq > after) {
+            done();
+          }
+        }
+      });
+      options?.signal?.addEventListener("abort", done, { once: true });
+      void host.held(run)?.exit.then(done);
+      void reader.head(run).then((h) => h.kind === "committed" && h.seq > after && done());
+    });
+  /** The principal's runs, in the store's stream order (deliverable 8; T42's listing over the store). */
+  const listing = async (principal: EnginePrincipal) => {
+    const out: RunRef[] = [];
+    for (const run of await runStreams()) {
+      if ((await headerOf(reader, run))?.principal === principal.subject.principal) {
+        out.push(run);
+      }
+    }
+    return out;
+  };
+
+  /** The run's deps: the composition's fields and host, the host's authority and identity, the engine's committer. */
+  const depsOf = (inputs: LiveRunInputs): ComposedRunDeps => {
+    const fields = i.fields();
+    return {
+      composition: {
+        store: () => fields.store(),
+        model: (r) => fields.model(r),
+        keystore: () => fields.keystore(),
+        egress: (s, d) => fields.egress(s, d),
+        sandbox: inputs.sandbox ?? ((r) => fields.sandbox(r)),
+      },
+      host: i.host,
+      authority: runs.authority,
+      identity,
+      seams: inputs.seams,
+      ...ambient,
+    };
+  };
+  const requestOf = (launch: LiveRunLaunch, conversation: string, inputs: LiveRunInputs) =>
+    ({
+      ...inputs.request,
+      definition: launch.definition,
+      run: launch.run,
+      spec: {
+        principal: launch.principal,
+        conversation: { scope, conversation },
+        ...(launch.task ? { task: launch.task } : {}),
+      },
+    }) as ComposedRunRequest;
+  const keep = (started: StartedRun, release: () => void) => {
+    const { handle } = started.run;
+    approvalsOf.set(handle.run.run, started.approvals);
+    // Once the run has exited, its scope's content port is closed; a later read opens one again.
+    const done = async () => {
+      release();
+      await i.custody.retire(await reader.erasureScope(handle.run)).catch(() => undefined);
+    };
+    void handle.exit.then(done, done);
+    host.hold(handle);
+    return handle;
+  };
+
+  /** The resume handlers' `kernel` (deliverable 9): the stored definition's run, resumed through `buildRun`. */
+  async function resumed(
+    run: RunRef,
+    unpark?: UnparkRequest,
+  ): Promise<Result<KernelRunHandle, Refusal>> {
+    const release = await claim();
+    if (!release.ok) {
+      return release;
+    }
+    const header = await headerOf(reader, run);
+    const stored =
+      typeof header?.definition === "string"
+        ? await definitions.get(header.definition as Digest)
+        : undefined;
+    if (!header || !stored) {
+      release.value();
+      return err(
+        header
+          ? refusal("definition_unavailable", "the run's definition is not stored here", [
+              "definition",
+            ])
+          : refusal("run_unknown", "the store holds no header of the run", ["run"]),
+      );
+    }
+    const launch: LiveRunLaunch = {
+      run,
+      principal: header.principal as string,
+      definition: stored.document as unknown as PublishedDefinition,
+    };
+    const inputs = runs.run(launch);
+    const r = await resumeRun(
+      requestOf(launch, header.conversation as string, inputs),
+      depsOf(inputs),
+      {
+        definitionDigest: stored.digest,
+        commit,
+        ...(unpark ? { unpark } : {}),
+      },
+    );
+    if (!r.ok) {
+      release.value();
+      return err(refusalOf(r.error));
+    }
+    return ok(keep(r.value, release.value));
+  }
+
+  // The start-up sweep (REQ-PLAT-315; ADR-307 decision 12): `composedSweeper` over this store at the
+  // engine role's start, its runs held by this host. It awaits each resumed run's exit, so the role's start
+  // does not await it: until it ends, `launch` refuses `sweep_pending`, appending nothing; a handler's
+  // resume meets the one-live-run rule like any other.
+  // Its `bound` answers no run, since C0 records no engine binding (REQ-RUN-612 is C2).
+  const pending = refusal(
+    "sweep_pending",
+    "the start-up sweep is still resuming this store's runs",
+    ["engine"],
+  );
+  const sweeper = composedSweeper(
+    { composition: i.fields(), ...(ambient.clock ? { clock: ambient.clock } : {}) },
+    async (run) => {
+      const r = await resumed(run);
+      return r.ok ? ok({ handle: r.value } as unknown as ComposedRun) : r;
+    },
+  );
+  let sweeping: Promise<unknown> | undefined = sweeper.ok
+    ? sweeper.value
+        .sweep({ limit: start.limits.gcBatch })
+        .catch(() => undefined)
+        .finally(() => (sweeping = undefined))
+    : undefined;
+
+  const runPart = runMethods({
+    reader,
+    wake,
+    definitions,
+    host,
+    runs: listing,
+    async launch(definition, request) {
+      // The gate first (D-T85-3's `admit` clause): a refusal starts nothing.
+      const admitted = start.gate.admit();
+      if (sweeping && admitted.kind === "admitted") {
+        return err(pending);
+      }
+      if (admitted.kind !== "admitted") {
+        return err(refusal(admitted.code, "the deployment gate admits no run now", ["gate"]));
+      }
+      const release = await claim();
+      if (!release.ok) {
+        return release;
+      }
+      const launch: LiveRunLaunch = {
+        run: { scope, run: ids() } as unknown as RunRef,
+        principal: request.principal.subject.principal,
+        definition: definition.document as unknown as PublishedDefinition,
+        ...(request.task ? { task: request.task } : {}),
+      };
+      const inputs = runs.run(launch);
+      const started = await startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
+        definitionDigest: definition.digest,
+        commit,
+      });
+      if (!started.ok) {
+        release.value();
+        return err(refusalOf(started.error));
+      }
+      return ok(keep(started.value, release.value));
+    },
+  });
+  const approvals = approvalMethods({
+    store: scope,
+    runs: listing,
+    approvals(run) {
+      const built = approvalsOf.get(run.run)?.();
+      return (
+        built && {
+          mediator: built.mediator,
+          eligible: (view, principal) =>
+            eligibleAnswer(
+              view.class,
+              { kind: "human", principal: principal.subject.principal } as never,
+              { approve: true, scope: "once" } as never,
+              built.route(),
+            ).ok,
+        }
+      );
+    },
+    credential: (p) => authority.credential(p),
+  });
+  // Content release and its provenance are T94l's (D-T79-7): listed stand-ins, never reached with no export configured.
+  const unbound = () =>
+    Promise.resolve(err(refusal("feature_unavailable", "content release is bound by T94l")));
+  const content = contentMethods({
+    // The store's controlled read; then the scope's content port is closed unless its run is driven, so
+    // no read leaves a scope's keys held, and a read after the scope's erasure finds them destroyed.
+    async read(ref, options) {
+      const r = await reader.content(ref, options);
+      const scopes = await Promise.all(host.handles().map((h) => reader.erasureScope(h.run)));
+      if (!scopes.some((s) => s.erasureScope === ref.erasureScope)) {
+        await i.custody.retire({ scope, erasureScope: ref.erasureScope } as never);
+      }
+      return r;
+    },
+    owner: (ref) => owners.get(ref.erasureScope),
+    release: { decide: unbound, open: unbound } as unknown as ReleasePort,
+    credential: (p) => authority.credential(p),
+    provenance: unbound,
+    ...(ambient.clock ? { clock: ambient.clock } : {}),
+  });
+  const streams = createStreams({}, { reader, wake, runs: listing, approvals });
+  const resume = resumeHandlers({
+    kernel: {
+      resume: (run) => lateHandle(run, resumed(run), reader),
+      unpark: (run, request) => lateHandle(run, resumed(run, request), reader),
+    },
+    reader,
+    // `resumeComposedRun`'s body builds the run's seams through `buildRun`, so the handlers' env is empty.
+    runEnv: () => ({}) as RunEnv,
+    hold: (h) => host.hold(h),
+    wake,
+  });
+  // The receipts: an in-memory journal, T94n's seam (worker ruling 1 for T94h, cut 1; D-T94h-1).
+  const receipts: OperationReceipt[] = [];
+  const engine = createEngine(
+    { store: scope },
+    {
+      authority,
+      commit,
+      receipts: {
+        load: () => Promise.resolve([...receipts]),
+        record: (receipt: OperationReceipt) => (receipts.push(receipt), Promise.resolve()),
+      },
+      methods: c0Methods(runPart, approvals.methods, content, streams.methods, resume),
+    },
+  );
+
+  return ok({
+    engine,
+    connect(given?: unknown) {
+      const opened = given === undefined ? runs.identity.openAuthSession() : ok(given);
+      if (!opened.ok) {
+        return opened;
+      }
+      const credential = opened.value;
+      const bound = engine.bind(credential);
+      const subscriptions: string[] = [];
+      return ok({
+        async call(request, options) {
+          const answer = await bound(request, options);
+          const method = (request as { method?: unknown }).method;
+          const id = (answer as { result?: { subscription?: unknown } }).result?.subscription;
+          if (typeof method === "string" && SUBSCRIBING.has(method) && typeof id === "string") {
+            subscriptions.push(id);
+          }
+          return answer;
+        },
+        close() {
+          const session = sessionOf(credential);
+          if (typeof session === "string") {
+            closed.add(session);
+            authority.drop(session);
+          }
+          for (const id of subscriptions.splice(0)) {
+            streams.close(id);
+          }
+        },
+      });
+    },
+    frames: (subscription) => streams.frames(subscription),
+    heartbeat: () => streams.heartbeat(),
+    async drain(deadline) {
+      // The host-shutdown driver stop: each run suspends at its next directive boundary (ADR-260).
+      const driven = host.handles();
+      const exits: (KernelExit | undefined)[] = driven.map(() => undefined);
+      driven.forEach((h, n) => {
+        void h.exit.then((x) => (exits[n] = x));
+        h.stop("host_shutdown");
+      });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<void>((resolve) => {
+        const now = ambient.clock?.now() ?? Date.now();
+        timer = setTimeout(resolve, Math.max(0, Date.parse(deadline) - now));
+      });
+      await Promise.race([Promise.all(driven.map((h) => h.exit)), late]);
+      clearTimeout(timer);
+      // A run still driven at the deadline is reported, never hidden.
+      return {
+        completed: exits.every((x) => x !== undefined),
+        suspended: exits.filter((x) => x?.kind === "suspended").length,
+      };
+    },
+  });
+}

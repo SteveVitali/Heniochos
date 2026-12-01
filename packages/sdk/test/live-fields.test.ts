@@ -20,7 +20,7 @@ import { CREDENTIAL_LISTS, type SandboxProfile } from "@heniochos/contracts/auth
 import ts from "typescript";
 import { createCompositionHost, createLiveCoreComposition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
-import { PROFILE, SCOPE, children, compose, engineSeams, world } from "./live-support.js";
+import { PROFILE, SCOPE, children, compose, runInputs, world } from "./live-support.js";
 
 const PKG = fileURLToPath(new URL("..", import.meta.url));
 const REPO = resolve(PKG, "../..");
@@ -111,7 +111,7 @@ describe("construction (AC1)", () => {
   const deps = () => ({
     host: world("construct").host,
     fetch: (() => Promise.reject(new Error("unused"))) as typeof fetch,
-    engine: engineSeams(),
+    runs: runInputs(),
   });
   const config = { deployment: "local-t94b", scope: SCOPE };
 
@@ -131,18 +131,19 @@ describe("construction (AC1)", () => {
       expect(r?.path?.slice(0, prefix.length)).toEqual(prefix);
       expect(r?.path?.length).toBeGreaterThan(0);
     }
-    for (const seam of ["host", "fetch", "engine"] as const) {
+    for (const seam of ["host", "fetch", "runs"] as const) {
       const r = refusalOf(() =>
         createLiveCoreComposition(config, { ...deps(), [seam]: undefined }),
       );
       expect(r).toMatchObject({ code: "seam_missing", path: ["deps", seam] });
     }
-    for (const seam of ["authority", "receipts", "commit"] as const) {
+    // The engine's seams are the composition's own since T94h; its run inputs are required instead.
+    for (const input of ["identity", "authority", "definitions", "run"] as const) {
       const d = deps();
       const r = refusalOf(() =>
-        createLiveCoreComposition(config, { ...d, engine: { ...d.engine, [seam]: undefined } }),
+        createLiveCoreComposition(config, { ...d, runs: { ...d.runs, [input]: undefined } }),
       );
-      expect(r).toMatchObject({ code: "seam_missing", path: ["deps", "engine", seam] });
+      expect(r).toMatchObject({ code: "seam_missing", path: ["deps", "runs", input] });
     }
   });
 
@@ -161,7 +162,7 @@ describe("construction (AC1)", () => {
       packageDir: trap("packageDir"),
     });
     const fetch = trap("fetch") as unknown as typeof globalThis.fetch;
-    createLiveCoreComposition(config, { host, fetch, engine: engineSeams() });
+    createLiveCoreComposition(config, { host, fetch, runs: runInputs() });
     expect(calls).toEqual([]);
     expect(children()).toEqual([]);
   });

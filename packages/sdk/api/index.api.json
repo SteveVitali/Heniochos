@@ -468,6 +468,16 @@
       ],
       "doc": "7de9871d2080c65a"
     },
+    "LiveClient": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveClient {",
+        "    readonly call: EngineBinding;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "8d4d333954de07f9"
+    },
     "LiveCoreComposition": {
       "kind": "interface",
       "signature": [
@@ -504,7 +514,7 @@
         "interface LiveCoreDeps extends AmbientDeps {",
         "    readonly host: CompositionHost;",
         "    readonly fetch: typeof fetch;",
-        "    readonly engine: EngineDeps;",
+        "    readonly runs: LiveRuns;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -515,9 +525,47 @@
         "interface LiveEngine {",
         "    readonly scope: StoreScope;",
         "    readonly engine: Engine;",
+        "    connect(credential?: unknown): Result<LiveClient, Refusal>;",
+        "    frames(subscription: string): AsyncIterable<EngineFrame>;",
+        "    heartbeat(): void;",
         "}"
       ],
-      "doc": "707817432538a113"
+      "doc": "d21fcfa85d3f70d2"
+    },
+    "LiveRunInputs": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveRunInputs {",
+        "    readonly request: Pick<ComposedRunRequest, \"limits\" | \"placement\" | \"admission\"> & Partial<Pick<ComposedRunRequest, \"overlay\" | \"workspace\" | \"mode\" | \"verification\">>;",
+        "    readonly seams: ComposedRunSeams;",
+        "    readonly sandbox?: LiveCoreComposition[\"sandbox\"];",
+        "}"
+      ],
+      "doc": "248e60d3ce967e5e"
+    },
+    "LiveRunLaunch": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveRunLaunch {",
+        "    readonly run: RunRef;",
+        "    readonly principal: string;",
+        "    readonly definition: PublishedDefinition;",
+        "    readonly task?: PrincipalInput;",
+        "}"
+      ],
+      "doc": "7b6bbb3c4339ea4a"
+    },
+    "LiveRuns": {
+      "kind": "interface",
+      "signature": [
+        "interface LiveRuns {",
+        "    readonly identity: LocalIdentity;",
+        "    readonly authority: AuthorityConfig;",
+        "    readonly definitions: Readonly<Record<string, PublishedDefinition>>;",
+        "    run(launch: LiveRunLaunch): LiveRunInputs;",
+        "}"
+      ],
+      "doc": "01cf56c135984f0d"
     },
     "LiveStore": {
       "kind": "interface",

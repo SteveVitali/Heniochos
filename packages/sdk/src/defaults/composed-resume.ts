@@ -20,6 +20,7 @@ import {
   type Result,
   type RunRef,
   err,
+  ok,
   refusal,
 } from "@heniochos/contracts";
 import type { SecretRef } from "@heniochos/contracts/compute";
@@ -28,9 +29,11 @@ import { createAuthority, reopenAuthority } from "@heniochos/authority";
 import type { KernelExit, UnparkRequest } from "@heniochos/kernel";
 import { type Sweeper, createGenerationGate, createSweeper } from "@heniochos/ledger";
 import {
+  type BuildOptions,
   type ComposedRun,
   type ComposedRunDeps,
   type ComposedRunRequest,
+  type StartedRun,
   buildRun,
   closingWith,
 } from "./composed-run.js";
@@ -45,6 +48,16 @@ export async function resumeComposedRun(
   deps: ComposedRunDeps,
   options: { readonly unpark?: UnparkRequest } = {},
 ): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
+  const resumed = await resumeRun(request, deps, options);
+  return resumed.ok ? ok(resumed.value.run) : resumed;
+}
+
+/** `resumeComposedRun`'s body, which keeps the run's approvals and binds `options` (the engine's handlers). */
+export async function resumeRun(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  options: BuildOptions & { readonly unpark?: UnparkRequest } = {},
+): Promise<Result<StartedRun, Refusal | readonly Issue[]>> {
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
@@ -113,27 +126,38 @@ export async function resumeComposedRun(
   if (!broker.ok) {
     return broker;
   }
-  const built = await buildRun(request, deps, live.value, broker.value, calls, {
-    authority: reopened.value,
-    ...(recorded.reference ? { reference: recorded.reference } : {}),
-    placements: recorded.reference ? [recorded.reference.placement] : [],
-    probes: recorded.probes,
-    taken: await takenAccount(
-      ledger,
-      run,
-      request.spec.principal as string,
-      request.spec.conversation.conversation as string,
-    ),
-    handed: (w) => (handed = w),
-  });
+  const built = await buildRun(
+    request,
+    deps,
+    live.value,
+    broker.value,
+    calls,
+    {
+      authority: reopened.value,
+      ...(recorded.reference ? { reference: recorded.reference } : {}),
+      placements: recorded.reference ? [recorded.reference.placement] : [],
+      probes: recorded.probes,
+      taken: await takenAccount(
+        ledger,
+        run,
+        request.spec.principal as string,
+        request.spec.conversation.conversation as string,
+      ),
+      handed: (w) => (handed = w),
+    },
+    {
+      ...(options.definitionDigest ? { definitionDigest: options.definitionDigest } : {}),
+      ...(options.commit ? { commit: options.commit } : {}),
+    },
+  );
   if (!built.ok) {
     broker.value.abandon();
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer: _writer, approvals: _approvals, ...rest } = built.value;
+  const { kernel, env, writer: _writer, approvals, ...rest } = built.value;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
-  return { ok: true, value: { ...rest, handle: closingWith(handle, broker.value) } };
+  return ok({ run: { ...rest, handle: closingWith(handle, broker.value) }, approvals });
 }
 
 /**
