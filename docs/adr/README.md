@@ -315,3 +315,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-307](ADR-307-the-composed-runs-resume-and-takeover.md) | The composed run's resume and takeover | T94f | Accepted |
 | [ADR-308](ADR-308-the-composed-resumes-moved-cases.md) | The composed resume's moved cases and its interim action table | T94f | Accepted |
 | [ADR-309](ADR-309-the-context-plane-in-the-kernels-model-step.md) | The context plane in the kernel's model step | T94g | Accepted |
+| [ADR-310](ADR-310-the-composed-runs-context-plane-and-earlier-steps-in-the-body.md) | The composed run's context plane, and earlier steps in the body the model receives | T94g.1 | Accepted |
