@@ -322,6 +322,13 @@ describe("the structural positions of a kind", () => {
           "packages/contracts/schemas/approval-continuation/grants-bound-body-v4.1.json",
         ),
       },
+      // Revision 2 (T94f; ADR-306): the recorded set's positions resolve in it only.
+      {
+        id: "heniochos/approval-continuation/grants-bound-body-v4@2",
+        schema: committed(
+          "packages/contracts/schemas/approval-continuation/grants-bound-body-v4.2.json",
+        ),
+      },
     ];
     const kinds = committed("packages/contracts/schemas/capability-kind.1.json").anyOf.map(
       (b) => b.const,
@@ -522,12 +529,31 @@ describe("the structural positions of a kind", () => {
       `kind-fields structural-position-not-scope ${P} heniochos/x/body@1`,
     );
     writeFileSync(join(root, "packages/p/schemas/x/body.1.json"), JSON.stringify(body()));
-    // Every committed version: version 2 has no exec branch, so the cwd pointer resolves nowhere there.
+    // At least one committed version (T94f worker ruling 2; ADR-306): version 2 has no exec branch, so the
+    // cwd pointer lands only in version 1, and wherever it lands it is a capability scope's path set.
     expect(attempt({ versions: [1, 2], structuralPositions: [P] }).structuralPositions).toEqual([
       P,
     ]);
-    expect(attempt({ versions: [1, 2] })).toBe(
-      `kind-fields structural-position-unresolved ${C} heniochos/x/body@2`,
+    expect(attempt({ versions: [1, 2] }).structuralPositions).toEqual([P, C]);
+    // An additive revision's member exists only in the later body: its pointer holds there, in the `byKind` form.
+    const later = (extra) =>
+      writeFileSync(
+        join(root, "packages/p/schemas/x/body.3.json"),
+        JSON.stringify({ ...body(extra), $id: "heniochos/x/body@3" }),
+      );
+    later({ set: closed({ grants: list({ $ref: "Request" }) }) });
+    const L = "/set/grants/*/scope/paths";
+    expect(attempt({ versions: [1, 3], structuralPositions: [P, L] }).structuralPositions).toEqual([
+      P,
+      L,
+    ]);
+    expect(attempt({ versions: [1, 2], structuralPositions: [P, "/set/x/scope/paths"] })).toBe(
+      "kind-fields structural-position-unresolved /set/x/scope/paths heniochos/x/body@1,heniochos/x/body@2",
+    );
+    // Landing somewhere is not enough: in S3's `Grant` form the later member is no `byKind` scope.
+    later({ set: closed({ grants: list(body().$defs.Body.properties.sourced.items) }) });
+    expect(attempt({ versions: [1, 3], structuralPositions: [P, L] })).toBe(
+      `kind-fields structural-position-not-scope ${L} heniochos/x/body@3`,
     );
   });
 });

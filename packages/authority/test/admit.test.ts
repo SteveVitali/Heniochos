@@ -71,7 +71,8 @@ describe("createAuthority and admit (AC1; SD-112)", () => {
     expect(seam.log).toHaveLength(1);
     const [entry] = seam.log;
     expect(entry?.schema).toEqual(ADMISSION_SCHEMAS["authority.grants.bound"]);
-    const file = schema("approval-continuation/grants-bound-body-v4.1.json");
+    // Revision 2 since T94f (ADR-306): the v4 body with the run's grant set inline.
+    const file = schema("approval-continuation/grants-bound-body-v4.2.json");
     expect([file.$id, digest(file).ok && (digest(file) as { value: string }).value]).toEqual([
       ADMISSION_SCHEMAS["authority.grants.bound"].id,
       ADMISSION_SCHEMAS["authority.grants.bound"].digest,

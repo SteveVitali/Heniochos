@@ -8,8 +8,8 @@
       "signature": [
         "const ADMISSION_SCHEMAS: Readonly<{",
         "    readonly \"authority.grants.bound\": {",
-        "        readonly id: \"heniochos/approval-continuation/grants-bound-body-v4@1\";",
-        "        readonly digest: \"sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479\";",
+        "        readonly id: \"heniochos/approval-continuation/grants-bound-body-v4@2\";",
+        "        readonly digest: \"sha256:2c0c979179bd61d6afa6b00257a291739e16373ba6c158ba253d934382427599\";",
         "    };",
         "    readonly probe: {",
         "        readonly id: \"heniochos/probe-report@1\";",
@@ -394,7 +394,7 @@
         "    readonly ids: () => string;",
         "    readonly header: (grantsBound: {",
         "        readonly schema: SchemaRef;",
-        "        readonly payload: GrantsBoundBodyV4;",
+        "        readonly payload: GrantsBoundBodyV4R2;",
         "    }) => Promise<RecordRef>;",
         "    readonly append?: (draft: EventDraft) => Promise<RecordRef>;",
         "    readonly identity?: {",
@@ -1184,6 +1184,13 @@
         "}>;"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "GRANTS_BOUND_MAX_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const GRANTS_BOUND_MAX_BYTES = 49152;"
+      ],
+      "doc": "a1cd7f59d048b291"
     },
     "GRANT_PRESETS": {
       "kind": "const",
@@ -2034,6 +2041,25 @@
         "}"
       ],
       "doc": "d04f278c72b62928"
+    },
+    "RecordedAuthority": {
+      "kind": "interface",
+      "signature": [
+        "interface RecordedAuthority {",
+        "    readonly runId: string;",
+        "    readonly bound: {",
+        "        readonly ref: RecordRef;",
+        "        readonly schema: {",
+        "            readonly id: string;",
+        "        };",
+        "        readonly payload: unknown;",
+        "    };",
+        "    readonly revoked?: readonly GrantRevoked[];",
+        "    readonly placements?: readonly PlacementInput[];",
+        "    readonly backend?: RunAdmission[\"backend\"];",
+        "}"
+      ],
+      "doc": "c69758649eaaad2a"
     },
     "RecordedDecision": {
       "kind": "interface",
@@ -3090,6 +3116,14 @@
         "function refuseWeakening(request: unknown, record: WeakeningRecorder): Promise<WeakeningOutcome>;"
       ],
       "doc": "4506ed901198cdff",
+      "async": true
+    },
+    "reopenAuthority": {
+      "kind": "function",
+      "signature": [
+        "function reopenAuthority(authority: Authority, recorded: RecordedAuthority): Promise<Result<RunAuthority, AdmissionRefusal>>;"
+      ],
+      "doc": "1c8cc629658baa45",
       "async": true
     },
     "residualsOf": {

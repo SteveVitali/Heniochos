@@ -1368,6 +1368,13 @@
       ],
       "doc": "3f795be4e090208e"
     },
+    "headerProducers": {
+      "kind": "function",
+      "signature": [
+        "function headerProducers(producers: readonly ProducerRef[], extra: readonly ProducerRef[]): ProducerRef[];"
+      ],
+      "doc": "54fff1348ea5b589"
+    },
     "hostTimer": {
       "kind": "const",
       "signature": [

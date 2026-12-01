@@ -228,6 +228,7 @@
         "    readonly handle: ReturnType<ReturnType<typeof createKernelFromAssembly>[\"start\"]>;",
         "    readonly gate: () => EffectGate | undefined;",
         "    readonly tools: () => ComposedToolPlane | undefined;",
+        "    readonly residuals: () => readonly WorkspaceResidual[];",
         "}"
       ],
       "doc": "3cbb486a36b2e88a"
@@ -254,9 +255,7 @@
         "    readonly run: RunRef;",
         "    readonly spec: RunSpec;",
         "    readonly limits: Pick<KernelDefinition, \"maxOutputTokens\" | \"closure\">;",
-        "    readonly placement: Pick<PlacementInput, \"id\" | \"workspace\" | \"forbids\" | \"presets\"> & {",
-        "        readonly fence: HolderGeneration;",
-        "    };",
+        "    readonly placement: Pick<PlacementInput, \"id\" | \"workspace\" | \"forbids\" | \"presets\">;",
         "    readonly workspace?: {",
         "        readonly manifest: LoadedWorkspace;",
         "        readonly root: string;",
@@ -275,9 +274,9 @@
     "ComposedRunSeams": {
       "kind": "interface",
       "signature": [
-        "interface ComposedRunSeams extends Pick<AssemblyDeps, \"project\" | \"tools\" | \"decisions\" | \"tariff\"> {",
+        "interface ComposedRunSeams extends Pick<AssemblyDeps, \"project\" | \"tools\" | \"tariff\"> {",
         "    readonly validationBudget: TestCommandDeps[\"budget\"];",
-        "    readonly validationContext: (run: RunRef) => DecisionContext;",
+        "    readonly decisions?: Pick<DecisionInputs, \"facts\">;",
         "    readonly fillers: Pick<DefinitionFillers, \"instructions\">;",
         "    readonly model: Omit<ModelRouteRequest, \"identify\" | \"content\" | \"credentials\">;",
         "    readonly output?: {",
@@ -717,6 +716,13 @@
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/compose"
     },
+    "composedSweeper": {
+      "kind": "function",
+      "signature": [
+        "function composedSweeper(deps: Pick<ComposedRunDeps, \"composition\" | \"clock\">, resume: (run: RunRef) => Promise<Result<ComposedRun, Refusal | readonly Issue[]>>): Result<Sweeper, Refusal>;"
+      ],
+      "doc": "2e9ca437b33cd9f7"
+    },
     "compositionRoots": {
       "kind": "function",
       "signature": [
@@ -981,6 +987,16 @@
       ],
       "doc": "5f8a4b8fcfed3acc"
     },
+    "resumeComposedRun": {
+      "kind": "function",
+      "signature": [
+        "function resumeComposedRun(request: ComposedRunRequest, deps: ComposedRunDeps, options?: {",
+        "    readonly unpark?: UnparkRequest;",
+        "}): Promise<Result<ComposedRun, Refusal | readonly Issue[]>>;"
+      ],
+      "doc": "cc3eb60915d364c1",
+      "async": true
+    },
     "sandbox": {
       "kind": "namespace",
       "signature": [
@@ -1077,6 +1093,8 @@
       "        readonly sink: EventSink;",
       "    };",
       "    readonly authorizations: AuthorizationGuard;",
+      "    readonly mode?: RunSandboxRequest[\"mode\"];",
+      "    readonly hitl?: AuthorityDeps[\"hitl\"];",
       "    readonly writer: () => RunWriter | undefined;",
       "}"
     ],
@@ -1086,6 +1104,7 @@
       "    readonly authorized: () => Promise<RunAuthority | undefined>;",
       "    readonly sandbox: () => RunSandbox | undefined;",
       "    readonly recorder: () => SandboxRecorder | undefined;",
+      "    readonly resumed: (authority: RunAuthority, sink: EventSink) => Refusal | null;",
       "}"
     ],
     "name": [

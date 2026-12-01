@@ -103,7 +103,7 @@ import { runSandboxed } from "./spawn.js";
 import { type SandboxedSession, startSandboxed } from "./spawn.js";
 
 export const MACOS_BACKEND_ID = "sandbox.macos-seatbelt";
-export const MACOS_BACKEND_VERSION = "0.7.0";
+export const MACOS_BACKEND_VERSION = "0.8.0";
 /** What the backend claims; the probe, under each real profile, decides. */
 export const MACOS_CAPABILITIES: SandboxCapabilities = Object.freeze({
   backend: {
@@ -882,6 +882,22 @@ export function createMacosBackend(
           "reference",
           "provider",
         ]);
+      }
+      // A taker's later holder generation re-stores the placement at it (T94f; ADR-307; REQ-POS-801),
+      // so every later command runs, and is registered for the fence, under the taker's generation.
+      const [was, now] = [stored.reference.fence, reference.fence];
+      if (now?.generation !== was.generation || now.holder !== was.holder) {
+        if (!(Number.isSafeInteger(now?.generation) && now.generation > was.generation)) {
+          return refuse(
+            "stale_fence",
+            "the reference's holder generation is not after the stored one",
+            ["reference", "fence"],
+          );
+        }
+        stored = { ...stored, reference: { ...stored.reference, fence: now } };
+        writeFileSync(stateFile(reference.run, reference.placement), JSON.stringify(stored), {
+          mode: 0o600,
+        });
       }
       const rendered = render(stored.profile, stored.runTemp);
       return rendered.ok ? handle(stored, rendered.value) : rendered.error;

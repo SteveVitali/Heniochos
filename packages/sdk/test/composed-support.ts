@@ -326,7 +326,6 @@ export interface Seen {
 export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): ComposedRunSeams {
   return {
     validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
-    validationContext: (r) => contextOf(r, "principal-validator"),
     project: ((q: { history: unknown[] }) => (
       seen.history.push([...q.history]),
       {
@@ -334,7 +333,8 @@ export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): Comp
         messages: [{ role: "user", content: [{ type: "text", text: "Fix it." }] }],
       } as never
     )) as never,
-    decisions: { context: (r: RunRef) => contextOf(r, "principal-subject") } as never,
+    // The tools plane is bound; every decision's context is the run's own (T94f).
+    decisions: {},
     tariff: () => TARIFF as never,
     fillers: {
       instructions: {
@@ -389,7 +389,7 @@ export function requestOf(
         },
       } as never,
     },
-    placement: { id: PLACEMENT, workspace: [root], fence: FENCE },
+    placement: { id: PLACEMENT, workspace: [root] },
     admission: {
       facts: {
         mode: "interactive",

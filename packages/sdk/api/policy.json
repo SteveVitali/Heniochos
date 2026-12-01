@@ -1,5 +1,5 @@
 {
-  "asyncExports": ["readPolicyFiles", "startComposedRun", "startCustodySidecar"],
+  "asyncExports": ["readPolicyFiles", "resumeComposedRun", "startComposedRun", "startCustodySidecar"],
   "runtimes": ["node"],
   "safetyDefaults": {
     "sandbox": { "value": "on", "ladder": ["on"] },

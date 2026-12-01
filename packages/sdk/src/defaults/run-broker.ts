@@ -55,6 +55,40 @@ export interface RunBrokerInputs {
   /** The model route's request less its credentials, which the model placement's `mint` gives. */
   readonly route: Omit<ModelRouteRequest, "credentials">;
   readonly now: () => number;
+  /** A resumed run's restart (T94f; ADR-307; D-T59-5, ADR-305 decision 13), read from its committed egress records. */
+  readonly restart?: BrokerRestart;
+}
+/** What a resumed run's broker starts from: the restarts so far, its counter and the last appended one. */
+export interface BrokerRestart {
+  readonly restarts: number;
+  readonly counter: number;
+  readonly appended: number;
+}
+const OBSERVED = ["egress.request.decided", "egress.reflection.scrubbed"];
+/**
+ * The restart a resumed run's broker takes, from the run's committed egress records alone: `appended` is
+ * the last counter a committed record names, and `restarts` counts the broker's recorded starts. After a
+ * clean `stopped` the counter continues at `appended`. Otherwise the previous broker's tail is unknown,
+ * so the counter starts one past it: its next batch records `egress.journal.gap` first, from the first
+ * unappended position (a lower bound of the loss, for REC.2).
+ */
+export async function brokerRestartOf(
+  reader: Pick<RunLedger["reader"], "events">,
+  run: RunRef,
+): Promise<BrokerRestart> {
+  let [appended, restarts, clean] = [0, 0, true];
+  for await (const e of reader.events(run, {
+    kinds: [...OBSERVED, "egress.journal.gap", "egress.broker.lifecycle"],
+  })) {
+    const p = e.payload as { seq?: number; toSeq?: number; state?: string };
+    if (e.kind === "egress.broker.lifecycle") {
+      restarts += p.state === "started" || p.state === "restarted" ? 1 : 0;
+      clean = p.state === "stopped";
+    } else {
+      appended = Math.max(appended, p.seq ?? p.toSeq ?? 0);
+    }
+  }
+  return { restarts, counter: clean ? appended : appended + 1, appended };
 }
 /** One run's connected broker: its compile-time check, the kernel's handle and client, and the admission step. */
 export interface RunBroker {
@@ -100,9 +134,11 @@ export async function connectRunBroker(
     }
     return r.value.ref;
   };
+  const restart = inputs.restart;
   const connected = await composition.egress(
-    {},
+    restart ? { restarts: restart.restarts, counter: restart.counter } : {},
     {
+      ...(restart ? { appended: restart.appended } : {}),
       append: async (drafts: readonly EventDraft[]) => void (await (await writer).append(drafts)),
       keyed: async (text) => {
         await writer;

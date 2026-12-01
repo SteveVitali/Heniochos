@@ -1,0 +1,176 @@
+/**
+ * The composed run's resume and unpark (T94f deliverables 1, 3 and 4; ADR-307; REQ-DX-110 as a part).
+ * `resumeComposedRun` resumes, or unparks, one composed run by its `RunRef`, from its store alone:
+ * 1. it asks T84's generation gate at `moment: "resume"` with the run's committed head, so a refused run
+ *    appends nothing (D-T84-5);
+ * 2. it reads the run's `authority.grants.bound` and later revocations and reopens its `RunAuthority`
+ *    with `authority`'s `reopenAuthority` (a run recorded before revision 2 is refused
+ *    `schema_version_unsupported`), with no policy file read again (REQ-RUN-400, REQ-RUN-401);
+ * 3. it reconnects the one sidecar's broker with the restart its egress records give, reads the run's
+ *    account from its accounting stream, and builds the run through `buildRun`, the start's own builder,
+ *    over the recompiled definition: T41's code check then refuses a changed plan before the takeover;
+ * 4. it resumes the kernel through the composition's resumer port, which hands the taken-over writer to
+ *    every seam the start binds, and closes the broker when the run exits.
+ * `composedSweeper` is the composition's start-up sweep over the same gate and resume (REQ-PLAT-315);
+ * T94h runs it at the engine's start.
+ */
+import {
+  type Issue,
+  type Refusal,
+  type Result,
+  type RunRef,
+  err,
+  refusal,
+} from "@heniochos/contracts";
+import type { SecretRef } from "@heniochos/contracts/compute";
+import type { RunWriter } from "@heniochos/contracts/run";
+import { createAuthority, reopenAuthority } from "@heniochos/authority";
+import type { KernelExit, UnparkRequest } from "@heniochos/kernel";
+import { type Sweeper, createGenerationGate, createSweeper } from "@heniochos/ledger";
+import {
+  type ComposedRun,
+  type ComposedRunDeps,
+  type ComposedRunRequest,
+  buildRun,
+  closingWith,
+} from "./composed-run.js";
+import type { ModelRouteRequest } from "./model-route.js";
+import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
+import { takenAccount } from "./run-budget.js";
+import { recordedRun } from "./run-takeover.js";
+
+/** Resumes (or, with `unpark`, unparks) composed run `request.run` over `deps`' composition, from its store alone. */
+export async function resumeComposedRun(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  options: { readonly unpark?: UnparkRequest } = {},
+): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
+  const live = deps.composition.store();
+  if (!live.ok) {
+    return live;
+  }
+  const { ledger } = live.value;
+  const { run } = request;
+  const gate = createGenerationGate(ledger, deps.clock ? { clock: deps.clock } : {});
+  const verdict = await gate.check({ run, head: await ledger.reader.head(run), moment: "resume" });
+  if (verdict.verdict === "refuse") {
+    return err(refusal(verdict.reason.code, "the generation gate refuses the resume", ["gate"]));
+  }
+  const recorded = await recordedRun(ledger.reader, run);
+  if (!recorded.bound) {
+    return err(refusal("run_unknown", "the run has no committed authority.grants.bound", ["run"]));
+  }
+  let handed: RunWriter | undefined;
+  const authority = createAuthority(deps.authority, {
+    store: live.value.scope,
+    ids: () => deps.ids?.next() ?? crypto.randomUUID(),
+    header: () => Promise.reject(new RangeError("a resumed run records no header")),
+    // A grant change after the takeover appends through the taken-over writer.
+    append: async (draft) => {
+      if (!handed) {
+        throw new RangeError("a grant change appends once the run is taken over");
+      }
+      const receipt = await handed.append([draft]);
+      return { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash };
+    },
+  });
+  if (!authority.ok) {
+    return authority;
+  }
+  const reopened = await reopenAuthority(authority.value, {
+    runId: run.run,
+    bound: recorded.bound,
+    revoked: recorded.revoked,
+    placements: [{ kind: "exec", ...request.placement }],
+  });
+  if (!reopened.ok) {
+    return err(reopened.error.refusal);
+  }
+  // The broker's secrets are the reopened set's, never the policy files read again.
+  const secrets = reopened.value
+    .view()
+    .grants({ kind: "secret.use" })
+    .map((g) => ({ name: (g.scope as { name: string }).name, class: "provider-key" }) as SecretRef);
+  const calls = { identify: (() => undefined) as never, content: undefined } as {
+    identify: ModelRouteRequest["identify"];
+    content: ModelRouteRequest["content"];
+  };
+  const broker = await connectRunBroker({
+    run,
+    composition: deps.composition,
+    reader: ledger.reader,
+    secrets,
+    route: {
+      ...deps.seams.model,
+      identify: (r) => calls.identify(r),
+      get content() {
+        return calls.content;
+      },
+    } as Omit<ModelRouteRequest, "credentials">,
+    now: () => deps.clock?.now() ?? Date.now(),
+    restart: await brokerRestartOf(ledger.reader, run),
+  });
+  if (!broker.ok) {
+    return broker;
+  }
+  const built = await buildRun(request, deps, live.value, broker.value, calls, {
+    authority: reopened.value,
+    ...(recorded.reference ? { reference: recorded.reference } : {}),
+    placements: recorded.reference ? [recorded.reference.placement] : [],
+    probes: recorded.probes,
+    taken: await takenAccount(
+      ledger,
+      run,
+      request.spec.principal as string,
+      request.spec.conversation.conversation as string,
+    ),
+    handed: (w) => (handed = w),
+  });
+  if (!built.ok) {
+    broker.value.abandon();
+    await broker.value.close();
+    return built;
+  }
+  const { kernel, env, writer: _writer, approvals: _approvals, ...rest } = built.value;
+  const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
+  return { ok: true, value: { ...rest, handle: closingWith(handle, broker.value) } };
+}
+
+/**
+ * The composition's start-up sweep (deliverable 4; REQ-PLAT-315): `ledger`'s sweeper over the scope's
+ * store, with T84's generation gate and `resume` as its advance, mapping the kernel's exit to the sweep's
+ * outcome. A run the gate refuses is skipped `gate_refused`; a parked run's lineage is skipped.
+ */
+export function composedSweeper(
+  deps: Pick<ComposedRunDeps, "composition" | "clock">,
+  resume: (run: RunRef) => Promise<Result<ComposedRun, Refusal | readonly Issue[]>>,
+): Result<Sweeper, Refusal> {
+  const live = deps.composition.store();
+  if (!live.ok) {
+    return live;
+  }
+  const { ledger } = live.value;
+  return {
+    ok: true,
+    value: createSweeper({
+      ledger,
+      gate: createGenerationGate(ledger, deps.clock ? { clock: deps.clock } : {}),
+      ...(deps.clock ? { clock: deps.clock } : {}),
+      async resume(run) {
+        const r = await resume(run);
+        if (!r.ok) {
+          return { kind: "refused", code: "code" in r.error ? r.error.code : "issues" };
+        }
+        const exit = (await r.value.handle.exit) as KernelExit;
+        return exit.kind === "parked"
+          ? { kind: "parked" }
+          : exit.kind === "resume_refused"
+            ? {
+                kind: "refused",
+                code: String((exit as { refusal?: { code?: string } }).refusal?.code ?? "refused"),
+              }
+            : { kind: "resumed" };
+      },
+    }),
+  };
+}

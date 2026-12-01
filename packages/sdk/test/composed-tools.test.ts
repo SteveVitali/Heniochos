@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import {
   type EventEnvelope,
   type JsonSchema,
-  type RunRef,
   normalizeSchema,
   validator,
 } from "@heniochos/contracts";
@@ -31,7 +30,6 @@ import {
   type Composed,
   MODEL,
   composed,
-  contextOf,
   install,
   ofKind,
   runScripted,
@@ -247,12 +245,8 @@ describe("the composed run's tools plane (AC1)", () => {
       {
         started: (s) => (run = s),
         seams: {
-          decisions: {
-            context: (q: RunRef, effect: never) => (
-              decided.push(effect),
-              contextOf(q, "principal-subject")
-            ),
-          } as never,
+          // Each decided effect, as the kernel's facts hook sees it (the context is the run's own since T94f).
+          decisions: { facts: (effect: never) => void decided.push(effect) } as never,
         },
         edit: (q, d) => [
           q,

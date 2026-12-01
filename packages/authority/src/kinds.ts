@@ -110,9 +110,10 @@ export function currentRevision(e: {
  * preset documents its `presets` references (T56); a test holds each equal to the committed file.
  */
 export const ADMISSION_SCHEMAS = Object.freeze({
+  // Revision 2 holds the run's grant set inline (T94f; ADR-306); revision 1's runs are refused at a reopen.
   "authority.grants.bound": {
-    id: "heniochos/approval-continuation/grants-bound-body-v4@1",
-    digest: "sha256:1fb085f29c188049087c58b1a89d9973d4d3734d269f1e86d209e452633b8479",
+    id: "heniochos/approval-continuation/grants-bound-body-v4@2",
+    digest: "sha256:2c0c979179bd61d6afa6b00257a291739e16373ba6c158ba253d934382427599",
   },
   probe: {
     id: "heniochos/probe-report@1",

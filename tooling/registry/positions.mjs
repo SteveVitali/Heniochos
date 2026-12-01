@@ -1,9 +1,10 @@
 // Structural positions (T56a; ADR-207): a kind's closed list of body positions whose policy-derived
 // scope member the ledger's content-field name check skips (REQ-RUN-223 read with REQ-SEC-223). Each is
 // a JSON Pointer (RFC 6901) to the colliding member itself, with `*` as its only wildcard, for one array
-// index. Only REQ-SEC-223's six authority kinds may state a list. Each pointer must resolve in every
-// committed body version: in at least one branch, and wherever it resolves, to a path set held in the
-// `scope` of a branch whose `kind` is a `capability@2` kind. No segment may be a declared content slot.
+// index. Only REQ-SEC-223's six authority kinds may state a list. Each pointer must resolve in at least
+// one committed body version (ADR-306), in at least one branch, and wherever it resolves, to a path set
+// held in the `scope` of a branch whose `kind` is a `capability@2` kind. No segment may be a declared
+// content slot.
 
 /** REQ-SEC-223's six kinds, by exact name (S3:1463); a tooling test holds this copy equal to contracts' `AUTHORITY_EVENT_KINDS`. */
 export const AUTHORITY_EVENT_KINDS = [
@@ -115,11 +116,13 @@ export function checkStructuralPositions(entry, schemas, kinds) {
     if (tokens.some((t) => (entry.contentSlots ?? []).includes(t))) {
       return `structural-position-slot ${pointer}`;
     }
+    // At least one committed version (ADR-306, amending ADR-207's every version): an additive revision's
+    // new member cannot exist in the frozen earlier body. Wherever the pointer lands, the checks below hold.
+    if (schemas.every(({ schema }) => land(schema, tokens).length === 0)) {
+      return `structural-position-unresolved ${pointer} ${schemas.map((s) => s.id).join(",")}`;
+    }
     for (const { id, schema } of schemas) {
       const landed = land(schema, tokens);
-      if (!landed.length) {
-        return `structural-position-unresolved ${pointer} ${id}`;
-      }
       for (const { node, trail } of landed) {
         const [owner, parent] = [trail.at(-2), trail.at(-1)];
         if (

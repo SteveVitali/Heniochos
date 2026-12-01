@@ -212,9 +212,12 @@ export {
   type Authority,
   type AuthorityConfig,
   type AuthorityDeps,
+  GRANTS_BOUND_MAX_BYTES,
+  type RecordedAuthority,
   type RunAdmission,
   type RunAuthority,
   createAuthority,
+  reopenAuthority,
 } from "./admit.js";
 export {
   type BrokerEndpoint,

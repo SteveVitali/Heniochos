@@ -57,6 +57,10 @@ export interface RunAdmissionInputs {
     readonly sink: EventSink;
   };
   readonly authorizations: AuthorizationGuard;
+  /** The run's mode, for a resume's sandbox core (the kernel passes it at admission). */
+  readonly mode?: RunSandboxRequest["mode"];
+  /** SD-199's long-HITL check over the run's resolved envelope (`ledger`'s `longHitl`; T94f). */
+  readonly hitl?: AuthorityDeps["hitl"];
   /** The run's writer, once its header committed: a mid-run grant change appends through it. */
   readonly writer: () => RunWriter | undefined;
 }
@@ -68,6 +72,12 @@ export interface RunAdmissionSeam extends KernelAdmission {
   readonly sandbox: () => RunSandbox | undefined;
   /** The sandbox core's recorder admission built over the run's part sink. */
   readonly recorder: () => SandboxRecorder | undefined;
+  /**
+   * A resume's form of the seam (T94f; ADR-307): the kernel calls no admission on a resume, so the
+   * reopened authority is taken, and the run's sandbox core and recorder are built over `sink`, the
+   * composition's part sink over the taken-over writer. `authority()` and `authorized()` then answer it.
+   */
+  readonly resumed: (authority: RunAuthority, sink: EventSink) => Refusal | null;
 }
 
 const refused = (
@@ -102,6 +112,25 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
     authorized: () => authorized,
     sandbox: () => made,
     recorder: () => recorder,
+    resumed(reopened, sink) {
+      const { record, sink: part } = inputs.record(sink);
+      recorder = record;
+      const r = inputs.sandbox({
+        run: { scope: inputs.scope, run: reopened.runId } as RunRef,
+        ...(inputs.mode ? { mode: inputs.mode } : {}),
+        sink: part,
+        record,
+        authorizations: inputs.authorizations,
+      });
+      if (!r.ok) {
+        taken(undefined);
+        return r.error;
+      }
+      made = r.value;
+      authority = reopened;
+      taken(reopened);
+      return null;
+    },
     admit(request: AdmissionRequest): Promise<AdmissionAnswer> {
       return new Promise<AdmissionAnswer>((answer) => {
         const probes: ProbeReport[] = [];
@@ -116,6 +145,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
           ids: inputs.ids,
           header,
           append,
+          ...(inputs.hitl ? { hitl: inputs.hitl } : {}),
           egress: (policy) =>
             checkEnforceability(policy, BROKER_ENFORCEMENT) as ReturnType<
               NonNullable<AuthorityDeps["egress"]>

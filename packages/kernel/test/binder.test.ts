@@ -19,6 +19,7 @@ import {
   type CompletionFactory,
   KERNEL_PRODUCERS,
   createKernelFromAssembly,
+  headerProducers,
 } from "../src/index.js";
 import { DEFINITION, type Rig, SPEC, okOutcome, plane, rig, step, strategy } from "./support.js";
 
@@ -198,6 +199,30 @@ describe("createKernelFromAssembly (T90 D1; REQ-DX-146)", () => {
         { part: "effects" },
         compact,
       ],
+    ]);
+  });
+
+  it("orders a header's producers by the one exported rule, which the binder's createRun uses (T94f; ADR-307)", async () => {
+    const r = await rig([{ text: "done" }]);
+    const given: (readonly ProducerRef[])[] = [];
+    const ledger = {
+      ...r.ledger,
+      createRun: (async (header, producers, ...rest) => (
+        given.push(producers),
+        r.ledger.createRun(header, producers, ...rest)
+      )) as Rig["ledger"]["createRun"],
+    };
+    const tests = { part: "verify", instance: "inst-tests", version: "0.4.0" } as ProducerRef;
+    const extra = [{ part: "effects" }, tests, { part: "kernel" }, { part: "tools" }];
+    const { assembly } = assemblyOf({ [SLOT_KEYS.controlStrategy]: r.strategy });
+    await drive(r, assembly, { ledger, producers: extra });
+    // A resume, which never calls createRun, takes its takeover's producers from the same export.
+    expect(given).toEqual([headerProducers(KERNEL_PRODUCERS, extra)]);
+    expect(headerProducers(KERNEL_PRODUCERS, [])).toEqual([...KERNEL_PRODUCERS]);
+    expect(headerProducers([{ part: "verify" }], [{ part: "effects" }, tests])).toEqual([
+      tests,
+      { part: "verify" },
+      { part: "effects" },
     ]);
   });
 
