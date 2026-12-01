@@ -58,7 +58,7 @@ import {
   templateRef,
   templateText,
 } from "./summary.js";
-import { type TranscriptItem, type TranscriptView, liveContent } from "./transcript.js";
+import { type TranscriptItem, type TranscriptView, answerText, liveContent } from "./transcript.js";
 
 type Body = ContextCompactionRecordedBody;
 type CompactDirective = Body["directive"];
@@ -1157,6 +1157,11 @@ export function createCompactionChain(
     const live = liveContent(plan.obs.view);
     for (const item of plan.covered) {
       const ref = live.find((l) => l.item === item)?.ref;
+      // A typed answer's bytes are its canonical JSON; an effect still pending renders nothing (ADR-310).
+      if (!ref && (item.answer || item.effect !== undefined)) {
+        parts.push(...(item.answer ? [`[${item.role}] ${answerText(item.answer)}`] : []));
+        continue;
+      }
       const read = ref ? await deps.content(ref as ArtifactRef, options) : null;
       if (read?.state !== "ok") {
         return err(

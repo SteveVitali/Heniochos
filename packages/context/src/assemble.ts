@@ -452,15 +452,29 @@ async function renderHistory(
   const shown = input.excludeStateBlock
     ? prepared.value.items.filter((r) => r.item.compaction !== "state")
     : prepared.value.items;
-  const items = shown.map((r): Draft => ({
-    tier: "history",
-    source: r.item.source,
-    ref: r.item.item.event,
-    trust: TRUST[r.item.source] ?? "unknown",
-    role: r.item.role,
-    bytes: r.bytes,
-    chunk: r.ref.digest,
-  }));
+  const items = shown.map((r): Draft => {
+    const answer = r.ref.digestDomain === "structural@1";
+    // A typed answer has no blob: its chunk is the prior request's for the same item and bytes, else the
+    // capture `seal` makes. It can echo a call's arguments, which are the model's: its trust is the
+    // model's (ADR-310).
+    const chunk = answer
+      ? input.prior?.chunks.find(
+          (c) =>
+            c.segment.tier === "history" &&
+            (c.segment.ref as EventRef).seq === r.item.item.event.seq &&
+            sameBytes(c.bytes, r.bytes),
+        )?.segment.chunk
+      : r.ref.digest;
+    return {
+      tier: "history",
+      source: r.item.source,
+      ref: r.item.item.event,
+      trust: answer ? "unknown" : (TRUST[r.item.source] ?? "unknown"),
+      role: r.item.role,
+      bytes: r.bytes,
+      ...(chunk ? { chunk } : {}),
+    };
+  });
   const seqOf = (d: Draft) => (d.ref as EventRef).seq;
   // Items keep the view's order, so a compaction head stands where its span was (ADR-251); each
   // appended tool lands after every other item recorded before its surface.
@@ -761,12 +775,56 @@ function buildRecord(
   } as AssemblyRecord;
 }
 
-const messageRole = (role: Role): "user" | "assistant" | "tool" =>
-  role === "assistant" || role === "tool" ? role : "user";
+const messageRole = (role: Role): "user" | "assistant" => (role === "assistant" ? role : "user");
+type Part = RequestParts["messages"][number]["content"][number];
+/** The stored response's form (`model`'s builder; ADR-310): the assistant turn in `ModelRequest`'s parts. */
+const RESPONSE_FORM = "heniochos/model/response@1";
+const isJsonObject = (text: string): boolean => {
+  try {
+    const v: unknown = JSON.parse(text);
+    return typeof v === "object" && v !== null && !Array.isArray(v);
+  } catch {
+    // Not JSON: a malformed call's arguments.
+    return false;
+  }
+};
 /**
- * The request parts a chunk list renders (and rebuilds) as: tool declarations from every `tools`
- * chunk; the stable tier's system text, then a hierarchical context tier's; a leading message for a
- * user-placed context tier; one message per history chunk; one trailing user message of notices.
+ * A model chunk's turn when its bytes hold a stored response, else undefined (any other bytes render as
+ * text). A malformed call replays with empty arguments, its typed error answering it; a reasoning block
+ * without its continuation (redacted, or none recorded) is not replayed (ADR-310).
+ */
+function turnOf(text: string): readonly Part[] | undefined {
+  if (!text.startsWith("{")) {
+    return undefined;
+  }
+  let stored: { readonly v?: unknown; readonly role?: unknown; readonly content?: unknown };
+  try {
+    stored = JSON.parse(text) as typeof stored;
+  } catch {
+    // Not a stored response: the chunk renders as text.
+    return undefined;
+  }
+  if (stored.v !== RESPONSE_FORM || stored.role !== "assistant" || !Array.isArray(stored.content)) {
+    return undefined;
+  }
+  return (stored.content as readonly Part[]).flatMap((p): Part[] => {
+    if (p.type === "tool_call") {
+      return [isJsonObject(p.argumentsJson) ? p : { ...p, argumentsJson: "{}" }];
+    }
+    if (p.type === "reasoning") {
+      return p.block.visibility !== "redacted" && p.block.continuation ? [p] : [];
+    }
+    return p.type === "text" && p.text.length > 0 ? [p] : [];
+  });
+}
+/**
+ * The request parts a chunk list renders (and rebuilds) as, from each chunk's bytes and segment alone:
+ * tool declarations from every `tools` chunk; the stable tier's system text, then a hierarchical context
+ * tier's; a leading message for a user-placed context tier; one message per history chunk; one
+ * trailing user message of notices. A model chunk holding a stored response renders as that turn's
+ * parts, and each `tool` chunk after it as a `tool_result` on the turn's next unanswered call, in one
+ * `tool` message, `isError` for a typed answer (a `context` chunk). A `tool` chunk that answers no call
+ * renders as the user's text, never as a tool message; any other chunk closes the turn (ADR-310).
  */
 export function requestParts(
   chunks: readonly Chunk[],
@@ -777,6 +835,9 @@ export function requestParts(
   const leading: { type: "text"; text: string }[] = [];
   const trailing: { type: "text"; text: string }[] = [];
   const history: RequestParts["messages"][number][] = [];
+  // The open turn's unanswered calls, in order, and its tool message while answers follow.
+  let open: string[] = [];
+  let answers: Part[] | undefined;
   for (const { segment, bytes } of chunks) {
     let value: unknown = decoder.decode(bytes);
     if (segment.class === "structural") {
@@ -794,12 +855,29 @@ export function requestParts(
     const part = { type: "text" as const, text: String(value) };
     if (segment.tier === "volatile") {
       trailing.push(part);
-    } else if (segment.tier === "history") {
-      history.push({ role: messageRole(segment.role), content: [part] });
-    } else if (segment.role === "system") {
-      system.push(part);
+    } else if (segment.tier !== "history") {
+      (segment.role === "system" ? system : leading).push(part);
+    } else if (segment.role === "tool" && open.length > 0) {
+      const result: Part = {
+        type: "tool_result",
+        call: open.shift() as string,
+        content: [part],
+        isError: segment.source === "context",
+      };
+      if (answers) {
+        answers.push(result);
+      } else {
+        answers = [result];
+        history.push({ role: "tool", content: answers });
+      }
     } else {
-      leading.push(part);
+      const turn = segment.source === "model" ? turnOf(part.text) : undefined;
+      open = (turn ?? []).flatMap((p) => (p.type === "tool_call" ? [p.call] : []));
+      answers = undefined;
+      history.push({
+        role: turn ? "assistant" : messageRole(segment.role),
+        content: turn ?? [part],
+      });
     }
   }
   const messages = [

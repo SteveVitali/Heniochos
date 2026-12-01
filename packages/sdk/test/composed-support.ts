@@ -74,11 +74,15 @@ export const contextOf = (run: RunRef, principal: string) =>
     budgetAccount: { scope: SCOPE, id: "acct-validation" },
     taintFacts: [],
   }) as never;
-/** The test tariff: fake rates, never a real price (D-T35-3). */
+/**
+ * The test tariff: fake rates, never a real price (D-T35-3). Since T94g.1 each request carries the run's
+ * surface, so the rates are a thousandth of T94e's, keeping a run's conservative bound under the
+ * envelope's money ceiling.
+ */
 export const TARIFF = {
   priceRecord: H("f"),
   currency: "USD",
-  rates: [{ input: { coefficient: "1", scale: 3 }, output: { coefficient: "2", scale: 3 } }],
+  rates: [{ input: { coefficient: "1", scale: 6 }, output: { coefficient: "2", scale: 6 } }],
   change: { kind: "agreed" },
 } as const;
 /** The model's capability record: tools supported, no strict schemas, no provider tools (test-only, D-T35-3). */
@@ -326,13 +330,6 @@ export interface Seen {
 export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): ComposedRunSeams {
   return {
     validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
-    project: ((q: { history: unknown[] }) => (
-      seen.history.push([...q.history]),
-      {
-        system: [{ type: "text", text: "You are a test." }],
-        messages: [{ role: "user", content: [{ type: "text", text: "Fix it." }] }],
-      } as never
-    )) as never,
     // The tools plane is bound; every decision's context is the run's own (T94f).
     decisions: {},
     tariff: () => TARIFF as never,
@@ -623,6 +620,62 @@ export async function runScripted(
     path,
   } as const;
 }
+type BodyBlock = {
+  readonly type: string;
+  readonly text?: string;
+  readonly id?: string;
+  readonly name?: string;
+  readonly tool_use_id?: string;
+  readonly is_error?: boolean;
+  readonly content?: string | readonly { readonly text?: string }[];
+};
+function blockLine(b: BodyBlock): string {
+  switch (b.type) {
+    case "text":
+      return `text ${b.text ?? ""}`;
+    case "tool_use":
+      return `use ${b.id ?? ""} ${b.name ?? ""}`;
+    case "tool_result": {
+      const text =
+        typeof b.content === "string"
+          ? b.content
+          : (b.content ?? []).map((c) => c.text ?? "").join("");
+      return `result ${b.tool_use_id ?? ""}${b.is_error ? " error" : ""}: ${text}`;
+    }
+    default:
+      return b.type;
+  }
+}
+/** Request `i`'s body as sent (T94g.1): each message's role and each block as one line, a tool result with its error flag. */
+export function bodyTurns(
+  k: Pick<Composed, "bodies">,
+  i: number,
+): { readonly role: string; readonly blocks: readonly string[] }[] {
+  const body = JSON.parse(new TextDecoder().decode(k.bodies[i])) as {
+    readonly messages: readonly {
+      readonly role: string;
+      readonly content: string | readonly BodyBlock[];
+    }[];
+  };
+  return body.messages.map((m) => ({
+    role: m.role,
+    blocks: (typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content).map(
+      blockLine,
+    ),
+  }));
+}
+/** The tool results request `i`'s body carries, each as one line. */
+export const resultsOf = (k: Pick<Composed, "bodies">, i: number): readonly string[] =>
+  bodyTurns(k, i).flatMap((m) => m.blocks.filter((b) => b.startsWith("result ")));
+/** The typed answers (ADR-310) request `i`'s body carries: each error result's canonical JSON, parsed. */
+export const typedAnswersOf = (
+  k: Pick<Composed, "bodies">,
+  i: number,
+): readonly Record<string, unknown>[] =>
+  resultsOf(k, i)
+    .filter((l) => l.includes(" error: {"))
+    .map((l) => JSON.parse(l.slice(l.indexOf(": ") + 2)) as Record<string, unknown>);
+
 /** The committed events of `kind`. */
 export const ofKind = (events: readonly EventEnvelope[], kind: string) =>
   events.filter((e) => e.kind === kind);

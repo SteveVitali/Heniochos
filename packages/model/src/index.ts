@@ -61,6 +61,7 @@ export {
   deltaFrame,
   failedDraft,
   requestedDraft,
+  responseOf,
   structuralArtifact,
 } from "./records.js";
 export {

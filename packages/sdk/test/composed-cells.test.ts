@@ -6,7 +6,16 @@ import "./no-network.js";
 // which enters through the composition's `sandbox` field (the core's backend policy), with no command.
 import { POLICY_SCHEMA } from "@heniochos/authority";
 import { describe, expect, it } from "vitest";
-import { BIG, MODEL, composed, install, ofKind, runScripted } from "./composed-support.js";
+import {
+  BIG,
+  MODEL,
+  bodyTurns,
+  composed,
+  install,
+  ofKind,
+  resultsOf,
+  runScripted,
+} from "./composed-support.js";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 
 const kinds = referenceCodingDefinition({ model: MODEL }).plan.components.map(
@@ -91,23 +100,11 @@ describe("the composed cells in sdk's suite (AC6)", () => {
     );
     expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
     expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
-    // The model's view: the call denied, its decision naming the run's bound grant set (the basis the
-    // point decided on, the user layer's forbid); the kernel begins no effect for a denied call.
-    const grants = ofKind(r.events ?? [], "authority.grants.bound")[0];
-    const viewed = (
-      r.seen.history.flat() as {
-        outcomes?: { kind: string; tool?: string; decision?: unknown }[];
-      }[]
-    )
-      .flatMap((h) => h.outcomes ?? [])
-      .filter((o) => o.tool === "shell");
-    expect(viewed).toEqual([
-      {
-        kind: "denied",
-        tool: "shell",
-        decision: { stream: grants?.stream, seq: grants?.seq, hash: grants?.hash },
-      },
-    ]);
+    // The model's view is the ledger's (T94g.1; ADR-310): a call the kernel denies before any effect has
+    // no record, so the next request carries the call with no result (D-T94d-2, for REC.2).
+    const last = k.bodies.length - 1;
+    expect(bodyTurns(k, last).flatMap((m) => m.blocks)).toContain("use toolu_1 shell");
+    expect(resultsOf(k, last)).toEqual([]);
     expect(
       ofKind(r.events ?? [], "effects.effect.intended").map(
         (e) => (e.payload as { tool: { id: string } }).tool.id,

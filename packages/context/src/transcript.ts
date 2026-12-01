@@ -11,9 +11,11 @@ import {
   type Digest,
   type EventEnvelope,
   type EventRef,
+  type JsonObject,
   type Refusal,
   type Result,
   type RunRef,
+  canonicalize,
   err,
   ok,
 } from "@heniochos/contracts";
@@ -58,6 +60,13 @@ export interface TranscriptItem {
   readonly covered?: number;
   /** A compaction item's place in its record's replacement: the summary, the receipt or the state block. */
   readonly compaction?: "summary" | "receipt" | "state";
+  /**
+   * A call's typed answer when it carries no content (ADR-310): a settled outcome with none (`denied`,
+   * `timeout`, `cancelled`, `unknown`, `abandoned`, the crash-loop `tool_error`), or a rejected call's
+   * rejection and errors. Its item is `context`-sourced under role `tool`, and it renders as its
+   * canonical JSON (`prepareHistory`, `spanText`).
+   */
+  readonly answer?: JsonObject;
 }
 /** K2 §5.2's fact-derived state as T52 folds it: the task, pins and delivered facts by item, and the last recorded state digest. */
 export interface ContextState {
@@ -95,7 +104,9 @@ const SOURCES = [
   "model.call.requested",
   "model.call.completed",
   "model.call.failed",
+  "effects.effect.dispatched",
   "effects.effect.settled",
+  "tools.call.rejected",
   "context.message.appended",
   "context.edit.recorded",
   "context.compaction.recorded",
@@ -115,6 +126,25 @@ const sameItem = (a: ContextItemRef, b: unknown): boolean =>
   a.event.seq === b.event.seq &&
   a.event.hash === b.event.hash &&
   a.event.run.run === (b.event.run as Body | undefined)?.run;
+
+const effectOf = (e: EventEnvelope): number | undefined =>
+  (e.scope as { readonly effect?: number } | undefined)?.effect;
+/** An effect dispatched and not yet settled: an item that holds its place, with no content and no answer. */
+const isPending = (i: TranscriptItem | undefined): boolean =>
+  i?.effect !== undefined && !i.content && !i.answer && !i.replaced;
+/** A typed answer's bytes: its canonical JSON (ADR-310). */
+export const answerText = (answer: JsonObject): string => {
+  const text = canonicalize(answer);
+  return text.ok ? text.value : "{}";
+};
+/** A typed answer's item, `context`-sourced under role `tool` (ADR-310). */
+const answerItem = (e: EventEnvelope, answer: JsonObject, effect?: number): TranscriptItem => ({
+  item: at(e),
+  source: "context",
+  role: "tool",
+  answer,
+  ...(effect !== undefined ? { effect } : {}),
+});
 
 function replaceItem(
   view: TranscriptView,
@@ -178,26 +208,59 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
           : view.items,
       };
     }
+    case "effects.effect.dispatched": {
+      // An effect dispatched while another is pending is nested (the materialise hook inside a
+      // command's dispatch, a tool's nested call): it answers no call, so it holds no place. A later
+      // attempt's marker of the pending effect is the same effect.
+      const effect = effectOf(e);
+      if (effect === undefined || isPending(view.items.at(-1))) {
+        return undefined;
+      }
+      return {
+        ...view,
+        items: [...view.items, { item: at(e), source: "context", role: "tool", effect }],
+      };
+    }
     case "effects.effect.settled": {
       const outcome = isObject(p.outcome) ? p.outcome : {};
       const result = isObject(outcome.result) ? outcome.result.content : outcome.message;
       const spill = bindingsOf(e)[0];
-      if (!isRef(result)) {
+      const effect = effectOf(e);
+      const place = view.items.findIndex((i) => isPending(i) && i.effect === effect);
+      if ((place < 0 && isPending(view.items.at(-1))) || typeof outcome.kind !== "string") {
         return undefined;
       }
-      const effect = (e.scope as { readonly effect?: number } | undefined)?.effect;
-      return {
-        ...view,
-        items: [
-          ...view.items,
-          {
+      // A settled outcome with no content answers its call with the outcome itself (ADR-310).
+      const item: TranscriptItem = isRef(result)
+        ? {
             item: at(e),
             source: "tool",
             role: "tool",
             content: result,
             ...(effect !== undefined ? { effect } : {}),
             ...(spill ? { handle: printHandle(spill.id) } : {}),
-          },
+          }
+        : answerItem(e, outcome as JsonObject, effect);
+      return {
+        ...view,
+        items:
+          place < 0
+            ? [...view.items, item]
+            : [...view.items.slice(0, place), item, ...view.items.slice(place + 1)],
+      };
+    }
+    case "tools.call.rejected": {
+      // A rejected call's typed error (`tools.call.rejected@1`'s inline members), unless it is a
+      // nested call's, inside a pending effect.
+      if (typeof p.rejection !== "string" || isPending(view.items.at(-1))) {
+        return undefined;
+      }
+      const errors = Array.isArray(p.errors) ? (p.errors as JsonObject[]) : [];
+      return {
+        ...view,
+        items: [
+          ...view.items,
+          answerItem(e, { kind: "rejected", rejection: p.rejection, errors } as JsonObject),
         ],
       };
     }
@@ -318,7 +381,8 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
 export const TRANSCRIPT: Projection<TranscriptView> = Object.freeze({
   declaration: Object.freeze({
     id: "P-transcript",
-    schemaVersion: 1,
+    // 2: rejected calls and content-less outcomes fold as typed answers, nested effects fold none (ADR-310).
+    schemaVersion: 2,
     sources: Object.freeze([...SOURCES]),
     ephemeral: false,
     drops: Object.freeze([]),

@@ -33,6 +33,7 @@ import {
   install,
   ofKind,
   runScripted,
+  typedAnswersOf,
 } from "./composed-support.js";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 
@@ -461,15 +462,11 @@ describe("the built-ins and the decision point (AC3; AC8's T94c cut 2)", () => {
     const [write, edit] = ["write", "edit"].map((t) => fx.find((e) => e.tool === t));
     expect([write?.markers.length, edit?.markers.length]).toEqual([0, 0]);
     expect([write?.settle?.kind, edit?.settle?.kind]).toEqual(["abandoned", "abandoned"]);
-    // The model's view: each call's typed error, and the run's next step proceeded.
-    const viewed = (r.seen.history.flat() as { outcomes?: CallOutcome[] }[]).flatMap(
-      (h) => h.outcomes ?? [],
-    );
-    expect(
-      viewed.filter((o) => o.kind === "tool_error").map((o) => [o.tool, o.errorClass]),
-    ).toEqual([
-      ["write", "precondition_failed"],
-      ["edit", "execution_failed"],
+    // The model's view is the ledger's (T94g.1; ADR-310): each call answered by its typed settle, and the
+    // run's next step proceeded.
+    expect(typedAnswersOf(k, 1).map((o) => [o.tool, o.kind])).toEqual([
+      ["write", "abandoned"],
+      ["edit", "abandoned"],
     ]);
   });
 
@@ -577,7 +574,8 @@ describe("the kernel's applied stop and the stop signal on the gate's dispatch (
       interrupts: ofKind(r.events ?? [], "kernel.interrupt.applied").map((e) => e.payload),
       shell: fx.find((e) => e.tool === "shell"),
       edit: fx.find((e) => e.tool === "edit"),
-      history: r.seen.history.flat() as { outcomes?: CallOutcome[] }[],
+      // The model's view is the ledger's (T94g.1; ADR-310): the typed answers its next request carries.
+      history: [{ outcomes: typedAnswersOf(k, k.bodies.length - 1) as unknown as CallOutcome[] }],
     };
   }
   /** The first case: the hard stop settled as the kernel applied it, and the model's view agreeing. */
@@ -586,7 +584,10 @@ describe("the kernel's applied stop and the stop signal on the gate's dispatch (
     const viewed = s.history.flatMap((h) => h.outcomes ?? []).filter((o) => o.kind === "timeout");
     return [
       JSON.stringify(s.shell?.settle) === JSON.stringify(expected) ? "" : "settle",
-      JSON.stringify(viewed[0]) === JSON.stringify(expected) ? "" : "view",
+      JSON.stringify(viewed[0], Object.keys(expected).sort()) ===
+      JSON.stringify(expected, Object.keys(expected).sort())
+        ? ""
+        : "view",
     ].filter(Boolean);
   };
   /** The second case: stopped before its marker, abandoned, and the kernel's stop cooperative. */

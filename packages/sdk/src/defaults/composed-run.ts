@@ -15,7 +15,10 @@
  * the run's spend (its journal, meter, guard and admission bound) and its broker at admission: each run
  * connects its own broker before the compile, and inside the run's `createRun`, after the header,
  * records `load`, `bind` (with the custody report) and the model placement's `mint`, then builds the
- * model route that the kernel's handle and client resolve to (ADR-304, ADR-305).
+ * model route that the kernel's handle and client resolve to (ADR-304, ADR-305). T94g.1 binds the run's
+ * context plane: the message projection over the plan's assembler and `KernelDeps.compaction` over the
+ * plan's chain and the real state port (`runContextPlane`), the model client's observe-only wrap that
+ * gives each completed call its response, and the tools plane's `rejected` (ADR-310).
  */
 import {
   type AmbientDeps,
@@ -60,7 +63,7 @@ import {
   unknownPolicy,
 } from "@heniochos/authority";
 import { assemble, createPlanBinder } from "@heniochos/compose";
-import { HANDLE_TABLE, TRANSCRIPT } from "@heniochos/context";
+import { type DormantKnob, HANDLE_TABLE, TRANSCRIPT } from "@heniochos/context";
 import { createEffectGate } from "@heniochos/effects";
 import { createResumer } from "@heniochos/effects/replay";
 import {
@@ -114,6 +117,7 @@ import { type RunApprovals, runApprovals, runContext } from "./run-approvals.js"
 import { type RunBroker, connectRunBroker, grantedSecrets } from "./run-broker.js";
 import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
 import { runDecisions } from "./run-decide.js";
+import { runContextPlane } from "./run-context.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
@@ -148,7 +152,7 @@ export interface ComposedRunRequest {
  * The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert).
  * The tariff stays a typed input: no part maps a price record to one, and none is fetched (ADR-305).
  */
-export interface ComposedRunSeams extends Pick<AssemblyDeps, "project" | "tools" | "tariff"> {
+export interface ComposedRunSeams extends Pick<AssemblyDeps, "tools" | "tariff"> {
   /** The validator's budget admission (T94n, by worker ruling 1 for T94e). */
   readonly validationBudget: TestCommandDeps["budget"];
   /**
@@ -164,6 +168,8 @@ export interface ComposedRunSeams extends Pick<AssemblyDeps, "project" | "tools"
   readonly output?: { readonly schemas: (ref: SchemaRef) => JsonObject | undefined };
   /** The run's tool registry; default the assembly's (`toolsFromAssembly`). */
   readonly registry?: ToolRegistry;
+  /** The compaction chain's summariser role: bound only in a test configuration, since no plan member binds one at C0 (ADR-310). */
+  readonly summariser?: { readonly role: string };
 }
 export interface ComposedRunDeps extends AmbientDeps {
   /** A started composition: its store, model, sandbox, keystore and egress fields. */
@@ -191,6 +197,8 @@ export interface ComposedRun {
   readonly tools: () => ComposedToolPlane | undefined;
   /** The run's residuals (REQ-SEC-605): `residualsOf` over its compiled authority, once admission took it. */
   readonly residuals: () => readonly WorkspaceResidual[];
+  /** The compaction strategies' threshold knobs no request of the run can reach (K2 §4.4; ADR-310). */
+  readonly dormant: readonly DormantKnob[];
 }
 /** What a resume brings the run's builder (T94f; ADR-307): the reopened authority and the run's records. */
 export interface Resumption {
@@ -365,12 +373,15 @@ export async function buildRun(
   if (!producers.ok) {
     return producers;
   }
-  // The composition's producers beyond the kernel's, which `headerProducers` orders on the header and on a takeover.
+  // The composition's producers beyond the kernel's, which `headerProducers` orders on the header and on a
+  // takeover. The `context` producer is `compact`'s instance, or part-only on a plan with none (ADR-309
+  // decision 10), so the context plane's records are attributed on a fresh run and a resumed one alike.
   const extra: ProducerRef[] = [
     { part: "effects" },
     { part: "tools" },
     { part: "egress" },
     ...producers.value,
+    ...(producers.value.some((p) => p.part === "context") ? [] : [{ part: "context" }]),
   ];
   const { ledger } = live.value;
   let writer: LedgerWriter | undefined;
@@ -378,7 +389,9 @@ export async function buildRun(
   const envelope = compiled.value.plan.bindings.envelope as KernelDefinition["envelope"];
   const model = compiled.value.plan.bindings.model.ref;
   // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
-  // The client and the base are the run's broker's, built lazily inside `createRun` (ADR-305).
+  // The client and the base are the run's broker's, built lazily inside `createRun` (ADR-305). The recorder
+  // names each request's call and attempt to the context plane, which binds its assembly to them.
+  const named = { bind: (_call: number, _attempt: number) => undefined as void };
   const calls = runCalls({
     run,
     ledger,
@@ -387,6 +400,7 @@ export async function buildRun(
     client: () => broker.client,
     baseUrl: () => broker.base(),
     observer: "sdk.composed-run",
+    named: (call, attempt) => named.bind(call, attempt),
   });
   late.identify = calls.identify;
   late.content = calls.content;
@@ -752,6 +766,37 @@ export async function buildRun(
     }
     plane = built.value;
   }
+  // The context plane over the plan's assembler and chain, and the run's records (ADR-310).
+  const ceilings = (envelope as { readonly budget?: Readonly<Record<string, unknown>> }).budget;
+  const most = [ceilings?.input_tokens, ceilings?.total_tokens].find((v) => typeof v === "number");
+  const contextPlane = runContextPlane({
+    run,
+    reader: ledger.reader,
+    writer: () => writer,
+    assembly: assembled.value,
+    plan: { digest: compiled.value.planDigest, instances: compiled.value.plan.instances as never },
+    ...(capabilities ? { capabilities } : {}),
+    surface: () => plane?.surface,
+    host: {
+      workspaceRoot: root,
+      sandbox: compiled.value.plan.bindings.sandbox.backend,
+      network: definition.settings.sandbox.network ?? "none",
+      platform: deps.host.facts().platform,
+      secretNames: grantedSecrets(deps.authority.policies as readonly unknown[] | undefined).map(
+        (r) => r.name,
+      ),
+    },
+    ...(deps.seams.summariser ? { summariser: deps.seams.summariser } : {}),
+    reach: {
+      ...(typeof most === "number" ? { maxInputTokens: most } : {}),
+      outputTokens: request.limits.maxOutputTokens,
+    },
+  });
+  if (!contextPlane.ok) {
+    return contextPlane;
+  }
+  const planeOfContext = contextPlane.value;
+  named.bind = (call, attempt) => planeOfContext.bind(call, attempt);
   // The final-output check, over the plan's schema store and the run's content writer (D-T68-5, D-T65-5).
   const output =
     deps.seams.output && finalOutput
@@ -770,7 +815,6 @@ export async function buildRun(
           : (...a: unknown[]) =>
               (gate as unknown as Record<string | symbol, (...x: unknown[]) => unknown>)[k]?.(...a),
   });
-  const { seams } = deps;
   /**
    * A resume's binding (deliverable 3; ADR-307): the composition's port over T41's resumer, which the
    * kernel awaits before the taken-over writer reaches its loop (`kernel.ts:2652–2656`), so the hand-over
@@ -876,6 +920,7 @@ export async function buildRun(
       return funded.ok ? opened : err(funded.error as never);
     },
   };
+  const { seams } = deps;
   const kernel = createKernelFromAssembly(bound.value.binding, assembled.value, {
     definition: {
       strategy,
@@ -886,7 +931,8 @@ export async function buildRun(
     },
     ledger: admitting,
     guard: budget.guard,
-    project: seams.project,
+    project: contextPlane.value.project,
+    compaction: contextPlane.value.compaction,
     calls: calls.recorder,
     ...((seams.tools ?? plane) ? { tools: seams.tools ?? plane } : {}),
     ...(inputs
@@ -930,7 +976,7 @@ export async function buildRun(
     sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
     decide: decisions.point,
     budget: calls.meter(budget.meter),
-    model: broker.client,
+    model: calls.client(broker.client),
     effects,
     exec,
   } as unknown as RunEnv;
@@ -947,6 +993,7 @@ export async function buildRun(
       const taken = admission.authority();
       return taken ? residualsOf(taken.compile()) : [];
     },
+    dormant: contextPlane.value.dormant,
     approvals: () => approvals,
     writer: () => writer,
   });

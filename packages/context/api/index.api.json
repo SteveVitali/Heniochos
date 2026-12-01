@@ -1169,6 +1169,7 @@
         "    };",
         "    readonly covered?: number;",
         "    readonly compaction?: \"summary\" | \"receipt\" | \"state\";",
+        "    readonly answer?: JsonObject;",
         "}"
       ],
       "doc": "25f94eddd94e0212"
@@ -1495,7 +1496,7 @@
       "signature": [
         "function requestParts(chunks: readonly Chunk[], allowedTools?: readonly string[]): Result<RequestParts, Refusal>;"
       ],
-      "doc": "a13f58f7042cc96b"
+      "doc": "e6033e7b2a2865e9"
     },
     "resolveHandle": {
       "kind": "function",

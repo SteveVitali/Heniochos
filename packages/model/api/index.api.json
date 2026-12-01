@@ -889,6 +889,17 @@
       ],
       "doc": "5e427470bb690c3a"
     },
+    "responseOf": {
+      "kind": "function",
+      "signature": [
+        "function responseOf(events: readonly ModelEvent[]): {",
+        "    readonly v: \"heniochos/model/response@1\";",
+        "    readonly role: \"assistant\";",
+        "    readonly content: readonly ResponsePart[];",
+        "};"
+      ],
+      "doc": "cd3a0852591d3979"
+    },
     "scriptModelClient": {
       "kind": "function",
       "signature": [
@@ -952,5 +963,9 @@
       "doc": "debfa73546712c5c"
     }
   },
-  "internal": {}
+  "internal": {
+    "ResponsePart": [
+      "type ResponsePart = ModelRequest[\"messages\"][number][\"content\"][number];"
+    ]
+  }
 }

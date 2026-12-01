@@ -12,7 +12,12 @@
  * - `content` is the ledger's run content writer (`request`, `capture`) and the store's reader
  *   (`content`), late-bound to the writer the header hands over;
  * - the recorder is `model`'s `requestedDraft`, `completedDraft` and `failedDraft`, with each terminal
- *   record's structural artifacts stored through the run's content writer before the draft returns.
+ *   record's structural artifacts stored through the run's content writer before the draft returns;
+ * - a third observe-only wrap, of the run's model client (`env.model`), keeps each attempt's events by
+ *   call and attempt, passing every event through unchanged. A completed call's `response` is built from
+ *   them by `model`'s `responseOf` (T94g.1; ADR-310, amending ADR-302 decision 7): a `compaction`-purpose
+ *   call's is its text, every other call's is the stored response in `ModelRequest`'s message parts. The
+ *   purpose is the call's first attempt's, since a retry reads `retry`.
  */
 import {
   type ContentRef,
@@ -38,6 +43,7 @@ import {
   completedDraft,
   failedDraft,
   requestedDraft,
+  responseOf,
 } from "@heniochos/model";
 
 const REQUESTED = "model.call.requested";
@@ -53,6 +59,8 @@ export interface RunCalls {
   readonly identify: (request: ModelRequest) => CallIdentity;
   readonly content: CallContent;
   readonly recorder: CallRecorder;
+  /** The run's model client, observed: each attempt's events are kept for its response. */
+  readonly client: (client: ModelClient) => ModelClient;
 }
 export interface RunCallsInputs {
   readonly run: RunRef;
@@ -66,6 +74,8 @@ export interface RunCallsInputs {
   readonly baseUrl: () => string;
   /** The observer the usage records name. */
   readonly observer: string;
+  /** Told the call and attempt of each request the recorder records, which names the assembly built for it. */
+  readonly named?: (call: number, attempt: number) => void;
 }
 
 /** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
@@ -106,6 +116,9 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
   const { run } = inputs;
   const requested = new Map<string, RecordRef>();
   const reservations = new Map<string, RecordRef>();
+  // Each attempt's events, and each call's purpose at its first attempt (a retry reads `retry`).
+  const streamed = new Map<string, ModelEvent[]>();
+  const purposes = new Map<number, string>();
   const writer = () => {
     const w = inputs.writer();
     if (!w) {
@@ -161,6 +174,34 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
         };
       },
     });
+  const client = (c: ModelClient): ModelClient =>
+    new Proxy(c, {
+      get(t, k) {
+        const v: unknown = Reflect.get(t, k, t);
+        if (k !== "stream") {
+          return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+        }
+        return (request: ModelRequest, ...rest: unknown[]) => {
+          const events: ModelEvent[] = [];
+          streamed.set(keyOf(request.call, request.attempt), events);
+          if (!purposes.has(request.call)) {
+            purposes.set(request.call, request.purpose);
+          }
+          const source = (t.stream as (...a: unknown[]) => AsyncIterable<ModelEvent>)(
+            request,
+            ...rest,
+          );
+          return {
+            async *[Symbol.asyncIterator]() {
+              for await (const e of source) {
+                events.push(e);
+                yield e;
+              }
+            },
+          };
+        };
+      },
+    });
   const head = (): RecordRef => {
     const h = writer().head as unknown as { readonly seq: EventSeq; readonly hash: string };
     return { stream: { kind: "run", ref: run }, seq: h.seq, hash: h.hash } as unknown as RecordRef;
@@ -212,6 +253,7 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
   };
   const recorder: CallRecorder = {
     requested(request, start, credentialMode?: CredentialHandle["kind"]) {
+      inputs.named?.(request.call, request.attempt);
       const meta = callMetadata({
         maxTokens: request.output.maxTokens,
         stream: true,
@@ -239,6 +281,9 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
       );
     },
     async ended(request, end) {
+      const key = keyOf(request.call, request.attempt);
+      const events = streamed.get(key) ?? [];
+      streamed.delete(key);
       if (end.type !== "finish") {
         return stored(
           failedDraft({
@@ -250,9 +295,17 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
           }),
         );
       }
-      const text = canonicalize(terminalOf(end));
+      // The response by reference (K4 §8): a `compaction` call's text, else the stored turn (ADR-310).
+      const turn = responseOf(events);
+      const isSummary = purposes.get(request.call) === "compaction";
+      const text = isSummary
+        ? ok(turn.content.flatMap((p) => (p.type === "text" ? [p.text] : [])).join(""))
+        : canonicalize(turn);
       const response = text.ok
-        ? await writer().content.capture({ bytes: utf8(text.value), mediaType: "application/json" })
+        ? await writer().content.capture({
+            bytes: utf8(text.value),
+            mediaType: isSummary ? "text/plain" : "application/json",
+          })
         : text;
       if (!response.ok) {
         return response;
@@ -273,15 +326,5 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
       );
     },
   };
-  return { ledger, meter, identify, content, recorder };
+  return { ledger, meter, identify, content, recorder, client };
 }
-
-/** The finished call as the recorder stores its response: the terminal's own members, less its accounting records, which the draft carries. */
-const terminalOf = (end: Extract<ModelEvent, { type: "finish" }>) => ({
-  type: end.type,
-  stop: end.stop,
-  ...(end.rawStop === undefined ? {} : { rawStop: end.rawStop }),
-  ...(end.responseModel ? { responseModel: end.responseModel } : {}),
-  reasoningBlocks: end.reasoningBlocks,
-  toolCalls: end.toolCalls,
-});
