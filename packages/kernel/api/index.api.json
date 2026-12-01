@@ -148,6 +148,36 @@
       ],
       "doc": "4cd2db99af12a3e1"
     },
+    "CompactionInput": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionInput {",
+        "    readonly run: RunRef;",
+        "    readonly lineage: readonly EventEnvelope[];",
+        "    readonly output: number;",
+        "}"
+      ],
+      "doc": "6438516fc0ddacde"
+    },
+    "CompactionPlane": {
+      "kind": "interface",
+      "signature": [
+        "interface CompactionPlane {",
+        "    readonly chain: CompactionChain;",
+        "    observe(input: CompactionInput): Promise<CompactionObservation>;",
+        "    summary(request: SummaryRequest, input: CompactionInput): Promise<Result<RequestParts, Refusal>>;",
+        "    invariant(input: CompactionInput & {",
+        "        readonly call: number;",
+        "        readonly attempt: number;",
+        "    }): Extract<TerminalOutcome, {",
+        "        readonly kind: \"failed\";",
+        "    }> | null | Promise<Extract<TerminalOutcome, {",
+        "        readonly kind: \"failed\";",
+        "    }> | null>;",
+        "}"
+      ],
+      "doc": "d35f2691b1a9ceb4"
+    },
     "CompletionFactory": {
       "kind": "type",
       "signature": [
@@ -663,6 +693,7 @@
         "    readonly output?: OutputCheck;",
         "    readonly resume?: ResumeBinding;",
         "    readonly completion?: CompletionFactory;",
+        "    readonly compaction?: CompactionPlane;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -726,6 +757,8 @@
         "    };",
         "    readonly directive?: StepOpenedBody[\"directive\"] | undefined;",
         "    readonly attempt: number;",
+        "    readonly call: number;",
+        "    readonly calls: number;",
         "    readonly callState?: \"requested\" | \"completed\" | \"failed\" | \"may_have_run\" | undefined;",
         "    readonly counters: {",
         "        readonly activeMs: number;",
@@ -789,9 +822,10 @@
     "MessageProjection": {
       "kind": "type",
       "signature": [
-        "type MessageProjection = (view: ProjectionView) => Pick<ModelRequest, \"system\" | \"messages\"> & Partial<Pick<ModelRequest, \"tools\" | \"reasoning\" | \"cache\">>;"
+        "type MessageProjection = (view: ProjectionView) => (Pick<ModelRequest, \"system\" | \"messages\"> & Partial<Pick<ModelRequest, \"tools\" | \"reasoning\" | \"cache\">>) | Promise<Pick<ModelRequest, \"system\" | \"messages\"> & Partial<Pick<ModelRequest, \"tools\" | \"reasoning\" | \"cache\">>>;"
       ],
-      "doc": "8e2d0c61b0acc423"
+      "doc": "755dd4959339ad2f",
+      "async": true
     },
     "OutputCheck": {
       "kind": "type",
@@ -1211,6 +1245,7 @@
         "    propose(call: PlaneCall): Awaitable<Proposal>;",
         "    execute(call: PlaneCall, permit: Permit, options?: CallOptions): Promise<CallOutcome>;",
         "    refused(call: PlaneCall, why: Refusal): Awaitable<CallOutcome>;",
+        "    rejected?(call: Omit<PlaneCall, \"directive\"> & Partial<Pick<PlaneCall, \"directive\">>, outcome: CallOutcome): Awaitable<void>;",
         "}"
       ],
       "doc": "f5013db08f6173a0"

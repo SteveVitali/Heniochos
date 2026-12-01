@@ -48,6 +48,10 @@ export interface KernelState {
   /** The open step's directive, the highest attempt any record names for its call, and how its last attempt ended. */
   readonly directive?: StepOpenedBody["directive"] | undefined;
   readonly attempt: number;
+  /** The open (or last) step's call: one past the highest call any record names when it opened, since a summariser's call takes its own (ADR-309). */
+  readonly call: number;
+  /** The highest call any record names. */
+  readonly calls: number;
   readonly callState?: "requested" | "completed" | "failed" | "may_have_run" | undefined;
   /** What a suspension record carries (R5 §4.3): active time carried from the last one, and counts. */
   readonly counters: {
@@ -111,6 +115,8 @@ export const initialState = (init: unknown): KernelState => ({
   openStep: false,
   maxTokensHit: false,
   attempt: 0,
+  call: 0,
+  calls: 0,
   counters: { activeMs: 0, steps: 0, modelCalls: 0, effects: 0 },
   waits: [],
   stopRecorded: false,
@@ -165,11 +171,12 @@ export function kernelState(
       } else if (e.kind === "ledger.turn.closed") {
         next.openTurn = false;
       } else if (e.kind === "ledger.step.opened") {
-        [next.step, next.openStep, next.directive, next.attempt] = [
+        [next.step, next.openStep, next.directive, next.attempt, next.call] = [
           p.step ?? s.step + 1,
           true,
           p.directive,
           0,
+          Math.max(s.call, s.calls) + 1,
         ];
         next.callState = undefined;
         next.counters = { ...c, steps: c.steps + 1 };
@@ -203,7 +210,10 @@ export function kernelState(
         next.terminal = { seq: e.seq, hash: e.hash, kind: e.kind, payload: e.payload };
       }
       const named = callOf(e.kind, p);
-      if (named?.[0] === s.step && s.openStep) {
+      if (named && Number.isSafeInteger(named[0])) {
+        next.calls = Math.max(next.calls, named[0]);
+      }
+      if (named?.[0] === s.call && s.openStep) {
         next.attempt = Math.max(next.attempt, named[1]);
         const end = CALL_ENDS[e.kind as keyof typeof CALL_ENDS] as KernelState["callState"];
         next.callState =
