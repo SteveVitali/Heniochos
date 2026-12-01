@@ -2,7 +2,8 @@
  * The round-1 `LiveCoreComposition` (spec §3.2; SD-164's assembly half; REQ-DX-110; D-T85-3; D-T61-4;
  * ADR-299). It assembles six of §3.2's seven fields from the parts' public exports, each bound to its
  * kind; the seventh, `eval`, is T94i's:
- * - `engine`: kernel's in-process `createEngine`, started by the supervisor's engine role;
+ * - `engine`: kernel's in-process `createEngine`, started by the supervisor's engine role, whose four
+ *   seams the composition binds at that start from `deps.runs`, the store, custody and the gate (T94h);
  * - `model`: `model`'s client over model-aisdk's backend, of the `anthropic-messages` dialect, on a
  *   brokered credential handle;
  * - `sandbox`: the sandbox core per run over the macOS backend (`sandbox.macos-seatbelt`) at C0;
@@ -44,9 +45,9 @@ import {
   type EgressBrokerHandle,
   connectBroker,
 } from "@heniochos/egress";
-import type { EngineDeps } from "@heniochos/kernel";
 import type { CustodyKeystore } from "@heniochos/keystore";
 import { takeImportedSecrets } from "@heniochos/sandbox/macos";
+import { type LiveRuns, startEnginePlane } from "./composed-engine.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import { type ModelRoute, type ModelRouteRequest, buildModelRoute } from "./model-route.js";
 import {
@@ -75,8 +76,8 @@ export interface LiveCoreDeps extends AmbientDeps {
   readonly host: CompositionHost;
   /** The caller's transport; the model route confines it to the broker's route base. */
   readonly fetch: typeof fetch;
-  /** The engine's seams, inputs until T94h binds them (D-T77-4, D-T79-8). */
-  readonly engine: EngineDeps;
+  /** The engine's run inputs (ADR-311): the host's identity and authority configuration, the shipped definitions and each run's inputs. */
+  readonly runs: LiveRuns;
 }
 /** Six of §3.2's fields, each bound to its kind; `eval` is T94i's. */
 export interface LiveCoreComposition {
@@ -127,7 +128,7 @@ const CONFIG_SCHEMA = {
     },
   },
 } as const;
-const ENGINE_SEAMS = ["authority", "receipts", "commit"] as const;
+const RUN_INPUTS = ["identity", "authority", "definitions", "run"] as const;
 const unavailable = (role: string) =>
   err(refusal(`${role}_unavailable`, `the ${role} role is not ready`, [role]));
 
@@ -137,13 +138,13 @@ export function createLiveCoreComposition(
   deps: LiveCoreDeps,
 ): LiveCoreComposition {
   const c = validateConfig<LiveCoreConfig>(PART, CONFIG_SCHEMA, config);
-  requireSeams(PART, deps, ["host", "fetch", "engine"]);
-  for (const seam of ENGINE_SEAMS) {
-    const given: unknown = deps.engine[seam];
+  requireSeams(PART, deps, ["host", "fetch", "runs"]);
+  for (const input of RUN_INPUTS) {
+    const given = (deps.runs as unknown as Readonly<Record<string, unknown>>)[input];
     if ((typeof given !== "object" && typeof given !== "function") || given === null) {
       throw new RefusedError(
         PART,
-        refusal("seam_missing", `the engine's ${seam} seam is required`, ["deps", "engine", seam]),
+        refusal("seam_missing", `the engine's ${input} input is required`, ["deps", "runs", input]),
       );
     }
   }
@@ -154,6 +155,8 @@ export function createLiveCoreComposition(
   };
   const imported = c.importedSecrets ?? [];
   const slots: RoleSlots = {};
+  // The composition itself, which the engine's runs reach through its fields once started.
+  const self: { value?: LiveCoreComposition } = {};
   // The values taken at start-up, handed to the first custody start only and then dropped.
   let pending: ReadonlyMap<string, string> = new Map();
   const take = () => {
@@ -169,8 +172,21 @@ export function createLiveCoreComposition(
       custody: custodyPort(slots, take, ambient),
       // The ledger seals through the current custody start's port, so a restarted child is reached;
       // a lost child's port refuses `custody_unavailable` itself.
-      store: storePort(slots, c.scope, () => slots.custody?.keystore, ambient),
-      engine: enginePort(slots, c.scope, deps.engine),
+      store: storePort(slots, c.scope, (scope) => slots.custody?.scoped(scope), ambient),
+      // The engine's seams are bound at its role's start, over the started store and custody and the gate.
+      engine: enginePort(slots, c.scope, (start) =>
+        slots.store && slots.custody
+          ? startEnginePlane({
+              start,
+              live: slots.store,
+              custody: slots.custody,
+              runs: deps.runs,
+              host,
+              fields: () => self.value as LiveCoreComposition,
+              ambient,
+            })
+          : Promise.resolve(unavailable("store")),
+      ),
     },
   );
   let gate: DeploymentGate | undefined;
@@ -208,7 +224,7 @@ export function createLiveCoreComposition(
       ? ok(value)
       : unavailable(role);
 
-  return Object.freeze({
+  self.value = Object.freeze({
     engine: () => ready("engine", slots.engine),
     store: () => ready("store", slots.store),
     keystore: () => {
@@ -250,4 +266,5 @@ export function createLiveCoreComposition(
     drain: (deadline: Instant) => supervisor.drain(deadline),
     status: () => supervisor.status(),
   });
+  return self.value;
 }

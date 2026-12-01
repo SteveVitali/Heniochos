@@ -316,3 +316,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-308](ADR-308-the-composed-resumes-moved-cases.md) | The composed resume's moved cases and its interim action table | T94f | Accepted |
 | [ADR-309](ADR-309-the-context-plane-in-the-kernels-model-step.md) | The context plane in the kernel's model step | T94g | Accepted |
 | [ADR-310](ADR-310-the-composed-runs-context-plane-and-earlier-steps-in-the-body.md) | The composed run's context plane, and earlier steps in the body the model receives | T94g.1 | Accepted |
+| [ADR-311](ADR-311-the-composed-engine-over-the-real-store.md) | The composed engine over the real store | T94h | Accepted |
+| [ADR-312](ADR-312-the-run-submissions-receipt-an-in-memory-journal-until-t94n.md) | The run submission's receipt: an in-memory journal until T94n | T94h | Accepted |
