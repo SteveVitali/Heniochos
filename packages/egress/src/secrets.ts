@@ -42,6 +42,7 @@ import {
   SECRET_NAME_PATTERN,
   type SecretRef,
   type SecretsBindingsBoundBody,
+  type SecretsBindingsBoundBodyV2,
 } from "@heniochos/contracts/compute";
 import type { ReachableModes } from "./enforce.js";
 import { addressClass, hostWithin } from "./hosts.js";
@@ -503,10 +504,10 @@ export function exportCredential(
   return ok(deepFreeze({ env: { [b.keyVariable]: placeholder, [b.urlVariable]: route.baseUrl } }));
 }
 
-/** REQ-SEC-447's census: every injected credential (a decided record with a binding) traces through `secrets.bindings.bound` to a `secret.use` grant. Findings name records, never values. */
+/** REQ-SEC-447's census: every injected credential (a decided record with a binding) traces through `secrets.bindings.bound`, either revision, to a `secret.use` grant. Findings name records, never values. */
 export function credentialCensus(input: {
   readonly grants: readonly { readonly id: string; readonly kind: string }[];
-  readonly bound: readonly SecretsBindingsBoundBody[];
+  readonly bound: readonly (SecretsBindingsBoundBody | SecretsBindingsBoundBodyV2)[];
   readonly decided: readonly EgressRequestDecidedBody[];
 }): readonly string[] {
   const uses = new Set(input.grants.filter((g) => g.kind === "secret.use").map((g) => g.id));

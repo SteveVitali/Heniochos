@@ -31,6 +31,7 @@ import { recordSink, runRecorder } from "../src/defaults/run-records.js";
 import {
   type Composed,
   MODEL,
+  ROUTE_PATH,
   backend,
   composed,
   depsOf,
@@ -79,17 +80,9 @@ async function run(
   ) => [ReturnType<typeof requestOf>, ComposedRunDeps] = (r, d) => [r, d],
   b = backend(),
 ) {
-  const placed = await k.modelPlacement();
-  const path = `${new URL(placed.base).pathname}/v1/messages`;
-  k.replay([path, path]);
-  const store = k.c.store();
+  k.replay([ROUTE_PATH, ROUTE_PATH]);
   const base = requestOf(k.w, n, coding());
-  const seams = await seamsFor(
-    base.run,
-    (store.ok ? store.value.ledger.reader : undefined) as never,
-    placed.credentials,
-    { history: [] },
-  );
+  const seams = seamsFor({ history: [] });
   const [request, deps] = edit(base, depsOf(k, seams, b));
   const started = await startComposedRun(request, deps);
   if (!started.ok) {

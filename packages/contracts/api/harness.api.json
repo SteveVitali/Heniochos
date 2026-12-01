@@ -630,6 +630,19 @@
       ],
       "doc": "33b4e9458bac246d"
     },
+    "EffectSettledBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type EffectSettledBodyV2 = {",
+        "    readonly attempt?: Ordinal;",
+        "    readonly spill?: readonly HandleBinding[];",
+        "    readonly mediation: \"mediated\" | \"reconstructed\" | \"reported\";",
+        "    readonly outcome: EffectOutcome;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "fd319106857d969b"
+    },
     "FinalOutput": {
       "kind": "type",
       "signature": [

@@ -236,7 +236,7 @@
       "kind": "interface",
       "signature": [
         "interface ComposedRunDeps extends AmbientDeps {",
-        "    readonly composition: Pick<LiveCoreComposition, \"store\" | \"model\" | \"sandbox\">;",
+        "    readonly composition: Pick<LiveCoreComposition, \"store\" | \"model\" | \"sandbox\" | \"keystore\" | \"egress\">;",
         "    readonly host: CompositionHost;",
         "    readonly authority: AuthorityConfig;",
         "    readonly identity?: AuthorityDeps[\"identity\"];",
@@ -275,19 +275,18 @@
     "ComposedRunSeams": {
       "kind": "interface",
       "signature": [
-        "interface ComposedRunSeams extends Pick<AssemblyDeps, \"guard\" | \"project\" | \"tools\" | \"decisions\" | \"bound\" | \"tariff\"> {",
-        "    readonly budget: RunEnv[\"budget\"];",
+        "interface ComposedRunSeams extends Pick<AssemblyDeps, \"project\" | \"tools\" | \"decisions\" | \"tariff\"> {",
         "    readonly validationBudget: TestCommandDeps[\"budget\"];",
         "    readonly validationContext: (run: RunRef) => DecisionContext;",
         "    readonly fillers: Pick<DefinitionFillers, \"instructions\">;",
-        "    readonly model: Omit<ModelRouteRequest, \"identify\" | \"content\">;",
+        "    readonly model: Omit<ModelRouteRequest, \"identify\" | \"content\" | \"credentials\">;",
         "    readonly output?: {",
         "        readonly schemas: (ref: SchemaRef) => JsonObject | undefined;",
         "    };",
         "    readonly registry?: ToolRegistry;",
         "}"
       ],
-      "doc": "ab0f95f4940d466b"
+      "doc": "3ba24089fa3c4834"
     },
     "ComposedToolPlane": {
       "kind": "interface",
@@ -393,6 +392,7 @@
         "interface DefinitionCompileOptions {",
         "    readonly overlay?: DefinitionOverlay;",
         "    readonly implDigests?: Readonly<Record<string, Digest>>;",
+        "    readonly credentialChecks?: CompileOptions[\"credentialChecks\"];",
         "}"
       ],
       "doc": "d016549582ce6df7"
@@ -1002,7 +1002,7 @@
       "signature": [
         "function startComposedRun(request: ComposedRunRequest, deps: ComposedRunDeps): Promise<Result<ComposedRun, Refusal | readonly Issue[]>>;"
       ],
-      "doc": "557e7e8655eac68c",
+      "doc": "cc6ebf7c8ab343e9",
       "async": true
     },
     "startCustodySidecar": {
@@ -1083,6 +1083,7 @@
     "RunAdmissionSeam": [
       "interface RunAdmissionSeam extends KernelAdmission {",
       "    readonly authority: () => RunAuthority | undefined;",
+      "    readonly authorized: () => Promise<RunAuthority | undefined>;",
       "    readonly sandbox: () => RunSandbox | undefined;",
       "    readonly recorder: () => SandboxRecorder | undefined;",
       "}"

@@ -145,6 +145,16 @@
       ],
       "doc": "1ff412d4a38946da"
     },
+    "EFFECT_SETTLE_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_SETTLE_REVISION: Readonly<{",
+        "    readonly id: \"heniochos/effect-settled@2\";",
+        "    readonly digest: \"sha256:ff59e06feee68d722fa9ccfc176edce24382ce1c035fd174a2012b22b22aab14\";",
+        "}>;"
+      ],
+      "doc": "2d87db20df8e7e91"
+    },
     "EFFECT_SPEC_REFUSALS": {
       "kind": "const",
       "signature": [
@@ -666,12 +676,27 @@
       ],
       "doc": "d5279957b5229dee"
     },
+    "settleWithSpill": {
+      "kind": "function",
+      "signature": [
+        "function settleWithSpill(gate: EffectGate, effect: number, outcome: EffectOutcome, spill: readonly HandleBinding[], options?: CallOptions): Promise<Result<EffectView, Refusal>>;"
+      ],
+      "doc": "c38cf422974a185c",
+      "async": true
+    },
     "settledDraft": {
       "kind": "function",
       "signature": [
         "function settledDraft(effect: number, outcome: EffectOutcome, mediation: Mediation, attempt?: number): EventDraft;"
       ],
       "doc": "efa4fccaa96bb904"
+    },
+    "spilledSettleDraft": {
+      "kind": "function",
+      "signature": [
+        "function spilledSettleDraft(effect: number, outcome: EffectOutcome, mediation: Mediation, attempt: number | undefined, spill: readonly HandleBinding[]): EventDraft;"
+      ],
+      "doc": "46a2c46122f32e99"
     },
     "stateOf": {
       "kind": "function",

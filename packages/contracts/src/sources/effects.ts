@@ -17,6 +17,7 @@ import {
 } from "../run/vocabulary.js";
 import { ProposedEffectSchema } from "./authority.js";
 import { CallOutcomeSchema } from "./calls.js";
+import { handleBinding } from "./harness.js";
 import {
   contentRef,
   digest,
@@ -283,4 +284,21 @@ export const EffectDispatchedBodyV2Schema = object(
 );
 export const markerRevisionSources = {
   EffectDispatchedBodyV2: EffectDispatchedBodyV2Schema,
+} as const;
+
+/**
+ * `effects.effect.settled`, revision 2 (D-T69-5; T94g ruling 2, point 1; ADR-304): revision 1's
+ * members, with the handles the call's output spilled to, so each binding commits in its settle's
+ * group (K2 §6.3's binding site). The gate writes it only for a call that spilled; revision 1
+ * otherwise. Registered after the custody record's sources, so no earlier type's printed form changes.
+ */
+export const EffectSettledBodyV2Schema = object(
+  {
+    ...EffectSettledBodySchema.properties,
+    spill: Type.Optional(Type.Array(handleBinding(), { minItems: 1, maxItems: 8 })),
+  },
+  "heniochos/effect-settled@2",
+);
+export const settleRevisionSources = {
+  EffectSettledBodyV2: EffectSettledBodyV2Schema,
 } as const;

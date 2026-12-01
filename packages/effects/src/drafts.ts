@@ -5,6 +5,7 @@
  * settle or resolve of one effect is refused by the store itself (REQ-RUN-356; round 0 at C0).
  */
 import type { ContentRef, Digest, SchemaRef } from "@heniochos/contracts";
+import type { EffectSettledBodyV2, HandleBinding } from "@heniochos/contracts/harness";
 import type {
   EffectDelivery,
   EffectDispatchedBodyV2,
@@ -50,6 +51,16 @@ type EffectKind = keyof typeof EFFECT_EVENT_SCHEMAS;
 export const EFFECT_MARKER_REVISION = Object.freeze({
   id: "heniochos/effect-dispatched@2",
   digest: "sha256:9bff38b8f2da045fc31514bcdaac5a53c8e462aadc62bb54e03ab8b9b9bd38e8",
+} as const satisfies SchemaRef);
+
+/**
+ * The settle's revision 2 (D-T69-5; ADR-304), written only for a call whose output spilled: it holds
+ * the call's spill bindings inline, K2 §6.3's binding site. Every other settle stays at revision 1,
+ * the table's; a test holds this equal to its committed file.
+ */
+export const EFFECT_SETTLE_REVISION = Object.freeze({
+  id: "heniochos/effect-settled@2",
+  digest: "sha256:ff59e06feee68d722fa9ccfc176edce24382ce1c035fd174a2012b22b22aab14",
 } as const satisfies SchemaRef);
 
 const draft = (kind: EffectKind, effect: number, payload: unknown): EventDraft =>
@@ -118,6 +129,21 @@ export function settledDraft(
     mediation,
   };
   return draft(SETTLED_KIND, effect, body);
+}
+
+/** CG-4's one settle of a call whose output spilled: revision 2, with its bindings inline (at most 8). */
+export function spilledSettleDraft(
+  effect: number,
+  outcome: EffectOutcome,
+  mediation: Mediation,
+  attempt: number | undefined,
+  spill: readonly HandleBinding[],
+): EventDraft {
+  const body: EffectSettledBodyV2 = {
+    ...(settledDraft(effect, outcome, mediation, attempt).payload as EffectSettledBody),
+    spill: spill as EffectSettledBodyV2["spill"] & object,
+  };
+  return { ...draft(SETTLED_KIND, effect, body), schema: EFFECT_SETTLE_REVISION };
 }
 
 /** CG-5's one resolution of a settled `unknown`. */

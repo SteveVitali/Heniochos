@@ -52,10 +52,12 @@ export {
 export {
   EGRESS_EVENT_SCHEMAS,
   type EgressKind,
+  SECRET_BINDINGS_REVISION,
   SECRET_EVENT_SCHEMAS,
   type SecretKind,
   bindingsBoundDraft,
   brokerLifecycleDraft,
+  custodyBoundDraft,
   journalGapDraft,
   placementMintedDraft,
   placementRevokedDraft,

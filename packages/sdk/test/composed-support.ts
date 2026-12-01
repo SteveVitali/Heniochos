@@ -4,11 +4,13 @@
 // as a listed stand-in of a `contracts` type:
 // - the composition's `sandbox` field is sandbox's own `createSandbox` over a test-local provider on
 //   testkit's exec and probe fakes, given the request's `record` and `authorizations`;
-// - the model route is T94b's, over `replayExchanges` as the composition's transport, on credentials
-//   the broker client mints for the model placement over stand-in broker deps;
-// - the guard is budget's real guard over its memory journal; the projection, decision contexts,
-//   admission bound and tariff are stand-ins. T94d binds the tools plane, the call recorder, the model
-//   ports and the decision point (ADR-302, ADR-303); the model's capability record is a fixture.
+// - the model route is T94b's, over `replayExchanges` as the composition's transport. Each run mints
+//   its model placement through its own broker (T94e; ADR-305), and the transport replays a request
+//   under the run's route base at `ROUTE_PATH`, keeping the real URL in `sent`;
+// - the run's journal, meter, guard and admission bound are the composition's own (T94e); the
+//   projection, decision contexts, the validator's budget and the tariff are stand-ins, the tariff with
+//   fake rates. T94d binds the tools plane, the call recorder, the model ports and the decision point
+//   (ADR-302, ADR-303); the model's capability record is a fixture.
 // Fake credentials only; no network; every root is temporary.
 import { mkdirSync, writeFileSync } from "node:fs";
 import {
@@ -20,15 +22,9 @@ import {
   ok,
 } from "@heniochos/contracts";
 import { CUSTODY_TARGETS, type HolderGeneration } from "@heniochos/contracts/compute";
-import type { EventDraft } from "@heniochos/contracts/run";
-import {
-  createBudgetMeter,
-  createExecutionGuard,
-  createMemoryJournal,
-  requestCommitter,
-} from "@heniochos/budget";
+import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import { POLICY_SCHEMA, bootstrapLocalIdentity } from "@heniochos/authority";
-import { compileBindings } from "@heniochos/egress";
+import type { EgressBrokerHandle } from "@heniochos/egress";
 import { type SandboxProvider, createSandbox, loadWorkspaceManifest } from "@heniochos/sandbox";
 import { spawnGuard } from "@heniochos/sandbox/macos";
 import {
@@ -39,8 +35,6 @@ import {
   type DefinitionOverlay,
   type LiveCoreComposition,
   type PublishedDefinition,
-  MODEL_ROUTE,
-  modelRoutePolicy,
   referenceCodingDefinition,
   startComposedRun,
 } from "@heniochos/sdk";
@@ -61,8 +55,10 @@ export const BIG = "/fixture/bin/big";
 export const HANG = "/fixture/bin/hang";
 export const PLACEMENT = "exec-t94c";
 export const FENCE = { holder: "holder-t94c", generation: 1 } as unknown as HolderGeneration;
-const KEY = fakeCredential("anthropic-api-key", 94);
-const NAME = "FIXTURE_PROVIDER_KEY";
+export const KEY = fakeCredential("anthropic-api-key", 94);
+export const NAME = "FIXTURE_PROVIDER_KEY";
+/** Where the transport replays a request under a run's route base: the scripted exchanges' path. */
+export const ROUTE_PATH = "/v1/messages";
 const runId = (n: number) => `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4c${String(n).padStart(2, "0")}`;
 export const runOf = (n: number) => ({ scope: SCOPE, run: runId(n) }) as unknown as RunRef;
 const RECEIPT = (passed: boolean) => `${JSON.stringify({ executed: 1, failed: passed ? 0 : 1 })}\n`;
@@ -78,22 +74,8 @@ export const contextOf = (run: RunRef, principal: string) =>
     budgetAccount: { scope: SCOPE, id: "acct-validation" },
     taintFacts: [],
   }) as never;
-const bound = (request: { model: { model: string } }) => ({
-  request: {
-    method: "utf8-bytes",
-    version: "1",
-    domain: { request: H("e"), model: request.model.model, dialect: "anthropic-messages" },
-    tokens: String(new TextEncoder().encode(JSON.stringify(request)).length),
-    bound: {
-      kind: "conservative",
-      maxError: "0",
-      evidence: H("6"),
-      domain: "byte-level tokenizers",
-    },
-  },
-  tariff: TARIFF,
-});
-const TARIFF = {
+/** The test tariff: fake rates, never a real price (D-T35-3). */
+export const TARIFF = {
   priceRecord: H("f"),
   currency: "USD",
   rates: [{ input: { coefficient: "1", scale: 3 }, output: { coefficient: "2", scale: 3 } }],
@@ -266,52 +248,6 @@ export function backend(
   return { calls, provider };
 }
 
-/** budget's real guard over its memory journal, over the meter the kernel passes. */
-async function realGuard(run: RunRef, reader: never) {
-  const account = { scope: SCOPE, id: "acct-subject" };
-  const meter = createBudgetMeter(
-    {
-      account,
-      owner: run,
-      allocation: {
-        model_calls: "1000",
-        input_tokens: "1000000000",
-        output_tokens: "1000000000",
-        total_tokens: "1000000000",
-        "money:USD": "100000000000",
-      },
-    } as never,
-    {
-      journal: createMemoryJournal({
-        stream: {
-          kind: "control",
-          ref: { scope: SCOPE, partition: "principal-1", domain: "accounting", stream: account.id },
-        },
-      } as never),
-      commit: requestCommitter(new Uint8Array(32).fill(0x5a), 0),
-      reader,
-    } as never,
-  );
-  await meter.open({ scope: SCOPE, principal: "principal-1", id: `op-open-${run.run}` } as never);
-  const factory = (r: RunRef, seams: never) =>
-    createExecutionGuard(
-      {
-        policy: (seams as { policy: never }).policy,
-        run: r,
-        account,
-        principal: "principal-1",
-        startedAt: 0,
-      } as never,
-      {
-        meter: (seams as { meter: never }).meter,
-        sink: (seams as { sink: never }).sink,
-        reader,
-        clock: steppedClock(0, 1),
-      } as never,
-    );
-  return { meter, factory };
-}
-
 /** One started composition over a fresh world, its broker's minted model credentials and the transport's requests. */
 export interface Composed {
   readonly w: World;
@@ -319,23 +255,34 @@ export interface Composed {
   readonly sent: string[];
   /** Each request's body as sent, in order. */
   readonly bodies: Uint8Array[];
+  /** Each request's headers as sent, in order. */
+  readonly heads: Record<string, string>[];
   /** Called as each request reaches the transport, before it is answered. */
   before: (() => Promise<void>) | undefined;
-  readonly modelPlacement: () => Promise<{ credentials: never; base: string }>;
+  /** Each run's broker client as the composition connected it, and each placement's minted credentials, in order. */
+  readonly brokers: EgressBrokerHandle[];
+  readonly minted: PlacementCredentials[];
   replay(paths: readonly string[]): void;
   /** Replays exactly `exchanges`, in order. */
   script(exchanges: readonly RecordedExchange[]): void;
 }
-export async function composed(label: string): Promise<Composed> {
+export async function composed(
+  label: string,
+  o: { readonly env?: Readonly<Record<string, string>> } = {},
+): Promise<Composed> {
   const w = world(label);
   w.env[NAME] = KEY;
+  Object.assign(w.env, o.env ?? {});
   const sent: string[] = [];
   const bodies: Uint8Array[] = [];
+  const heads: Record<string, string>[] = [];
   let replay = replayExchanges([]);
   const self = { before: undefined as (() => Promise<void>) | undefined };
   const transport = (async (input: string | URL | Request, init?: RequestInit) => {
     await self.before?.();
-    sent.push(input instanceof Request ? input.url : input instanceof URL ? input.href : input);
+    const url = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
+    sent.push(url);
+    heads.push(Object.fromEntries(new Headers(init?.headers).entries()));
     const body = init?.body;
     bodies.push(
       typeof body === "string"
@@ -344,20 +291,22 @@ export async function composed(label: string): Promise<Composed> {
           ? body
           : new Uint8Array(),
     );
-    return replay.fetch(input, init);
+    // A request under a run's route base (`/<token>/<route>`) is replayed at its path below it.
+    const u = new URL(url);
+    return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
   }) as typeof fetch;
-  const c = compose(w, { importedSecrets: [NAME] }, transport);
+  const c = compose(w, { importedSecrets: [NAME, ...Object.keys(o.env ?? {})] }, transport);
   if ((await c.start(PROFILE)).kind !== "started") {
     throw new Error("the composition did not start");
   }
-  const drafts: EventDraft[] = [];
-  // The one sidecar serves one run's broker at a time (ADR-297 decision 3): each run closes the last.
-  let last: { close(): Promise<void> } | undefined;
   return {
     w,
     c,
     sent,
     bodies,
+    heads,
+    brokers: [],
+    minted: [],
     get before() {
       return self.before;
     },
@@ -366,46 +315,6 @@ export async function composed(label: string): Promise<Composed> {
     },
     replay: (paths) => void (replay = replayExchanges(paths.map((p) => exchange(p)))),
     script: (exchanges) => void (replay = replayExchanges(exchanges)),
-    async modelPlacement() {
-      await last?.close();
-      const broker = await c.egress(
-        {},
-        {
-          append: (d) => Promise.resolve(void drafts.push(...d)),
-          keyed: () => Promise.resolve(`hmac-sha256:${"0".repeat(64)}` as const),
-          content: () =>
-            Promise.resolve({ origin: SCOPE, digest: `hmac-sha256:${"1".repeat(64)}` } as never),
-        },
-      );
-      if (!broker.ok) {
-        throw new Error(broker.error.code);
-      }
-      const policy = modelRoutePolicy("model-t94c", H("a"));
-      const grant = {
-        id: "grant-1",
-        secret: { name: NAME, class: "provider-key" },
-        destination: ["api.anthropic.com:443"],
-        exposure: "header",
-      } as const;
-      const compiled = policy.ok ? compileBindings([grant], policy.value) : undefined;
-      if (!compiled?.ok) {
-        throw new Error("the model route's bindings did not compile");
-      }
-      const h = broker.value;
-      last = h;
-      await h.load({ id: "model-t94c" }, compiled.value.policy);
-      await h.bind(compiled.value.bindings);
-      const minted = await h.mint({
-        id: "model-t94c",
-        run: runOf(0),
-        expiresAt: "2999-01-01T00:00:00.000Z",
-      } as never);
-      const base = h.routeBase("model-t94c", MODEL_ROUTE);
-      if (!minted.ok || !base.ok) {
-        throw new Error("the model placement was not minted");
-      }
-      return { credentials: minted.value as never, base: base.value };
-    },
   };
 }
 
@@ -413,18 +322,9 @@ export async function composed(label: string): Promise<Composed> {
 export interface Seen {
   readonly history: unknown[][];
 }
-/** The stand-in seams for run `run`, over `credentials`, recording what the kernel hands them. */
-export async function seamsFor(
-  run: RunRef,
-  reader: never,
-  credentials: never,
-  seen: Seen,
-  over: Partial<ComposedRunSeams> = {},
-): Promise<ComposedRunSeams> {
-  const g = await realGuard(run, reader);
+/** The stand-in seams for a run, recording what the kernel hands them. */
+export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): ComposedRunSeams {
   return {
-    guard: g.factory as never,
-    budget: g.meter as never,
     validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
     validationContext: (r) => contextOf(r, "principal-validator"),
     project: ((q: { history: unknown[] }) => (
@@ -435,7 +335,6 @@ export async function seamsFor(
       } as never
     )) as never,
     decisions: { context: (r: RunRef) => contextOf(r, "principal-subject") } as never,
-    bound: bound as never,
     tariff: () => TARIFF as never,
     fillers: {
       instructions: {
@@ -446,7 +345,7 @@ export async function seamsFor(
         suppressed: new Set(),
       } as never,
     },
-    model: { endpoint: MODEL.endpoint, credentials, capabilities: [CAPABILITIES] },
+    model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES] },
     ...over,
   };
 }
@@ -505,6 +404,12 @@ export function requestOf(
   };
 }
 
+/** The user layer's `secret.use` grant of `name` at `destination`, the fixture key at the Anthropic preset's upstream by default. */
+export const SECRET_USE = (destination = "api.anthropic.com:443", name = NAME) => ({
+  kind: "secret.use",
+  scope: { name, destination: [destination], exposure: "header" },
+  mode: "permit",
+});
 /** The user layer's command grant for `program` in the workspace. */
 const command = (k: Composed, program: string) => ({
   kind: "exec",
@@ -521,6 +426,10 @@ const command = (k: Composed, program: string) => ({
 export interface HostOptions {
   /** Further programs the user layer grants in the workspace. */
   readonly programs?: readonly string[];
+  /** The model route's `secret.use` grant's destination (default the preset's), or `null` for none. */
+  readonly secret?: string | null;
+  /** Further user-layer grants. */
+  readonly grants?: readonly object[];
   readonly forbid?: readonly string[];
   readonly policy?: { readonly isolation?: readonly string[] };
 }
@@ -548,6 +457,26 @@ export function depsOf(
     composition: {
       store: () => k.c.store(),
       model: (r) => k.c.model(r),
+      keystore: () => k.c.keystore(),
+      // The run's own broker, watched: the test reads the client and each placement's minted credentials.
+      egress: async (start, d) => {
+        const h = await k.c.egress(start, d);
+        if (!h.ok) {
+          return h;
+        }
+        const watched: EgressBrokerHandle = {
+          ...h.value,
+          mint: async (p) => {
+            const m = await h.value.mint(p);
+            if (m.ok) {
+              k.minted.push(m.value);
+            }
+            return m;
+          },
+        };
+        k.brokers.push(watched);
+        return ok(watched);
+      },
       sandbox: (r) =>
         ok({
           sandbox: createSandbox(
@@ -574,7 +503,12 @@ export function depsOf(
           layer: "user",
           document: {
             schema: POLICY_SCHEMA,
-            grants: [CHECK, BIG, HANG, ...(o.programs ?? [])].map((p) => command(k, p)),
+            grants: [
+              ...[CHECK, BIG, HANG, ...(o.programs ?? [])].map((p) => command(k, p)),
+              // The model route's credential (ADR-305): granted by the host's user layer, as host policy data.
+              ...(o.secret === null ? [] : [SECRET_USE(o.secret)]),
+              ...(o.grants ?? []),
+            ],
             forbid: (o.forbid ?? []).map((p) => {
               const { mode: _mode, ...rule } = command(k, p);
               return rule;
@@ -646,7 +580,6 @@ export interface Scripted {
   readonly events?: readonly EventEnvelope[];
   readonly seen: Seen;
   readonly b: Backend;
-  readonly placed: { readonly credentials: never; readonly base: string };
   readonly path: string;
 }
 /** Starts run `n` over `k`, its model answering `turns` in order and then "Done", and resolves its exit and its committed events. */
@@ -660,8 +593,7 @@ export async function runScripted(
   )[],
   o: ScriptOptions = {},
 ): Promise<Scripted> {
-  const placed = await k.modelPlacement();
-  const path = `${new URL(placed.base).pathname}/v1/messages`;
+  const path = ROUTE_PATH;
   k.script([
     ...turns.map((t) =>
       "format" in t ? t : "stop" in t ? exchange(path, t.blocks, t.stop) : exchange(path, t),
@@ -669,18 +601,16 @@ export async function runScripted(
     exchange(path),
     exchange(path),
   ]);
-  const store = k.c.store();
   const seen: Seen = { history: [] };
   const definition = o.definition ?? referenceCodingDefinition({ model: MODEL });
   const b = backend(o.backend);
-  const reader = (store.ok ? store.value.ledger.reader : undefined) as never;
   const base = requestOf(k.w, n, definition);
-  const seams = await seamsFor(base.run, reader, placed.credentials, seen, o.seams);
+  const seams = seamsFor(seen, o.seams);
   const host = depsOf(k, seams, b, o.host);
   const [request, deps] = o.edit ? o.edit(base, host) : [base, host];
   const started = await startComposedRun(request, deps);
   if (!started.ok) {
-    return { refused: started.error, seen, b, placed, path } as const;
+    return { refused: started.error, seen, b, path } as const;
   }
   o.started?.(started.value);
   const exit = (await started.value.handle.exit) as { outcome?: Record<string, unknown> };
@@ -690,7 +620,6 @@ export async function runScripted(
     events: await eventsOf(k, request.run),
     seen,
     b,
-    placed,
     path,
   } as const;
 }

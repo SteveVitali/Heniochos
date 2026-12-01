@@ -65,6 +65,7 @@ export type {
   ContextRewindReceipt,
   Directive,
   FinalOutput,
+  EffectSettledBodyV2,
   HandleBinding,
   HandleId,
   HandleKind,

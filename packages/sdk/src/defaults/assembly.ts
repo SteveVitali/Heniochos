@@ -24,7 +24,13 @@ import type {
 } from "@heniochos/contracts/compose";
 import type { ControlStrategy, StrategyBinding } from "@heniochos/contracts/harness";
 import { resolveExecutionEnvelope } from "@heniochos/budget";
-import { type CodePlan, type PlanComponent, type PlanResolution, toPlan } from "@heniochos/compose";
+import {
+  type CodePlan,
+  type CompileOptions,
+  type PlanComponent,
+  type PlanResolution,
+  toPlan,
+} from "@heniochos/compose";
 import {
   SUMMARIZE_OLDEST,
   SUMMARIZE_OLDEST_KNOBS,
@@ -50,6 +56,8 @@ export interface DefinitionCompileOptions {
   readonly overlay?: DefinitionOverlay;
   /** Each component kind's implementation digest, from the installed release (T94b computes them). */
   readonly implDigests?: Readonly<Record<string, Digest>>;
+  /** The host's credential checks, run on every string of the plan: the run's broker's keyed fingerprints (T94e). */
+  readonly credentialChecks?: CompileOptions["credentialChecks"];
 }
 /** One component of a compiled plan, as the published component list names it. */
 export interface PublishedComponent {
@@ -95,7 +103,7 @@ export function compileDefinition(
   definition: PublishedDefinition,
   options: DefinitionCompileOptions = {},
 ): Result<CompiledPlan, readonly Issue[]> {
-  const { overlay, implDigests = {} } = options;
+  const { overlay, implDigests = {}, credentialChecks } = options;
   const bind = withDigest(implDigests);
   const overlays = overlay
     ? [{ ...overlay.plan, components: (overlay.plan.components ?? []).map(bind) }]
@@ -105,7 +113,11 @@ export function compileDefinition(
     components: definition.plan.components.map(bind),
     ...(overlays.length > 0 ? { overlays } : {}),
   };
-  const resolved = toPlan(source, { resolveEnvelope: resolveExecutionEnvelope, production: true });
+  const resolved = toPlan(source, {
+    resolveEnvelope: resolveExecutionEnvelope,
+    production: true,
+    ...(credentialChecks ? { credentialChecks } : {}),
+  });
   if (!resolved.ok) {
     return resolved;
   }

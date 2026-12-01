@@ -90,6 +90,7 @@
         "    }) => void;",
         "    readonly appended?: number;",
         "    readonly content?: (value: JsonValue) => Promise<ContentRef>;",
+        "    readonly custody?: () => Promise<Result<RunCustodyReport, Refusal>>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -690,6 +691,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "SECRET_BINDINGS_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const SECRET_BINDINGS_REVISION: Readonly<{",
+        "    readonly id: \"heniochos/secrets-bindings-bound@2\";",
+        "    readonly digest: \"sha256:5a419427045ca1efd4dcdc4a6fdd191dac81503b5c90d0e5c9b68f8343783caa\";",
+        "}>;"
+      ],
+      "doc": "ff285d309d92d0d2"
+    },
     "SECRET_EVENT_SCHEMAS": {
       "kind": "const",
       "signature": [
@@ -944,11 +955,11 @@
         "        readonly id: string;",
         "        readonly kind: string;",
         "    }[];",
-        "    readonly bound: readonly SecretsBindingsBoundBody[];",
+        "    readonly bound: readonly (SecretsBindingsBoundBody | SecretsBindingsBoundBodyV2)[];",
         "    readonly decided: readonly EgressRequestDecidedBody[];",
         "}): readonly string[];"
       ],
-      "doc": "a8bee6064c7bf517"
+      "doc": "686d35c48a1b56cf"
     },
     "credentialPlan": {
       "kind": "function",
@@ -962,6 +973,13 @@
         "}, route: EgressRouteRule, held: HeldBinding | undefined, placeholder: string | undefined): CredentialPlan;"
       ],
       "doc": "6de54270b40479d4"
+    },
+    "custodyBoundDraft": {
+      "kind": "const",
+      "signature": [
+        "const custodyBoundDraft: (body: SecretsBindingsBoundBodyV2) => EventDraft;"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "decide": {
       "kind": "function",

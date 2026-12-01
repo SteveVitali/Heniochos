@@ -45,9 +45,11 @@ import {
   type EgressJournalGapBody,
   type EgressRequestDecidedBody,
   type PlacementCredentials,
+  type RunCustodyReport,
   SECRET_LIMITS,
   type SecretRef,
   type SecretsBindingsBoundBody,
+  type SecretsBindingsBoundBodyV2,
 } from "@heniochos/contracts/compute";
 import type { EventDraft } from "@heniochos/contracts/run";
 import {
@@ -63,6 +65,7 @@ import { EGRESS_BASES, type EgressBasis, checkPolicy } from "./policy.js";
 import {
   bindingsBoundDraft,
   brokerLifecycleDraft,
+  custodyBoundDraft,
   journalGapDraft,
   placementMintedDraft,
   placementRevokedDraft,
@@ -167,6 +170,50 @@ export interface BrokerClientDeps {
   readonly appended?: number;
   /** Stores a binding's path prefix as captured content for `secrets.bindings.bound`; `bind` needs it. */
   readonly content?: (value: JsonValue) => Promise<ContentRef>;
+  /**
+   * The run's custody report (keystore's `custody()`, S4:1007; D-T32-5): given it, `bind` records
+   * `secrets.bindings.bound` revision 2 with the report and accepts an empty list; without it, `bind`
+   * records revision 1 and refuses an empty list as before (ADR-304).
+   */
+  readonly custody?: () => Promise<Result<RunCustodyReport, Refusal>>;
+}
+const ROOT_PATH_MAX = 512;
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+/** Whether `r` holds every member of `heniochos/run-custody-report@1`, with at most two capped roots; a report missing one is refused before any record. */
+function checkReport(r: unknown): Result<RunCustodyReport, Refusal> {
+  const roots = isObj(r) && Array.isArray(r.roots) ? (r.roots as unknown[]) : undefined;
+  const fine =
+    isObj(r) &&
+    (r.placement === "sidecar" || r.placement === "in-process") &&
+    isObj(r.providers) &&
+    ["kek", "scope-key", "secret", "master"].every(
+      (k) => (r.providers as Record<string, unknown>)[k] === "kek-file",
+    ) &&
+    r.escrow === "no-escrow" &&
+    Number.isSafeInteger(r.epoch) &&
+    roots !== undefined &&
+    roots.length <= 2 &&
+    roots.every(
+      (x) =>
+        isObj(x) &&
+        typeof x.root === "string" &&
+        x.root.startsWith("/") &&
+        x.root.length <= ROOT_PATH_MAX &&
+        (x.purpose === "keystore" || x.purpose === "custody") &&
+        isObj(x.backup),
+    ) &&
+    isObj(r.ledgerBackup) &&
+    typeof r.ledgerBackup.kind === "string";
+  return fine
+    ? ok(r as RunCustodyReport)
+    : err(
+        refusal(
+          "custody_report_invalid",
+          `the custody report names its placement, providers, escrow, epoch, ledger backup and at most two roots of at most ${ROOT_PATH_MAX} characters`,
+          ["custody"],
+        ),
+      );
 }
 export interface BrokerStart {
   readonly listen?:
@@ -538,11 +585,12 @@ export async function connectBroker(
     },
     routeBase,
     async bind(bindings) {
-      if (bindings.length === 0 || bindings.length > SECRET_LIMITS.bindings) {
+      const report = deps.custody;
+      if ((bindings.length === 0 && !report) || bindings.length > SECRET_LIMITS.bindings) {
         return err(
           refusal(
             "bounds_exceeded",
-            `a run binds from 1 to ${SECRET_LIMITS.bindings} credentials at C0`,
+            `a run binds from ${report ? 0 : 1} to ${SECRET_LIMITS.bindings} credentials at C0`,
             ["bindings"],
           ),
         );
@@ -556,6 +604,12 @@ export async function connectBroker(
             ["content"],
           ),
         );
+      }
+      // The report is read, and checked, before anything is resolved or recorded.
+      const read = report ? await report() : undefined;
+      const custody = read?.ok ? checkReport(read.value) : read;
+      if (custody && !custody.ok) {
+        return custody;
       }
       const r = (await send({ op: "bind", bindings })) as {
         kind?: string;
@@ -577,7 +631,12 @@ export async function connectBroker(
       );
       if (
         !(await commit([
-          bindingsBoundDraft({ bindings: entries } as unknown as SecretsBindingsBoundBody),
+          custody
+            ? custodyBoundDraft({
+                bindings: entries,
+                custody: custody.value,
+              } as unknown as SecretsBindingsBoundBodyV2)
+            : bindingsBoundDraft({ bindings: entries } as unknown as SecretsBindingsBoundBody),
         ]))
       ) {
         return err(unrecorded());

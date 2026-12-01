@@ -11,7 +11,11 @@
  * admission has placed the run, then dispatches to the sandbox core's handle over the placement's
  * admitted profile. Every seam a later insert binds is a typed input of `ComposedRunSeams`.
  * T94d binds the tools plane, the built-ins, the final-output check, the model client's per-run ports
- * and call recorder, and the run's decision point in its three places (ADR-302, ADR-303).
+ * and call recorder, and the run's decision point in its three places (ADR-302, ADR-303). T94e binds
+ * the run's spend (its journal, meter, guard and admission bound) and its broker at admission: each run
+ * connects its own broker before the compile, and inside the run's `createRun`, after the header,
+ * records `load`, `bind` (with the custody report) and the model placement's `mint`, then builds the
+ * model route that the kernel's handle and client resolve to (ADR-304, ADR-305).
  */
 import {
   type AmbientDeps,
@@ -47,7 +51,7 @@ import {
   type RunMode,
   createKernelFromAssembly,
 } from "@heniochos/kernel";
-import type { LedgerWriter } from "@heniochos/ledger";
+import { CONTENT_EPOCH, type LedgerWriter } from "@heniochos/ledger";
 import type { LoadedWorkspace } from "@heniochos/sandbox";
 import {
   type OutputBudget,
@@ -74,6 +78,8 @@ import type { LiveCoreComposition } from "./live.js";
 import type { ModelRouteRequest } from "./model-route.js";
 import type { DefinitionOverlay } from "./overlays.js";
 import { runAdmission } from "./run-admission.js";
+import { connectRunBroker, grantedSecrets } from "./run-broker.js";
+import { runBound, runBudget } from "./run-budget.js";
 import { runDecisions } from "./run-decide.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
@@ -106,28 +112,33 @@ export interface ComposedRunRequest {
     readonly limits?: AttemptLimits;
   };
 }
-/** The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert). */
+/**
+ * The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert).
+ * The tariff stays a typed input: no part maps a price record to one, and none is fetched (ADR-305).
+ */
 export interface ComposedRunSeams extends Pick<
   AssemblyDeps,
-  "guard" | "project" | "tools" | "decisions" | "bound" | "tariff"
+  "project" | "tools" | "decisions" | "tariff"
 > {
-  /** The run's budget meter (`env.budget`) and the validator's budget admission (T94e). */
-  readonly budget: RunEnv["budget"];
+  /** The validator's budget admission (T94n, by worker ruling 1 for T94e). */
   readonly validationBudget: TestCommandDeps["budget"];
   /** The validator's own decision context (T94f). */
   readonly validationContext: (run: RunRef) => DecisionContext;
   /** `definitionComponents`' host-held `instructions` filler (T94g). */
   readonly fillers: Pick<DefinitionFillers, "instructions">;
-  /** The model route's request: its placement's minted credentials (T94e) and its bound capability records; the run binds `identify` and `content`. */
-  readonly model: Omit<ModelRouteRequest, "identify" | "content">;
+  /** The model route's request: its endpoint and bound capability records; the run binds `identify` and `content`, and mints the credentials. */
+  readonly model: Omit<ModelRouteRequest, "identify" | "content" | "credentials">;
   /** The plan's schema store: a declared final output's schema by its `SchemaRef`; without it, a run declaring one is refused at start. */
   readonly output?: { readonly schemas: (ref: SchemaRef) => JsonObject | undefined };
   /** The run's tool registry; default the assembly's (`toolsFromAssembly`). */
   readonly registry?: ToolRegistry;
 }
 export interface ComposedRunDeps extends AmbientDeps {
-  /** A started composition: its store, model and sandbox fields. */
-  readonly composition: Pick<LiveCoreComposition, "store" | "model" | "sandbox">;
+  /** A started composition: its store, model, sandbox, keystore and egress fields. */
+  readonly composition: Pick<
+    LiveCoreComposition,
+    "store" | "model" | "sandbox" | "keystore" | "egress"
+  >;
   readonly host: CompositionHost;
   /** The host's authority configuration (policy layers read by `readPolicyFiles`, protected roots, broker endpoints, operator settings). */
   readonly authority: AuthorityConfig;
@@ -157,16 +168,77 @@ const MEDIATION = {
 } as const;
 const utf8 = (s: string) => new TextEncoder().encode(s);
 
-/** Starts one composed run of `request.definition`; resolves the started run, or a refusal or compose's issues before it starts. */
+/**
+ * Starts one composed run of `request.definition`; resolves the started run, or a refusal or compose's
+ * issues before it starts. The run's broker is connected first and closed when the run exits, or as
+ * soon as the start is refused; a second run connected while one is open meets the sidecar's refusal.
+ */
 export async function startComposedRun(
   request: ComposedRunRequest,
   deps: ComposedRunDeps,
 ): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
-  const { run, definition, overlay } = request;
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
   }
+  const now = () => deps.clock?.now() ?? Date.now();
+  const calls = { identify: (() => undefined) as never, content: undefined } as {
+    identify: ModelRouteRequest["identify"];
+    content: ModelRouteRequest["content"];
+  };
+  const broker = await connectRunBroker({
+    run: request.run,
+    composition: deps.composition,
+    reader: live.value.ledger.reader,
+    secrets: grantedSecrets(deps.authority.policies as readonly unknown[] | undefined),
+    route: {
+      ...deps.seams.model,
+      identify: (r) => calls.identify(r),
+      get content() {
+        return calls.content;
+      },
+    } as Omit<ModelRouteRequest, "credentials">,
+    now,
+  });
+  if (!broker.ok) {
+    return broker;
+  }
+  const started = await startOver(request, deps, live.value, broker.value, calls);
+  if (!started.ok) {
+    broker.value.abandon();
+    await broker.value.close();
+    return started;
+  }
+  const { handle } = started.value;
+  // The run's exit resolves once its broker has closed, so the next run's client finds the sidecar free.
+  const exit = handle.exit.then(
+    async (x: unknown) => (await broker.value.close(), x),
+    async (e: unknown) => {
+      await broker.value.close();
+      throw e;
+    },
+  );
+  const closing = new Proxy(handle, {
+    get: (t, k) => {
+      if (k === "exit") {
+        return exit;
+      }
+      const v: unknown = Reflect.get(t, k, t);
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+    },
+  });
+  return ok({ ...started.value, handle: closing });
+}
+
+async function startOver(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  liveStore: Extract<ReturnType<ComposedRunDeps["composition"]["store"]>, { ok: true }>["value"],
+  broker: Extract<Awaited<ReturnType<typeof connectRunBroker>>, { ok: true }>["value"],
+  late: { identify: ModelRouteRequest["identify"]; content: ModelRouteRequest["content"] },
+): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
+  const { run, definition, overlay } = request;
+  const live = { value: liveStore };
   const kinds = [...definition.plan.components, ...(overlay?.plan.components ?? [])].map(
     (c) => c.declaration.kind,
   );
@@ -174,6 +246,7 @@ export async function startComposedRun(
   const compiled = compileDefinition(definition, {
     ...(overlay ? { overlay } : {}),
     implDigests: digests.digests,
+    credentialChecks: broker.checks,
   });
   if (!compiled.ok) {
     return compiled;
@@ -188,25 +261,26 @@ export async function startComposedRun(
   const envelope = compiled.value.plan.bindings.envelope as KernelDefinition["envelope"];
   const model = compiled.value.plan.bindings.model.ref;
   // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
-  let base = "";
+  // The client and the base are the run's broker's, built lazily inside `createRun` (ADR-305).
   const calls = runCalls({
     run,
     ledger,
     reader: ledger.reader,
     writer: () => writer,
-    client: () => (route as Extract<typeof route, { ok: true }>).value.client,
-    baseUrl: () => base,
+    client: () => broker.client,
+    baseUrl: () => broker.base(),
     observer: "sdk.composed-run",
   });
-  const route = deps.composition.model({
-    ...deps.seams.model,
-    identify: calls.identify,
-    content: calls.content,
+  late.identify = calls.identify;
+  late.content = calls.content;
+  // The run's spend over the scope's store (ADR-305): its journal, meter and guard factory.
+  const budget = runBudget({
+    run,
+    principal: request.spec.principal as string,
+    conversation: request.spec.conversation.conversation as string,
+    envelope,
+    ledger,
   });
-  if (!route.ok) {
-    return route;
-  }
-  base = route.value.credentials.baseUrl;
   const capabilities = (deps.seams.model.capabilities ?? []).find(
     (c) => c.model.endpoint === model.endpoint && c.model.model === model.model,
   );
@@ -501,6 +575,27 @@ export async function startComposedRun(
               (gate as unknown as Record<string | symbol, (...x: unknown[]) => unknown>)[k]?.(...a),
   });
   const { seams } = deps;
+  // This ticket's `createRun` wrap, stacked outside T94d's observe-only one: producers pass through as
+  // given. After the header it settles the grants, records the broker's admission and opens the account.
+  const admitting: AssemblyDeps["ledger"] = {
+    reader: calls.ledger.reader,
+    describe: () => calls.ledger.describe(),
+    async createRun(header, ...rest) {
+      const opened = await calls.ledger.createRun(header, ...rest);
+      if (!opened.ok || header.start !== "started") {
+        broker.abandon();
+        return opened;
+      }
+      const admitted = await broker.admit(opened.value, admission.authorized, (o) =>
+        admission.recorded?.(run, o),
+      );
+      const funded = admitted.ok
+        ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
+        : admitted;
+      // Refused after the header: the kernel suspends the run before its loop, so no model call is made.
+      return funded.ok ? opened : err(funded.error as never);
+    },
+  };
   const kernel = createKernelFromAssembly(bound.value.binding, assembled.value, {
     definition: {
       strategy,
@@ -509,8 +604,8 @@ export async function startComposedRun(
       ...request.limits,
       ...(request.mode ? { mode: request.mode } : {}),
     },
-    ledger: calls.ledger,
-    guard: seams.guard,
+    ledger: admitting,
+    guard: budget.guard,
     project: seams.project,
     calls: calls.recorder,
     ...((seams.tools ?? plane) ? { tools: seams.tools ?? plane } : {}),
@@ -529,13 +624,13 @@ export async function startComposedRun(
     ...(output ? { output } : {}),
     // The composed run stores each request's body (K4 §3.3; ruling 0 for T94d, point 2).
     capture: { requestBody: "digest+artifact" },
-    ...(seams.bound ? { bound: seams.bound } : {}),
+    bound: runBound(() => broker.client, seams.tariff, capabilities),
     ...(seams.tariff ? { tariff: seams.tariff } : {}),
-    credentials: route.value.credentials,
+    credentials: broker.handle,
     admission,
     materialize: ready,
     ...(completion ? { completion } : {}),
-    producers: [{ part: "effects" }, { part: "tools" }, ...producers.value],
+    producers: [{ part: "effects" }, { part: "tools" }, { part: "egress" }, ...producers.value],
     opened,
     ids: { next: () => run.run },
     ...(deps.clock ? { clock: deps.clock } : {}),
@@ -553,8 +648,8 @@ export async function startComposedRun(
   const handle = kernel.start(request.spec, {
     sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
     decide: decisions.point,
-    budget: calls.meter(seams.budget),
-    model: route.value.client,
+    budget: calls.meter(budget.meter),
+    model: broker.client,
     effects,
     exec,
   } as unknown as RunEnv);

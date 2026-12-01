@@ -26,6 +26,7 @@ import {
   literals,
   object,
   ordinal,
+  recordRef,
   safeUInt,
 } from "./identity.js";
 
@@ -404,4 +405,72 @@ export const secretBodySources = {
   SecretsPlacementMintedBody: SecretsPlacementMintedBodySchema,
   SecretsPlacementRevokedBody: SecretsPlacementRevokedBodySchema,
   SecretsReflectionScrubbedBody: SecretsReflectionScrubbedBodySchema,
+} as const;
+
+/**
+ * The run's custody report (S4:1007, `keystore.custody`; REQ-SEC-433, REQ-PLAT-311; D-T32-5): where
+ * custody runs, the provider per key class, the escrow profile, the KEK epoch, its keystore and
+ * custody roots, and the ledger-backup verdict, as keystore's `custody()` answers it. Its two roots
+ * cap each path at 512 characters and an observed exclusion's evidence at 1 record, so revision 2 of
+ * `secrets.bindings.bound` fits one 65,536-byte store record beside 16 bindings (ADR-304).
+ */
+export const RunCustodyReportSchema = object(
+  {
+    placement: literals(["sidecar", "in-process"] as const),
+    providers: object({
+      kek: Type.Literal("kek-file"),
+      "scope-key": Type.Literal("kek-file"),
+      secret: Type.Literal("kek-file"),
+      master: Type.Literal("kek-file"),
+    }),
+    escrow: Type.Literal("no-escrow"),
+    epoch: safeUInt(),
+    roots: Type.Array(
+      object({
+        root: Type.String({ minLength: 1, maxLength: 512, pattern: "^/[^\\u0000]*$" }),
+        purpose: literals(["keystore", "custody"] as const),
+        backup: object({
+          excluded: Type.Literal(true),
+          exclusion: Type.Union([
+            object({
+              kind: Type.Literal("observed"),
+              evidence: Type.Array(recordRef(), { minItems: 1, maxItems: 1 }),
+            }),
+            object({ kind: Type.Literal("unobserved") }),
+          ]),
+        }),
+      }),
+      { maxItems: 2 },
+    ),
+    ledgerBackup: Type.Union([
+      object({ kind: Type.Literal("unverified") }),
+      object({ kind: Type.Literal("verified"), backupSet: digest(), files: safeUInt() }),
+      object({
+        kind: Type.Literal("violated"),
+        backupSet: digest(),
+        files: safeUInt(),
+        included: safeUInt(),
+      }),
+    ]),
+  },
+  "heniochos/run-custody-report@1",
+);
+/**
+ * `secrets.bindings.bound`, revision 2 (S4:491, S4:1007; D-T32-5; ADR-304): revision 1's bindings,
+ * none or more, with the run's custody report, so every composed run states its custody at admission,
+ * whether it binds a credential or not. Revision 1 keeps its meaning. Registered after every other
+ * source, so no earlier type's printed form changes.
+ */
+export const SecretsBindingsBoundBodyV2Schema = object(
+  {
+    bindings: Type.Array(SecretsBindingsBoundBodySchema.properties.bindings.items, {
+      maxItems: SECRET_LIMITS.bindings,
+    }),
+    custody: RunCustodyReportSchema,
+  },
+  "heniochos/secrets-bindings-bound@2",
+);
+export const custodyRecordSources = {
+  RunCustodyReport: RunCustodyReportSchema,
+  SecretsBindingsBoundBodyV2: SecretsBindingsBoundBodyV2Schema,
 } as const;

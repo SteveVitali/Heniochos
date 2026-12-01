@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/effects",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "graph": {
     "part": "effects",
     "kind": "core",
@@ -20,7 +20,8 @@
     "admitRecoveryWork",
     "attemptCount",
     "inspect",
-    "reconcileWork"
+    "reconcileWork",
+    "settleWithSpill"
   ],
   "schemas": {},
   "vocabularies": {},

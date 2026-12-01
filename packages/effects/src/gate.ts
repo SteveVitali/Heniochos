@@ -54,6 +54,7 @@ import type {
   RevalidationRequest,
 } from "@heniochos/contracts/authority";
 import type { ComputeFence, FenceTarget } from "@heniochos/contracts/compute";
+import type { HandleBinding } from "@heniochos/contracts/harness";
 import type {
   DecisionDrafts,
   DispatchPermit,
@@ -78,7 +79,13 @@ import type {
 } from "@heniochos/contracts/run";
 import { admitAttempt } from "./attempts.js";
 import { effectDelivery } from "./delivery.js";
-import { intendedDraft, markerDraft, resolvedDraft, settledDraft } from "./drafts.js";
+import {
+  intendedDraft,
+  markerDraft,
+  resolvedDraft,
+  settledDraft,
+  spilledSettleDraft,
+} from "./drafts.js";
 import {
   APPROVAL_REQUESTED_KIND,
   type EffectRecord,
@@ -813,6 +820,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     given: EffectOutcome,
     options?: CallOptions,
     causes?: readonly RecordRef[],
+    spill?: readonly HandleBinding[],
   ): Promise<Result<EffectView, Refusal>> {
     const stop = halted();
     if (stop) {
@@ -859,7 +867,11 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     // A settle about an earlier writer's attempt is written by recovery: reconstructed, never mediated (REQ-RUN-355).
     const mediation = last && last.fence < writer.fence.fence ? "reconstructed" : "mediated";
     const committed = await commit(
-      [settledDraft(effect, outcome, mediation, last?.attempt)],
+      [
+        spill?.length
+          ? spilledSettleDraft(effect, outcome, mediation, last?.attempt, spill)
+          : settledDraft(effect, outcome, mediation, last?.attempt),
+      ],
       options,
       causes,
     );
@@ -1767,7 +1779,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     return ok(closed.map((e) => view(table.get(e) as EffectRecord)));
   }
 
-  return {
+  const gate: EffectGate = {
     begin: (proposal, context, options) =>
       decideAndCommit(proposal, context, { ...options, deferPure: false }),
     dispatch,
@@ -1789,4 +1801,39 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       return stopped;
     },
   };
+  SPILL_SETTLES.set(gate, (effect, outcome, spill, options) =>
+    settle(effect, outcome, options, undefined, spill),
+  );
+  return gate;
+}
+
+/** Each gate's settle with its call's spill bindings, by gate: no member of `EffectGate` carries them (ADR-304). */
+const SPILL_SETTLES = new WeakMap<
+  EffectGate,
+  (
+    effect: number,
+    outcome: EffectOutcome,
+    spill: readonly HandleBinding[],
+    options?: CallOptions,
+  ) => Promise<Result<EffectView, Refusal>>
+>();
+/**
+ * Settles `effect` on `gate` with the handles its output spilled to (D-T69-5; ADR-304): the settle is
+ * written at revision 2 with the bindings inline, so each commits in its settle's group; with none, it
+ * is `gate.settle`. A gate this package did not build has no spill settle and is refused `gate_unknown`.
+ */
+export async function settleWithSpill(
+  gate: EffectGate,
+  effect: number,
+  outcome: EffectOutcome,
+  spill: readonly HandleBinding[],
+  options?: CallOptions,
+): Promise<Result<EffectView, Refusal>> {
+  if (spill.length === 0) {
+    return gate.settle(effect, outcome, options);
+  }
+  const settle = SPILL_SETTLES.get(gate);
+  return settle
+    ? settle(effect, outcome, spill, options)
+    : err(refusal("gate_unknown", "a spill settles only on a gate effects built", ["gate"]));
 }

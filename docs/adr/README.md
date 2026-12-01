@@ -309,3 +309,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-301](ADR-301-the-composed-coding-runs-start.md) | The composed coding run's start | T94c | Accepted |
 | [ADR-302](ADR-302-the-composed-runs-tools-plane-and-model-ports.md) | The composed run's tools plane and model ports | T94d | Accepted |
 | [ADR-303](ADR-303-the-composed-runs-decision-point-and-real-backend.md) | The composed run's decision point and real backend | T94d | Accepted |
+| [ADR-304](ADR-304-the-additive-record-revisions-custody-and-spill.md) | The additive record revisions: the run's custody report and the spill binding | T94e | Accepted |
+| [ADR-305](ADR-305-the-composed-runs-spend-and-broker-at-admission.md) | The composed run's spend and its broker at admission | T94e | Accepted |
