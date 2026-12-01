@@ -464,3 +464,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name:
   - T94's plan check sized T94 at about 8,600 changed lines raw, against 1,000 read at 1.75 times (about 1,750). The coordinator accepted its eight-way cut (T94 ruling 1).
   - T94c's ruling 0 re-lettered this slice, the rulings for T94e and T94f routed its items, and ruling 0 for T94h cut it.
   - Fresh-context reviews of this contract are recorded under `docs/planning/reviews/` with the insert.
+
+> Amended 2026-12-01: by the coordinator's ruling 2 for T94i of 2026-12-01 (`2026-12-01-T94i-ruling-2.txt`, a gitignored work file, SHA256 `c6c88de637bd3857ef41ee70d851e83fff582f61516752261fed72d92528c1aa`), point 3, the `sdk` census, its missing-binder mutants, krn-224's conversion and REQ-DX-330's close are T94k's, the run-time insert at chain row 95k of `00_MANIFEST.md`. Where this contract or its notes give the census, or REQ-DX-330's close, to T94i, read T94k. `sdk`'s S0 stage and the `eval` field stay T94i's. Nothing else here changes.
