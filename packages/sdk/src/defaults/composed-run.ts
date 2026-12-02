@@ -24,6 +24,9 @@
  * the run's trust (the principal's admissions reconciled at each fresh start, the admission store's
  * check, `{ part: "trust" }` among the producers) and its MCP servers, each in its own placement,
  * started in the kernel's late admission and revoked before the run's terminal (ADR-320, ADR-321).
+ * T94k.2 binds the run's skills (the catalogue in the instruction compile, the index, an invocation from
+ * principal input, the resource read as a tool call, the rebuild on a resume), the static prefix's
+ * admission in the late admission on every run, and each later surface with the MCP refresh (ADR-322).
  */
 import {
   type AmbientDeps,
@@ -58,8 +61,10 @@ import type {
 } from "@heniochos/contracts/compute";
 import type { RunEnv, RunSpec } from "@heniochos/contracts/harness";
 import type {
+  BudgetVector,
   EffectGate,
   EffectOutcome,
+  EventDraft,
   EventSink,
   ExecutionEnvelopePolicy,
   ReservationHold,
@@ -79,9 +84,13 @@ import {
 } from "@heniochos/authority";
 import { assemble, createPlanBinder } from "@heniochos/compose";
 import type { RequestCommitter } from "@heniochos/budget";
-import { type DormantKnob, HANDLE_TABLE, TRANSCRIPT } from "@heniochos/context";
+import { type DormantKnob, HANDLE_TABLE, type StaticBudgets, TRANSCRIPT } from "@heniochos/context";
 import { createEffectGate } from "@heniochos/effects";
-import { instructionsFromAssembly } from "@heniochos/instructions";
+import {
+  type InstructionFold,
+  SKILL_CATALOGUE_REQUEST,
+  instructionsFromAssembly,
+} from "@heniochos/instructions";
 import { createResumer } from "@heniochos/effects/replay";
 import {
   type AssemblyDeps,
@@ -148,6 +157,14 @@ import { type RunMcp, mcpPlacements, runMcp } from "./run-mcp.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
+import {
+  type RunSkills,
+  SKILL_PROVIDER,
+  type SkillSelection,
+  type SkillSessions,
+  runSkills,
+  skillSources,
+} from "./run-skills.js";
 import { FENCE_APPLIED, completedUsage, recoveryActions, takerGeneration } from "./run-takeover.js";
 import { type ComposedToolPlane, composedToolPlane, runCodingTools } from "./run-tools.js";
 import { type ConfiguredAdmission, extensionsRoot, runTrust } from "./run-trust.js";
@@ -181,6 +198,8 @@ export interface ComposedRunRequest {
   readonly trust?: { readonly admissions: readonly ConfiguredAdmission[] };
   /** The run's configured stdio MCP servers, each in its own `mcp-stdio` placement (T94k.1). */
   readonly mcp?: { readonly servers: readonly McpServerConfig[] };
+  /** The run's skill selection, each skill by its installed path with its namespace (T94k.2); none, no loader. */
+  readonly skills?: { readonly selection: readonly SkillSelection[] };
 }
 /**
  * The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert).
@@ -202,6 +221,8 @@ export interface ComposedRunSeams extends Pick<AssemblyDeps, "tools" | "tariff">
   readonly registry?: ToolRegistry;
   /** The compaction chain's summariser role: bound only in a test configuration, since no plan member binds one at C0 (ADR-310). */
   readonly summariser?: { readonly role: string };
+  /** The static tiers' token budgets: bound only in a test configuration, since no plan declares one at C0 (ADR-322). */
+  readonly budgets?: StaticBudgets;
 }
 export interface ComposedRunDeps extends AmbientDeps {
   /** A started composition: its store, model, sandbox, keystore and egress fields. */
@@ -266,6 +287,8 @@ export interface BuildOptions {
    * (T94j; ADR-317). Without it no route does, so an ask is denied rather than held.
    */
   readonly channel?: () => boolean;
+  /** The engine's held auth sessions and guarded identity, which an invocation's session is checked through (T94k.2; ADR-322). */
+  readonly sessions?: SkillSessions;
 }
 /** A started run, with its approvals kept for the engine (ADR-311); `startComposedRun` drops them. */
 export interface StartedRun {
@@ -296,6 +319,21 @@ const MEDIATION = {
 } as const;
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const SUSPENDED = "ledger.run.suspended";
+const SETTLED = "effects.effect.settled";
+/**
+ * The static prefix's own refusals (ADR-233, ADR-234): a tier over its budget, or the helper's. Any other
+ * refusal of the admission (the context tier unreadable) is left to the first request, as before (ADR-322).
+ */
+const PREFIX_REFUSALS = new Set([
+  "static_budget_exceeded",
+  "budget_insufficient",
+  "token_count_unknown",
+]);
+/** The ceilings the static prefix is checked against (ADR-322): each where the envelope enforces it, never `total_tokens`. */
+const STATIC_CEILINGS = ["steps", "model_calls", "input_tokens"] as const;
+/** The catalogue version a run's `instruction.discovered` bound (ADR-265), from the rebind's fold. */
+const catalogueOf = (fold: InstructionFold | undefined) =>
+  fold?.discovered?.bindings.find((b) => b.subject === SKILL_CATALOGUE_REQUEST.subject)?.version;
 
 /**
  * Starts one composed run of `request.definition`; resolves the started run, or a refusal or compose's
@@ -520,17 +558,27 @@ export async function buildRun(
     return layout;
   }
   const roots = compositionRoots(layout.value, host.home);
+  const installed = deps.host.extensions(extensionsRoot(layout.value));
   // A fresh start reconciles the principal's configured admissions; a resume calls no admission.
   const trust = await runTrust({
     ledger,
     principal: request.spec.principal as string,
     conversation: request.spec.conversation.conversation as string,
     files: deps.host.instructionFiles(),
-    resolver: deps.host.extensions(extensionsRoot(layout.value)),
+    resolver: installed,
     ...(resumption ? {} : request.trust ? { admissions: request.trust.admissions } : {}),
   });
   if (!trust.ok) {
     return trust;
+  }
+  // The skill selection, each path resolved and its tree digested for the loader's resolver (ADR-322).
+  const selection = request.skills?.selection ?? [];
+  const selected =
+    selection.length > 0
+      ? await skillSources(selection, deps.host.instructionFiles(), installed)
+      : undefined;
+  if (selected && !selected.ok) {
+    return selected;
   }
   const servers = request.mcp?.servers ?? [];
   // The run's holder generation, read from the ledger at the writer's hand-over (deliverable 3).
@@ -595,7 +643,8 @@ export async function buildRun(
     placement: { kind: "exec", ...request.placement },
     others: mcpPlacements(servers, request.placement.forbids),
     store: { admissions: roots.sandbox.admission, repositories: request.placement.workspace ?? [] },
-    ...(servers.length > 0 ? { late: () => lateAdmission() } : {}),
+    // Bound on every fresh run, so every run's static prefix is admitted (ADR-322, against ADR-321).
+    late: () => lateAdmission(),
     selection: definition.mode,
     sandbox: (r) => deps.composition.sandbox(r),
     record: records,
@@ -978,7 +1027,7 @@ export async function buildRun(
     gate = createEffectGate(
       { onUnknown: unknownPolicy(contextOf(run).residency) },
       {
-        writer: w,
+        writer: settlingWith(w, settling),
         reader: ledger.reader,
         lease,
         decide: point,
@@ -1034,6 +1083,8 @@ export async function buildRun(
     resolveGeneration(leaseGeneration(ledger, w));
     handOver(w, (w as LedgerWriter).lease);
   };
+  // Each call's facts held for the group that settles it: a resource read's load facts (ADR-322).
+  const settling = new Map<number, readonly EventDraft[]>();
   // The run's MCP servers (ADR-321): each in its own placement, started through the run's gate in the
   // late admission, with its credentials minted at its start; none on a run that configures none.
   const handles = new Map<string, ReturnType<typeof placementHandle>>();
@@ -1072,16 +1123,23 @@ export async function buildRun(
         })
       : undefined;
   /**
-   * The late admission (ADR-320, ADR-321): after the first `openTurn`, every server is started in order,
-   * and the connected servers' tools join the plane before the first request. A required server's
-   * refusal, or a surface the plane cannot compile, refuses the run `unsupported_requirement`.
+   * The late admission (ADR-320, ADR-321, ADR-322): after the first `openTurn`, every server is started
+   * in order, and the connected servers' tools join the plane before the first request. A required
+   * server's refusal, or a surface the plane cannot compile, refuses the run `unsupported_requirement`.
+   * Then the static prefix: the first surface recorded and admitted once over the instruction set the
+   * wrap committed; its refusal refuses the run `budget_insufficient`.
    */
   async function lateAdmission(): Promise<LateAdmissionAnswer> {
     const up = mcp ? await mcp.connect() : ok([]);
-    const joined = up.ok ? (plane?.extend(up.value.map((c) => c.source())) ?? ok(undefined)) : up;
-    return joined.ok
+    const sources = up.ok ? up.value.map((c) => c.source()) : [];
+    const joined = up.ok && sources.length > 0 ? (plane?.extend(sources) ?? ok(undefined)) : up;
+    if (!joined.ok) {
+      return { kind: "refused", cause: "unsupported_requirement", refusal: joined.error };
+    }
+    const admitted = await planeOfContext.admit(staticCeilings);
+    return admitted.ok || !PREFIX_REFUSALS.has(admitted.error.code)
       ? { kind: "admitted" }
-      : { kind: "refused", cause: "unsupported_requirement", refusal: joined.error };
+      : { kind: "refused", cause: "budget_insufficient", refusal: admitted.error };
   }
   // The tools plane, with the run's decision inputs (ADR-302); the kernel binds tools only with them.
   const facts = deps.seams.decisions?.facts;
@@ -1121,15 +1179,43 @@ export async function buildRun(
       },
       // An MCP call runs through its server's connection, never a dispatch's credentials (ADR-321).
       mcp: (server) => mcp?.connection(server)?.execute,
+      // A skill tool's call runs through its source's executor; its load facts join its settle (ADR-322).
+      skills: (provider) =>
+        provider === SKILL_PROVIDER && skilled ? (call) => skilled.execute(call) : undefined,
+      facts: (effect, facts) => void settling.set(effect, facts),
     });
     if (!built.ok) {
       return built;
     }
     plane = built.value;
   }
+  // The run's skills (ADR-322): one loader over the selection, built at its first use after the
+  // hand-over; none for a run that selects no skill. A read-only or plan run joins no skill tool.
+  const skilled: RunSkills | undefined =
+    selected &&
+    runSkills(
+      {
+        run,
+        principal: request.spec.principal as string,
+        selection,
+        files: deps.host.instructionFiles(),
+        installed,
+        admissions: trust.value,
+        reader: ledger.reader,
+        writer: () => writer,
+        generation: () => contextOf(run).generation,
+        ...(options.sessions ? { sessions: options.sessions } : {}),
+        join: (source) =>
+          request.mode ? ok(undefined) : (plane?.extend([source], true) ?? ok(undefined)),
+      },
+      selected.value,
+    );
   // The context plane over the plan's assembler and chain, and the run's records (ADR-310).
   const ceilings = (envelope as { readonly budget?: Readonly<Record<string, unknown>> }).budget;
   const most = [ceilings?.input_tokens, ceilings?.total_tokens].find((v) => typeof v === "number");
+  const staticCeilings = Object.fromEntries(
+    STATIC_CEILINGS.flatMap((k) => (typeof ceilings?.[k] === "number" ? [[k, ceilings[k]]] : [])),
+  ) as BudgetVector;
   const contextPlane = runContextPlane({
     run,
     reader: ledger.reader,
@@ -1139,6 +1225,19 @@ export async function buildRun(
     ...(capabilities ? { capabilities } : {}),
     surface: () => plane?.surface,
     instructions: () => filler?.current()?.set,
+    skills: () => skilled?.index(),
+    ...(deps.seams.budgets ? { budgets: deps.seams.budgets } : {}),
+    // Before each request: each stale MCP connection refreshed with its summaries, then any invocation (ADR-322).
+    prepare: async (lineage) => {
+      const told = mcp
+        ? await mcp.refresh((source) => plane?.extend([source], true) ?? ok(undefined))
+        : [];
+      if (told.length > 0) {
+        await (writer as LedgerWriter).append(told);
+      }
+      const invoked = skilled ? await skilled.invoked(lineage) : false;
+      return told.length > 0 || invoked;
+    },
     host: {
       workspaceRoot: root,
       sandbox: compiled.value.plan.bindings.sandbox.backend,
@@ -1238,9 +1337,14 @@ export async function buildRun(
       const funded = admitted.ok
         ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
         : admitted;
-      if (!funded.ok) {
+      // The recorded skills catalogue, rebuilt after the takeover over its writer (ADR-322).
+      const rebuilt =
+        funded.ok && skilled
+          ? await skilled.rebuild(w as LedgerWriter, catalogueOf(instructions.holder.fold))
+          : funded;
+      if (!rebuilt.ok) {
         await lease.release().catch(() => undefined);
-        return err(funded.error);
+        return err(rebuilt.error);
       }
       // Until the reconnection lands (T94n), a resumed run proceeds without its optional servers, each
       // recorded refused `seam_missing` by the client itself, given no placement (ADR-321).
@@ -1360,11 +1464,18 @@ export async function buildRun(
     if (held) {
       return err(held);
     }
+    // The skills catalogue and its index, their load facts through the handed writer, joining the
+    // compile as its channel input so `instruction.discovered` binds the catalogue's version (ADR-322).
+    const channels = skilled ? await skilled.catalogue(w) : ok(undefined);
+    if (!channels.ok) {
+      return channels;
+    }
     const bound = await compileRunSet(
       {
         roots: request.placement.workspace ?? [],
         files: deps.host.instructionFiles(),
         reader: ledger.reader,
+        ...(channels.value ? { channels: channels.value } : {}),
       },
       w,
       contextOf(run).generation,
@@ -1554,6 +1665,33 @@ function closingBefore(w: RunWriter, before: () => Promise<void>): RunWriter {
             await before().catch(() => undefined);
           }
           return (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(group, ...rest);
+        };
+      }
+      const v: unknown = Reflect.get(t, k, t);
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+    },
+  });
+}
+
+/**
+ * The gate's writer (ADR-322): a group that settles an effect whose facts `held` holds commits them
+ * after the settle, so a resource read's load facts are in its settle group. The gate folds only the
+ * drafts it passes; every other member is the writer's own.
+ */
+function settlingWith(w: RunWriter, held: Map<number, readonly EventDraft[]>): RunWriter {
+  const effectOf = (d: EventDraft) => (d as { scope?: { effect?: number } }).scope?.effect;
+  return new Proxy(w, {
+    get: (t, k) => {
+      if (k === "append") {
+        return async (group: Parameters<RunWriter["append"]>[0], ...rest: unknown[]) => {
+          const facts: EventDraft[] = [];
+          for (const d of group.filter((x) => x.kind === SETTLED)) {
+            const effect = effectOf(d);
+            facts.push(...(effect === undefined ? [] : (held.get(effect) ?? [])));
+            held.delete(effect as number);
+          }
+          const all = facts.length > 0 ? [...group, ...facts] : group;
+          return (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(all, ...rest);
         };
       }
       const v: unknown = Reflect.get(t, k, t);

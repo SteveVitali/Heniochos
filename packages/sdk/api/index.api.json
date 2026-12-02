@@ -275,6 +275,9 @@
         "    readonly mcp?: {",
         "        readonly servers: readonly McpServerConfig[];",
         "    };",
+        "    readonly skills?: {",
+        "        readonly selection: readonly SkillSelection[];",
+        "    };",
         "}"
       ],
       "doc": "68b113a2132464b7"
@@ -293,6 +296,7 @@
         "    readonly summariser?: {",
         "        readonly role: string;",
         "    };",
+        "    readonly budgets?: StaticBudgets;",
         "}"
       ],
       "doc": "3ba24089fa3c4834"
@@ -302,7 +306,7 @@
       "signature": [
         "interface ComposedToolPlane extends ToolPlane {",
         "    readonly surface: ToolSurface;",
-        "    extend(sources: readonly ToolSource[]): Result<void, Refusal>;",
+        "    extend(sources: readonly ToolSource[], replace?: boolean): Result<void, Refusal>;",
         "    nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;",
         "    begin(effect: ProposedEffect, context: DecisionContext): Promise<Result<EffectTicket, Refusal> | undefined>;",
         "    proposed(effect: number): ProposedEffect | undefined;",
@@ -566,7 +570,7 @@
       "kind": "interface",
       "signature": [
         "interface LiveRunInputs {",
-        "    readonly request: Pick<ComposedRunRequest, \"limits\" | \"placement\" | \"admission\"> & Partial<Pick<ComposedRunRequest, \"overlay\" | \"workspace\" | \"mode\" | \"verification\">>;",
+        "    readonly request: Pick<ComposedRunRequest, \"limits\" | \"placement\" | \"admission\"> & Partial<Pick<ComposedRunRequest, \"overlay\" | \"workspace\" | \"mode\" | \"verification\" | \"skills\">>;",
         "    readonly seams: ComposedRunSeams;",
         "    readonly sandbox?: LiveCoreComposition[\"sandbox\"];",
         "}"
@@ -1201,6 +1205,12 @@
       "    readonly recorder: () => SandboxRecorder | undefined;",
       "    readonly probes: () => readonly ProbeReport[];",
       "    readonly resumed: (authority: RunAuthority, sink: EventSink) => Refusal | null;",
+      "}"
+    ],
+    "SkillSelection": [
+      "interface SkillSelection {",
+      "    readonly namespace: string;",
+      "    readonly path: string;",
       "}"
     ],
     "name": [

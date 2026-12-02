@@ -12,6 +12,7 @@ import {
   type ComposedRunSeams,
   type LiveClient,
   type LiveEngine,
+  type LiveRunInputs,
   type LiveRuns,
   referenceCodingDefinition,
 } from "@heniochos/sdk";
@@ -56,6 +57,8 @@ export interface EngineWorld {
   backend: Backend;
   host: HostOptions;
   seams: Partial<ComposedRunSeams>;
+  /** Further request members of the next run (T94k.2's skill selection). */
+  request: Partial<LiveRunInputs["request"]>;
   engine(): LiveEngine;
   /** The owner's client, connected at the world's start. */
   readonly owner: LiveClient;
@@ -68,10 +71,12 @@ export async function engineWorld(
     readonly w?: World;
     readonly clock?: Clock;
     readonly before?: (init?: RequestInit) => Promise<void>;
+    /** Wraps the host's local identity, as another principal's session needs (T94k.2). */
+    readonly identity?: (base: LocalIdentity) => LocalIdentity;
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
-  const base = localIdentity();
+  const base = o.identity ? o.identity(localIdentity()) : localIdentity();
   const identity: LocalIdentity = {
     ...base,
     authorize: (credential, call) => (asked.push(call.method), base.authorize(credential, call)),
@@ -80,6 +85,7 @@ export async function engineWorld(
     backend: backend(),
     host: {} as HostOptions,
     seams: {} as Partial<ComposedRunSeams>,
+    request: {} as Partial<LiveRunInputs["request"]>,
   };
   const runs = (w: World): LiveRuns => ({
     identity,
@@ -95,6 +101,7 @@ export async function engineWorld(
           placement: r.placement,
           admission: r.admission,
           ...(r.verification ? { verification: r.verification } : {}),
+          ...self.request,
         },
         seams,
         sandbox: depsOf(at, seams, self.backend, self.host).composition.sandbox,

@@ -29,6 +29,9 @@
  *   first request, and recompiles the surface; an MCP definition's call runs through its server's
  *   connection. Every compiled surface is checked with `offersInstall`, and a tool it names is left off
  *   (REQ-SEC-313).
+ * - T94k.2 (ADR-322): `extend` also joins a source after the first surface, the skill tool source's at
+ *   its first activation, and replaces a refreshed MCP listing's source by its provider; a skill tool's
+ *   call runs through its source's executor, and its load facts are held for its settle group.
  */
 import {
   type ContentRef,
@@ -61,6 +64,7 @@ import type {
   EffectGate,
   EffectPreparation,
   EffectTicket,
+  EventDraft,
   MarkerHook,
 } from "@heniochos/contracts/run";
 import type { HandleBinding } from "@heniochos/contracts/harness";
@@ -86,6 +90,7 @@ import {
   type ToolDefinition,
   type ToolExecutor,
   type ToolRegistry,
+  type ToolRun,
   type ToolSource,
   type ToolSurface,
   codingTools,
@@ -241,7 +246,15 @@ export interface ToolPlaneInputs extends RunStore {
   readonly credentials?: DispatchCredentials;
   /** An MCP server's executor, its connection's `execute`, by the server's configured id (T94k.1). */
   readonly mcp?: (server: string) => ToolExecutor | undefined;
+  /** A skill tool source's executor, by its provider (T94k.2): the call's tool result and its load facts. */
+  readonly skills?: (provider: string) => SkillExecutor | undefined;
+  /** Holds `facts` for the group that settles gate ordinal `effect` (T94k.2; ADR-322). */
+  readonly facts?: (effect: number, facts: readonly EventDraft[]) => void;
 }
+/** A skill tool's executor: the call's tool result, and the load facts its settle group carries. */
+export type SkillExecutor = (
+  call: PreparedValid,
+) => Promise<{ readonly run: ToolRun; readonly facts: readonly EventDraft[] }>;
 /** One dispatch's credentials: opened after its marker under its gate ordinal, closed after its settle. */
 export interface DispatchCredentials {
   open(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
@@ -258,8 +271,11 @@ export interface UseRefusal extends Refusal {
 export interface ComposedToolPlane extends ToolPlane {
   /** The run's current surface: the first one, or the one `extend` recompiled. */
   readonly surface: ToolSurface;
-  /** Adds `sources` to the run's registry and recompiles the surface (T94k.1): the MCP servers' tools. */
-  extend(sources: readonly ToolSource[]): Result<void, Refusal>;
+  /**
+   * Adds `sources` to the run's registry and recompiles the surface (T94k.1): the MCP servers' tools.
+   * With `replace`, a source whose provider the registry holds replaces that provider's (T94k.2).
+   */
+  extend(sources: readonly ToolSource[], replace?: boolean): Result<void, Refusal>;
   nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;
   /**
    * The kernel's decide path (T94j; ADR-316): begins `effect`'s gate effect, which the gate decides; the
@@ -421,6 +437,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     killed: () => boolean,
     authorization: Authorization | undefined,
     held?: { creds?: PlacementCredentials | undefined },
+    read?: { facts?: readonly EventDraft[] },
   ) => {
     let ticket: EffectTicket | undefined = tickets.get(p.call);
     const tool = p.tool.definition.id;
@@ -579,6 +596,9 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         // Every other settle goes through the permit's gate, as before (ADR-304).
         const ordinal = (ticket as EffectTicket).effect.ordinal;
         const spill = facts?.spill ?? [];
+        if (read?.facts?.length) {
+          inputs.facts?.(ordinal, read.facts);
+        }
         try {
           const s =
             spill.length > 0
@@ -635,14 +655,23 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     };
     const mcp =
       prov.kind === "mcp" && prov.server !== undefined ? inputs.mcp?.(prov.server) : undefined;
+    const skill = inputs.skills?.(p.tool.provider);
+    const read: { facts?: readonly EventDraft[] } = {};
+    const skilled: ToolExecutor | undefined =
+      skill &&
+      (async (call) => {
+        const r = await skill(call);
+        read.facts = r.facts;
+        return r.run;
+      });
     return {
       context: async () =>
         inputs.context(run, (prepared.get(p.call) as { effect: ProposedEffect }).effect),
       refs: async () => (prepared.get(p.call) as { effect: ProposedEffect }).effect,
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
-      effects: adapter(p, g, o.handle, signal, o.killed, authorization, held),
-      execute: mcp ?? coding.executor(o.handle),
+      effects: adapter(p, g, o.handle, signal, o.killed, authorization, held, read),
+      execute: mcp ?? skilled ?? coding.executor(o.handle),
       content: (v: JsonValue) => storeJson(inputs, v),
     };
   };
@@ -650,8 +679,10 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     get surface() {
       return ctx.surface;
     },
-    extend(sources) {
-      const registry = createToolRegistry([...sourcesOf(ctx.registry), ...sources]);
+    extend(sources, replace = false) {
+      const replaced = new Set(replace ? sources.map((s) => s.provider) : []);
+      const kept = sourcesOf(ctx.registry).filter((s) => !replaced.has(s.provider));
+      const registry = createToolRegistry([...kept, ...sources]);
       const next = registry.ok ? surfaceOf(registry.value, inputs) : registry;
       if (!next.ok) {
         return next;
