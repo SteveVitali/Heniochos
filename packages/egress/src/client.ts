@@ -98,7 +98,31 @@ const MEDIATION = Object.freeze({
   completeness: "complete",
 }) as unknown as ProposedEffect["mediation"];
 
-/** The `EgressDecider` (REQ-SEC-421): `ProposedEffect{origin:'egress', requires:[net.connect{…}]}` from normalized fields only, recorded before the verdict; any fault denies. */
+/**
+ * The egress effect the decider decides (REQ-SEC-421; T94j.1): `ProposedEffect{origin:'egress',
+ * requires:[net.connect{…}]}` from its origin, the stored arguments' reference and their parsed value,
+ * whose scope names the origin's ordinal; the requirement's scope names the origin itself. It stores
+ * nothing, so a recorded ask's effect is rebuilt from the record with the `argsDigest` the ask recorded.
+ */
+export function egressEffect(
+  origin: ProposedEffect["effect"],
+  args: ContentRef,
+  value: JsonValue,
+): ProposedEffect {
+  const { scope } = value as { readonly scope: Readonly<Record<string, unknown>> };
+  return {
+    origin: "egress",
+    effect: origin,
+    args,
+    argsDigest: args.digest,
+    requirements: [{ kind: "net.connect", scope: { ...scope, origin } }],
+    effectClass: "irreversible",
+    preview: args,
+    mediation: MEDIATION,
+  } as unknown as ProposedEffect;
+}
+
+/** The `EgressDecider` (REQ-SEC-421): `egressEffect` from normalized fields only, recorded before the verdict; any fault denies. */
 export function createEgressDecider(deps: EgressDeciderDeps): EgressDecider {
   return {
     async decide(facts) {
@@ -108,27 +132,17 @@ export function createEgressDecider(deps: EgressDeciderDeps): EgressDecider {
       try {
         const context = deps.context();
         const origin = { run: context.run, ordinal: facts.origin } as ProposedEffect["effect"];
-        const scope = {
-          host: facts.host,
-          port: facts.port,
-          protocol: facts.protocol,
-          ...(facts.sni === undefined ? {} : { sni: facts.sni }),
-          origin,
-        };
-        const args = await deps.content({
+        const value = {
           kind: "net.connect",
-          scope: { ...scope, origin: { ordinal: facts.origin } },
-        } as JsonValue);
-        const effect = {
-          origin: "egress",
-          effect: origin,
-          args,
-          argsDigest: args.digest,
-          requirements: [{ kind: "net.connect", scope }],
-          effectClass: "irreversible",
-          preview: args,
-          mediation: MEDIATION,
-        } as unknown as ProposedEffect;
+          scope: {
+            host: facts.host,
+            port: facts.port,
+            protocol: facts.protocol,
+            ...(facts.sni === undefined ? {} : { sni: facts.sni }),
+            origin: { ordinal: facts.origin },
+          },
+        } as JsonValue;
+        const effect = egressEffect(origin, await deps.content(value), value);
         const decision = await deps.point.decide(effect, context);
         await deps.record(decision, effect);
         if (decision.verdict === "ask") {

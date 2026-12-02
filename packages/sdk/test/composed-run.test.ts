@@ -58,8 +58,9 @@ async function runOnce(
     throw new Error(JSON.stringify(started.error));
   }
   const exit = await started.value.handle.exit;
-  // The run's own route base, from its model placement's minted credentials (ADR-305).
-  const base = k.minted.at(-1)?.routes[MODEL_ROUTE]?.baseUrl;
+  // The run's own route base, from its model placement's minted credentials (ADR-305); each command's
+  // dispatch mints the exec placement's own since T94j.1 (ADR-318).
+  const base = k.minted.find((m) => m.routes[MODEL_ROUTE])?.routes[MODEL_ROUTE]?.baseUrl;
   return { started: started.value, exit, events: await events(k, request.run), seen, b, base };
 }
 const outcome = (exit: unknown) => (exit as { outcome?: Record<string, unknown> }).outcome;

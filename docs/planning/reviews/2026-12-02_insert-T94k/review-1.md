@@ -1,0 +1,72 @@
+REVIEW REVISE — T94k review round 1. All 20 input hashes matched. I read dc38632 only, one file at a time.
+**Findings** (B = blocking, A = advisory):
+1. B — **The order (ruling 4, point 2).** **(i)** moves `sdk/test/composed-stages.test.ts:67–71`: the intents become `workspace.materialize`, `shell`, `shell`, and the ordinal-3 asserts at :72–96 still hold. It also moves the floor case AC10 already names (`composed-materialize.test.ts:48–49`). `composed-dispatch.test.ts:105` and `composed-admission.test.ts:333–337, :359–360` still hold; only their comments go stale. Nothing else moves: no recorded-exchange fixture (no `sdk` exchange sets `bodyDigest`, `model/src/exchange.ts:166`), no plan digest, no `tooling/test/` case, no fixture-layer T94i result. At live, every declared-workspace run's first request, each eval subject's included (`eval-path.ts:308`), carries the materialised body (every entry's digest, `sandbox/src/materialize.ts:222–231`) as user text. **(ii)** No such form exists at dc38632. The fold skips a settle only inside a pending effect (`transcript.ts:212–218, :230`), and the wrap has none. Any other form is a `context` fold rule or an `sdk` filter over `lineageOf` (`run-context.ts:198–204`). **(iii)** Moves nothing, but `scanWorkspace` returns no bytes without `into` (`workspace.ts:62–63`). So the view needs a `sandbox` major or an undecided host write, reads `local` sources twice, and must copy the floor scope (`materialize.ts:200–220`). **I recommend (i):** one walk, one decided write, `sdk` only. Its gain is nested files only, since a root `AGENTS.md` is floor-protected (`authority/src/floor.ts:43–48`). R1, R2.
+2. B — **Size.** Re-priced on ruling 4's evidence: D1 ≈525 (source 110→220, host case 46), D2 ≈225, D3 ≈150, D4 ≈145, census ≈1,100, shared ≈40.
+   - Why the census is ≈1,100: `test/census.ts` cannot reuse `test/live-support.ts`, which imports `vitest` (:25). It needs its own host, composition, sandbox fakes and a stand-in for `EgressBrokerHandle`'s 25 members (`egress/src/client.ts:238`); the kernel's one-cell census is 443 lines.
+   - Middle ≈2,200 (1,950–2,550). Both conditional cuts (≈96 and ≈46) leave ≈2,050.
+   - Next cut: the census (D6–D7 with REQ-DX-330's close and D1's bypass-mutant case), ≈1,150. Receiving insert: T94o (its `sdk` and `tooling/test/` seam fits) or a new insert after T94k.2. T94k then lands ≈1,050 with D3 and D4 whole. R3.
+3. B — Ruling 4 point 3 asks for a dated note on D-T94e-1. It is missing from D10, AC8 and the PHASE LOG line. The row can hold it: its reading (5) already covers a refusal after the header (`DEFERRALS.md:511`). R4–R6.
+4. B — Ruling 4 point 5: none of D-T52-7, D-T53-3 or D-T54-4 names T94k as its home. Each says "moves from T94g to T94n (95n), as T94k's cut 1" (`DEFERRALS.md:262, :265, :270`). Delete ledger-lines §§ 6.13–6.15 whole. R7, R8.
+5. A — Notes 6.3 to 6.6 and the first sentence of 6.2 repeat the rows' 2026-12-01 notes, which already name T94k (ruling 2, point 4 keeps that text true). If these are dropped, R7's count reads "eight".
+6. A — **The census path.** Compose assembles from the subject's components before it calls `run` (`compose/src/census.ts:250–273`). So `buildRun`'s per-run fillers (`composed-run.ts:698–753`) must be built first, as those components. And if the kernel's env is merged with `buildRun`'s own, a removed seam's mutant survives. R9.
+7. A — **The hand-over.** A throw inside the wrap makes the kernel suspend `ledger_unavailable` and record the header as uncommitted (`kernel.ts:1059–1061`); `ledgerOf` used to swallow it (`kernel/src/assembly.ts:73–77`). Only step 2 needs the hand-over (`run-parts.ts:220–228`); the D5 patch compiled over `opened.value`. R10.
+8. A — **Form (a) is sound.**
+   - The children commit with the group in both stores (`content.ts:597–606`; `ledger.ts:1053–1055`). `renderContext` and `resumeInstructions` read path, scope base and body (`assemble.ts:345`; `binding.ts:252–255`).
+   - `capture` already forwards its options to `store1`, which takes `children` (`content.ts:427–430, :499`), so the declaration is the narrowest change.
+   - No commit rule moves, and `ledger`'s refusal codes are local strings with no registry.
+   - The sizings hold (`semver.mjs:175–181, :193–196`). `sdk` is the only ranged dependent; `budget` and `effects` hold `workspace:*`.
+   - Add the dropped-`children` mutant. R11.
+9. A — **Host safety.** `nodeFiles.root` resolves real paths (`files.ts:65`), so the guard should check the resolved path. "No test's reader reaches a real file" contradicts the guarded temp-root reads. `DefinitionFillers` must stay as `test/program.ts:152` and `digests.test.ts:164` build it. R12–R15.
+10. A — **The 60 s cap.** Each real-tree case (`composition-census.test.mjs:54, :130, :143`, plus D7's) runs the kernel's census and all 49 runs. It is credible only near 0.5 s a run. R16.
+11. A — **§ 8 misses:**
+   - T94n:142, "compiled (at `opened`, by the name T94g's ADR gives)";
+   - T94n:177, :204, :341, T94m:206, :351 and T94l:408, which call the census T94i's;
+   - T94l's "T94 to T94k" ranges, which should read T94k.2;
+   - T94k.1 `notes.md:503` contradicts § 8.2: `SkillsDeps.files` is `InstructionFiles` (`skills.ts:89–90`);
+   - §§ 8.1 and 8.2 still cite f773272d (ruling 4, point 7).
+   - Also, notes § 3.6's "12, 11, 11 and 11" sums to 45, not 49. R17–R22.
+
+**Checked clean:**
+- Cut 4 and the finding are whole, with nothing of T94k.1's or T94k.2's.
+- About 60 cited lines checked, none wrong.
+- The compile runs after the header, `broker.admit` and `budget.open`.
+- The rebind appends nothing (`composed-resume.ts:130–159`) and surfaces as `resume_refused` through the engine's handlers (`composed-engine.ts:232–234`) and as refused in the sweep (:186–189). Through `resumeComposedRun` it is a typed refusal, as ADR-307 decision 1 says.
+- The fold carries `discovered.bindings`, which T94k.2's skills resume needs (T94k.1 notes :535).
+- The run count is 49 (13+12+12+12), over five seams, with no `spawn`.
+- REQ-DX-330's fixture close is honest (spec:4119).
+- The chain row, the Plan extensions line and the CURRENT STATE edit are right. Once ruling 1 settles the order and the size, the row, the Plan extensions line and the PHASE LOG line must follow it.
+
+**Validator** (my own dc38632 copy with all drafts, the 14 contract notes and the 15 row notes applied, 07:01:04Z):
+- exit 0, 0 violations, 62 warnings: the 60 accepted lines plus the two expected `reqindex` lines (REQ-DX-110, REQ-DX-330), byte-equal to § 7;
+- no `nextTicket` warning, and nothing else;
+- all 17 temp files stayed in my directory;
+- the PHASE LOG line is 1,708 bytes filled, about 1,717 after R6 and R7.
+
+```
+R1 «a declared-workspace case whose first request body or event order it asserts, if any, under deliverable 3's order.» ⇒ «under deliverable 3's order, `composed-stages.test.ts:67–71`, whose intents now open with `workspace.materialize` (its asked call keeps ordinal 3, :72–96), and the comments on the materialisation's place in it (:5–6, :63–64), in `composed-dispatch.test.ts` (:9–10, :98–99) and in `composed-admission.test.ts` (:332); no other assertion moves.»
+R2 «its settle is a top-level effect, so the fold takes it, and the first request carries it as the user's text (ADR-310 decisions 11 and 13).» ⇒ «its settle is a top-level effect, so the fold takes it, and the first request of every declared-workspace run, T94i's eval subjects' among them (`eval-path.ts:308`), carries the `WorkspaceMaterializedBody`, every entry's digest (`sandbox/src/materialize.ts:222–231`), as the user's text (ADR-310 decisions 11 and 13). No recorded exchange checks a body (`model/src/exchange.ts:166`), so no fixture, plan digest or fixture-layer eval result moves; a live eval's first request does. No form keeps the settle out without a `context` fold rule or an `sdk` filter over the lineage (`transcript.ts:212–218, :230`). The order reaches nested files only: a root `AGENTS.md` is floor-protected (`authority/src/floor.ts:43–48`).»
+R3 «**About 1,565 (about 1,350 to 1,950),** under the read budget of about 1,750 at the middle, so no cut is taken before review.» ⇒ «**About 1,565 (about 1,350 to 1,950)** as drafted; review 1 re-priced it on ruling 4's evidence (source 1.75 to 2.2 times its plan, an `sdk` case about 46, a suite case about 33, and a census world built whole, since `test/live-support.ts:25` imports `vitest`) at about 2,200 (1,950 to 2,550): D1 525, D2 225, D3 150, D4 145, the census 1,100, shared 40. Both cuts below leave about 2,050; the cut that closes the gap is the coordinator's.»
+R4 «D-T94-1: the census, its mutants, the component-list check, krn-224's conversion and REQ-DX-330's close met here; T94o closes the row.» ⇒ «D-T94-1: the census, its mutants, the component-list check, krn-224's conversion and REQ-DX-330's close met here; T94o closes the row. D-T94e-1 (ruling 4 for T94k, point 3): a refusal in the wrap (a missing root, a refused materialisation or compile) suspends the run `recording-degraded`, and its resume is refused `instruction_not_bound`, so it stays suspended at its last record, for REC.2; the row stays OPEN.»
+R5 «D-T94g.1-1, D-T66-5, D-T21-1, D-T78-4, D-T94-3, D-T26-1 and D-T94-1 each take a dated note» ⇒ «D-T94g.1-1, D-T66-5, D-T21-1, D-T78-4, D-T94-3, D-T26-1, D-T94-1 and D-T94e-1 each take a dated note»
+L:R6 «T94k notes D-T94g.1-1, D-T66-5, D-T21-1, D-T78-4, D-T94-3, D-T26-1 and D-T94-1 at close» ⇒ «T94k notes D-T94g.1-1, D-T66-5, D-T21-1, D-T78-4, D-T94-3, D-T26-1, D-T94-1 and D-T94e-1 at close»
+L:R7 «fifteen rows take the coordinator's notes at insert» ⇒ «twelve rows take the coordinator's notes at insert»
+L:R8 «D-T52-7, D-T53-3 and D-T54-4, whose notes call them "T94k's cut 1", the first draft's cut, take 6.13 to 6.15.» ⇒ «D-T52-7, D-T53-3 and D-T54-4 take none: each names T94n as its home and T94k only as its cut's source (ruling 4 for T94k, point 5).» (and delete §§ 6.13–6.15)
+R9 «It is never a census-only copy of `buildRun`.» ⇒ «It is never a census-only copy of `buildRun`. Compose assembles each run from the subject's components before it calls `run` (`compose/src/census.ts:250–273`), so the option first builds `buildRun`'s per-run fillers (the coding tools, the validator and the set holder, `composed-run.ts:698–753`) as those components, then takes compose's assembly; the kernel's env is the given seams with the run's own rejecting `sink`, never merged with `buildRun`'s env, so each removed seam's mutant fails.»
+R10 «The ADR states the guard;» ⇒ «The ADR states the guard. A throw from the hand-over is caught in the wrap and returned as its refusal, since a throw from `createRun` suspends the run `ledger_unavailable` and settles the header as uncommitted (`kernel.ts:1059–1061`). Only step 2 needs the hand-over (`run-parts.ts:220–228`); the compile needs only the header's writer, so if deliverable 3's order is cut, the hand-over stays at `opened`;»
+R11 «The ADR records forms (b) and (c) with their evidence.» ⇒ «A mutant whose `sdk` content port drops `children` fails deliverable 1's first case `content_missing`. The ADR records forms (b) and (c) with their evidence.»
+R12 «behind a guard that refuses any root outside the world's temporary root» ⇒ «behind a guard that refuses any root whose resolved path (`files.ts:65`) lies outside the world's resolved temporary root»
+R13 «fails, and no test's reader reaches a real file.» ⇒ «fails, and no test's reader reaches a file outside its temporary root.»
+R14 «loads its guard, no test's reader reaches a real file» ⇒ «loads its guard, no test's reader reaches a file outside its temporary root»
+R15 «The ADR names the method and records the filler's form against ADR-296 decision 4» ⇒ «`DefinitionFillers` is unchanged, since the landed `test/program.ts:152` and `digests.test.ts:164` build the filler as a plain `BoundInstructions`; the run reads the method through an `sdk`-local type. The ADR names the method and records the filler's form against ADR-296 decision 4»
+R16 «Time one cell first.» ⇒ «Time one cell first, in the gate's child: each real-tree case (`composition-census.test.mjs:54, :130, :143`, and deliverable 7's) runs the kernel's census and all 49 runs within 60 s, so if one cell's 13 runs take more than about 6 s, the stop rule fires before the other cells are written.»
+L:R17 «T94k's `instructionFiles` reads the instruction set's roots only. A skills reader the host port needs is T94k.2's own, in T94k's pattern: a member on `HostReaders` and `CompositionHost`, injected in every test, in the scan's `READERS`.» ⇒ «`createSkills`' `files` is the same `InstructionFiles` port (`instructions/src/skills.ts:89–90`), so T94k.2 passes `host.instructionFiles()` and adds no host member (T94k.1's notes § 11, :503).»
+L:R18 «:329, "The census reads `sdk` passed": the census is T94k's module.» ⇒ «:329, "The census reads `sdk` passed", and :408, "its census is T94i's": the census is T94k's module. Every "T94 to T94k" range and "T94k's close" (:45, :251, :265, :279, :327, :329, :343, :409, :429) reads T94k.2.»
+L:R19 «- :242 and :378, "T94k's D-T67-3 `sdk` binding": T94k.2's.» ⇒ «- :242 and :378, "T94k's D-T67-3 `sdk` binding": T94k.2's; :206 and :351, the census "from T94i on" and "T94i's": T94k's, from T94k on.»
+L:R20 «- :228, "the `eval` field, S0 and the census (T94i)": the census is T94k's.» ⇒ «- :228, "the `eval` field, S0 and the census (T94i)", and :177, :204 and :341: the census is T94k's, from T94k on; :142, "compiled (at `opened`, by the name T94g's ADR gives)": compiled in the run's `createRun` wrap, by the name T94k's ADR gives.»
+L:R21 «Both read T94k's first draft» ⇒ «At the revision, 8.1 cites T94k.1's draft (SHA256 `6546103a…d2cb5c`) and 8.2 its notes § 11 (`623d1d6e…44ceb044`), by ruling 4 for T94k, point 7; as drafted, both read T94k's first draft»
+N:R22 «12, 11, 11 and 11» ⇒ «13, 12, 12 and 12»
+```
+
+**Operator points:** none. The coordinator decides the order's form, the cut beyond the two conditional ones and its receiving insert, and whether to drop the repeated notes (finding 5).
+
+**Writes:** only my own directory `/private/tmp/claude-501/-Users-stevenvitali-Heniochos/4a8458b2-ffe3-4b5d-8922-5b9ce31e1298/scratchpad/t94k-review1-r1/`, for the one validator run (the archive copy, an apply script, the `mktemp` shim, the report). It is deleted. I wrote nothing else, ran no tests or builds, and touched no git state.

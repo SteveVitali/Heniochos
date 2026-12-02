@@ -21,6 +21,10 @@
  *   the record. The proposal then carries the gate's ordinal, which the approval request, stages B and
  *   C and `resumeApprovals` key on. `execute`'s adapter continues the begun effect, with the
  *   authorization's re-check for an approved call.
+ * - each dispatch in the run's `exec` placement (T94j.1; ADR-318): a call whose definition declares
+ *   `sandboxed-exec`, never a nested call, loads and mints the placement's credentials after its marker,
+ *   under its gate ordinal, presents them as each command's credential environment, and revokes them
+ *   after its settle; a failed `load` or `mint` runs no command and settles a typed tool error.
  */
 import {
   type ContentRef,
@@ -41,7 +45,11 @@ import type {
   DecisionPoint,
   ProposedEffect,
 } from "@heniochos/contracts/authority";
-import type { ExecHandle, HolderGeneration } from "@heniochos/contracts/compute";
+import type {
+  ExecHandle,
+  HolderGeneration,
+  PlacementCredentials,
+} from "@heniochos/contracts/compute";
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type {
@@ -70,6 +78,7 @@ import {
   type PreparedValid,
   type ProposedCall,
   type SpillSeam,
+  type ToolDefinition,
   type ToolRegistry,
   type ToolSurface,
   codingTools,
@@ -220,7 +229,17 @@ export interface ToolPlaneInputs extends RunStore {
    * mints at each re-decision, superseding the permit the kernel holds, so its re-check presents this.
    */
   readonly current?: (authorization: Authorization) => Authorization;
+  /** The `exec` placement's credentials at each dispatch in it (T94j.1; ADR-318); none, no call loads or mints. */
+  readonly credentials?: DispatchCredentials;
 }
+/** One dispatch's credentials: opened after its marker under its gate ordinal, closed after its settle. */
+export interface DispatchCredentials {
+  open(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
+  close(effect: number): Promise<void>;
+}
+/** Whether a call's command runs in the run's `exec` placement: its definition declares `sandboxed-exec` (ADR-318). */
+export const runsInPlacement = (definition: Pick<ToolDefinition, "execution">): boolean =>
+  definition.execution.placement === "sandboxed-exec";
 /** An approved call's refused use: its refusal, and the record that denies it. */
 export interface UseRefusal extends Refusal {
   readonly record?: RecordRef;
@@ -252,6 +271,24 @@ class NotDispatched extends RefusedError {
     super(PART, reason);
   }
 }
+/** `exec` whose commands present the dispatch's credentials, once minted, as their credential environment. */
+const credentialed = (
+  exec: ExecHandle,
+  held: { creds?: PlacementCredentials | undefined },
+): ExecHandle => ({
+  placement: exec.placement,
+  capabilities: exec.capabilities,
+  exec: (command, r, options) =>
+    exec.exec(
+      command,
+      held.creds ? { ...r, environment: { ...r.environment, credentials: held.creds } } : r,
+      options,
+    ),
+  readFile: (path, options) => exec.readFile(path, options),
+  writeFile: (path, bytes, options) => exec.writeFile(path, bytes, options),
+  list: (path, options) => exec.list(path, options),
+  close: () => exec.close(),
+});
 /** `exec` for a check that must change nothing: its reads pass, and a command or a write is refused. */
 const readOnly = (exec: ExecHandle): ExecHandle => {
   const no = () => refusal("not_dispatched", "a check before dispatch changes nothing");
@@ -339,6 +376,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     signal: AbortSignal | undefined,
     killed: () => boolean,
     authorization: Authorization | undefined,
+    held?: { creds?: PlacementCredentials | undefined },
   ) => {
     let ticket: EffectTicket | undefined = tickets.get(p.call);
     const tool = p.tool.definition.id;
@@ -456,6 +494,27 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         if (!d.ok) {
           refused(d.error);
         }
+        // After the marker, the placement's credentials under the call's gate ordinal (ADR-318).
+        const creds = held && inputs.credentials;
+        if (creds) {
+          const ordinal = begun.effect.ordinal;
+          const minted = await creds.open(ordinal, p.timeoutMs);
+          if (!minted.ok) {
+            await creds.close(ordinal);
+            const outcome = {
+              kind: "tool_error",
+              tool,
+              errorClass: "sandbox_refused",
+              message: await storeJson(inputs, minted.error.reason),
+            } as CallOutcome;
+            const s = await gate.settle(ordinal, outcome as never);
+            if (!s.ok) {
+              refused(s.error);
+            }
+            throw new NotDispatched(minted.error, outcome);
+          }
+          held.creds = minted.value;
+        }
       },
       async settle(
         _effect: ProposedEffect,
@@ -476,12 +535,20 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         // Every other settle goes through the permit's gate, as before (ADR-304).
         const ordinal = (ticket as EffectTicket).effect.ordinal;
         const spill = facts?.spill ?? [];
-        const s =
-          spill.length > 0
-            ? await settleWithSpill(inputs.gate() ?? gate, ordinal, applied as never, spill)
-            : await gate.settle(ordinal, applied as never);
-        if (!s.ok) {
-          refused(s.error);
+        try {
+          const s =
+            spill.length > 0
+              ? await settleWithSpill(inputs.gate() ?? gate, ordinal, applied as never, spill)
+              : await gate.settle(ordinal, applied as never);
+          if (!s.ok) {
+            refused(s.error);
+          }
+        } finally {
+          // After the settle, the dispatch's credentials are revoked (ADR-318).
+          if (held?.creds) {
+            held.creds = undefined;
+            await inputs.credentials?.close(ordinal);
+          }
         }
       },
     };
@@ -512,15 +579,19 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     exec: ExecHandle,
     signal?: AbortSignal,
     authorization?: Authorization,
+    nested = false,
   ) => {
-    const o = observed(exec);
+    // A nested call runs under its parent's credentials and origin: one placement holds one origin.
+    const held: { creds?: PlacementCredentials | undefined } | undefined =
+      !nested && inputs.credentials && runsInPlacement(p.tool.definition) ? {} : undefined;
+    const o = observed(held ? credentialed(exec, held) : exec);
     return {
       context: async () =>
         inputs.context(run, (prepared.get(p.call) as { effect: ProposedEffect }).effect),
       refs: async () => (prepared.get(p.call) as { effect: ProposedEffect }).effect,
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
-      effects: adapter(p, g, o.handle, signal, o.killed, authorization),
+      effects: adapter(p, g, o.handle, signal, o.killed, authorization, held),
       execute: coding.executor(o.handle),
       content: (v: JsonValue) => storeJson(inputs, v),
     };
@@ -661,7 +732,10 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       }
       const effect = await refsOf(q);
       prepared.set(q.call, { p: q, effect });
-      return dispatch(q, { ...seams(q, gate(), inputs.placement), decide: inputs.decide } as never);
+      return dispatch(q, {
+        ...seams(q, gate(), inputs.placement, undefined, undefined, true),
+        decide: inputs.decide,
+      } as never);
     },
   };
   return ok(plane);

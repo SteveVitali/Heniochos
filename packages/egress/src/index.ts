@@ -36,6 +36,7 @@ export {
   type EgressDeciderDeps,
   connectBroker,
   createEgressDecider,
+  egressEffect,
   startEgressBroker,
 } from "./client.js";
 export {

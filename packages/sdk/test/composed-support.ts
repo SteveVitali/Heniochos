@@ -19,8 +19,10 @@ import {
   type Issue,
   type Refusal,
   type RunRef,
+  digest,
   fakeCredential,
   ok,
+  unwrap,
 } from "@heniochos/contracts";
 import { CUSTODY_TARGETS, type HolderGeneration } from "@heniochos/contracts/compute";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
@@ -177,12 +179,24 @@ export function backend(
     passes?: (n: number) => boolean;
     /** The workspace's files, by relative path. */
     files?: Record<string, string>;
-    /** A program's own answer, by argv[0], given the command's options; testkit's fake runs any other. */
-    programs?: Record<string, (options?: { signal?: AbortSignal }) => Promise<unknown>>;
+    /**
+     * A program's own answer, by argv[0], given the command's options, its request as the backend received
+     * it (T94j.1), and an `echo` that answers `out` as its stdout; testkit's fake runs any other.
+     */
+    programs?: Record<
+      string,
+      (
+        options?: { signal?: AbortSignal },
+        request?: unknown,
+        echo?: (out: string) => Promise<unknown>,
+      ) => Promise<unknown>
+    >;
     /** A read's own answer, by path, given the read's options. */
     reads?: Record<string, (options?: { signal?: AbortSignal }) => Promise<unknown>>;
     /** Each command's request, as the backend received it. */
     seen?: unknown[];
+    /** Whether the backend's record states a loopback broker hop, as the macOS backend's does (T94j.1). */
+    brokerHop?: boolean;
     /** A program that reads and writes its placement's files, by argv[0]: it answers its stdout (T94i). */
     scripts?: Record<
       string,
@@ -194,6 +208,16 @@ export function backend(
   const placements = new Map<string, Map<string, Uint8Array>>();
   const probed: unknown[] = [];
   const probe = createFakeProbe({ level: o.level ?? "full" });
+  // With `brokerHop`, the record reaches a broker on loopback (`macos/backend.ts:119`), and each report names it.
+  const record = o.brokerHop
+    ? {
+        ...probe.capabilities,
+        enforcement: {
+          ...probe.capabilities.enforcement,
+          net: { denyAll: true, brokerHop: "loopback" as const },
+        },
+      }
+    : probe.capabilities;
   let rounds = 0;
   const handleOf = (ref: { placement: string; fence: typeof FENCE }) => {
     const fake = createFakeExec({
@@ -204,7 +228,7 @@ export function backend(
     placements.set(ref.placement, fake.files as Map<string, Uint8Array>);
     return {
       ...fake,
-      capabilities: probe.capabilities,
+      capabilities: record,
       readFile: async (path: string, options?: never) => {
         const own = o.reads?.[path];
         return own ? own(options) : fake.readFile(path, options);
@@ -215,7 +239,9 @@ export function backend(
         const argv = (command as { argv?: string[] }).argv ?? [];
         const own = argv[0] === undefined ? undefined : o.programs?.[argv[0]];
         if (own) {
-          return own(options);
+          return own(options, request, (out) =>
+            fake.exec({ kind: "argv", argv: ["echo", out] } as never, request, options),
+          );
         }
         const script = argv[0] === undefined ? undefined : o.scripts?.[argv[0]];
         if (script) {
@@ -237,7 +263,7 @@ export function backend(
     };
   };
   const provider = {
-    capabilities: probe.capabilities,
+    capabilities: record,
     access: "execution-capable",
     // The macOS probe's custody section: every REQ-SEC-438 target unreachable (T94b's AC5).
     probe: async (p: never) => (
@@ -245,6 +271,7 @@ export function backend(
       probed.push(p),
       {
         ...(await probe.probe(p)),
+        ...(o.brokerHop ? { capabilities: unwrap(digest(record), "sdk-test") } : {}),
         custody: Object.fromEntries(CUSTODY_TARGETS.map((t) => [t, "unreachable"])),
       }
     ),
@@ -466,6 +493,8 @@ export interface HostOptions {
   readonly grants?: readonly object[];
   readonly forbid?: readonly string[];
   readonly policy?: { readonly isolation?: readonly string[] };
+  /** The user layer's unmatched default (T94j.1); none states none. */
+  readonly unmatched?: "ask" | "deny";
 }
 /** The host's authority configuration over `k`'s world: T94c's user layer and the custody and keystore roots. */
 export function authorityOf(
@@ -490,6 +519,7 @@ export function authorityOf(
             const { mode: _mode, ...rule } = command(k, p);
             return rule;
           }),
+          ...(o.unmatched ? { defaults: { unmatched: o.unmatched } } : {}),
         },
       },
     ] as never,

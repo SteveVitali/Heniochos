@@ -25,7 +25,6 @@
 import {
   type AmbientDeps,
   type ContentRef,
-  type EventEnvelope,
   type Digest,
   type JsonObject,
   type JsonValue,
@@ -48,10 +47,16 @@ import type {
   DecisionPoint,
   ProposedEffect,
 } from "@heniochos/contracts/authority";
-import type { ExecHandle, HolderGeneration, ProbeReport } from "@heniochos/contracts/compute";
+import type {
+  ExecHandle,
+  HolderGeneration,
+  PlacementCredentials,
+  ProbeReport,
+} from "@heniochos/contracts/compute";
 import type { RunEnv, RunSpec } from "@heniochos/contracts/harness";
 import type {
   EffectGate,
+  EffectOutcome,
   EventSink,
   ExecutionEnvelopePolicy,
   ReservationHold,
@@ -128,6 +133,7 @@ import { type RunApprovals, runApprovals, runContext } from "./run-approvals.js"
 import { type RunBroker, connectRunBroker, grantedSecrets } from "./run-broker.js";
 import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
+import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
@@ -252,6 +258,8 @@ export interface BuildOptions {
 export interface StartedRun {
   readonly run: ComposedRun;
   readonly approvals: () => RunApprovals | undefined;
+  /** The run's decider and egress asks (T94j.1; ADR-318), kept off `ComposedRun` as its approvals are. */
+  readonly egress?: RunEgress;
 }
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
@@ -261,6 +269,7 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly writer: () => LedgerWriter | undefined;
   /** The run's approval mediator and revalidator, built over its handed writer (ADR-307 decision 6); kept off `ComposedRun`, which yields no capability (REQ-POS-221). */
   readonly approvals: () => RunApprovals | undefined;
+  readonly egress: RunEgress;
 }
 
 const MEDIATION = {
@@ -305,6 +314,7 @@ export async function startRun(
     composition: deps.composition,
     reader: live.value.ledger.reader,
     secrets: grantedSecrets(deps.authority.policies as readonly unknown[] | undefined),
+    exec: request.placement.id,
     route: {
       ...deps.seams.model,
       identify: (r) => calls.identify(r),
@@ -323,7 +333,7 @@ export async function startRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer, approvals, ...started } = built.value;
+  const { kernel, env, writer, approvals, egress, ...started } = built.value;
   const handle = kernel.start(request.spec, env);
   return ok({
     run: {
@@ -333,6 +343,7 @@ export async function startRun(
       ),
     },
     approvals,
+    egress,
   });
 }
 
@@ -527,7 +538,9 @@ export async function buildRun(
   };
   const admission = runAdmission({
     scope: live.value.scope,
-    config: deps.authority,
+    // The run's own broker listener is an endpoint its exec placement's profile reaches: the host cannot
+    // name it, since each run's broker listens afresh (ADR-318). A networked profile is refused without one.
+    config: { ...deps.authority, broker: [...(deps.authority.broker ?? []), broker.endpoint] },
     ...(deps.identity ? { identity: deps.identity } : {}),
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
@@ -602,29 +615,61 @@ export async function buildRun(
     close: () => exec.close(),
   };
   let dispatching: Authorization | undefined;
+  // The validator's command presents its dispatch's minted credentials as its credential environment (ADR-318).
+  let credentials: PlacementCredentials | undefined;
   const validatorExec: ExecHandle = {
     placement: exec.placement,
     get capabilities() {
       return exec.capabilities;
     },
     exec: (command, r, options) =>
-      exec.exec(command, dispatching ? { ...r, authorization: dispatching } : r, options),
+      exec.exec(
+        command,
+        {
+          ...r,
+          ...(dispatching ? { authorization: dispatching } : {}),
+          ...(credentials ? { environment: { ...r.environment, credentials } } : {}),
+        },
+        options,
+      ),
     readFile: (path, options) => exec.readFile(path, options),
     writeFile: (path, bytes, options) => exec.writeFile(path, bytes, options),
     list: (path, options) => exec.list(path, options),
     close: () => exec.close(),
   };
+  // The validator's dispatch (ADR-318): after its marker, its gate ordinal's `load` and `mint`, then the
+  // command; after the gate's settle, `revoke`. A failed `load` or `mint` runs no command and settles a typed error.
   const validatorGate = (g: EffectGate): Pick<EffectGate, "run"> => ({
-    run: (proposal, context, attempt, options) =>
-      g.run(
-        proposal,
-        context,
-        (permit) => {
-          dispatching = minted.get(permit.effect);
-          return attempt(permit);
-        },
-        options,
-      ),
+    async run(proposal, context, attempt, options) {
+      let held: number | undefined;
+      try {
+        return await g.run(
+          proposal,
+          context,
+          async (permit) => {
+            dispatching = minted.get(permit.effect);
+            held = permit.effect;
+            const opened = await broker.dispatch(permit.effect);
+            if (!opened.ok) {
+              return {
+                kind: "tool_error",
+                tool: proposal.tool.id,
+                errorClass: "sandbox_refused",
+                message: await capture(utf8(opened.error.reason), "text/plain"),
+              } as unknown as EffectOutcome;
+            }
+            credentials = opened.value;
+            return attempt(permit);
+          },
+          options,
+        );
+      } finally {
+        credentials = undefined;
+        if (held !== undefined) {
+          await broker.settled(held);
+        }
+      }
+    },
   });
   // The validator: verify's test command over the run's gate, decision context, handle and content.
   const config = request.verification?.config;
@@ -781,6 +826,24 @@ export async function buildRun(
     proposed: (n) => presentedAt(n),
     key: () => broker.key(),
   });
+  // The broker's decider and the run's egress asks (deliverables 1 and 2; ADR-318), bound late on the
+  // run's broker connection: a start's and a resume's alike, since both build here.
+  const egress = runEgress({
+    run,
+    point: decisions.point,
+    drafts: decisions.drafts,
+    context: () => contextOf(run),
+    content: async (value) => capture(utf8(JSON.stringify(value)), "application/json"),
+    writer: () => writer,
+    reader: ledger.reader,
+    channel: () => channel(),
+    revalidator: () => approvals?.revalidator,
+    issue: (approval) => uses.issue(approval, false),
+    push: () => broker.push(),
+    wake: (o) => nextCommit(o),
+    binding: (facts) => broker.binding(facts),
+  });
+  broker.decide(egress.decider);
   // Stage C's current decision mints the use's authorization, which its command carries (ADR-316).
   const approvedUse: typeof decisions.approved = (effect, context, ask) => {
     const d = decisions.approved(effect, context, ask);
@@ -921,6 +984,11 @@ export async function buildRun(
       placement: exec,
       use: (effect, send) => uses.use(effect, send),
       current: (a) => currentFor(a) ?? a,
+      // Each dispatch in the run's `exec` placement: `load` and `mint` after its marker, `revoke` after its settle (ADR-318).
+      credentials: {
+        open: (effect, timeoutMs) => broker.dispatch(effect, timeoutMs),
+        close: async (effect) => void (await broker.settled(effect)),
+      },
     });
     if (!built.ok) {
       return built;
@@ -1157,54 +1225,13 @@ export async function buildRun(
   // The begun calls a resume presents (deliverable 8; ADR-317): each asked call's proposing step, folded
   // from its committed intent and approval request (its arguments, preview and captured requirements),
   // keyed on the gate's ordinal. A call begun in this process is the plane's own.
+  // An egress ask recorded since is its ordinal's latest proposing step, ahead of the plane's own (ADR-318).
   const folded = new Map<number, ProposedEffect>();
   const presentedAt = (n: number): ProposedEffect | undefined =>
-    plane?.proposed(n) ?? folded.get(n);
+    egress.presented(n) ?? plane?.proposed(n) ?? folded.get(n);
   async function foldBegun(): Promise<void> {
-    const intents = new Map<number, EventEnvelope>();
-    const asks: EventEnvelope[] = [];
-    const origins = new Map<number, unknown>();
-    for await (const e of ledger.reader.events(run, {
-      kinds: [
-        "effects.effect.intended",
-        "authority.decision.recorded",
-        "authority.approval.requested",
-      ],
-    })) {
-      const n = (e.scope as { effect?: number } | undefined)?.effect;
-      if (e.kind === "effects.effect.intended" && n !== undefined) {
-        intents.set(n, e as EventEnvelope);
-      } else if (e.kind === "authority.decision.recorded" && n !== undefined) {
-        origins.set(n, (e.payload as { origin?: unknown }).origin);
-      } else if (e.kind === "authority.approval.requested") {
-        asks.push(e as EventEnvelope);
-      }
-    }
-    for (const q of asks) {
-      const p = q.payload as {
-        readonly effect: { readonly ordinal: number };
-        readonly preview: ContentRef;
-        readonly requirements: ContentRef;
-      };
-      const n = p.effect.ordinal;
-      const intent = intents.get(n)?.payload as
-        | { readonly args: ContentRef; readonly delivery: { argsDigest: string; class: string } }
-        | undefined;
-      const read = await ledger.reader.content(p.requirements);
-      const bytes = (read as { state?: string; bytes?: Uint8Array }).bytes;
-      if (!intent || !bytes) {
-        continue;
-      }
-      folded.set(n, {
-        origin: origins.get(n) ?? "model",
-        effect: { run, ordinal: n },
-        args: intent.args,
-        argsDigest: intent.delivery.argsDigest,
-        requirements: JSON.parse(new TextDecoder().decode(bytes)) as unknown,
-        effectClass: intent.delivery.class,
-        preview: p.preview,
-        mediation: MEDIATION,
-      } as unknown as ProposedEffect);
+    for (const [n, e] of await foldPresented(ledger.reader, run, MEDIATION)) {
+      folded.set(n, e);
     }
   }
   /** The store's next commit notification for the run's stream: the mediator's `watch` wake-up hint. */
@@ -1311,6 +1338,7 @@ export async function buildRun(
     },
     dormant: contextPlane.value.dormant,
     approvals: () => approvals,
+    egress,
     writer: () => writer,
   });
 }
