@@ -139,7 +139,8 @@ describe("the host-safety scan of sdk's source (AC7)", () => {
   });
 });
 
-// This ticket's tests: every host port has all six readers injected, and none reads the real host.
+// This ticket's tests: every host port has all seven readers injected (T94k adds the instruction
+// files reader), and none reads the real host.
 const TESTS = [
   "test/live-support.ts",
   "test/live-start.test.ts",
@@ -147,8 +148,16 @@ const TESTS = [
   "test/host-port.test.ts",
   "test/model-route.test.ts",
 ];
-const READERS = ["platform", "home", "environment", "macosFacts", "checkHelper", "packageDir"];
-/** Each host port built without all six readers, and each real-host reach, in a test file. */
+const READERS = [
+  "platform",
+  "home",
+  "environment",
+  "macosFacts",
+  "checkHelper",
+  "packageDir",
+  "instructionFiles",
+];
+/** Each host port built without all seven readers, and each real-host reach, in a test file. */
 function testReaches(file: string, text: string): string[] {
   const out: string[] = [];
   const visit = (node: ts.Node): void => {
@@ -179,10 +188,16 @@ function testReaches(file: string, text: string): string[] {
 }
 
 describe("this ticket's tests inject every host reader (AC7)", () => {
-  it("builds each host port with all six readers and reaches for no real home or environment", () => {
+  it("builds each host port with all seven readers and reaches for no real home or environment", () => {
     expect(TESTS.flatMap((t) => testReaches(t, read(t)))).toEqual([]);
     const mutant = `${read("test/live-support.ts")}\nexport const real = createCompositionHost({ platform: () => "darwin" });\n`;
     expect(testReaches("test/live-support.ts", mutant)).toEqual([
+      "test/live-support.ts: a host port with a production reader",
+    ]);
+    // A port with every reader but the instruction files reader fails too (T94k).
+    const readers = READERS.filter((r) => r !== "instructionFiles").map((r) => `${r}: () => 1`);
+    const six = `export const host = createCompositionHost({ ${readers.join(", ")} });\n`;
+    expect(testReaches("test/live-support.ts", six)).toEqual([
       "test/live-support.ts: a host port with a production reader",
     ]);
   });

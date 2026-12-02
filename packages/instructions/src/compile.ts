@@ -70,11 +70,15 @@ export interface InstructionSelection {
   readonly generation: GenerationTuple;
   readonly budget?: InstructionBudget;
 }
-/** The run's content port: captures are encrypted keyed content, committed with the first append that references them. */
+/**
+ * The run's content port: captures are encrypted keyed content, committed with the first append
+ * that references them. A capture's `children` commit with it: the stored set names every ref it
+ * holds (ADR-319).
+ */
 export interface ContentPort {
   capture(
     input: ContentInput,
-    options?: CallOptions,
+    options?: CallOptions & { readonly children?: readonly ContentRef[] },
   ): Promise<Result<{ readonly ref: ArtifactRef }, Refusal>>;
   read(ref: ContentRef, options?: CallOptions): Promise<ContentResult>;
 }
@@ -228,7 +232,7 @@ async function captureAll(
   content: ContentPort,
   inputs: readonly Uint8Array[],
   mediaType: string,
-  options: CallOptions,
+  options: NonNullable<Parameters<ContentPort["capture"]>[1]>,
 ): Promise<Result<ContentRef[], Refusal>> {
   const out: ContentRef[] = [];
   for (const bytes of inputs) {
@@ -496,11 +500,21 @@ export async function compileInstructions(
   if (!setDigest.ok) {
     return setDigest;
   }
+  // The stored set last, naming every ref it holds as its children, so the store commits each
+  // item's path, scope base, body and label, and the targets, with the append that references the
+  // set (ADR-319).
+  const children = sources.flatMap(({ entry: { item, label } }) => [
+    item.path,
+    item.scope.base,
+    item.scope.targets,
+    item.content,
+    label,
+  ]);
   const stored = await captureAll(
     deps.content,
     [enc.encode((canonicalize(set) as { value: string }).value)],
     "application/json",
-    options,
+    { ...options, children },
   );
   if (!stored.ok) {
     return stored;

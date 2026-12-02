@@ -160,6 +160,7 @@ describe("construction (AC1)", () => {
       macosFacts: trap("macosFacts"),
       checkHelper: trap("checkHelper"),
       packageDir: trap("packageDir"),
+      instructionFiles: trap("instructionFiles"),
     });
     const fetch = trap("fetch") as unknown as typeof globalThis.fetch;
     createLiveCoreComposition(config, { host, fetch, runs: runInputs() });

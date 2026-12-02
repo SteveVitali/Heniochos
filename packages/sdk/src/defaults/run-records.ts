@@ -35,7 +35,7 @@ export interface RunRecordRoute {
   readonly sink: EventSink;
   /** The writer `opened` handed over, once the header committed. */
   readonly writer: () => RunWriter | undefined;
-  /** Whether the completion section is open. */
+  /** Whether the records take the handed writer: in the completion section or the start's wrap. */
   readonly completing: () => boolean;
 }
 

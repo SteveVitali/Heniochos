@@ -8,7 +8,9 @@
  * - the macOS host facts (`macosFacts`) and the helper's state (`checkHelper`);
  * - each component-owning package's installed `dist/` files, for its implementation digest;
  * - an eval subject's frozen workspace, one declared artifact at a time, and an eval verifier's
- *   workspace, made fresh for each attempt (T94i; ADR-313).
+ *   workspace, made fresh for each attempt (T94i; ADR-313);
+ * - a run's instruction files, through `instructions`' `nodeFiles`, which never follows a link
+ *   (T94k; ADR-319).
  * It also makes the layout's `data/` and `trust/`, the backend's state root and the temp parent,
  * owner-only, when they are absent. It reads each only when called, never at import or construction,
  * and every reader can be injected, so a test passes a platform, a home under its own temporary root,
@@ -30,6 +32,7 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { DeploymentLayout, HostFacts, HostPort } from "@heniochos/deployment";
+import { type InstructionFiles, nodeFiles } from "@heniochos/instructions";
 import {
   type HelperState,
   type LocalRoots,
@@ -56,6 +59,8 @@ export interface HostReaders {
   readonly workspaceFile: (root: string, path: string) => Uint8Array | undefined;
   /** Empties `root` and makes it and `dirs` under it, owner-only (T94i's verifier workspace). */
   readonly freshWorkspace: (root: string, dirs: readonly string[]) => void;
+  /** The reader a run's instruction set is compiled through: `instructions`' `nodeFiles` (T94k). */
+  readonly instructionFiles: () => InstructionFiles;
 }
 /** Where a run's sandbox and its policy layers live under one installation. */
 export interface CompositionRoots {
@@ -87,6 +92,8 @@ export interface CompositionHost extends HostPort {
   workspaceFile(root: string, path: string): Uint8Array | undefined;
   /** An eval verifier's workspace: `root` emptied, then made with `dirs`, owner-only (T94i). */
   freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;
+  /** The reader a run's instruction set is compiled through, read only when called (T94k). */
+  instructionFiles(): InstructionFiles;
 }
 
 /** The roots under one installation; those L5 §5.1 does not list sit under its directory too (ADR-299). */
@@ -184,6 +191,7 @@ export function createCompositionHost(readers: Partial<HostReaders> = {}): Compo
     packageDir: installedDir,
     workspaceFile: readWorkspaceFile,
     freshWorkspace: makeFreshWorkspace,
+    instructionFiles: () => nodeFiles(),
     ...readers,
   };
   return Object.freeze({
@@ -248,6 +256,7 @@ export function createCompositionHost(readers: Partial<HostReaders> = {}): Compo
       return Object.freeze({ digests, unread, issues });
     },
     workspaceFile: (root: string, path: string) => read.workspaceFile(root, path),
+    instructionFiles: () => read.instructionFiles(),
     freshWorkspace(root: string, dirs: readonly string[]) {
       try {
         read.freshWorkspace(root, dirs);

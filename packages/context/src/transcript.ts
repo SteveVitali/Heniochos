@@ -112,6 +112,9 @@ const SOURCES = [
   "context.compaction.recorded",
 ] as const;
 
+/** `sandbox`'s `MATERIALIZE_TOOL`, its reserved tool id: `context` has no `sandbox` edge. */
+const MATERIALIZE_TOOL = "workspace.materialize";
+
 type Body = Record<string, unknown>;
 const isObject = (v: unknown): v is Body =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -227,6 +230,13 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
       const spill = bindingsOf(e)[0];
       const effect = effectOf(e);
       const place = view.items.findIndex((i) => isPending(i) && i.effect === effect);
+      // The workspace materialisation answers no call: its settle removes any place its dispatch
+      // took and adds nothing, nested or not (ADR-319). The tool id is `sandbox`'s reserved string.
+      if (outcome.tool === MATERIALIZE_TOOL) {
+        return place < 0
+          ? undefined
+          : { ...view, items: [...view.items.slice(0, place), ...view.items.slice(place + 1)] };
+      }
       if ((place < 0 && isPending(view.items.at(-1))) || typeof outcome.kind !== "string") {
         return undefined;
       }
@@ -381,7 +391,9 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
 export const TRANSCRIPT: Projection<TranscriptView> = Object.freeze({
   declaration: Object.freeze({
     id: "P-transcript",
-    // 2: rejected calls and content-less outcomes fold as typed answers, nested effects fold none (ADR-310).
+    // 2: rejected calls and content-less outcomes fold as typed answers, nested effects fold none
+    // (ADR-310). The materialisation's rule keeps 2: every lineage recorded before it holds that
+    // effect nested (ADR-319).
     schemaVersion: 2,
     sources: Object.freeze([...SOURCES]),
     ephemeral: false,

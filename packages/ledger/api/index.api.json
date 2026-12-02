@@ -142,6 +142,7 @@
         "interface CaptureOptions extends CallOptions {",
         "    readonly maxBytes?: number;",
         "    readonly retention?: \"replay\";",
+        "    readonly children?: readonly ArtifactRef[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

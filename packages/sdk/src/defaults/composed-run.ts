@@ -78,6 +78,7 @@ import { assemble, createPlanBinder } from "@heniochos/compose";
 import type { RequestCommitter } from "@heniochos/budget";
 import { type DormantKnob, HANDLE_TABLE, TRANSCRIPT } from "@heniochos/context";
 import { createEffectGate } from "@heniochos/effects";
+import { instructionsFromAssembly } from "@heniochos/instructions";
 import { createResumer } from "@heniochos/effects/replay";
 import {
   type AssemblyDeps,
@@ -117,12 +118,7 @@ import {
   type TestCommandDeps,
   createTestCommand,
 } from "@heniochos/verify";
-import {
-  type DefinitionFillers,
-  type PublishedDefinition,
-  compileDefinition,
-  definitionComponents,
-} from "./assembly.js";
+import { type PublishedDefinition, compileDefinition, definitionComponents } from "./assembly.js";
 import { pairCompletionGate } from "./completion.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
@@ -135,6 +131,12 @@ import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
+import {
+  type InstructionSetHolder,
+  compileRunSet,
+  rebindRunSet,
+  setHolder,
+} from "./run-instructions.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
@@ -179,8 +181,6 @@ export interface ComposedRunSeams extends Pick<AssemblyDeps, "tools" | "tariff">
    * run's own (`runContext`, T94f), so only the facts hook is a seam.
    */
   readonly decisions?: Pick<DecisionInputs, "facts">;
-  /** `definitionComponents`' host-held `instructions` filler (T94g). */
-  readonly fillers: Pick<DefinitionFillers, "instructions">;
   /** The model route's request: its endpoint and bound capability records; the run binds `identify` and `content`, and mints the credentials. */
   readonly model: Omit<ModelRouteRequest, "identify" | "content" | "credentials">;
   /** The plan's schema store: a declared final output's schema by its `SchemaRef`; without it, a run declaring one is refused at start. */
@@ -513,9 +513,12 @@ export async function buildRun(
     (c) => c.model.endpoint === model.endpoint && c.model.model === model.model,
   );
   let completing = 0;
+  // Inside the start's `createRun` wrap the kernel holds no writer yet, so its part sink refuses: a
+  // declared workspace's materialisation records through the handed writer there (ADR-319).
+  let heading = false;
   const handed = () => writer as RunWriter | undefined;
   const records = (sink: RunEnv["sink"]) => {
-    const r = { sink, writer: handed, completing: () => completing > 0 };
+    const r = { sink, writer: handed, completing: () => completing > 0 || heading };
     return { record: runRecorder(run, r), sink: recordSink(r) };
   };
   // The run's decision point, built once admission has taken the run's authority (ADR-303).
@@ -720,6 +723,17 @@ export async function buildRun(
       ]),
     );
   }
+  // The run's set holder, the plan's `instructions` filler (ADR-319): on a resume the rebind binds
+  // it from the store before the assembly, with nothing compiled; at a start the compile in the
+  // run's `createRun` wrap binds it, before the kernel's loop. A refusal here appends nothing.
+  const instructions = setHolder();
+  if (resumption) {
+    const rebound = await rebindRunSet(ledger.reader, run, request.placement.workspace ?? []);
+    if (!rebound.ok) {
+      return err(rebound.error);
+    }
+    instructions.bind(rebound.value.bound, rebound.value.fold);
+  }
   const coding = runCodingTools(
     {
       root,
@@ -746,7 +760,7 @@ export async function buildRun(
   const assembled = await assemble(bound.value, {
     components: [
       ...definitionComponents(compiled.value, {
-        ...deps.seams.fillers,
+        instructions: instructions.holder,
         tools: coding,
         ...(validator ? { validator } : {}),
       }),
@@ -761,6 +775,9 @@ export async function buildRun(
     return assembledTools;
   }
   const registry = deps.seams.registry ?? assembledTools.value.registry;
+  // The set as the assembly holds it: the run reads it only through the holder's `current`
+  // (ADR-319).
+  const [filler] = instructionsFromAssembly(assembled.value) as readonly InstructionSetHolder[];
   const strategy = overlay?.strategy ?? definition.strategy;
   const task =
     config && request.verification
@@ -949,7 +966,13 @@ export async function buildRun(
     }
     return gate;
   };
+  // The writer is handed over once: the start's `createRun` wrap hands the header's writer over
+  // first, so `ledgerOf`'s later call with the same writer finds it handed and does nothing
+  // (ADR-319).
   const opened = (w: RunWriter) => {
+    if (writer === w) {
+      return;
+    }
     resolveGeneration(leaseGeneration(ledger, w));
     handOver(w, (w as LedgerWriter).lease);
   };
@@ -1006,6 +1029,7 @@ export async function buildRun(
     plan: { digest: compiled.value.planDigest, instances: compiled.value.plan.instances as never },
     ...(capabilities ? { capabilities } : {}),
     surface: () => plane?.surface,
+    instructions: () => filler?.current()?.set,
     host: {
       workspaceRoot: root,
       sandbox: compiled.value.plan.bindings.sandbox.backend,
@@ -1176,10 +1200,59 @@ export async function buildRun(
       const funded = admitted.ok
         ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
         : admitted;
+      const set = funded.ok ? await instructionSet(opened.value as LedgerWriter) : funded;
       // Refused after the header: the kernel suspends the run before its loop, so no model call is made.
-      return funded.ok ? opened : err(funded.error as never);
+      return set.ok ? opened : err(set.error as never);
     },
   };
+  /**
+   * The run's instruction set, after the header, the broker's admission and the account (ADR-319):
+   * 1. the hand-over, so the run's gate, recorder and contexts exist. A throw from it is answered
+   *    as the wrap's refusal: a throw from `createRun` would suspend the run `ledger_unavailable`;
+   * 2. a declared workspace's materialisation, the memoised one the kernel's hook and the placement
+   *    handle share, so the compile reads the tree the run's commands see;
+   * 3. the compile over the placement's roots through the host port's reader, at the run's current
+   *    generations, and its `instruction.discovered` through the handed writer, before the kernel's
+   *    loop. The holder takes the bound set.
+   */
+  async function instructionSet(w: LedgerWriter): Promise<Result<true, Refusal>> {
+    try {
+      opened(w);
+    } catch (e) {
+      // Any fault is answered typed, never thrown, so the committed header stands (ADR-319).
+      return err(
+        e instanceof RefusedError
+          ? e.refusal
+          : refusal("not_admitted", "the run's writer was not handed over", ["opened"]),
+      );
+    }
+    let held: Refusal | null = null;
+    if (request.workspace) {
+      heading = true;
+      try {
+        held = await ready();
+      } finally {
+        heading = false;
+      }
+    }
+    if (held) {
+      return err(held);
+    }
+    const bound = await compileRunSet(
+      {
+        roots: request.placement.workspace ?? [],
+        files: deps.host.instructionFiles(),
+        reader: ledger.reader,
+      },
+      w,
+      contextOf(run).generation,
+    );
+    if (!bound.ok) {
+      return bound;
+    }
+    instructions.bind(bound.value);
+    return ok(true);
+  }
   // The run's input port (D-T65-5; ADR-311): an input or a cancellation's reason is captured into the
   // run's erasure scope through its content writer, and committed under the engine's request key.
   const inputPort: InputPort | undefined = options.commit && {

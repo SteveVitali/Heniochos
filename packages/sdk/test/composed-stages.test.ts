@@ -3,8 +3,8 @@ import "./no-network.js";
 // REQ-SEC-613; ADR-316, ADR-317) on the composed run: an approved answer is issued by stage B over the
 // scope's journal, and its use dispatches through stage C's hook, its current decision in the dispatch
 // marker's group. Every record keys the call on its gate ordinal (F1): a workspace setup's effect on the
-// gate before the asked call moves it past the plane's own count. A minted grant revoked between the
-// issuance and the use denies the use while the carved ask still matches.
+// gate, at the header since T94k, moves the asked call past the plane's own count. A minted grant
+// revoked between the issuance and the use denies the use while the carved ask still matches.
 import type { EventEnvelope } from "@heniochos/contracts";
 import { loadWorkspaceManifest } from "@heniochos/sandbox";
 import { describe, expect, it } from "vitest";
@@ -60,13 +60,13 @@ describe("stages B and C on the composed run (AC5)", () => {
       edit: (q, d) => [{ ...q, workspace: { manifest: manifest({ "a.txt": "a\n" }), root } }, d],
     });
     const before = await until(r, suspended);
-    // The workspace setup's effect, begun on the gate inside the first call's dispatch, moves the asked
-    // call's gate ordinal past the plane's own count of proposed calls (2).
+    // The workspace setup's effect, begun on the gate at the header before the first call (T94k),
+    // moves the asked call's gate ordinal past the plane's own count of proposed calls (2).
     const intents = kindsOf(before, "effects.effect.intended");
     const asked = intents.at(-1);
     expect(intents.map((e) => (e.payload as { tool: { id: string } }).tool.id)).toEqual([
-      "shell",
       "workspace.materialize",
+      "shell",
       "shell",
     ]);
     expect(effectOf(asked)).toBe(3);

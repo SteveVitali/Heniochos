@@ -9,9 +9,10 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Clock, StoreScope } from "@heniochos/contracts";
+import { type Clock, type StoreScope, err, refusal } from "@heniochos/contracts";
 import { type LocalIdentity, bootstrapLocalIdentity } from "@heniochos/authority";
 import type { DeploymentProfile } from "@heniochos/deployment";
+import { type InstructionFiles, nodeFiles } from "@heniochos/instructions";
 import {
   type CompositionHost,
   type HostReaders,
@@ -122,6 +123,24 @@ export function runInputs(): LiveRuns {
     },
   };
 }
+/**
+ * `instructions`' `nodeFiles`, refusing every root whose resolved path lies outside `root`, so no
+ * test's instruction reader reaches a file outside its own temporary root (T94k; ADR-319).
+ */
+export function filesUnder(root: string): InstructionFiles {
+  const files = nodeFiles();
+  const inside = (p: string) => p === root || p.startsWith(`${root}/`);
+  const outside = () =>
+    err(refusal("path_escape", "a test reads instruction files under its own temporary root only"));
+  return {
+    async root(path) {
+      const r = await files.root(path);
+      return r.ok && !inside(r.value) ? outside() : r;
+    },
+    list: async (at, dir) => (inside(at) ? files.list(at, dir) : outside()),
+    read: async (at, path, identity) => (inside(at) ? files.read(at, path, identity) : outside()),
+  };
+}
 /** One test's world: its root, its home, its environment object and its installed-release root. */
 export interface World {
   readonly root: string;
@@ -143,6 +162,7 @@ export function world(label: string, readers: Partial<HostReaders> = {}): World 
     macosFacts: () => FACTS,
     checkHelper: () => ({ state: "present" }),
     packageDir: (name) => join(release, name),
+    instructionFiles: () => filesUnder(root),
     ...readers,
   });
   return { root, home, env, release, host };

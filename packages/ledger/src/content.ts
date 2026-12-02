@@ -83,6 +83,12 @@ export interface CaptureOptions extends CallOptions {
   readonly maxBytes?: number;
   /** `replay`: kept while its run or conversation can still continue (REQ-RUN-229). */
   readonly retention?: "replay";
+  /**
+   * Content this writer captured, or a committed append holds, that commits with the first append
+   * referencing this capture, as a request manifest's chunks do (REQ-RUN-219; ADR-319). Any other
+   * child is refused `content_child_unresolved`.
+   */
+  readonly children?: readonly ArtifactRef[];
 }
 /** A run's content writer, at the run's erasure scope. */
 export interface RunContentWriter {
@@ -386,7 +392,12 @@ export function contentStaging(
     blob: Uint8Array,
     children: readonly string[] = [],
   ): Promise<Refusal | undefined> {
-    if (confirmed.has(key) || staged.has(key)) {
+    const held = staged.get(key);
+    if (held && children.some((c) => !held.children.includes(c))) {
+      // The same bytes captured again name more children: each is sent with it.
+      staged.set(key, { ...held, children: [...new Set([...held.children, ...children])] });
+    }
+    if (confirmed.has(key) || held) {
       return undefined;
     }
     // The store's committed set: a blob there was committed by a committed append.
@@ -424,7 +435,7 @@ export function contentStaging(
   }
   async function store1(
     input: ContentInput,
-    options: CaptureOptions & {
+    options: Omit<CaptureOptions, "children"> & {
       readonly redact?: boolean;
       readonly children?: readonly string[];
     } = {},
@@ -496,7 +507,29 @@ export function contentStaging(
 
   const api: RunContentWriter = {
     scope,
-    capture: (input, options) => store1(input, options),
+    async capture(input, options = {}) {
+      const { children, ...rest } = options;
+      // Each child is one this writer staged or confirmed, or one the store's committed set holds.
+      const keys: string[] = [];
+      for (const [i, c] of (children ?? []).entries()) {
+        const known =
+          isArtifactRef(c) &&
+          (staged.has(c.digest) ||
+            confirmed.has(c.digest) ||
+            (await store.blob(c.digest).catch(() => undefined)) !== undefined);
+        if (!known) {
+          return err(
+            refusal(
+              "content_child_unresolved",
+              "a capture's child is content this writer captured or a committed append holds",
+              ["children", i],
+            ),
+          );
+        }
+        keys.push(c.digest);
+      }
+      return store1(input, { ...rest, children: keys });
+    },
     async request(segments, options) {
       // Read as `unknown`, so the check does not widen the declared segments to `any[]`.
       if (
