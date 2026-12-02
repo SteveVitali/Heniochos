@@ -10,7 +10,8 @@
  * - an eval subject's frozen workspace, one declared artifact at a time, and an eval verifier's
  *   workspace, made fresh for each attempt (T94i; ADR-313);
  * - a run's instruction files, through `instructions`' `nodeFiles`, which never follows a link
- *   (T94k; ADR-319).
+ *   (T94k; ADR-319), and the installed extensions a run's trust step identifies, through the same
+ *   reader (T94k.1; ADR-321).
  * It also makes the layout's `data/` and `trust/`, the backend's state root and the temp parent,
  * owner-only, when they are absent. It reads each only when called, never at import or construction,
  * and every reader can be injected, so a test passes a platform, a home under its own temporary root,
@@ -32,7 +33,12 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { DeploymentLayout, HostFacts, HostPort } from "@heniochos/deployment";
-import { type InstructionFiles, nodeFiles } from "@heniochos/instructions";
+import {
+  type ExtensionResolver,
+  type InstructionFiles,
+  nodeFiles,
+  segments,
+} from "@heniochos/instructions";
 import {
   type HelperState,
   type LocalRoots,
@@ -94,6 +100,8 @@ export interface CompositionHost extends HostPort {
   freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;
   /** The reader a run's instruction set is compiled through, read only when called (T94k). */
   instructionFiles(): InstructionFiles;
+  /** The installed-extension resolver over `root`, through the instruction files reader (T94k.1; ADR-321). */
+  extensions(root: string): ExtensionResolver;
 }
 
 /** The roots under one installation; those L5 §5.1 does not list sit under its directory too (ADR-299). */
@@ -180,6 +188,36 @@ function installedDir(name: string): string | undefined {
   }
 }
 
+/**
+ * The installed-extension resolver over `root` (ADR-321): at C0 only a `path` input resolves, to the
+ * directory its plain segments name under `root`, and a stdio server's executable is its tree's
+ * `bin/<last segment>`. Every other form needs a registry the C0 host has none of (REC.2).
+ */
+function installedExtensions(root: string, files: InstructionFiles): ExtensionResolver {
+  return {
+    async resolve(ref) {
+      const parts = segments(ref.source.value);
+      if (ref.source.form !== "path" || !parts.ok || parts.value.length === 0) {
+        return err(
+          refusal("feature_unavailable", "C0 resolves an installed extension by its path only", [
+            "source",
+          ]),
+        );
+      }
+      const dir = await files.root(`${root}/${parts.value.join("/")}`);
+      if (!dir.ok) {
+        return dir;
+      }
+      const name = parts.value.at(-1) as string;
+      return ok(
+        ref.kind === "mcp-stdio"
+          ? { root: dir.value, binary: { dir: `${dir.value}/bin`, name } }
+          : { root: dir.value },
+      );
+    },
+  };
+}
+
 /** The host port over `readers`; each one not given is the production reader. Construction reads nothing. */
 export function createCompositionHost(readers: Partial<HostReaders> = {}): CompositionHost {
   const read: HostReaders = {
@@ -257,6 +295,7 @@ export function createCompositionHost(readers: Partial<HostReaders> = {}): Compo
     },
     workspaceFile: (root: string, path: string) => read.workspaceFile(root, path),
     instructionFiles: () => read.instructionFiles(),
+    extensions: (root: string) => installedExtensions(root, read.instructionFiles()),
     freshWorkspace(root: string, dirs: readonly string[]) {
       try {
         read.freshWorkspace(root, dirs);

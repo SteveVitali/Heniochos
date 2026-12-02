@@ -644,6 +644,7 @@
         "interface KernelAdmission {",
         "    admit(request: AdmissionRequest): Promise<AdmissionAnswer>;",
         "    recorded?(run: RunRef, outcome: Result<RecordRef, Refusal>): void;",
+        "    late?(run: RunRef): Promise<LateAdmissionAnswer>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -792,6 +793,19 @@
         "const LIMIT_CHECKS: EffectiveExecutionEnvelope[\"toolBatch\"];"
       ],
       "doc": "aa7d2af3a6889f88"
+    },
+    "LateAdmissionAnswer": {
+      "kind": "type",
+      "signature": [
+        "type LateAdmissionAnswer = {",
+        "    readonly kind: \"admitted\";",
+        "} | {",
+        "    readonly kind: \"refused\";",
+        "    readonly cause: \"unsupported_requirement\" | \"budget_insufficient\";",
+        "    readonly refusal: Refusal;",
+        "};"
+      ],
+      "doc": "b9f8fdc6065b8322"
     },
     "LaunchRequest": {
       "kind": "interface",

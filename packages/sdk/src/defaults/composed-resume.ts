@@ -69,7 +69,7 @@ export async function resumeRun(
   if (verdict.verdict === "refuse") {
     return err(refusal(verdict.reason.code, "the generation gate refuses the resume", ["gate"]));
   }
-  const recorded = await recordedRun(ledger.reader, run);
+  const recorded = await recordedRun(ledger.reader, run, request.placement.id);
   if (!recorded.bound) {
     return err(refusal("run_unknown", "the run has no committed authority.grants.bound", ["run"]));
   }

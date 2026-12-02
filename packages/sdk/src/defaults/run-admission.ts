@@ -12,6 +12,10 @@
  * A refusal before the header is authority's, by its K1 cause. The egress half is egress's
  * `checkEnforceability` over the broker's report (`BROKER_ENFORCEMENT`), and the operator layer is the
  * host's identity's.
+ * T94k.1 (ADR-321) admits each configured MCP server's `mcp-stdio` placement after the `exec` one,
+ * checks the admission store against the workspace roots and every probed profile before answering
+ * (`checkAdmissionStore`, refused `definition_invalid`), and gives the kernel's late admission
+ * (ADR-320) when the run has one.
  */
 import {
   type RecordRef,
@@ -22,6 +26,7 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { AuthorizationGuard } from "@heniochos/contracts/authority";
+import type { SandboxProfile } from "@heniochos/contracts/authority";
 import type { ProbeReport } from "@heniochos/contracts/compute";
 import type { EventDraft, EventSink, RunWriter } from "@heniochos/contracts/run";
 import {
@@ -36,7 +41,13 @@ import {
   createAuthority,
 } from "@heniochos/authority";
 import { BROKER_ENFORCEMENT, checkEnforceability } from "@heniochos/egress";
-import type { AdmissionAnswer, AdmissionRequest, KernelAdmission } from "@heniochos/kernel";
+import { checkAdmissionStore } from "@heniochos/instructions";
+import type {
+  AdmissionAnswer,
+  AdmissionRequest,
+  KernelAdmission,
+  LateAdmissionAnswer,
+} from "@heniochos/kernel";
 import type { SandboxRecorder } from "@heniochos/sandbox";
 import type { RunSandbox, RunSandboxRequest } from "./run-sandbox.js";
 
@@ -49,6 +60,12 @@ export interface RunAdmissionInputs {
   readonly facts: AdmissionFacts;
   readonly layers?: readonly PolicyLayerInput[];
   readonly placement: PlacementInput;
+  /** The run's other placements, admitted after `placement`: each MCP server's `mcp-stdio` one (T94k.1). */
+  readonly others?: readonly PlacementInput[];
+  /** The admission store and the workspace roots it must lie outside, with every probed profile's roots (T94k.1). */
+  readonly store?: { readonly admissions: string; readonly repositories: readonly string[] };
+  /** The kernel's late admission, after the run's first `openTurn` (T94k.1; ADR-320). */
+  readonly late?: (run: RunRef) => Promise<LateAdmissionAnswer>;
   readonly selection?: ModeRequest;
   readonly sandbox: (request: RunSandboxRequest) => Result<RunSandbox, Refusal>;
   /** The sandbox core's recorder and the fence's sink over the request's part sink. */
@@ -138,7 +155,17 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
     admit(request: AdmissionRequest): Promise<AdmissionAnswer> {
       return new Promise<AdmissionAnswer>((answer) => {
         const probes: ProbeReport[] = [];
+        const profiles: SandboxProfile[] = [];
         const header: AuthorityDeps["header"] = (grantsBound) => {
+          // The store lies outside every repository and every root a probed profile reaches (REQ-SEC-314).
+          const store = inputs.store;
+          const exposed = store
+            ? checkAdmissionStore(store.admissions, { repositories: store.repositories, profiles })
+            : undefined;
+          if (exposed && !exposed.ok) {
+            answer(refused("definition_invalid", exposed.error));
+            return Promise.reject(new RangeError(exposed.error.reason));
+          }
           admitted = [...probes];
           answer({ kind: "admitted", probes: admitted, grantsBound });
           return new Promise<RecordRef>((resolve, reject) => {
@@ -179,6 +206,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
             ? {
                 capabilities: provider.capabilities,
                 probe: async (profile) => {
+                  profiles.push(profile);
                   const report = await provider.probe(profile);
                   probes.push(report);
                   return report;
@@ -191,7 +219,7 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
             runId: request.run.run,
             facts: inputs.facts,
             ...(inputs.layers ? { layers: inputs.layers } : {}),
-            placements: [inputs.placement],
+            placements: [inputs.placement, ...(inputs.others ?? [])],
             backend: backend as () => EnforcementBackend,
             ...(inputs.selection ? { selection: inputs.selection } : {}),
           })
@@ -219,5 +247,6 @@ export function runAdmission(inputs: RunAdmissionInputs): RunAdmissionSeam {
     recorded(_run: RunRef, outcome: Result<RecordRef, Refusal>) {
       settle?.(outcome);
     },
+    ...(inputs.late ? { late: inputs.late } : {}),
   };
 }

@@ -155,6 +155,7 @@ export {
   type AdmissionRequest,
   type DecisionInputs,
   type KernelAdmission,
+  type LateAdmissionAnswer,
   MODE_CEILING,
   type Materialize,
   type Permit,

@@ -29,9 +29,14 @@ export interface RecordedRun {
   readonly reference?: SandboxSessionRef;
   readonly probes: readonly ProbeReport[];
 }
+/**
+ * Reads them; given `placement`, the recorded session is that placement's, never another's: a run with
+ * an MCP server records its `mcp-stdio` placement's session too, after the `exec` one (T94k.1; ADR-321).
+ */
 export async function recordedRun(
   reader: Pick<LedgerReader, "events">,
   run: RunRef,
+  placement?: string,
 ): Promise<RecordedRun> {
   let bound: RecordedAuthority["bound"] | undefined;
   let reference: SandboxSessionRef | undefined;
@@ -55,7 +60,8 @@ export async function recordedRun(
     } else if (e.kind === "authority.grant.revoked") {
       revoked.push(e.payload as GrantRevoked);
     } else if (e.kind === "sandbox.session.created") {
-      reference = (p.reference ?? p) as SandboxSessionRef;
+      const r = (p.reference ?? p) as SandboxSessionRef;
+      reference = placement === undefined || r.placement === placement ? r : reference;
     } else {
       probes.push((p.report ?? p) as ProbeReport);
     }

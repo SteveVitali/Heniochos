@@ -141,10 +141,29 @@ export type AdmissionAnswer =
         "denied" | "enforcement_unavailable" | "definition_invalid" | "unsupported_requirement";
       readonly refusal: Refusal;
     };
+/**
+ * The late admission's answer (ADR-320): admitted, or refused by one of the two causes whose inputs a
+ * run has only after its header (a required MCP server's failure, REQ-KRN-434; the static prefix,
+ * D-T67-3), with its refusal.
+ */
+export type LateAdmissionAnswer =
+  | { readonly kind: "admitted" }
+  | {
+      readonly kind: "refused";
+      readonly cause: "unsupported_requirement" | "budget_insufficient";
+      readonly refusal: Refusal;
+    };
 export interface KernelAdmission {
   admit(request: AdmissionRequest): Promise<AdmissionAnswer>;
   /** After the header: the committed `authority.grants.bound`, or why it was not committed (authority's header seam settles with it). */
   recorded?(run: RunRef, outcome: Result<RecordRef, Refusal>): void;
+  /**
+   * The late admission (T94k.1; ADR-320): awaited once per fresh run, on its first turn after `openTurn`
+   * and before the turn's first boundary and model step, so after the header, the writer's hand-over and
+   * the mode's tool set. A refusal ends the run `refused/<cause>` through the admission facts; a throw or
+   * an untyped answer ends it `refused/enforcement_unavailable`. A resumed run never calls it.
+   */
+  late?(run: RunRef): Promise<LateAdmissionAnswer>;
 }
 /** D-T48-3's hook: materialises the placement's workspace, resolving null once its body is committed, or the refusal that holds every command. */
 export type Materialize = (placement: string) => Promise<Refusal | null>;
