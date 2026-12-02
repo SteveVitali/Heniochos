@@ -10,7 +10,7 @@ import http from "node:http";
 import { digest, unwrap } from "@heniochos/contracts";
 import type { EgressPreset, ProposedEffect } from "@heniochos/contracts/authority";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
-import { credentialCensus } from "@heniochos/egress";
+import { type BrokerClientDeps, type EgressDecider, credentialCensus } from "@heniochos/egress";
 import { describe, expect, it } from "vitest";
 import { foldPresented } from "../src/defaults/run-egress.js";
 import type { FlowProbe, RunFlow } from "../src/defaults/run-flow.js";
@@ -72,6 +72,20 @@ function post(
   });
 }
 
+/** The broker client's deps, with each of its decider's answers timed into `ms`. */
+const timed = (d: BrokerClientDeps, ms: number[]): BrokerClientDeps => ({
+  ...d,
+  get decider(): EgressDecider {
+    return {
+      decide: async (facts) => {
+        const at = performance.now();
+        const v = await (d.decider as EgressDecider).decide(facts);
+        ms.push(performance.now() - at);
+        return v;
+      },
+    };
+  },
+});
 /** Run `n` whose `CALLER` runs `act` with its dispatch's credentials, over the narrowed route, with `grants` beside the stub's. */
 async function credentialed(
   label: string,
@@ -86,6 +100,7 @@ async function credentialed(
   const s = await stub();
   let flow: RunFlow | undefined;
   const seen: unknown[] = [];
+  const ms: number[] = [];
   const holder: { r?: Run } = {};
   const r = await startAsking(k, n, [[shell]], {
     time,
@@ -102,12 +117,29 @@ async function credentialed(
     },
     edit: (request, deps) => [
       { ...request, placement: { ...request.placement, presets: [askingPreset(s.port)] } },
-      deps,
+      {
+        ...deps,
+        composition: {
+          ...deps.composition,
+          egress: (start, d) => deps.composition.egress(start, timed(d, ms)),
+        },
+      },
     ],
-    build: { flow: { ...o.probe, observe: (f) => (flow = f) } },
+    build: {
+      flow: {
+        ...o.probe,
+        observe: (f) => {
+          flow = f;
+          o.probe?.observe?.(f);
+        },
+      },
+    },
   });
   holder.r = r;
   await r.exit();
+  // Each answer, its secret-use check included, inside the broker's 2 s decider deadline.
+  expect(ms.length).toBeGreaterThan(0);
+  expect(Math.max(...ms)).toBeLessThan(2000);
   const events = await eventsOf(k, r.run);
   const decisions = kindsOf(events, "authority.decision.recorded")
     .filter((e) => (e.payload as { origin?: string }).origin === "egress")
@@ -198,16 +230,22 @@ describe("secret use on the decider's path (AC4)", () => {
 
   it("denies a miss whose request carries an item with no current export decision, and the upstream receives nothing", async () => {
     let flow: RunFlow | undefined;
+    const items: unknown[] = [];
     const c = await credentialed("use-flow", 74, {
       grants: (port) => [connect(74, port, "permit")],
       probe: {
-        exports: () => [flow?.requests()[0]?.fact.labeled.content as never],
+        exports: () => {
+          items.push(flow?.requests()[0]?.fact.labeled.content);
+          return items as never[];
+        },
         observe: (f) => (flow = f),
       },
       act: (cred) => post(cred, false),
     });
     expect(c.seen).toEqual([{ status: 403, refusal: "default_deny" }]);
     expect(c.s.seen).toEqual([]);
+    // The item is a captured reference with no export decision, never an absent one.
+    expect(items).toEqual([expect.objectContaining({ digestDomain: "keyed-content@1" })]);
     expect(c.flow.checked()).toEqual([
       { effect: 1, verdict: "deny", failed: ["flow"], code: "export_undecided" },
     ]);

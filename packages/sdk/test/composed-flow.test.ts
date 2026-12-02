@@ -4,13 +4,33 @@ import "./no-network.js";
 // summariser's among them, is covered by its context fact before its `model.call.requested` commits,
 // each segment ref bound once in the run; no label or captured plaintext reaches a record or a store file;
 // a copy of a committed fact is no input; and a request whose facts are refused is never sent.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { type EventEnvelope, err, refusal } from "@heniochos/contracts";
 import { SUMMARY_TEMPLATE } from "@heniochos/context";
 import { scanStoreFiles } from "@heniochos/ledger/sqlite";
+import * as sdk from "@heniochos/sdk";
 import { afterAll, describe, expect, it } from "vitest";
+import type { RunFlow } from "../src/defaults/run-flow.js";
+import {
+  ASKED,
+  approvalWorld,
+  resumeAsking,
+  startAsking,
+  suspended,
+  until,
+} from "./approval-support.js";
 import type { Composed } from "./composed-support.js";
-import { call, flowRun, flowWorld, ofKind, storeOf, talk, windowed } from "./flow-support.js";
-import { MODEL } from "./composed-support.js";
+import {
+  call,
+  flowRun,
+  flowWorld,
+  ofKind,
+  storeOf,
+  talk,
+  watchFrames,
+  windowed,
+} from "./flow-support.js";
+import { MODEL, eventsOf, runScripted } from "./composed-support.js";
 
 const worlds: Composed[] = [];
 afterAll(() => void worlds.splice(0));
@@ -27,7 +47,8 @@ const digestOf = (ref: unknown) => (ref as { digest?: string } | undefined)?.dig
 
 describe("flow facts on the composed run (AC1)", () => {
   it("commits the three flow kinds, and no label or captured plaintext reaches a record or a store file", async () => {
-    const k = await world("flow-kinds");
+    const ipc = watchFrames();
+    const k = await world("flow-kinds").finally(() => ipc.stop());
     const r = await flowRun(k, 60, [[call("shell", "toolu_1", { argv: [TALK[0]] })]], {
       backend: { programs: { [TALK[0] as string]: talk(4, MARKER) } },
       host: { programs: TALK },
@@ -46,6 +67,12 @@ describe("flow facts on the composed run (AC1)", () => {
     for (const sent of k.bodies) {
       expect(new TextDecoder().decode(sent)).not.toContain(label);
     }
+    // The sidecar's frames, both ways: its import and broker traffic is there, and neither is in it.
+    const frames = Buffer.concat(ipc.frames);
+    for (const there of ["heniochos/custody-sidecar@1", "placement"]) {
+      expect([there, frames.includes(there)]).toEqual([there, true]);
+    }
+    expect([frames.includes(MARKER), frames.includes(label)]).toEqual([false, false]);
     const scan = scanStoreFiles(storeOf(k), [utf8(MARKER), utf8(label)]);
     expect(scan.files.length).toBeGreaterThan(0);
     expect(scan.findings).toEqual([]);
@@ -98,6 +125,14 @@ describe("flow facts on the composed run (AC1)", () => {
         factOf.set(s.key, s.fact);
       }
     }
+    // One ref names several chunks, and each has its own fact.
+    const chunksOf = new Map<string, Set<unknown>>();
+    for (const [key, fact] of factOf) {
+      const ref = key.slice(0, key.lastIndexOf("|"));
+      chunksOf.set(ref, (chunksOf.get(ref) ?? new Set()).add(fact));
+    }
+    expect(Math.max(...[...chunksOf.values()].map((x) => x.size))).toBeGreaterThan(1);
+    expect([...chunksOf.values()].reduce((n, x) => n + x.size, 0)).toBe(factOf.size);
     // Each fact bound for a segment is one root or derivation record; none is bound twice.
     const bound = [...new Set(factOf.values())];
     const records = [
@@ -115,6 +150,153 @@ describe("flow facts on the composed run (AC1)", () => {
       digestOf((e.payload as { derived: { label: unknown } }).derived.label),
     );
     expect(priors.slice(1)).toEqual(labels.slice(0, -1));
+  });
+
+  it("binds each segment by the source table, and joins past a record's inputs through intermediate derivations, dropping none", async () => {
+    const k = await world("flow-table");
+    let flow: RunFlow | undefined;
+    const bound: unknown[] = [];
+    const table = [
+      ["principal", "endorsed", undefined, "principal"],
+      ["principal", "untrusted", undefined, "principal-quote"],
+      ["tool", "untrusted", undefined, "builtin-tool"],
+      ["framework", "endorsed", undefined, "package-tool"],
+      ["notice", "endorsed", undefined, "package-tool"],
+      ["runtime", "endorsed", undefined, "host-tool"],
+      ["verify", "untrusted", undefined, "builtin-tool"],
+      ["participant", "untrusted", undefined, "external"],
+      ["context", "endorsed", "skill_loaded", "external"],
+      ["context", "endorsed", "_mcp_summary", "mcp-tool"],
+      ["context", "endorsed", "deployment_facts", "host-tool"],
+      ["context", "endorsed", "constructor", "unknown"],
+      ["instructions", "untrusted", undefined, "unknown"],
+      ["model", "unknown", undefined, "unknown"],
+      ...Array.from({ length: 26 }, () => ["tool", "endorsed", undefined, "builtin-tool"] as const),
+    ] as const;
+    k.before = async () => {
+      if (bound.length > 0 || !flow) {
+        return;
+      }
+      const chunks = table.map(([source, trust], n) => ({
+        segment: { source, trust, tier: "history", ref: { seq: 9000 + n }, chunk: `c${String(n)}` },
+        bytes: utf8(`table row ${String(n)}`),
+      }));
+      const lineage = table.map(([, , purpose], n) => ({
+        seq: 9000 + n,
+        payload: purpose ? { purpose } : {},
+      }));
+      const body = flow.requests()[0]?.fact.labeled.content as never;
+      bound.push(await flow.request(90, chunks as never, body, lineage as never));
+    };
+    const r = await flowRun(k, 69, [], { build: { flow: { observe: (f) => (flow = f) } } });
+    expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
+    expect(bound).toMatchObject([{ ok: true }]);
+    const req = r.flow?.requests().find((q) => q.call === 90);
+    const sourceOf = new Map(
+      ofKind(r.events, "flow.label.bound").map((e) => {
+        const p = e.payload as { labeled: { content: unknown }; source: string };
+        return [digestOf(p.labeled.content), p.source];
+      }),
+    );
+    expect(req?.segments.map((s) => sourceOf.get(digestOf(s.fact.labeled.content)))).toEqual(
+      table.map((row) => row[3]),
+    );
+    // 40 facts and the prior pass one record's 32 inputs: the intermediates' inputs are exactly the 40.
+    const joins = ofKind(r.events, "flow.derivation.recorded")
+      .map(
+        (e) =>
+          e.payload as {
+            transform: string;
+            inputs: { label: unknown }[];
+            derived: { label: unknown };
+          },
+      )
+      .filter((p) => p.transform === "retained-state");
+    expect(joins.map((p) => p.inputs.length)).toEqual([32, 8]);
+    expect(joins.flatMap((p) => p.inputs.map((i) => digestOf(i.label)))).toEqual(
+      req?.segments.map((x) => digestOf(x.fact.labeled.label)),
+    );
+    // And the context fact joins every intermediate.
+    const context = ofKind(r.events, "flow.context.bound")
+      .map((e) => e.payload as { inputs: { label: unknown }[]; derived: { label: unknown } })
+      .find((c) => digestOf(c.derived.label) === digestOf(req?.fact.labeled.label));
+    expect(context?.inputs.map((i) => digestOf(i.label))).toEqual(
+      joins.map((p) => digestOf(p.derived.label)),
+    );
+  });
+
+  it("binds an instruction file by its committed label, and one whose label cannot be read unknown", async () => {
+    const k = await world("flow-labels");
+    mkdirSync(`${k.w.root}/workspace/sub`, { recursive: true });
+    writeFileSync(`${k.w.root}/workspace/AGENTS.md`, "flow fixture root guidance\n");
+    writeFileSync(`${k.w.root}/workspace/sub/AGENTS.md`, "flow fixture nested guidance\n");
+    let reads = 0;
+    const r = await flowRun(k, 78, [], {
+      build: {
+        flow: {
+          content: (read) => (ref, o) =>
+            (reads += 1) === 2 ? Promise.reject(new RangeError("unreadable")) : read(ref, o),
+        },
+      },
+    });
+    expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
+    const kinds = ofKind(r.events, "flow.label.bound").map((e) => {
+      const p = e.payload as { source: string; integrity: string };
+      return `${p.source} ${p.integrity}`;
+    });
+    expect(kinds.filter((x) => /^(?:repository|unknown) /u.test(x))).toEqual([
+      "repository untrusted",
+      "unknown unknown",
+    ]);
+    expect(reads).toBe(2);
+  });
+
+  it("binds a resumed run afresh: no prior, each segment derived before the restart an unknown root with unknown readers, and no resume refused", async () => {
+    const k = await approvalWorld("flow-resumed");
+    const first = await startAsking(k, 79, [[call("shell", "toolu_1", { argv: [ASKED] })]]);
+    await until(first, suspended);
+    first.started.run.handle.stop("evicted");
+    expect(await first.exit()).toMatchObject({ kind: "suspended", stop: "evicted" });
+    const r = await resumeAsking(first, [], { channel: false });
+    expect((await r.exit()).outcome).toMatchObject({ kind: "completed" });
+    const events = await eventsOf(k, r.run);
+    const resumed = events.find((e) => e.kind === "ledger.run.resumed")?.seq ?? Infinity;
+    const after = events.filter((e) => e.seq > resumed);
+    const [context] = ofKind(after, "flow.context.bound");
+    expect(context?.payload).not.toHaveProperty("prior");
+    const before = after.filter((e) => e.seq < (context?.seq ?? 0));
+    expect(ofKind(before, "flow.derivation.recorded")).toEqual([]);
+    // The first step's model turn, by its fact's sealed provenance: an unknown root no reader may read.
+    const store = k.c.store();
+    const read = async (ref: unknown): Promise<Record<string, never>> => {
+      const got = store.ok ? await store.value.ledger.reader.content(ref as never) : undefined;
+      expect(got).toMatchObject({ state: "ok" });
+      return JSON.parse(new TextDecoder().decode((got as { bytes?: Uint8Array }).bytes)) as never;
+    };
+    const turns: unknown[] = [];
+    for (const e of ofKind(before, "flow.label.bound")) {
+      const p = e.payload as { source: string; labeled: { label: unknown } };
+      const { integrity, readers, sources } = await read(p.labeled.label);
+      const [from] = sources as unknown as { provenance: unknown }[];
+      if (((await read(from?.provenance)).source as unknown) === "model") {
+        turns.push([p.source, integrity, readers]);
+      }
+    }
+    expect(turns).toEqual([["unknown", "unknown", { kind: "unknown" }]]);
+  });
+
+  it("takes no probe from the public input: one set on the request or the deps has no effect", async () => {
+    expect(["startRun", "runFlow", "FlowProbe"].filter((name) => name in sdk)).toEqual([]);
+    expect(sdk.startComposedRun).toHaveLength(2);
+    const k = await world("flow-public");
+    const flow = { labels: () => ({ seal: async () => err(refusal("store_refused", "unused")) }) };
+    const r = await runScripted(k, 80, [], {
+      edit: (request, deps) => [
+        { ...request, flow } as never,
+        { ...deps, flow, seams: { ...deps.seams, flow } } as never,
+      ],
+    });
+    expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
   });
 
   it("refuses a copy of a committed fact as an input flow_fact_unauthenticated", async () => {

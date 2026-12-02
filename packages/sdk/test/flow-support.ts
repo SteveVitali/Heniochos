@@ -2,7 +2,10 @@
 // through `startRun` with the run's build options, the flow probe among them, so a case reads the run's
 // flow and binds the test-only seam; the store's files under the world's temporary home; the summariser's
 // window and talking programs, as T94g.1's context cases make them. Fake credentials only; no network.
+import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
+import { serialize } from "node:v8";
 import type { EventEnvelope } from "@heniochos/contracts";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 import { type StoreFile, storeFiles } from "@heniochos/ledger/sqlite";
@@ -37,6 +40,26 @@ export async function flowWorld(
   const k = await composed(label, o);
   install(k.w, KINDS);
   return k;
+}
+/** Records, as bytes, each IPC frame to or from a child forked until `stop`: the sidecar's own. */
+export function watchFrames(): { readonly frames: Buffer[]; stop(): void } {
+  const frames: Buffer[] = [];
+  const real = childProcess.fork;
+  childProcess.fork = ((...a: Parameters<typeof real>) => {
+    const child = real(...a);
+    const send = child.send.bind(child) as (...m: unknown[]) => boolean;
+    child.on("message", (m) => void frames.push(serialize(m)));
+    child.send = ((...m: unknown[]) => (frames.push(serialize(m[0])), send(...m))) as never;
+    return child;
+  }) as typeof real;
+  syncBuiltinESMExports();
+  return {
+    frames,
+    stop() {
+      childProcess.fork = real;
+      syncBuiltinESMExports();
+    },
+  };
 }
 /** A program whose output is `n` copies of `c`. */
 export const talk = (n: number, c: string) => async (): Promise<unknown> => ({
@@ -81,7 +104,13 @@ export async function flowRun(
   let flow: RunFlow | undefined;
   const started = await startRun(request, deps, {
     ...o.build,
-    flow: { ...o.build?.flow, observe: (f) => (flow = f) },
+    flow: {
+      ...o.build?.flow,
+      observe: (f) => {
+        flow = f;
+        o.build?.flow?.observe?.(f);
+      },
+    },
   });
   if (!started.ok) {
     return { refused: started.error, events: [] };

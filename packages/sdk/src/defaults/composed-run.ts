@@ -76,7 +76,6 @@ import type {
 import {
   type AuthorityConfig,
   type AuthorityDeps,
-  type ContentReleaseAuthority,
   type LocalIdentity,
   type PlacementInput,
   type RunAuthority,
@@ -306,8 +305,6 @@ export interface BuildOptions {
   readonly sessions?: SkillSessions;
   /** Compose's census of the run (T94k.3; ADR-323): given, its assembly and seams stand in for the run's own. */
   readonly census?: ComposedRunCensus;
-  /** The engine's release authority, whose decisions the secret-use check's flow predicate reads (T94l.1; ADR-326). */
-  readonly releases?: () => Pick<ContentReleaseAuthority, "covers"> | undefined;
   /** The test-only seam on the run's flow facts and secret-use check (ADR-326); no production caller binds it. */
   readonly flow?: FlowProbe;
 }
@@ -617,6 +614,7 @@ export async function buildRun(
     reader: ledger.reader,
     writer: () => writer,
     generation: () => contextOf(run).generation,
+    instructions: () => filler?.current()?.set,
     ...(options.flow ? { probe: options.flow } : {}),
   });
   // The installation's roots: the admission store (`trust/`), the protected roots and the installed
@@ -1052,10 +1050,7 @@ export async function buildRun(
     binding: (facts) => broker.binding(facts),
     use: {
       secretUse: (binding, facts) => broker.secretUse(binding, facts),
-      check: flow.check(
-        (a, c) => decisions.point.verify(a, c),
-        () => options.releases?.(),
-      ),
+      check: flow.check((a, c) => decisions.point.verify(a, c)),
     },
   });
   broker.decide(egress.decider);

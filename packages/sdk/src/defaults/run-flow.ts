@@ -8,12 +8,15 @@
  *   context's tuple, and a source's `edge` is its own tuple at the store's epoch and the identity's
  *   generations, never the run's grants or writer, or `erased` once its erasure scope is erased;
  * - at each request, once the recorder names its call and attempt: each held chunk's segment is bound
- *   once per ref by the source table, then one `flow.context.bound` joins them over the request's stored
+ *   once per ref and chunk by the source table, then one `flow.context.bound` joins them over its stored
  *   body, its prior the run's previous context fact, before `model.call.requested` commits; a refusal is
  *   the request's, so a request whose facts are refused is never sent;
  * - the decider's secret-use check: `checkSecretUse` over the permit's authorization, a request fact
- *   derived (`arguments`) from the run's latest context fact over the miss's stored arguments, and the
- *   engine's release authority, if any. Each verdict is kept with its failed predicates and code.
+ *   derived (`arguments`) from the run's latest context fact over the miss's stored arguments, and no
+ *   export decision, since no plaintext export exists until T94o. Each verdict is kept with its failed
+ *   predicates and code.
+ * A resumed run binds afresh (T94n.1 rebinds): no prior, and a segment derived before the restart is an
+ * `unknown` root with `unknown` readers.
  */
 import {
   type ContentRef,
@@ -32,10 +35,10 @@ import type {
   FlowLabel,
   GenerationTuple,
 } from "@heniochos/contracts/authority";
-import type { AssemblySegment } from "@heniochos/contracts/harness";
+import { FLOW_LIMITS } from "@heniochos/contracts/authority";
+import type { AssemblySegment, InstructionSet } from "@heniochos/contracts/harness";
 import {
   type AdmittedSource,
-  type ContentReleaseAuthority,
   type FlowFact,
   type FlowFacts,
   type FlowTransform,
@@ -57,13 +60,16 @@ import {
 import { MCP_SUMMARY } from "./run-mcp.js";
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
-const FLOW_INPUTS = 32;
 /** The test-only seam on a run's flow facts and secret-use check (ADR-326); production binds none. */
 export interface FlowProbe {
   readonly labels?: (store: LabelStore) => LabelStore;
   readonly generations?: (reader: GenerationReader) => GenerationReader;
   /** The fact the check is given in place of the one minted for the miss. */
   readonly request?: (minted: FlowFact) => unknown;
+  /** The store's content read, through which an instruction file's label is read. */
+  readonly content?: (
+    read: RunFlowInputs["reader"]["content"],
+  ) => RunFlowInputs["reader"]["content"];
   /** The captured items the check's request carries in plaintext: none at C0. */
   readonly exports?: () => readonly ContentRef[];
   /** Given the run's flow once it is built. */
@@ -72,11 +78,13 @@ export interface FlowProbe {
 export interface RunFlowInputs {
   readonly run: RunRef;
   readonly scope: StoreScope;
-  readonly reader: Pick<LedgerStreamReader, "stream">;
+  readonly reader: Pick<LedgerStreamReader, "stream" | "content">;
   /** The writer the header hands over, or a resume's taken-over one. */
   readonly writer: () => LedgerWriter | undefined;
   /** The run's decision context's generations, current at the call. */
   readonly generation: () => GenerationTuple;
+  /** The run's bound instruction set, whose items name their committed labels. */
+  readonly instructions: () => InstructionSet | undefined;
   readonly probe?: FlowProbe;
 }
 /** One check of the decider's secret use: where a failed check's predicates and code show (ADR-326). */
@@ -95,11 +103,8 @@ export interface RunFlow {
     body: ContentRef,
     lineage: readonly EventEnvelope[],
   ): Promise<Result<FlowFact, Refusal>>;
-  /** The decider's secret-use check, over the point's `verify` and the release authority's `covers`. */
-  check(
-    verify: DecisionPoint["verify"],
-    releases: () => Pick<ContentReleaseAuthority, "covers"> | undefined,
-  ): SecretUseDeciderDeps["check"];
+  /** The decider's secret-use check, over the point's `verify`. */
+  check(verify: DecisionPoint["verify"]): SecretUseDeciderDeps["check"];
   /** Each secret-use check so far. */
   checked(): readonly CheckedUse[];
   /** Each covered request: its call, each segment's key (its ref and chunk) and fact in order, the facts its context joined, and that fact. */
@@ -115,21 +120,28 @@ export interface CoveredRequest {
 type Row =
   { readonly root: AdmittedSource } | { readonly derived: FlowTransform; readonly call?: number };
 const TRUSTED: AdmittedSource = { kind: "package-tool", outputTrust: "trusted" };
-const ROOTS: Readonly<Record<string, AdmittedSource>> = Object.freeze({
-  plan: TRUSTED,
-  framework: TRUSTED,
-  notice: TRUSTED,
-  runtime: { kind: "host-tool", outputTrust: "trusted" },
-  instructions: { kind: "repository" },
-  verify: { kind: "builtin-tool", outputTrust: "untrusted" },
-  participant: { kind: "external" },
-});
+const ROOTS: ReadonlyMap<string, AdmittedSource> = new Map([
+  ["plan", TRUSTED],
+  ["framework", TRUSTED],
+  ["notice", TRUSTED],
+  ["runtime", { kind: "host-tool", outputTrust: "trusted" }],
+  ["verify", { kind: "builtin-tool", outputTrust: "untrusted" }],
+  ["participant", { kind: "external" }],
+]);
 /** A `context.message.appended` item's kind, by its recorded purpose (ADR-322 decision 10 for a skill's body). */
-const CONTEXT_ROOTS: Readonly<Record<string, AdmittedSource>> = Object.freeze({
-  skill_loaded: { kind: "external" },
-  [MCP_SUMMARY]: { kind: "mcp-tool" },
-  deployment_facts: { kind: "host-tool", outputTrust: "trusted" },
-});
+const CONTEXT_ROOTS: ReadonlyMap<string, AdmittedSource> = new Map([
+  ["skill_loaded", { kind: "external" }],
+  [MCP_SUMMARY, { kind: "mcp-tool" }],
+  ["deployment_facts", { kind: "host-tool", outputTrust: "trusted" }],
+]);
+/**
+ * An instruction file's kind, by its committed label's integrity (ADR-319 decision 5): never more trusted
+ * than the label. A label that is missing, unreadable or outside S5's levels gives `unknown`.
+ */
+const LABELLED: ReadonlyMap<unknown, AdmittedSource> = new Map([
+  ["endorsed", { kind: "repository" }],
+  ["untrusted", { kind: "repository" }],
+]);
 /** The source table (ADR-326): each segment's admitted source kind, or the run's derivation it is. */
 function rowOf(segment: AssemblySegment, event: EventEnvelope | undefined): Row {
   const p = (event?.payload ?? {}) as { readonly purpose?: string; readonly call?: number };
@@ -148,9 +160,9 @@ function rowOf(segment: AssemblySegment, event: EventEnvelope | undefined): Row 
     case "compaction":
       return { derived: "compaction" };
     case "context":
-      return { root: CONTEXT_ROOTS[p.purpose ?? ""] ?? { kind: "unknown" } };
+      return { root: CONTEXT_ROOTS.get(p.purpose ?? "") ?? { kind: "unknown" } };
     default:
-      return { root: ROOTS[segment.source] ?? { kind: "unknown" } };
+      return { root: ROOTS.get(segment.source) ?? { kind: "unknown" } };
   }
 }
 /**
@@ -159,6 +171,8 @@ function rowOf(segment: AssemblySegment, event: EventEnvelope | undefined): Row 
  * rendering changed since (a placeholder after a redaction) binds its new bytes (ADR-326).
  */
 const keyOf = (c: Chunk) => `${JSON.stringify(c.segment.ref)}|${c.segment.chunk}`;
+const RESUMED = "ledger.run.resumed";
+const callOf = (row: Row) => ("derived" in row ? (row.call ?? 0) : 0);
 const refused = (code: string, reason: string): Result<never, Refusal> =>
   err(refusal(code, reason, ["flow"]));
 
@@ -172,8 +186,12 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     }
     return w;
   };
-  const capture = async (bytes: Uint8Array, mediaType: string): Promise<ContentRef> => {
-    const r = await writer().content.capture({ bytes, mediaType });
+  const capture = async (
+    bytes: Uint8Array,
+    mediaType: string,
+    children: readonly ContentRef[] = [],
+  ): Promise<ContentRef> => {
+    const r = await writer().content.capture({ bytes, mediaType }, { children });
     if (!r.ok) {
       throw new RangeError(r.error.reason);
     }
@@ -208,7 +226,9 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
   const labels: LabelStore = {
     async seal(label: FlowLabel) {
       try {
-        return ok(await capture(utf8(JSON.stringify(label)), "application/json"));
+        // Only the sealed label names its sources' provenance, so each commits as the label's child (ADR-319).
+        const from = label.sources.map((s) => s.provenance);
+        return ok(await capture(utf8(JSON.stringify(label)), "application/json", from));
       } catch (e) {
         return refused("label_unsealed", e instanceof Error ? e.message : "the label is unsealed");
       }
@@ -236,29 +256,55 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     provenances.set(key, ref);
     return ref;
   };
+  const content = inputs.reader.content.bind(inputs.reader);
+  const read = probe?.content?.(content) ?? content;
+  /** The kind an instruction file's committed label gives, read through the run's own reader; one item names the ref, or none does. */
+  const labelled = async (ref: AssemblySegment["ref"]): Promise<AdmittedSource> => {
+    const key = JSON.stringify(ref);
+    const named = (inputs.instructions()?.items ?? []).filter(
+      (x) => JSON.stringify(x.item.version) === key,
+    );
+    try {
+      const [entry] = named;
+      const r = entry && named.length === 1 ? await read(entry.label) : undefined;
+      const label: unknown =
+        r?.state === "ok" ? JSON.parse(new TextDecoder().decode(r.bytes)) : undefined;
+      return (
+        LABELLED.get((label as { integrity?: unknown } | undefined)?.integrity) ?? {
+          kind: "unknown",
+        }
+      );
+    } catch {
+      return { kind: "unknown" };
+    }
+  };
   /** One segment's fact: its ref's fact if bound, else bound by its row, over its content. */
   const segmentFact = async (
     c: Chunk,
     event: EventEnvelope | undefined,
+    restarted: number,
   ): Promise<Result<FlowFact, Refusal>> => {
     const key = keyOf(c);
     const known = bound.get(key);
     if (known) {
       return ok(known);
     }
-    const content = isImmutableContent(c.segment.ref)
+    const ref = isImmutableContent(c.segment.ref)
       ? (c.segment.ref as ContentRef)
       : await capture(c.bytes, "application/octet-stream");
-    const row = rowOf(c.segment, event);
-    // A model turn derives from its own call's context fact, a summary from the latest one.
-    const from =
-      "derived" in row
-        ? ((row.call === undefined ? undefined : byCall.get(row.call)) ?? latest)
-        : undefined;
+    const row =
+      c.segment.source === "instructions"
+        ? { root: await labelled(c.segment.ref) }
+        : rowOf(c.segment, event);
+    // A model turn derives from its own call's context fact, a summary from the latest one; one derived
+    // before a restart has no fact in this process, so it is an `unknown` root (ADR-326; T94n.1).
+    const held =
+      "derived" in row && row.derived === "compaction" ? latest : byCall.get(callOf(row));
+    const from = event && Number(event.seq) < restarted ? undefined : held;
     const made =
       "derived" in row && from
-        ? await facts.derive(row.derived, [from], content)
-        : await facts.bind("root" in row ? row.root : { kind: "unknown" }, content, {
+        ? await facts.derive(row.derived, [from], ref)
+        : await facts.bind("root" in row ? row.root : { kind: "unknown" }, ref, {
             readers: "unknown",
             provenance: await provenanceOf({
               run: run.run,
@@ -282,11 +328,13 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     }
     try {
       const bySeq = new Map(lineage.map((e) => [Number(e.seq), e]));
+      const restarted = Number(lineage.findLast((e) => e.kind === RESUMED)?.seq ?? 0);
       const inputs: FlowFact[] = [];
       const segments: CoveredRequest["segments"][number][] = [];
       for (const c of chunks) {
         const seq = (c.segment.ref as { seq?: unknown }).seq;
-        const f = await segmentFact(c, typeof seq === "number" ? bySeq.get(seq) : undefined);
+        const event = typeof seq === "number" ? bySeq.get(seq) : undefined;
+        const f = await segmentFact(c, event, restarted);
         if (!f.ok) {
           return f;
         }
@@ -297,10 +345,14 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
       }
       // A join past the record's inputs composes through intermediate derivations over the request's body.
       let joined = inputs;
-      while (joined.length + (latest ? 1 : 0) > FLOW_INPUTS) {
+      while (joined.length + (latest ? 1 : 0) > FLOW_LIMITS.inputs) {
         const next: FlowFact[] = [];
-        for (let at = 0; at < joined.length; at += FLOW_INPUTS) {
-          const d = await facts.derive("retained-state", joined.slice(at, at + FLOW_INPUTS), body);
+        for (let at = 0; at < joined.length; at += FLOW_LIMITS.inputs) {
+          const d = await facts.derive(
+            "retained-state",
+            joined.slice(at, at + FLOW_LIMITS.inputs),
+            body,
+          );
           if (!d.ok) {
             return d;
           }
@@ -322,7 +374,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
   const flow: RunFlow = {
     facts,
     request,
-    check: (verify, releases) => async (use) => {
+    check: (verify) => async (use) => {
       const named = use.effect.requirements.find((r) => r.kind === "secret.use")?.scope as
         { readonly name?: string } | undefined;
       const minted = latest
@@ -340,7 +392,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
               request: (probe?.request?.(minted.value) ?? minted.value) as FlowFact,
               exports: probe?.exports?.() ?? [],
             },
-            { verify, facts, releases: releases() ?? { covers: () => false } },
+            { verify, facts, releases: { covers: () => false } },
           )
         : { verdict: "deny" as const, failed: ["integrity"], code: minted.error.code };
       checks.push({
