@@ -130,6 +130,12 @@ describe("the host-safety scan of sdk's source (AC7)", () => {
     ] as const) {
       expect(stray(live, `${read(live)}\n${line}\n`)).toContain(`${live}: ${finding}`);
     }
+    // T94l's new modules hold the scan too, and its mutant fails there.
+    for (const added of ["src/defaults/engine-content.ts", "src/defaults/engine-governance.ts"]) {
+      expect(files).toContain(added);
+      const mutant = `${read(added)}\nimport { homedir } from "node:os";\nexport const h = () => homedir();\n`;
+      expect(stray(added, mutant)).toContain(`${added}: homedir`);
+    }
     expect(
       stray(
         "src/defaults/policy-files.ts",
@@ -150,6 +156,12 @@ const TESTS = [
   // The census's module and its world (T94k.3), which build their host port in memory.
   "test/census.ts",
   "test/census-world.ts",
+  // T94l's content release, governance and erasure tests and their support.
+  "test/governance-support.ts",
+  "test/engine-export.test.ts",
+  "test/engine-governance.test.ts",
+  "test/engine-erasure.test.ts",
+  "test/erasure-support.ts",
 ];
 const READERS = [
   "platform",

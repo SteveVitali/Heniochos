@@ -92,6 +92,8 @@ export interface RoleSlots {
   custody?: CustodyStart;
   store?: LiveStore;
   engine?: LiveEngine;
+  /** The started engine's governance module and erase coordinator (T94l; ADR-325). */
+  data?: Pick<EnginePlane, "governance" | "erasure">;
 }
 
 const isRefused = (r: unknown): r is Refusal =>
@@ -351,6 +353,8 @@ export function enginePort(
         heartbeat: () => p.heartbeat(),
       };
       slots.engine = e;
+      const data = { governance: p.governance, erasure: p.erasure };
+      slots.data = data;
       return {
         kind: "ready",
         // An in-process engine is lost only with the orchestrator itself.
@@ -358,6 +362,9 @@ export function enginePort(
         stop: () => {
           if (slots.engine === e) {
             delete slots.engine;
+          }
+          if (slots.data === data) {
+            delete slots.data;
           }
           return Promise.resolve();
         },

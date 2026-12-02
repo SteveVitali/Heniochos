@@ -2508,6 +2508,22 @@
       "doc": "a3cc09327c2390db",
       "async": true
     },
+    "recordContentExport": {
+      "kind": "function",
+      "signature": [
+        "function recordContentExport(ledger: RunLedger, record: {",
+        "    readonly decision: RecordRef;",
+        "    readonly destination: string;",
+        "    readonly delivery: \"plaintext\" | \"reference-only\";",
+        "    readonly selection: readonly ContentRef[];",
+        "    readonly items: number;",
+        "    readonly by: string;",
+        "    readonly purpose: string;",
+        "}): Promise<Result<RecordRef, Refusal>>;"
+      ],
+      "doc": "8cfb3145c072c042",
+      "async": true
+    },
     "recordStop": {
       "kind": "function",
       "signature": [

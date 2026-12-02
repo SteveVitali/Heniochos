@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/ledger",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "graph": {
     "part": "ledger",
     "kind": "core",
@@ -28,6 +28,7 @@
     "readContent",
     "readWaits",
     "rebuildRequest",
+    "recordContentExport",
     "recordStop",
     "verifyChain"
   ],

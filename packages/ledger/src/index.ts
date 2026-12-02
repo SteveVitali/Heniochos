@@ -136,6 +136,7 @@ export {
   type RestorePorts,
   SUMMARY_SUPPRESSED_RULE,
   createGovernance,
+  recordContentExport,
 } from "./governance.js";
 export {
   DEFAULT_RETENTION_CEILINGS,

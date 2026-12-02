@@ -130,6 +130,8 @@ export const DEFAULT_EXPORT_PROFILE: ExportProfile = Object.freeze({
   id: "heniochos/export-profile/no-content@1",
   content: "none",
 });
+/** The profile a content export's provenance names (`recordContentExport`; ADR-324). */
+const CONTENT_EXPORT_PROFILE = "heniochos/export-profile/content-release@1";
 /** One field an export left out or changed: the record's run and position, the field's path, and why. */
 export interface ExportLoss {
   readonly run: string;
@@ -371,6 +373,89 @@ export async function cancelRun(ledger: RunLedger, run: RunRef, reason: string):
     } as EventDraft,
   ]);
   return done.ok;
+}
+
+/**
+ * Records one content export in the provenance index (T94l; D-T79-7; REQ-RUN-227; ADR-324): the
+ * engine's `content/export`, a selection released to an external destination under T70's recorded
+ * decision, as one `data.copy.published` on the system stream through the governance writer. Its
+ * sources are the delivered items' erasure scopes (the first `items` of the selection), none for a
+ * reference-only export; its `profile` digest binds the content-release profile, the delivery and the
+ * decision record; its `lossReport` digest names each selected item that did not leave as plaintext.
+ * A selection over the body's 16 source scopes is refused `bounds_exceeded` before any append.
+ */
+export async function recordContentExport(
+  ledger: RunLedger,
+  record: {
+    readonly decision: RecordRef;
+    readonly destination: string;
+    readonly delivery: "plaintext" | "reference-only";
+    readonly selection: readonly ContentRef[];
+    readonly items: number;
+    readonly by: string;
+    readonly purpose: string;
+  },
+): Promise<Result<RecordRef, Refusal>> {
+  if (
+    !ID.test(record?.destination ?? "") ||
+    !ID.test(record.by ?? "") ||
+    !CODE.test(record.purpose ?? "") ||
+    (record.delivery !== "plaintext" && record.delivery !== "reference-only") ||
+    !Array.isArray(record.selection) ||
+    record.selection.length === 0 ||
+    !Number.isSafeInteger(record.items) ||
+    record.items < 0 ||
+    record.items > (record.delivery === "plaintext" ? record.selection.length : 0)
+  ) {
+    return no(
+      "request_invalid",
+      "an export's provenance names its destination, principal, purpose code and delivered items",
+    );
+  }
+  const selection: readonly ContentRef[] = record.selection;
+  const { items, delivery } = record;
+  const scopes = (refs: readonly ContentRef[]) =>
+    refs.map(scopeOfRef).filter((s, i, a) => a.findIndex((x) => same(x, s)) === i);
+  if (scopes(selection).length > GOVERNANCE_LIMITS.scopes) {
+    return no("bounds_exceeded", "a C0 export's selection reaches at most 16 erasure scopes", [
+      "selection",
+    ]);
+  }
+  const { stream, seq, hash } = record.decision;
+  const losses = selection.slice(items).map((ref, n) => ({
+    item: items + n,
+    digest: ref.digest,
+    reason: delivery === "plaintext" ? "not_delivered" : "reference_only",
+  }));
+  const body = {
+    sources: scopes(selection.slice(0, items)),
+    destination: {
+      kind: "external",
+      id: record.destination,
+      profile: unwrap(
+        digest({ id: CONTENT_EXPORT_PROFILE, delivery, decision: { stream, seq, hash } }),
+        PART,
+      ),
+      lossReport: unwrap(digest(losses), PART),
+    },
+    copies: [],
+    items,
+    by: record.by,
+    purpose: record.purpose,
+  } as unknown as CopyPublishedBody;
+  const w = await governanceSystem(ledger);
+  if (!w.ok) {
+    return err(failed(w.error));
+  }
+  const kind = "data.copy.published";
+  const r = await w.value.tryAppend([
+    { kind, schema: GOVERNANCE_SCHEMAS[kind], payload: body } as EventDraft,
+  ]);
+  if (!r.ok) {
+    const frozen = r.error.code === "refused" && r.error.detail.code === "scope_frozen";
+    return err(frozen ? r.error.detail : failed(r.error));
+  }
+  return ok(at(systemStream(ledger.reader.scope), r.value.head));
 }
 
 /** The governance module over `ledger`, destroying keys through `deps.keystore`. */

@@ -12,6 +12,7 @@
     "readContent",
     "readWaits",
     "rebuildRequest",
+    "recordContentExport",
     "recordStop",
     "verifyChain"
   ],

@@ -158,9 +158,14 @@ export async function resumeRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer: _writer, approvals, egress, ...rest } = built.value;
+  const { kernel, env, writer: _writer, approvals, egress, fence, ...rest } = built.value;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
-  return ok({ run: { ...rest, handle: closingWith(handle, broker.value) }, approvals, egress });
+  return ok({
+    run: { ...rest, handle: closingWith(handle, broker.value) },
+    approvals,
+    egress,
+    fence,
+  });
 }
 
 /**
