@@ -15,12 +15,19 @@
  * - `refused` answers the kernel's refusal as the call's typed tool result;
  * - `nested` takes a call a tool initiates (`intakeNested`) through the run's decision point, its
  *   intent naming its parent's gate ordinal.
+ * - `begin` is the kernel's decide path (T94j; ADR-316, amending ADR-303 decision 3): a proposed call's
+ *   effect begins on the run's gate, which decides it and commits its intent with that one decision, an
+ *   ask's approval request or a deny's settle, so every decision the kernel answers a call with is on
+ *   the record. The proposal then carries the gate's ordinal, which the approval request, stages B and
+ *   C and `resumeApprovals` key on. `execute`'s adapter continues the begun effect, with the
+ *   authorization's re-check for an approved call.
  */
 import {
   type ContentRef,
   type Digest,
   type JsonObject,
   type JsonValue,
+  type RecordRef,
   type Refusal,
   RefusedError,
   type Result,
@@ -29,6 +36,7 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type {
+  Authorization,
   DecisionContext,
   DecisionPoint,
   ProposedEffect,
@@ -36,7 +44,13 @@ import type {
 import type { ExecHandle, HolderGeneration } from "@heniochos/contracts/compute";
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
-import type { EffectGate, EffectTicket } from "@heniochos/contracts/run";
+import type {
+  DispatchPermit,
+  EffectGate,
+  EffectPreparation,
+  EffectTicket,
+  MarkerHook,
+} from "@heniochos/contracts/run";
 import type { HandleBinding } from "@heniochos/contracts/harness";
 import { HANDLE_TABLE, type HandleTable, bindHandles, readHandle } from "@heniochos/context";
 import { settleWithSpill } from "@heniochos/effects";
@@ -193,11 +207,38 @@ export interface ToolPlaneInputs extends RunStore {
   readonly decide: Pick<DecisionPoint, "decide">;
   /** The run's placement handle, under which a nested call's command carries its own authorization. */
   readonly placement: ExecHandle;
+  /**
+   * An approved call's use (T94j; ADR-317): stage C's hook over the call's dispatch, which commits the use's
+   * decision in the dispatch marker's group; none for a call that was not asked.
+   */
+  readonly use?: (
+    effect: number,
+    dispatch: (hook: MarkerHook) => Promise<Result<DispatchPermit, Refusal>>,
+  ) => Promise<Result<DispatchPermit, UseRefusal>>;
+  /**
+   * An approved call's authorization as its effect's latest re-decision minted it (ADR-316): the point
+   * mints at each re-decision, superseding the permit the kernel holds, so its re-check presents this.
+   */
+  readonly current?: (authorization: Authorization) => Authorization;
+}
+/** An approved call's refused use: its refusal, and the record that denies it. */
+export interface UseRefusal extends Refusal {
+  readonly record?: RecordRef;
 }
 /** The run's plane, its surface, and the path a tool-initiated call takes. */
 export interface ComposedToolPlane extends ToolPlane {
   readonly surface: ToolSurface;
   nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;
+  /**
+   * The kernel's decide path (T94j; ADR-316): begins `effect`'s gate effect, which the gate decides; the
+   * proposal then carries the gate's ordinal. Undefined for an effect this plane did not propose.
+   */
+  begin(
+    effect: ProposedEffect,
+    context: DecisionContext,
+  ): Promise<Result<EffectTicket, Refusal> | undefined>;
+  /** The call begun at gate ordinal `effect`, as its proposing step presents it now. */
+  proposed(effect: number): ProposedEffect | undefined;
 }
 
 /** A stop before the marker: the effect is settled already, and the call answers the kernel's stop. */
@@ -244,7 +285,31 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
   const prepared = new Map<string, { p: PreparedValid; effect: ProposedEffect }>();
   const ordinals = new Map<string, number>();
   let ordinal = 0;
+  // The decide path's begun effects (ADR-316): each proposal's call, each call's ticket, and each
+  // begun call by its gate ordinal, as its proposing step presents it.
+  const calls = new WeakMap<ProposedEffect, string>();
+  const tickets = new Map<string, EffectTicket>();
+  const presented = new Map<number, ProposedEffect>();
   const gate = () => inputs.gate() ?? refused(refusal("not_admitted", "no run is open"));
+  /** The gate's proposal of one prepared call, its intent naming its parent's gate ordinal. */
+  const proposalOf = (p: PreparedValid, effect: ProposedEffect) => {
+    const parent = p.parent === undefined ? undefined : ordinals.get(p.parent);
+    return {
+      tool: { id: p.tool.definition.id, version: p.tool.definition.version },
+      spec: {
+        class: p.effect.class,
+        idempotency: p.tool.effect.idempotency,
+        boundary: p.tool.effect.boundary,
+      },
+      args: effect.args,
+      requirements: effect.requirements,
+      origin: effect.origin,
+      preview: effect.preview,
+      mediation: effect.mediation,
+      timeoutMs: p.timeoutMs,
+      ...(parent === undefined ? {} : { parent }),
+    } as never;
+  };
   const reject = async (p: Exclude<PreparedCall, PreparedValid>, call: ProposedCall) => {
     const raw = await storeJson(inputs, {
       call: call.call,
@@ -273,35 +338,21 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     exec: ExecHandle,
     signal: AbortSignal | undefined,
     killed: () => boolean,
+    authorization: Authorization | undefined,
   ) => {
-    let ticket: EffectTicket | undefined;
+    let ticket: EffectTicket | undefined = tickets.get(p.call);
     const tool = p.tool.definition.id;
     return {
       async begin(effect: ProposedEffect) {
-        const parent = p.parent === undefined ? undefined : ordinals.get(p.parent);
-        const t = await gate.begin(
-          {
-            tool: { id: tool, version: p.tool.definition.version },
-            spec: {
-              class: p.effect.class,
-              idempotency: p.tool.effect.idempotency,
-              boundary: p.tool.effect.boundary,
-            },
-            args: effect.args,
-            requirements: effect.requirements,
-            origin: effect.origin,
-            preview: effect.preview,
-            mediation: effect.mediation,
-            timeoutMs: p.timeoutMs,
-            ...(parent === undefined ? {} : { parent }),
-          } as never,
-          await inputs.context(run, effect),
-        );
-        if (!t.ok) {
-          refused(t.error);
+        // A call the decide path began continues its effect; a nested call begins its own here.
+        if (!ticket) {
+          const t = await gate.begin(proposalOf(p, effect), await inputs.context(run, effect));
+          if (!t.ok) {
+            refused(t.error);
+          }
+          ticket = (t as Extract<typeof t, { ok: true }>).value;
+          ordinals.set(p.call, ticket.effect.ordinal);
         }
-        ticket = (t as Extract<typeof t, { ok: true }>).value;
-        ordinals.set(p.call, ticket.effect.ordinal);
         const call = { tool, args: p.args, timeoutMs: p.timeoutMs };
         const precondition = await coding.prepare(call, { exec, ...(signal ? { signal } : {}) });
         if (!precondition && p.tool.effect.idempotency === "precondition" && !signal?.aborted) {
@@ -330,17 +381,44 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         // prepare's digest pair; a create's pre-image is `absent`, which the marker's revision 2
         // records (ADR-302 decision 4). The run seam's type still reads a digest: widening it sizes
         // `contracts` major (REC.2).
-        const preparation = precondition
-          ? { precondition: { pre: precondition.pre as Digest, post: precondition.post } }
-          : undefined;
-        const d = await gate
-          .dispatch(ticket, preparation, signal ? { signal } : undefined)
-          .catch((e: unknown) => {
-            if (!signal?.aborted) {
-              throw e;
-            }
-            return undefined;
-          });
+        const begun = ticket;
+        // An asked call, approved since, is re-checked at dispatch with the authorization it was
+        // approved under (REQ-POS-806), and its use's stage C commits in the marker's group (ADR-317).
+        const asked = begun.verdict === "ask";
+        const preparation: EffectPreparation | undefined =
+          precondition || asked
+            ? {
+                ...(precondition
+                  ? { precondition: { pre: precondition.pre as Digest, post: precondition.post } }
+                  : {}),
+                ...(asked && authorization
+                  ? {
+                      recheck: {
+                        authorization: inputs.current?.(authorization) ?? authorization,
+                        input: {
+                          value: p.args,
+                          digest: effect.argsDigest as never,
+                          schema: p.tool.definition.model.input.schema,
+                        },
+                      },
+                    }
+                  : {}),
+              }
+            : undefined;
+        const send = (hook?: MarkerHook) =>
+          gate.dispatch(
+            begun,
+            hook ? { ...preparation, hook } : preparation,
+            signal ? { signal } : undefined,
+          );
+        const d = await (
+          asked && inputs.use ? inputs.use(begun.effect.ordinal, send) : send()
+        ).catch((e: unknown) => {
+          if (!signal?.aborted) {
+            throw e;
+          }
+          return undefined;
+        });
         if (d === undefined || (!d.ok && signal?.aborted)) {
           // Stopped before its marker: never dispatched, so the effect is abandoned.
           const s = await gate.settle(ticket.effect.ordinal, {
@@ -351,6 +429,28 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
           throw new StoppedBeforeMarker(
             PART,
             s.ok ? refusal("cancelled", "stopped before its marker") : s.error,
+          );
+        }
+        if (!d.ok && asked) {
+          // An approved call whose re-check or use is refused is never dispatched: it is answered as
+          // denied, and its effect settles once (the gate settles a re-check's deny itself).
+          // A re-check's deny is settled already (`effect_settled` then); a refused use is not.
+          await gate.settle(begun.effect.ordinal, {
+            kind: "abandoned",
+            tool,
+            reason: "recheck_denied",
+          } as never);
+          const record = (d.error as UseRefusal).record;
+          throw new NotDispatched(
+            d.error,
+            (record
+              ? { kind: "denied", tool, decision: record }
+              : {
+                  kind: "tool_error",
+                  tool,
+                  errorClass: "recheck_denied",
+                  message: await storeJson(inputs, d.error.reason),
+                }) as CallOutcome,
           );
         }
         if (!d.ok) {
@@ -406,7 +506,13 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     };
     return { handle, killed: () => killed };
   };
-  const seams = (p: PreparedValid, g: EffectGate, exec: ExecHandle, signal?: AbortSignal) => {
+  const seams = (
+    p: PreparedValid,
+    g: EffectGate,
+    exec: ExecHandle,
+    signal?: AbortSignal,
+    authorization?: Authorization,
+  ) => {
     const o = observed(exec);
     return {
       context: async () =>
@@ -414,7 +520,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       refs: async () => (prepared.get(p.call) as { effect: ProposedEffect }).effect,
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
-      effects: adapter(p, g, o.handle, signal, o.killed),
+      effects: adapter(p, g, o.handle, signal, o.killed, authorization),
       execute: coding.executor(o.handle),
       content: (v: JsonValue) => storeJson(inputs, v),
     };
@@ -432,6 +538,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       }
       const effect = await refsOf(p);
       prepared.set(p.call, { p, effect });
+      calls.set(effect, p.call);
       const args = p.args as { readonly argv?: readonly string[]; readonly command?: string };
       const command =
         p.tool.definition.id !== "shell"
@@ -451,7 +558,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       const signal = options?.signal;
       try {
         const record = await dispatch(entry.p, {
-          ...seams(entry.p, permit.effects, permit.exec, signal),
+          ...seams(entry.p, permit.effects, permit.exec, signal, permit.authorization),
           decide: {
             decide: async () => ({ verdict: "permit", authorization: permit.authorization }),
           },
@@ -497,13 +604,42 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       const raw = await storeJson(inputs, { name: c.tool });
       await writerOf(inputs).append([rejectedDraft(prepared, surface, raw)]);
     },
-    refused: async (c, why) =>
-      ({
+    async refused(c, why) {
+      // A call the kernel refuses after its decision was begun is never dispatched: abandoned (ADR-316).
+      const begun = c.proposed ? tickets.get(c.proposed.call) : undefined;
+      if (begun) {
+        await gate().settle(begun.effect.ordinal, {
+          kind: "abandoned",
+          tool: c.tool,
+          reason: "cancelled",
+        } as never);
+      }
+      return {
         kind: "tool_error",
         tool: c.tool,
         errorClass: "sandbox_refused",
         message: await storeJson(inputs, why.reason),
-      }) as CallOutcome,
+      } as CallOutcome;
+    },
+    async begin(effect, context) {
+      const call = calls.get(effect);
+      const entry = call === undefined ? undefined : prepared.get(call);
+      if (!entry) {
+        return undefined;
+      }
+      const t = await gate().begin(proposalOf(entry.p, effect), context);
+      if (!t.ok) {
+        return t;
+      }
+      tickets.set(entry.p.call, t.value);
+      ordinals.set(entry.p.call, t.value.effect.ordinal);
+      // The proposal carries the gate's ordinal from its decision on (F1): one number for the call's
+      // intent, its approval request, stages B and C and its resume.
+      (effect as { effect: ProposedEffect["effect"] }).effect = t.value.effect;
+      presented.set(t.value.effect.ordinal, effect);
+      return t;
+    },
+    proposed: (n) => presented.get(n),
     async nested(parent, call) {
       const from = prepared.get(parent);
       if (!from) {

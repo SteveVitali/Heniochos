@@ -100,16 +100,17 @@ describe("the composed cells in sdk's suite (AC6)", () => {
     );
     expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
     expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
-    // The model's view is the ledger's (T94g.1; ADR-310): a call the kernel denies before any effect has
-    // no record, so the next request carries the call with no result (D-T94d-2, for REC.2).
+    // The model's view is the ledger's (T94g.1; ADR-310): since T94j the kernel's decide path begins the
+    // denied call's effect, whose deny settles in its decision's group (ADR-316, superseding D-T94d-2's
+    // reading 8), so the next request pairs the call with its denied answer.
     const last = k.bodies.length - 1;
     expect(bodyTurns(k, last).flatMap((m) => m.blocks)).toContain("use toolu_1 shell");
-    expect(resultsOf(k, last)).toEqual([]);
+    expect(resultsOf(k, last)).toEqual(['result toolu_1 error: {"kind":"denied","tool":"shell"}']);
     expect(
       ofKind(r.events ?? [], "effects.effect.intended").map(
         (e) => (e.payload as { tool: { id: string } }).tool.id,
       ),
-    ).toEqual(["verify.test-command"]);
+    ).toEqual(["shell", "verify.test-command"]);
     expect(seen.some((s) => s.command.argv?.[0] === BIG)).toBe(false);
   });
 });

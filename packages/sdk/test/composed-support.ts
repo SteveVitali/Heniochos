@@ -445,7 +445,7 @@ export const SECRET_USE = (destination = "api.anthropic.com:443", name = NAME) =
   mode: "permit",
 });
 /** The user layer's command grant for `program` in the workspace. */
-const command = (k: Pick<Composed, "w">, program: string) => ({
+export const command = (k: Pick<Composed, "w">, program: string) => ({
   kind: "exec",
   scope: {
     program,

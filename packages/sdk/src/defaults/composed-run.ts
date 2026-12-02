@@ -25,6 +25,7 @@
 import {
   type AmbientDeps,
   type ContentRef,
+  type EventEnvelope,
   type Digest,
   type JsonObject,
   type JsonValue,
@@ -43,7 +44,9 @@ import {
 import type {
   Authorization,
   AuthorizationGuard,
+  Decision,
   DecisionPoint,
+  ProposedEffect,
 } from "@heniochos/contracts/authority";
 import type { ExecHandle, HolderGeneration, ProbeReport } from "@heniochos/contracts/compute";
 import type { RunEnv, RunSpec } from "@heniochos/contracts/harness";
@@ -63,6 +66,7 @@ import {
   type RunAuthority,
   type WorkspaceResidual,
   residualsOf,
+  resumeApprovals,
   unknownPolicy,
 } from "@heniochos/authority";
 import { assemble, createPlanBinder } from "@heniochos/compose";
@@ -79,6 +83,7 @@ import {
   type ResumeBinding,
   type ResumePort,
   type RunMode,
+  type Timer,
   createKernelFromAssembly,
   headerProducers,
 } from "@heniochos/kernel";
@@ -90,6 +95,7 @@ import {
   decodeEvent,
   loadKindRegistry,
   longHitl,
+  scopeJournal,
 } from "@heniochos/ledger";
 import { failedDraft } from "@heniochos/model";
 import type { LoadedWorkspace, SandboxSessionRef } from "@heniochos/sandbox";
@@ -121,13 +127,15 @@ import { runAdmission } from "./run-admission.js";
 import { type RunApprovals, runApprovals, runContext } from "./run-approvals.js";
 import { type RunBroker, connectRunBroker, grantedSecrets } from "./run-broker.js";
 import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
-import { runDecisions } from "./run-decide.js";
+import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { runContextPlane } from "./run-context.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import { FENCE_APPLIED, completedUsage, recoveryActions, takerGeneration } from "./run-takeover.js";
 import { type ComposedToolPlane, composedToolPlane, runCodingTools } from "./run-tools.js";
+import { runUse } from "./run-use.js";
+import { runWaits } from "./run-waits.js";
 import { type CodingTaskFields, bindCodingTask } from "./task.js";
 
 /** One run to start: the definition, the run's identity, its workspace and its verification. */
@@ -188,6 +196,11 @@ export interface ComposedRunDeps extends AmbientDeps {
   /** The host's `LocalIdentity`, which binds the operator layer. */
   readonly identity?: AuthorityDeps["identity"];
   readonly seams: ComposedRunSeams;
+  /**
+   * The run's timer, which every deadline waits on, the approval wait's among them (T94j; ADR-316): the
+   * host's by default. It is injected with `clock`, which the kernel and the run's approvals read.
+   */
+  readonly timer?: Timer;
 }
 /** A started composed run: its compiled plan's digest and identification, the run's handle and its gate. */
 export interface ComposedRun {
@@ -229,6 +242,11 @@ export interface BuildOptions {
   readonly definitionDigest?: Digest;
   /** The engine's request committer: given, the run's input port is bound, so it takes input and a cancellation. */
   readonly commit?: RequestCommitter;
+  /**
+   * Whether an approval route serves the run now: the engine's approval methods over the run it holds
+   * (T94j; ADR-317). Without it no route does, so an ask is denied rather than held.
+   */
+  readonly channel?: () => boolean;
 }
 /** A started run, with its approvals kept for the engine (ADR-311); `startComposedRun` drops them. */
 export interface StartedRun {
@@ -496,7 +514,12 @@ export async function buildRun(
       approvalDeadlineMs: envelope.timeouts.approvalDeadlineMs,
       permitTtlMs: envelope.timeouts.stepMs,
     },
-    { current: () => contextOf(run), repeatFence: () => stopEvidence },
+    {
+      current: () => contextOf(run),
+      repeatFence: () => stopEvidence,
+      // An ask's requirements, captured as content before its drafts (ADR-316).
+      capture: async (value) => capture(utf8(JSON.stringify(value)), "application/json"),
+    },
   );
   // The sandbox core's guard answers `absent` until the run's authority is taken, then defers to the point's.
   const authorizations: AuthorizationGuard = {
@@ -537,15 +560,46 @@ export async function buildRun(
   // The effect gate's decisions, by effect ordinal: a validator's command carries the authorization
   // its own effect was minted, stamped as T64a's permit handle stamps a tool call's (D-T87a-6).
   const minted = new Map<number, Authorization>();
+  // Each gate decision by effect ordinal, which the kernel's decide path answers with (ADR-316).
+  const decided = new Map<number, Decision>();
+  // An approved call's dispatch re-decides it (the gate's re-check, then stage C's use), and the point
+  // mints each re-decision's authorization for the effect, superseding the one the kernel's permit
+  // stamped; so its command carries the one minted at its dispatch (ADR-316), as a validator's does.
+  const redecided = new Map<number, Authorization>();
   const point: DecisionPoint = {
     ...decisions.gate,
     async decide(effect, context, options) {
       const d = await decisions.gate.decide(effect, context, options);
+      decided.set(effect.effect.ordinal, d);
       if (d.verdict === "permit") {
         minted.set(effect.effect.ordinal, d.authorization);
       }
       return d;
     },
+    async revalidate(ref, effect, why, options) {
+      const d = await decisions.gate.revalidate(ref, effect, why, options);
+      if (d.verdict === "permit") {
+        redecided.set(effect.effect.ordinal, d.authorization);
+      }
+      return d;
+    },
+  };
+  /** A command's authorization, or the one its own effect's dispatch minted since, for the same effect, arguments and requirements. */
+  const currentFor = (a: Authorization | undefined) => latestAuthorization(redecided, a);
+  // The kernel's handle on the run's placement: each command carries its effect's current authorization.
+  const runExec: ExecHandle = {
+    placement: exec.placement,
+    get capabilities() {
+      return exec.capabilities;
+    },
+    exec: (command, r, options) => {
+      const a = currentFor(r.authorization);
+      return exec.exec(command, a ? { ...r, authorization: a } : r, options);
+    },
+    readFile: (path, options) => exec.readFile(path, options),
+    writeFile: (path, bytes, options) => exec.writeFile(path, bytes, options),
+    list: (path, options) => exec.list(path, options),
+    close: () => exec.close(),
   };
   let dispatching: Authorization | undefined;
   const validatorExec: ExecHandle = {
@@ -708,6 +762,39 @@ export async function buildRun(
     typeof given?.authorize === "function"
       ? (given as Pick<LocalIdentity, "authorize">)
       : undefined;
+  // Whether an approval route serves the run now: the engine's methods over the run it holds (ADR-317).
+  const channel = options.channel ?? (() => false);
+  // The mediator's other sources (ADR-317): the placement's admitted probe, as T94c keeps it, and the
+  // run's recorded clock-uncertainty interval, read from its record at a takeover (none at a start).
+  const probesNow = () => resumption?.probes ?? admission.probes();
+  const enforced = () => {
+    const p = probesNow();
+    return p.length > 0 && p.every((x) => x.level !== "none");
+  };
+  let uncertainMs = 0;
+  // An approved call's issuance (stage B) and its use (stage C) at its dispatch (deliverable 7; ADR-317).
+  const uses = runUse({
+    run,
+    principal: request.spec.principal as string,
+    reader: ledger.reader,
+    continuation: () => approvals?.continuation,
+    proposed: (n) => presentedAt(n),
+    key: () => broker.key(),
+  });
+  // Stage C's current decision mints the use's authorization, which its command carries (ADR-316).
+  const approvedUse: typeof decisions.approved = (effect, context, ask) => {
+    const d = decisions.approved(effect, context, ask);
+    if (d.verdict === "permit") {
+      redecided.set(effect.effect.ordinal, d.authorization);
+    }
+    return d;
+  };
+  const timeouts = envelope.timeouts as { readonly approvalDeadlineMs: number };
+  const walls = (envelope as { readonly budget?: Readonly<Record<string, unknown>> }).budget;
+  // A standing grant's lifetime from the run's envelope: its run wall clock, else its turn's (REC.2).
+  const standingTtlMs =
+    [walls?.run_wall_ms, walls?.turn_wall_ms].find((v): v is number => typeof v === "number") ??
+    timeouts.approvalDeadlineMs;
   const handOver = (w: RunWriter, lease: RunLease): EffectGate => {
     writer = w as LedgerWriter;
     const built = runApprovals({
@@ -720,6 +807,31 @@ export async function buildRun(
       context: contextOf,
       principal: request.spec.principal as string,
       ...(boundary ? { identity: boundary } : {}),
+      channel,
+      proposed: (n) => presentedAt(n),
+      ...(deps.clock ? { clock: deps.clock } : {}),
+      uncertainty: () => uncertainMs,
+      enforcement: () => enforced(),
+      wake: (o) => nextCommit(o),
+      continuation: {
+        journal: scopeJournal(ledger, {
+          producers: [{ part: "authority" }],
+          conversation: request.spec.conversation.conversation as string,
+        }),
+        decisions: {
+          point: decisions.point,
+          guard: decisions.guard,
+          drafts: decisions.drafts,
+          approved: approvedUse,
+        },
+        standingTtlMs,
+        dispatch: uses.dispatch,
+      },
+      authoring: {
+        workspace: () =>
+          (request.workspace?.manifest.digest ?? compiled.value.planDigest) as Digest,
+        fidelity: () => probesNow()[0]?.capabilities as Digest,
+      },
     });
     if (!built.ok) {
       throw new RefusedError("sdk", built.error);
@@ -807,6 +919,8 @@ export async function buildRun(
       context: (r, e) => contextOf(r, e),
       decide: decisions.point,
       placement: exec,
+      use: (effect, send) => uses.use(effect, send),
+      current: (a) => currentFor(a) ?? a,
     });
     if (!built.ok) {
       return built;
@@ -944,6 +1058,37 @@ export async function buildRun(
       }),
       usage: (completed) => completedUsage(ledger.reader, completed),
       probes: () => r.probes,
+      // T63's `resumeApprovals` over the run's unanswered approvals (deliverable 8; D-T63-3; ADR-317):
+      // each is re-validated as its proposing step presents it, from the run's record alone, and stays
+      // pending or takes its typed system denial, whose call the gate then answers from the record.
+      approvals: async (q) => {
+        await foldBegun();
+        uncertainMs = await clockUncertainty(ledger.reader, run);
+        const a = approvals;
+        if (!a) {
+          throw new RefusedError(
+            "sdk",
+            refusal("not_admitted", "the run's approvals are not built"),
+          );
+        }
+        const recorded = await a.mediator.resume.recorded();
+        const done = await resumeApprovals(
+          a.revalidator,
+          a.mediator.resume,
+          (n) => presentedAt(n),
+          contextOf(q),
+        );
+        if (!done.ok) {
+          throw new RefusedError("sdk", done.error);
+        }
+        for (const d of done.value.denied) {
+          const x = recorded.ok ? recorded.value.find((y) => y.approval === d.approval) : undefined;
+          if (x) {
+            await waits.answer(x.request.effect.ordinal);
+          }
+        }
+        return { pending: done.value.pending.length };
+      },
     };
   };
   // This ticket's `createRun` wrap, stacked outside T94d's observe-only one: producers pass through as
@@ -979,6 +1124,115 @@ export async function buildRun(
     },
     commit: options.commit,
   };
+  /**
+   * The kernel's decide path (deliverable 5; ADR-316, amending ADR-303 decision 3): a call the plane
+   * proposed begins its effect on the run's gate, which decides it once and commits its intent with
+   * that decision, an ask's approval request or a deny's settle; the kernel is answered with it. A begin
+   * that records nothing denies the call, which never runs. An effect the plane did not propose is
+   * decided by the point.
+   */
+  const decidePath: DecisionPoint = {
+    ...decisions.point,
+    async decide(effect, context, options) {
+      const begun = await plane?.begin(effect, context);
+      if (begun === undefined) {
+        return decisions.point.decide(effect, context, options);
+      }
+      const d = begun.ok ? decided.get(begun.value.effect.ordinal) : undefined;
+      if (d) {
+        return d;
+      }
+      const bound =
+        admission.authority()?.bound ??
+        (() => {
+          throw new RefusedError("sdk", refusal("not_admitted", "no run is admitted"));
+        })();
+      return {
+        verdict: "deny",
+        reason: { code: begun.ok ? "decision_unrecorded" : begun.error.code },
+        record: bound,
+      } as Decision;
+    },
+  };
+  // The begun calls a resume presents (deliverable 8; ADR-317): each asked call's proposing step, folded
+  // from its committed intent and approval request (its arguments, preview and captured requirements),
+  // keyed on the gate's ordinal. A call begun in this process is the plane's own.
+  const folded = new Map<number, ProposedEffect>();
+  const presentedAt = (n: number): ProposedEffect | undefined =>
+    plane?.proposed(n) ?? folded.get(n);
+  async function foldBegun(): Promise<void> {
+    const intents = new Map<number, EventEnvelope>();
+    const asks: EventEnvelope[] = [];
+    const origins = new Map<number, unknown>();
+    for await (const e of ledger.reader.events(run, {
+      kinds: [
+        "effects.effect.intended",
+        "authority.decision.recorded",
+        "authority.approval.requested",
+      ],
+    })) {
+      const n = (e.scope as { effect?: number } | undefined)?.effect;
+      if (e.kind === "effects.effect.intended" && n !== undefined) {
+        intents.set(n, e as EventEnvelope);
+      } else if (e.kind === "authority.decision.recorded" && n !== undefined) {
+        origins.set(n, (e.payload as { origin?: unknown }).origin);
+      } else if (e.kind === "authority.approval.requested") {
+        asks.push(e as EventEnvelope);
+      }
+    }
+    for (const q of asks) {
+      const p = q.payload as {
+        readonly effect: { readonly ordinal: number };
+        readonly preview: ContentRef;
+        readonly requirements: ContentRef;
+      };
+      const n = p.effect.ordinal;
+      const intent = intents.get(n)?.payload as
+        | { readonly args: ContentRef; readonly delivery: { argsDigest: string; class: string } }
+        | undefined;
+      const read = await ledger.reader.content(p.requirements);
+      const bytes = (read as { state?: string; bytes?: Uint8Array }).bytes;
+      if (!intent || !bytes) {
+        continue;
+      }
+      folded.set(n, {
+        origin: origins.get(n) ?? "model",
+        effect: { run, ordinal: n },
+        args: intent.args,
+        argsDigest: intent.delivery.argsDigest,
+        requirements: JSON.parse(new TextDecoder().decode(bytes)) as unknown,
+        effectClass: intent.delivery.class,
+        preview: p.preview,
+        mediation: MEDIATION,
+      } as unknown as ProposedEffect);
+    }
+  }
+  /** The store's next commit notification for the run's stream: the mediator's `watch` wake-up hint. */
+  function nextCommit(o?: { readonly signal?: AbortSignal }): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const done = () => (off(), o?.signal?.removeEventListener("abort", done), resolve());
+      const off = ledger.onCommit((w) => {
+        const s = w.stream as { kind?: string; ref?: { run?: string } };
+        if (s.kind === "run" && s.ref?.run === run.run) {
+          done();
+        }
+      });
+      o?.signal?.addEventListener("abort", done, { once: true });
+    });
+  }
+  // The kernel's approval waits (deliverable 5; ADR-316), over the run's revalidator and gate, current at each call.
+  const waits = runWaits({
+    run,
+    reader: ledger.reader,
+    onCommit: (listener) => ledger.onCommit(listener),
+    revalidator: () => approvals?.revalidator,
+    gate: () => gate,
+    context: () => contextOf(run),
+    proposed: (n) => presentedAt(n),
+    channel,
+    issue: (approval) => uses.issue(approval),
+    ...(deps.clock ? { clock: deps.clock } : {}),
+  });
   const { seams } = deps;
   const kernel = createKernelFromAssembly(bound.value.binding, assembled.value, {
     definition: {
@@ -1008,6 +1262,8 @@ export async function buildRun(
     registry,
     ...(output ? { output } : {}),
     ...(inputPort ? { inputs: inputPort } : {}),
+    approvals: waits,
+    ...(deps.timer ? { timer: deps.timer } : {}),
     // The composed run stores each request's body (K4 §3.3; ruling 0 for T94d, point 2).
     capture: { requestBody: "digest+artifact" },
     bound: runBound(() => broker.client, seams.tariff, capabilities),
@@ -1034,11 +1290,11 @@ export async function buildRun(
   });
   const env = {
     sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
-    decide: decisions.point,
+    decide: decidePath,
     budget: calls.meter(budget.meter),
     model: calls.client(broker.client),
     effects,
-    exec,
+    exec: runExec,
   } as unknown as RunEnv;
   return ok({
     planDigest: compiled.value.planDigest,
@@ -1066,4 +1322,17 @@ async function leaseGeneration(ledger: RunLedger, w: RunWriter): Promise<HolderG
     throw new RangeError("the run's lease is not open");
   }
   return { holder: mine.holder.instance, generation: w.fence.fence } as unknown as HolderGeneration;
+}
+
+/** The run's recorded clock-uncertainty interval (ADR-317): the latest suspension's or resume's `clock.uncertain`, in milliseconds; 0 when the latest records none. */
+async function clockUncertainty(reader: RunLedger["reader"], run: RunRef): Promise<number> {
+  let ms = 0;
+  for await (const e of reader.events(run, {
+    kinds: ["ledger.run.suspended", "ledger.run.resumed"],
+  })) {
+    const u = (e.payload as { clock?: { uncertain?: { from: string; to: string } } } | null)?.clock
+      ?.uncertain;
+    ms = u ? Math.max(0, Date.parse(u.to) - Date.parse(u.from)) : 0;
+  }
+  return ms;
 }

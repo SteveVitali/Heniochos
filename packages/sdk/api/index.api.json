@@ -243,6 +243,7 @@
         "    readonly authority: AuthorityConfig;",
         "    readonly identity?: AuthorityDeps[\"identity\"];",
         "    readonly seams: ComposedRunSeams;",
+        "    readonly timer?: Timer;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -297,6 +298,8 @@
         "interface ComposedToolPlane extends ToolPlane {",
         "    readonly surface: ToolSurface;",
         "    nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;",
+        "    begin(effect: ProposedEffect, context: DecisionContext): Promise<Result<EffectTicket, Refusal> | undefined>;",
+        "    proposed(effect: number): ProposedEffect | undefined;",
         "}"
       ],
       "doc": "7e48a2ef412b3301"
@@ -1175,6 +1178,7 @@
       "    readonly authorized: () => Promise<RunAuthority | undefined>;",
       "    readonly sandbox: () => RunSandbox | undefined;",
       "    readonly recorder: () => SandboxRecorder | undefined;",
+      "    readonly probes: () => readonly ProbeReport[];",
       "    readonly resumed: (authority: RunAuthority, sink: EventSink) => Refusal | null;",
       "}"
     ],
