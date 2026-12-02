@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/kernel",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "graph": {
     "part": "kernel",
     "kind": "core",

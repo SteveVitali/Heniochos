@@ -269,6 +269,12 @@
         "        readonly task: CodingTaskFields;",
         "        readonly limits?: AttemptLimits;",
         "    };",
+        "    readonly trust?: {",
+        "        readonly admissions: readonly ConfiguredAdmission[];",
+        "    };",
+        "    readonly mcp?: {",
+        "        readonly servers: readonly McpServerConfig[];",
+        "    };",
         "}"
       ],
       "doc": "68b113a2132464b7"
@@ -296,6 +302,7 @@
       "signature": [
         "interface ComposedToolPlane extends ToolPlane {",
         "    readonly surface: ToolSurface;",
+        "    extend(sources: readonly ToolSource[]): Result<void, Refusal>;",
         "    nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;",
         "    begin(effect: ProposedEffect, context: DecisionContext): Promise<Result<EffectTicket, Refusal> | undefined>;",
         "    proposed(effect: number): ProposedEffect | undefined;",
@@ -316,6 +323,7 @@
         "    workspaceFile(root: string, path: string): Uint8Array | undefined;",
         "    freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;",
         "    instructionFiles(): InstructionFiles;",
+        "    extensions(root: string): ExtensionResolver;",
         "}"
       ],
       "doc": "8a8c031f271c6b12"
@@ -1152,6 +1160,12 @@
     }
   },
   "internal": {
+    "ConfiguredAdmission": [
+      "interface ConfiguredAdmission {",
+      "    readonly extension: ExtensionRef;",
+      "    readonly decision: Omit<AdmissionDecision, \"identity\" | \"scope\">;",
+      "}"
+    ],
     "RunAdmissionInputs": [
       "interface RunAdmissionInputs {",
       "    readonly scope: StoreScope;",
@@ -1161,6 +1175,12 @@
       "    readonly facts: AdmissionFacts;",
       "    readonly layers?: readonly PolicyLayerInput[];",
       "    readonly placement: PlacementInput;",
+      "    readonly others?: readonly PlacementInput[];",
+      "    readonly store?: {",
+      "        readonly admissions: string;",
+      "        readonly repositories: readonly string[];",
+      "    };",
+      "    readonly late?: (run: RunRef) => Promise<LateAdmissionAnswer>;",
       "    readonly selection?: ModeRequest;",
       "    readonly sandbox: (request: RunSandboxRequest) => Result<RunSandbox, Refusal>;",
       "    readonly record: (sink: EventSink) => {",

@@ -25,6 +25,10 @@
  *   `sandboxed-exec`, never a nested call, loads and mints the placement's credentials after its marker,
  *   under its gate ordinal, presents them as each command's credential environment, and revokes them
  *   after its settle; a failed `load` or `mint` runs no command and settles a typed tool error.
+ * - T94k.1 (ADR-321): `extend` adds the connected MCP servers' sources after the header, before the
+ *   first request, and recompiles the surface; an MCP definition's call runs through its server's
+ *   connection. Every compiled surface is checked with `offersInstall`, and a tool it names is left off
+ *   (REQ-SEC-313).
  */
 import {
   type ContentRef,
@@ -69,6 +73,7 @@ import {
   type RunMode,
   type ToolPlane,
 } from "@heniochos/kernel";
+import { offersInstall } from "@heniochos/instructions";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
 import {
   type CallRecord,
@@ -79,10 +84,13 @@ import {
   type ProposedCall,
   type SpillSeam,
   type ToolDefinition,
+  type ToolExecutor,
   type ToolRegistry,
+  type ToolSource,
   type ToolSurface,
   codingTools,
   compileSurface,
+  createToolRegistry,
   dispatch,
   effectClassToolset,
   intake,
@@ -231,6 +239,8 @@ export interface ToolPlaneInputs extends RunStore {
   readonly current?: (authorization: Authorization) => Authorization;
   /** The `exec` placement's credentials at each dispatch in it (T94j.1; ADR-318); none, no call loads or mints. */
   readonly credentials?: DispatchCredentials;
+  /** An MCP server's executor, its connection's `execute`, by the server's configured id (T94k.1). */
+  readonly mcp?: (server: string) => ToolExecutor | undefined;
 }
 /** One dispatch's credentials: opened after its marker under its gate ordinal, closed after its settle. */
 export interface DispatchCredentials {
@@ -246,7 +256,10 @@ export interface UseRefusal extends Refusal {
 }
 /** The run's plane, its surface, and the path a tool-initiated call takes. */
 export interface ComposedToolPlane extends ToolPlane {
+  /** The run's current surface: the first one, or the one `extend` recompiled. */
   readonly surface: ToolSurface;
+  /** Adds `sources` to the run's registry and recompiles the surface (T94k.1): the MCP servers' tools. */
+  extend(sources: readonly ToolSource[]): Result<void, Refusal>;
   nested(parent: string, call: ProposedCall): Promise<CallRecord | Refusal>;
   /**
    * The kernel's decide path (T94j; ADR-316): begins `effect`'s gate effect, which the gate decides; the
@@ -303,22 +316,53 @@ const readOnly = (exec: ExecHandle): ExecHandle => {
   };
 };
 
+/** A registry's sources, each provider's kept definitions in the registry's order. */
+function sourcesOf(registry: ToolRegistry, keep = (_: ToolDefinition) => true): ToolSource[] {
+  const by = new Map<string, ToolDefinition[]>();
+  for (const t of registry.tools.filter((x) => keep(x.definition))) {
+    by.set(t.provider, [...(by.get(t.provider) ?? []), t.definition]);
+  }
+  return [...by].map(([provider, tools]) => ({ provider, tools }));
+}
+/** The surface over `registry`, checked with `offersInstall`: a tool it names is left off (REQ-SEC-313; ADR-321). */
+function surfaceOf(
+  registry: ToolRegistry,
+  inputs: Pick<ToolPlaneInputs, "mode" | "capabilities">,
+): Result<{ readonly registry: ToolRegistry; readonly surface: ToolSurface }, Refusal> {
+  const compile = (r: ToolRegistry) =>
+    compileSurface({
+      registry: r,
+      toolset: inputs.mode ? effectClassToolset(r, MODE_CEILING) : "all",
+      profileRules: [],
+      capabilities: inputs.capabilities,
+      hydrated: [],
+      config: {},
+    });
+  const first = compile(registry);
+  if (!first.ok) {
+    return first;
+  }
+  const { nameMap } = first.value;
+  const installing = new Set(offersInstall(Object.keys(nameMap)).map((n) => nameMap[n]));
+  if (installing.size === 0) {
+    return ok({ registry, surface: first.value });
+  }
+  const kept = createToolRegistry(sourcesOf(registry, (d) => !installing.has(d.id)));
+  if (!kept.ok) {
+    return kept;
+  }
+  const second = compile(kept.value);
+  return second.ok ? ok({ registry: kept.value, surface: second.value }) : second;
+}
+
 /** The run's tools plane, or the surface's refusal. */
 export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolPlane, Refusal> {
-  const { run, registry, coding } = inputs;
-  const compiled = compileSurface({
-    registry,
-    toolset: inputs.mode ? effectClassToolset(registry, MODE_CEILING) : "all",
-    profileRules: [],
-    capabilities: inputs.capabilities,
-    hydrated: [],
-    config: {},
-  });
+  const { run, coding } = inputs;
+  const compiled = surfaceOf(inputs.registry, inputs);
   if (!compiled.ok) {
     return compiled;
   }
-  const surface = compiled.value;
-  const ctx = { registry, surface, model: inputs.model };
+  let ctx = { ...compiled.value, model: inputs.model };
   const prepared = new Map<string, { p: PreparedValid; effect: ProposedEffect }>();
   const ordinals = new Map<string, number>();
   let ordinal = 0;
@@ -353,7 +397,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       name: call.name,
       arguments: call.argumentsJson,
     });
-    await writerOf(inputs).append([rejectedDraft(p, surface, raw)]);
+    await writerOf(inputs).append([rejectedDraft(p, ctx.surface, raw)]);
   };
   const refsOf = async (p: PreparedValid): Promise<ProposedEffect> => {
     const args = await storeJson(inputs, p.args);
@@ -585,6 +629,12 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     const held: { creds?: PlacementCredentials | undefined } | undefined =
       !nested && inputs.credentials && runsInPlacement(p.tool.definition) ? {} : undefined;
     const o = observed(held ? credentialed(exec, held) : exec);
+    const prov = p.tool.definition.provenance as {
+      readonly kind: string;
+      readonly server?: string;
+    };
+    const mcp =
+      prov.kind === "mcp" && prov.server !== undefined ? inputs.mcp?.(prov.server) : undefined;
     return {
       context: async () =>
         inputs.context(run, (prepared.get(p.call) as { effect: ProposedEffect }).effect),
@@ -592,12 +642,23 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
       effects: adapter(p, g, o.handle, signal, o.killed, authorization, held),
-      execute: coding.executor(o.handle),
+      execute: mcp ?? coding.executor(o.handle),
       content: (v: JsonValue) => storeJson(inputs, v),
     };
   };
   const plane: ComposedToolPlane = {
-    surface,
+    get surface() {
+      return ctx.surface;
+    },
+    extend(sources) {
+      const registry = createToolRegistry([...sourcesOf(ctx.registry), ...sources]);
+      const next = registry.ok ? surfaceOf(registry.value, inputs) : registry;
+      if (!next.ok) {
+        return next;
+      }
+      ctx = { ...ctx, ...next.value };
+      return ok(undefined);
+    },
     async propose(c: PlaneCall): Promise<Proposal> {
       if (!c.proposed) {
         return { outcome: { kind: "rejected", rejection: "unknown_tool", errors: [] } as never };
@@ -673,7 +734,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         return;
       }
       const raw = await storeJson(inputs, { name: c.tool });
-      await writerOf(inputs).append([rejectedDraft(prepared, surface, raw)]);
+      await writerOf(inputs).append([rejectedDraft(prepared, ctx.surface, raw)]);
     },
     async refused(c, why) {
       // A call the kernel refuses after its decision was begun is never dispatched: abandoned (ADR-316).

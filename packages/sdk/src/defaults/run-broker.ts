@@ -19,6 +19,9 @@
  * them in its one record; and each dispatch in the `exec` placement loads the current compiled version
  * under its gate ordinal and mints, and is revoked at its settle. A version that carries a grant stage B
  * minted since is pushed to the dispatch holding the placement, or reaches the next dispatch's `load`.
+ * T94k.1 (ADR-321) adds an `mcp-stdio` placement's form: `load` of its current compiled version (no
+ * route: such a placement compiles no egress) and `mint` at its server's start, under the start's
+ * effect, and `revoke` at its close. No admission-time binding is compiled over it.
  */
 import {
   type Issue,
@@ -133,6 +136,14 @@ export interface RunBroker {
   dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
   settled(effect: number): Promise<Result<void, Refusal>>;
+  /** At an MCP server's start, after its marker: `load` its `mcp-stdio` placement's current version under `effect`, then `mint` (T94k.1). */
+  openPlacement(id: string, effect: number): Promise<Result<PlacementCredentials, Refusal>>;
+  /** At that server's close, or at once for a dropped one: `revoke` its placement (T94k.1). */
+  closePlacement(
+    id: string,
+    cause: "settled" | "run-closed",
+    effect?: number,
+  ): Promise<Result<void, Refusal>>;
   /** Pushes a version that rose since to the dispatch holding the placement; none holds it, nothing to push. */
   push(): Promise<Result<void, Refusal>>;
   /** The header was refused, or the start failed: nothing the client queued commits. */
@@ -377,6 +388,31 @@ export async function connectRunBroker(
       holding = undefined;
       loaded.delete(id);
       return broker.revoke(id, "settled", effect);
+    },
+    async openPlacement(id, effect) {
+      const compiled = granted
+        ?.compile()
+        .placements.find((p) => p.placement === id && p.kind === "mcp-stdio")?.egress;
+      if (!compiled) {
+        return err(
+          refusal("not_admitted", "the server's mcp-stdio placement is not compiled", [id]),
+        );
+      }
+      const l = await broker.load({ id, origin: effect }, compiled);
+      if (!l.ok) {
+        return l;
+      }
+      loaded.set(id, compiled);
+      return broker.mint({
+        id,
+        run,
+        origin: effect,
+        expiresAt: new Date(inputs.now() + MINT_TTL_MS).toISOString(),
+      });
+    },
+    async closePlacement(id, cause, effect) {
+      loaded.delete(id);
+      return broker.revoke(id, cause, effect);
     },
     async push() {
       const [id, h] = [inputs.exec, holding];

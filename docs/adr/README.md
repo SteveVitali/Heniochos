@@ -325,3 +325,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-317](ADR-317-the-composed-runs-approval-stages-mediator-and-resume.md) | The composed run's approval stages, its mediator's deps, policy authoring and approvals at resume | T94j | Accepted |
 | [ADR-318](ADR-318-the-brokers-run-time-gates-on-the-composed-run.md) | The broker's run-time gates on the composed run | T94j.1 | Accepted |
 | [ADR-319](ADR-319-the-composed-runs-instruction-set.md) | The composed run's instruction set | T94k | Accepted |
+| [ADR-320](ADR-320-the-kernels-late-admission.md) | The kernel's late admission | T94k.1 | Accepted |
+| [ADR-321](ADR-321-the-composed-runs-trust-and-mcp.md) | The composed run's trust and MCP | T94k.1 | Accepted |

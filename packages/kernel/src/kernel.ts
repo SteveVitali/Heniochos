@@ -155,6 +155,7 @@ import {
   type AdmissionAnswer,
   type DecisionInputs,
   type KernelAdmission,
+  type LateAdmissionAnswer,
   type Materialize,
   type PlaneCall,
   type Proposal,
@@ -612,6 +613,17 @@ const UNENFORCED = refusal(
   "an `any` strategy's command path needs the run's placement admitted with enforcement and its ExecHandle bound, so its first exec call is refused",
   ["admission"],
 );
+/** The exit's refusal when the late admission throws or answers untyped (ADR-320): it never admits. */
+const LATE_FAULT = refusal(
+  "enforcement_unavailable",
+  "the late admission failed, so the inputs the run admits after its header cannot be established",
+  ["admission", "late"],
+);
+/** The late admission's two causes as the handling table's admission facts (ADR-320). */
+const LATE_ANSWERED: ReadonlyMap<string, FactClass> = new Map([
+  ["unsupported_requirement", "admission.unsupported_requirement"],
+  ["budget_insufficient", "admission.budget_insufficient"],
+]);
 
 /** `verify`'s two verdict kinds, which the kernel commits as the gate gives them and never builds (T87a). */
 const REQUIREMENT_VERDICT = "verify.requirement.verdict";
@@ -1132,6 +1144,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     const drivenAt = clock.now();
     let turn = 0;
     let open = false;
+    // The late admission is due once, on a fresh run's first turn (ADR-320); a resume never calls it.
+    let lateDue = !resumed && deps.admission?.late !== undefined;
     let step = 0;
     let call = 0;
     let maxTokensHit = false;
@@ -2363,6 +2377,27 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       ]);
     }
 
+    /**
+     * The late admission (ADR-320): its refusal ends the run through the admission facts, the open turn
+     * closed in the terminal's group; a throw or an untyped answer ends it as the pre-header seam's fault.
+     */
+    async function lateAdmission(): Promise<void> {
+      let a: LateAdmissionAnswer | undefined;
+      try {
+        a = await deps.admission?.late?.(run);
+      } catch {
+        a = undefined;
+      }
+      if (a?.kind === "admitted") {
+        return;
+      }
+      const fact = a?.kind === "refused" ? LATE_ANSWERED.get(a.cause) : undefined;
+      const why = (a as { readonly refusal?: Refusal } | undefined)?.refusal;
+      throw fact && typeof why?.code === "string"
+        ? ending(handle(fact), {}, [], why)
+        : ending(handle("sandbox.probe_none"), {}, [], LATE_FAULT);
+    }
+
     /** The drive: the strategy's turns and steps, until a stop unwinds it. */
     async function drive(): Promise<never> {
       if (resumed) {
@@ -2390,6 +2425,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         if (!open) {
           await openTurn(trigger);
+          if (lateDue) {
+            lateDue = false;
+            await lateAdmission();
+          }
         }
         for (;;) {
           const inputs = await boundary();

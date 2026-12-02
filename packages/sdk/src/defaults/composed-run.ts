@@ -20,7 +20,10 @@
  * plan's chain and the real state port (`runContextPlane`), the model client's observe-only wrap that
  * gives each completed call its response, and the tools plane's `rejected` (ADR-310). T94h binds the
  * kernel's input port, given the scope's request committer, and the engine's start, which keeps each
- * run's approvals and records the stored definition's digest on the plan binding (ADR-311).
+ * run's approvals and records the stored definition's digest on the plan binding (ADR-311). T94k.1 binds
+ * the run's trust (the principal's admissions reconciled at each fresh start, the admission store's
+ * check, `{ part: "trust" }` among the producers) and its MCP servers, each in its own placement,
+ * started in the kernel's late admission and revoked before the run's terminal (ADR-320, ADR-321).
  */
 import {
   type AmbientDeps,
@@ -86,6 +89,7 @@ import {
   type InputPort,
   KERNEL_PRODUCERS,
   type KernelDefinition,
+  type LateAdmissionAnswer,
   type ResumeBinding,
   type ResumePort,
   type RunMode,
@@ -98,11 +102,13 @@ import {
   type LedgerWriter,
   type RunLedger,
   SPEC_VERSIONS,
+  TERMINAL_KINDS,
   decodeEvent,
   loadKindRegistry,
   longHitl,
   scopeJournal,
 } from "@heniochos/ledger";
+import { defaultLayout } from "@heniochos/deployment";
 import { failedDraft } from "@heniochos/model";
 import type { LoadedWorkspace, SandboxSessionRef } from "@heniochos/sandbox";
 import {
@@ -111,6 +117,7 @@ import {
   createOutputCheck,
   toolsFromAssembly,
 } from "@heniochos/tools";
+import { type McpServerConfig, connectServer, createListCache } from "@heniochos/tools-mcp";
 import {
   type AttemptLimits,
   type TaskValidator,
@@ -120,7 +127,7 @@ import {
 } from "@heniochos/verify";
 import { type PublishedDefinition, compileDefinition, definitionComponents } from "./assembly.js";
 import { pairCompletionGate } from "./completion.js";
-import type { CompositionHost } from "./host.js";
+import { type CompositionHost, compositionRoots } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
 import type { ModelRouteRequest } from "./model-route.js";
 import type { DefinitionOverlay } from "./overlays.js";
@@ -137,11 +144,13 @@ import {
   rebindRunSet,
   setHolder,
 } from "./run-instructions.js";
+import { type RunMcp, mcpPlacements, runMcp } from "./run-mcp.js";
 import { runCalls } from "./run-model.js";
 import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import { FENCE_APPLIED, completedUsage, recoveryActions, takerGeneration } from "./run-takeover.js";
 import { type ComposedToolPlane, composedToolPlane, runCodingTools } from "./run-tools.js";
+import { type ConfiguredAdmission, extensionsRoot, runTrust } from "./run-trust.js";
 import { runUse } from "./run-use.js";
 import { runWaits } from "./run-waits.js";
 import { type CodingTaskFields, bindCodingTask } from "./task.js";
@@ -168,6 +177,10 @@ export interface ComposedRunRequest {
     readonly task: CodingTaskFields;
     readonly limits?: AttemptLimits;
   };
+  /** The principal's configured extension admissions, reconciled at each fresh start; absent, none is reconciled (T94k.1). */
+  readonly trust?: { readonly admissions: readonly ConfiguredAdmission[] };
+  /** The run's configured stdio MCP servers, each in its own `mcp-stdio` placement (T94k.1). */
+  readonly mcp?: { readonly servers: readonly McpServerConfig[] };
 }
 /**
  * The per-run seams later inserts bind, each a `contracts` type (ADR-301 lists each with its insert).
@@ -270,6 +283,8 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   /** The run's approval mediator and revalidator, built over its handed writer (ADR-307 decision 6); kept off `ComposedRun`, which yields no capability (REQ-POS-221). */
   readonly approvals: () => RunApprovals | undefined;
   readonly egress: RunEgress;
+  /** The run's MCP servers, when it configures any (T94k.1). */
+  readonly mcp?: RunMcp;
 }
 
 const MEDIATION = {
@@ -280,6 +295,7 @@ const MEDIATION = {
   completeness: "complete",
 } as const;
 const utf8 = (s: string) => new TextEncoder().encode(s);
+const SUSPENDED = "ledger.run.suspended";
 
 /**
  * Starts one composed run of `request.definition`; resolves the started run, or a refusal or compose's
@@ -333,14 +349,19 @@ export async function startRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer, approvals, egress, ...started } = built.value;
+  const { kernel, env, writer, approvals, egress, mcp, ...started } = built.value;
   const handle = kernel.start(request.spec, env);
+  // The servers close with every exit. Their placements are revoked ahead of the drive's last group,
+  // through the run's writer; `closingWith` closes a suspended run's again before its lease is
+  // released, which revokes only what its writer did not (ADR-321).
+  const closing = { close: async () => (await mcp?.close(), await broker.value.close()) };
   return ok({
     run: {
       ...started,
-      handle: closingWith(handle, broker.value, () =>
-        releaseRecordedStop(live.value.ledger, writer()),
-      ),
+      handle: closingWith(handle, closing, async () => {
+        await mcp?.close();
+        await releaseRecordedStop(live.value.ledger, writer());
+      }),
     },
     approvals,
     egress,
@@ -436,10 +457,12 @@ export async function buildRun(
   // The composition's producers beyond the kernel's, which `headerProducers` orders on the header and on a
   // takeover. The `context` producer is `compact`'s instance, or part-only on a plan with none (ADR-309
   // decision 10), so the context plane's records are attributed on a fresh run and a resumed one alike.
+  // `trust` is part-only, for the run's own `trust.*` facts (D-T80-5; ADR-321).
   const extra: ProducerRef[] = [
     { part: "effects" },
     { part: "tools" },
     { part: "egress" },
+    { part: "trust" },
     ...producers.value,
     ...(producers.value.some((p) => p.part === "context") ? [] : [{ part: "context" }]),
   ];
@@ -489,6 +512,27 @@ export async function buildRun(
     return context;
   }
   const contextOf = context.value;
+  // The installation's roots: the admission store (`trust/`), the protected roots and the installed
+  // extensions' directory (ADR-321).
+  const host = deps.host.facts();
+  const layout = defaultLayout(host);
+  if (!layout.ok) {
+    return layout;
+  }
+  const roots = compositionRoots(layout.value, host.home);
+  // A fresh start reconciles the principal's configured admissions; a resume calls no admission.
+  const trust = await runTrust({
+    ledger,
+    principal: request.spec.principal as string,
+    conversation: request.spec.conversation.conversation as string,
+    files: deps.host.instructionFiles(),
+    resolver: deps.host.extensions(extensionsRoot(layout.value)),
+    ...(resumption ? {} : request.trust ? { admissions: request.trust.admissions } : {}),
+  });
+  if (!trust.ok) {
+    return trust;
+  }
+  const servers = request.mcp?.servers ?? [];
   // The run's holder generation, read from the ledger at the writer's hand-over (deliverable 3).
   let generation: Promise<HolderGeneration> | undefined;
   const fence = () =>
@@ -549,6 +593,9 @@ export async function buildRun(
     facts: request.admission.facts,
     ...(request.admission.layers ? { layers: request.admission.layers } : {}),
     placement: { kind: "exec", ...request.placement },
+    others: mcpPlacements(servers, request.placement.forbids),
+    store: { admissions: roots.sandbox.admission, repositories: request.placement.workspace ?? [] },
+    ...(servers.length > 0 ? { late: () => lateAdmission() } : {}),
     selection: definition.mode,
     sandbox: (r) => deps.composition.sandbox(r),
     record: records,
@@ -728,6 +775,17 @@ export async function buildRun(
   // run's `createRun` wrap binds it, before the kernel's loop. A refusal here appends nothing.
   const instructions = setHolder();
   if (resumption) {
+    // Until the resumed run's reconnection lands (T94n), a required server fails a resume closed (ADR-321).
+    const required = servers.findIndex((x) => x.required === true);
+    if (required >= 0) {
+      return err(
+        refusal(
+          "unsupported_requirement",
+          "a resumed run reconnects no MCP server yet, so one that names a required server is refused",
+          ["mcp", "servers", required],
+        ),
+      );
+    }
     const rebound = await rebindRunSet(ledger.reader, run, request.placement.workspace ?? []);
     if (!rebound.ok) {
       return err(rebound.error);
@@ -976,6 +1034,55 @@ export async function buildRun(
     resolveGeneration(leaseGeneration(ledger, w));
     handOver(w, (w as LedgerWriter).lease);
   };
+  // The run's MCP servers (ADR-321): each in its own placement, started through the run's gate in the
+  // late admission, with its credentials minted at its start; none on a run that configures none.
+  const handles = new Map<string, ReturnType<typeof placementHandle>>();
+  const mcp =
+    servers.length > 0
+      ? runMcp({
+          run,
+          servers,
+          root,
+          gate: () => gate,
+          context: () => contextOf(run),
+          authorization: (effect) => currentFor(minted.get(effect)),
+          handle: (id) => {
+            const h = handles.get(id) ?? placementHandle({ id, fence }, admission);
+            handles.set(id, h);
+            return h;
+          },
+          broker,
+          fence,
+          protectedRoots: [
+            roots.sandbox.heniochos?.keystore,
+            roots.sandbox.heniochos?.custody,
+            roots.sandbox.heniochos?.secrets,
+            roots.sandbox.admission,
+          ].filter((x): x is string => typeof x === "string"),
+          // A server lives as long as the run's wall clock, else a day (REC.2).
+          lifetimeMs: typeof walls?.run_wall_ms === "number" ? walls.run_wall_ms : 86_400_000,
+          client: {
+            admissions: trust.value,
+            cache: createListCache(),
+            content: async (v) => capture(utf8(JSON.stringify(v)), "application/json"),
+            record: async (d) => void (await (writer as LedgerWriter).append([d])),
+            now: () => deps.clock?.now() ?? Date.now(),
+          },
+          capture,
+        })
+      : undefined;
+  /**
+   * The late admission (ADR-320, ADR-321): after the first `openTurn`, every server is started in order,
+   * and the connected servers' tools join the plane before the first request. A required server's
+   * refusal, or a surface the plane cannot compile, refuses the run `unsupported_requirement`.
+   */
+  async function lateAdmission(): Promise<LateAdmissionAnswer> {
+    const up = mcp ? await mcp.connect() : ok([]);
+    const joined = up.ok ? (plane?.extend(up.value.map((c) => c.source())) ?? ok(undefined)) : up;
+    return joined.ok
+      ? { kind: "admitted" }
+      : { kind: "refused", cause: "unsupported_requirement", refusal: joined.error };
+  }
   // The tools plane, with the run's decision inputs (ADR-302); the kernel binds tools only with them.
   const facts = deps.seams.decisions?.facts;
   const inputs: DecisionInputs | undefined = deps.seams.decisions && {
@@ -1012,6 +1119,8 @@ export async function buildRun(
         open: (effect, timeoutMs) => broker.dispatch(effect, timeoutMs),
         close: async (effect) => void (await broker.settled(effect)),
       },
+      // An MCP call runs through its server's connection, never a dispatch's credentials (ADR-321).
+      mcp: (server) => mcp?.connection(server)?.execute,
     });
     if (!built.ok) {
       return built;
@@ -1133,6 +1242,16 @@ export async function buildRun(
         await lease.release().catch(() => undefined);
         return err(funded.error);
       }
+      // Until the reconnection lands (T94n), a resumed run proceeds without its optional servers, each
+      // recorded refused `seam_missing` by the client itself, given no placement (ADR-321).
+      for (const s of servers) {
+        await connectServer(s, {
+          cache: createListCache(),
+          content: async (v) => capture(utf8(JSON.stringify(v)), "application/json"),
+          record: async (d) => void (await w.append([d])),
+          now: () => deps.clock?.now() ?? Date.now(),
+        });
+      }
       return answer;
     };
     const port = {
@@ -1200,9 +1319,12 @@ export async function buildRun(
       const funded = admitted.ok
         ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
         : admitted;
-      const set = funded.ok ? await instructionSet(opened.value as LedgerWriter) : funded;
+      // The writer the kernel and the hand-over both take: on a run with servers, it closes them and
+      // revokes their placements before a group holding the terminal (ADR-321).
+      const w = mcp ? closingBefore(opened.value, () => mcp.close()) : opened.value;
+      const set = funded.ok ? await instructionSet(w as LedgerWriter) : funded;
       // Refused after the header: the kernel suspends the run before its loop, so no model call is made.
-      return set.ok ? opened : err(set.error as never);
+      return set.ok ? ok(w) : err(set.error as never);
     },
   };
   /**
@@ -1413,6 +1535,30 @@ export async function buildRun(
     approvals: () => approvals,
     egress,
     writer: () => writer,
+    ...(mcp ? { mcp } : {}),
+  });
+}
+
+/**
+ * The run's writer, calling `before` ahead of the first group that ends its drive, a terminal or a
+ * suspension (ADR-321): the kernel appends each through the writer its `createRun` returned, so the MCP
+ * placements are revoked while the run's stream still takes an append, and a suspension's record stays
+ * the run's head, which the lease rule reads. Every other member is the writer's own.
+ */
+function closingBefore(w: RunWriter, before: () => Promise<void>): RunWriter {
+  return new Proxy(w, {
+    get: (t, k) => {
+      if (k === "append") {
+        return async (group: Parameters<RunWriter["append"]>[0], ...rest: unknown[]) => {
+          if (group.some((d) => TERMINAL_KINDS.includes(d.kind) || d.kind === SUSPENDED)) {
+            await before().catch(() => undefined);
+          }
+          return (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(group, ...rest);
+        };
+      }
+      const v: unknown = Reflect.get(t, k, t);
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+    },
   });
 }
 
