@@ -9,6 +9,10 @@
  * - `KernelDeps.compaction`'s four members: the plan's chain with the real state port, the observation
  *   over the lineage, the summariser's request through the same assembler, and INV-K2-1 over the
  *   chunks held for the call and attempt it is given.
+ * T94k.2 (ADR-322) adds the static prefix's admission, which records the run's first surface and admits
+ * its stable and context tiers once, in the kernel's late admission; the skills index in the context
+ * tier; and, at the pre-request point, the composition's step (an invocation, an MCP refresh) and each
+ * later surface's record with its `refresh_prefix` edit, in one group.
  */
 import {
   type Digest,
@@ -28,17 +32,22 @@ import {
 import type { Assembly, ComponentIdentity } from "@heniochos/contracts/compose";
 import type { InstructionSet } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
-import type { ArtifactRef } from "@heniochos/contracts/run";
+import type { SkillIndexItem } from "@heniochos/contracts/harness";
+import type { ArtifactRef, BudgetVector, EventDraft } from "@heniochos/contracts/run";
 import {
   type AssemblerConfig,
   type AssemblyInput,
+  type ContextAdmission,
   type Chunk,
   type ChunkCounter,
   type DialectLayout,
   type DormantKnob,
   type HostSnapshot,
   type RecordedSurface,
+  type RunContext,
+  type StaticBudgets,
   type TranscriptItem,
+  admitContext,
   checkPrinted,
   checkStateInvariant,
   contextFromAssembly,
@@ -49,10 +58,12 @@ import {
   lastRequest,
   liveContent,
   prepareHistory,
+  toolSetChange,
 } from "@heniochos/context";
+import { checkStaticPrefix } from "@heniochos/instructions";
 import type { CompactionPlane, MessageProjection } from "@heniochos/kernel";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
-import { type ToolSurface, recordSurface, surfaceArtifact } from "@heniochos/tools";
+import { type ToolSurface, lastSurface, recordSurface, surfaceArtifact } from "@heniochos/tools";
 
 /** The stable tier's text: no plan member carries a system prompt at C0, so the composition states one (ADR-310). */
 const SYSTEM =
@@ -111,6 +122,15 @@ export interface RunContextInputs {
   readonly host?: HostSnapshot;
   /** The run's bound instruction set, once compiled. */
   readonly instructions?: () => InstructionSet | undefined;
+  /** The run's skills index, once catalogued (T94k.2). */
+  readonly skills?: () => readonly SkillIndexItem[] | undefined;
+  /** The static tiers' declared budgets: set only in a test configuration, since no plan declares one (ADR-322). */
+  readonly budgets?: StaticBudgets;
+  /**
+   * The composition's step at each pre-request point, before the surface's record (T94k.2): an
+   * invocation's activation, each stale MCP connection's refresh and its summaries. True when it appended.
+   */
+  readonly prepare?: (lineage: readonly EventEnvelope[]) => Promise<boolean>;
   /** The summariser role, bound only in a test configuration: no plan member binds one at C0 (ADR-310). */
   readonly summariser?: { readonly role: string };
   /** The largest input the run's envelope admits, and its output cap, for the dormant report. */
@@ -123,6 +143,12 @@ export interface RunContextPlane {
   bind(call: number, attempt: number): void;
   /** The compaction strategies' threshold knobs no request of the run can reach (K2 §4.4). */
   readonly dormant: readonly DormantKnob[];
+  /**
+   * The static prefix's admission (ADR-322): records the run's first surface, then `admitContext` once over
+   * the stable and context tiers as the first request renders them, under `ceilings`. Admits a run with
+   * no surface, which has no request to measure.
+   */
+  admit(ceilings: BudgetVector): Promise<Result<ContextAdmission | undefined, Refusal>>;
 }
 
 /** The run's context plane over its plan and records; refused when the plan binds no assembler or the chain does not build. */
@@ -174,6 +200,7 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     layout: LAYOUT,
     notices: bound.notices,
     stepTime: assembler.knobs.stepTime === true,
+    ...(inputs.budgets ? { budgets: inputs.budgets } : {}),
   };
   const stable = {
     plan: { schema: PLAN_SCHEMA, digest: inputs.plan.digest } as unknown as ImmutableRef,
@@ -202,10 +229,15 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     }
     return out;
   };
-  /** The run's first surface, recorded through `tools`' draft before the first request that needs it. */
+  /**
+   * The plane's current surface, recorded whenever it differs from the last recorded one: the first
+   * with no edit, and a later one with `toolSetChange`'s `refresh_prefix` edit of the stable tier in the
+   * same group, since the layout renders no tool change append-only (ADR-322).
+   */
   const surfaced = async (lineage: EventEnvelope[]): Promise<EventEnvelope[]> => {
     const surface = inputs.surface();
-    if (!surface || lineage.some((e) => e.kind === SURFACE_RECORDED)) {
+    const last = lastSurface(lineage);
+    if (!surface || last?.surface === surface.digest) {
       return lineage;
     }
     const artifact = surfaceArtifact(surface);
@@ -214,13 +246,17 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       mediaType: "application/json",
       class: "structural",
     });
-    const draft = stored.ok ? recordSurface(undefined, surface, "toolset_changed") : undefined;
     if (!stored.ok) {
       return refused(stored.error);
     }
-    if (draft) {
-      await writer().append([draft]);
+    const draft = recordSurface(last, surface, "toolset_changed") as EventDraft;
+    // `toolSetChange` binds the edit to the surface's schema and digest only, so the record needs no event yet.
+    const bound = { schema: draft.schema, surface: surface.digest } as RecordedSurface;
+    const edits = last ? toolSetChange(foldLineage(lineage).transcript, bound, LAYOUT) : ok([]);
+    if (!edits.ok) {
+      return refused(edits.error);
     }
+    await writer().append([draft, ...edits.value]);
     return lineageOf();
   };
   const surfacesOf = (lineage: readonly EventEnvelope[]): RecordedSurface[] => {
@@ -237,9 +273,24 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
             : [],
       }));
   };
+  /** The context tier's run-start inputs, bound to the run-start event. */
+  const runContextOf = (created: EventEnvelope): RunContext => {
+    const instructions = inputs.instructions?.();
+    const skills = inputs.skills?.();
+    return {
+      at: refOf(created),
+      ...(instructions ? { instructions } : {}),
+      ...(skills ? { skills } : {}),
+      ...(inputs.host ? { host: inputs.host } : {}),
+    };
+  };
   /** The assembler's input over the committed lineage, after committing any placeholder edit it drafts. */
   const inputOf = async (): Promise<{ lineage: EventEnvelope[]; input: AssemblyInput }> => {
-    let lineage = await surfaced(await lineageOf());
+    let lineage = await lineageOf();
+    if (await inputs.prepare?.(lineage)) {
+      lineage = await lineageOf();
+    }
+    lineage = await surfaced(lineage);
     const prepared = await prepareHistory(foldLineage(lineage).transcript, deps);
     if (!prepared.ok) {
       return refused(prepared.error);
@@ -255,18 +306,13 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       return refused(refusal("not_admitted", "the run's header and step open before its request"));
     }
     const prior = await lastRequest(reader as never, run);
-    const instructions = inputs.instructions?.();
     return {
       lineage,
       input: {
         view: foldLineage(lineage).transcript,
         stable,
         surfaces: surfacesOf(lineage),
-        context: {
-          at: refOf(created),
-          ...(instructions ? { instructions } : {}),
-          ...(inputs.host ? { host: inputs.host } : {}),
-        },
+        context: runContextOf(created),
         step: { event: refOf(step), at: step.at },
         window,
         ...(prior.ok && prior.value ? { prior: prior.value } : {}),
@@ -353,10 +399,24 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     outputTokens: inputs.reach.outputTokens,
     maxInputTokens: inputs.reach.maxInputTokens ?? window.tokens,
   };
+  const admit = async (ceilings: BudgetVector) => {
+    if (!inputs.surface()) {
+      return ok(undefined);
+    }
+    const lineage = await surfaced(await lineageOf());
+    const created = lineage.find((e) => e.kind === "ledger.run.created");
+    if (!created) {
+      return err(refusal("not_admitted", "the run's header opens before its admission"));
+    }
+    const input = { stable, surfaces: surfacesOf(lineage), context: runContextOf(created) };
+    const at = { content: deps.content, counter: COUNTER, checkStaticPrefix };
+    return admitContext(config, at, input, ceilings);
+  };
   return ok({
     project,
     compaction,
     bind,
     dormant: bound.compaction.flatMap((s) => dormantKnobs(s, limits, reach)),
+    admit,
   });
 }

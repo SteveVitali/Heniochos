@@ -13,6 +13,9 @@
  * A required server's refusal refuses the run; an optional one is dropped. A refused or dropped server's
  * placement is revoked at once; `close` closes the connections and revokes every placement still
  * minted, at the point the composition names before the run's terminal.
+ * Before each request (T94k.2; ADR-322), `refresh` re-lists each stale connection, hands a changed
+ * listing's source to the plane, and drafts each new summary once, keyed by its connection and its
+ * position in that connection's `summaries`, never by its text.
  */
 import {
   type ContentRef,
@@ -29,8 +32,9 @@ import type {
   DecisionContext,
 } from "@heniochos/contracts/authority";
 import type { HolderGeneration, InteractiveExec } from "@heniochos/contracts/compute";
-import type { EffectGate, EffectOutcome } from "@heniochos/contracts/run";
+import type { EffectGate, EffectOutcome, EventDraft } from "@heniochos/contracts/run";
 import type { PlacementInput } from "@heniochos/authority";
+import { messageDraft } from "@heniochos/context";
 import {
   type McpClientDeps,
   type McpConnection,
@@ -38,9 +42,12 @@ import {
   type McpToolbox,
   mcpToolbox,
 } from "@heniochos/tools-mcp";
+import type { ToolSource } from "@heniochos/tools";
 import type { RunBroker } from "./run-broker.js";
 import type { PlacementHandle } from "./run-parts.js";
 
+/** The purpose a changed tool summary is appended under: the server's untrusted text, never the system role (REQ-KRN-435). */
+export const MCP_SUMMARY = "_mcp_summary";
 /** The start effect's tool id and spec: a server started on the host in its placement, never re-run. */
 export const MCP_START_TOOL = "mcp.server.start";
 const MCP_START_SPEC = { class: "irreversible", idempotency: "none", boundary: "host" } as const;
@@ -104,6 +111,12 @@ export interface RunMcp {
   connection(server: string): McpConnection | undefined;
   /** Closes the connections and revokes every placement still minted; once. */
   close(): Promise<void>;
+  /**
+   * Before a request (T94k.2): each stale connection re-listed, a changed listing's source handed to
+   * `replace`, and the `context.message.appended` drafts of the summaries not yet appended. A refresh that
+   * rejects keeps its server's last source, and the run proceeds.
+   */
+  refresh(replace: (source: ToolSource) => Result<void, Refusal>): Promise<readonly EventDraft[]>;
 }
 
 /** An `InteractiveExec` over `handle` that starts once, stamped with `authorization`: the start a gate decided. */
@@ -237,7 +250,28 @@ export function runMcp(inputs: RunMcpInputs): RunMcp {
     );
   }
 
+  // How many of each connection's summaries the run has appended.
+  const told = new Map<string, number>();
   return {
+    async refresh(replace) {
+      const drafts: EventDraft[] = [];
+      for (const [server, c] of connections) {
+        // A refresh that rejects keeps the last listing: the run proceeds on its last surface (ADR-322).
+        const changed = c.stale() ? await c.refresh().catch(() => false) : false;
+        // A listing the plane cannot compile keeps its server's last source, as a rejected refresh does.
+        if (changed) {
+          replace(c.source());
+        }
+        for (const s of c.summaries.slice(told.get(server) ?? 0)) {
+          const ref = await json({ server, tool: s.tool, summary: s.summary });
+          drafts.push(
+            messageDraft({ purpose: MCP_SUMMARY, role: "user", ref, source: {} } as never),
+          );
+        }
+        told.set(server, c.summaries.length);
+      }
+      return drafts;
+    },
     async connect() {
       for (const [i, s] of inputs.servers.entries()) {
         const r = await start(s);

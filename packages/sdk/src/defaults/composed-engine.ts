@@ -93,7 +93,7 @@ export interface LiveRunLaunch {
 /** One run's inputs that no published data, host port or composition field carries (ADR-299 decision 12). */
 export interface LiveRunInputs {
   readonly request: Pick<ComposedRunRequest, "limits" | "placement" | "admission"> &
-    Partial<Pick<ComposedRunRequest, "overlay" | "workspace" | "mode" | "verification">>;
+    Partial<Pick<ComposedRunRequest, "overlay" | "workspace" | "mode" | "verification" | "skills">>;
   readonly seams: ComposedRunSeams;
   /** The run's sandbox field, in place of the composition's (a test's fixture backend); default the composition's. */
   readonly sandbox?: LiveCoreComposition["sandbox"];
@@ -294,6 +294,12 @@ export async function startEnginePlane(
   };
   const identity = { ...runs.identity, authorize: guarded.authorize } as LocalIdentity;
   const authority = credentialed(guarded as never);
+  // An invocation's session, resolved by its id to the credential this engine holds and authorized
+  // through the guarded identity, so a closed session's is refused (T94k.2; ADR-322).
+  const sessions = {
+    held: (session: string) => authority.credential({ session } as never),
+    authorize: guarded.authorize,
+  };
 
   // The shipped definitions, stored under their canonical digests and tagged by name (deliverable 3).
   const definitions = memoryDefinitions();
@@ -470,6 +476,7 @@ export async function startEnginePlane(
         commit,
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(run) !== undefined,
+        sessions,
         ...(unpark ? { unpark } : {}),
       },
     );
@@ -541,6 +548,7 @@ export async function startEnginePlane(
         commit,
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(launch.run) !== undefined,
+        sessions,
       });
       if (!started.ok) {
         release.value();

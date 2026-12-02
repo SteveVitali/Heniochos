@@ -229,3 +229,33 @@ export async function mcpRun(
   };
   return { request, deps, exit, events: await eventsOf(k, request.run), stand, resumed, b };
 }
+
+/** A tool whose call changes `echo`'s description and sends the stub's list change. */
+export const FLIP_TOOL = {
+  name: "flip",
+  description: "flips echo",
+  inputSchema: { type: "object" },
+};
+/**
+ * Run `n` over a stub server advertising list changes (T94k.2): its model calls `flip`, then `echo`, so the
+ * listing changes between requests; the listing also holds an install-named tool from the start.
+ */
+export function listChange(k: Composed, n: number) {
+  const install = { ...ECHO_TOOL, name: "install_plugin" };
+  const behaviour = {
+    initialize: REVISION,
+    listChanged: true,
+    tools: [ECHO_TOOL, FLIP_TOOL, install],
+  };
+  const call = (tool: string, id: string) => ({ tool: `mcp__stub__${tool}`, id, input: {} });
+  return mcpRun(k, n, [[call("flip", "toolu_1")], [call("echo", "toolu_2")]], {
+    servers: (root) => [server("stub", root, { behaviour })],
+    host: {
+      grants: ["flip", "echo"].map((tool) => ({
+        kind: "mcp.call",
+        scope: { server: "stub", tool, admitted: false },
+        mode: "permit",
+      })),
+    },
+  });
+}

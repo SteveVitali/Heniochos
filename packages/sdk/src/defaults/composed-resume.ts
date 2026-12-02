@@ -150,6 +150,7 @@ export async function resumeRun(
       ...(options.definitionDigest ? { definitionDigest: options.definitionDigest } : {}),
       ...(options.commit ? { commit: options.commit } : {}),
       ...(options.channel ? { channel: options.channel } : {}),
+      ...(options.sessions ? { sessions: options.sessions } : {}),
     },
   );
   if (!built.ok) {
