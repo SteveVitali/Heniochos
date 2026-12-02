@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/evals",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "The evals part's measurement records (C0): scorer declarations and score values over contracts' shared score record, the one-outcome rule, the source-qualified not-scorable vocabulary, per-scorer aggregates that keep not-scorable out of denominators, per-cause trial retry and grade policy, content-addressed dataset versions with stable case ids, the benchmark-fixture format, read-only measurement that appends only its own kinds, the reward-file verifier and scoring runs, the local-task runner over an injected engine, and the C0 identity closure.",
   "license": "Apache-2.0",

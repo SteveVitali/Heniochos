@@ -102,6 +102,7 @@ export {
   type ScoringRuns,
   type ScoringRunsConfig,
   type ScoringRunsDeps,
+  type VerifierPlacement,
   createScoringRuns,
 } from "./scoring.js";
 export {

@@ -284,8 +284,8 @@ export async function sealed(
 }
 
 type ReasonValue = NotScorableReason["value"];
-/** A reason's entry: its note and the cause that note declares, or the cause given for a K6 value. */
-function notScorable(
+/** A reason's entry: its note and the cause that note declares, or the cause given for a K6 value (module-internal: `scoring.ts` settles a refused admission with it). */
+export function notScorable(
   subject: ScoringSubject,
   value: ReasonValue,
   qualifier: NotScorableReason["qualifier"],
