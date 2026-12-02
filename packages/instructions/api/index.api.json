@@ -178,13 +178,15 @@
       "kind": "interface",
       "signature": [
         "interface ContentPort {",
-        "    capture(input: ContentInput, options?: CallOptions): Promise<Result<{",
+        "    capture(input: ContentInput, options?: CallOptions & {",
+        "        readonly children?: readonly ContentRef[];",
+        "    }): Promise<Result<{",
         "        readonly ref: ArtifactRef;",
         "    }, Refusal>>;",
         "    read(ref: ContentRef, options?: CallOptions): Promise<ContentResult>;",
         "}"
       ],
-      "doc": "2ff809d119440272"
+      "doc": "bddffbffb3565a66"
     },
     "DeclaredPermissions": {
       "kind": "interface",

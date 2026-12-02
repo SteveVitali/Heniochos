@@ -329,7 +329,8 @@ describe("the sandbox recorder and the materialise hook (AC6, AC7's section)", (
     expect(r.exit.outcome).toMatchObject({ kind: "completed" });
     const kinds = r.events.map((e) => e.kind);
     expect(kinds.filter((x) => x === "sandbox.workspace.materialized")).toHaveLength(1);
-    // The materialisation's own effect settles inside the test command's dispatch, before its command runs.
+    // The materialisation's own effect settles at the header (T94k; ADR-319), before the test
+    // command runs.
     expect(kinds.indexOf("sandbox.workspace.materialized")).toBeLessThan(
       kinds.lastIndexOf("effects.effect.settled"),
     );

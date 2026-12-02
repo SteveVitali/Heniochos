@@ -6,8 +6,9 @@ import "./loopback.js";
 //   `secrets.placement.minted` after its marker and before its command, under its gate ordinal, and
 //   `secrets.placement.revoked` after its settle; its command presents the minted credentials and its
 //   authorization, and its request reaches the stub with the key in its slot only;
-// - with the workspace's materialisation on the gate before a call, each record names the call's gate ordinal,
-//   never the plane's own counter; a second dispatch loads and mints again under a fresh route token;
+// - with the workspace's materialisation on the gate before the calls (at the header since T94k),
+//   each record names the call's gate ordinal, never the plane's own counter; a second dispatch
+//   loads and mints again under a fresh route token;
 // - the admission binds the tool key on the exec placement's route beside the model's;
 // - with `load` refused, the dispatch runs no command and settles a typed tool error;
 // - only a `sandboxed-exec` call is a dispatch in the placement: `submit` and a stand-in MCP call are not.
@@ -95,8 +96,8 @@ describe("load, mint and revoke at each dispatch in the exec placement (AC2)", (
     expect(bound.bindings.map((b) => b.secret.name).sort()).toEqual(
       ["FIXTURE_PROVIDER_KEY", "FIXTURE_TOOL_KEY"].sort(),
     );
-    // The materialisation took a gate ordinal before the second call's command, so that call's gate
-    // ordinal is past the plane's own count of two calls.
+    // The materialisation took a gate ordinal at the header, before the calls (T94k), so the second
+    // call's gate ordinal is past the plane's own count of two calls.
     const intents = kindsOf(events, "effects.effect.intended");
     const ordinals = intents
       .filter((e) => (e.payload as { tool: { id: string } }).tool.id === "shell")

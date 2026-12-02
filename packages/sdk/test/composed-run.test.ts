@@ -84,7 +84,8 @@ describe("the composed coding run's start (AC2, AC3, AC7)", () => {
     expect(r.started.identified).toBe(true);
     const plan = r.events.find((e) => e.kind === "compose.plan.bound");
     expect(plan?.payload).toMatchObject({ binding: { planDigest: r.started.planDigest } });
-    // The producers: the header names the three non-silent instances; only verify's kinds carry one.
+    // The producers: the header names the three non-silent instances; only verify's kinds and the
+    // instruction set's record (T94k; ADR-319) carry one.
     expect(r.started.producers.map((p) => p.part)).toEqual(["context", "instructions", "verify"]);
     const instances: string[] = compiled.ok ? compiled.value.components.map((c) => c.instance) : [];
     expect(r.started.producers.every((p) => instances.includes(p.instance as string))).toBe(true);
@@ -95,7 +96,14 @@ describe("the composed coding run's start (AC2, AC3, AC7)", () => {
       "verify.task.verdict",
     ]);
     expect(verdicts.every((e) => e.producer.instance === tests?.instance)).toBe(true);
-    const others = r.events.filter((e) => !e.kind.startsWith("verify."));
+    const set = r.started.producers.find((p) => p.part === "instructions");
+    const discovered = r.events.filter((e) => e.kind.startsWith("instruction."));
+    expect(discovered.map((e) => [e.kind, e.producer.instance])).toEqual([
+      ["instruction.discovered", set?.instance],
+    ]);
+    const others = r.events.filter(
+      (e) => !e.kind.startsWith("verify.") && !e.kind.startsWith("instruction."),
+    );
     expect(others.every((e) => e.producer.instance === undefined)).toBe(true);
     // The test command's intent, dispatch and settle are on the subject run under effects; its decision under authority.
     const effect = r.events.filter((e) => e.kind.startsWith("effects.effect."));

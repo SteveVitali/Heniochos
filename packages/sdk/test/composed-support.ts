@@ -397,21 +397,12 @@ export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): Comp
     // The tools plane is bound; every decision's context is the run's own (T94f).
     decisions: {},
     tariff: () => TARIFF as never,
-    fillers: {
-      instructions: {
-        set: {},
-        digest: H("7"),
-        sources: [],
-        roots: [],
-        suppressed: new Set(),
-      } as never,
-    },
     model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES] },
     ...over,
   };
 }
 
-/** A start request for run `n` of `definition` over `w`'s workspace. */
+/** A start request for run `n` of `definition` over `w`'s workspace, whose root it makes (T94k). */
 export function requestOf(
   w: World,
   n: number,
@@ -419,6 +410,7 @@ export function requestOf(
   overlay?: DefinitionOverlay,
 ): ComposedRunRequest {
   const root = `${w.root}/workspace`;
+  mkdirSync(root, { recursive: true });
   const verified = definition.verify.stopOn.length > 0 && overlay?.verify?.stopOn.length !== 0;
   return {
     definition,

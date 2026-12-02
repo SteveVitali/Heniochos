@@ -279,7 +279,6 @@
         "interface ComposedRunSeams extends Pick<AssemblyDeps, \"tools\" | \"tariff\"> {",
         "    readonly validationBudget: TestCommandDeps[\"budget\"];",
         "    readonly decisions?: Pick<DecisionInputs, \"facts\">;",
-        "    readonly fillers: Pick<DefinitionFillers, \"instructions\">;",
         "    readonly model: Omit<ModelRouteRequest, \"identify\" | \"content\" | \"credentials\">;",
         "    readonly output?: {",
         "        readonly schemas: (ref: SchemaRef) => JsonObject | undefined;",
@@ -316,6 +315,7 @@
         "    implDigests(kinds: readonly string[]): ImplementationDigests;",
         "    workspaceFile(root: string, path: string): Uint8Array | undefined;",
         "    freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;",
+        "    instructionFiles(): InstructionFiles;",
         "}"
       ],
       "doc": "8a8c031f271c6b12"
@@ -473,6 +473,7 @@
         "    readonly packageDir: (name: string) => string | undefined;",
         "    readonly workspaceFile: (root: string, path: string) => Uint8Array | undefined;",
         "    readonly freshWorkspace: (root: string, dirs: readonly string[]) => void;",
+        "    readonly instructionFiles: () => InstructionFiles;",
         "}"
       ],
       "doc": "50460944677020f0"
