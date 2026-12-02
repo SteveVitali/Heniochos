@@ -47,8 +47,11 @@ export interface RunUseInputs {
 }
 /** An approved call's issuance, its use at dispatch, and the continuation's dispatch of a use. */
 export interface RunUse {
-  /** Stage B for approval `approval`, once its answer is committed approved. */
-  issue(approval: string): Promise<void>;
+  /**
+   * Stage B for approval `approval`, once its answer is committed approved. A use follows unless `use`
+   * is false: an egress approval's use is the broker's retry, so its key is not kept by ordinal (ADR-318).
+   */
+  issue(approval: string, use?: boolean): Promise<void>;
   /** The tools plane's `use`: the call's use through stage C, dispatched by `send` with C's hook. */
   use(
     effect: number,
@@ -75,7 +78,7 @@ export function runUse(inputs: RunUseInputs): RunUse {
   };
   const approvalOf = (e: EventEnvelope) => (e.payload as { approval?: unknown } | null)?.approval;
 
-  async function issue(approval: string): Promise<void> {
+  async function issue(approval: string, use = true): Promise<void> {
     const found = await recordsOf([REQUESTED, RESOLVED], (e) => approvalOf(e) === approval);
     const request = found.find((e) => e.kind === REQUESTED)?.payload as
       { readonly effect: { readonly ordinal: number } } | undefined;
@@ -90,7 +93,9 @@ export function runUse(inputs: RunUseInputs): RunUse {
       winningAnswer: { scope, id: resolved.answerId },
       ordinal: 1,
     } as unknown as IssuanceKey;
-    keys.set(request.effect.ordinal, key);
+    if (use) {
+      keys.set(request.effect.ordinal, key);
+    }
     // A refused issuance commits its refusal; the use then reads it and is refused before any marker.
     await c.continue(key);
   }

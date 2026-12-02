@@ -323,3 +323,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-315](ADR-315-the-scoring-runs-guard-for-the-verifiers-two-commands.md) | The scoring run's guard for the verifier's two commands | T94i | Accepted |
 | [ADR-316](ADR-316-the-composed-runs-decide-path-approval-waits-and-denied-calls.md) | The composed run's decide path, its approval waits and the denied call's answer | T94j | Accepted |
 | [ADR-317](ADR-317-the-composed-runs-approval-stages-mediator-and-resume.md) | The composed run's approval stages, its mediator's deps, policy authoring and approvals at resume | T94j | Accepted |
+| [ADR-318](ADR-318-the-brokers-run-time-gates-on-the-composed-run.md) | The broker's run-time gates on the composed run | T94j.1 | Accepted |

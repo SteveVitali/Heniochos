@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/egress",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "The egress part, its minimal C0 policy: the order-independent deny-by-default matcher over heniochos/egress-policy@1 with every decision's egress.basis@1, the resolved-address classes the broker applies, the versioned presets narrowed only by repository and definition layers, model endpoints compiled to routes, and the egress half of the enforceability check.",
   "license": "Apache-2.0",

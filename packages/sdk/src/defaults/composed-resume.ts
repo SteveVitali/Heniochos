@@ -113,6 +113,7 @@ export async function resumeRun(
     composition: deps.composition,
     reader: ledger.reader,
     secrets,
+    exec: request.placement.id,
     route: {
       ...deps.seams.model,
       identify: (r) => calls.identify(r),
@@ -156,9 +157,9 @@ export async function resumeRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer: _writer, approvals, ...rest } = built.value;
+  const { kernel, env, writer: _writer, approvals, egress, ...rest } = built.value;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
-  return ok({ run: { ...rest, handle: closingWith(handle, broker.value) }, approvals });
+  return ok({ run: { ...rest, handle: closingWith(handle, broker.value) }, approvals, egress });
 }
 
 /**

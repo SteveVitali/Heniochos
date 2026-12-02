@@ -938,7 +938,7 @@
       "signature": [
         "function createEgressDecider(deps: EgressDeciderDeps): EgressDecider;"
       ],
-      "doc": "432bf87676e1395c"
+      "doc": "93e96a07dbb3e51f"
     },
     "createScrubber": {
       "kind": "function",
@@ -987,6 +987,13 @@
         "function decide(policy: EgressPolicy | undefined, request: EgressRequest): EgressDecision;"
       ],
       "doc": "3dbb6feebff7d100"
+    },
+    "egressEffect": {
+      "kind": "function",
+      "signature": [
+        "function egressEffect(origin: ProposedEffect[\"effect\"], args: ContentRef, value: JsonValue): ProposedEffect;"
+      ],
+      "doc": "79338ca5d49eb14b"
     },
     "exportCredential": {
       "kind": "function",

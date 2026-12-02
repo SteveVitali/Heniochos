@@ -142,7 +142,8 @@ describe("the broker's admission records and the model placement's mint (AC3, AC
       "keystore",
     ]);
     // The first model call carries the run's own minted base and placeholder, never the key.
-    const minted = k.minted.at(-1)?.routes[MODEL_ROUTE];
+    // The model placement's, not a later dispatch's in the exec placement (T94j.1; ADR-318).
+    const minted = k.minted.find((m) => m.routes[MODEL_ROUTE])?.routes[MODEL_ROUTE];
     expect(k.sent[0]).toBe(`${minted?.baseUrl}/v1/messages`);
     expect(k.heads[0]?.["x-api-key"]).toBe(minted?.placeholderHeaders["x-api-key"]);
     expect(JSON.stringify(k.heads[0])).not.toContain(KEY);

@@ -13,6 +13,12 @@
  * awaits the run's authority, compiles the model placement's bindings from its `secret.use` grants,
  * then `load`, `bind` and the model placement's `mint` record before they push, and the model route is
  * built over `mint`'s credentials. The handle and client the kernel holds resolve to that route.
+ * T94j.1 (ADR-318) adds the broker's run-time gates: the client's decider is bound late, once `buildRun`
+ * has built the run's point; the admission compiles each grant's binding over the placement whose
+ * routes declare its destination, the model placement's or the run's `exec` placement's, and binds
+ * them in its one record; and each dispatch in the `exec` placement loads the current compiled version
+ * under its gate ordinal and mints, and is revoked at its settle. A version that carries a grant stage B
+ * minted since is pushed to the dispatch holding the placement, or reaches the next dispatch's `load`.
  */
 import {
   type Issue,
@@ -25,12 +31,19 @@ import {
   ok,
   refusal,
 } from "@heniochos/contracts";
-import type { RunCustodyReport, SecretRef } from "@heniochos/contracts/compute";
+import type { EgressPolicy } from "@heniochos/contracts/authority";
+import type {
+  PlacementCredentials,
+  RunCustodyReport,
+  SecretRef,
+} from "@heniochos/contracts/compute";
 import type { CredentialHandle, ModelClient } from "@heniochos/contracts/model";
 import type { EventDraft, RunWriter } from "@heniochos/contracts/run";
 import type { RunAuthority } from "@heniochos/authority";
 import {
   type EgressBrokerHandle,
+  type EgressDecider,
+  type EgressRequestFacts,
   type SecretUseGrant,
   compileBindings,
   fingerprintCheck,
@@ -55,6 +68,8 @@ export interface RunBrokerInputs {
   /** The model route's request less its credentials, which the model placement's `mint` gives. */
   readonly route: Omit<ModelRouteRequest, "credentials">;
   readonly now: () => number;
+  /** The run's `exec` placement, whose dispatches load and mint its compiled egress (T94j.1). */
+  readonly exec?: string;
   /** A resumed run's restart (T94f; ADR-307; D-T59-5, ADR-305 decision 13), read from its committed egress records. */
   readonly restart?: BrokerRestart;
 }
@@ -92,6 +107,8 @@ export async function brokerRestartOf(
 }
 /** One run's connected broker: its compile-time check, the kernel's handle and client, and the admission step. */
 export interface RunBroker {
+  /** The run's broker listener (T94j.1): the endpoint the run's `exec` placement reaches its routes at. */
+  readonly endpoint: EgressBrokerHandle["endpoint"];
   /** The keyed fingerprints of the granted secrets, as compose's `credentialChecks`. */
   readonly checks: readonly ReturnType<typeof fingerprintCheck>[];
   /** The kernel's `credentials`, made before the kernel: each field resolves to the route's brokered handle. */
@@ -108,6 +125,16 @@ export interface RunBroker {
     authority: () => Promise<RunAuthority | undefined>,
     settle: (bound: Result<RecordRef, Refusal>) => void,
   ): Promise<Result<void, Refusal>>;
+  /** Binds the client's decider (T94j.1; ADR-318): every miss from now on is decided; one before denies. */
+  decide(decider: EgressDecider): void;
+  /** The credential binding the placement's loaded policy pairs with a permitted route destination. */
+  binding(facts: EgressRequestFacts): string | undefined;
+  /** At a dispatch in the `exec` placement, after its marker: `load` its current version under `effect`, then `mint`. */
+  dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
+  /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
+  settled(effect: number): Promise<Result<void, Refusal>>;
+  /** Pushes a version that rose since to the dispatch holding the placement; none holds it, nothing to push. */
+  push(): Promise<Result<void, Refusal>>;
   /** The header was refused, or the start failed: nothing the client queued commits. */
   abandon(): void;
   close(): Promise<void>;
@@ -135,9 +162,14 @@ export async function connectRunBroker(
     return r.value.ref;
   };
   const restart = inputs.restart;
+  // The run's decider, bound late by `buildRun`: the client reads it at each miss (`client.ts:410–418`).
+  let decider: EgressDecider | undefined;
   const connected = await composition.egress(
     restart ? { restarts: restart.restarts, counter: restart.counter } : {},
     {
+      get decider() {
+        return decider as EgressDecider;
+      },
       ...(restart ? { appended: restart.appended } : {}),
       append: async (drafts: readonly EventDraft[]) => void (await (await writer).append(drafts)),
       keyed: async (text) => {
@@ -197,7 +229,25 @@ export async function connectRunBroker(
     stream: (request, call, options) => route().client.stream(request, call, options),
   };
   const refused = (r: Refusal): Result<void, Refusal> => err(r);
+  // The run's authority once admitted, the `secret.use` grants bound on the `exec` placement, each
+  // placement's loaded policy, and the dispatch holding the `exec` placement with the version it loaded.
+  let granted: RunAuthority | undefined;
+  let execGrants: readonly SecretUseGrant[] = [];
+  const loaded = new Map<string, EgressPolicy>();
+  let holding: { readonly effect: number; version: number } | undefined;
+  /** The `exec` placement's compiled egress at the run's current version, its bindings applied. */
+  const execPolicy = (): Result<EgressPolicy, Refusal> => {
+    const compiled = granted
+      ?.compile()
+      .placements.find((p) => p.placement === inputs.exec && p.kind === "exec")?.egress;
+    if (!compiled) {
+      return err(refusal("not_admitted", "the run's exec placement is not compiled", ["exec"]));
+    }
+    const bound = compileBindings(execGrants, compiled);
+    return bound.ok ? ok(bound.value.policy) : bound;
+  };
   return ok({
+    endpoint: broker.endpoint,
     checks: [fingerprintCheck(registered.value)],
     handle,
     client,
@@ -214,7 +264,7 @@ export async function connectRunBroker(
           ? ok(bound)
           : err(refusal("ledger_unavailable", "the committed grants record was not read back")),
       );
-      const granted = await authority();
+      granted = await authority();
       const keys = composition.keystore();
       const released = keys.ok
         ? await keys.value.scopeKeys({
@@ -243,15 +293,36 @@ export async function connectRunBroker(
         };
       });
       const policy = modelRoutePolicy(placement, view.digest);
-      const compiled = policy.ok ? compileBindings(grants, policy.value) : policy;
+      // Each grant's binding is compiled over the placement whose routes declare its destination: the
+      // model placement's, else the `exec` placement's; one neither declares stays `secret_unbound`.
+      const exec = granted
+        .compile()
+        .placements.find((p) => p.placement === inputs.exec && p.kind === "exec")?.egress;
+      const onExec = (g: SecretUseGrant) =>
+        exec !== undefined && declares(exec, g) && !(policy.ok && declares(policy.value, g));
+      execGrants = grants.filter(onExec);
+      const compiled = policy.ok
+        ? compileBindings(
+            grants.filter((g) => !onExec(g)),
+            policy.value,
+          )
+        : policy;
       if (!compiled.ok) {
         return refused(compiled.error);
       }
-      const loaded = await broker.load({ id: placement }, compiled.value.policy);
-      if (!loaded.ok) {
-        return refused(loaded.error);
+      const execBound = exec ? compileBindings(execGrants, exec) : undefined;
+      if (execBound && !execBound.ok) {
+        return refused(execBound.error);
       }
-      const bind = await broker.bind(compiled.value.bindings);
+      const load = await broker.load({ id: placement }, compiled.value.policy);
+      if (!load.ok) {
+        return refused(load.error);
+      }
+      loaded.set(placement, compiled.value.policy);
+      const bind = await broker.bind([
+        ...compiled.value.bindings,
+        ...(execBound?.ok ? execBound.value.bindings : []),
+      ]);
       if (!bind.ok) {
         return refused(bind.error);
       }
@@ -270,6 +341,58 @@ export async function connectRunBroker(
       built = made.value;
       return ok(undefined);
     },
+    decide: (d) => void (decider = d),
+    binding(facts) {
+      const p = facts.mode === "route" ? loaded.get(facts.placement) : undefined;
+      return p?.routes.find(
+        (r) =>
+          r.credential?.binding !== undefined &&
+          hostPort(r.upstream.origin) === `${facts.host}:${String(facts.port)}`,
+      )?.credential?.binding;
+    },
+    async dispatch(effect, timeoutMs) {
+      const id = inputs.exec;
+      const policy = execPolicy();
+      if (id === undefined || !policy.ok) {
+        return policy.ok ? err(refusal("not_admitted", "the run has no exec placement")) : policy;
+      }
+      const l = await broker.load({ id, origin: effect }, policy.value);
+      if (!l.ok) {
+        return l;
+      }
+      holding = { effect, version: policy.value.version };
+      loaded.set(id, policy.value);
+      return broker.mint({
+        id,
+        run,
+        origin: effect,
+        expiresAt: new Date(inputs.now() + (timeoutMs ?? MINT_TTL_MS)).toISOString(),
+      });
+    },
+    async settled(effect) {
+      const id = inputs.exec;
+      if (id === undefined || holding?.effect !== effect) {
+        return ok(undefined);
+      }
+      holding = undefined;
+      loaded.delete(id);
+      return broker.revoke(id, "settled", effect);
+    },
+    async push() {
+      const [id, h] = [inputs.exec, holding];
+      const policy = execPolicy();
+      if (id === undefined || !h || !policy.ok || policy.value.version <= h.version) {
+        return policy.ok ? ok(undefined) : policy;
+      }
+      // A `load` on a placement the dispatch holds keeps its origin and token; its version only rises.
+      const l = await broker.load({ id, origin: h.effect }, policy.value);
+      if (!l.ok) {
+        return l;
+      }
+      h.version = policy.value.version;
+      loaded.set(id, policy.value);
+      return ok(undefined);
+    },
     abandon: () => shut(new RangeError("the run's header was not admitted")),
     async close() {
       shut(new RangeError("the run's broker is closed"));
@@ -277,6 +400,17 @@ export async function connectRunBroker(
     },
   });
 }
+
+/** An upstream origin's `host:port`, with its scheme's port when the origin names none. */
+const hostPort = (origin: string): string => {
+  const u = new URL(origin);
+  return `${u.hostname}:${u.port || (u.protocol === "https:" ? "443" : "80")}`;
+};
+/** Whether `policy` has a credentialed route to the grant's destination. */
+const declares = (policy: EgressPolicy, g: SecretUseGrant): boolean =>
+  policy.routes.some(
+    (r) => r.credential !== undefined && g.destination.includes(hostPort(r.upstream.origin)),
+  );
 
 /** The secrets the host's operator and user policy layers grant as `secret.use`, each a provider key (ADR-305). */
 export function grantedSecrets(policies: readonly unknown[] | undefined): readonly SecretRef[] {
