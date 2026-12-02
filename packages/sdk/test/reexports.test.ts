@@ -155,6 +155,7 @@ const DATA = new Set([
 const ASSEMBLY = new Set([
   "CodingTaskFields",
   "ComposedRun",
+  "ComposedRunCensus",
   "ComposedRunDeps",
   "ComposedRunRequest",
   "ComposedRunSeams",
@@ -204,6 +205,7 @@ const ASSEMBLY = new Set([
   "pairCompletionGate",
   "readPolicyFiles",
   "resumeComposedRun",
+  "startCensusRun",
   "startComposedRun",
   "startCustodySidecar",
   "valueAt",

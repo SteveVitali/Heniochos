@@ -62,9 +62,11 @@ export {
 } from "./defaults/assembly.js";
 export {
   type ComposedRun,
+  type ComposedRunCensus,
   type ComposedRunDeps,
   type ComposedRunRequest,
   type ComposedRunSeams,
+  startCensusRun,
   startComposedRun,
 } from "./defaults/composed-run.js";
 export { composedSweeper, resumeComposedRun } from "./defaults/composed-resume.js";

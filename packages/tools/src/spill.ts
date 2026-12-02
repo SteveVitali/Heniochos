@@ -52,6 +52,16 @@ function cut(text: string, chars: number, lines: number, fromEnd = false): strin
   return fromEnd ? kept.slice(Math.max(0, kept.length - chars)) : kept.slice(0, chars);
 }
 
+/** The key a built-in call's context carries its presenter under (T94k.3; ADR-323), beside `BuiltinContext`'s typed members. */
+const PRESENTER: unique symbol = Symbol("heniochos.tools.presenter");
+type Presenter = (...a: Parameters<typeof present>) => Promise<Presented>;
+/** One built-in call's context carrying `presenter`, which `codingToolsWithOutput` was given. */
+export const presentingWith = <T extends object>(context: T, presenter: Presenter): T =>
+  Object.assign(context, { [PRESENTER]: presenter });
+/** The presenter a built-in call's context presents through: the one it carries, else `present`. */
+export const presenterOf = (context: object): Presenter =>
+  (context as { readonly [PRESENTER]?: Presenter })[PRESENTER] ?? present;
+
 /** Stores `bytes` once and binds the next handle to them. */
 async function spillOnce(seam: SpillSeam, bytes: Uint8Array, mediaType: string) {
   return seam.bind(await seam.store(bytes, mediaType));

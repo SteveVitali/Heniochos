@@ -1028,6 +1028,13 @@
       ],
       "doc": "6fa08108e82ff0e8"
     },
+    "codingToolsWithOutput": {
+      "kind": "function",
+      "signature": [
+        "function codingToolsWithOutput(config: CodingToolsConfig, deps: CodingToolsDeps, output: ToolOutputStrategy): CodingTools;"
+      ],
+      "doc": "e8d87045897993e2"
+    },
     "compileSurface": {
       "kind": "function",
       "signature": [

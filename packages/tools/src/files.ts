@@ -16,7 +16,7 @@ import type { ToolErrorClass } from "@heniochos/contracts/harness";
 import type { BuiltinContext } from "./coding.js";
 import type { ToolRun } from "./dispatch.js";
 import { fsRead, fsWrite, resolvePath } from "./requirements.js";
-import { byReference, decodeText, page, present } from "./spill.js";
+import { byReference, decodeText, page, presenterOf } from "./spill.js";
 
 /** A mutation's recorded digest pair: the file before (`absent` when it did not exist) and after. */
 export interface Precondition {
@@ -132,7 +132,7 @@ export async function runRead(ctx: BuiltinContext, args: JsonObject): Promise<To
     ...(to < lines.length ? [`[lines ${from}–${to} of ${lines.length}; next offset ${to}]`] : []),
     ...(r.truncated ? [`[the file is cut at ${READ_MAX_BYTES} bytes]`] : []),
   ];
-  const shown = await present(
+  const shown = await presenterOf(ctx)(
     [lines.slice(from, to).join("\n"), ...notes].join("\n"),
     ctx.budget,
     ctx.spill,
@@ -347,7 +347,7 @@ async function listing(
   const lines = out.split("\n").filter((l) => l !== "");
   const more = lines.length > cap ? [`[${lines.length - cap} more not shown]`] : [];
   const text = lines.length === 0 ? empty : [...lines.slice(0, cap), ...more].join("\n");
-  const shown = await present(text, ctx.budget, ctx.spill);
+  const shown = await presenterOf(ctx)(text, ctx.budget, ctx.spill);
   return { kind: "result", content: shown.text, spill: shown.spill };
 }
 export async function runSearch(

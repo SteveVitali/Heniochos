@@ -40,7 +40,14 @@ import {
   shellConcurrency,
   shellRequirement,
 } from "./shell.js";
-import { DEFAULT_OUTPUT_BUDGET, type OutputBudget, type SpillSeam } from "./spill.js";
+import type { ToolOutputStrategy } from "./assembly.js";
+import {
+  DEFAULT_OUTPUT_BUDGET,
+  type OutputBudget,
+  type SpillSeam,
+  present,
+  presentingWith,
+} from "./spill.js";
 import type { ToolPlacement } from "./stop.js";
 
 /** The C0 built-in set, in K3 §6.1's order (REQ-KRN-427). */
@@ -270,6 +277,23 @@ const missing = (code: "seam_missing" | "config_invalid", field: string, reason:
  * absolute path, a missing fence or spill seam, and a budget outside its knob's schema.
  */
 export function codingTools(config: CodingToolsConfig, deps: CodingToolsDeps): CodingTools {
+  return codingToolsWithOutput(config, deps, present);
+}
+
+/**
+ * The built-in provider over `config` and `deps`, each built-in presenting its output through `output`
+ * (T94k.3; ADR-323): a composition passes its plan's `tools/output@1` filler, so every presentation is
+ * a call on that instance. `codingTools` is this over `present`. Refuses as `codingTools` does, and a
+ * missing `output` as `seam_missing`.
+ */
+export function codingToolsWithOutput(
+  config: CodingToolsConfig,
+  deps: CodingToolsDeps,
+  output: ToolOutputStrategy,
+): CodingTools {
+  if (typeof output !== "function") {
+    missing("seam_missing", "output", "the coding tools take the composition's output strategy");
+  }
   if (typeof config?.root !== "string" || !config.root.startsWith("/")) {
     missing("config_invalid", "root", "the coding tools take the workspace's absolute root");
   }
@@ -346,15 +370,19 @@ export function codingTools(config: CodingToolsConfig, deps: CodingToolsDeps): C
           }),
         ]),
   ];
-  const context = (r: BuiltinRun): BuiltinContext => ({
-    ...r,
-    root,
-    fence: config.fence,
-    environment,
-    budget,
-    spill: deps.spill,
-    options: r.signal ? { signal: r.signal } : {},
-  });
+  const context = (r: BuiltinRun): BuiltinContext =>
+    presentingWith(
+      {
+        ...r,
+        root,
+        fence: config.fence,
+        environment,
+        budget,
+        spill: deps.spill,
+        options: r.signal ? { signal: r.signal } : {},
+      },
+      output,
+    );
   const known = (tool: string): tool is BuiltinTool => definitions.some((d) => d.id === tool);
   async function run(call: BuiltinCall, r: BuiltinRun): Promise<ToolRun> {
     const ctx = context(r);

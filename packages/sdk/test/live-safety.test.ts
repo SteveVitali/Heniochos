@@ -147,6 +147,9 @@ const TESTS = [
   "test/live-fields.test.ts",
   "test/host-port.test.ts",
   "test/model-route.test.ts",
+  // The census's module and its world (T94k.3), which build their host port in memory.
+  "test/census.ts",
+  "test/census-world.ts",
 ];
 const READERS = [
   "platform",
