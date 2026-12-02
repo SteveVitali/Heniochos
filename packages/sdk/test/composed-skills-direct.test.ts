@@ -156,7 +156,11 @@ describe("a resumed run's skills catalogue (AC1)", () => {
     k.script([exchange(ROUTE_PATH), exchange(ROUTE_PATH)]);
     const sent = k.bodies.length;
     const resumed = await resume();
-    expect(resumed.ok && (await resumed.value.handle.exit)).toMatchObject({ kind: "ended" });
+    const last = resumed.ok ? await resumed.value.handle.exit : undefined;
+    expect(
+      last,
+      `the resume's refusal: ${String((last as { refusal?: { code?: string } } | undefined)?.refusal?.code)}`,
+    ).toMatchObject({ kind: "ended" });
     const events = await eventsOf(k, run);
     const taken = events.findLastIndex((e) => e.kind === "ledger.run.resumed");
     const since = events.slice(taken).map((e) => e.kind);
