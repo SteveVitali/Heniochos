@@ -11,7 +11,11 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
-import { CHILD_TIMEOUT_MS, KIT_CHILD_TIMEOUT_MS } from "../graph/example-run.mjs";
+import {
+  CENSUS_CHILD_TIMEOUT_MS,
+  CHILD_TIMEOUT_MS,
+  KIT_CHILD_TIMEOUT_MS,
+} from "../graph/example-run.mjs";
 import { gateInputs } from "../graph/gate.mjs";
 import { loadTestkit } from "../kits/evidence.mjs";
 import {
@@ -602,7 +606,7 @@ describe("the standalone-set check (AC6)", () => {
 });
 
 describe("the kit child's cap (ADR-255)", () => {
-  // The operator's answers of 2026-11-20T22:40:47Z and 2026-11-26T03:13:15.210Z (ADR-267): kits run under 300 s; examples and censuses keep 60 s.
+  // The operator's answers of 2026-11-20T22:40:47Z and 2026-11-26T03:13:15.210Z (ADR-267): kits run under 300 s; examples keep 60 s; censuses run under 180 s (ADR-327).
   // ADR-273: a kit's children, main and shard, share one deadline of the kit's cap.
   const calls = (file, fn, callee = "runInChild") => {
     const sf = ts.createSourceFile(file, readFileSync(join(REPO_ROOT, file), "utf8"), 99, true);
@@ -664,8 +668,9 @@ describe("the kit child's cap (ADR-255)", () => {
     "tooling/graph/examples.mjs",
     "tooling/kits/census.mjs",
   ];
-  it("runs every kit under KIT_CHILD_TIMEOUT_MS, and examples and censuses under the default", () => {
+  it("runs every kit under KIT_CHILD_TIMEOUT_MS, examples under the default and censuses under their own cap", () => {
     expect(KIT_CHILD_TIMEOUT_MS).toBe(5 * CHILD_TIMEOUT_MS);
+    expect(CENSUS_CHILD_TIMEOUT_MS).toBe(3 * CHILD_TIMEOUT_MS);
     // Each runner's cap is a parameter for ADR-266's and ADR-268's tests, whose default is its cap;
     // no production caller passes one, nor runKit's comparison switch.
     // Every kit child, main and shard, starts in runChildren under what is left of the kit's cap.
@@ -689,7 +694,9 @@ describe("the kit child's cap (ADR-255)", () => {
     expect(capDefault("tooling/graph/example-run.mjs", "runExampleOnBareLoop")).toBe(
       "CHILD_TIMEOUT_MS",
     );
-    expect(capDefault("tooling/kits/census.mjs", "runCompositionCensus")).toBe("CHILD_TIMEOUT_MS");
+    expect(capDefault("tooling/kits/census.mjs", "runCompositionCensus")).toBe(
+      "CENSUS_CHILD_TIMEOUT_MS",
+    );
     const passed = PRODUCTION.flatMap((file) => passedTo(file, RUNNERS));
     expect(passed.length).toBeGreaterThan(0);
     expect(passed).not.toContain("cap");

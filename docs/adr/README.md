@@ -331,3 +331,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-323](ADR-323-the-sdk-census.md) | The `sdk` census | T94k.3 | Accepted |
 | [ADR-324](ADR-324-the-composed-engines-content-release-and-export-provenance.md) | The composed engine's content release and export provenance | T94l | Accepted |
 | [ADR-325](ADR-325-the-composed-engines-governance-and-erasure.md) | The composed engine's governance and erasure | T94l | Accepted |
+| [ADR-327](ADR-327-the-composition-census-bounds-raised.md) | The composition-census bounds raised | T94l.1 | Accepted |

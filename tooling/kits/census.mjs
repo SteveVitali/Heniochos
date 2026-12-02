@@ -16,7 +16,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { SCOPE, finding, isInside, rel } from "../lib/common.mjs";
-import { CHILD_TIMEOUT_MS, entryUrls, mergedEntries, runInChild } from "../graph/example-run.mjs";
+import {
+  CENSUS_CHILD_TIMEOUT_MS,
+  entryUrls,
+  mergedEntries,
+  runInChild,
+} from "../graph/example-run.mjs";
 import { gateInputs } from "../graph/gate.mjs";
 import { isComposition, unscope } from "../graph/graph.mjs";
 
@@ -112,9 +117,14 @@ try {
 /**
  * Runs one composition's census module in a fresh process over the built packages: { status: "ran", … }
  * or { status: "fail", reason }, and for a child that printed no report its `cause` (ADR-268). `cap` is
- * the child's cap (default `CHILD_TIMEOUT_MS`; a test injects a short one).
+ * the child's cap (default `CENSUS_CHILD_TIMEOUT_MS`; a test injects a short one).
  */
-export function runCompositionCensus({ root, member, workspace = root, cap = CHILD_TIMEOUT_MS }) {
+export function runCompositionCensus({
+  root,
+  member,
+  workspace = root,
+  cap = CENSUS_CHILD_TIMEOUT_MS,
+}) {
   const entries = mergedEntries(root, workspace);
   if (!entries[COMPOSE] || !existsSync(entries[COMPOSE].js)) {
     return { status: "fail", reason: "compose-not-built" };
