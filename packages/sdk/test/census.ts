@@ -147,6 +147,7 @@ export const REGISTERED = [
   entry("createOutputCheck", "@heniochos/tools"),
   entry("createDecisionPoint", "@heniochos/authority"),
   entry("createExecutionGuard", "@heniochos/budget"),
+  entry("renewLease", "@heniochos/budget"),
   entry("compileBindings", "@heniochos/egress"),
   entry("createResumer", "@heniochos/effects/replay"),
   entry("createApprovalMediator", "@heniochos/authority"),

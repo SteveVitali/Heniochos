@@ -75,6 +75,8 @@ const T43 = [
   "resolveExecutionEnvelope",
   "turnBoundary",
 ];
+/** T94m's slice (ADR-328). */
+const T94M = ["callVector", "renewLease"];
 const T36 = [
   "BUDGET_EVENT_SCHEMAS",
   "CLOSURE_POOLS",
@@ -107,9 +109,9 @@ describe("budget re-exports the accounting values unchanged (AC8)", () => {
       expect(b[name], name).toBe((model as Record<string, unknown>)[name]);
     }
     expect(Object.keys(budget).sort()).toEqual(
-      [...T34.contracts, ...T34.model, ...T36, ...T43].sort(),
+      [...T34.contracts, ...T34.model, ...T36, ...T43, ...T94M].sort(),
     );
-    for (const name of [...T36, ...T43]) {
+    for (const name of [...T36, ...T43, ...T94M]) {
       expect((contracts as Record<string, unknown>)[name], name).toBeUndefined();
     }
   });

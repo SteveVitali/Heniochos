@@ -331,6 +331,8 @@ export async function composed(
     readonly clock?: Clock;
     /** The transport's hold, set before the composition starts (T94h's sweep). */
     readonly before?: (init?: RequestInit) => Promise<void>;
+    /** The transport itself, in place of the replay (T94m's lease gate). */
+    readonly fetch?: typeof fetch;
     /** The export configuration (T94l). */
     readonly exports?: LiveCoreDeps["exports"];
   } = {},
@@ -356,6 +358,9 @@ export async function composed(
           ? body
           : new Uint8Array(),
     );
+    if (o.fetch) {
+      return o.fetch(url, init);
+    }
     // A request under a run's route base (`/<token>/<route>`) is replayed at its path below it.
     const u = new URL(url);
     return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);

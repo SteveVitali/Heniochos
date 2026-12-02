@@ -171,7 +171,13 @@ function launchFailures(starter: string, entry: string): string[] {
   const outside = imports.filter(
     (i) =>
       !i.startsWith("node:") &&
-      !["@heniochos/contracts", "@heniochos/egress", "@heniochos/keystore"].includes(i),
+      ![
+        "@heniochos/budget",
+        "@heniochos/contracts",
+        "@heniochos/egress",
+        "@heniochos/keystore",
+        "@heniochos/model",
+      ].includes(i),
   );
   if (outside.length > 0) {
     out.push(`it imports ${outside.join(", ")}`);

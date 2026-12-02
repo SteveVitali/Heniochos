@@ -446,7 +446,9 @@ export function costDivergence(
 }
 
 /** The default input-token estimate: UTF-8 bytes / 4, with the bound that no token is shorter than one byte (an assumption, ADR-148). */
-function heuristicTokens(request: ModelRequest): CallEstimate["inputTokens"] {
+export function heuristicTokens(
+  request: Pick<ModelRequest, "system" | "messages" | "tools">,
+): CallEstimate["inputTokens"] {
   const bytes = new TextEncoder().encode(
     JSON.stringify({
       system: request.system,

@@ -8,7 +8,8 @@
  * (SD-085), the declared-knob registry (SD-087), the recorded-exchange format with its replay, recorder
  * and table cross-check (SD-088), and the scripted-response wrapper (SD-188); its Anthropic Messages
  * wire backend is `@heniochos/model/wire`. T45 adds the offline plan's C0 slice (`bindOfflinePlan`,
- * `offlineTransport`); the AI SDK backend is the `@heniochos/model-aisdk` satellite. No import has a side effect.
+ * `offlineTransport`); the AI SDK backend is the `@heniochos/model-aisdk` satellite. T94m adds a request
+ * body's pre-call estimate (ADR-328). No import has a side effect.
  */
 export {
   ANTHROPIC_MESSAGES,
@@ -38,6 +39,7 @@ export {
   priceTableDigest,
   selectPrice,
 } from "./pricing.js";
+export { type BodyEstimate, estimateBody } from "./body.js";
 export {
   type BoundSnapshots,
   type CapabilityCheck,
