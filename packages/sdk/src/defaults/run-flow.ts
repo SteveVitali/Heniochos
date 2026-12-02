@@ -96,7 +96,7 @@ export interface CheckedUse {
 }
 export interface RunFlow {
   readonly facts: FlowFacts;
-  /** Binds call `call`'s request: its segments, each ref once, then its context fact over its stored body. */
+  /** Binds call `call`'s request: its segments, each ref and chunk once, then its context fact over its stored body. */
   request(
     call: number,
     chunks: readonly Chunk[],
@@ -239,7 +239,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     labels: probe?.labels?.(labels) ?? labels,
     generations: probe?.generations?.(generations) ?? generations,
   });
-  // The once-per-ref table, the provenance records by value, the latest context fact and each call's.
+  // The once-bound table, the provenance records by value, the latest context fact and each call's.
   const bound = new Map<string, FlowFact>();
   const provenances = new Map<string, ContentRef>();
   const byCall = new Map<number, FlowFact>();
@@ -278,7 +278,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
       return { kind: "unknown" };
     }
   };
-  /** One segment's fact: its ref's fact if bound, else bound by its row, over its content. */
+  /** One segment's fact: its key's fact if bound, else bound by its row, over its content. */
   const segmentFact = async (
     c: Chunk,
     event: EventEnvelope | undefined,
