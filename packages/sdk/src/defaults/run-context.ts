@@ -15,6 +15,7 @@
  * later surface's record with its `refresh_prefix` edit, in one group.
  */
 import {
+  type ContentRef,
   type Digest,
   type EventEnvelope,
   type EventRef,
@@ -133,14 +134,24 @@ export interface RunContextInputs {
   readonly prepare?: (lineage: readonly EventEnvelope[]) => Promise<boolean>;
   /** The summariser role, bound only in a test configuration: no plan member binds one at C0 (ADR-310). */
   readonly summariser?: { readonly role: string };
+  /** Covers one request with its flow facts (T94l.1; ADR-326): its chunks, its stored body and the lineage they were assembled over. */
+  readonly flow?: (
+    call: number,
+    chunks: readonly Chunk[],
+    body: ContentRef,
+    lineage: readonly EventEnvelope[],
+  ) => Promise<Result<unknown, Refusal>>;
   /** The largest input the run's envelope admits, and its output cap, for the dormant report. */
   readonly reach: { readonly maxInputTokens?: number; readonly outputTokens: number };
 }
 export interface RunContextPlane {
   readonly project: MessageProjection;
   readonly compaction: CompactionPlane;
-  /** Binds the last assembly to the call and attempt that first names it (ADR-309 decision 6). */
-  bind(call: number, attempt: number): void;
+  /**
+   * Binds the last assembly to the call and attempt that first names it (ADR-309 decision 6), then covers
+   * that request with its flow facts over its stored body, once per call and attempt (ADR-326).
+   */
+  bind(call: number, attempt: number, body: ContentRef): Promise<Result<void, Refusal>>;
   /** The compaction strategies' threshold knobs no request of the run can reach (K2 §4.4). */
   readonly dormant: readonly DormantKnob[];
   /**
@@ -207,9 +218,16 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     system: SYSTEM,
     framework: FRAMEWORK,
   };
-  let latest: { readonly chunks: readonly Chunk[]; readonly fixed: number } | undefined;
+  let latest:
+    | {
+        readonly chunks: readonly Chunk[];
+        readonly fixed: number;
+        readonly lineage: readonly EventEnvelope[];
+      }
+    | undefined;
   const held = new Map<string, NonNullable<typeof latest>>();
-  const bind = (call: number, attempt: number) => {
+  const covered = new Set<string>();
+  const hold = (call: number, attempt: number) => {
     const key = keyOf(call, attempt);
     if (latest && !held.has(key)) {
       held.set(key, latest);
@@ -221,6 +239,20 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       }
     }
     latest = undefined;
+  };
+  const bind = async (call: number, attempt: number, body: ContentRef) => {
+    hold(call, attempt);
+    const key = keyOf(call, attempt);
+    const chunks = held.get(key);
+    if (!inputs.flow || covered.has(key)) {
+      return ok(undefined);
+    }
+    const r = await inputs.flow(call, chunks?.chunks ?? [], body, chunks?.lineage ?? []);
+    if (!r.ok) {
+      return r;
+    }
+    covered.add(key);
+    return ok(undefined);
   };
   const lineageOf = async (): Promise<EventEnvelope[]> => {
     const out: EventEnvelope[] = [];
@@ -337,6 +369,7 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     latest = {
       chunks: a.value.chunks,
       fixed: tiers.stable.tokens.value + tiers.context.tokens.value + tiers.volatile.tokens.value,
+      lineage,
     };
     return a.value;
   };
@@ -388,7 +421,7 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       }
     },
     invariant({ lineage, call, attempt }) {
-      bind(call, attempt);
+      hold(call, attempt);
       const chunks = held.get(keyOf(call, attempt))?.chunks ?? [];
       const options = limits.stateCarrier === "off" ? { stateCarrier: "off" as const } : {};
       return checkStateInvariant(lineage, { chunks }, options);

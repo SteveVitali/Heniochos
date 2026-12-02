@@ -504,6 +504,7 @@ export async function startEnginePlane(
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(run) !== undefined,
         sessions,
+        releases,
         ...(unpark ? { unpark } : {}),
       },
     );
@@ -576,6 +577,7 @@ export async function startEnginePlane(
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(launch.run) !== undefined,
         sessions,
+        releases,
       });
       if (!started.ok) {
         release.value();
@@ -614,6 +616,10 @@ export async function startEnginePlane(
     }
   };
   const retire = (scopes: readonly ErasureScopeRef[]) => serially(() => unheld(scopes));
+  /** Each run's secret-use check reads the engine's one release authority (T94l.1; ADR-326). */
+  function releases() {
+    return release.authority;
+  }
   // The one release authority, then governance and the erase coordinator over it (T94l; ADR-324, ADR-325).
   const release = engineRelease({
     scope,

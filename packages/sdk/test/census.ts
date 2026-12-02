@@ -151,8 +151,11 @@ export const REGISTERED = [
   entry("createResumer", "@heniochos/effects/replay"),
   entry("createApprovalMediator", "@heniochos/authority"),
   entry("createRevalidator", "@heniochos/authority"),
-  entry("createEgressDecider", "@heniochos/egress"),
-  entry("egressEffect", "@heniochos/egress"),
+  entry("createSecretUseDecider", "@heniochos/egress"),
+  entry("secretUseEffect", "@heniochos/egress"),
+  // The flow facts and the decider's secret-use check (ADR-326).
+  entry("createFlowFacts", "@heniochos/authority"),
+  entry("checkSecretUse", "@heniochos/authority"),
   // The context plane (ADR-310) and the instruction set (ADR-319).
   entry("contextFromAssembly", "@heniochos/context"),
   entry("createStatePort", "@heniochos/context"),

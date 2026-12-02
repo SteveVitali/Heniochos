@@ -132,6 +132,17 @@ export interface RunBroker {
   decide(decider: EgressDecider): void;
   /** The credential binding the placement's loaded policy pairs with a permitted route destination. */
   binding(facts: EgressRequestFacts): string | undefined;
+  /** The `secret.use` scope a binding bound at admission names, at the miss's destination (T94l.1; ADR-326). */
+  secretUse(
+    binding: string,
+    facts: EgressRequestFacts,
+  ):
+    | {
+        readonly name: string;
+        readonly destination: readonly string[];
+        readonly exposure: "header";
+      }
+    | undefined;
   /** At a dispatch in the `exec` placement, after its marker: `load` its current version under `effect`, then `mint`. */
   dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
@@ -246,6 +257,8 @@ export async function connectRunBroker(
   let execGrants: readonly SecretUseGrant[] = [];
   const loaded = new Map<string, EgressPolicy>();
   let holding: { readonly effect: number; version: number } | undefined;
+  // Each binding the admission bound, by id: its secret, read before a miss is decided (ADR-326).
+  const credentialed = new Map<string, string>();
   /** The `exec` placement's compiled egress at the run's current version, its bindings applied. */
   const execPolicy = (): Result<EgressPolicy, Refusal> => {
     const compiled = granted
@@ -337,6 +350,12 @@ export async function connectRunBroker(
       if (!bind.ok) {
         return refused(bind.error);
       }
+      for (const b of [
+        ...compiled.value.bindings,
+        ...(execBound?.ok ? execBound.value.bindings : []),
+      ]) {
+        credentialed.set(b.id, b.secret.name);
+      }
       const minted = await broker.mint({
         id: placement,
         run,
@@ -360,6 +379,12 @@ export async function connectRunBroker(
           r.credential?.binding !== undefined &&
           hostPort(r.upstream.origin) === `${facts.host}:${String(facts.port)}`,
       )?.credential?.binding;
+    },
+    secretUse(binding, facts) {
+      const name = credentialed.get(binding);
+      return name === undefined
+        ? undefined
+        : { name, destination: [`${facts.host}:${String(facts.port)}`], exposure: "header" };
     },
     async dispatch(effect, timeoutMs) {
       const id = inputs.exec;

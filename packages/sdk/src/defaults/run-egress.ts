@@ -2,7 +2,7 @@
  * The broker's decider and the egress ask on the composed run (T94j.1 deliverables 1 and 2; D-T59-5's
  * decider clause; REQ-SEC-420, REQ-SEC-421; ADR-318). Built in `buildRun`, so a start and a resume
  * both bind it, late, on the run's broker connection:
- * - the decider is `egress`' `createEgressDecider` over `runDecisions`' point (its requirements capture),
+ * - the decider is `egress`' `createSecretUseDecider` over `runDecisions`' point (its requirements capture),
  *   the run-only decision context, the run's content port, and a `record` that commits the point's
  *   drafts for the decision on the run's writer, scoped to the origin's gate ordinal, before the verdict
  *   returns; the context each decision was made under is kept by the point's wrapping `decide`;
@@ -11,6 +11,8 @@
  * - with no approval route, the run's revalidator settles the ask's typed system denial at once; with
  *   one, the approved answer is read on the store's commit notifications, stage B is called through the
  *   run's one continuation, and the version that carries B's grant is pushed to the broker.
+ * T94l.1 (ADR-326) replaces both builders in `EGRESS_BUILD`: a credentialed miss's effect requires its
+ * binding's `secret.use` beside `net.connect`, and its permit passes the run's secret-use check first.
  */
 import {
   type ContentRef,
@@ -33,13 +35,17 @@ import type { RunLedger } from "@heniochos/ledger";
 import {
   type EgressDecider,
   type EgressRequestFacts,
-  createEgressDecider,
-  egressEffect,
+  type SecretUseDeciderDeps,
+  createSecretUseDecider,
+  secretUseEffect,
 } from "@heniochos/egress";
 
 const RESOLVED = "authority.approval.resolved";
 /** The egress builder, one value beside the decider it is built with: the rebuild calls it, so a later insert replaces both in one place. */
-export const EGRESS_BUILD = Object.freeze({ decider: createEgressDecider, effect: egressEffect });
+export const EGRESS_BUILD = Object.freeze({
+  decider: createSecretUseDecider,
+  effect: secretUseEffect,
+});
 
 /** What one run's decider and egress asks read, each current at the call. */
 export interface RunEgressInputs {
@@ -64,6 +70,8 @@ export interface RunEgressInputs {
   readonly wake: (o?: { readonly signal?: AbortSignal }) => Promise<void>;
   /** The credential binding the placement's loaded policy pairs with a permitted destination. */
   readonly binding: (facts: EgressRequestFacts) => string | undefined;
+  /** The binding's `secret.use` scope and the run's secret-use check (ADR-326); without them a credentialed miss is denied. */
+  readonly use?: Pick<SecretUseDeciderDeps, "secretUse" | "check">;
 }
 /** The run's decider, its egress step of the index, and its watchers. */
 export interface RunEgress {
@@ -166,6 +174,8 @@ export function runEgress(inputs: RunEgressInputs): RunEgress {
     content: inputs.content,
     record,
     binding: (facts) => inputs.binding(facts),
+    secretUse: (binding, facts) => inputs.use?.secretUse(binding, facts),
+    check: (use) => inputs.use?.check(use) ?? Promise.resolve({ verdict: "deny" }),
   });
   return {
     decider,

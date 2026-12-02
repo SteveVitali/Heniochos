@@ -33,6 +33,7 @@ import {
   unwrap,
 } from "@heniochos/contracts";
 import type {
+  Authorization,
   Decision,
   DecisionContext,
   DecisionPoint,
@@ -158,6 +159,124 @@ export function createEgressDecider(deps: EgressDeciderDeps): EgressDecider {
         }
         const binding = deps.binding?.(facts);
         return { verdict: "permit", ...(binding ? { binding } : {}) };
+      } catch {
+        return { verdict: "deny", basis: "decider_unavailable" };
+      }
+    },
+  };
+}
+
+/**
+ * The decider's deps with the secret-use check injected (T94l.1; REQ-SEC-712, REQ-SEC-447; ADR-326):
+ * `egress` peers only `contracts`, so the check is the caller's.
+ */
+export interface SecretUseDeciderDeps extends EgressDeciderDeps {
+  /** The `secret.use` scope of the credential binding a miss names, read once before the decision; undefined when it cannot be read, which denies the miss. */
+  readonly secretUse: (
+    binding: string,
+    facts: EgressRequestFacts,
+  ) =>
+    | {
+        readonly name: string;
+        readonly destination: readonly string[];
+        readonly exposure: "header";
+      }
+    | undefined;
+  /** The secret-use route's check over the permit's authorization and the decided effect, before the binding returns; anything but its permit denies the miss. */
+  readonly check: (use: {
+    readonly authorization: Authorization;
+    readonly effect: ProposedEffect;
+    readonly context: DecisionContext;
+    readonly binding: string;
+    readonly facts: EgressRequestFacts;
+  }) => Promise<{ readonly verdict: "permit" | "deny" }>;
+}
+
+/**
+ * `egressEffect` with a credential binding's secret use (T94l.1; ADR-326): a value whose `secretUse`
+ * names the binding's `secret.use` scope requires it beside `net.connect`, so an ask's effect rebuilt
+ * from its stored arguments carries it too. For any other value it is `egressEffect`'s effect.
+ */
+export function secretUseEffect(
+  origin: ProposedEffect["effect"],
+  args: ContentRef,
+  value: JsonValue,
+): ProposedEffect {
+  const effect = egressEffect(origin, args, value);
+  const use = (value as { readonly secretUse?: Readonly<Record<string, unknown>> }).secretUse;
+  return use === undefined
+    ? effect
+    : ({
+        ...effect,
+        requirements: [
+          ...effect.requirements,
+          {
+            kind: "secret.use",
+            scope: { name: use.name, destination: use.destination, exposure: use.exposure },
+          },
+        ],
+      } as unknown as ProposedEffect);
+}
+
+/**
+ * The `EgressDecider` with the secret-use check (T94l.1; ADR-326). The miss's binding and its scope are
+ * read once, before the decision, and the decided effect requires the secret's use with the request. A
+ * permit returns that binding only after the check passes; a failed check denies the miss
+ * `default_deny`, so the broker refuses it before any credential plan. A miss naming no binding decides
+ * as `createEgressDecider` does; any fault denies `decider_unavailable`.
+ */
+export function createSecretUseDecider(deps: SecretUseDeciderDeps): EgressDecider {
+  return {
+    async decide(facts) {
+      if (facts.origin === undefined) {
+        return { verdict: "deny", basis: "default_deny" };
+      }
+      try {
+        const context = deps.context();
+        const binding = deps.binding?.(facts);
+        const use = binding === undefined ? undefined : deps.secretUse(binding, facts);
+        if (binding !== undefined && use === undefined) {
+          return { verdict: "deny", basis: "default_deny" };
+        }
+        const origin = { run: context.run, ordinal: facts.origin } as ProposedEffect["effect"];
+        const value = {
+          kind: "net.connect",
+          scope: {
+            host: facts.host,
+            port: facts.port,
+            protocol: facts.protocol,
+            ...(facts.sni === undefined ? {} : { sni: facts.sni }),
+            origin: { ordinal: facts.origin },
+          },
+          ...(use ? { secretUse: use } : {}),
+        } as JsonValue;
+        const effect = secretUseEffect(origin, await deps.content(value), value);
+        const decision = await deps.point.decide(effect, context);
+        await deps.record(decision, effect);
+        if (decision.verdict === "ask") {
+          return { verdict: "ask", approval: decision.approval };
+        }
+        if (decision.verdict === "deny") {
+          return {
+            verdict: "deny",
+            basis: (EGRESS_BASES as readonly string[]).includes(decision.reason.code)
+              ? (decision.reason.code as EgressBasis)
+              : "default_deny",
+          };
+        }
+        if (binding === undefined) {
+          return { verdict: "permit" };
+        }
+        const checked = await deps.check({
+          authorization: decision.authorization,
+          effect,
+          context,
+          binding,
+          facts,
+        });
+        return checked.verdict === "permit"
+          ? { verdict: "permit", binding }
+          : { verdict: "deny", basis: "default_deny" };
       } catch {
         return { verdict: "deny", basis: "decider_unavailable" };
       }

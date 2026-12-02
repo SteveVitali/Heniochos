@@ -1,0 +1,97 @@
+// T94l.1's flow fixtures (ADR-326), over T94c's composed world (`composed-support`): a scripted run started
+// through `startRun` with the run's build options, the flow probe among them, so a case reads the run's
+// flow and binds the test-only seam; the store's files under the world's temporary home; the summariser's
+// window and talking programs, as T94g.1's context cases make them. Fake credentials only; no network.
+import { join } from "node:path";
+import type { EventEnvelope } from "@heniochos/contracts";
+import { referenceCodingDefinition } from "@heniochos/sdk";
+import { type StoreFile, storeFiles } from "@heniochos/ledger/sqlite";
+import { type BuildOptions, type StartedRun, startRun } from "../src/defaults/composed-run.js";
+import type { RunFlow } from "../src/defaults/run-flow.js";
+import {
+  type Block,
+  CAPABILITIES,
+  type Composed,
+  MODEL,
+  ROUTE_PATH,
+  type ScriptOptions,
+  backend,
+  composed,
+  depsOf,
+  eventsOf,
+  exchange,
+  install,
+  requestOf,
+  seamsFor,
+} from "./composed-support.js";
+
+export const KINDS = referenceCodingDefinition({ model: MODEL }).plan.components.map(
+  (c) => c.declaration.kind,
+);
+export const call = (tool: string, id: string, input: object): Block => ({ tool, id, input });
+/** A world with the reference definition's packages installed. */
+export async function flowWorld(
+  label: string,
+  o: Parameters<typeof composed>[1] = {},
+): Promise<Composed> {
+  const k = await composed(label, o);
+  install(k.w, KINDS);
+  return k;
+}
+/** A program whose output is `n` copies of `c`. */
+export const talk = (n: number, c: string) => async (): Promise<unknown> => ({
+  kind: "completed",
+  completion: {
+    environment: { placement: "p", exposures: [], names: [], credentialNames: [] },
+    exit: { kind: "code", code: 0 },
+    ms: 1,
+  },
+  stdout: new Blob([c.repeat(n)]).stream(),
+  stderr: new Blob([]).stream(),
+});
+/** The model's capability record with a stated window, so the chain's threshold is reachable. */
+export const windowed = (tokens: number) =>
+  [
+    { ...(CAPABILITIES as object), limits: { contextTokens: tokens, maxOutputTokens: 256 } },
+  ] as never;
+
+/** One flowed run: the started run, its flow, its exit and its committed events. */
+export interface Flowed {
+  readonly started?: StartedRun;
+  readonly refused?: unknown;
+  readonly flow?: RunFlow | undefined;
+  readonly exit?: { readonly outcome?: Record<string, unknown> };
+  readonly events: readonly EventEnvelope[];
+}
+/** Starts run `n` over `k` through `startRun` with `build`, its model answering `turns`, then "Done". */
+export async function flowRun(
+  k: Composed,
+  n: number,
+  turns: readonly (readonly Block[])[],
+  o: ScriptOptions & {
+    readonly build?: BuildOptions;
+    readonly onStart?: (s: StartedRun) => void;
+  } = {},
+): Promise<Flowed> {
+  k.script([...turns.map((t) => exchange(ROUTE_PATH, t)), exchange(ROUTE_PATH)]);
+  const definition = o.definition ?? referenceCodingDefinition({ model: MODEL });
+  const base = requestOf(k.w, n, definition);
+  const host = depsOf(k, seamsFor({ history: [] }, o.seams), backend(o.backend), o.host);
+  const [request, deps] = o.edit ? o.edit(base, host) : [base, host];
+  let flow: RunFlow | undefined;
+  const started = await startRun(request, deps, {
+    ...o.build,
+    flow: { ...o.build?.flow, observe: (f) => (flow = f) },
+  });
+  if (!started.ok) {
+    return { refused: started.error, events: [] };
+  }
+  o.onStart?.(started.value);
+  const exit = (await started.value.run.handle.exit) as { outcome?: Record<string, unknown> };
+  return { started: started.value, flow, exit, events: await eventsOf(k, request.run) };
+}
+/** The world's store files: the scope's `ledger.db` with its journal files. */
+export const storeOf = (k: Composed): StoreFile[] =>
+  storeFiles(join(k.w.home, ".heniochos/data/ledger.db"));
+export const ofKind = (events: readonly EventEnvelope[], kind: string) =>
+  events.filter((e) => e.kind === kind);
