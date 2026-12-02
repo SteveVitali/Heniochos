@@ -10,6 +10,7 @@ import type { EngineRequest, EngineResponse } from "@heniochos/contracts/engine"
 import type { LocalIdentity } from "@heniochos/authority";
 import {
   type ComposedRunSeams,
+  type ExportDestination,
   type LiveClient,
   type LiveEngine,
   type LiveRunInputs,
@@ -73,6 +74,8 @@ export async function engineWorld(
     readonly before?: (init?: RequestInit) => Promise<void>;
     /** Wraps the host's local identity, as another principal's session needs (T94k.2). */
     readonly identity?: (base: LocalIdentity) => LocalIdentity;
+    /** The export configuration (T94l). */
+    readonly exports?: readonly ExportDestination[];
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
@@ -112,6 +115,7 @@ export async function engineWorld(
     ...(o.w ? { w: o.w } : {}),
     ...(o.clock ? { clock: o.clock } : {}),
     ...(o.before ? { before: o.before } : {}),
+    ...(o.exports ? { exports: o.exports } : {}),
     runs,
   });
   const at = k;

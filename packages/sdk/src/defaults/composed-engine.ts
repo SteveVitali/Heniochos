@@ -1,6 +1,7 @@
 /**
  * The composed engine (T94h; ADR-311; D-T79-8's and D-T79-6's engine clauses, D-T85-3's `admit`
- * clause, D-T65-5's input port, D-T84-5's handler clause, D-T77-4's notes; REQ-DX-110 as a part).
+ * clause, D-T65-5's input port, D-T84-5's handler clause, D-T77-4's notes; REQ-DX-110 as a part). T94l
+ * binds its content release, export provenance, governance and erasure here (ADR-324, ADR-325).
  * `startEnginePlane` binds the in-process engine's four seams when the supervisor starts the engine
  * role, over the started store, the custody start, the supervisor's gate and the host's `LocalIdentity`:
  * - `authority` is `credentialed` over the identity behind the closed-session check;
@@ -34,6 +35,8 @@ import type {
   EngineFrame,
   EnginePrincipal,
 } from "@heniochos/contracts/engine";
+import type { ErasureScopeRef } from "@heniochos/contracts/authority";
+import type { ComputeFence } from "@heniochos/contracts/compute";
 import type { PrincipalInput, RunEnv } from "@heniochos/contracts/harness";
 import type { OperationReceipt, OperationRef } from "@heniochos/contracts/run";
 import type { CallOptions } from "@heniochos/contracts";
@@ -43,7 +46,6 @@ import type { EngineDrain, EngineStart } from "@heniochos/deployment";
 import {
   type KernelExit,
   type KernelRunHandle,
-  type ReleasePort,
   type RunHost,
   type UnparkRequest,
   approvalMethods,
@@ -56,7 +58,7 @@ import {
   resumeHandlers,
   runMethods,
 } from "@heniochos/kernel";
-import { uuidv7 } from "@heniochos/ledger";
+import { type EraseCoordinator, type Governance, uuidv7 } from "@heniochos/ledger";
 import type { PublishedDefinition } from "./assembly.js";
 import { composedSweeper, resumeRun } from "./composed-resume.js";
 import {
@@ -67,6 +69,8 @@ import {
   type StartedRun,
   startRun,
 } from "./composed-run.js";
+import { type ExportDestination, checkExports, engineRelease } from "./engine-content.js";
+import { engineGovernance } from "./engine-governance.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
 import type { CustodyStart, LiveStore } from "./roles.js";
@@ -123,6 +127,10 @@ export interface EnginePlane {
   frames(subscription: string): AsyncIterable<EngineFrame>;
   heartbeat(): void;
   drain(deadline: Instant): Promise<EngineDrain>;
+  /** The governance module over the started store (T94l; ADR-325). */
+  readonly governance: Governance;
+  /** The erase coordinator over the store and that module (T94l; ADR-325). */
+  readonly erasure: EraseCoordinator;
 }
 /**
  * The eval path's ask (T94i; ADR-313): the inputs of the running eval's own subject, by the start's
@@ -134,7 +142,7 @@ export type EvalRunInputs = (launch: LiveRunLaunch) => Result<LiveRunInputs, Ref
 export interface EnginePlaneInputs {
   readonly start: EngineStart;
   readonly live: LiveStore;
-  readonly custody: Pick<CustodyStart, "keystore" | "retire">;
+  readonly custody: Pick<CustodyStart, "keystore" | "retire" | "scoped">;
   readonly runs: LiveRuns;
   readonly host: CompositionHost;
   readonly fields: () => Pick<
@@ -144,6 +152,8 @@ export interface EnginePlaneInputs {
   readonly ambient: AmbientDeps;
   /** The eval path's ask, before `runs.run` (T94i). */
   readonly evals?: EvalRunInputs;
+  /** The export configuration (T94l; ADR-324): the destinations `content/export` may name; none by default. */
+  readonly exports?: readonly ExportDestination[];
 }
 
 const runKey = (run: RunRef) => `${run.scope.store}/${run.run}`;
@@ -261,6 +271,12 @@ export async function startEnginePlane(
   const { start, live, runs, ambient } = i;
   const { scope, ledger } = live;
   const { reader } = ledger;
+  // The export configuration, checked first: a repeated or malformed destination id starts no engine.
+  const exports = i.exports ?? [];
+  const configured = checkExports(exports);
+  if (configured) {
+    return err(configured);
+  }
   // A run's and a conversation's id: a UUIDv7 its creator mints (`ledger`'s source), on the composition's clock.
   const minted = uuidv7(ambient.clock ? { clock: ambient.clock } : {});
   const ids = () => minted.next();
@@ -329,7 +345,16 @@ export async function startEnginePlane(
     await Promise.all(held.map((h) => h.exit));
     return host.claim();
   };
+  // Governance calls and port retirements run in one order, so no retirement closes a port a call is using.
+  let order: Promise<unknown> = Promise.resolve();
+  const serially = <T>(f: () => Promise<T>): Promise<T> => {
+    const next = order.then(f);
+    order = next.catch(() => undefined);
+    return next;
+  };
   const approvalsOf = new Map<string, StartedRun["approvals"]>();
+  // Each run's sandbox fence, kept past its exit for an erasure's compute stop (ADR-325).
+  const fencesOf = new Map<string, () => ComputeFence | undefined>();
   // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`.
   const owners = new Map<string, string>();
   const indexed = new Set<string>();
@@ -416,14 +441,16 @@ export async function startEnginePlane(
   const keep = (started: StartedRun, release: () => void) => {
     const { handle } = started.run;
     approvalsOf.set(handle.run.run, started.approvals);
+    if (started.fence) {
+      fencesOf.set(handle.run.run, started.fence);
+    }
     // Once the run has exited, its scope's content port is closed; a later read opens one again.
     // A store drained while the exit settles reads nothing here: the scope's port is closed with it (T94j).
     const done = async () => {
       release();
-      await reader
-        .erasureScope(handle.run)
-        .then((scope) => i.custody.retire(scope))
-        .catch(() => undefined);
+      await serially(() => reader.erasureScope(handle.run).then((s) => i.custody.retire(s))).catch(
+        () => undefined,
+      );
     };
     void handle.exit.then(done, done);
     host.hold(handle);
@@ -577,24 +604,55 @@ export async function startEnginePlane(
     },
     credential: (p) => authority.credential(p),
   });
-  // Content release and its provenance are T94l's (D-T79-7): listed stand-ins, never reached with no export configured.
-  const unbound = () =>
-    Promise.resolve(err(refusal("feature_unavailable", "content release is bound by T94l")));
+  /** Closes each scope's content port unless a driven run holds it, so no call leaves a scope's keys held. */
+  const unheld = async (scopes: readonly ErasureScopeRef[]) => {
+    const driven = await Promise.all(host.handles().map((h) => reader.erasureScope(h.run)));
+    for (const s of scopes) {
+      if (!driven.some((d) => d.erasureScope === s.erasureScope)) {
+        await i.custody.retire({ scope, erasureScope: s.erasureScope } as ErasureScopeRef);
+      }
+    }
+  };
+  const retire = (scopes: readonly ErasureScopeRef[]) => serially(() => unheld(scopes));
+  // The one release authority, then governance and the erase coordinator over it (T94l; ADR-324, ADR-325).
+  const release = engineRelease({
+    scope,
+    ledger,
+    identity: guarded,
+    owner: runs.identity.owner.principal,
+    exports,
+    retire,
+    ids,
+    ...(ambient.clock ? { clock: ambient.clock } : {}),
+  });
+  const data = engineGovernance({
+    scope,
+    ledger,
+    custody: i.custody,
+    identity,
+    owners,
+    held: (run) => host.held(run),
+    fence: (run) => fencesOf.get(run.run)?.(),
+    release: release.authority,
+    exports,
+    retire: unheld,
+    serially,
+    ...(ambient.clock ? { clock: ambient.clock } : {}),
+    ...(ambient.ids ? { ids: ambient.ids } : {}),
+  });
   const content = contentMethods({
     // The store's controlled read; then the scope's content port is closed unless its run is driven, so
     // no read leaves a scope's keys held, and a read after the scope's erasure finds them destroyed.
     async read(ref, options) {
       const r = await reader.content(ref, options);
-      const scopes = await Promise.all(host.handles().map((h) => reader.erasureScope(h.run)));
-      if (!scopes.some((s) => s.erasureScope === ref.erasureScope)) {
-        await i.custody.retire({ scope, erasureScope: ref.erasureScope } as never);
-      }
+      await retire([{ scope, erasureScope: ref.erasureScope } as ErasureScopeRef]);
       return r;
     },
     owner: (ref) => owners.get(ref.erasureScope),
-    release: { decide: unbound, open: unbound } as unknown as ReleasePort,
+    release: release.port((q, o) => data.erasure.reserve(q, o)),
     credential: (p) => authority.credential(p),
-    provenance: unbound,
+    exports: exports.map((d) => d.id),
+    provenance: (r, o) => release.provenance(r, o),
     ...(ambient.clock ? { clock: ambient.clock } : {}),
   });
   const streams = createStreams({}, { reader, wake, runs: listing, approvals });
@@ -626,6 +684,8 @@ export async function startEnginePlane(
 
   return ok({
     engine,
+    governance: data.governance,
+    erasure: data.erasure,
     connect(given?: unknown) {
       const opened = given === undefined ? runs.identity.openAuthSession() : ok(given);
       if (!opened.ok) {

@@ -24,6 +24,8 @@ import {
   createLedger,
   createMemoryProjectionStore,
   createProjector,
+  foldSystem,
+  recordContentExport,
   systemStream,
 } from "@heniochos/ledger";
 import {
@@ -591,6 +593,82 @@ const exportCase: Scenario = {
     }),
 };
 
+// T94l (D-T79-7; ADR-324): a content export's provenance, recorded by the one new export beside its
+// decision. Its sources are the delivered items' scopes, none for a reference-only export.
+const contentExportCase: Scenario = {
+  id: "content-export-provenance-names-delivered-scopes",
+  run: () =>
+    eachStore("content-export", async (r) => {
+      const a = refsIn(await recordsOf(r.gov, (await r.run(1, C1, "first")).run))[0];
+      const b = refsIn(await recordsOf(r.gov, (await r.run(2, C2, "second")).run))[0];
+      const decision = {
+        stream: systemStream(SCOPE),
+        seq: 1,
+        hash: `sha256:${"7".repeat(64)}`,
+      } as never;
+      const base = { decision, destination: "dest-1", by: "p-1", purpose: "export" } as const;
+      const selection = [a, b] as ContentRef[];
+      const refOnly = await recordContentExport(r.gov, {
+        ...base,
+        delivery: "reference-only",
+        selection,
+        items: 0,
+      });
+      const plain = await recordContentExport(r.gov, {
+        ...base,
+        delivery: "plaintext",
+        selection,
+        items: 1,
+      });
+      const head = (await r.store.state(systemStream(SCOPE))).head.seq;
+      const wide = Array.from({ length: 17 }, (_, n) => ({
+        ...a,
+        erasureScope: `conversation:w-${n}`,
+      }));
+      const over = await recordContentExport(r.gov, {
+        ...base,
+        delivery: "reference-only",
+        selection: wide as ContentRef[],
+        items: 0,
+      });
+      const copies = foldSystem(await systemRecords(r.gov)).copies;
+      const byRecord = (s: number) => copies.find((c) => c.by.seq === s)?.body;
+      const at = (x: typeof refOnly) => (x.ok ? x.value.seq : -1);
+      return [
+        {
+          name: "a reference-only export is recorded external, with no source scope and no item",
+          holds:
+            byRecord(at(refOnly))?.destination.kind === "external" &&
+            JSON.stringify(byRecord(at(refOnly))?.sources) === "[]" &&
+            byRecord(at(refOnly))?.items === 0,
+        },
+        {
+          name: "a delivered export's sources are the delivered items' scopes only",
+          holds:
+            JSON.stringify(byRecord(at(plain))?.sources.map((s) => s.erasureScope)) ===
+              JSON.stringify([`conversation:${C1}`]) && byRecord(at(plain))?.items === 1,
+        },
+        {
+          name: "foldSystem lists each export with its destination, the profile binding its decision",
+          holds:
+            [at(refOnly), at(plain)].every((s) => {
+              const d = byRecord(s)?.destination;
+              return d?.kind === "external" && d.id === "dest-1";
+            }) &&
+            (byRecord(at(refOnly))?.destination as { profile?: string }).profile !==
+              (byRecord(at(plain))?.destination as { profile?: string }).profile,
+        },
+        {
+          name: "a selection over the body's 16 source scopes is refused before any append",
+          holds:
+            !over.ok &&
+            over.error.code === "bounds_exceeded" &&
+            (await r.store.state(systemStream(SCOPE))).head.seq === head,
+        },
+      ];
+    }),
+};
+
 const restoreCase: Scenario = {
   id: "restore-mints-a-new-store-id-under-recovery-hold",
   async run() {
@@ -729,5 +807,6 @@ export const GOVERNANCE_CASES: readonly Scenario[] = [
   eraseCase,
   redactionCase,
   exportCase,
+  contentExportCase,
   restoreCase,
 ];

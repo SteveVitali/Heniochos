@@ -37,6 +37,7 @@ import {
   type ComposedRunSeams,
   type DefinitionOverlay,
   type LiveCoreComposition,
+  type LiveCoreDeps,
   type LiveRuns,
   type PublishedDefinition,
   referenceCodingDefinition,
@@ -330,6 +331,8 @@ export async function composed(
     readonly clock?: Clock;
     /** The transport's hold, set before the composition starts (T94h's sweep). */
     readonly before?: (init?: RequestInit) => Promise<void>;
+    /** The export configuration (T94l). */
+    readonly exports?: LiveCoreDeps["exports"];
   } = {},
 ): Promise<Composed> {
   const w = o.w ?? world(label);
@@ -362,7 +365,8 @@ export async function composed(
     { importedSecrets: [NAME, ...Object.keys(o.env ?? {})] },
     transport,
     o.runs?.(w),
-    ...(o.clock ? [o.clock] : []),
+    o.clock ?? steppedClock(Date.UTC(2026, 0, 1), 1000),
+    o.exports ? { exports: o.exports } : {},
   );
   if ((await c.start(PROFILE)).kind !== "started") {
     throw new Error("the composition did not start");

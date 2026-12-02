@@ -171,6 +171,7 @@ const ASSEMBLY = new Set([
   "DefinitionCompileOptions",
   "DefinitionFillers",
   "EvalRequest",
+  "ExportDestination",
   "HostPolicies",
   "HostPolicyLayer",
   "HostReaders",

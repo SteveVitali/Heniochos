@@ -18,6 +18,7 @@ import {
   type HostReaders,
   type LiveCoreComposition,
   type LiveCoreConfig,
+  type LiveCoreDeps,
   type LiveRuns,
   createCompositionHost,
   createLiveCoreComposition,
@@ -174,10 +175,11 @@ export function compose(
   fetch: typeof globalThis.fetch = () => Promise.reject(new Error("no transport in this test")),
   runs: LiveRuns = runInputs(),
   clock: Clock = steppedClock(Date.UTC(2026, 0, 1), 1000),
+  more: Pick<LiveCoreDeps, "exports"> = {},
 ): LiveCoreComposition {
   const c = createLiveCoreComposition(
     { deployment: "local-t94b", scope: SCOPE, ...config },
-    { host: w.host, fetch, runs, clock },
+    { host: w.host, fetch, runs, clock, ...more },
   );
   later(async () => {
     const { state } = c.status();

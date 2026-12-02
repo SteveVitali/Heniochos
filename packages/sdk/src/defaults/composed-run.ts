@@ -55,6 +55,7 @@ import type {
 } from "@heniochos/contracts/authority";
 import type { Assembly } from "@heniochos/contracts/compose";
 import type {
+  ComputeFence,
   ExecHandle,
   HolderGeneration,
   PlacementCredentials,
@@ -327,6 +328,8 @@ export interface StartedRun {
   readonly approvals: () => RunApprovals | undefined;
   /** The run's decider and egress asks (T94j.1; ADR-318), kept off `ComposedRun` as its approvals are. */
   readonly egress?: RunEgress;
+  /** The run sandbox's compute fence, kept off `ComposedRun`: an erasure's compute stop (T94l; ADR-325). */
+  readonly fence?: () => ComputeFence | undefined;
 }
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
@@ -339,6 +342,8 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly egress: RunEgress;
   /** The run's MCP servers, when it configures any (T94k.1). */
   readonly mcp?: RunMcp;
+  /** The run sandbox's compute fence, once admission made the sandbox (T94l). */
+  readonly fence: () => ComputeFence | undefined;
 }
 
 const MEDIATION = {
@@ -432,7 +437,7 @@ export async function startRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer, approvals, egress, mcp, ...started } = built.value;
+  const { kernel, env, writer, approvals, egress, mcp, fence, ...started } = built.value;
   const handle = kernel.start(request.spec, env);
   // The servers close with every exit. Their placements are revoked ahead of the drive's last group,
   // through the run's writer; `closingWith` closes a suspended run's again before its lease is
@@ -448,6 +453,7 @@ export async function startRun(
     },
     approvals,
     egress,
+    fence,
   });
 }
 
@@ -1721,6 +1727,7 @@ export async function buildRun(
     dormant: contextPlane.value.dormant,
     approvals: () => approvals,
     egress,
+    fence: () => admission.sandbox()?.sandbox.fence,
     writer: () => writer,
     ...(mcp ? { mcp } : {}),
   });

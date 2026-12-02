@@ -468,6 +468,17 @@
       ],
       "doc": "e3516afdeaff6d02"
     },
+    "ExportDestination": {
+      "kind": "interface",
+      "signature": [
+        "interface ExportDestination {",
+        "    readonly id: string;",
+        "    deliver(chunk: Uint8Array): Promise<void>;",
+        "    readonly erase?: ErasureDestination[\"erase\"];",
+        "}"
+      ],
+      "doc": "21dfb0eb1b73dd85"
+    },
     "HostPolicies": {
       "kind": "interface",
       "signature": [
@@ -534,6 +545,8 @@
         "    keystore(): Result<CustodyKeystore, Refusal>;",
         "    egress(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;",
         "    eval(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>>;",
+        "    governance(): Result<Governance, Refusal>;",
+        "    erasure(): Result<EraseCoordinator, Refusal>;",
         "    start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;",
         "    admit(): ReturnType<DeploymentGate[\"admit\"]>;",
         "    recover(): Promise<DeploymentHealth | DeploymentRefusal>;",
@@ -561,6 +574,7 @@
         "    readonly host: CompositionHost;",
         "    readonly fetch: typeof fetch;",
         "    readonly runs: LiveRuns;",
+        "    readonly exports?: readonly ExportDestination[];",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

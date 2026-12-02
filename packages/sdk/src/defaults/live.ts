@@ -49,9 +49,11 @@ import {
 } from "@heniochos/egress";
 import type { CustodyKeystore } from "@heniochos/keystore";
 import { uuidv7 } from "@heniochos/ledger";
+import type { EraseCoordinator, Governance } from "@heniochos/ledger";
 import { takeImportedSecrets } from "@heniochos/sandbox/macos";
 import type { LocalTaskReport } from "@heniochos/evals";
 import { type LiveRuns, startEnginePlane } from "./composed-engine.js";
+import type { ExportDestination } from "./engine-content.js";
 import { type EvalRequest, evalPath } from "./eval-path.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import { type ModelRoute, type ModelRouteRequest, buildModelRoute } from "./model-route.js";
@@ -83,6 +85,12 @@ export interface LiveCoreDeps extends AmbientDeps {
   readonly fetch: typeof fetch;
   /** The engine's run inputs (ADR-311): the host's identity and authority configuration, the shipped definitions and each run's inputs. */
   readonly runs: LiveRuns;
+  /**
+   * The export configuration (T94l; ADR-324; REQ-POS-215): each destination `content/export` may name,
+   * with its delivery adapter. None by default, so every export is refused `export_unconfigured`; a
+   * repeated or malformed id is refused at the engine role's start.
+   */
+  readonly exports?: readonly ExportDestination[];
 }
 /** §3.2's seven fields, each bound to its kind, and the supervisor's calls. */
 export interface LiveCoreComposition {
@@ -100,6 +108,10 @@ export interface LiveCoreComposition {
   egress(start: BrokerStart, deps: BrokerClientDeps): Promise<Result<EgressBrokerHandle, Refusal>>;
   /** Runs one eval over the engine and the store: each trial's subject started, ended and scored in its own scoring run (T94i). */
   eval(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>>;
+  /** The started store's governance module, bound with the engine (T94l; ADR-325); refused before then. */
+  governance(): Result<Governance, Refusal>;
+  /** The started store's erase coordinator over that module (T94l; ADR-325); refused before then. */
+  erasure(): Result<EraseCoordinator, Refusal>;
   /** Takes the imported secrets, then starts custody, the store and the engine through the supervisor. */
   start(profile: DeploymentProfile): Promise<DeploymentHandle | DeploymentRefusal>;
   /** The composition's one run-admission check: the supervisor gate's `admit`. */
@@ -204,6 +216,7 @@ export function createLiveCoreComposition(
               fields: () => self.value as LiveCoreComposition,
               ambient,
               evals: evals.ask,
+              ...(deps.exports ? { exports: deps.exports } : {}),
             })
           : Promise.resolve(unavailable("store")),
       ),
@@ -243,6 +256,12 @@ export function createLiveCoreComposition(
     value !== undefined && supervisor.status().roles[role] === "ready"
       ? ok(value)
       : unavailable(role);
+  /** A member the started engine bound over the started store: none exists before both roles start. */
+  const bound = <K extends "governance" | "erasure">(k: K) => {
+    const store = ready("store", slots.store);
+    const data = store.ok ? ready("engine", slots.data) : store;
+    return data.ok ? ok(data.value[k]) : data;
+  };
 
   self.value = Object.freeze({
     engine: () => ready("engine", slots.engine),
@@ -259,6 +278,8 @@ export function createLiveCoreComposition(
     },
     model: (request: ModelRouteRequest) => buildModelRoute(deps.fetch, request, ambient),
     eval: (request: EvalRequest) => evals.run(request),
+    governance: () => bound("governance"),
+    erasure: () => bound("erasure"),
     sandbox: (request: RunSandboxRequest) => {
       const facts = host.facts();
       const layout = defaultLayout(facts);
