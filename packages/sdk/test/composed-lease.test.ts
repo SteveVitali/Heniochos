@@ -11,13 +11,14 @@ import "./loopback.js";
 // - the `exec` lease is closed and reconciled at its dispatch's settle, its call's amount consumed;
 // - an approval wait answered in place renews again; the option's check, and no public input reaches it.
 // Two source mutants fail the `exec` case (T94m's run ledger). Fake credentials only.
-import { type EventEnvelope, ok } from "@heniochos/contracts";
+import { type EventEnvelope, ok, unwrap } from "@heniochos/contracts";
 import type { AccountVector } from "@heniochos/contracts/run";
 import * as sdk from "@heniochos/sdk";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
-import { leaseFrames } from "../src/defaults/lease-frames.js";
+import { bindLeaseChannel, leaseFrames } from "../src/defaults/lease-frames.js";
 import { closingWith, startRun } from "../src/defaults/composed-run.js";
+import { createLiveCoreComposition } from "../src/defaults/live.js";
 import type { RunBudget } from "../src/defaults/run-budget.js";
 import { runLeases } from "../src/defaults/run-leases.js";
 import { ASKED, answerPending, startAsking, suspended, until } from "./approval-support.js";
@@ -79,26 +80,19 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
     const w = await leaseWorld("lease-covered");
     const s = await modelStub(reads(8));
     const run = runOf(11);
-    const funded: boolean[] = [];
-    const held: unknown[] = [];
-    s.before = async (n) => {
-      const { open } = await accountOf(w.k, run);
-      funded.push(open.some((e) => e.reservation.startsWith("lease-")));
-      if (n === 2) {
-        // Another frame on the channel: the first lease has a live attempt in the child, the one now here.
-        await w.k.brokers.at(-1)?.flush();
-        const [first] = leasesOf(await eventsOf(w.k, run));
-        held.push(await leaseFrames(w.channel)?.close(first?.id ?? ""));
-      }
+    // The account's reservations committed as each request reaches the stub.
+    const committed: string[][] = [];
+    s.before = async () => {
+      const { steps } = await accountOf(w.k, run);
+      committed.push(steps.flatMap((x) => (x.kind === "reserve" ? [x.reservation ?? ""] : [])));
     };
     const r = await startLeased(w, 11, s, { backend: FILES });
     expect(await r.exit()).toMatchObject(completed);
     const leases = leasesOf(await eventsOf(w.k, run));
     expect(leases.map((l) => l.amount)).toEqual(s.bodies.map(estimateOf));
-    expect([funded, held]).toMatchObject([
-      s.bodies.map(() => true),
-      [{ ok: false, error: { code: "lease_live" } }],
-    ]);
+    // Every request: the reservation that funds its lease's attempt was committed before it was received.
+    const funded = leases.map((l, n) => committed[n]?.includes(reservationOf(l.id, run)));
+    expect([funded, committed.length]).toEqual([s.bodies.map(() => true), s.bodies.length]);
     const { steps } = await accountOf(w.k, run);
     const ids = [...new Set(leases.map((l) => l.id))];
     expect(ids.length).toBeGreaterThan(1);
@@ -142,6 +136,13 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
   it("charges the account once: its consumption is the guard's charge, and every lease is released, one the broker moved past at the next renewal", async () => {
     const w = await leaseWorld("lease-charged");
     const s = await modelStub(reads(12));
+    // The fourth call's answer waits for its low-water renewal, so its lease is live at that renewal.
+    s.before = async (n) => {
+      const of = async () => (await accountOf(w.k, runOf(13))).steps.filter((x) => x.amount);
+      for (let m = 0; n === 4 && m < 2_000 && (await of()).length < 6; m += 1) {
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+    };
     const r = await startLeased(w, 13, s, { backend: FILES });
     expect(await r.exit()).toMatchObject(completed);
     const events = await eventsOf(w.k, r.run);
@@ -154,6 +155,7 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
     expect(ids.length).toBeGreaterThan(2);
     expect(ids.every((id) => at("release", id) > at("reserve", id))).toBe(true);
     expect(at("release", ids[0] as string)).toBeLessThan(at("reserve", ids[2] as string));
+    expect(at("release", ids[0] as string)).toBeGreaterThan(at("reserve", ids[1] as string));
   });
 
   it("answers a renewal again once an approval wait was answered in place", async () => {
@@ -168,6 +170,40 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
     const leases = leasesOf(await eventsOf(w.k, r.run)).map((l) => l.id);
     expect([leases.length, new Set(leases).size]).toEqual([s.bodies.length, 2]);
     expect((await accountOf(w.k, r.run)).open).toEqual([]);
+  });
+
+  it("closes a lease whose renewal is in flight at the drive's end, and answers none after the group that ends it", async () => {
+    const w = await leaseWorld("lease-end");
+    const run = runOf(21);
+    const reserves = async () =>
+      (await accountOf(w.k, run)).steps.filter((x) => x.kind === "reserve").length;
+    const answers: unknown[] = [];
+    let inFlight: Promise<unknown> | undefined;
+    const r = await startLeased(w, 21, await modelStub([]), {
+      edit: (request, d) => {
+        const { egress } = d.composition;
+        const port: typeof egress = async (start, deps) => {
+          const renew = () => deps.renew?.(`model-${run.run}`);
+          const broker = unwrap(await egress(start, deps), "sdk-test");
+          const flush = async () => {
+            await broker.flush();
+            const before = await reserves();
+            inFlight = renew();
+            // Until its reservation is committed, by a bounded number of event-loop turns.
+            for (let n = 0; n < 2_000 && (await reserves()) === before; n += 1) {
+              await new Promise((resolve) => setImmediate(resolve));
+            }
+          };
+          // The broker closes once the run's terminal is committed.
+          const close = async () => (answers.push(await renew()), broker.close());
+          return ok({ ...broker, flush, close });
+        };
+        return [request, { ...d, composition: { ...d.composition, egress: port } }];
+      },
+    });
+    expect(await r.exit()).toMatchObject(completed);
+    expect([typeof (await inFlight), answers]).toEqual(["string", [null]]);
+    expect((await accountOf(w.k, run)).open).toEqual([]);
   });
 
   it("with the broker gone, the next model call fails with a typed transport error and nothing is dialled directly", async () => {
@@ -217,7 +253,7 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
   });
 
   it("closes an exec lease at its dispatch's settle and consumes its call's amount", async () => {
-    const { k, time } = await brokerWorld("lease-exec");
+    const { k, time } = await brokerWorld("lease-exec", { create: createLiveCoreComposition });
     const s = await stub();
     const body = JSON.stringify({
       model: MODEL.model,
@@ -274,47 +310,67 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
   });
 });
 
-describe("the leases a drive leaves (AC3)", () => {
-  it("settles nothing after a suspended exit, and closes what an ended one left; an exit passes which it is", async () => {
+describe("the leases a drive leaves (AC3), over stand-in frames", () => {
+  /** A run's leases over a child that grants and closes; each renewal answers once `open` settles. */
+  const world = (open: Promise<void> = Promise.resolve()) => {
     const run = runOf(20);
-    const closing = async (exit: "suspended" | undefined) => {
-      const closed: string[] = [];
-      const meter = { reserve: async () => ({ kind: "accepted" }) };
-      const request = { lease: "lease-1", vector: { model_calls: "1" }, run };
-      const leases = runLeases({
-        run,
-        model: "model",
-        exec: undefined,
-        holds: () => false,
-        flush: async () => undefined,
-        frames: {
-          inputs: async () => undefined,
-          estimated: () => ({ model_calls: "1" }),
-          grant: async (m, r, o) => (
-            await m.reserve(r as never, o),
-            ok({ lease: r.lease } as never)
-          ),
-          close: async (lease) => (closed.push(lease), ok({ released: {}, held: {} })),
-          stop: () => undefined,
-        },
-      });
-      const renew: RunBudget["renew"] = async (_, grant) => (
-        await grant(meter as never, request as never, {} as never),
-        "lease-1"
-      );
-      // The account cannot be read, so a lease that is closed stays to be settled, and is closed once.
-      leases.bind({ budget: { renew } as never, principal: "p", inputs: {} as never });
-      expect([await leases.renew("other"), await leases.renew("model")]).toEqual([null, "lease-1"]);
-      await leases.close(exit === "suspended");
-      return closed;
+    const closed: string[] = [];
+    const meter = { reserve: async () => ({ kind: "accepted" }) } as never;
+    const leases = runLeases({
+      run,
+      model: "model",
+      exec: "exec",
+      holds: () => true,
+      flush: async () => undefined,
+      frames: {
+        inputs: async () => undefined,
+        estimated: () => ({ model_calls: "1" }),
+        grant: async (m, r, o) => (await m.reserve(r as never, o), ok({ lease: r.lease } as never)),
+        close: async (lease) => (closed.push(lease), ok({ released: {} })),
+        stop: () => undefined,
+      },
+    });
+    const renew: RunBudget["renew"] = async ({ route }, grant) => {
+      await grant(meter, { lease: route, vector: {}, run } as never, {} as never);
+      await open;
+      return route;
     };
-    expect([await closing("suspended"), await closing(undefined)]).toEqual([[], ["lease-1"]]);
+    // The account cannot be read, so a closed lease stays to be settled, and is closed once.
+    leases.bind({ budget: { renew } as never, principal: "p", inputs: {} as never });
+    return { leases, closed };
+  };
+
+  it("settles nothing after a suspended exit, closes what an ended one left, and answers no renewal after either", async () => {
+    const closing = async (suspended: boolean) => {
+      const { leases, closed } = world();
+      expect([await leases.renew("other"), await leases.renew("model")]).toEqual([null, "model"]);
+      await leases.close(suspended);
+      return [await leases.renew("model"), ...closed];
+    };
+    expect([await closing(true), await closing(false)]).toEqual([[null], [null, "model"]]);
     const exits: unknown[] = [];
     for (const kind of ["suspended", "parked", "ended"]) {
       const handle = { exit: Promise.resolve({ kind }) };
       await closingWith(handle as never, { close: async (x) => void exits.push(x) }).exit;
     }
     expect(exits).toEqual(["suspended", "suspended", undefined]);
+  });
+
+  it("awaits a renewal in flight at the drive's end and at an exec dispatch's settle", async () => {
+    for (const [step, placement] of [
+      ["end", "model"],
+      ["settled", "exec"],
+    ] as const) {
+      const order: string[] = [];
+      let answer = () => undefined as void;
+      const { leases, closed } = world(new Promise((resolve) => (answer = resolve)));
+      const renewal = leases.renew(placement).then(() => order.push("answered"));
+      const done = leases[step]().then(() => order.push("closed"));
+      await new Promise((resolve) => setImmediate(resolve));
+      answer();
+      await Promise.all([renewal, done]);
+      expect([order, closed]).toEqual([["answered", "closed"], [placement]]);
+    }
   });
 });
 
@@ -348,7 +404,58 @@ describe("the test-only model policy option (AC4)", () => {
   });
 });
 
+const ENDPOINT = { kind: "loopback", host: "127.0.0.1", port: 1 } as const;
 describe("the lease frames (AC1)", () => {
+  it("are reached by no public input: no symbol or forged endpoint takes a channel, a connection's is taken once, and a later connection ends it", async () => {
+    const w = await leaseWorld("lease-channel");
+    const taken: unknown[] = [];
+    const deps = {
+      append: async () => undefined,
+      keyed: async () => "hmac-sha256:0" as never,
+      endpoint: ENDPOINT,
+      [Symbol.for("heniochos/sdk/lease-channel")]: (c: unknown) => void taken.push(c),
+      [Symbol("lease-channel")]: (c: unknown) => void taken.push(c),
+    };
+    const connect = async () => unwrap(await w.k.c.egress({}, deps), "sdk-test");
+    const first = await connect();
+    expect([taken, leaseFrames(ENDPOINT), leaseFrames({ ...first.endpoint })]).toEqual([
+      [],
+      undefined,
+      undefined,
+    ]);
+    const frames = leaseFrames(first.endpoint);
+    expect(leaseFrames(first.endpoint)).toBeUndefined();
+    const refused = (code: string) => ({ ok: false, error: { code } });
+    expect(await frames?.close("none")).toMatchObject(refused("lease_unknown"));
+    await first.close();
+    const second = await connect();
+    expect(await frames?.close("none")).toMatchObject(refused("custody_unavailable"));
+    expect(await leaseFrames(second.endpoint)?.close("none")).toMatchObject(
+      refused("lease_unknown"),
+    );
+    await second.close();
+    // A host's own port is handed no channel, and one that answers another connection's endpoint gives its run none.
+    const s = await modelStub([]);
+    const symbols: unknown[] = [];
+    const r = await startLeased(w, 22, s, {
+      edit: (request, d) => {
+        const { egress } = d.composition;
+        const port: typeof egress = async (start, own) => {
+          symbols.push(...Object.getOwnPropertySymbols(own));
+          const h = await egress(start, own);
+          return h.ok ? ok({ ...h.value, endpoint: first.endpoint }) : h;
+        };
+        return [request, { ...d, composition: { ...d.composition, egress: port } }];
+      },
+    });
+    expect(await r.exit()).toMatchObject({ outcome: { reason: "budget_unpriced" } });
+    expect([symbols, s.bodies, w.answers]).toMatchObject([
+      [],
+      [],
+      [{ status: 403, refusal: "budget_unavailable" }],
+    ]);
+  });
+
   it("answers a child's meter frame once and only for its grant, with the amount, account and revision that were asked for", async () => {
     const listeners = new Set<(m: unknown) => void>();
     const sent: { id?: string; outcome?: unknown }[] = [];
@@ -357,7 +464,8 @@ describe("the lease frames (AC1)", () => {
       on: (e: string, l: (m: unknown) => void) => void (e === "message" && listeners.add(l)),
       off: (_: string, l: (m: unknown) => void) => void listeners.delete(l),
     };
-    const frames = leaseFrames(channel as never);
+    bindLeaseChannel(ENDPOINT, channel as never);
+    const frames = leaseFrames(ENDPOINT);
     const deliver = (m: object) =>
       listeners.forEach((l) => l({ channel: "heniochos/custody-sidecar@1", ...m }));
     const reserved: unknown[] = [];

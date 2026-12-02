@@ -33,9 +33,10 @@ export const LOOPBACK = {
 /** A world whose sidecar imports the tool key, on a controlled clock, with the reference definition's packages. */
 export async function brokerWorld(
   label: string,
+  o: Pick<NonNullable<Parameters<typeof composed>[1]>, "create"> = {},
 ): Promise<{ readonly k: Composed; readonly time: ControlledTime }> {
   const time = controlledTime();
-  const k = await composed(label, { clock: time.clock, env: { [TOOL_KEY_NAME]: TOOL_KEY } });
+  const k = await composed(label, { clock: time.clock, env: { [TOOL_KEY_NAME]: TOOL_KEY }, ...o });
   install(k.w, KINDS);
   return { k, time };
 }

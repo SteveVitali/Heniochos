@@ -91,4 +91,17 @@ describe("a request body's pre-call estimate (AC2, REQ-KRN-308)", () => {
     }
     expect(estimateBody("other" as never, bytes(body))).toBeNull();
   });
+
+  it("is null for a body that repeats a key at any object level, as its escapes spell it", () => {
+    const text = JSON.stringify(renderAnthropicRequest(FULL));
+    expect(of(text)).not.toBeNull();
+    for (const [once, twice] of [
+      ['"max_tokens":100', '"max_tokens":100,"max_tokens":1'],
+      ['"max_tokens":100', '"max_tokens":100,"max\\u005ftokens" : 1'],
+      ['"text":"Say hi."', '"text":"Say hi.","text":""'],
+    ] as const) {
+      const repeated = text.replace(once, twice);
+      expect([repeated === text, of(repeated)], twice).toEqual([false, null]);
+    }
+  });
 });

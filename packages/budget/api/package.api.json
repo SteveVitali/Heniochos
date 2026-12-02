@@ -14,7 +14,10 @@
   "entries": [
     "."
   ],
-  "asyncExports": [],
+  "asyncExports": [
+    "LeaseGranter",
+    "renewLease"
+  ],
   "schemas": {},
   "vocabularies": {},
   "kinds": {},

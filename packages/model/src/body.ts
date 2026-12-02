@@ -4,7 +4,8 @@
  * read back into the request parts it renders (`renderAnthropicRequest`), and `estimate`'s own count is
  * taken over them: its input tokens with their method and error bound, and the declared output cap. The
  * cost bound is the caller's, priced over its own tariff. A body this cannot read has no estimate, and a
- * key or block no recorded source states is not read (D-T44-2), so nothing in a body goes uncounted.
+ * key or block no recorded source states is not read (D-T44-2), so nothing in a body goes uncounted;
+ * nor is a body that repeats a key, whose upstream may read another of the values than this does.
  */
 import type { JsonObject, JsonValue } from "@heniochos/contracts";
 import type { CallEstimate, ModelRequest } from "@heniochos/contracts/model";
@@ -79,6 +80,25 @@ function partOf(v: JsonValue): Part | undefined {
   }
   return textOf(v);
 }
+/** Whether an object of `text`, which is valid JSON, repeats a key, compared as its escapes spell it. */
+function repeatsKey(text: string): boolean {
+  const open: Set<string>[] = [];
+  for (const [token, name, colon] of text.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|[[\]{}]/gu)) {
+    if (token === "{" || token === "[") {
+      open.push(new Set());
+    } else if (token === "}" || token === "]") {
+      open.pop();
+    } else if (name !== undefined && colon !== undefined) {
+      const key = JSON.parse(name) as string;
+      const keys = open.at(-1);
+      if (keys?.has(key)) {
+        return true;
+      }
+      keys?.add(key);
+    }
+  }
+  return false;
+}
 /** The request parts an Anthropic Messages body renders, or undefined where it is not one this reads. */
 function readAnthropic(body: JsonValue) {
   const b = object(body, FIELDS);
@@ -120,14 +140,16 @@ export function estimateBody(dialect: ModelDialect, body: Uint8Array): BodyEstim
   if (dialect !== "anthropic-messages") {
     return null;
   }
+  let text: string;
   let value: JsonValue;
   try {
-    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body)) as JsonValue;
+    text = new TextDecoder("utf-8", { fatal: true }).decode(body);
+    value = JSON.parse(text) as JsonValue;
   } catch {
     // Not UTF-8, or not JSON: no estimate.
     return null;
   }
-  const read = readAnthropic(value);
+  const read = repeatsKey(text) ? undefined : readAnthropic(value);
   return read
     ? {
         model: read.model,

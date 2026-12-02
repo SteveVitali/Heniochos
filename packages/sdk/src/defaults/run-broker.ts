@@ -56,11 +56,10 @@ import {
   fingerprintCheck,
 } from "@heniochos/egress";
 import { CONTENT_EPOCH, type LedgerWriter, type RunLedger } from "@heniochos/ledger";
-import { leaseFrames, takesLeaseChannel } from "./lease-frames.js";
+import { leaseFrames } from "./lease-frames.js";
 import type { LiveCoreComposition } from "./live.js";
 import { type ModelRoute, type ModelRouteRequest, modelRoutePolicy } from "./model-route.js";
 import { type RunLeases, runLeases } from "./run-leases.js";
-import type { SidecarChannel } from "./sidecar.js";
 
 const GRANTS_BOUND = "authority.grants.bound";
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -208,7 +207,6 @@ export async function connectRunBroker(
     return r.value.ref;
   };
   const restart = inputs.restart;
-  let channel: SidecarChannel | undefined;
   let holding: { readonly effect: number; version: number } | undefined;
   // The run's decider, bound late by `buildRun`: the client reads it at each miss (`client.ts:410–418`).
   let decider: EgressDecider | undefined;
@@ -219,7 +217,6 @@ export async function connectRunBroker(
         return decider as EgressDecider;
       },
       renew: (p) => leases.renew(p),
-      ...takesLeaseChannel((c) => void (channel = c)),
       ...(restart ? { appended: restart.appended } : {}),
       append: async (drafts: readonly EventDraft[]) => void (await (await writer).append(drafts)),
       keyed: async (text) => {
@@ -247,7 +244,7 @@ export async function connectRunBroker(
   const broker: EgressBrokerHandle = connected.value;
   const leases = runLeases({
     run,
-    frames: leaseFrames(channel),
+    frames: leaseFrames(broker.endpoint),
     model: placement,
     exec: inputs.exec,
     holds: () => holding !== undefined,

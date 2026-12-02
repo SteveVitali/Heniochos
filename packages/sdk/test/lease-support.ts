@@ -12,7 +12,7 @@ import { DEFAULT_EXECUTION_ENVELOPE, callVector } from "@heniochos/budget";
 import { estimateBody } from "@heniochos/model";
 import { runAllocation, runBudget, takenAccount } from "../src/defaults/run-budget.js";
 import type { ModelPolicyOption } from "../src/defaults/run-broker.js";
-import type { SidecarChannel } from "../src/defaults/sidecar.js";
+import { createLiveCoreComposition } from "../src/defaults/live.js";
 import { type ApprovalOptions, KINDS, controlledTime, startAsking } from "./approval-support.js";
 import {
   type Block,
@@ -87,16 +87,14 @@ export const stubModelPolicy = (port: number, preset = FIXTURE_MODEL): ModelPoli
     presets: [],
   }) as unknown as ModelPolicyOption;
 
-/** The client deps' member that takes the sidecar's channel (`lease-frames`). */
-const TAKES = Symbol.for("heniochos/sdk/lease-channel");
-type Takes = { [TAKES]?: (c: SidecarChannel) => void };
-/** A world whose transport reaches the broker's listener, with the reference definition's packages. */
+/** A world whose transport reaches the broker's listener, with the reference definition's packages, of `src`. */
 export async function leaseWorld(label: string) {
   const time = controlledTime();
   // Each answer the model client received: its status, its refusal header and its body.
   const answers: { status: number; refusal: string | null; body: string }[] = [];
   const k = await composed(label, {
     clock: time.clock,
+    create: createLiveCoreComposition,
     fetch: async (url, init) => {
       const r = await overHttp(url, init);
       const body = await r.clone().text();
@@ -105,10 +103,9 @@ export async function leaseWorld(label: string) {
     },
   });
   install(k.w, KINDS);
-  const self = { k, time, answers, channel: undefined as SidecarChannel | undefined };
-  return self;
+  return { k, time, answers };
 }
-/** Starts run `n` of `w`, its model route at `stub`, keeping the sidecar channel its broker took. */
+/** Starts run `n` of `w`, its model route at `stub`. */
 export const startLeased = (
   w: Awaited<ReturnType<typeof leaseWorld>>,
   n: number,
@@ -120,29 +117,11 @@ export const startLeased = (
     ...o,
     host: { ...o.host, secret: `127.0.0.1:${String(stub.port)}` },
     build: { modelPolicy: stubModelPolicy(stub.port), ...o.build },
-    edit: (request, d) => {
-      const { egress } = d.composition;
-      const kept: typeof egress = (start, deps) =>
-        egress(
-          start,
-          Object.create(deps, {
-            [TAKES]: {
-              value: (c: SidecarChannel) => ((w.channel = c), (deps as Takes)[TAKES]?.(c)),
-            },
-          }) as typeof deps,
-        );
-      const deps = { ...d, composition: { ...d.composition, egress: kept } };
-      return o.edit ? o.edit(request, deps) : [request, deps];
-    },
   });
 
 /** The run account's steps, its state and its open reservations, folded from its accounting stream by the run's own meter. */
 export async function accountOf(k: Pick<Composed, "c">, run: RunRef) {
-  const store = k.c.store();
-  if (!store.ok) {
-    throw new Error(store.error.code);
-  }
-  const { ledger } = store.value;
+  const { ledger } = unwrap(k.c.store(), "sdk-test");
   const conversation = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4c99";
   const taken = await takenAccount(ledger, run, "principal-1", conversation);
   const envelope = DEFAULT_EXECUTION_ENVELOPE;
@@ -156,12 +135,8 @@ export async function accountOf(k: Pick<Composed, "c">, run: RunRef) {
   });
   const steps = taken.history.map((e) => ({
     event: e.kind,
-    ...(e.payload as {
-      kind?: string;
-      reservation?: string;
-      amount?: AccountVector;
-      consumed?: AccountVector;
-    }),
+    ...(e.payload as Partial<Record<"kind" | "reservation", string>>),
+    ...(e.payload as Partial<Record<"amount" | "consumed", AccountVector>>),
   }));
   const state = (await budget.meter.view(budget.account)) as FundingState;
   const x = await budget.meter.exposure(budget.account);
@@ -194,10 +169,8 @@ export const leasesOf = (events: Parameters<typeof ofKind>[0]) =>
 /** The sum of `vs`, per key. */
 export const sumOf = (vs: readonly AccountVector[]): Record<string, bigint> => {
   const out: Record<string, bigint> = {};
-  for (const v of vs) {
-    for (const [k, n] of Object.entries(v)) {
-      out[k] = (out[k] ?? 0n) + BigInt(n);
-    }
+  for (const [k, n] of vs.flatMap((v) => Object.entries(v))) {
+    out[k] = (out[k] ?? 0n) + BigInt(n);
   }
   return out;
 };

@@ -56,7 +56,7 @@ import { type LiveRuns, startEnginePlane } from "./composed-engine.js";
 import type { ExportDestination } from "./engine-content.js";
 import { type EvalRequest, evalPath } from "./eval-path.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
-import { giveLeaseChannel } from "./lease-frames.js";
+import { bindLeaseChannel } from "./lease-frames.js";
 import { type ModelRoute, type ModelRouteRequest, buildModelRoute } from "./model-route.js";
 import {
   type LiveEngine,
@@ -278,7 +278,7 @@ export function createLiveCoreComposition(
       }
       const broker = await connectBroker(current.sidecar.channel, start, clientDeps);
       if (broker.ok) {
-        giveLeaseChannel(clientDeps, current.sidecar.channel);
+        bindLeaseChannel(broker.value.endpoint, current.sidecar.channel);
       }
       return broker;
     },

@@ -7,9 +7,9 @@
  * side asked for. A child that is gone answers every request refused, so no wait hangs.
  */
 import { type Refusal, type Result, err, refusal } from "@heniochos/contracts";
-import type { AccountVector, ControlOutcome } from "@heniochos/contracts/run";
+import type { AccountVector, ControlOutcome, ReservationRequest } from "@heniochos/contracts/run";
 import type { LeaseGranter, LeaseGrant, TariffBound } from "@heniochos/budget";
-import type { BrokerClientDeps } from "@heniochos/egress";
+import type { BrokerEndpoint } from "@heniochos/egress";
 import type { SidecarChannel } from "./sidecar.js";
 
 const TAG = "heniochos/custody-sidecar@1";
@@ -18,25 +18,20 @@ export interface EstimateInputs {
   readonly funded: readonly string[];
   readonly tariffs: ReadonlyMap<string, TariffBound>;
 }
-/** What a closed lease released and still holds, as the child's lease broker answers. */
-export interface LeaseClosed {
-  readonly released: AccountVector;
-  readonly held: AccountVector;
-}
 export interface LeaseFrames {
   /** Hands the child `inputs`, before the model placement's `load`. */
   inputs(inputs: EstimateInputs): Promise<void>;
   /** `LeaseBroker.grant` in the child, its reservation made on `meter` here. */
   readonly grant: LeaseGranter;
-  close(lease: string): Promise<Result<LeaseClosed, Refusal>>;
+  /** `LeaseBroker.close` in the child: what it released, which no attempt used. */
+  close(lease: string): Promise<Result<{ readonly released: AccountVector }, Refusal>>;
   /** The latest estimate the child made: the asking call's, when read as its renewal ask arrives. */
   estimated(): AccountVector | undefined;
   /** Detaches from the channel; every request from then on is refused. */
   stop(): void;
 }
 type MeterFrame = {
-  readonly request: Parameters<Parameters<LeaseGranter>[0]["reserve"]>[0];
-  readonly operation: Parameters<LeaseGranter>[2];
+  readonly request: ReservationRequest;
 };
 interface Frame {
   readonly channel?: unknown;
@@ -50,24 +45,28 @@ interface Pending {
   reserve?: ((m: MeterFrame) => Promise<ControlOutcome>) | undefined;
 }
 
-/** The run's broker client deps take the sidecar's channel under this key, which no interface names. */
-const TAKES = Symbol.for("heniochos/sdk/lease-channel");
-/** The client deps' member that `take`s the channel of the sidecar the composition connects them to. */
-export const takesLeaseChannel = (take: (channel: SidecarChannel) => void): object => ({
-  [TAKES]: take,
-});
-/** Hands `deps` the sidecar's channel, where a run's broker takes one. */
-export const giveLeaseChannel = (deps: BrokerClientDeps, channel: SidecarChannel): void =>
-  (deps as { readonly [TAKES]?: (channel: SidecarChannel) => void })[TAKES]?.(channel);
+/**
+ * Each connected broker's sidecar channel, by the connection's own `endpoint` object, and each channel's
+ * latest connection. Both stay in this module: no caller's deps, symbol or forged endpoint reaches a
+ * channel, only a run that is handed the connection, once, and only until a later one is made.
+ */
+const CHANNELS = new WeakMap<BrokerEndpoint, SidecarChannel>();
+const LATEST = new WeakMap<SidecarChannel, BrokerEndpoint>();
+export function bindLeaseChannel(endpoint: BrokerEndpoint, channel: SidecarChannel): void {
+  CHANNELS.set(endpoint, channel);
+  LATEST.set(channel, endpoint);
+}
 
 const gone = (): Refusal =>
   refusal("custody_unavailable", "the custody and broker sidecar answered no lease request");
 
-/** The lease frames over the sidecar's `channel`; none where no sidecar child serves the run. */
-export function leaseFrames(channel: SidecarChannel | undefined): LeaseFrames | undefined {
+/** The lease frames of the broker connected at `endpoint`, taken once; none where no sidecar child serves it. */
+export function leaseFrames(endpoint: BrokerEndpoint): LeaseFrames | undefined {
+  const channel = CHANNELS.get(endpoint);
   if (!channel) {
     return undefined;
   }
+  CHANNELS.delete(endpoint);
   const pending = new Map<string, Pending>();
   let estimated: AccountVector | undefined;
   let stopped = false;
@@ -108,7 +107,7 @@ export function leaseFrames(channel: SidecarChannel | undefined): LeaseFrames | 
   channel.on("disconnect", stop);
   const ask = (request: object, reserve?: Pending["reserve"]): Promise<unknown> =>
     new Promise((settle) => {
-      if (stopped) {
+      if (stopped || LATEST.get(channel) !== endpoint) {
         settle(undefined);
         return;
       }
@@ -142,7 +141,7 @@ export function leaseFrames(channel: SidecarChannel | undefined): LeaseFrames | 
           ),
         ),
       ),
-    close: async (lease) => result<LeaseClosed>(await ask({ op: "close", lease })),
+    close: async (lease) => result(await ask({ op: "close", lease })),
     estimated: () => estimated,
     stop,
   };

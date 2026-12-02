@@ -76,7 +76,8 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
   let spend: LeaseSpend | undefined;
   let ended = false;
   const granted = new Map<string, Granted>();
-  const inFlight = new Set<Promise<unknown>>();
+  // Each renewal in flight, with its placement.
+  const inFlight = new Map<Promise<unknown>, string>();
   const eligible = (placement: string) =>
     !ended && (placement === inputs.model || (placement === exec && inputs.holds()));
 
@@ -101,16 +102,13 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
   /** Closes `g` in the child, then settles its reservation; a lease with a live attempt is left as it is. */
   async function closeOne(g: Granted, s: LeaseSpend): Promise<void> {
     if (!g.used) {
-      const c = await frames?.close(g.lease);
-      if (c && !c.ok && c.error.code === "lease_live") {
+      const c = await (frames as LeaseFrames).close(g.lease);
+      if (!c.ok && c.error.code === "lease_live") {
         return;
       }
-      if (c?.ok) {
-        g.used = less(g.vector, c.value.released);
-      } else {
-        // Never granted in the child: nothing was forwarded. With the child gone, what it was is unknown.
-        g.used = c?.error.code === "lease_unknown" ? {} : g.vector;
-      }
+      // Never granted in the child: nothing was forwarded. With the child gone, what it was is unknown.
+      const lost = !c.ok && c.error.code === "lease_unknown" ? {} : g.vector;
+      g.used = c.ok ? less(g.vector, c.value.released) : lost;
     }
     if (await settle(g, g.used, s).catch(() => false)) {
       granted.delete(g.lease);
@@ -169,7 +167,8 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
       await closeOne(g, spend as LeaseSpend);
     }
   };
-  const awaited = async () => void (await Promise.allSettled([...inFlight]));
+  const awaited = async (of: (placement: string) => boolean = () => true) =>
+    void (await Promise.allSettled([...inFlight].flatMap(([step, p]) => (of(p) ? [step] : []))));
   return {
     bind: (s) => void (spend = s),
     async admit() {
@@ -186,7 +185,7 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
       }
       const first = () => closeAll((g) => g.placement === placement);
       const step = s.budget.renew({ route: placement, call, first }, granter(placement, frames));
-      inFlight.add(step);
+      inFlight.set(step, placement);
       try {
         return await step;
       } finally {
@@ -194,7 +193,7 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
       }
     },
     async settled() {
-      await awaited();
+      await awaited((p) => p === exec);
       await closeAll((g) => g.placement === exec);
     },
     async end() {
