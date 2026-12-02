@@ -36,6 +36,7 @@ export {
   type CodingToolsConfig,
   type CodingToolsDeps,
   codingTools,
+  codingToolsWithOutput,
 } from "./coding.js";
 export {
   EXCLUSIVE,

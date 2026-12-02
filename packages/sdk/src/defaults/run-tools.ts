@@ -57,6 +57,7 @@ import type {
   HolderGeneration,
   PlacementCredentials,
 } from "@heniochos/contracts/compute";
+import { type Assembly, SLOT_KEYS } from "@heniochos/contracts/compose";
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type {
@@ -89,11 +90,12 @@ import {
   type SpillSeam,
   type ToolDefinition,
   type ToolExecutor,
+  type ToolOutputStrategy,
   type ToolRegistry,
   type ToolRun,
   type ToolSource,
   type ToolSurface,
-  codingTools,
+  codingToolsWithOutput,
   compileSurface,
   createToolRegistry,
   dispatch,
@@ -189,7 +191,15 @@ export function runSpill(store: RunStore): SpillSeam {
   };
 }
 
-/** One run's built-ins: `codingTools` over the placement's workspace root and fresh holder generation, the plan's output knob and the final output's `submit` schema. */
+/** The run's live built-in source: the coding tools' definitions, carrying their `run`, `prepare` and `executor`. */
+type BuiltinSource = ToolSource & Omit<CodingTools, "source">;
+/**
+ * One run's built-ins over the placement's workspace root and fresh holder generation, the plan's
+ * output knob and the final output's `submit` schema, each presenting its output through `present`:
+ * the plan's `tools/output@1` filler, bound once the run's assembly is (ADR-323). Their `source`, which
+ * fills `tools/provider@1`, is the live source the run's plane calls through (`assembledBuiltins`),
+ * not data beside it (ADR-323, amending ADR-296 decision 4).
+ */
 export function runCodingTools(
   config: {
     readonly root: string;
@@ -198,8 +208,9 @@ export function runCodingTools(
     readonly submit?: JsonObject;
   },
   store: RunStore,
+  present: ToolOutputStrategy,
 ): CodingTools {
-  return codingTools(
+  const coding = codingToolsWithOutput(
     {
       root: config.root,
       fence: config.fence,
@@ -207,6 +218,30 @@ export function runCodingTools(
       ...(config.submit ? { submit: config.submit } : {}),
     },
     { spill: runSpill(store) },
+    present,
+  );
+  const source: BuiltinSource = {
+    provider: coding.source.provider,
+    tools: coding.source.tools,
+    run: (call, r) => coding.run(call, r),
+    prepare: (call, r) => coding.prepare(call, r),
+    executor: (exec) => coding.executor(exec),
+  };
+  return Object.freeze({ ...coding, source: Object.freeze(source) });
+}
+/** The run's built-ins through `assembly`'s `tools/provider@1` filler that carries them, so each call is the plan's instance's (ADR-323); none without one. */
+export function assembledBuiltins(assembly: Assembly): CodingTools | undefined {
+  const sources = assembly.slot<ToolSource>(SLOT_KEYS.toolsProvider) as readonly ToolSource[];
+  const filler = sources.find(
+    (s): s is BuiltinSource => typeof (s as Partial<BuiltinSource>).executor === "function",
+  );
+  return (
+    filler && {
+      source: filler,
+      run: (call, r) => filler.run(call, r),
+      prepare: (call, r) => filler.prepare(call, r),
+      executor: (exec) => filler.executor(exec),
+    }
   );
 }
 

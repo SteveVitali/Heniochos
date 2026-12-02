@@ -234,6 +234,18 @@
       ],
       "doc": "3cbb486a36b2e88a"
     },
+    "ComposedRunCensus": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRunCensus {",
+        "    readonly assembly: Assembly;",
+        "    readonly seams: Partial<RunEnv>;",
+        "    fillers(own: DefinitionFillers): void;",
+        "    env(own: Required<Pick<RunEnv, \"decide\" | \"budget\" | \"model\" | \"effects\" | \"exec\">>): void;",
+        "}"
+      ],
+      "doc": "412132614daaa6ad"
+    },
     "ComposedRunDeps": {
       "kind": "interface",
       "signature": [
@@ -1099,6 +1111,14 @@
       ],
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/sandbox/macos"
+    },
+    "startCensusRun": {
+      "kind": "function",
+      "signature": [
+        "function startCensusRun(request: ComposedRunRequest, deps: ComposedRunDeps, census: ComposedRunCensus): Promise<Result<ComposedRun, Refusal | readonly Issue[]>>;"
+      ],
+      "doc": "3f8f48872e097095",
+      "async": true
     },
     "startComposedRun": {
       "kind": "function",

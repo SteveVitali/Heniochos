@@ -53,6 +53,7 @@ import type {
   DecisionPoint,
   ProposedEffect,
 } from "@heniochos/contracts/authority";
+import type { Assembly } from "@heniochos/contracts/compose";
 import type {
   ExecHandle,
   HolderGeneration,
@@ -122,6 +123,7 @@ import { failedDraft } from "@heniochos/model";
 import type { LoadedWorkspace, SandboxSessionRef } from "@heniochos/sandbox";
 import {
   type OutputBudget,
+  type ToolOutputStrategy,
   type ToolRegistry,
   createOutputCheck,
   toolsFromAssembly,
@@ -134,7 +136,12 @@ import {
   type TestCommandDeps,
   createTestCommand,
 } from "@heniochos/verify";
-import { type PublishedDefinition, compileDefinition, definitionComponents } from "./assembly.js";
+import {
+  type DefinitionFillers,
+  type PublishedDefinition,
+  compileDefinition,
+  definitionComponents,
+} from "./assembly.js";
 import { pairCompletionGate } from "./completion.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
@@ -166,7 +173,12 @@ import {
   skillSources,
 } from "./run-skills.js";
 import { FENCE_APPLIED, completedUsage, recoveryActions, takerGeneration } from "./run-takeover.js";
-import { type ComposedToolPlane, composedToolPlane, runCodingTools } from "./run-tools.js";
+import {
+  type ComposedToolPlane,
+  assembledBuiltins,
+  composedToolPlane,
+  runCodingTools,
+} from "./run-tools.js";
 import { type ConfiguredAdmission, extensionsRoot, runTrust } from "./run-trust.js";
 import { runUse } from "./run-use.js";
 import { runWaits } from "./run-waits.js";
@@ -289,6 +301,25 @@ export interface BuildOptions {
   readonly channel?: () => boolean;
   /** The engine's held auth sessions and guarded identity, which an invocation's session is checked through (T94k.2; ADR-322). */
   readonly sessions?: SkillSessions;
+  /** Compose's census of the run (T94k.3; ADR-323): given, its assembly and seams stand in for the run's own. */
+  readonly census?: ComposedRunCensus;
+}
+/**
+ * A composed run under compose's census (T94k.3; ADR-323). Compose assembles the bound plan over the
+ * census world's forwarding fillers and instruments its forwarding seams before the run is built. The
+ * run takes that assembly in place of its own, and the instrumented seams, with its own rejecting
+ * `sink`, as its kernel's env. It hands each filler and seam it builds to the world's own binders, so
+ * no binding is a call on an instance or a seam, and no filler is built twice.
+ */
+export interface ComposedRunCensus {
+  /** Compose's assembly of the run's bound plan, over the world's forwarding fillers. */
+  readonly assembly: Assembly;
+  /** Compose's instrumented seams, which the kernel's env takes with the run's own `sink`. */
+  readonly seams: Partial<RunEnv>;
+  /** The world's binder of its forwarding fillers, given the run's own before the assembly is read. */
+  fillers(own: DefinitionFillers): void;
+  /** The world's binder of its forwarding seams, given the run's own before the kernel starts. */
+  env(own: Required<Pick<RunEnv, "decide" | "budget" | "model" | "effects" | "exec">>): void;
 }
 /** A started run, with its approvals kept for the engine (ADR-311); `startComposedRun` drops them. */
 export interface StartedRun {
@@ -345,6 +376,20 @@ export async function startComposedRun(
   deps: ComposedRunDeps,
 ): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
   const started = await startRun(request, deps);
+  return started.ok ? ok(started.value.run) : started;
+}
+
+/**
+ * Starts one composed run of `request.definition` under compose's census (T94k.3; ADR-323): the
+ * start's own code, `startRun` and `buildRun`, with `census`'s assembly and seams in place of the
+ * run's own (`ComposedRunCensus`). It resolves as `startComposedRun` does.
+ */
+export async function startCensusRun(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  census: ComposedRunCensus,
+): Promise<Result<ComposedRun, Refusal | readonly Issue[]>> {
+  const started = await startRun(request, deps, { census });
   return started.ok ? ok(started.value.run) : started;
 }
 
@@ -841,6 +886,9 @@ export async function buildRun(
     }
     instructions.bind(rebound.value.bound, rebound.value.fold);
   }
+  // The built-ins present through the plan's `tools/output@1` filler, bound once the assembly is,
+  // so every presentation is a call on that instance (ADR-323).
+  const presented: { output?: ToolOutputStrategy } = {};
   const coding = runCodingTools(
     {
       root,
@@ -849,6 +897,12 @@ export async function buildRun(
       ...(submit ? { submit } : {}),
     },
     store,
+    (text, budget, seam) => {
+      if (!presented.output) {
+        throw new RangeError("the run's built-ins present once its assembly is bound");
+      }
+      return presented.output(text, budget, seam);
+    },
   );
   const plans = planStore(live.value.scope);
   // The engine's stored definition is named on the plan binding as data: compose writes `sdk-built`
@@ -864,16 +918,21 @@ export async function buildRun(
   if (!bound.ok) {
     return bound;
   }
-  const assembled = await assemble(bound.value, {
-    components: [
-      ...definitionComponents(compiled.value, {
-        instructions: instructions.holder,
-        tools: coding,
-        ...(validator ? { validator } : {}),
-      }),
-    ],
-    seams: {},
-  });
+  const fillers: DefinitionFillers = {
+    instructions: instructions.holder,
+    tools: coding,
+    ...(validator ? { validator } : {}),
+  };
+  // Under compose's census its assembly over the world's forwarders stands in for this one, and
+  // each forwarder takes the run's own filler before the assembly is first read (ADR-323).
+  const { census } = options;
+  census?.fillers(fillers);
+  const assembled = census
+    ? ok(census.assembly)
+    : await assemble(bound.value, {
+        components: [...definitionComponents(compiled.value, fillers)],
+        seams: {},
+      });
   if (!assembled.ok) {
     return assembled;
   }
@@ -881,6 +940,7 @@ export async function buildRun(
   if (!assembledTools.ok) {
     return assembledTools;
   }
+  presented.output = assembledTools.value.output;
   const registry = deps.seams.registry ?? assembledTools.value.registry;
   // The set as the assembly holds it: the run reads it only through the holder's `current`
   // (ADR-319).
@@ -1149,6 +1209,16 @@ export async function buildRun(
   };
   let plane: ComposedToolPlane | undefined;
   if (inputs) {
+    // The plane runs the built-ins through the plan's `tools/provider@1` filler, never around it (ADR-323).
+    const builtins = assembledBuiltins(assembled.value);
+    if (!builtins) {
+      return err(
+        refusal("seam_missing", "the plan's tools/provider@1 filler carries the run's built-ins", [
+          "plan",
+          "tools/provider@1",
+        ]),
+      );
+    }
     if (!capabilities) {
       return err(
         refusal(
@@ -1163,7 +1233,7 @@ export async function buildRun(
       run,
       ...(request.mode ? { mode: request.mode } : {}),
       registry,
-      coding,
+      coding: builtins,
       capabilities,
       model: model.model,
       gate: () => gate,
@@ -1621,13 +1691,19 @@ export async function buildRun(
     context: (r) => contextOf(r),
     capture,
   });
-  const env = {
-    sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
+  const own = {
     decide: decidePath,
     budget: calls.meter(budget.meter),
     model: calls.client(broker.client),
     effects,
     exec: runExec,
+  };
+  // Under compose's census the world's forwarding seams take these, and its instrumented seams are
+  // the kernel's env, never merged with this one (ADR-323).
+  census?.env(own);
+  const env = {
+    ...(census ? census.seams : own),
+    sink: { append: () => Promise.reject(new RangeError("the kernel appends through its writer")) },
   } as unknown as RunEnv;
   return ok({
     planDigest: compiled.value.planDigest,

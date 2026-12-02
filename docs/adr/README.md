@@ -328,3 +328,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-320](ADR-320-the-kernels-late-admission.md) | The kernel's late admission | T94k.1 | Accepted |
 | [ADR-321](ADR-321-the-composed-runs-trust-and-mcp.md) | The composed run's trust and MCP | T94k.1 | Accepted |
 | [ADR-322](ADR-322-the-composed-runs-skills-and-static-prefix.md) | The composed run's skills, its static-prefix admission and its MCP list changes | T94k.2 | Accepted |
+| [ADR-323](ADR-323-the-sdk-census.md) | The `sdk` census | T94k.3 | Accepted |

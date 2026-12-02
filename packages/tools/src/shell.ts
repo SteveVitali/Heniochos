@@ -17,7 +17,7 @@ import { EXCLUSIVE } from "./concurrency.js";
 import type { ToolRun } from "./dispatch.js";
 import { drain, workspacePath } from "./files.js";
 import { resolvePath } from "./requirements.js";
-import { present } from "./spill.js";
+import { presenterOf } from "./spill.js";
 
 /** The program a `command` call runs, its commands opaque to authority (K3:1244; `coding@1` grants it). */
 export const SHELL_PROGRAM = "/bin/sh";
@@ -132,7 +132,7 @@ export async function runShell(
     .filter((s) => s !== "")
     .map((s) => (s.endsWith("\n") ? s.slice(0, -1) : s))
     .join("\n");
-  const shown = await present(text, ctx.budget, ctx.spill);
+  const shown = await presenterOf(ctx)(text, ctx.budget, ctx.spill);
   return {
     kind: "result",
     content: shown.text,

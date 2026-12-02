@@ -136,6 +136,26 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     expect(kernel.entries.every((e) => e.callSites > 0)).toBe(true);
   });
 
+  it("runs every census the real tree carries: each passes, every missing-binder mutant fails, and every registered entry has a production call site (T94k.3; BM-TEST-01)", async () => {
+    // The complement of the pending list below, derived from the tree, never named (krn-224's conversion).
+    const carried = compositionsOf(gateInputs(REPO_ROOT))
+      .filter((m) => existsSync(join(m.dir, CENSUS)))
+      .map((m) => m.name);
+    expect(carried.length).toBeGreaterThan(0);
+    const real = await check(REPO_ROOT);
+    expect(real.findings).toEqual([]);
+    for (const name of carried) {
+      const census = real.details[name];
+      expect(census, name).toMatchObject({ passed: true });
+      expect(census.mutants, name).toBeGreaterThan(0);
+      expect(census.entries.length, name).toBeGreaterThan(0);
+      expect(
+        census.entries.every((e) => e.callSites > 0),
+        name,
+      ).toBe(true);
+    }
+  });
+
   it("lists each unpublished composition with no census as pending on the real tree, never run or passed (D-T51-5's note; T93)", async () => {
     const pending = compositionsOf(gateInputs(REPO_ROOT))
       .filter((m) => m.private && !existsSync(join(m.dir, CENSUS)))
