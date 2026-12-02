@@ -24,3 +24,5 @@ crashes at answer commit, issuance, consumption and dispatch on SQLite, answer r
 
 ## REQ coverage
 None: `req-index.csv` indexes no requirement id to T115. As a leg ticket it produces the live evidence for the rows its leg observes, each owned by its part ticket (hand-off [§5.5](../decomposition-prompt.md#row-mapping)).
+
+> Amended 2026-12-02: by the coordinator, from T94j.1's close (PR #132; ADR-318 decision 4; D-T94j-2's reading 16). At C0, stage B mints a grant only out of a matched `ask` grant (`packages/authority/src/continuation.ts:736–746`), and a `net.connect` grant names its origin effect (`packages/authority/src/scopes.ts:688–694`), so no host policy can hold one ahead of a run. An egress ask from the unmatched default is therefore refused `mint_without_ask`: it fails closed, and a human's approval mints nothing. So LV-04's egress approval legs cannot pass until an `authority` change settles whether stage B may mint from such an ask, and with what scope. The coordinator routes that change to an insert before this ticket, reviewed as a security change, and puts it to the operator if it widens what an approval grants.
