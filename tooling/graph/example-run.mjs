@@ -87,8 +87,10 @@ registerHooks({ resolve: (specifier, context, next) => (Object.hasOwn(urls, spec
 const say = (r) => process.stdout.write("\\n" + ${JSON.stringify(marker)} + " " + JSON.stringify({ ...r, loaded }) + "\\n", () => process.exit(0));
 `;
 
-/** The cap on the child that runs an example or a census: T18's tooling default, not a spec number. */
+/** The cap on the child that runs an example: T18's tooling default, not a spec number. */
 export const CHILD_TIMEOUT_MS = 60_000;
+/** The cap on a composition census's child (ADR-327, on the operator's answer of 2026-12-02T20:20:28.301Z). */
+export const CENSUS_CHILD_TIMEOUT_MS = 180_000;
 /** The cap on a conformance kit's child (ADR-255, raised by ADR-267 on the operator's answer of 2026-11-26T03:13:15.210Z). */
 export const KIT_CHILD_TIMEOUT_MS = 300_000;
 

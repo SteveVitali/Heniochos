@@ -74,8 +74,15 @@ export interface RunCallsInputs {
   readonly baseUrl: () => string;
   /** The observer the usage records name. */
   readonly observer: string;
-  /** Told the call and attempt of each request the recorder records, which names the assembly built for it. */
-  readonly named?: (call: number, attempt: number) => void;
+  /**
+   * Told the call, attempt and stored body of each request the recorder records, which names the assembly
+   * built for it, and awaited: its refusal is the request's, so no `model.call.requested` follows (ADR-326).
+   */
+  readonly named?: (
+    call: number,
+    attempt: number,
+    body: ContentRef,
+  ) => Promise<Result<void, Refusal>>;
 }
 
 /** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
@@ -252,33 +259,38 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
     return ok(t.value.draft);
   };
   const recorder: CallRecorder = {
-    requested(request, start, credentialMode?: CredentialHandle["kind"]) {
-      inputs.named?.(request.call, request.attempt);
+    async requested(request, start, credentialMode?: CredentialHandle["kind"]) {
       const meta = callMetadata({
         maxTokens: request.output.maxTokens,
         stream: true,
         endpoint: endpoint(),
       });
       if (!meta.ok) {
-        return Promise.resolve(meta);
+        return meta;
       }
       if (!start.request.ref) {
-        return Promise.resolve(
-          err(refusal("request_not_stored", "the run's request body is stored with each call")),
+        return err(
+          refusal("request_not_stored", "the run's request body is stored with each call"),
         );
       }
-      return Promise.resolve(
-        requestedDraft({
-          request,
-          metadata: meta.value,
-          route: { endpointClass: "provider", dialect: start.dialect as never },
-          adapter: start.adapter,
-          estimate: inputs.client().estimate(request),
-          strict: { requested: false, applied: false },
-          requestRef: start.request.ref as ContentRef,
-          ...(credentialMode ? { credentialMode } : {}),
-        }),
+      const covered = await inputs.named?.(
+        request.call,
+        request.attempt,
+        start.request.ref as ContentRef,
       );
+      if (covered && !covered.ok) {
+        return covered;
+      }
+      return requestedDraft({
+        request,
+        metadata: meta.value,
+        route: { endpointClass: "provider", dialect: start.dialect as never },
+        adapter: start.adapter,
+        estimate: inputs.client().estimate(request),
+        strict: { requested: false, applied: false },
+        requestRef: start.request.ref as ContentRef,
+        ...(credentialMode ? { credentialMode } : {}),
+      });
     },
     async ended(request, end) {
       const key = keyOf(request.call, request.attempt);

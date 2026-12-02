@@ -8,8 +8,14 @@
 export const WHOLE_TREE_TIMEOUT_MS = 600_000;
 /** krn-221's own bound (ADR-267, on the operator's answer of 2026-11-26T03:13:15.210Z): 498,757 ms measured (runs/T81.md, gate 2), with headroom. */
 export const KRN_221_TIMEOUT_MS = 900_000;
+/** The real-tree composition-census cases' own bound (ADR-327, on the operator's answer of 2026-12-02T20:20:28.301Z): 103,217 ms measured (runs/T94l.1.md, gate run 2), with headroom. */
+export const COMPOSITION_CENSUS_TIMEOUT_MS = 240_000;
 /** The named bounds a listed entry takes: `WHOLE_TREE_TIMEOUT_MS` unless its `bound` names another. */
-export const BOUNDS = Object.freeze({ WHOLE_TREE_TIMEOUT_MS, KRN_221_TIMEOUT_MS });
+export const BOUNDS = Object.freeze({
+  WHOLE_TREE_TIMEOUT_MS,
+  KRN_221_TIMEOUT_MS,
+  COMPOSITION_CENSUS_TIMEOUT_MS,
+});
 
 /** The whole-tree work an entry's reason names, its first word. */
 export const REASONS = ["builds", "packs", "regenerates", "derives", "scans", "runs", "starts"];
@@ -187,6 +193,41 @@ export const WHOLE_TREE = Object.freeze([
     reason: "runs every landed part's kit",
     measured: "167,750 ms (runs/T52.md:122)",
     bound: "KRN_221_TIMEOUT_MS",
+  },
+  {
+    file: "composition-census.test.mjs",
+    path: ["the composition-census gate (krn-224.composition-census)"],
+    title: "is not-run while no composition has landed, with a classified reason",
+    reason: "runs every census the real tree carries when one has landed",
+    measured: "99,668 ms (runs/T94l.1.md, gate run 2)",
+    bound: "COMPOSITION_CENSUS_TIMEOUT_MS",
+  },
+  {
+    file: "composition-census.test.mjs",
+    path: ["the composition-census gate (krn-224.composition-census)"],
+    title:
+      "runs the kernel's census on the real tree: it passes, every missing-binder mutant fails, and every registered entry has a production call site (T90; D-T51-5)",
+    reason: "runs the kernel's census over the real tree in a child",
+    measured: "32,085 ms (runs/T94l.1.md, gate run 1)",
+    bound: "COMPOSITION_CENSUS_TIMEOUT_MS",
+  },
+  {
+    file: "composition-census.test.mjs",
+    path: ["the composition-census gate (krn-224.composition-census)"],
+    title:
+      "runs every census the real tree carries: each passes, every missing-binder mutant fails, and every registered entry has a production call site (T94k.3; BM-TEST-01)",
+    reason: "runs each real-tree census in a child and parses the reachable sources",
+    measured: "94,218 ms (runs/T94l.1.md, gate run 2)",
+    bound: "COMPOSITION_CENSUS_TIMEOUT_MS",
+  },
+  {
+    file: "composition-census.test.mjs",
+    path: ["the composition-census gate (krn-224.composition-census)"],
+    title:
+      "lists each unpublished composition with no census as pending on the real tree, never run or passed (D-T51-5's note; T93)",
+    reason: "runs every census the real tree carries in a child",
+    measured: "103,217 ms (runs/T94l.1.md, gate run 2)",
+    bound: "COMPOSITION_CENSUS_TIMEOUT_MS",
   },
   {
     file: "standalone.test.mjs",

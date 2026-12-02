@@ -7,8 +7,10 @@ import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
 import { NOT_RUN_CLASSES } from "../kits/evidence.mjs";
 import { CENSUS, callSites, compositionCensusCheck, compositionsOf } from "../kits/census.mjs";
+import { CENSUS_CHILD_TIMEOUT_MS } from "../graph/example-run.mjs";
 import { gateInputs } from "../graph/gate.mjs";
 import { manifest, workspace } from "./graph-fixtures.mjs";
+import { COMPOSITION_CENSUS_TIMEOUT_MS } from "./whole-tree.mjs";
 
 const MODULE = readFileSync(join(REPO_ROOT, "tooling/test/fixtures/census/census.ts"), "utf8");
 const SRC =
@@ -45,19 +47,23 @@ const codes = (r) => r.findings?.map((f) => `${f.rule} ${f.code}`) ?? [`not-run 
 
 /** The census runs one child process per census, each assembling the composition eleven times: seconds under the parallel suite. */
 describe("the composition-census gate (krn-224.composition-census)", { timeout: 60_000 }, () => {
-  it("is not-run while no composition has landed, with a classified reason", async () => {
-    const root = workspace({ contracts: {} });
-    expect(compositionsOf(gateInputs(root))).toEqual([]);
-    expect(codes(await check(root))).toEqual(["not-run composition-not-landed"]);
-    expect(NOT_RUN_CLASSES["composition-not-landed"]).toBe("blocked");
-    // The real tree, read as an invariant rather than pinned (BM-TEST-01): never a vacuous pass, but not-run with a classified reason, or every census run clean.
-    const real = await check(REPO_ROOT);
-    if (real.notRun) {
-      expect(NOT_RUN_CLASSES[real.notRun]).toBe("blocked");
-    } else {
-      expect(real.findings).toEqual([]);
-    }
-  });
+  it(
+    "is not-run while no composition has landed, with a classified reason",
+    async () => {
+      const root = workspace({ contracts: {} });
+      expect(compositionsOf(gateInputs(root))).toEqual([]);
+      expect(codes(await check(root))).toEqual(["not-run composition-not-landed"]);
+      expect(NOT_RUN_CLASSES["composition-not-landed"]).toBe("blocked");
+      // The real tree, read as an invariant rather than pinned (BM-TEST-01): never a vacuous pass, but not-run with a classified reason, or every census run clean.
+      const real = await check(REPO_ROOT);
+      if (real.notRun) {
+        expect(NOT_RUN_CLASSES[real.notRun]).toBe("blocked");
+      } else {
+        expect(real.findings).toEqual([]);
+      }
+    },
+    COMPOSITION_CENSUS_TIMEOUT_MS,
+  );
 
   it("passes a synthetic composition whose census passes, whose every mutant fails and whose entries have production call sites", async () => {
     const r = await check(tree());
@@ -126,46 +132,58 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     });
   });
 
-  it("runs the kernel's census on the real tree: it passes, every missing-binder mutant fails, and every registered entry has a production call site (T90; D-T51-5)", async () => {
-    const real = await check(REPO_ROOT);
-    expect(real.findings).toEqual([]);
-    const kernel = real.details["@heniochos/kernel"];
-    expect(kernel).toMatchObject({ composition: "kernel", passed: true });
-    expect(kernel.mutants).toBeGreaterThan(0);
-    expect(kernel.entries.length).toBeGreaterThan(0);
-    expect(kernel.entries.every((e) => e.callSites > 0)).toBe(true);
-  });
+  it(
+    "runs the kernel's census on the real tree: it passes, every missing-binder mutant fails, and every registered entry has a production call site (T90; D-T51-5)",
+    async () => {
+      const real = await check(REPO_ROOT);
+      expect(real.findings).toEqual([]);
+      const kernel = real.details["@heniochos/kernel"];
+      expect(kernel).toMatchObject({ composition: "kernel", passed: true });
+      expect(kernel.mutants).toBeGreaterThan(0);
+      expect(kernel.entries.length).toBeGreaterThan(0);
+      expect(kernel.entries.every((e) => e.callSites > 0)).toBe(true);
+    },
+    COMPOSITION_CENSUS_TIMEOUT_MS,
+  );
 
-  it("runs every census the real tree carries: each passes, every missing-binder mutant fails, and every registered entry has a production call site (T94k.3; BM-TEST-01)", async () => {
-    // The complement of the pending list below, derived from the tree, never named (krn-224's conversion).
-    const carried = compositionsOf(gateInputs(REPO_ROOT))
-      .filter((m) => existsSync(join(m.dir, CENSUS)))
-      .map((m) => m.name);
-    expect(carried.length).toBeGreaterThan(0);
-    const real = await check(REPO_ROOT);
-    expect(real.findings).toEqual([]);
-    for (const name of carried) {
-      const census = real.details[name];
-      expect(census, name).toMatchObject({ passed: true });
-      expect(census.mutants, name).toBeGreaterThan(0);
-      expect(census.entries.length, name).toBeGreaterThan(0);
-      expect(
-        census.entries.every((e) => e.callSites > 0),
-        name,
-      ).toBe(true);
-    }
-  });
+  it(
+    "runs every census the real tree carries: each passes, every missing-binder mutant fails, and every registered entry has a production call site (T94k.3; BM-TEST-01)",
+    async () => {
+      // The complement of the pending list below, derived from the tree, never named (krn-224's conversion).
+      const carried = compositionsOf(gateInputs(REPO_ROOT))
+        .filter((m) => existsSync(join(m.dir, CENSUS)))
+        .map((m) => m.name);
+      expect(carried.length).toBeGreaterThan(0);
+      const real = await check(REPO_ROOT);
+      expect(real.findings).toEqual([]);
+      for (const name of carried) {
+        const census = real.details[name];
+        expect(census, name).toMatchObject({ passed: true });
+        expect(census.mutants, name).toBeGreaterThan(0);
+        expect(census.entries.length, name).toBeGreaterThan(0);
+        expect(
+          census.entries.every((e) => e.callSites > 0),
+          name,
+        ).toBe(true);
+      }
+    },
+    COMPOSITION_CENSUS_TIMEOUT_MS,
+  );
 
-  it("lists each unpublished composition with no census as pending on the real tree, never run or passed (D-T51-5's note; T93)", async () => {
-    const pending = compositionsOf(gateInputs(REPO_ROOT))
-      .filter((m) => m.private && !existsSync(join(m.dir, CENSUS)))
-      .map((m) => m.name);
-    const real = await check(REPO_ROOT);
-    expect(real.details?.pending ?? []).toEqual(pending);
-    for (const name of pending) {
-      expect(real.details?.[name], name).toBeUndefined();
-    }
-  });
+  it(
+    "lists each unpublished composition with no census as pending on the real tree, never run or passed (D-T51-5's note; T93)",
+    async () => {
+      const pending = compositionsOf(gateInputs(REPO_ROOT))
+        .filter((m) => m.private && !existsSync(join(m.dir, CENSUS)))
+        .map((m) => m.name);
+      const real = await check(REPO_ROOT);
+      expect(real.details?.pending ?? []).toEqual(pending);
+      for (const name of pending) {
+        expect(real.details?.[name], name).toBeUndefined();
+      }
+    },
+    COMPOSITION_CENSUS_TIMEOUT_MS,
+  );
 
   it("names a crashed census child's cause in the details, and carries none of its output (ADR-268)", async () => {
     const root = workspace({
@@ -188,7 +206,7 @@ describe("the composition-census gate (krn-224.composition-census)", { timeout: 
     expect(r.details["@heniochos/reference-agent"]).toMatchObject({
       status: "fail",
       reason: "census-run-crashed",
-      cause: { code: null, signal: null, status: 5, cap: 60_000 },
+      cause: { code: null, signal: null, status: 5, cap: CENSUS_CHILD_TIMEOUT_MS },
     });
     expect(JSON.stringify(r)).not.toContain("an output line");
   });

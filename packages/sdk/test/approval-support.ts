@@ -14,7 +14,7 @@ import {
   type PublishedDefinition,
   referenceCodingDefinition,
 } from "@heniochos/sdk";
-import { type StartedRun, startRun } from "../src/defaults/composed-run.js";
+import { type BuildOptions, type StartedRun, startRun } from "../src/defaults/composed-run.js";
 import { resumeRun } from "../src/defaults/composed-resume.js";
 import {
   type Backend,
@@ -119,6 +119,8 @@ export interface ApprovalOptions {
     request: ComposedRunRequest,
     deps: ComposedRunDeps,
   ) => readonly [ComposedRunRequest, ComposedRunDeps];
+  /** The run's further build options, the flow probe among them (T94l.1). */
+  readonly build?: BuildOptions;
 }
 /** Starts run `n` over `k`, its model answering `turns` in order and then "Done", with an approval route unless `channel` is false. */
 export async function startAsking(
@@ -139,7 +141,10 @@ export async function startAsking(
   const host = depsOf(k, seamsFor({ history: [] }), b, asking(k, o.host));
   const deps0 = { ...host, clock: time.clock, timer: time.timer };
   const [request, deps] = o.edit ? o.edit(base, deps0) : [base, deps0];
-  const started = await startRun(request, deps, { channel: () => o.channel !== false });
+  const started = await startRun(request, deps, {
+    ...o.build,
+    channel: () => o.channel !== false,
+  });
   if (!started.ok) {
     throw new Error(`not started: ${JSON.stringify(started.error)}`);
   }

@@ -34,9 +34,12 @@ export {
   type EgressBrokerHandle,
   type EgressDecider,
   type EgressDeciderDeps,
+  type SecretUseDeciderDeps,
   connectBroker,
   createEgressDecider,
+  createSecretUseDecider,
   egressEffect,
+  secretUseEffect,
   startEgressBroker,
 } from "./client.js";
 export {

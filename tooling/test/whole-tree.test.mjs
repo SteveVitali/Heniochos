@@ -13,6 +13,7 @@ import { TEST_TIMEOUT_MS } from "../bin/turbo.mjs";
 import { REPO_ROOT, walk } from "../lib/common.mjs";
 import {
   BOUNDS,
+  COMPOSITION_CENSUS_TIMEOUT_MS,
   KRN_221_TIMEOUT_MS,
   REASONS,
   WHOLE_TREE,
@@ -295,10 +296,15 @@ describe("the whole-tree bound and its closed list (ADR-214)", () => {
       WHOLE_TREE.filter((e) => e.hook).length,
     );
     expect(WHOLE_TREE_TIMEOUT_MS).toBe(600_000);
-    // ADR-267 (addendum 11): only krn-221 takes its own bound.
+    // ADR-267 and ADR-327: only krn-221 and the real-tree composition-census cases take a bound of their own.
     expect(KRN_221_TIMEOUT_MS).toBe(900_000);
+    expect(COMPOSITION_CENSUS_TIMEOUT_MS).toBe(240_000);
     expect(WHOLE_TREE.filter((e) => e.bound).map((e) => [e.file, e.bound])).toEqual([
       ["standalone.test.mjs", "KRN_221_TIMEOUT_MS"],
+      ...Array.from({ length: 4 }, () => [
+        "composition-census.test.mjs",
+        "COMPOSITION_CENSUS_TIMEOUT_MS",
+      ]),
     ]);
   });
 

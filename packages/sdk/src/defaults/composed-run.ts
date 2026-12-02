@@ -155,6 +155,7 @@ import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
+import { type FlowProbe, runFlow } from "./run-flow.js";
 import {
   type InstructionSetHolder,
   compileRunSet,
@@ -304,6 +305,8 @@ export interface BuildOptions {
   readonly sessions?: SkillSessions;
   /** Compose's census of the run (T94k.3; ADR-323): given, its assembly and seams stand in for the run's own. */
   readonly census?: ComposedRunCensus;
+  /** The test-only seam on the run's flow facts and secret-use check (ADR-326); no production caller binds it. */
+  readonly flow?: FlowProbe;
 }
 /**
  * A composed run under compose's census (T94k.3; ADR-323). Compose assembles the bound plan over the
@@ -563,7 +566,10 @@ export async function buildRun(
   // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
   // The client and the base are the run's broker's, built lazily inside `createRun` (ADR-305). The recorder
   // names each request's call and attempt to the context plane, which binds its assembly to them.
-  const named = { bind: (_call: number, _attempt: number) => undefined as void };
+  const named = {
+    bind: (_call: number, _attempt: number, _body: ContentRef) =>
+      Promise.resolve(ok(undefined)) as Promise<Result<void, Refusal>>,
+  };
   const calls = runCalls({
     run,
     ledger,
@@ -572,7 +578,7 @@ export async function buildRun(
     client: () => broker.client,
     baseUrl: () => broker.base(),
     observer: "sdk.composed-run",
-    named: (call, attempt) => named.bind(call, attempt),
+    named: (call, attempt, body) => named.bind(call, attempt, body),
   });
   late.identify = calls.identify;
   late.content = calls.content;
@@ -601,6 +607,16 @@ export async function buildRun(
     return context;
   }
   const contextOf = context.value;
+  // The run's flow facts (T94l.1; ADR-326): each request covered before it is sent, and the decider's check.
+  const flow = runFlow({
+    run,
+    scope: live.value.scope,
+    reader: ledger.reader,
+    writer: () => writer,
+    generation: () => contextOf(run).generation,
+    instructions: () => filler?.current()?.set,
+    ...(options.flow ? { probe: options.flow } : {}),
+  });
   // The installation's roots: the admission store (`trust/`), the protected roots and the installed
   // extensions' directory (ADR-321).
   const host = deps.host.facts();
@@ -1032,6 +1048,10 @@ export async function buildRun(
     push: () => broker.push(),
     wake: (o) => nextCommit(o),
     binding: (facts) => broker.binding(facts),
+    use: {
+      secretUse: (binding, facts) => broker.secretUse(binding, facts),
+      check: flow.check((a, c) => decisions.point.verify(a, c)),
+    },
   });
   broker.decide(egress.decider);
   // Stage C's current decision mints the use's authorization, which its command carries (ADR-316).
@@ -1324,6 +1344,7 @@ export async function buildRun(
       ),
     },
     ...(deps.seams.summariser ? { summariser: deps.seams.summariser } : {}),
+    flow: (call, chunks, body, lineage) => flow.request(call, chunks, body, lineage),
     reach: {
       ...(typeof most === "number" ? { maxInputTokens: most } : {}),
       outputTokens: request.limits.maxOutputTokens,
@@ -1333,7 +1354,7 @@ export async function buildRun(
     return contextPlane;
   }
   const planeOfContext = contextPlane.value;
-  named.bind = (call, attempt) => planeOfContext.bind(call, attempt);
+  named.bind = (call, attempt, body) => planeOfContext.bind(call, attempt, body);
   // The final-output check, over the plan's schema store and the run's content writer (D-T68-5, D-T65-5).
   const output =
     deps.seams.output && finalOutput

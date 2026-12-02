@@ -771,6 +771,28 @@
       ],
       "doc": "b07ab4bfcae0fc3f"
     },
+    "SecretUseDeciderDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface SecretUseDeciderDeps extends EgressDeciderDeps {",
+        "    readonly secretUse: (binding: string, facts: EgressRequestFacts) => {",
+        "        readonly name: string;",
+        "        readonly destination: readonly string[];",
+        "        readonly exposure: \"header\";",
+        "    } | undefined;",
+        "    readonly check: (use: {",
+        "        readonly authorization: Authorization;",
+        "        readonly effect: ProposedEffect;",
+        "        readonly context: DecisionContext;",
+        "        readonly binding: string;",
+        "        readonly facts: EgressRequestFacts;",
+        "    }) => Promise<{",
+        "        readonly verdict: \"permit\" | \"deny\";",
+        "    }>;",
+        "}"
+      ],
+      "doc": "cb5e45ea77ee60fb"
+    },
     "SecretUseGrant": {
       "kind": "interface",
       "signature": [
@@ -946,6 +968,13 @@
         "function createScrubber(value: Uint8Array): Scrubber;"
       ],
       "doc": "40dc0dfcd8999a45"
+    },
+    "createSecretUseDecider": {
+      "kind": "function",
+      "signature": [
+        "function createSecretUseDecider(deps: SecretUseDeciderDeps): EgressDecider;"
+      ],
+      "doc": "cd1d42a62e2cb957"
     },
     "credentialCensus": {
       "kind": "function",
@@ -1155,6 +1184,13 @@
         "};"
       ],
       "doc": "e876c0845bf577fa"
+    },
+    "secretUseEffect": {
+      "kind": "function",
+      "signature": [
+        "function secretUseEffect(origin: ProposedEffect[\"effect\"], args: ContentRef, value: JsonValue): ProposedEffect;"
+      ],
+      "doc": "542949e0d0bc9d43"
     },
     "serveBroker": {
       "kind": "function",
