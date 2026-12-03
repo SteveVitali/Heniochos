@@ -237,43 +237,32 @@ function receiptOf(
 /** What a settled attempt gives: an observation, a step that did not run, or an attempt held in doubt. */
 type Seen = Observed | { readonly notRun: string } | { readonly held: true };
 /** The facts one attempt observed beside its effect outcome. */
-interface Facts {
+export interface TestCommandFacts {
   exit?: number | "killed";
   output?: Uint8Array | undefined;
   /** Every output the attempt captured. */
   readonly captured: LabeledRef[];
 }
+type Facts = TestCommandFacts;
+/** A test command's intent for a purpose, and its one-command attempt under a dispatch's permit. */
+export interface TestCommandAttempt {
+  readonly intent: (purpose: TestCommandIntent["purpose"]) => TestCommandIntent;
+  readonly attempt: (permit: DispatchPermit, facts: TestCommandFacts) => Promise<EffectOutcome>;
+}
 
 /**
- * `createTestCommand`: the validator and its scorer face. A configuration outside its schema refuses
- * `config_invalid`; a validator without its pass rule or either policy refuses with
- * `checkValidator`'s code; a missing seam refuses `seam_missing`. Each throws `RefusedError`.
+ * `testCommandAttempt` (T94n; ADR-335): a test command's intent and its one-command attempt, the ones
+ * `createTestCommand` proposes and runs, so a composition's recovery re-executes the same command on the
+ * same requirement and never a copy. A configuration outside its schema refuses `config_invalid`, and a
+ * missing seam `seam_missing`; each throws `RefusedError`.
  */
-export function createTestCommand(config: TestCommandConfig, deps: TestCommandDeps): TestCommand {
+export function testCommandAttempt(
+  config: TestCommandConfig,
+  deps: Pick<TestCommandDeps, "exec" | "fence" | "capture">,
+): TestCommandAttempt {
   const c = validateConfig<TestCommandConfig>(PART, CONFIG, config);
-  requireSeams(PART, deps, [
-    "gate",
-    "context",
-    "exec",
-    "fence",
-    "budget",
-    "propose",
-    "capture",
-    ...(c.oracleFiles ? (["protection"] as const) : []),
-  ]);
+  requireSeams(PART, deps, ["exec", "fence", "capture"]);
   const spec = c.spec ?? TEST_COMMAND_SPEC;
-  const binding: ValidatorBinding = Object.freeze({
-    instance: c.instance as ValidatorBinding["instance"],
-    component: { kind: TEST_COMMAND_KIND, version: c.version, implDigest: c.implDigest },
-    configDigest: unwrap(digest(c), PART),
-    validator: c.validator,
-    onFail: c.onFail,
-  });
-  const checked = checkValidator(binding);
-  if (!checked.ok) {
-    throw new RefusedError(PART, checked.error);
-  }
-  const minExecuted = c.minExecuted ?? 1;
   const intentOf = (purpose: TestCommandIntent["purpose"]): TestCommandIntent => ({
     tool: TEST_COMMAND_TOOL,
     placement: TEST_COMMAND_PLACEMENT,
@@ -342,6 +331,40 @@ export function createTestCommand(config: TestCommandConfig, deps: TestCommandDe
       ? { kind: "ok", tool: TOOL, result: out }
       : { kind: "tool_error", tool: TOOL, errorClass: "execution_failed", message: out.content };
   }
+  return { intent: intentOf, attempt };
+}
+
+/**
+ * `createTestCommand`: the validator and its scorer face. A configuration outside its schema refuses
+ * `config_invalid`; a validator without its pass rule or either policy refuses with
+ * `checkValidator`'s code; a missing seam refuses `seam_missing`. Each throws `RefusedError`.
+ */
+export function createTestCommand(config: TestCommandConfig, deps: TestCommandDeps): TestCommand {
+  const c = validateConfig<TestCommandConfig>(PART, CONFIG, config);
+  requireSeams(PART, deps, [
+    "gate",
+    "context",
+    "exec",
+    "fence",
+    "budget",
+    "propose",
+    "capture",
+    ...(c.oracleFiles ? (["protection"] as const) : []),
+  ]);
+  const spec = c.spec ?? TEST_COMMAND_SPEC;
+  const binding: ValidatorBinding = Object.freeze({
+    instance: c.instance as ValidatorBinding["instance"],
+    component: { kind: TEST_COMMAND_KIND, version: c.version, implDigest: c.implDigest },
+    configDigest: unwrap(digest(c), PART),
+    validator: c.validator,
+    onFail: c.onFail,
+  });
+  const checked = checkValidator(binding);
+  if (!checked.ok) {
+    throw new RefusedError(PART, checked.error);
+  }
+  const minExecuted = c.minExecuted ?? 1;
+  const { intent: intentOf, attempt } = testCommandAttempt(c, deps);
 
   /**
    * What one settled attempt observed, over T5's outcomes. An `unknown` outcome and a cooperative

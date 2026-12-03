@@ -5,7 +5,9 @@
  * reader alone, so a resume rebuilds the run from its store (REQ-RUN-400).
  */
 import {
+  type CallOptions,
   type EventEnvelope,
+  type JsonValue,
   type RecordRef,
   RefusedError,
   type RunRef,
@@ -14,7 +16,16 @@ import {
 import type { GrantRevoked, GrantsBoundBodyV4R2 } from "@heniochos/contracts/authority";
 import type { HolderGeneration, ProbeReport } from "@heniochos/contracts/compute";
 import type { UsageRecord } from "@heniochos/contracts/model";
-import type { LedgerReader, RecoveryActions } from "@heniochos/contracts/run";
+import type { ProposedEffect } from "@heniochos/contracts/authority";
+import type {
+  DispatchPermit,
+  EffectIntendedBody,
+  EffectOutcome,
+  EffectProposal,
+  LedgerReader,
+  RecoveringEffect,
+  RecoveryActions,
+} from "@heniochos/contracts/run";
 import type { RecordedAuthority } from "@heniochos/authority";
 import type { RunLedger } from "@heniochos/ledger";
 import type { SandboxSessionRef } from "@heniochos/sandbox";
@@ -61,7 +72,12 @@ export async function recordedRun(
       revoked.push(e.payload as GrantRevoked);
     } else if (e.kind === "sandbox.session.created") {
       const r = (p.reference ?? p) as SandboxSessionRef;
-      reference = placement === undefined || r.placement === placement ? r : reference;
+      // The recorded body names no run: the session is this stream's own run's (T94n; ADR-335).
+      const { backend, provider, fence } = r;
+      reference =
+        placement === undefined || r.placement === placement
+          ? { backend, provider, run, placement: r.placement, fence }
+          : reference;
     } else {
       probes.push((p.report ?? p) as ProbeReport);
     }
@@ -110,27 +126,111 @@ export async function completedUsage(
   }
 }
 
+/** One open effect's proposing step as recovery rebuilds it from the record, and the execute that re-runs it. */
+export interface RecoveryStep {
+  readonly presented: ProposedEffect;
+  execute(permit: DispatchPermit, options?: CallOptions): Promise<EffectOutcome>;
+}
+/** Rebuilds effect `ordinal`'s step from its committed intent and its arguments' content; none when it cannot. */
+export type StepRebuild = (
+  ordinal: number,
+  intent: EffectIntendedBody,
+  args: JsonValue,
+) => Promise<RecoveryStep | undefined>;
+
+/** The step a proposal presents, at the recorded effect, with the intent's stored arguments and class (R3 §3.10). */
+export const presentedOf = (
+  run: RunRef,
+  ordinal: number,
+  intent: EffectIntendedBody,
+  p: Pick<EffectProposal, "requirements" | "origin" | "preview" | "mediation">,
+): ProposedEffect =>
+  ({
+    effect: { run, ordinal },
+    args: intent.args,
+    argsDigest: intent.delivery.argsDigest,
+    requirements: p.requirements,
+    origin: p.origin,
+    effectClass: intent.delivery.class,
+    preview: p.preview,
+    mediation: p.mediation,
+    ...(intent.repeatOf === undefined ? {} : { repeatOf: intent.repeatOf }),
+  }) as ProposedEffect;
+
 /**
- * Recovery's actions on a composed run (ADR-307): every effect's re-execution is its owning insert's,
- * so at this insert each in-doubt effect is refused typed, naming its tool, and recovery surfaces it.
- * The built-ins' re-executed edit is T94n's (worker ruling 1 for T94f), and the approval flows' T94j's.
+ * Each open effect's step, rebuilt before the resumer (T94n; ADR-335): the gate's recovery calls
+ * `propose` synchronously, so every effect not settled with a committed outcome has its intent and its
+ * arguments' content read here, from the run's record alone. One whose arguments cannot be read, or
+ * that `rebuild` cannot rebuild, has no step.
  */
-export function recoveryActions(): RecoveryActions {
+export async function openSteps(
+  reader: Pick<RunLedger["reader"], "events" | "content">,
+  run: RunRef,
+  rebuild: StepRebuild,
+): Promise<ReadonlyMap<number, RecoveryStep>> {
+  const open = new Map<number, EffectIntendedBody>();
+  for await (const e of reader.events(run, {
+    kinds: ["effects.effect.intended", "effects.effect.settled"],
+  })) {
+    const n = (e.scope as { effect?: number } | undefined)?.effect;
+    const outcome = (e.payload as { outcome?: { kind?: string } }).outcome?.kind;
+    if (n !== undefined && e.kind === "effects.effect.intended") {
+      open.set(n, e.payload as EffectIntendedBody);
+    } else if (n !== undefined && outcome !== "unknown") {
+      open.delete(n);
+    }
+  }
+  const steps = new Map<number, RecoveryStep>();
+  for (const [n, intent] of open) {
+    const args = await argsOf(reader, intent);
+    const step = args === undefined ? undefined : await rebuild(n, intent, args);
+    if (step) {
+      steps.set(n, step);
+    }
+  }
+  return steps;
+}
+/** An intent's arguments, read through the store; undefined when the store cannot read them. */
+async function argsOf(
+  reader: Pick<RunLedger["reader"], "content">,
+  intent: EffectIntendedBody,
+): Promise<JsonValue | undefined> {
+  try {
+    const r = await reader.content(intent.args as never);
+    return r.state === "ok"
+      ? (JSON.parse(new TextDecoder().decode(r.bytes)) as JsonValue)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Recovery's actions on a composed run (ADR-307; T94n, ADR-335): the table over `steps`. A step it holds
+ * is presented and re-executed as rebuilt; any other is refused `recovery_unsupported`, naming its tool,
+ * which rejects the resume, so nothing of it runs (ADR-307 decision 8, ADR-308 decision 1).
+ */
+export function recoveryActions(
+  steps: ReadonlyMap<number, RecoveryStep> = new Map(),
+): RecoveryActions {
   const unsupported = (tool: unknown) =>
     new RefusedError(
       "sdk",
       refusal(
         "recovery_unsupported",
-        `the composed run has no re-execution for ${JSON.stringify(tool)} at this insert`,
+        `the composed run cannot rebuild ${JSON.stringify(tool)}'s step from its record`,
         ["recovery", "actions"],
       ),
     );
-  return {
-    propose(effect) {
+  const step = (effect: RecoveringEffect): RecoveryStep => {
+    const s = steps.get(effect.effect);
+    if (!s) {
       throw unsupported(effect.intent.tool);
-    },
-    execute(effect) {
-      return Promise.reject(unsupported(effect.intent.tool));
-    },
+    }
+    return s;
+  };
+  return {
+    propose: (effect) => step(effect).presented,
+    execute: async (effect, permit, options) => step(effect).execute(permit, options),
   };
 }

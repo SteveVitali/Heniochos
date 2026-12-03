@@ -32,6 +32,8 @@
  * - T94k.2 (ADR-322): `extend` also joins a source after the first surface, the skill tool source's at
  *   its first activation, and replaces a refreshed MCP listing's source by its provider; a skill tool's
  *   call runs through its source's executor, and its load facts are held for its settle group.
+ * - T94n (ADR-335; D-T69-5): `builtinRecovery` is recovery's adapter over the same `intake` and
+ *   `dispatch` for a recorded `write` or `edit`.
  */
 import {
   type ContentRef,
@@ -48,6 +50,7 @@ import {
 } from "@heniochos/contracts";
 import type {
   Authorization,
+  Decision,
   DecisionContext,
   DecisionPoint,
   ProposedEffect,
@@ -63,6 +66,8 @@ import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type {
   DispatchPermit,
   EffectGate,
+  EffectIntendedBody,
+  EffectOutcome,
   EffectPreparation,
   EffectTicket,
   EventDraft,
@@ -81,8 +86,10 @@ import {
 import { offersInstall } from "@heniochos/instructions";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
 import {
+  type BuiltinRun,
   type CallRecord,
   type CodingTools,
+  type DispatchSeams,
   type OutputBudget,
   type PreparedCall,
   type PreparedValid,
@@ -866,4 +873,75 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     },
   };
   return ok(plane);
+}
+
+/** The built-ins recovery re-executes: each idempotent under the precondition its first marker recorded. */
+const REEXECUTED: readonly string[] = ["write", "edit"];
+const isObject = (v: JsonValue): v is JsonObject =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+/**
+ * Recovery's adapter for the built-ins (T94n; ADR-335; D-T69-5): a recorded `write` or `edit` is rebuilt
+ * from its intent's arguments through `tools`' `intake` over the run's surface, so its requirements are
+ * the ones its first proposal derived, and re-run through `dispatch` under recovery's permit. Its call
+ * runs on `exec` with the authorization recovery re-decided and the precondition the first marker
+ * recorded, so a file already at its post-image reports `alreadyApplied`. Recovery's gate writes the
+ * attempt's marker and settle, so the adapter begins and settles nothing. Any other tool is not rebuilt.
+ */
+export function builtinRecovery(inputs: ToolPlaneInputs, exec: ExecHandle) {
+  const compiled = surfaceOf(inputs.registry, inputs);
+  return async (ordinal: number, intent: EffectIntendedBody, args: JsonValue) => {
+    const tool = intent.tool.id;
+    const surface = compiled.ok ? compiled.value : undefined;
+    const name = Object.entries(surface?.surface.nameMap ?? {}).find(([, id]) => id === tool)?.[0];
+    if (!surface || name === undefined || !REEXECUTED.includes(tool) || !isObject(args)) {
+      return undefined;
+    }
+    const call = `recovery-${String(ordinal)}`;
+    const [p] = await intake(
+      [{ type: "tool_call", call, name, argumentsJson: JSON.stringify(args), parsed: args }],
+      { ...surface, model: inputs.model },
+    );
+    if (!p?.valid) {
+      return undefined;
+    }
+    const presented = {
+      effect: { run: inputs.run, ordinal },
+      args: intent.args,
+      argsDigest: intent.delivery.argsDigest,
+      requirements: p.requirements,
+      origin: "model",
+      effectClass: intent.delivery.class,
+      preview: intent.args,
+      mediation: MEDIATION,
+    } as unknown as ProposedEffect;
+    return {
+      presented,
+      async execute(permit: DispatchPermit, authorization: Authorization | undefined) {
+        let outcome: CallOutcome | undefined;
+        const run: BuiltinRun = {
+          exec,
+          ...(authorization ? { authorization } : {}),
+          ...(permit.precondition ? { precondition: permit.precondition as never } : {}),
+          signal: permit.signal,
+        };
+        const seams: DispatchSeams = {
+          // Recovery's revalidation already permitted the effect: `dispatch` runs the call it permits.
+          decide: { decide: async () => ({ verdict: "permit", authorization }) as Decision },
+          context: async () => inputs.context(inputs.run, presented),
+          refs: async () => presented,
+          approve: async () => "cancelled",
+          reject: async () => undefined,
+          // Recovery's gate writes the attempt's marker and its settle: the adapter takes the outcome.
+          effects: {
+            begin: async () => undefined,
+            settle: async (_effect, o) => void (outcome = o),
+          },
+          execute: (c) => inputs.coding.run({ tool, args: c.args, timeoutMs: c.timeoutMs }, run),
+          content: (v) => storeJson(inputs, v),
+        };
+        await dispatch(p, seams);
+        return outcome as unknown as EffectOutcome;
+      },
+    };
+  };
 }

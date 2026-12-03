@@ -81,12 +81,15 @@ export {
   TEST_COMMAND_SPEC,
   TEST_COMMAND_TOOL,
   type TestCommand,
+  type TestCommandAttempt,
   type TestCommandConfig,
   type TestCommandDeps,
+  type TestCommandFacts,
   type TestCommandIntent,
   type ValidationAdmission,
   type ValidationBudget,
   createTestCommand,
+  testCommandAttempt,
 } from "./test-command.js";
 export {
   HANDLINGS,
