@@ -1,4 +1,4 @@
 {
-  "asyncExports": [],
+  "asyncExports": ["LeaseGranter", "renewLease"],
   "runtimes": ["node"]
 }

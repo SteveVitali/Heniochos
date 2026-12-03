@@ -401,6 +401,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "EstimatedCall": {
+      "kind": "interface",
+      "signature": [
+        "interface EstimatedCall {",
+        "    readonly inputTokens: number;",
+        "    readonly outputTokens: number;",
+        "}"
+      ],
+      "doc": "4688bd7617f5ddac"
+    },
     "ExecutionGuard": {
       "kind": "interface",
       "signature": [
@@ -699,6 +709,14 @@
       ],
       "doc": "0c22fe35202a028b"
     },
+    "LeaseGranter": {
+      "kind": "type",
+      "signature": [
+        "type LeaseGranter = LeaseBroker[\"grant\"];"
+      ],
+      "doc": "8ebb6d52fb415cb8",
+      "async": true
+    },
     "LeaseLog": {
       "kind": "interface",
       "signature": [
@@ -708,6 +726,17 @@
         "}"
       ],
       "doc": "da2bc892e6439654"
+    },
+    "LeaseRenewal": {
+      "kind": "interface",
+      "signature": [
+        "interface LeaseRenewal {",
+        "    readonly route: string;",
+        "    readonly call: AccountVector;",
+        "    readonly first?: () => Promise<void>;",
+        "}"
+      ],
+      "doc": "b6ea9c7c74a94b15"
     },
     "LeaseView": {
       "kind": "interface",
@@ -1067,6 +1096,13 @@
       ],
       "doc": "337141f9798a196e"
     },
+    "callVector": {
+      "kind": "function",
+      "signature": [
+        "function callVector(call: EstimatedCall, funded: readonly string[], tariff?: TariffBound, moneyScale?: number): AccountVector | null;"
+      ],
+      "doc": "ab5218c1d6f30822"
+    },
     "captureReceipt": {
       "kind": "function",
       "signature": [
@@ -1361,6 +1397,14 @@
         "function purposeLines(charges: readonly UsageCharge[]): Partial<Readonly<Record<UsagePurpose, UsageCharge[\"quantities\"]>>>;"
       ],
       "doc": "09d9f7091825489c"
+    },
+    "renewLease": {
+      "kind": "function",
+      "signature": [
+        "function renewLease(guard: ExecutionGuard, renewal: LeaseRenewal, grant: LeaseGranter): Promise<string | null>;"
+      ],
+      "doc": "5226f6a0fdec2102",
+      "async": true
     },
     "reportedPlusDelta": {
       "kind": "function",

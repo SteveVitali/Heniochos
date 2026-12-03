@@ -150,8 +150,13 @@ import type { ModelRouteRequest } from "./model-route.js";
 import type { DefinitionOverlay } from "./overlays.js";
 import { runAdmission } from "./run-admission.js";
 import { type RunApprovals, runApprovals, runContext } from "./run-approvals.js";
-import { type RunBroker, connectRunBroker, grantedSecrets } from "./run-broker.js";
-import { type RunBudgetInputs, runBound, runBudget } from "./run-budget.js";
+import {
+  type ModelPolicyOption,
+  type RunBroker,
+  connectRunBroker,
+  grantedSecrets,
+} from "./run-broker.js";
+import { type RunBudgetInputs, runAllocation, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
@@ -307,6 +312,8 @@ export interface BuildOptions {
   readonly census?: ComposedRunCensus;
   /** The test-only seam on the run's flow facts and secret-use check (ADR-326); no production caller binds it. */
   readonly flow?: FlowProbe;
+  /** The test-only replacement of the model placement's routes (T94m; ADR-328); no production caller binds it. */
+  readonly modelPolicy?: ModelPolicyOption;
 }
 /**
  * A composed run under compose's census (T94k.3; ADR-323). Compose assembles the bound plan over the
@@ -422,6 +429,7 @@ export async function startRun(
     reader: live.value.ledger.reader,
     secrets: grantedSecrets(deps.authority.policies as readonly unknown[] | undefined),
     exec: request.placement.id,
+    ...(options.modelPolicy ? { modelPolicy: options.modelPolicy } : {}),
     route: {
       ...deps.seams.model,
       identify: (r) => calls.identify(r),
@@ -445,7 +453,9 @@ export async function startRun(
   // The servers close with every exit. Their placements are revoked ahead of the drive's last group,
   // through the run's writer; `closingWith` closes a suspended run's again before its lease is
   // released, which revokes only what its writer did not (ADR-321).
-  const closing = { close: async () => (await mcp?.close(), await broker.value.close()) };
+  const closing = {
+    close: async (exit?: "suspended") => (await mcp?.close(), await broker.value.close(exit)),
+  };
   return ok({
     run: {
       ...started,
@@ -491,11 +501,15 @@ export function closingWith(
   suspended: () => Promise<void> = async () => undefined,
 ): ComposedRun["handle"] {
   const exit = handle.exit.then(
-    async (x: unknown) => (
-      (x as { kind?: string }).kind === "suspended" && (await suspended()),
-      await broker.close(),
-      x
-    ),
+    async (x: unknown) => {
+      const { kind } = x as { kind?: string };
+      if (kind === "suspended") {
+        await suspended();
+      }
+      // An exit that did not end the run may already be another's: nothing is settled after it (ADR-328).
+      await broker.close(kind === "ended" ? undefined : "suspended");
+      return x;
+    },
     async (e: unknown) => {
       await broker.close();
       throw e;
@@ -590,6 +604,16 @@ export async function buildRun(
     envelope,
     ledger,
     ...(resumption ? { taken: resumption.taken } : {}),
+  });
+  // The run's broker leases draw on that spend; the child estimates a call from the same tariff (ADR-328).
+  const tariff = deps.seams.tariff?.(model);
+  broker.leases.bind({
+    budget,
+    principal: request.spec.principal as string,
+    inputs: {
+      funded: Object.keys(runAllocation(envelope)),
+      tariffs: new Map(tariff ? [[model.model, tariff]] : []),
+    },
   });
   // Every decision's context, current at the call (deliverable 2): the start's mediation, the run's facts.
   const context = runContext({
@@ -1520,9 +1544,17 @@ export async function buildRun(
       const funded = admitted.ok
         ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
         : admitted;
-      // The writer the kernel and the hand-over both take: on a run with servers, it closes them and
-      // revokes their placements before a group holding the terminal (ADR-321).
-      const w = mcp ? closingBefore(opened.value, () => mcp.close()) : opened.value;
+      // The writer the kernel and the hand-over both take: before a group that ends the drive, it closes
+      // the run's servers and revokes their placements (ADR-321), then its leases, the broker's batch
+      // committed first (ADR-328).
+      const w = closingBefore(
+        opened.value,
+        async () => {
+          await mcp?.close().catch(() => undefined);
+          await broker.leases.end();
+        },
+        () => broker.leases.reopen(),
+      );
       const set = funded.ok ? await instructionSet(w as LedgerWriter) : funded;
       // Refused after the header: the kernel suspends the run before its loop, so no model call is made.
       return set.ok ? ok(w) : err(set.error as never);
@@ -1758,15 +1790,22 @@ export async function buildRun(
  * The run's writer, calling `before` ahead of the first group that ends its drive, a terminal or a
  * suspension (ADR-321): the kernel appends each through the writer its `createRun` returned, so the MCP
  * placements are revoked while the run's stream still takes an append, and a suspension's record stays
- * the run's head, which the lease rule reads. Every other member is the writer's own.
+ * the run's head, which the lease rule reads. A group after a suspension is a drive that went on in place
+ * (an answered approval wait), which `again` is told first. Every other member is the writer's own.
  */
-function closingBefore(w: RunWriter, before: () => Promise<void>): RunWriter {
+function closingBefore(w: RunWriter, before: () => Promise<void>, again: () => void): RunWriter {
+  let suspended = false;
   return new Proxy(w, {
     get: (t, k) => {
       if (k === "append") {
         return async (group: Parameters<RunWriter["append"]>[0], ...rest: unknown[]) => {
+          if (suspended) {
+            suspended = false;
+            again();
+          }
           if (group.some((d) => TERMINAL_KINDS.includes(d.kind) || d.kind === SUSPENDED)) {
             await before().catch(() => undefined);
+            suspended = group.some((d) => d.kind === SUSPENDED);
           }
           return (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(group, ...rest);
         };

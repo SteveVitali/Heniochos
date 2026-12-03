@@ -176,8 +176,9 @@ export function compose(
   runs: LiveRuns = runInputs(),
   clock: Clock = steppedClock(Date.UTC(2026, 0, 1), 1000),
   more: Pick<LiveCoreDeps, "exports"> = {},
+  create: typeof createLiveCoreComposition = createLiveCoreComposition,
 ): LiveCoreComposition {
-  const c = createLiveCoreComposition(
+  const c = create(
     { deployment: "local-t94b", scope: SCOPE, ...config },
     { host: w.host, fetch, runs, clock, ...more },
   );

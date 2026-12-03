@@ -44,7 +44,7 @@
     "@heniochos/kernel": "^0.11.0",
     "@heniochos/keystore": "^0.2.0",
     "@heniochos/ledger": "^0.17.0",
-    "@heniochos/model": "^0.6.0",
+    "@heniochos/model": "^0.7.0",
     "@heniochos/model-aisdk": "^0.1.0",
     "@heniochos/sandbox": "^0.8.0",
     "@heniochos/strategies": "^0.1.0",

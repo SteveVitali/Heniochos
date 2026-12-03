@@ -33,9 +33,10 @@ export const LOOPBACK = {
 /** A world whose sidecar imports the tool key, on a controlled clock, with the reference definition's packages. */
 export async function brokerWorld(
   label: string,
+  o: Pick<NonNullable<Parameters<typeof composed>[1]>, "create"> = {},
 ): Promise<{ readonly k: Composed; readonly time: ControlledTime }> {
   const time = controlledTime();
-  const k = await composed(label, { clock: time.clock, env: { [TOOL_KEY_NAME]: TOOL_KEY } });
+  const k = await composed(label, { clock: time.clock, env: { [TOOL_KEY_NAME]: TOOL_KEY }, ...o });
   install(k.w, KINDS);
   return { k, time };
 }
@@ -61,9 +62,11 @@ export async function stub(reflect = 0): Promise<Stub> {
   return { port: (server.address() as net.AddressInfo).port, seen };
 }
 
-/** A sealed preset with one credentialed POST route to the stub at `port`. */
-export function stubPreset(port: number): EgressPreset {
-  const id = "heniochos/egress-preset/fixture-stub@1";
+/** A sealed preset with one credentialed POST route to the stub at `port`; a model-provider `id` makes it metered (T94m). */
+export function stubPreset(
+  port: number,
+  id = "heniochos/egress-preset/fixture-stub@1",
+): EgressPreset {
   const body = {
     id,
     version: 1,
@@ -142,9 +145,10 @@ export const credentialsOf = (request: unknown): PlacementCredentials | undefine
   (request as { environment?: { credentials?: PlacementCredentials } } | undefined)?.environment
     ?.credentials;
 
-/** A POST to the stub's route under `credentials`, presenting its placeholder: the status and body. */
+/** A POST of `sent` to the stub's route under `credentials`, presenting its placeholder: the status and body. */
 export function postVia(
   credentials: PlacementCredentials,
+  sent = "{}",
 ): Promise<{ readonly status: number; readonly body: string }> {
   const route = credentials.routes[STUB_ROUTE];
   const [slot, placeholder] = Object.entries(route?.placeholderHeaders ?? {})[0] ?? ["", ""];
@@ -159,7 +163,7 @@ export function postVia(
       },
     );
     req.on("error", reject);
-    req.end("{}");
+    req.end(sent);
   });
 }
 

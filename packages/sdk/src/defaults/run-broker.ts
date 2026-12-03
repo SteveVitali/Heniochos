@@ -22,6 +22,9 @@
  * T94k.1 (ADR-321) adds an `mcp-stdio` placement's form: `load` of its current compiled version (no
  * route: such a placement compiles no egress) and `mint` at its server's start, under the start's
  * effect, and `revoke` at its close. No admission-time binding is compiled over it.
+ * T94m (ADR-328) adds the lease gate: the child's estimate inputs go ahead of the model placement's
+ * `load`, each renewal the broker asks is the run's leases' (`run-leases`), an `exec` dispatch's leases
+ * close at its settle, before its `revoke`, and what a drive left open closes with the broker.
  */
 import {
   type Issue,
@@ -44,6 +47,7 @@ import type { CredentialHandle, ModelClient } from "@heniochos/contracts/model";
 import type { EventDraft, RunWriter } from "@heniochos/contracts/run";
 import type { RunAuthority } from "@heniochos/authority";
 import {
+  EGRESS_PRESET_IDS,
   type EgressBrokerHandle,
   type EgressDecider,
   type EgressRequestFacts,
@@ -52,8 +56,10 @@ import {
   fingerprintCheck,
 } from "@heniochos/egress";
 import { CONTENT_EPOCH, type LedgerWriter, type RunLedger } from "@heniochos/ledger";
+import { leaseFrames } from "./lease-frames.js";
 import type { LiveCoreComposition } from "./live.js";
 import { type ModelRoute, type ModelRouteRequest, modelRoutePolicy } from "./model-route.js";
+import { type RunLeases, runLeases } from "./run-leases.js";
 
 const GRANTS_BOUND = "authority.grants.bound";
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -73,9 +79,15 @@ export interface RunBrokerInputs {
   readonly now: () => number;
   /** The run's `exec` placement, whose dispatches load and mint its compiled egress (T94j.1). */
   readonly exec?: string;
+  /** A test's model placement policy (`BuildOptions.modelPolicy`; ADR-328). */
+  readonly modelPolicy?: ModelPolicyOption;
   /** A resumed run's restart (T94f; ADR-307; D-T59-5, ADR-305 decision 13), read from its committed egress records. */
   readonly restart?: BrokerRestart;
 }
+/** The model placement's routes, addresses and presets in a test; production's are `modelRoutePolicy`'s. */
+export type ModelPolicyOption = Pick<EgressPolicy, "routes" | "addresses" | "presets">;
+/** The presets whose routes the broker's lease gate meters. */
+const MODEL_PRESETS = EGRESS_PRESET_IDS.anthropicMessages.replace(/[^/]+$/u, "");
 /** What a resumed run's broker starts from: the restarts so far, its counter and the last appended one. */
 export interface BrokerRestart {
   readonly restarts: number;
@@ -128,6 +140,8 @@ export interface RunBroker {
     authority: () => Promise<RunAuthority | undefined>,
     settle: (bound: Result<RecordRef, Refusal>) => void,
   ): Promise<Result<void, Refusal>>;
+  /** The run's broker leases (T94m; ADR-328). */
+  readonly leases: RunLeases;
   /** Binds the client's decider (T94j.1; ADR-318): every miss from now on is decided; one before denies. */
   decide(decider: EgressDecider): void;
   /** The credential binding the placement's loaded policy pairs with a permitted route destination. */
@@ -159,15 +173,24 @@ export interface RunBroker {
   push(): Promise<Result<void, Refusal>>;
   /** The header was refused, or the start failed: nothing the client queued commits. */
   abandon(): void;
-  close(): Promise<void>;
+  /** Stops the broker, then closes the leases the drive left; a `suspended` exit's are left as they are. */
+  close(exit?: "suspended"): Promise<void>;
 }
 
 /** Connects run `run`'s broker over the composition's sidecar and fingerprints the granted secrets. */
 export async function connectRunBroker(
   inputs: RunBrokerInputs,
 ): Promise<Result<RunBroker, Refusal | readonly Issue[]>> {
-  const { run, composition } = inputs;
+  const { run, composition, modelPolicy } = inputs;
   const placement = `model-${run.run}`;
+  // A route from no model-provider preset would pass the lease gate (`egress`'s `metered`), so it is refused.
+  if (modelPolicy?.routes.some((r) => r.from.preset?.startsWith(MODEL_PRESETS) !== true)) {
+    return err(
+      refusal("config_invalid", "a model route comes from a model-provider preset", [
+        "modelPolicy",
+      ]),
+    );
+  }
   // The run's writer, once its header group commits; a refused header rejects it, so no client group commits.
   let open: (w: RunWriter) => void = () => undefined;
   let shut: (e: Error) => void = () => undefined;
@@ -184,6 +207,7 @@ export async function connectRunBroker(
     return r.value.ref;
   };
   const restart = inputs.restart;
+  let holding: { readonly effect: number; version: number } | undefined;
   // The run's decider, bound late by `buildRun`: the client reads it at each miss (`client.ts:410–418`).
   let decider: EgressDecider | undefined;
   const connected = await composition.egress(
@@ -192,6 +216,7 @@ export async function connectRunBroker(
       get decider() {
         return decider as EgressDecider;
       },
+      renew: (p) => leases.renew(p),
       ...(restart ? { appended: restart.appended } : {}),
       append: async (drafts: readonly EventDraft[]) => void (await (await writer).append(drafts)),
       keyed: async (text) => {
@@ -217,6 +242,14 @@ export async function connectRunBroker(
     return connected;
   }
   const broker: EgressBrokerHandle = connected.value;
+  const leases = runLeases({
+    run,
+    frames: leaseFrames(broker.endpoint),
+    model: placement,
+    exec: inputs.exec,
+    holds: () => holding !== undefined,
+    flush: () => broker.flush(),
+  });
   const registered = await broker.fingerprints(inputs.secrets);
   if (!registered.ok) {
     await broker.close();
@@ -256,7 +289,6 @@ export async function connectRunBroker(
   let granted: RunAuthority | undefined;
   let execGrants: readonly SecretUseGrant[] = [];
   const loaded = new Map<string, EgressPolicy>();
-  let holding: { readonly effect: number; version: number } | undefined;
   // Each binding the admission bound, by id: its secret, read before a miss is decided (ADR-326).
   const credentialed = new Map<string, string>();
   /** The `exec` placement's compiled egress at the run's current version, its bindings applied. */
@@ -316,7 +348,8 @@ export async function connectRunBroker(
           exposure: s.exposure,
         };
       });
-      const policy = modelRoutePolicy(placement, view.digest);
+      const own = modelRoutePolicy(placement, view.digest);
+      const policy = own.ok && modelPolicy ? ok({ ...own.value, ...modelPolicy }) : own;
       // Each grant's binding is compiled over the placement whose routes declare its destination: the
       // model placement's, else the `exec` placement's; one neither declares stays `secret_unbound`.
       const exec = granted
@@ -338,6 +371,8 @@ export async function connectRunBroker(
       if (execBound && !execBound.ok) {
         return refused(execBound.error);
       }
+      // The child estimates from here on; a request before its inputs has no estimate and is refused.
+      await leases.admit();
       const load = await broker.load({ id: placement }, compiled.value.policy);
       if (!load.ok) {
         return refused(load.error);
@@ -371,6 +406,7 @@ export async function connectRunBroker(
       built = made.value;
       return ok(undefined);
     },
+    leases,
     decide: (d) => void (decider = d),
     binding(facts) {
       const p = facts.mode === "route" ? loaded.get(facts.placement) : undefined;
@@ -412,6 +448,7 @@ export async function connectRunBroker(
       }
       holding = undefined;
       loaded.delete(id);
+      await leases.settled();
       return broker.revoke(id, "settled", effect);
     },
     async openPlacement(id, effect) {
@@ -455,9 +492,10 @@ export async function connectRunBroker(
       return ok(undefined);
     },
     abandon: () => shut(new RangeError("the run's header was not admitted")),
-    async close() {
+    async close(exit) {
       shut(new RangeError("the run's broker is closed"));
       await broker.close();
+      await leases.close(exit === "suspended");
     },
   });
 }

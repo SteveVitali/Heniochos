@@ -40,6 +40,7 @@ import {
   type LiveCoreDeps,
   type LiveRuns,
   type PublishedDefinition,
+  type createLiveCoreComposition,
   referenceCodingDefinition,
   startComposedRun,
 } from "@heniochos/sdk";
@@ -331,6 +332,10 @@ export async function composed(
     readonly clock?: Clock;
     /** The transport's hold, set before the composition starts (T94h's sweep). */
     readonly before?: (init?: RequestInit) => Promise<void>;
+    /** The composition's constructor (T94m): `src`'s, for a case whose run is `src`'s; default the package's. */
+    readonly create?: typeof createLiveCoreComposition;
+    /** The transport itself, in place of the replay (T94m's lease gate). */
+    readonly fetch?: typeof fetch;
     /** The export configuration (T94l). */
     readonly exports?: LiveCoreDeps["exports"];
   } = {},
@@ -356,6 +361,9 @@ export async function composed(
           ? body
           : new Uint8Array(),
     );
+    if (o.fetch) {
+      return o.fetch(url, init);
+    }
     // A request under a run's route base (`/<token>/<route>`) is replayed at its path below it.
     const u = new URL(url);
     return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
@@ -367,6 +375,7 @@ export async function composed(
     o.runs?.(w),
     o.clock ?? steppedClock(Date.UTC(2026, 0, 1), 1000),
     o.exports ? { exports: o.exports } : {},
+    o.create,
   );
   if ((await c.start(PROFILE)).kind !== "started") {
     throw new Error("the composition did not start");

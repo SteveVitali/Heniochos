@@ -35,10 +35,14 @@ import type {
 } from "@heniochos/contracts/run";
 import {
   type AccountMeter,
+  type ExecutionGuard,
+  type LeaseGranter,
+  type LeaseRenewal,
   type TariffBound,
   createBudgetMeter,
   createExecutionGuard,
   createLedgerJournal,
+  renewLease,
   requestCommitter,
 } from "@heniochos/budget";
 import type { GuardFactory, KernelDeps } from "@heniochos/kernel";
@@ -108,6 +112,8 @@ export interface RunBudget {
   /** The run's meter, its `env.budget`; it accepts nothing before `open`. */
   readonly meter: AccountMeter;
   readonly guard: GuardFactory;
+  /** The run's guard's lease renewal (T94m; ADR-328); null before the kernel has made the guard. */
+  renew(renewal: LeaseRenewal, grant: LeaseGranter): Promise<string | null>;
   /** The account the run's meter funds, and its accounting control stream. */
   readonly account: AccountRef;
   readonly stream: StreamRef;
@@ -206,8 +212,9 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
       reader: ledger.reader,
     },
   );
+  let made: ExecutionGuard | undefined;
   const guard: GuardFactory = (r, seams) =>
-    createExecutionGuard(
+    (made = createExecutionGuard(
       {
         policy: seams.policy,
         run: r,
@@ -217,10 +224,11 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
         ...(seams.unpricedOverride ? { unpricedOverride: seams.unpricedOverride } : {}),
       },
       { meter: seams.meter, sink: seams.sink, reader: ledger.reader },
-    );
+    ));
   return {
     meter,
     guard,
+    renew: async (renewal, grant) => (made ? renewLease(made, renewal, grant) : null),
     account,
     stream,
     async open(key, epoch) {

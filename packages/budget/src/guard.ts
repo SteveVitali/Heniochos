@@ -253,7 +253,7 @@ const positive = (a: Decimal): Decimal => (above(a, ZERO) ? a : ZERO);
 const same = (a: unknown, b: unknown): boolean =>
   unwrap(canonicalize(a), PART) === unwrap(canonicalize(b), PART);
 /** Money in the account's quantum, rounded up so a reservation is never short. */
-const quanta = (d: Decimal, scale: number): bigint => {
+export const quanta = (d: Decimal, scale: number): bigint => {
   const c = BigInt(d.coefficient);
   if (d.scale <= scale) {
     return c * 10n ** BigInt(scale - d.scale);
@@ -277,6 +277,41 @@ const toDecimal = (v: number | Decimal): Decimal =>
 /** `v` as an integer over a power of ten, for exact comparison. */
 const exact = (v: number | Decimal): readonly [bigint, number] =>
   typeof v === "number" ? [BigInt(v), 0] : [BigInt(v.coefficient), v.scale];
+/** The meter's charge for a recorded charge: its counts, and its money (an unpriced charge's at the reserved bound), on the reserved keys. */
+export const meterCharge = (
+  charged: BudgetUsageConsumedBody["charged"],
+  bound: Decimal | "unpriced",
+  funded: readonly string[],
+  scale: number,
+): AccountVector => {
+  const money = charged.cost_usd !== "unpriced" ? charged.cost_usd : bound;
+  const vec: Record<string, string> = {
+    model_calls: String(charged.model_calls),
+    input_tokens: String(charged.input_tokens),
+    output_tokens: String(charged.output_tokens),
+    total_tokens: String(charged.total_tokens),
+    ...(money !== "unpriced" ? { "money:USD": quanta(money, scale).toString() } : {}),
+  };
+  return Object.fromEntries(funded.map((k) => [k, vec[k] ?? "0"]));
+};
+/** What the guard's renewal runs over (ADR-328), kept off `ExecutionGuard`: its serial order, its view's remainder, its meter, and the terms its leases take. */
+export interface RenewalSeams {
+  serial<T>(step: () => Promise<T>): Promise<T>;
+  /** The view's `remaining` (`GuardView`), read inside a serial step. */
+  remaining(): Promise<BudgetVector>;
+  funding(): Promise<FundingState | undefined>;
+  operation(): OperationRef;
+  readonly meter: BudgetMeter;
+  readonly run: RunRef;
+  readonly account: AccountRef;
+  readonly moneyScale: number;
+  /** A new lease's id, its absolute expiry and its in-flight cap. */
+  terms(): { readonly lease: string; readonly expiresAt: number; readonly maxInFlight: number };
+}
+const RENEWALS = new WeakMap<ExecutionGuard, RenewalSeams>();
+/** The renewal seams of a guard `createExecutionGuard` made. */
+export const renewalSeamsOf = (guard: ExecutionGuard): RenewalSeams | undefined =>
+  RENEWALS.get(guard);
 const fail = (path: readonly (string | number)[], code: string, reason: string): never => {
   throw new RefusedError(PART, refusal(code, reason, ["config", ...path]));
 };
@@ -767,22 +802,6 @@ export function createExecutionGuard(
   /** Whether unpriced spend ends the run: under a cost ceiling with no recorded override (K1 §5.5 rule 4). */
   const unpricedFails = (cost: Decimal | "unpriced"): boolean =>
     cost === "unpriced" && limit("cost_usd") !== "not-enforced" && c.unpricedOverride === undefined;
-  /** The meter's charge for a recorded charge: its counts, and its money (an unpriced charge's at the reserved bound), on the reserved keys. */
-  const meterCharge = (
-    charged: BudgetUsageConsumedBody["charged"],
-    bound: Decimal | "unpriced",
-    funded: readonly string[],
-  ): AccountVector => {
-    const money = charged.cost_usd !== "unpriced" ? charged.cost_usd : bound;
-    const vec: Record<string, string> = {
-      model_calls: String(charged.model_calls),
-      input_tokens: String(charged.input_tokens),
-      output_tokens: String(charged.output_tokens),
-      total_tokens: String(charged.total_tokens),
-      ...(money !== "unpriced" ? { "money:USD": quanta(money, scale).toString() } : {}),
-    };
-    return Object.fromEntries(funded.map((k) => [k, vec[k] ?? "0"]));
-  };
   /** Charges one attempt's response: its `budget.usage.consumed`, its warnings, and its meter charge, settled at the next reconciliation. */
   async function charge(
     a: Attempt,
@@ -844,7 +863,7 @@ export function createExecutionGuard(
     settled.push({
       reservation: a.reservation,
       record: refOf(receipt),
-      charged: meterCharge(charged, a.bound.cost, a.funded),
+      charged: meterCharge(charged, a.bound.cost, a.funded, scale),
     });
     return { last: (await warn(before)) ?? receipt, cost, estimated };
   }
@@ -872,7 +891,7 @@ export function createExecutionGuard(
     settled.push({
       reservation: a.reservation,
       record: refOf(receipt),
-      charged: meterCharge(charged, a.bound.cost, a.funded),
+      charged: meterCharge(charged, a.bound.cost, a.funded, scale),
     });
     return { last: (await warn(before)) ?? receipt, cost: a.bound.cost };
   }
@@ -1265,7 +1284,7 @@ export function createExecutionGuard(
             settled.push({
               reservation: e.reservation,
               record: done.ref,
-              charged: meterCharge(done.charged, reservedMoney(e.amount), funded),
+              charged: meterCharge(done.charged, reservedMoney(e.amount), funded, scale),
               accounted: done.ref.seq <= accountedTo,
             });
           } else if (!bound) {
@@ -1349,6 +1368,22 @@ export function createExecutionGuard(
         };
       }),
   };
+  // A lease expires with the turn's wall clock, which C0 requires finite, so none outlives the turn it serves.
+  RENEWALS.set(guard, {
+    serial,
+    remaining: async () => (await sync(), remaining(clock.now())),
+    funding,
+    operation,
+    meter,
+    run: c.run,
+    account: c.account,
+    moneyScale: scale,
+    terms: () => ({
+      lease: `lease~${ids.next()}`,
+      expiresAt: clock.now() + (limit("turn_wall_ms") as number),
+      maxInFlight: p.guards.maxParallelCalls,
+    }),
+  });
   return guard;
 }
 

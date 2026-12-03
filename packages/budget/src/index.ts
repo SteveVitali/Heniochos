@@ -7,7 +7,7 @@
  * (SD-075, SD-076; ADR-165, ADR-166): the admission bound (estimate labels, reported-plus-delta, the
  * hard bound and residual exposure), broker leases and disclosure reservations, the loop-agnostic
  * `ExecutionGuard` with its turn-boundary adapter, and the execution envelope profiles with their
- * resolver and `default@1`.
+ * resolver and `default@1`. T94m's slice (ADR-328): a call's account vector and the guard's lease renewal.
  */
 export {
   ACCOUNTING_REFUSAL_CODES,
@@ -157,6 +157,13 @@ export {
   createExecutionGuard,
   turnBoundary,
 } from "./guard.js";
+export {
+  type EstimatedCall,
+  type LeaseGranter,
+  type LeaseRenewal,
+  callVector,
+  renewLease,
+} from "./renewal.js";
 export {
   DEFAULT_EXECUTION_ENVELOPE,
   EXECUTION_ENVELOPE_PROFILES,

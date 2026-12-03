@@ -168,11 +168,8 @@ function launchFailures(starter: string, entry: string): string[] {
       out.push("the fork passes arguments");
     }
   }
-  const outside = imports.filter(
-    (i) =>
-      !i.startsWith("node:") &&
-      !["@heniochos/contracts", "@heniochos/egress", "@heniochos/keystore"].includes(i),
-  );
+  const admitted = /^(?:node:|@heniochos\/(?:budget|contracts|egress|keystore|model)$)/u;
+  const outside = imports.filter((i) => !admitted.test(i));
   if (outside.length > 0) {
     out.push(`it imports ${outside.join(", ")}`);
   }

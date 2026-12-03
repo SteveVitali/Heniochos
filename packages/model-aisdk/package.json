@@ -35,7 +35,7 @@
   },
   "peerDependencies": {
     "@heniochos/contracts": "^0.35.0",
-    "@heniochos/model": "^0.6.0"
+    "@heniochos/model": "^0.7.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

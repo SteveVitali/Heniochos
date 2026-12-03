@@ -81,6 +81,15 @@
       ],
       "doc": "ff3e96260ae11eb6"
     },
+    "BodyEstimate": {
+      "kind": "interface",
+      "signature": [
+        "interface BodyEstimate extends Pick<CallEstimate, \"inputTokens\" | \"outputCap\"> {",
+        "    readonly model: string;",
+        "}"
+      ],
+      "doc": "3740bc88b932deed"
+    },
     "BoundSnapshots": {
       "kind": "interface",
       "signature": [
@@ -783,6 +792,13 @@
         "}): CallEstimate;"
       ],
       "doc": "e9d5fdfc0275c987"
+    },
+    "estimateBody": {
+      "kind": "function",
+      "signature": [
+        "function estimateBody(dialect: ModelDialect, body: Uint8Array): BodyEstimate | null;"
+      ],
+      "doc": "280e5790adf50e33"
     },
     "eventChunks": {
       "kind": "function",
