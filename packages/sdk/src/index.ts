@@ -78,6 +78,7 @@ export type {
 } from "./defaults/composed-engine.js";
 export type { EvalRequest } from "./defaults/eval-path.js";
 export type { ExportDestination } from "./defaults/engine-content.js";
+export type { RestoreSources } from "./defaults/engine-governance.js";
 export {
   type CompositionHost,
   type CompositionRoots,

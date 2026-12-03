@@ -11,11 +11,12 @@
  *
  * Every other member passes through and records nothing. Before custody is called it refuses, calling
  * and recording nothing, an operation whose fact could not commit: with no started store
- * (`store_unavailable`), on a store in recovery hold (`recovery_hold`), or a destroy whose freeze
- * record the store does not hold (`freeze_unrecorded`), since that record's principal is the fact's
- * `by`. A refused call records nothing, and a refused commit answers `custody_unrecorded`, never the
- * value. Each read-back of the stream and its commit run as one step on the recorder's own queue, so a
- * repeated destroy's facts, matched by the receipt's id and the ratchet's epochs, commit once.
+ * (`store_unavailable`), on a store in recovery hold (`recovery_hold`) but for a restore, whose fact
+ * the held store's lane admits (T94m.3), or a destroy whose freeze record the store does not hold
+ * (`freeze_unrecorded`), since that record's principal is the fact's `by`. A refused call records
+ * nothing, and a refused commit answers `custody_unrecorded`, never the value. Each read-back of the
+ * stream and its commit run as one step on the recorder's own queue, so a repeated destroy's facts,
+ * matched by the receipt's id and the ratchet's epochs, commit once.
  */
 import {
   type EventEnvelope,
@@ -88,13 +89,16 @@ export function custodyRecorder(started: () => LiveStore | undefined): CustodyRe
     }
     return undefined;
   }
-  /** The started store a fact can commit to, or the refusal that stops the call before custody. */
-  async function ready(freeze?: ScopeFreeze): Promise<LiveStore | Refusal> {
+  /**
+   * The started store a fact can commit to, or the refusal that stops the call before custody. A held
+   * store takes a restore's fact only, on its lane (T94m.3).
+   */
+  async function ready(freeze?: ScopeFreeze, restoring = false): Promise<LiveStore | Refusal> {
     const live = started();
     if (!live) {
       return refusal("store_unavailable", "a custody fact commits on the started store", ["store"]);
     }
-    if (live.store.describe().recoveryHold) {
+    if (!restoring && live.store.describe().recoveryHold) {
       return refusal("recovery_hold", "a store in recovery hold admits no custody fact");
     }
     if (freeze && (await principalOf(live, freeze.freeze)) === undefined) {
@@ -222,7 +226,7 @@ export function custodyRecorder(started: () => LiveStore | undefined): CustodyRe
             return isRefused(r) ? r : ((await commit(live, [backupExportedDraft(r)])) ?? r);
           },
           async restore(file, options) {
-            const live = await ready();
+            const live = await ready(undefined, true);
             if (isRefused(live)) {
               return live;
             }

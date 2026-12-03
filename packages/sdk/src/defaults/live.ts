@@ -54,6 +54,7 @@ import { takeImportedSecrets } from "@heniochos/sandbox/macos";
 import type { LocalTaskReport } from "@heniochos/evals";
 import { type LiveRuns, startEnginePlane } from "./composed-engine.js";
 import type { ExportDestination } from "./engine-content.js";
+import type { RestoreSources } from "./engine-governance.js";
 import { type EvalRequest, evalPath } from "./eval-path.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import { bindLeaseChannel } from "./lease-frames.js";
@@ -92,6 +93,14 @@ export interface LiveCoreDeps extends AmbientDeps {
    * repeated or malformed id is refused at the engine role's start.
    */
   readonly exports?: readonly ExportDestination[];
+  /**
+   * A restored store's restore sources (T94m.3; ADR-334; D-T84-5): the keystore backup custody's restore
+   * reads, and the host's answers for the source installation's fence and the source store's latest
+   * system stream. Governance binds its restore ports from them only when the started store is a
+   * restored one in recovery hold. None by default; at C0 every recovery hold is refused before any
+   * restore, since no principal session carries `data.policy`.
+   */
+  readonly restore?: RestoreSources;
 }
 /** §3.2's seven fields, each bound to its kind, and the supervisor's calls. */
 export interface LiveCoreComposition {
@@ -218,6 +227,7 @@ export function createLiveCoreComposition(
               ambient,
               evals: evals.ask,
               ...(deps.exports ? { exports: deps.exports } : {}),
+              ...(deps.restore ? { restore: deps.restore } : {}),
             })
           : Promise.resolve(unavailable("store")),
       ),

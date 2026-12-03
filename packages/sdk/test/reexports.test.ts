@@ -191,6 +191,7 @@ const ASSEMBLY = new Set([
   "PolicyFileDeps",
   "PolicyFileOptions",
   "PublishedComponent",
+  "RestoreSources",
   "RunSandbox",
   "RunSandboxRequest",
   "SidecarChannel",

@@ -5,7 +5,7 @@
 // layer; the shipped coding definition, tagged `coding`; and each run's inputs from T94c's request over
 // the fixture backend. A restart composes again over the same world, after the earlier composition's
 // drain. Fake credentials only; no network; every root is temporary; each child is stopped by its drain.
-import type { Clock, EventEnvelope, RunRef } from "@heniochos/contracts";
+import type { Clock, EventEnvelope, RunRef, StoreScope } from "@heniochos/contracts";
 import type { EngineRequest, EngineResponse } from "@heniochos/contracts/engine";
 import type { LocalIdentity } from "@heniochos/authority";
 import {
@@ -15,6 +15,7 @@ import {
   type LiveEngine,
   type LiveRunInputs,
   type LiveRuns,
+  type RestoreSources,
   referenceCodingDefinition,
 } from "@heniochos/sdk";
 import {
@@ -76,6 +77,9 @@ export async function engineWorld(
     readonly identity?: (base: LocalIdentity) => LocalIdentity;
     /** The export configuration (T94l). */
     readonly exports?: readonly ExportDestination[];
+    /** The store's scope and restore sources, a restored store's (T94m.3). */
+    readonly scope?: StoreScope;
+    readonly restore?: RestoreSources;
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
@@ -116,6 +120,8 @@ export async function engineWorld(
     ...(o.clock ? { clock: o.clock } : {}),
     ...(o.before ? { before: o.before } : {}),
     ...(o.exports ? { exports: o.exports } : {}),
+    ...(o.scope ? { scope: o.scope } : {}),
+    ...(o.restore ? { restore: o.restore } : {}),
     runs,
   });
   const at = k;

@@ -26,8 +26,9 @@
  *   fresh file under a new StoreId, keeping every recovered record's bytes, so each recovered stream
  *   still names its origin store. A store holding another store's streams is in recovery hold: its
  *   descriptor says so and it refuses every write `recovery_hold`, until the operator's recorded
- *   release (T84). The hold admits one lane: its own system stream's hold and release records. Its own
- *   control streams are keyed under its StoreId, so none shares a recovered stream's key (D-T71-7).
+ *   release (T84). The hold admits one lane: its own system stream's hold and release records, or a
+ *   restore's custody facts alone on its other own control streams (T94m.3). Its own control streams
+ *   are keyed under its StoreId, so none shares a recovered stream's key (D-T71-7).
  */
 import { existsSync, renameSync, rmSync } from "node:fs";
 import { hostname } from "node:os";
@@ -83,6 +84,8 @@ const PART = "ledger";
 /** The governance records a held store admits on its own system stream: a restore's hold and its release (T84). */
 const HOLD_KIND = "data.policy.changed";
 const HOLD_CHANGES: readonly string[] = ["recovery_hold", "recovery_release"];
+/** The custody fact a held store admits off its system stream: a restore's, which governance's hold names (T94m.3). */
+const RESTORE_KIND = "keystore.restore.applied";
 /** The physical schema's version, in `PRAGMA user_version` (forward-only migrations, R2 §7.5). */
 export const SQLITE_SCHEMA_VERSION = 1;
 /** The default busy timeout: how long a writer waits for another process's write lock before `store_busy`. */
@@ -501,14 +504,30 @@ export function openSqliteStore(
   const ownSystem = keyOf(systemStream(c.scope));
   const changeOf = (payload: unknown): string =>
     (payload as { readonly change?: { readonly kind?: unknown } } | null)?.change?.kind as string;
-  /** The recovery hold's own lane: a group on this store's system stream of the hold's records only (T84). */
-  const holdLane = (writes: CommitRequest["writes"]): boolean =>
+  /**
+   * The recovery hold's own lane: a group on this store's system stream of the hold's records only
+   * (T84), or a group of a restore's custody facts only, on its own control streams other than the
+   * system stream, with no erasure, blob, lease or close (T94m.3).
+   */
+  const holdLane = ({ writes, blobs, erase }: CommitRequest): boolean =>
     writes.length > 0 &&
-    writes.every(
+    (writes.every(
       (w) =>
         keyOf(w.stream) === ownSystem &&
         w.records.every((r) => r.kind === HOLD_KIND && HOLD_CHANGES.includes(changeOf(r.payload))),
-    );
+    ) ||
+      (blobs.length === 0 &&
+        !erase?.length &&
+        writes.every(
+          (w) =>
+            w.stream.kind === "control" &&
+            w.stream.ref.scope.store === storeId &&
+            keyOf(w.stream) !== ownSystem &&
+            !w.lease &&
+            !w.closes &&
+            w.records.length > 0 &&
+            w.records.every((r) => r.kind === RESTORE_KIND),
+        )));
   // The hold lasts until the operator's recorded release, read from the records, never a stored flag.
   const releasedOnDisk = (): boolean => {
     const row = S.stream.get(...Q, ownSystem) as Row | undefined;
@@ -727,7 +746,7 @@ export function openSqliteStore(
         return { kind: "unavailable", cause: busy(e) ? "store_busy" : "store_error" };
       }
       try {
-        const lane = !request.maintenance && !request.migration && holdLane(request.writes);
+        const lane = !request.maintenance && !request.migration && holdLane(request);
         const blocked = writeBlock(request.maintenance, lane);
         if (blocked) {
           return rollback({ kind: "refused", code: blocked });
@@ -886,10 +905,15 @@ export function openSqliteStore(
           S.setMinimums.run(step.minWriter, step.minReader, ...Q);
         }
         db.exec("COMMIT");
+        // Only the hold's own release record on the system stream releases it, as on disk.
         released ||=
           lane &&
-          request.writes.some((w) =>
-            w.records.some((r) => changeOf(r.payload) === "recovery_release"),
+          request.writes.some(
+            (w) =>
+              keyOf(w.stream) === ownSystem &&
+              w.records.some(
+                (r) => r.kind === HOLD_KIND && changeOf(r.payload) === "recovery_release",
+              ),
           );
         return { kind: "committed", heads };
       } catch (e) {
