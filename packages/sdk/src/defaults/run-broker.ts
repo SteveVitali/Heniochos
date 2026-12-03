@@ -144,6 +144,15 @@ export interface RunBroker {
   readonly leases: RunLeases;
   /** Binds the client's decider (T94j.1; ADR-318): every miss from now on is decided; one before denies. */
   decide(decider: EgressDecider): void;
+  /**
+   * Pushes the model placement's turn `turn` (T94m.2; ADR-331): sent at once and never awaited here, so
+   * its refusals count in that turn. A refused push ends nothing and is not retried.
+   */
+  turn(turn: number): void;
+  /** The last push's answer: the turn's first model request is recorded only after it. */
+  turned(): Promise<void>;
+  /** Binds the broker's third-refusal event to `interrupt`, for a turn of a placement this run pushed it for. */
+  interrupts(interrupt: (turn: number) => void): void;
   /** The credential binding the placement's loaded policy pairs with a permitted route destination. */
   binding(facts: EgressRequestFacts): string | undefined;
   /** The `secret.use` scope a binding bound at admission names, at the miss's destination (T94l.1; ADR-326). */
@@ -210,6 +219,11 @@ export async function connectRunBroker(
   let holding: { readonly effect: number; version: number } | undefined;
   // The run's decider, bound late by `buildRun`: the client reads it at each miss (`client.ts:410–418`).
   let decider: EgressDecider | undefined;
+  // The turns pushed per placement, the last push's answer, and the kernel's turn interrupt, bound late
+  // by `startRun` (ADR-331): an event that names no pushed turn, or comes unbound, interrupts nothing.
+  const pushed = new Set<string>();
+  let answered: Promise<unknown> = Promise.resolve();
+  let interrupt: ((turn: number) => void) | undefined;
   const connected = await composition.egress(
     restart ? { restarts: restart.restarts, counter: restart.counter } : {},
     {
@@ -217,6 +231,11 @@ export async function connectRunBroker(
         return decider as EgressDecider;
       },
       renew: (p) => leases.renew(p),
+      interrupt: (e) => {
+        if (e.turn !== null && pushed.has(`${e.placement}\u0000${e.turn}`)) {
+          interrupt?.(Number(e.turn));
+        }
+      },
       ...(restart ? { appended: restart.appended } : {}),
       append: async (drafts: readonly EventDraft[]) => void (await (await writer).append(drafts)),
       keyed: async (text) => {
@@ -408,6 +427,12 @@ export async function connectRunBroker(
     },
     leases,
     decide: (d) => void (decider = d),
+    turn(turn) {
+      pushed.add(`${placement}\u0000${String(turn)}`);
+      answered = broker.turn(placement, String(turn)).catch(() => undefined);
+    },
+    turned: () => answered.then(() => undefined),
+    interrupts: (i) => void (interrupt = i),
     binding(facts) {
       const p = facts.mode === "route" ? loaded.get(facts.placement) : undefined;
       return p?.routes.find(

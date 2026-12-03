@@ -169,7 +169,20 @@ describe("the definitions store (AC3)", () => {
     held.release();
     await drained;
     const again = await engineWorld("definitions", { w: e.k.w });
-    const third = runOf(await again.call("runs/start", start("op-again")));
+    // The drained inline run, its model call in flight, is suspended `host_shutdown` (T94m.2): the
+    // restart's sweep is refused it `definition_unavailable`, appending nothing, so its suspension stays
+    // the run's head; a start meeting the sweep waits it out.
+    let reply = await again.call("runs/start", start("op-again"));
+    for (let n = 1; codeOf(reply) === "sweep_pending"; n++) {
+      await new Promise((r) => setImmediate(r));
+      reply = await again.call("runs/start", start(`op-again-${String(n)}`));
+    }
+    const last = (await recordsOf(again.k, inline)).at(-1);
+    expect([last?.kind, (last?.payload as { driverStop?: string }).driverStop]).toEqual([
+      "ledger.run.suspended",
+      "host_shutdown",
+    ]);
+    const third = runOf(reply);
     const bound = (await recordsOf(again.k, third)).find((r) => r.kind === "compose.plan.bound");
     expect((bound?.payload as { binding: { definitionDigest: string } }).binding).toMatchObject({
       definitionDigest: CODING_DIGEST,

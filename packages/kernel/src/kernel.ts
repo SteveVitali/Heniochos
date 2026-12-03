@@ -46,6 +46,7 @@ import {
   type EventSeq,
   HeniochosError,
   type JsonValue,
+  type Ordinal,
   type OutcomeRecord,
   type RecordRef,
   type Refusal,
@@ -266,7 +267,7 @@ type ModelEnd = Extract<ModelEvent, { type: "finish" | "error" | "aborted" }>;
 interface Attempted {
   readonly events: readonly ModelEvent[];
   readonly end: ModelEnd;
-  readonly fired: "chunk" | "call" | "step" | "cancelled" | undefined;
+  readonly fired: "chunk" | "call" | "step" | "cancelled" | "interrupted" | undefined;
   readonly cut: boolean;
   readonly sent: boolean;
 }
@@ -409,6 +410,12 @@ export type HostStop = Extract<DriverStop, "evicted" | "host_shutdown">;
 export interface KernelRunHandle extends RunHandle {
   readonly exit: Promise<KernelExit>;
   stop(stop: HostStop): void;
+  /**
+   * Interrupts the run's open turn `turn`, never the run (T94m.2; ADR-330): what runs in it is stopped, its
+   * calls not yet run are answered `cancelled`, and it closes `awaiting_input`. Inert for any other turn,
+   * and once the run is cancelled, stopped or ended; never throws.
+   */
+  interrupt(turn: number): void;
 }
 export interface Kernel extends Participant {
   readonly participantClass: "native";
@@ -607,6 +614,11 @@ class Stop extends HeniochosError {
   }
 }
 const CANCEL = new Stop({ cancel: true });
+/** An attempt's terminal as the kernel's own stop leaves it: the client's `aborted`, or the kernel-made error of class `aborted`. */
+const aborts = (end: ModelEnd): boolean =>
+  end.type === "aborted" || (end.type === "error" && end.error.class === "aborted");
+const unpriced = (o: TerminalOutcome): boolean =>
+  o.kind === "failed" && (o as { readonly reason?: string }).reason === "budget_unpriced";
 /** The exit's refusal when an `any` run's first call on the command path meets no enforced placement (K1:375, row 25; ADR-288). */
 const UNENFORCED = refusal(
   "enforcement_unavailable",
@@ -683,6 +695,8 @@ interface Control {
   halt?: DriverStop;
   /** A resumed run's lease, renewed at each directive boundary and released when the drive stops. */
   lease?: RunLease;
+  /** The open turn and its own stop, which the turn interrupt aborts (ADR-330): set once its opening commits, cleared once its close does. */
+  turn?: { readonly n: number; readonly stop: AbortController } | undefined;
   readonly children: RunHandle[];
   /** Serializes the run's appends, the loop's and principal input's, so each lands whole and in order. */
   serial<T>(f: () => Promise<T>): Promise<T>;
@@ -1314,10 +1328,20 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       turn += 1;
       maxTokensHit = false;
       await commit([draft("ledger.turn.opened", { turn, trigger }, { turn })]);
-      open = true;
+      held(true);
     };
     const interrupted = (target: "stream" | "tool" | "child", stop: "hard" | "cooperative") =>
       draft("kernel.interrupt.applied", { target, stop }, turn > 0 ? { turn } : undefined);
+    /** Whether a turn is open, as its committed opening and close say; an open one takes its own stop (ADR-330). */
+    const held = (now: boolean) => {
+      open = now;
+      ctl.turn = now ? { n: turn, stop: new AbortController() } : undefined;
+    };
+    /** Whether the open turn was interrupted (ADR-330). */
+    const isCut = () => ctl.turn?.stop.signal.aborted === true;
+    /** The run's cancellation joined with the open turn's own stop, at the stops an interrupt reaches (ADR-330). */
+    const cutBy = (): AbortSignal =>
+      ctl.turn ? AbortSignal.any([ctl.cancel.signal, ctl.turn.stop.signal]) : ctl.cancel.signal;
     /**
      * The directive boundary (K1 §3.3 B.1): a cancellation stops the loop here; each pending steer is recorded
      * as `ledger.input.steered` and applied before the next model request, with the follow-ups that opened
@@ -1396,11 +1420,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       const events: ModelEvent[] = [];
       let sent = false;
       let dispatchedAt = 0;
-      // Which deadline fired, or the cancellation; the stream is then aborted through its signal and drained within the grace (K1 §5.8).
-      let fired: "chunk" | "call" | "step" | "cancelled" | undefined;
+      // Which deadline fired, or the cancellation or the turn interrupt; the stream is then aborted through its signal and drained within the grace (K1 §5.8).
+      let fired: Attempted["fired"];
       let cut = false;
       let drainBy = 0;
       const stop = new AbortController();
+      const cancel = cutBy();
       try {
         const stream = env.model.stream(
           request,
@@ -1408,7 +1433,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             capture: { requestBody: deps.capture?.requestBody ?? "digest", raw: false },
             ...(deps.credentials ? { credentials: deps.credentials } : {}),
           },
-          { signal: AbortSignal.any([stop.signal, ctl.cancel.signal]) },
+          { signal: AbortSignal.any([stop.signal, cancel]) },
         );
         const it = stream[Symbol.asyncIterator]();
         // A pull that lost its race to a deadline or the cancellation stays the one the drain waits on.
@@ -1429,14 +1454,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             [which, ms] = ["chunk", T.modelFirstChunkMs - (now - dispatchedAt)];
           }
           pull ??= it.next();
-          const r = await bounded(timer, pull, ms, fired ? undefined : ctl.cancel.signal);
+          const r = await bounded(timer, pull, ms, fired ? undefined : cancel);
           if (r.kind !== "done" && fired) {
             cut = true;
             void Promise.resolve(it.return?.()).catch(() => undefined);
             break;
           }
           if (r.kind !== "done") {
-            fired = r.kind === "cancelled" ? "cancelled" : which;
+            const by = ctl.cancel.signal.aborted ? "cancelled" : "interrupted";
+            fired = r.kind === "cancelled" ? by : which;
             drainBy = clock.now() + graceMs;
             stop.abort();
             continue;
@@ -1459,8 +1485,12 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         events.push({ type: "error", error: { class: "unknown", retryable: false } });
       }
+      // A cancellation that lands in an interrupt's drain wins (ADR-330).
+      if (fired === "interrupted" && ctl.cancel.signal.aborted) {
+        fired = "cancelled";
+      }
       let end = events.at(-1) as ModelEnd | undefined;
-      const timedOut = fired !== undefined && fired !== "cancelled";
+      const timedOut = fired !== undefined && fired !== "cancelled" && fired !== "interrupted";
       // A stopped stream that ended without its terminal is closed by the kernel; an abort the kernel's deadline caused is a timeout (K1 §5.8).
       if (fired && (!end || !["finish", "error", "aborted"].includes(end.type))) {
         events.push(
@@ -1489,16 +1519,36 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         throw ending(handle("model.record_refused"));
       }
       await commit([rec.value]);
-      await guarded(g, (x) => x.afterResponse(attemptOf, end.usage));
+      // A cancel's or a host stop's cut keeps the stop's own end over the aborted call's `budget_unpriced`
+      // verdict, the call still charged at its bound (D-T94h-1; ADR-330). A lost lease's stop, the
+      // interrupt's cut and every other verdict stand; an interrupt's stop rides in the terminal's group.
+      const yields =
+        fired === "cancelled" &&
+        aborts(end) &&
+        (ctl.cancelled !== undefined || ctl.halt === "evicted" || ctl.halt === "host_shutdown");
+      await guarded(
+        g,
+        async (x) => {
+          const a = await x.afterResponse(attemptOf, end.usage);
+          return yields && a.verdict === "stop" && unpriced(a.outcome) ? { verdict: "admit" } : a;
+        },
+        fired === "interrupted" && aborts(end)
+          ? [interrupted("stream", cut ? "hard" : "cooperative")]
+          : [],
+      );
       return { events, end, fired, cut, sent };
     }
     /**
      * The summariser's call (ADR-254 decision 11; ADR-309): reserved through the run's guard under purpose
      * `compaction`, so charged to model calls, tokens and cost and never to a step; recorded by the call
      * recorder; outside the transcript. A refused reservation, or an attempt that ends without a
-     * completion, answers `refused`, and the compaction evicts.
+     * completion, answers `refused`, and the compaction evicts. An interrupted turn makes none, and the
+     * interrupt's cut answers `refused` with its stop recorded, a `finish` in its drain completing (ADR-330).
      */
     const summaryCall = async (request: ModelRequest): Promise<"completed" | "refused"> => {
+      if (isCut()) {
+        return "refused";
+      }
       const attemptOf = attemptId(run, request.call, request.attempt);
       let admitted: Admission;
       try {
@@ -1522,7 +1572,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         await commit([interrupted("stream", cut ? "hard" : "cooperative")]);
         throw CANCEL;
       }
-      return end.type === "finish" && !fired ? "completed" : "refused";
+      if (fired === "interrupted" && aborts(end)) {
+        await commit([interrupted("stream", cut ? "hard" : "cooperative")]);
+      }
+      return end.type === "finish" && (!fired || fired === "interrupted") ? "completed" : "refused";
     };
     // The context plane's driver at K1's points, over the run's own ports (ADR-309).
     const compaction =
@@ -1548,6 +1601,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
      * attempt after every one a record names, by the envelope's declared `retry_step` (REQ-KRN-118).
      */
     async function modelStep(d: ModelStep, resumeAt?: number): Promise<void> {
+      // An interrupted turn opens no further step (ADR-330).
+      if (resumeAt === undefined && isCut()) {
+        return;
+      }
       const g = d.purpose === "judge" ? judge : guard;
       if (!g) {
         throw ending(handle("strategy.invalid_directive"), { errorClass: "judge_budget_unbound" });
@@ -1593,9 +1650,29 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           draft("kernel.retry.scheduled", { ...retry, decision: { by: "policy" } }, { turn, step }),
         ]);
       };
+      /**
+       * The interrupted turn's step (ADR-330): the stop it made, if any, with the step's close while it is
+       * open. No attempt follows, and the strategy's view is the step deadline's, with no history added.
+       */
+      const uncut = async (stopped: readonly EventDraft[] = []) => {
+        const closing = { turn, step, stop: "error", proposed: 0, truncated: false };
+        const group = [
+          ...stopped,
+          ...(ks.openStep ? [draft("ledger.step.closed", closing, { turn, step })] : []),
+        ];
+        if (group.length) {
+          await commit(group);
+        }
+        last = { stop: "error", proposed: 0, truncated: false };
+        proposed = [];
+        outcomes = [];
+      };
       for (let attempt = resumeAt ?? 1; ; attempt += 1) {
         if (ctl.cancel.signal.aborted) {
           throw CANCEL;
+        }
+        if (isCut()) {
+          return uncut();
         }
         const purpose = attempt > 1 ? "retry" : d.purpose;
         const base: ModelRequest = {
@@ -1628,6 +1705,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         // An id the guard records on `budget.usage.consumed`: unique per run, call and attempt, never a reconciled reservation's.
         const attemptOf = attemptId(run, call, attempt);
+        if (isCut()) {
+          return uncut();
+        }
         await guarded(g, (x) =>
           x.beforeModelCall({
             ...deps.bound?.(request),
@@ -1637,8 +1717,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           }),
         );
         const { events, end, fired, cut, sent } = await attempted(g, request, attemptOf, startedAt);
-        const timedOut = fired !== undefined && fired !== "cancelled";
-        if (end.type === "finish" && !fired) {
+        const timedOut = fired !== undefined && fired !== "cancelled" && fired !== "interrupted";
+        // A `finish` that arrives in an interrupt's drain was not stopped: the step closes as finished (ADR-330).
+        if (end.type === "finish" && (!fired || fired === "interrupted")) {
           const calls = events.filter((e): e is ToolCall => e.type === "tool_call");
           const truncated = end.stop === "max_tokens";
           const closed = draft(
@@ -1686,6 +1767,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         if (fired === "cancelled") {
           await commit([interrupted("stream", cut ? "hard" : "cooperative"), closed]);
           throw CANCEL;
+        }
+        if (fired === "interrupted") {
+          return uncut(aborts(end) ? [interrupted("stream", cut ? "hard" : "cooperative")] : []);
         }
         if (fired === "step") {
           // The step's own deadline ends the step, not the run: no retry follows, and the strategy decides on it (K1 §5.8).
@@ -1753,7 +1837,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           timeouts += 1;
         }
         if (decision.delayMs > 0) {
-          await timer.sleep(decision.delayMs, ctl.cancel.signal);
+          await timer.sleep(decision.delayMs, cutBy());
         }
       }
     }
@@ -1873,6 +1957,16 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (d.verdict !== "permit") {
         throw ending(h);
       }
+      // An interrupted turn dispatches nothing more (ADR-330): the plane settles the begun call undispatched,
+      // and its one outcome is the kernel's own `cancelled`, never the plane's answer.
+      if (isCut()) {
+        const why = refusal(
+          "cancelled",
+          "the turn was interrupted before this call was dispatched",
+        );
+        await planed(() => plane.refused(c, why));
+        return none({ kind: "cancelled", tool: p.tool, stop: "cooperative" } as CallOutcome);
+      }
       return execute(c, p, d, batchAt);
     }
     /**
@@ -1924,7 +2018,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         timer,
         running,
         Math.min(toolMs(c.tool), T.stepMs - (clock.now() - batchAt)),
-        ctl.cancel.signal,
+        cutBy(),
       );
       let outcome = r.kind === "done" ? r.value : undefined;
       if (r.kind !== "done") {
@@ -2002,7 +2096,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         return denied();
       }
       await commit([closeTurn("awaiting_decision"), suspension.value]);
-      open = false;
+      held(false);
       if (!waits.answered) {
         throw new Stop({ awaiting: ask.approval });
       }
@@ -2253,7 +2347,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     }
     /** After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop continues. */
     async function reopen(): Promise<"input" | "continue"> {
-      open = false;
+      held(false);
       const waiting = deps.inputs ? await pendingInputs() : [];
       opening = waiting.filter((x) => x.whenBusy === "follow_up");
       return waiting.length ? "input" : "continue";
@@ -2324,6 +2418,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           need: { view: "full" },
           toolset: "none",
         } as ModelStep);
+        // An interrupted repair ends the repairs: the finish is refused, its old response never checked again (ADR-330).
+        if (isCut()) {
+          return null;
+        }
       }
     }
 
@@ -2342,6 +2440,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         ks.maxTokensHit,
         ks.openTurn,
       ];
+      // A turn the record keeps open is the open turn, which the interrupt reaches (ADR-330).
+      held(open);
       if (r.stop) {
         await commit([suspendedDraft(r.stop, ks, { now: new Date(clock.now()).toISOString() })]);
       }
@@ -2398,6 +2498,27 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         : ending(handle("sandbox.probe_none"), {}, [], LATE_FAULT);
     }
 
+    /**
+     * An interrupted turn's close (ADR-330), at its first boundary, a cancellation first: the last step's
+     * calls still unanswered are dispatched as one batch, whose permitted calls are never run; then the turn
+     * closes `awaiting_input` with no directive. False when an approval wait closed it instead, so the rest
+     * of the batch ran in the turn its answer opened.
+     */
+    async function cutClose(): Promise<boolean> {
+      if (ctl.cancel.signal.aborted) {
+        throw CANCEL;
+      }
+      if (proposed.length) {
+        const calls = proposed.map((_, i) => (i + 1) as Ordinal);
+        await dispatch({ kind: "dispatch", calls });
+        if (!isCut()) {
+          return false;
+        }
+      }
+      await commit([closeTurn("awaiting_input")]);
+      return true;
+    }
+
     /** The drive: the strategy's turns and steps, until a stop unwinds it. */
     async function drive(): Promise<never> {
       if (resumed) {
@@ -2431,6 +2552,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           }
         }
         for (;;) {
+          if (isCut() && (await cutClose())) {
+            trigger = await reopen();
+            break;
+          }
           const inputs = await boundary();
           // The wall clocks and the no-progress window, before each decision: so after each tool batch, tool time included.
           await guarded(guard, (x) => x.tick());
@@ -2481,7 +2606,8 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             await dispatch(d as Extract<Directive, { kind: "dispatch" | "invoke" }>);
           } else if (h.next === "finish" && d.kind === "finish") {
             const result = await finalOutput();
-            if (result === null) {
+            // An interrupted turn takes no finish (ADR-330).
+            if (result === null || isCut()) {
               continue;
             }
             // The valid submission is the finish candidate, never repaired by the gate (K3 FO-10).
@@ -2496,7 +2622,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
             const waiting = deps.inputs ? await pendingInputs() : [];
             if (waiting.length) {
               await commit([closeTurn(kind, d)]);
-              open = false;
+              held(false);
               opening = waiting.filter((x) => x.whenBusy === "follow_up");
               trigger = "input";
               break;
@@ -2514,7 +2640,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
               break;
             }
             await commit([closeTurn(kind, d)]);
-            open = false;
+            held(false);
             trigger = "continue";
             break;
           } else {
@@ -2973,6 +3099,13 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         }
         ctl.halt = s;
         ctl.cancel.abort();
+      },
+      interrupt(turn) {
+        const open = ctl.turn;
+        if (open?.n !== turn || ctl.ended || ctl.stopped || ctl.halt || ctl.cancel.signal.aborted) {
+          return;
+        }
+        open.stop.abort();
       },
       events: (after, options) =>
         deps.ledger.reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),

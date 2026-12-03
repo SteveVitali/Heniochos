@@ -5,8 +5,10 @@
 // - custody is a stand-in of its own that releases fake raw MAC bytes and states a custody report;
 // - the broker is a stand-in for `EgressBrokerHandle`'s 14 members: each member the run calls answers
 //   as egress's own client does, recording through the client deps' `append` with egress's exported
-//   drafts; `extend`, `turn` and `routeBase` refuse `egress_unavailable`; `flush` and `close` record
-//   nothing. It listens on nothing, and the model route's requests go to the scripted exchanges;
+//   drafts; `extend` and `routeBase` refuse `egress_unavailable`; `turn` answers `ok` and, with `flush`
+//   and `close`, records nothing (T94m.2, amending ADR-323 decision 8 on this one member: every run
+//   pushes its model placement's turn at each opening). It listens on nothing, and the model route's
+//   requests go to the scripted exchanges;
 // - the sandbox is `sandbox`'s core over testkit's exec and probe fakes;
 // - the host port injects every reader, holds one `AGENTS.md` in memory and reads nothing real.
 // Compose takes the world's forwarding fillers and seams before the run builds; the census option
@@ -289,7 +291,7 @@ function broker(d: BrokerClientDeps): EgressBrokerHandle {
       return ok({ token, version: checked.value.version, digest: policyDigest });
     },
     extend: async () => unavailable(),
-    turn: async () => unavailable(),
+    turn: async () => ok(undefined),
     routeBase: () => unavailable(),
     async bind(bindings) {
       const read = d.custody ? await d.custody() : undefined;

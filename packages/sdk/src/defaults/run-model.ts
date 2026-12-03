@@ -2,7 +2,8 @@
  * The model client's per-run ports and the call recorder (D-T44-8, whole; ruling 0 for T94d, points 2
  * and 5; T94d worker ruling 1, point 1; ADR-302). Over one run:
  * - two observe-only wraps learn what the kernel and the guard committed: the run's ledger, whose
- *   writer keeps each committed `model.call.requested` record's reference, and the run's meter
+ *   writer keeps each committed `model.call.requested` record's reference and tells `opened` each
+ *   committed `ledger.turn.opened` (T94m.2; ADR-331), never awaiting it, and the run's meter
  *   (`env.budget`), which keeps each reservation's accepted reply. Neither changes, adds or reorders
  *   anything the ledger or the meter does;
  * - `identify` names, when each terminal is built, the run, the committed request record as the usage
@@ -47,6 +48,7 @@ import {
 } from "@heniochos/model";
 
 const REQUESTED = "model.call.requested";
+const OPENED = "ledger.turn.opened";
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const keyOf = (call: number, attempt: number) => `${call}:${attempt}`;
 
@@ -83,6 +85,8 @@ export interface RunCallsInputs {
     attempt: number,
     body: ContentRef,
   ) => Promise<Result<void, Refusal>>;
+  /** Told each turn whose `ledger.turn.opened` the run's writer committed, once it commits; never awaited (ADR-331). */
+  readonly opened?: (turn: number) => void;
 }
 
 /** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
@@ -145,6 +149,9 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
           options?: Parameters<RunWriter["append"]>[1],
         ) => {
           const receipt = await t.append(group, options);
+          for (const d of group.filter((x) => x.kind === OPENED)) {
+            inputs.opened?.((d.payload as { readonly turn: number }).turn);
+          }
           const refs = await refsOf(run, group, receipt.head, inputs.ledger.reader);
           for (const [i, d] of group.entries()) {
             const ref = refs[i];
