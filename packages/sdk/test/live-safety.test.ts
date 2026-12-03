@@ -130,8 +130,12 @@ describe("the host-safety scan of sdk's source (AC7)", () => {
     ] as const) {
       expect(stray(live, `${read(live)}\n${line}\n`)).toContain(`${live}: ${finding}`);
     }
-    // T94l's new modules hold the scan too, and its mutant fails there.
-    for (const added of ["src/defaults/engine-content.ts", "src/defaults/engine-governance.ts"]) {
+    // T94l's and T94m.1's new modules hold the scan too, and its mutant fails there.
+    for (const added of [
+      "src/defaults/engine-content.ts",
+      "src/defaults/engine-governance.ts",
+      "src/defaults/custody-recorder.ts",
+    ]) {
       expect(files).toContain(added);
       const mutant = `${read(added)}\nimport { homedir } from "node:os";\nexport const h = () => homedir();\n`;
       expect(stray(added, mutant)).toContain(`${added}: homedir`);
@@ -162,6 +166,10 @@ const TESTS = [
   "test/engine-governance.test.ts",
   "test/engine-erasure.test.ts",
   "test/erasure-support.ts",
+  // T94m.1's custody facts and their support.
+  "test/custody-support.ts",
+  "test/custody-facts.test.ts",
+  "test/custody-recorder.test.ts",
 ];
 const READERS = [
   "platform",

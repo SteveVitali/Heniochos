@@ -11786,3 +11786,50 @@ export type GrantsBoundBodyV4R2 = {
   readonly admissionOutcomes: readonly GrantAdmissionOutcome[];
   readonly standingImports: readonly StandingImportBinding[];
 };
+
+/** Schema `heniochos/keystore/scope-destroyed@1`. */
+export type KeystoreScopeDestroyedBody = {
+  readonly scope: ErasureScopeRef;
+  readonly digest: `sha256:${string}`;
+  readonly keys: number;
+  readonly epoch: number;
+  readonly by: string & {
+    readonly identityKind: "principal";
+  };
+  readonly receipt: string & {
+    readonly identityKind: "receipt";
+  };
+  readonly freeze: RecordRef;
+  readonly kekEpoch: number;
+};
+
+/** Schema `heniochos/keystore/kek-rotated@1`. */
+export type KeystoreKekRotatedBody = {
+  readonly cause: "erasure" | "manual";
+  readonly from: number;
+  readonly to: number;
+  readonly liveKeys: number;
+};
+
+/** Schema `heniochos/keystore/master-rotated@1`. */
+export type KeystoreMasterRotatedBody = {
+  readonly generation: number;
+  readonly purpose: "grant-token" | "server-session";
+};
+
+/** Schema `heniochos/keystore/backup-exported@1`. */
+export type KeystoreBackupExportedBody = {
+  readonly destination: "local-file";
+  readonly epoch: number;
+  readonly profile: "no-escrow";
+  readonly masters: "excluded";
+};
+
+/** Schema `heniochos/keystore/restore-applied@1`. */
+export type KeystoreRestoreAppliedBody = {
+  readonly epoch: number;
+  readonly generation: number;
+  readonly profile: "no-escrow";
+  readonly source: "local-file";
+  readonly masters: "regenerated";
+};

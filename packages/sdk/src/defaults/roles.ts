@@ -52,6 +52,7 @@ import {
   openSqliteStore,
 } from "@heniochos/ledger/sqlite";
 import type { EnginePlane, LiveClient } from "./composed-engine.js";
+import { custodyRecorder } from "./custody-recorder.js";
 import { type CustodySidecar, startCustodySidecar } from "./sidecar.js";
 
 const PART = "sdk";
@@ -206,13 +207,18 @@ async function verify(c: CustodyStart, token: CustodyToken): Promise<boolean> {
   return r.kind === "verified";
 }
 
-/** The custody port: T94a's sidecar, handed `take()`'s imported values before it answers ready. */
+/**
+ * The custody port: T94a's sidecar, handed `take()`'s imported values before it answers ready. Every
+ * keystore port a start hands out, its own and each scope's, is wrapped by the one custody recorder,
+ * which commits each custody fact on the started store before the call answers (T94m.1; ADR-329).
+ */
 export function custodyPort(
   slots: RoleSlots,
   take: () => ReadonlyMap<string, string>,
   deps: AmbientDeps,
 ): CustodyPort {
   let generations = 0;
+  const recorder = custodyRecorder(() => slots.store);
   return {
     check: accepts("kek-file", "keystore/kek-file"),
     async start(_binding, roots): Promise<CustodyConnection | RoleUnavailable> {
@@ -245,15 +251,17 @@ export function custodyPort(
         JSON.stringify([s.deployment, s.tenant, s.store, s.storeEpoch, erasureScope]);
       const c: CustodyStart = {
         sidecar,
-        keystore,
+        keystore: recorder.wrap(keystore),
         generation: generations,
         scoped(scope) {
           const key = keyOf(scope);
           let port = ports.get(key);
           if (!port) {
-            port = createKeystore(
-              { dir: roots.keys, custodyDir: roots.custodyRoot, custody: "sidecar" },
-              { ...deps, channel: sidecar.channel },
+            port = recorder.wrap(
+              createKeystore(
+                { dir: roots.keys, custodyDir: roots.custodyRoot, custody: "sidecar" },
+                { ...deps, channel: sidecar.channel },
+              ),
             );
             ports.set(key, port);
           }

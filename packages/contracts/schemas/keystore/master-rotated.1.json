@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/keystore/master-rotated@1",
+  "type": "object",
+  "required": [
+    "purpose",
+    "generation"
+  ],
+  "properties": {
+    "purpose": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "grant-token"
+        },
+        {
+          "type": "string",
+          "const": "server-session"
+        }
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "additionalProperties": false
+}

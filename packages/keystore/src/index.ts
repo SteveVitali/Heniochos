@@ -8,6 +8,7 @@
  * the `ledger.erasure.applied` body; the purpose-tagged MAC masters with mint and verify in custody;
  * and the backup export and restore that regenerate the masters. In the custody and broker child, the
  * broker module reads a bound secret through `custodySecretSource` and `holdImportedSecrets` (T94a).
+ * It drafts the five custody facts, which a composition's recorder appends before a call answers (T94m.1).
  */
 export {
   BACKUP_PROFILES,
@@ -32,6 +33,15 @@ export {
   type ReceiptStatus,
 } from "./custody.js";
 export { SEALED_FORMAT } from "./hierarchy.js";
+export {
+  KEYSTORE_RECORD_SCHEMAS,
+  type RatchetCause,
+  backupExportedDraft,
+  kekRotatedDraft,
+  masterRotatedDraft,
+  restoreAppliedDraft,
+  scopeDestroyedDraft,
+} from "./records.js";
 export { type CustodyChannel, type CustodyServer, KEYSTORE_CHANNEL, serveCustody } from "./ipc.js";
 export {
   type CustodySecretSource,
