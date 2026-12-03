@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/keystore/kek-rotated@1",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "cause",
+    "liveKeys"
+  ],
+  "properties": {
+    "from": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "to": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "erasure"
+        },
+        {
+          "type": "string",
+          "const": "manual"
+        }
+      ]
+    },
+    "liveKeys": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "additionalProperties": false
+}

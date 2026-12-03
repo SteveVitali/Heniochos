@@ -246,6 +246,34 @@
       ],
       "doc": "88b553d9464a9b2b"
     },
+    "KEYSTORE_RECORD_SCHEMAS": {
+      "kind": "const",
+      "signature": [
+        "const KEYSTORE_RECORD_SCHEMAS: Readonly<{",
+        "    readonly \"keystore.scope.destroyed\": Readonly<{",
+        "        id: \"heniochos/keystore/scope-destroyed@1\";",
+        "        digest: \"sha256:34eca5b117f9f22e4e808e93301ae5af5c3a401ef3930364838eea2fc096fd6c\";",
+        "    }>;",
+        "    readonly \"keystore.kek.rotated\": Readonly<{",
+        "        id: \"heniochos/keystore/kek-rotated@1\";",
+        "        digest: \"sha256:d7c18470c8d2520cd60c89479a1eec888f3933aa813ca53a846b329b654cc5dd\";",
+        "    }>;",
+        "    readonly \"keystore.master.rotated\": Readonly<{",
+        "        id: \"heniochos/keystore/master-rotated@1\";",
+        "        digest: \"sha256:579d24c945c360518e97a54cc85e696df1c8f522d017664c68b11c34b387ea42\";",
+        "    }>;",
+        "    readonly \"keystore.backup.exported\": Readonly<{",
+        "        id: \"heniochos/keystore/backup-exported@1\";",
+        "        digest: \"sha256:48d5fdebc0196cbe21ba01cd77a13b977958ffc3c4e08a249d597c339dd06511\";",
+        "    }>;",
+        "    readonly \"keystore.restore.applied\": Readonly<{",
+        "        id: \"heniochos/keystore/restore-applied@1\";",
+        "        digest: \"sha256:03c4560e4cea32c3a082deaf9c2e0ecc81ef0e9587bd78556d53ac6c7292d6e3\";",
+        "    }>;",
+        "}>;"
+      ],
+      "doc": "a18ae3e13458be9f"
+    },
     "KEY_CLASSES": {
       "kind": "const",
       "signature": [
@@ -401,6 +429,13 @@
       ],
       "doc": "ec219265d7483d14"
     },
+    "RatchetCause": {
+      "kind": "type",
+      "signature": [
+        "type RatchetCause = KeystoreKekRotatedBody[\"cause\"];"
+      ],
+      "doc": "fd1b46634134c865"
+    },
     "RatchetEvidence": {
       "kind": "interface",
       "signature": [
@@ -474,6 +509,15 @@
       ],
       "doc": "5652c24d1b646072"
     },
+    "backupExportedDraft": {
+      "kind": "function",
+      "signature": [
+        "function backupExportedDraft(exported: {",
+        "    readonly epoch: number;",
+        "}): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "8aec9d65f98b573c"
+    },
     "createKeystore": {
       "kind": "function",
       "signature": [
@@ -511,6 +555,40 @@
         "function holdImportedSecrets(channel: CustodyChannel): ImportedSecrets;"
       ],
       "doc": "e6aaa573aae7ba09"
+    },
+    "kekRotatedDraft": {
+      "kind": "function",
+      "signature": [
+        "function kekRotatedDraft(ratchet: RatchetEvidence, cause: RatchetCause): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "5685a89ae2b1850c"
+    },
+    "masterRotatedDraft": {
+      "kind": "function",
+      "signature": [
+        "function masterRotatedDraft(rotated: {",
+        "    readonly purpose: MacPurpose;",
+        "    readonly generation: number;",
+        "}): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "da6ad0a9c72e2621"
+    },
+    "restoreAppliedDraft": {
+      "kind": "function",
+      "signature": [
+        "function restoreAppliedDraft(restored: {",
+        "    readonly epoch: number;",
+        "    readonly generation: number;",
+        "}): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "a0b772a27bbfcdc6"
+    },
+    "scopeDestroyedDraft": {
+      "kind": "function",
+      "signature": [
+        "function scopeDestroyedDraft(receipt: DestructionReceipt, by: string): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "a3e6d611930875aa"
     },
     "serveCustody": {
       "kind": "function",

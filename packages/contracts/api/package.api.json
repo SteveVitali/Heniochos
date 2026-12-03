@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.3",
+  "version": "0.35.4",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -272,6 +272,11 @@
     "heniochos/kernel/seam-faulted@1": "d72837e1c418c4ca",
     "heniochos/kernel/strategy-bound@1": "cdffdfeb57ffcc35",
     "heniochos/key-destruction-proof@1": "72c780bc093bb9eb",
+    "heniochos/keystore/backup-exported@1": "2fa80755daac833a",
+    "heniochos/keystore/kek-rotated@1": "38fd184a943da227",
+    "heniochos/keystore/master-rotated@1": "1535e92830c2d1f5",
+    "heniochos/keystore/restore-applied@1": "2613a659209b65a3",
+    "heniochos/keystore/scope-destroyed@1": "1bac25d6b17e205c",
     "heniochos/kind-migration@1": "0dc212a02c2a9e20",
     "heniochos/kind-spec@1": "7523c4fcdf35c8f1",
     "heniochos/knob-spec@1": "074b96d7ea12ad3a",
@@ -8437,6 +8442,26 @@
       "scheduler",
       "trace"
     ],
+    "heniochos/keystore/kek-rotated@1#/properties/cause": [
+      "erasure",
+      "manual"
+    ],
+    "heniochos/keystore/master-rotated@1#/properties/purpose": [
+      "grant-token",
+      "server-session"
+    ],
+    "heniochos/keystore/scope-destroyed@1#/properties/freeze/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
     "heniochos/kind-migration@1#/properties/classification": [
       "legacy-alias",
       "legacy-shorthand",
@@ -12420,12 +12445,22 @@
     "kernel.strategy.bound": [
       1
     ],
-    "keystore.backup.exported": "unknown",
+    "keystore.backup.exported": [
+      1
+    ],
     "keystore.initialized": "unknown",
-    "keystore.kek.rotated": "unknown",
-    "keystore.master.rotated": "unknown",
-    "keystore.restore.applied": "unknown",
-    "keystore.scope.destroyed": "unknown",
+    "keystore.kek.rotated": [
+      1
+    ],
+    "keystore.master.rotated": [
+      1
+    ],
+    "keystore.restore.applied": [
+      1
+    ],
+    "keystore.scope.destroyed": [
+      1
+    ],
     "ledger.erasure.applied": [
       1
     ],

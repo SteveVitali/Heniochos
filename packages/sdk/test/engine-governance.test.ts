@@ -17,6 +17,7 @@ import {
   runOf,
   terminalOf,
 } from "./engine-support.js";
+import { factsOf } from "./custody-support.js";
 import { ROOTS, TASK, scopeOf, start, systemOf, taskOf } from "./governance-support.js";
 import { PROFILE, SCOPE, children, compose, runInputs, world } from "./live-support.js";
 
@@ -43,7 +44,13 @@ describe("governance over the scope's port (AC4)", () => {
     const e = await engineWorld("erase");
     const { run, ref, scope } = await ended(e, "op-e");
     const { governance, store } = bound(e);
+    // T94m.1 (ADR-329): the store's commits in order, its custody stream's and its system stream's.
+    const wakes: string[] = [];
+    const off = store.ledger.onCommit((w) =>
+      wakes.push(w.stream.kind === "control" ? (w.stream.ref as { domain: string }).domain : "run"),
+    );
     const erased = await governance.erase({ ...ERASE, scope });
+    off();
     expect(erased.ok && erased.value.kind, JSON.stringify(erased)).toBe("erased");
     expect(await kinds(e)).toEqual(["data.erase.frozen", "ledger.erasure.applied"]);
     // The body is keystore's over custody's own receipt: its digest, the ratchet and the new KEK epoch.
@@ -52,6 +59,12 @@ describe("governance over the scope's port (AC4)", () => {
     expect(applied.receipt).toMatch(/^sha256:[0-9a-f]{64}$/u);
     expect(applied.ratchet).toBeDefined();
     expect(applied.kekEpoch).toBeGreaterThan(0);
+    // T94m.1: the destruction's custody facts, through the scope's port, once each and before the erasure.
+    const facts = await factsOf(e.k);
+    expect(facts.map((f) => f.kind)).toEqual(["keystore.scope.destroyed", "keystore.kek.rotated"]);
+    expect(facts[0]?.payload).toMatchObject({ scope, by: "principal-1", digest: applied.receipt });
+    expect(facts[1]?.payload).toEqual({ ...(applied.ratchet as object), cause: "erasure" });
+    expect(wakes.filter((w) => w !== "run").slice(-2)).toEqual(["custody", "operations"]);
     expect((await e.call("content/read", { ref, present: true })).result).toMatchObject({
       state: "erased",
     });

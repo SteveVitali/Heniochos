@@ -5913,6 +5913,73 @@
       ],
       "doc": "4f75b4778094b532"
     },
+    "KeystoreBackupExportedBody": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreBackupExportedBody = {",
+        "    readonly destination: \"local-file\";",
+        "    readonly epoch: number;",
+        "    readonly profile: \"no-escrow\";",
+        "    readonly masters: \"excluded\";",
+        "};"
+      ],
+      "doc": "9920da8e8464bc3c"
+    },
+    "KeystoreKekRotatedBody": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreKekRotatedBody = {",
+        "    readonly cause: \"erasure\" | \"manual\";",
+        "    readonly from: number;",
+        "    readonly to: number;",
+        "    readonly liveKeys: number;",
+        "};"
+      ],
+      "doc": "7d7a741131f42cc5"
+    },
+    "KeystoreMasterRotatedBody": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreMasterRotatedBody = {",
+        "    readonly generation: number;",
+        "    readonly purpose: \"grant-token\" | \"server-session\";",
+        "};"
+      ],
+      "doc": "ffb95a052bb85ae3"
+    },
+    "KeystoreRestoreAppliedBody": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreRestoreAppliedBody = {",
+        "    readonly epoch: number;",
+        "    readonly generation: number;",
+        "    readonly profile: \"no-escrow\";",
+        "    readonly source: \"local-file\";",
+        "    readonly masters: \"regenerated\";",
+        "};"
+      ],
+      "doc": "90f767405cda4904"
+    },
+    "KeystoreScopeDestroyedBody": {
+      "kind": "type",
+      "signature": [
+        "type KeystoreScopeDestroyedBody = {",
+        "    readonly scope: ErasureScopeRef;",
+        "    readonly digest: `sha256:${string}`;",
+        "    readonly keys: number;",
+        "    readonly epoch: number;",
+        "    readonly by: string & {",
+        "        readonly identityKind: \"principal\";",
+        "    };",
+        "    readonly receipt: string & {",
+        "        readonly identityKind: \"receipt\";",
+        "    };",
+        "    readonly freeze: RecordRef;",
+        "    readonly kekEpoch: number;",
+        "};"
+      ],
+      "doc": "edc211b3d5f22d87"
+    },
     "LOAD_ISSUES": {
       "kind": "const",
       "signature": [

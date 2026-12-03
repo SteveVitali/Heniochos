@@ -294,3 +294,84 @@ export const custodySources = {
   SameKeyRewrap: SameKeyRewrapSchema,
   SandboxProfile: SandboxProfileSchema,
 } as const;
+
+// ---- The keystore's custody facts (D-T50-4; S4 §5.3, §5.8; T94m.1; ADR-329) ----
+
+/**
+ * `keystore.scope.destroyed` (S4 §5.3 step 2; §5.8: scope, epoch, `by`): one scope epoch's key
+ * destroyed in custody, from its destruction receipt. `by` is the principal of the freeze record the
+ * receipt names; the receipt by its id and digest, the keys it destroyed (0 or 1) and the KEK epoch
+ * current at the destruction. Ids, digests and counts only, never a path, a key or a MAC tag.
+ */
+export const KeystoreScopeDestroyedBodySchema = object(
+  {
+    scope: erasureScopeRef(),
+    epoch: safeUInt(),
+    by: id("principal"),
+    freeze: recordRef(),
+    receipt: id("receipt"),
+    digest: digest(),
+    keys: Type.Integer({ minimum: 0, maximum: 1 }),
+    kekEpoch: safeUInt(),
+  },
+  "heniochos/keystore/scope-destroyed@1",
+);
+/**
+ * `keystore.kek.rotated` (S4 §5.3 step 3.5; §5.8: from, to, cause, live-key count): one KEK ratchet,
+ * from its evidence. `cause` is `erasure` for a destroy's ratchet and `manual` for a ratchet asked for
+ * on its own (the C0 port has no scheduler).
+ */
+export const KeystoreKekRotatedBodySchema = object(
+  {
+    from: safeUInt(),
+    to: safeUInt(),
+    cause: literals(["erasure", "manual"] as const),
+    liveKeys: safeUInt(),
+  },
+  "heniochos/keystore/kek-rotated@1",
+);
+/** `keystore.master.rotated` (S4 §5.5, §5.8: purpose, new generation): one MAC master rotated in custody. */
+export const KeystoreMasterRotatedBodySchema = object(
+  {
+    purpose: literals(["grant-token", "server-session"] as const),
+    generation: safeUInt(),
+  },
+  "heniochos/keystore/master-rotated@1",
+);
+/**
+ * `keystore.backup.exported` (S4 §5.4, §5.8: profile, epoch, destination class): one `no-escrow`
+ * backup of the key database at the KEK epoch, without the masters. The destination is its class,
+ * never a path.
+ */
+export const KeystoreBackupExportedBodySchema = object(
+  {
+    profile: Type.Literal("no-escrow"),
+    epoch: safeUInt(),
+    destination: Type.Literal("local-file"),
+    masters: Type.Literal("excluded"),
+  },
+  "heniochos/keystore/backup-exported@1",
+);
+/**
+ * `keystore.restore.applied` (S4 §5.4, §5.8: profile, epoch, masters regenerated): one restore of a
+ * `no-escrow` backup at the KEK epoch, with the masters regenerated at a new generation. The source is
+ * its class, never a path.
+ */
+export const KeystoreRestoreAppliedBodySchema = object(
+  {
+    profile: Type.Literal("no-escrow"),
+    epoch: safeUInt(),
+    source: Type.Literal("local-file"),
+    generation: safeUInt(),
+    masters: Type.Literal("regenerated"),
+  },
+  "heniochos/keystore/restore-applied@1",
+);
+/** The five custody facts, registered after every other source so that no earlier type's printed form changes. */
+export const keystoreRecordSources = {
+  KeystoreScopeDestroyedBody: KeystoreScopeDestroyedBodySchema,
+  KeystoreKekRotatedBody: KeystoreKekRotatedBodySchema,
+  KeystoreMasterRotatedBody: KeystoreMasterRotatedBodySchema,
+  KeystoreBackupExportedBody: KeystoreBackupExportedBodySchema,
+  KeystoreRestoreAppliedBody: KeystoreRestoreAppliedBodySchema,
+} as const;

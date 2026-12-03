@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/keystore",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "graph": {
     "part": "keystore",
     "kind": "core",

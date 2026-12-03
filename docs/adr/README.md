@@ -334,3 +334,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-326](ADR-326-the-composed-runs-flow-facts-and-secret-use.md) | The composed run's flow facts and secret use | T94l.1 | Accepted |
 | [ADR-327](ADR-327-the-composition-census-bounds-raised.md) | The composition-census bounds raised | T94l.1 | Accepted |
 | [ADR-328](ADR-328-the-brokers-lease-gate-on-the-composed-run.md) | The broker's lease gate on the composed run | T94m | Accepted |
+| [ADR-329](ADR-329-the-custody-facts-on-the-composed-build.md) | The custody facts on the composed build | T94m.1 | Accepted |
