@@ -41,8 +41,9 @@ The configuration is four bounds, each required: `maxBytes` (UTF-8 bytes of inpu
 (nesting, the root at depth 0), `maxNodes` (keys and values counted) and `deadlineMs`. A missing or
 out-of-range bound is refused at construction, `config_invalid`. `YAML_DEFAULTS` holds the declared
 defaults. Each `parse` and `check` starts a fresh `worker_threads` worker with fixed heap and stack
-limits, no inherited execution flags and an empty environment; the deadline runs from the worker's
-start. At the deadline the worker is terminated, so work that would run past its bound stops, and
+limits, no inherited execution flags and an empty environment; the deadline runs from the job's start,
+once the worker has loaded its runner, and a worker that has not loaded it within a fixed startup limit
+is terminated, `work_failed`. At the deadline the worker is terminated, so work that would run past its bound stops, and
 the call resolves `work_deadline_exceeded`. On abort the worker is terminated and the call rejects
 with the caller's `signal.reason`.
 

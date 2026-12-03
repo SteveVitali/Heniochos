@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/documents-yaml",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The YAML parse seam for the documents part: inert, bounded YAML parsing and untrusted schema checks in a terminable worker.",
   "license": "Apache-2.0",
