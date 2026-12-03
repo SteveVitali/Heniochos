@@ -127,9 +127,7 @@ export async function resumedBy(
   return { k, exit, events: await eventsOf(k, s.request.run as RunRef) };
 }
 /** A resume of `s`'s run by a fresh composition over its world and backend, answered as it is. */
-export async function resumeOf(
-  s: Stopped,
-): Promise<{
+export async function resumeOf(s: Stopped): Promise<{
   readonly k: Composed;
   readonly result: Awaited<ReturnType<typeof resumeComposedRun>>;
 }> {
@@ -188,9 +186,12 @@ export function markerOf(tool: string) {
 /**
  * Called with each group before the run's writer appends it. `crash` stops the writer's host there, as a
  * process that died mid-commit: the group is never appended, the writer never answers again, and its
- * lease is released, so the next takeover reads `released`, as after an eviction.
+ * lease is released, so the next takeover reads `released`, as after an eviction. It may first record
+ * through the run, as an operator's revocation before the crash (T94n's re-dispatch case).
  */
-export type BeforeAppend = (group: readonly EventDraft[]) => "append" | "crash";
+export type BeforeAppend = (
+  group: readonly EventDraft[],
+) => "append" | "crash" | Promise<"append" | "crash">;
 /** `deps` whose store wraps every run writer it opens (the header's and a takeover's) with `before`; `crashed` follows a crash. */
 export function writersWith(
   deps: ComposedRunDeps,
@@ -202,7 +203,7 @@ export function writersWith(
       get: (t, key) =>
         key === "append"
           ? async (group: readonly EventDraft[], ...rest: unknown[]) => {
-              if (before(group) === "crash") {
+              if ((await before(group)) === "crash") {
                 await t.lease.release();
                 crashed();
                 return new Promise(() => undefined);

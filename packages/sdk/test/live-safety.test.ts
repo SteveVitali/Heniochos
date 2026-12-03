@@ -209,6 +209,11 @@ const TESTS = [
   "test/composed-reedit.test.ts",
   "test/composed-materialize-resume.test.ts",
   "test/recovery-steps.test.ts",
+  "test/composed-refused-handover.test.ts",
+  "test/composed-redispatch.test.ts",
+  "test/composed-resumed-route.test.ts",
+  "test/composed-unrebuilt.test.ts",
+  "test/composed-checkpoint.test.ts",
 ];
 const READERS = [
   "platform",
