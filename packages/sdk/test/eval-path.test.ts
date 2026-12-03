@@ -262,8 +262,8 @@ describe("sdk: the eval path over the composed engine (T94i, AC1 to AC3)", () =>
     const { datasets } = e.request();
     let unmapped: Promise<unknown> | undefined;
     let streams = 0;
-    // A failed provider exchange ends the subject budget_unpriced, cause policy, until T94m; a policy
-    // that re-runs that cause once starts a second attempt.
+    // A failed provider exchange ends the subject budget_unpriced, cause policy (it is no aborted call,
+    // which T94m.2 charges at its bound); a policy that re-runs that cause once starts a second attempt.
     const { config } = e.request();
     const policy = {
       ...DEFAULT_TRIAL_POLICY,

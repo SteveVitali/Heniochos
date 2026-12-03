@@ -35,7 +35,7 @@ export interface YamlParserConfig {
   readonly maxDepth: number;
   /** Most nodes in one input. */
   readonly maxNodes: number;
-  /** Most wall-clock milliseconds one unit of work may run, from its worker's start, before the worker is terminated. */
+  /** Most wall-clock milliseconds one unit of work may run, from its start in its worker, before the worker is terminated. */
   readonly deadlineMs: number;
 }
 

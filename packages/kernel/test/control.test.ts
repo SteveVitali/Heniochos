@@ -1189,6 +1189,28 @@ describe("cancellation and the approval wait (AC7; REQ-KRN-122, REQ-POS-118; D-T
     );
   });
 
+  it("leaves the turn interrupt inert in the wait: no turn is open, so neither the closed turn nor the next is reached (T94m.2; ADR-330)", async () => {
+    const tools = plane();
+    const { r, exit } = await holding(
+      [{ calls: ["read"] }, { text: "done" }],
+      (h) => ({
+        tools,
+        approvals: waits({ now: () => 0 }, async () => {
+          handleOf(h).interrupt(1);
+          handleOf(h).interrupt(2);
+        }).waits,
+      }),
+      POLICY,
+      () => ({ decide: asking(60_000) }),
+    );
+    expect(exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
+    expect(tools.executed).toHaveLength(1);
+    expect(payloadsOf(r, "kernel.interrupt.applied")).toEqual([]);
+    expect(
+      payloadsOf(r, "ledger.turn.closed").map((p) => (p.outcome as { kind: string }).kind),
+    ).toEqual(["awaiting_decision", "run_ended"]);
+  });
+
   it("a call site that cannot obtain approval denies: with no wait bound, the ask is a typed denial naming a committed record, and nothing is dispatched", async () => {
     const o = outcomesSeen();
     const tools = plane();

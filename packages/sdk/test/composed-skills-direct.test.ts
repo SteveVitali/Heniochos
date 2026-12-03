@@ -104,7 +104,12 @@ describe("a refused skill's input (AC1; D-T81-4's composed part)", () => {
     const events = r.events ?? [];
     // Both trees verified; the refused one is left out of the catalogue, the rest bound.
     const kinds = events.map((e) => e.kind);
-    expect(kinds.filter((x) => x === "trust.load.verified").length).toBeGreaterThanOrEqual(3);
+    expect(
+      kinds.filter((x) => x === "trust.load.verified").length,
+      `the run's event kinds, in order: ${kinds.join(", ")}; its trust.load facts: ${JSON.stringify(
+        events.filter((e) => e.kind.startsWith("trust.load.")).map((e) => e.payload),
+      )}`,
+    ).toBeGreaterThanOrEqual(3);
     expect(kinds.indexOf("trust.load.verified")).toBeLessThan(
       kinds.indexOf("instruction.discovered"),
     );

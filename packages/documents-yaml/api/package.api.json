@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/documents-yaml",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "graph": {
     "part": "documents",
     "kind": "satellite",

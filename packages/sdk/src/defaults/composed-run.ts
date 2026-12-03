@@ -450,6 +450,8 @@ export async function startRun(
   }
   const { kernel, env, writer, approvals, egress, mcp, fence, ...started } = built.value;
   const handle = kernel.start(request.spec, env);
+  // The broker's third same-reason refusal in a pushed turn interrupts that turn (ADR-331).
+  broker.value.interrupts((turn) => handle.interrupt(turn));
   // The servers close with every exit. Their placements are revoked ahead of the drive's last group,
   // through the run's writer; `closingWith` closes a suspended run's again before its lease is
   // released, which revokes only what its writer did not (ADR-321).
@@ -592,7 +594,13 @@ export async function buildRun(
     client: () => broker.client,
     baseUrl: () => broker.base(),
     observer: "sdk.composed-run",
-    named: (call, attempt, body) => named.bind(call, attempt, body),
+    // The model placement's turn is pushed at each opening, and its answer awaited before the turn's
+    // first request is recorded (T94m.2; ADR-331).
+    named: async (call, attempt, body) => {
+      await broker.turned();
+      return named.bind(call, attempt, body);
+    },
+    opened: (turn) => broker.turn(turn),
   });
   late.identify = calls.identify;
   late.content = calls.content;

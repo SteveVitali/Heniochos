@@ -87,20 +87,26 @@ export const stubModelPolicy = (port: number, preset = FIXTURE_MODEL): ModelPoli
     presets: [],
   }) as unknown as ModelPolicyOption;
 
-/** A world whose transport reaches the broker's listener, with the reference definition's packages, of `src`. */
-export async function leaseWorld(label: string) {
+/**
+ * A world whose transport reaches the broker's listener, with the reference definition's packages, of `src`;
+ * `through` wraps the recording transport, as T94m.2's re-issuing one does.
+ */
+export async function leaseWorld(
+  label: string,
+  through: (f: typeof fetch) => typeof fetch = (f) => f,
+) {
   const time = controlledTime();
   // Each answer the model client received: its status, its refusal header and its body.
   const answers: { status: number; refusal: string | null; body: string }[] = [];
   const k = await composed(label, {
     clock: time.clock,
     create: createLiveCoreComposition,
-    fetch: async (url, init) => {
+    fetch: through((async (url: string, init?: RequestInit) => {
       const r = await overHttp(url, init);
       const body = await r.clone().text();
       answers.push({ status: r.status, refusal: r.headers.get("heniochos-refusal"), body });
       return r;
-    },
+    }) as typeof fetch),
   });
   install(k.w, KINDS);
   return { k, time, answers };

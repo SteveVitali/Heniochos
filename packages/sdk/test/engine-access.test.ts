@@ -196,20 +196,22 @@ describe("run control: the input port (AC6)", () => {
     expect(text?.state === "ok" && new TextDecoder().decode(text.bytes)).toBe("stop it");
   });
 
-  it("pins today's outcome of a cancel during an in-flight model call: failed/budget_unpriced (T94m's, D-T94h-1)", async () => {
-    // Budget's guard prices the aborted call unpriced, so the run fails rather than ending cancelled.
-    // T94m prices an aborted call (worker ruling 2 for T94h, point 3); this case turns red first then.
+  it("ends a cancel during an in-flight model call cancelled, with its reason captured (T94m.2; ADR-330, D-T94h-1)", async () => {
+    // The aborted call is charged at its bound and its `budget_unpriced` verdict set aside for the
+    // cancel's end (ADR-330); until T94m.2 the run failed budget_unpriced.
     const e = await engineWorld("in-flight");
     const held = hold(e.k);
     const run = runOf(await e.call("runs/start", start("op-run")));
     await held.reached;
     const cancelled = await e.call("runs/cancel", { operationId: "op-c", run, reason: "stop it" });
     held.release();
-    expect(cancelled.result?.receipt?.result).toEqual({ terminal: "failed" });
-    expect((await terminalOf(e.k, run)).payload).toMatchObject({
-      reason: "budget_unpriced",
-      cause: "policy",
-    });
+    expect(cancelled.result?.receipt?.result).toEqual({ terminal: "cancelled" });
+    const end = await terminalOf(e.k, run);
+    expect(end.kind).toBe("ledger.run.cancelled");
+    const reason = (end.payload as { reason?: ContentRef }).reason;
+    const store = e.k.c.store();
+    const text = store.ok && reason ? await store.value.ledger.reader.content(reason) : undefined;
+    expect(text?.state === "ok" && new TextDecoder().decode(text.bytes)).toBe("stop it");
   });
 
   it("commits inputs under one store-scoped request key: stable across engine and custody restarts, and not a constant", async () => {
@@ -224,6 +226,8 @@ describe("run control: the input port (AC6)", () => {
         whenBusy: "steer",
       });
       const received = (await recordsOf(e.k, run)).find((r) => r.kind === "ledger.input.received");
+      // Ended before the drain: a drained run suspends, and the restart's sweep would resume it (T94m.2).
+      await e.call("runs/cancel", { operationId: `op-c-${n}`, run, reason: "set-up" });
       const drained = e.k.c.drain(LATER);
       held.release();
       await drained;

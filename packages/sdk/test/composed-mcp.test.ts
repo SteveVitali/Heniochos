@@ -139,6 +139,32 @@ describe("an MCP server on the composed run (AC4)", () => {
     expect(ofKind(r.events, "tools.mcp.connected")).toHaveLength(2);
   });
 
+  it("pushes no turn for a server's placement: the one push at the turn's opening names the model placement (T94m.2; ADR-331)", async () => {
+    const k = await composed("mcp-turn");
+    const pushed: string[] = [];
+    const r = await mcpRun(k, 68, [], {
+      servers: (root) => [server("stub", root)],
+      deps: (d) => ({
+        ...d,
+        composition: {
+          ...d.composition,
+          egress: async (start, c) => {
+            const h = await d.composition.egress(start, c);
+            return h.ok
+              ? ok({
+                  ...h.value,
+                  turn: (p: string, t: string) => (pushed.push(`${p}:${t}`), h.value.turn(p, t)),
+                })
+              : h;
+          },
+        },
+      }),
+    });
+    expect(r.exit.outcome).toMatchObject({ kind: "completed" });
+    expect(ofKind(r.events, "tools.mcp.connected")).toHaveLength(1);
+    expect(pushed).toEqual([`model-${r.request.run.run}:1`]);
+  });
+
   it("reads the admission through the principal's reader: a server is admitted only with its mapping's digest", async () => {
     const classes: string[] = [];
     for (const [n, matched] of [

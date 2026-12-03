@@ -259,6 +259,7 @@ function lateHandle(
       stop = s;
       real?.stop(s);
     },
+    interrupt: (turn) => real?.interrupt(turn),
     events: (after, options) =>
       reader.events(run, { ...options, ...(after !== undefined ? { after } : {}) }),
   };
