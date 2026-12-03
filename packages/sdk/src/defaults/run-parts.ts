@@ -37,6 +37,7 @@ import type {
 import type {
   DispatchPermit,
   EffectGate,
+  EffectIntendedBody,
   EffectOutcome,
   EffectProposal,
   LedgerReader,
@@ -56,6 +57,7 @@ import {
 } from "@heniochos/sandbox";
 import type { CompiledPlan } from "./assembly.js";
 import type { RunAdmissionSeam } from "./run-admission.js";
+import { type RecoveryStep, presentedOf } from "./run-takeover.js";
 
 const isRefusal = (v: unknown): v is Refusal =>
   typeof v === "object" && v !== null && (v as { kind?: unknown }).kind === "refused";
@@ -233,7 +235,7 @@ const writeScope = (root: string) => ({
     .map((p) => `${root}/${p}`),
 });
 /** The copy's proposal over its intent, its intent stored as `args`: the hook's, and recovery's rebuild of it. */
-export function materializeProposal(
+function materializeProposal(
   root: string,
   intent: Pick<MaterializeIntent, "tool" | "spec">,
   args: ContentRef,
@@ -312,8 +314,31 @@ export function materializeHook(inputs: MaterializeInputs): Materialize {
   };
 }
 
+/**
+ * Recovery's step for the run's materialisation in doubt (D-T48-3; T94n, ADR-335): presented as the hook
+ * proposed it, over the intent's stored arguments, and re-executed through `rematerialize` over the hook's
+ * own inputs; none for a run that declares no workspace.
+ */
+export function materializeStep(
+  inputs: MaterializeInputs,
+  ordinal: number,
+  intent: EffectIntendedBody,
+): RecoveryStep | undefined {
+  const root = inputs.workspace?.root;
+  return root === undefined
+    ? undefined
+    : {
+        presented: presentedOf(
+          inputs.run,
+          ordinal,
+          intent,
+          materializeProposal(root, { tool: MATERIALIZE_TOOL, spec: {} as never }, intent.args),
+        ),
+        execute: (permit) => rematerializeWith(inputs, permit),
+      };
+}
 /** Recovery's re-execution of the run's materialisation in doubt (D-T48-3): `rematerialize` over the hook's inputs. */
-export async function rematerializeWith(
+async function rematerializeWith(
   inputs: MaterializeInputs,
   permit: DispatchPermit,
 ): Promise<EffectOutcome> {

@@ -126,6 +126,18 @@ export async function resumedBy(
   const exit = await (crash?.until ?? resumed.value.handle.exit);
   return { k, exit, events: await eventsOf(k, s.request.run as RunRef) };
 }
+/** A resume of `s`'s run by a fresh composition over its world and backend, answered as it is. */
+export async function resumeOf(
+  s: Stopped,
+): Promise<{
+  readonly k: Composed;
+  readonly result: Awaited<ReturnType<typeof resumeComposedRun>>;
+}> {
+  await s.k.c.drain(LATER);
+  const k = await composed(s.label, { w: s.k.w });
+  const result = await resumeComposedRun(s.request, depsOf(k, seamsFor({ history: [] }), s.b));
+  return { k, result };
+}
 /** A crash at the first group `at` picks, and the promise its host's crash settles. */
 function crashing(at: ((group: readonly EventDraft[]) => boolean) | undefined) {
   if (!at) {

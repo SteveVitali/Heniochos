@@ -207,6 +207,8 @@ const TESTS = [
   "test/composed-reattach.test.ts",
   "test/composed-reexecute.test.ts",
   "test/composed-reedit.test.ts",
+  "test/composed-materialize-resume.test.ts",
+  "test/recovery-steps.test.ts",
 ];
 const READERS = [
   "platform",

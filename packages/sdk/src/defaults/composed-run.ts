@@ -177,11 +177,10 @@ import { runCalls } from "./run-model.js";
 import {
   type MaterializeInputs,
   materializeHook,
-  materializeProposal,
+  materializeStep,
   placementHandle,
   planStore,
   producersOf,
-  rematerializeWith,
 } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import {
@@ -1500,19 +1499,8 @@ export async function buildRun(
    */
   const rebuild: StepRebuild = async (n, intent, args) => {
     const tool = intent.tool.id as string;
-    const workspace = request.workspace;
     if (tool === MATERIALIZE_TOOL) {
-      return workspace
-        ? {
-            presented: presentedOf(
-              run,
-              n,
-              intent,
-              materializeProposal(workspace.root, { tool, spec: {} as never }, intent.args),
-            ),
-            execute: (permit) => rematerializeWith(copyInputs, permit),
-          }
-        : undefined;
+      return materializeStep(copyInputs, n, intent);
     }
     if (tool === TEST_COMMAND_TOOL) {
       const own = config
