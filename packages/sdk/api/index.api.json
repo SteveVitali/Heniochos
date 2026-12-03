@@ -575,6 +575,7 @@
         "    readonly fetch: typeof fetch;",
         "    readonly runs: LiveRuns;",
         "    readonly exports?: readonly ExportDestination[];",
+        "    readonly restore?: RestoreSources;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -723,6 +724,15 @@
         "const READONLY_COMMAND_RULES = \"heniochos/preset/readonly-commands@1\";"
       ],
       "doc": "800668e5cbc41c60"
+    },
+    "RestoreSources": {
+      "kind": "interface",
+      "signature": [
+        "interface RestoreSources extends Pick<RestorePorts, \"source\" | \"journal\"> {",
+        "    readonly keys: string;",
+        "}"
+      ],
+      "doc": "9131757ba66ff593"
     },
     "RunSandbox": {
       "kind": "interface",

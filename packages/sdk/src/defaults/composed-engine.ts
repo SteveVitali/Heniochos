@@ -70,7 +70,7 @@ import {
   startRun,
 } from "./composed-run.js";
 import { type ExportDestination, checkExports, engineRelease } from "./engine-content.js";
-import { engineGovernance } from "./engine-governance.js";
+import { type RestoreSources, engineGovernance } from "./engine-governance.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
 import type { CustodyStart, LiveStore } from "./roles.js";
@@ -154,6 +154,8 @@ export interface EnginePlaneInputs {
   readonly evals?: EvalRunInputs;
   /** The export configuration (T94l; ADR-324): the destinations `content/export` may name; none by default. */
   readonly exports?: readonly ExportDestination[];
+  /** A restored store's restore sources (T94m.3; ADR-334); none by default. */
+  readonly restore?: RestoreSources;
 }
 
 const runKey = (run: RunRef) => `${run.scope.store}/${run.run}`;
@@ -640,6 +642,7 @@ export async function startEnginePlane(
     serially,
     ...(ambient.clock ? { clock: ambient.clock } : {}),
     ...(ambient.ids ? { ids: ambient.ids } : {}),
+    ...(i.restore ? { restore: i.restore } : {}),
   });
   const content = contentMethods({
     // The store's controlled read; then the scope's content port is closed unless its run is driven, so

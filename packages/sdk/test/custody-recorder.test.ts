@@ -7,8 +7,9 @@ import "./no-network.js";
 // - the started store, whose descriptor reads `recoveryHold` while a case holds it;
 // - the custody stream's commit, refused once while a case asks it to be.
 // So two repeats at once record a destroy's facts once; every operation is refused before custody is
-// called with no store started or on a held store; and inside `destroy` the facts commit before
-// governance's `ledger.erasure.applied`, a refused commit recording no erasure and its retry each fact once.
+// called with no store started, and every one but a restore on a held store (T94m.3); and inside
+// `destroy` the facts commit before governance's `ledger.erasure.applied`, a refused commit recording no
+// erasure and its retry each fact once.
 import { join } from "node:path";
 import type { ErasureScopeRef } from "@heniochos/contracts/authority";
 import type * as KeystorePart from "@heniochos/keystore";
@@ -217,7 +218,7 @@ describe("the recorder's queue, refusals and order (AC2)", () => {
     }
   });
 
-  it("refuses each of the five operations on a held store, the restore among them, before custody is called", async () => {
+  it("refuses each of the four other operations on a held store before custody is called, and passes the restore (T94m.3)", async () => {
     const e = await engineWorld("cr-held");
     const { keystore } = started(e.k);
     const f = await frozen(e.k, "conv-h");
@@ -232,15 +233,16 @@ describe("the recorder's queue, refusals and order (AC2)", () => {
         keystore.backup.export(join(e.k.w.root, "held.backup")),
         keystore.backup.restore(join(e.k.w.root, "held.backup")),
       ]);
-      expect(answers.map((r) => (r as { code?: string }).code)).toEqual(
-        Array(6).fill("recovery_hold"),
-      );
+      expect(
+        answers.map((r) => (r as { code?: string }).code ?? (r as { kind: string }).kind),
+      ).toEqual([...Array<string>(5).fill("recovery_hold"), "restored"]);
     } finally {
       t.hold = false;
     }
-    expect([await custodyState(keystore), t.restores]).toEqual([before, restores]);
+    // The stand-in's restore ran once, and its fact committed: the store under the descriptor is not held.
+    expect([await custodyState(keystore), t.restores]).toEqual([before, restores + 1]);
     expect(await keystore.receipt(f)).toMatchObject({ code: "receipt_absent" });
-    expect(await factsOf(e.k)).toEqual([]);
+    expect((await factsOf(e.k)).map((x) => x.kind)).toEqual(["keystore.restore.applied"]);
   });
 
   it("inside destroy, a refused commit records no erasure, and the erase's retry records each fact once", async () => {

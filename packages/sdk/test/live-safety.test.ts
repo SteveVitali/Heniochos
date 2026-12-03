@@ -9,7 +9,7 @@ import "./no-network.js";
 // scan of this ticket's tests finds every host port built with all of its readers injected, and no
 // test reaching for the real home or Node's own environment object.
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -92,6 +92,27 @@ const stray = (file: string, text: string) =>
     );
   });
 
+/** Every import of a `test/` module in `text`, static or dynamic (T94m.3: no test-only identity reaches `src`). */
+function testImports(file: string, text: string): string[] {
+  const out: string[] = [];
+  const visit = (node: ts.Node): void => {
+    const spec =
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier
+        ? node.moduleSpecifier
+        : ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+          ? node.arguments[0]
+          : undefined;
+    const to = spec && ts.isStringLiteral(spec) ? spec.text : "";
+    const target = to.startsWith(".") ? join(dirname(file), to) : to;
+    if (target.startsWith("test/") || target.includes("/test/")) {
+      out.push(`${file}: import ${to}`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+
 describe("the host-safety scan of sdk's source (AC7)", () => {
   const files = [...walk("src"), ...walk("child")];
 
@@ -147,6 +168,13 @@ describe("the host-safety scan of sdk's source (AC7)", () => {
       ),
     ).toEqual(["src/defaults/policy-files.ts: import node:os"]);
   });
+
+  it("finds no src or child module importing a test module, and fails on one put into governance (T94m.3)", () => {
+    expect(files.flatMap((f) => testImports(f, read(f)))).toEqual([]);
+    const added = "src/defaults/engine-governance.ts";
+    const mutant = `${read(added)}\nimport { erasingIdentity } from "../../test/erasure-support.js";\n`;
+    expect(testImports(added, mutant)).toEqual([`${added}: import ../../test/erasure-support.js`]);
+  });
 });
 
 // This ticket's tests: every host port has all seven readers injected (T94k adds the instruction
@@ -170,6 +198,10 @@ const TESTS = [
   "test/custody-support.ts",
   "test/custody-facts.test.ts",
   "test/custody-recorder.test.ts",
+  // T94m.3's restored-store world and its retention and restore cases.
+  "test/restored-support.ts",
+  "test/engine-restore.test.ts",
+  "test/engine-policy.test.ts",
 ];
 const READERS = [
   "platform",

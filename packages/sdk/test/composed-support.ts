@@ -19,6 +19,7 @@ import {
   type Issue,
   type Refusal,
   type RunRef,
+  type StoreScope,
   digest,
   fakeCredential,
   ok,
@@ -338,6 +339,10 @@ export async function composed(
     readonly fetch?: typeof fetch;
     /** The export configuration (T94l). */
     readonly exports?: LiveCoreDeps["exports"];
+    /** The store's scope, a restored store's (T94m.3); default the fixed `SCOPE`. */
+    readonly scope?: StoreScope;
+    /** A restored store's restore sources (T94m.3). */
+    readonly restore?: LiveCoreDeps["restore"];
   } = {},
 ): Promise<Composed> {
   const w = o.w ?? world(label);
@@ -370,11 +375,14 @@ export async function composed(
   }) as typeof fetch;
   const c = compose(
     w,
-    { importedSecrets: [NAME, ...Object.keys(o.env ?? {})] },
+    {
+      importedSecrets: [NAME, ...Object.keys(o.env ?? {})],
+      ...(o.scope ? { scope: o.scope } : {}),
+    },
     transport,
     o.runs?.(w),
     o.clock ?? steppedClock(Date.UTC(2026, 0, 1), 1000),
-    o.exports ? { exports: o.exports } : {},
+    { ...(o.exports ? { exports: o.exports } : {}), ...(o.restore ? { restore: o.restore } : {}) },
     o.create,
   );
   if ((await c.start(PROFILE)).kind !== "started") {

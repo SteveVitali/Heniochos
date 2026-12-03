@@ -175,7 +175,7 @@ export function compose(
   fetch: typeof globalThis.fetch = () => Promise.reject(new Error("no transport in this test")),
   runs: LiveRuns = runInputs(),
   clock: Clock = steppedClock(Date.UTC(2026, 0, 1), 1000),
-  more: Pick<LiveCoreDeps, "exports"> = {},
+  more: Pick<LiveCoreDeps, "exports" | "restore"> = {},
   create: typeof createLiveCoreComposition = createLiveCoreComposition,
 ): LiveCoreComposition {
   const c = create(

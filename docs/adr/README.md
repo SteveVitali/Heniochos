@@ -339,3 +339,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-331](ADR-331-the-composed-runs-turn-and-interrupt.md) | The composed run's turn and interrupt | T94m.2 | Accepted |
 | [ADR-332](ADR-332-the-yaml-deadline-starts-at-the-jobs-start.md) | The YAML deadline starts at the job's start | T94m.2 | Accepted |
 | [ADR-333](ADR-333-the-ledger-kit-case-bounds-raised.md) | The ledger kit's case bounds raised | T94m.2 | Accepted |
+| [ADR-334](ADR-334-retention-authority-the-restore-ports-and-the-held-stores-lane-at-c0.md) | Retention authority, the restore ports and the held store's lane at C0 | T94m.3 | Accepted |

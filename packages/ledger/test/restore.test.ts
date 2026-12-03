@@ -15,16 +15,20 @@ import {
   type EventEnvelope,
   type RunRef,
   type StoreScope,
+  type StreamRef,
   ok,
 } from "@heniochos/contracts";
 import type { ErasureScopeRef, PrincipalAuthSession } from "@heniochos/contracts/authority";
 import {
+  type CommitRequest,
   type RestorePorts,
   type RunLedger,
+  type StreamWrite,
   createGenerationGate,
   createGovernance,
   createLedger,
   createSweeper,
+  emptyHead,
   suspendedDraft,
   systemStream,
 } from "@heniochos/ledger";
@@ -328,5 +332,84 @@ describe("restore under recovery hold (AC3)", () => {
     const foreign = restore(s, "f", { journal: async () => await recordsOf(s.r.gov, s.kept) });
     const mismatch = await foreign.gov.holdRestored({ session: SESSION });
     expect(mismatch.ok ? "held" : mismatch.error.code).toBe("journal_mismatch");
+  });
+});
+
+// T94m.3 deliverable 1 (ADR-334, amending ADR-278's one exempt lane): a held store also admits a
+// restore's `keystore.restore.applied`, alone, on one of its own control streams other than its system
+// stream, as the composition's custody recorder commits it. Each request goes to the store itself,
+// since the ledger refuses some of them before the store.
+describe("the held store's lane for a restore's fact (T94m.3)", () => {
+  it("admits the fact alone on its own control stream, refuses every other write, and never reads it as a release", async () => {
+    const s = await source();
+    const b = restore(s, "lane");
+    const base = s.journal[0] as EventEnvelope;
+    const custody = (scope: StoreScope) =>
+      ({
+        kind: "control",
+        ref: { scope, partition: "keystore", domain: "custody", stream: "keystore-custody" },
+      }) as StreamRef;
+    const own = custody(b.scope);
+    const body = { profile: "no-escrow", epoch: 0, source: "local-file", generation: 3 };
+    const record = (stream: StreamRef, kind: string, payload: object = body, seq = 1) =>
+      ({
+        ...base,
+        stream,
+        seq,
+        kind,
+        payload,
+        previous: emptyHead(stream).hash,
+        hash: `sha256:${String(seq).padStart(64, "0")}`,
+      }) as EventEnvelope;
+    const fact = (stream = own, payload?: object, seq?: number) =>
+      record(stream, "keystore.restore.applied", payload, seq);
+    const write = (stream: StreamRef, records: EventEnvelope[], more: object = {}): StreamWrite =>
+      ({ stream, fence: 1, expected: emptyHead(stream), records, intents: [], ...more }) as never;
+    const commit = (writes: StreamWrite[], more: object = {}) =>
+      b.store.commit({ commit: "c-lane", writes, blobs: [], ...more } as CommitRequest);
+    const run = { kind: "run", ref: { scope: b.scope, run: C1 } } as StreamRef;
+    const recovery = {
+      kind: "recovery",
+      ref: { scope: b.scope, subject: C1, terminal: { run: C1, seq: 2 }, stream: "r-1" },
+    } as unknown as StreamRef;
+    const hold = record(systemStream(b.scope), "data.policy.changed", {
+      change: { kind: "recovery_hold" },
+    });
+    const lease = { holder: "h-1", leaseMs: 1000, from: 1, expected: null, force: true };
+    const refused = await Promise.all([
+      commit([write(own, [record(own, "keystore.kek.rotated")])]),
+      commit([write(own, [fact(), record(own, "ledger.note", body, 2)])]),
+      commit([write(own, [fact()]), write(systemStream(b.scope), [hold])]),
+      commit([write(systemStream(b.scope), [fact(systemStream(b.scope))])]),
+      commit([write(custody(SCOPE), [fact(custody(SCOPE))])]),
+      commit([write(run, [fact(run)])]),
+      commit([write(recovery, [fact(recovery)])]),
+      commit([write(own, [fact()])], { maintenance: { generation: 1, fenced: false } }),
+      commit([write(own, [fact()])], {
+        migration: { version: 2, change: "", minWriter: 1, minReader: 1 },
+      }),
+      commit([write(own, [fact()])], { erase: [base.hash] }),
+      commit([write(own, [fact()])], {
+        blobs: [{ digest: `sha256:${"b".repeat(64)}`, bytes: new Uint8Array([1]) }],
+      }),
+      commit([write(own, [fact()], { lease })]),
+      commit([write(own, [fact()], { closes: true })]),
+      commit([write(own, [])]),
+    ]);
+    expect(refused).toEqual(Array(14).fill({ kind: "refused", code: "recovery_hold" }));
+    expect((await commit([write(own, [fact()])])).kind).toBe("committed");
+    // A fact whose body names a release is no release: the store stays held, in memory and on disk.
+    const head = { kind: "committed", seq: 1, hash: fact().hash };
+    const named = fact(own, { ...body, change: { kind: "recovery_release" } }, 2);
+    const second = await commit([write(own, [named], { expected: head })]);
+    expect(second.kind).toBe("committed");
+    expect([b.store.describe().recoveryHold, b.reopen().store.describe().recoveryHold]).toEqual([
+      true,
+      true,
+    ]);
+    const created = await b.ledger.createRun(header(C2), [{ part: "model" }]);
+    expect(created.ok ? "created" : (created.error as { cause?: string }).cause).toBe(
+      "recovery_hold",
+    );
   });
 });

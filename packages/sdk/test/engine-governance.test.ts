@@ -4,7 +4,7 @@ import "./no-network.js";
 // after a run exits destroys through the scope's port and records the real receipt; a main-port mutant
 // is blocked while the scope's port holds its lease; a live run is asked to stop through the host; with
 // custody lost nothing is destroyed. The composition exposes the module and the coordinator once the
-// engine starts over the store, and refuses every policy change until T94m binds `authorize`.
+// engine starts over the store, and refuses every policy change at C0, as T94m.3's `authorize` does.
 import type { RunRef } from "@heniochos/contracts";
 import { erasureAppliedBody } from "@heniochos/keystore";
 import { createGovernance, systemStream } from "@heniochos/ledger";
@@ -126,7 +126,7 @@ describe("governance over the scope's port (AC4)", () => {
 });
 
 describe("the composition's surface (AC6)", () => {
-  it("exposes the bound governance and coordinator only once the store and engine start, refusing policy changes until T94m", async () => {
+  it("exposes the bound governance and coordinator only once the store and engine start, refusing policy changes until C1's data namespace", async () => {
     const c = compose(world("surface"), {}, undefined, runInputs());
     expect([c.governance(), c.erasure()].map((r) => !r.ok && r.error.code)).toEqual([
       "store_unavailable",
@@ -159,9 +159,10 @@ describe("the composition's surface (AC6)", () => {
       until: "2026-02-01T00:00:00Z",
     } as never);
     const hold = await governance.value.holdRestored({ session });
+    // The identity refuses the session its client built (T94m.3); the fresh store binds no restore ports.
     expect([override, restrict, hold].map((r) => !r.ok && r.error.code)).toEqual([
-      "authority_unavailable",
-      "authority_unavailable",
+      "not_authenticated",
+      "not_authenticated",
       "seam_missing",
     ]);
     expect(await head()).toBe(before);

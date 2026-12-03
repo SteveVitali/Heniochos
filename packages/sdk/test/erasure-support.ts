@@ -1,8 +1,9 @@
 // Test-only support for T94l's erase coordinator cases (worker ruling 1 for T94l; ADR-325). C0's closed
 // principal-method registry has no `data` namespace, so no session the host's identity opens carries
 // `data.erase`, and the production binding refuses every erase. The coordinator's bindings are proven
-// here under a test-only identity: the host's own, except that a session it widens with `data.erase`
-// authorizes that action inside this test's policy. It never reaches a production default or an export.
+// here under a test-only identity: the host's own, except that a session it widens with `data.erase` and
+// `data.policy` (T94m.3) authorizes those actions inside this test's policy. It never reaches a
+// production default or an export.
 import { type RunRef, ok } from "@heniochos/contracts";
 import type { PrincipalAuthSession } from "@heniochos/contracts/authority";
 import type { LocalIdentity } from "@heniochos/authority";
@@ -10,6 +11,8 @@ import { LEASE_SCHEMAS } from "@heniochos/ledger";
 import type { Backend } from "./composed-support.js";
 import type { EngineWorld } from "./engine-support.js";
 
+/** The `data` actions a widened session carries: the erase's and a policy change's (T94m.3). */
+const DATA: readonly string[] = ["data.erase", "data.policy"];
 /** The test-only identity over the host's: widened sessions, and the principal each one answers as. */
 export function erasingIdentity() {
   const widened = new WeakMap<object, { inner: unknown; principal?: string }>();
@@ -18,8 +21,8 @@ export function erasingIdentity() {
     base = b;
     const authorize: LocalIdentity["authorize"] = (credential, call) => {
       const w = typeof credential === "object" && credential ? widened.get(credential) : undefined;
-      // A widened session authenticates as its inner one, and only it is asked `data.erase`.
-      const erase = w !== undefined && call.action === "data.erase";
+      // A widened session authenticates as its inner one, and only it is asked a `data` action.
+      const erase = w !== undefined && DATA.includes(call.action);
       const asked = b.authorize(
         w?.inner ?? credential,
         erase ? { method: "content/read", action: "content.read" } : call,
@@ -31,12 +34,12 @@ export function erasingIdentity() {
       return ok({
         ...asked.value,
         ...(subject ? { subject: subject as never } : {}),
-        ...(erase ? { method: call.method, action: "data.erase" as never } : {}),
+        ...(erase ? { method: call.method, action: call.action as never } : {}),
       });
     };
     return { ...b, authorize };
   };
-  /** A session widened with `data.erase`: `principal` answers as another principal, `generation` makes it stale. */
+  /** A session widened with the `data` actions: `principal` answers as another principal, `generation` makes it stale. */
   const session = (o: { principal?: string; generation?: number } = {}): PrincipalAuthSession => {
     const inner = (base as LocalIdentity).openAuthSession();
     if (!inner.ok) {
@@ -44,7 +47,7 @@ export function erasingIdentity() {
     }
     const s = {
       ...inner.value,
-      ceiling: [...inner.value.ceiling, "data.erase"],
+      ceiling: [...inner.value.ceiling, ...DATA],
       ...(o.generation !== undefined ? { generation: o.generation } : {}),
     } as PrincipalAuthSession;
     widened.set(s, { inner: inner.value, ...(o.principal ? { principal: o.principal } : {}) });
