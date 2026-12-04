@@ -347,3 +347,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-339](ADR-339-the-resumed-approvals-the-takeover-write-and-the-recovery-operations-behind-runs-cancel.md) | The resumed approvals, the takeover write and the recovery operations behind runs/cancel | T94n.2 | Accepted |
 | [ADR-340](ADR-340-the-resumed-runs-proposed-calls.md) | The resumed run's proposed calls | T94n.2a | Accepted |
 | [ADR-341](ADR-341-the-ac4-host-timer-cases-wall-clock-bound-raised.md) | The AC4 host-timer cases' wall-clock bound raised | T94n.2a | Accepted |
+| [ADR-343](ADR-343-a-thrown-kit-scenario-names-its-cause.md) | A thrown kit scenario names its cause | T94n.2b (commit 0, a separate `test(testkit,effects)` commit routed by the coordinator, outside T94n.2b's budget) | Accepted |

@@ -88,7 +88,9 @@ function loopOver(deps: LoopDeps, writer: LedgerWriter, reader: LedgerReader): L
     async call(tool, spec, args, context, exec) {
       const captured = await writer.content.capture({ bytes: args, mediaType: "application/json" });
       if (!captured.ok) {
-        throw new Error(`capture refused: ${captured.error.code}`);
+        throw Object.assign(new Error(`capture refused: ${captured.error.code}`), {
+          code: `capture_refused_${captured.error.code}`,
+        });
       }
       const ref = captured.value.ref;
       const proposal = {
@@ -103,7 +105,9 @@ function loopOver(deps: LoopDeps, writer: LedgerWriter, reader: LedgerReader): L
       } as unknown as EffectProposal;
       const view = await gate.run(proposal, context, exec);
       if (!view.ok) {
-        throw new Error(`effect refused: ${view.error.code}`);
+        throw Object.assign(new Error(`effect refused: ${view.error.code}`), {
+          code: `effect_refused_${view.error.code}`,
+        });
       }
       return view.value;
     },
@@ -116,7 +120,9 @@ export async function startLoop(deps: LoopDeps, header: RunHeader): Promise<Loop
   const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
   const created = await ledger.createRun(header, PRODUCERS);
   if (!created.ok) {
-    throw new Error(`run refused: ${created.error.code}`);
+    throw Object.assign(new Error(`run refused: ${created.error.code}`), {
+      code: `run_refused_${created.error.code}`,
+    });
   }
   return loopOver(deps, created.value, ledger.reader);
 }
@@ -127,12 +133,16 @@ export async function resumeLoop(deps: LoopDeps, run: RunRef, recovery: Recovery
   const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
   const taken = await ledger.acquire(run, PRODUCERS);
   if (!taken.ok) {
-    throw new Error(`takeover refused: ${taken.error.code}`);
+    throw Object.assign(new Error(`takeover refused: ${taken.error.code}`), {
+      code: `takeover_refused_${taken.error.code}`,
+    });
   }
   const loop = loopOver(deps, taken.value.writer as LedgerWriter, ledger.reader);
   const recovered = await loop.gate.recover({ takeover: taken.value.resumed, ...recovery });
   if (!recovered.ok) {
-    throw new Error(`recovery refused: ${recovered.error.code}`);
+    throw Object.assign(new Error(`recovery refused: ${recovered.error.code}`), {
+      code: `recovery_refused_${recovered.error.code}`,
+    });
   }
   return { ...loop, recovered: recovered.value };
 }

@@ -115,7 +115,7 @@ describe("S3 in shards (ADR-273)", () => {
         expect.arrayContaining([
           "passes passed",
           "fails failed scenario-assertion-failed",
-          "throws failed scenario-threw",
+          "throws failed scenario-threw.error",
           "asserts-nothing failed scenario-without-assertion",
           "quarantined failed scenario-assertion-failed",
           "expired quarantine failed quarantine-expired",

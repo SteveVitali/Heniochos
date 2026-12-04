@@ -241,6 +241,36 @@ async function runLoop(ctx: KitContext, adoption: KitAdoption, ambient: object):
   ).outcome;
 }
 
+/** A class name or an error code as one reason-code part: kebab-case `[a-z0-9-]`, at most 48 characters. */
+const reasonPart = (v: string): string =>
+  v
+    .replace(/([a-z0-9])([A-Z])/gu, "$1-$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-+/u, "")
+    .slice(0, 48)
+    .replace(/-+$/u, "");
+/**
+ * A thrown scenario's reason (ADR-263's revisit trigger): `scenario-threw`, then the thrown value's
+ * constructor name (or its type, for a primitive) and its `code` when that is a string or a number,
+ * each as a reason-code part, so a failure names its cause. Never its message, stack or cause, which
+ * may hold a path or a value; a value that cannot be read stays `scenario-threw`.
+ */
+function threwReason(e: unknown): string {
+  try {
+    const o =
+      typeof e === "object" && e !== null
+        ? (e as { constructor?: unknown; code?: unknown })
+        : undefined;
+    const ctor = (o?.constructor as { name?: unknown } | undefined)?.name;
+    const name = o ? (typeof ctor === "string" ? ctor : "") : e === null ? "null" : typeof e;
+    const code = typeof o?.code === "string" || typeof o?.code === "number" ? String(o.code) : "";
+    return ["scenario-threw", reasonPart(name), reasonPart(code)].filter(Boolean).join(".");
+  } catch {
+    return "scenario-threw";
+  }
+}
+
 async function scenario<X>(sc: Scenario<X>, ctx: X): Promise<KitAssertion> {
   try {
     const checks = await sc.run(ctx);
@@ -250,8 +280,8 @@ async function scenario<X>(sc: Scenario<X>, ctx: X): Promise<KitAssertion> {
     return checks.every((c) => c.holds)
       ? passed(sc.id)
       : failed(sc.id, "scenario-assertion-failed");
-  } catch {
-    return failed(sc.id, "scenario-threw");
+  } catch (e) {
+    return failed(sc.id, threwReason(e));
   }
 }
 
