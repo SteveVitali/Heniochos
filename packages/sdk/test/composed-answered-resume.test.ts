@@ -5,13 +5,13 @@ import "./no-network.js";
 // group holding the edit's dispatch marker, with no stop recorded. Before the resume, F7's pre-check
 // reads the stopped run's resolved approval and an approval it never requested, each refused with the
 // head unchanged.
-// A PIN, for T94n.2b to convert (BM-TEST-01): the resume binding answers the committed approve through
-// the gate's `answer` with T94n's table. It passes re-validation with the folded binding, then the gate
-// refuses it `precondition_required` (`reattempt`: an `edit` re-executes only under its first marker's
-// precondition, and it has no marker), so nothing is dispatched, the approve stays committed, the effect
-// stays `pending_approval`, and the run ends `suspended` `crashed`. The records carry no refusal code
-// (the kernel's catch answers the throw); F3's mutant (`binding_changed`) settles the effect `denied`
-// instead and fails the pin. Fake credentials only.
+// Converted from T94n.2's pin by T94n.2b (BM-TEST-01; ADR-342): the resume binding answers the committed
+// approve through the gate's `answer` with T94n's table. The gate's first attempt reads the edit's
+// precondition after the takeover, under the taken-over lease (it has no marker), so the edit is dispatched
+// once after re-validation, inside the recorder's window, and the run completes. F3's mutant
+// (`binding_changed`) settles the effect `denied`, and the window's mutant has the edit refused `absent`;
+// each fails this case. Fake credentials only.
+import { createHash } from "node:crypto";
 import type { RunRef } from "@heniochos/contracts";
 import type { AuthenticatedSubmission } from "@heniochos/contracts/authority";
 import { describe, expect, it } from "vitest";
@@ -34,8 +34,8 @@ const EDIT = {
 };
 const effectOf = (e: { scope?: unknown }) => (e.scope as { effect?: number } | undefined)?.effect;
 
-describe("an approve committed before a kill, met by the resume binding (deliverable 1; AC1; a pin)", () => {
-  it("leaves the approved edit undispatched and pending, and the resume ends suspended crashed (T94n.2b converts this)", async () => {
+describe("an approve committed before a kill, met by the resume binding (T94n.2 deliverable 1; T94n.2b AC4)", () => {
+  it("dispatches the approved edit once after the takeover, under the precondition read then, and the run completes", async () => {
     const k = await approvalWorld("answered-resume");
     const ask = {
       kind: "fs.write",
@@ -111,12 +111,21 @@ describe("an approve committed before a kill, met by the resume binding (deliver
       exit: undefined,
     };
     const resumed = await resumedBy(stopped, [], { host });
-    expect(resumed.exit).toEqual({ kind: "suspended", stop: "crashed" });
+    expect(resumed.exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
     const taken = kindsOf(resumed.events, "ledger.run.resumed");
     expect(taken).toHaveLength(1);
     const on = (kind: string) => kindsOf(resumed.events, kind).filter((e) => effectOf(e) === n);
-    expect([on("effects.effect.dispatched"), on("effects.effect.settled")]).toEqual([[], []]);
-    expect(kindsOf(resumed.events, "authority.approval.resolved")).toHaveLength(1);
-    expect(new TextDecoder().decode(r.b.files.get(PLACEMENT)?.get("src/a.txt"))).toBe("a\n");
+    // The approve is the one committed before the stop; the edit is dispatched once, after the takeover.
+    expect(kindsOf(resumed.events, "authority.approval.resolved")).toEqual([resolved]);
+    const [marker, ...again] = on("effects.effect.dispatched");
+    expect(again).toEqual([]);
+    expect(marker?.seq).toBeGreaterThan(taken[0]?.seq ?? Infinity);
+    // Its marker carries the precondition read after the takeover: the digest of the file as it was.
+    const pre = `sha256:${createHash("sha256").update("a\n").digest("hex")}`;
+    expect(marker?.payload).toMatchObject({ attempt: 1, precondition: { pre } });
+    expect(on("effects.effect.settled").map((e) => e.payload)).toMatchObject([
+      { outcome: { kind: "ok" } },
+    ]);
+    expect(new TextDecoder().decode(r.b.files.get(PLACEMENT)?.get("src/a.txt"))).toBe("b\n");
   });
 });
