@@ -1,6 +1,8 @@
 import "./loopback.js";
-// T94n.2 deliverables 3 and 5 (F7, D-T94j-1 item 3; the parked cancel, D-T94h-1 cut 2; ADR-339; worker
-// ruling 1 for T94n.2), through the engine's methods over the composed run on the SQLite store. Each
+// T94n.2 deliverables 2, 3 and 5 (F6 and the restart dispatch, D-T94j-1 item 1; F7, item 3; the parked
+// cancel, D-T94h-1 cut 2; ADR-339; worker rulings 1 and 2 for T94n.2), through the engine's methods over
+// the composed run on the SQLite store. Deliverable 2's holder is killed in the lapse form inside its
+// second model call and taken over by a fresh engine past the lease's expiry. Deliverable 3's and 5's
 // run's first step dispatches a granted CHECK, so its placement's probe is recorded; its next step asks,
 // and the run is host-stopped `evicted` at the ask's wait, after the suspension closed the turn
 // `awaiting_decision`. A fresh engine over the same world resumes it attended (`runs/resume`); it exits
@@ -17,6 +19,7 @@ import { type EventEnvelope, type RunRef, digest } from "@heniochos/contracts";
 import type { EventDraft } from "@heniochos/contracts/run";
 import { describe, expect, it } from "vitest";
 import { startRun } from "../src/defaults/composed-run.js";
+import { steppedClock } from "@heniochos/testkit";
 import { ASKED, asking } from "./approval-support.js";
 import {
   CALLER,
@@ -33,6 +36,7 @@ import {
   type Block,
   CHECK,
   type Composed,
+  PLACEMENT,
   ROUTE_PATH,
   backend,
   depsOf,
@@ -272,7 +276,7 @@ async function target(): Promise<{ readonly at: string; readonly accepted: () =>
 }
 
 describe("the egress resume case (deliverable 3; AC3)", () => {
-  it("keeps a crashed run's egress ask pending, answers it through the form, issues and pushes stage B, and the retried command passes", async () => {
+  it("keeps a crashed run's egress ask pending, answers it through the form, and stage B's issue is refused unenforceable_bound (a pin; T94n.2b converts it)", async () => {
     const { k, time } = await brokerWorld("egress-resume");
     const t = await target();
     let at: Pick<Composed, "brokers"> = k;
@@ -340,7 +344,7 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
     const taken = ofKind(records.slice(kept.length), "ledger.run.resumed")[0];
     const resolved = ofKind(records, "authority.approval.resolved");
     expect(resolved.map((x) => x.seq > (taken?.seq ?? Infinity))).toEqual([true]);
-    // A PIN (worker ruling 1's stop rule; see the run ledger): stage B, issued in the binding through the
+    // A PIN (worker ruling 2 for T94n.2; T94n.2b converts it): stage B, issued in the binding through the
     // run's one continuation, is refused `unenforceable_bound`, since the resumed build's reopened
     // authority names no broker endpoint (and, named, `backend_dimension_missing`: no backend is bound).
     // No retry is asserted: the engine's composition exposes no broker listener to the case (open).
@@ -350,5 +354,101 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
       ["authority.issuance.pending", undefined],
       ["authority.issuance.refused", "unenforceable_bound"],
     ]);
+  });
+});
+
+describe("F6 and the restart dispatch (deliverable 2; AC2)", () => {
+  it("takes a lapsed holder's run over lease_expired, dispatches a permitted command through the restarted broker's wrapper, and commits a later ask's request through the taken-over writer", async () => {
+    const first = await engineWorld("restart-dispatch");
+    const seen: { command: { argv?: string[] } }[] = [];
+    const b: Backend = backend({ brokerHop: true, seen });
+    const host = asking(first.k);
+    const shell = (id: string, program: string) => ({
+      tool: "shell",
+      id,
+      input: { argv: [program] },
+    });
+    first.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1", CHECK)]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    const q = requestOf(first.k.w, 81, CODING);
+    const run = q.run as RunRef;
+    // The kill: the second group holding `model.call.completed`, its lease left to lapse.
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps = writersWith(
+      depsOf(first.k, seamsFor({ history: [] }), b, host),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+      true,
+    );
+    const definitionDigest = digest(CODING);
+    const started = await startRun(q, deps, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    expect(started.ok).toBe(true);
+    await kill;
+    const before = await recordsOf(first.k, run);
+    await first.k.c.drain(LATER);
+    const e = await engineWorld("restart-dispatch", {
+      w: first.k.w,
+      clock: steppedClock(Date.UTC(2026, 0, 1, 12), 1000),
+    });
+    [e.host, e.backend] = [host, b];
+    e.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_2", CHECK)]),
+      exchange(ROUTE_PATH, [shell("toolu_3", ASKED)]),
+      exchange(ROUTE_PATH),
+    ]);
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    // The resumed run waits at the later ask's wait, its request committed.
+    const asked = (es: readonly EventEnvelope[]) =>
+      ofKind(es, "authority.approval.requested").find((x) => x.seq > (before.at(-1)?.seq ?? 0));
+    const all = await until(e.k, run, (es) =>
+      ofKind(es, "ledger.run.suspended").some((x) => x.seq > (asked(es)?.seq ?? Infinity)),
+    );
+    const since = all.slice(before.length);
+    const [taken] = ofKind(since, "ledger.run.resumed");
+    expect(taken?.payload).toMatchObject({ reason: "lease_expired" });
+    expect(ofKind(since, "ledger.run.suspended")[0]?.payload).toMatchObject({
+      driverStop: "crashed",
+      reconstructed: true,
+    });
+    // The permitted command's dispatch, in the wrapper's order: begin, continue, its marker, the exec
+    // placement's load and mint for its ordinal, the command, the settle, then the revoke.
+    const n = effectOf(ofKind(since, "effects.effect.intended")[0]);
+    const mine = (x: EventEnvelope) =>
+      effectOf(x) === n ||
+      ((x.payload as { placement?: string }).placement === PLACEMENT &&
+        /^(egress\.policy\.loaded|secrets\.placement\.(minted|revoked))$/u.test(x.kind));
+    expect(since.filter(mine).map((x) => x.kind)).toEqual([
+      "effects.effect.intended",
+      "authority.decision.recorded",
+      "effects.effect.dispatched",
+      "egress.policy.loaded",
+      "secrets.placement.minted",
+      "effects.effect.settled",
+      "secrets.placement.revoked",
+    ]);
+    expect(seen.map((x) => x.command.argv?.[0])).toEqual([CHECK, CHECK]);
+    // The ask after the takeover: its request through the taken-over writer, after the dispatch's revoke.
+    const request = asked(all);
+    expect(
+      [taken?.seq, ofKind(since, "secrets.placement.revoked")[0]?.seq].every(
+        (x) => (x ?? Infinity) < (request?.seq ?? 0),
+      ),
+    ).toBe(true);
+    const cancelled = await e.call("runs/cancel", { operationId: "op-c", run, reason: "done" });
+    expect(cancelled.result?.class).toBe("success");
   });
 });

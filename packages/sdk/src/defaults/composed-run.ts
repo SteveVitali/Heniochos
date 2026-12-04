@@ -1265,7 +1265,20 @@ export async function buildRun(
     }
     approvals = built.value;
     // T63's recovery operations over the run's point, revalidator and context (ADR-339): each answers a
-    // record, and each commit is its owning part's.
+    // record, and each commit is its owning part's: a definite attest's resolution through the gate's
+    // `resolve`; a compensation answers its decision only, and nothing of it is dispatched here.
+    const committing = (o: RecoveryOperations): RecoveryOperations => ({
+      async request(credential, r, opts) {
+        const record = await o.request(credential, r, opts);
+        if (!record.ok || record.value.kind !== "attest" || !record.value.resolution) {
+          return record;
+        }
+        const resolved = await gate?.resolve(record.value.effect, record.value.resolution, opts);
+        return resolved?.ok
+          ? record
+          : (resolved ?? err(refusal("not_admitted", "no gate is built")));
+      },
+    });
     const ops =
       boundary &&
       createRecoveryOperations({
@@ -1275,7 +1288,7 @@ export async function buildRun(
         revalidator: approvals.revalidator,
         current: () => contextOf(run),
       });
-    operations = ops?.ok ? ops.value : undefined;
+    operations = ops?.ok ? committing(ops.value) : undefined;
     gate = createEffectGate(
       { onUnknown: unknownPolicy(contextOf(run).residency) },
       {
