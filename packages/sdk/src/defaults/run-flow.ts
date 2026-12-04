@@ -15,8 +15,12 @@
  *   derived (`arguments`) from the run's latest context fact over the miss's stored arguments, and no
  *   export decision, since no plaintext export exists until T94o. Each verdict is kept with its failed
  *   predicates and code.
- * A resumed run binds afresh (T94n.1 rebinds): no prior, and a segment derived before the restart is an
- * `unknown` root with `unknown` readers.
+ * - a resume's rebind (T94n.1; ADR-336), before its first request: the run's committed flow records, in
+ *   record order, are re-admitted through the binder. A root is bound from its sealed label, keeping its
+ *   source, readers and provenance, then recovered at current generations, which refuses an erased source
+ *   `source_erased`; each derivation and context is derived again over its re-admitted inputs. The facts
+ *   seed `latest`, each call's fact and the once-bound table, whose keys the records do not hold: a
+ *   segment's re-admitted fact is held by its row and content, and its key takes it at its first request.
  */
 import {
   type ContentRef,
@@ -25,6 +29,7 @@ import {
   type Result,
   type RunRef,
   type StoreScope,
+  type StreamRef,
   err,
   ok,
   refusal,
@@ -47,6 +52,7 @@ import {
   checkSecretUse,
   createFlowFacts,
   isImmutableContent,
+  sourceIntegrity,
 } from "@heniochos/authority";
 import type { Chunk } from "@heniochos/context";
 import type { SecretUseDeciderDeps } from "@heniochos/egress";
@@ -109,6 +115,8 @@ export interface RunFlow {
   checked(): readonly CheckedUse[];
   /** Each covered request: its call, each segment's key (its ref and chunk) and fact in order, the facts its context joined, and that fact. */
   requests(): readonly CoveredRequest[];
+  /** A resume's rebind: the run's committed flow facts re-admitted in record order, before its first request. */
+  rebind(): Promise<Result<void, Refusal>>;
 }
 export interface CoveredRequest {
   readonly call: number;
@@ -171,7 +179,19 @@ function rowOf(segment: AssemblySegment, event: EventEnvelope | undefined): Row 
  * rendering changed since (a placeholder after a redaction) binds its new bytes (ADR-326).
  */
 const keyOf = (c: Chunk) => `${JSON.stringify(c.segment.ref)}|${c.segment.chunk}`;
-const RESUMED = "ledger.run.resumed";
+/**
+ * A segment's fact as a rebind holds it for the segment's first request: a root by its source kind,
+ * integrity, content and provenance; a derivation by its transform and content, a model turn's under its call.
+ */
+const seedOf = (row: string, call: number | undefined, content: ContentRef, of?: ContentRef) =>
+  `${row}|${String(call ?? "")}|${content.digest}|${of?.digest ?? ""}`;
+const rootOf = (source: AdmittedSource) => `${source.kind}:${sourceIntegrity(source)}`;
+const FLOW_KINDS = ["flow.label.bound", "flow.derivation.recorded", "flow.context.bound"];
+/** The derivations a segment's fact can be (`rowOf`). */
+const SEGMENT_DERIVATIONS: readonly string[] = ["model-output", "compaction"];
+/** The source kinds whose sealed label's integrity is their output trust. */
+const TOOL_KINDS: ReadonlySet<string> = new Set(["builtin-tool", "package-tool", "host-tool"]);
+type Labeled = { readonly content: ContentRef; readonly label: ContentRef };
 const callOf = (row: Row) => ("derived" in row ? (row.call ?? 0) : 0);
 const refused = (code: string, reason: string): Result<never, Refusal> =>
   err(refusal(code, reason, ["flow"]));
@@ -278,11 +298,12 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
       return { kind: "unknown" };
     }
   };
-  /** One segment's fact: its key's fact if bound, else bound by its row, over its content. */
+  // A rebind's re-admitted segment facts, by `seedOf` (T94n.1).
+  const seeded = new Map<string, FlowFact>();
+  /** One segment's fact: its key's fact if bound, else a rebind's for its row and content, else bound by its row. */
   const segmentFact = async (
     c: Chunk,
     event: EventEnvelope | undefined,
-    restarted: number,
   ): Promise<Result<FlowFact, Refusal>> => {
     const key = keyOf(c);
     const known = bound.get(key);
@@ -296,26 +317,141 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
       c.segment.source === "instructions"
         ? { root: await labelled(c.segment.ref) }
         : rowOf(c.segment, event);
-    // A model turn derives from its own call's context fact, a summary from the latest one; one derived
-    // before a restart has no fact in this process, so it is an `unknown` root (ADR-326; T94n.1).
-    const held =
+    // A model turn derives from its own call's context fact, a summary from the latest one; one with no
+    // fact for its parent, in this process or rebound, is an `unknown` root (ADR-326; ADR-336).
+    const from =
       "derived" in row && row.derived === "compaction" ? latest : byCall.get(callOf(row));
-    const from = event && Number(event.seq) < restarted ? undefined : held;
-    const made =
+    const source = "root" in row ? row.root : { kind: "unknown" as const };
+    const provenance =
       "derived" in row && from
+        ? undefined
+        : await provenanceOf({ run: run.run, source: c.segment.source, tier: c.segment.tier });
+    const seed = seeded.get(
+      "derived" in row && from
+        ? seedOf(row.derived, row.derived === "model-output" ? callOf(row) : undefined, ref)
+        : seedOf(rootOf(source), undefined, ref, provenance),
+    );
+    const made = seed
+      ? ok(seed)
+      : "derived" in row && from
         ? await facts.derive(row.derived, [from], ref)
-        : await facts.bind("root" in row ? row.root : { kind: "unknown" }, ref, {
+        : await facts.bind(source, ref, {
             readers: "unknown",
-            provenance: await provenanceOf({
-              run: run.run,
-              source: c.segment.source,
-              tier: c.segment.tier,
-            }),
+            provenance: provenance as ContentRef,
           });
     if (made.ok) {
       bound.set(key, made.value);
     }
     return made;
+  };
+  /** The rebind: each committed flow record re-admitted in record order, a fact re-admitted twice taken once. */
+  const rebind = async (): Promise<Result<void, Refusal>> => {
+    try {
+      await refresh();
+      const records: EventEnvelope[] = [];
+      const callAt = new Map<string, number>();
+      for await (const e of inputs.reader.stream({ kind: "run", ref: run } as StreamRef)) {
+        const p = e.payload as { readonly call?: number; readonly request?: ContentRef };
+        if (e.kind === "model.call.requested" && p.request && typeof p.call === "number") {
+          callAt.set(p.request.digest, p.call);
+        } else if (FLOW_KINDS.includes(e.kind)) {
+          records.push(e);
+        }
+      }
+      const factOf = new Map<string, FlowFact>();
+      const once = new Map<string, FlowFact>();
+      const ids = new Map<FlowFact, number>();
+      const idOf = (f: FlowFact) => ids.get(f) ?? (ids.set(f, ids.size), ids.size - 1);
+      for (const e of records) {
+        const p = e.payload as {
+          readonly labeled?: Labeled;
+          readonly derived?: Labeled;
+          readonly inputs?: readonly Labeled[];
+          readonly prior?: Labeled;
+          readonly source?: AdmittedSource["kind"];
+          readonly transform?: FlowTransform;
+        };
+        const to = (p.labeled ?? p.derived) as Labeled;
+        const given = (p.inputs ?? []).map((l) => factOf.get(l.label.digest));
+        const prior = p.prior ? factOf.get(p.prior.label.digest) : undefined;
+        // A secret-use check's request fact is never an input.
+        if (p.transform === "arguments") {
+          continue;
+        }
+        if (!given.every((f) => f !== undefined) || (p.prior && !prior)) {
+          return refused("flow_fact_unbound", "a flow record joins a fact no record re-admits");
+        }
+        const held = given as FlowFact[];
+        // An earlier rebind's recovery stands for its input, which this rebind recovered again.
+        if (p.transform === "recovery" && held[0]) {
+          factOf.set(to.label.digest, held[0]);
+          continue;
+        }
+        let [key, seed] = [`${e.kind}|${p.transform ?? ""}|${held.map(idOf).join(",")}`, ""];
+        let make: () => Promise<Result<FlowFact, Refusal>>;
+        if (e.kind === "flow.label.bound") {
+          const r = await read(to.label);
+          if (r.state !== "ok") {
+            return refused("flow_fact_unbound", "a committed fact's label does not read");
+          }
+          const label = JSON.parse(new TextDecoder().decode(r.bytes)) as FlowLabel;
+          const kind = p.source as AdmittedSource["kind"];
+          const provenance = label.sources[0]?.provenance as ContentRef;
+          const trust =
+            label.integrity === "endorsed" ? ("trusted" as const) : ("untrusted" as const);
+          const source: AdmittedSource = TOOL_KINDS.has(kind)
+            ? { kind, outputTrust: trust }
+            : { kind };
+          const readers = label.readers.kind === "policies" ? label.readers.all : "unknown";
+          seed = seedOf(rootOf(source), undefined, to.content, provenance);
+          key = `${seed}|${JSON.stringify(readers)}`;
+          // Bound from its sealed label, which its integrity and coverage keep, then recovered at current
+          // generations: an erased source refuses `source_erased`.
+          make = async () => {
+            const b = await facts.bind(source, to.content, { readers, provenance });
+            const now = b.ok ? facts.label(b.value) : undefined;
+            if (b.ok && (now?.integrity !== label.integrity || now.coverage !== label.coverage)) {
+              return refused(
+                "flow_fact_unbound",
+                "a rebound root keeps its sealed label's integrity",
+              );
+            }
+            return b.ok ? facts.recover(b.value, to.content) : b;
+          };
+        } else {
+          const call = callAt.get(held[0]?.labeled.content.digest ?? "");
+          const transform = p.transform as FlowTransform;
+          seed = SEGMENT_DERIVATIONS.includes(transform)
+            ? seedOf(transform, transform === "model-output" ? call : undefined, to.content)
+            : "";
+          key = `${key}|${prior ? idOf(prior) : ""}|${to.content.digest}`;
+          make = () =>
+            e.kind === "flow.context.bound"
+              ? facts.context(held, to.content, prior ? { prior } : {})
+              : facts.derive(transform, held, to.content);
+        }
+        const known = once.get(key);
+        const made = known ? ok(known) : await make();
+        if (!made.ok) {
+          return made;
+        }
+        factOf.set(to.label.digest, made.value);
+        once.set(key, made.value);
+        if (seed) {
+          seeded.set(seed, made.value);
+        }
+        if (e.kind === "flow.context.bound") {
+          latest = made.value;
+          const call = callAt.get(to.content.digest);
+          if (call !== undefined) {
+            byCall.set(call, made.value);
+          }
+        }
+      }
+      return ok(undefined);
+    } catch (e) {
+      return refused("flow_commit_failed", e instanceof Error ? e.message : "no fact is rebound");
+    }
   };
   async function request(
     call: number,
@@ -328,13 +464,12 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     }
     try {
       const bySeq = new Map(lineage.map((e) => [Number(e.seq), e]));
-      const restarted = Number(lineage.findLast((e) => e.kind === RESUMED)?.seq ?? 0);
       const inputs: FlowFact[] = [];
       const segments: CoveredRequest["segments"][number][] = [];
       for (const c of chunks) {
         const seq = (c.segment.ref as { seq?: unknown }).seq;
         const event = typeof seq === "number" ? bySeq.get(seq) : undefined;
-        const f = await segmentFact(c, event, restarted);
+        const f = await segmentFact(c, event);
         if (!f.ok) {
           return f;
         }
@@ -405,6 +540,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     },
     checked: () => [...checks],
     requests: () => [...covered],
+    rebind,
   };
   probe?.observe?.(flow);
   return flow;

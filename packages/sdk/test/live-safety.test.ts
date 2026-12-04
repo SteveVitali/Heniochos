@@ -214,6 +214,11 @@ const TESTS = [
   "test/composed-resumed-route.test.ts",
   "test/composed-unrebuilt.test.ts",
   "test/composed-checkpoint.test.ts",
+  // T94n.1's resume and hand-over cases, its rebind and its MCP reconnection.
+  "test/composed-resume-ledger.test.ts",
+  "test/composed-takeover-cases.test.ts",
+  "test/composed-rebind.test.ts",
+  "test/composed-mcp-reconnect.test.ts",
 ];
 const READERS = [
   "platform",

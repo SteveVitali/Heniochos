@@ -251,7 +251,7 @@ describe("flow facts on the composed run (AC1)", () => {
     expect(reads).toBe(2);
   });
 
-  it("binds a resumed run afresh: no prior, each segment derived before the restart an unknown root with unknown readers, and no resume refused", async () => {
+  it("rebinds a resumed run's facts: its next context takes the rebound prior, and a turn from before the restart derives from its own call's rebound fact (ADR-336)", async () => {
     const k = await approvalWorld("flow-resumed");
     const first = await startAsking(k, 79, [[call("shell", "toolu_1", { argv: [ASKED] })]]);
     await until(first, suspended);
@@ -261,28 +261,37 @@ describe("flow facts on the composed run (AC1)", () => {
     expect((await r.exit()).outcome).toMatchObject({ kind: "completed" });
     const events = await eventsOf(k, r.run);
     const resumed = events.find((e) => e.kind === "ledger.run.resumed")?.seq ?? Infinity;
-    const after = events.filter((e) => e.seq > resumed);
-    const [context] = ofKind(after, "flow.context.bound");
-    expect(context?.payload).not.toHaveProperty("prior");
-    const before = after.filter((e) => e.seq < (context?.seq ?? 0));
-    expect(ofKind(before, "flow.derivation.recorded")).toEqual([]);
-    // The first step's model turn, by its fact's sealed provenance: an unknown root no reader may read.
+    const sent = events.find((e) => e.seq > resumed && e.kind === "model.call.requested");
+    const after = events.filter((e) => e.seq > resumed && e.seq < (sent?.seq ?? 0));
+    // The rebind's context for the first call, then the next request's, which takes it as its prior.
+    const label = (e: EventEnvelope | undefined, at: "derived" | "prior") =>
+      digestOf((e?.payload as Record<string, { label: unknown } | undefined>)[at]?.label);
+    const [rebound, context] = ofKind(after, "flow.context.bound");
+    expect(label(context, "prior")).toBe(label(rebound, "derived"));
+    // The first call's model turn derives from that call's rebound fact.
+    const turns = ofKind(after, "flow.derivation.recorded").filter(
+      (e) => (e.payload as { transform: string }).transform === "model-output",
+    );
+    expect(
+      turns.map((e) => digestOf((e.payload as { inputs: { label: unknown }[] }).inputs[0]?.label)),
+    ).toEqual([label(rebound, "derived")]);
+    // And no model turn is bound as a root, by any fact's sealed provenance.
     const store = k.c.store();
     const read = async (ref: unknown): Promise<Record<string, never>> => {
       const got = store.ok ? await store.value.ledger.reader.content(ref as never) : undefined;
       expect(got).toMatchObject({ state: "ok" });
       return JSON.parse(new TextDecoder().decode((got as { bytes?: Uint8Array }).bytes)) as never;
     };
-    const turns: unknown[] = [];
-    for (const e of ofKind(before, "flow.label.bound")) {
+    const roots: unknown[] = [];
+    for (const e of ofKind(events, "flow.label.bound")) {
       const p = e.payload as { source: string; labeled: { label: unknown } };
-      const { integrity, readers, sources } = await read(p.labeled.label);
+      const { sources } = await read(p.labeled.label);
       const [from] = sources as unknown as { provenance: unknown }[];
       if (((await read(from?.provenance)).source as unknown) === "model") {
-        turns.push([p.source, integrity, readers]);
+        roots.push(p.source);
       }
     }
-    expect(turns).toEqual([["unknown", "unknown", { kind: "unknown" }]]);
+    expect(roots).toEqual([]);
   });
 
   it("takes no probe from the public input: one set on the request or the deps has no effect", async () => {

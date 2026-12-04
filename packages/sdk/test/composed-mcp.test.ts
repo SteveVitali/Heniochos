@@ -3,8 +3,8 @@ import "./no-network.js";
 // through the sandbox core's `interactive` on the fixture provider's local-child stand-in. Each server runs
 // in its own admitted `mcp-stdio` placement; its start is one effect through the run's gate under a decided
 // authorization, its credentials minted after the marker and revoked before the run's terminal, never per
-// call. A required server's refusal refuses the run; an optional one is dropped. Until the reconnection
-// lands, a resume naming a required server is refused and one naming an optional server records it.
+// call. A required server's refusal refuses the run; an optional one is dropped. A resume reconnects the
+// start's servers (T94n.1; ADR-336), and one naming a server its start did not admit is refused (R21).
 import { mkdirSync } from "node:fs";
 import { type EventEnvelope, type RunRef, ok } from "@heniochos/contracts";
 import { resumeComposedRun } from "@heniochos/sdk";
@@ -286,8 +286,8 @@ describe("an MCP server on the composed run (AC4)", () => {
   });
 });
 
-describe("a resumed run's servers, until the reconnection lands (AC4; ruling 5 for T94k.1, point 5)", () => {
-  it("refuses a resume whose configuration names a required server before the hand-over: nothing appended", async () => {
+describe("a resumed run's servers (AC4; ruling 5 for T94k.1, point 5; T94n.1's reconnection, ADR-336)", () => {
+  it("refuses a resume whose configuration names a server its start did not admit, before the hand-over (R21): nothing appended", async () => {
     const k = await composed("mcp-resume-required");
     const r = await mcpRun(k, 64, [], { started: (run) => run.handle.stop("evicted") });
     expect(r.exit.kind).toBe("suspended");
@@ -296,12 +296,12 @@ describe("a resumed run's servers, until the reconnection lands (AC4; ruling 5 f
     const resumed = await resumeComposedRun({ ...r.request, mcp: { servers } }, r.deps);
     expect(resumed.ok ? "resumed" : resumed.error).toMatchObject({
       code: "unsupported_requirement",
-      path: ["mcp", "servers", 0],
+      path: ["mcp", "servers"],
     });
     expect(await eventsOf(k, r.request.run as RunRef)).toEqual(before);
   });
 
-  it("resumes one naming an optional server without it, recorded refused seam_missing, never taking the server's session as the exec placement's", async () => {
+  it("reconnects an optional server at the resume: started again, its placement re-minted and revoked run-closed before the terminal, never taking the server's session as the exec placement's", async () => {
     const k = await composed("mcp-resume-optional");
     const root = `${k.w.root}/workspace`;
     const stand = childExec();
@@ -323,13 +323,18 @@ describe("a resumed run's servers, until the reconnection lands (AC4; ruling 5 f
     const exit = resumed.ok ? await resumed.value.handle.exit : resumed.error;
     expect(exit).toMatchObject({ outcome: { kind: "completed" } });
     const after = (await eventsOf(k, r.request.run as RunRef)).slice(before.length);
-    const refused = ofKind(after, "tools.mcp.refused");
-    expect(refused.map((x) => x.payload)).toMatchObject([{ server: "stub", code: "seam_missing" }]);
-    expect(after.indexOf(refused[0] as EventEnvelope)).toBeGreaterThan(
-      after.findIndex((x) => x.kind === "ledger.run.resumed"),
+    expect(ofKind(after, "tools.mcp.refused")).toEqual([]);
+    const reminted = placed(after, "secrets.placement.minted", "mcp-stub");
+    const revoked = placed(after, "secrets.placement.revoked", "mcp-stub");
+    expect([reminted.length, revoked.map((x) => (x.payload as { cause: string }).cause)]).toEqual([
+      1,
+      ["run-closed"],
+    ]);
+    expect(after.indexOf(revoked[0] as EventEnvelope)).toBeLessThan(
+      after.findIndex((x) => /^ledger\.run\.(completed|failed|cancelled)$/u.test(x.kind)),
     );
     // The exec placement is placed afresh at the taker's generation: the server's session is never attached.
     expect(r.resumed).toEqual([]);
-    expect(stand.starts).toHaveLength(1);
+    expect(stand.starts).toHaveLength(2);
   });
 });

@@ -131,7 +131,7 @@ import {
   createOutputCheck,
   toolsFromAssembly,
 } from "@heniochos/tools";
-import { type McpServerConfig, connectServer, createListCache } from "@heniochos/tools-mcp";
+import { type McpServerConfig, createListCache } from "@heniochos/tools-mcp";
 import {
   type AttemptLimits,
   TEST_COMMAND_TOOL,
@@ -980,17 +980,6 @@ export async function buildRun(
   // run's `createRun` wrap binds it, before the kernel's loop. A refusal here appends nothing.
   const instructions = setHolder();
   if (resumption) {
-    // Until the resumed run's reconnection lands (T94n), a required server fails a resume closed (ADR-321).
-    const required = servers.findIndex((x) => x.required === true);
-    if (required >= 0) {
-      return err(
-        refusal(
-          "unsupported_requirement",
-          "a resumed run reconnects no MCP server yet, so one that names a required server is refused",
-          ["mcp", "servers", required],
-        ),
-      );
-    }
     const rebound = await rebindRunSet(ledger.reader, run, request.placement.workspace ?? []);
     if (!rebound.ok) {
       return err(rebound.error);
@@ -1633,25 +1622,37 @@ export async function buildRun(
         return answer;
       }
       const { writer: w, lease } = answer.value as { writer: RunWriter; lease: RunLease };
-      // The recorded skills catalogue, rebuilt after the takeover over its writer (ADR-322).
+      // The recorded skills catalogue, rebuilt after the takeover over its writer (ADR-322), then the
+      // run's flow facts rebound from their records (ADR-336).
       const rebuilt = skilled
         ? await skilled.rebuild(w as LedgerWriter, catalogueOf(instructions.holder.fold))
         : ok(undefined);
-      if (!rebuilt.ok) {
+      const rebound = rebuilt.ok ? await flow.rebind() : rebuilt;
+      if (!rebound.ok) {
         await closed(lease);
-        return err(rebuilt.error);
+        return err(rebound.error);
       }
-      // Until the reconnection lands (T94n), a resumed run proceeds without its optional servers, each
-      // recorded refused `seam_missing` by the client itself, given no placement (ADR-321).
-      for (const s of servers) {
-        await connectServer(s, {
-          cache: createListCache(),
-          content: async (v) => capture(utf8(JSON.stringify(v)), "application/json"),
-          record: async (d) => void (await w.append([d])),
-          now: () => deps.clock?.now() ?? Date.now(),
-        });
+      // The run's servers reconnected through its gate, their tools joining the plane before the first
+      // request; a required server's failure closes those connected and refuses the resume (ADR-336).
+      const up = mcp ? await mcp.connect() : ok([]);
+      const sources = up.ok ? up.value.map((c) => c.source()) : [];
+      const joined = up.ok && sources.length > 0 ? (plane?.extend(sources) ?? ok(undefined)) : up;
+      if (!joined.ok) {
+        await mcp?.close();
+        await closed(lease);
+        return err(refusal("unsupported_requirement", joined.error.reason, joined.error.path));
       }
-      return answer;
+      // Each server closes before the group that ends the resumed drive, as a fresh run's (ADR-321).
+      return mcp
+        ? ok({
+            ...(answer.value as object),
+            writer: closingBefore(
+              w,
+              () => mcp.close(),
+              () => undefined,
+            ),
+          })
+        : answer;
     };
     // The port's catch: a refusal the hand-over throws closes, releases the lease the hook recorded, and is answered typed.
     const fresh = () => {
