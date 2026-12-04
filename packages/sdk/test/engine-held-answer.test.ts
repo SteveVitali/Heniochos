@@ -29,13 +29,12 @@ import {
   credentialsOf,
   egressAsk,
   journalOf,
-  listenerOf,
+  probedListener,
 } from "./broker-support.js";
 import {
   type Backend,
   type Block,
   CHECK,
-  type Composed,
   PLACEMENT,
   ROUTE_PATH,
   backend,
@@ -53,6 +52,7 @@ import {
   recordsOf,
   until,
 } from "./engine-support.js";
+import { leasesOf } from "./lease-support.js";
 import { later } from "./live-support.js";
 import { writersWith } from "./recovery-support.js";
 
@@ -151,6 +151,56 @@ const answer = (
     answer: choice,
     ...(scope ? { scope } : {}),
   });
+/**
+ * Answers `approval` `approve` at run scope through the run's own channel while the engine holds the
+ * run, then waits until its stage B is settled and, once issued, its version is pushed (worker ruling 3
+ * for T94n.2b). Each wait is a bounded number of event-loop turns, never a wall-clock wait.
+ */
+async function answeredLive(e: EngineWorld, run: RunRef, approval: string): Promise<Answer> {
+  let view: View | undefined;
+  for (let turn = 0; turn < 20_000 && !view; turn += 1) {
+    const listed = await e.call("approvals/list", {});
+    view = (listed.result as { approvals?: View[] } | undefined)?.approvals?.find(
+      (x) => x.approval === approval,
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  const answered = await answer(
+    e,
+    view ?? { approval, binding: "" },
+    "approve",
+    "op-b",
+    undefined,
+    "run",
+  );
+  const settled = async () =>
+    (await journalOf(e.k)).find(
+      (x) =>
+        (x.kind === "authority.issuance.issued" || x.kind === "authority.issuance.refused") &&
+        (x.payload as { key?: { approval?: string } }).key?.approval === approval,
+    );
+  let issued: EventEnvelope | undefined;
+  for (let turn = 0; turn < 200_000 && !issued; turn += 1) {
+    issued = await settled();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  if (issued?.kind === "authority.issuance.issued") {
+    const resolvedAt = async () =>
+      ofKind(await recordsOf(e.k, run), "authority.approval.resolved").find(
+        (x) => (x.payload as { approval?: string }).approval === approval,
+      )?.seq ?? Infinity;
+    // The push: the version carrying B's grant, loaded for the dispatch that holds the placement.
+    for (let turn = 0; turn < 200_000; turn += 1) {
+      const at = await resolvedAt();
+      const records = await recordsOf(e.k, run);
+      if (records.some((x) => x.kind === "egress.policy.loaded" && x.seq > at)) {
+        break;
+      }
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+  return answered;
+}
 /** Calls `go` and asserts it appended nothing: the run's head is unchanged, and no takeover was recorded. */
 async function nothingAppended(e: EngineWorld, run: RunRef, go: () => Promise<Answer>) {
   const before = await headOf(e, run);
@@ -273,24 +323,38 @@ async function target(): Promise<{ readonly at: string; readonly accepted: () =>
 }
 
 describe("the egress resume case (deliverable 3; AC3)", () => {
-  it("keeps a crashed run's egress ask pending, answers it through the form, and stage B's issue is refused unenforceable_bound (a pin; T94n.2b converts it)", async () => {
+  it("keeps a crashed run's egress ask pending, answers it through the form, issues stage B on the resumed run and passes the retry through the restarted broker", async () => {
     const { k, time } = await brokerWorld("egress-resume");
     const t = await target();
-    let at: Pick<Composed, "brokers"> = k;
-    const seen: { status: number; refusal?: string }[] = [];
+    const seen: { status: number; refusal?: string; approval?: string }[] = [];
+    // Leg 2 (worker ruling 3 for T94n.2b): on the resumed run, the dispatch's own ask is answered live
+    // through the run's channel, then retried inside that same dispatch.
+    const live: { e?: EngineWorld; accepted?: number; answered?: Answer; retry?: unknown } = {};
     const b = backend({
       brokerHop: true,
       programs: {
         [CALLER]: async (_o, request, echo) => {
           const token = credentialsOf(request)?.routeToken ?? "";
-          seen.push(await connectVia(listenerOf(at), token, t.at));
+          // The listener the run's compiled `exec` profile names, the restarted one's on the resume (test support).
+          const asked = await connectVia(probedListener(b), token, t.at);
+          seen.push(asked);
+          if (live.e && asked.approval) {
+            live.accepted = t.accepted();
+            live.answered = await answeredLive(live.e, q.run as RunRef, asked.approval);
+            live.retry = await connectVia(probedListener(b), token, t.at);
+          }
           return echo?.("called");
         },
       },
     });
     const q = requestOf(k.w, 71, CODING);
-    // The command's gate ordinal is 1: no effect precedes it.
-    const host = { programs: [CALLER], grants: [LOOPBACK, egressAsk(q.run as RunRef, 1, t.at)] };
+    // The command's gate ordinal is 1: no effect precedes it. Leg 2's ask is the resumed run's next
+    // command, ordinal 2: stage B mints only carved out of a matched `ask` grant, and a `net.connect`
+    // grant names its origin effect (ADR-318 decision 4), so it has its own test-only grant.
+    const host = {
+      programs: [CALLER],
+      grants: [LOOPBACK, egressAsk(q.run as RunRef, 1, t.at), egressAsk(q.run as RunRef, 2, t.at)],
+    };
     const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CALLER] } });
     k.script([
       exchange(ROUTE_PATH, [shell("toolu_1")]),
@@ -317,7 +381,8 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
     expect(seen).toMatchObject([{ status: 403, refusal: "approval_required" }]);
     await k.c.drain(LATER);
     const e = await engineWorld("egress-resume", { w: k.w, clock: time.clock });
-    [e.host, e.backend, at] = [host, b, e.k];
+    [e.host, e.backend] = [host, b];
+    live.e = e;
     e.k.script([
       exchange(ROUTE_PATH, [shell("toolu_2")]),
       exchange(ROUTE_PATH),
@@ -340,17 +405,84 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
     const records = await recordsOf(e.k, run);
     const taken = ofKind(records.slice(kept.length), "ledger.run.resumed")[0];
     const resolved = ofKind(records, "authority.approval.resolved");
-    expect(resolved.map((x) => x.seq > (taken?.seq ?? Infinity))).toEqual([true]);
-    // A PIN (worker ruling 2 for T94n.2; T94n.2b converts it): stage B, issued in the binding through the
-    // run's one continuation, is refused `unenforceable_bound`, since the resumed build's reopened
-    // authority names no broker endpoint (and, named, `backend_dimension_missing`: no backend is bound).
-    // No retry is asserted: the engine's composition exposes no broker listener to the case (open).
+    // The answer before the stop's, then leg 2's live one (worker ruling 3 for T94n.2b).
+    expect(resolved.map((x) => x.seq > (taken?.seq ?? Infinity))).toEqual([true, true]);
+    expect(resolved.map((x) => (x.payload as { approval: string }).approval)).toEqual([
+      view.approval,
+      seen[1]?.approval,
+    ]);
+    // Converted from T94n.2's pin by T94n.2b (BM-TEST-01; ADR-342): stage B, issued in the binding through
+    // the run's one continuation, is judged by the authority reopened over the restarted broker's endpoint,
+    // the broker's egress enforcer and the run's backend. One issuance, for the run's own approval and
+    // its origin effect, then the version carrying its grant pushed to the restarted broker. Leg 2's
+    // follows it, for its own approval (below).
     const journal = await journalOf(e.k);
     const issuance = journal.filter((x) => x.kind.startsWith("authority.issuance."));
-    expect(issuance.map((x) => [x.kind, (x.payload as { code?: string }).code])).toEqual([
+    const shapeOf = (x: EventEnvelope) => [x.kind, (x.payload as { code?: string }).code];
+    const forApproval = (approval: string | undefined) =>
+      issuance.filter(
+        (x) => (x.payload as { key?: { approval?: string } }).key?.approval === approval,
+      );
+    expect(issuance.map(shapeOf)).toEqual([
       ["authority.issuance.pending", undefined],
-      ["authority.issuance.refused", "unenforceable_bound"],
+      ["authority.issuance.issued", undefined],
+      ["authority.issuance.pending", undefined],
+      ["authority.issuance.issued", undefined],
     ]);
+    expect(forApproval(view.approval).map(shapeOf)).toEqual(issuance.slice(0, 2).map(shapeOf));
+    expect(issuance[1]?.payload).toMatchObject({ key: { approval: view.approval }, effect: 1 });
+    const exec = ofKind(records, "egress.policy.loaded").filter(
+      (x) => (x.payload as { placement: string }).placement === "exec-t94c",
+    );
+    const versionOf = (x: EventEnvelope | undefined) =>
+      (x?.payload as { version?: number })?.version;
+    const before = exec.filter((x) => x.seq < (resolved[0]?.seq ?? 0));
+    const after = exec.filter((x) => x.seq > (resolved[0]?.seq ?? Infinity));
+    expect(versionOf(after[0])).toBeGreaterThan(versionOf(before.at(-1)) ?? Infinity);
+    // Leg 1 (worker ruling 3 for T94n.2b; W2): B's grant names its origin, effect 1, which settled
+    // before the kill. The resumed run's next CALLER dispatch, effect 2, reaches the restarted broker,
+    // is decided at the pushed version and is asked again under its own origin, with nothing accepted.
+    const decided = ofKind(records, "egress.request.decided").filter(
+      (x) => x.seq > (taken?.seq ?? 0),
+    );
+    const reasked = decided[0]?.payload as Record<string, unknown> | undefined;
+    expect(reasked).toMatchObject({
+      origin: 2,
+      policyVersion: versionOf(after[0]),
+      verdict: "ask",
+      basis: "approval_required",
+      approval: seen[1]?.approval,
+    });
+    expect(seen[1]).toMatchObject({ status: 403, refusal: "approval_required" });
+    expect(seen[1]?.approval).not.toBe(view.approval);
+    expect(live.accepted).toBe(0);
+    // Leg 2: that approval, answered live through the run's own channel, issues stage B once for
+    // origin 2 through the reopened authority, pushed to the dispatch that holds the placement; the
+    // retry inside that dispatch passes through the restarted broker: 200.
+    expect(live.answered?.result?.class).toBe("success");
+    expect(forApproval(seen[1]?.approval).map(shapeOf)).toEqual(issuance.slice(2).map(shapeOf));
+    expect(issuance[3]?.payload).toMatchObject({ key: { approval: seen[1]?.approval }, effect: 2 });
+    const resolved2 = ofKind(records, "authority.approval.resolved")[1];
+    const pushed2 = exec.find((x) => x.seq > (resolved2?.seq ?? Infinity));
+    expect(versionOf(pushed2)).toBeGreaterThan(versionOf(after[0]) ?? Infinity);
+    expect(live.retry).toMatchObject({ status: 200 });
+    expect(seen).toHaveLength(2);
+    expect(t.accepted()).toBe(1);
+    expect(ofKind(records, "ledger.run.completed")).toHaveLength(1);
+    // ADR-335 decision 10, over each leg's span: no model-placement lease or renewal is recorded
+    // between stage B's push and the kernel guard's next record. No model policy is forwarded on a
+    // resume (T94n.9's), so the restarted broker holds no lease, and no lease reservation is released.
+    const guard = (from: number) =>
+      records.find((x) => x.seq > from && x.kind.startsWith("budget."))?.seq ?? Infinity;
+    for (const from of [resolved[0]?.seq ?? Infinity, pushed2?.seq ?? Infinity]) {
+      const span = records.filter((x) => x.seq > from && x.seq < guard(from));
+      expect(leasesOf(span)).toEqual([]);
+    }
+    expect(leasesOf(records)).toEqual([]);
+    const released = ofKind(records, "budget.reservation.released").map(
+      (x) => (x.payload as { reservation: string }).reservation,
+    );
+    expect(released.filter((x) => x.startsWith("lease-"))).toEqual([]);
   });
 });
 
