@@ -56,6 +56,11 @@ const keyOf = (call: number, attempt: number) => `${call}:${attempt}`;
 export interface RunCalls {
   /** The run's ledger, observed: each committed request record's reference is kept. */
   readonly ledger: KernelDeps["ledger"];
+  /**
+   * A writer observed as `ledger`'s are: each request record's reference is kept, and each turn it
+   * opens is told to `opened`. A resume applies it to the writer its takeover hands over (ADR-337).
+   */
+  readonly observe: (writer: RunWriter) => RunWriter;
   /** The run's meter, observed: each reservation's accepted reply is kept. */
   readonly meter: (meter: BudgetMeter) => BudgetMeter;
   readonly identify: (request: ModelRequest) => CallIdentity;
@@ -345,5 +350,5 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
       );
     },
   };
-  return { ledger, meter, identify, content, recorder, client };
+  return { ledger, observe, meter, identify, content, recorder, client };
 }

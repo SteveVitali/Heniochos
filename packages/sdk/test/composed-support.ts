@@ -11,8 +11,10 @@
 //   projection, decision contexts, the validator's budget and the tariff are stand-ins, the tariff with
 //   fake rates. T94d binds the tools plane, the call recorder, the model ports and the decision point
 //   (ADR-302, ADR-303); the model's capability record is a fixture.
-// Fake credentials only; no network; every root is temporary.
+// Fake credentials only; no network (the refusing command reaches only its run's broker, on
+// loopback); every root is temporary.
 import { mkdirSync, writeFileSync } from "node:fs";
+import http from "node:http";
 import {
   type Clock,
   type EventEnvelope,
@@ -60,6 +62,11 @@ export const CHECK = "/fixture/bin/check";
 /** A command whose output is over the built-ins' budget, and one that runs until the kernel's kill. */
 export const BIG = "/fixture/bin/big";
 export const HANG = "/fixture/bin/hang";
+/**
+ * A command whose egress its run's broker refuses three times for one reason (T94n.1a;
+ * `refusing`).
+ */
+export const REFUSED = "/fixture/bin/refused";
 export const PLACEMENT = "exec-t94c";
 export const FENCE = { holder: "holder-t94c", generation: 1 } as unknown as HolderGeneration;
 export const KEY = fakeCredential("anthropic-api-key", 94);
@@ -312,6 +319,51 @@ export function backend(
   } as unknown as SandboxProvider;
   return { calls, provider, files: placements, probed };
 }
+/**
+ * `REFUSED`'s program, for `backend`'s `programs` (T94n.1a; ADR-337): three tunnels through the
+ * run's broker, `broker()`, under its dispatch's route token, to a loopback literal no placement's
+ * policy names, each refused `host_not_allowed` and its refusal kept in `refused`. It answers once
+ * the broker's batch is appended, so the third refusal's interrupt event, posted ahead of that
+ * batch, has reached the host.
+ */
+export const refusing = (
+  broker: () => EgressBrokerHandle | undefined,
+  refused: (string | undefined)[] = [],
+) => ({
+  [REFUSED]: async (_o?: unknown, request?: unknown, echo?: (out: string) => Promise<unknown>) => {
+    const h = broker();
+    const port = (h?.endpoint as { readonly port?: number } | undefined)?.port ?? 0;
+    const token =
+      (request as { environment?: { credentials?: PlacementCredentials } } | undefined)?.environment
+        ?.credentials?.routeToken ?? "";
+    for (let i = 0; i < 3; i += 1) {
+      refused.push(await tunnel(port, token));
+    }
+    await h?.flush();
+    return echo?.("refused");
+  },
+});
+/**
+ * A tunnel `CONNECT` to `127.0.0.1:9` through the listener at `port` under `token`: its refusal
+ * header.
+ */
+const tunnel = (port: number, token: string) =>
+  new Promise<string | undefined>((resolve, reject) => {
+    http
+      .request({
+        host: "127.0.0.1",
+        port,
+        method: "CONNECT",
+        path: "127.0.0.1:9",
+        headers: { "proxy-authorization": `Bearer ${token}` },
+      })
+      .on("connect", (res, socket) => {
+        socket.destroy();
+        resolve(res.headers["heniochos-refusal"] as string | undefined);
+      })
+      .on("error", reject)
+      .end();
+  });
 
 /** One started composition over a fresh world, its broker's minted model credentials and the transport's requests. */
 export interface Composed {

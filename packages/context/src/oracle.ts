@@ -224,7 +224,9 @@ const CHECKS: Readonly<Record<StateCheckId, (s: Scope) => Verdict | Promise<Verd
     );
     return verdict(found.length === 0, `request ${found[0]?.request.seq ?? 0} breaks the prefix`);
   },
-  // Every item no longer shown verbatim is inside a handle the request names.
+  // Every item no longer shown verbatim is inside a handle the request names, but a response the
+  // fold withdrew between the compaction and the request: its call retried, or its step closed
+  // `error` (ADR-337).
   C8(s) {
     const prior = foldLineage(before(s.lineage, s.at.seq)).transcript;
     const now = foldLineage(before(s.lineage, s.next.from.seq));
@@ -238,8 +240,21 @@ const CHECKS: Readonly<Record<StateCheckId, (s: Scope) => Verdict | Promise<Verd
         .filter((b) => b.outcome === "applied" && b.handles[0])
         .map((b) => [b.epoch, printHandle((b.handles[0] as Body["handles"][number]).id)]),
     );
+    const between = s.lineage.filter((e) => e.seq > s.at.seq && e.seq < s.next.from.seq);
+    const withdrew = (call: number) =>
+      between.some((e) => {
+        const p = e.payload as { readonly call?: unknown; readonly stop?: unknown };
+        return e.kind === "kernel.retry.scheduled"
+          ? p.call === call
+          : e.kind === "ledger.step.closed" &&
+              p.stop === "error" &&
+              foldLineage(before(s.lineage, e.seq)).transcript.openCall === call;
+      });
     for (const { item, ref } of liveContent(prior)) {
       const later = now.transcript.items.find((i) => sameItem(i.item, item.item));
+      if (item.source === "model" && !later && item.call !== undefined && withdrew(item.call)) {
+        continue;
+      }
       const held = [
         item.handle,
         later?.covered === undefined ? undefined : hist.get(later.covered),

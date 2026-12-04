@@ -342,3 +342,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-334](ADR-334-retention-authority-the-restore-ports-and-the-held-stores-lane-at-c0.md) | Retention authority, the restore ports and the held store's lane at C0 | T94m.3 | Accepted |
 | [ADR-335](ADR-335-the-composed-resumes-re-attach-the-admission-at-the-hand-over-and-the-action-tables-re-executions.md) | The composed resume's re-attach, the admission at the hand-over and the action table's re-executions | T94n | Accepted |
 | [ADR-336](ADR-336-the-composed-resumes-hand-over-cases-its-mcp-reconnection-and-its-rebind.md) | The composed resume's hand-over cases, its MCP reconnection and its rebind | T94n.1 | Accepted |
+| [ADR-337](ADR-337-the-transcripts-unanswered-calls-the-exec-turn-push-and-the-resumed-turn.md) | The transcript's unanswered calls, the `exec` turn push and the resumed turn | T94n.1a | Accepted |

@@ -187,6 +187,9 @@ export async function resumeRun(
   }
   const { kernel, env, writer: _writer, approvals, egress, mcp, fence, ...rest } = built.value;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
+  // The broker's third same-reason refusal in a pushed turn interrupts that turn, as a fresh run's
+  // (ADR-337).
+  broker.value.interrupts((turn) => handle.interrupt(turn));
   // The servers close with every exit, again after the close before the drive's last group (ADR-321).
   const closing = {
     close: async (exit?: "suspended") => (await mcp?.close(), await broker.value.close(exit)),
