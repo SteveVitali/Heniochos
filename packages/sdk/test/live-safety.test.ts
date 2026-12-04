@@ -225,6 +225,9 @@ const TESTS = [
   // T94n.1b's custody view and gate-marked loss cases.
   "test/custody-view.test.ts",
   "test/custody-gate-loss.test.ts",
+  // T94n.2's answered-before-stop pin, and the held answer and parked cancel cases.
+  "test/composed-answered-resume.test.ts",
+  "test/engine-held-answer.test.ts",
 ];
 const READERS = [
   "platform",

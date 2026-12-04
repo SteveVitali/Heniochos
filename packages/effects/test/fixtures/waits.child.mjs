@@ -64,7 +64,11 @@ const decisionDrafts = (d, effect) => [
   {
     kind: "authority.decision.recorded",
     schema: { id: "heniochos/t37-fixture/decision-recorded@1", digest: `sha256:${hex("1")}` },
-    payload: { verdict: d.verdict, by: "_t42.child" },
+    payload: {
+      verdict: d.verdict,
+      by: "_t42.child",
+      approval: { id: d.approval, binding: d.binding },
+    },
   },
   {
     kind: "authority.approval.requested",
