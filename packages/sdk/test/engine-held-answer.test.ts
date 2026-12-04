@@ -56,11 +56,6 @@ import {
 import { later } from "./live-support.js";
 import { writersWith } from "./recovery-support.js";
 
-const EDIT = {
-  tool: "edit",
-  id: "toolu_2",
-  input: { path: "src/a.txt", edits: [{ old_text: "a", new_text: "b" }] },
-};
 /** The user layer's ask for modifying `src/a.txt` in the workspace under `root`. */
 const fsAsk = (root: string) => ({
   kind: "fs.write",
@@ -197,11 +192,13 @@ describe("F7: an answer to a run with no lease (deliverable 3; AC3)", () => {
 });
 
 describe("the parked cancel (deliverable 5; AC5)", () => {
-  it("refuses an edit approve precondition_required, cancels the undriven run through the resumer's cancel, and refuses an answer to its approval closed", async () => {
-    const { e, run, view } = await parked("parked-cancel", 1, EDIT, true);
-    // The gate re-executes an `edit` only under its first marker's precondition, and it has none.
+  it("refuses a shell approve recovery_unsupported, cancels the undriven run through the resumer's cancel, and refuses an answer to its approval closed", async () => {
+    // A `shell` ask since T94n.2b, whose held `edit` approve is dispatched after the takeover (ADR-342).
+    const shell = { tool: "shell", id: "toolu_2", input: { argv: [ASKED] } };
+    const { e, run, view } = await parked("parked-cancel", 1, shell);
+    // T94n's table cannot rebuild a `shell` step: its approve is refused before any takeover.
     expect(await nothingAppended(e, run, () => answer(e, view, "approve", "op-1"))).toBe(
-      "precondition_required",
+      "recovery_unsupported",
     );
     const before = await recordsOf(e.k, run);
     const cancelled = await e.call("runs/cancel", {
