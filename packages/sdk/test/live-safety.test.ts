@@ -222,6 +222,9 @@ const TESTS = [
   // T94n.1a's exec turn push and resumed turn cases.
   "test/composed-exec-turn.test.ts",
   "test/composed-resumed-turn.test.ts",
+  // T94n.1b's custody view and gate-marked loss cases.
+  "test/custody-view.test.ts",
+  "test/custody-gate-loss.test.ts",
 ];
 const READERS = [
   "platform",

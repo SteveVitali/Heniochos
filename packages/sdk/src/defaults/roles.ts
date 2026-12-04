@@ -7,7 +7,10 @@
  *   custody report. Its generation is new on every start, `recover`'s restart included, and is not the
  *   keystore's master generation. A token is minted and verified by the keystore port's `mac` in the
  *   child, over the generation and the data, so a brokered call and a token check reach custody only
- *   through the supervisor's gate, and a token's value is bound to the start that minted it.
+ *   through the supervisor's gate, and a token's value is bound to the start that minted it. Every
+ *   keystore port of a start, its own and each scope's, reaches the child through the start's one view
+ *   of its channel. The view is severed by the child's `exit` or `disconnect`, or by a gate call the
+ *   connection rejects, so no port answers from a held key once custody is lost (T94n.1b; ADR-338).
  * - **The store** opens the scope's one SQLite store at the layout's ledger path, under `createLedger`,
  *   which seals captured content through the keystore port of the current custody start.
  * - **The engine** is the in-process engine, scoped to that store. Its four seams are bound when the
@@ -39,7 +42,9 @@ import type {
   StorePort,
 } from "@heniochos/deployment";
 import {
+  type CustodyChannel,
   type CustodyKeystore,
+  KEYSTORE_CHANNEL,
   MAC_PURPOSES,
   type MacPurpose,
   createKeystore,
@@ -160,6 +165,90 @@ const lost = (r: Refusal): Refusal => {
   return r;
 };
 
+/** A custody start's one view of its sidecar's channel, which every keystore port of the start takes. */
+export interface CustodyChannelView extends CustodyChannel {
+  /** Severs the view now, for a loss the gate marks; a second sever does nothing. */
+  sever(): void;
+}
+/**
+ * The view of `child`'s channel that every keystore port of one custody start takes (T94n.1b; ADR-338).
+ * Its `send` and `message` subscriptions are the child's own, and its `disconnect` listeners its own
+ * set. It is severed by the first of the child's `exit`, its `disconnect`, or `sever()`: each listener
+ * runs once, so every port's transport settles its pending calls `custody_unavailable` and zero-fills
+ * every key pair it holds (`keystore`'s `dropAll`). The sidecar's `lost` subscribed to `exit` at the
+ * fork, so its resolution comes first and the supervisor's `lose` runs only after every key is
+ * zero-filled. After the sever, `send` throws, so a port first called then refuses at once with no
+ * frame sent; a listener added then is not attached; and a keystore frame that still arrives has its
+ * released key bytes zero-filled, as `keystore`'s `scrub` does for a reply its client stopped awaiting.
+ */
+export function custodyChannel(
+  child: CustodyChannel & { once(event: "exit", listener: () => void): unknown },
+): CustodyChannelView {
+  const gone = new Set<() => void>();
+  let severed = false;
+  const late = (m: unknown) => {
+    const f = m as { channel?: unknown; result?: { dek?: unknown; mac?: unknown } | null } | null;
+    if (f?.channel !== KEYSTORE_CHANNEL) {
+      return;
+    }
+    for (const b of [f.result?.dek, f.result?.mac]) {
+      if (b instanceof Uint8Array) {
+        b.fill(0);
+      }
+    }
+  };
+  const sever = () => {
+    if (severed) {
+      return;
+    }
+    severed = true;
+    child.off("disconnect", sever);
+    child.on("message", late);
+    for (const listener of [...gone]) {
+      listener();
+    }
+    gone.clear();
+  };
+  child.once("exit", sever);
+  child.on("disconnect", sever);
+  return {
+    send(message: unknown, callback?: (error: Error | null) => void) {
+      if (severed) {
+        throw new RefusedError(PART, refusal("custody_unavailable", "the custody child is lost"));
+      }
+      return child.send(message, callback);
+    },
+    on(event: "message" | "disconnect", listener: (message?: unknown) => void) {
+      if (severed) {
+        return;
+      }
+      if (event === "disconnect") {
+        gone.add(listener);
+      } else {
+        child.on("message", listener);
+      }
+    },
+    off(event: "message" | "disconnect", listener: (message?: unknown) => void) {
+      if (event === "disconnect") {
+        gone.delete(listener);
+      } else {
+        child.off("message", listener);
+      }
+    },
+    sever,
+  };
+}
+
+/**
+ * A gate call the connection rejects is custody's loss to the gate (ADR-279), so the start's view is
+ * severed in the rejection's own handler, before the gate's `catch` resumes and marks custody lost.
+ */
+const severing = <T>(channel: CustodyChannelView, call: Promise<T>): Promise<T> =>
+  call.catch((e: unknown) => {
+    channel.sever();
+    throw e;
+  });
+
 /** The connection's brokered call: `mac.mint` of a token, answered with the gate's token form. */
 async function mint(c: CustodyStart, request: JsonValue): Promise<JsonValue> {
   const r = (request ?? {}) as {
@@ -227,11 +316,13 @@ export function custodyPort(
         return UNAVAILABLE;
       }
       const sidecar = started.value;
+      // Every keystore port of this start reaches the child through its one view (ADR-338).
+      const channel = custodyChannel(sidecar.channel);
       let keystore: CustodyKeystore;
       try {
         keystore = createKeystore(
           { dir: roots.keys, custodyDir: roots.custodyRoot, custody: "sidecar" },
-          { ...deps, channel: sidecar.channel },
+          { ...deps, channel },
         );
       } catch {
         await sidecar.stop();
@@ -260,7 +351,7 @@ export function custodyPort(
             port = recorder.wrap(
               createKeystore(
                 { dir: roots.keys, custodyDir: roots.custodyRoot, custody: "sidecar" },
-                { ...deps, channel: sidecar.channel },
+                { ...deps, channel },
               ),
             );
             ports.set(key, port);
@@ -290,8 +381,8 @@ export function custodyPort(
           await keystore.close();
           await sidecar.stop();
         },
-        call: (request) => mint(c, request),
-        verify: (token) => verify(c, token),
+        call: (request) => severing(channel, mint(c, request)),
+        verify: (token) => severing(channel, verify(c, token)),
       };
     },
   };
