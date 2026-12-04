@@ -44,10 +44,13 @@ export const KINDS = referenceCodingDefinition({ model: MODEL }).plan.components
 
 /** Each world's clock and timer: the store's records and the run share the clock. */
 const times = new WeakMap<Composed, ControlledTime>();
-/** A composed world with the reference definition's packages installed, its store on the runs' clock. */
-export async function approvalWorld(label: string): Promise<Composed> {
+/** A composed world with the reference definition's packages installed, its store on the runs' clock, and `env`'s further imported secrets (T94n.2b). */
+export async function approvalWorld(
+  label: string,
+  o: { readonly env?: Readonly<Record<string, string>> } = {},
+): Promise<Composed> {
   const time = controlledTime();
-  const k = await composed(label, { clock: time.clock });
+  const k = await composed(label, { clock: time.clock, ...(o.env ? { env: o.env } : {}) });
   install(k.w, KINDS);
   times.set(k, time);
   return k;

@@ -14,13 +14,16 @@ import "./loopback.js";
 // `egressAsk`) and its holder is killed inside the next model call, with no stop recorded; it connects
 // only to loopback listeners its test opens. No case stops or kills a run inside the kernel finding's
 // window. Fake credentials only.
+import { createHash } from "node:crypto";
 import net from "node:net";
 import { type EventEnvelope, type RunRef, digest } from "@heniochos/contracts";
 import type { EventDraft } from "@heniochos/contracts/run";
 import { describe, expect, it } from "vitest";
-import { startRun } from "../src/defaults/composed-run.js";
+import { type StartedRun, startRun } from "../src/defaults/composed-run.js";
 import { steppedClock } from "@heniochos/testkit";
-import { ASKED, asking } from "./approval-support.js";
+import type { LocalIdentity } from "@heniochos/authority";
+import type { ProbeReport } from "@heniochos/contracts/compute";
+import { ASKED, answerPending, asking } from "./approval-support.js";
 import {
   CALLER,
   LOOPBACK,
@@ -241,6 +244,80 @@ describe("F7: an answer to a run with no lease (deliverable 3; AC3)", () => {
   });
 });
 
+/** The ask for `src/a.txt`'s edit, `a` to `b`. */
+const EDIT = {
+  tool: "edit",
+  id: "toolu_2",
+  input: { path: "src/a.txt", edits: [{ old_text: "a", new_text: "b" }] },
+};
+const PRE_A = `sha256:${createHash("sha256").update("a\n").digest("hex")}`;
+const text = (b: Backend) => new TextDecoder().decode(b.files.get(PLACEMENT)?.get("src/a.txt"));
+
+describe("F7's held approve, dispatched after the takeover (T94n.2b deliverable 5; AC5)", () => {
+  it("commits a held edit approve after a new takeover and dispatches it once through the taken-over writer, under the precondition read then", async () => {
+    const { e, run, view } = await parked("held-approve", 1, EDIT, true);
+    const approved = await answer(e, view, "approve", "op-1");
+    expect(approved.result?.class).toBe("success");
+    await exited(e, run);
+    const records = await recordsOf(e.k, run);
+    // The run goes on through its own hand-over and completes.
+    expect(records.at(-1)?.kind).toBe("ledger.run.completed");
+    const taken = ofKind(records, "ledger.run.resumed");
+    const resolved = ofKind(records, "authority.approval.resolved");
+    expect(taken).toHaveLength(2);
+    expect(resolved.map((x) => [x.seq > (taken[1]?.seq ?? Infinity), x.payload])).toMatchObject([
+      [true, { resolution: "approved" }],
+    ]);
+    const n = effectOf(ofKind(records, "authority.approval.requested")[0]);
+    const on = (kind: string) => ofKind(records, kind).filter((x) => effectOf(x) === n);
+    // One marker, after the approve, under the answer's takeover's fence, with the precondition read then.
+    const markers = on("effects.effect.dispatched");
+    expect(markers).toHaveLength(1);
+    expect((markers[0]?.seq ?? 0) > (resolved[0]?.seq ?? Infinity)).toBe(true);
+    const fence = (taken[1]?.payload as { fence?: number } | undefined)?.fence;
+    expect(markers[0]?.payload).toMatchObject({ attempt: 1, fence, precondition: { pre: PRE_A } });
+    const settled = on("effects.effect.settled").map((x) => x.payload as { outcome: object });
+    expect(settled.map((x) => x.outcome)).toMatchObject([{ kind: "ok" }]);
+    expect(text(e.backend)).toBe("b\n");
+  });
+
+  it("settles a held edit approve abandoned after the takeover when its own check fails, and the run goes on with a result for the call", async () => {
+    const { e, run, view } = await parked("held-own-check", 1, EDIT, true);
+    // The file no longer holds the edit's old text when the run is taken over again.
+    e.backend.files.get(PLACEMENT)?.set("src/a.txt", new TextEncoder().encode("z\n"));
+    const sent = e.k.bodies.length;
+    const approved = await answer(e, view, "approve", "op-1");
+    expect(approved.result?.class).toBe("success");
+    await exited(e, run);
+    const records = await recordsOf(e.k, run);
+    const taken = ofKind(records, "ledger.run.resumed");
+    expect(taken).toHaveLength(2);
+    const after = records.filter((x) => x.seq > (taken[1]?.seq ?? Infinity));
+    // No crash and no park: the binding returned, and the run completed through its own hand-over.
+    expect(after.filter((x) => /^ledger\.run\.(suspended|parked)$/u.test(x.kind))).toEqual([]);
+    expect(records.at(-1)?.kind).toBe("ledger.run.completed");
+    const n = effectOf(ofKind(records, "authority.approval.requested")[0]);
+    const on = (kind: string) => after.filter((x) => x.kind === kind && effectOf(x) === n);
+    expect(ofKind(after, "authority.approval.resolved").map((x) => x.payload)).toMatchObject([
+      { resolution: "approved" },
+    ]);
+    expect(on("effects.effect.dispatched")).toEqual([]);
+    expect(on("effects.effect.settled").map((x) => x.payload)).toMatchObject([
+      { outcome: { kind: "abandoned", reason: "cancelled" } },
+    ]);
+    expect(text(e.backend)).toBe("z\n");
+    // The next request carries the call's result: its typed answer, never the call with none.
+    const next = JSON.parse(new TextDecoder().decode(e.k.bodies[sent])) as {
+      messages?: { content?: unknown }[];
+    };
+    const results = (next.messages ?? [])
+      .flatMap((m) => (Array.isArray(m.content) ? (m.content as Record<string, unknown>[]) : []))
+      .filter((b) => b.type === "tool_result" && b.tool_use_id === "toolu_2");
+    expect(results).toHaveLength(1);
+    expect(JSON.stringify(results[0])).toContain("abandoned");
+  });
+});
+
 describe("the parked cancel (deliverable 5; AC5)", () => {
   it("refuses a shell approve recovery_unsupported, cancels the undriven run through the resumer's cancel, and refuses an answer to its approval closed", async () => {
     // A `shell` ask since T94n.2b, whose held `edit` approve is dispatched after the takeover (ADR-342).
@@ -452,6 +529,8 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
       verdict: "ask",
       basis: "approval_required",
       approval: seen[1]?.approval,
+      // The restarted broker's first refusal under the kept turn (ADR-337 decision 5).
+      refusals: 1,
     });
     expect(seen[1]).toMatchObject({ status: 403, refusal: "approval_required" });
     expect(seen[1]?.approval).not.toBe(view.approval);
@@ -483,6 +562,135 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
       (x) => (x.payload as { reservation: string }).reservation,
     );
     expect(released.filter((x) => x.startsWith("lease-"))).toEqual([]);
+  });
+
+  it("refuses on the resumed run, with the same code from the same probe reports, a stage-B issue the fresh run's check refuses (the parity case)", async () => {
+    // T94n.2b deliverable 2 (ADR-342): the run's own backend probes the pending profile live on both. Once
+    // the ask is recorded, the fixture backend's probe reports `net` partial: a dimension not enforced.
+    const degraded = { on: false, fresh: [] as unknown[], resumed: [] as unknown[] };
+    const at = (into: unknown[]) => (r: ProbeReport) => {
+      if (!degraded.on) {
+        return r;
+      }
+      const out = {
+        ...r,
+        dimensions: { ...r.dimensions, net: { state: "partial", prerequisite: "helper_missing" } },
+      } as ProbeReport;
+      into.push(out.dimensions);
+      return out;
+    };
+    const refusedOf = async (k: Pick<EngineWorld["k"], "c">) =>
+      (await journalOf(k))
+        .filter((x) => x.kind.startsWith("authority.issuance."))
+        .map((x) => [x.kind, (x.payload as { code?: string }).code]);
+    const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CALLER] } });
+    const definitionDigest = digest(CODING);
+
+    // The fresh run: its command's own ask, answered at run scope through its channel inside the dispatch.
+    const fresh = await brokerWorld("egress-parity-fresh");
+    const t1 = await target();
+    const q1 = requestOf(fresh.k.w, 73, CODING);
+    const live: { started?: StartedRun; identity?: LocalIdentity } = {};
+    const b1: Backend = backend({
+      brokerHop: true,
+      report: at(degraded.fresh),
+      programs: {
+        [CALLER]: async (_o, request, echo) => {
+          const token = credentialsOf(request)?.routeToken ?? "";
+          await connectVia(probedListener(b1), token, t1.at);
+          degraded.on = true;
+          await answerPending(
+            { started: live.started as StartedRun, identity: live.identity as LocalIdentity },
+            { scope: "run", operation: "op-f" },
+          );
+          await live.started?.egress?.idle();
+          degraded.on = false;
+          return echo?.("called");
+        },
+      },
+    });
+    fresh.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1")]),
+      exchange(ROUTE_PATH),
+      exchange(ROUTE_PATH),
+    ]);
+    const host1 = { programs: [CALLER], grants: [LOOPBACK, egressAsk(q1.run as RunRef, 1, t1.at)] };
+    const deps1 = depsOf(fresh.k, seamsFor({ history: [] }), b1, host1);
+    live.identity = deps1.identity as LocalIdentity;
+    const s1 = await startRun(q1, deps1, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    if (!s1.ok) {
+      throw new Error(JSON.stringify(s1.error));
+    }
+    live.started = s1.value;
+    await s1.value.run.handle.exit;
+
+    // The resumed run: the egress resume case's set-up, the probe degraded before the resume.
+    const { k, time } = await brokerWorld("egress-parity-resumed");
+    const t2 = await target();
+    const b2: Backend = backend({
+      brokerHop: true,
+      report: at(degraded.resumed),
+      programs: {
+        [CALLER]: async (_o, request, echo) => {
+          const token = credentialsOf(request)?.routeToken ?? "";
+          await connectVia(probedListener(b2), token, t2.at);
+          return echo?.("called");
+        },
+      },
+    });
+    const q2 = requestOf(k.w, 74, CODING);
+    const host2 = { programs: [CALLER], grants: [LOOPBACK, egressAsk(q2.run as RunRef, 1, t2.at)] };
+    k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1")]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps2 = writersWith(
+      depsOf(k, seamsFor({ history: [] }), b2, host2),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+    );
+    const s2 = await startRun(q2, deps2, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    expect(s2.ok).toBe(true);
+    await kill;
+    await k.c.drain(LATER);
+    degraded.on = true;
+    const e = await engineWorld("egress-parity-resumed", { w: k.w, clock: time.clock });
+    [e.host, e.backend] = [host2, b2];
+    e.k.script([exchange(ROUTE_PATH), exchange(ROUTE_PATH)]);
+    const run = q2.run as RunRef;
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    const view = await unheld(e);
+    const answered = await answer(e, view, "approve", "op-a", undefined, "run");
+    expect(answered.result?.class).toBe("success");
+    // Stage B is the binding's, before the answer's reply: the probe is restored once it has replied.
+    degraded.on = false;
+    await exited(e, run);
+
+    // The same code on both, from the same probe reports: each check probed every compiled placement.
+    const refusedFresh = await refusedOf(fresh.k);
+    expect(refusedFresh).toEqual([
+      ["authority.issuance.pending", undefined],
+      ["authority.issuance.refused", "backend_dimension_missing"],
+    ]);
+    expect(await refusedOf(e.k)).toEqual(refusedFresh);
+    expect(degraded.fresh.length).toBeGreaterThan(0);
+    expect(degraded.resumed).toEqual(degraded.fresh);
   });
 });
 

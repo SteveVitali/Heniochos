@@ -231,6 +231,9 @@ const TESTS = [
   "test/composed-recovery-operations.test.ts",
   // T94n.2a's restored proposed calls: the composed crash, host-stop and interim cases, and the helper's.
   "test/composed-restored-calls.test.ts",
+  // T94n.2b's resumed approved calls: the built-ins' first-attempt read, and the ordinal case.
+  "test/builtin-precondition.test.ts",
+  "test/composed-resumed-ordinal.test.ts",
 ];
 const READERS = [
   "platform",

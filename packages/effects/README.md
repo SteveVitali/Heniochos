@@ -137,6 +137,10 @@ A tool call awaiting approval is the durable `pending_approval` state of its eff
      otherwise), is revalidated through the revalidate seam, admitted by the durable attempt count
      and marked before it runs. A precondition re-execution uses the precondition the first marker
      recorded, never one read now.
+   - A first attempt of a precondition effect, one with no marker, reads its precondition through
+     the gate's `firstPrecondition` after the lease is asserted (ADR-342): the read goes on its marker
+     and permit, a failed own check settles it `abandoned` `cancelled` with nothing marked, and no
+     reader, no read possible or a throw refuses it `precondition_required` with nothing written.
    - A permitted effect whose re-check is denied, or whose run is cancelled, settles `abandoned`
      with that reason.
    - An effect whose durable attempts reached the cap (`attempt_cap_reached`) settles typed, never
@@ -464,7 +468,9 @@ Each cell reads `action → ending ×attempts`:
 
 - **B1b `Ip`** (ADR-160): a new attempt takes the precondition its first marker recorded. With no
   marker, recovery leaves the effect `permitted` with `precondition_required`, for the caller's own
-  dispatch with a fresh preparation.
+  dispatch with a fresh preparation. The matrix's gate binds no `firstPrecondition`, so the cell
+  holds; a gate that binds one dispatches the effect as attempt 1 under the precondition it reads, or
+  settles it `abandoned` where the call's own check fails (ADR-342).
 - **B7 `C`, `Cp` and `Xp`** (ADR-159, ADR-160): each recovery's compensation or probe is a new helper
   effect with its own durable count, so three cut-off helpers never cap the original, and the fourth
   recovery compensates or probes. R3's capped-helper outcomes are ADR-160's revisit trigger.

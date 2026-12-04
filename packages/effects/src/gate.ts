@@ -21,7 +21,8 @@
  *   recovery records name the stop evidence as their causes. A request's `guard` (T41's crash-loop
  *   guard) runs after the fence and may stop it there.
  * - The recovery guards (T40; ADR-160; R3 §4.3, §5.7, §6.1–§6.2): every new attempt presents the
- *   recorded arguments and uses the first marker's precondition (REQ-RUN-308); an `idempotent` effect
+ *   recorded arguments and uses the first marker's precondition (REQ-RUN-308), a first attempt reading
+ *   its own (`firstPrecondition`; REQ-RUN-307; ADR-342); an `idempotent` effect
  *   whose cooperative stop went unacknowledged is re-executed by `run` (REQ-RUN-317); the durable cap
  *   settles typed (REQ-RUN-341); a never-dispatched effect settles `abandoned` with its reason, and
  *   `wave` re-reads cancellation before each wave of markers (REQ-RUN-309, -335); `close` writes the
@@ -184,6 +185,24 @@ export interface EffectGateDeps extends AmbientDeps {
   readonly reservations?: ReservationHold;
   /** The run's recovery stream, bound to its terminal event: once the run is terminal, its reconciliation facts go here only (REQ-ARCH-802). */
   readonly recovery?: EventSink;
+  /**
+   * A first attempt's precondition read (REQ-RUN-307; ADR-342): for an `idempotent` `precondition` effect
+   * with no marker, called after the lease is asserted and before the marker. `read` is carried on the
+   * marker and the permit; `check_failed`, the call's own check failing, settles the effect `abandoned`
+   * `cancelled`; `unreadable`, or a throw, refuses `precondition_required` with nothing written. Without
+   * it such an effect is refused `precondition_required`. A marked effect is never read (REQ-RUN-308).
+   */
+  readonly firstPrecondition?: (
+    subject: RecoveringEffect,
+    options?: CallOptions,
+  ) => Promise<
+    | {
+        readonly kind: "read";
+        readonly precondition: NonNullable<EffectPreparation["precondition"]>;
+      }
+    | { readonly kind: "check_failed" }
+    | { readonly kind: "unreadable" }
+  >;
 }
 const CONFIG_SCHEMA = {
   type: "object",
@@ -1151,8 +1170,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   /**
    * One new attempt of an effect that already had one, or of a permitted effect on resume: the
    * recorded arguments presented again (REQ-RUN-308), current authority, the run's cancellation,
-   * the durable cap (settled typed when reached, REQ-RUN-341), the first marker's precondition, and
-   * its marker durable before the action. Returns why not, if it did not finish.
+   * the durable cap (settled typed when reached, REQ-RUN-341), the first marker's precondition (or a
+   * first attempt's read, `firstPrecondition`), and its marker durable before the action. Returns why
+   * not, if it did not finish; a first attempt settled `abandoned` by its own check answers as settled.
    */
   async function reattempt(
     r: EffectRecord,
@@ -1191,14 +1211,37 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     if (admitted.kind === "capped") {
       return capped(r, causes, options);
     }
-    // A precondition re-execution uses the precondition its first marker recorded, never one read now.
-    const precondition = r.markers[0]?.precondition;
+    // A precondition re-execution uses the precondition its first marker recorded, never one read now
+    // (REQ-RUN-308). A first attempt, with no marker, reads it now under the lease, as a fresh dispatch
+    // does, or settles `abandoned` where the call's own check fails (REQ-RUN-307; ADR-342).
+    let precondition = r.markers[0]?.precondition;
     if (
       intent.delivery.class === "idempotent" &&
       intent.delivery.idempotency === "precondition" &&
       !precondition
     ) {
-      return "precondition_required";
+      const read = r.markers.length === 0 ? deps.firstPrecondition : undefined;
+      if (!read) {
+        return "precondition_required";
+      }
+      if ((await lease.assertDispatchable(Math.ceil(leaseMs / 3), options)).kind !== "held") {
+        return stopped ?? "lease_low";
+      }
+      let answer: Awaited<ReturnType<typeof read>> | undefined;
+      try {
+        answer = await read({ effect, intent, attempt: admitted.attempt }, options);
+      } catch {
+        // A throw is no read possible: nothing is written.
+        answer = undefined;
+      }
+      if (answer?.kind === "check_failed") {
+        const abandoned = { kind: "abandoned", tool: intent.tool.id, reason: "cancelled" };
+        return code(await settle(effect, abandoned as EffectOutcome, options, causes));
+      }
+      if (answer?.kind !== "read") {
+        return "precondition_required";
+      }
+      precondition = answer.precondition;
     }
     if (
       atMostOnce(intent.delivery.class) &&

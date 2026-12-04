@@ -13,6 +13,8 @@ import {
   resumeComposedRun,
   startComposedRun,
 } from "@heniochos/sdk";
+import type { StartedRun } from "../src/defaults/composed-run.js";
+import { resumeRun } from "../src/defaults/composed-resume.js";
 import {
   type Backend,
   type Block,
@@ -102,6 +104,10 @@ export interface ResumeOptions {
   readonly unpark?: UnparkRequest;
   /** The resuming composition's store clock: past a lapsed lease's expiry, its takeover reads `lease_expired`. */
   readonly clock?: NonNullable<Parameters<typeof composed>[1]>["clock"];
+  /** The resuming composition's further imported secrets, as its start's (T94n.2b). */
+  readonly env?: Readonly<Record<string, string>>;
+  /** Given, the resume is `resumeRun`'s, the same build, and the resumed run with its approvals is handed here (T94n.2b). */
+  readonly started?: (r: StartedRun) => void;
 }
 /** A resume of `s`'s run by a fresh composition over its world and backend: its exit and its events. */
 export async function resumedBy(
@@ -110,7 +116,11 @@ export async function resumedBy(
   o: ResumeOptions = {},
 ): Promise<{ readonly k: Composed; readonly exit: unknown; readonly events: EventEnvelope[] }> {
   await (o.after ?? s.k).c.drain(LATER);
-  const k = await composed(s.label, { w: s.k.w, ...(o.clock ? { clock: o.clock } : {}) });
+  const k = await composed(s.label, {
+    w: s.k.w,
+    ...(o.clock ? { clock: o.clock } : {}),
+    ...(o.env ? { env: o.env } : {}),
+  });
   k.script([
     ...turns.map((t) => exchange(ROUTE_PATH, t)),
     exchange(ROUTE_PATH),
@@ -119,11 +129,13 @@ export async function resumedBy(
   const fresh = depsOf(k, seamsFor({ history: [] }), s.b, o.host);
   const given = o.deps ? o.deps(fresh) : fresh;
   const crash = crashing(o.crash);
-  const resumed = await resumeComposedRun(
-    s.request,
-    crash ? writersWith(given, crash.before, crash.crashed) : given,
-    o.unpark ? { unpark: o.unpark } : {},
-  );
+  const d = crash ? writersWith(given, crash.before, crash.crashed) : given;
+  const unpark = o.unpark ? { unpark: o.unpark } : {};
+  const resumed = o.started
+    ? await resumeRun(s.request, d, unpark).then((r) =>
+        r.ok ? (o.started?.(r.value), ok(r.value.run)) : r,
+      )
+    : await resumeComposedRun(s.request, d, unpark);
   if (!resumed.ok) {
     throw new Error(JSON.stringify(resumed.error));
   }

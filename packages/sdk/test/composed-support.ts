@@ -27,7 +27,11 @@ import {
   ok,
   unwrap,
 } from "@heniochos/contracts";
-import { CUSTODY_TARGETS, type HolderGeneration } from "@heniochos/contracts/compute";
+import {
+  CUSTODY_TARGETS,
+  type HolderGeneration,
+  type ProbeReport,
+} from "@heniochos/contracts/compute";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import { POLICY_SCHEMA, bootstrapLocalIdentity } from "@heniochos/authority";
 import type { EgressBrokerHandle } from "@heniochos/egress";
@@ -207,6 +211,8 @@ export function backend(
     seen?: unknown[];
     /** Whether the backend's record states a loopback broker hop, as the macOS backend's does (T94j.1). */
     brokerHop?: boolean;
+    /** Each probe report as the backend answers it, given the report the fake probe made (T94n.2b's parity case). */
+    report?: (report: ProbeReport) => ProbeReport;
     /** A program that reads and writes its placement's files, by argv[0]: it answers its stdout (T94i). */
     scripts?: Record<
       string,
@@ -283,15 +289,16 @@ export function backend(
     capabilities: record,
     access: "execution-capable",
     // The macOS probe's custody section: every REQ-SEC-438 target unreachable (T94b's AC5).
-    probe: async (p: never) => (
-      calls.push("probe"),
-      probed.push(p),
-      {
+    probe: async (p: never) => {
+      calls.push("probe");
+      probed.push(p);
+      const made = {
         ...(await probe.probe(p)),
         ...(o.brokerHop ? { capabilities: unwrap(digest(record), "sdk-test") } : {}),
         custody: Object.fromEntries(CUSTODY_TARGETS.map((t) => [t, "unreachable"])),
-      }
-    ),
+      } as ProbeReport;
+      return o.report ? o.report(made) : made;
+    },
     create: async (r: { run: RunRef; placement: string; fence: typeof FENCE }) => (
       calls.push("create"),
       {
@@ -379,6 +386,8 @@ export interface Composed {
   /** Each run's broker client as the composition connected it, and each placement's minted credentials, in order. */
   readonly brokers: EgressBrokerHandle[];
   readonly minted: PlacementCredentials[];
+  /** The secret names each run's broker was asked to fingerprint, per call, in order (T94n.2b). */
+  readonly fingerprinted: (readonly string[])[];
   replay(paths: readonly string[]): void;
   /** Replays exactly `exchanges`, in order. */
   script(exchanges: readonly RecordedExchange[]): void;
@@ -458,6 +467,7 @@ export async function composed(
     heads,
     brokers: [],
     minted: [],
+    fingerprinted: [],
     get before() {
       return self.before;
     },
@@ -645,6 +655,10 @@ export function depsOf(
         }
         const watched: EgressBrokerHandle = {
           ...h.value,
+          fingerprints: (secrets) => {
+            k.fingerprinted.push(secrets.map((x) => x.name));
+            return h.value.fingerprints(secrets);
+          },
           mint: async (p) => {
             const m = await h.value.mint(p);
             if (m.ok) {

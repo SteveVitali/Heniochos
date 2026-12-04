@@ -221,6 +221,14 @@
         "    readonly revalidator?: Revalidator;",
         "    readonly reservations?: ReservationHold;",
         "    readonly recovery?: EventSink;",
+        "    readonly firstPrecondition?: (subject: RecoveringEffect, options?: CallOptions) => Promise<{",
+        "        readonly kind: \"read\";",
+        "        readonly precondition: NonNullable<EffectPreparation[\"precondition\"]>;",
+        "    } | {",
+        "        readonly kind: \"check_failed\";",
+        "    } | {",
+        "        readonly kind: \"unreadable\";",
+        "    }>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

@@ -81,6 +81,7 @@ import type {
 import {
   type AuthorityConfig,
   type AuthorityDeps,
+  type EnforcementBackend,
   type LocalIdentity,
   type PlacementInput,
   type RecoveryOperationRecord,
@@ -190,6 +191,7 @@ import {
   producersOf,
 } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
+import type { RunSandbox } from "./run-sandbox.js";
 import {
   type RunSkills,
   SKILL_PROVIDER,
@@ -211,6 +213,7 @@ import {
 import {
   type ComposedToolPlane,
   assembledBuiltins,
+  builtinPrecondition,
   builtinRecovery,
   composedToolPlane,
   runCodingTools,
@@ -306,9 +309,15 @@ export interface ComposedRun {
   /** The compaction strategies' threshold knobs no request of the run can reach (K2 §4.4; ADR-310). */
   readonly dormant: readonly DormantKnob[];
 }
-/** What a resume brings the run's builder (T94f; ADR-307): the reopened authority and the run's records. */
+/** What a resume brings the run's builder (T94f; ADR-307): the run's authority's reopen and the run's records. */
 export interface Resumption {
-  readonly authority: RunAuthority;
+  /**
+   * Reopens the run's authority over the restarted broker's endpoint and egress enforcer and `backend`,
+   * the run's own sandbox backend, made once at the build (T94n.2b; ADR-342).
+   */
+  readonly reopen: (
+    backend: EnforcementBackend | undefined,
+  ) => Promise<Result<RunAuthority, Refusal>>;
   /** The recorded placement (`sandbox.session.created`), attached at the taker's generation. */
   readonly reference?: SandboxSessionRef;
   /** The placements recovery's fence stops: the recorded one. */
@@ -817,13 +826,48 @@ export async function buildRun(
     // Bound on every fresh run, so every run's static prefix is admitted (ADR-322, against ADR-321).
     late: () => lateAdmission(),
     selection: definition.mode,
-    sandbox: (r) => deps.composition.sandbox(r),
-    record: records,
+    // A resume's takeover takes the sandbox and the recorder its build made, binding their part sink.
+    sandbox: (r) => (kept ? ok(kept.made) : deps.composition.sandbox(r)),
+    record: (sink) => (kept ? ((partSink = sink), kept.records) : records(sink)),
     authorizations,
     writer: handed,
     ...(request.mode ? { mode: request.mode } : {}),
     hitl: (q) => longHitl(envelope as ExecutionEnvelopePolicy, q),
   });
+  // A resume's sandbox (T94n.2b; ADR-342): made once here, construction only, over a part sink the
+  // takeover binds, which refuses an append before it. Its provider is the backend the reopened
+  // authority probes a grant change through, and the one the run's commands dispatch through.
+  let partSink: EventSink | undefined;
+  const deferred: EventSink = {
+    append: (group, o) =>
+      partSink
+        ? partSink.append(group, o)
+        : Promise.reject(new RangeError("a resumed run's sandbox records once it is taken over")),
+  };
+  let kept: { readonly records: ReturnType<typeof records>; readonly made: RunSandbox } | undefined;
+  let reopened: RunAuthority | undefined;
+  if (resumption) {
+    const r = records(deferred);
+    const made = deps.composition.sandbox({
+      run,
+      ...(request.mode ? { mode: request.mode } : {}),
+      sink: r.sink,
+      record: r.record,
+      authorizations,
+    });
+    if (!made.ok) {
+      return made;
+    }
+    kept = { records: r, made: made.value };
+    const provider = made.value.provider;
+    const authority = await resumption.reopen(
+      provider && { capabilities: provider.capabilities, probe: (p) => provider.probe(p) },
+    );
+    if (!authority.ok) {
+      return authority;
+    }
+    reopened = authority.value;
+  }
   // The materialise hook runs once, before the placement's first command, whichever path calls first.
   let materialized: Promise<Refusal | null> | undefined;
   const hooks: { materialize?: (placement: string) => Promise<Refusal | null> } = {};
@@ -1206,9 +1250,10 @@ export async function buildRun(
   const standingTtlMs =
     [walls?.run_wall_ms, walls?.turn_wall_ms].find((v): v is number => typeof v === "number") ??
     timeouts.approvalDeadlineMs;
-  // Recovery's re-decisions (T94n; ADR-335): while the gate's `recover` runs, each permit the run's
-  // revalidator answers through `runApprovals`' point and approval is filed under `redecided`, so a
-  // re-executed command carries the authorization minted for its effect; otherwise each answers unchanged.
+  // Recovery's re-decisions (T94n; ADR-335): while the gate's `recover` runs, and while the binding's
+  // approves run through its `answer` (T94n.2b; ADR-342), each permit the run's revalidator answers
+  // through `runApprovals`' point and approval is filed under `redecided`, so a re-executed or approved
+  // call carries the authorization minted for its effect; otherwise each answers unchanged.
   let recovering = false;
   const recovered = <D extends Decision>(effect: ProposedEffect, d: D): D => {
     if (recovering && d.verdict === "permit") {
@@ -1223,6 +1268,9 @@ export async function buildRun(
   };
   const recoveryApproved: typeof decisions.approved = (effect, context, ask) =>
     recovered(effect, decisions.approved(effect, context, ask));
+  // A first attempt's precondition, for a recorded `write` or `edit` with no marker, read after the
+  // takeover as the fresh path reads it (T94n.2b; ADR-342); set with the plane below.
+  let builtinRead: ReturnType<typeof builtinPrecondition> | undefined;
   const handOver = (w: RunWriter, lease: RunLease): EffectGate => {
     writer = w as LedgerWriter;
     const built = runApprovals({
@@ -1302,6 +1350,7 @@ export async function buildRun(
         ...((f) => (f ? { fence: f } : {}))(admission.sandbox()?.sandbox.fence),
         reservations: budget.meter as unknown as ReservationHold,
         ...(deps.clock ? { clock: deps.clock } : {}),
+        ...(builtinRead ? { firstPrecondition: builtinRead } : {}),
       },
     );
     if (config) {
@@ -1450,6 +1499,7 @@ export async function buildRun(
     }
     plane = built.value;
     builtinStep = builtinRecovery(planeInputs, runExec);
+    builtinRead = builtinPrecondition(planeInputs, runExec);
   }
   // The run's skills (ADR-322): one loader over the selection, built at its first use after the
   // hand-over; none for a run that selects no skill. A read-only or plan run joins no skill tool.
@@ -1625,7 +1675,7 @@ export async function buildRun(
       admitted = true;
       const a = await broker.admit(
         w,
-        async () => r.authority,
+        async () => reopened as RunAuthority,
         () => undefined,
       );
       const funded = a.ok ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH) : a;
@@ -1691,7 +1741,7 @@ export async function buildRun(
           },
         };
         r.handed?.(t.writer);
-        const held = admission.resumed(r.authority, part);
+        const held = admission.resumed(reopened as RunAuthority, part);
         if (held) {
           throw new RefusedError("sdk", held);
         }
@@ -1843,10 +1893,12 @@ export async function buildRun(
     };
     /**
      * Each approval answered before the stop whose effect is still pending (deliverable 1): an approve
-     * through the gate's `answer` with T94n's table; a deny through the waits' answer, which presents
-     * the call by its proposing step and never dispatches. A refused approve (a step the table cannot
-     * rebuild, or a `write` or `edit` with no first-marker precondition) is thrown, so nothing of it
-     * runs and the resume ends `suspended` `crashed` (ADR-339; worker ruling 1 for T94n.2).
+     * through the gate's `answer` with T94n's table, inside the recorder's window, so the dispatched call
+     * carries the authorization its re-decision minted (T94n.2b; ADR-342); a deny through the waits'
+     * answer, which presents the call by its proposing step and never dispatches. A `write` or `edit`
+     * with no marker reads its precondition after the takeover, or settles `abandoned` where its own
+     * check fails. A refused approve (a step the table cannot rebuild, or a read that was not possible)
+     * is thrown, so nothing of it runs and the resume ends `suspended` `crashed` (ADR-339).
      */
     const answerResolved = async (a: RunApprovals, q: RunRef) => {
       const recorded = await a.mediator.resume.recorded();
@@ -1861,7 +1913,14 @@ export async function buildRun(
           continue;
         }
         const actions = recoveryActions(await openSteps(ledger.reader, q, rebuild));
-        const settled = await (gate as EffectGate).answer(n, { context: contextOf(q), actions });
+        recovering = true;
+        let settled: Awaited<ReturnType<EffectGate["answer"]>>;
+        try {
+          settled = await (gate as EffectGate).answer(n, { context: contextOf(q), actions });
+        } finally {
+          recovering = false;
+          await settleRecovered();
+        }
         if (!settled.ok) {
           throw new RefusedError("sdk", settled.error);
         }
