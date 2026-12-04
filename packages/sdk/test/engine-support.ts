@@ -16,6 +16,7 @@ import {
   type LiveRunInputs,
   type LiveRuns,
   type RestoreSources,
+  type createLiveCoreComposition,
   referenceCodingDefinition,
 } from "@heniochos/sdk";
 import {
@@ -80,6 +81,8 @@ export async function engineWorld(
     /** The store's scope and restore sources, a restored store's (T94m.3). */
     readonly scope?: StoreScope;
     readonly restore?: RestoreSources;
+    /** The composition's constructor, passed to `composed` (T94n.1b: a case keeps its start's gate). */
+    readonly create?: typeof createLiveCoreComposition;
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
@@ -122,6 +125,7 @@ export async function engineWorld(
     ...(o.exports ? { exports: o.exports } : {}),
     ...(o.scope ? { scope: o.scope } : {}),
     ...(o.restore ? { restore: o.restore } : {}),
+    ...(o.create ? { create: o.create } : {}),
     runs,
   });
   const at = k;

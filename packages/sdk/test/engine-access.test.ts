@@ -140,9 +140,15 @@ describe("the router's credential and the host's close (AC5)", () => {
     const read = await e.call("content/read", { ref, present: true });
     const data = (read.result as { data?: string }).data ?? "";
     expect(Buffer.from(data, "base64").toString()).toContain("make the tests pass");
-    const [pid] = children();
+    // The test process's one child is the composition's sidecar (T94n.1b).
+    const kids = children();
+    expect(kids).toHaveLength(1);
+    const [pid] = kids;
     process.kill(pid as number, "SIGKILL");
-    await until(() => e.k.c.status().state === "degraded");
+    await until(() => {
+      const { state, roles } = e.k.c.status();
+      return state === "degraded" && roles.custody === "lost";
+    });
     const store = e.k.c.store();
     const sealed = store.ok ? await store.value.ledger.reader.content(ref) : undefined;
     expect(sealed).toMatchObject({
