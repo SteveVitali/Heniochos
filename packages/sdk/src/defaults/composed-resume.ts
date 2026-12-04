@@ -35,6 +35,7 @@ import {
   type ComposedRun,
   type ComposedRunDeps,
   type ComposedRunRequest,
+  type ParkedCancel,
   type StartedRun,
   buildRun,
   closingWith,
@@ -61,6 +62,68 @@ export async function resumeRun(
   deps: ComposedRunDeps,
   options: BuildOptions & { readonly unpark?: UnparkRequest } = {},
 ): Promise<Result<StartedRun, Refusal | readonly Issue[]>> {
+  const resumed = await resumedBuild(request, deps, options);
+  if (!resumed.ok) {
+    return resumed;
+  }
+  const { built, broker } = resumed.value;
+  const { run } = request;
+  const {
+    kernel,
+    env,
+    writer: _writer,
+    approvals,
+    egress,
+    mcp,
+    fence,
+    operations,
+    ...rest
+  } = built;
+  const { cancel: _cancel, ...composed } = rest;
+  const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
+  // The broker's third same-reason refusal in a pushed turn interrupts that turn, as a fresh run's
+  // (ADR-337).
+  broker.interrupts((turn) => handle.interrupt(turn));
+  // The servers close with every exit, again after the close before the drive's last group (ADR-321).
+  const closing = {
+    close: async (exit?: "suspended") => (await mcp?.close(), await broker.close(exit)),
+  };
+  return ok({
+    run: { ...composed, handle: closingWith(handle, closing) },
+    approvals,
+    egress,
+    fence,
+    operations,
+  });
+}
+
+/**
+ * The parked cancel (T94n.2; ADR-339): the resume's build, then the build's resumer's `cancel` in place
+ * of the kernel's resume. It takes the run over, closes it through the hand-over's gate with no recovery
+ * and no retry, releases the lease and closes the build's broker, which admitted and minted nothing.
+ */
+export async function cancelRun(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  cancel: ParkedCancel,
+  options: BuildOptions = {},
+): Promise<Result<unknown, Refusal | readonly Issue[]>> {
+  const resumed = await resumedBuild(request, deps, options);
+  if (!resumed.ok) {
+    return resumed;
+  }
+  const r = await resumed.value.built.cancel(cancel);
+  resumed.value.broker.abandon();
+  await resumed.value.broker.close();
+  return r;
+}
+
+/** The resume's build: T84's gate, the reopened authority, R21's check and the restarted broker, then `buildRun`. */
+async function resumedBuild(
+  request: ComposedRunRequest,
+  deps: ComposedRunDeps,
+  options: BuildOptions,
+) {
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
@@ -178,6 +241,7 @@ export async function resumeRun(
       ...(options.commit ? { commit: options.commit } : {}),
       ...(options.channel ? { channel: options.channel } : {}),
       ...(options.sessions ? { sessions: options.sessions } : {}),
+      ...(options.held ? { held: options.held } : {}),
     },
   );
   if (!built.ok) {
@@ -185,21 +249,7 @@ export async function resumeRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer: _writer, approvals, egress, mcp, fence, ...rest } = built.value;
-  const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
-  // The broker's third same-reason refusal in a pushed turn interrupts that turn, as a fresh run's
-  // (ADR-337).
-  broker.value.interrupts((turn) => handle.interrupt(turn));
-  // The servers close with every exit, again after the close before the drive's last group (ADR-321).
-  const closing = {
-    close: async (exit?: "suspended") => (await mcp?.close(), await broker.value.close(exit)),
-  };
-  return ok({
-    run: { ...rest, handle: closingWith(handle, closing) },
-    approvals,
-    egress,
-    fence,
-  });
+  return ok({ built: built.value, broker: broker.value });
 }
 
 /**

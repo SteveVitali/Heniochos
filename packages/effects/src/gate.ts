@@ -337,7 +337,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     (ready ??= (async () => {
       for await (const e of reader.events(run, {
         ...options,
-        kinds: [...FOLD_KINDS, ...TERMINAL_KINDS],
+        kinds: [...FOLD_KINDS, DECISION_KIND, ...TERMINAL_KINDS],
       })) {
         if (TERMINAL_KINDS.includes(e.kind)) {
           terminal = { stream: e.stream, seq: e.seq, hash: e.hash } as RecordRef;

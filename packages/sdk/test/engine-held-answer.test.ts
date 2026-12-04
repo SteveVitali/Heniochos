@@ -1,0 +1,454 @@
+import "./loopback.js";
+// T94n.2 deliverables 2, 3 and 5 (F6 and the restart dispatch, D-T94j-1 item 1; F7, item 3; the parked
+// cancel, D-T94h-1 cut 2; ADR-339; worker rulings 1 and 2 for T94n.2), through the engine's methods over
+// the composed run on the SQLite store. Deliverable 2's holder is killed in the lapse form inside its
+// second model call and taken over by a fresh engine past the lease's expiry. Deliverable 3's and 5's
+// run's first step dispatches a granted CHECK, so its placement's probe is recorded; its next step asks,
+// and the run is host-stopped `evicted` at the ask's wait, after the suspension closed the turn
+// `awaiting_decision`. A fresh engine over the same world resumes it attended (`runs/resume`); it exits
+// `awaiting_decision` with its lease released, the approval listed `route_unavailable`. An answer then
+// goes through the pre-check, before any takeover, and on through the write form: a takeover, the
+// answer committed by the resume binding through the resumed run's own mediator, the run's own close.
+// A `runs/cancel` of the undriven run takes it over through the resumer's cancel and closes it. The
+// egress case's command meets an origin-scoped egress ask (test-only policy, `broker-support`'s
+// `egressAsk`) and its holder is killed inside the next model call, with no stop recorded; it connects
+// only to loopback listeners its test opens. No case stops or kills a run inside the kernel finding's
+// window. Fake credentials only.
+import net from "node:net";
+import { type EventEnvelope, type RunRef, digest } from "@heniochos/contracts";
+import type { EventDraft } from "@heniochos/contracts/run";
+import { describe, expect, it } from "vitest";
+import { startRun } from "../src/defaults/composed-run.js";
+import { steppedClock } from "@heniochos/testkit";
+import { ASKED, asking } from "./approval-support.js";
+import {
+  CALLER,
+  LOOPBACK,
+  brokerWorld,
+  connectVia,
+  credentialsOf,
+  egressAsk,
+  journalOf,
+  listenerOf,
+} from "./broker-support.js";
+import {
+  type Backend,
+  type Block,
+  CHECK,
+  type Composed,
+  PLACEMENT,
+  ROUTE_PATH,
+  backend,
+  depsOf,
+  exchange,
+  requestOf,
+  seamsFor,
+} from "./composed-support.js";
+import {
+  type Answer,
+  CODING,
+  type EngineWorld,
+  LATER,
+  engineWorld,
+  recordsOf,
+  until,
+} from "./engine-support.js";
+import { later } from "./live-support.js";
+import { writersWith } from "./recovery-support.js";
+
+const EDIT = {
+  tool: "edit",
+  id: "toolu_2",
+  input: { path: "src/a.txt", edits: [{ old_text: "a", new_text: "b" }] },
+};
+/** The user layer's ask for modifying `src/a.txt` in the workspace under `root`. */
+const fsAsk = (root: string) => ({
+  kind: "fs.write",
+  mode: "ask",
+  scope: { paths: { include: [`${root}/workspace/src/a.txt`], except: [] }, mode: "modify" },
+});
+type View = {
+  approval: string;
+  binding: string;
+  effect?: number;
+  controls?: { reason?: string };
+};
+const codeOf = (a: Answer) =>
+  (a.result as { refusal?: { code?: string } } | undefined)?.refusal?.code ?? a.error?.code;
+const ofKind = (es: readonly EventEnvelope[], kind: string) => es.filter((e) => e.kind === kind);
+const effectOf = (e: EventEnvelope | undefined) => (e?.scope as { effect?: number })?.effect;
+const headOf = async (e: EngineWorld, run: RunRef) => {
+  const store = e.k.c.store();
+  return store.ok ? store.value.ledger.reader.head(run) : undefined;
+};
+/** The engine's view of the run's approval once the engine no longer holds the run: its route reads `route_unavailable`. */
+async function unheld(e: EngineWorld): Promise<View> {
+  for (let turn = 0; turn < 20_000; turn += 1) {
+    const listed = await e.call("approvals/list", {});
+    const view = (listed.result as { approvals?: View[] } | undefined)?.approvals?.[0];
+    if (view?.controls?.reason === "route_unavailable") {
+      return view;
+    }
+    // A turn of the event loop, never a wall-clock wait: the resumed drive's exit settles meanwhile.
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  throw new Error("the engine still holds the run");
+}
+/** Once the run's drive has exited: it is closed, or its lease is released. */
+async function exited(e: EngineWorld, run: RunRef) {
+  const store = e.k.c.store();
+  for (let turn = 0; turn < 200_000; turn += 1) {
+    const open = store.ok ? await store.value.ledger.open() : [];
+    const lease = open.find((o) => o.run.run === run.run)?.lease;
+    if (lease === undefined || lease === "released") {
+      return;
+    }
+    // A turn of the event loop, never a wall-clock wait.
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  throw new Error("the run's drive has not exited");
+}
+/** Run `n` asking `call`, host-stopped `evicted` at the ask's wait, then resumed attended by a fresh engine, which no longer holds it. */
+async function parked(label: string, n: number, call: Block, edits = false) {
+  const first = await engineWorld(label);
+  const b: Backend = backend({ files: { "src/a.txt": "a\n" } });
+  const host = asking(first.k, { grants: edits ? [fsAsk(first.k.w.root)] : [] });
+  first.k.script([
+    exchange(ROUTE_PATH, [{ tool: "shell", id: "toolu_1", input: { argv: [CHECK] } }]),
+    exchange(ROUTE_PATH, [call]),
+    ...Array.from({ length: 4 }, () => exchange(ROUTE_PATH)),
+  ]);
+  const q = requestOf(first.k.w, n, CODING);
+  const definitionDigest = digest(CODING);
+  const started = await startRun(q, depsOf(first.k, seamsFor({ history: [] }), b, host), {
+    ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+    channel: () => true,
+  });
+  if (!started.ok) {
+    throw new Error(JSON.stringify(started.error));
+  }
+  await until(first.k, q.run, (es) => es.some((x) => x.kind === "ledger.run.suspended"));
+  started.value.run.handle.stop("evicted");
+  expect(await started.value.run.handle.exit).toMatchObject({ kind: "suspended", stop: "evicted" });
+  await first.k.c.drain(LATER);
+  const e = await engineWorld(label, { w: first.k.w });
+  [e.host, e.backend] = [host, b];
+  const resumed = await e.call("runs/resume", {
+    operationId: "op-r",
+    run: q.run,
+    expectedHead: await headOf(e, q.run),
+  });
+  expect(resumed.result?.class).toBe("success");
+  return { e, run: q.run, view: await unheld(e) };
+}
+const answer = (
+  e: EngineWorld,
+  view: View,
+  choice: "approve" | "deny",
+  id: string,
+  binding?: string,
+  scope?: "run",
+) =>
+  e.call("approvals/answer", {
+    operationId: id,
+    approval: view.approval,
+    binding: binding ?? view.binding,
+    answer: choice,
+    ...(scope ? { scope } : {}),
+  });
+/** Calls `go` and asserts it appended nothing: the run's head is unchanged, and no takeover was recorded. */
+async function nothingAppended(e: EngineWorld, run: RunRef, go: () => Promise<Answer>) {
+  const before = await headOf(e, run);
+  const a = await go();
+  expect(await headOf(e, run)).toEqual(before);
+  return codeOf(a);
+}
+
+describe("F7: an answer to a run with no lease (deliverable 3; AC3)", () => {
+  it("refuses a stale binding and a shell approve before any takeover, and commits a deny after a new takeover, settling the call denied", async () => {
+    const shell = { tool: "shell", id: "toolu_2", input: { argv: [ASKED] } };
+    const { e, run, view } = await parked("held-deny", 1, shell);
+    const stale = `sha256:${"0".repeat(64)}`;
+    expect(await nothingAppended(e, run, () => answer(e, view, "approve", "op-1", stale))).toBe(
+      "answer_binding_mismatch",
+    );
+    // T94n's table cannot rebuild a `shell` step: its approve is refused before any takeover.
+    expect(await nothingAppended(e, run, () => answer(e, view, "approve", "op-2"))).toBe(
+      "recovery_unsupported",
+    );
+    const denied = await answer(e, view, "deny", "op-3");
+    expect(denied.result?.class).toBe("success");
+    await exited(e, run);
+    const records = await recordsOf(e.k, run);
+    expect(records.at(-1)?.kind).toBe("ledger.run.completed");
+    const taken = ofKind(records, "ledger.run.resumed");
+    const resolved = ofKind(records, "authority.approval.resolved");
+    // The answer committed after the answer's own takeover, the run's second, under its fence.
+    expect(taken).toHaveLength(2);
+    expect(resolved.map((x) => [x.seq > (taken[1]?.seq ?? Infinity), x.payload])).toMatchObject([
+      [true, { resolution: "denied" }],
+    ]);
+    const n = effectOf(ofKind(records, "authority.approval.requested")[0]);
+    const settled = ofKind(records, "effects.effect.settled").filter((x) => effectOf(x) === n);
+    expect(settled.map((x) => (x.payload as { outcome: { kind: string } }).outcome.kind)).toEqual([
+      "denied",
+    ]);
+  });
+});
+
+describe("the parked cancel (deliverable 5; AC5)", () => {
+  it("refuses an edit approve precondition_required, cancels the undriven run through the resumer's cancel, and refuses an answer to its approval closed", async () => {
+    const { e, run, view } = await parked("parked-cancel", 1, EDIT, true);
+    // The gate re-executes an `edit` only under its first marker's precondition, and it has none.
+    expect(await nothingAppended(e, run, () => answer(e, view, "approve", "op-1"))).toBe(
+      "precondition_required",
+    );
+    const before = await recordsOf(e.k, run);
+    const cancelled = await e.call("runs/cancel", {
+      operationId: "op-c",
+      run,
+      reason: "not needed",
+    });
+    expect(cancelled.result).toMatchObject({
+      class: "success",
+      receipt: { result: { terminal: "cancelled" } },
+    });
+    const records = await recordsOf(e.k, run);
+    const after = records.slice(before.length);
+    const end = after.at(-1) as EventEnvelope;
+    expect([after[0]?.kind, end.kind]).toEqual(["ledger.run.resumed", "ledger.run.cancelled"]);
+    // The cancel's takeover checks the code as the resume's did (REQ-RUN-404).
+    const code = (x?: EventEnvelope) => (x?.payload as { resume?: { code?: object } }).resume?.code;
+    expect(code(after[0])).toEqual(code(ofKind(before, "ledger.run.resumed")[0]));
+    // The pending call settles `abandoned` in the closing group, before the terminal; nothing is retried.
+    const n = effectOf(ofKind(records, "authority.approval.requested")[0]);
+    const closing = after.filter((x) => x.commit === end.commit);
+    expect(closing.map((x) => [x.kind, effectOf(x)])).toEqual([
+      ["effects.effect.settled", n],
+      ["ledger.run.cancelled", undefined],
+    ]);
+    expect(closing[0]?.payload).toMatchObject({
+      outcome: { kind: "abandoned", reason: "run_ended" },
+    });
+    expect(ofKind(after, "effects.effect.dispatched")).toEqual([]);
+    // The reason is captured content of the run's own scope, read back through the store.
+    const store = e.k.c.store();
+    if (!store.ok) {
+      throw new Error(store.error.code);
+    }
+    const reason = (end.payload as { reason: { erasureScope: unknown } }).reason;
+    const read = await store.value.ledger.reader.content(reason as never);
+    expect(read.state === "ok" && new TextDecoder().decode(read.bytes)).toBe("not needed");
+    const scope = await store.value.ledger.reader.erasureScope(run);
+    expect(reason.erasureScope).toBe(scope.erasureScope);
+    // No lease of the run is open, and the takeover's build loaded and minted nothing.
+    expect((await store.value.ledger.open()).some((o) => o.run.run === run.run)).toBe(false);
+    expect(
+      after.filter((x) => /^secrets\.placement\.minted|^egress\.policy\./u.test(x.kind)),
+    ).toEqual([]);
+    // The cancelled run's approval, still listed, is refused at the pre-check, nothing appended.
+    expect(await nothingAppended(e, run, () => answer(e, view, "deny", "op-2"))).toBe("closed");
+  });
+
+  it("refuses a retention-expired run's cancel at T84's gate, appending nothing", async () => {
+    const shell = { tool: "shell", id: "toolu_2", input: { argv: [ASKED] } };
+    const { e, run } = await parked("cancel-retention", 1, shell);
+    await e.k.c.drain(LATER);
+    const later = await engineWorld("cancel-retention", {
+      w: e.k.w,
+      clock: { now: () => Date.now() + 400 * 86_400_000 },
+    });
+    const before = await recordsOf(later.k, run);
+    const a = await later.call("runs/cancel", { operationId: "op-c", run, reason: "late" });
+    expect(codeOf(a)).toBe("retention_expired");
+    expect(await recordsOf(later.k, run)).toHaveLength(before.length);
+  });
+});
+
+/** A loopback listener no rule names, counting the connections it accepts. */
+async function target(): Promise<{ readonly at: string; readonly accepted: () => number }> {
+  let n = 0;
+  const server = net.createServer((x) => ((n += 1), x.destroy()));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  later(() => new Promise((resolve) => server.close(resolve)));
+  const { port } = server.address() as net.AddressInfo;
+  return { at: `127.0.0.1:${String(port)}`, accepted: () => n };
+}
+
+describe("the egress resume case (deliverable 3; AC3)", () => {
+  it("keeps a crashed run's egress ask pending, answers it through the form, and stage B's issue is refused unenforceable_bound (a pin; T94n.2b converts it)", async () => {
+    const { k, time } = await brokerWorld("egress-resume");
+    const t = await target();
+    let at: Pick<Composed, "brokers"> = k;
+    const seen: { status: number; refusal?: string }[] = [];
+    const b = backend({
+      brokerHop: true,
+      programs: {
+        [CALLER]: async (_o, request, echo) => {
+          const token = credentialsOf(request)?.routeToken ?? "";
+          seen.push(await connectVia(listenerOf(at), token, t.at));
+          return echo?.("called");
+        },
+      },
+    });
+    const q = requestOf(k.w, 71, CODING);
+    // The command's gate ordinal is 1: no effect precedes it.
+    const host = { programs: [CALLER], grants: [LOOPBACK, egressAsk(q.run as RunRef, 1, t.at)] };
+    const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CALLER] } });
+    k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1")]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    // The kill: the second group holding `model.call.completed`, the next model call's, with no stop.
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps = writersWith(
+      depsOf(k, seamsFor({ history: [] }), b, host),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+    );
+    const definitionDigest = digest(CODING);
+    const started = await startRun(q, deps, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    expect(started.ok).toBe(true);
+    await kill;
+    expect(seen).toMatchObject([{ status: 403, refusal: "approval_required" }]);
+    await k.c.drain(LATER);
+    const e = await engineWorld("egress-resume", { w: k.w, clock: time.clock });
+    [e.host, e.backend, at] = [host, b, e.k];
+    e.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_2")]),
+      exchange(ROUTE_PATH),
+      exchange(ROUTE_PATH),
+    ]);
+    const run = q.run as RunRef;
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    const view = await unheld(e);
+    // Resumed attended, the run keeps the egress ask pending: the binding's count takes it in.
+    expect(view.effect).toBe(1);
+    const kept = await recordsOf(e.k, run);
+    const answered = await answer(e, view, "approve", "op-a", undefined, "run");
+    expect(answered.result?.class).toBe("success");
+    await exited(e, run);
+    const records = await recordsOf(e.k, run);
+    const taken = ofKind(records.slice(kept.length), "ledger.run.resumed")[0];
+    const resolved = ofKind(records, "authority.approval.resolved");
+    expect(resolved.map((x) => x.seq > (taken?.seq ?? Infinity))).toEqual([true]);
+    // A PIN (worker ruling 2 for T94n.2; T94n.2b converts it): stage B, issued in the binding through the
+    // run's one continuation, is refused `unenforceable_bound`, since the resumed build's reopened
+    // authority names no broker endpoint (and, named, `backend_dimension_missing`: no backend is bound).
+    // No retry is asserted: the engine's composition exposes no broker listener to the case (open).
+    const journal = await journalOf(e.k);
+    const issuance = journal.filter((x) => x.kind.startsWith("authority.issuance."));
+    expect(issuance.map((x) => [x.kind, (x.payload as { code?: string }).code])).toEqual([
+      ["authority.issuance.pending", undefined],
+      ["authority.issuance.refused", "unenforceable_bound"],
+    ]);
+  });
+});
+
+describe("F6 and the restart dispatch (deliverable 2; AC2)", () => {
+  it("takes a lapsed holder's run over lease_expired, dispatches a permitted command through the restarted broker's wrapper, and commits a later ask's request through the taken-over writer", async () => {
+    const first = await engineWorld("restart-dispatch");
+    const seen: { command: { argv?: string[] } }[] = [];
+    const b: Backend = backend({ brokerHop: true, seen });
+    const host = asking(first.k);
+    const shell = (id: string, program: string) => ({
+      tool: "shell",
+      id,
+      input: { argv: [program] },
+    });
+    first.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1", CHECK)]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    const q = requestOf(first.k.w, 81, CODING);
+    const run = q.run as RunRef;
+    // The kill: the second group holding `model.call.completed`, its lease left to lapse.
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps = writersWith(
+      depsOf(first.k, seamsFor({ history: [] }), b, host),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+      true,
+    );
+    const definitionDigest = digest(CODING);
+    const started = await startRun(q, deps, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    expect(started.ok).toBe(true);
+    await kill;
+    const before = await recordsOf(first.k, run);
+    await first.k.c.drain(LATER);
+    const e = await engineWorld("restart-dispatch", {
+      w: first.k.w,
+      clock: steppedClock(Date.UTC(2026, 0, 1, 12), 1000),
+    });
+    [e.host, e.backend] = [host, b];
+    e.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_2", CHECK)]),
+      exchange(ROUTE_PATH, [shell("toolu_3", ASKED)]),
+      exchange(ROUTE_PATH),
+    ]);
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    // The resumed run waits at the later ask's wait, its request committed.
+    const asked = (es: readonly EventEnvelope[]) =>
+      ofKind(es, "authority.approval.requested").find((x) => x.seq > (before.at(-1)?.seq ?? 0));
+    const all = await until(e.k, run, (es) =>
+      ofKind(es, "ledger.run.suspended").some((x) => x.seq > (asked(es)?.seq ?? Infinity)),
+    );
+    const since = all.slice(before.length);
+    const [taken] = ofKind(since, "ledger.run.resumed");
+    expect(taken?.payload).toMatchObject({ reason: "lease_expired" });
+    expect(ofKind(since, "ledger.run.suspended")[0]?.payload).toMatchObject({
+      driverStop: "crashed",
+      reconstructed: true,
+    });
+    // The permitted command's dispatch, in the wrapper's order: begin, continue, its marker, the exec
+    // placement's load and mint for its ordinal, the command, the settle, then the revoke.
+    const n = effectOf(ofKind(since, "effects.effect.intended")[0]);
+    const mine = (x: EventEnvelope) =>
+      effectOf(x) === n ||
+      ((x.payload as { placement?: string }).placement === PLACEMENT &&
+        /^(egress\.policy\.loaded|secrets\.placement\.(minted|revoked))$/u.test(x.kind));
+    expect(since.filter(mine).map((x) => x.kind)).toEqual([
+      "effects.effect.intended",
+      "authority.decision.recorded",
+      "effects.effect.dispatched",
+      "egress.policy.loaded",
+      "secrets.placement.minted",
+      "effects.effect.settled",
+      "secrets.placement.revoked",
+    ]);
+    expect(seen.map((x) => x.command.argv?.[0])).toEqual([CHECK, CHECK]);
+    // The ask after the takeover: its request through the taken-over writer, after the dispatch's revoke.
+    const request = asked(all);
+    expect(
+      [taken?.seq, ofKind(since, "secrets.placement.revoked")[0]?.seq].every(
+        (x) => (x ?? Infinity) < (request?.seq ?? 0),
+      ),
+    ).toBe(true);
+    const cancelled = await e.call("runs/cancel", { operationId: "op-c", run, reason: "done" });
+    expect(cancelled.result?.class).toBe("success");
+  });
+});

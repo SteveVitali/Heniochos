@@ -20,6 +20,7 @@ import {
   type Digest,
   type Instant,
   type Issue,
+  type RecordRef,
   type Refusal,
   RefusedError,
   type Result,
@@ -33,14 +34,24 @@ import type {
   Engine,
   EngineBinding,
   EngineFrame,
+  EngineHandler,
   EnginePrincipal,
 } from "@heniochos/contracts/engine";
-import type { ErasureScopeRef } from "@heniochos/contracts/authority";
+import type {
+  AnswerCallResult,
+  AuthenticatedSubmission,
+  ErasureScopeRef,
+} from "@heniochos/contracts/authority";
 import type { ComputeFence } from "@heniochos/contracts/compute";
 import type { PrincipalInput, RunEnv } from "@heniochos/contracts/harness";
 import type { OperationReceipt, OperationRef } from "@heniochos/contracts/run";
-import type { CallOptions } from "@heniochos/contracts";
-import { type AuthorityConfig, type LocalIdentity, eligibleAnswer } from "@heniochos/authority";
+import type { CallOptions, EventEnvelope } from "@heniochos/contracts";
+import {
+  type ApprovalMediator,
+  type AuthorityConfig,
+  type LocalIdentity,
+  eligibleAnswer,
+} from "@heniochos/authority";
 import { requestCommitter } from "@heniochos/budget";
 import type { EngineDrain, EngineStart } from "@heniochos/deployment";
 import {
@@ -60,12 +71,14 @@ import {
 } from "@heniochos/kernel";
 import { type EraseCoordinator, type Governance, uuidv7 } from "@heniochos/ledger";
 import type { PublishedDefinition } from "./assembly.js";
-import { composedSweeper, resumeRun } from "./composed-resume.js";
+import { cancelRun, composedSweeper, resumeRun } from "./composed-resume.js";
 import {
   type ComposedRun,
   type ComposedRunDeps,
   type ComposedRunRequest,
   type ComposedRunSeams,
+  type HeldAnswer,
+  REBUILT_TOOLS,
   type StartedRun,
   startRun,
 } from "./composed-run.js";
@@ -219,6 +232,90 @@ function composedHost(limit: number) {
     },
   };
   return host;
+}
+
+/**
+ * F7's pre-check (T94n.2; ADR-339), from the run's record before any takeover: an answer goes on only for
+ * the run's own pending ask. The run has no terminal record; the approval was requested on this run and
+ * is unresolved; the submission names the binding its decision record committed; and its effect is still
+ * pending approval, or, for an egress ask (recorded after its origin's dispatch marker), its origin was
+ * dispatched. An approve of an effect T94n's table cannot rebuild, then one the gate would refuse
+ * `precondition_required`, is refused too (worker ruling 1 for T94n.2). Anything else is answered here,
+ * with nothing appended.
+ */
+export async function precheck(
+  reader: LiveStore["ledger"]["reader"],
+  run: RunRef,
+  operation: string,
+  s: AuthenticatedSubmission,
+): Promise<Result<AnswerCallResult, Refusal> | undefined> {
+  const events: EventEnvelope[] = [];
+  for await (const e of reader.events(run)) {
+    events.push(e);
+  }
+  const body = (e?: EventEnvelope) => (e?.payload ?? {}) as Record<string, unknown>;
+  const ofApproval = (kind: string) =>
+    events.find((e) => e.kind === kind && body(e).approval === s.approval?.id);
+  const refused = (code: string) =>
+    ok({
+      kind: "submission-refused",
+      operation: { scope: run.scope, id: operation },
+      reason: { code },
+    } as unknown as AnswerCallResult);
+  if (events.some((e) => TERMINAL.includes(e.kind))) {
+    return err(refusal("closed", "the run has ended", ["run"]));
+  }
+  const request = ofApproval("authority.approval.requested");
+  if (!request) {
+    return refused("malformed-submission");
+  }
+  const resolved = ofApproval("authority.approval.resolved");
+  if (resolved) {
+    const record = { stream: resolved.stream, seq: resolved.seq, hash: resolved.hash };
+    const resolution = { kind: resolved.kind, record };
+    return ok({ kind: "already-resolved", resolution } as unknown as AnswerCallResult);
+  }
+  const decided = events.find(
+    (e) =>
+      e.kind === "authority.decision.recorded" &&
+      (body(e).approval as { id?: unknown } | undefined)?.id === s.approval.id,
+  );
+  if ((body(decided).approval as { binding?: unknown })?.binding !== s.binding) {
+    return refused("answer-binding-mismatch");
+  }
+  const n = (request.scope as { effect?: number } | undefined)?.effect;
+  const on = (kind: string) =>
+    events.filter((e) => e.kind === kind && (e.scope as { effect?: number })?.effect === n);
+  const marker = on("effects.effect.dispatched")[0];
+  const egress = marker !== undefined && marker.seq < request.seq;
+  const pending = !marker && on("effects.effect.settled").length === 0;
+  if (!pending && !egress) {
+    return refused("stale-submission");
+  }
+  const intent = body(on("effects.effect.intended")[0]) as {
+    tool?: { id?: string };
+    delivery?: { class?: string; idempotency?: string };
+  };
+  const approve = s.choice?.approve === true && !egress;
+  if (approve && !REBUILT_TOOLS.includes(intent.tool?.id as string)) {
+    const why = `the composed run cannot rebuild ${JSON.stringify(intent.tool?.id)}'s step from its record`;
+    return err(refusal("recovery_unsupported", why, ["approval"]));
+  }
+  // The gate's own rule (`reattempt`): a precondition effect re-executes only under the precondition
+  // its first marker recorded, so an answered one with none is refused before any takeover.
+  const first = body(marker).precondition;
+  const { delivery } = intent;
+  if (
+    approve &&
+    delivery?.class === "idempotent" &&
+    delivery.idempotency === "precondition" &&
+    !first
+  ) {
+    const why =
+      "an answered precondition effect with no first-marker precondition is not dispatched";
+    return err(refusal("precondition_required", why, ["approval"]));
+  }
+  return undefined;
 }
 
 /**
@@ -467,18 +564,49 @@ export async function startEnginePlane(
   async function resumed(
     run: RunRef,
     unpark?: UnparkRequest,
+    held?: HeldAnswer,
   ): Promise<Result<KernelRunHandle, Refusal>> {
     const release = await claim();
     if (!release.ok) {
       return release;
     }
+    const built = await buildOf(run);
+    if (!built.ok) {
+      release.value();
+      return built;
+    }
+    const [q, d, o] = built.value;
+    const r = await resumeRun(q, d, {
+      ...o,
+      ...(unpark ? { unpark } : {}),
+      ...(held ? { held } : {}),
+    });
+    if (!r.ok) {
+      release.value();
+      return err(refusalOf(r.error));
+    }
+    return ok(keep(r.value, release.value));
+  }
+  /** The parked cancel (T94n.2; ADR-339): the stored definition's build, closed through its resumer's cancel. */
+  async function cancelled(run: RunRef, cancel: Parameters<typeof cancelRun>[2]) {
+    const release = await claim();
+    if (!release.ok) {
+      return release;
+    }
+    const built = await buildOf(run);
+    const [q, d, o] = built.ok ? built.value : [];
+    const r = q && d ? await cancelRun(q, d, cancel, o) : (built as Result<never, Refusal>);
+    release.value();
+    return r.ok ? r : err(refusalOf(r.error));
+  }
+  /** A run's request, deps and build options, from its header and its stored definition. */
+  async function buildOf(run: RunRef) {
     const header = await headerOf(reader, run);
     const stored =
       typeof header?.definition === "string"
         ? await definitions.get(header.definition as Digest)
         : undefined;
     if (!header || !stored) {
-      release.value();
       return err(
         header
           ? refusal("definition_unavailable", "the run's definition is not stored here", [
@@ -494,11 +622,10 @@ export async function startEnginePlane(
     };
     const asked = inputsOf(launch);
     if (!asked.ok) {
-      release.value();
       return asked;
     }
     const inputs = asked.value;
-    const r = await resumeRun(
+    return ok([
       requestOf(launch, header.conversation as string, inputs),
       depsOf(inputs),
       {
@@ -507,14 +634,8 @@ export async function startEnginePlane(
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(run) !== undefined,
         sessions,
-        ...(unpark ? { unpark } : {}),
       },
-    );
-    if (!r.ok) {
-      release.value();
-      return err(refusalOf(r.error));
-    }
-    return ok(keep(r.value, release.value));
+    ] as const);
   }
 
   // The start-up sweep (REQ-PLAT-315; ADR-307 decision 12): `composedSweeper` over this store at the
@@ -587,6 +708,33 @@ export async function startEnginePlane(
       return ok(keep(started.value, release.value));
     },
   });
+  /**
+   * F7 (T94n.2; ADR-339): an answer to a run the host does not hold takes the run over through
+   * `resumed`, after the pre-check, with the answer held for the resume binding. Its reply is the
+   * resumed mediator's result, or `unavailable` with the exit's reason if the resume ends first.
+   */
+  const heldMediator = (run: RunRef, base: ApprovalMediator): ApprovalMediator => ({
+    ...base,
+    async answer(credential, operation, submission) {
+      const pre = await precheck(reader, run, operation, submission);
+      if (pre) {
+        return pre;
+      }
+      let reply: HeldAnswer["reply"] = () => undefined;
+      const replied = new Promise<Result<AnswerCallResult, Refusal>>((r) => (reply = r));
+      const r = await resumed(run, undefined, { credential, operation, submission, reply });
+      const exit: Promise<KernelExit> = r.ok
+        ? r.value.exit
+        : Promise.resolve({ kind: "resume_refused", refusal: r.error });
+      const ended = exit.then((x) => {
+        const e = x as { kind: string; stop?: string; refusal?: { code?: string } };
+        const reason = { code: e.refusal?.code ?? e.stop ?? e.kind };
+        const op = { scope: run.scope, id: operation };
+        return ok({ kind: "unavailable", operation: op, reason } as unknown as AnswerCallResult);
+      });
+      return Promise.race([replied, ended]);
+    },
+  });
   const approvals = approvalMethods({
     store: scope,
     runs: listing,
@@ -594,7 +742,7 @@ export async function startEnginePlane(
       const built = approvalsOf.get(run.run)?.();
       return (
         built && {
-          mediator: built.mediator,
+          mediator: host.held(run) ? built.mediator : heldMediator(run, built.mediator),
           eligible: (view, principal) =>
             eligibleAnswer(
               view.class,
@@ -671,6 +819,36 @@ export async function startEnginePlane(
     hold: (h) => host.hold(h),
     wake,
   });
+  /**
+   * `runs/cancel` (T94n.2; ADR-339): a driven run's through the run methods' cancel, unchanged; a run no
+   * engine drives through the parked cancel's takeover, answered from the record as theirs is.
+   */
+  const cancel: EngineHandler = async (call, options) => {
+    const p = call.params as { run: RunRef; reason: string };
+    const head = await reader.head(p.run, options);
+    if (host.held(p.run) || head.kind === "empty") {
+      return (runPart["runs/cancel"] as EngineHandler)(call, options);
+    }
+    if (await ended(p.run)) {
+      return { kind: "refused", refusal: refusal("closed", "the run has ended", ["run"]) };
+    }
+    const r = await cancelled(p.run, {
+      reason: p.reason,
+      credential: authority.credential(call.principal as EnginePrincipal),
+      operation: (call.operation as OperationRef).id,
+    });
+    const closed = r.ok ? (r.value as { refused?: { code: string } }).refused : undefined;
+    if (!r.ok || closed) {
+      const why = r.ok ? refusal(closed?.code as string, "the run has ended", ["run"]) : r.error;
+      return { kind: "refused", refusal: why };
+    }
+    let last: EventEnvelope | undefined;
+    for await (const e of reader.events(p.run, { kinds: ["ledger.run.cancelled"] })) {
+      last = e;
+    }
+    const record = { stream: last?.stream, seq: last?.seq, hash: last?.hash } as RecordRef;
+    return { kind: "accepted", record, target: record.stream, value: { terminal: "cancelled" } };
+  };
   // The receipts: an in-memory journal, T94n's seam (worker ruling 1 for T94h, cut 1; D-T94h-1).
   const receipts: OperationReceipt[] = [];
   const engine = createEngine(
@@ -682,7 +860,13 @@ export async function startEnginePlane(
         load: () => Promise.resolve([...receipts]),
         record: (receipt: OperationReceipt) => (receipts.push(receipt), Promise.resolve()),
       },
-      methods: c0Methods(runPart, approvals.methods, content, streams.methods, resume),
+      methods: c0Methods(
+        { ...runPart, "runs/cancel": cancel },
+        approvals.methods,
+        content,
+        streams.methods,
+        resume,
+      ),
     },
   );
 

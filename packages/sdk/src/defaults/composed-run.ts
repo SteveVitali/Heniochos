@@ -43,11 +43,14 @@ import {
   type Result,
   type RunRef,
   type SchemaRef,
+  digest,
   err,
   ok,
   refusal,
 } from "@heniochos/contracts";
 import type {
+  AnswerCallResult,
+  AuthenticatedSubmission,
   Authorization,
   AuthorizationGuard,
   Decision,
@@ -80,8 +83,11 @@ import {
   type AuthorityDeps,
   type LocalIdentity,
   type PlacementInput,
+  type RecoveryOperationRecord,
+  type RecoveryOperations,
   type RunAuthority,
   type WorkspaceResidual,
+  createRecoveryOperations,
   residualsOf,
   resumeApprovals,
   unknownPolicy,
@@ -112,6 +118,7 @@ import {
 } from "@heniochos/kernel";
 import {
   CONTENT_EPOCH,
+  HEADER_SCHEMAS,
   type LedgerWriter,
   type RunLedger,
   SPEC_VERSIONS,
@@ -335,6 +342,25 @@ export interface BuildOptions {
   readonly flow?: FlowProbe;
   /** The test-only replacement of the model placement's routes (T94m; ADR-328); no production caller binds it. */
   readonly modelPolicy?: ModelPolicyOption;
+  /** An engine method's answer to a run it held no lease of, which the resume binding commits (ADR-339). */
+  readonly held?: HeldAnswer;
+}
+/**
+ * An answer to an approval of a run with no lease (T94n.2; ADR-339): the resume binding commits it
+ * through the resumed run's own mediator, after the takeover, and tells `reply` the mediator's result.
+ * Nothing replies if the resume ends before the binding commits it.
+ */
+export interface HeldAnswer {
+  readonly credential: unknown;
+  readonly operation: string;
+  readonly submission: AuthenticatedSubmission;
+  reply(answer: Result<AnswerCallResult, Refusal>): void;
+}
+/** A principal's cancel of a run no engine drives (T94n.2; ADR-339): its reason, credential and operation id. */
+export interface ParkedCancel {
+  readonly reason: string;
+  readonly credential: unknown;
+  readonly operation: string;
 }
 /**
  * A composed run under compose's census (T94k.3; ADR-323). Compose assembles the bound plan over the
@@ -361,6 +387,8 @@ export interface StartedRun {
   readonly egress?: RunEgress;
   /** The run sandbox's compute fence, kept off `ComposedRun`: an erasure's compute stop (T94l; ADR-325). */
   readonly fence?: () => ComputeFence | undefined;
+  /** T63's recovery operations, built in the hand-over and kept per run, as its approvals are (ADR-339). */
+  readonly operations: () => RecoveryOperations | undefined;
 }
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
@@ -375,6 +403,9 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly mcp?: RunMcp;
   /** The run sandbox's compute fence, once admission made the sandbox (T94l). */
   readonly fence: () => ComputeFence | undefined;
+  readonly operations: () => RecoveryOperations | undefined;
+  /** A resumed build's cancel: the resumer's takeover and close, in place of the kernel's resume (ADR-339). */
+  readonly cancel: (c: ParkedCancel) => Promise<Result<unknown, Refusal>>;
 }
 
 const MEDIATION = {
@@ -385,6 +416,13 @@ const MEDIATION = {
   completeness: "complete",
 } as const;
 const utf8 = (s: string) => new TextEncoder().encode(s);
+/** The tools whose recorded step T94n's table rebuilds (`rebuild`; ADR-335), which F7's pre-check reads (ADR-339). */
+export const REBUILT_TOOLS: readonly string[] = [
+  MATERIALIZE_TOOL,
+  TEST_COMMAND_TOOL,
+  "write",
+  "edit",
+];
 const SUSPENDED = "ledger.run.suspended";
 const SETTLED = "effects.effect.settled";
 /**
@@ -469,7 +507,18 @@ export async function startRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer, approvals, egress, mcp, fence, ...started } = built.value;
+  const {
+    kernel,
+    env,
+    writer,
+    approvals,
+    egress,
+    mcp,
+    fence,
+    operations,
+    cancel: _,
+    ...started
+  } = built.value;
   const handle = kernel.start(request.spec, env);
   // The broker's third same-reason refusal in a pushed turn interrupts that turn (ADR-331).
   broker.value.interrupts((turn) => handle.interrupt(turn));
@@ -490,6 +539,7 @@ export async function startRun(
     approvals,
     egress,
     fence,
+    operations,
   });
 }
 
@@ -1046,6 +1096,13 @@ export async function buildRun(
   // (ADR-319).
   const [filler] = instructionsFromAssembly(assembled.value) as readonly InstructionSetHolder[];
   const strategy = overlay?.strategy ?? definition.strategy;
+  /** The code a resume runs (REQ-RUN-404), as the kernel derives it: the plan digest and strategy binding. */
+  const codeIdentity = () => {
+    const knobs = digest(strategy.knobs as JsonValue);
+    const { id, version } = strategy;
+    const knobsHash = knobs.ok ? knobs.value : undefined;
+    return { planDigest: compiled.value.planDigest, strategy: { id, version, knobsHash } } as never;
+  };
   const task =
     config && request.verification
       ? bindCodingTask(definition, config, request.verification.task)
@@ -1085,6 +1142,8 @@ export async function buildRun(
     });
   // The writer's hand-over (deliverable 3): at the start's `opened`, or in a resume's `effects` factory.
   let approvals: RunApprovals | undefined;
+  let operations: RecoveryOperations | undefined;
+  let cancelParked: BuiltRun["cancel"] | undefined;
   // The mediator's principal boundary: the host's `LocalIdentity`, when the deps give the whole identity (T94h).
   const given = deps.identity as Partial<Pick<LocalIdentity, "authorize">> | undefined;
   const boundary =
@@ -1205,6 +1264,31 @@ export async function buildRun(
       throw new RefusedError("sdk", built.error);
     }
     approvals = built.value;
+    // T63's recovery operations over the run's point, revalidator and context (ADR-339): each answers a
+    // record, and each commit is its owning part's: a definite attest's resolution through the gate's
+    // `resolve`; a compensation answers its decision only, and nothing of it is dispatched here.
+    const committing = (o: RecoveryOperations): RecoveryOperations => ({
+      async request(credential, r, opts) {
+        const record = await o.request(credential, r, opts);
+        if (!record.ok || record.value.kind !== "attest" || !record.value.resolution) {
+          return record;
+        }
+        const resolved = await gate?.resolve(record.value.effect, record.value.resolution, opts);
+        return resolved?.ok
+          ? record
+          : (resolved ?? err(refusal("not_admitted", "no gate is built")));
+      },
+    });
+    const ops =
+      boundary &&
+      createRecoveryOperations({
+        run,
+        identity: boundary,
+        point: decisions.point,
+        revalidator: approvals.revalidator,
+        current: () => contextOf(run),
+      });
+    operations = ops?.ok ? committing(ops.value) : undefined;
     gate = createEffectGate(
       { onUnknown: unknownPolicy(contextOf(run).residency) },
       {
@@ -1610,7 +1694,9 @@ export async function buildRun(
         if (held) {
           throw new RefusedError("sdk", held);
         }
-        return admittedAt(handOver(t.writer, t.lease), t.writer);
+        return cancelling
+          ? cancelGate(handOver(t.writer, t.lease))
+          : admittedAt(handOver(t.writer, t.lease), t.writer);
       },
       verify: (q, o) =>
         ledger.verify({ kind: "run", ref: q }, o?.anchor ? { anchor: o.anchor } : {}),
@@ -1681,6 +1767,105 @@ export async function buildRun(
       }
       return finish(answer);
     };
+    // The parked cancel (deliverable 5; ADR-339): the hook's gate builds the closing group after the
+    // takeover, since the reason is content that only the taken-over writer's append commits. It is
+    // captured through the run's input port, T63's `cancel` is asked under the principal's credential,
+    // and the gate closes with its outcome. No recovery runs, so nothing is admitted or minted.
+    let cancelling: ParkedCancel | undefined;
+    const unbound = (r: Refusal): never => {
+      throw new RefusedError("sdk", r);
+    };
+    const cancelGate = (g: EffectGate): EffectGate => {
+      const close: EffectGate["close"] = async (_group, o) => {
+        const c = cancelling as ParkedCancel;
+        const input = inputPort ?? unbound(refusal("seam_missing", "the run has no input port"));
+        const reason = await input.capture(run, { bytes: utf8(c.reason), mediaType: "text/plain" });
+        const r = await operations?.request(c.credential, {
+          kind: "cancel",
+          operation: c.operation,
+          reason,
+        });
+        if (!r?.ok) {
+          return unbound(r?.error ?? refusal("not_admitted", "the run's operations are not built"));
+        }
+        const { terminal } = r.value as Extract<RecoveryOperationRecord, { kind: "cancel" }>;
+        const ended = { kind: "ledger.run.cancelled", schema: HEADER_SCHEMAS.terminal };
+        return g.close([{ ...ended, payload: terminal } as unknown as EventDraft], o);
+      };
+      return new Proxy(g, {
+        get: (t, k): unknown => (k === "close" ? close : Reflect.get(t, k)),
+      });
+    };
+    cancelParked = async (c) => {
+      cancelling = c;
+      try {
+        const r = await answered(() => resumer.cancel(run, [], { code: codeIdentity() }));
+        if (r.ok && taken) {
+          await closed(taken.lease);
+        }
+        return r;
+      } finally {
+        cancelling = undefined;
+      }
+    };
+    /**
+     * F7's held answer (deliverable 3), committed through the resumed run's own mediator over the
+     * taken-over writer. An approve of an effect whose step `rebuild` refuses (a test command whose
+     * recorded arguments no longer match) is not committed. An approved egress ask's stage B is issued
+     * through the run's one continuation and pushed to the restarted broker, as `runEgress` does.
+     */
+    const heldAnswer = async (a: RunApprovals, q: RunRef) => {
+      const h = options.held;
+      if (!h) {
+        return;
+      }
+      const recorded = await a.mediator.resume.recorded();
+      const x = recorded.ok
+        ? recorded.value.find((y) => y.approval === h.submission.approval.id)
+        : undefined;
+      const n = x?.request.effect.ordinal ?? 0;
+      const view = await gate?.view(n);
+      const asked = view?.ok === true && view.value.state === "pending_approval";
+      const approve = h.submission.choice.approve === true;
+      if (approve && asked && !(await openSteps(ledger.reader, q, rebuild)).has(n)) {
+        const operation = { scope: run.scope, principal: request.spec.principal, id: h.operation };
+        const reason = { code: "recovery_unsupported" };
+        h.reply(ok({ kind: "unavailable", operation, reason } as unknown as AnswerCallResult));
+        return;
+      }
+      const r = await a.mediator.answer(h.credential, h.operation, h.submission);
+      if (r.ok && r.value.kind === "committed" && approve && x && !asked) {
+        await uses.issue(x.approval, false);
+        await broker.push();
+      }
+      h.reply(r);
+    };
+    /**
+     * Each approval answered before the stop whose effect is still pending (deliverable 1): an approve
+     * through the gate's `answer` with T94n's table; a deny through the waits' answer, which presents
+     * the call by its proposing step and never dispatches. A refused approve (a step the table cannot
+     * rebuild, or a `write` or `edit` with no first-marker precondition) is thrown, so nothing of it
+     * runs and the resume ends `suspended` `crashed` (ADR-339; worker ruling 1 for T94n.2).
+     */
+    const answerResolved = async (a: RunApprovals, q: RunRef) => {
+      const recorded = await a.mediator.resume.recorded();
+      for (const x of recorded.ok ? recorded.value : []) {
+        const n = x.request.effect.ordinal;
+        const view = x.resolved ? await gate?.view(n) : undefined;
+        if (!view?.ok || view.value.state !== "pending_approval") {
+          continue;
+        }
+        if (x.resolved?.body.resolution !== "approved") {
+          await waits.answer(n);
+          continue;
+        }
+        const actions = recoveryActions(await openSteps(ledger.reader, q, rebuild));
+        const settled = await (gate as EffectGate).answer(n, { context: contextOf(q), actions });
+        if (!settled.ok) {
+          throw new RefusedError("sdk", settled.error);
+        }
+      }
+    };
     const port = {
       resume: (q: RunRef, o: object) =>
         answered(() => resumer.resume(q, { ...o, projections } as never)),
@@ -1710,6 +1895,10 @@ export async function buildRun(
             refusal("not_admitted", "the run's approvals are not built"),
           );
         }
+        // The binding's answers (deliverables 1 and 3; ADR-339): F7's held answer, then each approval
+        // answered before the stop.
+        await heldAnswer(a, q);
+        await answerResolved(a, q);
         const recorded = await a.mediator.resume.recorded();
         const done = await resumeApprovals(
           a.revalidator,
@@ -1975,6 +2164,10 @@ export async function buildRun(
     approvals: () => approvals,
     egress,
     fence: () => admission.sandbox()?.sandbox.fence,
+    operations: () => operations,
+    cancel: (c) =>
+      cancelParked?.(c) ??
+      Promise.resolve(err(refusal("not_resumed", "only a resumed build cancels a parked run"))),
     writer: () => writer,
     ...(mcp ? { mcp } : {}),
   });

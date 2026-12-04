@@ -82,9 +82,8 @@ const resume = async (e: EngineWorld, run: RunRef, operationId: string) =>
 describe("the resume handlers (AC9)", () => {
   it("answers a host-shutdown run's resume with its takeover, and the run completes with its verification passed", async () => {
     const { e: again, run } = await suspended("resume");
-    // A run this engine does not drive keeps the kernel's refusal until T94n (worker ruling 1, cut 2).
-    const cancel = await again.call("runs/cancel", { operationId: "op-c", run, reason: "stop" });
-    expect(codeOf(cancel)).toBe("run_not_driven");
+    // A run this engine does not drive is now cancelled through its takeover (T94n.2's parked cancel,
+    // `engine-held-answer.test.ts`), which closes it, so this case resumes it only.
     const a = await resume(again, run, "op-resume");
     expect(a.result?.class).toBe("success");
     const takeover = (await recordsOf(again.k, run)).find((r) => r.kind === "ledger.run.resumed");

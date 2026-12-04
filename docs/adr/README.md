@@ -344,3 +344,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-336](ADR-336-the-composed-resumes-hand-over-cases-its-mcp-reconnection-and-its-rebind.md) | The composed resume's hand-over cases, its MCP reconnection and its rebind | T94n.1 | Accepted |
 | [ADR-337](ADR-337-the-transcripts-unanswered-calls-the-exec-turn-push-and-the-resumed-turn.md) | The transcript's unanswered calls, the `exec` turn push and the resumed turn | T94n.1a | Accepted |
 | [ADR-338](ADR-338-custodys-loss-fails-closed-at-the-custody-starts-ports.md) | Custody's loss fails closed at the custody start's ports | T94n.1b | Accepted |
+| [ADR-339](ADR-339-the-resumed-approvals-the-takeover-write-and-the-recovery-operations-behind-runs-cancel.md) | The resumed approvals, the takeover write and the recovery operations behind runs/cancel | T94n.2 | Accepted |
