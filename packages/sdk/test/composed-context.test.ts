@@ -323,6 +323,9 @@ describe("the chain and the state port bound from the plan (AC4)", () => {
       (e) => (e.payload as { errorClass: string }).errorClass,
     );
     expect(retries).toEqual(["context_overflow"]);
+    // The retry withdraws the overflow's response (ADR-337): the retried attempt's request (the
+    // fourth) no longer carries it.
+    expect(blocksOf(k, 3).filter((b) => b.includes("Too long."))).toEqual([]);
     // The retried attempt (purpose `retry`) keeps its call's first purpose: its response is the stored turn.
     const store = k.c.store();
     const last = ofKind(r.events ?? [], "model.call.completed").at(-1);

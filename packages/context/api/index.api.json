@@ -1204,6 +1204,7 @@
         "        readonly binding: unknown;",
         "    } | null;",
         "    readonly state: ContextState;",
+        "    readonly openCall?: number;",
         "}"
       ],
       "doc": "5d2b7453b4c488b6"

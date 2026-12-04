@@ -1556,6 +1556,12 @@ export async function buildRun(
             return false;
           }
           await admit(w);
+          // The turn the record keeps open, pushed once the admission has loaded the model
+          // placement: recovery's dispatches and the first model request count under it (ADR-337).
+          const kept = await keptTurn(ledger.reader, run);
+          if (kept !== undefined) {
+            broker.turn(kept);
+          }
           return true;
         };
         recovering = true;
@@ -1642,17 +1648,20 @@ export async function buildRun(
         await closed(lease);
         return err(refusal("unsupported_requirement", joined.error.reason, joined.error.path));
       }
-      // Each server closes before the group that ends the resumed drive, as a fresh run's (ADR-321).
-      return mcp
-        ? ok({
-            ...(answer.value as object),
-            writer: closingBefore(
-              w,
+      // The writer observed as a fresh run's, innermost: each turn it opens is pushed and each
+      // request record kept (ADR-337). Each server closes before the group that ends the resumed
+      // drive (ADR-321).
+      const observed = calls.observe(w);
+      return ok({
+        ...(answer.value as object),
+        writer: mcp
+          ? closingBefore(
+              observed,
               () => mcp.close(),
               () => undefined,
-            ),
-          })
-        : answer;
+            )
+          : observed,
+      });
     };
     // The port's catch: a refusal the hand-over throws closes, releases the lease the hook recorded, and is answered typed.
     const fresh = () => {
@@ -2048,4 +2057,19 @@ async function clockUncertainty(reader: RunLedger["reader"], run: RunRef): Promi
     ms = u ? Math.max(0, Date.parse(u.to) - Date.parse(u.from)) : 0;
   }
   return ms;
+}
+
+/**
+ * The turn the run's record keeps open, as the kernel folds it: its last opening with no close
+ * after it (ADR-337).
+ */
+async function keptTurn(reader: RunLedger["reader"], run: RunRef): Promise<number | undefined> {
+  let open: number | undefined;
+  for await (const e of reader.events(run, {
+    kinds: ["ledger.turn.opened", "ledger.turn.closed"],
+  })) {
+    open =
+      e.kind === "ledger.turn.opened" ? (e.payload as { readonly turn: number }).turn : undefined;
+  }
+  return open;
 }

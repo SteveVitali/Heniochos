@@ -162,7 +162,9 @@ describe("an MCP server on the composed run (AC4)", () => {
     });
     expect(r.exit.outcome).toMatchObject({ kind: "completed" });
     expect(ofKind(r.events, "tools.mcp.connected")).toHaveLength(1);
-    expect(pushed).toEqual([`model-${r.request.run.run}:1`]);
+    // The validator's dispatch pushes the run's turn on the exec placement too, never a server's
+    // (ADR-337).
+    expect(pushed).toEqual([`model-${r.request.run.run}:1`, `${PLACEMENT}:1`]);
   });
 
   it("reads the admission through the principal's reader: a server is admitted only with its mapping's digest", async () => {

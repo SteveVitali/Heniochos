@@ -219,6 +219,9 @@ const TESTS = [
   "test/composed-takeover-cases.test.ts",
   "test/composed-rebind.test.ts",
   "test/composed-mcp-reconnect.test.ts",
+  // T94n.1a's exec turn push and resumed turn cases.
+  "test/composed-exec-turn.test.ts",
+  "test/composed-resumed-turn.test.ts",
 ];
 const READERS = [
   "platform",

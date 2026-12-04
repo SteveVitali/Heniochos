@@ -88,6 +88,11 @@ export interface TranscriptView {
     readonly binding: unknown;
   } | null;
   readonly state: ContextState;
+  /**
+   * The open step's transcript call (ADR-337): set by its first attempt's request, kept by a retry,
+   * cleared by the step's close. A step closed `error` withdraws that call's response.
+   */
+  readonly openCall?: number;
 }
 export const EMPTY_VIEW: TranscriptView = Object.freeze({
   epoch: 0,
@@ -110,6 +115,8 @@ const SOURCES = [
   "context.message.appended",
   "context.edit.recorded",
   "context.compaction.recorded",
+  "kernel.retry.scheduled",
+  "ledger.step.closed",
 ] as const;
 
 /** `sandbox`'s `MATERIALIZE_TOOL`, its reserved tool id: `context` has no `sandbox` edge. */
@@ -156,6 +163,16 @@ function replaceItem(
 ): readonly TranscriptItem[] {
   return view.items.map((i) => (sameItem(i.item, target) ? patch(i) : i));
 }
+/**
+ * `view` without `call`'s response, whose calls the kernel never proposes, so none is answered
+ * (ADR-337). Withdrawal is removal, as the materialisation's settle removes its place (ADR-319).
+ */
+function withdrawn(view: TranscriptView, call: number): TranscriptView {
+  const place = view.items.findLastIndex((i) => i.source === "model" && i.call === call);
+  return place < 0
+    ? view
+    : { ...view, items: [...view.items.slice(0, place), ...view.items.slice(place + 1)] };
+}
 
 /** One event folded into the view: the reducer of `TRANSCRIPT`, pure over its arguments. */
 function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefined {
@@ -182,8 +199,27 @@ function fold(view: TranscriptView, e: EventEnvelope): TranscriptView | undefine
         view.calls[call] && p.purpose === "retry"
           ? (view.calls[call]?.purpose as string)
           : p.purpose;
-      return { ...view, calls: { ...view.calls, [call]: { purpose, open: true } } };
+      // A transcript call's first attempt opens its step's call; a retry keeps it, and no other
+      // purpose sets or clears it (ADR-337).
+      const opens = (TRANSCRIPT_PURPOSES as readonly string[]).includes(p.purpose);
+      return {
+        ...view,
+        calls: { ...view.calls, [call]: { purpose, open: true } },
+        ...(opens ? { openCall: Number(p.call) } : {}),
+      };
     }
+    case "ledger.step.closed": {
+      // Any close clears the open step's call; an `error` close first withdraws its response, whose
+      // calls the kernel never proposes (ADR-337).
+      const { openCall, ...closed } = view;
+      if (openCall === undefined) {
+        return undefined;
+      }
+      return p.stop === "error" ? withdrawn(closed, openCall) : closed;
+    }
+    case "kernel.retry.scheduled":
+      // A retried call's response is never answered, under any error class (ADR-337).
+      return Number.isSafeInteger(p.call) ? withdrawn(view, Number(p.call)) : undefined;
     case "model.call.failed":
     case "model.call.completed": {
       const call = String(p.call);
@@ -393,8 +429,9 @@ export const TRANSCRIPT: Projection<TranscriptView> = Object.freeze({
     id: "P-transcript",
     // 2: rejected calls and content-less outcomes fold as typed answers, nested effects fold none
     // (ADR-310). The materialisation's rule keeps 2: every lineage recorded before it holds that
-    // effect nested (ADR-319).
-    schemaVersion: 2,
+    // effect nested (ADR-319). 3: a response whose step closes `error`, or whose call is retried,
+    // is withdrawn, so a lineage holding either folds otherwise (ADR-337).
+    schemaVersion: 3,
     sources: Object.freeze([...SOURCES]),
     ephemeral: false,
     drops: Object.freeze([]),

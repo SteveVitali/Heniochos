@@ -146,7 +146,8 @@ export interface RunBroker {
   decide(decider: EgressDecider): void;
   /**
    * Pushes the model placement's turn `turn` (T94m.2; ADR-331): sent at once and never awaited here, so
-   * its refusals count in that turn. A refused push ends nothing and is not retried.
+   * its refusals count in that turn. A refused push ends nothing and is not retried. The turn is
+   * the run's current one, which each `exec` dispatch pushes too (ADR-337).
    */
   turn(turn: number): void;
   /** The last push's answer: the turn's first model request is recorded only after it. */
@@ -166,7 +167,10 @@ export interface RunBroker {
         readonly exposure: "header";
       }
     | undefined;
-  /** At a dispatch in the `exec` placement, after its marker: `load` its current version under `effect`, then `mint`. */
+  /**
+   * At a dispatch in the `exec` placement, after its marker: `load` its current version under
+   * `effect`, push the run's current turn and await its answer (ADR-337), then `mint`.
+   */
   dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
   settled(effect: number): Promise<Result<void, Refusal>>;
@@ -224,6 +228,8 @@ export async function connectRunBroker(
   const pushed = new Set<string>();
   let answered: Promise<unknown> = Promise.resolve();
   let interrupt: ((turn: number) => void) | undefined;
+  // The run's current turn, the last one pushed: each `exec` dispatch counts under it (ADR-337).
+  let current: number | undefined;
   const connected = await composition.egress(
     restart ? { restarts: restart.restarts, counter: restart.counter } : {},
     {
@@ -428,6 +434,7 @@ export async function connectRunBroker(
     leases,
     decide: (d) => void (decider = d),
     turn(turn) {
+      current = turn;
       pushed.add(`${placement}\u0000${String(turn)}`);
       answered = broker.turn(placement, String(turn)).catch(() => undefined);
     },
@@ -459,6 +466,12 @@ export async function connectRunBroker(
       }
       holding = { effect, version: policy.value.version };
       loaded.set(id, policy.value);
+      // The dispatch's refusals count under the turn pushed at it, answered before any credential
+      // is minted; a refused push is ignored, as the model placement's is.
+      if (current !== undefined) {
+        pushed.add(`${id}\u0000${String(current)}`);
+        await broker.turn(id, String(current)).catch(() => undefined);
+      }
       return broker.mint({
         id,
         run,
