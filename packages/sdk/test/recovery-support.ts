@@ -58,6 +58,8 @@ export interface StopOptions {
   readonly started?: (run: ComposedRun) => void;
   /** Waited for instead of the run's exit: a crashed host's run never exits. */
   readonly until?: Promise<unknown>;
+  /** A crash leaves the run's lease to lapse, unreleased, so the next takeover reads it expired (T94n.1). */
+  readonly lapse?: boolean;
 }
 /** Starts run `n`, its model answering `turns`, and stops it `evicted` as the next model request is sent. */
 export async function evictedAfter(
@@ -98,6 +100,8 @@ export interface ResumeOptions {
   /** Crashes this takeover's host before the first group it picks (`writersWith`). */
   readonly crash?: (group: readonly EventDraft[]) => boolean;
   readonly unpark?: UnparkRequest;
+  /** The resuming composition's store clock: past a lapsed lease's expiry, its takeover reads `lease_expired`. */
+  readonly clock?: NonNullable<Parameters<typeof composed>[1]>["clock"];
 }
 /** A resume of `s`'s run by a fresh composition over its world and backend: its exit and its events. */
 export async function resumedBy(
@@ -106,7 +110,7 @@ export async function resumedBy(
   o: ResumeOptions = {},
 ): Promise<{ readonly k: Composed; readonly exit: unknown; readonly events: EventEnvelope[] }> {
   await (o.after ?? s.k).c.drain(LATER);
-  const k = await composed(s.label, { w: s.k.w });
+  const k = await composed(s.label, { w: s.k.w, ...(o.clock ? { clock: o.clock } : {}) });
   k.script([
     ...turns.map((t) => exchange(ROUTE_PATH, t)),
     exchange(ROUTE_PATH),
@@ -123,7 +127,10 @@ export async function resumedBy(
   if (!resumed.ok) {
     throw new Error(JSON.stringify(resumed.error));
   }
-  const exit = await (crash?.until ?? resumed.value.handle.exit);
+  // A run that exits before its crash point answers its exit, never a wait that cannot end.
+  const exit = await (crash
+    ? Promise.race([crash.until, resumed.value.handle.exit])
+    : resumed.value.handle.exit);
   return { k, exit, events: await eventsOf(k, s.request.run as RunRef) };
 }
 /** A resume of `s`'s run by a fresh composition over its world and backend, answered as it is. */
@@ -160,7 +167,7 @@ export function crashedAt(
     ...o,
     edit: (q, d, k) => {
       const [request, deps] = o.edit ? o.edit(q, d, k) : [q, d];
-      return [request, writersWith(deps, crash.before, crash.crashed)];
+      return [request, writersWith(deps, crash.before, crash.crashed, o.lapse)];
     },
     started: o.started ?? (() => undefined),
     until: crash.until,
@@ -182,12 +189,16 @@ export function markerOf(tool: string) {
     return holds(g, "effects.effect.dispatched", n);
   };
 }
+/** Picks the first group holding a `kind` record: the consumption's (`budget.usage.consumed`), or a model call's `model.call.completed` (T94n.1). */
+export const holding = (kind: string) => (g: readonly EventDraft[]) =>
+  g.some((d) => d.kind === kind);
 
 /**
  * Called with each group before the run's writer appends it. `crash` stops the writer's host there, as a
  * process that died mid-commit: the group is never appended, the writer never answers again, and its
- * lease is released, so the next takeover reads `released`, as after an eviction. It may first record
- * through the run, as an operator's revocation before the crash (T94n's re-dispatch case).
+ * lease is released, so the next takeover reads `released`, as after an eviction; with `lapse`, its lease
+ * is left to lapse unrenewed instead, as after a host that died. It may first record through the run, as
+ * an operator's revocation before the crash (T94n's re-dispatch case).
  */
 export type BeforeAppend = (
   group: readonly EventDraft[],
@@ -197,6 +208,7 @@ export function writersWith(
   deps: ComposedRunDeps,
   before: BeforeAppend,
   crashed: () => void = () => undefined,
+  lapse = false,
 ): ComposedRunDeps {
   const wrap = (w: LedgerWriter) =>
     new Proxy(w, {
@@ -204,7 +216,11 @@ export function writersWith(
         key === "append"
           ? async (group: readonly EventDraft[], ...rest: unknown[]) => {
               if ((await before(group)) === "crash") {
-                await t.lease.release();
+                if (lapse) {
+                  t.lease.stop();
+                } else {
+                  await t.lease.release();
+                }
                 crashed();
                 return new Promise(() => undefined);
               }

@@ -5,12 +5,14 @@
  *    appends nothing (D-T84-5);
  * 2. it reads the run's `authority.grants.bound` and later revocations and reopens its `RunAuthority`
  *    with `authority`'s `reopenAuthority` (a run recorded before revision 2 is refused
- *    `schema_version_unsupported`), with no policy file read again (REQ-RUN-400, REQ-RUN-401);
+ *    `schema_version_unsupported`), with no policy file read again (REQ-RUN-400, REQ-RUN-401), over its
+ *    `exec` placement and each MCP server's, which must compile, at the bound version, to the egress the
+ *    bound record names, so a server the start did not admit refuses the resume (R21; ADR-336);
  * 3. it reconnects the one sidecar's broker with the restart its egress records give, reads the run's
  *    account from its accounting stream, and builds the run through `buildRun`, the start's own builder,
  *    over the recompiled definition: T41's code check then refuses a changed plan before the takeover;
  * 4. it resumes the kernel through the composition's resumer port, which hands the taken-over writer to
- *    every seam the start binds, and closes the broker when the run exits.
+ *    every seam the start binds, and closes the run's servers, then the broker, when the run exits.
  * `composedSweeper` is the composition's start-up sweep over the same gate and resume (REQ-PLAT-315);
  * T94h runs it at the engine's start.
  */
@@ -40,6 +42,7 @@ import {
 import type { ModelRouteRequest } from "./model-route.js";
 import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
 import { takenAccount } from "./run-budget.js";
+import { mcpPlacements } from "./run-mcp.js";
 import { recordedRun } from "./run-takeover.js";
 
 /** Resumes (or, with `unpark`, unparks) composed run `request.run` over `deps`' composition, from its store alone. */
@@ -90,14 +93,38 @@ export async function resumeRun(
   if (!authority.ok) {
     return authority;
   }
+  const placements = [
+    { kind: "exec" as const, ...request.placement },
+    ...mcpPlacements(request.mcp?.servers ?? [], request.placement.forbids),
+  ];
   const reopened = await reopenAuthority(authority.value, {
     runId: run.run,
     bound: recorded.bound,
     revoked: recorded.revoked,
-    placements: [{ kind: "exec", ...request.placement }],
+    placements,
   });
   if (!reopened.ok) {
     return err(reopened.error.refusal);
+  }
+  // R21: the placements are the start's only if, at the bound version, they compile to its recorded egress.
+  const check = createAuthority(deps.authority, {
+    store: live.value.scope,
+    ids: () => crypto.randomUUID(),
+    header: () => Promise.reject(new RangeError("a check records nothing")),
+  });
+  const bound = check.ok
+    ? await reopenAuthority(check.value, { runId: run.run, bound: recorded.bound, placements })
+    : check;
+  const enforced = (recorded.bound.payload as { enforcement?: { egressDigest?: string } })
+    .enforcement;
+  if (!bound.ok || bound.value.compile().egressDigest !== enforced?.egressDigest) {
+    return err(
+      refusal(
+        "unsupported_requirement",
+        "a resume's placements, each MCP server's among them, compile to the egress its start bound",
+        ["mcp", "servers"],
+      ),
+    );
   }
   // The broker's secrets are the reopened set's, never the policy files read again.
   const secrets = reopened.value
@@ -158,10 +185,14 @@ export async function resumeRun(
     await broker.value.close();
     return built;
   }
-  const { kernel, env, writer: _writer, approvals, egress, fence, ...rest } = built.value;
+  const { kernel, env, writer: _writer, approvals, egress, mcp, fence, ...rest } = built.value;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
+  // The servers close with every exit, again after the close before the drive's last group (ADR-321).
+  const closing = {
+    close: async (exit?: "suspended") => (await mcp?.close(), await broker.value.close(exit)),
+  };
   return ok({
-    run: { ...rest, handle: closingWith(handle, broker.value) },
+    run: { ...rest, handle: closingWith(handle, closing) },
     approvals,
     egress,
     fence,
