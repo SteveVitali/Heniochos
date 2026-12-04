@@ -987,6 +987,12 @@
         "        readonly pending: number;",
         "    }>;",
         "    probes?(run: RunRef): Awaitable<readonly ProbeReport[]>;",
+        "    proposed?(completed: EventEnvelope): Promise<{",
+        "        readonly calls: readonly Extract<ModelEvent, {",
+        "            type: \"tool_call\";",
+        "        }>[];",
+        "        readonly answered?: readonly string[];",
+        "    } | undefined>;",
         "}"
       ],
       "doc": "66e632d49b1370ca"
