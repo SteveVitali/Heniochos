@@ -222,11 +222,18 @@ export function backend(
       }
     : probe.capabilities;
   let rounds = 0;
-  const handleOf = (ref: { placement: string; fence: typeof FENCE }) => {
+  // A resumed placement keeps its files, as a real sandbox outlives the process (T94n): the backend is shared.
+  const handleOf = (
+    ref: { placement: string; fence: typeof FENCE },
+    kept?: Map<string, Uint8Array>,
+  ) => {
+    const text = (m: Map<string, Uint8Array>) =>
+      Object.fromEntries([...m].map(([p, b]) => [p, new TextDecoder().decode(b)]));
+    const files = kept ? text(kept) : o.files;
     const fake = createFakeExec({
       placement: ref.placement,
       fence: ref.fence,
-      ...(o.files ? { files: o.files } : {}),
+      ...(files ? { files } : {}),
     });
     placements.set(ref.placement, fake.files as Map<string, Uint8Array>);
     return {
@@ -289,7 +296,10 @@ export function backend(
       }
     ),
     setup: async (ref: never) => (calls.push("setup"), handleOf(ref)),
-    resume: async (ref: never) => (calls.push("resume"), handleOf(ref)),
+    resume: async (ref: { placement: string; fence: typeof FENCE }) => (
+      calls.push("resume"),
+      handleOf(ref, placements.get(ref.placement))
+    ),
     async *list() {
       // The fixture backend lists no placement.
     },

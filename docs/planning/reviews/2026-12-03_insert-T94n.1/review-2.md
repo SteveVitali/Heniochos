@@ -1,0 +1,46 @@
+REVIEW REVISE
+
+**Findings** (contract lines are in round-4 `095n_T94n.1__hand-over-and-rebuilds.md`; code is at ff102b53):
+1. **Blocking (security). D3's refused-reconnection case can't be built as written (draft :159, :327).** A host policy changed at the resume can't deny anything. `reopenAuthority` rebuilds authority from the record alone and resolves no policy again (`authority/src/admit.ts:200–208`; it uses `recorded.resolution` at :551–557), so the helper's host `programs` are never read. A revoked grant does carry over: `recordedRun` collects `authority.grant.revoked` (`run-takeover.ts:58–72`), and ADR-335 decision 11's re-dispatch case uses one. Both stub servers run `process.execPath`, so their grants must stay distinct. Fixed by R1 and R2.
+2. **Blocking. The broker-only close mutant can't fail (draft :160, :268, :328, :419, :435).** `RunMcp.close` runs only once (`run-mcp.ts:287–293`), and the close before the terminal record (`composed-run.ts:1743–1750`, which the draft adds on a resume) already revokes `run-closed`. A handle that closes only the broker therefore still passes the case. The mutant that does fail is a handle-only close. Fixed by R3 to R7.
+3. **Blocking. The refold mutant survives (draft :134), and :124's claim is wrong.** `runSpill.bind` folds `HANDLE_TABLE` from the ledger on every bind (`run-tools.ts:157–177`). The port's `projections` fold only into the resumer report's `views` (`effects/src/resume.ts:806–809`), and nothing in `packages/*/src` reads them. A port with no `projections` still binds `out:2`. Fixed by R8 and R9.
+4. **Advisory (security). Keep T94k.1's :290–302 case (draft :158).** It is the only landed check that a resume can't add a server its start never admitted. The draft's reconnection case starts with a required server, so it shows a different property. Once `buildRun`'s refusal (:982–993) goes, R21's either/or could leave this check as prose only. The case stays and is re-read under R21; that fits within the existing "two resume cases changed 26" line. Fixed by R10.
+5. **Advisory (host safety). D5 (:177) and AC5 (:270) have no loopback exception.** ADR-335 decision 14 says a file that connects to the broker's listener loads `./loopback.js` instead. D2's hand-over case reuses `composed-refused-handover.test.ts`'s form, which does exactly that. Fixed by R11 and R12.
+6. **Advisory. L: The T94n.1a note cites `census-world.ts:292`.** That line is `},`; the `turn` stand-in is at :294. Fixed by L:R13.
+7. **Advisory. L: The §4.2 amendment's line list leaves out T94m.2's :231** ("the `exec` placement's push moved to T94n.1, with its interim"). Fixed by L:R14.
+8. **Advisory. L: The Plan extensions line lacks the form T94n's line ends with**, "The next planned insert is …", which ruling 1, point 6 asks to name T94n.1a. Fixed by L:R15.
+
+**Coordinator note (no change).** Ruling 4, point 2's "about 214 old and 364" for the cut is out of date. The drafts' 284 / 483 is right: 214 plus review 1's 70.
+
+**Checked and clean:**
+- **Seam:** everything is `sdk`-only. `live.ts` and `roles.ts` are untouched, and the edits sit in `finish` after T94n's paths and only call `closed`.
+- **Earlier work:** review 1's R1 to R18 are carried out.
+- **Window:** every stop or kill point falls outside :1738 to :2181.
+- **D2:** both halves hold. On the admission refusal, the guard throws through `gate.recover` into `answered`, then `closed`, `resume_refused`, the broker stops, and the next takeover reads `released`. The lapse form is needed.
+- **Rows and records:** the D-T77a-1 and D-T69-5 flips follow the date rule, and no note repeats a landed one. The REC.2 row differs from D-T94n-2. The chain row, CURRENT STATE (T95 to T94n.1) and the PHASE LOG line (1,649 bytes filled; base ff102b53; chainTip `stevenvitali/heniochos-spec1-t94n`) are right.
+- **Census and size:** the census is unchanged and the resume cases are resume-only. The size of about 998 / 1,697 is credible, and R1 to R15 leave it about level. The checkpoint is 462 / 785, stopping past about 810.
+- **Code, docs and notes:** every other file:line I checked at ff102b53 matches. `notes.md` and `drafter-return-3.md` need no change.
+
+**Validator.** I ran `check-build-memory.sh` once, in tree mode, on a fresh `git archive ff102b53` copy with no stubs. Every block was placed once, filled with `<date>` 2026-12-03T20:30:03Z and `<rounds>` 3. Result: exit 0, 0 violations, 73 warnings. That is the 72 accepted lines plus `~ reqindex: ticket 095n_T94n.1__hand-over-and-rebuilds.md stamps REQ-DX-110 but the manifest index assigns it to 'T94'`. There was no `nextTicket` line and nothing else.
+
+**Replacements:**
+```
+R1 «A resume whose host policy no longer grants the required server's program has its start denied by the run's decision point» ⇒ «A resume whose required server's grant was revoked on the run's stream before its stop (`authority.grant.revoked`, which the reopen applies, `authority/src/admit.ts:200–203`, as `composed-redispatch.test.ts` revokes its command's grant, ADR-335 decision 11; a host policy changed at the resume cannot deny it, since the reopen resolves no policy again, :551–557; the means is the worker's, named in the ADR, with the two servers' grants kept distinct, both stubs running `process.execPath`) has its start denied by the run's decision point»
+R2 «and its refused reconnection, whose start the run's decision point denies;» ⇒ «and its refused reconnection, whose start the run's decision point denies under the reopened record (a revoked grant, not a changed host policy, which the reopen never reads);»
+R3 «A mutant resumed handle that closes the broker only leaves that placement unrevoked, and fails.» ⇒ «A mutant that closes the servers only with the resumed handle, not before the group that ends its drive, leaves that placement unrevoked when the terminal record commits, and fails. The handle's own close is the backstop (ADR-321 decision 13): `RunMcp.close` runs once (`run-mcp.ts:287–293`), so a handle that closes the broker only cannot fail while the close before the terminal holds, and the ADR states it.»
+R4 «The exec-only reopen, broker-only close and skipped-close mutants fail.» ⇒ «The exec-only reopen, handle-only close and skipped-close mutants fail.»
+R5 «with its broker-only close mutant, and its refused reconnection» ⇒ «with its handle-only close mutant, and its refused reconnection»
+R6 «the exec-only reopen, the broker-only close, the skipped close» ⇒ «the exec-only reopen, the handle-only close, the skipped close»
+R7 «its broker-only close mutant (R17), 15;» ⇒ «its handle-only close mutant (R17), 15;»
+R8 «and `projections` refold `HANDLE_TABLE` (`composed-run.ts:1627`; ADR-304 decision 8)» ⇒ «and the spill seam's `bind` folds `HANDLE_TABLE` from the run's ledger at each bind (`run-tools.ts:157–177`; ADR-304 decision 8), while the port's `projections` (`composed-run.ts:1627`) fold only into the resumer report's `views` (`effects/src/resume.ts:806–809`), which nothing reads»
+R9 «A port that passes no `projections` binds `out:1` again, and fails.» ⇒ «A mutant `bind` that folds no record committed before the run's `ledger.run.resumed` binds `out:1` again, and fails. T94f's mutant, a port that passes no `projections`, cannot fail here (its fold reaches only the report's `views`); the ADR states it, for REC.2.»
+R10 «This replaces T94k.1's required-server resume case (`composed-mcp.test.ts:290–302`);» ⇒ «It is a new case. T94k.1's required-server resume case (`composed-mcp.test.ts:290–302`, a run started with no servers whose resume names a required one, refused with nothing appended) is not replaced: it stays as R21's case, refused by R21's check now that `buildRun`'s refusal (`composed-run.ts:982–993`) goes, or, if the ADR names a bound instead, it shows that bound, each changed assertion named in the ADR;»
+R11 «every test file loads the no-network guard;» ⇒ «every test file loads the no-network guard first (`./no-network.js`), except a file whose tests connect to the broker's listener, which loads `./loopback.js` first in its place, as `composed-refused-handover.test.ts` does (ADR-335 decision 14);»
+R12 «every test file loads the no-network guard, no case» ⇒ «every test file loads the no-network guard (or, if it connects to the broker's listener, `./loopback.js`), no case»
+L:R13 «(`census-world.ts:8–10`, `:292`)» ⇒ «(`census-world.ts:8–10`, `:294`)»
+L:R14 «:206, :210, :223, :296, :299)» ⇒ «:206, :210, :223, :231, :296, :299)»
+L:R15 «and D-T77a-1 take notes. Its contract came from» ⇒ «and D-T77a-1 take notes. The next planned insert is T94n.1a. Its contract came from»
+```
+**Operator points:** none. Every point above is the coordinator's to decide.
+
+**Writes:** I wrote only to `/private/tmp/claude-501/-Users-stevenvitali-Heniochos/4a8458b2-ffe3-4b5d-8922-5b9ce31e1298/scratchpad/T94n.1-review-2/`: the archive copy, a placement script, the `mktemp` shim, and the validator's temp files and report. I deleted it afterwards, and nothing leaked outside it. I wrote nothing in the repo.

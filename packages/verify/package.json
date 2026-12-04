@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/verify",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "The verify part's C0 slice: the task contract bound immutably by version with its identity, validators and scorers over contracts' shared score record with distinct control contracts, declared pass rules and block, retry or escalate policies with non-behavioural reasons kept apart, the test-command validator run under its own authority through the decision, effect and sandbox gates, and the completion gate that keeps a valid submission a finish candidate until its required predicate is demonstrated on the current snapshot, with finite rounds, attempts and deadline read back from the run's record, attempts in doubt held until an authoritative resolution, no allow while a principal's approval is pending, the oracle controls, and strong verification that refuses an unprotected oracle, never passes tampered evidence and keeps captured output keyed in its custody scope.",
   "license": "Apache-2.0",

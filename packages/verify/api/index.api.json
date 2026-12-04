@@ -387,6 +387,16 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "TestCommandAttempt": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommandAttempt {",
+        "    readonly intent: (purpose: TestCommandIntent[\"purpose\"]) => TestCommandIntent;",
+        "    readonly attempt: (permit: DispatchPermit, facts: TestCommandFacts) => Promise<EffectOutcome>;",
+        "}"
+      ],
+      "doc": "e2e69d40e610a677"
+    },
     "TestCommandConfig": {
       "kind": "interface",
       "signature": [
@@ -427,6 +437,17 @@
         "}"
       ],
       "doc": "10924997c4fc7faa"
+    },
+    "TestCommandFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface TestCommandFacts {",
+        "    exit?: number | \"killed\";",
+        "    output?: Uint8Array | undefined;",
+        "    readonly captured: LabeledRef[];",
+        "}"
+      ],
+      "doc": "3d6c9ece3f09223c"
     },
     "TestCommandIntent": {
       "kind": "interface",
@@ -725,6 +746,13 @@
         "function taskVerdictDraft(v: TaskVerdict): EventDraft;"
       ],
       "doc": "e418cbb5a637cdf0"
+    },
+    "testCommandAttempt": {
+      "kind": "function",
+      "signature": [
+        "function testCommandAttempt(config: TestCommandConfig, deps: Pick<TestCommandDeps, \"exec\" | \"fence\" | \"capture\">): TestCommandAttempt;"
+      ],
+      "doc": "508a0ff3cb71fdc7"
     },
     "validatorsFromAssembly": {
       "kind": "function",

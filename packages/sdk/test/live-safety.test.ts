@@ -202,6 +202,18 @@ const TESTS = [
   "test/restored-support.ts",
   "test/engine-restore.test.ts",
   "test/engine-policy.test.ts",
+  // T94n's resume support and its re-attach and re-execution cases.
+  "test/recovery-support.ts",
+  "test/composed-reattach.test.ts",
+  "test/composed-reexecute.test.ts",
+  "test/composed-reedit.test.ts",
+  "test/composed-materialize-resume.test.ts",
+  "test/recovery-steps.test.ts",
+  "test/composed-refused-handover.test.ts",
+  "test/composed-redispatch.test.ts",
+  "test/composed-resumed-route.test.ts",
+  "test/composed-unrebuilt.test.ts",
+  "test/composed-checkpoint.test.ts",
 ];
 const READERS = [
   "platform",

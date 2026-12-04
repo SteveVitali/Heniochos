@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/verify",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "graph": {
     "part": "verify",
     "kind": "core",

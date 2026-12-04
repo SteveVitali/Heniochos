@@ -30,6 +30,7 @@
  */
 import {
   type AmbientDeps,
+  type CallOptions,
   type ContentRef,
   type Digest,
   type JsonObject,
@@ -64,6 +65,7 @@ import type {
 import type { RunEnv, RunSpec } from "@heniochos/contracts/harness";
 import type {
   BudgetVector,
+  DispatchPermit,
   EffectGate,
   EffectOutcome,
   EventDraft,
@@ -121,7 +123,7 @@ import {
 } from "@heniochos/ledger";
 import { defaultLayout } from "@heniochos/deployment";
 import { failedDraft } from "@heniochos/model";
-import type { LoadedWorkspace, SandboxSessionRef } from "@heniochos/sandbox";
+import { type LoadedWorkspace, MATERIALIZE_TOOL, type SandboxSessionRef } from "@heniochos/sandbox";
 import {
   type OutputBudget,
   type ToolOutputStrategy,
@@ -132,10 +134,13 @@ import {
 import { type McpServerConfig, connectServer, createListCache } from "@heniochos/tools-mcp";
 import {
   type AttemptLimits,
+  TEST_COMMAND_TOOL,
   type TaskValidator,
   type TestCommandConfig,
   type TestCommandDeps,
+  type TestCommandIntent,
   createTestCommand,
+  testCommandAttempt,
 } from "@heniochos/verify";
 import {
   type DefinitionFillers,
@@ -169,7 +174,14 @@ import {
 } from "./run-instructions.js";
 import { type RunMcp, mcpPlacements, runMcp } from "./run-mcp.js";
 import { runCalls } from "./run-model.js";
-import { materializeHook, placementHandle, planStore, producersOf } from "./run-parts.js";
+import {
+  type MaterializeInputs,
+  materializeHook,
+  materializeStep,
+  placementHandle,
+  planStore,
+  producersOf,
+} from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import {
   type RunSkills,
@@ -179,10 +191,19 @@ import {
   runSkills,
   skillSources,
 } from "./run-skills.js";
-import { FENCE_APPLIED, completedUsage, recoveryActions, takerGeneration } from "./run-takeover.js";
+import {
+  FENCE_APPLIED,
+  type StepRebuild,
+  completedUsage,
+  openSteps,
+  presentedOf,
+  recoveryActions,
+  takerGeneration,
+} from "./run-takeover.js";
 import {
   type ComposedToolPlane,
   assembledBuiltins,
+  builtinRecovery,
   composedToolPlane,
   runCodingTools,
 } from "./run-tools.js";
@@ -836,7 +857,31 @@ export async function buildRun(
     close: () => exec.close(),
   };
   // The validator's dispatch (ADR-318): after its marker, its gate ordinal's `load` and `mint`, then the
-  // command; after the gate's settle, `revoke`. A failed `load` or `mint` runs no command and settles a typed error.
+  // command, stamped with `authorization`; after the gate's settle, `revoke`. A failed `load` or `mint`
+  // runs no command and settles a typed error. A fresh attempt and recovery's re-execution share it (T94n).
+  const validatorDispatch = async (
+    permit: DispatchPermit,
+    tool: string,
+    authorization: Authorization | undefined,
+    attempt: (permit: DispatchPermit) => Promise<EffectOutcome>,
+  ): Promise<EffectOutcome> => {
+    dispatching = authorization;
+    const opened = await broker.dispatch(permit.effect);
+    if (!opened.ok) {
+      return {
+        kind: "tool_error",
+        tool,
+        errorClass: "sandbox_refused",
+        message: await capture(utf8(opened.error.reason), "text/plain"),
+      } as unknown as EffectOutcome;
+    }
+    credentials = opened.value;
+    return attempt(permit);
+  };
+  const validatorSettled = async (effect: number) => {
+    credentials = undefined;
+    await broker.settled(effect);
+  };
   const validatorGate = (g: EffectGate): Pick<EffectGate, "run"> => ({
     async run(proposal, context, attempt, options) {
       let held: number | undefined;
@@ -845,30 +890,42 @@ export async function buildRun(
           proposal,
           context,
           async (permit) => {
-            dispatching = minted.get(permit.effect);
             held = permit.effect;
-            const opened = await broker.dispatch(permit.effect);
-            if (!opened.ok) {
-              return {
-                kind: "tool_error",
-                tool: proposal.tool.id,
-                errorClass: "sandbox_refused",
-                message: await capture(utf8(opened.error.reason), "text/plain"),
-              } as unknown as EffectOutcome;
-            }
-            credentials = opened.value;
-            return attempt(permit);
+            return validatorDispatch(permit, proposal.tool.id, minted.get(permit.effect), attempt);
           },
           options,
         );
       } finally {
-        credentials = undefined;
-        if (held !== undefined) {
-          await broker.settled(held);
+        if (held === undefined) {
+          credentials = undefined;
+        } else {
+          await validatorSettled(held);
         }
       }
     },
   });
+  // The test command's captured output, labelled untrusted.
+  const commandOutput: TestCommandDeps["capture"] = async (bytes) =>
+    ok({
+      content: await capture(bytes, "text/plain"),
+      label: await capture(
+        utf8(JSON.stringify({ integrity: "untrusted", source: "verify.test-command" })),
+        "application/json",
+      ),
+    });
+  // The test command's proposal over its intent, its `argv` stored as `args`: a fresh attempt's, and
+  // recovery's rebuild of it over the intent's stored arguments (T94n).
+  const commandProposal = (intent: TestCommandIntent, args: ContentRef) =>
+    ({
+      tool: { id: intent.tool, version: (config as TestCommandConfig).version },
+      spec: intent.spec,
+      args,
+      preview: args,
+      requirements: [intent.requirement],
+      origin: "kernel",
+      mediation: MEDIATION,
+      timeoutMs: intent.timeoutMs,
+    }) as never;
   // The validator: verify's test command over the run's gate, decision context, handle and content.
   const config = request.verification?.config;
   const testCommand = (seams: TestCommandDeps) =>
@@ -1100,14 +1157,31 @@ export async function buildRun(
   const standingTtlMs =
     [walls?.run_wall_ms, walls?.turn_wall_ms].find((v): v is number => typeof v === "number") ??
     timeouts.approvalDeadlineMs;
+  // Recovery's re-decisions (T94n; ADR-335): while the gate's `recover` runs, each permit the run's
+  // revalidator answers through `runApprovals`' point and approval is filed under `redecided`, so a
+  // re-executed command carries the authorization minted for its effect; otherwise each answers unchanged.
+  let recovering = false;
+  const recovered = <D extends Decision>(effect: ProposedEffect, d: D): D => {
+    if (recovering && d.verdict === "permit") {
+      redecided.set(effect.effect.ordinal, d.authorization);
+    }
+    return d;
+  };
+  const recoveryPoint: DecisionPoint = {
+    ...decisions.point,
+    decide: async (effect, context, options) =>
+      recovered(effect, await decisions.point.decide(effect, context, options)),
+  };
+  const recoveryApproved: typeof decisions.approved = (effect, context, ask) =>
+    recovered(effect, decisions.approved(effect, context, ask));
   const handOver = (w: RunWriter, lease: RunLease): EffectGate => {
     writer = w as LedgerWriter;
     const built = runApprovals({
       run,
       writer: w,
       reader: ledger.reader,
-      point: decisions.point,
-      approved: decisions.approved,
+      point: recoveryPoint,
+      approved: recoveryApproved,
       authority: admission.authority() as RunAuthority,
       context: contextOf,
       principal: request.spec.principal as string,
@@ -1163,30 +1237,12 @@ export async function buildRun(
         exec: validatorExec,
         fence: liveFence,
         budget: deps.seams.validationBudget,
-        propose: async (intent) => {
-          const args = await capture(
-            utf8(JSON.stringify({ argv: intent.argv })),
-            "application/json",
-          );
-          return {
-            tool: { id: intent.tool, version: config.version },
-            spec: intent.spec,
-            args,
-            preview: args,
-            requirements: [intent.requirement],
-            origin: "kernel",
-            mediation: MEDIATION,
-            timeoutMs: intent.timeoutMs,
-          } as never;
-        },
-        capture: async (bytes) =>
-          ok({
-            content: await capture(bytes, "text/plain"),
-            label: await capture(
-              utf8(JSON.stringify({ integrity: "untrusted", source: "verify.test-command" })),
-              "application/json",
-            ),
-          }),
+        propose: async (intent) =>
+          commandProposal(
+            intent,
+            await capture(utf8(JSON.stringify({ argv: intent.argv })), "application/json"),
+          ),
+        capture: commandOutput,
       });
     }
     return gate;
@@ -1266,6 +1322,8 @@ export async function buildRun(
     ...(facts ? { facts } : {}),
   };
   let plane: ComposedToolPlane | undefined;
+  // Recovery's adapter for a recorded `write` or `edit`, over the plane's own inputs (T94n; D-T69-5).
+  let builtinStep: ReturnType<typeof builtinRecovery> | undefined;
   if (inputs) {
     // The plane runs the built-ins through the plan's `tools/provider@1` filler, never around it (ADR-323).
     const builtins = assembledBuiltins(assembled.value);
@@ -1286,7 +1344,7 @@ export async function buildRun(
         ),
       );
     }
-    const built = composedToolPlane({
+    const planeInputs: Parameters<typeof composedToolPlane>[0] = {
       ...store,
       run,
       ...(request.mode ? { mode: request.mode } : {}),
@@ -1311,11 +1369,13 @@ export async function buildRun(
       skills: (provider) =>
         provider === SKILL_PROVIDER && skilled ? (call) => skilled.execute(call) : undefined,
       facts: (effect, facts) => void settling.set(effect, facts),
-    });
+    };
+    const built = composedToolPlane(planeInputs);
     if (!built.ok) {
       return built;
     }
     plane = built.value;
+    builtinStep = builtinRecovery(planeInputs, runExec);
   }
   // The run's skills (ADR-322): one loader over the selection, built at its first use after the
   // hand-over; none for a run that selects no skill. A read-only or plan run joins no skill tool.
@@ -1410,24 +1470,136 @@ export async function buildRun(
    * kernel awaits before the taken-over writer reaches its loop (`kernel.ts:2652–2656`), so the hand-over
    * runs here with no `kernel` change. The resumer's synchronous `effects` factory, called after the
    * takeover and before `recover`, hands the writer over: the generation, the part sink, the sandbox core
-   * and its fence, the gate, the mediator and revalidator, and the test command. On the `resumed` answer
-   * the port repeats what the start's `createRun` wrap does: the broker's admission (`load`, `bind`,
-   * `mint`, the route) and the account's request key. A refusal there releases the lease and answers the
-   * kernel with it, typed; the run stays open with its takeover recorded (ruling 4, point 5).
+   * and its fence, the gate, the mediator and revalidator, and the test command. The gate it returns
+   * repeats what the start's `createRun` wrap does inside `recover`, once the resumer's crash-loop guard
+   * passes and before any action (T94n; ADR-335): the broker's admission (`load`, `bind`, `mint`, the
+   * route) and the account's request key, so a re-executed dispatch runs admitted, and a parked run is
+   * never admitted. A refusal the hand-over throws (the admission's, `admission.resumed`'s,
+   * `runApprovals`' or a step recovery cannot rebuild) is caught at the port: the leases the admission
+   * opened are closed, the lease is released, and the kernel is answered with it, typed. A later refusal
+   * closes and releases the same way in `finish`. The run stays open with its takeover recorded (ruling
+   * 4 for T94f, point 5).
    */
+  // The materialise hook's inputs, which recovery's re-execution of the copy reruns over (T94n; D-T48-3).
+  const copyInputs: MaterializeInputs = {
+    run,
+    ...(request.workspace ? { workspace: request.workspace } : {}),
+    handle: () => exec.placed(),
+    gate: () => gate,
+    record: () => admission.recorder(),
+    reader: ledger.reader,
+    context: (r) => contextOf(r),
+    capture,
+  };
+  /**
+   * Each open effect's step as recovery rebuilds it from the record (T94n; ADR-335): the copy over the
+   * hook's proposal and `rematerialize`; the test command over `verify`'s own intent and attempt, its
+   * stored arguments its `argv`; a recorded `write` or `edit` through the plane's adapter. Any other
+   * has no step, and the table refuses it.
+   */
+  const rebuild: StepRebuild = async (n, intent, args) => {
+    const tool = intent.tool.id as string;
+    if (tool === MATERIALIZE_TOOL) {
+      return materializeStep(copyInputs, n, intent);
+    }
+    if (tool === TEST_COMMAND_TOOL) {
+      const own = config
+        ? testCommandAttempt(config, {
+            exec: validatorExec,
+            fence: liveFence,
+            capture: commandOutput,
+          })
+        : undefined;
+      const command = own?.intent("validation");
+      if (!own || !command || JSON.stringify(args) !== JSON.stringify({ argv: command.argv })) {
+        return undefined;
+      }
+      return {
+        presented: presentedOf(run, n, intent, commandProposal(command, intent.args)),
+        execute: async (permit) => {
+          await settleRecovered();
+          recoveryHeld = permit.effect;
+          return validatorDispatch(permit, tool, redecided.get(permit.effect), (p) =>
+            own.attempt(p, { captured: [] }),
+          );
+        },
+      };
+    }
+    const step = await builtinStep?.(n, intent, args);
+    return (
+      step && {
+        presented: step.presented,
+        execute: (permit) => step.execute(permit, redecided.get(permit.effect)),
+      }
+    );
+  };
+  // A re-executed test command's dispatch, settled after its gate settle: at the next one, or at `recover`'s end (ADR-318).
+  let recoveryHeld: number | undefined;
+  const settleRecovered = async () => {
+    const n = recoveryHeld;
+    recoveryHeld = undefined;
+    if (n !== undefined) {
+      await validatorSettled(n);
+    }
+  };
   const resumed = (r: Resumption): ResumeBinding => {
     const registry = loadKindRegistry();
+    // This resume's takeover, as the hook records it, and whether its hand-over admitted the run.
+    let taken: { readonly writer: RunWriter; readonly lease: RunLease } | undefined;
+    let admitted = false;
+    const admit = async (w: RunWriter) => {
+      admitted = true;
+      const a = await broker.admit(
+        w,
+        async () => r.authority,
+        () => undefined,
+      );
+      const funded = a.ok ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH) : a;
+      if (!funded.ok) {
+        throw new RefusedError("sdk", funded.error);
+      }
+    };
+    // The gate `recover` admits at: after the resumer's guard passes, before the fold and any action.
+    const admittedAt = (g: EffectGate, w: RunWriter): EffectGate => {
+      const recover: EffectGate["recover"] = async (request, options) => {
+        const guard = async (o?: CallOptions) => {
+          if (request.guard && !(await request.guard(o))) {
+            return false;
+          }
+          await admit(w);
+          return true;
+        };
+        recovering = true;
+        try {
+          return await g.recover({ ...request, guard }, options);
+        } finally {
+          recovering = false;
+          await settleRecovered();
+        }
+      };
+      return new Proxy(g, {
+        get: (t, k): unknown => (k === "recover" ? recover : Reflect.get(t, k)),
+      });
+    };
+    // Closes what the hand-over's admission opened, then releases the lease (ADR-328 decision 8).
+    const closed = async (lease: RunLease) => {
+      if (admitted) {
+        await broker.leases.end();
+      }
+      await lease.release().catch(() => undefined);
+    };
     const resumerDeps: Parameters<typeof createResumer>[1] = {
       ledger: {
         reader: ledger.reader,
         acquire: (q, p, a) => ledger.acquire(q, p, a),
       },
       producers: headerProducers(KERNEL_PRODUCERS, extra),
-      effects: (taken) => {
-        resolveGeneration(takerGeneration(taken.reader, run));
+      effects: (t) => {
+        taken = t;
+        resolveGeneration(takerGeneration(t.reader, run));
         const part: EventSink = {
           async append(group) {
-            const receipt = await taken.writer.append(group);
+            const receipt = await t.writer.append(group);
             if (group.some((d) => d.kind === FENCE_APPLIED)) {
               stopEvidence = {
                 stream: { kind: "run", ref: run },
@@ -1438,12 +1610,12 @@ export async function buildRun(
             return receipt;
           },
         };
-        r.handed?.(taken.writer);
+        r.handed?.(t.writer);
         const held = admission.resumed(r.authority, part);
         if (held) {
           throw new RefusedError("sdk", held);
         }
-        return handOver(taken.writer, taken.lease);
+        return admittedAt(handOver(t.writer, t.lease), t.writer);
       },
       verify: (q, o) =>
         ledger.verify({ kind: "run", ref: q }, o?.anchor ? { anchor: o.anchor } : {}),
@@ -1455,24 +1627,18 @@ export async function buildRun(
     const projections = { transcript: TRANSCRIPT, handles: HANDLE_TABLE };
     const finish = async (answer: Result<unknown, Refusal>) => {
       if (!answer.ok || !("writer" in (answer.value as object))) {
+        if (admitted && taken) {
+          await closed(taken.lease);
+        }
         return answer;
       }
       const { writer: w, lease } = answer.value as { writer: RunWriter; lease: RunLease };
-      const admitted = await broker.admit(
-        w,
-        async () => r.authority,
-        () => undefined,
-      );
-      const funded = admitted.ok
-        ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH)
-        : admitted;
       // The recorded skills catalogue, rebuilt after the takeover over its writer (ADR-322).
-      const rebuilt =
-        funded.ok && skilled
-          ? await skilled.rebuild(w as LedgerWriter, catalogueOf(instructions.holder.fold))
-          : funded;
+      const rebuilt = skilled
+        ? await skilled.rebuild(w as LedgerWriter, catalogueOf(instructions.holder.fold))
+        : ok(undefined);
       if (!rebuilt.ok) {
-        await lease.release().catch(() => undefined);
+        await closed(lease);
         return err(rebuilt.error);
       }
       // Until the reconnection lands (T94n), a resumed run proceeds without its optional servers, each
@@ -1487,18 +1653,37 @@ export async function buildRun(
       }
       return answer;
     };
+    // The port's catch: a refusal the hand-over throws closes, releases the lease the hook recorded, and is answered typed.
+    const fresh = () => {
+      [taken, admitted] = [undefined, false];
+    };
+    const answered = async (go: () => Promise<Result<unknown, Refusal>>) => {
+      fresh();
+      let answer: Result<unknown, Refusal>;
+      try {
+        answer = await go();
+      } catch (e) {
+        if (!(e instanceof RefusedError) || !taken) {
+          throw e;
+        }
+        await closed(taken.lease);
+        return err(e.refusal);
+      }
+      return finish(answer);
+    };
     const port = {
-      resume: async (q: RunRef, o: object) =>
-        finish(await resumer.resume(q, { ...o, projections } as never)),
-      unpark: async (q: RunRef, u: unknown, o: object) =>
-        finish(await resumer.unpark(q, u as never, { ...o, projections } as never)),
+      resume: (q: RunRef, o: object) =>
+        answered(() => resumer.resume(q, { ...o, projections } as never)),
+      unpark: (q: RunRef, u: unknown, o: object) =>
+        answered(() => resumer.unpark(q, u as never, { ...o, projections } as never)),
     } as unknown as ResumePort;
     return {
       resumer: port,
-      recovery: (q) => ({
+      // Each open effect's step, rebuilt from the record before the resumer acts (T94n; ADR-335).
+      recovery: async (q) => ({
         placements: r.placements,
         context: contextOf(q),
-        actions: recoveryActions(),
+        actions: recoveryActions(await openSteps(ledger.reader, q, rebuild)),
       }),
       usage: (completed) => completedUsage(ledger.reader, completed),
       probes: () => r.probes,
@@ -1748,16 +1933,7 @@ export async function buildRun(
     ids: { next: () => run.run },
     ...(deps.clock ? { clock: deps.clock } : {}),
   } as AssemblyDeps);
-  hooks.materialize = materializeHook({
-    run,
-    ...(request.workspace ? { workspace: request.workspace } : {}),
-    handle: () => exec.placed(),
-    gate: () => gate,
-    record: () => admission.recorder(),
-    reader: ledger.reader,
-    context: (r) => contextOf(r),
-    capture,
-  });
+  hooks.materialize = materializeHook(copyInputs);
   const own = {
     decide: decidePath,
     budget: calls.meter(budget.meter),

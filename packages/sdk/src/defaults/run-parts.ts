@@ -10,12 +10,15 @@
  *   core once, and dispatches every call to the core's handle.
  * - **The hook** opens the placement (`SandboxHandle.open`), then materialises the workspace through
  *   the run's effect gate, keyed on the recorded reference, before the placement's first command.
+ *   Recovery's re-execution of a materialisation in doubt runs `rematerialize` over the hook's own
+ *   inputs, its session the re-attached one, and its proposal is the hook's (T94n; ADR-335).
  */
 import {
   type ContentRef,
   type Digest,
   type ProducerRef,
   type Refusal,
+  RefusedError,
   type Result,
   type RunRef,
   type StoreScope,
@@ -31,18 +34,30 @@ import type {
   HolderGeneration,
   WorkspaceMaterializedBody,
 } from "@heniochos/contracts/compute";
-import type { EffectGate, LedgerReader } from "@heniochos/contracts/run";
+import type {
+  DispatchPermit,
+  EffectGate,
+  EffectIntendedBody,
+  EffectOutcome,
+  EffectProposal,
+  LedgerReader,
+} from "@heniochos/contracts/run";
 import type { Materialize } from "@heniochos/kernel";
 import {
   type LoadedWorkspace,
   MATERIALIZE_TOOL,
+  type MaterializeDeps,
+  type MaterializeIntent,
+  type MaterializeRequest,
   type SandboxHandle,
   type SandboxRecorder,
   type SandboxSessionRef,
   materializeWorkspace,
+  rematerialize,
 } from "@heniochos/sandbox";
 import type { CompiledPlan } from "./assembly.js";
 import type { RunAdmissionSeam } from "./run-admission.js";
+import { type RecoveryStep, presentedOf } from "./run-takeover.js";
 
 const isRefusal = (v: unknown): v is Refusal =>
   typeof v === "object" && v !== null && (v as { kind?: unknown }).kind === "refused";
@@ -209,62 +224,129 @@ const HOST_MEDIATION = {
   missing: [],
 } as const;
 
+/**
+ * The copy writes the placement's workspace root less the floor's protected paths (ADR-303): the effect
+ * is decided on this scope, and the materialiser holds the staged tree to it.
+ */
+const writeScope = (root: string) => ({
+  include: [`${root}/**`],
+  except: Object.values(PROTECTED_PATHS)
+    .flat()
+    .map((p) => `${root}/${p}`),
+});
+/** The copy's proposal over its intent, its intent stored as `args`: the hook's, and recovery's rebuild of it. */
+function materializeProposal(
+  root: string,
+  intent: Pick<MaterializeIntent, "tool" | "spec">,
+  args: ContentRef,
+): EffectProposal {
+  const scope = writeScope(root);
+  return {
+    origin: "kernel",
+    tool: { id: intent.tool, version: "1" },
+    args,
+    preview: args,
+    requirements: [{ kind: "fs.write", scope: { paths: scope, mode: "modify" } }],
+    timeoutMs: 60_000,
+    mediation: HOST_MEDIATION,
+    spec: intent.spec,
+  } as never;
+}
+
+/** The hook's request and deps over the placement's opened session; none for a run with no workspace. */
+async function materialization(
+  inputs: MaterializeInputs,
+): Promise<
+  { readonly request: MaterializeRequest; readonly deps: MaterializeDeps } | Refusal | null
+> {
+  const h = await inputs.handle();
+  if (isRefusal(h)) {
+    return h;
+  }
+  const session = await h.open();
+  const [gate, record] = [inputs.gate(), inputs.record()];
+  if (isRefusal(session) || !inputs.workspace) {
+    return isRefusal(session) ? session : null;
+  }
+  if (!gate || !record) {
+    return refusal("not_admitted", "the run's effect gate and recorder open with its header", [
+      "effects",
+    ]);
+  }
+  const { root } = inputs.workspace;
+  return {
+    request: {
+      workspace: inputs.workspace.manifest,
+      session,
+      root,
+      mode: "copy",
+      scope: writeScope(root),
+    },
+    deps: {
+      gate,
+      context: inputs.context(inputs.run),
+      admission: h.admission,
+      record,
+      propose: async (intent) =>
+        materializeProposal(
+          root,
+          intent,
+          await inputs.capture(utf8(JSON.stringify(intent)), "application/json"),
+        ) as never,
+      result: async (body) => {
+        const content = await inputs.capture(utf8(JSON.stringify(body)), "application/json");
+        return { content, label: content } as never;
+      },
+      prior: async (key: Digest) => prior(inputs, key),
+    },
+  };
+}
+
 /** The kernel's materialise hook (D-T48-3): open the placement, then materialise once through the run's gate. */
 export function materializeHook(inputs: MaterializeInputs): Materialize {
   return async () => {
-    const h = await inputs.handle();
-    if (isRefusal(h)) {
-      return h;
+    const m = await materialization(inputs);
+    if (m === null || isRefusal(m)) {
+      return m;
     }
-    const session = await h.open();
-    const [gate, record] = [inputs.gate(), inputs.record()];
-    if (isRefusal(session) || !inputs.workspace) {
-      return isRefusal(session) ? session : null;
-    }
-    if (!gate || !record) {
-      return refusal("not_admitted", "the run's effect gate and recorder open with its header", [
-        "effects",
-      ]);
-    }
-    // The copy writes the placement's workspace root less the floor's protected paths (ADR-303): the
-    // effect is decided on this scope, and the materialiser holds the staged tree to it.
-    const { root } = inputs.workspace;
-    const scope = {
-      include: [`${root}/**`],
-      except: Object.values(PROTECTED_PATHS)
-        .flat()
-        .map((p) => `${root}/${p}`),
-    };
-    const done = await materializeWorkspace(
-      { workspace: inputs.workspace.manifest, session, root, mode: "copy", scope },
-      {
-        gate,
-        context: inputs.context(inputs.run),
-        admission: h.admission,
-        record,
-        propose: async (intent) => {
-          const args = await inputs.capture(utf8(JSON.stringify(intent)), "application/json");
-          const write = { paths: scope, mode: "modify" };
-          return {
-            origin: "kernel",
-            tool: { id: intent.tool, version: "1" },
-            args,
-            preview: args,
-            requirements: [{ kind: "fs.write", scope: write }],
-            timeoutMs: 60_000,
-            mediation: HOST_MEDIATION,
-            spec: intent.spec,
-          } as never;
-        },
-        result: async (body) => {
-          const content = await inputs.capture(utf8(JSON.stringify(body)), "application/json");
-          return { content, label: content } as never;
-        },
-        prior: async (key: Digest) => prior(inputs, key),
-      },
-    );
+    const done = await materializeWorkspace(m.request, m.deps);
     return done.ok ? null : done.error;
   };
+}
+
+/**
+ * Recovery's step for the run's materialisation in doubt (D-T48-3; T94n, ADR-335): presented as the hook
+ * proposed it, over the intent's stored arguments, and re-executed through `rematerialize` over the hook's
+ * own inputs; none for a run that declares no workspace.
+ */
+export function materializeStep(
+  inputs: MaterializeInputs,
+  ordinal: number,
+  intent: EffectIntendedBody,
+): RecoveryStep | undefined {
+  const root = inputs.workspace?.root;
+  return root === undefined
+    ? undefined
+    : {
+        presented: presentedOf(
+          inputs.run,
+          ordinal,
+          intent,
+          materializeProposal(root, { tool: MATERIALIZE_TOOL, spec: {} as never }, intent.args),
+        ),
+        execute: (permit) => rematerializeWith(inputs, permit),
+      };
+}
+/** Recovery's re-execution of the run's materialisation in doubt (D-T48-3): `rematerialize` over the hook's inputs. */
+async function rematerializeWith(
+  inputs: MaterializeInputs,
+  permit: DispatchPermit,
+): Promise<EffectOutcome> {
+  const m = await materialization(inputs);
+  if (m === null || isRefusal(m)) {
+    throw new RefusedError("sdk", m ?? refusal("not_admitted", "the run declares no workspace"));
+  }
+  return rematerialize(m.request, m.deps, permit);
 }
 
 /** The run's earlier materialisation effect and its latest fact under `key`, from the run's records. */
