@@ -360,12 +360,11 @@ describe("a crashed kit child names its cause (ADR-266)", () => {
       const { r, message } = await crashed(
         'process.stdout.write("an output line"); process.exit(3);\nexport const kit = {};\n',
       );
-      expect(r.cause).toMatchObject({
-        code: null,
-        signal: null,
-        status: 3,
-        cap: KIT_CHILD_TIMEOUT_MS,
-      });
+      expect(r.cause).toMatchObject({ code: null, signal: null, status: 3 });
+      // The child runs under what is left of the kit's one deadline (ADR-273), so its cap is the kit's
+      // cap less the time to its spawn, never more (ADR-344).
+      expect(r.cause.cap).toBeLessThanOrEqual(KIT_CHILD_TIMEOUT_MS);
+      expect(r.cause.cap).toBeGreaterThan(KIT_CHILD_TIMEOUT_MS - 10_000);
       expect(Object.keys(r.cause).sort()).toEqual(["cap", "code", "ms", "signal", "status"]);
       expect(JSON.stringify(r)).not.toContain("an output line");
       expect(message).toContain("code none, signal none, status 3,");
