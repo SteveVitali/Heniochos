@@ -204,6 +204,7 @@ import {
   completedUsage,
   openSteps,
   presentedOf,
+  proposedCalls,
   recoveryActions,
   takerGeneration,
 } from "./run-takeover.js";
@@ -1881,6 +1882,8 @@ export async function buildRun(
         actions: recoveryActions(await openSteps(ledger.reader, q, rebuild)),
       }),
       usage: (completed) => completedUsage(ledger.reader, completed),
+      // A closed step's proposed calls, from its stored response (ADR-340): none once an answer follows it.
+      proposed: (completed) => proposedCalls(ledger.reader, completed),
       probes: () => r.probes,
       // T63's `resumeApprovals` over the run's unanswered approvals (deliverable 8; D-T63-3; ADR-317):
       // each is re-validated as its proposing step presents it, from the run's record alone, and stays

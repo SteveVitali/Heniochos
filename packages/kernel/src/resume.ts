@@ -18,7 +18,7 @@ import type {
 } from "@heniochos/contracts";
 import type { DecisionContext } from "@heniochos/contracts/authority";
 import type { FenceTarget, ProbeReport } from "@heniochos/contracts/compute";
-import type { UsageRecord } from "@heniochos/contracts/model";
+import type { ModelEvent, StopReason, UsageRecord } from "@heniochos/contracts/model";
 import type {
   CodeIdentity,
   DriverStop,
@@ -32,6 +32,7 @@ import type {
 } from "@heniochos/contracts/run";
 import type { RecordedCall, TariffBound } from "@heniochos/budget";
 import type { KernelState, Position } from "./state.js";
+import { handle, stopFact } from "./table.js";
 
 type Awaitable<T> = T | Promise<T>;
 /** What a resume asks the resumer for: the code resuming, and what recovery acts with. */
@@ -83,6 +84,18 @@ export interface ResumeBinding {
    * without the member, on a throw or with no report, it fails closed (ADR-288).
    */
   probes?(run: RunRef): Awaitable<readonly ProbeReport[]>;
+  /**
+   * The calls a closed step proposed (ADR-340; REQ-KRN-415), handed only that step's own completion: its
+   * stored response's tool calls, in order and each as the stream gave it, with the ids of those the run's
+   * record already answers. Answering nothing restores nothing, as without the member.
+   */
+  proposed?(completed: EventEnvelope): Promise<
+    | {
+        readonly calls: readonly Extract<ModelEvent, { type: "tool_call" }>[];
+        readonly answered?: readonly string[];
+      }
+    | undefined
+  >;
 }
 
 /** The kernel's attempt id, unique per run, call and attempt; `budget` derives the reservation id from it. */
@@ -135,6 +148,97 @@ export async function recordedCalls(
     }
   }
   return out;
+}
+
+type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
+/** A closed step's calls as a resume restores them (ADR-340): the close, its calls at their own ordinals, the ordinals the record answers, and whether the record keeps the step's turn open. */
+export interface RestoredCalls {
+  readonly last: {
+    readonly stop: StopReason;
+    readonly proposed: number;
+    readonly truncated: boolean;
+  };
+  readonly calls: readonly ToolCall[];
+  readonly answered: ReadonlySet<number>;
+  readonly kept: boolean;
+}
+/** The records after a close that answer one of its calls: the first durable record of a dispatch that runs, and the plane's record of a call rejected before any decision. */
+const ANSWERS = ["effects.effect.intended", "tools.call.rejected"];
+const distinct = (xs: readonly unknown[]) => new Set(xs).size === xs.length;
+
+/**
+ * The closed step's calls a resume restores (ADR-340; REQ-KRN-415). Only where the folded last close proposed
+ * calls under a stop the handling table hands to the strategy (so never `error`, a truncated close or an
+ * overflow) and `proposed` is bound: the member is handed that step's own `model.call.completed`, at its
+ * last attempt, and nothing else. None when it answers nothing, or when the record answers every call. An
+ * answer the record does not hold throws, so the resume suspends: a count other than the close's and the
+ * completion's, a call without its own id or with a repeated one, an answered id that names no call or
+ * repeats, or an answered set that is empty exactly when an answer follows the close, or the reverse.
+ */
+export async function restoredCalls(
+  reader: Pick<LedgerReader, "events">,
+  run: RunRef,
+  state: KernelState,
+  binding: Pick<ResumeBinding, "proposed"> | undefined,
+): Promise<RestoredCalls | undefined> {
+  const last = state.last;
+  const h = last && handle(stopFact(last.stop as StopReason));
+  if (
+    !last?.proposed ||
+    last.truncated ||
+    !binding?.proposed ||
+    !h ||
+    !("next" in h) ||
+    h.next !== "decide"
+  ) {
+    return undefined;
+  }
+  let close: EventEnvelope | undefined;
+  let completed: EventEnvelope | undefined;
+  let answeredAfter = false;
+  for await (const e of reader.events(run, {
+    kinds: ["ledger.step.closed", "model.call.completed", ...ANSWERS],
+  })) {
+    if (e.kind === "ledger.step.closed") {
+      [close, answeredAfter] = [e, false];
+    } else if (e.kind === "model.call.completed") {
+      // The step's own call (ADR-309): a summariser's or a judge's call takes its own ordinal.
+      completed = (e.payload as { call?: unknown }).call === state.call ? e : completed;
+    } else {
+      answeredAfter = true;
+    }
+  }
+  const closed = close?.payload as { readonly turn?: number; readonly step?: number } | undefined;
+  if (!completed || closed?.step !== state.step || completed.seq > (close as EventEnvelope).seq) {
+    throw new RangeError("the closed step's close or its completion is not on the record");
+  }
+  const answer = await binding.proposed(completed);
+  if (!answer) {
+    return undefined;
+  }
+  const { calls, answered = [] } = answer;
+  const ids = calls.map((c) => (c.type === "tool_call" && c.call ? c.call : undefined));
+  if (
+    calls.length !== last.proposed ||
+    calls.length !== (completed.payload as { toolCalls?: unknown }).toolCalls ||
+    ids.includes(undefined) ||
+    !distinct(ids) ||
+    !distinct(answered) ||
+    answered.some((id) => !ids.includes(id)) ||
+    answered.length > 0 !== answeredAfter
+  ) {
+    throw new RangeError("the restored calls are not the ones the record holds");
+  }
+  if (answered.length === calls.length) {
+    return undefined;
+  }
+  return {
+    last: { ...last, stop: last.stop as StopReason },
+    calls,
+    answered: new Set(answered.map((id) => ids.indexOf(id) + 1)),
+    // The step's turn is kept only while the record holds that very turn open; a later one is closed's.
+    kept: state.openTurn && closed.turn === state.turn,
+  };
 }
 
 /** `ledger.run.suspended`'s committed schema; a test holds it equal to its file. */

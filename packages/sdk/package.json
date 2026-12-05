@@ -41,7 +41,7 @@
     "@heniochos/egress": "^0.4.0",
     "@heniochos/evals": "^0.3.0",
     "@heniochos/instructions": "^0.3.0",
-    "@heniochos/kernel": "^0.12.0",
+    "@heniochos/kernel": "^0.13.0",
     "@heniochos/keystore": "^0.2.0",
     "@heniochos/ledger": "^0.17.0",
     "@heniochos/model": "^0.7.0",

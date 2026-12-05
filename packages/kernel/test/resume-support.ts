@@ -18,7 +18,7 @@ import {
   type ResumeRequest,
   type UnparkRequest,
 } from "../src/index.js";
-import { type StandInPlane, type TestLedger, plane } from "./support.js";
+import { RUN, type StandInPlane, type TestLedger, plane, recorder } from "./support.js";
 
 const H = (c: string) => `sha256:${c.repeat(64)}` as const;
 const PROGRESS = ["ledger.step.closed", "ledger.turn.closed", "ledger.input.received"];
@@ -210,3 +210,56 @@ export function checkpointFindings(
 /** Every kind a test asserts on is a stated kind of the registry. */
 export const stated = (kind: string) =>
   kindTable.find((k) => k.kind === kind)?.maxBodyBytes !== "unknown";
+
+/** A promise that never settles: a holder that hangs there until its process is killed. */
+export const never = () => new Promise<never>(() => undefined);
+/** The model plane's stand-in builders, its completion carrying the response's tool-call count as `model`'s does (ADR-340). */
+export function toolRecorder(): ReturnType<typeof recorder> {
+  const r = recorder();
+  return {
+    ...r,
+    ended: async (request, end) => {
+      const d = await r.ended(request, end);
+      return d.ok && end.type === "finish"
+        ? ok({ ...d.value, payload: { ...(d.value.payload as object), toolCalls: end.toolCalls } })
+        : d;
+    },
+  } as ReturnType<typeof recorder>;
+}
+/**
+ * `loggingGate`, each intent also committed on the run's stream before the dispatch, as T37's decide group commits
+ * it (ADR-340): the record a resume reads as the call answered. The kernel owns no `effects` kind, so it goes
+ * through the store's own sink. `after(n)` runs once the n-th intent is durable: a hold or a host stop.
+ */
+export function intentGate(
+  ledger: TestLedger,
+  log: Checkpoint[],
+  after: (n: number) => unknown = () => undefined,
+): EffectGate {
+  const inner = loggingGate(log);
+  let n = 0;
+  const run: EffectGate["run"] = async (proposal, context, exec) => {
+    n += 1;
+    const payload = { effect: { run: RUN, ordinal: n }, tool: proposal.tool.id };
+    await ledger.reader.sink(RUN).append([
+      {
+        kind: "effects.effect.intended",
+        schema: { id: "heniochos/effects/effect-intended@1", digest: H("0") },
+        payload,
+      } as EventDraft,
+    ]);
+    ledger.log.push({ kind: "effects.effect.intended", producer: "effects", payload });
+    await after(n);
+    return inner.run(proposal, context, exec);
+  };
+  return { run } as unknown as EffectGate;
+}
+/** `inner`, except that its `at`-th proposal never answers: the call is begun and never decided. */
+export function holding<P extends StandInPlane>(inner: P, at: number): P & { held(): boolean } {
+  let n = 0;
+  return {
+    ...inner,
+    propose: (call) => ((n += 1), n === at ? never() : inner.propose(call)),
+    held: () => n >= at,
+  };
+}

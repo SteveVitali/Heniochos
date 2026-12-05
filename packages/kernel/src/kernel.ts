@@ -140,6 +140,7 @@ import {
   type UnparkRequest,
   attemptId,
   recordedCalls,
+  restoredCalls,
   suspendedDraft,
 } from "./resume.js";
 import { type HostSeams, type SeamResult, callSeam, defaultSeams, policyRetry } from "./seams.js";
@@ -1166,6 +1167,11 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     let last: Observation["last"];
     let outcomes: CallOutcome[] = [];
     let proposed: readonly ToolCall[] = [];
+    // A resume's restored calls (ADR-340): the ordinals the record already answers, which no dispatch runs again;
+    // whether a closed turn still owes the rest the batch's answer; and that batch's own refusal while it runs.
+    let answered: ReadonlySet<number> = new Set();
+    let owed = false;
+    let refusing = false;
     // The verdicts committed since the strategy's last decision, rebuilt from their committed facts alone (T87a).
     let validations: OutcomeRecord[] = [];
     const history: StepRecord[] = [];
@@ -1738,6 +1744,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           await commit([closed]);
           last = { stop: end.stop, proposed: calls.length, truncated };
           proposed = h.next === "truncate" ? [] : calls;
+          answered = new Set();
           outcomes =
             h.next === "truncate"
               ? calls.map((): CallOutcome => ({
@@ -1957,12 +1964,14 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       if (d.verdict !== "permit") {
         throw ending(h);
       }
-      // An interrupted turn dispatches nothing more (ADR-330): the plane settles the begun call undispatched,
-      // and its one outcome is the kernel's own `cancelled`, never the plane's answer.
-      if (isCut()) {
+      // An interrupted turn dispatches nothing more (ADR-330), nor does a restored closed turn's batch (ADR-340):
+      // the plane settles the begun call undispatched, and its one outcome is the kernel's own `cancelled`.
+      if (refusing || isCut()) {
         const why = refusal(
           "cancelled",
-          "the turn was interrupted before this call was dispatched",
+          refusing
+            ? "the run was stopped before this call was dispatched, and its turn is closed"
+            : "the turn was interrupted before this call was dispatched",
         );
         await planed(() => plane.refused(c, why));
         return none({ kind: "cancelled", tool: p.tool, stop: "cooperative" } as CallOutcome);
@@ -2147,12 +2156,17 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
     }
     /** A dispatch or invoke directive, call by call through the plane and the decision point; each outcome observed. */
     async function dispatch(d: Extract<Directive, { kind: "dispatch" | "invoke" }>): Promise<void> {
-      const calls = d.kind === "dispatch" ? d.calls.map((n) => proposed[n - 1]) : [];
-      if (!deps.tools || !deps.decisions || calls.some((c) => c === undefined)) {
+      const named = d.kind === "dispatch" ? d.calls.map((n) => proposed[n - 1]) : [];
+      if (!deps.tools || !deps.decisions || named.some((c) => c === undefined)) {
         throw ending(handle("strategy.invalid_directive"), {
           errorClass: deps.tools && deps.decisions ? "call_not_proposed" : "tools_unbound",
         });
       }
+      // A restored call the record already answers is left out: never proposed, decided or run again (ADR-340).
+      const calls =
+        d.kind === "dispatch"
+          ? d.calls.filter((n) => !answered.has(n)).map((n) => proposed[n - 1])
+          : [];
       // The tool-call ceiling is checked before the batch (LIMIT_CHECKS): a batch that would pass it never starts.
       const tools =
         d.kind === "dispatch" ? (calls as ToolCall[]).map((c) => c.name) : [d.call.tool];
@@ -2179,6 +2193,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       outcomes = [];
       last = undefined;
       proposed = [];
+      answered = new Set();
       /** The batch's outcomes so far, to the projection's history and the guard. */
       const settle = async (batch: readonly Ran[]) => {
         outcomes = [...outcomes, ...batch.map((g) => g.outcome)];
@@ -2462,6 +2477,18 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       await guarded(guard, (x) => x.reconcile(recorded));
       await catchUp();
       if (!ks.openStep) {
+        // The closed step's calls, from its own completion through the binding (ADR-340): a kept turn's go to
+        // the strategy as its last step's; a closed turn's are answered at the drive's first boundary.
+        let restored: Awaited<ReturnType<typeof restoredCalls>>;
+        try {
+          restored = await restoredCalls(deps.ledger.reader, run, ks, deps.resume);
+        } catch {
+          throw new Stop({ suspended: "ledger_unavailable" });
+        }
+        if (restored) {
+          ({ last, calls: proposed, answered } = restored);
+          owed = !restored.kept;
+        }
         return;
       }
       if (ks.directive && ks.callState !== "completed" && ks.callState !== "may_have_run") {
@@ -2518,6 +2545,20 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       await commit([closeTurn("awaiting_input")]);
       return true;
     }
+    /**
+     * A restored step's calls whose turn the record closed (ADR-340), at the resumed drive's first boundary:
+     * the unanswered ones as one batch, by ADR-330 decision 4's rule, with the batch's own refusal held to its
+     * last call. A permitted call is answered `cancelled` and never run, even after an ask's answer opens a turn.
+     */
+    async function restoredClose(): Promise<void> {
+      owed = false;
+      refusing = true;
+      try {
+        await dispatch({ kind: "dispatch", calls: proposed.map((_, i) => (i + 1) as Ordinal) });
+      } finally {
+        refusing = false;
+      }
+    }
 
     /** The drive: the strategy's turns and steps, until a stop unwinds it. */
     async function drive(): Promise<never> {
@@ -2552,6 +2593,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           }
         }
         for (;;) {
+          if (owed) {
+            await restoredClose();
+          }
           if (isCut() && (await cutClose())) {
             trigger = await reopen();
             break;

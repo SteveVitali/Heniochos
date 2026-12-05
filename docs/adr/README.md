@@ -345,3 +345,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-337](ADR-337-the-transcripts-unanswered-calls-the-exec-turn-push-and-the-resumed-turn.md) | The transcript's unanswered calls, the `exec` turn push and the resumed turn | T94n.1a | Accepted |
 | [ADR-338](ADR-338-custodys-loss-fails-closed-at-the-custody-starts-ports.md) | Custody's loss fails closed at the custody start's ports | T94n.1b | Accepted |
 | [ADR-339](ADR-339-the-resumed-approvals-the-takeover-write-and-the-recovery-operations-behind-runs-cancel.md) | The resumed approvals, the takeover write and the recovery operations behind runs/cancel | T94n.2 | Accepted |
+| [ADR-340](ADR-340-the-resumed-runs-proposed-calls.md) | The resumed run's proposed calls | T94n.2a | Accepted |
+| [ADR-341](ADR-341-the-ac4-host-timer-cases-wall-clock-bound-raised.md) | The AC4 host-timer cases' wall-clock bound raised | T94n.2a | Accepted |

@@ -229,6 +229,8 @@ const TESTS = [
   "test/composed-answered-resume.test.ts",
   "test/engine-held-answer.test.ts",
   "test/composed-recovery-operations.test.ts",
+  // T94n.2a's restored proposed calls: the composed crash, host-stop and interim cases, and the helper's.
+  "test/composed-restored-calls.test.ts",
 ];
 const READERS = [
   "platform",

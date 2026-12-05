@@ -81,6 +81,12 @@ async function world(label: string): Promise<Composed> {
   worlds.push(k);
   return k;
 }
+/**
+ * The AC4 host-timer cases' wall-clock bound (ADR-341, amending ADR-302 decision 6's 10 s): a whole composed run whose
+ * call meets `shortDeadlines`' 200 ms deadline finishes inside it, 150 times that deadline. A hang still fails at the
+ * run's 120 s test timeout.
+ */
+const HOST_TIMER_CASE_BOUND_MS = 30_000;
 /** The run's registry with `shell` and `edit` declaring a 200 ms deadline, so the kernel's deadline fires on the host timer. */
 function shortDeadlines(k: Composed) {
   const unused = () => Promise.reject(new Error("the registry's own built-ins run nothing"));
@@ -609,8 +615,8 @@ describe("the kernel's applied stop and the stop signal on the gate's dispatch (
     expect(hardIssues(s)).toEqual([]);
     expect(markerIssues(s)).toEqual([]);
     expect(s.edit?.settle).toEqual({ kind: "abandoned", tool: "edit", reason: "cancelled" });
-    // A host-timer case under ruling 1's bound (each under 10 s).
-    expect(s.ms).toBeLessThan(10_000);
+    // A host-timer case under its wall-clock bound (each under 30 s; ADR-341).
+    expect(s.ms).toBeLessThan(HOST_TIMER_CASE_BOUND_MS);
   });
 
   it("fails both cases with a plane that settles by SD-139's timeoutOutcome and withholds the stop from the gate's dispatch", async () => {
@@ -645,6 +651,6 @@ describe("the kernel's applied stop and the stop signal on the gate's dispatch (
     );
     expect(hardIssues(s)).not.toEqual([]);
     expect(markerIssues(s)).not.toEqual([]);
-    expect(s.ms).toBeLessThan(10_000);
+    expect(s.ms).toBeLessThan(HOST_TIMER_CASE_BOUND_MS);
   });
 });

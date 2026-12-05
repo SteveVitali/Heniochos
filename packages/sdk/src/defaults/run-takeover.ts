@@ -15,7 +15,7 @@ import {
 } from "@heniochos/contracts";
 import type { GrantRevoked, GrantsBoundBodyV4R2 } from "@heniochos/contracts/authority";
 import type { HolderGeneration, ProbeReport } from "@heniochos/contracts/compute";
-import type { UsageRecord } from "@heniochos/contracts/model";
+import type { ModelEvent, UsageRecord } from "@heniochos/contracts/model";
 import type { ProposedEffect } from "@heniochos/contracts/authority";
 import type {
   DispatchPermit,
@@ -27,6 +27,7 @@ import type {
   RecoveryActions,
 } from "@heniochos/contracts/run";
 import type { RecordedAuthority } from "@heniochos/authority";
+import { parseToolArguments } from "@heniochos/model";
 import type { RunLedger } from "@heniochos/ledger";
 import type { SandboxSessionRef } from "@heniochos/sandbox";
 
@@ -124,6 +125,72 @@ export async function completedUsage(
   } catch {
     return undefined;
   }
+}
+
+type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
+/** The records that answer a proposed call: a dispatch's intent (its decide group's first), and the plane's rejection. */
+const ANSWERS = ["effects.effect.intended", "tools.call.rejected"];
+/**
+ * A closed step's proposed calls (ADR-340; REQ-KRN-415), for `kernel`'s restore: the tool calls of the completed
+ * call's stored response (`model`'s `heniochos/model/response@1` assistant turn), in order, each as the stream
+ * built it, read through the run's reader alone, with an empty answered set. None once any answer follows the
+ * completion: until T94n.7 no record names a call's id in a form this reads (D-T94n.2a-1). A response the store
+ * cannot read, another form, or a malformed call part throws, so the resume suspends.
+ */
+export async function proposedCalls(
+  reader: Pick<RunLedger["reader"], "events" | "content">,
+  completed: EventEnvelope,
+): Promise<
+  { readonly calls: readonly ToolCall[]; readonly answered: readonly string[] } | undefined
+> {
+  let answered = false;
+  for await (const e of reader.events(completed.stream.ref as RunRef, {
+    after: completed.seq,
+    kinds: ANSWERS,
+  })) {
+    answered ||= ANSWERS.includes(e.kind);
+  }
+  if (answered) {
+    return undefined;
+  }
+  const read = await reader.content(
+    (completed.payload as { response?: unknown }).response as never,
+  );
+  if (read.state !== "ok") {
+    throw new RangeError(`the completion's stored response is ${read.state}`);
+  }
+  const stored = JSON.parse(new TextDecoder().decode(read.bytes)) as {
+    readonly v?: unknown;
+    readonly role?: unknown;
+    readonly content?: unknown;
+  };
+  if (
+    stored.v !== "heniochos/model/response@1" ||
+    stored.role !== "assistant" ||
+    !Array.isArray(stored.content)
+  ) {
+    throw new RangeError("the completion's stored response is not model's assistant turn");
+  }
+  const calls = (stored.content as readonly Partial<ToolCall>[])
+    .filter((p) => p.type === "tool_call")
+    .map((p): ToolCall => {
+      const { call, name, argumentsJson } = p;
+      if (
+        typeof call !== "string" ||
+        typeof name !== "string" ||
+        typeof argumentsJson !== "string"
+      ) {
+        throw new RangeError("a stored tool call part is not a tool call");
+      }
+      return {
+        type: "tool_call",
+        call,
+        name,
+        argumentsJson,
+        parsed: parseToolArguments(argumentsJson),
+      };
+    });
+  return { calls, answered: [] };
 }
 
 /** One open effect's proposing step as recovery rebuilds it from the record, and the execute that re-runs it. */
