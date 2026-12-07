@@ -1,0 +1,31 @@
+REVIEW REVISE
+1. **Blocking: a landed assertion changes; the coordinator rules this.** `composed-trust.test.ts:99` sets the workspace to `k.w.root`. That root holds the test's home (`live-support.ts:155–156`), so it also holds the mount root `<home>/.heniochos/temp/skills/<run>`. Deliverable 2's new overlap check in `checkPlacements` (`admit.ts:571`) runs before the header's store check (`run-admission.ts:159–168`), so :103's `admission_store_exposed` becomes `config_invalid`. Deliverable 5, AC6 and notes § 2 say no landed assertion changes. Recommended fix: move only the case's input to `${k.w.home}/.heniochos/trust`. `within` holds at equality (`instructions/src/files.ts:58`; `admission.ts:446–448`), so the store check still refuses it, and no mount root overlaps it. The assertion stays. Replacements 1–2.
+2. **Blocking (security).** The resume builds its placements without the root (`composed-resume.ts:154–157`). Those placements feed the reopen (:158), the R21 check (:174, which compares `egressDigest` only, :176–186) and the reopened compile every resumed command is placed by (:250–257; `run-parts.ts:143–159`). So a resumed run loses the parent's `write.deny`. Ruling 3's "every composed run" does not hold, and the draft names no resume site. Fix: one derivation used at the start, at the resume and on the verifier, plus a leg on a landed resume case read through `Backend.probed` (the probe call is at `sandbox.ts:331`). Replacements 3–4 and 14.
+3. **Blocking (security).** The eval verifier's placement (`eval-scorer.ts:252`) is admitted under the host's policy (:242), so a host grant over `<temp>/skills/**` reaches its `write.allow`, and it has no parent deny. Its commands, which run the subject's work, could rewrite a live run's mount between T94n.5a's hash and the interpreter's read. REC.2 reading 1 says "every run". Fix: give the verifier a never-made root derived from its scoring run's id (:233), and reword reading 1 in the contract and in D-T94n.5-1. Replacements 3–6.
+4. **Advisory, but apply it.** `unique` sorts every rule list by path (`compile.ts:116–124`), so the workspace is not "first in its write.allow" (contract :121, :321). A host grant over `<temp>/skills/**` sorts before most workspaces (`.heniochos` sorts before a letter). The backend's base and every command's default `cwd` (`backend.ts:274–277`, :471–476) would then move to the denied parent. AC3 as written asserts that state. Fix: drop write-allows at or inside the root's parent, which `write.deny` holds anyway; the materialisation writes host-side (`materialize.ts:189–241`). Replacements 7–11.
+5. **Advisory.** The mount table is internal and has no test seam (contract :242), so AC3's "records it materialised" and AC4's "records it refused" cannot be observed. Fix: give the table its own module and unit case. Replacements 12–13.
+6. **Advisory (anchors).** `host.ts:67` is `HostReaders.freshWorkspace`; `CompositionHost`'s is :100, implemented at :299–309. A command's default `cwd` is `backend.ts:471–476`. Load also lacks the resume, verifier and trust-case files. Replacements 14–16.
+7. **Advisory.** A failed scan or a failed record leaves `<mount>.materializing` behind (`materialize.ts:197–199`, :232–238), so the close should run whenever a materialisation began. Replacement 17.
+8. **Size.** Findings 1–3 add about 28 at the earlier prices. The total becomes about 444, which is 932 at 2.1 times and 1,243 at 2.8 times. The checkpoint becomes about 286 (601 and 801), with the stop past about 1,127 (1,750 × 286 / 444). 2.8 times is credible beside T94n.4b's 2.85. Replacements 18–24 update the contract, the Plan extensions line and the PHASE LOG line.
+
+Confirmed correct:
+- the split is complete: round 1's deliverables 1–8, AC1–AC10 and readings 1–8 each land in exactly one part, and every moved record has one owner;
+- ADR-331 decision 4 is a real gap, rightly given to T94n.5b;
+- the versions, the census (no check reads a profile; `/census/home` does not overlap `/census/workspace`), the renderer puts every deny after every allow (`profile.ts:216–224`), and no eval assertion reads a profile's bytes;
+- §§ 11 and 12's arithmetic, and the seam: no landed fixture skill holds a script, so nothing changes when the materialisation is denied.
+
+Replacements: 24 lines, as returned. Each was applied to copies in order and each old string occurred exactly once when applied. Lines 1–17 are C/L text for findings 1–7; lines 18–24 carry the size figures.
+```
+(24 replacement lines: C: «…» ⇒ «…» and L: «…» ⇒ «…», one per line, newlines written \n)
+```
+**PHASE LOG line:** 1,626 bytes filled after the replacements (base `1234abc`, date alone, 2 rounds, chainTip filled), under 2,048.
+
+**Validator:** run once at 2026-12-07T20:10:39Z on the d689ffb0 archive, with each block placed exactly once in order: the stub's row and contract after DOC.0's row (manifest :220–222); T94n.5's row, contract (with these replacements), Plan extensions line, CURRENT STATE (`nextTicket` T94n.5), PHASE LOG line, T94k.2 note and D-T94-1 note. Exit 0, 0 violations, 85 warnings: the 82 accepted lines, the stub's `reqindex` line, the one 095n_T94n.5 `reqindex` line, and `nextTicket 'T94n.5'` / ('DOC.0'). No other line. `accepted-warnings.txt` now holds 83 lines, because the stub's line has already been appended (fae19937…).
+
+**Coordinator point:** finding 1's choice. Moving the input is recommended; the other way is to re-point :103 to `config_invalid`, which loses the store check on this case.
+
+**Operator points:** none, unless the coordinator declines finding 2 or 3. That would let a command write a mount under a host grant, against addendum 26's "never write".
+
+**Writes:** nothing outside `/private/tmp/claude-501/s/415467495153/scratchpad/T94n.5-review-2/`, and it is now deleted. Two deviations from START, both read-only:
+- a few `git show d689ffb0:<path>` reads, which are outside the listed git forms;
+- `drafter-return-2.md`, `review-1.md` and `plan-r2.md` were hashed just after reading rather than before. All matched their pins.
