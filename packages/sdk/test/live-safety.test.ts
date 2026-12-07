@@ -242,6 +242,8 @@ const TESTS = [
   "test/composed-validation-budget.test.ts",
   // T94n.4's cases: the exec placement's permitted credentialed route.
   "test/composed-exec-credential.test.ts",
+  // T94n.4a's cases: decision 1's mint from the unmatched default on the composed run.
+  "test/composed-default-ask.test.ts",
 ];
 const READERS = [
   "platform",

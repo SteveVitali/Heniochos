@@ -16,6 +16,9 @@
  *   out of it, so it lies between the two and is never wider than the selection. A standing grant binds
  *   the intent's tool identity with its version, the argument pattern and a finite expiry, and stays in
  *   the run that minted it (OQ-09).
+ * - **Decision 1's mint** (T94n.4a; ADR-348). An approved egress ask from the unmatched default, answered
+ *   `run`, that the broker recorded as a tunnel on the run's `exec` placement mints the requirement's own
+ *   `net.connect` with no carve, recorded at `grant-issued@2`; the v4 calls answer `unsupported-revision` for it.
  * - **C, use.** `hook` gives the effect gate its stage-C drafts, the current decision, which commit in
  *   the dispatch marker's own group (SD-196), so both commit or neither does. Before them it checks
  *   the use against the issued result (J2, J3), the run's one authenticated `authority.grants.bound`
@@ -46,6 +49,7 @@ import {
   type ApprovalContinuation,
   type ApprovalRequested,
   type ApprovalResolved,
+  type CapabilityRequirement,
   type CommittedUseReceipt,
   type ConsumeResult,
   type ContinueResult,
@@ -74,8 +78,10 @@ import { type ApprovalRoute, type Approver, eligibleAnswer } from "./approval.js
 import { normalizeRequirements } from "./decide.js";
 import {
   AUTHORITY_EVENT_SCHEMAS,
+  GRANT_ISSUED_V2,
   currentRevision,
   grantIssuedDraft,
+  grantIssuedV2Draft,
   issuanceIssuedDraft,
   issuancePendingDraft,
   issuanceRefusedDraft,
@@ -95,7 +101,13 @@ const ISSUED = "authority.issuance.issued";
 const REFUSED = "authority.issuance.refused";
 const GRANT = "authority.grant.issued";
 const USE_REFUSED = "authority.authorization.use_refused";
-const RUN_KINDS = [INTENDED, DISPATCHED, DECIDED, REQUESTED, RESOLVED, BOUND];
+const EGRESS_DECIDED = "egress.request.decided";
+const RUN_KINDS = [INTENDED, DISPATCHED, DECIDED, REQUESTED, RESOLVED, BOUND, EGRESS_DECIDED];
+/** The broker's record of a decided request at its committed schema (T94n.4a; ADR-348); a test holds it equal to `packages/contracts/schemas/egress-request-decided.1.json`. */
+const EGRESS_DECIDED_SCHEMA = {
+  id: "heniochos/egress-request-decided@1",
+  digest: "sha256:bd47e46e4f02fce2966c4873a011e8afdd6fdee239adecd6eb5e46835552e1db",
+} as const;
 
 export interface ContinuationConfig {
   /** A standing grant's lifetime from its issuance (REQ-SEC-618: finite and expiring). */
@@ -239,7 +251,19 @@ export function createApprovalContinuation(
   const intents = new Map<number, EventEnvelope>();
   const asks = new Map<
     string,
-    { readonly effectClass: string; readonly weaken: boolean; readonly floorDigest: Digest }
+    {
+      readonly effectClass: string;
+      readonly weaken: boolean;
+      readonly floorDigest: Digest;
+      readonly origin: unknown;
+      readonly basis: unknown;
+      readonly grantIds: unknown;
+    }
+  >();
+  // The broker's recorded asks, by approval (the first per id): decision 1's coverage reads their mode, placement and origin.
+  const brokered = new Map<
+    string,
+    { readonly mode: unknown; readonly placement: unknown; readonly origin: unknown }
   >();
   const uses: EventEnvelope[] = []; // the C permits, each naming its approval
   const consumed = new Set<string>(); // approvals with a committed C permit
@@ -254,6 +278,8 @@ export function createApprovalContinuation(
   // REQ-ARCH-815: approvals and issuance keys whose records are at another contract revision, never cast to current authority.
   const priorApprovals = new Set<string>();
   const priorKeys = new Set<string>();
+  // Issuances whose grant is at `grant-issued@2` (T94n.4a): current, folded as issued, and never shown as a v4 `Issued`.
+  const revised = new Set<string>();
   const UNSUPPORTED = Object.freeze({
     kind: "unsupported-revision",
     required: APPROVAL_REVISION,
@@ -285,6 +311,8 @@ export function createApprovalContinuation(
   const priorOf = (k: string | undefined) =>
     k !== undefined &&
     (priorKeys.has(k) || priorApprovals.has((JSON.parse(k) as { approval: string }).approval));
+  // The v4 calls answer `unsupported-revision` for a prior revision and for decision 1's issuance (approval-contract.md:345).
+  const unsupported = (k: string | undefined) => priorOf(k) || (k !== undefined && revised.has(k));
 
   function foldRun(e: EventEnvelope): void {
     const p = e.payload as Record<string, unknown> | null;
@@ -309,6 +337,9 @@ export function createApprovalContinuation(
           effectClass: p.effectClass as string,
           weaken: Array.isArray(p.kinds) && p.kinds.includes("sandbox.weaken"),
           floorDigest: p.floorDigest as Digest,
+          origin: p.origin,
+          basis: p.basis,
+          grantIds: p.grantIds,
         });
       } else if (p.verdict === "permit" && p.basis === "revalidated") {
         uses.push(e);
@@ -329,6 +360,15 @@ export function createApprovalContinuation(
       if (a && !a.resolved) {
         a.resolved = { body: p as unknown as ApprovalResolved, record: refOf(e) };
       }
+    } else if (
+      e.kind === EGRESS_DECIDED &&
+      e.schema?.id === EGRESS_DECIDED_SCHEMA.id &&
+      e.schema.digest === EGRESS_DECIDED_SCHEMA.digest &&
+      p?.verdict === "ask" &&
+      typeof p.approval === "string" &&
+      !brokered.has(p.approval)
+    ) {
+      brokered.set(p.approval, { mode: p.mode, placement: p.placement, origin: p.origin });
     }
   }
   function foldJournal(e: EventEnvelope): void {
@@ -351,6 +391,9 @@ export function createApprovalContinuation(
       const r = results.get(k);
       if (r) {
         results.set(k, { ...r, grant: e });
+        if (e.schema?.id === GRANT_ISSUED_V2.id) {
+          revised.add(k);
+        }
       }
     } else if (
       e.kind === USE_REFUSED &&
@@ -474,6 +517,39 @@ export function createApprovalContinuation(
     ...(grants ? { grants } : {}),
   });
 
+  /**
+   * Decision 1's coverage (T94n.4a; ADR-348; the operator's addendum 21, item 30): an approval of an egress
+   * ask from the unmatched default (no grant ids), whose effect requires one `net.connect` and nothing
+   * else, and which the broker recorded, committed before B runs, as a tunnel on the run's `exec` placement
+   * for that effect. A route-mode ask, another placement's or an unrecorded one is not covered.
+   */
+  function covered(
+    a: Approval,
+    effect: ProposedEffect,
+    list: readonly CapabilityRequirement[],
+  ): boolean {
+    const d = asks.get(a.approval);
+    const seen = brokered.get(a.approval);
+    let placements: readonly { readonly placement: string; readonly kind: string }[];
+    try {
+      placements = deps.authority().compile().placements;
+    } catch {
+      return false;
+    }
+    return (
+      d?.origin === "egress" &&
+      d.basis === "default-ask" &&
+      Array.isArray(d.grantIds) &&
+      d.grantIds.length === 0 &&
+      effect.origin === "egress" &&
+      list.length === 1 &&
+      list[0]?.kind === "net.connect" &&
+      seen?.mode === "tunnel" &&
+      seen.origin === a.request.effect.ordinal &&
+      placements.some((p) => p.placement === seen.placement && p.kind === "exec")
+    );
+  }
+
   // ---- The v4 views, rebuilt from the records alone ----
 
   function viewOf(k: string): IssuanceView | undefined {
@@ -549,7 +625,8 @@ export function createApprovalContinuation(
       return { state: "issued", result: { ...shared, authorization } } as unknown as IssuanceView;
     }
     const g = r.grant?.payload as GrantIssued | undefined;
-    if (!g || !r.grant) {
+    // A v4 `Issued` is built over a revision-1 grant only: decision 1's `grant-issued@2` has no carve (T94n.4a).
+    if (!g || !r.grant || r.grant.schema?.id !== AUTHORITY_EVENT_SCHEMAS[GRANT].id) {
       return undefined;
     }
     const authorization = {
@@ -593,7 +670,7 @@ export function createApprovalContinuation(
       return unavailable("ledger_unavailable");
     }
     const k = v4Key(key);
-    if (priorOf(k)) {
+    if (unsupported(k)) {
       return { state: "unsupported-revision", required: APPROVAL_REVISION };
     }
     // B starts only from a committed approved answer: a wake signal or inbox message names none, and issues nothing (REQ-RUN-623).
@@ -742,23 +819,26 @@ export function createApprovalContinuation(
         : reqs.list.filter((r) =>
             view.matching(r, context.evaluatedAt).some((g) => g.mode === "ask"),
           );
-    if (asked.length === 0) {
+    // Decision 1 (T94n.4a; ADR-348): a covered egress ask from the unmatched default mints with no ask grant to carve.
+    const unmatched =
+      asked.length === 0 && b.scope === "run" && "list" in reqs && covered(a, effect, reqs.list);
+    if (asked.length === 0 && !unmatched) {
       return refuse("mint_without_ask", facts);
     }
     if (asked.length > ISSUANCE_GRANT_LIMIT) {
       return refuse("bounds_exceeded", facts);
     }
-    const r0 = asked[0] as (typeof asked)[number];
+    const r0 = (asked[0] ?? ("list" in reqs ? reqs.list[0] : undefined)) as (typeof asked)[number];
     const ask = view.matching(r0, context.evaluatedAt).find((g) => g.mode === "ask");
     const table = tableOf(deps.authority());
-    if (!ask || !table) {
+    if ((!ask && !unmatched) || !table) {
       return unavailable("grant_table_unavailable");
     }
     let failed: string | undefined;
     const minted = await table.mint({
       approval: a.approval,
       resolution: a.resolved.record,
-      ask: ask.id.id,
+      ...(ask ? { ask: ask.id.id } : { basis: "default-ask" as const }),
       capability: r0,
       scopeKind: b.scope,
       ...(b.scope === "standing" ? { expiresAt } : {}),
@@ -775,7 +855,7 @@ export function createApprovalContinuation(
           selected: scope,
           scopeDigest: sure({ kind: g.kind, scope: g.scope }),
           key: k0,
-          carve: { ask: ask.id.id },
+          ...(ask ? { carve: { ask: ask.id.id } } : { basis: "default-ask" }),
           version: change.version,
           grantSetDigest: change.digest,
           scopeKind: b.scope,
@@ -792,7 +872,11 @@ export function createApprovalContinuation(
           },
         };
         const c = await commit(
-          [pending, issuanceIssuedDraft(issuedBody as never), grantIssuedDraft(grantBody as never)],
+          [
+            pending,
+            issuanceIssuedDraft(issuedBody as never),
+            (ask ? grantIssuedDraft : grantIssuedV2Draft)(grantBody as never),
+          ],
           options,
         );
         if (!c.ok) {
@@ -806,7 +890,9 @@ export function createApprovalContinuation(
       },
     });
     if (minted.ok) {
-      return viewOf(k) ?? unavailable("result_unavailable");
+      return unsupported(k)
+        ? { state: "unsupported-revision", required: APPROVAL_REVISION }
+        : (viewOf(k) ?? unavailable("result_unavailable"));
     }
     // A mint the table judged and refused recorded nothing: B commits the refusal. One whose record failed left neither.
     return minted.error.code === "grant_unrecorded"
@@ -822,7 +908,7 @@ export function createApprovalContinuation(
   /** The pre-use checks of one command against its issuance (approval-contract.md:311). */
   function preUse(command: UseCommand): PreUse | undefined {
     const k = v4Key(command?.key);
-    if (priorOf(k)) {
+    if (unsupported(k)) {
       return "unsupported-revision";
     }
     if (!k || !approvedOf(k)) {
@@ -1168,7 +1254,7 @@ export function createApprovalContinuation(
           } as ScopedLookup<IssuanceView>;
         }
         const k = v4Key(key);
-        if (priorOf(k)) {
+        if (unsupported(k)) {
           return UNSUPPORTED;
         }
         const view = k ? viewOf(k) : undefined;
@@ -1191,7 +1277,7 @@ export function createApprovalContinuation(
             reason: why("ledger_unavailable", USE_REFUSED),
           } as ScopedLookup<CommittedUseReceipt>;
         }
-        if (priorOf(v4Key(use?.issuance))) {
+        if (unsupported(v4Key(use?.issuance))) {
           return UNSUPPORTED;
         }
         const marker = markers.get(slotKey(use?.effect?.ordinal, use?.attempt));

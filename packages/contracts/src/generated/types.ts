@@ -11833,3 +11833,87 @@ export type KeystoreRestoreAppliedBody = {
   readonly source: "local-file";
   readonly masters: "regenerated";
 };
+
+/** Schema `heniochos/authority/grant-issued@2`. */
+export type GrantIssuedV2 = {
+  readonly store: StoreScope;
+  readonly kind: "net.connect";
+  readonly basis: "default-ask";
+  readonly version: Ordinal;
+  readonly key: {
+    readonly ordinal: 1;
+    readonly approval: string & {
+      readonly identityKind: "approval";
+    };
+    readonly answer: string & {
+      readonly identityKind: "answer";
+    };
+  };
+  readonly holder: string & {
+    readonly identityKind: "run";
+  };
+  readonly grant: string & {
+    readonly identityKind: "grant";
+  };
+  readonly grantSetDigest: `sha256:${string}`;
+  readonly scopeKind: "run";
+  readonly selected: ContentRef;
+  readonly scopeDigest: `sha256:${string}`;
+};
+
+/** Schema `heniochos/approval-continuation/issued@2`. */
+export type IssuedR2 = {
+  readonly basis: "default-ask";
+  readonly key: IssuanceKey;
+  readonly result: "issued";
+  readonly grant: ImmutableRef;
+  readonly authorization: {
+    readonly scope: ContentRef;
+    readonly id: {
+      readonly scope: StoreScope;
+      readonly id: string & {
+        readonly identityKind: "authorization";
+      };
+    };
+    readonly kind: "run";
+    readonly result: {
+      readonly kind: "authority.issuance.issued";
+      readonly record: RecordRef;
+    };
+    readonly expiresAt: string;
+    readonly purpose: "issuance-result";
+    readonly grant: {
+      readonly scope: StoreScope;
+      readonly id: string & {
+        readonly identityKind: "grant";
+      };
+    };
+    readonly originTarget: EffectBinding;
+    readonly issuance: IssuanceKey;
+    readonly extensions: readonly ImmutableRef[];
+    readonly grantSet: ImmutableRef;
+  };
+  readonly selection: {
+    readonly scope: ContentRef;
+    readonly run: RunRef;
+    readonly kind: "run";
+    readonly offeredPattern: ContentRef;
+  };
+  readonly answerReceipt: {
+    readonly kind: "authority.approval.resolved";
+    readonly record: RecordRef;
+  };
+  readonly originTarget: EffectBinding;
+  readonly winner: WinningApproval;
+  readonly stage: "B";
+  readonly originalDeadline: string;
+  readonly scopeKind: "run";
+  readonly resultRef: {
+    readonly kind: "authority.issuance.issued";
+    readonly record: RecordRef;
+  };
+  readonly issuanceDecision: {
+    readonly kind: "authority.decision.recorded";
+    readonly record: RecordRef;
+  };
+};

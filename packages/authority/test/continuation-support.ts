@@ -240,6 +240,8 @@ export async function admitInto(
     readonly forbid?: readonly object[];
     readonly standing?: RunAdmission["standing"];
     readonly kill?: boolean;
+    readonly unmatched?: "ask" | "deny";
+    readonly placements?: RunAdmission["placements"];
   } = {},
 ) {
   const log: unknown[] = [];
@@ -267,7 +269,7 @@ export async function admitInto(
     schema: POLICY_SCHEMA,
     grants,
     forbid: o.forbid ?? [],
-    defaults: { unmatched: "deny" },
+    defaults: { unmatched: o.unmatched ?? "deny" },
   };
   const a = createAuthority(
     { policies: [{ layer: "operator", document }], roots: ROOTS, broker: BROKER },
@@ -287,7 +289,7 @@ export async function admitInto(
     admitted: await a.value.admit({
       runId: "run-1",
       facts: FACTS,
-      placements: [EXEC],
+      placements: o.placements ?? [EXEC],
       backend: fakeBackend(),
       ...(o.standing ? { standing: o.standing } : {}),
     } as RunAdmission),
@@ -360,11 +362,16 @@ export async function world(
     readonly grants?: readonly object[];
     readonly schema?: (id: string) => unknown;
     readonly before?: (ledger: FakeLedger) => Promise<unknown>;
+    readonly unmatched?: "ask" | "deny";
+    readonly placements?: RunAdmission["placements"];
   } = {},
 ): Promise<World> {
   const ledger = createFakeLedger({ scope: STORE });
   await o.before?.(ledger);
-  const { admitted } = await admitInto(ledger, o.grants ?? [READ_ASK]);
+  const { admitted } = await admitInto(ledger, o.grants ?? [READ_ASK], {
+    ...(o.unmatched ? { unmatched: o.unmatched } : {}),
+    ...(o.placements ? { placements: o.placements } : {}),
+  });
   if (!admitted.ok) {
     throw new Error(admitted.error.refusal.code);
   }

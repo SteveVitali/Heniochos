@@ -1062,3 +1062,27 @@ export const issuanceSources = {
   GrantIssued: GrantIssuedSchema,
   UseRefused: UseRefusedSchema,
 } as const;
+/**
+ * Revision 2 of `authority.grant.issued` (T94n.4a; ADR-348; the operator's addendum 24): the grant an
+ * approval of an egress ask from the unmatched default mints, which no `ask` grant carves. Revision 1's
+ * run member with `basis: "default-ask"` in place of the carve, its kind `net.connect` only. One object,
+ * so no matched, `once` or `standing` grant takes it. Registered after every other source, so no earlier
+ * type's printed form changes.
+ */
+export const GrantIssuedV2Schema = object(
+  {
+    store: scope(),
+    grant: id("grant"),
+    holder: id("run"),
+    kind: Type.Literal("net.connect"),
+    selected: contentRef(),
+    scopeDigest: digest(),
+    key: issuanceKey(),
+    basis: Type.Literal("default-ask"),
+    version: ordinal(),
+    grantSetDigest: digest(),
+    scopeKind: Type.Literal("run"),
+  },
+  "heniochos/authority/grant-issued@2",
+);
+export const grantIssuedRevisionSources = { GrantIssuedV2: GrantIssuedV2Schema } as const;

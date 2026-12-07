@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.4",
+  "version": "0.35.5",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -64,6 +64,7 @@
     "heniochos/approval-continuation/issuance-key@1": "d9ed9ae5a597ef02",
     "heniochos/approval-continuation/issuance-refusal@1": "62218cf597b7b1e9",
     "heniochos/approval-continuation/issued@1": "5347041c4f17cf96",
+    "heniochos/approval-continuation/issued@2": "a6a62cf6987a179d",
     "heniochos/approval-continuation/once-authorization@1": "46ac7833dc34b441",
     "heniochos/approval-continuation/ordinary-use@1": "77d6ee785928f130",
     "heniochos/approval-continuation/pending-issuance@1": "e8e44d8e510d6bcd",
@@ -97,6 +98,7 @@
     "heniochos/authority/flow-derivation-recorded@1": "c4322162bdd2ce2f",
     "heniochos/authority/flow-label-bound@1": "1a1bd16dcb2dd8e3",
     "heniochos/authority/grant-issued@1": "5b0268a7585d3e82",
+    "heniochos/authority/grant-issued@2": "064e72f09589d3b0",
     "heniochos/authority/grant-revoked@1": "3d595b5d50c70f0c",
     "heniochos/authority/issuance-issued@1": "ce72a9d16c525c61",
     "heniochos/authority/issuance-pending@1": "5516344906d75326",
@@ -3493,6 +3495,25 @@
       "pure"
     ],
     "heniochos/approval-continuation/issued@1#/$defs/RecordRef/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
+    ],
+    "heniochos/approval-continuation/issued@2#/$defs/EffectBinding/properties/effectClass": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/approval-continuation/issued@2#/$defs/RecordRef/properties/stream/anyOf/1/properties/ref/properties/domain": [
       "accounting",
       "authority",
       "coordination",
@@ -12005,7 +12026,8 @@
       1
     ],
     "authority.grant.issued": [
-      1
+      1,
+      2
     ],
     "authority.grant.revoked": [
       1
