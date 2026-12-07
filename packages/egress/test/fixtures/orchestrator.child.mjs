@@ -41,6 +41,13 @@ const deps = {
       byteLength: 3,
     }
   ),
+  // A stand-in decider: it permits a permitted route's credential consult with its binding (T94n.4).
+  decider: {
+    decide: async (facts) => ({
+      verdict: "permit",
+      ...(facts.credential ? { binding: facts.credential.binding } : {}),
+    }),
+  },
 };
 const handle = (await connectBroker(broker, {}, deps)).value;
 const route = {

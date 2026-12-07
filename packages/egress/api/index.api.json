@@ -618,6 +618,10 @@
         "    readonly port: number;",
         "    readonly protocol: \"https\" | \"http\";",
         "    readonly sni?: string;",
+        "    readonly credential?: {",
+        "        readonly binding: string;",
+        "        readonly request: string;",
+        "    };",
         "}"
       ],
       "doc": "5a2da62375fd65cb"
@@ -786,6 +790,14 @@
         "        readonly context: DecisionContext;",
         "        readonly binding: string;",
         "        readonly facts: EgressRequestFacts;",
+        "    }) => Promise<{",
+        "        readonly verdict: \"permit\" | \"deny\";",
+        "    }>;",
+        "    readonly request?: (use: {",
+        "        readonly binding: string;",
+        "        readonly digest: string;",
+        "        readonly facts: EgressRequestFacts;",
+        "        readonly context: DecisionContext;",
         "    }) => Promise<{",
         "        readonly verdict: \"permit\" | \"deny\";",
         "    }>;",
@@ -974,7 +986,7 @@
       "signature": [
         "function createSecretUseDecider(deps: SecretUseDeciderDeps): EgressDecider;"
       ],
-      "doc": "cd1d42a62e2cb957"
+      "doc": "3c08108be65ab153"
     },
     "credentialCensus": {
       "kind": "function",

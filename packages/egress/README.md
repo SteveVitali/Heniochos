@@ -77,9 +77,17 @@ nothing falls back to a direct connection.
   re-checked by `checkAddresses` with the host's own addresses, and only then is dialled; a route
   verifies its upstream's TLS, and a tunnel's ClientHello server name must equal its CONNECT host
   (`serverNamePinned`, else `misdirected`). Route and tunnel modes; `BROKER_ENFORCEMENT` states what each holds.
+- **The credential consult (T94n.4).** A permitted route whose credential binding is held is decided
+  once more before anything is injected: after the body is read and, on a model route, after the lease
+  gate, the decider gets the facts with `credential: { binding, request }`, `request` the body's
+  `sha256` digest. A deny, an ask or no answer within the 2 s deadline injects and dials nothing, and a
+  lease taken is settled unused. A route with no held binding, and a tunnel, consult nothing.
 - **The EgressDecider.** `createEgressDecider` sends a miss to the injected `DecisionPoint` as
   `ProposedEffect{origin:'egress', requires:[net.connect{host, port, protocol, sni, origin}]}`, with no
   header value, body, path or query, and records the decision before the verdict returns.
+  `createSecretUseDecider` decides a credential consult too: from a placement with an origin, an
+  effect requiring only the binding's `secret.use`, recorded and then checked; from one with none, its
+  `request` dependency's answer. A binding other than the loaded route's is denied.
 - **Policy versions.** `connectBroker`'s `load` records `egress.policy.loaded` before it pushes a version,
   so a retry after an approval succeeds only once the new version is recorded and held.
 - **The lease gate.** A model route reserves its estimate on the placement's cost lease (budget's

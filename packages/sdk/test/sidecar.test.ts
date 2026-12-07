@@ -142,6 +142,13 @@ async function connect(channel: Channel, drafts: EventDraft[] = []): Promise<Egr
       append: async (d) => void drafts.push(...d),
       keyed: async () => `hmac-sha256:${H("0")}`,
       content: async () => CONTENT,
+      // A stand-in decider: it permits a permitted route's credential consult with its binding (T94n.4).
+      decider: {
+        decide: async (facts) => ({
+          verdict: "permit",
+          ...(facts.credential ? { binding: facts.credential.binding } : {}),
+        }),
+      },
     },
   );
   if (!r.ok) {

@@ -190,6 +190,17 @@ export interface SecretUseDeciderDeps extends EgressDeciderDeps {
     readonly binding: string;
     readonly facts: EgressRequestFacts;
   }) => Promise<{ readonly verdict: "permit" | "deny" }>;
+  /**
+   * A credential consult with no origin, the model placement's (T94n.4; ADR-346): the composition's
+   * answer for the binding and the body's digest. Only its permit permits; without it the consult is
+   * denied.
+   */
+  readonly request?: (use: {
+    readonly binding: string;
+    readonly digest: string;
+    readonly facts: EgressRequestFacts;
+    readonly context: DecisionContext;
+  }) => Promise<{ readonly verdict: "permit" | "deny" }>;
 }
 
 /**
@@ -218,16 +229,76 @@ export function secretUseEffect(
       } as unknown as ProposedEffect);
 }
 
+const DENIED = Object.freeze({ verdict: "deny", basis: "default_deny" } as const);
+
+/**
+ * A permitted route's credential consult (T94n.4; ADR-346), whose binding must be the loaded route's
+ * own. With an origin, an effect requiring only the binding's `secret.use` is decided and recorded
+ * before the verdict (the route's destination is the loaded policy's), and its permit returns the
+ * binding only after the secret-use check passes; an ask is answered as a miss's. With no origin, only
+ * `request`'s permit does. Anything else denies `default_deny`, and any fault `decider_unavailable`.
+ */
+async function credentialConsult(
+  deps: SecretUseDeciderDeps,
+  facts: EgressRequestFacts,
+  credential: NonNullable<EgressRequestFacts["credential"]>,
+): Promise<EgressVerdict> {
+  try {
+    const { binding, request: digest } = credential;
+    if (deps.binding?.(facts) !== binding) {
+      return DENIED;
+    }
+    const context = deps.context();
+    if (facts.origin === undefined) {
+      const r = await deps.request?.({ binding, digest, facts, context });
+      return r?.verdict === "permit" ? { verdict: "permit", binding } : DENIED;
+    }
+    const use = deps.secretUse(binding, facts);
+    if (use === undefined) {
+      return DENIED;
+    }
+    const origin = { run: context.run, ordinal: facts.origin } as ProposedEffect["effect"];
+    const scope = { name: use.name, destination: use.destination, exposure: use.exposure };
+    const value = { kind: "secret.use", scope, origin: { ordinal: facts.origin } } as JsonValue;
+    const effect = {
+      ...egressEffect(origin, await deps.content(value), value),
+      requirements: [{ kind: "secret.use", scope }],
+    } as unknown as ProposedEffect;
+    const decision = await deps.point.decide(effect, context);
+    await deps.record(decision, effect);
+    if (decision.verdict === "ask") {
+      return { verdict: "ask", approval: decision.approval };
+    }
+    if (decision.verdict === "deny") {
+      return DENIED;
+    }
+    const checked = await deps.check({
+      authorization: decision.authorization,
+      effect,
+      context,
+      binding,
+      facts,
+    });
+    return checked.verdict === "permit" ? { verdict: "permit", binding } : DENIED;
+  } catch {
+    return { verdict: "deny", basis: "decider_unavailable" };
+  }
+}
+
 /**
  * The `EgressDecider` with the secret-use check (T94l.1; ADR-326). The miss's binding and its scope are
  * read once, before the decision, and the decided effect requires the secret's use with the request. A
  * permit returns that binding only after the check passes; a failed check denies the miss
  * `default_deny`, so the broker refuses it before any credential plan. A miss naming no binding decides
- * as `createEgressDecider` does; any fault denies `decider_unavailable`.
+ * as `createEgressDecider` does; any fault denies `decider_unavailable`. A consult whose facts carry
+ * `credential` is a permitted route's, decided in the credential mode (T94n.4).
  */
 export function createSecretUseDecider(deps: SecretUseDeciderDeps): EgressDecider {
   return {
     async decide(facts) {
+      if (facts.credential !== undefined) {
+        return credentialConsult(deps, facts, facts.credential);
+      }
       if (facts.origin === undefined) {
         return { verdict: "deny", basis: "default_deny" };
       }

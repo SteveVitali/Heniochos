@@ -240,6 +240,8 @@ const TESTS = [
   "test/composed-sandbox-fingerprints.test.ts",
   "test/composed-stand-in-fence.test.ts",
   "test/composed-validation-budget.test.ts",
+  // T94n.4's cases: the exec placement's permitted credentialed route.
+  "test/composed-exec-credential.test.ts",
 ];
 const READERS = [
   "platform",

@@ -129,6 +129,8 @@ export interface RunBroker {
   readonly checks: readonly ReturnType<typeof fingerprintCheck>[];
   /** The registered fingerprints themselves, which every sandbox request of the run carries (T94n.3). */
   readonly fingerprints: RegisteredFingerprints;
+  /** The model placement's route binding, once `admit` has loaded it (T94n.4; ADR-346). */
+  modelBinding(): string | undefined;
   /** The kernel's `credentials`, made before the kernel: each field resolves to the route's brokered handle. */
   readonly handle: CredentialHandle;
   /** The run's model client, which delegates to the route's client once it is built. */
@@ -447,6 +449,9 @@ export async function connectRunBroker(
     },
     turned: () => answered.then(() => undefined),
     interrupts: (i) => void (interrupt = i),
+    modelBinding: () =>
+      loaded.get(placement)?.routes.find((r) => r.credential?.binding !== undefined)?.credential
+        ?.binding,
     binding(facts) {
       const p = facts.mode === "route" ? loaded.get(facts.placement) : undefined;
       return p?.routes.find(

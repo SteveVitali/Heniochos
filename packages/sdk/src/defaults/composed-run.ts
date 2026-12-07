@@ -171,7 +171,7 @@ import {
 } from "./run-broker.js";
 import { type RunBudgetInputs, runAllocation, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
-import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
+import { type RunEgress, foldPresented, modelRouteStandIn, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
 import { type FlowProbe, runFlow } from "./run-flow.js";
 import {
@@ -1234,6 +1234,8 @@ export async function buildRun(
     use: {
       secretUse: (binding, facts) => broker.secretUse(binding, facts),
       check: flow.check((a, c) => decisions.point.verify(a, c)),
+      // The model route's consult, answered by the listed stand-in until T94n.4b (ADR-346).
+      request: modelRouteStandIn(() => broker.modelBinding()),
     },
   });
   broker.decide(egress.decider);
