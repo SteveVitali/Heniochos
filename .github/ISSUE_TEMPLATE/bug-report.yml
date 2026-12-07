@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in Heniochos does not work as its docs or the spec say.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug.
+
+        Never paste credentials, tokens, keys or captured run content into this form, and never suggest disabling the sandbox as a workaround.
+
+        Security vulnerabilities are reported privately, never in an issue: open the repository's Security tab and choose "Report a vulnerability", as `SECURITY.md` describes.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Nothing has been released yet, so give the commit you ran, from `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: The operating system, its version and the processor, for example macOS 14.4 on Apple silicon.
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      description: The output of `node --version`.
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      description: The package the bug is in, for example `ledger` or `sandbox`, if you know it.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, step by step, and what happened. Remove any credentials and captured run content first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What you expected to happen instead, and where the docs or the spec say so, if they do.
+    validations:
+      required: true

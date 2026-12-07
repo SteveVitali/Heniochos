@@ -2,11 +2,13 @@
 
 ## Status
 
-No security contact is named, and no private reporting route has been set up or exercised. Both are the project operator's to put in place before the first public release (HUMAN-H9). This file lists them only once they exist. Until then nothing is published, so no version is supported.
+Private vulnerability reporting is open on GitHub: the repository's **Security** tab, then "Report a vulnerability". No security contact person is named yet, and the disclosure and response targets below take effect when one is named. Nothing has been released or published, so no version is supported.
 
 ## Reporting
 
-Until a private route is listed here, do not put vulnerability details, exploit code or captured run content in an issue, a pull request or any other public place.
+Report a vulnerability privately, through GitHub's private vulnerability reporting: open the repository's **Security** tab and choose "Report a vulnerability". A report made this way is kept private in the repository's Security tab on GitHub.
+
+Never put vulnerability details, exploit code or captured run content in an issue, a pull request or any other public place.
 
 ## Supported versions
 
@@ -33,4 +35,4 @@ They are the project's service targets, not conditions on reporters. An advisory
   - the `keystore` part holds the keys, apart from any store that holds encrypted content;
   - `@heniochos/contracts/authority` declares the content, erasure and keystore types both use.
 - **Only reviewed metadata is public.** A public record carries only reviewed metadata or a redacted rationale. An encrypted evidence reference never exposes a credential or a reporter's identity without that reporter's approval.
-- **Until those mechanisms exist, nothing holds private evidence.** The supply-chain audit store refuses a confidential attachment rather than storing it unencrypted.
+- **Until those mechanisms exist, the project's own stores hold no private evidence.** The supply-chain audit store refuses a confidential attachment rather than storing it unencrypted.

@@ -16,7 +16,22 @@ import { isLicenceFile, isNoticeFile, normalizeText, spdxBranches } from "./lice
 import { COPIED_SOURCE_FILE, productFiles, readLedger } from "./notices.mjs";
 
 /** The published text surfaces besides LICENSE (which is held to the canonical text by digest) and the packages' manifests and READMEs. */
-export const PUBLISHED_TEXTS = ["NOTICE", "CONTRIBUTING.md", "GOVERNANCE.md", "SECURITY.md"];
+export const PUBLISHED_TEXTS = [
+  "NOTICE",
+  "CONTRIBUTING.md",
+  "GOVERNANCE.md",
+  "SECURITY.md",
+  "README.md",
+  "CODE_OF_CONDUCT.md",
+  "SUPPORT.md",
+  "docs/guide/README.md",
+  ".github/ISSUE_TEMPLATE/bug-report.yml",
+  ".github/ISSUE_TEMPLATE/feature-request.yml",
+  ".github/ISSUE_TEMPLATE/question.yml",
+  ".github/ISSUE_TEMPLATE/docs-issue.yml",
+  ".github/ISSUE_TEMPLATE/config.yml",
+  ".github/pull_request_template.md",
+];
 const CONTACT = [
   /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/,
   /(^|[\s(["'`])@[A-Za-z0-9][A-Za-z0-9-]*(?![\w/-])/,

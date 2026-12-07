@@ -1,0 +1,39 @@
+name: Feature or design proposal
+description: Propose a feature, or a change to the design.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a change.
+
+        Some proposals are public proposals under `GOVERNANCE.md`: a breaking contract change, licence or trademark policy, a new required dependency, or a change to a safety default. Each stays open for comment for at least seven calendar days.
+
+        Never paste credentials, tokens, keys or captured run content into this form, and never suggest disabling the sandbox as a workaround.
+
+        Security vulnerabilities are reported privately, never in an issue: open the repository's Security tab and choose "Report a vulnerability", as `SECURITY.md` describes.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what stands in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: What you propose, and how it would work.
+    validations:
+      required: true
+  - type: input
+    id: packages
+    attributes:
+      label: Packages
+      description: The packages the proposal touches, if you know them.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you considered, and why you prefer this one.

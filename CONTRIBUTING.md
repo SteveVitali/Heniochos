@@ -30,7 +30,7 @@ These are the terms every contribution to Heniochos is made under. Nothing is pu
 
 ## One licence per package
 
-- Each package declares exactly one licence in its manifest, `"license": "Apache-2.0"`, and carries copies of the root `LICENSE` and `NOTICE`, listed in its `files`.
+- Each package declares exactly one licence in its package manifest, `"license": "Apache-2.0"`, and carries copies of the root `LICENSE` and `NOTICE`, listed in its `files`.
 - No directory inside a package carries a licence of its own. A component under other terms ships as a separately named package.
 - `node tooling/admission/project-licence.mjs --write` copies the root `LICENSE` and `NOTICE` into every workspace package. `pnpm lv11` runs the licence, notice, copied-source and project-licence checks.
 
@@ -49,3 +49,24 @@ These are the terms every contribution to Heniochos is made under. Nothing is pu
   - A change that loosens the standard needs the project operator's own recorded answer. Loosening means a rule turned off or downgraded, a new ignore or override, or a width change.
   - A change that tightens it needs a ticket that names it.
   - No other ESLint or Prettier configuration file may exist anywhere in the tree.
+
+## Development
+
+- **Prerequisites.** Each is pinned by a file:
+  - Node.js, at the version each package's `engines` field requires;
+  - pnpm, at the version the root `package.json` names in its `packageManager` field;
+  - the exact Node.js, pnpm and Rust releases the tests run on, in `tooling/toolchain/manifest.json`. Their archives are for macOS on Apple silicon, and no other development platform is verified.
+- **The toolchain.** `node tooling/toolchain/install.mjs`, or `pnpm toolchain:install`, downloads those releases from their official sources, checks each against the checksum its project publishes and the pin in that file, and installs them inside the checkout, under `.toolchain/`.
+- **Installing.** `pnpm install` installs the workspace's dependencies. The workspace's settings, in `pnpm-workspace.yaml`, apply a seven-day release-age floor, turn lifecycle scripts off, and keep the package store and caches inside the checkout.
+- **The commands.**
+  - `pnpm build` builds every package.
+  - `pnpm typecheck` type-checks every package's source and tests.
+  - `pnpm test` builds every package, then runs every package's tests and the tooling tests.
+  - `pnpm lint:glossary` checks the product packages' descriptions, docs and public identifiers against the glossary's banned forms.
+- **Formatting and linting** are in [Code style](#code-style).
+
+## Reporting issues
+
+- Open an issue with one of the issue forms, on the repository's Issues tab: a bug report, a feature or design proposal, a question, or a documentation issue. Blank issues are turned off.
+- Never paste credentials, tokens, keys or captured run content into an issue, and never suggest disabling the sandbox as a workaround.
+- Report a security vulnerability privately, through the repository's **Security** tab and "Report a vulnerability", as [SECURITY.md](SECURITY.md#reporting) describes. Never report one in an issue.
