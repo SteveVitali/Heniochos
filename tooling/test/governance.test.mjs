@@ -116,10 +116,20 @@ describe("AC6 — the release-group governance artifacts (REQ-PLAT-602, -603, -6
     );
   });
 
-  it("claims no security contact or exercised private route until HUMAN-H9, with the disclosure targets and supported-version table", () => {
+  it("names the private reporting route in words and claims no security contact until HUMAN-H9, with the disclosure targets and supported-version table", () => {
     const text = read("SECURITY.md");
-    expect(section(text, "Status")).toMatch(
-      /No security contact is named, and no private reporting route has been set up or exercised\. Both are the project operator's to put in place before the first public release \(HUMAN-H9\)/,
+    const status = section(text, "Status");
+    expect(status).toMatch(
+      /Private vulnerability reporting is open on GitHub: the repository's \*\*Security\*\* tab, then "Report a vulnerability"\./,
+    );
+    expect(status).toMatch(
+      /No security contact person is named yet, and the disclosure and response targets below take effect when one is named\./,
+    );
+    expect(status).not.toMatch(/HUMAN-/);
+    const reporting = section(text, "Reporting");
+    expect(reporting).toMatch(/choose "Report a vulnerability"/);
+    expect(reporting).toMatch(
+      /Never put vulnerability details, exploit code or captured run content in an issue, a pull request or any other public place\./,
     );
     expect(text).not.toMatch(/https?:\/\//);
     expect(rows(section(text, "Supported versions"))).toEqual([
@@ -140,6 +150,9 @@ describe("AC6 — the release-group governance artifacts (REQ-PLAT-602, -603, -6
     expect(rule).toMatch(/the `keystore` part holds the keys/);
     expect(rule).toMatch(/only reviewed metadata or a redacted rationale/);
     expect(rule).toMatch(/audit store refuses a confidential attachment/);
+    expect(rule).toMatch(
+      /\*\*Until those mechanisms exist, the project's own stores hold no private evidence\.\*\*/,
+    );
   });
 
   it("records standards alignment with no affiliation claim", () => {

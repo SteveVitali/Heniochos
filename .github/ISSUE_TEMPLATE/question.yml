@@ -1,0 +1,20 @@
+name: Question
+description: Ask a question about Heniochos, its design or its docs.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The root `README.md`, the start page `docs/guide/README.md` and each package's README may already answer it.
+
+        Never paste credentials, tokens, keys or captured run content into this form, and never suggest disabling the sandbox as a workaround.
+
+        Security vulnerabilities are reported privately, never in an issue: open the repository's Security tab and choose "Report a vulnerability", as `SECURITY.md` describes.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you want to know, and what you have read so far.
+    validations:
+      required: true

@@ -30,3 +30,7 @@ A ticket that depends on this row but runs before it is ticked opens a `D-<TICKE
 "H9 · owner: <who> · trigger: <date -u +%F | ticket id>", how to verify — and reports "gate
 pending": never a failure, never a fabricated pass, never a claim this row withholds (DEFERRALS
 rule 5).
+
+> Amended 2026-12-07: The conduct reporting contact and enforcement roles join this row, the operator's answer of 2026-11-20, "Fold into HUMAN-H9 (Recommended)" (LEDGER GATE DECISIONS). The contact and roles this row names also fill `CODE_OF_CONDUCT.md`'s placeholders.
+
+> Amended 2026-12-07: The private reporting route is answered by the operator's answer of 2026-12-07, "Enable GitHub reporting (Recommended)" (addendum 29, item 41): GitHub's private vulnerability reporting is enabled on the repository, and `SECURITY.md` names it in words. This row keeps the named security contact, the maintainer and security staffing, the start of `SECURITY.md`'s disclosure and response targets, and the readout that records the route.

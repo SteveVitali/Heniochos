@@ -1,0 +1,32 @@
+name: Documentation issue
+description: Something in the docs is wrong, unclear or missing.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping fix the docs.
+
+        Never paste credentials, tokens, keys or captured run content into this form, and never suggest disabling the sandbox as a workaround.
+
+        Security vulnerabilities are reported privately, never in an issue: open the repository's Security tab and choose "Report a vulnerability", as `SECURITY.md` describes.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The file and section, for example `README.md`, Status.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is wrong, unclear or missing.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: A suggested fix
+      description: The wording or change you suggest, if you have one.
