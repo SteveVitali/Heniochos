@@ -613,6 +613,8 @@ export function createAuthority(
     let issues: readonly EnforceabilityIssue[] = [];
     // `compileView` reads it before the grant table exists, so it starts undefined.
     let ceiling: readonly Grant[] | undefined = undefined;
+    // Decision 1's grants whose change passed (T94n.4a; ADR-348; worker ruling 1): the ceiling keeps each once the set holds it.
+    const kept = new Map<string, Grant>();
     const presets = placements.flatMap((p) => p.presets ?? []);
     const compileView = (v: GrantSetView): Result<CompiledAuthority, Refusal> => {
       const key = `${v.version}:${v.digest}`;
@@ -647,16 +649,34 @@ export function createAuthority(
           }
         }
       }
+      // Decision 1's grant lies in no admitted grant, so its own change is judged against the ceiling plus it; every other check still runs.
+      const own =
+        change.op === "issued" &&
+        change.basis === "default-ask" &&
+        change.grant.kind === "net.connect" &&
+        change.grant.origin === "approval"
+          ? change.grant
+          : undefined;
+      const held = new Set<string>(pending.grants().map((g) => g.id.id));
+      for (const [id, g] of kept) {
+        if (ceiling && held.has(id)) {
+          ceiling = [...ceiling, g];
+          kept.delete(id);
+        }
+      }
       const found = checkEnforceability(c.value, pending, {
         ...(backend ? { backend: { capabilities: backend.capabilities, reports } } : {}),
         roots,
         approvedSockets,
         ...(deps.egress ? { egress: deps.egress } : {}),
-        ...(ceiling ? { ceiling } : {}),
+        ...(ceiling ? { ceiling: own ? [...ceiling, own] : ceiling } : {}),
       });
       if (found.length > 0) {
         issues = found;
         return fromIssues(found).refusal;
+      }
+      if (own) {
+        kept.set(own.id.id, own);
       }
       const probe = unwrap(
         digest(c.value.placements.map((p) => reports[p.placement] ?? null)),

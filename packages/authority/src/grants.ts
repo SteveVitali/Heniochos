@@ -7,7 +7,8 @@
  *
  * A grant set changes in exactly four ways, each recorded through the injected recorder before it
  * takes effect, so a grant matches only once its ledger record exists: approval minting (within the
- * matched `ask` grant, which it carves), derivation for a child run (contained in a parent grant),
+ * matched `ask` grant, which it carves, or, for decision 1's egress ask, an unmatched `net.connect` under
+ * the unmatched default `ask`; T94n.4a), derivation for a child run (contained in a parent grant),
  * the run's own narrowing (never a widening), and revocation (operator, cascade, expiry, exhaustion,
  * fidelity). The floor bound at admission is frozen; nothing here changes it.
  *
@@ -90,6 +91,8 @@ export type GrantChange =
       readonly digest: Digest;
       readonly grant: Grant;
       readonly replaces?: string;
+      /** Set only by decision 1's mint (T94n.4a; ADR-348): admission judges it against its ceiling plus this grant. */
+      readonly basis?: "default-ask";
     }
   | { readonly op: "revoked"; readonly runId: string; readonly body: GrantRevoked };
 /** Makes a change durable and returns its committed record; a rejection or a non-record means nothing was recorded. */
@@ -137,7 +140,13 @@ export interface Derivation {
 export interface ApprovalMint {
   readonly approval: string;
   readonly resolution: RecordRef;
-  readonly ask: string;
+  /** The matched `ask` grant the mint is carved out of; decision 1's mint names none. */
+  readonly ask?: string;
+  /**
+   * `default-ask`: decision 1's mint (T94n.4a; ADR-348; the operator's addendum 21, item 30), of a
+   * `net.connect` no grant matches under the unmatched default `ask`, scoped to the run, with no carve.
+   */
+  readonly basis?: "default-ask";
   readonly capability: CapabilityRequirement;
   readonly scopeKind: "run" | "standing";
   /** The minted grant's expiry: stage B gives every standing grant a finite one (REQ-SEC-618; T58). */
@@ -248,6 +257,8 @@ export async function openGrantTable(
   let active: Grant[] = [];
   const derived: Grant[] = [];
   const carves = new Map<string, string>();
+  // Decision 1's minted grants: run-scoped, so `derive` passes them by.
+  const defaults = new Set<string>();
   let version = 1;
   const build = (g: Omit<Grant, "id" | "holder">, holder = runId): Result<Grant, Refusal> => {
     const id = newId();
@@ -379,6 +390,7 @@ export async function openGrantTable(
     g: Grant,
     replaces?: string,
     via?: GrantRecorder,
+    basis?: "default-ask",
   ): Promise<Result<RecordRef, Refusal>> => {
     const next = g.holder === runId ? [...active, g] : active;
     return record(
@@ -389,6 +401,7 @@ export async function openGrantTable(
         digest: setDigest(next),
         grant: g,
         ...(replaces ? { replaces } : {}),
+        ...(basis ? { basis } : {}),
       },
       viewOf(next, version + 1),
       via,
@@ -490,6 +503,60 @@ export async function openGrantTable(
     });
   }
 
+  /** Decision 1's mint: only an unmatched `net.connect` under the unmatched default `ask`, scoped to the run with no expiry, at the requirement's own scope. */
+  const mintDefault = async (
+    m: ApprovalMint,
+    c: ReturnType<typeof normalizeCapability>,
+  ): Promise<Result<Grant, Refusal>> => {
+    if (
+      !c.ok ||
+      c.value.kind !== "net.connect" ||
+      m.scopeKind !== "run" ||
+      m.expiresAt !== undefined ||
+      resolution.unmatched !== "ask" ||
+      view().matching(c.value).length > 0
+    ) {
+      return err(
+        refusal(
+          "mint_without_ask",
+          "outside an ask grant an approval mints only an unmatched net.connect for the run, under the unmatched default ask",
+          ["basis"],
+        ),
+      );
+    }
+    if (!isRecordRef(m.resolution) || typeof m.approval !== "string" || !ID.test(m.approval)) {
+      return err(
+        refusal(
+          "mint_without_approval",
+          "minting needs the approval's committed resolution record",
+          ["resolution"],
+        ),
+      );
+    }
+    const g = build({
+      kind: c.value.kind,
+      scope: c.value.scope,
+      mode: "permit",
+      issuer: "authority",
+      origin: "approval",
+      provenance: {
+        approvalId: { scope: store, id: m.approval },
+        decision: { kind: "authority.approval.resolved", record: m.resolution },
+      },
+    } as Omit<Grant, "id" | "holder">);
+    if (!g.ok) {
+      return g;
+    }
+    const r = await issue(g.value, undefined, m.commit, "default-ask");
+    if (!r.ok) {
+      return r;
+    }
+    active = [...active, g.value];
+    defaults.add(g.value.id.id);
+    version += 1;
+    return ok(g.value);
+  };
+
   const table: GrantTable = {
     view,
     mint: (m) =>
@@ -501,8 +568,11 @@ export async function openGrantTable(
         if (held) {
           return err(held);
         }
-        const ask = find(m?.ask);
         const c = normalizeCapability(m?.capability);
+        if (m?.basis === "default-ask") {
+          return mintDefault(m, c);
+        }
+        const ask = find(m?.ask ?? "");
         if (ask?.mode !== "ask") {
           return err(
             refusal(
@@ -590,7 +660,9 @@ export async function openGrantTable(
         const dropped: PolicyRequest[] = [];
         const requests: readonly PolicyRequest[] = Array.isArray(c.requests) ? c.requests : [];
         for (const [i, q] of requests.entries()) {
-          const parents = active.filter((g) => contains(capOf(g), q.capability));
+          const parents = active.filter(
+            (g) => !defaults.has(g.id.id) && contains(capOf(g), q.capability),
+          );
           if (parents.length === 0) {
             if (q.required) {
               return err(

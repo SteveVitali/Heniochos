@@ -93,7 +93,7 @@ export const stubGrants = (port: number): readonly object[] => [
 /**
  * The user layer's `ask` grant for a tunnel to `target` from effect `ordinal` of `run`: a `net.connect`
  * scope names its origin effect, so an egress approval's stage B mints its run grant carved out of this
- * one (`continuation.ts:736–746`); an ask from the unmatched default mints nothing (ADR-318). Test-only policy.
+ * one; an ask from the unmatched default mints its own (T94n.4a; ADR-348). Test-only policy.
  */
 export const egressAsk = (run: RunRef, ordinal: number, target: string) => {
   const [host, port] = target.split(":");

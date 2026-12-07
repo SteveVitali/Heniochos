@@ -22,6 +22,7 @@ import {
   type ApprovalResolved,
   DECISION_BASES,
   type GrantIssued,
+  type GrantIssuedV2,
   type GrantRevoked,
   type IssuanceIssued,
   type IssuancePending,
@@ -88,6 +89,20 @@ export const AUTHORITY_EVENT_SCHEMAS = Object.freeze({
 } as const);
 
 /**
+ * The committed body schema of `authority.grant.issued`'s revision 2 (T94n.4a; ADR-348; the operator's
+ * addendum 24): the grant an approval of an egress ask from the unmatched default mints, which only
+ * stage B writes. Every other record of the kind keeps revision 1. A test holds the digest equal to
+ * `packages/contracts/schemas/authority/grant-issued.2.json`, through `currentRevision`.
+ */
+export const GRANT_ISSUED_V2 = Object.freeze({
+  id: "heniochos/authority/grant-issued@2",
+  digest: "sha256:ca638605d73ecd25764e6f7b2dcc1214499cf1fc7e7d201a366a6c9e95842e95",
+} as const);
+/** The later revisions current beside a kind's `AUTHORITY_EVENT_SCHEMAS` entry, internal to the package. */
+const REVISIONS: Readonly<Record<string, { readonly id: string; readonly digest: string }>> =
+  Object.freeze({ "authority.grant.issued": GRANT_ISSUED_V2 });
+
+/**
  * REQ-ARCH-815 (T62; X2:438's g6; approval-contract.md:345): whether a committed record of one of
  * `authority`'s own kinds is at the current contract revision, its envelope naming that kind's committed
  * body schema exactly. A record at any other revision is never folded into current authority, and the
@@ -101,7 +116,12 @@ export function currentRevision(e: {
     return true;
   }
   const s = AUTHORITY_EVENT_SCHEMAS[e.kind as keyof typeof AUTHORITY_EVENT_SCHEMAS];
-  return e.schema?.id === s.id && e.schema?.digest === s.digest;
+  // A kind's later revision in `REVISIONS` is current beside its committed one (T94n.4a; ADR-348).
+  const r = Object.hasOwn(REVISIONS, e.kind) ? REVISIONS[e.kind] : undefined;
+  return (
+    (e.schema?.id === s.id && e.schema?.digest === s.digest) ||
+    (r !== undefined && e.schema?.id === r.id && e.schema?.digest === r.digest)
+  );
 }
 
 /**
@@ -266,6 +286,13 @@ export const issuanceRefusedDraft = (body: IssuanceRefused): EventDraft =>
   journalDraft("authority.issuance.refused", body, body.effect);
 export const grantIssuedDraft = (body: GrantIssued): EventDraft =>
   journalDraft("authority.grant.issued", body);
+/** Revision 2's draft (T94n.4a; ADR-348): decision 1's mint, on the run's authority journal as revision 1 is. */
+export const grantIssuedV2Draft = (body: GrantIssuedV2): EventDraft =>
+  ({
+    kind: "authority.grant.issued",
+    schema: { ...GRANT_ISSUED_V2 },
+    payload: body,
+  }) as unknown as EventDraft;
 export const useRefusedDraft = (body: UseRefused): EventDraft =>
   journalDraft("authority.authorization.use_refused", body, body.effect);
 /** `authority.grant.revoked`'s draft over its body (the grant table's `revoked` change). */

@@ -3,7 +3,7 @@ import "./loopback.js";
 // SQLite store and T94a's sidecar: a stand-in command reaches the broker's listener with its dispatch's
 // route token, and sends a tunnel `CONNECT` to a loopback listener. Only the host's `ask` grant for that
 // tunnel names it, an origin-scoped `net.connect` grant (test-only policy, `broker-support`'s `egressAsk`),
-// since stage B mints a run grant only carved out of a matched ask grant.
+// so stage B carves its run grant out of that matched grant (an unmatched ask mints its own: T94n.4a).
 // - The broker's decider is bound on every composed run: the miss's decision commits on the run's
 //   writer, with `net.connect`'s normalized facts only and the host clock's instant, before the 403.
 // - An asked miss is refused at once with its approval id and holds no connection. Its approval

@@ -1213,3 +1213,28 @@ export const grantsBoundRevisionSources = {
     ) as TGrantsBoundBodyV4R2,
   ),
 } as const;
+const issuedR2Of = ($id?: string) =>
+  object(
+    {
+      ...issuedBase(),
+      scopeKind: Type.Literal("run"),
+      selection: selectionRun(),
+      authorization: grantAuthorizationRun(),
+      grant: ref(),
+      basis: Type.Literal("default-ask"),
+    },
+    $id,
+  );
+export interface TIssuedR2 extends ReturnType<typeof issuedR2Of> {}
+/**
+ * Revision 2 of the continuation's `issued` result (T94n.4a; ADR-348; the operator's addendum 24): the v4
+ * `Issued`'s run member with `basis: "default-ask"` in place of the carve, for the grant an approval of an
+ * egress ask from the unmatched default mints. A result form rebuilt from the records, never itself a
+ * record; no call serves it yet. Registered after every other source, so no earlier type's printed form changes.
+ */
+export const issuedRevisionSources = {
+  IssuedR2: factored(
+    "IssuedR2",
+    issuedR2Of("heniochos/approval-continuation/issued@2") as TIssuedR2,
+  ),
+} as const;

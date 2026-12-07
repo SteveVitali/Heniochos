@@ -12,12 +12,14 @@ import { accountingSources, budgetSources } from "./sources/accounting.js";
 import {
   approvalSources,
   grantsBoundRevisionSources,
+  issuedRevisionSources,
   submissionSources,
 } from "./sources/approval.js";
 import { callSources } from "./sources/calls.js";
 import {
   authoritySources,
   decisionSources,
+  grantIssuedRevisionSources,
   issuanceSources,
   presetSources,
   resolutionSources,
@@ -216,7 +218,9 @@ type SchemaSources = {
   typeof custodyRecordSources &
   typeof settleRevisionSources &
   typeof grantsBoundRevisionSources &
-  typeof keystoreRecordSources;
+  typeof keystoreRecordSources &
+  typeof grantIssuedRevisionSources &
+  typeof issuedRevisionSources;
 /** Every schema source whose public type the pipeline derives, by that type's name. */
 export const schemaSources: SchemaSources = {
   Refusal: RefusalSchema,
@@ -284,6 +288,8 @@ export const schemaSources: SchemaSources = {
   ...settleRevisionSources,
   ...grantsBoundRevisionSources,
   ...keystoreRecordSources,
+  ...grantIssuedRevisionSources,
+  ...issuedRevisionSources,
 };
 
 /** Sources whose public type stays declared by hand because it is recursive (`JsonValue`, in json.ts), bound by a type test. */

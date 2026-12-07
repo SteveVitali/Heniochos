@@ -426,8 +426,8 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
     });
     const q = requestOf(k.w, 71, CODING);
     // The command's gate ordinal is 1: no effect precedes it. Leg 2's ask is the resumed run's next
-    // command, ordinal 2: stage B mints only carved out of a matched `ask` grant, and a `net.connect`
-    // grant names its origin effect (ADR-318 decision 4), so it has its own test-only grant.
+    // command, ordinal 2: a matched `ask` grant's mint is carved out of it, and a `net.connect` grant
+    // names its origin effect (ADR-318 decision 4), so it has its own test-only grant.
     const host = {
       programs: [CALLER],
       grants: [LOOPBACK, egressAsk(q.run as RunRef, 1, t.at), egressAsk(q.run as RunRef, 2, t.at)],
@@ -691,6 +691,120 @@ describe("the egress resume case (deliverable 3; AC3)", () => {
     expect(await refusedOf(e.k)).toEqual(refusedFresh);
     expect(degraded.fresh.length).toBeGreaterThan(0);
     expect(degraded.resumed).toEqual(degraded.fresh);
+  });
+});
+
+describe("the unmatched default's egress resume (T94n.4a AC6; ruling 1 for T94n.4, point 3; ADR-348)", () => {
+  it("issues a crashed run's unmatched egress ask on the resumed run, whose next command to that destination passes with no re-ask", async () => {
+    // The asymmetry with the case above: decision 1's grant names no origin, so it carries to effect 2,
+    // where a matched mint's grant, bound to its asking effect, is asked again there.
+    const { k, time } = await brokerWorld("default-ask-resume");
+    const t = await target();
+    const seen: { status: number; refusal?: string; approval?: string }[] = [];
+    const q = requestOf(k.w, 72, CODING);
+    const run = q.run as RunRef;
+    const b = backend({
+      brokerHop: true,
+      programs: {
+        [CALLER]: async (_o, request, echo) => {
+          const token = credentialsOf(request)?.routeToken ?? "";
+          const asked = await connectVia(probedListener(b), token, t.at);
+          seen.push(asked);
+          // The kill waits for the ask's broker record, which stage B mints from on the resumed run.
+          if (asked.approval) {
+            await until(k, run, (es) =>
+              es.some(
+                (x) =>
+                  x.kind === "egress.request.decided" &&
+                  (x.payload as { approval?: string }).approval === asked.approval,
+              ),
+            );
+          }
+          return echo?.("called");
+        },
+      },
+    });
+    // The host's unmatched default `ask`, with no `ask` grant for the target.
+    const host = { programs: [CALLER], grants: [LOOPBACK], unmatched: "ask" as const };
+    const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CALLER] } });
+    k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1")]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    // The kill: the second group holding `model.call.completed`, the next model call's, with no stop.
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps = writersWith(
+      depsOf(k, seamsFor({ history: [] }), b, host),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+    );
+    const definitionDigest = digest(CODING);
+    const started = await startRun(q, deps, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    expect(started.ok).toBe(true);
+    await kill;
+    expect(seen).toMatchObject([{ status: 403, refusal: "approval_required" }]);
+    // Before the kill: the command's probe and the ask's broker record are committed (ADR-337 decision 6).
+    const crashed = await recordsOf(k, run);
+    expect(
+      ["sandbox.probe.recorded", "egress.request.decided"].map((x) => ofKind(crashed, x).length),
+    ).toEqual([1, 1]);
+    await k.c.drain(LATER);
+    const e = await engineWorld("default-ask-resume", { w: k.w, clock: time.clock });
+    [e.host, e.backend] = [host, b];
+    e.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_2")]),
+      exchange(ROUTE_PATH),
+      exchange(ROUTE_PATH),
+    ]);
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    const view = await unheld(e);
+    expect([view.effect, view.approval]).toEqual([1, seen[0]?.approval]);
+    const kept = await recordsOf(e.k, run);
+    const answered = await answer(e, view, "approve", "op-a", undefined, "run");
+    expect(answered.result?.class).toBe("success");
+    await exited(e, run);
+    const records = await recordsOf(e.k, run);
+    const taken = ofKind(records.slice(kept.length), "ledger.run.resumed")[0];
+    // Stage B on the resumed run: one issuance, its grant at revision 2.
+    const journal = await journalOf(e.k);
+    expect(
+      journal
+        .filter(
+          (x) => x.kind.startsWith("authority.issuance.") || x.kind === "authority.grant.issued",
+        )
+        .map((x) => [x.kind, x.schema.id]),
+    ).toEqual([
+      ["authority.issuance.pending", "heniochos/authority/issuance-pending@1"],
+      ["authority.issuance.issued", "heniochos/authority/issuance-issued@1"],
+      ["authority.grant.issued", "heniochos/authority/grant-issued@2"],
+    ]);
+    // The resumed run's next command, effect 2, passes with no re-ask: no egress decision and no ask
+    // after the takeover.
+    const after = records.filter((x) => x.seq > (taken?.seq ?? Infinity));
+    expect([seen.length, seen[1], t.accepted()]).toEqual([2, { status: 200 }, 1]);
+    expect(
+      ofKind(after, "authority.decision.recorded").filter(
+        (x) => (x.payload as { origin?: string }).origin === "egress",
+      ),
+    ).toEqual([]);
+    expect(
+      ofKind(after, "egress.request.decided").filter(
+        (x) => (x.payload as { verdict?: string }).verdict === "ask",
+      ),
+    ).toEqual([]);
+    expect([ofKind(records, "ledger.run.completed").length, leasesOf(records)]).toEqual([1, []]);
   });
 });
 
