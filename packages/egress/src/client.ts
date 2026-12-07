@@ -39,6 +39,7 @@ import type {
   DecisionPoint,
   EgressPolicy,
   ProposedEffect,
+  RequestAuthorization,
 } from "@heniochos/contracts/authority";
 import {
   type CredentialBinding,
@@ -192,15 +193,18 @@ export interface SecretUseDeciderDeps extends EgressDeciderDeps {
   }) => Promise<{ readonly verdict: "permit" | "deny" }>;
   /**
    * A credential consult with no origin, the model placement's (T94n.4; ADR-346): the composition's
-   * answer for the binding and the body's digest. Only its permit permits; without it the consult is
-   * denied.
+   * answer for the binding and the body's digest. Only a permit whose request authorization binds that
+   * binding and digest permits (T94n.4c; ADR-351); without it the consult is denied.
    */
   readonly request?: (use: {
     readonly binding: string;
     readonly digest: string;
     readonly facts: EgressRequestFacts;
     readonly context: DecisionContext;
-  }) => Promise<{ readonly verdict: "permit" | "deny" }>;
+  }) => Promise<
+    | { readonly verdict: "permit"; readonly authorization: RequestAuthorization }
+    | { readonly verdict: "deny" }
+  >;
 }
 
 /**
@@ -236,7 +240,8 @@ const DENIED = Object.freeze({ verdict: "deny", basis: "default_deny" } as const
  * own. With an origin, an effect requiring only the binding's `secret.use` is decided and recorded
  * before the verdict (the route's destination is the loaded policy's), and its permit returns the
  * binding only after the secret-use check passes; an ask is answered as a miss's. With no origin, only
- * `request`'s permit does. Anything else denies `default_deny`, and any fault `decider_unavailable`.
+ * `request`'s permit does, and only when its authorization binds the consult's binding and digest
+ * (T94n.4c; ADR-351). Anything else denies `default_deny`, and any fault `decider_unavailable`.
  */
 async function credentialConsult(
   deps: SecretUseDeciderDeps,
@@ -251,7 +256,11 @@ async function credentialConsult(
     const context = deps.context();
     if (facts.origin === undefined) {
       const r = await deps.request?.({ binding, digest, facts, context });
-      return r?.verdict === "permit" ? { verdict: "permit", binding } : DENIED;
+      return r?.verdict === "permit" &&
+        r.authorization.binding === binding &&
+        r.authorization.request.digest === digest
+        ? { verdict: "permit", binding }
+        : DENIED;
     }
     const use = deps.secretUse(binding, facts);
     if (use === undefined) {

@@ -244,6 +244,9 @@ const TESTS = [
   "test/composed-exec-credential.test.ts",
   // T94n.4a's cases: decision 1's mint from the unmatched default on the composed run.
   "test/composed-default-ask.test.ts",
+  // T94n.4c's cases: the model route's request check, and its retried and resumed requests.
+  "test/composed-request-check.test.ts",
+  "test/composed-request-attempts.test.ts",
 ];
 const READERS = [
   "platform",

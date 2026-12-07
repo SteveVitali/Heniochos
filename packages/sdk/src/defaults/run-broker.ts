@@ -121,6 +121,19 @@ export async function brokerRestartOf(
   }
   return { restarts, counter: clean ? appended : appended + 1, appended };
 }
+/**
+ * The model placement's credentialed route (T94n.4c; ADR-351): its placement, the route's credential
+ * binding, and that binding's `secret.use` scope, its secret at the route's upstream host and port.
+ */
+export interface ModelRouteCredential {
+  readonly placement: string;
+  readonly binding: string;
+  readonly scope: {
+    readonly name: string;
+    readonly destination: readonly string[];
+    readonly exposure: "header";
+  };
+}
 /** One run's connected broker: its compile-time check, the kernel's handle and client, and the admission step. */
 export interface RunBroker {
   /** The run's broker listener (T94j.1): the endpoint the run's `exec` placement reaches its routes at. */
@@ -129,8 +142,8 @@ export interface RunBroker {
   readonly checks: readonly ReturnType<typeof fingerprintCheck>[];
   /** The registered fingerprints themselves, which every sandbox request of the run carries (T94n.3). */
   readonly fingerprints: RegisteredFingerprints;
-  /** The model placement's route binding, once `admit` has loaded it (T94n.4; ADR-346). */
-  modelBinding(): string | undefined;
+  /** The model placement's credentialed route, once `admit` has loaded it and bound its secret (T94n.4c; ADR-351). */
+  modelRoute(): ModelRouteCredential | undefined;
   /** The kernel's `credentials`, made before the kernel: each field resolves to the route's brokered handle. */
   readonly handle: CredentialHandle;
   /** The run's model client, which delegates to the route's client once it is built. */
@@ -449,9 +462,18 @@ export async function connectRunBroker(
     },
     turned: () => answered.then(() => undefined),
     interrupts: (i) => void (interrupt = i),
-    modelBinding: () =>
-      loaded.get(placement)?.routes.find((r) => r.credential?.binding !== undefined)?.credential
-        ?.binding,
+    modelRoute() {
+      const route = loaded.get(placement)?.routes.find((r) => r.credential?.binding !== undefined);
+      const binding = route?.credential?.binding;
+      const name = binding === undefined ? undefined : credentialed.get(binding);
+      return route && binding !== undefined && name !== undefined
+        ? {
+            placement,
+            binding,
+            scope: { name, destination: [hostPort(route.upstream.origin)], exposure: "header" },
+          }
+        : undefined;
+    },
     binding(facts) {
       const p = facts.mode === "route" ? loaded.get(facts.placement) : undefined;
       return p?.routes.find(

@@ -15,14 +15,25 @@
  * binding's `secret.use` beside `net.connect`, and its permit passes the run's secret-use check first.
  * T94n.4 (ADR-346): a permitted route's credential consult reaches the same decider. From the `exec`
  * placement it is decided and checked as a `secret.use` effect for its origin; from the model placement,
- * which has no origin, it is answered by the `request` dependency, `modelRouteStandIn` until T94n.4b.
+ * which has no origin, it is answered by the `request` dependency.
+ * T94n.4c (ADR-351): that dependency is the model route's request check. Each credentialed model request
+ * is decided in the recorder's hook (`request`) and recorded on the run's writer before it is sent; a
+ * permit is kept by the sent body's digest only once its record has committed, and deciding an attempt
+ * retires every unused earlier attempt of its call. A consult takes the kept decision for its digest
+ * before any wait, and is permitted only when `RunFlow`'s request check passes over its call's own fact,
+ * consuming the authorization.
  */
 import {
   type ContentRef,
+  type Digest,
   type EventEnvelope,
   type JsonValue,
+  type Refusal,
   RefusedError,
+  type Result,
   type RunRef,
+  err,
+  ok,
   refusal,
 } from "@heniochos/contracts";
 import type {
@@ -30,10 +41,12 @@ import type {
   DecisionContext,
   DecisionPoint,
   ProposedEffect,
+  RequestAuthorization,
   RevalidationRequest,
   Revalidator,
 } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EventDraft, LedgerReader, RunWriter } from "@heniochos/contracts/run";
+import type { RequestDecisions, RequestSubject } from "@heniochos/authority";
 import type { RunLedger } from "@heniochos/ledger";
 import {
   type EgressDecider,
@@ -42,6 +55,8 @@ import {
   createSecretUseDecider,
   secretUseEffect,
 } from "@heniochos/egress";
+import type { ModelRouteCredential } from "./run-broker.js";
+import type { RequestCheck } from "./run-flow.js";
 
 const RESOLVED = "authority.approval.resolved";
 /** The egress builder, one value beside the decider it is built with: the rebuild calls it, so a later insert replaces both in one place. */
@@ -73,8 +88,19 @@ export interface RunEgressInputs {
   readonly wake: (o?: { readonly signal?: AbortSignal }) => Promise<void>;
   /** The credential binding the placement's loaded policy pairs with a permitted destination. */
   readonly binding: (facts: EgressRequestFacts) => string | undefined;
-  /** The binding's `secret.use` scope, the run's secret-use check (ADR-326) and the model route's request answer (ADR-346); without them a credentialed consult is denied. */
-  readonly use?: Pick<SecretUseDeciderDeps, "secretUse" | "check" | "request">;
+  /**
+   * The binding's `secret.use` scope and the run's secret-use check (ADR-326), and the model route's
+   * request check's three members, each required (T94n.4c; ADR-351). Without `use` a credentialed consult
+   * is denied and `request` refuses every model request.
+   */
+  readonly use?: Pick<SecretUseDeciderDeps, "secretUse" | "check"> & {
+    /** The run's model-request decisions (`RunDecisions.requests`). */
+    readonly requests: RequestDecisions;
+    /** The model placement's credentialed route (`RunBroker.modelRoute()`). */
+    readonly modelRoute: () => ModelRouteCredential | undefined;
+    /** `RunFlow`'s request check, over the run's point and its request decisions. */
+    readonly requestCheck: RequestCheck;
+  };
 }
 /** The run's decider, its egress step of the index, and its watchers. */
 export interface RunEgress {
@@ -83,19 +109,23 @@ export interface RunEgress {
   presented(effect: number): ProposedEffect | undefined;
   /** Settles once every watcher of an egress approval has ended. */
   idle(): Promise<void>;
+  /**
+   * Decides call `call`'s attempt `attempt` on the credentialed model route, in the recorder's hook
+   * (T94n.4c; ADR-351): the decision is recorded on the run's writer, and only a permit whose record
+   * committed is kept, by `digest`, the sent body's plain `sha256`. A refusal is the request's, so it
+   * is never sent. A run whose model route holds no binding decides nothing.
+   */
+  request(
+    call: number,
+    attempt: number,
+    digest: string,
+    body: ContentRef,
+  ): Promise<Result<void, Refusal>>;
 }
-
-/**
- * A listed interim stand-in (T94n.4 worker ruling 1, point 5; ADR-346), removed by T94n.4b: the decider's
- * `request` dependency, which permits a credential consult with no origin only when its binding is
- * `model`'s, the model placement's route binding, and denies any other. It records and mints nothing:
- * the model route's injection stays unchecked, as it landed (ADR-326 decision 10; D-T94l.1-1 reading
- * (5)), now reached through the consult, and no route that injected nothing before injects now.
- */
-export function modelRouteStandIn(
-  model: () => string | undefined,
-): NonNullable<SecretUseDeciderDeps["request"]> {
-  return async ({ binding }) => ({ verdict: binding === model() ? "permit" : "deny" });
+/** A kept model-request permit: the subject it was decided for and its authorization. */
+interface Kept {
+  readonly subject: RequestSubject;
+  readonly authorization: RequestAuthorization;
 }
 
 const fail = (code: string, reason: string): never => {
@@ -103,7 +133,7 @@ const fail = (code: string, reason: string): never => {
 };
 
 export function runEgress(inputs: RunEgressInputs): RunEgress {
-  const { run } = inputs;
+  const { run, use } = inputs;
   const contexts = new WeakMap<ProposedEffect, DecisionContext>();
   const asked = new Map<number, ProposedEffect>();
   const watching = new Set<Promise<void>>();
@@ -184,15 +214,48 @@ export function runEgress(inputs: RunEgressInputs): RunEgress {
       inputs.context(),
     );
   }
+  // The model route's kept permits, by the sent body's digest; the table dies with the run.
+  const kept = new Map<string, Kept>();
+  const retire = (k: Kept | undefined) => void (k && use?.requests.consume(k.authorization));
+  /** A consult with no origin (T94n.4c; ADR-351): its digest's kept decision, checked over its call's own fact. */
+  const request: NonNullable<SecretUseDeciderDeps["request"]> = async (consult) => {
+    // Taken before any wait, so a second or concurrent consult of the digest finds nothing.
+    const taken = kept.get(consult.digest);
+    kept.delete(consult.digest);
+    const isModelPlacement = use?.modelRoute()?.placement === consult.facts.placement;
+    const secret = use?.secretUse(consult.binding, consult.facts)?.name;
+    if (!use || !taken || !isModelPlacement || secret === undefined) {
+      return { verdict: "deny" };
+    }
+    const destination = `${consult.facts.host}:${String(consult.facts.port)}`;
+    const { call, attempt, requirement } = taken.subject;
+    const checked = await use.requestCheck({
+      authorization: taken.authorization,
+      // The binding and digest are the consult's own; only the call, attempt and requirement are kept.
+      subject: {
+        call,
+        attempt,
+        requirement,
+        binding: consult.binding,
+        digest: consult.digest as Digest,
+      },
+      generation: consult.context.generation,
+      at: consult.context.evaluatedAt,
+      route: { secret, destination, recipient: destination },
+    });
+    return checked.verdict === "permit" && use.requests.consume(taken.authorization)
+      ? { verdict: "permit", authorization: taken.authorization }
+      : { verdict: "deny" };
+  };
   const decider = EGRESS_BUILD.decider({
     point,
     context: inputs.context,
     content: inputs.content,
     record,
     binding: (facts) => inputs.binding(facts),
-    secretUse: (binding, facts) => inputs.use?.secretUse(binding, facts),
-    check: (use) => inputs.use?.check(use) ?? Promise.resolve({ verdict: "deny" }),
-    ...(inputs.use?.request ? { request: inputs.use.request } : {}),
+    secretUse: (binding, facts) => use?.secretUse(binding, facts),
+    check: (u) => use?.check(u) ?? Promise.resolve({ verdict: "deny" }),
+    ...(use ? { request } : {}),
   });
   return {
     decider,
@@ -200,6 +263,54 @@ export function runEgress(inputs: RunEgressInputs): RunEgress {
     async idle() {
       while (watching.size > 0) {
         await Promise.all([...watching]);
+      }
+    },
+    async request(call, attempt, digest, body) {
+      if (!use) {
+        return err(refusal("not_admitted", "the run's model route has no request check"));
+      }
+      const route = use.modelRoute();
+      if (!route) {
+        return ok(undefined);
+      }
+      try {
+        // Deciding an attempt retires every unused earlier attempt of its call, whatever its digest.
+        for (const [d, k] of kept) {
+          if (k.subject.call === call && k.subject.attempt < attempt) {
+            kept.delete(d);
+            retire(k);
+          }
+        }
+        const subject: RequestSubject = {
+          call,
+          attempt,
+          digest: digest as Digest,
+          body,
+          binding: route.binding,
+          requirement: { kind: "secret.use", scope: route.scope } as RequestSubject["requirement"],
+        };
+        const context = inputs.context();
+        const decision = use.requests.decide(subject, context);
+        const drafts = use.requests.drafts(decision, subject, context);
+        if (drafts.length === 0) {
+          return err(refusal("decision_unrecorded", "the point drafted no record for the request"));
+        }
+        const writer =
+          inputs.writer() ??
+          fail("not_admitted", "the run's writer is handed over before a request");
+        await writer.append(drafts);
+        if (decision.verdict !== "permit") {
+          return err(refusal(decision.code, "the model request is denied"));
+        }
+        retire(kept.get(digest));
+        kept.set(digest, { subject, authorization: decision.authorization });
+        return ok(undefined);
+      } catch (e) {
+        return err(
+          e instanceof RefusedError
+            ? e.refusal
+            : refusal("decision_unrecorded", "the request's decision did not commit"),
+        );
       }
     },
   };

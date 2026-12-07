@@ -83,12 +83,14 @@ export interface RunCallsInputs {
   readonly observer: string;
   /**
    * Told the call, attempt and stored body of each request the recorder records, which names the assembly
-   * built for it, and awaited: its refusal is the request's, so no `model.call.requested` follows (ADR-326).
+   * built for it, and the sent body's plain `sha256` digest (T94n.4c; ADR-351), and awaited: its refusal
+   * is the request's, so no `model.call.requested` follows (ADR-326).
    */
   readonly named?: (
     call: number,
     attempt: number,
     body: ContentRef,
+    digest: string,
   ) => Promise<Result<void, Refusal>>;
   /** Told each turn whose `ledger.turn.opened` the run's writer committed, once it commits; never awaited (ADR-331). */
   readonly opened?: (turn: number) => void;
@@ -289,6 +291,7 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
         request.call,
         request.attempt,
         start.request.ref as ContentRef,
+        start.request.digest,
       );
       if (covered && !covered.ok) {
         return covered;

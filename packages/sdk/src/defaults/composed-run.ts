@@ -171,7 +171,7 @@ import {
 } from "./run-broker.js";
 import { type RunBudgetInputs, runAllocation, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
-import { type RunEgress, foldPresented, modelRouteStandIn, runEgress } from "./run-egress.js";
+import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { runContextPlane } from "./run-context.js";
 import { type FlowProbe, runFlow } from "./run-flow.js";
 import {
@@ -660,10 +660,15 @@ export async function buildRun(
   const model = compiled.value.plan.bindings.model.ref;
   // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
   // The client and the base are the run's broker's, built lazily inside `createRun` (ADR-305). The recorder
-  // names each request's call and attempt to the context plane, which binds its assembly to them.
+  // names each request's call and attempt to the context plane, which binds its assembly to them, and
+  // then to the run's egress, which decides it on the credentialed model route (T94n.4c; ADR-351).
   const named = {
     bind: (_call: number, _attempt: number, _body: ContentRef) =>
       Promise.resolve(ok(undefined)) as Promise<Result<void, Refusal>>,
+    request: (_call: number, _attempt: number, _digest: string, _body: ContentRef) =>
+      Promise.resolve(
+        err(refusal("not_admitted", "the run's egress decides each model request")),
+      ) as Promise<Result<void, Refusal>>,
   };
   const calls = runCalls({
     run,
@@ -675,9 +680,10 @@ export async function buildRun(
     observer: "sdk.composed-run",
     // The model placement's turn is pushed at each opening, and its answer awaited before the turn's
     // first request is recorded (T94m.2; ADR-331).
-    named: async (call, attempt, body) => {
+    named: async (call, attempt, body, digest) => {
       await broker.turned();
-      return named.bind(call, attempt, body);
+      const covered = await named.bind(call, attempt, body);
+      return covered.ok ? named.request(call, attempt, digest, body) : covered;
     },
     opened: (turn) => broker.turn(turn),
   });
@@ -1234,11 +1240,17 @@ export async function buildRun(
     use: {
       secretUse: (binding, facts) => broker.secretUse(binding, facts),
       check: flow.check((a, c) => decisions.point.verify(a, c)),
-      // The model route's consult, answered by the listed stand-in until T94n.4b (ADR-346).
-      request: modelRouteStandIn(() => broker.modelBinding()),
+      // The model route's request check (T94n.4c; ADR-351): its decisions, its route and its check.
+      requests: decisions.requests,
+      modelRoute: () => broker.modelRoute(),
+      requestCheck: flow.requestCheck(
+        (a, c) => decisions.point.verify(a, c),
+        (a, exact) => decisions.requests.verify(a, exact),
+      ),
     },
   });
   broker.decide(egress.decider);
+  named.request = (call, attempt, digest, body) => egress.request(call, attempt, digest, body);
   // Stage C's current decision mints the use's authorization, which its command carries (ADR-316).
   const approvedUse: typeof decisions.approved = (effect, context, ask) => {
     const d = decisions.approved(effect, context, ask);
