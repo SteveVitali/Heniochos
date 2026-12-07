@@ -11,9 +11,11 @@
  *   tunnel miss, or an `ask`, goes to the orchestrator's `EgressDecider` under a 2 s deadline (no
  *   verdict: `decider_unavailable`); an `ask` is answered at once with 403 `approval_required` and the
  *   approval id, and no connection is held. A permit passes the lease gate on a model route (unless the
- *   orchestrator loaded the placement unmetered, which it records),
- *   resolves, has every resolved address re-checked by `checkAddresses` with the host's own addresses,
- *   and only then is dialled; a route verifies its upstream's TLS, and a tunnel's ClientHello server
+ *   orchestrator loaded the placement unmetered, which it records). On a route whose credential binding
+ *   is held it then consults the decider with the binding and the body's digest, before any credential
+ *   is injected (T94n.4), and a lease taken before a refusal is settled unused. It then resolves, has
+ *   every resolved address re-checked by `checkAddresses` with the host's own addresses, and only then
+ *   is dialled; a route verifies its upstream's TLS, and a tunnel's ClientHello server
  *   name must equal its CONNECT host.
  * - **Records.** Every handled request is one observation, batched to the orchestrator (at most 32, or
  *   100 ms); none carries a header value, a body, a secret or a route token, and an unmatched target is
@@ -201,6 +203,8 @@ export interface EgressRequestFacts {
   readonly port: number;
   readonly protocol: "https" | "http";
   readonly sni?: string;
+  /** A permitted route's held binding and the `sha256:` digest of the request's body (T94n.4): the consult before it is injected. */
+  readonly credential?: { readonly binding: string; readonly request: string };
 }
 export type EgressVerdict =
   | { readonly verdict: "permit"; readonly binding?: string }
@@ -538,20 +542,22 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
     });
     const rule = d.rule ? { rule: d.rule } : {};
     const origin = route ? new URL(route.upstream.origin) : undefined;
-    let paired = true;
-    if (d.verdict === "ask" && origin) {
-      const secure = origin.protocol === "https:";
-      const v = await consult({
+    /** What the decider sees of the route's upstream: never the route id, a header value, the body or the path. */
+    const facts = (o: URL): EgressRequestFacts => {
+      const secure = o.protocol === "https:";
+      return {
         placement: p.id,
         ...(p.origin === undefined ? {} : { origin: p.origin }),
         mode: "route",
-        host: origin.hostname,
-        port: Number(origin.port || (secure ? 443 : 80)),
+        host: o.hostname,
+        port: Number(o.port || (secure ? 443 : 80)),
         protocol: secure ? "https" : "http",
-        ...(secure && canonicalHost(origin.hostname)?.kind === "name"
-          ? { sni: origin.hostname }
-          : {}),
-      });
+        ...(secure && canonicalHost(o.hostname)?.kind === "name" ? { sni: o.hostname } : {}),
+      };
+    };
+    let paired = true;
+    if (d.verdict === "ask" && origin) {
+      const v = await consult(facts(origin));
       if (v.verdict === "ask") {
         return refuse("approval_required", { verdict: "ask", approval: v.approval, ...rule });
       }
@@ -571,29 +577,47 @@ export function serveBroker(channel: BrokerChannel, deps: BrokerDeps = {}): Brok
       return refuse("body_too_large", rule);
     }
     const body = Buffer.concat(chunks);
-    const bound = route.credential?.binding;
-    const plan = credentialPlan(
-      { method: req.method ?? "", path, query, headers: req.headers, body },
-      route,
-      bound !== undefined && paired ? held.get(bound) : undefined,
-      bound === undefined ? undefined : p.placeholders.get(bound),
-    );
-    if ("refused" in plan) {
-      return refuse(plan.refused, rule);
-    }
-    const inj = plan.injected;
+    // The lease gate runs first, so a request it refuses consults nothing and no authorization is used.
     const lease = metered ? await gate(p, route, body) : undefined;
     if (typeof lease === "string") {
       return refuse(lease, rule);
     }
+    /** A refusal after the gate: its lease, if one was taken, is settled unused. */
+    const unused = (basis: EgressBasis, o: Partial<Outcome> = rule) => {
+      if (lease) {
+        deps.leases?.settle(lease.id, lease.attempt, {});
+      }
+      return refuse(basis, o);
+    };
+    const bound = route.credential?.binding;
+    const live = bound === undefined ? undefined : held.get(bound);
+    // A permitted route's held binding is injected only on the decider's permit for this request (D-T70-3; ADR-346).
+    if (d.verdict === "permit" && bound !== undefined && live && !live.revoked) {
+      const request = `sha256:${createHash("sha256").update(body).digest("hex")}`;
+      const v = await consult({ ...facts(origin), credential: { binding: bound, request } });
+      if (v.verdict === "ask") {
+        return unused("approval_required", { verdict: "ask", approval: v.approval, ...rule });
+      }
+      if (v.verdict === "deny") {
+        return unused(v.basis);
+      }
+      paired = v.binding === bound;
+    }
+    const plan = credentialPlan(
+      { method: req.method ?? "", path, query, headers: req.headers, body },
+      route,
+      bound !== undefined && paired ? live : undefined,
+      bound === undefined ? undefined : p.placeholders.get(bound),
+    );
+    if ("refused" in plan) {
+      return unused(plan.refused);
+    }
+    const inj = plan.injected;
     const leased = lease ? { lease: { id: lease.id, amount: lease.amount } } : {};
     const port = Number(origin.port || (origin.protocol === "https:" ? 443 : 80));
     const socket = await dial(policy, origin.hostname, port, origin.protocol === "https:");
     if (typeof socket === "string") {
-      if (lease) {
-        deps.leases?.settle(lease.id, lease.attempt, {});
-      }
-      return refuse(socket, rule);
+      return unused(socket);
     }
     const headers = Object.fromEntries(Object.entries(plan.headers).filter(([k]) => !HOP.has(k)));
     const up = http.request({

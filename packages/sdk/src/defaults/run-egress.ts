@@ -13,6 +13,9 @@
  *   run's one continuation, and the version that carries B's grant is pushed to the broker.
  * T94l.1 (ADR-326) replaces both builders in `EGRESS_BUILD`: a credentialed miss's effect requires its
  * binding's `secret.use` beside `net.connect`, and its permit passes the run's secret-use check first.
+ * T94n.4 (ADR-346): a permitted route's credential consult reaches the same decider. From the `exec`
+ * placement it is decided and checked as a `secret.use` effect for its origin; from the model placement,
+ * which has no origin, it is answered by the `request` dependency, `modelRouteStandIn` until T94n.4b.
  */
 import {
   type ContentRef,
@@ -70,8 +73,8 @@ export interface RunEgressInputs {
   readonly wake: (o?: { readonly signal?: AbortSignal }) => Promise<void>;
   /** The credential binding the placement's loaded policy pairs with a permitted destination. */
   readonly binding: (facts: EgressRequestFacts) => string | undefined;
-  /** The binding's `secret.use` scope and the run's secret-use check (ADR-326); without them a credentialed miss is denied. */
-  readonly use?: Pick<SecretUseDeciderDeps, "secretUse" | "check">;
+  /** The binding's `secret.use` scope, the run's secret-use check (ADR-326) and the model route's request answer (ADR-346); without them a credentialed consult is denied. */
+  readonly use?: Pick<SecretUseDeciderDeps, "secretUse" | "check" | "request">;
 }
 /** The run's decider, its egress step of the index, and its watchers. */
 export interface RunEgress {
@@ -80,6 +83,19 @@ export interface RunEgress {
   presented(effect: number): ProposedEffect | undefined;
   /** Settles once every watcher of an egress approval has ended. */
   idle(): Promise<void>;
+}
+
+/**
+ * A listed interim stand-in (T94n.4 worker ruling 1, point 5; ADR-346), removed by T94n.4b: the decider's
+ * `request` dependency, which permits a credential consult with no origin only when its binding is
+ * `model`'s, the model placement's route binding, and denies any other. It records and mints nothing:
+ * the model route's injection stays unchecked, as it landed (ADR-326 decision 10; D-T94l.1-1 reading
+ * (5)), now reached through the consult, and no route that injected nothing before injects now.
+ */
+export function modelRouteStandIn(
+  model: () => string | undefined,
+): NonNullable<SecretUseDeciderDeps["request"]> {
+  return async ({ binding }) => ({ verdict: binding === model() ? "permit" : "deny" });
 }
 
 const fail = (code: string, reason: string): never => {
@@ -176,6 +192,7 @@ export function runEgress(inputs: RunEgressInputs): RunEgress {
     binding: (facts) => inputs.binding(facts),
     secretUse: (binding, facts) => inputs.use?.secretUse(binding, facts),
     check: (use) => inputs.use?.check(use) ?? Promise.resolve({ verdict: "deny" }),
+    ...(inputs.use?.request ? { request: inputs.use.request } : {}),
   });
   return {
     decider,
@@ -209,7 +226,9 @@ async function egressAskOf(
  * keyed on the gate's ordinal: each asked call's proposing step, folded from its committed intent and
  * approval request (its arguments, preview and captured requirements), or, where the request's decision
  * is an egress one, the egress ask rebuilt through the decider's builder. In record order, so an
- * ordinal's latest proposing step wins.
+ * ordinal's latest proposing step wins. A permitted route's credential consult asks with no
+ * `net.connect` among its decision's kinds: it is never rebuilt, so a resume leaves it unpresented
+ * (T94n.4). A decision with no effect scope is passed by.
  */
 export async function foldPresented(
   reader: Pick<RunLedger["reader"], "events" | "content">,
@@ -218,9 +237,10 @@ export async function foldPresented(
 ): Promise<Map<number, ProposedEffect>> {
   const folded = new Map<number, ProposedEffect>();
   const intents = new Map<number, EventEnvelope>();
-  // Each request with the origin of its decision, which commits just before it in the same group.
-  const asks: { readonly e: EventEnvelope; readonly origin: unknown }[] = [];
-  const origins = new Map<number, unknown>();
+  // Each request with its decision's origin and kinds: the decision commits just before it in the same group.
+  type Decided = { readonly origin?: unknown; readonly kinds?: unknown } | undefined;
+  const asks: { readonly e: EventEnvelope; readonly decided: Decided }[] = [];
+  const origins = new Map<number, Decided>();
   for await (const e of reader.events(run, {
     kinds: [
       "effects.effect.intended",
@@ -232,14 +252,19 @@ export async function foldPresented(
     if (e.kind === "effects.effect.intended" && n !== undefined) {
       intents.set(n, e as EventEnvelope);
     } else if (e.kind === "authority.decision.recorded" && n !== undefined) {
-      origins.set(n, (e.payload as { origin?: unknown }).origin);
+      origins.set(n, e.payload as Decided);
     } else if (e.kind === "authority.approval.requested") {
       const at = (e.payload as { effect: { ordinal: number } }).effect.ordinal;
-      asks.push({ e: e as EventEnvelope, origin: origins.get(at) });
+      asks.push({ e: e as EventEnvelope, decided: origins.get(at) });
     }
   }
-  for (const { e: q, origin } of asks) {
+  for (const { e: q, decided } of asks) {
+    const origin = decided?.origin;
     if (origin === "egress") {
+      const kinds = Array.isArray(decided?.kinds) ? (decided.kinds as unknown[]) : [];
+      if (!kinds.includes("net.connect")) {
+        continue;
+      }
       const rebuilt = await egressAskOf(reader, run, q.payload as never);
       if (rebuilt) {
         folded.set(rebuilt.effect.ordinal, rebuilt);

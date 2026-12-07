@@ -178,3 +178,83 @@ describe("the secret-use decider's check (AC3)", () => {
     expect(unread.log).toEqual(["binding"]);
   });
 });
+
+// T94n.4 AC2 (deliverable 2; ADR-346): a permitted route's credential consult, whose facts carry its
+// binding and the body's digest. With an origin, an effect requiring only the binding's `secret.use` is
+// decided and recorded before the check; with none, only the `request` dependency's permit permits.
+describe("the decider's credential mode (T94n.4 AC2)", () => {
+  const DIGEST = `sha256:${"a".repeat(64)}`;
+  const CREDENTIAL = { ...ROUTE, credential: { binding: "b-1", request: DIGEST } };
+  const { origin: _origin, ...unplaced } = CREDENTIAL;
+  const MODEL: EgressRequestFacts = { ...unplaced, placement: "model-1" };
+  const DENIED = { verdict: "deny", basis: "default_deny" };
+
+  it("with an origin, decides and records a secret.use-only effect, then checks it before it returns the binding", async () => {
+    const decided: ProposedEffect[] = [];
+    const w = world("permit");
+    const decider = createSecretUseDecider({
+      ...w.deps,
+      point: {
+        decide: async (e: ProposedEffect) => (
+          decided.push(e),
+          w.log.push("decide"),
+          verdicts.permit
+        ),
+      } as never,
+    });
+    expect(await decider.decide(CREDENTIAL)).toEqual({ verdict: "permit", binding: "b-1" });
+    expect(w.log).toEqual(["binding", "scope:b-1", "decide", "record:1", "check:authz-1"]);
+    expect(decided[0]?.requirements).toEqual([{ kind: "secret.use", scope: SCOPE }]);
+    expect([decided[0]?.origin, decided[0]?.effect.ordinal]).toEqual(["egress", 3]);
+    expect(JSON.stringify(w.stored)).not.toContain(DIGEST);
+    const failed = world("permit", { check: async () => ({ verdict: "deny" }) });
+    expect(await createSecretUseDecider(failed.deps).decide(CREDENTIAL)).toEqual(DENIED);
+    const asked = world("ask");
+    expect(await createSecretUseDecider(asked.deps).decide(CREDENTIAL)).toEqual(verdicts.ask);
+    const denied = world("deny");
+    expect(await createSecretUseDecider(denied.deps).decide(CREDENTIAL)).toEqual(DENIED);
+    expect([...asked.log, ...denied.log].some((l) => l.startsWith("check"))).toBe(false);
+  });
+
+  it("with no origin, permits only on the request dependency's permit, and denies without one", async () => {
+    const seen: unknown[] = [];
+    const request: SecretUseDeciderDeps["request"] = async (use) => (
+      seen.push(use),
+      { verdict: use.digest === DIGEST ? "permit" : "deny" }
+    );
+    const w = world("permit", { request });
+    expect(await createSecretUseDecider(w.deps).decide(MODEL)).toEqual({
+      verdict: "permit",
+      binding: "b-1",
+    });
+    expect(seen).toEqual([{ binding: "b-1", digest: DIGEST, facts: MODEL, context: { run: RUN } }]);
+    expect(w.log).toEqual(["binding"]);
+    const other = { ...MODEL, credential: { binding: "b-1", request: `sha256:${"b".repeat(64)}` } };
+    expect(await createSecretUseDecider(world("permit", { request }).deps).decide(other)).toEqual(
+      DENIED,
+    );
+    expect(await createSecretUseDecider(world("permit").deps).decide(MODEL)).toEqual(DENIED);
+  });
+
+  it("denies a binding other than the loaded route's, and answers a fault decider_unavailable", async () => {
+    const elsewhere = { ...CREDENTIAL, credential: { binding: "b-2", request: DIGEST } };
+    const w = world("permit");
+    expect(await createSecretUseDecider(w.deps).decide(elsewhere)).toEqual(DENIED);
+    expect(w.log).toEqual(["binding"]);
+    const faults: Partial<SecretUseDeciderDeps>[] = [
+      { request: () => Promise.reject(new RangeError("no table")) },
+      { secretUse: () => fail() },
+      { content: () => Promise.reject(new RangeError("no store")) },
+    ];
+    for (const over of faults) {
+      const facts = over.request ? MODEL : CREDENTIAL;
+      expect(await createSecretUseDecider(world("permit", over).deps).decide(facts)).toEqual({
+        verdict: "deny",
+        basis: "decider_unavailable",
+      });
+    }
+  });
+});
+const fail = (): never => {
+  throw new RangeError("unreadable");
+};

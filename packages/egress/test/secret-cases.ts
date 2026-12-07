@@ -21,6 +21,8 @@ import { SECRET_LIMITS } from "@heniochos/contracts/compute";
 import type { EventDraft } from "@heniochos/contracts/run";
 import {
   BROKER_ENFORCEMENT,
+  type BrokerClientDeps,
+  type BrokerDeps,
   EGRESS_PRESETS,
   EGRESS_PRESET_IDS,
   SCRUBBED,
@@ -138,11 +140,15 @@ export async function secretWorld(
     grants?: SecretUseGrant[];
     verdict?: "permit" | "ask";
     pairs?: boolean;
+    /** T94n.4's broker, client and custody stand-ins: the binding is left unheld when custody lacks it. */
+    broker?: Partial<BrokerDeps>;
+    client?: Partial<BrokerClientDeps>;
+    custody?: Readonly<Record<string, string>>;
   } = {},
 ) {
   const ca = testCa(["api.example.com", "other.example.com"]);
   const up = await credentialUpstream(o.reply ?? checking, { key: ca.key, cert: ca.cert });
-  const custody = standInCustody({ [NAME]: SECRET });
+  const custody = standInCustody(o.custody ?? { [NAME]: SECRET });
   const [child, parent] = channelPair();
   const frames: unknown[] = [];
   const send = child.send.bind(child);
@@ -154,6 +160,7 @@ export async function secretWorld(
     },
     trust: [ca.ca],
     secrets: custody,
+    ...o.broker,
   });
   const drafts: EventDraft[] = [];
   const contents: unknown[] = [];
@@ -163,7 +170,8 @@ export async function secretWorld(
     context: () => CONTEXT,
     content: async (v) => contentRef(v),
     record: async () => undefined,
-    ...(o.pairs ? { binding: () => bindingId } : {}),
+    // A permitted credential consult pairs with the route's binding unless `pairs: false` (T94n.4).
+    ...(o.pairs === false ? {} : { binding: () => bindingId }),
   });
   const r = await connectBroker(
     parent,
@@ -173,6 +181,7 @@ export async function secretWorld(
       keyed: async (t) => keyed(t),
       content: async (v) => (contents.push(v), contentRef(v)),
       decider,
+      ...o.client,
     },
   );
   if (!r.ok) {
@@ -204,11 +213,11 @@ export async function secretWorld(
     return minted.value;
   };
   const bound = await handle.bind(compiled.value.bindings);
-  if (!bound.ok) {
+  if (!bound.ok && !o.custody) {
     throw new Error(bound.error.reason);
   }
   const creds = await place("pl-1", 1);
-  const ph = Object.values(creds.routes.svc!.placeholderHeaders)[0]!;
+  const ph = Object.values(creds.routes.svc?.placeholderHeaders ?? {})[0]!;
   const call = (
     path = "/v1/messages",
     headers: Record<string, string> = { "x-api-key": ph },
@@ -234,7 +243,7 @@ export async function secretWorld(
   };
 }
 /** One request over a CONNECT tunnel through the broker to `host`, its TLS verified against `ca`; the upstream's answer line. */
-function viaTunnel(
+export function viaTunnel(
   port: number,
   token: string,
   host: string,
@@ -764,7 +773,7 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
   // D-T59-5's T60 part: the decider's permit pairs with the broker's credential binding.
   run("secrets/decider-permit-pairs-with-the-binding", async () => {
     const paired = await secretWorld({ verdict: "ask", pairs: true });
-    const unpaired = await secretWorld({ verdict: "ask" });
+    const unpaired = await secretWorld({ verdict: "ask", pairs: false });
     const [a, b] = [await paired.call(), await unpaired.call()];
     return [
       c(

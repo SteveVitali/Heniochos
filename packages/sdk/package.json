@@ -38,7 +38,7 @@
     "@heniochos/deployment": "^0.1.0",
     "@heniochos/documents-yaml": "^0.1.0",
     "@heniochos/effects": "^0.6.0",
-    "@heniochos/egress": "^0.4.0",
+    "@heniochos/egress": "^0.5.0",
     "@heniochos/evals": "^0.3.0",
     "@heniochos/instructions": "^0.3.0",
     "@heniochos/kernel": "^0.13.0",
