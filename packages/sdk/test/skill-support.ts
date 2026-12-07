@@ -12,7 +12,7 @@ import { defaultLayout } from "@heniochos/deployment";
 import type { InstructionFiles } from "@heniochos/instructions";
 import type { ComposedRunRequest, LiveClient } from "@heniochos/sdk";
 import { extensionsRoot, runTrust } from "../src/defaults/run-trust.js";
-import type { Composed } from "./composed-support.js";
+import type { Composed, HostOptions } from "./composed-support.js";
 import { type EngineWorld, engineWorld } from "./engine-support.js";
 import { type World, filesUnder, world } from "./live-support.js";
 import { H } from "./support.js";
@@ -105,8 +105,15 @@ export const invocation = (skill: string, session: string) => ({
     },
   ],
 });
-/** An engine over a watched world, its next run selecting `fmt`, with a sender's session and another principal's. */
-export async function skillEngine(label: string) {
+/** An engine over a watched world, its next run selecting `fmt` (of `files`), with a sender's session and another principal's. */
+export async function skillEngine(
+  label: string,
+  files?: Record<string, string>,
+  more: {
+    readonly host?: (w: World) => HostOptions;
+    readonly definitions?: NonNullable<Parameters<typeof engineWorld>[1]>["definitions"];
+  } = {},
+) {
   const { w, touched } = watched(label);
   let other: unknown;
   const identity = (base: LocalIdentity): LocalIdentity => {
@@ -124,8 +131,13 @@ export async function skillEngine(label: string) {
     };
     return { ...base, authorize } as LocalIdentity;
   };
-  const e = await engineWorld(label, { w, identity });
-  await admitSkills(e.k, [installSkill(w, "fmt")]);
+  const e = await engineWorld(label, {
+    w,
+    identity,
+    ...(more.host ? { host: more.host(w) } : {}),
+    ...(more.definitions ? { definitions: more.definitions } : {}),
+  });
+  await admitSkills(e.k, [installSkill(w, "fmt", files)]);
   e.request = { skills: SELECTION };
   const sender = e.identity.openAuthSession();
   const client = sender.ok ? e.engine().connect(sender.value) : undefined;

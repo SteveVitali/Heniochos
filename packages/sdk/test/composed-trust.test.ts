@@ -96,7 +96,10 @@ describe("the principal's admissions on the composed run (AC2)", () => {
   it("checks the admission store: it passes outside the workspace, and a workspace root holding it refuses the run", async () => {
     const k = await composed("trust-store");
     const r = await runScripted(k, 74, [], {
-      edit: (q, d) => [{ ...q, placement: { ...q.placement, workspace: [k.w.root] } }, d],
+      edit: (q, d) => [
+        { ...q, placement: { ...q.placement, workspace: [`${k.w.home}/.heniochos/trust`] } },
+        d,
+      ],
     });
     expect(r.exit).toMatchObject({
       outcome: { kind: "refused", reason: "definition_invalid" },

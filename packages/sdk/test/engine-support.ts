@@ -15,6 +15,7 @@ import {
   type LiveEngine,
   type LiveRunInputs,
   type LiveRuns,
+  type PublishedDefinition,
   type RestoreSources,
   type createLiveCoreComposition,
   referenceCodingDefinition,
@@ -83,6 +84,9 @@ export async function engineWorld(
     readonly restore?: RestoreSources;
     /** The composition's constructor, passed to `composed` (T94n.1b: a case keeps its start's gate). */
     readonly create?: typeof createLiveCoreComposition;
+    /** The host's options and further definitions, as the world's runs are given them (T94n.5). */
+    readonly host?: HostOptions;
+    readonly definitions?: Readonly<Record<string, PublishedDefinition>>;
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
@@ -93,14 +97,14 @@ export async function engineWorld(
   };
   const self = {
     backend: backend(),
-    host: {} as HostOptions,
+    host: o.host ?? ({} as HostOptions),
     seams: {} as Partial<ComposedRunSeams>,
     request: {} as Partial<LiveRunInputs["request"]>,
   };
   const runs = (w: World): LiveRuns => ({
     identity,
     authority: authorityOf({ w }, self.host),
-    definitions: { coding: CODING },
+    definitions: { coding: CODING, ...o.definitions },
     run(launch) {
       const at = k;
       const r = requestOf(at.w, 0, launch.definition);

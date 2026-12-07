@@ -41,6 +41,7 @@ import type {
   EffectView,
   EventDraft,
 } from "@heniochos/contracts/run";
+import { segments } from "./files.js";
 import { refuseSkill } from "./kinds.js";
 import type { TreeFile } from "./trust.js";
 
@@ -122,9 +123,29 @@ async function bytesOf(stream: ByteStream): Promise<Uint8Array> {
   return Buffer.concat(chunks);
 }
 
-/** The intent of a well-formed call, or why it is malformed. */
-function intentOf(input: ScriptInput): Result<ScriptIntent, Refusal> {
-  const { request, run } = input;
+/** A resource path as its key: relative to the skill root, contained, never absolute or a URL. */
+export function relative(path: unknown): Result<string, Refusal> {
+  const given = typeof path === "string" ? path : "";
+  const parts = segments(given);
+  const isExternal = /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(given) || given.startsWith("/");
+  return !isExternal && parts.ok && parts.value.length > 0
+    ? ok(parts.value.join("/"))
+    : err(
+        refuseSkill("path_escape", "a resource is a relative path inside the skill root", ["path"]),
+      );
+}
+
+/**
+ * The one requirement of script call `request` under the run's `mount` (T94n.5; ADR-352): its exact
+ * command, the interpreter, the script's path in the mounted tree and the arguments, run in the mount with
+ * no network. The path is the file lookup's key, so for a well-formed call it is the requirement
+ * `scriptEffect` checks; a malformed call refuses `script_invalid`, and a path the lookup refuses,
+ * `path_escape`. The `skill.script` definition's `requires(args)` builds through it.
+ */
+export function scriptRequirement(
+  request: ScriptRequest,
+  mount: string,
+): Result<CapabilityRequirement, Refusal> {
   const interpreter: readonly string[] = request?.interpreter ?? [];
   const args: readonly string[] = request?.args ?? [];
   const isWellFormed =
@@ -134,7 +155,7 @@ function intentOf(input: ScriptInput): Result<ScriptIntent, Refusal> {
     Number.isInteger(request.timeoutMs) &&
     request.timeoutMs >= 1 &&
     request.timeoutMs <= SCRIPT_TIMEOUT_MS &&
-    isAbsolute(run.mount);
+    isAbsolute(mount);
   if (!isWellFormed) {
     return err(
       refuseSkill(
@@ -144,18 +165,42 @@ function intentOf(input: ScriptInput): Result<ScriptIntent, Refusal> {
       ),
     );
   }
-  const argv = [...interpreter, [run.mount, ...input.file.path].join("/"), ...args];
-  const requirement = {
+  const key = relative(request.path);
+  if (!key.ok) {
+    return key;
+  }
+  const argv = [...interpreter, `${mount}/${key.value}`, ...args];
+  return ok({
     kind: "exec",
     scope: {
       // `isWellFormed` checked the interpreter has an absolute first word.
       program: interpreter[0] as string,
       commands: [argv.map((w) => [w])],
-      cwd: { include: [run.mount], except: [] },
+      cwd: { include: [mount], except: [] },
       network: "none",
       pty: false,
     },
-  } as CapabilityRequirement;
+  } as CapabilityRequirement);
+}
+
+/** The intent of a well-formed call, or why it is malformed; its requirement is `scriptRequirement`'s. */
+function intentOf(input: ScriptInput): Result<ScriptIntent, Refusal> {
+  const { request, run } = input;
+  const requirement = scriptRequirement(request, run.mount);
+  if (!requirement.ok) {
+    return requirement;
+  }
+  const { commands } = (requirement.value as Extract<CapabilityRequirement, { kind: "exec" }>)
+    .scope;
+  const argv = commands === "opaque" ? [] : (commands[0] ?? []).map((w) => w[0] ?? "");
+  // The requirement names the file the lookup found, or the call fails closed.
+  if (argv[request.interpreter.length] !== [run.mount, ...input.file.path].join("/")) {
+    return err(
+      refuseSkill("script_invalid", "the requirement names the script the lookup found", [
+        "request",
+      ]),
+    );
+  }
   return ok({
     tool: SKILL_SCRIPT_TOOL,
     placement: "sandboxed-exec",
@@ -163,7 +208,7 @@ function intentOf(input: ScriptInput): Result<ScriptIntent, Refusal> {
     tree: input.tree,
     script: `sha256:${createHash("sha256").update(input.file.bytes).digest("hex")}`,
     argv,
-    requirement,
+    requirement: requirement.value,
     spec: SKILL_SCRIPT_SPEC,
     timeoutMs: request.timeoutMs,
   });

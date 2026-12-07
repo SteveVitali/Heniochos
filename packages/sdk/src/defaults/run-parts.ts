@@ -22,12 +22,13 @@ import {
   type Result,
   type RunRef,
   type StoreScope,
+  digest,
   err,
   ok,
   refusal,
 } from "@heniochos/contracts";
 import type { DecisionContext } from "@heniochos/contracts/authority";
-import { PROTECTED_PATHS } from "@heniochos/authority";
+import { PROTECTED_PATHS, type PlacementInput } from "@heniochos/authority";
 import { componentProducer, type PlanStore } from "@heniochos/compose";
 import type {
   ExecHandle,
@@ -42,6 +43,8 @@ import type {
   EffectProposal,
   LedgerReader,
 } from "@heniochos/contracts/run";
+import { defaultLayout } from "@heniochos/deployment";
+import type { RunLedger } from "@heniochos/ledger";
 import type { Materialize } from "@heniochos/kernel";
 import {
   type LoadedWorkspace,
@@ -52,12 +55,16 @@ import {
   type SandboxHandle,
   type SandboxRecorder,
   type SandboxSessionRef,
+  WORKSPACE_MANIFEST_SCHEMA,
+  loadWorkspaceManifest,
   materializeWorkspace,
   rematerialize,
 } from "@heniochos/sandbox";
 import type { CompiledPlan } from "./assembly.js";
+import { type CompositionHost, compositionRoots } from "./host.js";
+import { createMountTable } from "./mount-table.js";
 import type { RunAdmissionSeam } from "./run-admission.js";
-import { type RecoveryStep, presentedOf } from "./run-takeover.js";
+import { type RecoveryStep, argsOf, presentedOf } from "./run-takeover.js";
 
 const isRefusal = (v: unknown): v is Refusal =>
   typeof v === "object" && v !== null && (v as { kind?: unknown }).kind === "refused";
@@ -210,7 +217,7 @@ export interface MaterializeInputs {
   readonly gate: () => EffectGate | undefined;
   /** The run's sandbox recorder, which admission built over the run's part sink. */
   readonly record: () => SandboxRecorder | undefined;
-  readonly reader: LedgerReader;
+  readonly reader: LedgerReader & Pick<RunLedger["reader"], "content">;
   readonly context: (run: RunRef) => DecisionContext;
   readonly capture: (bytes: Uint8Array, mediaType: string) => Promise<ContentRef>;
 }
@@ -236,26 +243,45 @@ const writeScope = (root: string) => ({
 });
 /** The copy's proposal over its intent, its intent stored as `args`: the hook's, and recovery's rebuild of it. */
 function materializeProposal(
-  root: string,
+  scope: { readonly include: readonly string[]; readonly except: readonly string[] },
+  mode: "modify" | "create",
   intent: Pick<MaterializeIntent, "tool" | "spec">,
   args: ContentRef,
 ): EffectProposal {
-  const scope = writeScope(root);
   return {
     origin: "kernel",
     tool: { id: intent.tool, version: "1" },
     args,
     preview: args,
-    requirements: [{ kind: "fs.write", scope: { paths: scope, mode: "modify" } }],
+    requirements: [{ kind: "fs.write", scope: { paths: scope, mode } }],
     timeoutMs: 60_000,
     mediation: HOST_MEDIATION,
     spec: intent.spec,
   } as never;
 }
 
-/** The hook's request and deps over the placement's opened session; none for a run with no workspace. */
+/** One copy's target: its manifest and root, the scope it is decided on and held to, its mode and its context. */
+interface CopyTarget {
+  readonly manifest: LoadedWorkspace;
+  readonly root: string;
+  readonly scope: { readonly include: readonly string[]; readonly except: readonly string[] };
+  readonly mode: "modify" | "create";
+  readonly context: DecisionContext;
+}
+/** The workspace's copy: its root less the floor's protected paths, in mode `modify`, in the run's own context. */
+const workspaceCopy = (inputs: MaterializeInputs): CopyTarget | undefined =>
+  inputs.workspace && {
+    manifest: inputs.workspace.manifest,
+    root: inputs.workspace.root,
+    scope: writeScope(inputs.workspace.root),
+    mode: "modify",
+    context: inputs.context(inputs.run),
+  };
+
+/** The copy's request and deps over the placement's opened session; none for a run with no workspace. */
 async function materialization(
   inputs: MaterializeInputs,
+  target = workspaceCopy(inputs),
 ): Promise<
   { readonly request: MaterializeRequest; readonly deps: MaterializeDeps } | Refusal | null
 > {
@@ -265,7 +291,7 @@ async function materialization(
   }
   const session = await h.open();
   const [gate, record] = [inputs.gate(), inputs.record()];
-  if (isRefusal(session) || !inputs.workspace) {
+  if (isRefusal(session) || !target) {
     return isRefusal(session) ? session : null;
   }
   if (!gate || !record) {
@@ -273,23 +299,23 @@ async function materialization(
       "effects",
     ]);
   }
-  const { root } = inputs.workspace;
   return {
     request: {
-      workspace: inputs.workspace.manifest,
+      workspace: target.manifest,
       session,
-      root,
+      root: target.root,
       mode: "copy",
-      scope: writeScope(root),
+      scope: target.scope,
     },
     deps: {
       gate,
-      context: inputs.context(inputs.run),
+      context: target.context,
       admission: h.admission,
       record,
       propose: async (intent) =>
         materializeProposal(
-          root,
+          target.scope,
+          target.mode,
           intent,
           await inputs.capture(utf8(JSON.stringify(intent)), "application/json"),
         ) as never,
@@ -332,11 +358,27 @@ export function materializeStep(
           inputs.run,
           ordinal,
           intent,
-          materializeProposal(root, { tool: MATERIALIZE_TOOL, spec: {} as never }, intent.args),
+          materializeProposal(
+            writeScope(root),
+            "modify",
+            { tool: MATERIALIZE_TOOL, spec: {} as never },
+            intent.args,
+          ),
         ),
         execute: (permit) => rematerializeWith(inputs, permit),
       };
 }
+/**
+ * Whether a recorded `workspace.materialize` intent is the workspace's own copy, by its stored `root`
+ * (T94n.5; ADR-352): only then does recovery rebuild it through `materializeStep`. A skill mount's has
+ * no step, so the table refuses it, and a partial mount is never served.
+ */
+export const copiesWorkspace = (
+  inputs: Pick<MaterializeInputs, "workspace">,
+  args: unknown,
+): boolean =>
+  inputs.workspace !== undefined &&
+  (args as { root?: unknown } | null)?.root === inputs.workspace.root;
 /** Recovery's re-execution of the run's materialisation in doubt (D-T48-3): `rematerialize` over the hook's inputs. */
 async function rematerializeWith(
   inputs: MaterializeInputs,
@@ -349,22 +391,107 @@ async function rematerializeWith(
   return rematerialize(m.request, m.deps, permit);
 }
 
-/** The run's earlier materialisation effect and its latest fact under `key`, from the run's records. */
+/**
+ * The run's earlier materialisation effect under `key` and its latest fact, from the run's records: the
+ * last intent whose stored `key` is this one (T94n.5: the workspace's copy and a skill mount's are apart),
+ * or whose arguments cannot be read.
+ */
 async function prior(
   inputs: Pick<MaterializeInputs, "reader" | "run">,
   key: Digest,
 ): Promise<{ readonly effect: number; readonly body?: WorkspaceMaterializedBody } | undefined> {
-  let effect: number | undefined;
+  const intents: { readonly effect?: number; readonly intent: EffectIntendedBody }[] = [];
   let body: WorkspaceMaterializedBody | undefined;
   for await (const e of inputs.reader.events(inputs.run, {
     kinds: ["effects.effect.intended", "sandbox.workspace.materialized"],
   })) {
     const p = e.payload as { tool?: { id?: string }; key?: string };
     if (e.kind === "effects.effect.intended" && p.tool?.id === MATERIALIZE_TOOL) {
-      effect = (e.scope as { effect?: number } | undefined)?.effect;
+      const effect = (e.scope as { effect?: number } | undefined)?.effect;
+      intents.push({ ...(effect === undefined ? {} : { effect }), intent: e.payload as never });
     } else if (e.kind === "sandbox.workspace.materialized" && p.key === key) {
       body = e.payload as WorkspaceMaterializedBody;
     }
   }
-  return effect === undefined ? undefined : { effect, ...(body ? { body } : {}) };
+  for (const i of intents.reverse()) {
+    const stored = (await argsOf(inputs.reader, i.intent)) as { key?: unknown } | undefined;
+    if (stored?.key === undefined || stored.key === key) {
+      return i.effect === undefined ? undefined : { effect: i.effect, ...(body ? { body } : {}) };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The run's skill mount root (T94n.5; ADR-352): `<temp>/skills/<run>` under the composition's temp
+ * parent, `<run>` the first 32 hex digits of the run id's digest, so a resume derives the same root.
+ */
+export function mountRootFor(
+  host: Pick<CompositionHost, "facts">,
+  run: string,
+): Result<string, Refusal> {
+  const facts = host.facts();
+  const layout = defaultLayout(facts);
+  const id = digest(run);
+  if (!layout.ok || !id.ok) {
+    return layout.ok ? err(refusal("config_invalid", "the run id has no digest", ["run"])) : layout;
+  }
+  const { temp } = compositionRoots(layout.value, facts.home);
+  return ok(`${temp}/skills/${id.value.slice("sha256:".length, "sha256:".length + 32)}`);
+}
+/** `placement` with the run's mount root read-only: its box reads the mount, and writes under no run's mount. */
+export const withMount = (placement: PlacementInput, root: string): PlacementInput => ({
+  ...placement,
+  readOnly: [...(placement.readOnly ?? []), root],
+});
+
+/**
+ * The run's skill mounts (T94n.5; ADR-352). At the first activation of a skill whose tree holds a script,
+ * its admitted tree is copied to `<root>/<tree hex>` by its own decided `workspace.materialize` effect,
+ * read-only, over the `exec` placement's session. It is decided with no approver, so only a host
+ * `fs.write` grant over the mount in mode `create` permits it, and it never asks. Each outcome is kept
+ * in the run's mount table; once any copy began, `close` empties the root after the run's terminal.
+ */
+export function skillMounts(
+  inputs: MaterializeInputs,
+  root: string,
+  host: Pick<CompositionHost, "freshWorkspace">,
+) {
+  const table = createMountTable();
+  let began = false;
+  async function copy(mount: string, src: string): Promise<Result<unknown, Refusal>> {
+    const manifest = loadWorkspaceManifest({
+      schema: WORKSPACE_MANIFEST_SCHEMA,
+      root: mount,
+      entries: { ".": { kind: "local", src, select: "all", readOnly: true } },
+    });
+    if (!manifest.ok) {
+      return manifest;
+    }
+    const m = await materialization(inputs, {
+      manifest: manifest.value,
+      root: mount,
+      scope: { include: [`${mount}/**`], except: [] },
+      mode: "create",
+      context: { ...inputs.context(inputs.run), approverEligibility: "unattended-deny" },
+    });
+    if (m === null || isRefusal(m)) {
+      return err(m ?? refusal("not_admitted", "the run has no placement session"));
+    }
+    began = true;
+    return materializeWorkspace(m.request, m.deps);
+  }
+  return {
+    table,
+    async mount(skill: { readonly tree: Digest; readonly root: string }): Promise<void> {
+      const mount = `${root}/${skill.tree.slice("sha256:".length)}`;
+      const done = await copy(mount, skill.root);
+      table.record({
+        mount,
+        tree: skill.tree,
+        outcome: done.ok ? { state: "materialized" } : { state: "refused", code: done.error.code },
+      });
+    },
+    close: () => void (began && host.freshWorkspace(root, [])),
+  };
 }

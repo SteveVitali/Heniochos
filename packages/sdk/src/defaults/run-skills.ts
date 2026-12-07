@@ -97,6 +97,8 @@ export interface RunSkillsInputs {
   readonly sessions?: SkillSessions;
   /** Joins the skill tool source to the run's plane, after the first surface. */
   readonly join: (source: ToolSource) => Result<void, Refusal>;
+  /** A script-holding skill's mount, at its first activation after its body's group commits (T94n.5). */
+  readonly mount?: (skill: SkillActivation["entry"]) => Promise<void>;
 }
 /** One resource read's answer: the call's tool result, and the load facts its settle group carries. */
 export interface SkillReadRun {
@@ -349,6 +351,7 @@ export function runSkills(
       a.entry.item.name === asked.skill || qualified(a) === asked.skill;
     let activation = [...active.values()].find(named);
     let drafts: readonly EventDraft[] = [];
+    const first = !activation;
     if (!activation) {
       const made = await skills().activate(catalogue as SkillCatalogue, {
         by: "principal",
@@ -397,7 +400,26 @@ export function runSkills(
     if (!prior) {
       delivered.set(tree, { run: w.run, seq: receipt.last, hash: receipt.head.hash } as EventRef);
     }
+    // A tree holding a script is mounted once, after its body's group; a refused copy leaves it standing.
+    if (first && inputs.mount && (await holdsScript(activation))) {
+      await inputs.mount(activation.entry);
+    }
     return true;
+  }
+  /**
+   * Whether an activated tree holds a script, by the loader's scripts rule (a file under `scripts/` or one
+   * beginning `#!`; `instructions`' `skills.ts`). Its executable summary is keyed content no record names,
+   * so the store keeps no copy: the installed tree is read again, and only at its admitted digest.
+   */
+  async function holdsScript(a: SkillActivation): Promise<boolean> {
+    const tree = await treeDigest(inputs.files, a.entry.root);
+    return (
+      tree.ok &&
+      tree.value.digest === a.entry.tree &&
+      tree.value.files.some(
+        (f) => f.path[0] === "scripts" || (f.bytes[0] === 0x23 && f.bytes[1] === 0x21),
+      )
+    );
   }
 
   return {

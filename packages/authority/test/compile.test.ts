@@ -497,3 +497,82 @@ describe("the custody denials (AC6; REQ-SEC-438)", () => {
     }
   });
 });
+
+/** The canonical digest of `EXEC`'s profile under AC2's grants, measured at T94n.4c's close (bd0d688a). */
+const BASE_PROFILE = "sha256:8eb826414bbc1b8544f18f860cbe721f1c9b1811e2e3fc0ba599ac809abb3310";
+
+describe("the read-only placement root (T94n.5 AC2; ADR-352)", () => {
+  const PARENT = "/fixture/temp/skills";
+  const ROOT = `${PARENT}/run-1`;
+  const write = (path: string) => ({
+    kind: "fs.write",
+    scope: { paths: { include: [path], except: [] }, mode: "create" },
+    mode: "permit",
+  });
+  // An `fs.write` grant over `/**`, the host's grant over the mounts' parent and one inside it.
+  const GRANTS = [G.read, G.write, write("/**"), write(`${PARENT}/**`), write(`${ROOT}/x/**`)];
+  const profileOf = async (placement: PlacementInput) =>
+    (await admitted(GRANTS, [placement])).run.compile().placements[0]?.profile;
+  const code = async (placements: readonly PlacementInput[]) => {
+    const a = createAuthority(
+      { policies: [operator([G.exec], [])], roots: ROOTS },
+      { store: STORE, ids: ids(), header: headerSeam().header, egress: () => [] },
+    );
+    const run = a.ok
+      ? await a.value.admit({
+          runId: "run-1",
+          facts: FACTS,
+          placements,
+          backend: fakeBackend(),
+        } as RunAdmission)
+      : a;
+    return run.ok ? "admitted" : (run.error as { refusal?: { code: string } }).refusal?.code;
+  };
+
+  it("reads the root alone, after every rule, and never writes it or its parent, under a write grant over /**", async () => {
+    const before = await profileOf(EXEC);
+    const p = await profileOf({ ...EXEC, readOnly: [ROOT] });
+    const under = (path: string) => path === PARENT || path.startsWith(`${PARENT}/`);
+    // `read.allow` is the placement's own rules, then the root: not its parent, not a skill root.
+    expect(p?.fs?.read?.allow).toEqual([
+      ...(before?.fs?.read?.allow ?? []),
+      { path: ROOT, match: "subtree" },
+    ]);
+    expect(p?.fs?.write?.deny).toEqual(
+      expect.arrayContaining([
+        { path: ROOT, match: "subtree" },
+        { path: PARENT, match: "subtree" },
+      ]),
+    );
+    expect((before?.fs?.write?.allow ?? []).filter((r) => under(r.path))).toHaveLength(2);
+    expect((p?.fs?.write?.allow ?? []).filter((r) => under(r.path))).toEqual([]);
+    expect(p?.fs?.write?.allow).toEqual(
+      (before?.fs?.write?.allow ?? []).filter((r) => !under(r.path)),
+    );
+  });
+
+  it("compiles a placement with no read-only root byte for byte as before", async () => {
+    const before = await profileOf(EXEC);
+    expect(JSON.stringify(await profileOf({ ...EXEC, readOnly: [] }))).toBe(JSON.stringify(before));
+    // The canonical digest of this profile at T94n.4c's close (bd0d688a), before the member existed.
+    expect(unwrap(digest(before), "profile")).toBe(BASE_PROFILE);
+  });
+
+  it("refuses config_invalid a relative root, one on an mcp-stdio placement and one overlapping a workspace", async () => {
+    expect(await code([{ ...EXEC, readOnly: [ROOT] }])).toBe("admitted");
+    for (const placements of [
+      [{ ...EXEC, readOnly: ["fixture/temp/skills/run-1"] }],
+      [{ ...EXEC, readOnly: [`${PARENT}/../run-1`] }],
+      [EXEC, { ...MCP, workspace: [], readOnly: [ROOT] }],
+      [{ ...EXEC, readOnly: [WORK] }],
+      [{ ...EXEC, readOnly: [`${WORK}/skills`] }],
+      [{ ...EXEC, readOnly: ["/fixture"] }],
+      [
+        { ...EXEC, readOnly: [ROOT] },
+        { ...MCP, workspace: [`${ROOT}/w`] },
+      ],
+    ] as PlacementInput[][]) {
+      expect(await code(placements), JSON.stringify(placements)).toBe("config_invalid");
+    }
+  });
+});

@@ -258,7 +258,7 @@ export async function openSteps(
   return steps;
 }
 /** An intent's arguments, read through the store; undefined when the store cannot read them. */
-async function argsOf(
+export async function argsOf(
   reader: Pick<RunLedger["reader"], "content">,
   intent: EffectIntendedBody,
 ): Promise<JsonValue | undefined> {

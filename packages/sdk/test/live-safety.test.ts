@@ -247,6 +247,9 @@ const TESTS = [
   // T94n.4c's cases: the model route's request check, and its retried and resumed requests.
   "test/composed-request-check.test.ts",
   "test/composed-request-attempts.test.ts",
+  // T94n.5's cases: the read-only skill mount, its table and its recovery check.
+  "test/composed-mount.test.ts",
+  "test/run-mounts.test.ts",
 ];
 const READERS = [
   "platform",

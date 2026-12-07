@@ -352,7 +352,14 @@ function checkConfig(config: AuthorityConfig, deps: AuthorityDeps): Refusal | nu
   return null;
 }
 
-/** Checks the run's placements: unique ids, C0 kinds, absolute workspace roots and forbids. */
+/** Whether absolute path `p` is `root` or inside it. */
+const inside = (p: string, root: string): boolean =>
+  root === "/" || p === root || p.startsWith(`${root}/`);
+
+/**
+ * Checks the run's placements: unique ids, C0 kinds, absolute workspace roots and forbids, and read-only
+ * roots (T94n.5) that are absolute, resolved, an `exec` placement's, and apart from every workspace root.
+ */
 function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
   for (const [i, p] of ps.entries()) {
     if (!ID.test(p?.id ?? "")) {
@@ -377,6 +384,19 @@ function checkPlacements(ps: readonly PlacementInput[]): Refusal | null {
         "placements",
         i,
       ]);
+    }
+    const readOnly = p.readOnly ?? [];
+    const workspaces = ps.flatMap((q) => q.workspace ?? []);
+    const isApart = (r: string) => workspaces.every((w) => !inside(r, w) && !inside(w, r));
+    if (
+      (readOnly.length > 0 && p.kind !== "exec") ||
+      !readOnly.every((r) => absolute(r) && r !== "/" && isApart(r))
+    ) {
+      return refusal(
+        "config_invalid",
+        "read-only roots are an exec placement's absolute, resolved paths, apart from every workspace root",
+        ["placements", i, "readOnly"],
+      );
     }
   }
   return null;

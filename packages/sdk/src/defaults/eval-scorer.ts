@@ -62,7 +62,7 @@ import type { LiveStore } from "./roles.js";
 import { type RunAdmissionSeam, runAdmission } from "./run-admission.js";
 import { runContext } from "./run-approvals.js";
 import { type RunDecisions, runDecisions } from "./run-decide.js";
-import { placementHandle } from "./run-parts.js";
+import { mountRootFor, placementHandle, withMount } from "./run-parts.js";
 import { recordSink, runRecorder } from "./run-records.js";
 
 /** The verifier's placement id in its scoring run. */
@@ -231,6 +231,11 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
       return unavailable(made.error.code);
     }
     const run = { scope, run: inputs.ids() } as RunRef;
+    // The verifier's box denies writes under every run's skill mount, its own never made (T94n.5).
+    const mount = mountRootFor(inputs.host, run.run);
+    if (!mount.ok) {
+      return unavailable(mount.error.code);
+    }
     const state = at.admitted;
     const writer = () => state.writer;
     const decisions = runDecisions(() => seam.authority(), {
@@ -249,7 +254,10 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
         writableRoots: [spec.cwd],
       },
       layers: [definitionLayer(spec)],
-      placement: { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd] },
+      placement: withMount(
+        { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd] },
+        mount.value,
+      ),
       selection: VERIFIER_MODE,
       sandbox: inputs.sandbox,
       record: (sink) => {

@@ -45,6 +45,7 @@ import type { ModelRouteRequest } from "./model-route.js";
 import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
 import { takenAccount } from "./run-budget.js";
 import { mcpPlacements } from "./run-mcp.js";
+import { mountRootFor, withMount } from "./run-parts.js";
 import { recordedRun } from "./run-takeover.js";
 
 /** Resumes (or, with `unpark`, unparks) composed run `request.run` over `deps`' composition, from its store alone. */
@@ -78,6 +79,7 @@ export async function resumeRun(
     mcp,
     fence,
     operations,
+    unmount,
     ...rest
   } = built;
   const { cancel: _cancel, ...composed } = rest;
@@ -90,7 +92,7 @@ export async function resumeRun(
     close: async (exit?: "suspended") => (await mcp?.close(), await broker.close(exit)),
   };
   return ok({
-    run: { ...composed, handle: closingWith(handle, closing) },
+    run: { ...composed, handle: closingWith(handle, closing, undefined, unmount) },
     approvals,
     egress,
     fence,
@@ -151,8 +153,13 @@ async function resumedBuild(
   if (!authority.ok) {
     return authority;
   }
+  // The exec placement's skill mount root, as its start's (T94n.5): the reopen, R21 and every resumed command.
+  const mount = mountRootFor(deps.host, run.run);
+  if (!mount.ok) {
+    return mount;
+  }
   const placements = [
-    { kind: "exec" as const, ...request.placement },
+    withMount({ kind: "exec" as const, ...request.placement }, mount.value),
     ...mcpPlacements(request.mcp?.servers ?? [], request.placement.forbids),
   ];
   const reopened = await reopenAuthority(authority.value, {

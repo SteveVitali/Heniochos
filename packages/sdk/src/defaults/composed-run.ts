@@ -184,11 +184,15 @@ import { type RunMcp, mcpPlacements, runMcp } from "./run-mcp.js";
 import { runCalls } from "./run-model.js";
 import {
   type MaterializeInputs,
+  copiesWorkspace,
   materializeHook,
   materializeStep,
+  mountRootFor,
   placementHandle,
   planStore,
   producersOf,
+  skillMounts,
+  withMount,
 } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import type { RunSandbox } from "./run-sandbox.js";
@@ -414,6 +418,8 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly operations: () => RecoveryOperations | undefined;
   /** A resumed build's cancel: the resumer's takeover and close, in place of the kernel's resume (ADR-339). */
   readonly cancel: (c: ParkedCancel) => Promise<Result<unknown, Refusal>>;
+  /** Empties the run's skill mount root after its terminal, once any copy began (T94n.5). */
+  readonly unmount: () => void;
 }
 
 const MEDIATION = {
@@ -525,6 +531,7 @@ export async function startRun(
     fence,
     operations,
     cancel: _,
+    unmount,
     ...started
   } = built.value;
   const handle = kernel.start(request.spec, env);
@@ -539,10 +546,15 @@ export async function startRun(
   return ok({
     run: {
       ...started,
-      handle: closingWith(handle, closing, async () => {
-        await mcp?.close();
-        await releaseRecordedStop(live.value.ledger, writer());
-      }),
+      handle: closingWith(
+        handle,
+        closing,
+        async () => {
+          await mcp?.close();
+          await releaseRecordedStop(live.value.ledger, writer());
+        },
+        unmount,
+      ),
     },
     approvals,
     egress,
@@ -580,6 +592,7 @@ export function closingWith(
   handle: ComposedRun["handle"],
   broker: Pick<RunBroker, "close">,
   suspended: () => Promise<void> = async () => undefined,
+  ended: () => void = () => undefined,
 ): ComposedRun["handle"] {
   const exit = handle.exit.then(
     async (x: unknown) => {
@@ -589,6 +602,10 @@ export function closingWith(
       }
       // An exit that did not end the run may already be another's: nothing is settled after it (ADR-328).
       await broker.close(kind === "ended" ? undefined : "suspended");
+      // After the terminal, the run's skill mount root is emptied, as a best effort (T94n.5).
+      if (kind === "ended") {
+        ended();
+      }
       return x;
     },
     async (e: unknown) => {
@@ -742,6 +759,11 @@ export async function buildRun(
     return layout;
   }
   const roots = compositionRoots(layout.value, host.home);
+  // The run's skill mount root, read-only on its exec placement at every start and resume (T94n.5).
+  const mountRoot = mountRootFor(deps.host, run.run);
+  if (!mountRoot.ok) {
+    return mountRoot;
+  }
   const installed = deps.host.extensions(extensionsRoot(layout.value));
   // A fresh start reconciles the principal's configured admissions; a resume calls no admission.
   const trust = await runTrust({
@@ -824,7 +846,7 @@ export async function buildRun(
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
     ...(request.admission.layers ? { layers: request.admission.layers } : {}),
-    placement: { kind: "exec", ...request.placement },
+    placement: withMount({ kind: "exec", ...request.placement }, mountRoot.value),
     others: mcpPlacements(servers, request.placement.forbids),
     store: { admissions: roots.sandbox.admission, repositories: request.placement.workspace ?? [] },
     // Bound on every fresh run, so every run's static prefix is admitted (ADR-322, against ADR-321).
@@ -1535,6 +1557,7 @@ export async function buildRun(
         ...(options.sessions ? { sessions: options.sessions } : {}),
         join: (source) =>
           request.mode ? ok(undefined) : (plane?.extend([source], true) ?? ok(undefined)),
+        mount: (skill) => mounts.mount(skill),
       },
       selected.value,
     );
@@ -1631,6 +1654,8 @@ export async function buildRun(
     context: (r) => contextOf(r),
     capture,
   };
+  // The run's skill mounts over the same inputs, their table T94n.5a's executor's (T94n.5; ADR-352).
+  const mounts = skillMounts(copyInputs, mountRoot.value, deps.host);
   /**
    * Each open effect's step as recovery rebuilds it from the record (T94n; ADR-335): the copy over the
    * hook's proposal and `rematerialize`; the test command over `verify`'s own intent and attempt, its
@@ -1640,7 +1665,7 @@ export async function buildRun(
   const rebuild: StepRebuild = async (n, intent, args) => {
     const tool = intent.tool.id as string;
     if (tool === MATERIALIZE_TOOL) {
-      return materializeStep(copyInputs, n, intent);
+      return copiesWorkspace(copyInputs, args) ? materializeStep(copyInputs, n, intent) : undefined;
     }
     if (tool === TEST_COMMAND_TOOL) {
       const own = config
@@ -2247,6 +2272,7 @@ export async function buildRun(
       cancelParked?.(c) ??
       Promise.resolve(err(refusal("not_resumed", "only a resumed build cancels a parked run"))),
     writer: () => writer,
+    unmount: mounts.close,
     ...(mcp ? { mcp } : {}),
   });
 }
