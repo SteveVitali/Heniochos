@@ -234,6 +234,8 @@ const TESTS = [
   // T94n.2b's resumed approved calls: the built-ins' first-attempt read, and the ordinal case.
   "test/builtin-precondition.test.ts",
   "test/composed-resumed-ordinal.test.ts",
+  // T94n.3's containment cases: the refused fingerprints' close (O1).
+  "test/composed-refused-fingerprints.test.ts",
 ];
 const READERS = [
   "platform",

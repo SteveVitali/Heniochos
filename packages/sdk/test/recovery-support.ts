@@ -62,6 +62,8 @@ export interface StopOptions {
   readonly until?: Promise<unknown>;
   /** A crash leaves the run's lease to lapse, unreleased, so the next takeover reads it expired (T94n.1). */
   readonly lapse?: boolean;
+  /** The starting composition's further imported secrets (T94n.3). */
+  readonly env?: Readonly<Record<string, string>>;
 }
 /** Starts run `n`, its model answering `turns`, and stops it `evicted` as the next model request is sent. */
 export async function evictedAfter(
@@ -70,7 +72,7 @@ export async function evictedAfter(
   turns: readonly (readonly Block[])[],
   o: StopOptions = {},
 ): Promise<Stopped> {
-  const k = await composed(label);
+  const k = await composed(label, o.env ? { env: o.env } : {});
   install(k.w, KINDS);
   k.script([...turns.map((t) => exchange(ROUTE_PATH, t)), exchange(ROUTE_PATH)]);
   const seen: unknown[] = [];
