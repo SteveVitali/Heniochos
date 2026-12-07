@@ -11917,3 +11917,121 @@ export type IssuedR2 = {
     readonly record: RecordRef;
   };
 };
+
+/** Schema `heniochos/authority/request-authorization@1`. */
+export type RequestAuthorization = {
+  readonly scope: StoreScope;
+  readonly generation: GenerationTuple;
+  readonly request: {
+    readonly digest: `sha256:${string}`;
+    readonly call: Ordinal;
+    readonly attempt: Ordinal;
+  };
+  readonly binding: string & {
+    readonly identityKind: "binding";
+  };
+  readonly expiresAt: string;
+  readonly decision: RecordRef;
+  readonly requirements: `sha256:${string}`;
+  readonly singleUse: boolean;
+};
+
+/** Schema `heniochos/authority/decision-recorded@2`. */
+export type DecisionRecordedV2 = {
+  readonly code?: string;
+  readonly approval?: {
+    readonly id: string & {
+      readonly identityKind: "approval";
+    };
+    readonly class: "human-interactive" | "principal" | "routine";
+    readonly deadline: string;
+    readonly binding: `sha256:${string}`;
+    readonly offeredScopes: readonly ("once" | "run" | "standing")[];
+  };
+  readonly advisory?: {
+    readonly source: "judge" | "model";
+    readonly risk: "high" | "low" | "medium";
+  };
+  readonly subject: "effect";
+  readonly origin: "egress" | "hosted" | "invoke" | "kernel" | "model" | "nested";
+  readonly effect: Ordinal;
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly argsDigest: `hmac-sha256:${string}`;
+  readonly consumed: readonly (string & {
+    readonly identityKind: "grant";
+  })[];
+  readonly effectClass: "compensable" | "idempotent" | "irreversible" | "observe" | "pure";
+  readonly verdict: "ask" | "deny" | "permit";
+  readonly evaluatedAt: string;
+  readonly integrity: {
+    readonly untrustedSinceTrustedInput: boolean;
+    readonly labels: {
+      readonly joined?: "endorsed" | "unknown" | "untrusted";
+      readonly unknown: number;
+      readonly endorsed: number;
+      readonly untrusted: number;
+    };
+  };
+  readonly requirementDigest: `sha256:${string}`;
+  readonly grantSetDigest: `sha256:${string}`;
+  readonly ruleIds: readonly string[];
+  readonly monitorVersion: {
+    readonly digest: `sha256:${string}`;
+    readonly decide: string;
+    readonly vocabulary: string;
+    readonly containment: string;
+    readonly parser: string;
+  };
+  readonly grantIds: readonly (string & {
+    readonly identityKind: "grant";
+  })[];
+  readonly floorDigest: `sha256:${string}`;
+  readonly inputDigest: `sha256:${string}`;
+  readonly kinds: readonly ("browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write")[];
+  readonly grantSetVersion: Ordinal;
+} | {
+  readonly code?: string;
+  readonly subject: "model-request";
+  readonly request: {
+    readonly digest: `hmac-sha256:${string}`;
+    readonly call: Ordinal;
+    readonly attempt: Ordinal;
+  };
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly binding: string & {
+    readonly identityKind: "binding";
+  };
+  readonly verdict: "deny" | "permit";
+  readonly evaluatedAt: string;
+  readonly requirementDigest: `sha256:${string}`;
+  readonly grantSetDigest: `sha256:${string}`;
+  readonly ruleIds: readonly string[];
+  readonly monitorVersion: {
+    readonly digest: `sha256:${string}`;
+    readonly decide: string;
+    readonly vocabulary: string;
+    readonly containment: string;
+    readonly parser: string;
+  };
+  readonly grantIds: readonly (string & {
+    readonly identityKind: "grant";
+  })[];
+  readonly floorDigest: `sha256:${string}`;
+  readonly inputDigest: `sha256:${string}`;
+  readonly kinds: readonly ("browser" | "budget.extend" | "code.exec" | "exec" | "fs.read" | "fs.write" | "mcp.call" | "model.call" | "net.connect" | "net.fetch" | "net.search" | "principal.ask" | "sandbox.weaken" | "secret.use" | "spawn" | "state.write")[];
+  readonly grantSetVersion: Ordinal;
+} | {
+  readonly mode?: "nested-weaker" | "network-direct" | "none" | "unix-socket" | "write-outside-roots";
+  readonly subject: "weakening";
+  readonly request: "approval-disable" | "invalid" | "provenance-exception" | "unsandboxed-command" | "weaker-mode";
+  readonly basis: "approval" | "budget-exhausted" | "deadline" | "default-ask" | "default-deny" | "fidelity" | "floor" | "forbid" | "grant" | "monitor-fault" | "no-approver" | "no-requirement" | "revalidated" | "revalidation-failed" | "unknown-kind";
+  readonly code: string;
+  readonly verdict: "deny";
+  readonly monitorVersion: {
+    readonly digest: `sha256:${string}`;
+    readonly decide: string;
+    readonly vocabulary: string;
+    readonly containment: string;
+    readonly parser: string;
+  };
+};

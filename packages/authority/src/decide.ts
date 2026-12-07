@@ -480,3 +480,89 @@ export function monitorFault(
     inputDigest,
   };
 }
+
+/** What a model request is judged over (T94n.4b; ADR-349): its one requirement, the run's context and grant view, and the request as its record names it. */
+export interface RequestInput {
+  readonly requirement: unknown;
+  readonly context: DecisionContext;
+  readonly grants: GrantSetView;
+  /** The call, attempt and binding, and the stored body's keyed digest; never the sent body's plain digest. */
+  readonly request: {
+    readonly call: number;
+    readonly attempt: number;
+    readonly body: string;
+    readonly binding: string;
+  };
+}
+/** A model request's judgment: a permit or a deny, and every fact its record holds. */
+export interface RequestJudgment {
+  readonly verdict: "permit" | "deny";
+  readonly basis: Basis;
+  readonly kinds: readonly CapabilityKind[];
+  readonly requirementDigest: Digest;
+  readonly grantIds: readonly string[];
+  readonly ruleIds: readonly string[];
+  readonly code?: string;
+  readonly inputDigest: Digest;
+}
+/**
+ * A model request's decision (T94n.4b; ADR-349): its one `secret.use` requirement normalised, then the
+ * floor, the forbids and the match (steps 1, 3, 6 and 7). The budget, fidelity and class steps are not
+ * applied, since the lease gate meters a model request. It never asks: a model request has no approval
+ * path, so an ask is recorded as a deny no approver can answer. Total: a fault is a `monitor-fault` deny.
+ */
+export function judgeRequest(input: RequestInput): RequestJudgment {
+  let inputDigest = ZERO;
+  const deny = (basis: Basis, extra: Partial<RequestJudgment> = {}): RequestJudgment => ({
+    verdict: "deny",
+    basis,
+    kinds: [],
+    requirementDigest: ZERO,
+    grantIds: [],
+    ruleIds: [],
+    code: codeOf(basis),
+    inputDigest,
+    ...extra,
+  });
+  try {
+    const { context, grants: view } = input;
+    inputDigest = sure({
+      request: input.request,
+      requirement: input.requirement,
+      context,
+      grantSet: { version: view.version, digest: view.digest },
+      floor: view.floor.digest,
+    });
+    const req = normalizeRequirements([input.requirement]);
+    if ("code" in req) {
+      return deny("unknown-kind", { code: req.code });
+    }
+    if (req.list.length !== 1 || req.list[0]?.kind !== "secret.use") {
+      throw new Error("a model request is judged on its one secret.use requirement");
+    }
+    const facts = { kinds: kindsOf(req.list), requirementDigest: req.digest };
+    const channel = context.approverEligibility !== "unattended-deny";
+    const interactive = context.residency === "attached";
+    const j = combine(req.list, { view, context, facts: {}, channel, interactive });
+    if (j.verdict === "ask") {
+      return deny("no-approver", facts);
+    }
+    if (j.verdict === "deny") {
+      return deny(j.basis, {
+        ...facts,
+        ...(j.code ? { code: j.code } : {}),
+        ...(j.rule ? { ruleIds: [j.rule] } : {}),
+      });
+    }
+    return {
+      verdict: "permit",
+      basis: j.basis,
+      ...facts,
+      grantIds: limited(j.grants),
+      ruleIds: [],
+      inputDigest,
+    };
+  } catch {
+    return deny("monitor-fault");
+  }
+}

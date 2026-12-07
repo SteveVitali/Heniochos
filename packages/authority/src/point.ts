@@ -27,11 +27,15 @@ import {
 import type {
   Authorization,
   AuthorizationGuard,
+  CapabilityRequirement,
   Decision,
   DecisionContext,
   DecisionPoint,
   DecisionRecorded,
+  DecisionRecordedV2,
+  GenerationTuple,
   ProposedEffect,
+  RequestAuthorization,
 } from "@heniochos/contracts/authority";
 import type { DecisionDrafts, EventDraft } from "@heniochos/contracts/run";
 import { approvalBinding, checkPreview } from "./approval.js";
@@ -40,13 +44,15 @@ import {
   type DecideInput,
   type DecisionOutcome,
   type OfferedScope,
+  type RequestJudgment,
   decideEffect,
+  judgeRequest,
   monitorFault,
   normalizeRequirements,
 } from "./decide.js";
 import type { GrantSetView } from "./grants.js";
 import type { ApprovalClass } from "./policy.js";
-import { AUTHORITY_EVENT_SCHEMAS, approvalRequestedDraft } from "./kinds.js";
+import { AUTHORITY_EVENT_SCHEMAS, DECISION_RECORDED_V2, approvalRequestedDraft } from "./kinds.js";
 import {
   MONITOR_VERSION_PARTS,
   type MonitorVersionParts,
@@ -88,11 +94,54 @@ export interface ApprovedAsk {
   readonly scopeKind: OfferedScope;
   readonly grants?: readonly string[];
 }
+/**
+ * One model request as its decision binds it (T94n.4b; ADR-349): its call and attempt, the sent body's
+ * plain `sha256` digest (the broker's consult hashes the same bytes), the stored body, whose keyed digest
+ * the record names, the model route's credential binding and its one `secret.use` requirement.
+ */
+export interface RequestSubject {
+  readonly call: number;
+  readonly attempt: number;
+  readonly digest: Digest;
+  readonly body: ContentRef;
+  readonly binding: string;
+  readonly requirement: CapabilityRequirement;
+}
+/** What a request authorization is verified against: the request at the check, and the generations and instant current there. */
+export interface RequestExact {
+  readonly subject: Pick<RequestSubject, "call" | "attempt" | "digest" | "binding" | "requirement">;
+  readonly generation: GenerationTuple;
+  readonly at: string;
+}
+/** A model request's decision: a permit with its request-bound authorization, or a deny with its code. It never asks. */
+export type RequestDecision =
+  | { readonly verdict: "permit"; readonly authorization: RequestAuthorization }
+  | { readonly verdict: "deny"; readonly code: string };
+/**
+ * The run's model-request decisions (T94n.4b; ADR-349; the operator's addendum 25, (a2)). `decide` judges
+ * the subject's requirement against the run's current grants, floor and forbids, and a permit mints a
+ * single-use authorization held in memory by call and attempt. `verify` is pure, `consume` marks one used
+ * once, and `drafts` gives the decision's `decision-recorded@2` record, which names no effect.
+ */
+export interface RequestDecisions {
+  decide(subject: RequestSubject, context: DecisionContext): RequestDecision;
+  /** Whether the authorization is the one this point minted for exactly the subject and generations, unexpired at `at` and unconsumed. */
+  verify(authorization: RequestAuthorization, exact: RequestExact): boolean;
+  /** Marks a minted, unconsumed authorization used; any other answers `false`. */
+  consume(authorization: RequestAuthorization): boolean;
+  drafts(
+    decision: RequestDecision,
+    subject: RequestSubject,
+    context: DecisionContext,
+  ): EventDraft[];
+}
 /** One run's decision point, the guard its enforcement points check with, and the gate's drafts builder, over one minted record. */
 export interface AuthorityDecisions {
   readonly point: DecisionPoint;
   readonly guard: AuthorizationGuard;
   readonly drafts: DecisionDrafts;
+  /** The run's model-request decisions (T94n.4b). */
+  readonly requests: RequestDecisions;
   /**
    * The current decision for an approved effect, after approval and at dispatch (REQ-SEC-219, -613;
    * S3 §4.7 rule 3; T58): `decide` re-run against the current grants, floor, forbids, budget and
@@ -169,6 +218,10 @@ export const decisionRecordedDraft = (body: DecisionRecorded): EventDraft =>
     ...(body.subject === "effect" ? { scope: { effect: body.effect } } : {}),
     payload: body,
   }) as unknown as EventDraft;
+
+/** Revision 2's draft (T94n.4b; ADR-349): a model request's decision, with no effect scope. */
+const requestDecisionDraft = (body: DecisionRecordedV2): EventDraft =>
+  ({ kind: KIND, schema: { ...DECISION_RECORDED_V2 }, payload: body }) as unknown as EventDraft;
 
 /**
  * D-T31-4's half (ADR-137): a weakening refusal as an `authority.decision.recorded` deny with the
@@ -591,5 +644,139 @@ export function createDecisionPoint(
       a,
     );
   };
-  return ok({ point, guard: { use }, drafts, approved });
+  // The model-request decisions (T94n.4b; ADR-349): their own minted record, by call and attempt, and
+  // what each decision was made over. An authorization verifies only as the very object this point minted.
+  const requestMinted = new Map<string, { readonly auth: RequestAuthorization; used: boolean }>();
+  const requestMade = new WeakMap<
+    RequestDecision,
+    {
+      readonly judgment: RequestJudgment;
+      readonly subject: RequestSubject;
+      readonly context: DecisionContext;
+      readonly view: Made["view"];
+    }
+  >();
+  const requestKey = (call: unknown, attempt: unknown) => canon({ call, attempt }) as string;
+  const mintedFor = (ref: RequestAuthorization | undefined) => {
+    const m = requestMinted.get(requestKey(ref?.request?.call, ref?.request?.attempt));
+    return m && m.auth === ref ? m : undefined;
+  };
+  const requests: RequestDecisions = {
+    decide(subject, context) {
+      const zero = `sha256:${"0".repeat(64)}` as Digest;
+      let view: Made["view"] = { version: 1, digest: zero, floor: zero };
+      let judgment: RequestJudgment;
+      let decision: RequestDecision;
+      try {
+        const grants = deps.grants();
+        view = { version: grants.version, digest: grants.digest, floor: grants.floor.digest };
+        judgment = judgeRequest({
+          requirement: subject.requirement,
+          context,
+          grants,
+          request: {
+            call: subject.call,
+            attempt: subject.attempt,
+            body: subject.body.digest,
+            binding: subject.binding,
+          },
+        });
+        if (judgment.verdict === "permit") {
+          const auth = freeze({
+            scope: context.run.scope,
+            decision: deps.bound,
+            request: { call: subject.call, attempt: subject.attempt, digest: subject.digest },
+            binding: subject.binding,
+            requirements: judgment.requirementDigest,
+            generation: context.generation,
+            expiresAt: later(context.evaluatedAt, config.permitTtlMs),
+            singleUse: true,
+          }) as unknown as RequestAuthorization;
+          requestMinted.set(requestKey(subject.call, subject.attempt), { auth, used: false });
+          decision = { verdict: "permit", authorization: auth };
+        } else {
+          decision = { verdict: "deny", code: judgment.code ?? "monitor_fault" };
+        }
+      } catch {
+        judgment = {
+          verdict: "deny",
+          basis: "monitor-fault",
+          kinds: [],
+          requirementDigest: zero,
+          grantIds: [],
+          ruleIds: [],
+          code: "monitor_fault",
+          inputDigest: zero,
+        };
+        decision = { verdict: "deny", code: "monitor_fault" };
+      }
+      freeze(decision);
+      requestMade.set(decision, { judgment, subject, context, view });
+      return decision;
+    },
+    verify(ref, exact) {
+      try {
+        const m = mintedFor(ref);
+        const req = normalizeRequirements([exact.subject.requirement]);
+        return (
+          !!m &&
+          !m.used &&
+          !("code" in req) &&
+          ref.request.call === exact.subject.call &&
+          ref.request.attempt === exact.subject.attempt &&
+          ref.request.digest === exact.subject.digest &&
+          ref.binding === exact.subject.binding &&
+          ref.requirements === req.digest &&
+          canon(ref.generation) === canon(exact.generation) &&
+          Date.parse(exact.at) < Date.parse(ref.expiresAt)
+        );
+      } catch {
+        return false;
+      }
+    },
+    consume(ref) {
+      const m = mintedFor(ref);
+      if (!m || m.used) {
+        return false;
+      }
+      m.used = true;
+      return true;
+    },
+    drafts(decision) {
+      const m = requestMade.get(decision);
+      if (!m) {
+        return [];
+      }
+      const j = m.judgment;
+      try {
+        return [
+          requestDecisionDraft({
+            subject: "model-request",
+            request: {
+              call: m.subject.call,
+              attempt: m.subject.attempt,
+              digest: m.subject.body.digest,
+            },
+            binding: m.subject.binding,
+            verdict: j.verdict,
+            basis: j.basis,
+            kinds: [...j.kinds],
+            requirementDigest: j.requirementDigest,
+            grantSetVersion: m.view.version,
+            grantSetDigest: m.view.digest,
+            floorDigest: m.view.floor,
+            grantIds: [...j.grantIds],
+            ruleIds: [...j.ruleIds],
+            ...(j.code ? { code: j.code } : {}),
+            monitorVersion: monitorVersionRecord(),
+            evaluatedAt: m.context.evaluatedAt,
+            inputDigest: j.inputDigest,
+          } as unknown as DecisionRecordedV2),
+        ];
+      } catch {
+        return [];
+      }
+    },
+  };
+  return ok({ point, guard: { use }, drafts, approved, requests });
 }

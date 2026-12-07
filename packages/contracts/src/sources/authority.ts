@@ -625,78 +625,80 @@ const monitorVersion = () =>
     decide: text(),
     digest: digest(),
   });
-export const DecisionRecordedSchema = Type.Union(
-  [
-    object({
-      subject: Type.Literal("effect"),
-      effect: ordinal(),
-      origin: literals(["model", "invoke", "nested", "egress", "hosted", "kernel"] as const),
-      verdict: literals(["permit", "deny", "ask"] as const),
-      basis: literals(DECISION_BASES),
-      effectClass: literals(EFFECT_CLASSES),
-      kinds: Type.Array(literals(CAPABILITY_KINDS), {
-        maxItems: CAPABILITY_KINDS.length,
-        uniqueItems: true,
-      }),
-      requirementDigest: digest(),
-      argsDigest: contentDigest(),
-      grantSetVersion: ordinal(),
-      grantSetDigest: digest(),
-      floorDigest: digest(),
-      grantIds: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
-      consumed: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
-      ruleIds: Type.Array(text(), { maxItems: 1 }),
-      approval: Type.Optional(
-        object({
-          id: id("approval"),
-          class: literals(APPROVAL_CLASSES),
-          binding: digest(),
-          deadline: instant(),
-          offeredScopes: Type.Array(literals(APPROVAL_SCOPES), {
-            minItems: 1,
-            maxItems: APPROVAL_SCOPES.length,
-            uniqueItems: true,
-          }),
-        }),
-      ),
-      code: Type.Optional(decisionCode()),
-      advisory: Type.Optional(
-        object({
-          risk: literals(["low", "medium", "high"] as const),
-          source: literals(["model", "judge"] as const),
-        }),
-      ),
-      integrity: object({
-        untrustedSinceTrustedInput: Type.Boolean(),
-        labels: object({
-          joined: Type.Optional(literals(FLOW_INTEGRITY)),
-          endorsed: safeUInt(),
-          untrusted: safeUInt(),
-          unknown: safeUInt(),
+/** Revision 1's effect member, built once per revision so revision 2 carries it unchanged (T94n.4b; ADR-349). */
+const effectDecision = () =>
+  object({
+    subject: Type.Literal("effect"),
+    effect: ordinal(),
+    origin: literals(["model", "invoke", "nested", "egress", "hosted", "kernel"] as const),
+    verdict: literals(["permit", "deny", "ask"] as const),
+    basis: literals(DECISION_BASES),
+    effectClass: literals(EFFECT_CLASSES),
+    kinds: Type.Array(literals(CAPABILITY_KINDS), {
+      maxItems: CAPABILITY_KINDS.length,
+      uniqueItems: true,
+    }),
+    requirementDigest: digest(),
+    argsDigest: contentDigest(),
+    grantSetVersion: ordinal(),
+    grantSetDigest: digest(),
+    floorDigest: digest(),
+    grantIds: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
+    consumed: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
+    ruleIds: Type.Array(text(), { maxItems: 1 }),
+    approval: Type.Optional(
+      object({
+        id: id("approval"),
+        class: literals(APPROVAL_CLASSES),
+        binding: digest(),
+        deadline: instant(),
+        offeredScopes: Type.Array(literals(APPROVAL_SCOPES), {
+          minItems: 1,
+          maxItems: APPROVAL_SCOPES.length,
+          uniqueItems: true,
         }),
       }),
-      monitorVersion: monitorVersion(),
-      evaluatedAt: instant(),
-      inputDigest: digest(),
+    ),
+    code: Type.Optional(decisionCode()),
+    advisory: Type.Optional(
+      object({
+        risk: literals(["low", "medium", "high"] as const),
+        source: literals(["model", "judge"] as const),
+      }),
+    ),
+    integrity: object({
+      untrustedSinceTrustedInput: Type.Boolean(),
+      labels: object({
+        joined: Type.Optional(literals(FLOW_INTEGRITY)),
+        endorsed: safeUInt(),
+        untrusted: safeUInt(),
+        unknown: safeUInt(),
+      }),
     }),
-    object({
-      subject: Type.Literal("weakening"),
-      request: literals([
-        "weaker-mode",
-        "unsandboxed-command",
-        "provenance-exception",
-        "approval-disable",
-        "invalid",
-      ] as const),
-      mode: Type.Optional(literals(WEAKER_MODES)),
-      verdict: Type.Literal("deny"),
-      basis: literals(DECISION_BASES),
-      code: decisionCode(),
-      monitorVersion: monitorVersion(),
-    }),
-  ],
-  { $id: "heniochos/authority/decision-recorded@1" },
-);
+    monitorVersion: monitorVersion(),
+    evaluatedAt: instant(),
+    inputDigest: digest(),
+  });
+/** Revision 1's weakening member (ADR-137), built once per revision as the effect member is. */
+const weakeningDecision = () =>
+  object({
+    subject: Type.Literal("weakening"),
+    request: literals([
+      "weaker-mode",
+      "unsandboxed-command",
+      "provenance-exception",
+      "approval-disable",
+      "invalid",
+    ] as const),
+    mode: Type.Optional(literals(WEAKER_MODES)),
+    verdict: Type.Literal("deny"),
+    basis: literals(DECISION_BASES),
+    code: decisionCode(),
+    monitorVersion: monitorVersion(),
+  });
+export const DecisionRecordedSchema = Type.Union([effectDecision(), weakeningDecision()], {
+  $id: "heniochos/authority/decision-recorded@1",
+});
 
 // ---- The local identity model (SD-110; REQ-PLAT-500, -502, -505, -508; L6 §3.1, §3.3, §4.1), C0 slice ----
 
@@ -1086,3 +1088,63 @@ export const GrantIssuedV2Schema = object(
   "heniochos/authority/grant-issued@2",
 );
 export const grantIssuedRevisionSources = { GrantIssuedV2: GrantIssuedV2Schema } as const;
+
+/**
+ * A model request's authorization (T94n.4b; ADR-349; the operator's addendum 25, (a2)): bound to one
+ * run's call and attempt, the sent body's plain `sha256`, the model route's credential binding, its
+ * requirement digest and its generations, as an effect's authorization is to its effect. `decision`
+ * names the run's committed `authority.grants.bound`. Never recorded and never on the broker channel:
+ * only its binding and digest cross it.
+ */
+export const RequestAuthorizationSchema = object(
+  {
+    scope: scope(),
+    decision: recordRef(),
+    request: object({ call: ordinal(), attempt: ordinal(), digest: digest() }),
+    binding: id("binding"),
+    requirements: digest(),
+    generation: generationTuple(),
+    expiresAt: instant(),
+    singleUse: Type.Boolean(),
+  },
+  "heniochos/authority/request-authorization@1",
+);
+/**
+ * Revision 2 of `authority.decision.recorded` (T94n.4b; ADR-349): revision 1's two members, unchanged,
+ * and a model request's decision, which names no effect. Its `request.digest` is the stored body's keyed
+ * digest, as `model.call.requested` names the body (REQ-RUN-208), never the plain `sha256`. It never
+ * asks, and it consumes no grant use. Registered after every other source, so no earlier type's printed
+ * form changes.
+ */
+export const DecisionRecordedV2Schema = Type.Union(
+  [
+    effectDecision(),
+    weakeningDecision(),
+    object({
+      subject: Type.Literal("model-request"),
+      request: object({ call: ordinal(), attempt: ordinal(), digest: contentDigest() }),
+      binding: id("binding"),
+      verdict: literals(["permit", "deny"] as const),
+      basis: literals(DECISION_BASES),
+      kinds: Type.Array(literals(CAPABILITY_KINDS), {
+        maxItems: CAPABILITY_KINDS.length,
+        uniqueItems: true,
+      }),
+      requirementDigest: digest(),
+      grantSetVersion: ordinal(),
+      grantSetDigest: digest(),
+      floorDigest: digest(),
+      grantIds: Type.Array(id("grant"), { maxItems: DECISION_GRANT_LIMIT, uniqueItems: true }),
+      ruleIds: Type.Array(text(), { maxItems: 1 }),
+      code: Type.Optional(decisionCode()),
+      monitorVersion: monitorVersion(),
+      evaluatedAt: instant(),
+      inputDigest: digest(),
+    }),
+  ],
+  { $id: "heniochos/authority/decision-recorded@2" },
+);
+export const requestDecisionSources = {
+  RequestAuthorization: RequestAuthorizationSchema,
+  DecisionRecordedV2: DecisionRecordedV2Schema,
+} as const;
