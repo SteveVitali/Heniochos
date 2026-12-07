@@ -1,7 +1,8 @@
 // T94n's resume fixtures (ADR-335): a composed run stopped `evicted` once its scripted turns are answered,
 // then taken over by a fresh composition over the same world, SQLite store and fixture backend, as a real
 // sandbox outlives the process. Fake credentials only; every root is under the test's temporary root.
-import { type EventEnvelope, type RunRef, ok } from "@heniochos/contracts";
+import { type EventEnvelope, type RecordRef, type RunRef, ok } from "@heniochos/contracts";
+import type { ComputeFence } from "@heniochos/contracts/compute";
 import type { EventDraft } from "@heniochos/contracts/run";
 import type { LedgerWriter } from "@heniochos/ledger";
 import type { UnparkRequest } from "@heniochos/kernel";
@@ -15,6 +16,7 @@ import {
 } from "@heniochos/sdk";
 import type { StartedRun } from "../src/defaults/composed-run.js";
 import { resumeRun } from "../src/defaults/composed-resume.js";
+import { type RunSandboxRequest, fenceRecorder } from "../src/defaults/run-sandbox.js";
 import {
   type Backend,
   type Block,
@@ -62,6 +64,8 @@ export interface StopOptions {
   readonly until?: Promise<unknown>;
   /** A crash leaves the run's lease to lapse, unreleased, so the next takeover reads it expired (T94n.1). */
   readonly lapse?: boolean;
+  /** The starting composition's further imported secrets (T94n.3). */
+  readonly env?: Readonly<Record<string, string>>;
 }
 /** Starts run `n`, its model answering `turns`, and stops it `evicted` as the next model request is sent. */
 export async function evictedAfter(
@@ -70,7 +74,7 @@ export async function evictedAfter(
   turns: readonly (readonly Block[])[],
   o: StopOptions = {},
 ): Promise<Stopped> {
-  const k = await composed(label);
+  const k = await composed(label, o.env ? { env: o.env } : {});
   install(k.w, KINDS);
   k.script([...turns.map((t) => exchange(ROUTE_PATH, t)), exchange(ROUTE_PATH)]);
   const seen: unknown[] = [];
@@ -290,3 +294,44 @@ export const intentOf = (group: readonly EventDraft[], tool: string): number | u
 export const holds = (group: readonly EventDraft[], kind: string, n: number | undefined) =>
   n !== undefined &&
   group.some((d) => d.kind === kind && (d.scope as { effect?: number } | undefined)?.effect === n);
+
+/** A stand-in fence answering `confirmed`, its proof the record `record` answers for its body (T94n.3). */
+const standIn = (record: (body: object) => Promise<RecordRef>): ComputeFence => ({
+  stop: async (previous, target) => {
+    const placements = target.placements;
+    const proof = await record({
+      previous: { holder: previous.holder, generation: previous.generation },
+      placements,
+      method: "process-group",
+      stopped: 0,
+      unaccounted: 0,
+      confirmed: true,
+      ms: 0,
+    });
+    const evidence = {
+      subject: { ...previous, placement: placements[0] },
+      mechanism: "process-tree",
+      observedAt: new Date(Date.UTC(2026, 0, 1)).toISOString(),
+      proof: [proof],
+      coveredDescendants: [],
+      keyHolders: [],
+      keyReleaseProof: [],
+      residual: [],
+      externalEffects: [],
+    };
+    return { kind: "confirmed", evidence } as never;
+  },
+});
+/** The stand-in fence's recording form: a schema-valid `sandbox.fence.applied` appended through the request's part sink, as `fenceRecorder` appends it, and `confirmed` with that record as its proof. */
+export const recordingFence = (r: RunSandboxRequest): ComputeFence =>
+  standIn(fenceRecorder(r.run, r.sink) as never);
+/** Its uncommitted form: `confirmed`, with a proof that was never appended. */
+export const uncommittedFence = (r: RunSandboxRequest): ComputeFence =>
+  standIn(
+    async () =>
+      ({
+        stream: { kind: "run", ref: r.run },
+        seq: 1_000_000,
+        hash: `sha256:${"0".repeat(64)}`,
+      }) as never,
+  );

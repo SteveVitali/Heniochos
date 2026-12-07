@@ -298,7 +298,6 @@
       "kind": "interface",
       "signature": [
         "interface ComposedRunSeams extends Pick<AssemblyDeps, \"tools\" | \"tariff\"> {",
-        "    readonly validationBudget: TestCommandDeps[\"budget\"];",
         "    readonly decisions?: Pick<DecisionInputs, \"facts\">;",
         "    readonly model: Omit<ModelRouteRequest, \"identify\" | \"content\" | \"credentials\">;",
         "    readonly output?: {",

@@ -637,7 +637,6 @@ function depsOf(ledger: ReturnType<typeof createLedger>, model: LiveCoreComposit
     authority: authority(),
     ...(identity.ok ? { identity: identity.value } : {}),
     seams: {
-      validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
       decisions: {},
       tariff: () => TARIFF as never,
       model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES as never] },
