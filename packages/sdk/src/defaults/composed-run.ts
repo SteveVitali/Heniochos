@@ -257,8 +257,6 @@ export interface ComposedRunRequest {
  * The tariff stays a typed input: no part maps a price record to one, and none is fetched (ADR-305).
  */
 export interface ComposedRunSeams extends Pick<AssemblyDeps, "tools" | "tariff"> {
-  /** The validator's budget admission (T94n, by worker ruling 1 for T94e). */
-  readonly validationBudget: TestCommandDeps["budget"];
   /**
    * The kernel's decision inputs: given, the run's tools plane is bound. Every decision's context is the
    * run's own (`runContext`, T94f), so only the facts hook is a seam.
@@ -827,7 +825,9 @@ export async function buildRun(
     late: () => lateAdmission(),
     selection: definition.mode,
     // A resume's takeover takes the sandbox and the recorder its build made, binding their part sink.
-    sandbox: (r) => (kept ? ok(kept.made) : deps.composition.sandbox(r)),
+    // Every sandbox request carries the run's registered fingerprints, read by the core's guard and the backend (T94n.3).
+    sandbox: (r) =>
+      kept ? ok(kept.made) : deps.composition.sandbox({ ...r, fingerprints: broker.fingerprints }),
     record: (sink) => (kept ? ((partSink = sink), kept.records) : records(sink)),
     authorizations,
     writer: handed,
@@ -850,6 +850,7 @@ export async function buildRun(
     const r = records(deferred);
     const made = deps.composition.sandbox({
       run,
+      fingerprints: broker.fingerprints,
       ...(request.mode ? { mode: request.mode } : {}),
       sink: r.sink,
       record: r.record,
@@ -1032,7 +1033,7 @@ export async function buildRun(
         context: contextOf(run),
         exec: validatorExec,
         fence: liveFence,
-        budget: deps.seams.validationBudget,
+        budget: budget.validation,
         propose: unopened,
         capture: unopened,
       }).binding
@@ -1359,7 +1360,7 @@ export async function buildRun(
         context: contextOf(run),
         exec: validatorExec,
         fence: liveFence,
-        budget: deps.seams.validationBudget,
+        budget: budget.validation,
         propose: async (intent) =>
           commandProposal(
             intent,

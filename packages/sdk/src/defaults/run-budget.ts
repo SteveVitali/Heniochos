@@ -7,6 +7,8 @@
  * - the meter is `createBudgetMeter` over that journal, one account per run, funded from the run's
  *   resolved envelope, and opened once the header commits, under the conversation scope's request key;
  * - the guard factory is `createExecutionGuard` over the kernel's sink and meter, warning at 0.8;
+ * - the validator's budget admission (T94n.3; ADR-345) is that guard's: each attempt is its `tool`
+ *   directive for the test command, which checks the run's `tool_calls` ceiling and charges nothing;
  * - the request's admission bound is `model`'s own estimate's bound, labelled `conservative`, with
  *   the caller's tariff. `sdk` prices nothing and estimates nothing of its own.
  */
@@ -46,6 +48,7 @@ import {
   requestCommitter,
 } from "@heniochos/budget";
 import type { GuardFactory, KernelDeps } from "@heniochos/kernel";
+import { TEST_COMMAND_TOOL, type ValidationBudget } from "@heniochos/verify";
 import {
   AppendFailed,
   type RunLedger,
@@ -114,6 +117,8 @@ export interface RunBudget {
   readonly guard: GuardFactory;
   /** The run's guard's lease renewal (T94m; ADR-328); null before the kernel has made the guard. */
   renew(renewal: LeaseRenewal, grant: LeaseGranter): Promise<string | null>;
+  /** The validator's attempts, admitted by the run's own guard (T94n.3; ADR-345). */
+  readonly validation: ValidationBudget;
   /** The account the run's meter funds, and its accounting control stream. */
   readonly account: AccountRef;
   readonly stream: StreamRef;
@@ -229,6 +234,24 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
     meter,
     guard,
     renew: async (renewal, grant) => (made ? renewLease(made, renewal, grant) : null),
+    validation: {
+      // An attempt is the guard's `tool` directive: an admit admits, a ceiling's stop stops with its exit,
+      // and any other answer, or no guard made yet, is refused.
+      async admit() {
+        const a = made ? await made.admit({ kind: "tool", tool: TEST_COMMAND_TOOL }) : undefined;
+        if (a?.verdict === "admit") {
+          return { kind: "admit" };
+        }
+        if (a?.verdict === "stop" && a.outcome.kind === "budget_exhausted") {
+          return { kind: "stop", outcome: a.outcome };
+        }
+        return refusal(
+          "budget_unavailable",
+          a ? `the run's guard answered ${a.verdict}` : "the run's guard is not made yet",
+          ["budget", "validation"],
+        );
+      },
+    },
     account,
     stream,
     async open(key, epoch) {

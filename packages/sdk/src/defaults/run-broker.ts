@@ -30,6 +30,7 @@ import {
   type Issue,
   type RecordRef,
   type Refusal,
+  type RegisteredFingerprints,
   type Result,
   type RunRef,
   err,
@@ -126,6 +127,8 @@ export interface RunBroker {
   readonly endpoint: EgressBrokerHandle["endpoint"];
   /** The keyed fingerprints of the granted secrets, as compose's `credentialChecks`. */
   readonly checks: readonly ReturnType<typeof fingerprintCheck>[];
+  /** The registered fingerprints themselves, which every sandbox request of the run carries (T94n.3). */
+  readonly fingerprints: RegisteredFingerprints;
   /** The kernel's `credentials`, made before the kernel: each field resolves to the route's brokered handle. */
   readonly handle: CredentialHandle;
   /** The run's model client, which delegates to the route's client once it is built. */
@@ -277,6 +280,9 @@ export async function connectRunBroker(
   });
   const registered = await broker.fingerprints(inputs.secrets);
   if (!registered.ok) {
+    // The close awaits every group the client queued, the broker's lifecycle among them, and each waits
+    // on the run's writer: shut first, so none commits and the refusal is answered (T94n.3, O1).
+    shut(new RangeError("the run's secrets were not fingerprinted"));
     await broker.close();
     return registered;
   }
@@ -330,6 +336,7 @@ export async function connectRunBroker(
   return ok({
     endpoint: broker.endpoint,
     checks: [fingerprintCheck(registered.value)],
+    fingerprints: registered.value,
     handle,
     client,
     base: () => built?.credentials.baseUrl ?? "",

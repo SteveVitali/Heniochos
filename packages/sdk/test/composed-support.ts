@@ -29,6 +29,7 @@ import {
 } from "@heniochos/contracts";
 import {
   CUSTODY_TARGETS,
+  type ComputeFence,
   type HolderGeneration,
   type ProbeReport,
 } from "@heniochos/contracts/compute";
@@ -47,6 +48,7 @@ import {
   type LiveCoreDeps,
   type LiveRuns,
   type PublishedDefinition,
+  type RunSandboxRequest,
   type createLiveCoreComposition,
   referenceCodingDefinition,
   startComposedRun,
@@ -185,6 +187,8 @@ export interface Backend {
   readonly files: Map<string, Map<string, Uint8Array>>;
   /** Each profile the probe was given, in order (T94i). */
   readonly probed: unknown[];
+  /** The stand-in fence over each sandbox request, when a case gives one (T94n.3). */
+  readonly fence?: (request: RunSandboxRequest) => ComputeFence;
 }
 /** A test-local provider over testkit's probe and exec fakes; its test command passes when `passes(round)`. */
 export function backend(
@@ -218,6 +222,8 @@ export function backend(
       string,
       (files: Map<string, Uint8Array>, argv: readonly string[], cwd: string) => string
     >;
+    /** The stand-in fence over each sandbox request (T94n.3's forms); default one answering `unproven`. */
+    fence?: (request: RunSandboxRequest) => ComputeFence;
   } = {},
 ): Backend {
   const calls: string[] = [];
@@ -324,7 +330,7 @@ export function backend(
       reason: "none",
     }),
   } as unknown as SandboxProvider;
-  return { calls, provider, files: placements, probed };
+  return { calls, provider, files: placements, probed, ...(o.fence ? { fence: o.fence } : {}) };
 }
 /**
  * `REFUSED`'s program, for `backend`'s `programs` (T94n.1a; ADR-337): three tunnels through the
@@ -486,7 +492,6 @@ export interface Seen {
 /** The stand-in seams for a run, recording what the kernel hands them. */
 export function seamsFor(seen: Seen, over: Partial<ComposedRunSeams> = {}): ComposedRunSeams {
   return {
-    validationBudget: { admit: async () => ({ kind: "admit" }) } as never,
     // The tools plane is bound; every decision's context is the run's own (T94f).
     decisions: {},
     tariff: () => TARIFF as never,
@@ -670,13 +675,14 @@ export function depsOf(
         k.brokers.push(watched);
         return ok(watched);
       },
-      sandbox: (r) =>
-        ok({
+      sandbox: (r) => {
+        const provider = b.fence ? ({ ...b.provider, fence: b.fence(r) } as never) : b.provider;
+        return ok({
           sandbox: createSandbox(
             { run: r.run, ...(o.policy ? { policy: o.policy as never } : {}) },
             {
               record: r.record,
-              macos: b.provider,
+              macos: provider,
               platform: () => ({ os: "darwin", arch: "arm64", version: "14.4" }),
               guard: spawnGuard(() => r.fingerprints),
               ...(r.authorizations ? { authorizations: r.authorizations } : {}),
@@ -684,8 +690,9 @@ export function depsOf(
               clock: steppedClock(Date.UTC(2026, 0, 1), 1000),
             },
           ),
-          provider: b.provider,
-        }),
+          provider,
+        });
+      },
     },
     host: k.w.host,
     authority: authorityOf(k, o),

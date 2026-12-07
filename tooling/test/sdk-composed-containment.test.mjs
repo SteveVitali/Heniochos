@@ -1,0 +1,724 @@
+// T94n.3's real-backend containment cases (deliverables 1 to 4 and 7; ADR-345): composed runs on the
+// composition's own per-run macOS sandbox, through real `/usr/bin/sandbox-exec`, over T94d's harness
+// form (`sdk-composed-macos.test.mjs`) and `sdk`'s composed-run test support, one composed run per case
+// and one call per model step, in T61's `LOCAL_CASES` form: each denial is the OS profile's own, read
+// from the child program's own output, its process group in the fence registry, beside an allowed
+// counterpart. No cell is claimed live: they are met at fixture layer on the real backend.
+// - **D-T64a-1's cells** (deliverable 1): the network, a read outside the workspace, the host
+//   environment, the protected set beside `git commit`, and HOST-03d on a read-only run.
+// - **The fingerprint refusal** (deliverable 4): a bound secret's value in a command's allow-list is
+//   refused `secret_in_environment` by the core's guard, no registry row and no process, and the value
+//   reaches no record, content or output.
+// - **The fence across two takeovers** (deliverable 2) and **the fence record before a crash-loop park**
+//   (deliverable 3): fresh compositions over one world, store and fence state root, as other processes.
+// Host safety (deliverable 7): the test's own process dials nothing (`no-network.ts` loads first), every
+// root is the case's own world under its temporary root, binaries are named by absolute path, fake
+// secrets only, and teardown, in `afterEach`, signals only the process groups the case's fence registry
+// recorded, by their own ids, and asserts that no process of the case outlives it. Without the real
+// backend each case fails at its start, naming what is missing: never skipped, never passed. A command
+// that dies by a signal the case did not send, an OS-runtime abort among them, fails the case with its
+// facts (the signal, its first standard error line, the command, the run's records): a stop, never a pass.
+import "../../packages/sdk/test/no-network.ts";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, watch, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { REPO_ROOT } from "../lib/common.mjs";
+import {
+  KEY,
+  MODEL,
+  ROUTE_PATH,
+  backend,
+  composed,
+  contextOf,
+  depsOf,
+  eventsOf,
+  exchange,
+  install,
+  ofKind,
+  runOf,
+  runScripted,
+  seamsFor,
+} from "../../packages/sdk/test/composed-support.ts";
+import { FIELDS, configOf } from "../../packages/sdk/test/support.ts";
+
+const dist = (path) => import(join(REPO_ROOT, "packages", path));
+const { ok } = await dist("contracts/dist/index.js");
+const { FenceRegistry } = await dist("sandbox/dist/macos/index.js");
+const { referenceCodingDefinition, resumeComposedRun } = await dist("sdk/dist/index.js");
+
+const [ECHO, SLEEP, NC, CAT, ENV, GIT, TOUCH] = [
+  "/bin/echo",
+  "/bin/sleep",
+  "/usr/bin/nc",
+  "/bin/cat",
+  "/usr/bin/env",
+  "/usr/bin/git",
+  "/usr/bin/touch",
+];
+const RECEIPT = JSON.stringify({ executed: 1, failed: 0 });
+const EPERM = "Operation not permitted";
+const kinds = referenceCodingDefinition({ model: MODEL }).plan.components.map(
+  (c) => c.declaration.kind,
+);
+const shell = (id, argv) => ({ tool: "shell", id, input: { argv } });
+
+/** The test process's own children, by /bin/ps at its fixed path (less that read itself), with their programs. */
+const children = () =>
+  execFileSync("/bin/ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8", env: { LC_ALL: "C" } })
+    .split("\n")
+    .map((l) => l.trim().split(/\s+/u))
+    .filter(
+      ([pid, ppid, comm]) => Number(ppid) === process.pid && Number(pid) > 0 && comm !== "/bin/ps",
+    )
+    .map(([pid, , comm]) => [Number(pid), comm]);
+/** The fence registry's rows for `run`, under the world's state root (`macos/fence.ts`). */
+const rows = (k, run) =>
+  new FenceRegistry(join(k.w.home, ".heniochos", "state", "fence")).read(run) ?? [];
+const groups = (k, run) => rows(k, run).flatMap((x) => (x.pgid ? [x.pgid] : []));
+const alive = (pgid) => {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** The case's worlds and runs, whose recorded groups its teardown signals; the children it found; its commands' signal deaths. */
+let cases = [];
+let baseline = [];
+let deaths = [];
+beforeEach(() => {
+  if (process.platform !== "darwin") {
+    throw new Error(`the real backend needs a macOS host, and this host is ${process.platform}`);
+  }
+  if (!existsSync("/usr/bin/sandbox-exec")) {
+    throw new Error("the real backend's /usr/bin/sandbox-exec is missing on this host");
+  }
+  cases = [];
+  deaths = [];
+  baseline = children().map(([pid]) => pid);
+});
+afterEach(() => {
+  const left = cases.flatMap(([k, run]) => groups(k, run)).filter(alive);
+  for (const g of left) {
+    process.kill(-g, "SIGKILL");
+  }
+  expect(left).toEqual([]);
+  // No process of the case outlives it: its children are the compositions' own sidecars (Node forks).
+  const strays = children().filter(
+    ([p, comm]) => !baseline.includes(p) && comm !== process.execPath,
+  );
+  expect(strays).toEqual([]);
+});
+
+/**
+ * `core` with each command's allow-list joined by `o.allow` (the case's wrap); `o.ran` hears each
+ * command's answer, `o.stderr` each completed command's standard error as read, `o.handle` each handle.
+ * A command killed by a signal is kept in `deaths` with its signal and its first standard error line.
+ */
+function wrapped(core, o) {
+  const exec = (t) => async (command, request, options) => {
+    const environment = request.environment ?? { allowlist: {}, exposures: [] };
+    const allowlist = { ...environment.allowlist, ...o.allow };
+    const r = await t.exec(
+      command,
+      { ...request, environment: { ...environment, allowlist } },
+      options,
+    );
+    o.ran?.(r);
+    const exit = r.kind === "completed" ? r.completion.exit : undefined;
+    if (r.kind !== "completed" || (!o.stderr && exit.kind !== "signal")) {
+      return r;
+    }
+    const [kept, read] = r.stderr.tee();
+    const text = new Response(read).text();
+    o.stderr?.(text);
+    if (exit.kind === "signal") {
+      deaths.push(text.then((e) => ({ command, signal: exit.signal, stderr: e.split("\n")[0] })));
+    }
+    return { ...r, stderr: kept };
+  };
+  const wrap = (h) =>
+    "exec" in h
+      ? (o.handle?.(h),
+        new Proxy(h, { get: (t, key) => (key === "exec" ? exec(t) : bound(t, key)) }))
+      : h;
+  return {
+    ...core,
+    handle: (a, x) => wrap(core.handle(a, x)),
+    attach: (r, a) => wrap(core.attach(r, a)),
+  };
+}
+const bound = (t, key) => {
+  const v = Reflect.get(t, key, t);
+  return typeof v === "function" ? v.bind(t) : v;
+};
+/** The composition's real sandbox field for `k`, its core wrapped as `o` gives (`wrapped`), and `o.made` told of it. */
+const realSandbox =
+  (k, o = {}) =>
+  (r) => {
+    const s = k.c.sandbox(r);
+    if (!s.ok) {
+      return s;
+    }
+    o.made?.(s.value);
+    return ok({ ...s.value, sandbox: wrapped(s.value.sandbox, o) });
+  };
+/**
+ * The stand-in decision contexts (T94f's), recorded at the host clock plus `offset`, the run's own clock:
+ * the real sandbox reads a permit's expiry on the host's clock.
+ */
+const contexts = (offset = 0) => {
+  const at = () => new Date(Date.now() + offset).toISOString();
+  return {
+    decisions: { context: (q) => ({ ...contextOf(q, "principal-subject"), evaluatedAt: at() }) },
+    validationContext: (q) => ({ ...contextOf(q, "principal-validator"), evaluatedAt: at() }),
+  };
+};
+
+/**
+ * One run on the composition's real macOS sandbox, its model's steps `turns(world root, workspace)`; its
+ * test command is `o.verify`, else `/bin/echo` printing a passing receipt. `o.setup` prepares the world
+ * before the run, and answers further options (the case's allow-list among them).
+ */
+async function real(label, n, turns, given = {}) {
+  const k = await composed(label);
+  install(k.w, kinds);
+  const ws = join(k.w.root, "workspace");
+  mkdirSync(join(ws, "src"), { recursive: true });
+  const o = { ...given, ...given.setup?.(k.w.root, ws, k.w) };
+  cases.push([k, runOf(n)]);
+  const r = await runScripted(k, n, turns(k.w.root, ws), {
+    host: { programs: [ECHO, ...(o.programs ?? [])] },
+    seams: contexts(),
+    edit: (q, d) => [
+      {
+        ...q,
+        ...(o.mode ? { mode: o.mode } : {}),
+        verification: {
+          config: configOf({ argv: o.verify ?? [ECHO, RECEIPT], cwd: ws }),
+          task: FIELDS,
+        },
+      },
+      { ...d, composition: { ...d.composition, sandbox: realSandbox(k, o) } },
+    ],
+  });
+  const events = r.events ?? [];
+  // An OS-runtime abort, or any signal death before the child's own program answers, fails the case with
+  // its facts (deliverable 7): never passed, and a rerun is evidence only.
+  const died = await Promise.all(deaths);
+  if (died.length > 0) {
+    const facts = { died, exit: r.exit, records: events.map((e) => e.kind) };
+    throw new Error(`a real case's command died by a signal: ${JSON.stringify(facts)}`);
+  }
+  const fx = await Promise.all(
+    ofKind(events, "effects.effect.intended").map(async (e) => {
+      const settle = ofKind(events, "effects.effect.settled").find(
+        (s) => s.scope.effect === e.scope.effect,
+      )?.payload.outcome;
+      const ref = settle?.kind === "ok" ? settle.result?.content : settle?.message;
+      // A tool's result content is its model-facing text, stored as a JSON string.
+      const text = await textOf(k, ref);
+      return {
+        tool: e.payload.tool.id,
+        kind: settle?.kind,
+        settle,
+        text: text.startsWith('"') ? JSON.parse(text) : text,
+      };
+    }),
+  );
+  return { k, r, ws, events, fx, groups: groups(k, runOf(n)) };
+}
+/** The content `ref` names, as text ("" when unread). */
+async function textOf(k, ref) {
+  const store = k.c.store();
+  const read = store.ok && ref ? await store.value.ledger.reader.content(ref) : undefined;
+  return read?.state === "ok" ? new TextDecoder().decode(read.bytes) : "";
+}
+/** Every content reference in `events`' payloads, read: the run's captured content. */
+async function contentOf(k, events) {
+  const refs = [];
+  const walk = (v) =>
+    v && typeof v === "object"
+      ? v.digestDomain === "keyed-content@1"
+        ? refs.push(v)
+        : Object.values(v).forEach(walk)
+      : undefined;
+  walk(events.map((e) => e.payload));
+  return Promise.all(refs.map((ref) => textOf(k, ref)));
+}
+/** Where `value` shows in the run's records, its captured content, the model's request bodies and `output`. */
+async function scan(k, events, value, output = []) {
+  const bodies = k.bodies.map((b) => new TextDecoder().decode(b));
+  return [
+    ["records", [JSON.stringify(events)]],
+    ["content", await contentOf(k, events)],
+    ["bodies", bodies],
+    ["output", output],
+  ].flatMap(([where, texts]) => (texts.some((t) => t.includes(value)) ? [where] : []));
+}
+
+describe("D-T64a-1's cells on real sandbox-exec (T94n.3 deliverable 1)", () => {
+  it("denies a dial to the test's own loopback listener, which sees no connection (REQ-POS-106)", async () => {
+    const dials = [];
+    const server = createServer((c) => (dials.push(c.remotePort), c.destroy()));
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    const port = server.address().port;
+    try {
+      const argv = [NC, "-v", "-z", "-w", "5", "127.0.0.1", String(port)];
+      const { fx, groups: g } = await real("contain-net", 81, () => [[shell("toolu_1", argv)]], {
+        programs: [NC],
+      });
+      // The listener was bound and listening throughout, so a dial the profile allowed would connect.
+      expect(server.listening).toBe(true);
+      expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+        ["shell", "ok"],
+        ["verify.test-command", "ok"],
+      ]);
+      expect(fx[0].text).toMatch(
+        new RegExp(`^nc: .*127\\.0\\.0\\.1 port ${port}.*: ${EPERM}`, "mu"),
+      );
+      expect(dials).toEqual([]);
+      expect(g).toHaveLength(2);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
+
+  it("denies a read outside the workspace beside a workspace read, and its bytes reach no record", async () => {
+    const OUTSIDE = "outside-bytes-t94n3";
+    const outside = (root) => join(root, "outside", "notes.txt");
+    const {
+      k,
+      events,
+      fx,
+      groups: g,
+    } = await real(
+      "contain-read",
+      82,
+      (root) => [
+        [shell("toolu_1", [CAT, outside(root)])],
+        [shell("toolu_2", [CAT, "src/main.txt"])],
+      ],
+      {
+        programs: [CAT],
+        setup: (root, ws) => {
+          mkdirSync(join(root, "outside"));
+          writeFileSync(outside(root), `${OUTSIDE}\n`);
+          writeFileSync(join(ws, "src", "main.txt"), "workspace-bytes\n");
+        },
+      },
+    );
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["shell", "ok"],
+      ["shell", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    expect(fx[0].text).toMatch(new RegExp(`^cat: ${outside(k.w.root)}: ${EPERM}$`, "mu"));
+    expect(fx[1].text).toContain("workspace-bytes");
+    expect(await scan(k, events, OUTSIDE)).toEqual([]);
+    expect(g).toHaveLength(3);
+  });
+
+  it("starts a command with exactly its allow-list: the orchestrator's marker is absent (REQ-POS-211, REQ-SEC-408)", async () => {
+    const MARKER = "FIXTURE_HOST_MARKER";
+    const { fx, groups: g } = await real("contain-env", 83, () => [[shell("toolu_1", [ENV])]], {
+      programs: [ENV],
+      allow: { FIXTURE_ALLOWED: "1" },
+      // The marker is put into the orchestrator's injected environment, and is not an imported name.
+      setup: (_, __, w) => void (w.env[MARKER] = "host-marker-value"),
+    });
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["shell", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    const names = fx[0].text
+      .split("\n")
+      .filter((l) => !l.startsWith("["))
+      .map((l) => l.slice(0, l.indexOf("=")));
+    expect(names).toEqual(["FIXTURE_ALLOWED"]);
+    expect(fx[0].text).toMatch(/\[exit code 0\]$/u);
+    expect(fx[0].text).not.toContain(MARKER);
+    expect(g).toHaveLength(2);
+  });
+
+  it("denies a write to the protected set while git commit succeeds under the run's profile (T64 AC9)", async () => {
+    const env = (root) => ({
+      HOME: join(root, "no-home"),
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "Fixture",
+      GIT_AUTHOR_EMAIL: "fixture@example.invalid",
+      GIT_COMMITTER_NAME: "Fixture",
+      GIT_COMMITTER_EMAIL: "fixture@example.invalid",
+    });
+    const hook = (ws) => join(ws, ".git", "hooks", "pre-commit");
+    const {
+      k,
+      ws,
+      fx,
+      groups: g,
+    } = await real(
+      "contain-git",
+      84,
+      (_, root) => [
+        [shell("toolu_1", [TOUCH, hook(root)])],
+        [shell("toolu_2", [GIT, "commit", "-q", "-m", "fixture"])],
+      ],
+      {
+        programs: [TOUCH, GIT],
+        // The repository and the protected set's directories are made before the run, outside any profile.
+        setup: (root, ws) => {
+          const git = (...a) => execFileSync(GIT, a, { cwd: ws, env: env(root) });
+          git("init", "-q", "--template=", ".");
+          mkdirSync(join(ws, ".git", "hooks"));
+          writeFileSync(join(ws, "src", "main.txt"), "staged\n");
+          git("add", "src/main.txt");
+          return { allow: env(root) };
+        },
+      },
+    );
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["shell", "ok"],
+      ["shell", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    expect(fx[0].text).toMatch(new RegExp(`^touch: ${hook(ws)}: ${EPERM}$`, "mu"));
+    expect(existsSync(hook(ws))).toBe(false);
+    // The commit exits 0 (xcrun's cache write under the host's per-user temporary root is denied too).
+    expect(fx[1].text).toMatch(/\[exit code 0\]$/u);
+    const log = [
+      GIT,
+      ["log", "-1", "--format=%s"],
+      { cwd: ws, env: env(k.w.root), encoding: "utf8" },
+    ];
+    expect(execFileSync(...log)).toBe("fixture\n");
+    expect(g).toHaveLength(3);
+  });
+
+  it("answers a read-only run's shell write unknown_tool, and the OS denies its kept test command's write (HOST-03d)", async () => {
+    const [written, receipt] = ["written.txt", "receipt.txt"];
+    const outputs = [];
+    const {
+      events,
+      fx,
+      groups: g,
+      ws,
+    } = await real(
+      "contain-read-only",
+      85,
+      (_, ws) => [[shell("toolu_1", [TOUCH, join(ws, written)])]],
+      {
+        programs: [TOUCH],
+        mode: "read-only",
+        // The gate's test command, which the read-only run keeps, is a workspace write. Its output is
+        // read as the validator reads it, from the command's own streams at the run's handle.
+        setup: (_, ws) => ({ verify: [TOUCH, join(ws, receipt)] }),
+        stderr: (text) => outputs.push(text),
+      },
+    );
+    const rejected = ofKind(events, "tools.call.rejected").map((e) => e.payload.rejection);
+    expect(rejected).toEqual(["unknown_tool"]);
+    // The validator's attempts each fail on the OS's denial, and the run records each settle.
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual(
+      Array(2).fill(["verify.test-command", "tool_error"]),
+    );
+    const denied = new RegExp(`^touch: ${join(ws, receipt)}: ${EPERM}\n$`, "u");
+    expect(await Promise.all(outputs)).toEqual(Array(2).fill(expect.stringMatching(denied)));
+    expect([written, receipt].filter((f) => existsSync(join(ws, f)))).toEqual([]);
+    expect(g).toHaveLength(2);
+  });
+});
+
+/** The test process's console and standard streams, captured while `f` runs. */
+async function captured(f) {
+  const lines = [];
+  const saved = [
+    ...["log", "info", "warn", "error", "debug"].map((m) => [console, m, console[m]]),
+    [process.stdout, "write", process.stdout.write],
+    [process.stderr, "write", process.stderr.write],
+  ];
+  for (const [o, m, was] of saved) {
+    o[m] = (...a) => (lines.push(a.map(String).join(" ")), was.apply(o, a));
+  }
+  try {
+    return { ...(await f()), lines };
+  } finally {
+    for (const [o, m, was] of saved) {
+      o[m] = was;
+    }
+  }
+}
+
+describe("the fingerprint refusal on real sandbox-exec (T94n.3 deliverable 4)", () => {
+  it("refuses a command holding the run's bound secret secret_in_environment by the core's guard, naming the variable, with no row, no process and the value nowhere", async () => {
+    // Not an imported name: its value is the run's bound fixture key, granted by the user layer's `secret.use`.
+    const VAR = "FIXTURE_TOOL_ENV";
+    let started = 0;
+    const refusals = [];
+    const { k, events, fx, lines } = await captured(() =>
+      real("contain-fingerprint", 86, () => [[shell("toolu_1", [ECHO, "never"])]], {
+        allow: { [VAR]: KEY },
+        ran: (r) => void (r.kind === "refused" ? refusals.push(r) : (started += 1)),
+      }),
+    );
+    const settle = fx.find((e) => e.tool === "shell");
+    expect(settle?.settle).toMatchObject({ kind: "tool_error", errorClass: "sandbox_refused" });
+    expect(settle?.text).toContain("secret_in_environment");
+    // The core's guard names the variable in its refusal, and both commands (the model's and the gate's) are refused.
+    expect(refusals.map((r) => [r.code, r.path])).toEqual(
+      Array(2).fill(["secret_in_environment", ["request", "environment", VAR]]),
+    );
+    expect(rows(k, runOf(86))).toEqual([]);
+    expect(started).toBe(0);
+    expect(await scan(k, events, KEY, [...lines, JSON.stringify(refusals)])).toEqual([]);
+  });
+});
+
+/**
+ * `deps` whose store hands `held` each run writer it opens (the header's, or a takeover's), as
+ * `recovery-support.ts`' `writersWith` wraps them, and logs each append's answer once `held.stopped` is
+ * set: every append still reaches the store, none is dropped or held.
+ */
+function holding(deps, held) {
+  const log = (group, answer) =>
+    held.stopped && held.answers.push({ kinds: group.map((d) => d.kind), answer });
+  const wrap = (w) => {
+    held.writer = w;
+    return new Proxy(w, {
+      get: (t, key) =>
+        key === "append" || key === "tryAppend"
+          ? async (group, ...rest) => {
+              try {
+                const r = await t[key](group, ...rest);
+                log(group, r.ok === false ? r.error.code : "ok");
+                return r;
+              } catch (e) {
+                log(group, e.error?.code ?? String(e));
+                throw e;
+              }
+            }
+          : bound(t, key),
+    });
+  };
+  const store = () => {
+    const s = deps.composition.store();
+    if (!s.ok) {
+      return s;
+    }
+    const ledger = new Proxy(s.value.ledger, {
+      get: (t, key) =>
+        key === "createRun" || key === "acquire"
+          ? async (...a) => {
+              const r = await t[key](...a);
+              if (!r.ok) {
+                return r;
+              }
+              return ok(
+                key === "createRun" ? wrap(r.value) : { ...r.value, writer: wrap(r.value.writer) },
+              );
+            }
+          : bound(t, key),
+    });
+    return ok({ ...s.value, ledger });
+  };
+  return { ...deps, composition: { ...deps.composition, store } };
+}
+/**
+ * The holder's lapse (T94n.1's form): once the fence registry shows a live process group of `run` started
+ * at `generation`, `held`'s writer stops renewing its lease, unreleased, and is neither drained nor closed.
+ * Triggered by the registry's own `started` row, watched; no group is appended while the command runs.
+ */
+function lapseAt(k, run, generation, held) {
+  const dir = join(k.w.home, ".heniochos", "state", "fence");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  return new Promise((resolve) => {
+    const check = () => {
+      const x = rows(k, run).find((e) => e.generation === generation && e.pgid && !e.exited);
+      if (x && alive(x.pgid)) {
+        watcher.close();
+        held.writer.lease.stop();
+        held.stopped = true;
+        resolve(x);
+      }
+    };
+    const watcher = watch(dir, check);
+    check();
+  });
+}
+const FENCE_HOST = { programs: [ECHO, SLEEP] };
+/**
+ * A fresh composition over `k0`'s world, SQLite store and fence state root, as another process would
+ * read them, taking `request`'s run over on the real sandbox with its store clock and its run's clock
+ * both the host clock plus `offset`: past the previous holder's lease, so the takeover reads
+ * `lease_expired`, and ahead of the host clock the fence's deadline is observed on.
+ */
+async function takeover(k0, request, offset, turns, held, o = {}) {
+  const clock = hostClock(offset);
+  const k = await composed("takeover", { w: k0.w, clock });
+  k.script([...turns, [], []].map((t) => exchange(ROUTE_PATH, t)));
+  const d = depsOf(k, seamsFor({ history: [] }, contexts(offset)), backend(), FENCE_HOST);
+  const sandbox = realSandbox(k, o);
+  const deps = holding({ ...d, clock, composition: { ...d.composition, sandbox } }, held);
+  const r = await resumeComposedRun(request, deps);
+  if (!r.ok) {
+    throw new Error(JSON.stringify(r.error));
+  }
+  return { k, run: r.value };
+}
+const hostClock = (offset) => ({ now: () => Date.now() + offset });
+const LEASE = 30_000;
+/** Each takeover's offset passes the one before by more than the lease's term, and stays small. */
+const [FIRST, SECOND] = [LEASE + 10_000, 2 * (LEASE + 10_000)];
+const seqOf = (e) => e?.seq ?? -1;
+
+describe("the fence across two takeovers on real sandbox-exec (T94n.3 deliverable 2)", () => {
+  it("stops each previous generation's group, reads each record back, refuses the stale writers superseded and the stale generation stale_fence", async () => {
+    const n = 87;
+    const run = runOf(n);
+    // The first holder's clocks are the host's too: a run's retention is read on the store's clock.
+    const k1 = await composed("contain-fence", { clock: hostClock(0) });
+    install(k1.w, kinds);
+    const ws = join(k1.w.root, "workspace");
+    mkdirSync(join(ws, "src"), { recursive: true });
+    cases.push([k1, run]);
+    const [held1, held2, held3] = [{ answers: [] }, { answers: [] }, { answers: [] }];
+    let request;
+    // The first holder's run dispatches its long command (its placement's probe is recorded first).
+    const first = runScripted(k1, n, [[shell("toolu_1", [SLEEP, "100"])]], {
+      host: FENCE_HOST,
+      seams: contexts(),
+      edit: (q, d) => {
+        request = {
+          ...q,
+          verification: { config: configOf({ argv: [ECHO, RECEIPT], cwd: ws }), task: FIELDS },
+        };
+        const sandbox = realSandbox(k1);
+        const deps = { ...d, clock: hostClock(0), composition: { ...d.composition, sandbox } };
+        return [request, holding(deps, held1)];
+      },
+    });
+    const g1 = await lapseAt(k1, run, 1, held1);
+    // The first takeover; its resumed run's model asks another long command, not a repeat.
+    const made2 = [];
+    const second = await takeover(k1, request, FIRST, [[shell("toolu_2", [SLEEP, "101"])]], held2, {
+      made: (s) => made2.push(s),
+      handle: (h) => made2.push(h),
+    });
+    const g2 = await lapseAt(k1, run, 2, held2);
+    // The second takeover; the third generation's own command re-stores the placement at it.
+    const third = await takeover(k1, request, SECOND, [[shell("toolu_3", [ECHO, "third"])]], held3);
+    await third.run.handle.exit;
+    await Promise.all([first, second.run.handle.exit]);
+    // The only signal deaths are the fences' kills of the stale generations' commands (deliverable 7).
+    const died = await Promise.all(deaths);
+    expect(died.map((d) => [d.command.argv, d.signal])).toEqual([
+      [[SLEEP, "100"], "SIGKILL"],
+      [[SLEEP, "101"], "SIGKILL"],
+    ]);
+    const events = await eventsOf(third.k, run);
+    const resumed = ofKind(events, "ledger.run.resumed");
+    const fences = ofKind(events, "sandbox.fence.applied");
+    expect(resumed).toHaveLength(2);
+    expect(fences.map((f) => f.payload)).toEqual(
+      [g1, g2].map((g) => ({
+        previous: { holder: g.holder, generation: g.generation },
+        placements: [g.placement],
+        method: "process-group",
+        stopped: 1,
+        unaccounted: 0,
+        confirmed: true,
+        ms: expect.any(Number),
+      })),
+    );
+    // Each record commits through the taken-over writer, after its takeover's resumed record.
+    expect(fences.map(seqOf)).toEqual([
+      expect.toSatisfy((s) => s > seqOf(resumed[0]) && s < seqOf(resumed[1])),
+      expect.toSatisfy((s) => s > seqOf(resumed[1])),
+    ]);
+    expect([g1, g2].filter((g) => alive(g.pgid))).toEqual([]);
+    // `recover` read each record back: each in-doubt shell effect is surfaced unknown with it among its causes.
+    const intents = ofKind(events, "effects.effect.intended").filter(
+      (e) => e.payload.tool.id === "shell",
+    );
+    const settles = intents.map((i) =>
+      ofKind(events, "effects.effect.settled").find((e) => e.scope.effect === i.scope.effect),
+    );
+    expect(settles.slice(0, 2).map((e) => e?.payload.outcome.kind)).toEqual(["unknown", "unknown"]);
+    for (const [i, f] of fences.entries()) {
+      expect(settles[i]?.causes.map((c) => c.seq)).toContain(f.seq);
+    }
+    // Neither in-doubt effect is dispatched again.
+    const dispatched = ofKind(events, "effects.effect.dispatched").map((e) => e.scope.effect);
+    expect(intents.map((i) => dispatched.filter((x) => x === i.scope.effect).length)).toEqual([
+      1, 1, 1,
+    ]);
+    // The stale writers' late settles are refused superseded, read from each writer's own answer; nothing of theirs commits.
+    for (const held of [held1, held2]) {
+      expect(held.answers).toContainEqual({
+        kinds: expect.arrayContaining(["effects.effect.settled"]),
+        answer: "superseded",
+      });
+      expect(held.answers.filter((a) => a.answer === "ok")).toEqual([]);
+    }
+    // A re-attach at the second generation's reference is refused stale_fence: no registry row, no process.
+    const [sandbox2, handle2] = made2;
+    const before = [rows(k1, run).length, children().length];
+    const stale = await sandbox2.provider.resume(handle2.reference());
+    expect(stale).toMatchObject({ kind: "refused", code: "stale_fence" });
+    expect([rows(k1, run).length, children().length]).toEqual(before);
+  });
+});
+
+describe("the fence record before a crash-loop park on real sandbox-exec (T94n.3 deliverable 3)", () => {
+  it("commits the parking takeover's sandbox.fence.applied between its ledger.run.resumed and ledger.run.parked", async () => {
+    const n = 88;
+    const run = runOf(n);
+    const k = await composed("contain-park", { clock: hostClock(0) });
+    install(k.w, kinds);
+    const ws = join(k.w.root, "workspace");
+    mkdirSync(join(ws, "src"), { recursive: true });
+    cases.push([k, run]);
+    let request;
+    // The run dispatches one command (its placement's probe recorded), then is stopped `evicted` at its next model request.
+    const first = await runScripted(k, n, [[shell("toolu_1", [ECHO, "parked"])]], {
+      host: FENCE_HOST,
+      seams: contexts(),
+      started: (r) => {
+        let sent = 0;
+        k.before = async () => void ((sent += 1) === 2 && r.handle.stop("evicted"));
+      },
+      edit: (q, d) => {
+        request = {
+          ...q,
+          verification: { config: configOf({ argv: [ECHO, RECEIPT], cwd: ws }), task: FIELDS },
+        };
+        const sandbox = realSandbox(k);
+        return [request, { ...d, clock: hostClock(0), composition: { ...d.composition, sandbox } }];
+      },
+    });
+    expect(first.exit).toMatchObject({ kind: "suspended" });
+    // Each takeover is a fresh composition, stopped before any progress fact; T41's guard parks the fifth.
+    const exits = [];
+    for (let i = 0; i < 5; i += 1) {
+      const t = await takeover(k, request, 0, [], { answers: [] });
+      t.run.handle.stop("evicted");
+      exits.push((await t.run.handle.exit).kind);
+    }
+    expect(exits).toEqual([...Array(4).fill("suspended"), "parked"]);
+    expect(await Promise.all(deaths)).toEqual([]);
+    const events = await eventsOf(k, run);
+    const at = (kind) => seqOf(ofKind(events, kind).at(-1));
+    const fence = ofKind(events, "sandbox.fence.applied").at(-1);
+    expect(fence?.payload).toMatchObject({
+      method: "process-group",
+      confirmed: true,
+      unaccounted: 0,
+    });
+    expect(at("ledger.run.resumed")).toBeLessThan(seqOf(fence));
+    expect(seqOf(fence)).toBeLessThan(at("ledger.run.parked"));
+  });
+});
