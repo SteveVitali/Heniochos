@@ -3,7 +3,13 @@
 // cases every kit owes; AC5 knobs and limits; AC6 the standalone-set declaration; AC7 the plan.
 // The CI-side stages (S0, S1 and S2's module-load probe) are the tooling's (tooling/test/standalone.test.mjs).
 import { readFileSync } from "node:fs";
-import { type Digest, type EvidenceOutcome, type JsonValue, refusal } from "@heniochos/contracts";
+import {
+  type Digest,
+  type EvidenceOutcome,
+  type JsonValue,
+  RefusedError,
+  refusal,
+} from "@heniochos/contracts";
 import { describe, expect, it } from "vitest";
 import {
   type ConformanceReport,
@@ -15,6 +21,7 @@ import {
   STAGES,
   STAGE_TABLE,
   STANDALONE_REQUIRED,
+  type Scenario,
   type StandaloneKit,
   admitForShipping,
   checkConformancePlan,
@@ -450,6 +457,52 @@ describe("S3: the cases every kit owes (AC4)", () => {
           process.off("beforeExit", listener);
         }
       }
+    },
+    HEAVY,
+  );
+
+  it(
+    "names a thrown scenario's constructor and code in its reason, never its message (ADR-263's revisit trigger)",
+    async () => {
+      const text = "a message naming /private/path and a value";
+      const throwing = (id: string, value: () => unknown): Scenario => ({
+        id,
+        run: async () => {
+          throw value();
+        },
+      });
+      const r = await run(
+        boundedPartKit({
+          scenarios: [
+            throwing("plain", () => new Error(text)),
+            throwing("typed", () => new TypeError(text)),
+            throwing("system", () => Object.assign(new Error(text), { code: "ENOMEM" })),
+            throwing("node", () =>
+              Object.assign(new Error(text), { code: "ERR_IPC_CHANNEL_CLOSED" }),
+            ),
+            throwing(
+              "refused",
+              () => new RefusedError("ledger", refusal("store_busy", text, ["path"])),
+            ),
+            throwing("primitive", () => text),
+            throwing("nothing", () => null),
+          ],
+        }),
+      );
+      const ids = ["plain", "typed", "system", "node", "refused", "primitive", "nothing"];
+      expect(
+        r.stages.S3.details.filter((d) => ids.includes(d.name)).map((d) => `${d.name} ${d.reason}`),
+      ).toEqual([
+        "plain scenario-threw.error",
+        "typed scenario-threw.type-error",
+        "system scenario-threw.error.enomem",
+        "node scenario-threw.error.err-ipc-channel-closed",
+        "refused scenario-threw.refused-error.ledger-store-busy",
+        "primitive scenario-threw.string",
+        "nothing scenario-threw.null",
+      ]);
+      expect(JSON.stringify(r)).not.toContain("private");
+      expect(validateConformanceReport(r).ok).toBe(true);
     },
     HEAVY,
   );

@@ -27,7 +27,8 @@ import {
 } from "@heniochos/contracts";
 import type { SecretRef } from "@heniochos/contracts/compute";
 import type { RunWriter } from "@heniochos/contracts/run";
-import { createAuthority, reopenAuthority } from "@heniochos/authority";
+import { type AuthorityDeps, createAuthority, reopenAuthority } from "@heniochos/authority";
+import { BROKER_ENFORCEMENT, checkEnforceability } from "@heniochos/egress";
 import type { KernelExit, UnparkRequest } from "@heniochos/kernel";
 import { type Sweeper, createGenerationGate, createSweeper } from "@heniochos/ledger";
 import {
@@ -140,18 +141,12 @@ async function resumedBuild(
     return err(refusal("run_unknown", "the run has no committed authority.grants.bound", ["run"]));
   }
   let handed: RunWriter | undefined;
+  // The secrets' read: a reopen of the recorded set and its revocations, with no endpoint, no egress
+  // enforcer and no backend, which records nothing (T94n.2b; ADR-342).
   const authority = createAuthority(deps.authority, {
     store: live.value.scope,
-    ids: () => deps.ids?.next() ?? crypto.randomUUID(),
+    ids: () => crypto.randomUUID(),
     header: () => Promise.reject(new RangeError("a resumed run records no header")),
-    // A grant change after the takeover appends through the taken-over writer.
-    append: async (draft) => {
-      if (!handed) {
-        throw new RangeError("a grant change appends once the run is taken over");
-      }
-      const receipt = await handed.append([draft]);
-      return { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash };
-    },
   });
   if (!authority.ok) {
     return authority;
@@ -217,6 +212,34 @@ async function resumedBuild(
   if (!broker.ok) {
     return broker;
   }
+  // The run's authority, made as the start's admission makes it (T94n.2b; ADR-342): over the restarted
+  // broker's endpoint and with its egress enforcer, reopened by the build over the run's own backend.
+  const runAuthority = createAuthority(
+    { ...deps.authority, broker: [...(deps.authority.broker ?? []), broker.value.endpoint] },
+    {
+      store: live.value.scope,
+      ids: () => deps.ids?.next() ?? crypto.randomUUID(),
+      header: () => Promise.reject(new RangeError("a resumed run records no header")),
+      // A grant change after the takeover appends through the taken-over writer.
+      append: async (draft) => {
+        if (!handed) {
+          throw new RangeError("a grant change appends once the run is taken over");
+        }
+        const receipt = await handed.append([draft]);
+        return { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash };
+      },
+      egress: (policy) =>
+        checkEnforceability(policy, BROKER_ENFORCEMENT) as ReturnType<
+          NonNullable<AuthorityDeps["egress"]>
+        >,
+    },
+  );
+  if (!runAuthority.ok) {
+    broker.value.abandon();
+    await broker.value.close();
+    return runAuthority;
+  }
+  const grantsBound = recorded.bound;
   const built = await buildRun(
     request,
     deps,
@@ -224,7 +247,16 @@ async function resumedBuild(
     broker.value,
     calls,
     {
-      authority: reopened.value,
+      reopen: async (backend) => {
+        const r = await reopenAuthority(runAuthority.value, {
+          runId: run.run,
+          bound: grantsBound,
+          revoked: recorded.revoked,
+          placements,
+          ...(backend ? { backend } : {}),
+        });
+        return r.ok ? r : err(r.error.refusal);
+      },
       ...(recorded.reference ? { reference: recorded.reference } : {}),
       placements: recorded.reference ? [recorded.reference.placement] : [],
       probes: recorded.probes,

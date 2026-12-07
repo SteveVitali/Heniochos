@@ -133,15 +133,21 @@ export async function crashChild(b: Bench, stage: Stage): Promise<ChildReport> {
       createInterface({ input: c.stdout as NodeJS.ReadableStream }).once("line", resolve);
       c.once("exit", () => resolve(undefined));
     });
+    // Each throw carries a content-free `code` (how the child ended), which the kit's reason names.
+    const ended = () => c.signalCode ?? `status_${c.exitCode}`;
     if (line === undefined) {
-      throw new Error(`crash child (${stage.stage}) exited before it reported`);
+      throw Object.assign(new Error(`crash child (${stage.stage}) exited before it reported`), {
+        code: `crash_child_${stage.stage}_exited_${ended()}`,
+      });
     }
     if (stage.stage !== "storm") {
       c.kill("SIGKILL");
     }
     await exited;
     if (stage.stage !== "storm" && c.signalCode !== "SIGKILL") {
-      throw new Error(`crash child (${stage.stage}) was not killed by SIGKILL`);
+      throw Object.assign(new Error(`crash child (${stage.stage}) was not killed by SIGKILL`), {
+        code: `crash_child_${stage.stage}_not_sigkilled_${ended()}`,
+      });
     }
     return { runs: {}, status: {}, ...(JSON.parse(line) as Partial<ChildReport>) };
   } finally {
@@ -164,7 +170,7 @@ export function snapshot(b: Bench, dir: string): void {
 export function runOf(runs: Readonly<Record<string, string>>, name: string): string {
   const id = runs[name];
   if (id === undefined) {
-    throw new Error(`no run was seeded for ${name}`);
+    throw Object.assign(new Error(`no run was seeded for ${name}`), { code: "no_run_seeded" });
   }
   return id;
 }

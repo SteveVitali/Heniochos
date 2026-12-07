@@ -239,8 +239,9 @@ function composedHost(limit: number) {
  * the run's own pending ask. The run has no terminal record; the approval was requested on this run and
  * is unresolved; the submission names the binding its decision record committed; and its effect is still
  * pending approval, or, for an egress ask (recorded after its origin's dispatch marker), its origin was
- * dispatched. An approve of an effect T94n's table cannot rebuild, then one the gate would refuse
- * `precondition_required`, is refused too (worker ruling 1 for T94n.2). Anything else is answered here,
+ * dispatched. An approve of an effect T94n's table cannot rebuild is refused too (worker ruling 1 for
+ * T94n.2). A held `write` or `edit` approve goes on: after the takeover the gate reads its precondition,
+ * or settles it `abandoned` where its own check fails (T94n.2b; ADR-342). Anything else is answered here,
  * with nothing appended.
  */
 export async function precheck(
@@ -292,28 +293,11 @@ export async function precheck(
   if (!pending && !egress) {
     return refused("stale-submission");
   }
-  const intent = body(on("effects.effect.intended")[0]) as {
-    tool?: { id?: string };
-    delivery?: { class?: string; idempotency?: string };
-  };
+  const intent = body(on("effects.effect.intended")[0]) as { tool?: { id?: string } };
   const approve = s.choice?.approve === true && !egress;
   if (approve && !REBUILT_TOOLS.includes(intent.tool?.id as string)) {
     const why = `the composed run cannot rebuild ${JSON.stringify(intent.tool?.id)}'s step from its record`;
     return err(refusal("recovery_unsupported", why, ["approval"]));
-  }
-  // The gate's own rule (`reattempt`): a precondition effect re-executes only under the precondition
-  // its first marker recorded, so an answered one with none is refused before any takeover.
-  const first = body(marker).precondition;
-  const { delivery } = intent;
-  if (
-    approve &&
-    delivery?.class === "idempotent" &&
-    delivery.idempotency === "precondition" &&
-    !first
-  ) {
-    const why =
-      "an answered precondition effect with no first-marker precondition is not dispatched";
-    return err(refusal("precondition_required", why, ["approval"]));
   }
   return undefined;
 }

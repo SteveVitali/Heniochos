@@ -347,3 +347,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-339](ADR-339-the-resumed-approvals-the-takeover-write-and-the-recovery-operations-behind-runs-cancel.md) | The resumed approvals, the takeover write and the recovery operations behind runs/cancel | T94n.2 | Accepted |
 | [ADR-340](ADR-340-the-resumed-runs-proposed-calls.md) | The resumed run's proposed calls | T94n.2a | Accepted |
 | [ADR-341](ADR-341-the-ac4-host-timer-cases-wall-clock-bound-raised.md) | The AC4 host-timer cases' wall-clock bound raised | T94n.2a | Accepted |
+| [ADR-342](ADR-342-the-resumed-runs-approved-calls-the-first-attempts-precondition-and-the-reopen-over-the-restarted-broker.md) | The resumed run's approved calls: the first attempt's precondition and the reopen over the restarted broker | T94n.2b | Accepted |
+| [ADR-343](ADR-343-a-thrown-kit-scenario-names-its-cause.md) | A thrown kit scenario names its cause | T94n.2b (commit 0, a separate `test(testkit,effects)` commit routed by the coordinator, outside T94n.2b's budget) | Accepted |
+| [ADR-344](ADR-344-the-crashed-kit-childs-cap-asserted-as-the-time-left.md) | The crashed kit child's cap asserted as the time left | T94n.2b (a separate `test(tooling)` commit by worker ruling 4, outside T94n.2b's budget) | Accepted |

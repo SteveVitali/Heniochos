@@ -13,7 +13,7 @@ import type { EgressPreset } from "@heniochos/contracts/authority";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import { KINDS, type ControlledTime, controlledTime } from "./approval-support.js";
 import type { EventEnvelope, RunRef } from "@heniochos/contracts";
-import { type Composed, SECRET_USE, composed, install } from "./composed-support.js";
+import { type Backend, type Composed, SECRET_USE, composed, install } from "./composed-support.js";
 import { later } from "./live-support.js";
 
 export const TOOL_KEY_NAME = "FIXTURE_TOOL_KEY";
@@ -209,3 +209,15 @@ export function connectVia(
 /** The listener port of the run's broker, the latest the composition connected. */
 export const listenerOf = (k: Pick<Composed, "brokers">): number =>
   (k.brokers.at(-1)?.endpoint as { readonly port?: number } | undefined)?.port ?? 0;
+/**
+ * The broker listener the run's compiled `exec` profile names: the last endpoint of the last profile `b`
+ * probed whose `net` is `broker` (T94n.2b; ruling 1 for T94n.2b, point 3). An engine's resumed run never
+ * reaches the test's `brokers`, but a grant change probes its pending profile through the run's backend.
+ */
+export const probedListener = (b: Pick<Backend, "probed">): number => {
+  const net = b.probed
+    .map((p) => (p as { net?: { mode?: string; endpoints?: { port?: number }[] } }).net)
+    .filter((n) => n?.mode === "broker")
+    .at(-1);
+  return net?.endpoints?.at(-1)?.port ?? 0;
+};

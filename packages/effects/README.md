@@ -137,6 +137,10 @@ A tool call awaiting approval is the durable `pending_approval` state of its eff
      otherwise), is revalidated through the revalidate seam, admitted by the durable attempt count
      and marked before it runs. A precondition re-execution uses the precondition the first marker
      recorded, never one read now.
+   - A first attempt of a precondition effect, one with no marker, reads its precondition through
+     the gate's `firstPrecondition` after the lease is asserted (ADR-342): the read goes on its marker
+     and permit, a failed own check settles it `abandoned` `cancelled` with nothing marked, and no
+     reader, no read possible or a throw refuses it `precondition_required` with nothing written.
    - A permitted effect whose re-check is denied, or whose run is cancelled, settles `abandoned`
      with that reason.
    - An effect whose durable attempts reached the cap (`attempt_cap_reached`) settles typed, never
@@ -365,7 +369,9 @@ function loopOver(deps: LoopDeps, writer: LedgerWriter, reader: LedgerReader): L
     async call(tool, spec, args, context, exec) {
       const captured = await writer.content.capture({ bytes: args, mediaType: "application/json" });
       if (!captured.ok) {
-        throw new Error(`capture refused: ${captured.error.code}`);
+        throw Object.assign(new Error(`capture refused: ${captured.error.code}`), {
+          code: `capture_refused_${captured.error.code}`,
+        });
       }
       const ref = captured.value.ref;
       const proposal = {
@@ -380,7 +386,9 @@ function loopOver(deps: LoopDeps, writer: LedgerWriter, reader: LedgerReader): L
       } as unknown as EffectProposal;
       const view = await gate.run(proposal, context, exec);
       if (!view.ok) {
-        throw new Error(`effect refused: ${view.error.code}`);
+        throw Object.assign(new Error(`effect refused: ${view.error.code}`), {
+          code: `effect_refused_${view.error.code}`,
+        });
       }
       return view.value;
     },
@@ -393,7 +401,9 @@ export async function startLoop(deps: LoopDeps, header: RunHeader): Promise<Loop
   const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
   const created = await ledger.createRun(header, PRODUCERS);
   if (!created.ok) {
-    throw new Error(`run refused: ${created.error.code}`);
+    throw Object.assign(new Error(`run refused: ${created.error.code}`), {
+      code: `run_refused_${created.error.code}`,
+    });
   }
   return loopOver(deps, created.value, ledger.reader);
 }
@@ -404,12 +414,16 @@ export async function resumeLoop(deps: LoopDeps, run: RunRef, recovery: Recovery
   const ledger = createLedger({}, { store, host, keystore, ...(registry ? { registry } : {}) });
   const taken = await ledger.acquire(run, PRODUCERS);
   if (!taken.ok) {
-    throw new Error(`takeover refused: ${taken.error.code}`);
+    throw Object.assign(new Error(`takeover refused: ${taken.error.code}`), {
+      code: `takeover_refused_${taken.error.code}`,
+    });
   }
   const loop = loopOver(deps, taken.value.writer as LedgerWriter, ledger.reader);
   const recovered = await loop.gate.recover({ takeover: taken.value.resumed, ...recovery });
   if (!recovered.ok) {
-    throw new Error(`recovery refused: ${recovered.error.code}`);
+    throw Object.assign(new Error(`recovery refused: ${recovered.error.code}`), {
+      code: `recovery_refused_${recovered.error.code}`,
+    });
   }
   return { ...loop, recovered: recovered.value };
 }
@@ -454,7 +468,9 @@ Each cell reads `action → ending ×attempts`:
 
 - **B1b `Ip`** (ADR-160): a new attempt takes the precondition its first marker recorded. With no
   marker, recovery leaves the effect `permitted` with `precondition_required`, for the caller's own
-  dispatch with a fresh preparation.
+  dispatch with a fresh preparation. The matrix's gate binds no `firstPrecondition`, so the cell
+  holds; a gate that binds one dispatches the effect as attempt 1 under the precondition it reads, or
+  settles it `abandoned` where the call's own check fails (ADR-342).
 - **B7 `C`, `Cp` and `Xp`** (ADR-159, ADR-160): each recovery's compensation or probe is a new helper
   effect with its own durable count, so three cut-off helpers never cap the original, and the fourth
   recovery compensates or probes. R3's capped-helper outcomes are ADR-160's revisit trigger.

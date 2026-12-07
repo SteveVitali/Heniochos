@@ -97,7 +97,9 @@ function loopDeps(
 async function capture(writer: LedgerWriter, text: string): Promise<ContentRef> {
   const c = await writer.content.capture({ bytes: utf8(text), mediaType: "text/plain" });
   if (!c.ok) {
-    throw new Error(`capture refused: ${c.error.code}`);
+    throw Object.assign(new Error(`capture refused: ${c.error.code}`), {
+      code: `capture_refused_${c.error.code}`,
+    });
   }
   return c.value.ref as ContentRef;
 }
@@ -200,7 +202,9 @@ export async function takeOver(
   const ledger = createLedger({}, { store, host, registry: REGISTRY, keystore: testKeystore() });
   const taken = await ledger.acquire(run, PRODUCERS);
   if (!taken.ok) {
-    throw new Error(`takeover refused: ${taken.error.code}`);
+    throw Object.assign(new Error(`takeover refused: ${taken.error.code}`), {
+      code: `takeover_refused_${taken.error.code}`,
+    });
   }
   const writer = taken.value.writer as LedgerWriter;
   const reader = fault ? faulted(ledger.reader, fault, writer.fence.fence) : ledger.reader;
@@ -219,7 +223,9 @@ export async function takeOver(
   );
   const recovered = await gate.recover({ takeover: taken.value.resumed, ...recovery });
   if (!recovered.ok) {
-    throw new Error(`recovery refused: ${recovered.error.code}`);
+    throw Object.assign(new Error(`recovery refused: ${recovered.error.code}`), {
+      code: `recovery_refused_${recovered.error.code}`,
+    });
   }
   return { run, writer, gate, args: await capture(writer, "{}"), recovered: recovered.value };
 }

@@ -45,6 +45,7 @@ import {
   RefusedError,
   type Result,
   type RunRef,
+  callSignal,
   ok,
   refusal,
 } from "@heniochos/contracts";
@@ -75,7 +76,7 @@ import type {
 } from "@heniochos/contracts/run";
 import type { HandleBinding } from "@heniochos/contracts/harness";
 import { HANDLE_TABLE, type HandleTable, bindHandles, readHandle } from "@heniochos/context";
-import { settleWithSpill } from "@heniochos/effects";
+import { type EffectGateDeps, settleWithSpill } from "@heniochos/effects";
 import {
   MODE_CEILING,
   type PlaneCall,
@@ -879,6 +880,45 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
 const REEXECUTED: readonly string[] = ["write", "edit"];
 const isObject = (v: JsonValue): v is JsonObject =>
   typeof v === "object" && v !== null && !Array.isArray(v);
+/**
+ * A first attempt's precondition read for the built-ins (T94n.2b; ADR-342): a recorded `write` or `edit`
+ * with no marker, rebuilt from its intent's arguments, read by `coding.prepare` on `exec`, the fresh path's
+ * read. Its answer is the fresh path's own test: a precondition; the call's own check failed, when
+ * `prepare` gives none with the signal not aborted; else no read possible, as for any other tool,
+ * arguments the store cannot read, or a throw.
+ */
+export function builtinPrecondition(
+  inputs: Pick<ToolPlaneInputs, "reader" | "coding">,
+  exec: ExecHandle,
+): NonNullable<EffectGateDeps["firstPrecondition"]> {
+  return async ({ intent }, options) => {
+    const tool = intent.tool.id as string;
+    const signal = callSignal(options);
+    try {
+      const read = REEXECUTED.includes(tool)
+        ? await inputs.reader.content(intent.args as never)
+        : undefined;
+      const args =
+        read?.state === "ok"
+          ? (JSON.parse(new TextDecoder().decode(read.bytes)) as JsonValue)
+          : undefined;
+      if (args === undefined || !isObject(args)) {
+        return { kind: "unreadable" };
+      }
+      const call = { tool, args, timeoutMs: intent.timeoutMs };
+      const precondition = await inputs.coding.prepare(call, {
+        exec,
+        ...(signal ? { signal } : {}),
+      });
+      if (precondition) {
+        return { kind: "read", precondition: precondition as never };
+      }
+      return signal?.aborted ? { kind: "unreadable" } : { kind: "check_failed" };
+    } catch {
+      return { kind: "unreadable" };
+    }
+  };
+}
 /**
  * Recovery's adapter for the built-ins (T94n; ADR-335; D-T69-5): a recorded `write` or `edit` is rebuilt
  * from its intent's arguments through `tools`' `intake` over the run's surface, so its requirements are
