@@ -52,6 +52,8 @@ export interface RunDecisions {
   readonly facts: (effect: ProposedEffect, facts: ProposalFacts) => void;
   /** The point's decision for an approved ask (T58), which the run's revalidator re-decides through (T94f). */
   readonly approved: AuthorityDecisions["approved"];
+  /** The run's model-request decisions (T94n.4b; ADR-349); nothing verifies or is consumed before the point is built. */
+  readonly requests: AuthorityDecisions["requests"];
 }
 /** What a re-decision reads (T94f; ADR-307): the context current at the call, and a repeat's recorded stop evidence. */
 export interface RunDecisionsCurrent {
@@ -151,5 +153,11 @@ export function runDecisions(
     guard: { use: (ref, call) => decisions().guard.use(ref, call) },
     facts: (effect, f) => void facts.set(effect.argsDigest, f as DecideFacts),
     approved: (...a) => decisions().approved(...a),
+    requests: {
+      decide: (subject, context) => decisions().requests.decide(subject, context),
+      verify: (a, exact) => made?.requests.verify(a, exact) ?? false,
+      consume: (a) => made?.requests.consume(a) ?? false,
+      drafts: (d, subject, context) => decisions().requests.drafts(d, subject, context),
+    },
   };
 }

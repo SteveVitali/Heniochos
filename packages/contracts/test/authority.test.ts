@@ -53,12 +53,15 @@ import {
   CandidateCapabilitySchema,
   CapabilityRequirementSchema,
   DecisionContextSchema,
+  DecisionRecordedSchema,
+  DecisionRecordedV2Schema,
   DecisionSchema,
   ExtensionTrustPolicySchema,
   IdentityRecordSchema,
   PrincipalAuthSessionSchema,
   ProjectTrustPolicySchema,
   ProposedEffectSchema,
+  RequestAuthorizationSchema,
   TrustMaterializationSchema,
   TrustVerdictSchema,
   UnsandboxedExecutionSchema,
@@ -724,5 +727,108 @@ describe("the local identity model and the principal boundary (T31; SD-110, SD-1
     expect(valid(PrincipalAuthSessionSchema, session)).toBe(true);
     expect(valid(PrincipalAuthSessionSchema, { ...session, ceiling: ["exec"] })).toBe(false);
     expect(valid(PrincipalAuthSessionSchema, { ...session, kind: "run" })).toBe(false);
+  });
+});
+
+// T94n.4b (ADR-349; the operator's addendum 25, (a2)): the model request's authorization and the decision
+// record's revision 2, each with its committed schema in ./authority. Revision 2 carries revision 1's two
+// members unchanged, and its `model-request` member names the stored body by its keyed digest, never asks
+// and holds no `consumed`.
+describe("the request-bound forms (T94n.4b; SD-035 extended additively)", () => {
+  const generation = {
+    ...{ storeEpoch: 0, session: 1, principalPolicy: 1, grants: 1 },
+    ...{ writer: 1, scopeFreeze: 0, placement: 0 },
+  };
+  const monitorVersion = {
+    vocabulary: "v",
+    containment: "c",
+    parser: "p",
+    decide: "d",
+    digest: H("e"),
+  };
+  const request = {
+    ...{
+      subject: "model-request",
+      request: { call: 2, attempt: 1, digest: `hmac-sha256:${"a".repeat(64)}` },
+    },
+    ...{ binding: "b-model", verdict: "permit", basis: "grant", kinds: ["secret.use"] },
+    ...{
+      requirementDigest: H("1"),
+      grantSetVersion: 1,
+      grantSetDigest: H("2"),
+      floorDigest: H("3"),
+    },
+    ...{
+      grantIds: ["model-key"],
+      ruleIds: [],
+      monitorVersion,
+      evaluatedAt: "2026-12-07T00:00:00.000Z",
+    },
+    inputDigest: H("4"),
+  };
+  const weakening = {
+    subject: "weakening",
+    request: "invalid",
+    verdict: "deny",
+    basis: "unknown-kind",
+  };
+  const authorization = {
+    ...{ scope, decision: recordRef, request: { call: 2, attempt: 1, digest: H("5") } },
+    ...{
+      binding: "b-model",
+      requirements: H("1"),
+      generation,
+      expiresAt: "2026-12-07T00:01:00.000Z",
+    },
+    singleUse: true,
+  };
+
+  it("sources both with a committed schema each, revision 2 carrying revision 1's members unchanged", () => {
+    const sources = schemaSources as unknown as Record<string, { $id: string }>;
+    expect([sources.RequestAuthorization?.$id, sources.DecisionRecordedV2?.$id]).toEqual([
+      "heniochos/authority/request-authorization@1",
+      "heniochos/authority/decision-recorded@2",
+    ]);
+    for (const file of ["request-authorization.1.json", "decision-recorded.2.json"]) {
+      expect(existsSync(`${PACKAGE_DIR}schemas/authority/${file}`), file).toBe(true);
+    }
+    expect(Object.keys(report("authority").exports)).toEqual(
+      expect.arrayContaining(["RequestAuthorization", "DecisionRecordedV2"]),
+    );
+    expect(DecisionRecordedV2Schema.anyOf.slice(0, 2)).toEqual(DecisionRecordedSchema.anyOf);
+  });
+
+  it("revision 2 takes a model request's decision by its keyed digest, never an ask or a consumed grant; revision 1 refuses it", () => {
+    const weak = { ...weakening, code: "invalid_request", monitorVersion };
+    expect([
+      valid(DecisionRecordedV2Schema, request),
+      valid(DecisionRecordedV2Schema, weak),
+    ]).toEqual([true, true]);
+    expect([valid(DecisionRecordedSchema, request), valid(DecisionRecordedSchema, weak)]).toEqual([
+      false,
+      true,
+    ]);
+    for (const bad of [
+      { request: { ...request.request, digest: H("a") } },
+      { verdict: "ask" },
+      { consumed: [] },
+      { effect: 1 },
+      { binding: "a b" },
+    ]) {
+      expect(valid(DecisionRecordedV2Schema, { ...request, ...bad }), JSON.stringify(bad)).toBe(
+        false,
+      );
+    }
+    expect(valid(RequestAuthorizationSchema, authorization)).toBe(true);
+    for (const bad of [
+      { request: { ...authorization.request, digest: `hmac-sha256:${"5".repeat(64)}` } },
+      { effect: { run: runRef, ordinal: 1 } },
+      { binding: undefined },
+    ]) {
+      expect(
+        valid(RequestAuthorizationSchema, { ...authorization, ...bad }),
+        JSON.stringify(bad),
+      ).toBe(false);
+    }
   });
 });

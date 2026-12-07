@@ -98,9 +98,22 @@ export const GRANT_ISSUED_V2 = Object.freeze({
   id: "heniochos/authority/grant-issued@2",
   digest: "sha256:ca638605d73ecd25764e6f7b2dcc1214499cf1fc7e7d201a366a6c9e95842e95",
 } as const);
+/**
+ * The committed body schema of `authority.decision.recorded`'s revision 2 (T94n.4b; ADR-349; the
+ * operator's addendum 25): revision 1's two members and a model request's decision, which only the
+ * request decision writes. Every other decision keeps revision 1. A test holds the digest equal to
+ * `packages/contracts/schemas/authority/decision-recorded.2.json`, through `currentRevision`.
+ */
+export const DECISION_RECORDED_V2 = Object.freeze({
+  id: "heniochos/authority/decision-recorded@2",
+  digest: "sha256:3ab3af667964d84d448446212e97d1d586b7162edcc65c325701f5f8cbccdb1c",
+} as const);
 /** The later revisions current beside a kind's `AUTHORITY_EVENT_SCHEMAS` entry, internal to the package. */
 const REVISIONS: Readonly<Record<string, { readonly id: string; readonly digest: string }>> =
-  Object.freeze({ "authority.grant.issued": GRANT_ISSUED_V2 });
+  Object.freeze({
+    "authority.grant.issued": GRANT_ISSUED_V2,
+    "authority.decision.recorded": DECISION_RECORDED_V2,
+  });
 
 /**
  * REQ-ARCH-815 (T62; X2:438's g6; approval-contract.md:345): whether a committed record of one of

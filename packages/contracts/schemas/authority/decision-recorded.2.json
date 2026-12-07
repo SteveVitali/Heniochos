@@ -1,0 +1,967 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/authority/decision-recorded@2",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "subject",
+        "effect",
+        "origin",
+        "verdict",
+        "basis",
+        "effectClass",
+        "kinds",
+        "requirementDigest",
+        "argsDigest",
+        "grantSetVersion",
+        "grantSetDigest",
+        "floorDigest",
+        "grantIds",
+        "consumed",
+        "ruleIds",
+        "integrity",
+        "monitorVersion",
+        "evaluatedAt",
+        "inputDigest"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "const": "effect"
+        },
+        "effect": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "model"
+            },
+            {
+              "type": "string",
+              "const": "invoke"
+            },
+            {
+              "type": "string",
+              "const": "nested"
+            },
+            {
+              "type": "string",
+              "const": "egress"
+            },
+            {
+              "type": "string",
+              "const": "hosted"
+            },
+            {
+              "type": "string",
+              "const": "kernel"
+            }
+          ]
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "permit"
+            },
+            {
+              "type": "string",
+              "const": "deny"
+            },
+            {
+              "type": "string",
+              "const": "ask"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "no-requirement"
+            },
+            {
+              "type": "string",
+              "const": "grant"
+            },
+            {
+              "type": "string",
+              "const": "default-ask"
+            },
+            {
+              "type": "string",
+              "const": "default-deny"
+            },
+            {
+              "type": "string",
+              "const": "no-approver"
+            },
+            {
+              "type": "string",
+              "const": "floor"
+            },
+            {
+              "type": "string",
+              "const": "forbid"
+            },
+            {
+              "type": "string",
+              "const": "budget-exhausted"
+            },
+            {
+              "type": "string",
+              "const": "fidelity"
+            },
+            {
+              "type": "string",
+              "const": "approval"
+            },
+            {
+              "type": "string",
+              "const": "deadline"
+            },
+            {
+              "type": "string",
+              "const": "revalidated"
+            },
+            {
+              "type": "string",
+              "const": "revalidation-failed"
+            },
+            {
+              "type": "string",
+              "const": "monitor-fault"
+            },
+            {
+              "type": "string",
+              "const": "unknown-kind"
+            }
+          ]
+        },
+        "effectClass": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pure"
+            },
+            {
+              "type": "string",
+              "const": "observe"
+            },
+            {
+              "type": "string",
+              "const": "idempotent"
+            },
+            {
+              "type": "string",
+              "const": "compensable"
+            },
+            {
+              "type": "string",
+              "const": "irreversible"
+            }
+          ]
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "fs.read"
+              },
+              {
+                "type": "string",
+                "const": "fs.write"
+              },
+              {
+                "type": "string",
+                "const": "exec"
+              },
+              {
+                "type": "string",
+                "const": "sandbox.weaken"
+              },
+              {
+                "type": "string",
+                "const": "net.fetch"
+              },
+              {
+                "type": "string",
+                "const": "net.connect"
+              },
+              {
+                "type": "string",
+                "const": "net.search"
+              },
+              {
+                "type": "string",
+                "const": "browser"
+              },
+              {
+                "type": "string",
+                "const": "mcp.call"
+              },
+              {
+                "type": "string",
+                "const": "model.call"
+              },
+              {
+                "type": "string",
+                "const": "secret.use"
+              },
+              {
+                "type": "string",
+                "const": "principal.ask"
+              },
+              {
+                "type": "string",
+                "const": "spawn"
+              },
+              {
+                "type": "string",
+                "const": "code.exec"
+              },
+              {
+                "type": "string",
+                "const": "state.write"
+              },
+              {
+                "type": "string",
+                "const": "budget.extend"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "requirementDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "argsDigest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "grantSetVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "grantSetDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "floorDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "grantIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "consumed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1
+        },
+        "approval": {
+          "type": "object",
+          "required": [
+            "id",
+            "class",
+            "binding",
+            "deadline",
+            "offeredScopes"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "class": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "routine"
+                },
+                {
+                  "type": "string",
+                  "const": "principal"
+                },
+                {
+                  "type": "string",
+                  "const": "human-interactive"
+                }
+              ]
+            },
+            "binding": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "deadline": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+            },
+            "offeredScopes": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "once"
+                  },
+                  {
+                    "type": "string",
+                    "const": "run"
+                  },
+                  {
+                    "type": "string",
+                    "const": "standing"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "advisory": {
+          "type": "object",
+          "required": [
+            "risk",
+            "source"
+          ],
+          "properties": {
+            "risk": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "low"
+                },
+                {
+                  "type": "string",
+                  "const": "medium"
+                },
+                {
+                  "type": "string",
+                  "const": "high"
+                }
+              ]
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "model"
+                },
+                {
+                  "type": "string",
+                  "const": "judge"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "integrity": {
+          "type": "object",
+          "required": [
+            "untrustedSinceTrustedInput",
+            "labels"
+          ],
+          "properties": {
+            "untrustedSinceTrustedInput": {
+              "type": "boolean"
+            },
+            "labels": {
+              "type": "object",
+              "required": [
+                "endorsed",
+                "untrusted",
+                "unknown"
+              ],
+              "properties": {
+                "joined": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "endorsed"
+                    },
+                    {
+                      "type": "string",
+                      "const": "untrusted"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unknown"
+                    }
+                  ]
+                },
+                "endorsed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "untrusted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unknown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "monitorVersion": {
+          "type": "object",
+          "required": [
+            "vocabulary",
+            "containment",
+            "parser",
+            "decide",
+            "digest"
+          ],
+          "properties": {
+            "vocabulary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "containment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "parser": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "decide": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "subject",
+        "request",
+        "verdict",
+        "basis",
+        "code",
+        "monitorVersion"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "const": "weakening"
+        },
+        "request": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "weaker-mode"
+            },
+            {
+              "type": "string",
+              "const": "unsandboxed-command"
+            },
+            {
+              "type": "string",
+              "const": "provenance-exception"
+            },
+            {
+              "type": "string",
+              "const": "approval-disable"
+            },
+            {
+              "type": "string",
+              "const": "invalid"
+            }
+          ]
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "type": "string",
+              "const": "network-direct"
+            },
+            {
+              "type": "string",
+              "const": "write-outside-roots"
+            },
+            {
+              "type": "string",
+              "const": "unix-socket"
+            },
+            {
+              "type": "string",
+              "const": "nested-weaker"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "const": "deny"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "no-requirement"
+            },
+            {
+              "type": "string",
+              "const": "grant"
+            },
+            {
+              "type": "string",
+              "const": "default-ask"
+            },
+            {
+              "type": "string",
+              "const": "default-deny"
+            },
+            {
+              "type": "string",
+              "const": "no-approver"
+            },
+            {
+              "type": "string",
+              "const": "floor"
+            },
+            {
+              "type": "string",
+              "const": "forbid"
+            },
+            {
+              "type": "string",
+              "const": "budget-exhausted"
+            },
+            {
+              "type": "string",
+              "const": "fidelity"
+            },
+            {
+              "type": "string",
+              "const": "approval"
+            },
+            {
+              "type": "string",
+              "const": "deadline"
+            },
+            {
+              "type": "string",
+              "const": "revalidated"
+            },
+            {
+              "type": "string",
+              "const": "revalidation-failed"
+            },
+            {
+              "type": "string",
+              "const": "monitor-fault"
+            },
+            {
+              "type": "string",
+              "const": "unknown-kind"
+            }
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "monitorVersion": {
+          "type": "object",
+          "required": [
+            "vocabulary",
+            "containment",
+            "parser",
+            "decide",
+            "digest"
+          ],
+          "properties": {
+            "vocabulary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "containment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "parser": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "decide": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "subject",
+        "request",
+        "binding",
+        "verdict",
+        "basis",
+        "kinds",
+        "requirementDigest",
+        "grantSetVersion",
+        "grantSetDigest",
+        "floorDigest",
+        "grantIds",
+        "ruleIds",
+        "monitorVersion",
+        "evaluatedAt",
+        "inputDigest"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "const": "model-request"
+        },
+        "request": {
+          "type": "object",
+          "required": [
+            "call",
+            "attempt",
+            "digest"
+          ],
+          "properties": {
+            "call": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "binding": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "permit"
+            },
+            {
+              "type": "string",
+              "const": "deny"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "no-requirement"
+            },
+            {
+              "type": "string",
+              "const": "grant"
+            },
+            {
+              "type": "string",
+              "const": "default-ask"
+            },
+            {
+              "type": "string",
+              "const": "default-deny"
+            },
+            {
+              "type": "string",
+              "const": "no-approver"
+            },
+            {
+              "type": "string",
+              "const": "floor"
+            },
+            {
+              "type": "string",
+              "const": "forbid"
+            },
+            {
+              "type": "string",
+              "const": "budget-exhausted"
+            },
+            {
+              "type": "string",
+              "const": "fidelity"
+            },
+            {
+              "type": "string",
+              "const": "approval"
+            },
+            {
+              "type": "string",
+              "const": "deadline"
+            },
+            {
+              "type": "string",
+              "const": "revalidated"
+            },
+            {
+              "type": "string",
+              "const": "revalidation-failed"
+            },
+            {
+              "type": "string",
+              "const": "monitor-fault"
+            },
+            {
+              "type": "string",
+              "const": "unknown-kind"
+            }
+          ]
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "fs.read"
+              },
+              {
+                "type": "string",
+                "const": "fs.write"
+              },
+              {
+                "type": "string",
+                "const": "exec"
+              },
+              {
+                "type": "string",
+                "const": "sandbox.weaken"
+              },
+              {
+                "type": "string",
+                "const": "net.fetch"
+              },
+              {
+                "type": "string",
+                "const": "net.connect"
+              },
+              {
+                "type": "string",
+                "const": "net.search"
+              },
+              {
+                "type": "string",
+                "const": "browser"
+              },
+              {
+                "type": "string",
+                "const": "mcp.call"
+              },
+              {
+                "type": "string",
+                "const": "model.call"
+              },
+              {
+                "type": "string",
+                "const": "secret.use"
+              },
+              {
+                "type": "string",
+                "const": "principal.ask"
+              },
+              {
+                "type": "string",
+                "const": "spawn"
+              },
+              {
+                "type": "string",
+                "const": "code.exec"
+              },
+              {
+                "type": "string",
+                "const": "state.write"
+              },
+              {
+                "type": "string",
+                "const": "budget.extend"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "requirementDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "grantSetVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "grantSetDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "floorDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "grantIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+          },
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "monitorVersion": {
+          "type": "object",
+          "required": [
+            "vocabulary",
+            "containment",
+            "parser",
+            "decide",
+            "digest"
+          ],
+          "properties": {
+            "vocabulary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "containment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "parser": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "decide": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$"
+        },
+        "inputDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1302,6 +1302,7 @@ export async function buildRun(
           guard: decisions.guard,
           drafts: decisions.drafts,
           approved: approvedUse,
+          requests: decisions.requests,
         },
         standingTtlMs,
         dispatch: uses.dispatch,

@@ -381,6 +381,7 @@
         "    readonly point: DecisionPoint;",
         "    readonly guard: AuthorizationGuard;",
         "    readonly drafts: DecisionDrafts;",
+        "    readonly requests: RequestDecisions;",
         "    readonly approved: (effect: ProposedEffect, context: DecisionContext, ask: ApprovedAsk) => Decision;",
         "}"
       ],
@@ -2299,12 +2300,62 @@
       ],
       "doc": "1e0b94294f11f4d1"
     },
+    "RequestDecision": {
+      "kind": "type",
+      "signature": [
+        "type RequestDecision = {",
+        "    readonly verdict: \"permit\";",
+        "    readonly authorization: RequestAuthorization;",
+        "} | {",
+        "    readonly verdict: \"deny\";",
+        "    readonly code: string;",
+        "};"
+      ],
+      "doc": "b52c6b3951d96abf"
+    },
+    "RequestDecisions": {
+      "kind": "interface",
+      "signature": [
+        "interface RequestDecisions {",
+        "    decide(subject: RequestSubject, context: DecisionContext): RequestDecision;",
+        "    verify(authorization: RequestAuthorization, exact: RequestExact): boolean;",
+        "    consume(authorization: RequestAuthorization): boolean;",
+        "    drafts(decision: RequestDecision, subject: RequestSubject, context: DecisionContext): EventDraft[];",
+        "}"
+      ],
+      "doc": "146214746cc25918"
+    },
+    "RequestExact": {
+      "kind": "interface",
+      "signature": [
+        "interface RequestExact {",
+        "    readonly subject: Pick<RequestSubject, \"call\" | \"attempt\" | \"digest\" | \"binding\" | \"requirement\">;",
+        "    readonly generation: GenerationTuple;",
+        "    readonly at: string;",
+        "}"
+      ],
+      "doc": "c15f5f72b58891ac"
+    },
     "RequestOutcome": {
       "kind": "type",
       "signature": [
         "type RequestOutcome = \"granted-permit\" | \"granted-ask\" | \"dropped\" | \"refused\";"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RequestSubject": {
+      "kind": "interface",
+      "signature": [
+        "interface RequestSubject {",
+        "    readonly call: number;",
+        "    readonly attempt: number;",
+        "    readonly digest: Digest;",
+        "    readonly body: ContentRef;",
+        "    readonly binding: string;",
+        "    readonly requirement: CapabilityRequirement;",
+        "}"
+      ],
+      "doc": "56276715b61d75c9"
     },
     "ResolvedForbid": {
       "kind": "interface",
@@ -2473,29 +2524,27 @@
       "doc": "b35df035ae3daa6c"
     },
     "SecretUse": {
-      "kind": "interface",
+      "kind": "type",
       "signature": [
-        "interface SecretUse {",
+        "type SecretUse = (SecretUseRoute & {",
         "    readonly authorization: Authorization | undefined;",
         "    readonly effect: ProposedEffect;",
         "    readonly generation: GenerationTuple;",
-        "    readonly route: {",
-        "        readonly secret: string;",
-        "        readonly destination: string;",
-        "        readonly recipient: string;",
-        "    };",
-        "    readonly request: FlowFact;",
-        "    readonly exports?: readonly ContentRef[];",
-        "    readonly signals?: readonly FlowSignal[];",
-        "}"
+        "}) | (SecretUseRoute & {",
+        "    readonly authorization: RequestAuthorization | undefined;",
+        "    readonly subject: RequestExact[\"subject\"];",
+        "    readonly generation: GenerationTuple;",
+        "    readonly at: string;",
+        "});"
       ],
-      "doc": "8e2d0c61b0acc423"
+      "doc": "e28497786ff7025d"
     },
     "SecretUseDeps": {
       "kind": "interface",
       "signature": [
         "interface SecretUseDeps {",
         "    readonly verify: DecisionPoint[\"verify\"];",
+        "    readonly verifyRequest?: RequestDecisions[\"verify\"];",
         "    readonly facts: Pick<FlowFacts, \"isAuthentic\" | \"currency\">;",
         "    readonly releases: Pick<ContentReleaseAuthority, \"covers\">;",
         "}"
@@ -2765,7 +2814,7 @@
       "signature": [
         "function checkSecretUse(use: SecretUse, deps: SecretUseDeps): SecretUseVerdict;"
       ],
-      "doc": "08897ab19c7666eb"
+      "doc": "281031b2181229aa"
     },
     "checkSignals": {
       "kind": "function",
@@ -3258,6 +3307,18 @@
     ],
     "RevocationCause": [
       "type RevocationCause = (typeof REVOCATION_CAUSES)[number];"
+    ],
+    "SecretUseRoute": [
+      "interface SecretUseRoute {",
+      "    readonly route: {",
+      "        readonly secret: string;",
+      "        readonly destination: string;",
+      "        readonly recipient: string;",
+      "    };",
+      "    readonly request: FlowFact;",
+      "    readonly exports?: readonly ContentRef[];",
+      "    readonly signals?: readonly FlowSignal[];",
+      "}"
     ],
     "SignalRecord": [
       "type SignalRecord = FlowLabelBound[\"signals\"][number];"

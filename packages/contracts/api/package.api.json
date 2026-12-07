@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.5",
+  "version": "0.35.6",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -93,6 +93,7 @@
     "heniochos/authority/approval-requested@1": "05abe04ef7645729",
     "heniochos/authority/approval-resolved@1": "759e0f9b567a9637",
     "heniochos/authority/decision-recorded@1": "d3a3139daeed65da",
+    "heniochos/authority/decision-recorded@2": "600a953e8f3acecd",
     "heniochos/authority/disclosure-authorized@1": "8d746b421431833c",
     "heniochos/authority/flow-context-bound@1": "c0f4744a9e3b0a50",
     "heniochos/authority/flow-derivation-recorded@1": "c4322162bdd2ce2f",
@@ -103,6 +104,7 @@
     "heniochos/authority/issuance-issued@1": "ce72a9d16c525c61",
     "heniochos/authority/issuance-pending@1": "5516344906d75326",
     "heniochos/authority/issuance-refused@1": "744abdc6aa4a87c2",
+    "heniochos/authority/request-authorization@1": "145f485c0a884781",
     "heniochos/authority/use-refused@1": "03bd9ac2f608baf7",
     "heniochos/authorization@1": "4bb1c68cd7e095aa",
     "heniochos/behavior-change@1": "88f673ec088fd47f",
@@ -4540,6 +4542,155 @@
       "unsandboxed-command",
       "weaker-mode"
     ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/advisory/properties/risk": [
+      "high",
+      "low",
+      "medium"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/advisory/properties/source": [
+      "judge",
+      "model"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/approval/properties/class": [
+      "human-interactive",
+      "principal",
+      "routine"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/approval/properties/offeredScopes/items": [
+      "once",
+      "run",
+      "standing"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/effectClass": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/integrity/properties/labels/properties/joined": [
+      "endorsed",
+      "unknown",
+      "untrusted"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/kinds/items": [
+      "browser",
+      "budget.extend",
+      "code.exec",
+      "exec",
+      "fs.read",
+      "fs.write",
+      "mcp.call",
+      "model.call",
+      "net.connect",
+      "net.fetch",
+      "net.search",
+      "principal.ask",
+      "sandbox.weaken",
+      "secret.use",
+      "spawn",
+      "state.write"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/origin": [
+      "egress",
+      "hosted",
+      "invoke",
+      "kernel",
+      "model",
+      "nested"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/0/properties/verdict": [
+      "ask",
+      "deny",
+      "permit"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/1/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/1/properties/mode": [
+      "nested-weaker",
+      "network-direct",
+      "none",
+      "unix-socket",
+      "write-outside-roots"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/1/properties/request": [
+      "approval-disable",
+      "invalid",
+      "provenance-exception",
+      "unsandboxed-command",
+      "weaker-mode"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/2/properties/basis": [
+      "approval",
+      "budget-exhausted",
+      "deadline",
+      "default-ask",
+      "default-deny",
+      "fidelity",
+      "floor",
+      "forbid",
+      "grant",
+      "monitor-fault",
+      "no-approver",
+      "no-requirement",
+      "revalidated",
+      "revalidation-failed",
+      "unknown-kind"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/2/properties/kinds/items": [
+      "browser",
+      "budget.extend",
+      "code.exec",
+      "exec",
+      "fs.read",
+      "fs.write",
+      "mcp.call",
+      "model.call",
+      "net.connect",
+      "net.fetch",
+      "net.search",
+      "principal.ask",
+      "sandbox.weaken",
+      "secret.use",
+      "spawn",
+      "state.write"
+    ],
+    "heniochos/authority/decision-recorded@2#/anyOf/2/properties/verdict": [
+      "deny",
+      "permit"
+    ],
     "heniochos/authority/disclosure-authorized@1#/properties/delivery": [
       "plaintext",
       "reference-only"
@@ -4762,6 +4913,18 @@
       "revalidated",
       "revalidation-failed",
       "unknown-kind"
+    ],
+    "heniochos/authority/request-authorization@1#/properties/decision/properties/stream/anyOf/1/properties/ref/properties/domain": [
+      "accounting",
+      "authority",
+      "coordination",
+      "custody",
+      "distribution",
+      "fleet",
+      "identity",
+      "operations",
+      "scheduler",
+      "trace"
     ],
     "heniochos/authority/use-refused@1#/anyOf/0/properties/reason": [
       "binding-mismatch",
@@ -12023,7 +12186,8 @@
       1
     ],
     "authority.decision.recorded": [
-      1
+      1,
+      2
     ],
     "authority.grant.issued": [
       1,
