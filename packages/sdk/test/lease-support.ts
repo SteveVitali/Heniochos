@@ -48,13 +48,17 @@ export const overHttp = ((url: string, init?: RequestInit) =>
 export interface ModelStub {
   readonly port: number;
   readonly bodies: Uint8Array[];
+  /** Each request's headers as the stub received them, in order (T94n.4c). */
+  readonly heads: http.IncomingHttpHeaders[];
   /** Called as a request reaches the stub, before it is answered. */
   before: ((n: number) => Promise<void>) | undefined;
 }
 export async function modelStub(turns: readonly (readonly Block[])[]): Promise<ModelStub> {
   const bodies: Uint8Array[] = [];
+  const heads: http.IncomingHttpHeaders[] = [];
   const self: { before: ModelStub["before"] } = { before: undefined };
   const server = http.createServer((req, res) => {
+    heads.push(req.headers);
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
@@ -68,7 +72,7 @@ export async function modelStub(turns: readonly (readonly Block[])[]): Promise<M
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   later(() => new Promise((resolve) => (server.closeAllConnections(), server.close(resolve))));
   const { port } = server.address() as net.AddressInfo;
-  return Object.assign(self, { port, bodies });
+  return Object.assign(self, { port, bodies, heads });
 }
 /** The model placement's routes in a test: the Messages route from a model-provider preset, to the stub at `port`. */
 export const stubModelPolicy = (port: number, preset = FIXTURE_MODEL): ModelPolicyOption =>

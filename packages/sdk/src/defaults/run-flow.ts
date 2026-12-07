@@ -15,6 +15,8 @@
  *   derived (`arguments`) from the run's latest context fact over the miss's stored arguments, and no
  *   export decision, since no plaintext export exists until T94o. Each verdict is kept with its failed
  *   predicates and code.
+ * - the model route's request check (T94n.4c; ADR-351): `checkSecretUse`'s request form over the
+ *   consulting call's own context fact, never the latest, verified by the run's request decisions.
  * - a resume's rebind (T94n.1; ADR-336), before its first request: the run's committed flow records, in
  *   record order, are re-admitted through the binder. A root is bound from its sealed label, keeping its
  *   source, readers and provenance, then recovered at current generations, which refuses an erased source
@@ -39,6 +41,7 @@ import type {
   ErasureScopeRef,
   FlowLabel,
   GenerationTuple,
+  RequestAuthorization,
 } from "@heniochos/contracts/authority";
 import { FLOW_LIMITS } from "@heniochos/contracts/authority";
 import type { AssemblySegment, InstructionSet } from "@heniochos/contracts/harness";
@@ -49,6 +52,8 @@ import {
   type FlowTransform,
   type GenerationReader,
   type LabelStore,
+  type RequestDecisions,
+  type RequestExact,
   checkSecretUse,
   createFlowFacts,
   isImmutableContent,
@@ -93,13 +98,32 @@ export interface RunFlowInputs {
   readonly instructions: () => InstructionSet | undefined;
   readonly probe?: FlowProbe;
 }
-/** One check of the decider's secret use: where a failed check's predicates and code show (ADR-326). */
-export interface CheckedUse {
-  readonly effect: number;
+/**
+ * One check of the decider's secret use, an effect's or a model request's by its call and attempt
+ * (T94n.4c; ADR-351): where a failed check's predicates and code show (ADR-326).
+ */
+export type CheckedUse = (
+  { readonly effect: number } | { readonly call: number; readonly attempt: number }
+) & {
   readonly verdict: "permit" | "deny";
   readonly failed: readonly string[];
   readonly code?: string;
+};
+/** A model request's secret use at its consult (T94n.4c; ADR-351), the subject and the route the consult's own. */
+export interface RequestUse {
+  readonly authorization: RequestAuthorization;
+  readonly subject: RequestExact["subject"];
+  /** The generations and the instant current at the consult. */
+  readonly generation: GenerationTuple;
+  readonly at: string;
+  readonly route: {
+    readonly secret: string;
+    readonly destination: string;
+    readonly recipient: string;
+  };
 }
+/** The model route's request check: its verdict on one consult's secret use. */
+export type RequestCheck = (use: RequestUse) => Promise<{ readonly verdict: "permit" | "deny" }>;
 export interface RunFlow {
   readonly facts: FlowFacts;
   /** Binds call `call`'s request: its segments, each ref and chunk once, then its context fact over its stored body. */
@@ -111,6 +135,14 @@ export interface RunFlow {
   ): Promise<Result<FlowFact, Refusal>>;
   /** The decider's secret-use check, over the point's `verify`. */
   check(verify: DecisionPoint["verify"]): SecretUseDeciderDeps["check"];
+  /**
+   * The model route's request check (T94n.4c; ADR-351): `checkSecretUse`'s request form over the
+   * consulting call's own context fact, with the point's `verify` and the request decisions' `verify`.
+   */
+  requestCheck(
+    verify: DecisionPoint["verify"],
+    verifyRequest: RequestDecisions["verify"],
+  ): RequestCheck;
   /** Each secret-use check so far. */
   checked(): readonly CheckedUse[];
   /** Each covered request: its call, each segment's key (its ref and chunk) and fact in order, the facts its context joined, and that fact. */
@@ -532,6 +564,30 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
         : { verdict: "deny" as const, failed: ["integrity"], code: minted.error.code };
       checks.push({
         effect: use.effect.effect.ordinal,
+        verdict: v.verdict,
+        failed: v.failed,
+        ...(v.code ? { code: v.code } : {}),
+      });
+      return { verdict: v.verdict };
+    },
+    requestCheck: (verify, verifyRequest) => async (use) => {
+      // The call's own fact, taken at entry, so a later attempt's bind cannot replace it mid-check;
+      // the erased scopes are folded before its currency is read, as `check` folds them.
+      const own = byCall.get(use.subject.call);
+      await refresh();
+      const v = own
+        ? checkSecretUse(
+            {
+              ...use,
+              request: (probe?.request?.(own) ?? own) as FlowFact,
+              exports: probe?.exports?.() ?? [],
+            },
+            { verify, verifyRequest, facts, releases: { covers: () => false } },
+          )
+        : { verdict: "deny" as const, failed: ["integrity"], code: "flow_fact_unbound" };
+      checks.push({
+        call: use.subject.call,
+        attempt: use.subject.attempt,
         verdict: v.verdict,
         failed: v.failed,
         ...(v.code ? { code: v.code } : {}),

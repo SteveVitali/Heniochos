@@ -70,10 +70,11 @@ describe("the decider at a resumed run's restart (AC3)", () => {
       const answer = loaded?.ok
         ? await connectVia(port, loaded.value.token, "127.0.0.1:9")
         : loaded;
+      // The effect decisions: the request's own model-request permit commits in the hook (T94n.4c).
       const decided = kindsOf(
         (await eventsOf(k, run)).slice(before),
         "authority.decision.recorded",
-      );
+      ).filter((e) => (e.payload as { subject?: string }).subject === "effect");
       seen.push({ answer, decided: decided.length });
     };
     k.script([exchange(ROUTE_PATH), exchange(ROUTE_PATH)]);

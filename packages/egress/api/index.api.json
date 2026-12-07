@@ -799,7 +799,10 @@
         "        readonly facts: EgressRequestFacts;",
         "        readonly context: DecisionContext;",
         "    }) => Promise<{",
-        "        readonly verdict: \"permit\" | \"deny\";",
+        "        readonly verdict: \"permit\";",
+        "        readonly authorization: RequestAuthorization;",
+        "    } | {",
+        "        readonly verdict: \"deny\";",
         "    }>;",
         "}"
       ],

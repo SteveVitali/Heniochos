@@ -95,7 +95,11 @@ describe("a resumed any run with no probe report (AC3; K1:375)", () => {
     });
     expect((r.exit as { refusal: { reason: string } }).refusal.reason).toContain("command path");
     const since = r.events.slice(r.events.findIndex((e) => e.kind === "ledger.run.resumed"));
-    expect(ofKind(since, "authority.decision.recorded")).toEqual([]);
+    // No effect decision since the resume; its model requests are decided under their own subject (T94n.4c).
+    const effects = ofKind(since, "authority.decision.recorded").filter(
+      (e) => (e.payload as { subject?: string }).subject === "effect",
+    );
+    expect(effects).toEqual([]);
     expect(s.seen.length).toBe(commands);
     expect(ofKind(r.events, "effects.effect.dispatched")).toEqual([]);
   });

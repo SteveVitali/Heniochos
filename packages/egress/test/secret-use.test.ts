@@ -7,7 +7,12 @@ import "./no-network.js";
 // permit the check runs before the binding returns, and anything but its permit denies the miss. A miss
 // naming no binding decides exactly as `createEgressDecider` does.
 import type { ContentRef, JsonValue, RunRef } from "@heniochos/contracts";
-import type { Decision, DecisionContext, ProposedEffect } from "@heniochos/contracts/authority";
+import type {
+  Decision,
+  DecisionContext,
+  ProposedEffect,
+  RequestAuthorization,
+} from "@heniochos/contracts/authority";
 import {
   type EgressRequestFacts,
   type SecretUseDeciderDeps,
@@ -188,6 +193,9 @@ describe("the decider's credential mode (T94n.4 AC2)", () => {
   const { origin: _origin, ...unplaced } = CREDENTIAL;
   const MODEL: EgressRequestFacts = { ...unplaced, placement: "model-1" };
   const DENIED = { verdict: "deny", basis: "default_deny" };
+  /** A request authorization binding `binding` and `digest` (T94n.4c; ADR-351). */
+  const authorizes = (binding: string, digest: string) =>
+    ({ binding, request: { call: 1, attempt: 1, digest } }) as unknown as RequestAuthorization;
 
   it("with an origin, decides and records a secret.use-only effect, then checks it before it returns the binding", async () => {
     const decided: ProposedEffect[] = [];
@@ -220,7 +228,9 @@ describe("the decider's credential mode (T94n.4 AC2)", () => {
     const seen: unknown[] = [];
     const request: SecretUseDeciderDeps["request"] = async (use) => (
       seen.push(use),
-      { verdict: use.digest === DIGEST ? "permit" : "deny" }
+      use.digest === DIGEST
+        ? { verdict: "permit", authorization: authorizes(use.binding, use.digest) }
+        : { verdict: "deny" }
     );
     const w = world("permit", { request });
     expect(await createSecretUseDecider(w.deps).decide(MODEL)).toEqual({
@@ -234,6 +244,22 @@ describe("the decider's credential mode (T94n.4 AC2)", () => {
       DENIED,
     );
     expect(await createSecretUseDecider(world("permit").deps).decide(MODEL)).toEqual(DENIED);
+  });
+
+  // T94n.4c AC2 (deliverable 3; ADR-351): the enforcement point's own check of what it is handed.
+  it("with no origin, permits only an authorization binding the consult's own binding and digest (T94n.4c AC2)", async () => {
+    const answering = (authorization: RequestAuthorization) =>
+      createSecretUseDecider(
+        world("permit", { request: async () => ({ verdict: "permit", authorization }) }).deps,
+      );
+    expect(await answering(authorizes("b-1", DIGEST)).decide(MODEL)).toEqual({
+      verdict: "permit",
+      binding: "b-1",
+    });
+    const mismatched = [authorizes("b-2", DIGEST), authorizes("b-1", `sha256:${"c".repeat(64)}`)];
+    for (const authorization of mismatched) {
+      expect(await answering(authorization).decide(MODEL)).toEqual(DENIED);
+    }
   });
 
   it("denies a binding other than the loaded route's, and answers a fault decider_unavailable", async () => {

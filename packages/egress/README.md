@@ -87,7 +87,8 @@ nothing falls back to a direct connection.
   header value, body, path or query, and records the decision before the verdict returns.
   `createSecretUseDecider` decides a credential consult too: from a placement with an origin, an
   effect requiring only the binding's `secret.use`, recorded and then checked; from one with none, its
-  `request` dependency's answer. A binding other than the loaded route's is denied.
+  `request` dependency's answer, a permit only when its request authorization binds the consult's binding
+  and digest (T94n.4c). A binding other than the loaded route's is denied.
 - **Policy versions.** `connectBroker`'s `load` records `egress.policy.loaded` before it pushes a version,
   so a retry after an approval succeeds only once the new version is recorded and held.
 - **The lease gate.** A model route reserves its estimate on the placement's cost lease (budget's

@@ -112,7 +112,12 @@ describe("the composed coding run's start (AC2, AC3, AC7)", () => {
       ["effects.effect.dispatched", "effects"],
       ["effects.effect.settled", "effects"],
     ]);
-    const decided = r.events.filter((e) => e.kind === "authority.decision.recorded");
+    // The effect decisions: a model request's decision is recorded under authority too (T94n.4c).
+    const decided = r.events.filter(
+      (e) =>
+        e.kind === "authority.decision.recorded" &&
+        (e.payload as { subject?: string }).subject === "effect",
+    );
     expect(decided.map((e) => e.producer.part)).toEqual(["authority"]);
     // The allow's token binds the head after the validator's own records.
     const task = verdicts.at(-1)?.payload as { token?: { head: number } };
