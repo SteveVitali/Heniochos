@@ -5,8 +5,8 @@ import "./loopback.js";
 // now consulted: the decider decides an effect for its origin that requires only the binding's
 // `secret.use`, records it, and runs the run's secret-use check before the binding returns. With the
 // grant revoked mid-run (T94l.1's form) the request is refused and the stub sees nothing. AC7: the key's
-// value is in no record, no store file, no model request and no frame the sidecar sent. Fake credentials
-// only; every root is temporary; the stub is this file's own.
+// value is in no record, no store file, and no model request's body or headers. Fake credentials only;
+// every root is temporary; the stub is this file's own.
 import { scanStoreFiles } from "@heniochos/ledger/sqlite";
 import { describe, expect, it } from "vitest";
 import type { RunFlow } from "../src/defaults/run-flow.js";
