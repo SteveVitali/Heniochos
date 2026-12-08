@@ -25,9 +25,18 @@ import {
   standingGrants,
 } from "@heniochos/authority";
 import { describe, expect, it, vi } from "vitest";
-import { createAuthority as createFromSource, tableOf } from "../src/admit.js";
+import { createAuthority as createFromSource, reopenAuthority, tableOf } from "../src/admit.js";
 import { type GrantChange, openGrantTable } from "../src/grants.js";
-import { EXEC, FACTS, MCP, STORE } from "./admission-support.js";
+import {
+  EXEC,
+  FACTS,
+  MCP,
+  STORE,
+  config,
+  fakeBackend,
+  headerSeam,
+  ids,
+} from "./admission-support.js";
 import { world as base, readEffect } from "./continuation-support.js";
 import { GR, R, RUN, admitRun, effect } from "./decide-support.js";
 import { localIdentity } from "./mediator-support.js";
@@ -39,13 +48,22 @@ vi.mock("../src/grants.js", async (original) => {
   const m = await original<{ openGrantTable: typeof openGrantTable }>();
   return {
     ...m,
-    openGrantTable: (r: never, d: Parameters<typeof openGrantTable>[1]) =>
-      m.openGrantTable(r, {
-        ...d,
-        ...(d.check
-          ? { check: async (p, c) => d.check?.(p, forge.f ? forge.f(c) : c) ?? null }
-          : {}),
-      }),
+    // A reopened set (T94n.7a) is passed through, so a reopen rebuilds from its record.
+    openGrantTable: (
+      r: never,
+      d: Parameters<typeof openGrantTable>[1],
+      reopened?: Parameters<typeof openGrantTable>[2],
+    ) =>
+      m.openGrantTable(
+        r,
+        {
+          ...d,
+          ...(d.check
+            ? { check: async (p, c) => d.check?.(p, forge.f ? forge.f(c) : c) ?? null }
+            : {}),
+        },
+        reopened,
+      ),
   };
 });
 
@@ -590,5 +608,35 @@ describe("the run's ceiling keeps decision 1's grants (worker ruling 1 for T94n.
     }
     forge.f = undefined;
     expect([codes, run.view().version]).toEqual([["widening_layer", "widening_layer"], 1]);
+  });
+});
+
+describe("decision 1's grant is not reloaded by a reopen (T94n.7a AC6; D-T94n.4a-1 reading (2); ADR-358)", () => {
+  it("reopens the run's recorded bound set without the minted grant: none for the destination, and the bound egress digest", async () => {
+    const w = await world();
+    await issue(w);
+    expect(w.admitted.view().matching(connect())).toHaveLength(1);
+    const [bound] = await w.runEvents(["authority.grants.bound"]);
+    const body = JSON.parse(JSON.stringify(bound?.payload)) as {
+      set: { grants: unknown[] };
+      enforcement: { egressDigest: string };
+    };
+    // A reopen reads the bound set and its revocations only: no grant source, so a run-scope mint is not reloaded.
+    const fresh = unwrap(
+      createFromSource(config([]), { store: STORE, ids: ids(), ...headerSeam() }),
+      "authority",
+    );
+    const reopened = await reopenAuthority(fresh, {
+      runId: "run-1",
+      bound: { ref: w.admitted.bound, schema: bound?.schema as never, payload: body },
+      placements: [EXEC, MCP],
+      backend: fakeBackend(),
+    });
+    expect(reopened.ok ? "reopened" : reopened.error.refusal.code).toBe("reopened");
+    const r = reopened.ok ? reopened.value : undefined;
+    expect([r?.view().matching(connect()), r?.compile().egressDigest]).toEqual([
+      [],
+      body.enforcement.egressDigest,
+    ]);
   });
 });

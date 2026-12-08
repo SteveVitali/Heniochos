@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["admitAttempt", "admitRecoveryWork", "attemptCount", "inspect", "reconcileWork", "settleWithSpill"],
+  "asyncExports": ["admitAttempt", "admitRecoveryWork", "attemptCount", "beginWithPreview", "inspect", "reconcileWork", "settleWithSpill"],
   "runtimes": ["node"]
 }

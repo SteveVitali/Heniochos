@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.7",
+  "version": "0.35.8",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -185,6 +185,7 @@
     "heniochos/effect-dispatched@1": "f330536031a7495c",
     "heniochos/effect-dispatched@2": "2b29698f7d65f107",
     "heniochos/effect-intended@1": "5b1228b09348ac56",
+    "heniochos/effect-intended@2": "2af3aafa198c3ca1",
     "heniochos/effect-outcome@1": "003cebd2997bdfcb",
     "heniochos/effect-proposal@1": "19a9329815ccd0e6",
     "heniochos/effect-ref@1": "d772e896d1215f4a",
@@ -6199,6 +6200,48 @@
       "surface"
     ],
     "heniochos/effect-intended@1#/properties/delivery/properties/recovery/properties/onUnknown": [
+      "ask",
+      "fail",
+      "surface"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/boundary": [
+      "external",
+      "host",
+      "none",
+      "workspace"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/class": [
+      "compensable",
+      "idempotent",
+      "irreversible",
+      "observe",
+      "pure"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/idempotency": [
+      "key",
+      "natural",
+      "none",
+      "precondition"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/recovery/properties/delivery": [
+      "at-least-once",
+      "at-most-once",
+      "recompute"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/recovery/properties/fallback": [
+      "compensate",
+      "surface"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/recovery/properties/onDoubt": [
+      "compensate",
+      "probe",
+      "recompute",
+      "reexecute",
+      "reexecute_keyed",
+      "reexecute_precondition",
+      "surface"
+    ],
+    "heniochos/effect-intended@2#/properties/delivery/properties/recovery/properties/onUnknown": [
       "ask",
       "fail",
       "surface"
@@ -12469,7 +12512,8 @@
     ],
     "effects.effect.input_required": "unknown",
     "effects.effect.intended": [
-      1
+      1,
+      2
     ],
     "effects.effect.resolved": [
       1

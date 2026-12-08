@@ -808,6 +808,131 @@ describe("the unmatched default's egress resume (T94n.4a AC6; ruling 1 for T94n.
   });
 });
 
+describe("the unmatched default's grant is not reloaded (T94n.7a AC6, AC9; D-T94n.4a-1 reading (2); ADR-358)", () => {
+  it("asks a resumed run's next command to the destination a pre-kill run-scope answer granted, the journal holding that one grant", async () => {
+    const { k, time } = await brokerWorld("default-ask-not-reloaded");
+    const t = await target();
+    const seen: { status: number; refusal?: string; approval?: string }[] = [];
+    const q = requestOf(k.w, 75, CODING);
+    const run = q.run as RunRef;
+    const grants = async (c: Pick<EngineWorld["k"], "c">) =>
+      (await journalOf(c)).filter((x) => x.kind === "authority.grant.issued");
+    const live: {
+      started?: StartedRun;
+      identity?: LocalIdentity;
+      e?: EngineWorld;
+      held?: number;
+      answered?: Answer;
+    } = {};
+    const b = backend({
+      brokerHop: true,
+      programs: {
+        [CALLER]: async (_o, request, echo) => {
+          const token = credentialsOf(request)?.routeToken ?? "";
+          const asked = await connectVia(probedListener(b), token, t.at);
+          seen.push(asked);
+          if (asked.approval) {
+            // Each ask is answered `run` once its broker record, which stage B mints from, is committed: before
+            // the kill through the run's channel; on the resumed run live through the engine, when the journal
+            // holds the pre-kill grant.
+            await until(live.e?.k ?? k, run, (es) =>
+              es.some(
+                (x) =>
+                  x.kind === "egress.request.decided" &&
+                  (x.payload as { approval?: string }).approval === asked.approval,
+              ),
+            );
+            if (live.e) {
+              live.held = (await grants(live.e.k)).length;
+              live.answered = await answeredLive(live.e, run, asked.approval);
+            } else {
+              await answerPending(
+                { started: live.started as StartedRun, identity: live.identity as LocalIdentity },
+                { scope: "run", operation: "op-f" },
+              );
+              await live.started?.egress?.idle();
+            }
+            seen.push(await connectVia(probedListener(b), token, t.at));
+          }
+          return echo?.("called");
+        },
+      },
+    });
+    // The host's unmatched default `ask`, with no `ask` grant for the target.
+    const host = { programs: [CALLER], grants: [LOOPBACK], unmatched: "ask" as const };
+    const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CALLER] } });
+    k.script([
+      exchange(ROUTE_PATH, [shell("toolu_1")]),
+      ...Array.from({ length: 3 }, () => exchange(ROUTE_PATH)),
+    ]);
+    // The kill: the second group holding `model.call.completed`, the next model call's, with no stop.
+    let calls = 0;
+    const second = (g: readonly EventDraft[]) =>
+      g.some((d) => d.kind === "model.call.completed") && (calls += 1) === 2;
+    let killed = () => undefined as void;
+    const kill = new Promise<void>((resolve) => (killed = resolve));
+    const deps = writersWith(
+      depsOf(k, seamsFor({ history: [] }), b, host),
+      (g) => (second(g) ? "crash" : "append"),
+      killed,
+    );
+    live.identity = deps.identity as LocalIdentity;
+    const definitionDigest = digest(CODING);
+    const started = await startRun(q, deps, {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+      channel: () => true,
+    });
+    if (!started.ok) {
+      throw new Error(JSON.stringify(started.error));
+    }
+    live.started = started.value;
+    await kill;
+    // Before the kill: the command's probe, the ask's broker record and decision 1's grant, then the retry's pass.
+    const crashed = await recordsOf(k, run);
+    const asks = (es: readonly EventEnvelope[]) =>
+      ofKind(es, "egress.request.decided").filter(
+        (x) => (x.payload as { verdict?: string }).verdict === "ask",
+      );
+    expect([ofKind(crashed, "sandbox.probe.recorded").length, asks(crashed).length]).toEqual([
+      1, 1,
+    ]);
+    expect(
+      (await grants(k)).map((x) => [x.schema.id, (x.payload as { basis?: string }).basis]),
+    ).toEqual([["heniochos/authority/grant-issued@2", "default-ask"]]);
+    expect(seen.map((x) => x.status)).toEqual([403, 200]);
+    await k.c.drain(LATER);
+    const e = await engineWorld("default-ask-not-reloaded", { w: k.w, clock: time.clock });
+    [e.host, e.backend] = [host, b];
+    live.e = e;
+    e.k.script([
+      exchange(ROUTE_PATH, [shell("toolu_2")]),
+      exchange(ROUTE_PATH),
+      exchange(ROUTE_PATH),
+    ]);
+    const resumed = await e.call("runs/resume", {
+      operationId: "op-r",
+      run,
+      expectedHead: await headOf(e, run),
+    });
+    expect(resumed.result?.class).toBe("success");
+    await exited(e, run);
+    // On the resumed run, the destination is asked again: one egress decision, one broker ask, one request.
+    const records = await recordsOf(e.k, run);
+    const taken = ofKind(records, "ledger.run.resumed")[0];
+    const after = records.filter((x) => x.seq > (taken?.seq ?? Infinity));
+    expect([
+      ofKind(after, "authority.decision.recorded")
+        .filter((x) => (x.payload as { origin?: string }).origin === "egress")
+        .map((x) => (x.payload as { verdict?: string }).verdict),
+      asks(after).length,
+      ofKind(after, "authority.approval.requested").length,
+    ]).toEqual([["ask"], 1, 1]);
+    expect([live.held, live.answered?.result?.class]).toEqual([1, "success"]);
+    expect([seen.map((x) => x.status), t.accepted()]).toEqual([[403, 200, 403, 200], 2]);
+    expect([ofKind(records, "ledger.run.completed").length, leasesOf(records)]).toEqual([1, []]);
+  });
+});
+
 describe("F6 and the restart dispatch (deliverable 2; AC2)", () => {
   it("takes a lapsed holder's run over lease_expired, dispatches a permitted command through the restarted broker's wrapper, and commits a later ask's request through the taken-over writer", async () => {
     const first = await engineWorld("restart-dispatch");

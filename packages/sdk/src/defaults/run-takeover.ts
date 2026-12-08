@@ -131,11 +131,52 @@ type ToolCall = Extract<ModelEvent, { type: "tool_call" }>;
 /** The records that answer a proposed call: a dispatch's intent (its decide group's first), and the plane's rejection. */
 const ANSWERS = ["effects.effect.intended", "tools.call.rejected"];
 /**
+ * The call id one answer names (T94n.7a, ADR-358): a model-proposed call's intent at revision 2 names it in
+ * `surface.toolCallId`, and a rejection's stored raw call in `call`. A tool-initiated call's answer names no
+ * batch call (`null`): its intent carries its parent's ordinal, and its rejection's stored call its parent's
+ * id. Any other answer cannot be read (`undefined`): an intent with neither (a run recorded before revision
+ * 2, a kernel-origin intent, or an id the draft left out), or a rejection whose stored call is not `ok`, not
+ * JSON or names no call. Nothing here throws.
+ */
+async function answeredId(
+  reader: Pick<RunLedger["reader"], "content">,
+  answer: EventEnvelope,
+): Promise<string | null | undefined> {
+  const body = answer.payload as
+    | {
+        readonly parent?: unknown;
+        readonly surface?: { toolCallId?: unknown };
+        readonly call?: unknown;
+      }
+    | undefined;
+  if (answer.kind === ANSWERS[0]) {
+    const id = body?.surface?.toolCallId;
+    return typeof body?.parent === "number" ? null : typeof id === "string" ? id : undefined;
+  }
+  if (body?.call === undefined) {
+    return undefined;
+  }
+  try {
+    const r = await reader.content(body.call as never);
+    const raw =
+      r.state === "ok" ? (JSON.parse(new TextDecoder().decode(r.bytes)) as unknown) : null;
+    if (typeof raw !== "object" || raw === null) {
+      return undefined;
+    }
+    const { call } = raw as { call?: unknown };
+    return Object.hasOwn(raw, "parent") ? null : typeof call === "string" ? call : undefined;
+  } catch {
+    return undefined;
+  }
+}
+/**
  * A closed step's proposed calls (ADR-340; REQ-KRN-415), for `kernel`'s restore: the tool calls of the completed
  * call's stored response (`model`'s `heniochos/model/response@1` assistant turn), in order, each as the stream
- * built it, read through the run's reader alone, with an empty answered set. None once any answer follows the
- * completion: until T94n.7 no record names a call's id in a form this reads (D-T94n.2a-1). A response the store
- * cannot read, another form, or a malformed call part throws, so the resume suspends.
+ * built it, read through the run's reader alone, with the ids the record's answers after the completion name
+ * (T94n.7a, ADR-358), in record order. A tool-initiated call's answer, and an id naming none of the calls, are
+ * passed by; a repeated id is passed as found, so the kernel's check suspends the resume. None when any answer's
+ * id cannot be read, or when answers follow and none names a call. A response the store cannot read, another
+ * form, or a malformed call part throws, so the resume suspends.
  */
 export async function proposedCalls(
   reader: Pick<RunLedger["reader"], "events" | "content">,
@@ -143,15 +184,25 @@ export async function proposedCalls(
 ): Promise<
   { readonly calls: readonly ToolCall[]; readonly answered: readonly string[] } | undefined
 > {
-  let answered = false;
+  // Read whole before any content read, so no stored call is opened while the stream is iterated.
+  const answers: EventEnvelope[] = [];
   for await (const e of reader.events(completed.stream.ref as RunRef, {
     after: completed.seq,
     kinds: ANSWERS,
   })) {
-    answered ||= ANSWERS.includes(e.kind);
+    if (ANSWERS.includes(e.kind)) {
+      answers.push(e);
+    }
   }
-  if (answered) {
-    return undefined;
+  const ids: string[] = [];
+  for (const e of answers) {
+    const id = await answeredId(reader, e);
+    if (id === undefined) {
+      return undefined;
+    }
+    if (id !== null) {
+      ids.push(id);
+    }
   }
   const read = await reader.content(
     (completed.payload as { response?: unknown }).response as never,
@@ -190,7 +241,8 @@ export async function proposedCalls(
         parsed: parseToolArguments(argumentsJson),
       };
     });
-  return { calls, answered: [] };
+  const answered = ids.filter((id) => calls.some((c) => c.call === id));
+  return answers.length > 0 && answered.length === 0 ? undefined : { calls, answered };
 }
 
 /** One open effect's proposing step as recovery rebuilds it from the record, and the execute that re-runs it. */

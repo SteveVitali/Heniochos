@@ -135,6 +135,16 @@
       ],
       "doc": "9840ce7effa93824"
     },
+    "EFFECT_INTENT_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const EFFECT_INTENT_REVISION: Readonly<{",
+        "    readonly id: \"heniochos/effect-intended@2\";",
+        "    readonly digest: \"sha256:86977e675c54ee261ce969edd840d2903dbf76094b72646a3a04ff541bf771b9\";",
+        "}>;"
+      ],
+      "doc": "cc54e9f3a5d5ec4b"
+    },
     "EFFECT_MARKER_REVISION": {
       "kind": "const",
       "signature": [
@@ -499,6 +509,16 @@
       "doc": "74f3c75d6956695b",
       "async": true
     },
+    "beginWithPreview": {
+      "kind": "function",
+      "signature": [
+        "function beginWithPreview(gate: EffectGate, proposal: EffectProposal, context: DecisionContext, toolCallId: string, options?: CallOptions & {",
+        "    readonly immediate?: boolean;",
+        "}): Promise<Result<EffectTicket, Refusal>>;"
+      ],
+      "doc": "62b50a595c86d6c2",
+      "async": true
+    },
     "bindKey": {
       "kind": "function",
       "signature": [
@@ -649,6 +669,13 @@
         "}): Result<PlanPolicy, Refusal>;"
       ],
       "doc": "251b2bab2de4f408"
+    },
+    "previewIntendedDraft": {
+      "kind": "function",
+      "signature": [
+        "function previewIntendedDraft(effect: number, proposal: EffectProposal, delivery: EffectDelivery, toolCallId?: string): EventDraft;"
+      ],
+      "doc": "b0b20110d0762423"
     },
     "reconcileWork": {
       "kind": "function",
