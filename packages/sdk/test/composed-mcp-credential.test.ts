@@ -50,6 +50,7 @@ import {
 } from "./composed-support.js";
 import { storeOf } from "./flow-support.js";
 import { childExec, interactive, server } from "./mcp-support.js";
+import { CLEAN, scanKeys } from "./scan-support.js";
 
 const SERVER = "mcp-stub";
 const shell = { tool: "shell", id: "toolu_1", input: { argv: [CALLER] } };
@@ -287,6 +288,8 @@ describe("a server's credentialed egress (T94n.5b AC4, AC5 and AC6)", () => {
     expect(new Set(counted.map((p) => p.basis)).size).toBe(1);
     expect(counted.map((p) => [p.refusals, p.turnInterrupted])).toEqual(THIRD);
     expect(payloads(c.events, "kernel.interrupt.applied")).toHaveLength(1);
+    // T94n.6a AC4: the store files with keys.db, records and blobs hold neither key.
+    expect(scanKeys(c.k.w.home, [TOOL_KEY, KEY])).toMatchObject(CLEAN);
   });
 
   it("denies the server's request default_deny on a forged or stale request fact, injecting nothing", async () => {

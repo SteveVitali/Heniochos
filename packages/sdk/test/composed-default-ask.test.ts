@@ -39,9 +39,10 @@ import {
   stubGrants,
   stubPreset,
 } from "./broker-support.js";
-import { type Composed, eventsOf } from "./composed-support.js";
+import { type Composed, KEY, eventsOf } from "./composed-support.js";
 import { storeOf } from "./flow-support.js";
 import { later } from "./live-support.js";
+import { CLEAN, scanKeys } from "./scan-support.js";
 
 type Run = Awaited<ReturnType<typeof startAsking>>;
 type Answer = { readonly status: number; readonly refusal?: string; readonly approval?: string };
@@ -219,6 +220,8 @@ describe("decision 1's grant on the composed run (AC5, AC6, AC7; REQ-SEC-220)", 
       "approval_required",
       2,
     ]);
+    // T94n.6a AC4: both runs' store files with keys.db, records and blobs hold neither key.
+    expect(scanKeys(k.w.home, [KEY, TOOL_KEY])).toMatchObject(CLEAN);
   });
 
   it("refuses a route-mode ask's mint: nothing is minted, and the retry is asked again under the same approval", async () => {

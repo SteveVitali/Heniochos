@@ -717,6 +717,8 @@ export async function buildRun(
     opened: (turn) => broker.turn(turn),
     // Each request at revision 2: the chunk manifest and stored assembly the plane staged at its bind (ADR-355).
     stored: (call, attempt) => named.stored(call, attempt),
+    // Each request's strict value reads the record the surface compiled against, bound below (ADR-356).
+    capabilities: () => capabilities,
   });
   late.identify = calls.identify;
   late.content = calls.content;
