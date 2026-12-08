@@ -1,16 +1,39 @@
-// The git surfaces the sweeps read (REQ-SCOPE-103, REQ-SCOPE-107). Every call is local and read-only;
-// lazy fetching is disabled so that a partial clone never reaches the network for a missing blob.
+// The git surfaces the sweeps read (REQ-SCOPE-103, REQ-SCOPE-107). Every call is local and read-only,
+// and none can fetch a missing object: each first refuses a repository with a promisor remote, since
+// git before 2.44 ignores GIT_NO_LAZY_FETCH (kept for later versions). A missing object fails closed.
 import { lstatSync, readFileSync, readlinkSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "./common.mjs";
 
 const ENV = { ...process.env, GIT_NO_LAZY_FETCH: "1", GIT_TERMINAL_PROMPT: "0" };
+// `git config` alone reads GIT_CONFIG, as its only file, so it would blind the promisor probe below.
+delete ENV.GIT_CONFIG;
+
+/** The most output one git call may print, in bytes (1 GiB). */
+export const CALL_BUFFER_BYTES = 1024 * 1024 * 1024;
+/** The most output one history batch prints, in bytes: a sixteenth of the call buffer (64 MiB). */
+export const HISTORY_BATCH_BYTES = CALL_BUFFER_BYTES / 16;
+
+/** The keys that make a promisor remote, in any scope; a remote's name may hold dots or be empty. */
+const PROMISOR_KEYS = String.raw`^(extensions\.partialclone|remote\.(.*\.)?(promisor|partialclonefilter))$`;
+
+/** Throws when `root`'s git could lazily fetch a missing object, whatever the key's value. */
+function refusePromisor(root) {
+  const probe = run("git", ["config", "--get-regexp", PROMISOR_KEYS], { cwd: root, env: ENV });
+  if (probe.status === 0) {
+    throw new Error("a promisor remote could fetch a missing object");
+  }
+  if (probe.status !== 1) {
+    throw new Error("git config failed");
+  }
+}
 
 function call(root, args, opts) {
+  refusePromisor(root);
   const r = run("git", ["-c", "core.quotePath=false", ...args], {
     cwd: root,
     env: ENV,
-    maxBuffer: 1024 * 1024 * 1024,
+    maxBuffer: CALL_BUFFER_BYTES,
     ...opts,
   });
   if (r.status !== 0) {
@@ -156,31 +179,99 @@ export const mergeResolution = (root, sha) =>
     (pre) => /^\++$/.test(pre),
   );
 
-/** Every blob reachable from any ref, read in one batch: [{ sha, body }]. A missing object (a partial clone's) is never fetched: it throws. */
-export function historyBlobs(root) {
-  const objects = git(root, ["rev-list", "--objects", "--all"])
+/** Each blob reachable from any ref, with its size, in `rev-list --objects --all` order. */
+function historyBlobList(root) {
+  const ids = git(root, ["rev-list", "--objects", "--all"])
     .split("\n")
     .filter(Boolean)
     .map((l) => l.split(" ")[0]);
-  const blobs = [];
-  if (!objects.length) {
-    return blobs;
+  if (!ids.length) {
+    return [];
   }
-  const out = call(root, ["cat-file", "--batch"], {
-    input: Buffer.from(`${objects.join("\n")}\n`),
-    encoding: "buffer",
-  });
-  for (let off = 0; off < out.length;) {
-    const nl = out.indexOf(10, off);
-    const [sha, type, size] = out.subarray(off, nl).toString("latin1").split(" ");
+  const lines = call(root, ["cat-file", "--batch-check"], { input: `${ids.join("\n")}\n` })
+    .split("\n")
+    .filter(Boolean);
+  const blobs = [];
+  for (const line of lines) {
+    const [sha, type, size] = line.split(" ");
     if (type === "missing") {
       throw new Error("history object missing");
     }
-    const len = Number(size);
     if (type === "blob") {
-      blobs.push({ sha, body: out.subarray(nl + 1, nl + 1 + len) });
+      blobs.push({ sha, size: Number(size) });
     }
-    off = nl + 1 + len + 1;
   }
   return blobs;
+}
+
+/** What `cat-file --batch` prints for one blob, in bytes: its header line, its body and a newline. */
+const printedBytes = (blob) => `${blob.sha} blob ${blob.size}\n`.length + blob.size + 1;
+
+/** The list cut in order into batches printing at most `bound` bytes each; a larger blob is alone. */
+function batchesOf(blobs, bound) {
+  const batches = [];
+  let batch = [];
+  let total = 0;
+  for (const blob of blobs) {
+    const bytes = printedBytes(blob);
+    if (batch.length && total + bytes > bound) {
+      batches.push(batch);
+      batch = [];
+      total = 0;
+    }
+    batch.push(blob);
+    total += bytes;
+  }
+  if (batch.length) {
+    batches.push(batch);
+  }
+  return batches;
+}
+
+/**
+ * One `cat-file --batch` output read against its batch's own list of { sha, size }: each header must
+ * be `<sha> blob <size>`, each body whole and followed by a newline, and the output must end at the
+ * last blob's newline. Anything else throws, so a short, long or misaligned read is never scanned.
+ * Returns [{ sha, body }] in list order. Exported for its framing cases.
+ */
+export function parseHistoryBatch(list, out) {
+  const blobs = [];
+  let off = 0;
+  for (const { sha, size } of list) {
+    const header = `${sha} blob ${size}\n`;
+    const start = off + header.length;
+    const end = start + size;
+    const isFramed =
+      out.length > end && out.toString("latin1", off, start) === header && out[end] === 10;
+    if (!isFramed) {
+      throw new Error("history batch misread");
+    }
+    blobs.push({ sha, body: out.subarray(start, end) });
+    off = end + 1;
+  }
+  if (off !== out.length) {
+    throw new Error("history batch misread");
+  }
+  return blobs;
+}
+
+/**
+ * Every blob reachable from any ref, in `rev-list --objects --all` order, yielded in batches: one
+ * array of { sha, body } per `cat-file --batch` call. The blobs are listed with their sizes first,
+ * so each call prints at most `batchBytes` (a larger blob is read alone). `batchBytes` can only lower
+ * the bound: an integer from 1 to HISTORY_BATCH_BYTES, else a RangeError before any git call. A
+ * missing object throws before any body is read, and is never fetched.
+ */
+export function* historyBlobBatches(root, batchBytes = HISTORY_BATCH_BYTES) {
+  const isBound = Number.isInteger(batchBytes) && batchBytes >= 1;
+  if (!isBound || batchBytes > HISTORY_BATCH_BYTES) {
+    throw new RangeError("history batch bound out of range");
+  }
+  for (const batch of batchesOf(historyBlobList(root), batchBytes)) {
+    const out = call(root, ["cat-file", "--batch"], {
+      input: Buffer.from(`${batch.map((b) => b.sha).join("\n")}\n`),
+      encoding: "buffer",
+    });
+    yield parseHistoryBatch(batch, out);
+  }
 }

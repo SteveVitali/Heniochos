@@ -7,7 +7,8 @@
 //   node [--env-file=<primary checkout>/.env] tooling/sweeps/secrets.mjs --staged   pre-commit
 //
 // Surfaces: tracked and untracked-but-not-ignored files (archive members too); every commit message
-// on every ref; every blob reachable from a ref (pre-push and LV-11); the staged diff (pre-commit).
+// on every ref; every blob reachable from a ref (pre-push and LV-11), read in batches bounded by
+// bytes; the staged diff (pre-commit).
 // It also fails on a `.env` file a commit could carry, and enforces the record rule: in the build's
 // records a credential name carries only `provided: yes` or `provided: no`. With `--env-file`, the
 // values of the names `.env.example` declares are searched for literally too. The report names each
@@ -30,7 +31,7 @@ import {
   candidatePaths,
   commits,
   git,
-  historyBlobs,
+  historyBlobBatches,
   readCandidate,
   stagedAdditions,
   topLevel,
@@ -51,13 +52,17 @@ export function credentialNames(root) {
     : [];
 }
 
-/** The scan: { status: "clean" | "findings" | "setup", findings, credentials: [{ name, provided }], blobs (history blobs read) }. */
+/**
+ * The scan: { status: "clean" | "findings" | "setup", findings, credentials: [{ name, provided }], blobs (history blobs read) }.
+ * `historyBatchBytes` lowers the history read's batch bound: a test seam the CLI and LV-11 never pass.
+ */
 export async function scanSecrets({
   root,
   env = process.env,
   staged = false,
   history = !staged,
   contracts = join(REPO_ROOT, "packages", "contracts"),
+  historyBatchBytes,
 }) {
   const entry = join(contracts, "dist", "index.js");
   if (!existsSync(entry)) {
@@ -145,11 +150,12 @@ export async function scanSecrets({
       scan(c.message, `commit:${c.sha}`);
     }
     if (history) {
-      const reachable = historyBlobs(root);
-      for (const b of reachable) {
-        scan(b.body.toString("utf8"), `blob:${b.sha}`);
+      for (const batch of historyBlobBatches(root, historyBatchBytes)) {
+        for (const b of batch) {
+          scan(b.body.toString("utf8"), `blob:${b.sha}`);
+        }
+        blobs += batch.length;
       }
-      blobs = reachable.length;
     }
   }
   if (staged) {
