@@ -256,6 +256,9 @@ const TESTS = [
   // T94n.5b's cases: the narrow form's tiers, and a server's credentialed egress and its turn push.
   "test/binding-tiers.test.ts",
   "test/composed-mcp-credential.test.ts",
+  // T94n.6's cases: the recorded request at revision 2, read back, and its other-run mutant.
+  "test/composed-recorded-request.test.ts",
+  "test/composed-recorded-request-mutant.test.ts",
 ];
 const READERS = [
   "platform",

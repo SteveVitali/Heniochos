@@ -173,7 +173,7 @@ import {
 import { type RunBudgetInputs, runAllocation, runBound, runBudget } from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
-import { runContextPlane } from "./run-context.js";
+import { type StoredRequest, runContextPlane } from "./run-context.js";
 import { type FlowProbe, runFlow } from "./run-flow.js";
 import {
   type InstructionSetHolder,
@@ -697,6 +697,7 @@ export async function buildRun(
       Promise.resolve(
         err(refusal("not_admitted", "the run's egress decides each model request")),
       ) as Promise<Result<void, Refusal>>,
+    stored: (_call: number, _attempt: number) => undefined as StoredRequest | undefined,
   };
   const calls = runCalls({
     run,
@@ -714,6 +715,8 @@ export async function buildRun(
       return covered.ok ? named.request(call, attempt, digest, body) : covered;
     },
     opened: (turn) => broker.turn(turn),
+    // Each request at revision 2: the chunk manifest and stored assembly the plane staged at its bind (ADR-355).
+    stored: (call, attempt) => named.stored(call, attempt),
   });
   late.identify = calls.identify;
   late.content = calls.content;
@@ -1626,6 +1629,7 @@ export async function buildRun(
   }
   const planeOfContext = contextPlane.value;
   named.bind = (call, attempt, body) => planeOfContext.bind(call, attempt, body);
+  named.stored = (call, attempt) => planeOfContext.stored(call, attempt);
   // The final-output check, over the plan's schema store and the run's content writer (D-T68-5, D-T65-5).
   const output =
     deps.seams.output && finalOutput

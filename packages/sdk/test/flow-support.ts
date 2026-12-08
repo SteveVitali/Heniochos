@@ -7,6 +7,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { serialize } from "node:v8";
 import type { EventEnvelope } from "@heniochos/contracts";
+import { readRequest } from "@heniochos/context";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 import { type StoreFile, storeFiles } from "@heniochos/ledger/sqlite";
 import { type BuildOptions, type StartedRun, startRun } from "../src/defaults/composed-run.js";
@@ -25,6 +26,8 @@ import {
   exchange,
   install,
   requestOf,
+  runOf,
+  runScripted,
   seamsFor,
 } from "./composed-support.js";
 
@@ -124,3 +127,25 @@ export const storeOf = (k: Composed): StoreFile[] =>
   storeFiles(join(k.w.home, ".heniochos/data/ledger.db"));
 export const ofKind = (events: readonly EventEnvelope[], kind: string) =>
   events.filter((e) => e.kind === kind);
+/**
+ * Run `n`, answering at once, then run `n + 1` after one command, over one world, store and conversation
+ * (T94n.6): each run's id, its outcome, and each of its requests' recorded prefix reuse, read back.
+ */
+export async function twoRuns(k: Composed, n: number) {
+  const out: { run: string; outcome: unknown; reuse: unknown[] }[] = [];
+  const program = "/fixture/bin/talk-1";
+  for (const [i, turns] of [[], [[call("shell", "toolu_1", { argv: [program] })]]].entries()) {
+    const r = await runScripted(k, n + i, turns, {
+      backend: { programs: { [program]: talk(64, "a") } },
+      host: { programs: [program] },
+    });
+    const store = k.c.store();
+    const reuse: unknown[] = [];
+    for (const e of (r.events ?? []).filter((x) => x.kind === "model.call.requested")) {
+      const back = store.ok ? await readRequest(store.value.ledger.reader as never, e) : undefined;
+      reuse.push(back?.ok ? back.value.record.prefixReuse : back);
+    }
+    out.push({ run: runOf(n + i).run, outcome: r.exit?.outcome, reuse });
+  }
+  return out;
+}

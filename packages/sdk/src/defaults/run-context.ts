@@ -13,6 +13,9 @@
  * its stable and context tiers once, in the kernel's late admission; the skills index in the context
  * tier; and, at the pre-request point, the composition's step (an invocation, an MCP refresh) and each
  * later surface's record with its `refresh_prefix` edit, in one group.
+ * T94n.6 (ADR-355) stores each request at its bind: its chunk manifest and its stored assembly, staged
+ * to commit with the call's `model.call.requested` at revision 2, so the request reads back from the
+ * ledger alone and the next request within an epoch finds it as its prior.
  */
 import {
   type ContentRef,
@@ -34,8 +37,14 @@ import type { Assembly, ComponentIdentity } from "@heniochos/contracts/compose";
 import type { InstructionSet } from "@heniochos/contracts/harness";
 import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type { SkillIndexItem } from "@heniochos/contracts/harness";
-import type { ArtifactRef, BudgetVector, EventDraft } from "@heniochos/contracts/run";
+import type {
+  ArtifactRef,
+  BudgetVector,
+  EventDraft,
+  StructuralRef,
+} from "@heniochos/contracts/run";
 import {
+  type Assembled,
   type AssemblerConfig,
   type AssemblyInput,
   type ContextAdmission,
@@ -148,10 +157,13 @@ export interface RunContextPlane {
   readonly project: MessageProjection;
   readonly compaction: CompactionPlane;
   /**
-   * Binds the last assembly to the call and attempt that first names it (ADR-309 decision 6), then covers
-   * that request with its flow facts over its stored body, once per call and attempt (ADR-326).
+   * Binds the last assembly to the call and attempt that first names it (ADR-309 decision 6), stages its
+   * request's chunk manifest and stored assembly (ADR-355), then covers that request with its flow facts
+   * over its stored body, once per call and attempt (ADR-326).
    */
   bind(call: number, attempt: number, body: ContentRef): Promise<Result<void, Refusal>>;
+  /** The request `bind` stored for a call and attempt (ADR-355), or `undefined` when it held no assembly for it. */
+  stored(call: number, attempt: number): StoredRequest | undefined;
   /** The compaction strategies' threshold knobs no request of the run can reach (K2 §4.4). */
   readonly dormant: readonly DormantKnob[];
   /**
@@ -160,6 +172,12 @@ export interface RunContextPlane {
    * no surface, which has no request to measure.
    */
   admit(ceilings: BudgetVector): Promise<Result<ContextAdmission | undefined, Refusal>>;
+}
+
+/** One request as stored for its record at revision 2: its chunk manifest and its stored assembly. */
+export interface StoredRequest {
+  readonly request: ContentRef;
+  readonly assembly: StructuralRef;
 }
 
 /** The run's context plane over its plan and records; refused when the plan binds no assembler or the chain does not build. */
@@ -223,9 +241,11 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
         readonly chunks: readonly Chunk[];
         readonly fixed: number;
         readonly lineage: readonly EventEnvelope[];
+        readonly artifact: Assembled["artifact"];
       }
     | undefined;
   const held = new Map<string, NonNullable<typeof latest>>();
+  const requests = new Map<string, StoredRequest>();
   const covered = new Set<string>();
   const hold = (call: number, attempt: number) => {
     const key = keyOf(call, attempt);
@@ -235,15 +255,46 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       for (const k of held.keys()) {
         if (Number(k.split(":")[0]) < call - 1) {
           held.delete(k);
+          requests.delete(k);
         }
       }
     }
     latest = undefined;
   };
+  /**
+   * Stages one request's chunk manifest, over its chunks' bytes in order (each content chunk keyed as its
+   * segment names it), and its stored assembly. Staged, they commit with the record that names them.
+   */
+  const store = async (h: NonNullable<typeof latest>): Promise<Result<StoredRequest, Refusal>> => {
+    const manifest = await writer().content.request(h.chunks.map((c) => c.bytes));
+    if (!manifest.ok) {
+      return manifest;
+    }
+    const assembly = await writer().content.capture({
+      bytes: h.artifact.bytes,
+      mediaType: "application/json",
+      class: "structural",
+    });
+    if (!assembly.ok) {
+      return assembly;
+    }
+    const { digest, byteLength } = assembly.value.ref;
+    if (digest !== h.artifact.ref.digest || byteLength !== h.artifact.ref.byteLength) {
+      return err(refusal("content_ref_invalid", "the stored assembly is the assembler's artifact"));
+    }
+    return ok({ request: manifest.value.ref as ContentRef, assembly: h.artifact.ref });
+  };
   const bind = async (call: number, attempt: number, body: ContentRef) => {
     hold(call, attempt);
     const key = keyOf(call, attempt);
     const chunks = held.get(key);
+    if (chunks && !requests.has(key)) {
+      const stored = await store(chunks);
+      if (!stored.ok) {
+        return stored;
+      }
+      requests.set(key, stored.value);
+    }
     if (!inputs.flow || covered.has(key)) {
       return ok(undefined);
     }
@@ -370,6 +421,7 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
       chunks: a.value.chunks,
       fixed: tiers.stable.tokens.value + tiers.context.tokens.value + tiers.volatile.tokens.value,
       lineage,
+      artifact: a.value.artifact,
     };
     return a.value;
   };
@@ -449,6 +501,7 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
     project,
     compaction,
     bind,
+    stored: (call, attempt) => requests.get(keyOf(call, attempt)),
     dormant: bound.compaction.flatMap((s) => dormantKnobs(s, limits, reach)),
     admit,
   });

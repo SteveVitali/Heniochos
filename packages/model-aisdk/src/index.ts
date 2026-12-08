@@ -49,7 +49,7 @@ export const AISDK_ADOPTION = Object.freeze({
   specificationVersion: "v4" as const,
 });
 /** The backend's version, held equal to the package version by a test. */
-export const AISDK_BACKEND_VERSION = "0.1.0";
+export const AISDK_BACKEND_VERSION = "0.2.0";
 
 /** Builds the provider layer's language model for one attempt, over the transport the backend hands it. */
 export type LanguageModelFactory = (settings: {
@@ -65,7 +65,11 @@ export interface AiSdkBackendOptions {
 /** The value the provider layer puts in the credential slot; the gate strips it and sets the handle's secret at dispatch. */
 const SLOT_PLACEHOLDER = "heniochos-credential-slot";
 const ERROR_TEXT_LIMIT = 65_536;
-const KIND = "@heniochos/model-aisdk#aisdk-anthropic-messages";
+/**
+ * The backend's component kind, `<package>#<export>` (REQ-DX-132; `identifierPatterns.componentKind`): the
+ * export that creates it. The record's endpoint class, product and dialect carry the rest (T94n.6).
+ */
+const KIND = "@heniochos/model-aisdk#createAiSdkBackend";
 const MESSAGES = "/messages";
 const isObject = (v: unknown): v is JsonObject =>
   typeof v === "object" && v !== null && !Array.isArray(v);

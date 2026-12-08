@@ -13,6 +13,7 @@ import {
   normalizeSchema,
   validator,
 } from "@heniochos/contracts";
+import { readRequest } from "@heniochos/context";
 import { attemptId } from "@heniochos/kernel";
 import { describe, expect, it } from "vitest";
 import {
@@ -105,17 +106,22 @@ describe("the model client's per-run ports and the call recorder (AC5)", () => {
     expect(cost.attribution?.originalCharge?.id).toMatch(
       new RegExp(`^guard~[0-9a-f]{16}~${reservation}$`, "u"),
     );
-    // The request body resolves byte for byte, and the call went with the brokered handle.
-    const q = requested[0]?.payload as { request: unknown; credentialMode: string };
+    // The body sent resolves byte for byte from the call's flow fact, the last before its record, and the
+    // record names the chunk manifest `readRequest` reads back (T94n.6; ADR-355). The call went brokered.
+    const record = requested[0] as EventEnvelope;
+    const q = record.payload as { credentialMode: string };
     const store = k.c.store();
-    const body = store.ok ? await store.value.ledger.reader.request(q.request as never) : undefined;
+    const reader = store.ok ? store.value.ledger.reader : undefined;
+    const fact = events.findLast((e) => e.kind === "flow.context.bound" && e.seq < record.seq);
+    const sent = (fact?.payload as { derived: { content: unknown } } | undefined)?.derived.content;
+    const body = sent ? await reader?.request(sent as never) : undefined;
     expect(body?.ok && body.value).toEqual(k.bodies[0]);
+    expect(reader && (await readRequest(reader, record))).toMatchObject({ ok: true });
     expect(q.credentialMode).toBe("brokered");
-    // The terminal is valid against its schema. The request record is valid at every field but
-    // `adapter.kind`: model-aisdk's landed kind has a hyphen the @1 pattern refuses, and T94g's
-    // `model.call.requested@2` admits it (worker ruling 6), so this gap is named and left to T94g.
+    // The terminal and the request record are valid against their schemas, the request's `adapter.kind`
+    // included: model-aisdk's kind is renamed to REQ-DX-132's grammar (T94n.6; D-T44-8's last clause).
     expect(completed.map(failing)).toEqual([[]]);
-    expect(requested.map(failing)).toEqual([["adapter.kind"]]);
+    expect(requested.map(failing)).toEqual([[]]);
   });
 
   it("fails the observation case with an identify that names another record", async () => {

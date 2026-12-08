@@ -32,6 +32,7 @@ import {
   type RunRef,
   type StoreScope,
   type StreamRef,
+  canonicalize,
   err,
   ok,
   refusal,
@@ -59,7 +60,7 @@ import {
   isImmutableContent,
   sourceIntegrity,
 } from "@heniochos/authority";
-import type { Chunk } from "@heniochos/context";
+import { type Chunk, REQUESTED_WITH_ASSEMBLY } from "@heniochos/context";
 import type { SecretUseDeciderDeps } from "@heniochos/egress";
 import {
   type LedgerStreamReader,
@@ -208,9 +209,13 @@ function rowOf(segment: AssemblySegment, event: EventEnvelope | undefined): Row 
 /**
  * A segment's key in the once-bound table: its ref and its chunk. One ref names several segments (the
  * surface event's, each tool declaration; the plan's, the system and framework texts), and a ref whose
- * rendering changed since (a placeholder after a redaction) binds its new bytes (ADR-326).
+ * rendering changed since (a placeholder after a redaction) binds its new bytes (ADR-326). The ref is
+ * read in canonical form, so a chunk reused from the prior's stored assembly keeps its key (ADR-355).
  */
-const keyOf = (c: Chunk) => `${JSON.stringify(c.segment.ref)}|${c.segment.chunk}`;
+const keyOf = (c: Chunk) => {
+  const ref = canonicalize(c.segment.ref);
+  return `${ref.ok ? ref.value : JSON.stringify(c.segment.ref)}|${c.segment.chunk}`;
+};
 /**
  * A segment's fact as a rebind holds it for the segment's first request: a root by its source kind,
  * integrity, content and provenance; a derivation by its transform and content, a model turn's under its call.
@@ -381,12 +386,24 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
     try {
       await refresh();
       const records: EventEnvelope[] = [];
+      // Each call by its body's digest: a record at revision 1 names its body; one at revision 2 names its
+      // chunk manifest, so its body is the last context fact's before it, which the hook commits first (ADR-355).
       const callAt = new Map<string, number>();
+      let body: string | undefined;
       for await (const e of inputs.reader.stream({ kind: "run", ref: run } as StreamRef)) {
-        const p = e.payload as { readonly call?: number; readonly request?: ContentRef };
+        const p = e.payload as {
+          readonly call?: number;
+          readonly request?: ContentRef;
+          readonly derived?: Labeled;
+        };
         if (e.kind === "model.call.requested" && p.request && typeof p.call === "number") {
-          callAt.set(p.request.digest, p.call);
+          const at = e.schema.id === REQUESTED_WITH_ASSEMBLY ? body : p.request.digest;
+          if (at !== undefined) {
+            callAt.set(at, p.call);
+          }
+          body = undefined;
         } else if (FLOW_KINDS.includes(e.kind)) {
+          body = e.kind === "flow.context.bound" ? p.derived?.content.digest : body;
           records.push(e);
         }
       }

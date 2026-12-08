@@ -106,13 +106,16 @@ describe("flow facts on the composed run (AC1)", () => {
     const requested = ofKind(r.events, "model.call.requested");
     const contexts = ofKind(r.events, "flow.context.bound");
     expect(requested.length).toBeGreaterThan(3);
-    // Each request's context fact, over its stored body, commits before its record.
-    for (const q of requested) {
-      const body = digestOf((q.payload as { request?: unknown }).request);
-      const c = contexts.find(
-        (e) => digestOf((e.payload as { derived: { content: unknown } }).derived.content) === body,
-      ) as EventEnvelope | undefined;
-      expect(c && c.seq < q.seq).toBe(true);
+    // Each record's context fact is the last before it, no other record between them, over the body the
+    // transport sent for that request, byte for byte (T94n.6; ADR-355).
+    const store = k.c.store();
+    for (const [i, q] of requested.entries()) {
+      const c = contexts.findLast((e) => e.seq < q.seq);
+      expect(requested.filter((e) => e.seq > (c?.seq ?? Infinity) && e.seq < q.seq)).toEqual([]);
+      const body = (c?.payload as { derived: { content: unknown } } | undefined)?.derived.content;
+      const sent =
+        store.ok && body ? await store.value.ledger.reader.request(body as never) : undefined;
+      expect(sent?.ok && sent.value).toEqual(k.bodies[i]);
     }
     const covered = r.flow?.requests() ?? [];
     expect(covered.length).toBe(requested.length);

@@ -23,10 +23,12 @@ import {
   failedDraft,
   mapStopReason,
   priceCall,
+  requestedAssemblyDraft,
   requestedDraft,
   structuralArtifact,
   usageFromRaw,
 } from "@heniochos/model";
+import type { StructuralRef } from "@heniochos/contracts/run";
 import { describe, expect, it } from "vitest";
 import {
   AT,
@@ -83,7 +85,7 @@ const usageFor = (purpose: "main" | "judge", n: number): UsageRecord => {
   }
   return r.value;
 };
-const requested = (over: object = {}) => {
+const requestedInput = (over: object = {}) => {
   const req = request({
     tools: [
       {
@@ -102,7 +104,7 @@ const requested = (over: object = {}) => {
   if (!caps.ok || !meta.ok) {
     throw new Error("fixture");
   }
-  return requestedDraft({
+  return {
     request: req,
     metadata: meta.value,
     route: { endpointClass: "provider", dialect: "anthropic-messages" },
@@ -112,8 +114,9 @@ const requested = (over: object = {}) => {
     requestRef: content("q"),
     step: 1,
     ...over,
-  });
+  } as Parameters<typeof requestedDraft>[0];
 };
+const requested = (over: object = {}) => requestedDraft(requestedInput(over));
 const completed = (raw: string | undefined, over: object = {}) => {
   const usage = usageFor("main", 3);
   return completedDraft({
@@ -183,6 +186,34 @@ describe("the model.call.* builders (AC5, REQ-KRN-317, -319)", () => {
       ok: false,
       error: { code: "adapter_digest_missing" },
     });
+  });
+  it("records revision 2 with the stored assembly under the request's checks, its schema the committed file's (T94n.6)", () => {
+    const assembly = {
+      digest: `sha256:${"b".repeat(64)}`,
+      digestDomain: "structural@1",
+      byteLength: 64,
+    } as StructuralRef;
+    const r = requestedAssemblyDraft(requestedInput(), assembly);
+    const one = requested();
+    if (!r.ok || !one.ok) {
+      throw new Error("fixture");
+    }
+    const committed = schema("model/call-requested.2.json");
+    expect([r.value.schema.id, r.value.schema.digest]).toEqual([
+      committed.$id,
+      (digest(committed) as { value: string }).value,
+    ]);
+    expect(check(committed, r.value.payload).ok).toBe(true);
+    expect(r.value.payload).toEqual({ ...(one.value.payload as object), assembly });
+    const refused = (over: object) =>
+      requestedAssemblyDraft(requestedInput(over), assembly) as { error?: { code: string } };
+    expect([
+      refused({ adapter: { kind: ADAPTER.kind, version: "0.1.0" } }).error?.code,
+      refused({
+        route: { endpointClass: "gateway", product: "a b", dialect: "anthropic-messages" },
+      }).error?.code,
+      refused({ request: { call: 1, attempt: 1, model: MODEL } }).error?.code,
+    ]).toEqual(["adapter_digest_missing", "metadata_out_of_bound", "purpose_missing"]);
   });
   it("records the normalized and raw stop, response model, routed upstream and the usage and cost records by structural reference", () => {
     const r = completed("pause_turn", { routedUpstream: "test-upstream" });
