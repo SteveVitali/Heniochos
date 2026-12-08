@@ -123,6 +123,20 @@ then `kernel.strategy.bound` for a native kernel run, then `ledger.run.started`,
 group is too. A run is a line: a fork is a new run whose header records its source run and the
 exclusive position (`forkOf: { run, before }`).
 
+**The run submission and the durable receipt** (T94n.7; ADR-357). `createRun`'s `options.submission`,
+the engine call's operation and its keyed request commitment, both of the store's scope, writes
+`ledger.run.created` at revision 2 (`RUN_CREATED_REVISION`) with `submission` beside revision 1's
+members; without it the header is revision 1 as before. A malformed or other-scope submission is
+refused `envelope_invalid` / `submission_invalid` before anything commits. `createReceiptJournal(reader,
+scope)` is the engine's `ReceiptJournal` over the scope's reader, and appends nothing:
+- `load` rebuilds each `runs/start` receipt a revision-2 header records, in the kernel's form, ordered
+  by the header's `at`, then run id. A header it cannot own gives no receipt and no error: revision 1,
+  a malformed or other-scope submission, an operation of another principal than the body's, a
+  `parent`, `forkOf` or `continues` link, or no end or plan binding.
+- `record` accepts a `runs/start` receipt only when its run's header is one `load` rebuilds with the
+  same operation and commitment, and throws otherwise, so the engine answers `outcome-unknown`. Every
+  other method's receipt is held in memory for the journal's life (ADR-312 decision 1).
+
 `writer.append(group)` is the `EventSink` seam. `writer.tryAppend(group)` gives the same outcome as a
 value:
 - **Positions.** A group commits at consecutive positions after the head, or not at all. A refused or
@@ -277,7 +291,8 @@ referenced by an `ArtifactRef` (ADR-142):
   matches a credential pattern is refused `content_inline` / `secret_value_inline`) and raw streaming
   deltas (ephemeral kinds are never appended), and stores large payloads by content address.
 - **The task.** `createRun(header, producers, evidence, { task })` captures the run's task and
-  references it from `ledger.run.created`, in the header's own commit.
+  references it from `ledger.run.created`, in the header's own commit. Revision 2 keeps the task's
+  slot, and its submission holds a keyed commitment, never the request's bytes.
 - **Tests.** `testKeystore()` is a test-only port with in-memory, non-extractable keys. The suite's
   content cases and the package tests seal through it (ADR-145). A composed run injects T32's port.
 
@@ -341,7 +356,7 @@ The retention part of governance (SD-125; T84; REQ-PLAT-514, -523, -524, -525, -
 - **Overrides.** `override` sets one class's expiry as an authorized decision on the policy version it names, recorded as `data.policy.changed`. It is refused without current authority for `data.policy`, without a version (`policy_version_required`), on a stale one (`policy_version_stale`), unbounded (`retention_unbounded`) or above the ceiling (`ceiling_exceeded`). A restriction is a separate decision under its own authority (`restrict`), holding one scope until a review at most `RESTRICTION_REVIEW_DAYS` ahead (`review_unbounded` otherwise).
 - **The gate.** `createGenerationGate(ledger)` implements the `ResumeGate` seam. It appends nothing, and expiry comes from a run's creation and closure records, so neither a read nor a suspension extends it. Before start-up access and before a resume, it refuses `recovery_hold`, `restored_run`, `head_moved`, `scope_erased`, `erasure_hold` (the same frozen scopes the append guard holds), `retention_expired` and `restricted_pending_review`. The start-up sweep asks it at `start-up` and again at `resume` before an advance. Wiring it into the engine's and the resumer's resume moments is the composition's job.
 - **Summaries and claims.** `redact` suppresses, in the same commit, every summary whose compaction's covered span holds the item (rule `heniochos/redaction/summary-suppressed@1`). Its result claims denied reads and deleted ciphertext, with a backup residual. A `backup_wide` claim is refused `shared_key_retained`, because the scope's shared key still decrypts old copies of the item.
-- **Restore under recovery hold.** After `restoreSqliteStore`, `holdRestored` records the hold once: the StoreIds it came from, a fresh installation generation, custody's new credential generation, the source installation's fence, and the latest deletion journal. Every erasure and redaction the journal holds that the backup lacks is carried in, with its restored ciphertext deleted, so erased content reads `erased`. A held store refuses every other write. `releaseHold` records the operator's release, which is refused while the journal was unavailable (`journal_unavailable`) or the source unfenced (`source_unfenced`). After the release, the store's own control streams are keyed under its new StoreId and never share a recovered stream's key. A recovered run confers no authority and is never resumed, so a missing effect is never read as absent.
+- **Restore under recovery hold.** After `restoreSqliteStore`, `holdRestored` records the hold once: the StoreIds it came from, a fresh installation generation, custody's new credential generation, the source installation's fence, and the latest deletion journal. Every erasure and redaction the journal holds that the backup lacks is carried in, with its restored ciphertext deleted, so erased content reads `erased`. A held store refuses every other write `recovery_hold` but its lane (ADR-334): the hold's and release's own records on its system stream, and `keystore.restore.applied` alone on another of its own control streams. `releaseHold` records the operator's release, which is refused while the journal was unavailable (`journal_unavailable`) or the source unfenced (`source_unfenced`). After the release, the store's own control streams are keyed under its new StoreId and never share a recovered stream's key. A recovered run confers no authority and is never resumed, so a missing effect is never read as absent.
 - **Identifiers.** Opaque ids, digests, timestamps, producer names and positions are potentially linkable metadata. They are governed by the same finite policy, never declared anonymous because of their class or because the content beside them is encrypted.
 
 ## The store conformance suite

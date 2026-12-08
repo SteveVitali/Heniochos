@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/contracts",
-  "version": "0.35.6",
+  "version": "0.35.7",
   "graph": {
     "part": "contracts",
     "kind": "core",
@@ -305,6 +305,7 @@
     "heniochos/ledger/policy-changed@1": "47e4a93d997bfda3",
     "heniochos/ledger/redaction-applied@1": "acb5b5e6f71b3a39",
     "heniochos/ledger/run-created@1": "afe5a8f6be40904f",
+    "heniochos/ledger/run-created@2": "3ecc0745f6fbee18",
     "heniochos/ledger/run-parked@1": "8da1d0a3d06ca43d",
     "heniochos/ledger/run-resumed@1": "6b127d98008ea50a",
     "heniochos/ledger/run-started@1": "86b616b76d2ccaf3",
@@ -8948,6 +8949,100 @@
       "hosted",
       "native"
     ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/cost_usd": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/input_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/ledger_events": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveMalformed": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/maxConsecutiveToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/maxIdenticalToolErrors": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/maxParallelCalls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/model_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/noProgressMs": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/output_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/recursion_depth": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/run_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/sandbox_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/spawns": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/steps": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/tool_calls": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/total_tokens": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/effectiveEnvelope/properties/toolBatch/properties/turn_wall_ms": [
+      "after",
+      "before",
+      "both"
+    ],
+    "heniochos/ledger/run-created@2#/properties/participantClass": [
+      "hosted",
+      "native"
+    ],
     "heniochos/ledger/run-resumed@1#/properties/reason": [
       "holder_dead",
       "lease_expired",
@@ -12681,7 +12776,8 @@
     ],
     "ledger.run.continued": "unknown",
     "ledger.run.created": [
-      1
+      1,
+      2
     ],
     "ledger.run.failed": [
       1

@@ -8,6 +8,7 @@ import {
   AppendFailed,
   HEADER_SCHEMAS,
   LEASE_SCHEMAS,
+  RUN_CREATED_REVISION,
   TERMINAL_KINDS,
   createLedger,
   createMemoryStore,
@@ -259,11 +260,12 @@ describe("the header kinds", () => {
       );
     const paths: Record<string, string> = {
       "heniochos/ledger/run-created@1": "ledger/run-created.1.json",
+      "heniochos/ledger/run-created@2": "ledger/run-created.2.json",
       "heniochos/compose/plan-bound@1": "compose/plan-bound.1.json",
       "heniochos/ledger/run-started@1": "ledger/run-started.1.json",
       "heniochos/terminal-outcome@1": "terminal-outcome.1.json",
     };
-    for (const ref of Object.values(HEADER_SCHEMAS)) {
+    for (const ref of [...Object.values(HEADER_SCHEMAS), RUN_CREATED_REVISION]) {
       expect(committed(paths[ref.id] as string), ref.id).toEqual({ ok: true, value: ref.digest });
     }
     // T25's kinds: each loads from the generated table, and its reference names its committed body.

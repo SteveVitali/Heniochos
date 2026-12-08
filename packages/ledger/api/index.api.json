@@ -297,9 +297,13 @@
       "signature": [
         "interface CreateRunOptions {",
         "    readonly causes?: readonly RecordRef[];",
+        "    readonly submission?: {",
+        "        readonly operation: OperationRef;",
+        "        readonly request: RequestCommitment;",
+        "    };",
         "}"
       ],
-      "doc": "5461bd2a5104a1c3"
+      "doc": "167421b68d984209"
     },
     "DEFAULT_EXPORT_PROFILE": {
       "kind": "const",
@@ -1475,6 +1479,16 @@
       ],
       "doc": "0870e571733d4d31"
     },
+    "RUN_CREATED_REVISION": {
+      "kind": "const",
+      "signature": [
+        "const RUN_CREATED_REVISION: {",
+        "    readonly id: \"heniochos/ledger/run-created@2\";",
+        "    readonly digest: \"sha256:72b86a7b63f979347190c97641f6b9f4136b939698ff6d6817571f2ee2092f5c\";",
+        "};"
+      ],
+      "doc": "63798eca72da76f0"
+    },
     "RedactionAssurance": {
       "kind": "interface",
       "signature": [
@@ -2264,6 +2278,13 @@
         "function createProjector<Row extends JsonValue>(projection: Projection<Row>, deps: ProjectorDeps): Projector<Row>;"
       ],
       "doc": "45f9867adc6ef296"
+    },
+    "createReceiptJournal": {
+      "kind": "function",
+      "signature": [
+        "function createReceiptJournal(reader: Pick<LedgerStreamReader, \"streams\" | \"stream\">, scope: StoreScope): ReceiptJournal;"
+      ],
+      "doc": "cbe9974fc55ee8b9"
     },
     "createSweeper": {
       "kind": "function",

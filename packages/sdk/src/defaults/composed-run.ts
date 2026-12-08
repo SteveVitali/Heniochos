@@ -120,6 +120,7 @@ import {
 } from "@heniochos/kernel";
 import {
   CONTENT_EPOCH,
+  type CreateRunOptions,
   HEADER_SCHEMAS,
   type LedgerWriter,
   type RunLedger,
@@ -363,6 +364,8 @@ export interface BuildOptions {
   readonly modelPolicy?: ModelPolicyOption;
   /** An engine method's answer to a run it held no lease of, which the resume binding commits (ADR-339). */
   readonly held?: HeldAnswer;
+  /** The engine's run submission, its operation and request commitment, which the run's own header records (ADR-357). */
+  readonly submission?: CreateRunOptions["submission"];
 }
 /**
  * An answer to an approval of a run with no lease (T94n.2; ADR-339): the resume binding commits it
@@ -2050,7 +2053,17 @@ export async function buildRun(
     reader: calls.ledger.reader,
     describe: () => calls.ledger.describe(),
     async createRun(header, ...rest) {
-      const opened = await calls.ledger.createRun(header, ...rest);
+      // The engine's run submission, on this run's own header only, as `ledger`'s fifth argument, which
+      // `run-model.ts`' spread carries past the `Ledger` seam's four (ADR-357).
+      const own = !header.parent && !header.forkOf && !header.continues;
+      const create = calls.ledger.createRun as (
+        ...a: unknown[]
+      ) => ReturnType<typeof calls.ledger.createRun>;
+      const [producers, evidence, content] = rest;
+      const opened =
+        options.submission && own
+          ? await create(header, producers, evidence, content, { submission: options.submission })
+          : await calls.ledger.createRun(header, ...rest);
       if (!opened.ok || header.start !== "started") {
         broker.abandon();
         return opened;

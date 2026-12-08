@@ -182,6 +182,7 @@ export type {
   RetryPolicy,
   RunCause,
   RunCompletedReason,
+  RunCreatedBodyV2,
   RunFailedReason,
   RunHeader,
   RunRefusalReason,
