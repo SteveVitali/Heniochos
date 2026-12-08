@@ -253,6 +253,9 @@ const TESTS = [
   // T94n.5a's cases: the skill script on the mount, and its mint exclusion under the broker hop.
   "test/composed-script.test.ts",
   "test/composed-script-broker.test.ts",
+  // T94n.5b's cases: the narrow form's tiers, and a server's credentialed egress and its turn push.
+  "test/binding-tiers.test.ts",
+  "test/composed-mcp-credential.test.ts",
 ];
 const READERS = [
   "platform",

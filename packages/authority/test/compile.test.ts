@@ -205,7 +205,10 @@ describe("one compile per version (AC2; REQ-SEC-215)", () => {
       grants: [G.read],
       placement: { ...FULL, kind: "mcp-stdio" },
       holds: (p, e) =>
-        p.fs?.write === undefined && e.destinations.length === 0 && e.routes.length === 0,
+        p.fs?.write === undefined &&
+        e.destinations.length === 0 &&
+        JSON.stringify((e.routes as readonly { id: string }[]).map((r) => r.id)) ===
+          JSON.stringify(["preset:npm-registry"]),
     },
     {
       field: "every grant and placement field",
@@ -573,6 +576,79 @@ describe("the read-only placement root (T94n.5 AC2; ADR-352)", () => {
       ],
     ] as PlacementInput[][]) {
       expect(await code(placements), JSON.stringify(placements)).toBe("config_invalid");
+    }
+  });
+});
+
+describe("an mcp-stdio placement's egress (T94n.5b AC1; ADR-354)", () => {
+  const { credential: _c, ...OPEN } = { ...PRESET_BODY.routes[0], id: "open-registry" };
+  const MIRROR = {
+    id: "mirror",
+    from: {},
+    match: { host: "mirror.example.org", port: 443, protocol: "https" },
+    verdict: "permit",
+    mode: "tunnel",
+  };
+  const sealed = (id: string, destinations: readonly object[], routes: readonly object[]) => {
+    const body = { ...PRESET_BODY, id: `heniochos/egress-preset/${id}@1`, destinations, routes };
+    return { ...body, digest: unwrap(digest(body), "fixture") } as unknown as EgressPreset;
+  };
+  // A destination, a credentialed route and an uncredentialed one; then the uncredentialed one alone.
+  const MIXED = sealed("fixture-mixed", [MIRROR], [...PRESET_BODY.routes, OPEN]);
+  const OPEN_ONLY = sealed("fixture-open", [MIRROR], [OPEN]);
+  // Decision 1's tunnel grant on a literal no `net.fetch` grant names, and a fetch grant with a literal.
+  const CONNECT = {
+    kind: "net.connect",
+    scope: {
+      host: "198.51.100.7",
+      port: 443,
+      protocol: "https",
+      origin: { run: { scope: STORE, run: "run-1" }, ordinal: 1 },
+    },
+    mode: "permit",
+  };
+  const FETCH = {
+    kind: "net.fetch",
+    scope: { hosts: ["192.0.2.10:443", "api.example.org:443"], methods: ["GET"] },
+    mode: "permit",
+  };
+  const compiled = async (presets?: readonly EgressPreset[]) => {
+    const placements = [EXEC, presets ? { ...MCP, presets } : MCP];
+    const { run } = await admitted([G.read, G.write, CONNECT, FETCH], placements);
+    const [exec, mcp] = run.compile().placements;
+    return { exec, mcp };
+  };
+
+  it("compiles a bound preset's credentialed routes only, with no destination, no write and the fetch grants' literals", async () => {
+    const { exec, mcp } = await compiled([MIXED]);
+    expect(mcp?.egress.routes.map((r) => [r.id, r.from])).toEqual([
+      ["preset:npm-registry", { preset: MIXED.id }],
+    ]);
+    expect(mcp?.egress.destinations).toEqual([]);
+    expect(mcp?.egress.presets).toEqual([{ id: MIXED.id, digest: MIXED.digest }]);
+    expect(mcp?.egress.addresses.literals).toEqual(["192.0.2.10"]);
+    expect(mcp?.profile.fs?.write).toBeUndefined();
+    expect(mcp?.profile.net).toEqual({ mode: "broker", endpoints: BROKER });
+    // The same grants give the exec placement both literals, each a tunnel destination.
+    expect(exec?.egress.addresses.literals).toEqual(["192.0.2.10", "198.51.100.7"]);
+    expect(exec?.egress.destinations.map((d) => d.match.host)).toEqual(
+      expect.arrayContaining(["198.51.100.7", "192.0.2.10"]),
+    );
+  });
+
+  it("compiles no literal without a route, and no egress with no preset", async () => {
+    for (const [presets, ids] of [
+      [[OPEN_ONLY], [OPEN_ONLY.id]],
+      [undefined, []],
+    ] as const) {
+      const e = (await compiled(presets)).mcp;
+      expect([e?.egress.destinations, e?.egress.routes, e?.egress.addresses.literals]).toEqual([
+        [],
+        [],
+        [],
+      ]);
+      expect(e?.egress.presets.map((p) => p.id)).toEqual(ids);
+      expect(e?.profile.net).toEqual({ mode: "none" });
     }
   });
 });

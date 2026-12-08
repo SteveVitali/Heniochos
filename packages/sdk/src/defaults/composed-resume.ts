@@ -44,7 +44,7 @@ import {
 import type { ModelRouteRequest } from "./model-route.js";
 import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
 import { takenAccount } from "./run-budget.js";
-import { mcpPlacements } from "./run-mcp.js";
+import { checkMcpPresets, mcpPlacements } from "./run-mcp.js";
 import { mountRootFor, withMount } from "./run-parts.js";
 import { recordedRun } from "./run-takeover.js";
 
@@ -127,6 +127,10 @@ async function resumedBuild(
   deps: ComposedRunDeps,
   options: BuildOptions,
 ) {
+  const presets = checkMcpPresets(request.mcp?.servers ?? [], request.mcp?.presets);
+  if (!presets.ok) {
+    return presets;
+  }
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
@@ -160,7 +164,7 @@ async function resumedBuild(
   }
   const placements = [
     withMount({ kind: "exec" as const, ...request.placement }, mount.value),
-    ...mcpPlacements(request.mcp?.servers ?? [], request.placement.forbids),
+    ...mcpPlacements(request.mcp?.servers ?? [], request.placement.forbids, request.mcp?.presets),
   ];
   const reopened = await reopenAuthority(authority.value, {
     runId: run.run,

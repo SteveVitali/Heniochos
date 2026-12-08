@@ -4,8 +4,9 @@
  * admits after the `exec` one. In the kernel's late admission (ADR-320), each server, in order:
  * 1. its start is one effect through the run's effect gate, decided by the run's decision point over the
  *    server's `exec` requirement, as the materialise hook's and the validator's effects are;
- * 2. after its marker the broker `load`s the placement's current version and `mint`s it, under the
- *    start's effect (ADR-318's order); the placement compiles no egress, so the mint gives no route;
+ * 2. after its marker the broker `load`s the placement's bound policy and `mint`s it, under the start's
+ *    effect (ADR-318's order): its server's bound presets' credentialed routes, each kept only when the
+ *    server's own grant binds it, so a server with no bound preset or no grant has no route (ADR-354);
  * 3. `mcpToolbox([server], deps)` connects it, its `deps` holding that placement alone: the sandbox core's
  *    `interactive` over the placement, the start stamped with the effect's latest authorization and any
  *    later start refused, so a reissue inside a call restarts nothing a gate decided;
@@ -30,6 +31,7 @@ import type {
   Authorization,
   CapabilityRequirement,
   DecisionContext,
+  EgressPreset,
 } from "@heniochos/contracts/authority";
 import type { HolderGeneration, InteractiveExec } from "@heniochos/contracts/compute";
 import type { EffectGate, EffectOutcome, EventDraft } from "@heniochos/contracts/run";
@@ -65,20 +67,45 @@ type Stdio = Extract<McpServerConfig["transport"], { kind: "stdio" }>;
 
 /** A configured server's placement id. */
 export const mcpPlacementId = (server: string): string => `mcp-${server}`;
-/** The run's MCP placements, each admitted after the `exec` one: its server's directory as its root, the workspace's read forbids kept. */
+/** The egress presets bound to each configured server's placement, keyed by the server's id (ADR-354). */
+export type McpPresets = Readonly<Record<string, readonly EgressPreset[]>>;
+/**
+ * The run's MCP placements, each admitted after the `exec` one: its server's directory as its root, the
+ * workspace's read forbids kept, and its server's bound presets (ADR-354).
+ */
 export function mcpPlacements(
   servers: readonly McpServerConfig[],
   forbids: PlacementInput["forbids"],
+  presets: McpPresets = {},
 ): PlacementInput[] {
   return servers.map((s) => {
     const cwd = (s.transport as Partial<Stdio>).cwd;
+    const bound = Object.hasOwn(presets, s.id) ? presets[s.id] : undefined;
     return {
       id: mcpPlacementId(s.id),
       kind: "mcp-stdio",
       ...(cwd === undefined ? {} : { workspace: [cwd] }),
       ...(forbids ? { forbids } : {}),
+      ...(bound ? { presets: bound } : {}),
     };
   });
+}
+/** A presets key naming no configured server refuses the run `config_invalid`, before any record (ADR-354). */
+export function checkMcpPresets(
+  servers: readonly McpServerConfig[],
+  presets: McpPresets = {},
+): Result<void, Refusal> {
+  const ids = new Set(servers.map((s) => s.id));
+  const key = Object.keys(presets).find((k) => !ids.has(k));
+  return key === undefined
+    ? ok(undefined)
+    : err(
+        refusal("config_invalid", "each MCP presets key names a configured server", [
+          "mcp",
+          "presets",
+          key,
+        ]),
+      );
 }
 
 /** What the run's MCP servers start over. */

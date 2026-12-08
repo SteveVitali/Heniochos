@@ -55,6 +55,7 @@ import type {
   AuthorizationGuard,
   Decision,
   DecisionPoint,
+  EgressPreset,
   ProposedEffect,
 } from "@heniochos/contracts/authority";
 import type { Assembly } from "@heniochos/contracts/compose";
@@ -180,7 +181,7 @@ import {
   rebindRunSet,
   setHolder,
 } from "./run-instructions.js";
-import { type RunMcp, mcpPlacements, runMcp } from "./run-mcp.js";
+import { type RunMcp, checkMcpPresets, mcpPlacements, runMcp } from "./run-mcp.js";
 import { runCalls } from "./run-model.js";
 import {
   type MaterializeInputs,
@@ -251,8 +252,14 @@ export interface ComposedRunRequest {
   };
   /** The principal's configured extension admissions, reconciled at each fresh start; absent, none is reconciled (T94k.1). */
   readonly trust?: { readonly admissions: readonly ConfiguredAdmission[] };
-  /** The run's configured stdio MCP servers, each in its own `mcp-stdio` placement (T94k.1). */
-  readonly mcp?: { readonly servers: readonly McpServerConfig[] };
+  /**
+   * The run's configured stdio MCP servers, each in its own `mcp-stdio` placement (T94k.1), and the egress
+   * presets bound to each server's placement, keyed by its id; a key naming no server refuses the run (T94n.5b).
+   */
+  readonly mcp?: {
+    readonly servers: readonly McpServerConfig[];
+    readonly presets?: Readonly<Record<string, readonly EgressPreset[]>>;
+  };
   /** The run's skill selection, each skill by its installed path with its namespace (T94k.2); none, no loader. */
   readonly skills?: { readonly selection: readonly SkillSelection[] };
 }
@@ -487,6 +494,10 @@ export async function startRun(
   deps: ComposedRunDeps,
   options: BuildOptions = {},
 ): Promise<Result<StartedRun, Refusal | readonly Issue[]>> {
+  const presets = checkMcpPresets(request.mcp?.servers ?? [], request.mcp?.presets);
+  if (!presets.ok) {
+    return presets;
+  }
   const live = deps.composition.store();
   if (!live.ok) {
     return live;
@@ -839,15 +850,16 @@ export async function buildRun(
   };
   const admission = runAdmission({
     scope: live.value.scope,
-    // The run's own broker listener is an endpoint its exec placement's profile reaches: the host cannot
-    // name it, since each run's broker listens afresh (ADR-318). A networked profile is refused without one.
+    // The run's own broker listener is an endpoint its exec placement's profile, and a networked MCP
+    // server's (ADR-354), reaches: the host cannot name it, since each run's broker listens afresh
+    // (ADR-318). A networked profile is refused without one.
     config: { ...deps.authority, broker: [...(deps.authority.broker ?? []), broker.endpoint] },
     ...(deps.identity ? { identity: deps.identity } : {}),
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
     ...(request.admission.layers ? { layers: request.admission.layers } : {}),
     placement: withMount({ kind: "exec", ...request.placement }, mountRoot.value),
-    others: mcpPlacements(servers, request.placement.forbids),
+    others: mcpPlacements(servers, request.placement.forbids, request.mcp?.presets),
     store: { admissions: roots.sandbox.admission, repositories: request.placement.workspace ?? [] },
     // Bound on every fresh run, so every run's static prefix is admitted (ADR-322, against ADR-321).
     late: () => lateAdmission(),
