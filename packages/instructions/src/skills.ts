@@ -34,10 +34,16 @@ import type { YamlParser } from "@heniochos/contracts/compose";
 import type { SkillIndexItem } from "@heniochos/contracts/harness";
 import type { EventDraft } from "@heniochos/contracts/run";
 import type { ChannelResolver, ContentPort, VersionRequest } from "./compile.js";
-import { type InstructionFiles, foldName, segments } from "./files.js";
+import { type InstructionFiles, foldName } from "./files.js";
 import { readSkillFile, SKILLS_PROFILE, SKILLS_PROFILE_DIGEST, SKILLS_PIN } from "./frontmatter.js";
 import { type SkillRefusalCode, refuseSkill } from "./kinds.js";
-import { type ScriptOutcome, type ScriptRequest, type ScriptRun, scriptEffect } from "./scripts.js";
+import {
+  type ScriptOutcome,
+  type ScriptRequest,
+  type ScriptRun,
+  relative,
+  scriptEffect,
+} from "./scripts.js";
 import {
   type ExtensionResolver,
   IDENTITY_SCHEME,
@@ -288,18 +294,6 @@ function skillFile(tree: Tree): Result<TreeFile, Refusal> {
   return file.path[0] === SKILL_FILE
     ? ok(file)
     : err(refuseSkill("path_ambiguous", "the skill file is named exactly SKILL.md", ["tree"]));
-}
-
-/** A resource path as its key: relative to the skill root, contained, never absolute or a URL. */
-function relative(path: unknown): Result<string, Refusal> {
-  const given = typeof path === "string" ? path : "";
-  const parts = segments(given);
-  const isExternal = /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(given) || given.startsWith("/");
-  return !isExternal && parts.ok && parts.value.length > 0
-    ? ok(parts.value.join("/"))
-    : err(
-        refuseSkill("path_escape", "a resource is a relative path inside the skill root", ["path"]),
-      );
 }
 
 /** The verified tree's file at `key`: its exact spelling, never a case or normalization alias. */

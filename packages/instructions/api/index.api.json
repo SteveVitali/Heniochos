@@ -1484,6 +1484,13 @@
       "doc": "cb455a21dd9d3428",
       "async": true
     },
+    "scriptRequirement": {
+      "kind": "function",
+      "signature": [
+        "function scriptRequirement(request: ScriptRequest, mount: string): Result<CapabilityRequirement, Refusal>;"
+      ],
+      "doc": "917faae4814ca036"
+    },
     "segments": {
       "kind": "function",
       "signature": [

@@ -99,6 +99,7 @@ export {
   type ScriptOutcome,
   type ScriptRequest,
   type ScriptRun,
+  scriptRequirement,
 } from "./scripts.js";
 export {
   type AuthSessionCheck,

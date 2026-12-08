@@ -1688,6 +1688,7 @@
         "    readonly id: string;",
         "    readonly kind: PlacementKind;",
         "    readonly workspace?: readonly string[];",
+        "    readonly readOnly?: readonly string[];",
         "    readonly forbids?: readonly PathRule[];",
         "    readonly presets?: readonly EgressPreset[];",
         "}"

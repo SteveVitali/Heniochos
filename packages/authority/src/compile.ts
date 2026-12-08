@@ -44,6 +44,8 @@ export interface PlacementInput {
   readonly id: string;
   readonly kind: PlacementKind;
   readonly workspace?: readonly string[];
+  /** An `exec` placement's read-only roots (T94n.5; ADR-352): each read, and with its parent never written. */
+  readonly readOnly?: readonly string[];
   readonly forbids?: readonly PathRule[];
   readonly presets?: readonly EgressPreset[];
 }
@@ -123,6 +125,11 @@ const byRule = (a: PathRule, b: PathRule): number => {
 const unique = (rules: readonly PathRule[]): PathRule[] =>
   [...new Map(rules.map((r) => [`${r.match}:${r.path}`, r])).values()].sort(byRule);
 const subtree = (path: string): PathRule => ({ path, match: "subtree" });
+/** The directory holding absolute path `path`. */
+const parentOf = (path: string): string => path.slice(0, path.lastIndexOf("/")) || "/";
+/** Whether rule `r`'s path is `dir` or inside it. */
+const atOrInside = (r: PathRule, dir: string): boolean =>
+  dir === "/" || r.path === dir || r.path.startsWith(`${dir}/`);
 const sealedBody = (p: EgressPreset) => {
   const { digest: _d, ...body } = p;
   return body;
@@ -143,6 +150,11 @@ function profileFor(
   const forbids = view.forbids();
   const roots = ctx.roots.map((r) => subtree(r.root));
   const workspace = (p.workspace ?? []).map(subtree);
+  // A read-only root is read alone, after every other rule; it and its parent are never written (T94n.5).
+  const readOnly = (p.readOnly ?? []).map(subtree);
+  const parents = (p.readOnly ?? []).map((r) => subtree(parentOf(r)));
+  const isReadOnly = (r: PathRule) =>
+    readOnly.some((o) => o.path === r.path && o.match === r.match);
   const of = (kind: CapabilityKind) => permits.filter((g) => g.kind === kind);
   const forbidden = (kind: CapabilityKind) =>
     forbids
@@ -150,10 +162,13 @@ function profileFor(
       .flatMap((f) => rulesOf(pathSet(f.capability as never).include, true));
   const bound = p.forbids ?? [];
   const read = {
-    allow: unique([
-      ...workspace,
-      ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).include, false)),
-    ]),
+    allow: [
+      ...unique([
+        ...workspace,
+        ...of("fs.read").flatMap((g) => rulesOf(pathSet(g).include, false)),
+      ]).filter((r) => !isReadOnly(r)),
+      ...unique(readOnly),
+    ],
     deny: unique([
       ...roots,
       ...forbidden("fs.read"),
@@ -164,7 +179,10 @@ function profileFor(
   };
   const writeAllow =
     p.kind === "exec"
-      ? unique([...workspace, ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).include, false))])
+      ? unique([
+          ...workspace,
+          ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).include, false)),
+        ]).filter((r) => !parents.some((d) => atOrInside(r, d.path)))
       : [];
   const protectedPaths = view.floor.protected.flatMap((c) => rulesOf(pathSet(c).include, true));
   const write = {
@@ -175,6 +193,8 @@ function profileFor(
       ...forbidden("fs.write"),
       ...of("fs.write").flatMap((g) => rulesOf(pathSet(g).except, true)),
       ...bound,
+      ...readOnly,
+      ...parents,
     ]),
   };
   const networked = [...egress.destinations, ...egress.routes].some(
