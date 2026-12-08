@@ -12,7 +12,9 @@
  * - **Files.** The handle's own reads, writes and listings run in the orchestrator under the same
  *   profile's reading: both credential lists and every protected root refused, a read outside the
  *   preset refused as the ask it is (the box has no approval channel), writes only where the profile
- *   (and the variant) allows.
+ *   (and the variant) allows. Every deny reads the fold of the path's on-disk spelling, so a case or
+ *   Unicode variant a case-insensitive volume resolves to a denied path is refused; every allow reads
+ *   the path as given, exactly (ADR-360). An allowed path with no file reads `not_found`.
  * - **The probe** runs a no-op under the real rendered profile and reports the enforcement level, the
  *   platform facts with the support entry's tier, and each REQ-SEC-438 custody target (D-T49-4).
  * - **State.** Each placement's reference and admitted profile, and the fence registry, live in the
@@ -65,7 +67,7 @@ import {
   type SandboxCapabilities,
   type WriteSet,
 } from "@heniochos/contracts/compute";
-import { matchesCredentialList } from "../credentials.js";
+import { type CredentialRoots, fold, matchesCredentialList } from "../credentials.js";
 import {
   type PlacementHandle,
   type SandboxProvider,
@@ -182,6 +184,23 @@ export function canonical(path: string): string {
     return parent === p ? p : join(canonical(parent), basename(p));
   }
 }
+/**
+ * A path with its existing prefix as the volume stores it (`realpathSync.native`: through every link,
+ * each component in its on-disk spelling) and its absent tail as given. The deny side's keys read it
+ * under `fold` (ADR-360), so a volume whose equivalence the fold does not model is still read right for
+ * an existing name. No allow reads it. Exported from this module only, for its own case.
+ */
+export function onDisk(path: string): string {
+  const p = resolve(path);
+  try {
+    return realpathSync.native(p);
+  } catch {
+    const parent = dirname(p);
+    return parent === p ? p : join(onDisk(parent), basename(p));
+  }
+}
+/** A path's deny key: the fold of its on-disk spelling. */
+const denyKey = (path: string): string => fold(onDisk(path));
 const canonicalRules = (rules: readonly Rule[] | undefined) =>
   rules?.map((r) => ({ ...r, path: canonical(r.path) }));
 /** The profile with every rule path canonical, for rendering and for the handle's own reading; its digest stays the admitted one's. */
@@ -283,22 +302,42 @@ export function createMacosBackend(
           .concat(runTemp),
       ),
     ];
+    /**
+     * The deny side's rules as deny keys, taken once (ADR-360): the protected roots, the roots the
+     * workspace list is scoped under, the store list's roots and the profile's denies. The allow side
+     * keeps `canonical`'s spelling, compared exactly.
+     */
+    const keyed = (rules: readonly Rule[] | undefined) =>
+      (rules ?? []).map((r) => ({ ...r, path: denyKey(r.path) }));
+    const deny = { read: keyed(read?.deny), write: keyed(write?.deny) };
+    const reachableKeys = reachable.map(denyKey);
+    const protectedKeys = protectedRoots.map(denyKey);
+    const storeRoots: CredentialRoots = {
+      home: onDisk(roots.home),
+      heniochos: Object.fromEntries(
+        Object.entries(roots.heniochos ?? {}).map(([k, v]) => [k, onDisk(v as string)]),
+      ),
+    };
     let closed = false;
     const gone = () => refuse("handle_closed", "the handle is closed");
     /** The long-lived commands still running, which `close` kills. */
     const live = new Set<SandboxedSession>();
 
-    /** The profile's reading of one canonical path, for the handle's own reads and writes. */
-    function decide(path: string, mode: "read" | "write"): Refusal | null {
+    /**
+     * The profile's reading of one canonical path, for the handle's own reads and writes. Each deny
+     * reads the path's deny key, which a walk may give from its directory's on-disk spelling; each allow
+     * reads the path as given.
+     */
+    function decide(path: string, mode: "read" | "write", key = denyKey(path)): Refusal | null {
       if (
-        matchesCredentialList("heniochos/credential-stores@1", path, roots) ||
-        reachable.some(
+        matchesCredentialList("heniochos/credential-stores@1", key, storeRoots) ||
+        reachableKeys.some(
           (r) =>
-            within(path, r) &&
-            path !== r &&
+            within(key, r) &&
+            key !== r &&
             matchesCredentialList(
               "heniochos/credential-files@1",
-              path.slice(r === "/" ? 1 : r.length + 1),
+              key.slice(r === "/" ? 1 : r.length + 1),
             ),
         )
       ) {
@@ -308,7 +347,7 @@ export function createMacosBackend(
           [mode, "forbid"],
         );
       }
-      if (protectedRoots.some((r) => within(path, r))) {
+      if (protectedKeys.some((r) => within(key, r))) {
         return refuse(
           "forbidden",
           "admission state and the backend's own state are never reachable from a placement",
@@ -316,7 +355,7 @@ export function createMacosBackend(
         );
       }
       if (mode === "read") {
-        if (matches(read?.deny, path)) {
+        if (matches(deny.read, key)) {
           return refuse("unauthorized", "the profile denies this read", ["read", "deny"]);
         }
         if (
@@ -341,7 +380,7 @@ export function createMacosBackend(
           ["write", "read-only-workspace"],
         );
       }
-      if (matches(write?.deny, path)) {
+      if (matches(deny.write, key)) {
         return refuse("unauthorized", "the profile denies this write", ["write", "deny"]);
       }
       return matches(write?.allow, path) || within(path, runTemp)
@@ -355,12 +394,12 @@ export function createMacosBackend(
     /** Each regular file the box may write under the writable roots, by canonical path: its digest and mode (the digest-diff write set). A file it may not write, a credential file among them, is never read. */
     const snapshot = (): Map<string, { d: Digest; m: number }> => {
       const out = new Map<string, { d: Digest; m: number }>();
-      const walk = (dir: string) => {
+      const walk = (dir: string, disk: string) => {
         for (const e of readdirSync(dir, { withFileTypes: true })) {
           const p = join(dir, e.name);
           if (e.isDirectory()) {
-            walk(p);
-          } else if (e.isFile() && decide(p, "write") === null) {
+            walk(p, join(disk, e.name));
+          } else if (e.isFile() && decide(p, "write", fold(join(disk, e.name))) === null) {
             out.set(p, { d: sha(readFileSync(p)), m: lstatSync(p).mode & 0o7777 });
           }
         }
@@ -368,7 +407,7 @@ export function createMacosBackend(
       if (variant === "workspace") {
         for (const r of write?.allow ?? []) {
           if (r.match === "subtree" && existsSync(r.path)) {
-            walk(r.path);
+            walk(r.path, onDisk(r.path));
           }
         }
       }
@@ -646,8 +685,13 @@ export function createMacosBackend(
         let fd: number;
         try {
           fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW);
-        } catch {
-          return refuse("entry_unreachable", "no readable file is at that path", ["path"]);
+        } catch (e) {
+          // After the decision, so a denied path never shows whether it exists. An absent file is
+          // `not_found`, as the seam's other implementations answer it (ADR-360); a dangling link or a
+          // path through a file stays unreachable.
+          return (e as NodeJS.ErrnoException).code === "ENOENT"
+            ? refusal("not_found", "no file is at that path", ["path"])
+            : refuse("entry_unreachable", "no readable file is at that path", ["path"]);
         }
         try {
           const size = fstatSync(fd).size;
@@ -717,18 +761,19 @@ export function createMacosBackend(
         if (no) {
           throw new RefusedError("sandbox", no);
         }
-        const walk = function* (dir: string): Generator<FileEntry> {
+        const walk = function* (dir: string, disk: string): Generator<FileEntry> {
           for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
             a.name < b.name ? -1 : 1,
           )) {
             const p = join(dir, e.name);
-            if (protectedRoots.some((r) => within(p, r))) {
+            const key = fold(join(disk, e.name));
+            if (protectedKeys.some((r) => within(key, r))) {
               continue;
             }
             const s = lstatSync(p);
             const kind = entryKind(e);
             const digestOk =
-              options?.digests === true && kind === "file" && decide(p, "read") === null;
+              options?.digests === true && kind === "file" && decide(p, "read", key) === null;
             yield {
               path: relative(workspace, p) || ".",
               kind,
@@ -737,11 +782,11 @@ export function createMacosBackend(
               ...(digestOk ? { digest: sha(readFileSync(p)) } : {}),
             };
             if (kind === "directory" && options?.recursive === true) {
-              yield* walk(p);
+              yield* walk(p, join(disk, e.name));
             }
           }
         };
-        for (const e of walk(at)) {
+        for (const e of walk(at, onDisk(at))) {
           if (options?.signal?.aborted) {
             return;
           }

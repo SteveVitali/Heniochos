@@ -35,7 +35,7 @@ import type {
   EffectProposal,
   EffectSpec,
 } from "@heniochos/contracts/run";
-import { type CredentialRoots, compile } from "./credentials.js";
+import { type CredentialRoots, compile, fold } from "./credentials.js";
 import type { SandboxSessionRef } from "./provider.js";
 import { refuse } from "./refusals.js";
 import type { SandboxAdmission, SandboxRecorder } from "./sandbox.js";
@@ -198,13 +198,14 @@ async function attempt(
     throw new RefusedError("sandbox", scan.error);
   }
   // The staged tree is held to the decided write scope before anything is recorded or reaches the root.
+  // Its `except` reads under the fold (ADR-360), so a variant the volume resolves to an excepted path
+  // stays out; `include` reads the staged path as built under the root.
   if (request.scope) {
-    const [inside, outside] = [request.scope.include, request.scope.except].map((p) =>
-      p.map(compile),
-    ) as [RegExp[], RegExp[]];
+    const inside = request.scope.include.map(compile);
+    const outside = request.scope.except.map((p) => compile(fold(p)));
     const stray = (await readdir(staging, { recursive: true })).find((rel) => {
       const path = `${request.root}/${rel}`;
-      return !inside.some((x) => x.test(path)) || outside.some((x) => x.test(path));
+      return !inside.some((x) => x.test(path)) || outside.some((x) => x.test(fold(path)));
     });
     if (stray !== undefined) {
       await rm(staging, { recursive: true, force: true });

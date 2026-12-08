@@ -21,7 +21,12 @@
  */
 import { type Refusal, type Result, err, ok, refusal } from "@heniochos/contracts";
 import type { SandboxProfile } from "@heniochos/contracts/authority";
-import { CREDENTIAL_PATH_LISTS, type CredentialRoots, HENIOCHOS_STORES } from "../credentials.js";
+import {
+  CREDENTIAL_PATH_LISTS,
+  type CredentialRoots,
+  HENIOCHOS_STORES,
+  fold,
+} from "../credentials.js";
 import type { SandboxRefusalCode } from "../refusals.js";
 
 /** The roots the box is configured against: the credential roots, the admission records and the backend's own state. All absolute and canonical. */
@@ -193,7 +198,8 @@ export function renderProfile(
   const readAllow = [...(read?.allow ?? []), subtree(runTemp)];
   const writeAllow = [...(variant === "workspace" ? (write?.allow ?? []) : []), subtree(runTemp)];
   const reachable = [...new Set([...readAllow, ...writeAllow].map((r) => r.path))];
-  const inside = protectedRoots.find((p) => reachable.some((r) => within(p, r)));
+  // Compared under the fold (ADR-360), so a root configured in another spelling is still inside.
+  const inside = protectedRoots.find((p) => reachable.some((r) => within(fold(p), fold(r))));
   if (inside !== undefined) {
     return err(
       refuse(

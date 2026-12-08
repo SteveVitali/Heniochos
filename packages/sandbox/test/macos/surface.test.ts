@@ -60,7 +60,7 @@ describe("the macOS backend's surface", () => {
   });
 
   it("refuses with the sandbox's codes, or a code another part already spells, and names residuals in snake_case", () => {
-    const reused = new Set(["digest_mismatch"]);
+    const reused = new Set(["digest_mismatch", "not_found"]);
     for (const f of sources) {
       for (const [, code] of read(`packages/sandbox/src/macos/${f}`).matchAll(
         /refus(?:e|al)\("([a-z_]+)"/gu,

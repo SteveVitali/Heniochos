@@ -30,7 +30,13 @@ import {
 } from "@heniochos/contracts";
 import type { SandboxProfile } from "@heniochos/contracts/authority";
 import type { WorkspaceManifest } from "@heniochos/contracts/compute";
-import { type CredentialRoots, compile, matchesCredentialList, normal } from "./credentials.js";
+import {
+  type CredentialRoots,
+  compile,
+  fold,
+  matchesCredentialList,
+  normal,
+} from "./credentials.js";
 import { deepFreeze, refuse } from "./refusals.js";
 
 export const WORKSPACE_MANIFEST_SCHEMA = "heniochos/workspace-manifest@1";
@@ -200,7 +206,7 @@ function entryRefusal(path: string, e: unknown, excluded: readonly RegExp[]): Re
   ) {
     return refuse("manifest_invalid", "a local entry selects all, and readOnly is a boolean", at);
   }
-  return path !== "." && excluded.some((x) => x.test(path))
+  return path !== "." && excluded.some((x) => x.test(fold(path)))
     ? refuse("exclusion_conflict", "the manifest both names this entry and excludes it", at)
     : null;
 }
@@ -264,7 +270,8 @@ export function loadWorkspaceManifest(input: unknown): Result<LoadedWorkspace, R
   if (!isPlain(d.entries) || Object.keys(d.entries).length > MAX_ENTRIES) {
     return invalid(`entries map workspace paths to at most ${MAX_ENTRIES} entries`, ["entries"]);
   }
-  const excluded = ((d.exclude as string[] | undefined) ?? []).map(compile);
+  // The manifest's own exclusions read under the fold, both the glob and the path (ADR-360).
+  const excluded = ((d.exclude as string[] | undefined) ?? []).map((g) => compile(fold(g)));
   for (const [p, e] of Object.entries(d.entries)) {
     const r = entryRefusal(p, e, excluded);
     if (r) {
@@ -384,7 +391,7 @@ export async function scanWorkspace(
   const roots = options.roots ?? {};
   const include = (options.include ?? []).map(normal);
   const covered = (abs: string) => include.some((i) => abs === i || abs.startsWith(`${i}/`));
-  const own = (w.doc.exclude ?? []).map(compile);
+  const own = (w.doc.exclude ?? []).map((g) => compile(fold(g)));
   const credential = (rel: string, abs?: string) =>
     matchesCredentialList("heniochos/credential-files@1", rel, roots) ||
     (abs !== undefined && matchesCredentialList("heniochos/credential-stores@1", abs, roots));
@@ -426,7 +433,7 @@ export async function scanWorkspace(
     if (!st) {
       return refuse("entry_unreachable", "a local entry's source is not there", ["entries", rel]);
     }
-    const ownExcluded = own.some((x) => x.test(rel));
+    const ownExcluded = own.some((x) => x.test(fold(rel)));
     if (!admitted && depth > 0 && (ownExcluded || credential(rel, abs))) {
       if (ownExcluded || !covered(abs)) {
         return (

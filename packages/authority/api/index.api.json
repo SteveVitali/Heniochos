@@ -680,9 +680,9 @@
     "DECIDE_VERSION": {
       "kind": "const",
       "signature": [
-        "const DECIDE_VERSION = \"heniochos/authority-decide@2\";"
+        "const DECIDE_VERSION = \"heniochos/authority-decide@3\";"
       ],
-      "doc": "6122a2ec958df57f"
+      "doc": "aa2c1afa126990f1"
     },
     "DecideFacts": {
       "kind": "interface",

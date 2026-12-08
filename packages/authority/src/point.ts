@@ -60,8 +60,13 @@ import {
 } from "./monitor.js";
 import type { WeakeningRefused } from "./presence.js";
 
-/** The decision procedure's own version, recorded beside `MONITOR_VERSION_PARTS` in every decision's `monitorVersion`; @2 adds T63's `repeatOf` rule. */
-export const DECIDE_VERSION = "heniochos/authority-decide@2";
+/**
+ * The decision procedure's own version, recorded beside `MONITOR_VERSION_PARTS` in every decision's
+ * `monitorVersion`; @2 adds T63's `repeatOf` rule; @3 adds FIX.1's folds on the deny side (ADR-360):
+ * the floor's `git` base name, subcommand and `-c` value, the deny views' first token, and a forbid's
+ * program word by its whole path or its base name.
+ */
+export const DECIDE_VERSION = "heniochos/authority-decide@3";
 export interface DecisionPointConfig {
   /** How long an ask stays answerable, from the decision's recorded instant (the bound envelope's `timeouts.approvalDeadlineMs`, K1 §5.8). */
   readonly approvalDeadlineMs: number;

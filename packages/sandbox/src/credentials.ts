@@ -3,8 +3,9 @@
  * data: normative read forbids in every profile. `heniochos/credential-stores@1` holds home-relative
  * stores plus the Heniochos custody, keystore and secrets directories, which each composition names;
  * `heniochos/credential-files@1` holds workspace patterns. A backend expands both into its own
- * profile form; `matchesCredentialList` is the one reading of the patterns, and it matches without
- * regard to case, so a case-insensitive filesystem cannot reach a store by another spelling.
+ * profile form; `matchesCredentialList` is the one reading of the patterns, and it matches under
+ * `fold` (ADR-360, refining ADR-178), so a case-insensitive filesystem cannot reach a store by another
+ * spelling, a full case folding or another Unicode normalization among them.
  */
 import type { CREDENTIAL_LISTS } from "@heniochos/contracts/authority";
 
@@ -57,6 +58,16 @@ export interface CredentialRoots {
   readonly heniochos?: Readonly<Partial<Record<(typeof HENIOCHOS_STORES)[number], string>>>;
 }
 
+/**
+ * The fold the deny side reads names by (ADR-360): NFD, then lower, upper and lower case, then NFD
+ * again. It joins every pair of names a case-insensitive APFS volume joins (`\u00DF` and `ss`, the
+ * ligatures, the long s, the Kelvin sign, NFC and NFD), and one pair it keeps apart (`\u0131` with `i`),
+ * which errs closed. It is applied on every volume: on a case-sensitive one it is a tighter deny, never
+ * a wider one. No allow reads it. Not a package export.
+ */
+export const fold = (s: string): string =>
+  s.normalize("NFD").toLowerCase().toUpperCase().toLowerCase().normalize("NFD");
+
 const escape = (s: string): string => s.replace(/[.+?^${}()|[\]\\]/gu, "\\$&");
 /** The glob tokens and their expressions; any other text is escaped. */
 const GLOB_TOKENS: ReadonlyMap<string, string> = new Map([
@@ -73,14 +84,14 @@ export const compile = (pattern: string): RegExp =>
       .join("")}$`,
     "iu",
   );
+/** Each pattern's expression, built from the folded pattern, so a folded path is read against it. */
 const COMPILED = new Map(
   Object.values(CREDENTIAL_PATH_LISTS).flatMap((l) =>
-    l.patterns.map((p) => [p, compile(p)] as const),
+    l.patterns.map((p) => [p, compile(fold(p))] as const),
   ),
 );
 const under = (path: string, dir: string): boolean =>
-  path.toLowerCase() === dir.toLowerCase() ||
-  path.toLowerCase().startsWith(`${dir.toLowerCase().replace(/\/$/u, "")}/`);
+  fold(path) === fold(dir) || fold(path).startsWith(`${fold(dir).replace(/\/$/u, "")}/`);
 /** The path with empty and `.` segments dropped and each `..` resolved, never above the root, so no other spelling of a path escapes its pattern. */
 export const normal = (path: string): string => {
   const out: string[] = [];
@@ -104,7 +115,8 @@ export function matchesCredentialList(
   path: string,
   roots: CredentialRoots = {},
 ): boolean {
-  const p = normal(path);
+  // The path, each root and each pattern are read under the fold (ADR-360, refining ADR-178).
+  const p = fold(normal(path));
   if (list === "heniochos/credential-files@1") {
     return CREDENTIAL_PATH_LISTS[list].patterns.some(
       (x) => COMPILED.get(x)?.test(p.replace(/^\//u, "")) === true,
@@ -118,7 +130,7 @@ export function matchesCredentialList(
   ) {
     return true;
   }
-  const home = typeof roots.home === "string" ? normal(roots.home) : "";
+  const home = typeof roots.home === "string" ? fold(normal(roots.home)) : "";
   if (home.length < 2 || !under(p, home) || p.length === home.length) {
     return false;
   }

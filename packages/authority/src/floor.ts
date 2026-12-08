@@ -25,7 +25,7 @@ import {
 } from "@heniochos/contracts";
 import { type CapabilityRequirement, GRANT_SET_VOCABULARIES } from "@heniochos/contracts/authority";
 import { type ExecDecomposition, decomposeArgv, decomposeCommand } from "./exec.js";
-import { denyViews } from "./literals.js";
+import { denyViews, fold } from "./literals.js";
 import { contains, normalizeCapability } from "./scopes.js";
 
 export const FLOOR_SCHEMA = GRANT_SET_VOCABULARIES.floor;
@@ -289,10 +289,11 @@ function gitSubcommand(
 ): { readonly sub: string; readonly at: number } | null {
   for (let i = k + 1; i < run.length; i++) {
     const w = run[i] as string;
-    if (w === "-c" && (run[i + 1] ?? "").startsWith("alias.")) {
+    // git reads a config name without regard to case, so `-c ALIAS.p=push` defines an alias.
+    if (w === "-c" && fold(run[i + 1] ?? "").startsWith("alias.")) {
       return { sub: "alias", at: i };
     }
-    if (w.startsWith("-c") && w.slice(2).startsWith("alias.")) {
+    if (w.startsWith("-c") && fold(w.slice(2)).startsWith("alias.")) {
       return { sub: "alias", at: i };
     }
     if (GIT_VALUED.has(w)) {
@@ -303,25 +304,31 @@ function gitSubcommand(
   }
   return null;
 }
-/** The exec floor rule a run of words breaks, if any: `git` anywhere in it, by base name, then its subcommand. */
+/**
+ * The exec floor rule a run of words breaks, if any: `git` anywhere in it, by the fold of its base name,
+ * then the fold of its subcommand (ADR-360): a case-insensitive volume runs `/usr/bin/git` for `GIT`,
+ * and git runs a subcommand it has no builtin for as the program `git-<sub>` the volume resolves.
+ * git's flags keep its own exact reading.
+ */
 function gitRule(run: readonly string[], rules: readonly FloorRuleId[]): FloorRuleId | null {
   for (let k = 0; k < run.length; k++) {
     const base = (run[k] as string).slice((run[k] as string).lastIndexOf("/") + 1);
-    if (base !== "git") {
+    if (fold(base) !== "git") {
       continue;
     }
     const s = gitSubcommand(run, k);
     if (!s) {
       continue;
     }
+    const sub = fold(s.sub);
     const rest = run.slice(s.at + 1);
-    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(s.sub) || s.sub === "alias")) {
+    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(sub) || s.sub === "alias")) {
       return "floor/git-push";
     }
-    const flag = GIT_REWRITE.flagged[s.sub];
+    const flag = GIT_REWRITE.flagged[sub];
     if (
       rules.includes("floor/history-rewrite") &&
-      (GIT_REWRITE.commands.includes(s.sub) || (flag !== undefined && rest.includes(flag)))
+      (GIT_REWRITE.commands.includes(sub) || (flag !== undefined && rest.includes(flag)))
     ) {
       return "floor/history-rewrite";
     }
