@@ -63,6 +63,8 @@ export interface EngineWorld {
   seams: Partial<ComposedRunSeams>;
   /** Further request members of the next run (T94k.2's skill selection). */
   request: Partial<LiveRunInputs["request"]>;
+  /** The next run's sandbox field in place of the fixture backend's: T94n.8's real backend. */
+  sandbox?: LiveRunInputs["sandbox"] | undefined;
   engine(): LiveEngine;
   /** The owner's client, connected at the world's start. */
   readonly owner: LiveClient;
@@ -104,6 +106,7 @@ export async function engineWorld(
     host: o.host ?? ({} as HostOptions),
     seams: {} as Partial<ComposedRunSeams>,
     request: o.request ?? ({} as Partial<LiveRunInputs["request"]>),
+    sandbox: undefined as LiveRunInputs["sandbox"] | undefined,
   };
   const runs = (w: World): LiveRuns => ({
     identity,
@@ -122,7 +125,7 @@ export async function engineWorld(
           ...self.request,
         },
         seams,
-        sandbox: depsOf(at, seams, self.backend, self.host).composition.sandbox,
+        sandbox: self.sandbox ?? depsOf(at, seams, self.backend, self.host).composition.sandbox,
       };
     },
   });

@@ -364,3 +364,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-356](ADR-356-the-composed-runs-views-the-recorded-strict-value-the-usage-half-and-the-byte-scan.md) | The composed run's views, the recorded strict value, the usage half and the byte scan | T94n.6a | Accepted |
 | [ADR-357](ADR-357-the-durable-run-receipt-run-created-at-revision-2-and-the-ledgers-receipt-journal.md) | The durable run receipt: `run-created@2` and `ledger`'s receipt journal | T94n.7 | Accepted |
 | [ADR-358](ADR-358-the-intent-revision-the-answered-ids-and-the-nested-calls-own-id.md) | The intent's revision 2, the answered ids and the nested call's own id | T94n.7a | Accepted |
+| [ADR-359](ADR-359-strong-verification-on-the-composed-run-the-oracles-placement-its-forbid-layer-the-protection-view-and-no-mint.md) | Strong verification on the composed run: the oracle's placement, its forbid layer, the protection view and no mint | T94n.8 | Accepted |

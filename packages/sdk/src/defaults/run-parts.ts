@@ -28,7 +28,12 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { DecisionContext } from "@heniochos/contracts/authority";
-import { PROTECTED_PATHS, type PlacementInput } from "@heniochos/authority";
+import {
+  POLICY_SCHEMA,
+  PROTECTED_PATHS,
+  type PlacementInput,
+  type PolicyLayerInput,
+} from "@heniochos/authority";
 import { componentProducer, type PlanStore } from "@heniochos/compose";
 import type {
   ExecHandle,
@@ -60,6 +65,7 @@ import {
   materializeWorkspace,
   rematerialize,
 } from "@heniochos/sandbox";
+import type { OracleFiles } from "@heniochos/verify";
 import type { CompiledPlan } from "./assembly.js";
 import { type CompositionHost, compositionRoots } from "./host.js";
 import { createMountTable } from "./mount-table.js";
@@ -444,6 +450,42 @@ export const withMount = (placement: PlacementInput, root: string): PlacementInp
   ...placement,
   readOnly: [...(placement.readOnly ?? []), root],
 });
+
+/**
+ * A strong test command's oracle (T94n.8; ADR-359), one derivation for a start and a resume: with
+ * `oracleFiles` declared, its own `exec` placement, `<exec id>.oracle`, over `oracleFiles.root` with the
+ * run's forbids and mount root read-only, and the repository layer forbidding writes to each entry, each
+ * of its ancestor directories under the root, and the root. Each path is exact, so its `literal` deny
+ * refuses the path's rename, removal or replacement and keeps a directory writable for new files.
+ */
+export function oracleOf(
+  exec: Pick<PlacementInput, "id" | "forbids">,
+  files: OracleFiles | undefined,
+  mount: string,
+): { readonly placement: PlacementInput; readonly layer: PolicyLayerInput } | undefined {
+  if (!files) {
+    return undefined;
+  }
+  const paths = new Set([files.root]);
+  for (const e of files.entries) {
+    const parts = e.path.split("/");
+    parts.forEach((_, i) => paths.add(`${files.root}/${parts.slice(0, i + 1).join("/")}`));
+  }
+  const { id, forbids } = exec;
+  const placement = { kind: "exec" as const, id: `${id}.oracle`, workspace: [files.root] };
+  const forbid = {
+    id: "verify-oracle-files",
+    kind: "fs.write",
+    scope: { paths: { include: [...paths], except: [] }, mode: "modify" },
+  };
+  return {
+    placement: withMount({ ...placement, ...(forbids ? { forbids } : {}) }, mount),
+    layer: {
+      layer: "repository",
+      document: { schema: POLICY_SCHEMA, grants: [], forbid: [forbid] },
+    },
+  };
+}
 
 /**
  * The run's skill mounts (T94n.5; ADR-352). At the first activation of a skill whose tree holds a script,

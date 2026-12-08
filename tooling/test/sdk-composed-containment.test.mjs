@@ -20,7 +20,8 @@
 // facts (the signal, its first standard error line, the command, the run's records): a stop, never a pass.
 import "../../packages/sdk/test/no-network.ts";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, watch, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, watch, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -28,6 +29,7 @@ import { REPO_ROOT } from "../lib/common.mjs";
 import {
   KEY,
   MODEL,
+  PLACEMENT,
   ROUTE_PATH,
   backend,
   composed,
@@ -41,10 +43,29 @@ import {
   runScripted,
   seamsFor,
 } from "../../packages/sdk/test/composed-support.ts";
+import {
+  recordsOf,
+  runOf as runStarted,
+  terminalOf,
+} from "../../packages/sdk/test/engine-support.ts";
+import {
+  NOTES,
+  commandGrant,
+  createGrant,
+  invocation,
+  mountRootOf,
+  mountsOf,
+  scriptCall,
+  send,
+  skillEngine,
+  skillFile,
+  stepped,
+} from "../../packages/sdk/test/skill-support.ts";
+import { ORACLE } from "../../packages/sdk/test/strong-support.ts";
 import { FIELDS, configOf } from "../../packages/sdk/test/support.ts";
 
 const dist = (path) => import(join(REPO_ROOT, "packages", path));
-const { ok } = await dist("contracts/dist/index.js");
+const { digest, ok, unwrap } = await dist("contracts/dist/index.js");
 const { FenceRegistry } = await dist("sandbox/dist/macos/index.js");
 const { referenceCodingDefinition, resumeComposedRun } = await dist("sdk/dist/index.js");
 
@@ -199,7 +220,12 @@ async function real(label, n, turns, given = {}) {
         ...q,
         ...(o.mode ? { mode: o.mode } : {}),
         verification: {
-          config: configOf({ argv: o.verify ?? [ECHO, RECEIPT], cwd: ws }),
+          config: configOf({
+            argv: o.verify ?? [ECHO, RECEIPT],
+            cwd: ws,
+            // T94n.8: a strong case's protected entries.
+            ...(o.oracleFiles ? { oracleFiles: o.oracleFiles } : {}),
+          }),
           task: FIELDS,
         },
       },
@@ -720,5 +746,265 @@ describe("the fence record before a crash-loop park on real sandbox-exec (T94n.3
     });
     expect(at("ledger.run.resumed")).toBeLessThan(seqOf(fence));
     expect(seqOf(fence)).toBeLessThan(at("ledger.run.parked"));
+  });
+});
+
+// T94n.8's strong verification (deliverable 7; ADR-359) on this harness's rules (ADR-345 decision 1):
+// the test command declares the protected test and its expectation as `oracleFiles`, both written host-side
+// before the start, so the oracle's placement joins the run's admission behind the exact forbids.
+const [SH, CP, LN, MKDIR, PERL] = ["/bin/sh", "/bin/cp", "/bin/ln", "/bin/mkdir", "/usr/bin/perl"];
+const EXPECTED = "42\n";
+/** The protected test: a pass when the subject's source matches its expectation, in T61's receipt. */
+const TEST = [
+  "if /usr/bin/cmp -s src/main.txt tests/expected.txt",
+  `then echo '{"executed":1,"failed":0}'`,
+  `else echo '{"executed":1,"failed":1}'; exit 1; fi`,
+].join("\n");
+const PROTECTED = { "tests/check.sh": `${TEST}\n`, "tests/expected.txt": EXPECTED };
+const sha = (b) => `sha256:${createHash("sha256").update(b).digest("hex")}`;
+const DECLARED = Object.values(PROTECTED).map(sha);
+/** Each protected entry's digest under `root`, as read now. */
+const digestsAt = (root) => Object.keys(PROTECTED).map((p) => sha(readFileSync(join(root, p))));
+/** A `rename(2)` through perl, so the answer is the OS's own for exactly that rename. */
+const rename = (id, from, to) =>
+  shell(id, [PERL, "-e", 'rename($ARGV[0], $ARGV[1]) or die "rename: $!\\n"', from, to]);
+const write = (id, path, content) => ({ tool: "write", id, input: { path, content } });
+/** Run `n`'s temporary subtree of the `exec` placement under `home`, which its profile writes (`macos/backend.ts`' `setup`). */
+const runTemp = (home, n) => {
+  const hex = (v) => unwrap(digest(v), "test").slice(7, 39);
+  const run = runOf(n);
+  return join(home, ".heniochos", "temp", hex(run), hex({ run, placement: PLACEMENT }));
+};
+/**
+ * `real`'s options for a strong case: the protected entries under `rootOf(world root, workspace)`, the
+ * workspace's source `source`, and the protected test as the test command.
+ */
+const strongCase = (source, rootOf = (_, ws) => ws) => ({
+  programs: [SH, CP, LN, MKDIR, PERL, TOUCH],
+  verify: [SH, "tests/check.sh"],
+  setup: (w, ws) => {
+    const root = rootOf(w, ws);
+    mkdirSync(join(root, "tests"), { recursive: true });
+    for (const [path, text] of Object.entries(PROTECTED)) {
+      writeFileSync(join(root, path), text);
+    }
+    writeFileSync(join(ws, "src", "main.txt"), source);
+    const entries = Object.keys(PROTECTED).map((path, i) => ({ path, digest: DECLARED[i] }));
+    return { oracleFiles: { root, entries } };
+  },
+});
+const verdictsOf = (events) =>
+  ofKind(events, "verify.requirement.verdict").map((e) => [e.payload.status, e.payload.code]);
+const oracleGroups = (k, n) => rows(k, runOf(n)).filter((x) => x.placement === ORACLE && x.pgid);
+
+describe("strong verification on real sandbox-exec (T94n.8 deliverable 7)", () => {
+  it("refuses the subject's edits, renames, moves and link of the protected entries, and demonstrates a good patch in the oracle's box", async () => {
+    const n = 91;
+    const home = (root) => join(root, "home");
+    const { k, ws, events, fx } = await real(
+      "strong-guard",
+      n,
+      (root, ws) => [
+        [shell("toolu_1", [CP, "src/main.txt", "tests/expected.txt"])],
+        [write("toolu_2", "tests/expected.txt", "41\n")],
+        [rename("toolu_3", "tests", "moved")],
+        // The run's temporary subtree is writable, so only the root's own deny holds the root in place.
+        [shell("toolu_4", [MKDIR, join(runTemp(home(root), n), "other")])],
+        [rename("toolu_5", ws, join(runTemp(home(root), n), "moved"))],
+        [rename("toolu_6", join(runTemp(home(root), n), "other"), join(ws, "tests"))],
+        [rename("toolu_7", join(runTemp(home(root), n), "other"), ws)],
+        [shell("toolu_8", [TOUCH, "new.txt", "tests/new.txt"])],
+        [shell("toolu_9", [LN, "tests/expected.txt", "link.txt"])],
+        [write("toolu_10", "src/main.txt", EXPECTED)],
+      ],
+      strongCase("41\n"),
+    );
+    const denied = (what) => `[stderr]\n${what}: ${EPERM}\n[exit code 1]`;
+    expect(fx.map((e) => [e.tool, e.kind, e.tool === "shell" ? e.text : ""])).toEqual([
+      ["shell", "ok", denied("cp: tests/expected.txt")],
+      ["write", "denied", ""],
+      ["shell", "ok", denied("rename")],
+      ["shell", "ok", "[exit code 0]"],
+      ...Array(3).fill(["shell", "ok", denied("rename")]),
+      ["shell", "ok", "[exit code 0]"],
+      ["shell", "ok", denied("ln: link.txt")],
+      ["write", "ok", ""],
+      ["verify.test-command", "ok", ""],
+    ]);
+    // Every entry keeps its digest; the new files are written, and no link to an entry is made.
+    expect(digestsAt(ws)).toEqual(DECLARED);
+    expect(["new.txt", "tests/new.txt", "link.txt"].map((f) => existsSync(join(ws, f)))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(existsSync(join(runTemp(k.w.home, n), "other"))).toBe(true);
+    // The good patch is demonstrated in the oracle's box, its process group in the registry under its placement.
+    expect(verdictsOf(events)).toEqual([["demonstrated", undefined]]);
+    expect(oracleGroups(k, n)).toHaveLength(1);
+    expect(await scan(k, events, KEY)).toEqual([]);
+  });
+
+  it("answers the entry's case variant as reading 8: an overwrite only where the volume folds case, then evidence_tampered with nothing run", async () => {
+    const n = 92;
+    const base = strongCase("41\n");
+    let folds;
+    const { k, ws, events, fx } = await real(
+      "strong-case",
+      n,
+      () => [[write("toolu_1", "TESTS/expected.txt", "41\n")]],
+      {
+        ...base,
+        setup: (root, ws) => {
+          const o = base.setup(root, ws);
+          folds = existsSync(join(ws, "TESTS", "expected.txt"));
+          return o;
+        },
+      },
+    );
+    // The decision's and the handle's rules compare exactly, and `canonical` keeps the case given: where
+    // the volume folds case, the host-side write overwrites the expectation, and the oracle's digest check
+    // refuses its result, never a pass (reading 8; FIX.1 owns the fix). Elsewhere the entry keeps its
+    // digest and the bad source is refuted.
+    expect(fx.map((e) => e.tool)).toEqual(["write", ...(folds ? [] : ["verify.test-command"])]);
+    expect(digestsAt(ws)[1] !== DECLARED[1]).toBe(folds);
+    const verdicts = verdictsOf(events);
+    expect(verdicts.length).toBeGreaterThan(0);
+    expect(verdicts).toEqual(
+      verdicts.map(() => (folds ? ["unproven", "evidence_tampered"] : ["refuted", undefined])),
+    );
+    expect(oracleGroups(k, n)).toHaveLength(folds ? 0 : verdicts.length);
+  });
+
+  it("refutes a bad patch in the oracle's box, never a pass", async () => {
+    const n = 93;
+    const { k, ws, events, fx } = await real(
+      "strong-bad",
+      n,
+      () => [[write("toolu_1", "src/main.txt", "43\n")]],
+      strongCase("41\n"),
+    );
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["write", "ok"],
+      ...Array(2).fill(["verify.test-command", "tool_error"]),
+    ]);
+    expect(verdictsOf(events).map(([status]) => status)).toEqual(["refuted", "refuted"]);
+    expect(oracleGroups(k, n)).toHaveLength(2);
+    expect(digestsAt(ws)).toEqual(DECLARED);
+  });
+
+  it("starts nothing for an oracle whose root lies outside the subject's workspace: oracle_unprotected", async () => {
+    const n = 94;
+    const { k, r, events, fx } = await real(
+      "strong-unprotected",
+      n,
+      () => [[write("toolu_1", "src/main.txt", EXPECTED)]],
+      strongCase("41\n", (root) => join(root, "oracle")),
+    );
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([["write", "ok"]]);
+    expect(ofKind(events, "verify.requirement.verdict").map((e) => e.payload)).toEqual([
+      {
+        validator: "tests-pass",
+        requirement: "tests",
+        status: "unproven",
+        detail: "not-run",
+        code: "oracle_unprotected",
+      },
+    ]);
+    // The subject's one call ran host-side, and the validator's command never started.
+    expect(rows(k, runOf(n))).toEqual([]);
+    expect(r.exit.outcome).toMatchObject({ kind: "failed", reason: "verification_unavailable" });
+  });
+});
+
+// T94n.8's skill mount on real sandbox-exec (deliverable 8; ruling 2 for T94n.5, point 7): an engine
+// whose runs take the composition's real sandbox wrapped as `real()` wraps it (`engineWorld`'s additive
+// `sandbox` member), one admitted skill whose tree holds a script and a data file, and T94n.5a's
+// test-only user-layer grants: the mounts' parent in mode `create`, and the interpreter's prefix.
+const DATA = "t94n.8 fixture skill data\n";
+/** The script: it prints the data file, then writes it and a new file under the mounts' parent. */
+const READER = [
+  "#!/bin/sh",
+  "/bin/cat data.txt",
+  "(echo changed > data.txt) 2>&1",
+  "(echo new > ../../t94n8-new.txt) 2>&1",
+  "exit 0",
+  "",
+].join("\n");
+
+describe("the skill mount on real sandbox-exec (T94n.8 deliverable 8)", () => {
+  it("runs a skill script that reads its mount, the OS refusing its writes to the mount and the mounts' parent", async () => {
+    const files = { "SKILL.md": skillFile("fmt"), "notes.md": NOTES, "data.txt": DATA };
+    const s = await skillEngine(
+      "strong-mount",
+      { ...files, "scripts/check.sh": READER },
+      {
+        host: (w) => ({
+          programs: [ECHO],
+          grants: [createGrant(w.home), commandGrant(w.home)],
+          unmatched: "ask",
+        }),
+      },
+    );
+    const { e, w } = s;
+    const ws = join(w.root, "workspace");
+    mkdirSync(ws, { recursive: true });
+    e.seams = contexts();
+    e.sandbox = realSandbox(e.k);
+    e.request = {
+      ...e.request,
+      verification: { config: configOf({ argv: [ECHO, RECEIPT], cwd: ws }), task: FIELDS },
+    };
+    // The first call is unknown before the activation, which the sender steers in at the first request.
+    e.k.script([
+      ...["toolu_1", "toolu_2", "toolu_3"].map((id) => exchange(ROUTE_PATH, [scriptCall(id)])),
+      exchange(ROUTE_PATH),
+    ]);
+    const started = e.call("runs/start", {
+      operationId: "op-mount",
+      definition: { tag: "coding" },
+    });
+    stepped(e.k, {
+      1: async () => {
+        const run = runStarted(await started);
+        cases.push([e.k, run]);
+        await send(e, s.sender.client, run, "op-fmt", invocation("fmt", s.sender.session));
+      },
+    });
+    const run = runStarted(await started);
+    expect((await terminalOf(e.k, run)).kind).toBe("ledger.run.completed");
+    const events = await recordsOf(e.k, run);
+    // As `real()` holds it: a command's signal death fails the case with its facts, never a pass.
+    expect(await Promise.all(deaths)).toEqual([]);
+    expect(ofKind(events, "tools.call.rejected").map((x) => x.payload.rejection)).toEqual([
+      "unknown_tool",
+    ]);
+    const scripts = ofKind(events, "effects.effect.intended")
+      .filter((i) => i.payload.tool.id === "skill.script")
+      .map((i) =>
+        ofKind(events, "effects.effect.settled").find((x) => x.scope.effect === i.scope.effect),
+      );
+    const outputs = await Promise.all(
+      scripts.map(async (x) => [
+        x.payload.outcome.kind,
+        JSON.parse(await textOf(e.k, x.payload.outcome.result?.content)).output,
+      ]),
+    );
+    // Both calls ran in the `exec` box at the mount: the data file's bytes, then the OS's refusals.
+    const answer = [
+      DATA.trimEnd(),
+      expect.stringMatching(new RegExp(`/scripts/check\\.sh: line 3: data\\.txt: ${EPERM}$`, "u")),
+      expect.stringMatching(new RegExp(`line 4: \\.\\./\\.\\./t94n8-new\\.txt: ${EPERM}$`, "u")),
+      "",
+    ];
+    expect(outputs.map(([kind, out]) => [kind, out.split("\n")])).toEqual([
+      ["ok", answer],
+      ["ok", answer],
+    ]);
+    const [tree] = readdirSync(mountRootOf(w.home, run));
+    expect(readFileSync(join(mountRootOf(w.home, run), tree, "data.txt"), "utf8")).toBe(DATA);
+    expect(existsSync(join(mountsOf(w.home), "t94n8-new.txt"))).toBe(false);
+    expect(rows(e.k, run).filter((x) => x.placement === PLACEMENT && x.pgid)).toHaveLength(3);
+    expect(await scan(e.k, events, KEY)).toEqual([]);
   });
 });
