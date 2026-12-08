@@ -20,12 +20,25 @@ type Payload = {
 export const payloadOf = (e: { readonly payload: unknown }) => e.payload as Payload;
 export const isRequestDecision = (e: EventEnvelope) =>
   e.kind === "authority.decision.recorded" && payloadOf(e).subject === "model-request";
-/** A model-request decision's or a `model.call.requested`'s request: its call, attempt and keyed digest. */
+/**
+ * A `model.call.requested`'s body sent, by its keyed digest: the `derived.content` of the last flow fact
+ * before the record in `events`, which the hook commits first. At revision 2 its `request` names the chunk
+ * manifest (T94n.6; ADR-355).
+ */
+export const bodyOf = (events: readonly EventEnvelope[], e: EventEnvelope) =>
+  (
+    events.findLast((x) => x.kind === "flow.context.bound" && x.seq < e.seq)?.payload as
+      { readonly derived?: { readonly content?: { readonly digest?: string } } } | undefined
+  )?.derived?.content?.digest;
+/** A model-request decision's request: its call, attempt and keyed digest. */
 export const requestOf = (e: EventEnvelope) => {
   const p = payloadOf(e);
-  return e.kind === "model.call.requested"
-    ? { call: p.call, attempt: p.attempt, digest: p.request?.digest }
-    : { call: p.request?.call, attempt: p.request?.attempt, digest: p.request?.digest };
+  return { call: p.request?.call, attempt: p.request?.attempt, digest: p.request?.digest };
+};
+/** A `model.call.requested`'s request in `events`, as a decision names it: its call, attempt and body's keyed digest. */
+export const recordOf = (events: readonly EventEnvelope[]) => (e: EventEnvelope) => {
+  const p = payloadOf(e);
+  return { call: p.call, attempt: p.attempt, digest: bodyOf(events, e) };
 };
 const TOKENS: Readonly<Record<string, string>> = {
   "flow.context.bound": "context",
@@ -47,7 +60,7 @@ export async function recordsOf(k: Composed, run: RunRef) {
     events,
     decided: events.filter(isRequestDecision).map(requestOf),
     verdicts: events.filter(isRequestDecision).map((e) => payloadOf(e).verdict),
-    requested: ofKind(events, "model.call.requested").map(requestOf),
+    requested: ofKind(events, "model.call.requested").map(recordOf(events)),
     // Each request's flow fact, its decision's verdict and its record, in commit order.
     order: events.flatMap(tokenOf),
     leaked: {

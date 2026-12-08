@@ -7,7 +7,7 @@
 // only what it names, over the one shared `RunSettings`.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type JsonObject, digest } from "@heniochos/contracts";
+import { type JsonObject, digest, identifierPatterns } from "@heniochos/contracts";
 import { type ComponentInstance, type ResolvedPlan, SLOT_KEYS } from "@heniochos/contracts/compose";
 import {
   C0_FINITE_DIMENSIONS,
@@ -221,6 +221,10 @@ describe("the reference coding definition's values (T93 AC1)", () => {
     expect(compile(definition().plan).planDigest).toBe(base.planDigest);
     expect(base.plan.schema).toBe("heniochos/plan@1");
     expect(base.plan.identified).toBe(false);
+    // Its model adapter's kind is in REQ-DX-132's grammar, so plan@1's `componentIdentity` admits it (T94n.6).
+    expect(base.plan.bindings.model.adapter.kind).toMatch(
+      new RegExp(identifierPatterns.componentKind, "u"),
+    );
     const plan = definition().plan;
     const changed = (components: CodePlan["components"]) => ({ ...plan, components });
     const configure = (name: string, config: JsonObject) =>

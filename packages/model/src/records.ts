@@ -210,6 +210,36 @@ export function requestedDraft(input: RequestedInput): Result<EventDraft, Refusa
   );
 }
 
+/**
+ * The committed revision-2 body schema of `model.call.requested`, by id and the digest of the committed
+ * file (a test holds it equal); `MODEL_EVENT_SCHEMAS` keeps revision 1.
+ */
+const REQUESTED_WITH_ASSEMBLY_SCHEMA = Object.freeze({
+  id: "heniochos/model/call-requested@2",
+  digest: "sha256:5b315e6fb3155b47868e991686dcd29877c1b80d8bf7b7ecc0000850ba7a6bc0",
+} as const);
+
+/**
+ * `model.call.requested` at revision 2 (SD-133; REQ-POS-204; ADR-355): `requestedDraft`'s record, under
+ * its checks unchanged, with `requestRef` the request's chunk manifest and `assembly` its stored
+ * assembly, so the request reads back from the ledger alone.
+ */
+export function requestedAssemblyDraft(
+  input: RequestedInput,
+  assembly: StructuralRef,
+): Result<EventDraft, Refusal> {
+  const d = requestedDraft(input);
+  if (!d.ok) {
+    return d;
+  }
+  const payload = { ...(d.value.payload as object), assembly };
+  return ok({
+    ...d.value,
+    schema: REQUESTED_WITH_ASSEMBLY_SCHEMA,
+    payload,
+  } as unknown as EventDraft);
+}
+
 /** What a completed (or paused) call returned. */
 export interface CompletedInput {
   readonly call: number;

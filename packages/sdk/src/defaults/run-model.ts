@@ -13,7 +13,8 @@
  * - `content` is the ledger's run content writer (`request`, `capture`) and the store's reader
  *   (`content`), late-bound to the writer the header hands over;
  * - the recorder is `model`'s `requestedDraft`, `completedDraft` and `failedDraft`, with each terminal
- *   record's structural artifacts stored through the run's content writer before the draft returns;
+ *   record's structural artifacts stored through the run's content writer before the draft returns. Given
+ *   `stored`, it records each request at revision 2 through `requestedAssemblyDraft` (T94n.6; ADR-355);
  * - a third observe-only wrap, of the run's model client (`env.model`), keeps each attempt's events by
  *   call and attempt, passing every event through unchanged. A completed call's `response` is built from
  *   them by `model`'s `responseOf` (T94g.1; ADR-310, amending ADR-302 decision 7): a `compaction`-purpose
@@ -34,7 +35,7 @@ import {
 } from "@heniochos/contracts";
 import type { CallContent, ModelClient, ModelEvent } from "@heniochos/contracts/model";
 import { callMetadata, type ModelRequest, type CredentialHandle } from "@heniochos/contracts/model";
-import type { BudgetMeter, EventDraft, RunWriter } from "@heniochos/contracts/run";
+import type { BudgetMeter, EventDraft, RunWriter, StructuralRef } from "@heniochos/contracts/run";
 import { type CallRecorder, type KernelDeps, attemptId } from "@heniochos/kernel";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
 import {
@@ -43,6 +44,7 @@ import {
   abortedError,
   completedDraft,
   failedDraft,
+  requestedAssemblyDraft,
   requestedDraft,
   responseOf,
 } from "@heniochos/model";
@@ -94,6 +96,15 @@ export interface RunCallsInputs {
   ) => Promise<Result<void, Refusal>>;
   /** Told each turn whose `ledger.turn.opened` the run's writer committed, once it commits; never awaited (ADR-331). */
   readonly opened?: (turn: number) => void;
+  /**
+   * The chunk manifest and stored assembly staged for a call and attempt at `named` (ADR-355), read after
+   * it. Given, each record is revision 2, and a call with none is refused `request_not_stored`; absent,
+   * each record is revision 1.
+   */
+  readonly stored?: (
+    call: number,
+    attempt: number,
+  ) => { readonly request: ContentRef; readonly assembly: StructuralRef } | undefined;
 }
 
 /** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
@@ -296,16 +307,27 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
       if (covered && !covered.ok) {
         return covered;
       }
-      return requestedDraft({
+      const input = {
         request,
         metadata: meta.value,
-        route: { endpointClass: "provider", dialect: start.dialect as never },
+        route: { endpointClass: "provider" as const, dialect: start.dialect as never },
         adapter: start.adapter,
         estimate: inputs.client().estimate(request),
         strict: { requested: false, applied: false },
         requestRef: start.request.ref as ContentRef,
         ...(credentialMode ? { credentialMode } : {}),
-      });
+      };
+      if (!inputs.stored) {
+        return requestedDraft(input);
+      }
+      // Revision 2 names the request's chunk manifest and its stored assembly; the body sent stays the flow fact's.
+      const held = inputs.stored(request.call, request.attempt);
+      if (!held) {
+        return err(
+          refusal("request_not_stored", "each request is stored with its chunks and its assembly"),
+        );
+      }
+      return requestedAssemblyDraft({ ...input, requestRef: held.request }, held.assembly);
     },
     async ended(request, end) {
       const key = keyOf(request.call, request.attempt);

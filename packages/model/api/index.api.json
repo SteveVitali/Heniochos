@@ -898,6 +898,13 @@
       ],
       "doc": "bc5b04091bca3bda"
     },
+    "requestedAssemblyDraft": {
+      "kind": "function",
+      "signature": [
+        "function requestedAssemblyDraft(input: RequestedInput, assembly: StructuralRef): Result<EventDraft, Refusal>;"
+      ],
+      "doc": "c783c8f566715800"
+    },
     "requestedDraft": {
       "kind": "function",
       "signature": [

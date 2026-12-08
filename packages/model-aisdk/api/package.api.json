@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/model-aisdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "graph": {
     "part": "model",
     "kind": "satellite",

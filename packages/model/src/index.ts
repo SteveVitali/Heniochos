@@ -62,6 +62,7 @@ export {
   completedDraft,
   deltaFrame,
   failedDraft,
+  requestedAssemblyDraft,
   requestedDraft,
   responseOf,
   structuralArtifact,

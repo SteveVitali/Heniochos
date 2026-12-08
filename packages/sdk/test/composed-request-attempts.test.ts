@@ -40,6 +40,7 @@ import {
   NONE,
   isRequestDecision,
   payloadOf,
+  recordOf,
   recordsOf,
   requestOf,
   tokenOf,
@@ -115,6 +116,11 @@ describe("a retried and a resumed model request (T94n.4c AC4, AC6)", () => {
     const stopped = await recordsOf(s.k, run);
     // The completed pre-stop request, never the one in flight at the stop: its keyed digest.
     const [pre] = stopped.requested;
+    expect(stopped.decided).toContainEqual({
+      call: pre?.call,
+      attempt: pre?.attempt,
+      digest: pre?.digest,
+    });
     const completed = ofKind(stopped.events, "model.call.completed").map((e) => payloadOf(e).call);
     expect(completed).toEqual([pre?.call]);
     // The probe rule: the first answer's command was dispatched before the stop, and its probe recorded.
@@ -138,7 +144,7 @@ describe("a retried and a resumed model request (T94n.4c AC4, AC6)", () => {
       const events = await eventsOf(s.k, run);
       const since = events.slice(events.findIndex((e) => e.kind === "ledger.run.resumed"));
       const decided = since.filter(isRequestDecision).map(requestOf);
-      const [first] = ofKind(since, "model.call.requested").map(requestOf);
+      const [first] = ofKind(since, "model.call.requested").map(recordOf(since));
       guard.loopback = loopback[0]?.status === 403 && loopback[0].refusal === "default_deny";
       guard.resumed =
         since[0]?.kind === "ledger.run.resumed" &&

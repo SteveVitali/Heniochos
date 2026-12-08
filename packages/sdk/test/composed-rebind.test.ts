@@ -6,12 +6,13 @@ import "./no-network.js";
 // over its rebound inputs, so the next context takes the rebound prior, each model turn's segment its own
 // call's fact, and no ref is bound twice. A source whose erasure scope reads erased refuses the resume.
 import { type ContentRef, type EventEnvelope, type RunRef, ok } from "@heniochos/contracts";
-import { SUMMARY_TEMPLATE } from "@heniochos/context";
+import { SUMMARY_TEMPLATE, readRequest } from "@heniochos/context";
 import type { ComposedRunDeps } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { type Composed, MODEL, eventsOf, ofKind } from "./composed-support.js";
 import { call, talk, windowed } from "./flow-support.js";
 import { evictedAfter, resumedBy } from "./recovery-support.js";
+import { bodyOf, isRequestDecision, requestOf } from "./request-check-support.js";
 
 const TALK = ["/fixture/bin/talk-1", "/fixture/bin/talk-2", "/fixture/bin/talk-3"];
 const FLOW = new Set(["flow.label.bound", "flow.derivation.recorded", "flow.context.bound"]);
@@ -143,6 +144,70 @@ describe("the resumed run's rebind (AC4; REQ-SEC-702, -704, -705)", () => {
       ["model-output", "compaction"].includes(flowOf(e).transform ?? "");
     const bound = new Set(rebind.filter(owned).map((e) => made(e).content.digest));
     expect(next.filter(owned).filter((e) => bound.has(made(e).content.digest))).toEqual([]);
+  });
+
+  it("reuses the last full request before the stop by reference at the resumed run's first request (T94n.6 AC5; REQ-KRN-507, REQ-RUN-219)", async () => {
+    // Stopped as its next main request is sent, its revision-2 record committed, after three main calls
+    // and the summariser's: each command dispatched and settled, the sandbox's probe recorded.
+    const s = await evictedAfter(
+      "rebind-reuse",
+      98,
+      [
+        [call("shell", "toolu_1", { argv: [TALK[0]] })],
+        [call("shell", "toolu_2", { argv: [TALK[1]] })],
+        [call("shell", "toolu_3", { argv: [TALK[2]] })],
+        [{ text: SUMMARY_TEMPLATE.headings.map((h) => `## ${h}\nThe span's ${h}.`).join("\n") }],
+      ],
+      {
+        backend: {
+          programs: Object.fromEntries(TALK.map((p, i) => [p, talk(9_000, "abc"[i] ?? "d")])),
+        },
+        host: { programs: TALK },
+        edit: (q, d) => [q, windowedSeams(d)],
+      },
+    );
+    expect(s.exit).toMatchObject({ kind: "suspended", stop: "evicted" });
+    const run = s.request.run as RunRef;
+    const stopped = await eventsOf(s.k, run);
+    const count = (kind: string) => ofKind(stopped, kind).length;
+    expect(["effects.effect.dispatched", "effects.effect.settled"].map(count)).toEqual([3, 3]);
+    expect(count("sandbox.probe.recorded")).toBeGreaterThan(0);
+    // The last full request recorded before the stop, read back, and its listed chunks, each stored then.
+    const read = async (k: Composed, e: EventEnvelope) => {
+      const store = k.c.store();
+      const back = store.ok ? await readRequest(store.value.ledger.reader as never, e) : undefined;
+      if (!back?.ok) {
+        throw new Error("the request does not read back");
+      }
+      const request = (e.payload as { request: ContentRef }).request;
+      const { chunks } = (await labelOf(k, request)) as { chunks: { digest: string }[] };
+      return { ...back.value, request, chunks };
+    };
+    const prior = await read(s.k, ofKind(stopped, "model.call.requested").at(-1) as EventEnvelope);
+    const n = prior.record.boundaries.context;
+    expect([prior.record.need, n > 0]).toEqual(["full", true]);
+    const stored = s.k.c.store();
+    for (const c of prior.chunks.slice(0, n)) {
+      const got = stored.ok
+        ? await stored.value.ledger.reader.content({ ...prior.request, ...c } as never)
+        : undefined;
+      expect(got?.state).toBe("ok");
+    }
+    const r = await resumedBy(s, [], { deps: windowedSeams });
+    expect(r.exit).toMatchObject({ outcome: { kind: "completed" } });
+    const taken = r.events.find((e) => e.kind === "ledger.run.resumed")?.seq ?? Infinity;
+    const first = r.events.find((e) => e.seq > taken && e.kind === "model.call.requested");
+    const now = await read(r.k, first as EventEnvelope);
+    // Its stable and context chunks by reference, the same digests listed: no blob stored for them again.
+    expect(now.record.prefixReuse).toEqual({ from: prior.from, chunks: n, renderMismatch: false });
+    expect(now.chunks.slice(0, n)).toEqual(prior.chunks.slice(0, n));
+    // Its flow fact joins its call: the resumed request's decision names that fact's body.
+    const { call: c, attempt } = first?.payload as { call: number; attempt: number };
+    expect(r.events.filter(isRequestDecision).map(requestOf)).toContainEqual({
+      call: c,
+      attempt,
+      digest: bodyOf(r.events, first as EventEnvelope),
+    });
   });
 
   it("refuses a resume whose source reads erased source_erased at the root's recover: nothing sent, the lease released, the run left open", async () => {
