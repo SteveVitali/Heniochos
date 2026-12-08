@@ -286,6 +286,7 @@
         "    };",
         "    readonly mcp?: {",
         "        readonly servers: readonly McpServerConfig[];",
+        "        readonly presets?: Readonly<Record<string, readonly EgressPreset[]>>;",
         "    };",
         "    readonly skills?: {",
         "        readonly selection: readonly SkillSelection[];",

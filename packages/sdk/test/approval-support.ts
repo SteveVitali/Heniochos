@@ -116,6 +116,8 @@ export interface ApprovalOptions {
   readonly channel?: boolean;
   readonly host?: HostOptions;
   readonly backend?: Parameters<typeof backend>[0];
+  /** The backend as the run takes it: the MCP cases give its handles their interactive stand-in (T94n.5b). */
+  readonly wrap?: (b: Backend) => Backend;
   readonly definition?: PublishedDefinition;
   readonly time?: ControlledTime;
   readonly edit?: (
@@ -138,7 +140,7 @@ export async function startAsking(
     exchange(ROUTE_PATH),
   ]);
   const time = o.time ?? times.get(k) ?? controlledTime();
-  const b = backend(o.backend);
+  const b = (o.wrap ?? ((x: Backend) => x))(backend(o.backend));
   const definition = o.definition ?? referenceCodingDefinition({ model: MODEL });
   const base = requestOf(k.w, n, definition);
   const host = depsOf(k, seamsFor({ history: [] }), b, asking(k, o.host));

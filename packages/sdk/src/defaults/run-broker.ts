@@ -15,13 +15,15 @@
  * built over `mint`'s credentials. The handle and client the kernel holds resolve to that route.
  * T94j.1 (ADR-318) adds the broker's run-time gates: the client's decider is bound late, once `buildRun`
  * has built the run's point; the admission compiles each grant's binding over the placement whose
- * routes declare its destination, the model placement's or the run's `exec` placement's, and binds
- * them in its one record; and each dispatch in the `exec` placement loads the current compiled version
- * under its gate ordinal and mints, and is revoked at its settle. A version that carries a grant stage B
- * minted since is pushed to the dispatch holding the placement, or reaches the next dispatch's `load`.
- * T94k.1 (ADR-321) adds an `mcp-stdio` placement's form: `load` of its current compiled version (no
- * route: such a placement compiles no egress) and `mint` at its server's start, under the start's
- * effect, and `revoke` at its close. No admission-time binding is compiled over it.
+ * routes declare its destination (`bindingTiers`), and binds them in its one record; and each dispatch
+ * in the `exec` placement loads the current compiled version under its gate ordinal and mints, and is
+ * revoked at its settle. A version that carries a grant stage B minted since is pushed to the dispatch
+ * holding the placement, or reaches the next dispatch's `load`.
+ * T94k.1 (ADR-321) adds an `mcp-stdio` placement's form: `load` and `mint` at its server's start, under
+ * the start's effect, and `revoke` at its close. T94n.5b (ADR-354) gives it its bound presets'
+ * credentialed routes: a grant binds over the first configured server's placement that declares it,
+ * when neither the model's nor the `exec` placement's routes do; the server's `load` keeps only the
+ * routes its own bindings bind; and a networked server's placement is pushed each turn from its open.
  * T94m (ADR-328) adds the lease gate: the child's estimate inputs go ahead of the model placement's
  * `load`, each renewal the broker asks is the run's leases' (`run-leases`), an `exec` dispatch's leases
  * close at its settle, before its `revoke`, and what a drive left open closes with the broker.
@@ -163,12 +165,13 @@ export interface RunBroker {
   /** Binds the client's decider (T94j.1; ADR-318): every miss from now on is decided; one before denies. */
   decide(decider: EgressDecider): void;
   /**
-   * Pushes the model placement's turn `turn` (T94m.2; ADR-331): sent at once and never awaited here, so
-   * its refusals count in that turn. A refused push ends nothing and is not retried. The turn is
-   * the run's current one, which each `exec` dispatch pushes too (ADR-337).
+   * Pushes turn `turn` for the model placement (T94m.2; ADR-331) and each open networked server's
+   * placement (ADR-354): sent at once and never awaited here, so their refusals count in that turn. A
+   * refused push ends nothing and is not retried. The turn is the run's current one, which each `exec`
+   * dispatch (ADR-337) and each networked server's open push too.
    */
   turn(turn: number): void;
-  /** The last push's answer: the turn's first model request is recorded only after it. */
+  /** The answer to every push of the last turn: the turn's first model request is recorded only after it. */
   turned(): Promise<void>;
   /** Binds the broker's third-refusal event to `interrupt`, for a turn of a placement this run pushed it for. */
   interrupts(interrupt: (turn: number) => void): void;
@@ -192,7 +195,10 @@ export interface RunBroker {
   dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
   settled(effect: number): Promise<Result<void, Refusal>>;
-  /** At an MCP server's start, after its marker: `load` its `mcp-stdio` placement's current version under `effect`, then `mint` (T94k.1). */
+  /**
+   * At an MCP server's start, after its marker: `load` its `mcp-stdio` placement's bound policy under
+   * `effect` (T94k.1; ADR-354), push a networked placement's current turn and await its answer, then `mint`.
+   */
   openPlacement(id: string, effect: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** At that server's close, or at once for a dropped one: `revoke` its placement (T94k.1). */
   closePlacement(
@@ -241,13 +247,15 @@ export async function connectRunBroker(
   let holding: { readonly effect: number; version: number } | undefined;
   // The run's decider, bound late by `buildRun`: the client reads it at each miss (`client.ts:410–418`).
   let decider: EgressDecider | undefined;
-  // The turns pushed per placement, the last push's answer, and the kernel's turn interrupt, bound late
-  // by `startRun` (ADR-331): an event that names no pushed turn, or comes unbound, interrupts nothing.
+  // The turns pushed per placement, the last turn's pushes' answer, and the kernel's turn interrupt, bound
+  // late by `startRun` (ADR-331): an event that names no pushed turn, or comes unbound, interrupts nothing.
   const pushed = new Set<string>();
   let answered: Promise<unknown> = Promise.resolve();
   let interrupt: ((turn: number) => void) | undefined;
-  // The run's current turn, the last one pushed: each `exec` dispatch counts under it (ADR-337).
+  // The run's current turn, the last one pushed: each `exec` dispatch (ADR-337) and each networked
+  // server's open count under it, and the open networked servers' placements are pushed with it (ADR-354).
   let current: number | undefined;
+  const networked = new Set<string>();
   const connected = await composition.egress(
     restart ? { restarts: restart.restarts, counter: restart.counter } : {},
     {
@@ -330,10 +338,10 @@ export async function connectRunBroker(
     stream: (request, call, options) => route().client.stream(request, call, options),
   };
   const refused = (r: Refusal): Result<void, Refusal> => err(r);
-  // The run's authority once admitted, the `secret.use` grants bound on the `exec` placement, each
-  // placement's loaded policy, and the dispatch holding the `exec` placement with the version it loaded.
+  // The run's authority once admitted, the `secret.use` grants bound on each other placement than the
+  // model's, each placement's loaded policy, and the dispatch holding the `exec` placement with its version.
   let granted: RunAuthority | undefined;
-  let execGrants: readonly SecretUseGrant[] = [];
+  let tiers: ReadonlyMap<string, readonly SecretUseGrant[]> = new Map();
   const loaded = new Map<string, EgressPolicy>();
   // Each binding the admission bound, by id: its secret, read before a miss is decided (ADR-326).
   const credentialed = new Map<string, string>();
@@ -345,7 +353,7 @@ export async function connectRunBroker(
     if (!compiled) {
       return err(refusal("not_admitted", "the run's exec placement is not compiled", ["exec"]));
     }
-    const bound = compileBindings(execGrants, compiled);
+    const bound = compileBindings(tiers.get(inputs.exec as string) ?? [], compiled);
     return bound.ok ? ok(bound.value.policy) : bound;
   };
   return ok({
@@ -397,26 +405,30 @@ export async function connectRunBroker(
       });
       const own = modelRoutePolicy(placement, view.digest);
       const policy = own.ok && modelPolicy ? ok({ ...own.value, ...modelPolicy }) : own;
-      // Each grant's binding is compiled over the placement whose routes declare its destination: the
-      // model placement's, else the `exec` placement's; one neither declares stays `secret_unbound`.
-      const exec = granted
-        .compile()
-        .placements.find((p) => p.placement === inputs.exec && p.kind === "exec")?.egress;
-      const onExec = (g: SecretUseGrant) =>
-        exec !== undefined && declares(exec, g) && !(policy.ok && declares(policy.value, g));
-      execGrants = grants.filter(onExec);
+      // Each grant's binding is compiled over the one placement its tier names (ADR-354): the model
+      // placement's, the `exec` placement's or a server's; one none declares stays `secret_unbound`.
+      const placements = granted.compile().placements;
+      const others = [
+        ...placements.filter((p) => p.placement === inputs.exec && p.kind === "exec"),
+        ...placements.filter((p) => p.kind === "mcp-stdio"),
+      ];
+      tiers = bindingTiers(grants, [
+        { id: placement, policy: policy.ok ? policy.value : undefined },
+        ...others.map((p) => ({ id: p.placement, policy: p.egress })),
+      ]);
       const compiled = policy.ok
-        ? compileBindings(
-            grants.filter((g) => !onExec(g)),
-            policy.value,
-          )
+        ? compileBindings(tiers.get(placement) ?? [], policy.value)
         : policy;
       if (!compiled.ok) {
         return refused(compiled.error);
       }
-      const execBound = exec ? compileBindings(execGrants, exec) : undefined;
-      if (execBound && !execBound.ok) {
-        return refused(execBound.error);
+      const bindings = [...compiled.value.bindings];
+      for (const p of others) {
+        const bound = compileBindings(tiers.get(p.placement) ?? [], p.egress);
+        if (!bound.ok) {
+          return refused(bound.error);
+        }
+        bindings.push(...bound.value.bindings);
       }
       // The child estimates from here on; a request before its inputs has no estimate and is refused.
       await leases.admit();
@@ -425,17 +437,11 @@ export async function connectRunBroker(
         return refused(load.error);
       }
       loaded.set(placement, compiled.value.policy);
-      const bind = await broker.bind([
-        ...compiled.value.bindings,
-        ...(execBound?.ok ? execBound.value.bindings : []),
-      ]);
+      const bind = await broker.bind(bindings);
       if (!bind.ok) {
         return refused(bind.error);
       }
-      for (const b of [
-        ...compiled.value.bindings,
-        ...(execBound?.ok ? execBound.value.bindings : []),
-      ]) {
+      for (const b of bindings) {
         credentialed.set(b.id, b.secret.name);
       }
       const minted = await broker.mint({
@@ -457,8 +463,11 @@ export async function connectRunBroker(
     decide: (d) => void (decider = d),
     turn(turn) {
       current = turn;
-      pushed.add(`${placement}\u0000${String(turn)}`);
-      answered = broker.turn(placement, String(turn)).catch(() => undefined);
+      const ids = [placement, ...networked];
+      for (const id of ids) {
+        pushed.add(`${id}\u0000${String(turn)}`);
+      }
+      answered = Promise.all(ids.map((id) => broker.turn(id, String(turn)).catch(() => undefined)));
     },
     turned: () => answered.then(() => undefined),
     interrupts: (i) => void (interrupt = i),
@@ -532,11 +541,32 @@ export async function connectRunBroker(
           refusal("not_admitted", "the server's mcp-stdio placement is not compiled", [id]),
         );
       }
-      const l = await broker.load({ id, origin: effect }, compiled);
+      // The server's bound policy keeps a route only when it names one of its own bindings (ADR-354).
+      const bound = compileBindings(tiers.get(id) ?? [], compiled);
+      if (!bound.ok) {
+        return bound;
+      }
+      const own = new Set(bound.value.bindings.map((b) => b.id));
+      const policy = {
+        ...bound.value.policy,
+        routes: bound.value.policy.routes.filter(
+          (r) => r.credential?.binding !== undefined && own.has(r.credential.binding),
+        ),
+      };
+      const l = await broker.load({ id, origin: effect }, policy);
       if (!l.ok) {
         return l;
       }
-      loaded.set(id, compiled);
+      loaded.set(id, policy);
+      // A networked server's placement, one whose compiled egress holds a route, counts its refusals under
+      // the run's current turn, answered before its mint, and is pushed at each later opening (ADR-354).
+      if (compiled.routes.length > 0) {
+        networked.add(id);
+        if (current !== undefined) {
+          pushed.add(`${id}\u0000${String(current)}`);
+          await broker.turn(id, String(current)).catch(() => undefined);
+        }
+      }
       return broker.mint({
         id,
         run,
@@ -546,6 +576,7 @@ export async function connectRunBroker(
     },
     async closePlacement(id, cause, effect) {
       loaded.delete(id);
+      networked.delete(id);
       return broker.revoke(id, cause, effect);
     },
     async push() {
@@ -577,6 +608,28 @@ const hostPort = (origin: string): string => {
   const u = new URL(origin);
   return `${u.hostname}:${u.port || (u.protocol === "https:" ? "443" : "80")}`;
 };
+/** One placement a `secret.use` grant may bind over: its id and the egress its routes are read from. */
+export interface BindingTier {
+  readonly id: string;
+  readonly policy: EgressPolicy | undefined;
+}
+/**
+ * The narrow form's tiers (T94n.5b; ADR-354): each grant binds over exactly one placement, the first of
+ * `tiers` whose routes declare its destination, in their order (the model placement's, the `exec`
+ * placement's, then each configured server's), else the first's, whose compile refuses it
+ * `secret_unbound`. The grants each placement binds, by placement id.
+ */
+export function bindingTiers(
+  grants: readonly SecretUseGrant[],
+  tiers: readonly [BindingTier, ...BindingTier[]],
+): ReadonlyMap<string, readonly SecretUseGrant[]> {
+  const out = new Map<string, SecretUseGrant[]>(tiers.map((t) => [t.id, []]));
+  for (const g of grants) {
+    const at = tiers.find((t) => t.policy !== undefined && declares(t.policy, g)) ?? tiers[0];
+    out.get(at.id)?.push(g);
+  }
+  return out;
+}
 /** Whether `policy` has a credentialed route to the grant's destination. */
 const declares = (policy: EgressPolicy, g: SecretUseGrant): boolean =>
   policy.routes.some(

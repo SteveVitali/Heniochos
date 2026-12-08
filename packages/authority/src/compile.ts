@@ -211,7 +211,11 @@ function profileFor(
   } as unknown as SandboxProfile;
 }
 
-/** The egress policy of one placement: tunnel destinations from `net.connect` and `net.fetch` grants, and the rules of its bound presets; only an exec placement has any. */
+/**
+ * The egress policy of one placement. An exec placement's: tunnel destinations from `net.connect` and
+ * `net.fetch` grants, and the rules of its bound presets. An `mcp-stdio` placement's (T94n.5b; ADR-354):
+ * its bound presets' credentialed routes only, and, with a route, the `net.fetch` grants' IP literals.
+ */
 function egressFor(
   view: GrantSetView,
   p: PlacementInput,
@@ -270,6 +274,9 @@ function egressFor(
         }
       }
     }
+  }
+  if (p.kind === "exec" || p.kind === "mcp-stdio") {
+    const exec = p.kind === "exec";
     for (const [i, doc] of (p.presets ?? []).entries()) {
       const d = digest(sealedBody(doc));
       if (!d.ok || d.value !== doc.digest) {
@@ -282,11 +289,23 @@ function egressFor(
         );
       }
       presets.push({ id: doc.id, digest: doc.digest });
-      for (const r of doc.destinations) {
+      for (const r of exec ? doc.destinations : []) {
         destinations.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
       }
-      for (const r of doc.routes) {
+      for (const r of doc.routes.filter((route) => exec || route.credential !== undefined)) {
         routes.push({ ...r, id: `preset:${r.id}`, from: { ...r.from, preset: doc.id } });
+      }
+    }
+  }
+  // A literal admits an address, never a destination: an `mcp-stdio` placement's are the `net.fetch`
+  // grants' IP literals, never a `net.connect` grant's, and none without a route.
+  if (p.kind === "mcp-stdio" && routes.length > 0) {
+    for (const g of view.grants({ kind: "net.fetch" })) {
+      for (const entry of scopeOf(g).hosts as readonly string[]) {
+        const host = entry.slice(0, entry.lastIndexOf(":"));
+        if (IP.test(host)) {
+          literals.add(host);
+        }
       }
     }
   }
