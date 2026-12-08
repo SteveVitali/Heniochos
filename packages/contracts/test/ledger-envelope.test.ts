@@ -10,6 +10,7 @@ import {
   ModelCallCompletedBodySchema,
   ModelCallRequestedBodySchema,
   RunCreatedBodySchema,
+  RunCreatedBodyV2Schema,
   RunStartedBodySchema,
   ToolObservabilitySchema,
 } from "../src/sources/bodies.js";
@@ -341,6 +342,51 @@ describe("the stated kinds' bounded bodies carry the OTel mapping's fields (REQ-
     expect(valid(RunCreatedBodySchema, { ...body, branch: { run } })).toBe(false);
     expect(valid(RunStartedBodySchema, { fence: 1 })).toBe(true);
     expect(valid(RunStartedBodySchema, { fence: 0 })).toBe(false);
+  });
+
+  it("ledger.run.created at revision 2 adds the run submission, and revision 1 stands (T94n.7)", () => {
+    const body = {
+      specVersion: "heniochos/ledger@1",
+      conversation: CONVERSATION,
+      principal: "p-1",
+      participantClass: "native",
+    };
+    const submission = {
+      operation: { scope, principal: "p-1", id: "op-1" },
+      request: {
+        domain: "scoped-request@1",
+        scope,
+        epoch: 0,
+        digest: `hmac-sha256:${"a".repeat(64)}`,
+      },
+    };
+    const run = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a60";
+    expect(valid(RunCreatedBodyV2Schema, { ...body, submission })).toBe(true);
+    expect(valid(RunCreatedBodyV2Schema, { ...body, parent: { run }, submission })).toBe(true);
+    expect(valid(RunCreatedBodyV2Schema, body)).toBe(false);
+    expect(valid(RunCreatedBodyV2Schema, { ...body, submission, extra: 1 })).toBe(false);
+    expect(
+      valid(RunCreatedBodyV2Schema, { ...body, submission: { ...submission, extra: 1 } }),
+    ).toBe(false);
+    // The commitment is keyed: a plain digest of the request is refused.
+    const plain = { ...submission.request, digest: H("a") };
+    expect(
+      valid(RunCreatedBodyV2Schema, { ...body, submission: { ...submission, request: plain } }),
+    ).toBe(false);
+    expect(
+      valid(RunCreatedBodyV2Schema, {
+        ...body,
+        submission: { ...submission, operation: { ...submission.operation, id: "" } },
+      }),
+    ).toBe(false);
+    // Each revision-1 body is still valid at revision 1, and a revision-2 body is not.
+    expect(valid(RunCreatedBodySchema, body)).toBe(true);
+    expect(valid(RunCreatedBodySchema, { ...body, forkOf: { run, before: 3 } })).toBe(true);
+    expect(valid(RunCreatedBodySchema, { ...body, submission })).toBe(false);
+    const committed = JSON.parse(
+      readFileSync(new URL("../schemas/ledger/run-created.2.json", import.meta.url), "utf8"),
+    ) as { $id: string };
+    expect(committed.$id).toBe("heniochos/ledger/run-created@2");
   });
 
   it("the committed schemas match their sources", () => {

@@ -42,6 +42,7 @@ import {
   type RecordRef,
   type Refusal,
   RefusedError,
+  type RequestCommitment,
   type Result,
   type RunRef,
   type RunResumedBody,
@@ -73,6 +74,7 @@ import type {
   LeasedRun,
   Ledger,
   LedgerReader,
+  OperationRef,
   Redactor,
   RunContent,
   RunHeader,
@@ -107,6 +109,8 @@ import {
   TERMINAL_KINDS,
   headerGroup,
   headerOrderBreak,
+  isSubmission,
+  withSubmission,
 } from "./header.js";
 import { isUuidV7, uuidv7 } from "./ids.js";
 import {
@@ -267,9 +271,14 @@ export interface OpenRun {
   readonly expiresAt: string;
 }
 /** The ledger over a store adapter: `contracts`' `Ledger` seam, with the part's own registry, multi-stream transaction and wake-ups. */
-/** The ledger's own run-creation input beside `RunHeader`: the header's envelope causes (T91). */
+/**
+ * The ledger's own run-creation input beside `RunHeader`: the header's envelope causes (T91), and the
+ * run's submission when the engine's `runs/start` launched it (T94n.7; ADR-357), which `ledger.run.created`
+ * records at revision 2 and the receipt journal rebuilds the start's receipt from.
+ */
 export interface CreateRunOptions {
   readonly causes?: readonly RecordRef[];
+  readonly submission?: { readonly operation: OperationRef; readonly request: RequestCommitment };
 }
 export interface RunLedger extends Ledger {
   /** The store's open runs and their lease standing, read with no client and no writer: what a start-up sweep and a listing start from (REQ-PLAT-315, -316). */
@@ -280,6 +289,7 @@ export interface RunLedger extends Ledger {
    * Commits the header group (REQ-RUN-202), with the run's task captured and referenced from
    * `ledger.run.created`, and returns the run's writer, at fence 1. `options.causes` is every header
    * draft's envelope cause, each resolved at append like any cause in the scope (T91; SD-161).
+   * `options.submission`, of the store's scope, writes `ledger.run.created` at revision 2 (ADR-357).
    */
   createRun(
     header: RunHeader,
@@ -1451,6 +1461,17 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
           ]),
         );
       }
+      if (options.submission !== undefined && !isSubmission(options.submission, store.scope)) {
+        return err(
+          refused(
+            0,
+            "envelope_invalid",
+            "submission_invalid",
+            "a submission is the run's operation and request commitment, both of the store's scope",
+            ["submission"],
+          ),
+        );
+      }
       for (const name of ["parent", "forkOf", "continues"] as const) {
         const link = header[name] as { run?: unknown; before?: unknown } | undefined;
         if (!link) {
@@ -1497,12 +1518,16 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
       if (task && !task.ok) {
         return err({ code: "unavailable", cause: task.error.code });
       }
-      const group = headerGroup(
+      const drafts = headerGroup(
         header,
         run,
         task?.value.ref as ContentRef | undefined,
         options.causes,
       );
+      // A run the engine's `runs/start` launched records its submission at revision 2 (ADR-357).
+      const group = options.submission
+        ? [withSubmission(drafts[0] as EventDraft, options.submission), ...drafts.slice(1)]
+        : drafts;
       const ledgerOwns = (i: number) =>
         [CREATED, STARTED, REFUSED].includes(group[i]?.kind as string);
       // The header takes fence 1 and the run's first lease in one commit (R3 §5.2 "Acquire").

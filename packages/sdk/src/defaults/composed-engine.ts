@@ -8,7 +8,9 @@
  * - `commit` is budget's `requestCommitter` over the engine's store-scoped request key, the MAC key of
  *   the engine's own erasure scope, which custody creates on its first release and keeps; it is
  *   released once here and held, and the run's input port commits under the same committer;
- * - `receipts` is an in-memory journal, T94n's seam (worker ruling 1 for T94h, cut 1);
+ * - `receipts` is `ledger`'s receipt journal over the scope's reader (T94n.7; ADR-357): a `runs/start`
+ *   receipt is rebuilt from its run's header, which records the submission `launch` is given, and every
+ *   other method's is held for the engine's life (ADR-312 decision 1);
  * - `methods` is `c0Methods` over the run methods (`launch` asks the gate's `admit` first), the
  *   approval methods over each run's mediator, the content read, the streams and T78a's handlers,
  *   whose `kernel` resumes through `resumeComposedRun`'s body.
@@ -23,6 +25,7 @@ import {
   type RecordRef,
   type Refusal,
   RefusedError,
+  type RequestCommitment,
   type Result,
   RUN_OUTCOMES,
   type RunRef,
@@ -44,7 +47,7 @@ import type {
 } from "@heniochos/contracts/authority";
 import type { ComputeFence } from "@heniochos/contracts/compute";
 import type { PrincipalInput, RunEnv } from "@heniochos/contracts/harness";
-import type { OperationReceipt, OperationRef } from "@heniochos/contracts/run";
+import type { OperationRef } from "@heniochos/contracts/run";
 import type { CallOptions, EventEnvelope } from "@heniochos/contracts";
 import {
   type ApprovalMediator,
@@ -69,7 +72,12 @@ import {
   resumeHandlers,
   runMethods,
 } from "@heniochos/kernel";
-import { type EraseCoordinator, type Governance, uuidv7 } from "@heniochos/ledger";
+import {
+  type EraseCoordinator,
+  type Governance,
+  createReceiptJournal,
+  uuidv7,
+} from "@heniochos/ledger";
 import type { PublishedDefinition } from "./assembly.js";
 import { cancelRun, composedSweeper, resumeRun } from "./composed-resume.js";
 import {
@@ -646,6 +654,10 @@ export async function startEnginePlane(
         .finally(() => (sweeping = undefined))
     : undefined;
 
+  // Each `runs/start` call's request commitment, by its operation, while its handler runs: `launch`
+  // records it on the run's header as the submission the receipt journal reads (ADR-357).
+  const submitted = new Map<string, RequestCommitment>();
+  const operationKey = (o: OperationRef) => `${o.principal}\u0000${o.id}`;
   const runPart = runMethods({
     reader,
     wake,
@@ -678,9 +690,13 @@ export async function startEnginePlane(
         return asked;
       }
       const inputs = asked.value;
+      const commitment = submitted.get(operationKey(request.operation));
       const started = await startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
         definitionDigest: definition.digest,
         commit,
+        ...(commitment
+          ? { submission: { operation: request.operation, request: commitment } }
+          : {}),
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(launch.run) !== undefined,
         sessions,
@@ -833,19 +849,25 @@ export async function startEnginePlane(
     const record = { stream: last?.stream, seq: last?.seq, hash: last?.hash } as RecordRef;
     return { kind: "accepted", record, target: record.stream, value: { terminal: "cancelled" } };
   };
-  // The receipts: an in-memory journal, T94n's seam (worker ruling 1 for T94h, cut 1; D-T94h-1).
-  const receipts: OperationReceipt[] = [];
+  // `runs/start` keeps its call's commitment for `launch` until it answers; the engine runs one call
+  // at a time per operation, so no other call replaces it meanwhile.
+  const starting: EngineHandler = async (call, options) => {
+    const key = operationKey(call.operation as OperationRef);
+    submitted.set(key, call.request as RequestCommitment);
+    try {
+      return await runPart["runs/start"](call, options);
+    } finally {
+      submitted.delete(key);
+    }
+  };
   const engine = createEngine(
     { store: scope },
     {
       authority,
       commit,
-      receipts: {
-        load: () => Promise.resolve([...receipts]),
-        record: (receipt: OperationReceipt) => (receipts.push(receipt), Promise.resolve()),
-      },
+      receipts: createReceiptJournal(reader, scope),
       methods: c0Methods(
-        { ...runPart, "runs/cancel": cancel },
+        { ...runPart, "runs/start": starting, "runs/cancel": cancel },
         approvals.methods,
         content,
         streams.methods,

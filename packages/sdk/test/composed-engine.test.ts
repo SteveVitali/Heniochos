@@ -1,12 +1,15 @@
 import "./no-network.js";
 // T94h's composed engine (ADR-311): the engine's four seams bound at the engine role's start, with no
-// engine input and no stand-in seam but T94n's receipt journal (AC1); `launch` behind the gate's `admit`
-// and the one-live-run rule, recording the stored definition's digest on the plan binding (AC2); the
-// definitions store across a restart (AC3). Each run is the composed coding run over the fixture backend
-// and T94e's scripted exchanges, on the scope's SQLite store under a per-test temporary root.
+// engine input and no stand-in seam, its receipts journaled over the scope's ledger (AC1; T94n.7);
+// `launch` behind the gate's `admit` and the one-live-run rule, recording the stored definition's digest
+// on the plan binding (AC2); the definitions store across a restart (AC3). T94n.7's durable run receipt
+// (ADR-357): a start's retry after a restart answered from its run's header, replayed, and its digests
+// recomputed (T94n.7 AC3, AC4). Each run is the composed coding run over the fixture backend and T94e's
+// scripted exchanges, on the scope's SQLite store under a per-test temporary root.
 import { readFileSync, readdirSync } from "node:fs";
 import { digest } from "@heniochos/contracts";
-import { ENGINE_METHODS } from "@heniochos/contracts/engine";
+import { ENGINE_METHODS, ENGINE_PROTOCOL } from "@heniochos/contracts/engine";
+import type { OperationReceipt } from "@heniochos/contracts/run";
 import { compileDefinition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import {
@@ -62,6 +65,7 @@ describe("the engine's seams, bound at the engine role's start (AC1)", () => {
       "standInJournal",
       "sessionAuthority",
       "stand-in authority",
+      "receipts.push(",
     ]) {
       expect(sources).not.toContain(name);
     }
@@ -199,5 +203,52 @@ describe("the definitions store (AC3)", () => {
     });
     expect(codeOf(refused)).toBe("definition_unavailable");
     expect((await recordsOf(again.k, inline)).length).toBe(count);
+  });
+});
+
+describe("the durable run receipt (T94n.7 AC3, AC4)", () => {
+  it("answers a start's retry after a restart from its run's header, replayed, starting no second run, and refuses the operation with another request", async () => {
+    const e = await engineWorld("receipt");
+    const first = await e.call("runs/start", start("op-receipt"));
+    expect(first.result?.class).toBe("success");
+    const run = runOf(first);
+    await terminalOf(e.k, run);
+    await e.k.c.drain(LATER);
+    const again = await engineWorld("receipt", { w: e.k.w });
+    const retry = await again.call("runs/start", start("op-receipt"));
+    expect(retry.result?.class).toBe("success");
+    const live = first.result?.receipt as unknown as OperationReceipt;
+    const replayed = retry.result?.receipt as unknown as OperationReceipt;
+    expect(replayed).toEqual({ ...live, replayed: true });
+    expect(await runsOf(again.k)).toEqual([run.run]);
+    expect((await again.call("runs/list", {})).result?.runs).toHaveLength(1);
+
+    // The run's header is revision 2 and names the operation and the engine's commitment (AC4): the
+    // keyed `scoped-request@1` digest both answers bind, never the request's bytes.
+    const records = await recordsOf(again.k, run);
+    expect(records[0]?.schema.id).toBe("heniochos/ledger/run-created@2");
+    const { submission } = records[0]?.payload as {
+      submission: { operation: unknown; request: { domain: string; digest: string } };
+    };
+    expect(submission.operation).toEqual(live.operation);
+    expect(submission.request).toEqual(live.binding.requestDigest);
+    expect(submission.request).toEqual(replayed.binding.requestDigest);
+    expect(submission.request).toMatchObject({ domain: "scoped-request@1", epoch: 0 });
+    expect(submission.request.digest).toMatch(/^hmac-sha256:[0-9a-f]{64}$/u);
+    expect(JSON.stringify(submission)).not.toMatch(/coding|definition/u);
+    // The method's schema reference as the kernel derives it (`createEngine`'s JSON round trip).
+    const params = ENGINE_METHODS.find((m) => m.name === "runs/start")?.params;
+    const derived = digest(JSON.parse(JSON.stringify(params)) as object);
+    expect(replayed.binding.schema).toEqual({
+      id: ENGINE_PROTOCOL,
+      digest: derived.ok ? derived.value : null,
+    });
+
+    // The same operation with another request is refused, appending nothing.
+    const conflict = await again.call("runs/start", start("op-receipt", { digest: CODING_DIGEST }));
+    expect(conflict.result?.class).toBe("refused-before-mutation");
+    expect(codeOf(conflict)).toBe("operation_conflict");
+    expect(await runsOf(again.k)).toEqual([run.run]);
+    expect(await recordsOf(again.k, run)).toEqual(records);
   });
 });

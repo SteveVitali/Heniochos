@@ -188,9 +188,10 @@ describe("the run and compute subpaths (AC1)", () => {
         if (!["type", "interface"].includes(e.kind) || DECLARED.has(name)) {
           continue;
         }
-        // A record type names its schema at its revision (`@1`, or a later revision registered beside it).
+        // A record type names its schema at its revision (`@1`, or a later revision registered beside it);
+        // its id may carry its owner's segment, as `ledger/run-created` does (T94n.7; worker ruling 2).
         const id = sources[name]?.$id;
-        expect(id, name).toMatch(/^heniochos\/[a-z-]+@[1-9][0-9]*$/);
+        expect(id, name).toMatch(/^heniochos\/([a-z-]+\/)?[a-z-]+@[1-9][0-9]*$/);
         const [base, revision] = (id as string).slice("heniochos/".length).split("@");
         expect(existsSync(`${PACKAGE_DIR}schemas/${base}.${revision}.json`), name).toBe(true);
       }

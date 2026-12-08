@@ -19,7 +19,9 @@
  * erasure, redaction, copies and exports through the C0 provenance index) and projection cursors bound
  * to their store (SD-071). T83 adds the erase coordinator, the copy reservations and inventory, the
  * append-time generation guard with its bookkeeping lane, and the governance module as the one
- * writer of the `data.*` facts (SD-124). Nothing runs at import.
+ * writer of the `data.*` facts (SD-124). T94n.7 adds the run header's revision 2, which records the
+ * run submission of an engine's `runs/start`, and the engine's receipt journal over it (ADR-357).
+ * Nothing runs at import.
  */
 export {
   type KindLoadRefusal,
@@ -86,10 +88,12 @@ export {
 export {
   HEADER_KINDS,
   HEADER_SCHEMAS,
+  RUN_CREATED_REVISION,
   TERMINAL_KINDS,
   headerGroup,
   headerOrderBreak,
 } from "./header.js";
+export { createReceiptJournal } from "./receipts.js";
 export {
   AppendFailed,
   type CreateRunOptions,

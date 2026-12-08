@@ -888,3 +888,21 @@ export const PolicyChangedBodySchema = object(
 export const policyBodySources = {
   PolicyChangedBody: PolicyChangedBodySchema,
 } as const;
+
+/**
+ * `ledger.run.created`, revision 2 (D-T77-4; T94n.7, ADR-357): revision 1's members, with the run
+ * submission that launched the run: the engine call's operation and its keyed request commitment,
+ * never the request's bytes. `ledger` writes it only for a run the engine's `runs/start` launched, and
+ * its receipt journal rebuilds that start's receipt from it; revision 1 otherwise. Registered after
+ * T94n.4b's request decision sources, so no earlier type's printed form changes.
+ */
+export const RunCreatedBodyV2Schema = object(
+  {
+    ...RunCreatedBodySchema.properties,
+    submission: object({ operation: operationRef(), request: requestCommitment() }),
+  },
+  "heniochos/ledger/run-created@2",
+);
+export const runCreatedRevisionSources = {
+  RunCreatedBodyV2: RunCreatedBodyV2Schema,
+} as const;

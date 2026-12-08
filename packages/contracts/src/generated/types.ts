@@ -12035,3 +12035,38 @@ export type DecisionRecordedV2 = {
     readonly parser: string;
   };
 };
+
+/** Schema `heniochos/ledger/run-created@2`. */
+export type RunCreatedBodyV2 = {
+  readonly parent?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
+  readonly correlate?: EventCorrelation;
+  readonly task?: ContentRef;
+  readonly forkOf?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+    readonly before: EventSeq;
+  };
+  readonly continues?: {
+    readonly run: string & {
+      readonly identityKind: "run";
+    };
+  };
+  readonly effectiveEnvelope?: EffectiveExecutionEnvelope;
+  readonly principal: "unknown" | (string & {
+    readonly identityKind: "principal";
+  });
+  readonly conversation: string & {
+    readonly identityKind: "conversation";
+  };
+  readonly participantClass: "hosted" | "native";
+  readonly specVersion: string;
+  readonly submission: {
+    readonly request: RequestCommitment;
+    readonly operation: OperationRef;
+  };
+};

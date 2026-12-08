@@ -374,6 +374,7 @@
     {"name": "RunCompletedReason", "users": ["kernel", "evals", "ledger"], "use": "ledger-payload"},
     {"name": "RunContent", "users": ["ledger", "kernel", "hosting"], "use": "seam"},
     {"name": "RunCreatedBody", "users": ["ledger", "kernel", "trace"], "use": "ledger-payload"},
+    {"name": "RunCreatedBodyV2", "users": ["ledger", "kernel", "trace"], "use": "ledger-payload"},
     {"name": "RunCustodyReport", "users": ["keystore", "egress", "trace"], "use": "ledger-payload"},
     {"name": "RunEnv", "users": ["kernel", "hosting"], "use": "seam"},
     {"name": "RunFailedReason", "users": ["kernel", "evals", "ledger"], "use": "ledger-payload"},

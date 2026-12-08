@@ -12,11 +12,15 @@ import {
   type ContentRef,
   RUN_OUTCOMES,
   type RecordRef,
+  type RequestCommitment,
   type RunCreatedBody,
   type RunRef,
   type SchemaRef,
+  type StoreScope,
+  type Validate,
+  validator,
 } from "@heniochos/contracts";
-import type { EventDraft, RunHeader } from "@heniochos/contracts/run";
+import type { EventDraft, OperationRef, RunHeader } from "@heniochos/contracts/run";
 
 export const SPEC_VERSION = "heniochos/ledger@1";
 export const CREATED = "ledger.run.created";
@@ -58,6 +62,81 @@ export const HEADER_SCHEMAS = {
     digest: "sha256:8fc73e879affd1d32c43c5c8a9689f74f36a5a134d66492db545da6d8087f9b4",
   },
 } as const satisfies Record<string, SchemaRef>;
+/**
+ * `ledger.run.created` at revision 2 (T94n.7; ADR-357): revision 1's members with the run submission,
+ * written only for a run the engine's `runs/start` launched. `HEADER_SCHEMAS` keeps revision 1, which
+ * every other header takes; a test holds this digest equal to the committed file too.
+ */
+export const RUN_CREATED_REVISION = {
+  id: "heniochos/ledger/run-created@2",
+  digest: "sha256:72b86a7b63f979347190c97641f6b9f4136b939698ff6d6817571f2ee2092f5c",
+} as const satisfies SchemaRef;
+
+/** A run's submission: the engine call's operation and its keyed request commitment (`run-created@2`). */
+export interface Submission {
+  readonly operation: OperationRef;
+  readonly request: RequestCommitment;
+}
+const ID = { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$" } as const;
+const COUNT = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
+const SCOPE = {
+  type: "object",
+  additionalProperties: false,
+  required: ["deployment", "tenant", "store", "storeEpoch"],
+  properties: { deployment: ID, tenant: ID, store: ID, storeEpoch: COUNT },
+} as const;
+/** `run-created@2`'s `submission`, as its committed schema states it (`operation-ref@1`, `request-commitment@1`). */
+const SUBMISSION = {
+  type: "object",
+  additionalProperties: false,
+  required: ["operation", "request"],
+  properties: {
+    operation: {
+      type: "object",
+      additionalProperties: false,
+      required: ["scope", "principal", "id"],
+      properties: { scope: SCOPE, principal: ID, id: ID },
+    },
+    request: {
+      type: "object",
+      additionalProperties: false,
+      required: ["domain", "scope", "epoch", "digest"],
+      properties: {
+        domain: { type: "string", const: "scoped-request@1" },
+        scope: SCOPE,
+        epoch: COUNT,
+        digest: { type: "string", pattern: "^hmac-sha256:[0-9a-f]{64}$" },
+      },
+    },
+  },
+} as const;
+let submissionForm: Validate | undefined;
+const sameScope = (a: StoreScope, b: StoreScope) =>
+  a.deployment === b.deployment &&
+  a.tenant === b.tenant &&
+  a.store === b.store &&
+  a.storeEpoch === b.storeEpoch;
+
+/**
+ * Whether `value` is a run submission in form whose operation and commitment are both of `scope`: the
+ * one check `createRun` refuses by and the receipt journal skips by (ADR-357).
+ */
+export function isSubmission(value: unknown, scope: StoreScope): value is Submission {
+  submissionForm ??= validator(SUBMISSION);
+  if (!submissionForm(value).ok) {
+    return false;
+  }
+  const { operation, request } = value as Submission;
+  return sameScope(operation.scope, scope) && sameScope(request.scope, scope);
+}
+
+/** The header's `ledger.run.created` draft at revision 2: revision 1's body with the run's submission. */
+export const withSubmission = (created: EventDraft, submission: Submission): EventDraft =>
+  ({
+    ...created,
+    schema: RUN_CREATED_REVISION,
+    payload: { ...(created.payload as RunCreatedBody), submission },
+  }) as EventDraft;
 
 /**
  * The index of the first draft that breaks the header order in a run's first group, or -1 when the
