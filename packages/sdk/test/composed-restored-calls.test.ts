@@ -9,10 +9,10 @@ import "./no-network.js";
 //   dispatches it once, through the gate with its load, mint and revoke on the restarted broker.
 // - The recorded host stop (a closed turn): the same steps, step 2's close held while the run is stopped
 //   `host_shutdown`, then appended. The resume's batch answers the call, settled `abandoned` and never dispatched.
-// - The interim: one step's two calls, the holder killed at call 2's intent after call 1's settle. An answer
-//   follows the close, so the binding answers nothing and nothing is restored, as at 0f09dfdd; call 2's answer
-//   is D-T94n.2a-1's, owed by T94n.7.
-// - Ruling 5's direct case of the helper's fail-closed paths.
+// - The mid-batch crash (T94n.7a, ADR-358): one step's two calls, the holder killed at call 2's intent after
+//   call 1's settle. Call 1's intent names its id at revision 2, so the binding answers it, and the resume
+//   restores call 2 alone and dispatches it once.
+// - Ruling 5's direct case of the helper's fail-closed paths, and T94n.7a's cases of the ids it reads.
 // No resume is stopped or killed. Fake credentials only.
 import type { EventEnvelope, RunRef } from "@heniochos/contracts";
 import type { ContentResult, EventDraft } from "@heniochos/contracts/run";
@@ -20,8 +20,9 @@ import type { ComposedRun } from "@heniochos/sdk";
 import { steppedClock } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { proposedCalls } from "../src/defaults/run-takeover.js";
-import { CHECK, type Composed, PLACEMENT, bodyTurns, ofKind } from "./composed-support.js";
+import { CHECK, type Composed, KEY, PLACEMENT, bodyTurns, ofKind } from "./composed-support.js";
 import { crashedAt, evictedAfter, holding, resumedBy, writersWith } from "./recovery-support.js";
+import { CLEAN, SHELL_DESCRIPTION, canaryForms, kekOf, scanWorld } from "./scan-support.js";
 
 const shell = (id: string) => ({ tool: "shell", id, input: { argv: [CHECK] } });
 const STEPS = [[shell("toolu_1")], [shell("toolu_2")]];
@@ -157,7 +158,7 @@ describe("the composed binding of a resumed run's proposed calls (deliverable 4;
     expect([dispatched(before), dispatched(after)]).toEqual([1, 0]);
   });
 
-  it("an answer after the close, the interim (D-T94n.2a-1 owes call 2's answer, T94n.7 turns it): nothing is restored, call 1 ran once, and the run is driven on", async () => {
+  it("an answer after the close: call 1's intent names it, so call 2 alone is restored and dispatched once, call 1 ran once, and the run is driven on", async () => {
     const s = await crashedAt(
       "restored-interim",
       93,
@@ -172,14 +173,45 @@ describe("the composed binding of a resumed run's proposed calls (deliverable 4;
     completed(r.exit);
     const [before, after, all] = split(r.events);
     expect(ofKind(before, "effects.effect.settled")).toHaveLength(1);
-    expect([dispatched(before), dispatched(after)]).toEqual([1, 0]);
-    expect(after.filter((e) => ANSWERS.includes(e.kind))).toEqual([]);
+    expect([dispatched(before), dispatched(after)]).toEqual([1, 1]);
+    const named = (e: EventEnvelope) =>
+      (e.payload as { surface?: { toolCallId?: string } }).surface?.toolCallId;
+    // The one answer the restore writes: call 2's intent at revision 2, settled once.
+    const answers = after.filter((e) => ANSWERS.includes(e.kind));
+    expect(answers.map((e) => [e.kind, (e.schema as { id: string }).id, named(e)])).toEqual([
+      ["effects.effect.intended", "heniochos/effect-intended@2", "toolu_2"],
+    ]);
+    const settled = ofKind(after, "effects.effect.settled");
+    expect(settled.filter((e) => effectOf(e) === effectOf(answers[0] ?? {}))).toHaveLength(1);
+    // Nothing after the takeover names call 1 or its effect.
+    const one = effectOf(
+      ofKind(before, "effects.effect.intended").find((e) => named(e) === "toolu_1") ?? {},
+    );
+    expect([one, all.filter((e) => effectOf(e) === one)]).toEqual([expect.any(Number), []]);
+    expect(ofKind(all, "effects.effect.intended").filter((e) => named(e) === "toolu_1")).toEqual(
+      [],
+    );
+    // The resumed first request carries both calls, each followed by its result on its id.
+    expect(bodyTurns(r.k, 0).slice(-2)).toEqual([
+      { role: "assistant", blocks: ["use toolu_1 shell", "use toolu_2 shell"] },
+      {
+        role: "user",
+        blocks: [
+          expect.stringMatching(/^result toolu_1: /u),
+          expect.stringMatching(/^result toolu_2: /u),
+        ],
+      },
+    ]);
     expect(
       ofKind(all, "ledger.run.suspended").map(
         (e) => (e.payload as { driverStop?: string }).driverStop,
       ),
     ).toEqual(["crashed"]);
     expect(r.k.bodies.length).toBeGreaterThan(0);
+    const canaries = canaryForms({ text: [KEY], keys: kekOf(r.k.w.home) });
+    expect(
+      scanWorld(r.k.w.home, canaries, { principal: "principal-1", description: SHELL_DESCRIPTION }),
+    ).toMatchObject(CLEAN);
   });
 });
 
@@ -215,7 +247,7 @@ describe("the helper's fail-closed paths (ruling 5 for T94n.2a, point 2)", () =>
     content: async () => content,
   });
 
-  it("answers the stored calls in order, `parsed` rebuilt, with an empty answered set; and nothing once an answer follows", async () => {
+  it("answers the stored calls in order, `parsed` rebuilt, with an empty answered set; and nothing once an answer whose id cannot be read follows (a record with no body)", async () => {
     expect(await proposedCalls(reader(stored(RESPONSE)), completion)).toEqual({
       calls: [
         {
@@ -242,5 +274,74 @@ describe("the helper's fail-closed paths (ruling 5 for T94n.2a, point 2)", () =>
     ],
   ])("%s throws, and nothing is handed", async (_, content) => {
     await expect(proposedCalls(reader(content), completion)).rejects.toThrow(RangeError);
+  });
+
+  // T94n.7a (ADR-358): the ids the answers name, over a completion proposing two calls and a reader whose
+  // content is per reference: the response, and each rejection's stored raw call.
+  const call = (id: string) => ({
+    type: "tool_call",
+    call: id,
+    name: "shell",
+    argumentsJson: "{}",
+  });
+  const contents: Record<string, ContentResult> = {
+    stored: stored({ ...RESPONSE, content: [call("toolu_1"), call("toolu_2")] }),
+    first: stored({ call: "toolu_1", name: "shell", arguments: "{}" }),
+    nested: stored({ call: "toolu_2", name: "read", arguments: "{}", parent: "toolu_1" }),
+    outside: stored({ call: "toolu_9", name: "shell", arguments: "{}" }),
+    erased: { state: "erased", scope: {}, by: {} } as ContentResult,
+  };
+  const intent = (payload: object, at = 2) =>
+    ({
+      kind: "effects.effect.intended",
+      schema: { id: `heniochos/effect-intended@${String(at)}` },
+      payload: { correlationId: "e1", ...payload },
+    }) as unknown as EventEnvelope;
+  const rejection = (digest: string) =>
+    ({ kind: "tools.call.rejected", payload: { call: { digest } } }) as unknown as EventEnvelope;
+  const names = (id: string) => intent({ surface: { toolCallId: id } });
+  const answering = async (answers: readonly EventEnvelope[]) =>
+    (
+      await proposedCalls(
+        {
+          async *events() {
+            yield* answers;
+          },
+          content: async (ref: unknown) => contents[(ref as { digest: string }).digest] as never,
+        },
+        completion,
+      )
+    )?.answered;
+
+  it.each([
+    ["a revision-2 intent naming the first call", [names("toolu_1")], ["toolu_1"]],
+    ["a rejection whose stored call names it", [rejection("first")], ["toolu_1"]],
+    ["an intent naming the second call, which it answers alone", [names("toolu_2")], ["toolu_2"]],
+    [
+      "a tool-initiated call's intent, passed by",
+      [intent({ parent: 1 }), names("toolu_1")],
+      ["toolu_1"],
+    ],
+    [
+      "a tool-initiated call's rejection, passed by",
+      [names("toolu_1"), rejection("nested")],
+      ["toolu_1"],
+    ],
+    [
+      "a rejection naming no call of the completion, passed by",
+      [rejection("outside"), names("toolu_1")],
+      ["toolu_1"],
+    ],
+    [
+      "a repeated id, passed as found",
+      [names("toolu_1"), rejection("first")],
+      ["toolu_1", "toolu_1"],
+    ],
+    ["a revision-1 top-level intent", [names("toolu_1"), intent({}, 1)], undefined],
+    ["an intent with neither surface nor parent", [intent({}), names("toolu_1")], undefined],
+    ["a rejection whose stored call is not ok", [names("toolu_1"), rejection("erased")], undefined],
+    ["answers that leave no id", [intent({ parent: 1 }), rejection("outside")], undefined],
+  ])("%s", async (_, answers, answered) => {
+    expect(await answering(answers)).toEqual(answered);
   });
 });

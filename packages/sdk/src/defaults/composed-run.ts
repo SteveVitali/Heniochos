@@ -2007,7 +2007,8 @@ export async function buildRun(
         actions: recoveryActions(await openSteps(ledger.reader, q, rebuild)),
       }),
       usage: (completed) => completedUsage(ledger.reader, completed),
-      // A closed step's proposed calls, from its stored response (ADR-340): none once an answer follows it.
+      // A closed step's proposed calls, from its stored response (ADR-340), with the ids its answers name
+      // (ADR-358): none where an answer's id cannot be read, or where answers follow and none names a call.
       proposed: (completed) => proposedCalls(ledger.reader, completed),
       probes: () => r.probes,
       // T63's `resumeApprovals` over the run's unanswered approvals (deliverable 8; D-T63-3; ADR-317):

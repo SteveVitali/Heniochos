@@ -26,6 +26,7 @@ import {
   BIG,
   FENCE,
   HANG,
+  KEY,
   type Block,
   type Composed,
   MODEL,
@@ -36,6 +37,7 @@ import {
   typedAnswersOf,
 } from "./composed-support.js";
 import { referenceCodingDefinition } from "@heniochos/sdk";
+import { CLEAN, SHELL_DESCRIPTION, canaryForms, kekOf, scanWorld } from "./scan-support.js";
 
 /** Whether `e`'s body is valid against the committed schema its envelope names (`effect-dispatched@1` or `@2`). */
 function bodyOk(e: EventEnvelope | undefined): boolean {
@@ -301,6 +303,90 @@ describe("the composed run's tools plane (AC1)", () => {
     });
   });
 
+  it("keeps the repaired call's preview and its id on its committed intent, in its decision's group, and a nested call's intent at revision 1 (T94n.7a AC3, AC9)", async () => {
+    const k = await world("plane-repair-durable");
+    const CANARY = "t94n7a preview canary rho";
+    let run: ComposedRun | undefined;
+    let nested: unknown;
+    const r = await runScripted(
+      k,
+      53,
+      [
+        [
+          {
+            tool: "edit",
+            id: "toolu_1",
+            json: `{"path":"src/a.txt","edits":[{"old_text":"a","new_text":"${CANARY}"}],"extra":1}`,
+          },
+        ],
+      ],
+      {
+        started: (s) => (run = s),
+        backend: {
+          files: { "src/a.txt": "a\n", "src/b.txt": "b\n" },
+          reads: {
+            "src/a.txt": async () => {
+              nested ??= await run?.tools()?.nested("toolu_1", {
+                type: "tool_call",
+                call: "toolu_n",
+                name: "read",
+                argumentsJson: '{"path":"src/b.txt"}',
+                parsed: { path: "src/b.txt" },
+              } as never);
+              return { kind: "read", bytes: new TextEncoder().encode("a\n"), truncated: false };
+            },
+          },
+        },
+      },
+    );
+    expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
+    expect(nested).toMatchObject({ outcome: { kind: "ok" } });
+    const fx = effectsOf(r.events ?? []);
+    const [edit, read] = ["edit", "read"].map((t) => fx.find((e) => e.tool === t));
+    type Body = {
+      args: { erasureScope: string };
+      preview?: object;
+      surface?: object;
+      parent?: number;
+    };
+    const [body, inner] = [edit, read].map((e) => payload<Body>(e?.intent));
+    // The edit's intent names its call and holds its preview, keyed in the run's erasure scope, in its decision's group.
+    expect([(edit?.intent.schema as { id: string }).id, body?.surface]).toEqual([
+      "heniochos/effect-intended@2",
+      { toolCallId: "toolu_1" },
+    ]);
+    expect(body?.preview).toMatchObject({
+      digestDomain: "keyed-content@1",
+      erasureScope: body?.args.erasureScope,
+    });
+    expect((body?.preview as { digest?: string }).digest).toMatch(/^hmac-sha256:[0-9a-f]{64}$/u);
+    expect(edit?.decisions.map((d) => d.commit)).toEqual([edit?.intent.commit]);
+    const store = k.c.store();
+    const preview = store.ok
+      ? await store.value.ledger.reader.content(body?.preview as never)
+      : undefined;
+    expect(preview?.state).toBe("ok");
+    expect(
+      JSON.parse(new TextDecoder().decode(preview?.state === "ok" ? preview.bytes : undefined)),
+    ).toMatchObject({
+      tool: "edit",
+      args: { edits: [{ new_text: CANARY }] },
+      repairs: ["extra-property@1"],
+      model: MODEL.model,
+    });
+    // The tool-initiated read's intent stays at revision 1, naming its parent's ordinal.
+    expect([
+      (read?.intent.schema as { id: string }).id,
+      inner?.parent,
+      inner?.preview,
+      inner?.surface,
+    ]).toEqual(["heniochos/effect-intended@1", edit?.ordinal, undefined, undefined]);
+    const canaries = canaryForms({ text: [KEY, CANARY], keys: kekOf(k.w.home) });
+    expect(
+      scanWorld(k.w.home, canaries, { principal: "principal-1", description: SHELL_DESCRIPTION }),
+    ).toMatchObject(CLEAN);
+  });
+
   it("keeps no tool above observe on a read-only run's surface", async () => {
     const k = await world("plane-read-only");
     let run: ComposedRun | undefined;
@@ -312,6 +398,99 @@ describe("the composed run's tools plane (AC1)", () => {
     const names = Object.keys(run?.tools()?.surface.nameMap ?? {});
     expect(names).toContain("read");
     expect(names.filter((n) => ["write", "edit", "shell"].includes(n))).toEqual([]);
+  });
+});
+
+describe("a nested call never continues another call's effect (T94n.7a AC5; ADR-358)", () => {
+  it("refuses a nested call whose id the run holds, recording nothing, and begins one of two concurrent calls with one id", async () => {
+    const k = await world("plane-nested-ids");
+    let run: ComposedRun | undefined;
+    let got: unknown[] | undefined;
+    const captured = new Map<string, Uint8Array>();
+    const read = (id: string, path: string) =>
+      run?.tools()?.nested("toolu_1", {
+        type: "tool_call",
+        call: id,
+        name: "read",
+        argumentsJson: JSON.stringify({ path }),
+        parsed: { path },
+      } as never);
+    const edit = { path: "src/a.txt", edits: [{ old_text: "a", new_text: "b" }] };
+    const r = await runScripted(
+      k,
+      57,
+      [[call("read", "toolu_0", { path: "src/b.txt" })], [call("edit", "toolu_1", edit)]],
+      {
+        started: (s) => (run = s),
+        edit: (q, d) => [
+          q,
+          {
+            ...d,
+            composition: {
+              ...d.composition,
+              store: () => observed(d.composition.store(), captured),
+            },
+          },
+        ],
+        backend: {
+          files: { "src/a.txt": "a\n", "src/b.txt": "b\n", "src/c.txt": "c\n", "src/d.txt": "d\n" },
+          reads: {
+            // The edit's first read nests its own id, step 1's, a new one, and one id twice at once.
+            "src/a.txt": async () => {
+              if (!got) {
+                got = [];
+                for (const id of ["toolu_1", "toolu_0", "toolu_n"]) {
+                  got.push(await read(id, "src/b.txt"));
+                }
+                got.push(
+                  ...(await Promise.all([
+                    read("toolu_m", "src/c.txt"),
+                    read("toolu_m", "src/d.txt"),
+                  ])),
+                );
+              }
+              return { kind: "read", bytes: new TextEncoder().encode("a\n"), truncated: false };
+            },
+          },
+        },
+      },
+    );
+    expect(r.exit?.outcome).toMatchObject({ kind: "completed" });
+    expect(
+      got?.map(
+        (x) => (x as { code?: string }).code ?? (x as { outcome: CallOutcome }).outcome.kind,
+      ),
+    ).toEqual(["duplicate_call", "duplicate_call", "ok", "ok", "duplicate_call"]);
+    const events = r.events ?? [];
+    const fx = effectsOf(events);
+    const settles = ofKind(events, "effects.effect.settled");
+    // One intent per call begun, each settled once with its own outcome; nothing for a refused call.
+    // The edit's ordinal is the nested reads' parent, and the test command's intent stays at revision 1.
+    const rows = fx.map((e) => {
+      const { surface, parent } = payload<{ surface?: { toolCallId: string }; parent?: number }>(
+        e.intent,
+      );
+      const n = settles.filter((s) => s.scope.effect === e.ordinal).length;
+      const at = (e.intent.schema as { id: string }).id.split("@")[1];
+      return `${e.tool}@${at} ${surface?.toolCallId ?? "-"} ${parent ?? "-"} ${n} ${e.settle?.kind} ${e.settle?.tool}`;
+    });
+    const p = fx[1]?.ordinal;
+    expect(rows).toEqual([
+      "read@2 toolu_0 - 1 ok read",
+      "edit@2 toolu_1 - 1 ok edit",
+      `read@1 - ${p} 1 ok read`,
+      `read@1 - ${p} 1 ok read`,
+      "verify.test-command@1 - - 1 ok verify.test-command",
+    ]);
+    expect(ofKind(events, "tools.call.rejected")).toEqual([]);
+    // The one `toolu_m` read begun carries its own arguments and preview; the refused one stored nothing.
+    const texts = [...captured.values()].map((b) => new TextDecoder().decode(b));
+    const args = payload<{ args: { digest: string } }>(fx[3]?.intent).args.digest;
+    expect(JSON.parse(new TextDecoder().decode(captured.get(args)))).toEqual({ path: "src/c.txt" });
+    expect(
+      texts.filter((t) => t.includes('"surfaceName":"read"') && t.includes("src/c.txt")),
+    ).toHaveLength(1);
+    expect(texts.some((t) => t.includes("src/d.txt"))).toBe(false);
   });
 });
 

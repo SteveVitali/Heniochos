@@ -363,3 +363,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-355](ADR-355-the-recorded-request-at-revision-2-the-kinds-rename-the-builder-the-planes-storage-and-the-rebinds-join.md) | The recorded request at revision 2: the kind's rename, the builder, the plane's storage and the rebind's join | T94n.6 | Accepted |
 | [ADR-356](ADR-356-the-composed-runs-views-the-recorded-strict-value-the-usage-half-and-the-byte-scan.md) | The composed run's views, the recorded strict value, the usage half and the byte scan | T94n.6a | Accepted |
 | [ADR-357](ADR-357-the-durable-run-receipt-run-created-at-revision-2-and-the-ledgers-receipt-journal.md) | The durable run receipt: `run-created@2` and `ledger`'s receipt journal | T94n.7 | Accepted |
+| [ADR-358](ADR-358-the-intent-revision-the-answered-ids-and-the-nested-calls-own-id.md) | The intent's revision 2, the answered ids and the nested call's own id | T94n.7a | Accepted |

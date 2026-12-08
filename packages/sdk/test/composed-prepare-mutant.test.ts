@@ -9,12 +9,27 @@ import { referenceCodingDefinition } from "@heniochos/sdk";
 
 vi.mock("@heniochos/effects", async (original) => {
   const m = await original<typeof EffectsPart>();
+  // The decide path begins a model-proposed call through `beginWithPreview` (T94n.7a, ADR-358), which
+  // refuses a gate effects did not build: each wrapper is unwrapped to its gate there, keeping its ticket.
+  const built = new WeakMap<
+    object,
+    { gate: ReturnType<typeof m.createEffectGate>; tickets: Map<number, unknown> }
+  >();
   return {
     ...m,
+    beginWithPreview: async (...b: Parameters<typeof m.beginWithPreview>) => {
+      const [g, ...rest] = b;
+      const w = built.get(g);
+      const t = await m.beginWithPreview(w?.gate ?? g, ...rest);
+      if (t.ok) {
+        w?.tickets.set(t.value.effect.ordinal, t.value);
+      }
+      return t;
+    },
     createEffectGate: (...a: Parameters<typeof m.createEffectGate>) => {
       const gate = m.createEffectGate(...a);
       const tickets = new Map<number, unknown>();
-      return {
+      const wrapped = {
         ...gate,
         stopped: gate.stopped,
         begin: async (...b: Parameters<typeof gate.begin>) => {
@@ -34,6 +49,8 @@ vi.mock("@heniochos/effects", async (original) => {
           return gate.settle(...b);
         },
       };
+      built.set(wrapped, { gate, tickets });
+      return wrapped;
     },
   };
 });

@@ -83,6 +83,7 @@ import { effectDelivery } from "./delivery.js";
 import {
   intendedDraft,
   markerDraft,
+  previewIntendedDraft,
   resolvedDraft,
   settledDraft,
   spilledSettleDraft,
@@ -428,12 +429,17 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
     return l.attempt;
   }
 
-  /** CG-1, or with `pure` the deferred CG-6 group. Returns the ticket, and with `deferPure` the pending group instead of committing it. */
+  /**
+   * CG-1, or with `pure` the deferred CG-6 group. Returns the ticket, and with `deferPure` the pending
+   * group instead of committing it. With `call`, which only `beginWithPreview` passes, the intent is
+   * drafted at revision 2 with the proposal's preview and the call's tool-call id (ADR-358).
+   */
   async function decideAndCommit(
     proposal: EffectProposal,
     context: DecisionContext,
     options:
       (CallOptions & { readonly immediate?: boolean; readonly deferPure?: boolean }) | undefined,
+    call?: { readonly toolCallId: string },
   ): Promise<Result<EffectTicket, Refusal>> {
     const stop = halted();
     if (stop) {
@@ -500,12 +506,12 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       );
     }
     const cls = delivery.value.class;
+    const intended =
+      repeatOf === undefined ? proposal : ({ ...proposal, repeatOf } as EffectProposal);
     const group = [
-      intendedDraft(
-        effect,
-        repeatOf === undefined ? proposal : ({ ...proposal, repeatOf } as EffectProposal),
-        delivery.value,
-      ),
+      call
+        ? previewIntendedDraft(effect, intended, delivery.value, call.toolCallId)
+        : intendedDraft(effect, intended, delivery.value),
       ...drafts,
     ];
     const tool = proposal.tool.id as EffectOutcome["tool"];
@@ -1847,6 +1853,9 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   SPILL_SETTLES.set(gate, (effect, outcome, spill, options) =>
     settle(effect, outcome, options, undefined, spill),
   );
+  PREVIEW_BEGINS.set(gate, (proposal, context, toolCallId, options) =>
+    decideAndCommit(proposal, context, { ...options, deferPure: false }, { toolCallId }),
+  );
   return gate;
 }
 
@@ -1860,6 +1869,37 @@ const SPILL_SETTLES = new WeakMap<
     options?: CallOptions,
   ) => Promise<Result<EffectView, Refusal>>
 >();
+/** Each gate's begin at the intent's revision 2, by gate: no member of `EffectGate` carries it (ADR-358). */
+const PREVIEW_BEGINS = new WeakMap<
+  EffectGate,
+  (
+    proposal: EffectProposal,
+    context: DecisionContext,
+    toolCallId: string,
+    options?: CallOptions & { readonly immediate?: boolean },
+  ) => Promise<Result<EffectTicket, Refusal>>
+>();
+/**
+ * Begins `proposal`'s effect on `gate` as `gate.begin` does, with its intent at revision 2: the
+ * proposal's stored preview and the model's tool-call id in `surface` (D-T68-5; D-T94n.2a-1; ADR-358).
+ * A gate this package did not build has no such begin and is refused `gate_unknown`, appending nothing.
+ */
+export async function beginWithPreview(
+  gate: EffectGate,
+  proposal: EffectProposal,
+  context: DecisionContext,
+  toolCallId: string,
+  options?: CallOptions & { readonly immediate?: boolean },
+): Promise<Result<EffectTicket, Refusal>> {
+  const begin = PREVIEW_BEGINS.get(gate);
+  return begin
+    ? begin(proposal, context, toolCallId, options)
+    : err(
+        refusal("gate_unknown", "a revision-2 intent begins only on a gate effects built", [
+          "gate",
+        ]),
+      );
+}
 /**
  * Settles `effect` on `gate` with the handles its output spilled to (D-T69-5; ADR-304): the settle is
  * written at revision 2 with the bindings inline, so each commits in its settle's group; with none, it

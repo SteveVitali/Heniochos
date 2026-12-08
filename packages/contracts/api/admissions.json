@@ -133,6 +133,7 @@
     {"name": "EffectDispatchedBodyV2", "users": ["effects", "trace"], "use": "ledger-payload"},
     {"name": "EffectGate", "users": ["effects", "kernel"], "use": "seam"},
     {"name": "EffectIntendedBody", "users": ["effects", "trace"], "use": "ledger-payload"},
+    {"name": "EffectIntendedBodyV2", "users": ["effects", "trace"], "use": "ledger-payload"},
     {"name": "EffectOutcome", "users": ["effects", "kernel", "tools"], "use": "ledger-payload"},
     {"name": "EffectPreparation", "users": ["effects", "tools"], "use": "seam"},
     {"name": "EffectProposal", "users": ["effects", "kernel"], "use": "seam"},

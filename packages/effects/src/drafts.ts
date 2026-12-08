@@ -10,6 +10,7 @@ import type {
   EffectDelivery,
   EffectDispatchedBodyV2,
   EffectIntendedBody,
+  EffectIntendedBodyV2,
   EffectOutcome,
   EffectProposal,
   EffectResolution,
@@ -63,6 +64,16 @@ export const EFFECT_SETTLE_REVISION = Object.freeze({
   digest: "sha256:ff59e06feee68d722fa9ccfc176edce24382ce1c035fd174a2012b22b22aab14",
 } as const satisfies SchemaRef);
 
+/**
+ * The intent's revision 2 (D-T68-5; D-T94n.2a-1; ADR-358), written only through `beginWithPreview`: it
+ * holds the call's stored preview and the provider's tool-call id in `surface`. Every other intent stays
+ * at revision 1, the table's; a test holds this equal to its committed file.
+ */
+export const EFFECT_INTENT_REVISION = Object.freeze({
+  id: "heniochos/effect-intended@2",
+  digest: "sha256:86977e675c54ee261ce969edd840d2903dbf76094b72646a3a04ff541bf771b9",
+} as const satisfies SchemaRef);
+
 const draft = (kind: EffectKind, effect: number, payload: unknown): EventDraft =>
   ({
     kind,
@@ -89,6 +100,28 @@ export function intendedDraft(
     ...(proposal.repeatOf === undefined ? {} : { repeatOf: proposal.repeatOf }),
   };
   return draft(INTENDED_KIND, effect, body);
+}
+
+/**
+ * CG-1's intent at revision 2: `intendedDraft`'s body with the proposal's stored preview and, when given,
+ * the provider's tool-call id in `surface` (REQ-RUN-200). An id equal to the intent's own correlation
+ * id (`e<n>`) is left out, since the store refuses a provider identifier reused as a join key; that
+ * call's resume then answers nothing, as before revision 2 (ADR-358).
+ */
+export function previewIntendedDraft(
+  effect: number,
+  proposal: EffectProposal,
+  delivery: EffectDelivery,
+  toolCallId?: string,
+): EventDraft {
+  const body: EffectIntendedBodyV2 = {
+    ...(intendedDraft(effect, proposal, delivery).payload as EffectIntendedBody),
+    preview: proposal.preview,
+    ...(toolCallId === undefined || toolCallId === effectSlot(effect)
+      ? {}
+      : { surface: { toolCallId } }),
+  };
+  return { ...draft(INTENDED_KIND, effect, body), schema: EFFECT_INTENT_REVISION };
 }
 
 /** CG-2's marker of one attempt under the writer's fence, round 0 at C0; an edit's pre-image rides on it as content. */

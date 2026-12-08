@@ -947,6 +947,30 @@
       ],
       "doc": "16166fa2f32f1f75"
     },
+    "EffectIntendedBodyV2": {
+      "kind": "type",
+      "signature": [
+        "type EffectIntendedBodyV2 = {",
+        "    readonly parent?: Ordinal;",
+        "    readonly surface?: {",
+        "        readonly toolCallId: string;",
+        "    };",
+        "    readonly preview?: ContentRef;",
+        "    readonly repeatOf?: Ordinal;",
+        "    readonly tool: {",
+        "        readonly id: string & {",
+        "            readonly identityKind: \"tool\";",
+        "        };",
+        "        readonly version: string;",
+        "    };",
+        "    readonly args: ContentRef;",
+        "    readonly delivery: EffectDelivery;",
+        "    readonly timeoutMs: number;",
+        "    readonly correlationId: string;",
+        "};"
+      ],
+      "doc": "a7ba7f2146b41ec4"
+    },
     "EffectOutcome": {
       "kind": "type",
       "signature": [

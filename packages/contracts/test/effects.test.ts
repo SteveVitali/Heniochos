@@ -12,6 +12,7 @@ import {
   type StopEvidence,
   idempotencyKey,
 } from "../src/run/index.js";
+import { EffectIntendedBodySchema, EffectIntendedBodyV2Schema } from "../src/sources/effects.js";
 import {
   EffectSpecSchema,
   EffectStateSchema,
@@ -20,7 +21,7 @@ import {
   StopResultSchema,
 } from "../src/sources/run.js";
 import { PACKAGE_DIR, fixture, runNode } from "./support/node.js";
-import { immutableRef, prng, recordRef } from "./support/values.js";
+import { H, immutableRef, prng, recordRef, scope } from "./support/values.js";
 
 const result = (schema: object, value: unknown) => check(schema, JSON.parse(JSON.stringify(value)));
 const valid = (schema: object, value: unknown) => result(schema, value).ok;
@@ -270,5 +271,71 @@ describe("idempotencyKey (REQ-DX-153; R3 §4.4)", () => {
       added: [],
       listeners: [],
     });
+  });
+});
+
+describe("effect-intended@2: the call's preview and its tool-call id (T94n.7a AC1; REQ-RUN-200, REQ-SEC-223)", () => {
+  const ref = (c: string) => ({
+    origin: scope,
+    erasureScope: "erasure-1",
+    epoch: 0,
+    digest: `hmac-sha256:${c.repeat(64)}`,
+    digestDomain: "keyed-content@1",
+    byteLength: 12,
+  });
+  const body = {
+    correlationId: "e2",
+    tool: { id: "shell", version: "1.0.0" },
+    args: ref("a"),
+    delivery: {
+      classVocabulary: "heniochos/effect-class@1",
+      class: "irreversible",
+      idempotency: "none",
+      boundary: "host",
+      key: H("b"),
+      argsDigest: `hmac-sha256:${"a".repeat(64)}`,
+      recovery: {
+        delivery: "at-most-once",
+        onDoubt: "surface",
+        onUnknown: "surface",
+        maxAttempts: 1,
+      },
+    },
+    timeoutMs: 1000,
+    parent: 1,
+  };
+  const surface = { toolCallId: "toolu_1" };
+
+  it("admits a preview, a surface, both and neither, and refuses every other form", () => {
+    for (const v of [
+      { ...body, preview: ref("c") },
+      { ...body, surface },
+      { ...body, preview: ref("c"), surface },
+      body,
+    ]) {
+      expect(valid(EffectIntendedBodyV2Schema, v)).toBe(true);
+    }
+    for (const v of [
+      { ...body, extra: 1 },
+      { ...body, preview: "the call's preview, inline" },
+      { ...body, toolCallId: "toolu_1" },
+      { ...body, surface: { ...surface, call: "toolu_1" } },
+      { ...body, surface: {} },
+      { ...body, surface: { toolCallId: "" } },
+      { ...body, surface: { toolCallId: "t".repeat(257) } },
+      { ...body, surface: { toolCallId: "toolu 1" } },
+    ]) {
+      expect(valid(EffectIntendedBodyV2Schema, v)).toBe(false);
+    }
+    expect(
+      valid(EffectIntendedBodyV2Schema, { ...body, surface: { toolCallId: "t".repeat(256) } }),
+    ).toBe(true);
+    // Each revision-1 body is still valid at revision 1, and a revision-2 member is not.
+    expect(valid(EffectIntendedBodySchema, body)).toBe(true);
+    expect(valid(EffectIntendedBodySchema, { ...body, surface })).toBe(false);
+    const committed = JSON.parse(
+      readFileSync(new URL("../schemas/effect-intended.2.json", import.meta.url), "utf8"),
+    ) as { $id: string };
+    expect(committed.$id).toBe("heniochos/effect-intended@2");
   });
 });

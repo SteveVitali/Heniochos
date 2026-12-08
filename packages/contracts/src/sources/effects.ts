@@ -302,3 +302,24 @@ export const EffectSettledBodyV2Schema = object(
 export const settleRevisionSources = {
   EffectSettledBodyV2: EffectSettledBodyV2Schema,
 } as const;
+
+/**
+ * `effects.effect.intended`, revision 2 (D-T68-5; D-T94n.2a-1; T94n.7a, ADR-358): revision 1's members,
+ * with the call's stored preview by reference and the provider's tool-call id inside `surface`, a
+ * provider identifier's place (REQ-RUN-200; ADR-104), never a join key. The gate writes it only for a
+ * model-proposed call on the composed run's decide path; revision 1 otherwise. Registered after the run
+ * header's revision 2, so no earlier type's printed form changes.
+ */
+export const EffectIntendedBodyV2Schema = object(
+  {
+    ...EffectIntendedBodySchema.properties,
+    preview: Type.Optional(contentRef()),
+    surface: Type.Optional(
+      object({ toolCallId: Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" }) }),
+    ),
+  },
+  "heniochos/effect-intended@2",
+);
+export const intendedRevisionSources = {
+  EffectIntendedBodyV2: EffectIntendedBodyV2Schema,
+} as const;

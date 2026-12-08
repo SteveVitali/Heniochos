@@ -12070,3 +12070,23 @@ export type RunCreatedBodyV2 = {
     readonly operation: OperationRef;
   };
 };
+
+/** Schema `heniochos/effect-intended@2`. */
+export type EffectIntendedBodyV2 = {
+  readonly parent?: Ordinal;
+  readonly surface?: {
+    readonly toolCallId: string;
+  };
+  readonly preview?: ContentRef;
+  readonly repeatOf?: Ordinal;
+  readonly tool: {
+    readonly id: string & {
+      readonly identityKind: "tool";
+    };
+    readonly version: string;
+  };
+  readonly args: ContentRef;
+  readonly delivery: EffectDelivery;
+  readonly timeoutMs: number;
+  readonly correlationId: string;
+};

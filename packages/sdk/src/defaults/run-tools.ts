@@ -80,7 +80,7 @@ import type {
 } from "@heniochos/contracts/run";
 import type { HandleBinding } from "@heniochos/contracts/harness";
 import { HANDLE_TABLE, type HandleTable, bindHandles, readHandle } from "@heniochos/context";
-import { type EffectGateDeps, settleWithSpill } from "@heniochos/effects";
+import { type EffectGateDeps, beginWithPreview, settleWithSpill } from "@heniochos/effects";
 import {
   MODE_CEILING,
   type PlaneCall,
@@ -459,6 +459,8 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
   }
   let ctx = { ...compiled.value, model: inputs.model };
   const prepared = new Map<string, { p: PreparedValid; effect: ProposedEffect }>();
+  // The ids nested calls took, each kept for the run from its check on (T94n.7a, ADR-358).
+  const claimed = new Set<string>();
   const ordinals = new Map<string, number>();
   let ordinal = 0;
   // The decide path's begun effects (ADR-316): each proposal's call, each call's ticket, and each
@@ -487,10 +489,12 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     } as never;
   };
   const reject = async (p: Exclude<PreparedCall, PreparedValid>, call: ProposedCall) => {
+    // A tool-initiated call's raw call names its parent, so a resume never reads it as a batch call's answer.
     const raw = await storeJson(inputs, {
       call: call.call,
       name: call.name,
       arguments: call.argumentsJson,
+      ...(p.parent === undefined ? {} : { parent: p.parent }),
     });
     await writerOf(inputs).append([rejectedDraft(p, ctx.surface, raw)]);
   };
@@ -880,7 +884,8 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       if (!entry) {
         return undefined;
       }
-      const t = await gate().begin(proposalOf(entry.p, effect), context);
+      // A model-proposed call's intent at revision 2: its stored preview and its tool-call id (D-T68-5; ADR-358).
+      const t = await beginWithPreview(gate(), proposalOf(entry.p, effect), context, entry.p.call);
       if (!t.ok) {
         return t;
       }
@@ -898,6 +903,13 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       if (!from) {
         return refusal("unknown_parent", "a nested call names a call this run proposed");
       }
+      // An id this run prepared or a nested call claimed is refused before intake, recording nothing, so
+      // no nested call reads another call's ticket or overwrites its entry; the claim is taken before any
+      // await, so of two concurrent calls with one id only the first passes (T94n.7a, ADR-358).
+      if (prepared.has(call.call) || claimed.has(call.call)) {
+        return refusal("duplicate_call", "a nested call's id names a call this run already holds");
+      }
+      claimed.add(call.call);
       const q = await intakeNested(from.p, call, ctx);
       if ("refused" in q) {
         return refusal(q.refused, `a call ${String(q.depth)} tools deep is past the nesting bound`);

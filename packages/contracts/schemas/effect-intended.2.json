@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heniochos/effect-intended@2",
+  "type": "object",
+  "required": [
+    "correlationId",
+    "tool",
+    "args",
+    "delivery",
+    "timeoutMs"
+  ],
+  "properties": {
+    "correlationId": {
+      "type": "string",
+      "pattern": "^e[1-9][0-9]{0,15}$"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})\\.(?:0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,64})?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "args": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "delivery": {
+      "type": "object",
+      "required": [
+        "classVocabulary",
+        "class",
+        "idempotency",
+        "boundary",
+        "key",
+        "argsDigest",
+        "recovery"
+      ],
+      "properties": {
+        "classVocabulary": {
+          "type": "string",
+          "const": "heniochos/effect-class@1"
+        },
+        "class": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pure"
+            },
+            {
+              "type": "string",
+              "const": "observe"
+            },
+            {
+              "type": "string",
+              "const": "idempotent"
+            },
+            {
+              "type": "string",
+              "const": "compensable"
+            },
+            {
+              "type": "string",
+              "const": "irreversible"
+            }
+          ]
+        },
+        "idempotency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "natural"
+            },
+            {
+              "type": "string",
+              "const": "key"
+            },
+            {
+              "type": "string",
+              "const": "precondition"
+            },
+            {
+              "type": "string",
+              "const": "none"
+            }
+          ]
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "type": "string",
+              "const": "workspace"
+            },
+            {
+              "type": "string",
+              "const": "host"
+            },
+            {
+              "type": "string",
+              "const": "external"
+            }
+          ]
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "argsDigest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "recovery": {
+          "type": "object",
+          "required": [
+            "delivery",
+            "onDoubt",
+            "onUnknown",
+            "maxAttempts"
+          ],
+          "properties": {
+            "delivery": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "recompute"
+                },
+                {
+                  "type": "string",
+                  "const": "at-least-once"
+                },
+                {
+                  "type": "string",
+                  "const": "at-most-once"
+                }
+              ]
+            },
+            "onDoubt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "recompute"
+                },
+                {
+                  "type": "string",
+                  "const": "reexecute"
+                },
+                {
+                  "type": "string",
+                  "const": "reexecute_keyed"
+                },
+                {
+                  "type": "string",
+                  "const": "reexecute_precondition"
+                },
+                {
+                  "type": "string",
+                  "const": "compensate"
+                },
+                {
+                  "type": "string",
+                  "const": "probe"
+                },
+                {
+                  "type": "string",
+                  "const": "surface"
+                }
+              ]
+            },
+            "fallback": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "compensate"
+                },
+                {
+                  "type": "string",
+                  "const": "surface"
+                }
+              ]
+            },
+            "onUnknown": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "surface"
+                },
+                {
+                  "type": "string",
+                  "const": "ask"
+                },
+                {
+                  "type": "string",
+                  "const": "fail"
+                }
+              ]
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000
+    },
+    "parent": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "repeatOf": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "preview": {
+      "type": "object",
+      "required": [
+        "origin",
+        "erasureScope",
+        "epoch",
+        "digest",
+        "digestDomain",
+        "byteLength"
+      ],
+      "properties": {
+        "origin": {
+          "type": "object",
+          "required": [
+            "deployment",
+            "tenant",
+            "store",
+            "storeEpoch"
+          ],
+          "properties": {
+            "deployment": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "tenant": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "store": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+            },
+            "storeEpoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "erasureScope": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "digestDomain": {
+          "type": "string",
+          "const": "keyed-content@1"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "surface": {
+      "type": "object",
+      "required": [
+        "toolCallId"
+      ],
+      "properties": {
+        "toolCallId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^\\S+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

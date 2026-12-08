@@ -63,15 +63,18 @@ export {
   type EffectGateConfig,
   type EffectGateDeps,
   GATE_REFUSALS,
+  beginWithPreview,
   createEffectGate,
   settleWithSpill,
 } from "./gate.js";
 export {
   EFFECT_EVENT_SCHEMAS,
+  EFFECT_INTENT_REVISION,
   EFFECT_MARKER_REVISION,
   EFFECT_SETTLE_REVISION,
   intendedDraft,
   markerDraft,
+  previewIntendedDraft,
   resolvedDraft,
   settledDraft,
   spilledSettleDraft,
