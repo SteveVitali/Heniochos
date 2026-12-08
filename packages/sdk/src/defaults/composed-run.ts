@@ -126,6 +126,7 @@ import {
   type RunLedger,
   SPEC_VERSIONS,
   TERMINAL_KINDS,
+  conversationScope,
   decodeEvent,
   loadKindRegistry,
   longHitl,
@@ -133,7 +134,12 @@ import {
 } from "@heniochos/ledger";
 import { defaultLayout } from "@heniochos/deployment";
 import { failedDraft } from "@heniochos/model";
-import { type LoadedWorkspace, MATERIALIZE_TOOL, type SandboxSessionRef } from "@heniochos/sandbox";
+import {
+  type LoadedWorkspace,
+  MATERIALIZE_TOOL,
+  type SandboxHandle,
+  type SandboxSessionRef,
+} from "@heniochos/sandbox";
 import {
   type OutputBudget,
   type ToolOutputStrategy,
@@ -190,6 +196,7 @@ import {
   materializeHook,
   materializeStep,
   mountRootFor,
+  oracleOf,
   placementHandle,
   planStore,
   producersOf,
@@ -783,6 +790,16 @@ export async function buildRun(
   if (!mountRoot.ok) {
     return mountRoot;
   }
+  // Strong verification (T94n.8; ADR-359): with `oracleFiles`, the oracle's own placement and forbid
+  // layer, and with no `custody` given, the run's erasure scope as its captures' custody. The early
+  // binding, the task, the command and recovery all read this effective config.
+  const declared = request.verification?.config;
+  const oracle = oracleOf(request.placement, declared?.oracleFiles, mountRoot.value);
+  const conversation = request.spec.conversation.conversation as string;
+  const config =
+    oracle && declared && !declared.custody
+      ? { ...declared, custody: conversationScope(live.value.scope, conversation) }
+      : declared;
   const installed = deps.host.extensions(extensionsRoot(layout.value));
   // A fresh start reconciles the principal's configured admissions; a resume calls no admission.
   const trust = await runTrust({
@@ -865,9 +882,14 @@ export async function buildRun(
     ...(deps.identity ? { identity: deps.identity } : {}),
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
-    ...(request.admission.layers ? { layers: request.admission.layers } : {}),
+    ...(request.admission.layers || oracle
+      ? { layers: [...(request.admission.layers ?? []), ...(oracle ? [oracle.layer] : [])] }
+      : {}),
     placement: withMount({ kind: "exec", ...request.placement }, mountRoot.value),
-    others: mcpPlacements(servers, request.placement.forbids, request.mcp?.presets),
+    others: [
+      ...mcpPlacements(servers, request.placement.forbids, request.mcp?.presets),
+      ...(oracle ? [oracle.placement] : []),
+    ],
     store: { admissions: roots.sandbox.admission, repositories: request.placement.workspace ?? [] },
     // Bound on every fresh run, so every run's static prefix is admitted (ADR-322, against ADR-321).
     late: () => lateAdmission(),
@@ -933,6 +955,10 @@ export async function buildRun(
     admission,
     ready,
   );
+  // The oracle's own handle (T94n.8): never attached, so a resume places it anew at the taker's generation.
+  const oracleExec =
+    oracle && placementHandle({ id: oracle.placement.id, fence }, admission, ready);
+  const box = oracleExec ?? exec;
   // The effect gate's decisions, by effect ordinal: a validator's command carries the authorization
   // its own effect was minted, stamped as T64a's permit handle stamps a tool call's (D-T87a-6).
   const minted = new Map<number, Authorization>();
@@ -978,15 +1004,16 @@ export async function buildRun(
     close: () => exec.close(),
   };
   let dispatching: Authorization | undefined;
-  // The validator's command presents its dispatch's minted credentials as its credential environment (ADR-318).
+  // The validator's command, in the oracle's box with `oracleFiles` (T94n.8), presents its dispatch's
+  // minted credentials as its credential environment (ADR-318).
   let credentials: PlacementCredentials | undefined;
   const validatorExec: ExecHandle = {
-    placement: exec.placement,
+    placement: box.placement,
     get capabilities() {
-      return exec.capabilities;
+      return box.capabilities;
     },
     exec: (command, r, options) =>
-      exec.exec(
+      box.exec(
         command,
         {
           ...r,
@@ -995,10 +1022,10 @@ export async function buildRun(
         },
         options,
       ),
-    readFile: (path, options) => exec.readFile(path, options),
-    writeFile: (path, bytes, options) => exec.writeFile(path, bytes, options),
-    list: (path, options) => exec.list(path, options),
-    close: () => exec.close(),
+    readFile: (path, options) => box.readFile(path, options),
+    writeFile: (path, bytes, options) => box.writeFile(path, bytes, options),
+    list: (path, options) => box.list(path, options),
+    close: () => box.close(),
   };
   // The validator's dispatch (ADR-318): after its marker, its gate ordinal's `load` and `mint`, then the
   // command, stamped with `authorization`; after the gate's settle, `revoke`. A failed `load` or `mint`
@@ -1010,6 +1037,10 @@ export async function buildRun(
     attempt: (permit: DispatchPermit) => Promise<EffectOutcome>,
   ): Promise<EffectOutcome> => {
     dispatching = authorization;
+    // The oracle's command mints nothing (T94n.8; ADR-359): its box holds no credential.
+    if (oracle) {
+      return attempt(permit);
+    }
     const opened = await broker.dispatch(permit.effect);
     if (!opened.ok) {
       return {
@@ -1070,10 +1101,33 @@ export async function buildRun(
       mediation: MEDIATION,
       timeoutMs: intent.timeoutMs,
     }) as never;
+  // The protection view (T94n.8; ADR-359): the subject's and the oracle's sandbox admissions, each
+  // placed, and the run's backend capability record. A placement not placed, or no record, answers its refusal.
+  const protection: TestCommandDeps["protection"] =
+    oracleExec &&
+    (async () => {
+      const placed = [await exec.placed(), await oracleExec.placed()];
+      const record = admission.sandbox()?.provider?.capabilities;
+      const refused = placed.find((h): h is Refusal => !("admission" in h));
+      if (refused || !record) {
+        return refused ?? refusal("not_admitted", "the run's sandbox states no record", ["exec"]);
+      }
+      const [subject, own] = placed as [SandboxHandle, SandboxHandle];
+      const view = ({ admission: a }: SandboxHandle) =>
+        ({
+          placement: a.placement,
+          profile: a.profile,
+          probe: a.probe,
+          capabilities: record,
+        }) as const;
+      return { subject: view(subject), oracle: view(own) };
+    });
   // The validator: verify's test command over the run's gate, decision context, handle and content.
-  const config = request.verification?.config;
   const testCommand = (seams: TestCommandDeps) =>
-    createTestCommand(config as TestCommandConfig, seams);
+    createTestCommand(config as TestCommandConfig, {
+      ...seams,
+      ...(protection ? { protection } : {}),
+    });
   const unopened = () => Promise.reject(new RangeError("no run is open"));
   const early = config
     ? testCommand({
@@ -1693,13 +1747,15 @@ export async function buildRun(
       return copiesWorkspace(copyInputs, args) ? materializeStep(copyInputs, n, intent) : undefined;
     }
     if (tool === TEST_COMMAND_TOOL) {
-      const own = config
-        ? testCommandAttempt(config, {
-            exec: validatorExec,
-            fence: liveFence,
-            capture: commandOutput,
-          })
-        : undefined;
+      // A strong command has no step (T94n.8; ADR-359): its attempt takes no protection check.
+      const own =
+        config && !oracle
+          ? testCommandAttempt(config, {
+              exec: validatorExec,
+              fence: liveFence,
+              capture: commandOutput,
+            })
+          : undefined;
       const command = own?.intent("validation");
       if (!own || !command || JSON.stringify(args) !== JSON.stringify({ argv: command.argv })) {
         return undefined;

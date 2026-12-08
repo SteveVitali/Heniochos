@@ -17,6 +17,7 @@
  * T94h runs it at the engine's start.
  */
 import {
+  type Id,
   type Issue,
   type Refusal,
   type Result,
@@ -45,7 +46,7 @@ import type { ModelRouteRequest } from "./model-route.js";
 import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
 import { takenAccount } from "./run-budget.js";
 import { checkMcpPresets, mcpPlacements } from "./run-mcp.js";
-import { mountRootFor, withMount } from "./run-parts.js";
+import { mountRootFor, oracleOf, withMount } from "./run-parts.js";
 import { recordedRun } from "./run-takeover.js";
 
 /** Resumes (or, with `unpark`, unparks) composed run `request.run` over `deps`' composition, from its store alone. */
@@ -162,9 +163,16 @@ async function resumedBuild(
   if (!mount.ok) {
     return mount;
   }
+  // A strong run's oracle placement joins them, as its start's admission did (T94n.8; ADR-359).
+  const oracle = oracleOf(
+    request.placement,
+    request.verification?.config.oracleFiles,
+    mount.value,
+  )?.placement;
   const placements = [
     withMount({ kind: "exec" as const, ...request.placement }, mount.value),
     ...mcpPlacements(request.mcp?.servers ?? [], request.placement.forbids, request.mcp?.presets),
+    ...(oracle ? [oracle] : []),
   ];
   const reopened = await reopenAuthority(authority.value, {
     runId: run.run,
@@ -269,7 +277,11 @@ async function resumedBuild(
         return r.ok ? r : err(r.error.refusal);
       },
       ...(recorded.reference ? { reference: recorded.reference } : {}),
-      placements: recorded.reference ? [recorded.reference.placement] : [],
+      // The takeover's fence target: the recorded `exec` placement, and a strong run's oracle (T94n.8).
+      placements: [
+        ...(recorded.reference ? [recorded.reference.placement] : []),
+        ...(oracle ? [oracle.id as Id<"placement">] : []),
+      ],
       probes: recorded.probes,
       taken: await takenAccount(
         ledger,

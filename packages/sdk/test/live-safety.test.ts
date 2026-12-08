@@ -268,6 +268,10 @@ const TESTS = [
   "test/composed-usage.test.ts",
   "test/scan-support.ts",
   "test/composed-scan.test.ts",
+  // T94n.8's cases and support: the oracle's placement and view, its refusal, no mint and recovery.
+  "test/strong-support.ts",
+  "test/composed-strong.test.ts",
+  "test/composed-strong-recovery.test.ts",
 ];
 const READERS = [
   "platform",
