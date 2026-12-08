@@ -5,15 +5,17 @@
 // file the run touched. Fake credentials only; no network; every root is temporary.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { ContentRef, EventEnvelope } from "@heniochos/contracts";
-import { ok, unwrap } from "@heniochos/contracts";
+import type { ContentRef, EventEnvelope, RunRef } from "@heniochos/contracts";
+import { digest, ok, unwrap } from "@heniochos/contracts";
 import type { LocalIdentity } from "@heniochos/authority";
 import { defaultLayout } from "@heniochos/deployment";
 import type { InstructionFiles } from "@heniochos/instructions";
-import type { ComposedRunRequest, LiveClient } from "@heniochos/sdk";
+import { scanStoreFiles } from "@heniochos/ledger/sqlite";
+import { type ComposedRunRequest, type LiveClient, compositionRoots } from "@heniochos/sdk";
 import { extensionsRoot, runTrust } from "../src/defaults/run-trust.js";
 import type { Composed, HostOptions } from "./composed-support.js";
 import { type EngineWorld, engineWorld } from "./engine-support.js";
+import { storeOf } from "./flow-support.js";
 import { type World, filesUnder, world } from "./live-support.js";
 import { H } from "./support.js";
 
@@ -112,6 +114,7 @@ export async function skillEngine(
   more: {
     readonly host?: (w: World) => HostOptions;
     readonly definitions?: NonNullable<Parameters<typeof engineWorld>[1]>["definitions"];
+    readonly env?: Readonly<Record<string, string>>;
   } = {},
 ) {
   const { w, touched } = watched(label);
@@ -136,6 +139,7 @@ export async function skillEngine(
     identity,
     ...(more.host ? { host: more.host(w) } : {}),
     ...(more.definitions ? { definitions: more.definitions } : {}),
+    ...(more.env ? { env: more.env } : {}),
   });
   await admitSkills(e.k, [installSkill(w, "fmt", files)]);
   e.request = { skills: SELECTION };
@@ -179,3 +183,54 @@ export const appended = (events: readonly EventEnvelope[], purpose: string) =>
       e.kind === "context.message.appended" &&
       (e.payload as { purpose?: string }).purpose === purpose,
   );
+
+// T94n.5a's script cases (ADR-353): a tree holding a script, its call, the mounts' parent and the
+// test-only user-layer grants over it, which the engine's minting of each run's id makes the host's form.
+export const SH = "/bin/sh";
+/** A valid tree for `name` whose `scripts/check.sh` is a script by the loader's rule. */
+export const scripted = (name: string) => ({
+  "SKILL.md": skillFile(name),
+  "notes.md": NOTES,
+  "scripts/check.sh": "#!/bin/sh\necho t94n.5a fixture script\n",
+});
+/** A `skill_script` call of `skill`'s `scripts/check.sh` under `interpreter`, with `more` arguments. */
+export const scriptCall = (id: string, skill = "fmt", interpreter = [SH], more: object = {}) => ({
+  tool: "skill_script",
+  id,
+  input: { skill, path: "scripts/check.sh", interpreter, ...more },
+});
+/** The mounts' parent under `home`, and a run's mount root there, as ADR-352 derives them. */
+export const mountsOf = (home: string) =>
+  `${compositionRoots(unwrap(defaultLayout({ platform: "darwin", home }), "test"), home).temp}/skills`;
+export const mountRootOf = (home: string, run: RunRef) =>
+  `${mountsOf(home)}/${unwrap(digest(run.run), "test").slice(7, 39)}`;
+/** The materialisation's grant: a `create` write over the mounts' parent. */
+export const createGrant = (home: string) => ({
+  kind: "fs.write",
+  scope: { paths: { include: [`${mountsOf(home)}/**`], except: [] }, mode: "create" },
+  mode: "permit",
+});
+/** The script's command grant: a prefix naming the interpreter, its `cwd` under the mounts' parent. */
+export const commandGrant = (home: string) => ({
+  kind: "exec",
+  scope: {
+    program: SH,
+    commands: [[[SH]]],
+    cwd: { include: [`${mountsOf(home)}/**`], except: [] },
+    network: "none",
+    pty: false,
+  },
+  mode: "permit",
+});
+/** Where `key` would show, as booleans, as T94l.1's cases scan, so no value is printed. */
+export function leakedIn(k: Composed, events: readonly EventEnvelope[], key: string) {
+  const scan = scanStoreFiles(storeOf(k), [new TextEncoder().encode(key)]);
+  return {
+    records: JSON.stringify(events).includes(key),
+    // A scan that read no file finds nothing, so it counts as a leak.
+    store: scan.files.length === 0 || scan.findings.length > 0,
+    requests: [...k.bodies.map((b) => new TextDecoder().decode(b)), JSON.stringify(k.heads)].some(
+      (t) => t.includes(key),
+    ),
+  };
+}

@@ -8,7 +8,8 @@
  *   resolved envelope, and opened once the header commits, under the conversation scope's request key;
  * - the guard factory is `createExecutionGuard` over the kernel's sink and meter, warning at 0.8;
  * - the validator's budget admission (T94n.3; ADR-345) is that guard's: each attempt is its `tool`
- *   directive for the test command, which checks the run's `tool_calls` ceiling and charges nothing;
+ *   directive for the test command, which checks the run's `tool_calls` ceiling and charges nothing; a
+ *   skill script call's (T94n.5a; ADR-353) is the same directive for `skill.script`;
  * - the request's admission bound is `model`'s own estimate's bound, labelled `conservative`, with
  *   the caller's tariff. `sdk` prices nothing and estimates nothing of its own.
  */
@@ -48,6 +49,7 @@ import {
   requestCommitter,
 } from "@heniochos/budget";
 import type { GuardFactory, KernelDeps } from "@heniochos/kernel";
+import { SKILL_SCRIPT_TOOL, type ScriptBudget } from "@heniochos/instructions";
 import { TEST_COMMAND_TOOL, type ValidationBudget } from "@heniochos/verify";
 import {
   AppendFailed,
@@ -119,6 +121,8 @@ export interface RunBudget {
   renew(renewal: LeaseRenewal, grant: LeaseGranter): Promise<string | null>;
   /** The validator's attempts, admitted by the run's own guard (T94n.3; ADR-345). */
   readonly validation: ValidationBudget;
+  /** A skill script call's admission by the run's own guard (T94n.5a; ADR-353). */
+  readonly script: ScriptBudget;
   /** The account the run's meter funds, and its accounting control stream. */
   readonly account: AccountRef;
   readonly stream: StreamRef;
@@ -250,6 +254,21 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
           a ? `the run's guard answered ${a.verdict}` : "the run's guard is not made yet",
           ["budget", "validation"],
         );
+      },
+    },
+    script: {
+      // A script call is the guard's `tool` directive too: only an admit admits, and nothing runs otherwise.
+      async admit() {
+        const a = made ? await made.admit({ kind: "tool", tool: SKILL_SCRIPT_TOOL }) : undefined;
+        return a?.verdict === "admit"
+          ? ok(undefined)
+          : err(
+              refusal(
+                "budget_unavailable",
+                a ? `the run's guard answered ${a.verdict}` : "the run's guard is not made yet",
+                ["budget", "script"],
+              ),
+            );
       },
     },
     account,

@@ -34,6 +34,9 @@
  *   call runs through its source's executor, and its load facts are held for its settle group.
  * - T94n (ADR-335; D-T69-5): `builtinRecovery` is recovery's adapter over the same `intake` and
  *   `dispatch` for a recorded `write` or `edit`.
+ * - T94n.5a (ADR-353): a skill tool's executor also receives the call's dispatch permit, observed handle,
+ *   plane proposal and decision context, which a `skill.script` call runs under. A script's dispatch
+ *   loads, mints and revokes nothing, and its proposal gives the decider its full command.
  */
 import {
   type ContentRef,
@@ -68,6 +71,7 @@ import type {
   DispatchPermit,
   EffectGate,
   EffectIntendedBody,
+  EffectProposal,
   EffectOutcome,
   EffectPreparation,
   EffectTicket,
@@ -84,7 +88,7 @@ import {
   type RunMode,
   type ToolPlane,
 } from "@heniochos/kernel";
-import { offersInstall } from "@heniochos/instructions";
+import { SKILL_SCRIPT_TOOL, offersInstall } from "@heniochos/instructions";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
 import {
   type BuiltinRun,
@@ -294,14 +298,46 @@ export interface ToolPlaneInputs extends RunStore {
   /** Holds `facts` for the group that settles gate ordinal `effect` (T94k.2; ADR-322). */
   readonly facts?: (effect: number, facts: readonly EventDraft[]) => void;
 }
+/** One skill tool call as the plane routes it (T94n.5a; ADR-353): the call and the seams a script runs under. */
+export interface SkillCall {
+  readonly call: PreparedValid;
+  /** The dispatch permit the call's adapter received after its marker, never `ToolExecutor`'s decision; none if no dispatch began. */
+  readonly permit: DispatchPermit | undefined;
+  /** The call's observed handle, with no credentials for a script. */
+  readonly exec: ExecHandle;
+  readonly proposal: EffectProposal;
+  readonly context: DecisionContext;
+}
 /** A skill tool's executor: the call's tool result, and the load facts its settle group carries. */
 export type SkillExecutor = (
-  call: PreparedValid,
+  input: SkillCall,
 ) => Promise<{ readonly run: ToolRun; readonly facts: readonly EventDraft[] }>;
 /** One dispatch's credentials: opened after its marker under its gate ordinal, closed after its settle. */
 export interface DispatchCredentials {
   open(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   close(effect: number): Promise<void>;
+}
+/**
+ * The command a call's proposal gives the decider: `shell`'s own, or a skill script's requirement's one
+ * command (ADR-353), so the floor and the forbids read every word of either.
+ */
+function commandOf(
+  p: PreparedValid,
+):
+  | { readonly kind: "argv"; readonly argv: readonly string[] }
+  | { readonly kind: "script"; readonly script: string }
+  | undefined {
+  if (p.tool.definition.id === SKILL_SCRIPT_TOOL) {
+    const scope = p.requirements[0]?.scope as { commands?: readonly string[][][] } | undefined;
+    return { kind: "argv", argv: (scope?.commands?.[0] ?? []).map((w) => w[0] ?? "") };
+  }
+  if (p.tool.definition.id !== "shell") {
+    return undefined;
+  }
+  const args = p.args as { readonly argv?: readonly string[]; readonly command?: string };
+  return args.argv
+    ? { kind: "argv", argv: args.argv }
+    : { kind: "script", script: args.command ?? "" };
 }
 /** Whether a call's command runs in the run's `exec` placement: its definition declares `sandboxed-exec` (ADR-318). */
 export const runsInPlacement = (definition: Pick<ToolDefinition, "execution">): boolean =>
@@ -480,7 +516,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     killed: () => boolean,
     authorization: Authorization | undefined,
     held?: { creds?: PlacementCredentials | undefined },
-    read?: { facts?: readonly EventDraft[] },
+    read?: { facts?: readonly EventDraft[]; permit?: DispatchPermit },
   ) => {
     let ticket: EffectTicket | undefined = tickets.get(p.call);
     const tool = p.tool.definition.id;
@@ -598,6 +634,10 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         if (!d.ok) {
           refused(d.error);
         }
+        // The call's own dispatch permit, which a skill script runs its one attempt under (ADR-353).
+        if (read) {
+          read.permit = (d as Extract<typeof d, { ok: true }>).value;
+        }
         // After the marker, the placement's credentials under the call's gate ordinal (ADR-318).
         const creds = held && inputs.credentials;
         if (creds) {
@@ -688,9 +728,15 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     authorization?: Authorization,
     nested = false,
   ) => {
-    // A nested call runs under its parent's credentials and origin: one placement holds one origin.
+    // A nested call runs under its parent's credentials and origin: one placement holds one origin. A
+    // skill script mints nothing: its command is admitted third-party code (ADR-353).
     const held: { creds?: PlacementCredentials | undefined } | undefined =
-      !nested && inputs.credentials && runsInPlacement(p.tool.definition) ? {} : undefined;
+      !nested &&
+      inputs.credentials &&
+      runsInPlacement(p.tool.definition) &&
+      p.tool.definition.id !== SKILL_SCRIPT_TOOL
+        ? {}
+        : undefined;
     const o = observed(held ? credentialed(exec, held) : exec);
     const prov = p.tool.definition.provenance as {
       readonly kind: string;
@@ -699,18 +745,25 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     const mcp =
       prov.kind === "mcp" && prov.server !== undefined ? inputs.mcp?.(prov.server) : undefined;
     const skill = inputs.skills?.(p.tool.provider);
-    const read: { facts?: readonly EventDraft[] } = {};
+    const read: { facts?: readonly EventDraft[]; permit?: DispatchPermit } = {};
+    const effect = () => (prepared.get(p.call) as { effect: ProposedEffect }).effect;
     const skilled: ToolExecutor | undefined =
       skill &&
       (async (call) => {
-        const r = await skill(call);
+        // `dispatch` begins the effect, so its adapter holds the permit, before it executes.
+        const r = await skill({
+          call,
+          permit: read.permit,
+          exec: o.handle,
+          proposal: proposalOf(p, effect()) as EffectProposal,
+          context: await inputs.context(run, effect()),
+        });
         read.facts = r.facts;
         return r.run;
       });
     return {
-      context: async () =>
-        inputs.context(run, (prepared.get(p.call) as { effect: ProposedEffect }).effect),
-      refs: async () => (prepared.get(p.call) as { effect: ProposedEffect }).effect,
+      context: async () => inputs.context(run, effect()),
+      refs: async () => effect(),
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
       effects: adapter(p, g, o.handle, signal, o.killed, authorization, held, read),
@@ -745,13 +798,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       const effect = await refsOf(p);
       prepared.set(p.call, { p, effect });
       calls.set(effect, p.call);
-      const args = p.args as { readonly argv?: readonly string[]; readonly command?: string };
-      const command =
-        p.tool.definition.id !== "shell"
-          ? undefined
-          : args.argv
-            ? ({ kind: "argv", argv: args.argv } as const)
-            : ({ kind: "script", script: args.command ?? "" } as const);
+      const command = commandOf(p);
       return { effect, tool: p.tool.definition.id, ...(command ? { command } : {}) } as Proposal;
     },
     async execute(c, permit, options) {

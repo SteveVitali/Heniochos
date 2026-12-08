@@ -1528,7 +1528,7 @@ export async function buildRun(
       mcp: (server) => mcp?.connection(server)?.execute,
       // A skill tool's call runs through its source's executor; its load facts join its settle (ADR-322).
       skills: (provider) =>
-        provider === SKILL_PROVIDER && skilled ? (call) => skilled.execute(call) : undefined,
+        provider === SKILL_PROVIDER && skilled ? (input) => skilled.execute(input) : undefined,
       facts: (effect, facts) => void settling.set(effect, facts),
     };
     const built = composedToolPlane(planeInputs);
@@ -1558,6 +1558,10 @@ export async function buildRun(
         join: (source) =>
           request.mode ? ok(undefined) : (plane?.extend([source], true) ?? ok(undefined)),
         mount: (skill) => mounts.mount(skill),
+        // A script runs at its tree's mount, admitted by the run's guard, under its fence (ADR-353).
+        mounted: (tree) => mounts.table.get(tree),
+        budget: budget.script,
+        fence: liveFence,
       },
       selected.value,
     );

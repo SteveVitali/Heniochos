@@ -250,6 +250,9 @@ const TESTS = [
   // T94n.5's cases: the read-only skill mount, its table and its recovery check.
   "test/composed-mount.test.ts",
   "test/run-mounts.test.ts",
+  // T94n.5a's cases: the skill script on the mount, and its mint exclusion under the broker hop.
+  "test/composed-script.test.ts",
+  "test/composed-script-broker.test.ts",
 ];
 const READERS = [
   "platform",

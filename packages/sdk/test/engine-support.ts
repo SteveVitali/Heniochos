@@ -87,6 +87,10 @@ export async function engineWorld(
     /** The host's options and further definitions, as the world's runs are given them (T94n.5). */
     readonly host?: HostOptions;
     readonly definitions?: Readonly<Record<string, PublishedDefinition>>;
+    /** The sidecar's further imported secrets, and the runs' backend and request members, from the start (T94n.5a). */
+    readonly env?: Readonly<Record<string, string>>;
+    readonly backend?: Backend;
+    readonly request?: Partial<LiveRunInputs["request"]>;
   } = {},
 ): Promise<EngineWorld> {
   const asked: string[] = [];
@@ -96,10 +100,10 @@ export async function engineWorld(
     authorize: (credential, call) => (asked.push(call.method), base.authorize(credential, call)),
   };
   const self = {
-    backend: backend(),
+    backend: o.backend ?? backend(),
     host: o.host ?? ({} as HostOptions),
     seams: {} as Partial<ComposedRunSeams>,
-    request: {} as Partial<LiveRunInputs["request"]>,
+    request: o.request ?? ({} as Partial<LiveRunInputs["request"]>),
   };
   const runs = (w: World): LiveRuns => ({
     identity,
@@ -130,6 +134,7 @@ export async function engineWorld(
     ...(o.scope ? { scope: o.scope } : {}),
     ...(o.restore ? { restore: o.restore } : {}),
     ...(o.create ? { create: o.create } : {}),
+    ...(o.env ? { env: o.env } : {}),
     runs,
   });
   const at = k;

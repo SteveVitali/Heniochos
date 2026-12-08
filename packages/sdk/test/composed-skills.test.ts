@@ -7,13 +7,13 @@ import "./no-network.js";
 // - only a principal input invoking the skill with its sending session activates it: its body enters once
 //   as untrusted `skill_loaded` content with its load facts, a repeat appends the already-loaded receipt,
 //   and a model proposal, a mention, a forged session and another principal's session activate nothing;
-// - the first activation records a surface holding the resource read, and no `skill.script`, with its
-//   `refresh_prefix` edit before the next request;
+// - the first activation records a surface holding the resource read and `skill.script` (T94n.5a), with
+//   its `refresh_prefix` edit before the next request;
 // - a resource read is a model tool call: its delivery is the call's tool result, its load facts in its
 //   settle group; it reads only the admitted tree's own files, re-hashed at each read, and refuses an
 //   unlisted path, a `..`, an absolute path and a link.
 import { rmSync, symlinkSync, writeFileSync } from "node:fs";
-import type { EventEnvelope, RunRef } from "@heniochos/contracts";
+import type { ContentRef, EventEnvelope, RunRef } from "@heniochos/contracts";
 import { describe, expect, it } from "vitest";
 import { ROUTE_PATH, exchange, ofKind, resultsOf } from "./composed-support.js";
 import { recordsOf, runOf, terminalOf } from "./engine-support.js";
@@ -135,14 +135,19 @@ describe("skills on the composed run (AC1)", () => {
     );
     expect(count(text(e.k.bodies.at(-1)), BODY)).toBe(1);
 
-    // The first activation's surface, with its edit, before the next request; no skill.script on it.
+    // The first activation's surface, with its edit, before the next request; skill.script is on it (T94n.5a).
     const surfaces = ofKind(events, "tools.surface.recorded");
     const later = surfaces[1];
     expect(surfaces).toHaveLength(2);
     expect(groupOf(events, later)).toEqual(["tools.surface.recorded", "context.edit.recorded"]);
-    const names = Object.keys((later?.payload as { nameMap: object }).nameMap ?? {});
+    // The name map is in the surface's stored declarations artifact: its values are the tool ids.
+    const artifact = await textOf(
+      e.k,
+      (later?.payload as { declarations: ContentRef }).declarations,
+    );
+    const names = Object.values((JSON.parse(artifact ?? "{}") as { nameMap: object }).nameMap);
     const added = (later?.payload as { added: string[] }).added;
-    expect([added, names.includes("skill.script")]).toEqual([["skill_read"], false]);
+    expect([added, names.includes("skill.script")]).toEqual([["skill_read", "skill_script"], true]);
     const requested = events.filter((x) => x.kind === "model.call.requested");
     expect(later?.seq).toBeGreaterThan(requested[0]?.seq ?? Infinity);
     expect(later?.seq).toBeLessThan(requested[1]?.seq ?? 0);
