@@ -313,6 +313,21 @@
       ],
       "doc": "3ba24089fa3c4834"
     },
+    "ComposedRunView": {
+      "kind": "interface",
+      "signature": [
+        "interface ComposedRunView extends RunView {",
+        "    readonly strict: readonly {",
+        "        readonly call: number;",
+        "        readonly attempt: number;",
+        "        readonly at: number;",
+        "        readonly state: StrictEchoCheck[\"state\"];",
+        "        readonly warnings: StrictEchoCheck[\"warnings\"];",
+        "    }[];",
+        "}"
+      ],
+      "doc": "a95f7b55d59249a5"
+    },
     "ComposedToolPlane": {
       "kind": "interface",
       "signature": [
@@ -1009,6 +1024,19 @@
       ],
       "doc": "8e2d0c61b0acc423",
       "from": "@heniochos/evals"
+    },
+    "inspectComposedRun": {
+      "kind": "function",
+      "signature": [
+        "function inspectComposedRun(deps: Omit<InspectDeps, \"projections\" | \"content\"> & {",
+        "    readonly content: NonNullable<InspectDeps[\"content\"]>;",
+        "}, run: RunRef, options?: CallOptions & {",
+        "    readonly at?: number;",
+        "    readonly content?: boolean;",
+        "}): Promise<Result<ComposedRunView, Refusal>>;"
+      ],
+      "doc": "439688acf50d263b",
+      "async": true
     },
     "instructions": {
       "kind": "namespace",

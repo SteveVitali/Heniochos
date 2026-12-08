@@ -259,6 +259,15 @@ const TESTS = [
   // T94n.6's cases: the recorded request at revision 2, read back, and its other-run mutant.
   "test/composed-recorded-request.test.ts",
   "test/composed-recorded-request-mutant.test.ts",
+  // T94n.6a's cases and support: the run's views and strict check, the usage half and the byte scan.
+  "test/views-support.ts",
+  "test/composed-views.test.ts",
+  "test/composed-views-mutant.test.ts",
+  "test/composed-strict.test.ts",
+  "test/composed-strict-mutant.test.ts",
+  "test/composed-usage.test.ts",
+  "test/scan-support.ts",
+  "test/composed-scan.test.ts",
 ];
 const READERS = [
   "platform",

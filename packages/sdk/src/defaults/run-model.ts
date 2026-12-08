@@ -14,7 +14,9 @@
  *   (`content`), late-bound to the writer the header hands over;
  * - the recorder is `model`'s `requestedDraft`, `completedDraft` and `failedDraft`, with each terminal
  *   record's structural artifacts stored through the run's content writer before the draft returns. Given
- *   `stored`, it records each request at revision 2 through `requestedAssemblyDraft` (T94n.6; ADR-355);
+ *   `stored`, it records each request at revision 2 through `requestedAssemblyDraft` (T94n.6; ADR-355).
+ *   Each request's `strict` is read from its tools, the bound capability record and the start's
+ *   warnings (`strictOf`; T94n.6a; ADR-356);
  * - a third observe-only wrap, of the run's model client (`env.model`), keeps each attempt's events by
  *   call and attempt, passing every event through unchanged. A completed call's `response` is built from
  *   them by `model`'s `responseOf` (T94g.1; ADR-310, amending ADR-302 decision 7): a `compaction`-purpose
@@ -33,7 +35,12 @@ import {
   ok,
   refusal,
 } from "@heniochos/contracts";
-import type { CallContent, ModelClient, ModelEvent } from "@heniochos/contracts/model";
+import type {
+  CallContent,
+  ModelCapabilities,
+  ModelClient,
+  ModelEvent,
+} from "@heniochos/contracts/model";
 import { callMetadata, type ModelRequest, type CredentialHandle } from "@heniochos/contracts/model";
 import type { BudgetMeter, EventDraft, RunWriter, StructuralRef } from "@heniochos/contracts/run";
 import { type CallRecorder, type KernelDeps, attemptId } from "@heniochos/kernel";
@@ -42,6 +49,7 @@ import {
   type CallIdentity,
   type TerminalRecord,
   abortedError,
+  checkNeeds,
   completedDraft,
   failedDraft,
   requestedAssemblyDraft,
@@ -105,6 +113,37 @@ export interface RunCallsInputs {
     call: number,
     attempt: number,
   ) => { readonly request: ContentRef; readonly assembly: StructuralRef } | undefined;
+  /**
+   * The run's bound capability record, the one its surface compiled against (ADR-356), read for each
+   * request's strict value; absent or unbound, a requested strict is `"unknown"` unless the start warns
+   * `strict_not_applied`.
+   */
+  readonly capabilities?: () => ModelCapabilities | undefined;
+}
+
+/**
+ * A request's strict echo (ADR-356, amending ADR-302 decision 7): requested when one of its tools is a
+ * strict JSON tool; applied as the bound record's `tools.strictSchemas` states it through `checkNeeds`
+ * (never `checkRequest`, which reads facts the recorder does not need), and `false` whenever the start
+ * warns `strict_not_applied`.
+ */
+function strictOf(
+  request: ModelRequest,
+  start: Extract<ModelEvent, { type: "start" }>,
+  record: ModelCapabilities | undefined,
+): { requested: boolean; applied: boolean | "unknown" } {
+  if (!(request.tools ?? []).some((t) => t.input.form === "json" && t.input.strict)) {
+    return { requested: false, applied: false };
+  }
+  if (start.warnings.some((w) => w.code === "strict_not_applied")) {
+    return { requested: true, applied: false };
+  }
+  const needs = record ? checkNeeds(record, ["tools.strictSchemas"]) : undefined;
+  if (needs && !needs.ok) {
+    return { requested: true, applied: false };
+  }
+  // Stated supported: applied; stated `unknown`, or no record bound: unknown.
+  return { requested: true, applied: needs?.value.length === 0 ? true : "unknown" };
 }
 
 /** The writer's references for `group`'s records, from its receipt: the last is the head; others are read back. */
@@ -313,7 +352,7 @@ export function runCalls(inputs: RunCallsInputs): RunCalls {
         route: { endpointClass: "provider" as const, dialect: start.dialect as never },
         adapter: start.adapter,
         estimate: inputs.client().estimate(request),
-        strict: { requested: false, applied: false },
+        strict: strictOf(request, start, inputs.capabilities?.()),
         requestRef: start.request.ref as ContentRef,
         ...(credentialMode ? { credentialMode } : {}),
       };

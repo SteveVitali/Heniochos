@@ -23,7 +23,9 @@ import { SCRIPT_TIMEOUT_MS, nodeFiles, treeDigest } from "@heniochos/instruction
 import { describe, expect, it } from "vitest";
 import { KEY, PLACEMENT, ROUTE_PATH, backend, exchange, ofKind } from "./composed-support.js";
 import { CODING, LATER, engineWorld, recordsOf, runOf, terminalOf } from "./engine-support.js";
+import { CLEAN, scanKeys } from "./scan-support.js";
 import {
+  BODY,
   SELECTION,
   SH,
   admitSkills,
@@ -243,6 +245,8 @@ describe("a skill script on the composed run (T94n.5a AC1, AC3, AC5)", () => {
     expect(changed.errorClass).toBe("precondition_failed");
     expect(await textOf(k, changed.message as ContentRef)).toContain("digest_mismatch");
     expect(leakedIn(k, events, KEY)).toEqual(NONE);
+    // T94n.6a AC4: the store files with keys.db, records and blobs hold no key, skill body or output.
+    expect(scanKeys(k.w.home, [KEY, BODY, OUT])).toMatchObject(CLEAN);
   });
 
   it("rejects a call invalid_arguments before any intent when its skill's materialisation was refused", async () => {
