@@ -299,6 +299,9 @@ const TESTS = [
   "test/egress-raw-support.ts",
   "test/composed-egress-raw.test.ts",
   "test/composed-egress-raw-mutant.test.ts",
+  // T94o.1's docs test and the page's second snippet, which it runs over the composed world.
+  "test/docs.test.ts",
+  "test/run.snippet.ts",
 ];
 const READERS = [
   "platform",
