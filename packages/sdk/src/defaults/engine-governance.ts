@@ -5,9 +5,11 @@
  * - T71's `createGovernance`, destroying each scope's keys through custody's port for that scope, the
  *   one its writer and reads hold (ADR-311 decision 4); `ledger.erasure.applied` built by keystore's
  *   `erasureAppliedBody`; `stop`, the held handle's cancel, a run this engine does not drive being left
- *   to its lease; `release`, the engine's one release authority's `covers`; and `authorize` for
- *   `data.policy` (T94m.3; ADR-334). Each call that reads, copies or destroys a scope's content retires
- *   the ports of the scopes it opened afterwards, unless a driven run holds them;
+ *   to its lease; `release`'s `covers` answering false, so a content-bearing export stays refused
+ *   `release_required` (form (a), T94n.9; ADR-363); and `authorize` for `data.policy` (T94m.3; ADR-334).
+ *   Each call that reads, copies or destroys a scope's content retires the ports of the scopes it opened
+ *   afterwards, unless a driven run holds them. An erase first stops every plaintext export naming its
+ *   scope, outside the engine's order, and waits for any handoff in flight (T94n.9);
  * - T83's `createEraseCoordinator` over it: `authorize` for `data.erase`; `compute`, the run's sandbox
  *   fence over its recorded placements, `none` only for a run that placed none; and `destinations`, the
  *   configured export destinations.
@@ -34,7 +36,7 @@ import {
 } from "@heniochos/contracts";
 import type { ErasureScopeRef, PrincipalAuthSession } from "@heniochos/contracts/authority";
 import type { ComputeFence, HolderGeneration } from "@heniochos/contracts/compute";
-import type { ContentReleaseAuthority, LocalIdentity } from "@heniochos/authority";
+import type { LocalIdentity } from "@heniochos/authority";
 import type { KernelRunHandle } from "@heniochos/kernel";
 import { erasureAppliedBody } from "@heniochos/keystore";
 import {
@@ -50,6 +52,7 @@ import {
 import { SANDBOX_REASONS } from "@heniochos/sandbox";
 import { type ExportDestination, scopesOf } from "./engine-content.js";
 import type { CustodyStart } from "./roles.js";
+import type { EngineDisclosures } from "./run-disclosure.js";
 
 /** A fence's deadline for one holder's compute stop. */
 const STOP_MS = 30_000;
@@ -75,7 +78,8 @@ export interface GovernanceInputs {
   held(run: RunRef): KernelRunHandle | undefined;
   /** A run's sandbox fence, kept from its start by the engine (`StartedRun.fence`). */
   fence(run: RunRef): ComputeFence | undefined;
-  readonly release: Pick<ContentReleaseAuthority, "covers">;
+  /** The engine's live disclosures, which an erase stops before anything is destroyed (T94n.9). */
+  readonly disclosures: Pick<EngineDisclosures, "erase">;
   readonly exports: readonly ExportDestination[];
   /** Retires each scope's content port, but one a driven run holds; called inside `serially`. */
   retire(scopes: readonly ErasureScopeRef[]): Promise<void>;
@@ -164,7 +168,8 @@ export function engineGovernance(i: GovernanceInputs): EngineGovernance {
         .held(run)
         ?.cancel("erasure requested", "operator")
         .catch(() => undefined),
-    release: { covers: (ref, to) => i.release.covers(ref, to) },
+    // Form (a) (T94n.9; ADR-363): the bundle would carry plaintext with no disclosure reservation.
+    release: { covers: () => false },
     authorize,
     ...(restore ? { restore } : {}),
     ...(i.clock ? { clock: i.clock } : {}),
@@ -193,14 +198,17 @@ export function engineGovernance(i: GovernanceInputs): EngineGovernance {
         () => base.quiesce(q, o),
         () => [q.scope],
       ),
-    erase: (q, o) =>
-      retiring(
+    async erase(q, o) {
+      // Outside the order: a release's decrypt retires inside it, so a revoke awaited there could wait for good.
+      await i.disclosures.erase([q.scope]);
+      return retiring(
         () => base.erase(q, o),
         (r) => [
           q.scope,
           ...(r?.ok && r.value.kind === "erased" ? r.value.erased.map((x) => x.scope) : []),
         ],
-      ),
+      );
+    },
     redact: (q) =>
       retiring(
         () => base.redact(q),
