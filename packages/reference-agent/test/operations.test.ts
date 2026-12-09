@@ -6,10 +6,11 @@ import "./no-network.js";
 //   engine's life, and its recovery by mutation class, the Resumer's refusals and the reconciliation of
 //   an unknown outcome. Fork, idle activation and `workspace-current` are declared refused, each with
 //   its later tier or its missing method.
-// - **The mutants.** A part dropped, `run.observe` declared for `runs/unpark`, the `operationId` dropped
-//   and a tier the registry does not give are each refused with a typed issue, and the flow is neither
-//   registered nor in the command tree.
-import { contractsEngine, contractsRun } from "@heniochos/sdk";
+// - **The mutants.** A part dropped, `run.observe` declared for `runs/unpark`, the `operationId` or the
+//   `expectedHead` precondition dropped, and a tier the registry does not give are each refused with a
+//   typed issue; the flow is neither registered nor in the command tree, and a request of it is
+//   refused `engine/feature_unavailable` with no call.
+import { type contracts, contractsEngine, contractsRun } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import {
   FLOWS,
@@ -18,8 +19,12 @@ import {
   commandTree,
   flowIssues,
   registerFlows,
+  requestFlow,
 } from "../src/index.js";
+import { fixtureEngine, fixtureHost, recording } from "./flow-support.js";
+import { SCOPE } from "./support.js";
 
+const RUN = { scope: SCOPE, run: "run-none" } as contracts.RunRef;
 const entry = (flow: string) => FLOWS.find((e) => e.flow === flow) as FlowEntry;
 /** The map with `unpark`'s `runs/unpark` declaration changed by `change`. */
 function mutated(change: (d: OperationDeclaration) => object): FlowEntry[] {
@@ -94,14 +99,20 @@ describe("the operation declarations (AC2)", () => {
       ["idempotency", "key"],
     ],
     [
+      "the expectedHead precondition dropped",
+      (d) => ({ ...d, idempotency: { ...d.idempotency, precondition: "none" } }),
+      "const",
+      ["idempotency", "precondition"],
+    ],
+    [
       "a tier the registry does not give",
       (d) => ({ ...d, tier: { inProcess: "C1", wire: "C1" } }),
       "const",
       ["tier", "inProcess"],
     ],
   ] as [string, (d: OperationDeclaration) => object, string, string[]][])(
-    "refuses %s with a typed issue, and the flow is neither registered nor in the tree",
-    (_, change, code, path) => {
+    "refuses %s with a typed issue, and the flow is neither registered, nor in the tree, nor served",
+    async (_, change, code, path) => {
       const registered = registerFlows(mutated(change));
       expect(registered.issues).toContainEqual(
         expect.objectContaining({ code, path: ["unpark", "operations", 1, ...path] }),
@@ -110,6 +121,14 @@ describe("the operation declarations (AC2)", () => {
       const tree = commandTree([], registered.flows);
       expect(tree.children.map((c) => c.name)).not.toContain("unpark");
       expect(tree.children.map((c) => c.name)).toContain("resume");
+      const all = contractsEngine.ENGINE_METHODS.map((m) => m.name);
+      const { trace, session } = recording(fixtureEngine(all));
+      const request = { operationId: "op-u", run: RUN, reason: "operator_reconciled" };
+      const answer = await requestFlow(fixtureHost(registered.flows), session, "unpark", request);
+      expect([answer.ok ? "served" : answer.error.code, trace]).toEqual([
+        "engine/feature_unavailable",
+        [],
+      ]);
     },
   );
 });

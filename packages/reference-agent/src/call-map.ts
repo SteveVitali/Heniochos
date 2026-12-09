@@ -281,9 +281,14 @@ const GOVERNANCE_CALLS: readonly GovernanceCall[] = [
   "erasure.erase",
 ];
 
-/** The schema a declaration of `spec`'s method meets: its four parts, the registry's tier and action, and a mutation's key. */
+/**
+ * The schema a declaration of `spec`'s method meets: its four parts, the registry's tier and action,
+ * a mutation's key, and the `expectedHead` precondition wherever the method's params require one.
+ */
 function declarationSchema(spec: contractsEngine.MethodSpec): contracts.JsonSchema {
   const mutating = spec.mutating;
+  const required = spec.params.required;
+  const atHead = Array.isArray(required) && required.includes("expectedHead");
   const part = (required: string[], properties: contracts.JsonSchema) => ({
     type: "object",
     required,
@@ -294,6 +299,7 @@ function declarationSchema(spec: contractsEngine.MethodSpec): contracts.JsonSche
     authority: { const: spec.action },
     idempotency: part(["key", "precondition", "receipt"], {
       key: { const: mutating ? "operationId" : "none" },
+      precondition: { const: atHead ? "expectedHead" : "none" },
       receipt: mutating ? { enum: ["engine-life", "durable"] } : { const: "none" },
     }),
     recovery: part(["classes", "refusals", "unknown"], {

@@ -90,14 +90,20 @@ function resumeOf(method: "runs/resume" | "runs/unpark"): Runner {
     return answered(entry, method, reply);
   };
 }
-const RUNNERS: Readonly<Record<string, Runner>> = {
-  resume: resumeOf("runs/resume"),
-  unpark: resumeOf("runs/unpark"),
-  diff: async (session, entry, request: FlowRequests["diff"]) =>
-    answered(entry, "runs/events", await session.runs.events(request)),
-  export: async (session, entry, request: FlowRequests["export"]) =>
-    answered(entry, "content/export", await session.content.export(request)),
-};
+const RUNNERS: ReadonlyMap<string, Runner> = new Map<string, Runner>([
+  ["resume", resumeOf("runs/resume")],
+  ["unpark", resumeOf("runs/unpark")],
+  [
+    "diff",
+    async (session, entry, request: FlowRequests["diff"]) =>
+      answered(entry, "runs/events", await session.runs.events(request)),
+  ],
+  [
+    "export",
+    async (session, entry, request: FlowRequests["export"]) =>
+      answered(entry, "content/export", await session.content.export(request)),
+  ],
+]);
 
 /** Makes `call` on the started composition's governance module or erase coordinator. */
 async function governed(host: FlowHost, call: GovernanceCall, request: never): Promise<Answer> {
@@ -140,7 +146,7 @@ export async function requestFlow<F extends string>(
   request: F extends keyof FlowRequests ? FlowRequests[F] : unknown,
 ): Promise<Answer> {
   const entry = commandAt(host.commands, [flow])?.flow;
-  const runner = RUNNERS[flow];
+  const runner = RUNNERS.get(flow);
   if (entry === undefined) {
     // A flow the map does not list is no C0 flow: its refusal names no mapping.
     const listed = FLOWS.find((e) => e.flow === flow) ?? {

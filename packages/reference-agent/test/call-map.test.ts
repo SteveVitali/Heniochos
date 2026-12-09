@@ -4,12 +4,14 @@ import "./no-network.js";
 //   its registry methods at the tier their `MethodSpec` gives, or the capability C0 lacks, with its tier
 //   in process and on the wire and its owner. The shipped map registers with no issue.
 // - **The refusal.** A flow C0 does not serve answers `engine/feature_unavailable` naming its flow,
-//   mapping and tier, and a recording Session shows no call and the store no record. A mapped method
-//   the fixture engine does not serve is refused the same way, however the engine says so.
+//   mapping and tier, and a recording Session shows no call, the store no record and the world's root
+//   no new file. A mapped method the fixture engine does not serve is refused the same way, however
+//   the engine says so.
 // - **Governance and export** are refused before any record with the codes the composition gives at
 //   C0, and an export of two runs `bounds_exceeded` before any call.
 // - **The mutants.** An entry naming a method the registry does not hold fails the registry check and
 //   does not register; a refused fork answered by a `runs/start` fails the no-fallback check.
+import { readdirSync } from "node:fs";
 import { type contracts, contractsEngine } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import {
@@ -71,6 +73,8 @@ const ref = (erasureScope: string) => ({
   erasureScope,
 });
 
+/** Every path under `root`, sorted: a refused flow creates and removes none. */
+const filesOf = (root: string) => readdirSync(root, { recursive: true, encoding: "utf8" }).sort();
 /** Each method an entry of `table` names that the registry does not hold, or holds at another C0 tier. */
 function registryFindings(table: readonly FlowEntry[]): string[] {
   return table.flatMap((entry) =>
@@ -135,10 +139,12 @@ describe("the call map (AC1)", () => {
   });
 
   it("refuses each flow C0 does not serve, naming its mapping and tier, with no call and no record", async () => {
-    const e = await captured(world("refused"));
+    const w = world("refused");
+    const e = await captured(w);
     const credential = e.session();
     const { trace, session } = recording(e.engine.bind(credential));
     const before = await systemOf(e.composition);
+    const files = filesOf(w.root);
     const refused = [];
     for (const flow of ["fork", "idle", "serve", "diff-workspace", "unlisted"]) {
       const answer = await requestFlow(e.engine, session, flow, { run: RUN });
@@ -163,6 +169,7 @@ describe("the call map (AC1)", () => {
     ]);
     expect(trace).toEqual([]);
     expect(await systemOf(e.composition)).toEqual(before);
+    expect(filesOf(w.root)).toEqual(files);
     const runs = await recording(e.engine.bind(credential)).session.runs.list({});
     expect(runs).toEqual({ kind: "result", value: { runs: [] } });
   });
