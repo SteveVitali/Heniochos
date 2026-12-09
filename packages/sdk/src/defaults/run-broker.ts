@@ -72,7 +72,7 @@ import {
   type ModelRouteRequest,
   modelRoutePolicy,
 } from "./model-route.js";
-import { type RunLeases, runLeases } from "./run-leases.js";
+import { type RecordedLease, type RunLeases, runLeases } from "./run-leases.js";
 
 const GRANTS_BOUND = "authority.grants.bound";
 const utf8 = (s: string) => new TextEncoder().encode(s);
@@ -106,6 +106,8 @@ export interface BrokerRestart {
   readonly restarts: number;
   readonly counter: number;
   readonly appended: number;
+  /** The leases the run's committed decided records name, which the hand-over settles (T94n.9a; ADR-364). */
+  readonly leases: readonly RecordedLease[];
 }
 const OBSERVED = ["egress.request.decided", "egress.reflection.scrubbed"];
 /**
@@ -113,17 +115,25 @@ const OBSERVED = ["egress.request.decided", "egress.reflection.scrubbed"];
  * the last counter a committed record names, and `restarts` counts the broker's recorded starts. After a
  * clean `stopped` the counter continues at `appended`. Otherwise the previous broker's tail is unknown,
  * so the counter starts one past it: its next batch records `egress.journal.gap` first, from the first
- * unappended position (a lower bound of the loss, for REC.2).
+ * unappended position (a lower bound of the loss, for REC.2). The same read collects each decided
+ * record's lease and placement.
  */
 export async function brokerRestartOf(
   reader: Pick<RunLedger["reader"], "events">,
   run: RunRef,
 ): Promise<BrokerRestart> {
   let [appended, restarts, clean] = [0, 0, true];
+  const leases: RecordedLease[] = [];
   for await (const e of reader.events(run, {
     kinds: [...OBSERVED, "egress.journal.gap", "egress.broker.lifecycle"],
   })) {
-    const p = e.payload as { seq?: number; toSeq?: number; state?: string };
+    const p = e.payload as { seq?: number; toSeq?: number; state?: string } & {
+      placement?: string;
+      lease?: { id: string };
+    };
+    if (e.kind === "egress.request.decided" && p.lease) {
+      leases.push({ lease: p.lease.id, placement: p.placement });
+    }
     if (e.kind === "egress.broker.lifecycle") {
       restarts += p.state === "started" || p.state === "restarted" ? 1 : 0;
       clean = p.state === "stopped";
@@ -131,7 +141,7 @@ export async function brokerRestartOf(
       appended = Math.max(appended, p.seq ?? p.toSeq ?? 0);
     }
   }
-  return { restarts, counter: clean ? appended : appended + 1, appended };
+  return { restarts, counter: clean ? appended : appended + 1, appended, leases };
 }
 /**
  * The model placement's credentialed route (T94n.4c; ADR-351): its placement, the route's credential
@@ -310,6 +320,7 @@ export async function connectRunBroker(
     exec: inputs.exec,
     holds: () => holding !== undefined,
     flush: () => broker.flush(),
+    ...(inputs.restart ? { recorded: inputs.restart.leases } : {}),
   });
   const registered = await broker.fingerprints(inputs.secrets);
   if (!registered.ok) {

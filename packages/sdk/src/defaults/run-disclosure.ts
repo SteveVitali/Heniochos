@@ -4,16 +4,20 @@
  * disclosure, over that run's own account, `acct-<run>` (ADR-305), through `budget`'s gate:
  * - `take`, in `decide` before the landed steps: the selection names one run's erasure scope
  *   (`bounds_exceeded` otherwise); the run's slot is taken once no export or resume of the run holds
- *   it; and a run the engine holds is refused `plaintext_unavailable`, its own meter being T94n.9a's;
+ *   it; and a run the engine holds takes its live meter (T94n.9a; ADR-364);
  * - `open`, before T70's: the run's meter rebuilt from the store under the run scope's request key at
- *   `CONTENT_EPOCH`, the key its account opened under, and the gate reserving the resource, capture and
- *   recipient budgets on it, so a refusal answers `disclosure_budget_exhausted` and nothing is decrypted;
+ *   `CONTENT_EPOCH`, the key its account opened under, or a held run's live meter, and the gate
+ *   reserving the resource, capture and recipient budgets on it, so a refusal answers
+ *   `disclosure_budget_exhausted` and nothing is decrypted;
  * - the channel: the gate's `prepare` before each decrypt, and each handoff inside the gate's barrier
  *   step, ordered with `revoke` (the export call's abort) and `erase` (governance's erase of a source
  *   scope), a cancelled one revoking T70's decision and refused with T70's own codes;
  * - the end, once, when the export call settles: the account reservation released with nothing
- *   consumed, the key's copy zero-filled, the scope's port retired and the run's slot freed.
+ *   consumed, the key's copy zero-filled, the scope's port retired and the run's slot freed;
+ * - `revokeAll`, the engine's `drain`: every live disclosure stopped and every slot marked, and the
+ *   registry latched, so no plaintext export opens after it (T94n.9a; ADR-364).
  * A resume takes the run's slot too, so a rebuilt meter and a resumed run never write the account at once.
+ * A held run's export reserves through the run's own journal, so the run's next append is never stale.
  */
 import {
   type AccountRef,
@@ -40,8 +44,7 @@ import {
 import type { ExportChannel, ReleasePort } from "@heniochos/kernel";
 import type { CustodyKeystore } from "@heniochos/keystore";
 import { CONTENT_EPOCH, type RunLedger } from "@heniochos/ledger";
-import { PLAINTEXT_UNAVAILABLE } from "./engine-content.js";
-import { accountMeter, takenAccount } from "./run-budget.js";
+import { type RunBudget, accountMeter, takenAccount } from "./run-budget.js";
 
 /** The run an erasure scope belongs to, by the owner index: its ref, its principal and its conversation. */
 export interface OwningRun {
@@ -49,11 +52,11 @@ export interface OwningRun {
   readonly principal: string;
   readonly conversation: string;
 }
-/** A run's account as a disclosure reserves on it: its rebuilt meter, and the request key's copy. */
+/** A run's account as a disclosure reserves on it: its rebuilt meter and the request key's copy, or a held run's live meter. */
 export interface DisclosureAccount {
   readonly meter: AccountMeter;
   readonly account: AccountRef;
-  readonly key: Uint8Array;
+  readonly key?: Uint8Array;
 }
 /** What the registry is built over. */
 export interface DisclosureInputs {
@@ -61,6 +64,8 @@ export interface DisclosureInputs {
   owning(erasureScope: string): OwningRun | undefined;
   /** Whether the engine holds the run, a terminal-committed one's exit awaited first. */
   held(run: RunRef): Promise<boolean>;
+  /** A held run's live meter, kept until its exit settles; without it, once the exit has settled (ADR-364). */
+  meter(run: RunRef): Promise<Pick<RunBudget, "meter" | "account"> | undefined>;
   /** The run's account, rebuilt from the store (`runAccount`). */
   account(owning: OwningRun): Promise<Result<DisclosureAccount, Refusal>>;
   /** Retires each scope's content port, but one a driven run holds. */
@@ -85,6 +90,11 @@ export interface EngineDisclosures {
   revoke(decision: string): Promise<void>;
   /** Stops each disclosure naming a scope and marks each slot, opened or not, once any handoff in flight ends. */
   erase(scopes: readonly ErasureScopeRef[]): Promise<void>;
+  /**
+   * The engine's `drain`: stops every live disclosure, marks every slot, opened or not, and latches, so
+   * a slot taken after is marked as it is taken; settles once each export call in flight has answered.
+   */
+  revokeAll(): Promise<void>;
   /** `resumed`'s slot, after any export of the run ends; the answer frees it. */
   resuming(run: RunRef): Promise<() => void>;
   /** The `content/export` handler, ending what each call opened when it settles. */
@@ -98,6 +108,10 @@ interface Slot {
   readonly free: () => void;
   decision?: string;
   marked?: boolean;
+  /** Marked by `revokeAll`, or as it was taken after: its `open` is refused `authority_revoked`. */
+  revoked?: boolean;
+  /** A held run's live meter, which the disclosure reserves on in place of a rebuilt one. */
+  own?: Pick<RunBudget, "meter" | "account">;
   release?: Release;
   account?: DisclosureAccount;
   gate?: DisclosureGate;
@@ -108,6 +122,8 @@ interface Slot {
 
 const stopped = (code: "authority_revoked" | "generation_stale", reason: string) =>
   err(refusal(code, reason, ["step", "handoff"]));
+/** The release's tries: each `revision_stale` answer is retried under its own operation id. */
+const TRIES = 8;
 
 /**
  * The run's account rebuilt from the store: its accounting history folded with its opened record's
@@ -147,6 +163,10 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
   const calls = new WeakMap<object, { slot?: Slot }>();
   /** The scopes an erasure reached: an export on one opens nothing after (ruling 5 for T94n.9). */
   const kept = new Set<string>();
+  /** Set by `revokeAll`: every slot taken after it is marked as it is taken. */
+  let latched = false;
+  /** Each export call in flight, which `revokeAll` awaits. */
+  const answering = new Set<Promise<unknown>>();
 
   /** Takes `run`'s slot once no export or resume holds it, with no `await` between the check and the take. */
   async function acquire(run: RunRef): Promise<() => void> {
@@ -172,24 +192,36 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
     ]);
   const operation = (s: Slot, id: string) =>
     ({ scope: s.owning.run.scope, principal: s.owning.principal, id }) as OperationRef;
-  /** The account reservation released with nothing consumed, its proof the account's accounted run cursor. */
+  /**
+   * The account reservation released with nothing consumed, its proof the account's accounted run cursor.
+   * A held run's guard steps on the same book, so a `revision_stale` answer is retried, each try under
+   * its own operation id; `reservation_closed` counts as released.
+   */
   async function settle(s: Slot, a: DisclosureAccount, decision: string) {
-    const view = await a.meter.view(a.account);
-    if ("code" in view) {
-      return;
+    for (let n = 0; n < TRIES; n += 1) {
+      const view = await a.meter.view(a.account);
+      if ("code" in view) {
+        return;
+      }
+      const run = view.cursors.find((c) => c.stream.kind === "run");
+      const head = run?.head.kind === "committed" ? run.head : undefined;
+      const id = `op-disclosure-${decision}-release${n === 0 ? "" : `-${n}`}`;
+      const r = await a.meter.settle(
+        {
+          account: a.account,
+          reservation: `disclosure-${decision}` as never,
+          proof:
+            run && head
+              ? [{ stream: run.stream, seq: head.seq, hash: head.hash } as RecordRef]
+              : [],
+          expectedRevision: view.revision,
+        },
+        operation(s, id),
+      );
+      if (r.kind !== "refused" || r.reason.code !== "revision_stale") {
+        return;
+      }
     }
-    const run = view.cursors.find((c) => c.stream.kind === "run");
-    const head = run?.head.kind === "committed" ? run.head : undefined;
-    await a.meter.settle(
-      {
-        account: a.account,
-        reservation: `disclosure-${decision}` as never,
-        proof:
-          run && head ? [{ stream: run.stream, seq: head.seq, hash: head.hash } as RecordRef] : [],
-        expectedRevision: view.revision,
-      },
-      operation(s, `op-disclosure-${decision}-release`),
-    );
   }
   /** The end, once: a release that cannot be appended leaves the reservation held, holding capacity only. */
   const end = (s: Slot): Promise<void> =>
@@ -205,8 +237,9 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
       if (a && s.reserved && s.decision) {
         await settle(s, a, s.decision).catch(() => undefined);
       }
-      a?.key.fill(0);
-      if (a) {
+      a?.key?.fill(0);
+      // A held run's ports are the run's own: none is retired here.
+      if (a && !s.own) {
         await i.retire([s.scope]).catch(() => undefined);
       }
       s.free();
@@ -263,17 +296,14 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
       }
       const free = await acquire(owning.run);
       const scope = { scope: first.origin, erasureScope: first.erasureScope } as ErasureScopeRef;
-      const s: Slot = { owning, scope, signal: options?.signal, free };
+      // After `revokeAll`, each slot is marked as it is taken.
+      const s: Slot = { owning, scope, signal: options?.signal, free, revoked: latched };
       call.slot = s;
       live.add(s);
-      if (await i.held(owning.run)) {
-        return err(
-          refusal(
-            PLAINTEXT_UNAVAILABLE,
-            "a held run's plaintext export waits for its own meter (T94n.9a)",
-            ["plaintext"],
-          ),
-        );
+      // A held run's export reserves on the run's live meter, read once the slot is taken.
+      const own = (await i.held(owning.run)) ? await i.meter(owning.run) : undefined;
+      if (own) {
+        s.own = own;
       }
       return ok((decision) => {
         s.decision = decision;
@@ -291,12 +321,19 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
       }
       const erased = () =>
         err(refusal("generation_stale", "a source scope's erasure began after the decision"));
-      // A slot an erasure marked, or one taken since on a scope an erasure reached, reserves nothing.
+      const revoked = () =>
+        err(refusal("authority_revoked", "the engine's drain revoked every disclosure"));
+      // A slot an erasure marked, or one taken since on a scope an erasure reached, reserves nothing;
+      // nor does one the drain marked, or one taken after it.
       if (s.marked || kept.has(s.scope.erasureScope)) {
         return erased();
       }
+      if (s.revoked) {
+        return revoked();
+      }
       s.release = t70;
-      const account = await i.account(s.owning);
+      // A held run's live meter, whose journal the run itself appends through: no key, no history read.
+      const account = s.own ? ok(s.own as DisclosureAccount) : await i.account(s.owning);
       if (!account.ok) {
         return account;
       }
@@ -323,6 +360,9 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
       if (s.marked) {
         return erased();
       }
+      if (s.revoked) {
+        return revoked();
+      }
       const opened = await t70.open(decision, use);
       if (!opened.ok) {
         return opened;
@@ -347,17 +387,33 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
       hit.forEach((s) => (s.marked = true));
       await Promise.all(hit.map((s) => stop(s, "erase")));
     },
+    async revokeAll() {
+      latched = true;
+      const all = [...live];
+      all.forEach((s) => (s.revoked = true));
+      const inFlight = [...answering];
+      await Promise.all(all.map((s) => stop(s, "revoke").catch(() => undefined)));
+      await Promise.allSettled(inFlight);
+    },
     resuming: (run) => acquire(run),
     ending: (handler) => async (call, options) => {
       const own = { ...options };
       const at: { slot?: Slot } = {};
       calls.set(own, at);
-      try {
-        return await handler(call, own);
-      } finally {
-        if (at.slot) {
-          await end(at.slot);
+      const answered = (async () => {
+        try {
+          return await handler(call, own);
+        } finally {
+          if (at.slot) {
+            await end(at.slot);
+          }
         }
+      })();
+      answering.add(answered);
+      try {
+        return await answered;
+      } finally {
+        answering.delete(answered);
       }
     },
   };

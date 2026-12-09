@@ -6,12 +6,17 @@ import "./loopback.js";
 // runs before the binding returns, and a failed check denies the miss, so no part of it leaves. Every
 // grant here is test-only policy in the user layer: the stub's `secret.use`, an origin-scoped
 // `net.connect`, the loopback literal. Fake credentials only.
+// T94n.9a deliverable 3 (REQ-SEC-712's distinctness; ADR-364): the check's flow predicate takes T70's
+// `covers` through the internal `release` input, so only a decision bound to the route's own destination
+// and route passes it.
 import http from "node:http";
-import { digest, unwrap } from "@heniochos/contracts";
+import type { ContentReleaseAuthority } from "@heniochos/authority";
+import { type ContentRef, digest, unwrap } from "@heniochos/contracts";
 import type { EgressPreset, ProposedEffect } from "@heniochos/contracts/authority";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import { type BrokerClientDeps, type EgressDecider, credentialCensus } from "@heniochos/egress";
 import { describe, expect, it } from "vitest";
+import { engineRelease } from "../src/defaults/engine-content.js";
 import { foldPresented } from "../src/defaults/run-egress.js";
 import type { FlowProbe, RunFlow } from "../src/defaults/run-flow.js";
 import { answerPending, kindsOf, startAsking } from "./approval-support.js";
@@ -27,7 +32,8 @@ import {
   stubGrants,
   stubPreset,
 } from "./broker-support.js";
-import { eventsOf, runOf } from "./composed-support.js";
+import { type Composed, eventsOf, runOf } from "./composed-support.js";
+import { SCOPE, localIdentity } from "./live-support.js";
 
 const shell = { tool: "shell", id: "toolu_1", input: { argv: [CALLER] } };
 /** The stub's preset, its credentialed route narrowed to `ask`, so a miss on it reaches the decider. */
@@ -94,10 +100,16 @@ async function credentialed(
     readonly grants: (port: number) => readonly object[];
     readonly probe?: FlowProbe;
     readonly act: (credentials: PlacementCredentials | undefined, r: Run) => Promise<unknown>;
+    /** The run's internal `release` input, built over the world's store and the route's destination. */
+    readonly release?: (
+      k: Composed,
+      destination: string,
+    ) => Pick<ContentReleaseAuthority, "covers">;
   },
 ) {
   const { k, time } = await brokerWorld(label);
   const s = await stub();
+  const release = o.release?.(k, `127.0.0.1:${String(s.port)}`);
   let flow: RunFlow | undefined;
   const seen: unknown[] = [];
   const ms: number[] = [];
@@ -133,6 +145,7 @@ async function credentialed(
           o.probe?.observe?.(f);
         },
       },
+      ...(release ? { release } : {}),
     },
   });
   holder.r = r;
@@ -274,5 +287,97 @@ describe("secret use on the decider's path (AC4)", () => {
     expect(decided.requirements.map((q) => q.kind)).toEqual(["net.connect", "secret.use"]);
     expect(answers.rebuilt).toEqual(decided);
     expect(c.decisions.map((d) => d.verdict)).toEqual(["ask", "permit"]);
+  });
+});
+
+/**
+ * T70's authority as the engine builds it (`engineRelease`) over the world's store, its one destination
+ * the route's `127.0.0.1:<port>`, and a decision of a current plaintext export of `item` to that
+ * destination on `route`, under the host owner's credential.
+ */
+function released(k: Composed, destination: string) {
+  const store = k.c.store();
+  if (!store.ok) {
+    throw new Error(store.error.code);
+  }
+  const identity = localIdentity();
+  const credential = identity.openAuthSession();
+  if (!credential.ok) {
+    throw new Error(credential.error.code);
+  }
+  let n = 0;
+  const { authority } = engineRelease({
+    scope: SCOPE,
+    ledger: store.value.ledger,
+    identity,
+    owner: identity.owner.principal,
+    exports: [{ id: destination, deliver: async () => undefined }],
+    retire: async () => undefined,
+    ids: () => `disclosure-${String((n += 1))}`,
+    // Only T70's `decide` and `covers` are used: no plaintext export opens here.
+    disclosures: {} as never,
+  });
+  const decide = (item: ContentRef, route: string) =>
+    authority.decide(credential.value, {
+      operation: "content.export",
+      selection: [{ ref: item, mediaType: "text/plain" }],
+      recipient: { id: destination, route, accepts: ["text/plain"] },
+      purpose: "share_review",
+      limits: { bytes: 4096, items: 1, chunks: 4 },
+      expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+      plaintext: true,
+    });
+  return { authority, decide };
+}
+
+describe("T70's release on the secret-use check (T94n.9a AC4)", () => {
+  /** Run `n`, its first request item exported, and T70 deciding that export on `route` before the miss. */
+  async function exported(label: string, n: number, route: (destination: string) => string) {
+    let flow: RunFlow | undefined;
+    let t70: ReturnType<typeof released> | undefined;
+    let to = "";
+    const items: ContentRef[] = [];
+    const decisions: (Awaited<ReturnType<ReturnType<typeof released>["decide"]>> | undefined)[] =
+      [];
+    const c = await credentialed(label, n, {
+      grants: (port) => [connect(n, port, "permit")],
+      release: (k, destination) => ((to = destination), (t70 = released(k, destination)).authority),
+      probe: { exports: () => items, observe: (f) => (flow = f) },
+      act: async (cred) => {
+        const item = flow?.requests()[0]?.fact.labeled.content as ContentRef;
+        items.push(item);
+        decisions.push(await t70?.decide(item, route(to)));
+        return post(cred, true);
+      },
+    });
+    return { ...c, to, decisions, items };
+  }
+
+  it("denies a miss whose item T70 decided for the destination on the export route: export_undecided, and the upstream receives nothing", async () => {
+    const c = await exported("use-distinct", 76, () => "content.export");
+    // A current plaintext decision for the destination, on the export route.
+    const [d] = c.decisions;
+    expect([
+      c.decisions.length,
+      d?.ok && [d.value.body.delivery, d.value.release?.recipient],
+    ]).toEqual([1, ["plaintext", c.to]]);
+    expect(c.items).toEqual([expect.objectContaining({ digestDomain: "keyed-content@1" })]);
+    expect(c.seen).toEqual([{ status: 403, refusal: "default_deny" }]);
+    expect(c.s.seen).toEqual([]);
+    expect(c.flow.checked()).toEqual([
+      { effect: 1, verdict: "deny", failed: ["flow"], code: "export_undecided" },
+    ]);
+  });
+
+  it("permits a miss whose item T70 decided for the route's own destination and route: the flow predicate passes, and the credential reaches the upstream", async () => {
+    const c = await exported("use-bound", 77, (destination) => destination);
+    const [d] = c.decisions;
+    expect([
+      c.decisions.length,
+      d?.ok && [d.value.body.delivery, d.value.release?.recipient],
+    ]).toEqual([1, ["plaintext", c.to]]);
+    expect(c.seen).toEqual([{ status: 200 }]);
+    expect(c.s.seen).toEqual([TOOL_KEY]);
+    expect(c.flow.checked()).toEqual([{ effect: 1, verdict: "permit", failed: [] }]);
   });
 });

@@ -81,6 +81,7 @@ export async function resumeRun(
     fence,
     operations,
     unmount,
+    budget,
     ...rest
   } = built;
   const { cancel: _cancel, ...composed } = rest;
@@ -98,6 +99,7 @@ export async function resumeRun(
     egress,
     fence,
     operations,
+    budget: () => budget,
   });
 }
 
@@ -218,6 +220,8 @@ async function resumedBuild(
     reader: ledger.reader,
     secrets,
     exec: request.placement.id,
+    // The test-only model routes, forwarded as the start does (T94n.9a worker ruling 1; ADR-364).
+    ...(options.modelPolicy ? { modelPolicy: options.modelPolicy } : {}),
     route: {
       ...deps.seams.model,
       identify: (r) => calls.identify(r),
@@ -297,6 +301,7 @@ async function resumedBuild(
       ...(options.channel ? { channel: options.channel } : {}),
       ...(options.sessions ? { sessions: options.sessions } : {}),
       ...(options.held ? { held: options.held } : {}),
+      ...(options.release ? { release: options.release } : {}),
     },
   );
   if (!built.ok) {

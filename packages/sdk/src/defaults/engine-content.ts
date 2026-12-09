@@ -9,7 +9,7 @@
  *   controlled read, after which the scope's port is retired unless a driven run holds it; and each
  *   chunk delivered to the configured destination its recipient id names;
  * - `content/export`'s release is an adapter over it. A plaintext export first takes its one run's slot
- *   in the engine's disclosures, and a held run's is refused (T94n.9; ADR-363). Then it refuses a
+ *   in the engine's disclosures, a held run's over its live meter (T94n.9a; ADR-364). Then it refuses a
  *   selection over the provenance body's 16 source scopes, then reserves the source scopes for the
  *   destination under the call's own credential (REQ-PLAT-528), and only then asks T70's `decide`, so a
  *   refusal records nothing. `open` takes no credential, and none is kept for it. A plaintext export's
@@ -56,8 +56,6 @@ import type { EngineDisclosures } from "./run-disclosure.js";
 
 const PART = "sdk";
 const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
-/** A held run's plaintext export, refused until its own meter binds (T94n.9a; ADR-363 narrowing ADR-324). */
-export const PLAINTEXT_UNAVAILABLE = "plaintext_unavailable";
 
 /** One configured export destination (REQ-POS-215): the id a `content/export` names, and its adapters. */
 export interface ExportDestination {
@@ -175,7 +173,7 @@ export function engineRelease(i: ReleaseInputs): EngineRelease {
     port: (reserve) => ({
       async decide(credential, request, options) {
         const refs = request.selection.map((x) => x.ref);
-        // A plaintext export's one-run bound, its run's slot and the held check come first (T94n.9).
+        // A plaintext export's one-run bound and its run's slot come first (T94n.9; ADR-364).
         const taken =
           request.plaintext === true ? await i.disclosures.take(refs, options) : undefined;
         if (taken && !taken.ok) {

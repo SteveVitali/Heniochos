@@ -48,6 +48,7 @@ import { FLOW_LIMITS } from "@heniochos/contracts/authority";
 import type { AssemblySegment, InstructionSet } from "@heniochos/contracts/harness";
 import {
   type AdmittedSource,
+  type ContentReleaseAuthority,
   type FlowFact,
   type FlowFacts,
   type FlowTransform,
@@ -98,6 +99,11 @@ export interface RunFlowInputs {
   /** The run's bound instruction set, whose items name their committed labels. */
   readonly instructions: () => InstructionSet | undefined;
   readonly probe?: FlowProbe;
+  /**
+   * T70's release, whose `covers` the secret-use check's flow predicate takes: the engine's for a run it
+   * starts or resumes (T94n.9a; ADR-364); otherwise it covers nothing.
+   */
+  readonly releases?: Pick<ContentReleaseAuthority, "covers">;
 }
 /**
  * One check of the decider's secret use, an effect's or a model request's by its call and attempt
@@ -236,6 +242,7 @@ const refused = (code: string, reason: string): Result<never, Refusal> =>
 /** The run's flow facts over its writer and the store. */
 export function runFlow(inputs: RunFlowInputs): RunFlow {
   const { run, scope, probe } = inputs;
+  const releases = inputs.releases ?? { covers: () => false };
   const writer = (): LedgerWriter => {
     const w = inputs.writer();
     if (!w) {
@@ -576,7 +583,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
               request: (probe?.request?.(minted.value) ?? minted.value) as FlowFact,
               exports: probe?.exports?.() ?? [],
             },
-            { verify, facts, releases: { covers: () => false } },
+            { verify, facts, releases },
           )
         : { verdict: "deny" as const, failed: ["integrity"], code: minted.error.code };
       checks.push({
@@ -599,7 +606,7 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
               request: (probe?.request?.(own) ?? own) as FlowFact,
               exports: probe?.exports?.() ?? [],
             },
-            { verify, verifyRequest, facts, releases: { covers: () => false } },
+            { verify, verifyRequest, facts, releases },
           )
         : { verdict: "deny" as const, failed: ["integrity"], code: "flow_fact_unbound" };
       checks.push({

@@ -280,6 +280,11 @@ const TESTS = [
   "test/composed-held-attempt.test.ts",
   // T94n.9's cases: the disclosure gate over the composed engine's plaintext export.
   "test/engine-disclosure.test.ts",
+  // T94n.9a's cases: the resumed lease gate, the host-stop lease, and the held orchestrator with its stub.
+  "test/resumed-leases.test.ts",
+  "test/composed-resumed-lease.test.ts",
+  "test/composed-held-orchestrator.test.ts",
+  "test/fixtures/held-stub.worker.mjs",
 ];
 const READERS = [
   "platform",

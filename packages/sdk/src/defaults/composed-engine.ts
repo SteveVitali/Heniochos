@@ -53,6 +53,7 @@ import type { CallOptions, EventEnvelope } from "@heniochos/contracts";
 import {
   type ApprovalMediator,
   type AuthorityConfig,
+  type ContentReleaseAuthority,
   type LocalIdentity,
   eligibleAnswer,
 } from "@heniochos/authority";
@@ -452,6 +453,8 @@ export async function startEnginePlane(
   const approvalsOf = new Map<string, StartedRun["approvals"]>();
   // Each run's sandbox fence, kept past its exit for an erasure's compute stop (ADR-325).
   const fencesOf = new Map<string, () => ComputeFence | undefined>();
+  // Each held run's live meter, until its exit settles: a plaintext export of it reserves there (ADR-364).
+  const budgetsOf = new Map<string, StartedRun["budget"]>();
   // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`,
   // and to its run and conversation, a plaintext export's account (T94n.9).
   const owners = new Map<string, string>();
@@ -495,10 +498,23 @@ export async function startEnginePlane(
       }
       return host.held(run) !== undefined;
     },
+    // The kept entry; a held run with none has an exit that settled, so its export rebuilds once it has.
+    async meter(run) {
+      const kept = budgetsOf.get(run.run)?.();
+      if (!kept) {
+        await host.held(run)?.exit;
+      }
+      return kept;
+    },
     account: (o) => runAccount(ledger, i.custody.keystore, o),
     // Called only at an export's end, after the plane's start.
     retire: (scopes) => serially(() => unheld(scopes)),
   });
+  // T70's `covers`, which the secret-use check of each run the engine starts or resumes takes (ADR-364),
+  // under a name the launch's claim does not shadow; T70's authority is read at the check, after the start.
+  const covering: Pick<ContentReleaseAuthority, "covers"> = {
+    covers: (ref, to) => release.authority.covers(ref, to),
+  };
 
   /** The commit hint (deliverable 8): the run's head passed `after`, or the run's held handle exited. */
   const wake = (run: RunRef, after: number, options?: CallOptions) =>
@@ -565,9 +581,13 @@ export async function startEnginePlane(
     if (started.fence) {
       fencesOf.set(handle.run.run, started.fence);
     }
+    budgetsOf.set(handle.run.run, started.budget);
     // Once the run has exited, its scope's content port is closed; a later read opens one again.
     // A store drained while the exit settles reads nothing here: the scope's port is closed with it (T94j).
     const done = async () => {
+      if (budgetsOf.get(handle.run.run) === started.budget) {
+        budgetsOf.delete(handle.run.run);
+      }
       release();
       await serially(() => reader.erasureScope(handle.run).then((s) => i.custody.retire(s))).catch(
         () => undefined,
@@ -660,6 +680,7 @@ export async function startEnginePlane(
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(run) !== undefined,
         sessions,
+        release: covering,
       },
     ] as const);
   }
@@ -734,6 +755,7 @@ export async function startEnginePlane(
         // An approval route serves the run while the engine holds it (T94j; ADR-317).
         channel: () => host.held(launch.run) !== undefined,
         sessions,
+        release: covering,
       });
       if (!started.ok) {
         release.value();
@@ -949,6 +971,9 @@ export async function startEnginePlane(
     frames: (subscription) => streams.frames(subscription),
     heartbeat: () => streams.heartbeat(),
     async drain(deadline) {
+      // Every live disclosure revoked and every slot marked, begun without waiting, so a revoke queued
+      // behind a slow handoff never holds the runs' stop; awaited with the exits, under the deadline (ADR-364).
+      const revoked = disclosures.revokeAll();
       // The host-shutdown driver stop: each run suspends at its next directive boundary (ADR-260).
       const driven = host.handles();
       const exits: (KernelExit | undefined)[] = driven.map(() => undefined);
@@ -961,7 +986,7 @@ export async function startEnginePlane(
         const now = ambient.clock?.now() ?? Date.now();
         timer = setTimeout(resolve, Math.max(0, Date.parse(deadline) - now));
       });
-      await Promise.race([Promise.all(driven.map((h) => h.exit)), late]);
+      await Promise.race([Promise.all([...driven.map((h) => h.exit), revoked]), late]);
       clearTimeout(timer);
       // A run still driven at the deadline is reported, never hidden.
       return {
