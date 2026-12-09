@@ -26,6 +26,7 @@ import {
   type EngineWorld,
   LATER,
   engineWorld,
+  exitOf,
   hangingShell,
   hold,
   recordsOf,
@@ -343,6 +344,9 @@ describe("the listing, the wake-up and the streams (AC8)", () => {
     const e = await engineWorld("listing");
     const mine = runOf(await e.call("runs/start", start("op-l")));
     await terminalOf(e.k, mine);
+    // Its broker closes at its exit, after the terminal, and the sidecar serves one run's broker at a time
+    // (ADR-305 decision 13): the next start waits for that exit (worker ruling 3 for T94n.9).
+    await exitOf(e, mine);
     // Another principal's run in the same store, started without the engine.
     const other = requestOf(e.k.w, 7, CODING);
     const deps = depsOf(e.k, seamsFor({ history: [] }), backend());
