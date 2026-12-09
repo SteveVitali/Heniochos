@@ -218,6 +218,35 @@ export const terminalOf = async (k: Composed, run: RunRef) =>
   (await until(k, run, (es) => es.some((e) => TERMINAL.has(e.kind)))).find((e) =>
     TERMINAL.has(e.kind),
   ) as EventEnvelope;
+/**
+ * Waits, by event-loop turns and never by a wall-clock sleep, until the engine drives no live handle of
+ * an ended `run` (worker ruling 3 for T94n.9). The engine's host drops a run's handle at its exit, which
+ * follows the close of the run's broker (ADR-305 decision 13), so a run started next on the same broker is
+ * not refused. Until then the ended run's send is refused `after_terminal`, committing nothing; after it,
+ * `run_not_driven`.
+ */
+export async function exitOf(e: EngineWorld, run: RunRef, turns = 200_000): Promise<void> {
+  const input = { parts: [{ kind: "text", text: "exit" }] };
+  for (let n = 0; n < turns; n += 1) {
+    const a = await e.call("runs/send", {
+      operationId: `op-exit-${n}`,
+      run,
+      input,
+      whenBusy: "steer",
+    });
+    const code =
+      (a.result as { refusal?: { code?: string } } | undefined)?.refusal?.code ??
+      (a.error?.data as { code?: string } | undefined)?.code;
+    if (code === "run_not_driven") {
+      return;
+    }
+    if (code !== "after_terminal") {
+      throw new Error(`an ended run's send answered ${code ?? "no refusal"}`);
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  throw new Error("the run's handle never exited");
+}
 /** Holds every model request at the transport until `release` is called; an aborted request rejects, as a fetch does. */
 export function hold(k: Composed): {
   readonly release: () => void;

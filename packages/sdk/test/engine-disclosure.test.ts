@@ -1,0 +1,661 @@
+import "./no-network.js";
+// T94n.9's disclosure gate over the composed engine's plaintext export (ADR-363; deliverable 5). Each run is
+// the composed coding run over the fixture backend on SQLite under a per-test temporary root, with T94a's
+// sidecar, and each spilled item is 40,000 bytes of the task's text, the scans' canary. The destination is
+// `governance-support.ts`' fixture under the test's root, its chunks logged and one of them held (the latch).
+// Pass-through mocks record without changing a call or a result: the registry's `erase` and `resuming` calls
+// (AC3's and AC7's signals), each request key a committer is given (AC1's zero-fill), and T70's authorities.
+// One flag swaps T70's landed `covers` into governance: AC6's committed mutant.
+import { readFileSync } from "node:fs";
+import {
+  type ContentRef,
+  type EventEnvelope,
+  type RunRef,
+  type StreamRef,
+  digest,
+  ok,
+} from "@heniochos/contracts";
+import type * as AuthorityPart from "@heniochos/authority";
+import type * as BudgetPart from "@heniochos/budget";
+import type { ExportChannel } from "@heniochos/kernel";
+import type * as LedgerPart from "@heniochos/ledger";
+import { foldSystem } from "@heniochos/ledger";
+import { describe, expect, it, vi } from "vitest";
+import * as Disclosure from "../dist/defaults/run-disclosure.js";
+import { ASKED, asking, controlledTime, suspended } from "./approval-support.js";
+import { startRun } from "../src/defaults/composed-run.js";
+import {
+  BIG,
+  CHECK,
+  KEY,
+  ROUTE_PATH,
+  backend,
+  depsOf,
+  exchange,
+  requestOf,
+  seamsFor,
+} from "./composed-support.js";
+import {
+  CODING,
+  type EngineWorld,
+  engineWorld,
+  recordsOf,
+  runOf,
+  terminalOf,
+  until,
+} from "./engine-support.js";
+import { confirming, erasingIdentity } from "./erasure-support.js";
+import {
+  ROOTS,
+  TASK,
+  codeOf,
+  destination,
+  disclosuresOf,
+  received,
+  scopeOf,
+  start,
+  streamOf,
+  systemOf,
+  taskOf,
+} from "./governance-support.js";
+import { SCOPE, children, until as turns, world } from "./live-support.js";
+import { CLEAN, SHELL_DESCRIPTION, canaryForms, kekOf, scanWorld } from "./scan-support.js";
+
+const t = vi.hoisted(() => ({
+  /** The registry's `erase` and `resuming` calls, in order. */
+  calls: [] as string[],
+  /** Told of each such call once its synchronous part has run. */
+  on: undefined as ((call: string) => void) | undefined,
+  /** Each request key a committer is given, with a copy of its bytes then. */
+  keys: [] as { key: Uint8Array; bytes: Uint8Array }[],
+  /** T70's authorities, as the engine builds them. */
+  releases: [] as { covers: (ref: never, to: never) => boolean }[],
+  /** AC6's committed mutant: governance takes T70's landed `covers`. */
+  mutant: false,
+  /** Each governance erase's external copies (`governance.ts:794–801`). */
+  external: [] as (readonly { seq: number }[])[],
+}));
+vi.mock("../dist/defaults/run-disclosure.js", async (original) => {
+  const m = await original<typeof Disclosure>();
+  const seen = <R>(call: string, out: R) => (t.calls.push(call), t.on?.(call), out);
+  const engineDisclosures: typeof m.engineDisclosures = (i) => {
+    const r = m.engineDisclosures(i);
+    return {
+      ...r,
+      erase: (scopes) => seen("erase", r.erase(scopes)),
+      resuming: (run) => seen("resuming", r.resuming(run)),
+    };
+  };
+  return { ...m, engineDisclosures };
+});
+vi.mock("@heniochos/budget", async (original) => {
+  const m = await original<typeof BudgetPart>();
+  const requestCommitter: typeof m.requestCommitter = (key, ...rest) => (
+    t.keys.push({ key, bytes: new Uint8Array(key) }),
+    m.requestCommitter(key, ...rest)
+  );
+  return { ...m, requestCommitter };
+});
+vi.mock("@heniochos/authority", async (original) => {
+  const m = await original<typeof AuthorityPart>();
+  const createContentRelease: typeof m.createContentRelease = (deps) => {
+    const r = m.createContentRelease(deps);
+    t.releases.push(r as never);
+    return r;
+  };
+  return { ...m, createContentRelease };
+});
+vi.mock("@heniochos/ledger", async (original) => {
+  const m = await original<typeof LedgerPart>();
+  const covers = (ref: never, to: never) => t.releases.at(-1)?.covers(ref, to) === true;
+  const createGovernance: typeof m.createGovernance = (ledger, deps) => {
+    const g = m.createGovernance(ledger, t.mutant ? { ...deps, release: { covers } } : deps);
+    const erase: typeof g.erase = async (q, o) => {
+      const r = await g.erase(q, o);
+      t.external.push(r.ok && r.value.kind === "erased" ? r.value.external : []);
+      return r;
+    };
+    return { ...g, erase };
+  };
+  return { ...m, createGovernance };
+});
+
+const TEXT = "make the tests pass";
+/** BIG's output: its call's number, then 40,000 bytes; three chunks of at most 16 KiB. */
+const SPILLED = `${TEXT}\n`.repeat(2000);
+let spills = 0;
+const big = async () => ({
+  kind: "completed",
+  completion: {
+    environment: { placement: "p", exposures: [], names: [], credentialNames: [] },
+    exit: { kind: "code", code: 0 },
+    ms: 1,
+  },
+  stdout: new Blob([`${(spills += 1)}`, SPILLED]).stream(),
+  stderr: new Blob([]).stream(),
+});
+/** The coding definition with `total_tokens` enforced at 35,000: each of its calls fits, a spilled item does not. */
+const TIGHT = {
+  ...CODING,
+  plan: {
+    ...CODING.plan,
+    bindings: {
+      ...CODING.plan.bindings,
+      envelope: { profile: "default@1", set: { budget: { total_tokens: 35_000 } } },
+    },
+  },
+} as typeof CODING;
+const shell = (n: number) => ({ tool: "shell", id: `toolu_${n}`, input: { argv: [BIG] } });
+/** A promise and the call that settles it. */
+function signal() {
+  let fire = () => undefined as void;
+  const fired = new Promise<void>((r) => (fire = r));
+  return { fire: () => fire(), fired };
+}
+/** The fixture destination, its chunks and its erase logged in order; chunk `latch.at` is held until `latch.held` fires. */
+function latched(root: string) {
+  const d = destination(root, "dest-1");
+  const erased = d.erase as NonNullable<typeof d.erase>;
+  const sizes: number[] = [];
+  const log: string[] = [];
+  const latch = { at: 0, reached: signal(), held: signal(), erasing: signal() };
+  return {
+    ...d,
+    sizes,
+    log,
+    latch,
+    async deliver(chunk: Uint8Array) {
+      const n = sizes.push(chunk.byteLength);
+      if (n === latch.at) {
+        latch.reached.fire();
+        await latch.held.fired;
+      }
+      await d.deliver(chunk);
+      log.push(`chunk ${n}`);
+    },
+    erase: async (q: never) => (log.push("erase"), latch.erasing.fire(), erased(q)),
+  };
+}
+let operations = 0;
+const exportOf = (selection: readonly ContentRef[]) => ({
+  operationId: `op-x-${(operations += 1)}`,
+  selection,
+  destination: "dest-1",
+  plaintext: true,
+});
+/** The run's account stream (`composed-spend.test.ts`' form) and its entries as `<kind> <reservation>`. */
+const accountOf = (run: RunRef) =>
+  ({
+    kind: "control",
+    ref: {
+      scope: SCOPE,
+      partition: "principal-1",
+      domain: "accounting",
+      stream: `acct-${run.run}`,
+    },
+  }) as unknown as StreamRef;
+const entries = (es: readonly EventEnvelope[]) =>
+  es.map((e) => {
+    const p = e.payload as { kind?: string; reservation?: string };
+    return `${p.kind} ${p.reservation ?? ""}`.trim();
+  });
+const storeOf = (e: EngineWorld) => {
+  const s = e.k.c.store();
+  if (!s.ok) {
+    throw new Error(s.error.code);
+  }
+  return s.value;
+};
+const erasureOf = (e: EngineWorld) => {
+  const c = e.k.c.erasure();
+  if (!c.ok) {
+    throw new Error(c.error.code);
+  }
+  return c.value;
+};
+/** The spilled refs of `es`: each settle's `spill` content, in order. */
+const spillsOf = (es: readonly EventEnvelope[]) =>
+  es.flatMap((x) =>
+    x.kind === "effects.effect.settled"
+      ? ((x.payload as { spill?: { content: ContentRef }[] }).spill ?? []).map((s) => s.content)
+      : [],
+  );
+/**
+ * An engine under the test-only identity with the latched destination, whose run spills `n` outputs of
+ * BIG in one step and has ended; compute stops are confirmed, so an erase of its scope can proceed.
+ */
+async function spilled(label: string, n = 1, tag = "coding") {
+  const ids = erasingIdentity();
+  const w = world(label);
+  const dest = latched(w.root);
+  const definitions = { tight: TIGHT };
+  const e = await engineWorld(label, { w, identity: ids.wrap, exports: [dest], definitions });
+  e.backend = confirming(backend({ programs: { [BIG]: big } }));
+  e.k.script([
+    exchange(
+      ROUTE_PATH,
+      Array.from({ length: n }, (_, x) => shell(x + 1)),
+    ),
+    ...Array.from({ length: 6 }, () => exchange(ROUTE_PATH)),
+  ]);
+  const run = runOf(await e.call("runs/start", { ...start("op-run", TASK), definition: { tag } }));
+  await terminalOf(e.k, run);
+  return { e, dest, run, refs: spillsOf(await recordsOf(e.k, run)), session: ids.session };
+}
+const erase = (e: EngineWorld, op: string, scope: unknown, s: () => unknown) =>
+  erasureOf(e).erase({
+    operation: op,
+    scope,
+    reason: "user_request",
+    session: s(),
+    rootExclusion: ROOTS,
+  } as never);
+
+/** The export's result in an answer's receipt. */
+const resultOf = (a: { result?: { receipt?: { result?: unknown } } }) => a.result?.receipt?.result;
+const accountAfter = async (e: EngineWorld, run: RunRef, n: number) =>
+  entries(await streamOf(e.k, accountOf(run))).slice(n);
+
+describe("the plaintext export through the disclosure gate (AC1)", () => {
+  it("reserves on the run's account before the first decrypt and releases after the last handoff, delivers the item in 16 KiB chunks, closes every key and leaks nothing", async () => {
+    const { e, dest, run, refs, session } = await spilled("plain");
+    const [item] = refs as [ContentRef];
+    const { reader } = storeOf(e).ledger;
+    const read = reader.content.bind(reader);
+    const before = (await streamOf(e.k, accountOf(run))).length;
+    // At the item's decrypt: the account's new entries, the decisions, and a copy of the bytes read.
+    const at: { account: string[]; decisions: number; bytes?: Buffer }[] = [];
+    vi.spyOn(reader, "content").mockImplementation(async (ref, options) => {
+      const seen =
+        (ref as ContentRef).digest === item.digest
+          ? {
+              account: await accountAfter(e, run, before),
+              decisions: (await disclosuresOf(e.k)).length,
+            }
+          : undefined;
+      const r = await read(ref, options);
+      if (seen) {
+        at.push({ ...seen, ...(r.state === "ok" ? { bytes: Buffer.from(r.bytes) } : {}) });
+      }
+      return r;
+    });
+    const keys = t.keys.length;
+    const a = await e.call("content/export", exportOf([item]));
+    expect(resultOf(a)).toMatchObject({ delivery: "plaintext", items: 1 });
+    const decision = (await disclosuresOf(e.k)).map((x) => x.payload as { decision: string });
+    expect(decision).toEqual([expect.objectContaining({ delivery: "plaintext" })]);
+    const reserved = `disclosure-${decision[0]?.decision}`;
+    // The decision committed and its budget reserved before the first decrypt; released after the last
+    // handoff with nothing consumed, so the account's consumed balance is the run's close.
+    expect(at.map((x) => [x.decisions, x.account])).toEqual([[1, [`reserve ${reserved}`]]]);
+    const account = (await streamOf(e.k, accountOf(run))).slice(before);
+    expect(account.map((x) => x.payload)).toEqual([
+      expect.objectContaining({ kind: "reserve", amount: { total_tokens: `${item.byteLength}` } }),
+      expect.objectContaining({
+        kind: "release",
+        released: { total_tokens: `${item.byteLength}` },
+      }),
+    ]);
+    // Exactly the item's bytes, in chunks of at most 16 KiB.
+    expect(readFileSync(dest.file).equals(at[0]?.bytes ?? Buffer.alloc(0))).toBe(true);
+    expect(dest.sizes).toEqual([16_384, 16_384, item.byteLength - 32_768]);
+    const copies = foldSystem(await systemOf(e.k)).copies;
+    expect(copies.map((c) => [c.body.destination, c.body.sources])).toEqual([
+      [
+        expect.objectContaining({ kind: "external", id: "dest-1" }),
+        [expect.objectContaining({ erasureScope: item.erasureScope })],
+      ],
+    ]);
+    // The one key the export's committer was given is zero-filled at its end.
+    const given = t.keys.slice(keys);
+    expect(given.map((k) => k.key.every((b) => b === 0))).toEqual([true]);
+    const canaries = canaryForms({
+      text: [KEY, TEXT],
+      keys: [...kekOf(e.k.w.home), ...given.map((k) => k.bytes)],
+    });
+    const controls = { principal: "principal-1", description: SHELL_DESCRIPTION };
+    expect(scanWorld(e.k.w.home, canaries, controls)).toMatchObject(CLEAN);
+    expect(JSON.stringify(a)).not.toContain(TEXT);
+    // No content port or released key is left open: the scope's erasure destroys its keys.
+    const erased = await erase(e, "op-erase", await scopeOf(e.k, run), session);
+    expect(erased.ok && erased.value).toMatchObject({ keys: "destroyed" });
+  });
+});
+
+describe("provenance and a later erasure (AC5)", () => {
+  it("records the export in the provenance index bound to its decision record, and a later erasure of its source scope lists it among the external copies", async () => {
+    const { e, run, refs, session } = await spilled("provenance");
+    const a = await e.call("content/export", exportOf(refs));
+    const { decision } = resultOf(a) as { decision: { stream: StreamRef; seq: number } };
+    const [authorized] = await disclosuresOf(e.k);
+    expect([authorized?.kind, authorized?.seq]).toEqual([
+      "content.disclosure.authorized",
+      decision.seq,
+    ]);
+    // The copy's profile binds that decision record (`recordContentExport`).
+    const id = "heniochos/export-profile/content-release@1";
+    const profile = digest({ id, delivery: "plaintext", decision });
+    const copy = (await systemOf(e.k)).find((x) => x.kind === "data.copy.published");
+    expect(copy?.payload).toMatchObject({
+      items: 1,
+      destination: { kind: "external", id: "dest-1", profile: profile.ok && profile.value },
+    });
+    const erased = await erase(e, "op-erase", await scopeOf(e.k, run), session);
+    expect(erased.ok).toBe(true);
+    expect(t.external.at(-1)?.map((x) => x.seq)).toEqual([copy?.seq]);
+  });
+});
+
+describe("budgets before preparing (AC2)", () => {
+  it("answers an export over the run's budget stopped disclosure_budget_exhausted, decrypting nothing, and a second export the same", async () => {
+    const { e, dest, refs } = await spilled("exhausted", 1, "tight");
+    const { reader } = storeOf(e).ledger;
+    const read = vi.spyOn(reader, "content");
+    for (const _ of [1, 2]) {
+      const a = await e.call("content/export", exportOf(refs));
+      expect(resultOf(a)).toMatchObject({ items: 0, stopped: "disclosure_budget_exhausted" });
+    }
+    expect([read.mock.calls.length, received(dest)]).toEqual([0, false]);
+  });
+
+  it("refuses a selection over two runs bounds_exceeded, recording nothing", async () => {
+    const { e, refs } = await spilled("one-run");
+    const other = runOf(await e.call("runs/start", start("op-other", TASK)));
+    await terminalOf(e.k, other);
+    const two = [...refs, taskOf(await recordsOf(e.k, other))];
+    expect(codeOf(await e.call("content/export", exportOf(two)))).toBe("bounds_exceeded");
+    expect([(await disclosuresOf(e.k)).length, (await systemOf(e.k)).length]).toEqual([0, 0]);
+  });
+
+  it("refuses a held run's plaintext export plaintext_unavailable, recording nothing, and the run then completes", async () => {
+    const w = world("held");
+    const e = await engineWorld("held", {
+      w,
+      exports: [destination(w.root, "dest-1")],
+      clock: controlledTime().clock,
+    });
+    e.host = asking(e.k);
+    e.k.script([
+      exchange(ROUTE_PATH, [{ tool: "shell", id: "toolu_1", input: { argv: [ASKED] } }]),
+      ...Array.from({ length: 6 }, () => exchange(ROUTE_PATH)),
+    ]);
+    const run = runOf(await e.call("runs/start", start("op-held", TASK)));
+    await until(e.k, run, suspended);
+    const a = await e.call("content/export", exportOf([taskOf(await recordsOf(e.k, run))]));
+    expect(codeOf(a)).toBe("plaintext_unavailable");
+    expect([(await disclosuresOf(e.k)).length, (await systemOf(e.k)).length]).toEqual([0, 0]);
+    const [view] = (
+      (await e.call("approvals/list", {})).result as {
+        approvals: { approval: string; binding: string }[];
+      }
+    ).approvals;
+    const { approval, binding } = view ?? {};
+    await e.call("approvals/answer", { operationId: "op-a", approval, binding, answer: "approve" });
+    expect((await terminalOf(e.k, run)).kind).toBe("ledger.run.completed");
+  });
+});
+
+describe("the barrier: revoke and erase ordered with each handoff (AC3)", () => {
+  it("delivers item 1 and not item 2 when the call aborts at item 1's last chunk: stopped authority_revoked, T70's decision revoked", async () => {
+    const { e, dest, refs } = await spilled("revoke", 2);
+    dest.latch.at = 3;
+    const abort = new AbortController();
+    const request = { jsonrpc: "2.0", id: 1, method: "content/export", params: exportOf(refs) };
+    const answer = e.owner.call(request as never, { signal: abort.signal });
+    await dest.latch.reached.fired;
+    const to = { recipient: "dest-1", route: "content.export" } as never;
+    const covered = () => t.releases.at(-1)?.covers(refs[1] as never, to);
+    expect(covered()).toBe(true);
+    abort.abort();
+    dest.latch.held.fire();
+    expect(resultOf((await answer) as never)).toMatchObject({
+      items: 1,
+      stopped: "authority_revoked",
+    });
+    expect([dest.log, covered()]).toEqual([["chunk 1", "chunk 2", "chunk 3"], false]);
+  });
+
+  it("orders a scope's erasure after item 1's last chunk: no byte of item 2, an unknown outcome, and the report lists the export's copy", async () => {
+    const { e, dest, run, refs, session } = await spilled("erase", 2);
+    dest.latch.at = 3;
+    const answer = e.call("content/export", exportOf(refs));
+    await dest.latch.reached.fired;
+    // Released at the registry's erase, or at the destination's erase adapter if that is never called.
+    t.on = (call) => call === "erase" && dest.latch.held.fire();
+    void dest.latch.erasing.fired.then(() => dest.latch.held.fire());
+    const erased = await erase(e, "op-erase", await scopeOf(e.k, run), session);
+    t.on = undefined;
+    expect((await answer).result?.class).toBe("outcome-unknown");
+    expect(dest.log).toEqual(["chunk 1", "chunk 2", "chunk 3", "erase"]);
+    expect(
+      erased.ok && erased.value.copies.map((c) => [c.target.kind, c.target.id, c.outcome]),
+    ).toEqual([["destination", "dest-1", "verified_deleted"]]);
+  });
+
+  it("the gate's own barrier: a handoff after the registry's revoke or erase sends nothing, and an open after its scope's erasure reserves and decrypts nothing", async () => {
+    const [sent, reserved] = [[] as string[], [] as string[]];
+    const revoked = signal();
+    const meter = {
+      view: async () => ({ revision: 1, cursors: [] }),
+      reserve: async (q: { reservation: string }) => (
+        reserved.push(q.reservation),
+        { kind: "accepted" }
+      ),
+      settle: async () => ({ kind: "accepted" }),
+    };
+    // T70's channel, its revoke held until released: only the gate's barrier stops a send.
+    const t70 = {
+      open: async () =>
+        ok({
+          decrypt: async () => (sent.push("decrypt"), ok(new Uint8Array(1))),
+          enqueue: async () => ok(1),
+          handoff: async () => (sent.push("handoff"), ok(1)),
+        }),
+      revoke: () => revoked.fired,
+    };
+    const r = Disclosure.engineDisclosures({
+      owning: (scope) => ({
+        run: { scope: SCOPE, run: scope } as never,
+        principal: "principal-1",
+        conversation: "c-1",
+      }),
+      held: async () => false,
+      account: async () => ok({ meter, account: {}, key: new Uint8Array(32) } as never),
+      retire: async () => undefined,
+    });
+    const ref = (scope: string) => ({ erasureScope: scope, origin: SCOPE }) as never as ContentRef;
+    const erase = (scope: string) => r.erase([{ erasureScope: scope } as never]);
+    /** One export of `scope`'s item through the wrapped handler: `first` before its open, `then` on its channel. */
+    const exported = (
+      scope: string,
+      then: (c: ExportChannel, d: string) => Promise<unknown>,
+      first?: () => Promise<unknown>,
+    ) =>
+      r.ending((async (_call: never, o: object) => {
+        const taken = await r.take([ref(scope)], o);
+        if (!taken.ok) {
+          return taken;
+        }
+        taken.value(`d-${scope}`);
+        await first?.();
+        const c = await r.open(`d-${scope}`, { limits: { bytes: 1 } } as never, t70 as never);
+        return c.ok ? then(c.value, `d-${scope}`) : c;
+      }) as never)({} as never, {}) as Promise<unknown>;
+    const one = exported("es-1", (c, d) => {
+      void r.revoke(d);
+      const h = c.handoff();
+      revoked.fire();
+      return h;
+    });
+    expect(await one).toMatchObject({ ok: false, error: { code: "authority_revoked" } });
+    const two = exported("es-2", (c) => (void erase("es-2"), c.handoff()));
+    expect(await two).toMatchObject({ ok: false, error: { code: "generation_stale" } });
+    const three = exported(
+      "es-3",
+      (c) => c.decrypt(ref("es-3")),
+      () => erase("es-3"),
+    );
+    expect(await three).toMatchObject({ ok: false, error: { code: "generation_stale" } });
+    expect([reserved, sent]).toEqual([["disclosure-d-es-1", "disclosure-d-es-2"], []]);
+  });
+});
+
+describe("custody lost (AC4)", () => {
+  it("answers a plaintext export items 0 with a stopped code: no byte delivered and no reservation held", async () => {
+    const { e, dest, run, refs } = await spilled("lost");
+    // The test process's one child is the composition's sidecar (`engine-access.test.ts`' form).
+    const kids = children();
+    expect(kids).toHaveLength(1);
+    process.kill(kids[0] as number, "SIGKILL");
+    await turns(() => {
+      const { state, roles } = e.k.c.status();
+      return state === "degraded" && roles.custody === "lost";
+    });
+    const before = (await streamOf(e.k, accountOf(run))).length;
+    const a = await e.call("content/export", exportOf(refs));
+    const { items, stopped } = resultOf(a) as { items?: number; stopped?: string };
+    expect([items, stopped]).toEqual([0, "custody_unavailable"]);
+    expect([received(dest), await accountAfter(e, run, before)]).toEqual([false, []]);
+  });
+});
+
+/** Every content ref in `v` (governance's walk: a `keyed-content@1` artifact ref). */
+function refsIn(v: unknown): ContentRef[] {
+  if (Array.isArray(v)) {
+    return v.flatMap(refsIn);
+  }
+  if (typeof v !== "object" || v === null) {
+    return [];
+  }
+  const keyed = (v as { digestDomain?: string }).digestDomain === "keyed-content@1";
+  return keyed ? [v as ContentRef] : Object.values(v).flatMap(refsIn);
+}
+/**
+ * Plaintext exports to dest-1 of every ref in the run's records that its principal can export (each in the
+ * run's own erasure scope, 32 to a selection), then governance's content-bearing export of the run.
+ */
+async function bundled(label: string) {
+  const { e, run, refs } = await spilled(label);
+  const records = await recordsOf(e.k, run);
+  const all = refsIn(records.map((x) => x.payload));
+  const own = all.filter(
+    (r, n) =>
+      r.erasureScope === refs[0]?.erasureScope && all.findIndex((x) => x.digest === r.digest) === n,
+  );
+  for (let n = 0; n < own.length; n += 32) {
+    const a = await e.call("content/export", exportOf(own.slice(n, n + 32)));
+    expect(resultOf(a)).toMatchObject({
+      delivery: "plaintext",
+      items: own.slice(n, n + 32).length,
+    });
+  }
+  const governance = e.k.c.governance();
+  if (!governance.ok) {
+    throw new Error(governance.error.code);
+  }
+  const system = (await systemOf(e.k)).length;
+  const r = await governance.value.exportRuns({
+    runs: [run],
+    destination: { id: "dest-1", recipient: "dest-1", route: "content.export" },
+    profile: { id: "with-content", content: "include" },
+    by: "principal-1",
+    purpose: "export",
+  } as never);
+  const at = r.ok ? undefined : (r.error.path?.[1] as number);
+  return {
+    r,
+    at: records.find((x) => x.seq === at)?.kind,
+    written: (await systemOf(e.k)).length - system,
+  };
+}
+
+describe("governance's content-bearing export on the composed engine (AC6)", () => {
+  it("refuses exportRuns with content included release_required at the run's first item, after plaintext exports of every item its principal can export, writing nothing", async () => {
+    const { r, at, written } = await bundled("bundle");
+    expect([r.ok || r.error.code, at, written]).toEqual([
+      "release_required",
+      "ledger.run.created",
+      0,
+    ]);
+  });
+
+  // The contract's form, the bundle passing with the plaintext in it, cannot be met by a composed run:
+  // its `compose.plan.bound` names the plan document in the shared `plans` scope, which no principal owns.
+  it("the committed mutant: governance over T70's landed covers finds every exported item covered, refusing only the plan document no principal's decision can name", async () => {
+    t.mutant = true;
+    try {
+      const { r, at } = await bundled("bundle-mutant");
+      expect([r.ok || r.error.code, at]).toEqual(["release_required", "compose.plan.bound"]);
+    } finally {
+      t.mutant = false;
+    }
+  });
+});
+
+describe("the per-run order between an export and a resume (AC7)", () => {
+  it("takes a suspended run over only once a plaintext export of it ends: the export's release precedes the resume's first account record, and the run completes", async () => {
+    const w = world("order");
+    const dest = latched(w.root);
+    const e = await engineWorld("order", { w, exports: [dest] });
+    // A run outside the engine (`engine-resume.test.ts`' form): its CHECK dispatched and settled, then
+    // stopped host_shutdown while its next model request is held at the transport.
+    const next = signal();
+    let requests = 0;
+    e.k.before = (init) =>
+      (requests += 1) === 2
+        ? (next.fire(),
+          new Promise<void>((_, reject) =>
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason as Error), {
+              once: true,
+            }),
+          ))
+        : Promise.resolve();
+    e.k.script([
+      exchange(ROUTE_PATH, [{ tool: "shell", id: "toolu_1", input: { argv: [CHECK] } }]),
+      ...Array.from({ length: 6 }, () => exchange(ROUTE_PATH)),
+    ]);
+    const definitionDigest = digest(CODING);
+    const r = requestOf(e.k.w, 1, CODING);
+    const started = await startRun(r, depsOf(e.k, seamsFor({ history: [] }), backend()), {
+      ...(definitionDigest.ok ? { definitionDigest: definitionDigest.value } : {}),
+    });
+    if (!started.ok) {
+      throw new Error(JSON.stringify(started.error));
+    }
+    await next.fired;
+    started.value.run.handle.stop("host_shutdown");
+    expect(await started.value.run.handle.exit).toMatchObject({ kind: "suspended" });
+    const { run } = r;
+    const kinds = (await recordsOf(e.k, run)).map((x) => x.kind);
+    expect(kinds).toEqual(
+      expect.arrayContaining(["sandbox.probe.recorded", "effects.effect.settled"]),
+    );
+    const before = (await streamOf(e.k, accountOf(run))).length;
+    dest.latch.at = 1;
+    // An item of the run's own erasure scope.
+    const { erasureScope } = await scopeOf(e.k, run);
+    const item = refsIn((await recordsOf(e.k, run)).map((x) => x.payload)).find(
+      (x) => x.erasureScope === erasureScope,
+    );
+    const exported = e.call("content/export", exportOf([item as ContentRef]));
+    await dest.latch.reached.fired;
+    // Released at the resume's wait for the run's slot, or at the resumed run's first model request.
+    const reached = signal();
+    e.k.before = async () => reached.fire();
+    t.on = (call) => call === "resuming" && dest.latch.held.fire();
+    void reached.fired.then(() => dest.latch.held.fire());
+    const head = await storeOf(e).ledger.reader.head(run);
+    const resumed = e.call("runs/resume", { operationId: "op-resume", run, expectedHead: head });
+    expect(resultOf(await exported)).toMatchObject({ delivery: "plaintext", items: 1 });
+    expect((await resumed).result?.class).toBe("success");
+    expect((await terminalOf(e.k, run)).kind).toBe("ledger.run.completed");
+    t.on = undefined;
+    const [decision] = (await disclosuresOf(e.k)).map((x) => x.payload as { decision: string });
+    const reserved = `disclosure-${decision?.decision}`;
+    expect((await accountAfter(e, run, before)).slice(0, 3)).toEqual([
+      `reserve ${reserved}`,
+      `release ${reserved}`,
+      expect.stringMatching(/^reserve guard~/u),
+    ]);
+  });
+});

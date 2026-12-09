@@ -8,10 +8,12 @@
  *   `content-disclosure` control stream; the generations from the store's system index; the store's
  *   controlled read, after which the scope's port is retired unless a driven run holds it; and each
  *   chunk delivered to the configured destination its recipient id names;
- * - `content/export`'s release is an adapter over it. It refuses a plaintext export first, until T94l.1's
- *   disclosure gate, then a selection over the provenance body's 16 source scopes, then reserves the
- *   source scopes for the destination under the call's own credential (REQ-PLAT-528), and only then asks
- *   T70's `decide`, so a refusal records nothing. `open` takes no credential, and none is kept for it;
+ * - `content/export`'s release is an adapter over it. A plaintext export first takes its one run's slot
+ *   in the engine's disclosures, and a held run's is refused (T94n.9; ADR-363). Then it refuses a
+ *   selection over the provenance body's 16 source scopes, then reserves the source scopes for the
+ *   destination under the call's own credential (REQ-PLAT-528), and only then asks T70's `decide`, so a
+ *   refusal records nothing. `open` takes no credential, and none is kept for it. A plaintext export's
+ *   `open` reserves its disclosure on the run's account before T70's `open` (`run-disclosure.ts`);
  * - each export is recorded in the provenance index by `ledger`'s `recordContentExport`.
  */
 import {
@@ -50,10 +52,11 @@ import {
   scopeKey,
   systemStream,
 } from "@heniochos/ledger";
+import type { EngineDisclosures } from "./run-disclosure.js";
 
 const PART = "sdk";
 const ID = /^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$/u;
-/** The interim refusal of a plaintext export, until T94l.1's disclosure gate binds (ADR-324). */
+/** A held run's plaintext export, refused until its own meter binds (T94n.9a; ADR-363 narrowing ADR-324). */
 export const PLAINTEXT_UNAVAILABLE = "plaintext_unavailable";
 
 /** One configured export destination (REQ-POS-215): the id a `content/export` names, and its adapters. */
@@ -78,6 +81,8 @@ export interface ReleaseInputs {
   retire(scopes: readonly ErasureScopeRef[]): Promise<void>;
   readonly ids: () => string;
   readonly clock?: Clock;
+  /** The engine's live disclosures: a plaintext export's slot, gate and end (T94n.9). */
+  readonly disclosures: EngineDisclosures;
 }
 /** The engine's one release authority, its `ReleasePort` adapter and its provenance recorder. */
 export interface EngineRelease {
@@ -169,16 +174,14 @@ export function engineRelease(i: ReleaseInputs): EngineRelease {
     authority,
     port: (reserve) => ({
       async decide(credential, request, options) {
-        if (request.plaintext === true) {
-          return err(
-            refusal(
-              PLAINTEXT_UNAVAILABLE,
-              "a plaintext export waits for the disclosure gate (T94l.1); a reference-only export passes",
-              ["plaintext"],
-            ),
-          );
+        const refs = request.selection.map((x) => x.ref);
+        // A plaintext export's one-run bound, its run's slot and the held check come first (T94n.9).
+        const taken =
+          request.plaintext === true ? await i.disclosures.take(refs, options) : undefined;
+        if (taken && !taken.ok) {
+          return taken;
         }
-        const sources = scopesOf(request.selection.map((x) => x.ref));
+        const sources = scopesOf(refs);
         if (sources.length > GOVERNANCE_LIMITS.scopes) {
           return err(
             refusal("bounds_exceeded", "an export's provenance names at most 16 source scopes", [
@@ -205,11 +208,13 @@ export function engineRelease(i: ReleaseInputs): EngineRelease {
         }
         await refresh();
         const decided = await authority.decide(credential, request, options);
-        return decided.ok
-          ? ok({ body: decided.value.body, record: decided.value.record })
-          : decided;
+        if (!decided.ok) {
+          return decided;
+        }
+        taken?.value(decided.value.body.decision);
+        return ok({ body: decided.value.body, record: decided.value.record });
       },
-      open: (decision, use) => authority.open(decision, use),
+      open: (decision, use) => i.disclosures.open(decision, use, authority),
     }),
     provenance: (record) => recordContentExport(ledger, record),
   };

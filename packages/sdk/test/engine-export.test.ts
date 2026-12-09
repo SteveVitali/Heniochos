@@ -2,7 +2,7 @@ import "./no-network.js";
 // T94l's content release, export configuration and provenance on the composed engine (ADR-324; AC1, AC3):
 // one release authority over T70's `createContentRelease`, a reference-only export to a configured
 // destination decided, reserved and recorded beside its decision with nothing decrypted or delivered;
-// a plaintext export refused before anything until T94l.1; an unlisted destination refused with no
+// a plaintext export delivered through the disclosure gate (T94n.9); an unlisted destination refused with no
 // release call; a closed session refused before the identity is asked; the configuration checked at the
 // engine role's start; the 16-scope bound; and a failed provenance append answering an unknown outcome.
 // Each run is the composed coding run over the fixture backend on SQLite under a per-test temporary root.
@@ -51,7 +51,7 @@ const exportOf = (selection: readonly ContentRef[], extra: object = {}) => ({
 });
 
 describe("the release and the export configuration (AC1)", () => {
-  it("decides, reserves and records a reference-only export, delivering no byte; a plaintext one is refused first, recording nothing", async () => {
+  it("decides, reserves and records a reference-only export, delivering no byte; a plaintext one is delivered through the disclosure gate", async () => {
     const { e, dest, run, ref } = await exported("ref-only");
     const { credential, client } = session(e);
     const a = await e.call("content/export", exportOf([ref]), client);
@@ -78,9 +78,13 @@ describe("the release and the export configuration (AC1)", () => {
 
     const heads = [(await disclosuresOf(e.k)).length, system.length];
     const plain = await e.call("content/export", exportOf([ref], { plaintext: true }), client);
-    expect(codeOf(plain)).toBe("plaintext_unavailable");
-    expect([(await disclosuresOf(e.k)).length, (await systemOf(e.k)).length]).toEqual(heads);
-    expect(received(dest)).toBe(false);
+    expect(plain.result?.receipt?.result).toMatchObject({ delivery: "plaintext", items: 1 });
+    const after = (await systemOf(e.k)).slice(heads[1]).map((x) => x.kind);
+    expect([(await disclosuresOf(e.k)).length, after]).toEqual([
+      (heads[0] as number) + 1,
+      ["data.copy.reserved", "data.copy.published"],
+    ]);
+    expect(received(dest)).toBe(true);
     // The byte scan: no credential and no plaintext in any answer, run record or governance record.
     const scanned = JSON.stringify([
       a,

@@ -1,7 +1,8 @@
 /**
  * The composed engine (T94h; ADR-311; D-T79-8's and D-T79-6's engine clauses, D-T85-3's `admit`
  * clause, D-T65-5's input port, D-T84-5's handler clause, D-T77-4's notes; REQ-DX-110 as a part). T94l
- * binds its content release, export provenance, governance and erasure here (ADR-324, ADR-325).
+ * binds its content release, export provenance, governance and erasure here (ADR-324, ADR-325), and
+ * T94n.9 its disclosures, each plaintext export's gate over its run's own account (ADR-363).
  * `startEnginePlane` binds the in-process engine's four seams when the supervisor starts the engine
  * role, over the started store, the custody start, the supervisor's gate and the host's `LocalIdentity`:
  * - `authority` is `credentialed` over the identity behind the closed-session check;
@@ -95,6 +96,7 @@ import { type RestoreSources, engineGovernance } from "./engine-governance.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
 import type { CustodyStart, LiveStore } from "./roles.js";
+import { type OwningRun, engineDisclosures, runAccount } from "./run-disclosure.js";
 
 const PART = "sdk";
 /** The engine's own erasure scope: its MAC key is the store-scoped request key, and no run captures into it. */
@@ -427,10 +429,13 @@ export async function startEnginePlane(
     }
     return false;
   };
-  /** A live-run slot; a held run whose terminal is committed is only closing its broker, so its exit is awaited. */
-  const claim = async (): Promise<Result<() => void, Refusal>> => {
+  /**
+   * A live-run slot; a held run whose terminal is committed is only closing its broker, so its exit is awaited.
+   * A resume's own late handle is held while it waits for its run's slot (T94n.9), so it is not one of them.
+   */
+  const claim = async (resuming?: RunRef): Promise<Result<() => void, Refusal>> => {
     const first = host.claim();
-    const held = host.handles();
+    const held = host.handles().filter((h) => h.run.run !== resuming?.run);
     if (first.ok || !(await Promise.all(held.map((h) => ended(h.run)))).every(Boolean)) {
       return first;
     }
@@ -447,8 +452,10 @@ export async function startEnginePlane(
   const approvalsOf = new Map<string, StartedRun["approvals"]>();
   // Each run's sandbox fence, kept past its exit for an erasure's compute stop (ADR-325).
   const fencesOf = new Map<string, () => ComputeFence | undefined>();
-  // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`.
+  // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`,
+  // and to its run and conversation, a plaintext export's account (T94n.9).
   const owners = new Map<string, string>();
+  const owning = new Map<string, OwningRun>();
   const indexed = new Set<string>();
   const index = async (run: RunRef) => {
     if (indexed.has(run.run)) {
@@ -457,7 +464,13 @@ export async function startEnginePlane(
     const header = await headerOf(reader, run);
     if (typeof header?.principal === "string") {
       indexed.add(run.run);
-      owners.set((await reader.erasureScope(run)).erasureScope, header.principal);
+      const at = (await reader.erasureScope(run)).erasureScope;
+      owners.set(at, header.principal);
+      owning.set(at, {
+        run,
+        principal: header.principal,
+        conversation: header.conversation as string,
+      });
     }
   };
   const runStreams = async () =>
@@ -469,6 +482,22 @@ export async function startEnginePlane(
     if (w.stream.kind === "run") {
       void index(w.stream.ref as RunRef).catch(() => undefined);
     }
+  });
+  // The engine's live disclosures (T94n.9; ADR-363): each plaintext export's gate over its run's account,
+  // rebuilt under the run scope's key from custody's start port, as run admission releases it.
+  const disclosures = engineDisclosures({
+    owning: (at) => owning.get(at),
+    // A held run whose terminal is committed is only closing its broker, so its exit is awaited, as `claim` does.
+    async held(run) {
+      const h = host.held(run);
+      if (h && (await ended(run))) {
+        await h.exit;
+      }
+      return host.held(run) !== undefined;
+    },
+    account: (o) => runAccount(ledger, i.custody.keystore, o),
+    // Called only at an export's end, after the plane's start.
+    retire: (scopes) => serially(() => unheld(scopes)),
   });
 
   /** The commit hint (deliverable 8): the run's head passed `after`, or the run's held handle exited. */
@@ -552,13 +581,18 @@ export async function startEnginePlane(
   /** A launch's inputs: the eval path's for its own subjects (T94i), else the host's `runs.run`. */
   const inputsOf = (launch: LiveRunLaunch): Result<LiveRunInputs, Refusal> =>
     i.evals?.(launch) ?? ok(runs.run(launch));
+  /** A resume takes its run's slot first, so no plaintext export's rebuilt meter writes the account beside it (T94n.9). */
+  async function resumed(run: RunRef, unpark?: UnparkRequest, held?: HeldAnswer) {
+    const free = await disclosures.resuming(run);
+    return taking(run, unpark, held).finally(free);
+  }
   /** The resume handlers' `kernel` (deliverable 9): the stored definition's run, resumed through `buildRun`. */
-  async function resumed(
+  async function taking(
     run: RunRef,
     unpark?: UnparkRequest,
     held?: HeldAnswer,
   ): Promise<Result<KernelRunHandle, Refusal>> {
-    const release = await claim();
+    const release = await claim(run);
     if (!release.ok) {
       return release;
     }
@@ -775,6 +809,7 @@ export async function startEnginePlane(
     retire,
     ids,
     ...(ambient.clock ? { clock: ambient.clock } : {}),
+    disclosures,
   });
   const data = engineGovernance({
     scope,
@@ -784,7 +819,7 @@ export async function startEnginePlane(
     owners,
     held: (run) => host.held(run),
     fence: (run) => fencesOf.get(run.run)?.(),
-    release: release.authority,
+    disclosures,
     exports,
     retire: unheld,
     serially,
@@ -869,7 +904,8 @@ export async function startEnginePlane(
       methods: c0Methods(
         { ...runPart, "runs/start": starting, "runs/cancel": cancel },
         approvals.methods,
-        content,
+        // Each export call ends what it opened when it settles (T94n.9).
+        { ...content, "content/export": disclosures.ending(content["content/export"]) },
         streams.methods,
         resume,
       ),

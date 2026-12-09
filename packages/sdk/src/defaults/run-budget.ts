@@ -41,6 +41,7 @@ import {
   type ExecutionGuard,
   type LeaseGranter,
   type LeaseRenewal,
+  type RequestCommitter,
   type TariffBound,
   createBudgetMeter,
   createExecutionGuard,
@@ -187,9 +188,17 @@ export async function takenAccount(
   return { history, start: await journal.head(stream) };
 }
 
-/** The run's spend over the scope's ledger. */
-export function runBudget(inputs: RunBudgetInputs): RunBudget {
-  const { run, principal, ledger } = inputs;
+/**
+ * The run account's journal and meter (ADR-305 decision 1): `acct-<run>` on the run's accounting stream,
+ * a takeover's history folded at construction and its sink starting at that history's head. A taken
+ * account's meter folds its opened record's allocation over `allocation` (T94n.9; ADR-363).
+ */
+export function accountMeter(
+  inputs: Pick<RunBudgetInputs, "run" | "principal" | "conversation" | "ledger" | "taken">,
+  allocation: Readonly<Record<string, string>>,
+  commit: RequestCommitter,
+): { readonly meter: AccountMeter; readonly account: AccountRef; readonly stream: StreamRef } {
+  const { run, principal, ledger, taken } = inputs;
   const account = { scope: run.scope, id: `acct-${run.run}` } as AccountRef;
   const stream = accountingStream(run, principal);
   const journal = createLedgerJournal(
@@ -199,26 +208,33 @@ export function runBudget(inputs: RunBudgetInputs): RunBudget {
         ledger,
         stream,
         inputs.conversation,
-        inputs.taken ? { start: inputs.taken.start } : {},
+        taken ? { start: taken.start } : {},
       ),
       store: ledger as never,
       reader: ledger.reader,
-      ...(inputs.taken ? { history: inputs.taken.history } : {}),
+      ...(taken ? { history: taken.history } : {}),
     },
   );
-  let commit: ReturnType<typeof requestCommitter> | undefined;
   const meter = createBudgetMeter(
-    { account, owner: run, allocation: runAllocation(inputs.envelope) as never },
-    {
-      journal,
-      // The committer is the conversation scope's, bound once the header commits; nothing reserves before.
-      commit: (scope, request) => {
-        if (!commit) {
-          throw new RangeError("the run's account is not open");
-        }
-        return commit(scope, request);
-      },
-      reader: ledger.reader,
+    { account, owner: run, allocation: allocation as never },
+    { journal, commit, reader: ledger.reader },
+  );
+  return { meter, account, stream };
+}
+
+/** The run's spend over the scope's ledger. */
+export function runBudget(inputs: RunBudgetInputs): RunBudget {
+  const { run, principal, ledger } = inputs;
+  let commit: RequestCommitter | undefined;
+  const { meter, account, stream } = accountMeter(
+    inputs,
+    runAllocation(inputs.envelope),
+    // The committer is the conversation scope's, bound once the header commits; nothing reserves before.
+    (scope, request) => {
+      if (!commit) {
+        throw new RangeError("the run's account is not open");
+      }
+      return commit(scope, request);
     },
   );
   let made: ExecutionGuard | undefined;
