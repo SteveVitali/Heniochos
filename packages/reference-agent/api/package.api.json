@@ -15,7 +15,8 @@
     "."
   ],
   "asyncExports": [
-    "createReferenceEngine"
+    "createReferenceEngine",
+    "requestFlow"
   ],
   "schemas": {},
   "vocabularies": {},
