@@ -39,6 +39,7 @@ import type { ModelCapabilities } from "@heniochos/contracts/model";
 import type { SkillIndexItem } from "@heniochos/contracts/harness";
 import type {
   ArtifactRef,
+  BudgetLimitWarnedBody,
   BudgetVector,
   EventDraft,
   StructuralRef,
@@ -47,6 +48,7 @@ import {
   type Assembled,
   type AssemblerConfig,
   type AssemblyInput,
+  type BudgetWarning,
   type ContextAdmission,
   type Chunk,
   type ChunkCounter,
@@ -58,6 +60,7 @@ import {
   type StaticBudgets,
   type TranscriptItem,
   admitContext,
+  budgetNotice,
   checkPrinted,
   checkStateInvariant,
   contextFromAssembly,
@@ -104,11 +107,23 @@ const COUNTER: ChunkCounter = Object.freeze({
   count: (bytes: Uint8Array) => bytes.length,
 });
 const SURFACE_RECORDED = "tools.surface.recorded";
+/** The budget notice's provider id, recorded as the assembly record's notice `provider` (ADR-365). */
+const BUDGET_NOTICE = "budget-notice";
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const text = new TextDecoder();
 const refOf = (e: EventEnvelope): EventRef =>
   ({ run: e.stream.ref, seq: e.seq, hash: e.hash }) as EventRef;
 const keyOf = (call: number, attempt: number) => `${call}:${attempt}`;
+/** The last `budget.limit.warned` in `lineage`, its body's figures read by name (ADR-257), or `null`. */
+function lastWarning(lineage: readonly EventEnvelope[]): BudgetWarning | null {
+  const warned = lineage.findLast((e) => e.kind === "budget.limit.warned");
+  if (!warned) {
+    return null;
+  }
+  // A committed record of its kind: the ledger checked its body against `budget-limit-warned@1`.
+  const { dimension, consumed, remaining } = warned.payload as unknown as BudgetLimitWarnedBody;
+  return { event: refOf(warned), dimension, consumed, remaining };
+}
 const refused = (r: Refusal): never => {
   throw new RefusedError("sdk", r);
 };
@@ -404,7 +419,9 @@ export function runContextPlane(inputs: RunContextInputs): Result<RunContextPlan
   };
   /** Assembles one request, checks its printed handles against the committed table, and holds its chunks. */
   const assembled = async (lineage: readonly EventEnvelope[], input: AssemblyInput) => {
-    const a = await bound.assemble(config, deps, input);
+    // The plan's notices, then the run's last budget warning in the lineage this request is folded from.
+    const notice = budgetNotice(BUDGET_NOTICE, () => lastWarning(lineage));
+    const a = await bound.assemble({ ...config, notices: [...bound.notices, notice] }, deps, input);
     if (!a.ok) {
       return refused(a.error);
     }
