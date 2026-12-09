@@ -79,6 +79,16 @@ export const KEY = fakeCredential("anthropic-api-key", 94);
 export const NAME = "FIXTURE_PROVIDER_KEY";
 /** Where the transport replays a request under a run's route base: the scripted exchanges' path. */
 export const ROUTE_PATH = "/v1/messages";
+/** The production preset's upstream origin, a named `direct` route's base (T94n.8a). */
+export const UPSTREAM = "https://api.anthropic.com";
+/** A named `direct` route's fake key, and a fake `DirectSecret` answering its bytes (`model`'s `directHandle` form). */
+export const DIRECT_KEY = fakeCredential("anthropic-api-key", 96);
+export const directHandle = (value = DIRECT_KEY) =>
+  ({
+    kind: "direct",
+    mode: "standalone",
+    source: { resolve: async () => new TextEncoder().encode(value) },
+  }) as const;
 const runId = (n: number) => `0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4c${String(n).padStart(2, "0")}`;
 export const runOf = (n: number) => ({ scope: SCOPE, run: runId(n) }) as unknown as RunRef;
 const RECEIPT = (passed: boolean) => `${JSON.stringify({ executed: 1, failed: passed ? 0 : 1 })}\n`;
@@ -446,9 +456,13 @@ export async function composed(
     if (o.fetch) {
       return o.fetch(url, init);
     }
-    // A request under a run's route base (`/<token>/<route>`) is replayed at its path below it.
+    // A request under a run's route base (`/<token>/<route>`) is replayed at its path below it; one at
+    // the preset's upstream origin (a named `direct` route's) at its own path, with no dial.
     const u = new URL(url);
-    return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
+    return replay.fetch(
+      u.origin === UPSTREAM ? url : `${u.origin}/${u.pathname.split("/").slice(3).join("/")}`,
+      init,
+    );
   }) as typeof fetch;
   const c = compose(
     w,
@@ -585,6 +599,8 @@ export interface HostOptions {
   readonly policy?: { readonly isolation?: readonly string[] };
   /** The user layer's unmatched default (T94j.1); none states none. */
   readonly unmatched?: "ask" | "deny";
+  /** The credential handles the operator layer names `direct`, by name (T94n.8a); none states none. */
+  readonly direct?: readonly string[];
 }
 /** The host's authority configuration over `k`'s world: T94c's user layer and the custody and keystore roots. */
 export function authorityOf(
@@ -625,6 +641,7 @@ export function authorityOf(
         backup: { excluded: true, exclusion: { kind: "unobserved" } },
       },
     ] as never,
+    ...(o.direct ? { operator: { direct: o.direct } } : {}),
   };
 }
 /** The deps of a start over `k` with `seams` and `sandbox` as the composition's sandbox field. */

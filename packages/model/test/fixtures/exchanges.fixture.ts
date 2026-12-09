@@ -149,6 +149,15 @@ export const TOOL = sse(200, [
   delta(0, { type: "input_json_delta", partial_json: TOOL_ARGS.slice(20) }),
   stop("tool_use", { output_tokens: 9 }),
 ]);
+/** One response opening one tool call id at two blocks (T94n.8a). */
+export const REPEATED = sse(200, [
+  start(START_USAGE),
+  block(0, { type: "tool_use", id: "call-test-1", name: "edit_file", input: {} }),
+  delta(0, { type: "input_json_delta", partial_json: TOOL_ARGS }),
+  block(1, { type: "tool_use", id: "call-test-1", name: "edit_file", input: {} }),
+  delta(1, { type: "input_json_delta", partial_json: TOOL_ARGS }),
+  stop("tool_use", { output_tokens: 9 }),
+]);
 /** A tool call the length stop cut: its argument string is incomplete JSON. */
 export const LENGTH = sse(200, [
   start(START_USAGE),

@@ -171,6 +171,7 @@ const ASSEMBLY = new Set([
   "CustodySidecarOptions",
   "DefinitionCompileOptions",
   "DefinitionFillers",
+  "DirectModelRoute",
   "EvalRequest",
   "ExportDestination",
   "HostPolicies",

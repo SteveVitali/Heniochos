@@ -3,17 +3,18 @@
  * ruling 0, item 3; ADR-299). The model route's placement loads the Anthropic Messages preset, narrowed
  * by no layer here, and a placement with no loaded policy has no route base. A run's model client is
  * `model`'s client over model-aisdk's backend, of the `anthropic-messages` dialect, and every call it
- * makes carries one credential: the brokered handle over the placement's minted credentials. No
- * `direct` handle is built here; admitting a handle by the operator layer is T94e's
- * (`admitCredentialHandle`, T94b ruling 2). The client's transport is the composition's own, and the
- * client's dispatch gate admits a call only under the handle's base, the broker's route base, so a
- * call never reaches an upstream's origin.
+ * makes carries one credential: the brokered handle over the placement's minted credentials, or a
+ * caller's named `direct` handle, which no code here builds or admits: the composed run admits it by
+ * the operator layer on its grants record (`run-broker.ts`; ADR-362). The client's transport is the
+ * composition's own, and the client's dispatch gate admits a call only under the route's base: the
+ * broker's route base, or a named route's provider base.
  */
 import { type AmbientDeps, type Digest, type Refusal, type Result, ok } from "@heniochos/contracts";
 import type { EgressPolicy } from "@heniochos/contracts/authority";
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import type {
   CallContent,
+  CredentialHandle,
   ModelCapabilities,
   ModelClient,
   PriceTable,
@@ -43,11 +44,22 @@ export interface ModelRouteRequest {
   /** The run's bound price table and capability records: inputs, never a committed real value (D-T35-3). */
   readonly prices?: PriceTable;
   readonly capabilities?: readonly ModelCapabilities[];
+  /** A caller's named `direct` route (REQ-SEC-440; ADR-362); without it, every call is brokered. */
+  readonly direct?: DirectModelRoute;
 }
-/** A run's model client, and the brokered handle each of its calls carries (the kernel's `credentials`). */
+/**
+ * A caller's named `direct` route: the handle, the provider base its calls go to, and the name the
+ * operator layer's `direct` list is read against, since a `direct` handle carries none.
+ */
+export interface DirectModelRoute {
+  readonly name: string;
+  readonly baseUrl: string;
+  readonly handle: Exclude<CredentialHandle, BrokeredHandle>;
+}
+/** A run's model client, and the one handle each of its calls carries (the kernel's `credentials`). */
 export interface ModelRoute {
   readonly client: ModelClient;
-  readonly credentials: BrokeredHandle;
+  readonly credentials: CredentialHandle;
 }
 
 /** The model route placement's egress policy: deny by default, with the Anthropic Messages preset's route. */
@@ -73,27 +85,31 @@ export function modelRoutePolicy(
   return ok(Object.freeze(policy));
 }
 
-/** Builds a run's model client on the brokered handle of its placement's minted credentials. */
+/** Builds a run's model client on its named `direct` route, or on the brokered handle of its minted credentials. */
 export function buildModelRoute(
   transport: typeof fetch,
   request: ModelRouteRequest,
   ambient: AmbientDeps,
 ): Result<ModelRoute, Refusal> {
-  const handle = brokeredHandle(request.credentials, MODEL_ROUTE);
-  if (!handle.ok) {
-    return handle;
+  const named = request.direct;
+  const brokered = named ? undefined : brokeredHandle(request.credentials, MODEL_ROUTE);
+  if (brokered && !brokered.ok) {
+    return brokered;
   }
-  const credentials = handle.value;
+  const credentials: CredentialHandle = brokered
+    ? brokered.value
+    : (named as DirectModelRoute).handle;
+  const baseUrl = brokered ? brokered.value.baseUrl : (named as DirectModelRoute).baseUrl;
   const inner = createModelClient(
     {
-      endpoint: { id: request.endpoint, class: "provider", baseUrl: credentials.baseUrl },
+      endpoint: { id: request.endpoint, class: "provider", baseUrl },
       backend: createAiSdkBackend(),
       ...(request.prices ? { prices: request.prices } : {}),
       ...(request.capabilities ? { capabilities: request.capabilities } : {}),
     },
     {
       ...ambient,
-      // The client's gate admits only requests under the handle's base, the route base.
+      // The client's gate admits only requests under the route's base.
       fetch: transport,
       identify: request.identify,
       ...(request.content ? { content: request.content } : {}),
@@ -102,7 +118,7 @@ export function buildModelRoute(
   const client: ModelClient = {
     capabilities: (model, options) => inner.capabilities(model, options),
     estimate: (r) => inner.estimate(r),
-    // Every call carries the route's brokered handle, whatever the caller passed.
+    // Every call carries the route's one handle, whatever the caller passed.
     stream: (r, call, options) => inner.stream(r, { ...call, credentials }, options),
   };
   return ok(Object.freeze({ client: Object.freeze(client), credentials }));
