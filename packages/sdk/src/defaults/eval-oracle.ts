@@ -5,10 +5,10 @@
  * bytes the subject's workspace is materialised with, which the oracle placement's listing hashes.
  * Internal: exported from this module for its cases only.
  */
-import { createHash } from "node:crypto";
 import type { Digest } from "@heniochos/contracts";
 import type { BenchmarkCase } from "@heniochos/evals";
 import type { OracleFiles } from "@heniochos/verify";
+import { sha256 } from "./host.js";
 
 /**
  * The test command's `oracleFiles` member for case `data` over the subject's workspace `root`: one
@@ -21,7 +21,7 @@ export function caseOracle(
 ): { readonly oracleFiles: OracleFiles } {
   const entries = Object.entries(data.tests.files).map(([path, text]) => ({
     path,
-    digest: `sha256:${createHash("sha256").update(text, "utf8").digest("hex")}` as Digest,
+    digest: `sha256:${sha256(text)}` as Digest,
   }));
   return { oracleFiles: { root, entries } };
 }
