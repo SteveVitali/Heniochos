@@ -2,7 +2,8 @@
 // is a C0 composition of part `reference-agent` in the Surfaces layer whose one edge is `sdk`, and no
 // package depends on it; with it the graph stays acyclic and tier-monotone. Fixture packages, never
 // product code, show the gate failing a reference agent that imports a part's internal path, or that
-// declares and imports a part directly; the real package passes the per-package rules.
+// declares and imports a part directly; the `contracts` peer every package declares passes (REQ-DX-102,
+// REQ-DX-108; ADR-369); the real package passes the per-package rules.
 import { describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
 import { gateInputs, packageFindings } from "../graph/gate.mjs";
@@ -17,11 +18,11 @@ import { S, at, base, codes, manifest } from "./graph-fixtures.mjs";
 
 const PARTS = readPartMap(REPO_ROOT);
 const AGENT = "reference-agent";
-/** The reference agent's manifest: `sdk` as its one peer, with a dev link. */
+/** The reference agent's manifest: `contracts` and `sdk` as its peers, each with a dev link. */
 const agentManifest = (extra = {}) =>
   manifest(AGENT, {
-    peerDependencies: { [S("sdk")]: "^0" },
-    devDependencies: { [S("sdk")]: "workspace:*" },
+    peerDependencies: { [S("contracts")]: "^0", [S("sdk")]: "^0" },
+    devDependencies: { [S("contracts")]: "workspace:*", [S("sdk")]: "workspace:*" },
     ...extra,
   });
 /**
@@ -69,7 +70,7 @@ describe("the reference agent's row in the graph file (AC1)", () => {
 });
 
 describe("the AdoptionGraph gate over a reference agent package (AC1)", () => {
-  it("passes a fixture reference agent that imports sdk's entry point only", () => {
+  it("passes a fixture reference agent that imports sdk's entry point only, with the contracts peer its row leaves implicit", () => {
     expect(codes(withAgent('export * from "@heniochos/sdk";\n'))).toEqual([]);
   });
 
@@ -84,7 +85,7 @@ describe("the AdoptionGraph gate over a reference agent package (AC1)", () => {
   it("fails a fixture reference agent that declares and imports a part directly, at the declaration", () => {
     const kernel = 'export * from "@heniochos/kernel";\n';
     const declared = agentManifest({
-      peerDependencies: { [S("sdk")]: "^0", [S("kernel")]: "^0" },
+      peerDependencies: { [S("contracts")]: "^0", [S("sdk")]: "^0", [S("kernel")]: "^0" },
     });
     const root = withAgent(kernel, declared);
     const k = at(root, AGENT, "peerDependencies", S("kernel"));

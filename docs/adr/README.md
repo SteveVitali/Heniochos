@@ -374,3 +374,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-366](ADR-366-the-sdk-docs-page-over-the-composed-run-and-req-dx-110-stamped-whole.md) | The `sdk` docs page over the composed run, and REQ-DX-110 stamped whole | T94o.1 | Accepted |
 | [ADR-367](ADR-367-the-reference-agents-entry-and-command-tree-and-req-dx-300-stamped-whole.md) | The reference agent's entry and command tree (SD-166), and REQ-DX-300 stamped whole | T95 | Accepted |
 | [ADR-368](ADR-368-the-reference-agents-policy-files-through-sdks-reader-the-oq-21-answer.md) | The reference agent's policy files through `sdk`'s reader (the OQ-21 answer) | T95 | Accepted |
+| [ADR-369](ADR-369-the-reference-agents-contracts-peer-and-every-packages-contracts-edge-in-t8s-graph-gate.md) | The reference agent's `contracts` peer, and every package's `contracts` edge in T8's graph gate | T95 | Accepted |

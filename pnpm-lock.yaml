@@ -215,6 +215,9 @@ importers:
 
   packages/reference-agent:
     devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@heniochos/sdk':
         specifier: workspace:*
         version: link:../sdk

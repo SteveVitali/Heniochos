@@ -73,10 +73,12 @@ export function exportTargets(value, conditions = []) {
 
 /**
  * The rules one realized edge `from → to` meets ([[rule, code]]), and whether it counts as a graph
- * edge (the cycle check's input). Beyond the graph's own edges, three are allowed and are not graph
- * edges: `testkit` as a devDependency of every part but `contracts` (graph notes; ADR-045), SD-080's
- * ledger stores for the effects and budget suites, and an optional dependency on a native helper of
- * the same part (REQ-DX-109).
+ * edge (the cycle check's input). Beyond the graph's own edges, four are allowed. `contracts` is an
+ * edge of every package (REQ-DX-102's first clause; REQ-DX-108's peer), so a row that leaves it
+ * implicit, as the reference agent's does, does not forbid it (ADR-369); it counts as a graph edge.
+ * Three are not graph edges: `testkit` as a devDependency of every part but `contracts` (graph notes;
+ * ADR-045), SD-080's ledger stores for the effects and budget suites, and an optional dependency on a
+ * native helper of the same part (REQ-DX-109).
  */
 export function edgeRules(context, from, toPkg, { dev = false, optional = false } = {}) {
   const { graph, helpers } = context;
@@ -85,12 +87,13 @@ export function edgeRules(context, from, toPkg, { dev = false, optional = false 
     return { codes: [["REQ-DX-102", "r0.unknown-package"]], counted: false };
   }
   const declared = graph.edge(from.package, toPkg);
+  const contracts = to.package === "contracts" && from.package !== "contracts";
   const testkit =
     dev && to.package === "testkit" && from.package !== "contracts" && from.package !== "testkit";
   const store = dev && STORE_SUITES.has(from.package) && LEDGER_STORES.has(to.package);
   const helper = optional && helpers.has(`${SCOPE}/${toPkg}`) && to.part === from.part;
   const codes = [];
-  if (!declared && !testkit && !store && !helper) {
+  if (!declared && !contracts && !testkit && !store && !helper) {
     codes.push(["REQ-DX-102", "r0.edge-not-in-graph"]);
   }
   if (from.package === "contracts") {
