@@ -4,7 +4,10 @@
  * - `fs.write` to the protected paths inside every writable root (VCS hooks and configuration, harness
  *   configuration, agent instruction, hook and MCP configuration, shell start-up files);
  * - `exec` of `git push` (forced pushes included) and of a history rewrite, seen through opacity and
- *   indirection by T29's deny views;
+ *   indirection by T29's deny views, through an alias the command line or its environment entries
+ *   define, and through a program an assignment's value, a later `git` word or an `ext::` text names,
+ *   each read as a script (ADR-361); config read from a file, programs found on a path and hooks are
+ *   the sandbox's (ADR-130);
  * - `secret.use` whose secret reaches the process instead of a bound destination;
  * - `state.write` to a store another principal owns;
  * - `sandbox.weaken{mode:'none'}` in an unattended run.
@@ -25,7 +28,7 @@ import {
 } from "@heniochos/contracts";
 import { type CapabilityRequirement, GRANT_SET_VOCABULARIES } from "@heniochos/contracts/authority";
 import { type ExecDecomposition, decomposeArgv, decomposeCommand } from "./exec.js";
-import { denyViews, fold } from "./literals.js";
+import { LITERAL_LIMITS, denyViews, fold, literalWords } from "./literals.js";
 import { contains, normalizeCapability } from "./scopes.js";
 
 export const FLOOR_SCHEMA = GRANT_SET_VOCABULARIES.floor;
@@ -85,6 +88,11 @@ const GIT_VALUED = new Set([
 ]);
 /** The most argv combinations an exec requirement's patterns expand to before the floor fails closed. */
 const MAX_COMBINATIONS = 256;
+/** A word shaped as a shell assignment, `NAME=value` (`exec.ts`' form); its value is the text after the match. */
+const ASSIGNED = /^[A-Za-z_][A-Za-z0-9_]*\+?=/u;
+/** git's environment entry naming one config key, `GIT_CONFIG_KEY_<n>=<key>`. */
+const CONFIG_KEY = /^GIT_CONFIG_KEY_[0-9]+=/u;
+const CONFIG_PARAMETERS = "GIT_CONFIG_PARAMETERS=";
 
 /** The run facts the floor binds over: where the run may write, whose run it is, and how it runs. */
 export interface FloorContext {
@@ -282,7 +290,15 @@ function overlaps(p: string, req: CapabilityRequirement): boolean {
   return false;
 }
 
-/** The git subcommand of `run` from position `k` (its `git` word), past git's global options; `alias` when an inline alias is defined. */
+/** Whether a word is the `git` program, by the fold of its base name (ADR-360). */
+const isGit = (w: string) => fold(w.slice(w.lastIndexOf("/") + 1)) === "git";
+/** Whether a config entry `<key>=<value>` names an alias: its key's section folds to `alias`, as git reads it. */
+const aliasKey = (entry: string) => fold(entry).startsWith("alias.");
+/**
+ * The git subcommand of `run` from position `k` (its `git` word), past git's global options; `alias`
+ * when the command line defines an alias: `-c <key>=<value>`, attached or not, or `--config-env
+ * <key>=<var>` in either form (ADR-361 decision 1).
+ */
 function gitSubcommand(
   run: readonly string[],
   k: number,
@@ -290,10 +306,13 @@ function gitSubcommand(
   for (let i = k + 1; i < run.length; i++) {
     const w = run[i] as string;
     // git reads a config name without regard to case, so `-c ALIAS.p=push` defines an alias.
-    if (w === "-c" && fold(run[i + 1] ?? "").startsWith("alias.")) {
+    if ((w === "-c" || w === "--config-env") && aliasKey(run[i + 1] ?? "")) {
       return { sub: "alias", at: i };
     }
-    if (w.startsWith("-c") && fold(w.slice(2)).startsWith("alias.")) {
+    if (w.startsWith("-c") && aliasKey(w.slice(2))) {
+      return { sub: "alias", at: i };
+    }
+    if (w.startsWith("--config-env=") && aliasKey(w.slice("--config-env=".length))) {
       return { sub: "alias", at: i };
     }
     if (GIT_VALUED.has(w)) {
@@ -308,12 +327,17 @@ function gitSubcommand(
  * The exec floor rule a run of words breaks, if any: `git` anywhere in it, by the fold of its base name,
  * then the fold of its subcommand (ADR-360): a case-insensitive volume runs `/usr/bin/git` for `GIT`,
  * and git runs a subcommand it has no builtin for as the program `git-<sub>` the volume resolves.
- * git's flags keep its own exact reading.
+ * git's flags keep its own exact reading. An alias, on the command line or (`aliased`) in the command's
+ * environment entries, may push or rewrite history, so it breaks the first active of the two rules
+ * (ADR-361 decisions 1 and 2).
  */
-function gitRule(run: readonly string[], rules: readonly FloorRuleId[]): FloorRuleId | null {
+function gitRule(
+  run: readonly string[],
+  rules: readonly FloorRuleId[],
+  aliased: boolean,
+): FloorRuleId | null {
   for (let k = 0; k < run.length; k++) {
-    const base = (run[k] as string).slice((run[k] as string).lastIndexOf("/") + 1);
-    if (fold(base) !== "git") {
+    if (!isGit(run[k] as string)) {
       continue;
     }
     const s = gitSubcommand(run, k);
@@ -321,19 +345,113 @@ function gitRule(run: readonly string[], rules: readonly FloorRuleId[]): FloorRu
       continue;
     }
     const sub = fold(s.sub);
+    const alias = aliased || s.sub === "alias";
     const rest = run.slice(s.at + 1);
-    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(sub) || s.sub === "alias")) {
+    if (rules.includes("floor/git-push") && (GIT_PUSH.includes(sub) || alias)) {
       return "floor/git-push";
     }
     const flag = GIT_REWRITE.flagged[sub];
     if (
       rules.includes("floor/history-rewrite") &&
-      (GIT_REWRITE.commands.includes(sub) || (flag !== undefined && rest.includes(flag)))
+      (alias || GIT_REWRITE.commands.includes(sub) || (flag !== undefined && rest.includes(flag)))
     ) {
       return "floor/history-rewrite";
     }
   }
   return null;
+}
+/** Whether a word is an environment entry defining an alias: `GIT_CONFIG_KEY_<n>` naming one, or `GIT_CONFIG_PARAMETERS` holding one. */
+function envAlias(w: string): boolean {
+  const key = CONFIG_KEY.exec(w);
+  if (key) {
+    return aliasKey(w.slice(key[0].length));
+  }
+  return (
+    w.startsWith(CONFIG_PARAMETERS) &&
+    fold(w.slice(CONFIG_PARAMETERS.length)).replace(/['\\]/gu, "").includes("alias.")
+  );
+}
+/**
+ * The texts in one run the floor reads as scripts (ADR-361 decision 3), passed to `read`: each
+ * assignment's value; in a run with a `git` word, each later word, whole and past its first `=` (a `-c`
+ * value, a program an option or subcommand names, a message); and the text after every `ext::` in its
+ * words, with git's `% ` read as a space and `%%` as `%` (`escaped`).
+ */
+function valuesOf(run: readonly string[], read: (text: string, escaped?: boolean) => void): void {
+  const g = run.findIndex(isGit);
+  for (const [i, w] of run.entries()) {
+    const a = ASSIGNED.exec(w);
+    if (a) {
+      read(w.slice(a[0].length));
+    }
+    if (g >= 0 && i > g) {
+      read(w);
+      if (w.includes("=")) {
+        read(w.slice(w.indexOf("=") + 1));
+      }
+    }
+    for (const m of w.matchAll(/ext::/giu)) {
+      read(w.slice(m.index + "ext::".length), true);
+    }
+  }
+}
+/** The floor's limit match: the first active of the two exec rules, failing closed. */
+const limited = (rules: readonly FloorRuleId[]): FloorMatch => ({
+  rule: rules.includes("floor/git-push") ? "floor/git-push" : "floor/history-rewrite",
+  via: "limit",
+});
+/**
+ * The exec floor over one command's runs (the deny views', or a requirement's patterns): the runs, and
+ * the runs `literalWords` gives for their values read as scripts, in turn, to `LITERAL_LIMITS.maxDepth`
+ * levels below them, a value run's `!` word also read past its `!` (git runs a `!` value as a shell
+ * snippet). An alias entry anywhere among them makes each `git` run an alias. A value still unread past
+ * the last level, an extraction stopped at a limit, or values past the literal limits in all fail
+ * closed (ADR-361 decision 3).
+ */
+function commandFloor(
+  runs: readonly (readonly string[])[],
+  rules: readonly FloorRuleId[],
+  truncated: boolean,
+): FloorMatch | null {
+  const all = [...runs];
+  const st = { chars: 0, truncated };
+  let level = runs;
+  for (let depth = 0; level.length > 0 && !st.truncated; depth++) {
+    const next: (readonly string[])[] = [];
+    const read = (text: string, escaped = false) => {
+      if (st.truncated || text === "") {
+        return;
+      }
+      if (
+        depth === LITERAL_LIMITS.maxDepth ||
+        (st.chars += text.length) > LITERAL_LIMITS.maxLength
+      ) {
+        st.truncated = true;
+        return;
+      }
+      const l = literalWords(escaped ? text.replace(/%([ %])/gu, "$1") : text);
+      st.truncated = l.truncated;
+      for (const r of l.runs) {
+        next.push(r);
+        if (r.some((w) => w.startsWith("!"))) {
+          next.push(r.map((w) => (w.startsWith("!") ? w.slice(1) : w)));
+        }
+      }
+    };
+    for (const run of level) {
+      valuesOf(run, read);
+    }
+    all.push(...next);
+    level = next;
+  }
+  const aliased = all.some((run) => run.some(envAlias));
+  for (const run of all) {
+    const rule = gitRule(run, rules, aliased);
+    if (rule) {
+      return { rule, via: "literal" };
+    }
+  }
+  return st.truncated ? limited(rules) : null;
 }
 
 /** The argv runs an exec requirement's patterns name, or null past the combination bound. */
@@ -358,21 +476,10 @@ function patternRuns(commands: unknown): (readonly string[])[] | null {
   return out;
 }
 
-/** The exec floor over a decomposition: every run a deny sees, failing closed when extraction stopped at a limit. */
+/** The exec floor over a decomposition: every run a deny sees, and their values, failing closed when extraction stopped at a limit. */
 function execFloor(d: ExecDecomposition, rules: readonly FloorRuleId[]): FloorMatch | null {
   const v = denyViews(d);
-  for (const run of [...v.direct, ...v.through]) {
-    const rule = gitRule(run, rules);
-    if (rule) {
-      return { rule, via: "literal" };
-    }
-  }
-  return v.truncated
-    ? {
-        rule: rules.includes("floor/git-push") ? "floor/git-push" : "floor/history-rewrite",
-        via: "limit",
-      }
-    : null;
+  return commandFloor([...v.direct, ...v.through], rules, v.truncated);
 }
 
 /**
@@ -420,20 +527,9 @@ export function matchFloor(floor: BoundFloor, probe: FloorProbe): FloorMatch | n
       }
       const runs = patternRuns(scope.commands);
       if (runs === null) {
-        return probe.command === undefined
-          ? {
-              rule: rules.includes("floor/git-push") ? "floor/git-push" : "floor/history-rewrite",
-              via: "limit",
-            }
-          : null;
+        return probe.command === undefined ? limited(rules) : null;
       }
-      for (const run of runs) {
-        const rule = gitRule(run, rules);
-        if (rule) {
-          return { rule, via: "literal" };
-        }
-      }
-      return null;
+      return commandFloor(runs, rules, false);
     }
     case "secret.use":
       return rules.includes("floor/secret-unbound") && scope.exposure === "process-env"

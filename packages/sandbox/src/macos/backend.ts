@@ -14,7 +14,10 @@
  *   preset refused as the ask it is (the box has no approval channel), writes only where the profile
  *   (and the variant) allows. Every deny reads the fold of the path's on-disk spelling, so a case or
  *   Unicode variant a case-insensitive volume resolves to a denied path is refused; every allow reads
- *   the path as given, exactly (ADR-360). An allowed path with no file reads `not_found`.
+ *   the path as given, exactly (ADR-360). An allowed path with no file reads `not_found`. Every act
+ *   opens link-free at every component and non-blocking, acts only on a regular file, reads a write's
+ *   pre-image through the write's own descriptor, and walks link-free, so a link a box process makes
+ *   never carries a read or a write outside the decided path (ADR-361).
  * - **The probe** runs a no-op under the real rendered profile and reports the enforcement level, the
  *   platform facts with the support entry's tier, and each REQ-SEC-438 custody target (D-T49-4).
  * - **State.** Each placement's reference and admitted profile, and the fence registry, live in the
@@ -27,7 +30,7 @@ import {
   constants,
   existsSync,
   fstatSync,
-  lstatSync,
+  ftruncateSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -174,6 +177,62 @@ const sha = (b: Uint8Array): Digest =>
 const bytes = (b: Uint8Array): ReadableStream<Uint8Array> =>
   new ReadableStream({ start: (c) => (b.length && c.enqueue(b), c.close()) });
 
+/**
+ * darwin's `O_NOFOLLOW_ANY` (`<sys/fcntl.h>`, 0x20000000), which Node's `fs.constants` does not name: an
+ * open refuses a link at any component of its path, `ELOOP`, where `O_NOFOLLOW` refuses one only as the
+ * last. It never combines with `O_NOFOLLOW` (`EINVAL`). This module serves darwin alone (ADR-361).
+ */
+const O_NOFOLLOW_ANY = 0x20000000;
+/**
+ * Every open the handle makes (ADR-361 decision 6): link-free at every component, so a link a box
+ * process made anywhere in the decided path is refused, and non-blocking, so a FIFO opens at once.
+ */
+const openFree = (path: string, flags: number, mode?: number): number =>
+  openSync(path, flags | constants.O_NONBLOCK | O_NOFOLLOW_ANY, mode);
+const codeOf = (e: unknown) => (e as NodeJS.ErrnoException).code ?? "EIO";
+/** A regular file opened link-free, with its size; or why not, `ENOTREG` for any other kind, whose descriptor is closed unused. */
+function openFile(
+  path: string,
+  flags: number,
+  mode?: number,
+): { readonly fd: number; readonly size: number } | string {
+  let fd: number;
+  try {
+    fd = openFree(path, flags, mode);
+  } catch (e) {
+    return codeOf(e);
+  }
+  let regular = false;
+  try {
+    const s = fstatSync(fd);
+    regular = s.isFile();
+    return regular ? { fd, size: s.size } : "ENOTREG";
+  } finally {
+    if (!regular) {
+      closeSync(fd);
+    }
+  }
+}
+/** Up to `max` bytes of `fd`, each read at its explicit position from 0, so the descriptor's offset is never read. */
+function readAt(fd: number, max: number): Uint8Array {
+  const buf = new Uint8Array(max);
+  let n = 0;
+  while (n < max) {
+    const got = readSync(fd, buf, n, max - n, n);
+    if (got === 0) {
+      break;
+    }
+    n += got;
+  }
+  return buf.subarray(0, n);
+}
+/** All of `data`, each write at its explicit position from 0. */
+function writeAt(fd: number, data: Uint8Array): void {
+  for (let n = 0; n < data.length;) {
+    n += writeSync(fd, data, n, data.length - n, n);
+  }
+}
+
 /** A path with its existing prefix resolved through every link, so that Seatbelt's canonical path and the rule agree. */
 export function canonical(path: string): string {
   const p = resolve(path);
@@ -241,6 +300,90 @@ const entryKind = (e: Dirent): "directory" | "file" | "symlink" | "other" => {
   }
   return e.isSymbolicLink() ? "symlink" : "other";
 };
+type EntryKind = ReturnType<typeof entryKind>;
+/** How a caller reads the walk: strict or not, descending or not, and which names it passes over or digests. */
+interface WalkOptions {
+  /** `list`'s: a directory it cannot enter, or an entry met through a link, ends the walk `entry_unreachable`, but a subdirectory gone is left out. Otherwise (`snapshot`) either is left out. */
+  readonly strict: boolean;
+  readonly recursive: boolean;
+  /** A name passed over before it is opened, by its path, deny key and dirent kind. */
+  readonly skip: (path: string, key: string, kind: EntryKind) => boolean;
+  /** Whether a regular file's digest is read. */
+  readonly digest: (path: string, key: string) => boolean;
+}
+/** One entry the walk met: a link, or a name it could not open, by its dirent kind alone; any other with its descriptor's kind and facts, and any digest. */
+interface Walked {
+  readonly path: string;
+  readonly kind: EntryKind;
+  readonly facts?: { readonly size: number; readonly mode: number };
+  readonly digest?: Digest;
+}
+const unreachable = (reason: string) =>
+  new RefusedError("sandbox", refuse("entry_unreachable", reason, ["path"]));
+
+/**
+ * The handle's one walk over a directory (ADR-361 decision 9), which `list` and `snapshot` read. A
+ * directory is entered only by a link-free open; its names are then read by path, since no Node API
+ * reads a directory through a descriptor on darwin, in name order, each with FIX.1's deny key (the fold
+ * of the directory's on-disk spelling joined with the name). A link name is never opened. Every other
+ * name is opened link-free, and its kind, size, mode and digest come through its own descriptor: a name
+ * gone is left out, one met through a link ends a strict walk, and one that cannot be opened otherwise
+ * is given by its dirent kind alone. No path is read in the walk but the names.
+ */
+function* walkFree(dir: string, disk: string, o: WalkOptions, root = true): Generator<Walked> {
+  let names: Dirent[];
+  try {
+    closeSync(openFree(dir, constants.O_RDONLY | constants.O_DIRECTORY));
+    names = readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    if (o.strict && (root || codeOf(e) !== "ENOENT")) {
+      throw unreachable("no directory can be entered link-free at that path");
+    }
+    return;
+  }
+  for (const e of names.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const path = join(dir, e.name);
+    const key = fold(join(disk, e.name));
+    const kind = entryKind(e);
+    if (o.skip(path, key, kind)) {
+      continue;
+    }
+    let fd: number | undefined;
+    try {
+      fd = kind === "symlink" ? undefined : openFree(path, constants.O_RDONLY);
+    } catch (err) {
+      const code = codeOf(err);
+      if (code === "ELOOP" && o.strict) {
+        throw unreachable("an entry is reached only through a link");
+      }
+      if (code !== "ENOENT" && code !== "ELOOP") {
+        yield { path, kind };
+      }
+      continue;
+    }
+    if (fd === undefined) {
+      yield { path, kind };
+      continue;
+    }
+    let met: Walked;
+    try {
+      const s = fstatSync(fd);
+      const k = s.isDirectory() ? "directory" : s.isFile() ? "file" : "other";
+      met = {
+        path,
+        kind: k,
+        facts: { size: s.size, mode: s.mode & 0o7777 },
+        ...(k === "file" && o.digest(path, key) ? { digest: sha(readAt(fd, s.size)) } : {}),
+      };
+    } finally {
+      closeSync(fd);
+    }
+    yield met;
+    if (met.kind === "directory" && o.recursive) {
+      yield* walkFree(path, join(disk, e.name), o, false);
+    }
+  }
+}
 
 export function createMacosBackend(
   config: MacosBackendConfig,
@@ -391,23 +534,25 @@ export function createMacosBackend(
       typeof path !== "string" || path === "" || path.includes("\u0000")
         ? refuse("invalid_params", "a path is a non-empty string", ["path"])
         : canonical(isAbsolute(path) ? path : join(workspace, path));
-    /** Each regular file the box may write under the writable roots, by canonical path: its digest and mode (the digest-diff write set). A file it may not write, a credential file among them, is never read. */
+    /**
+     * Each regular file the box may write under the writable roots, by canonical path: its digest and
+     * mode (the digest-diff write set), walked link-free (ADR-361 decision 9). A file it may not write,
+     * a credential file among them, is never opened, and a directory or entry the walk cannot reach
+     * link-free is left out.
+     */
     const snapshot = (): Map<string, { d: Digest; m: number }> => {
       const out = new Map<string, { d: Digest; m: number }>();
-      const walk = (dir: string, disk: string) => {
-        for (const e of readdirSync(dir, { withFileTypes: true })) {
-          const p = join(dir, e.name);
-          if (e.isDirectory()) {
-            walk(p, join(disk, e.name));
-          } else if (e.isFile() && decide(p, "write", fold(join(disk, e.name))) === null) {
-            out.set(p, { d: sha(readFileSync(p)), m: lstatSync(p).mode & 0o7777 });
-          }
-        }
+      const writable = (p: string, key: string) => decide(p, "write", key) === null;
+      const o: WalkOptions = {
+        strict: false,
+        recursive: true,
+        skip: (p, key, kind) => kind !== "directory" && (kind !== "file" || !writable(p, key)),
+        digest: writable,
       };
-      if (variant === "workspace") {
-        for (const r of write?.allow ?? []) {
-          if (r.match === "subtree" && existsSync(r.path)) {
-            walk(r.path, onDisk(r.path));
+      for (const r of variant === "workspace" ? (write?.allow ?? []) : []) {
+        for (const e of r.match === "subtree" ? walkFree(r.path, onDisk(r.path), o) : []) {
+          if (e.digest !== undefined && e.facts) {
+            out.set(e.path, { d: e.digest, m: e.facts.mode });
           }
         }
       }
@@ -682,32 +827,20 @@ export function createMacosBackend(
         if (no) {
           return no;
         }
-        let fd: number;
-        try {
-          fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW);
-        } catch (e) {
-          // After the decision, so a denied path never shows whether it exists. An absent file is
-          // `not_found`, as the seam's other implementations answer it (ADR-360); a dangling link or a
-          // path through a file stays unreachable.
-          return (e as NodeJS.ErrnoException).code === "ENOENT"
+        // After the decision, so a denied path never shows whether it exists. An absent file is
+        // `not_found`, as the seam's other implementations answer it (ADR-360); a link anywhere in
+        // the path, a path through a file, and anything but a regular file are unreachable (ADR-361).
+        const f = openFile(at, constants.O_RDONLY);
+        if (typeof f === "string") {
+          return f === "ENOENT"
             ? refusal("not_found", "no file is at that path", ["path"])
             : refuse("entry_unreachable", "no readable file is at that path", ["path"]);
         }
         try {
-          const size = fstatSync(fd).size;
-          const max = Math.min(size, options?.maxBytes ?? size);
-          const buf = new Uint8Array(max);
-          let n = 0;
-          while (n < max) {
-            const got = readSync(fd, buf, n, max - n, n);
-            if (got === 0) {
-              break;
-            }
-            n += got;
-          }
-          return { kind: "read", bytes: buf.subarray(0, n), truncated: n < size };
+          const read = readAt(f.fd, Math.min(f.size, options?.maxBytes ?? f.size));
+          return { kind: "read", bytes: read, truncated: read.length < f.size };
         } finally {
-          closeSync(fd);
+          closeSync(f.fd);
         }
       },
       async writeFile(path, data, options) {
@@ -722,30 +855,39 @@ export function createMacosBackend(
         if (no) {
           return no;
         }
-        if (options?.expectPre !== undefined) {
-          const pre = existsSync(at) ? sha(readFileSync(at)) : null;
-          if (pre !== options.expectPre) {
-            return refusal(
-              "digest_mismatch",
-              "the file's pre-image differs from the expected one; nothing was written",
-              ["expectPre"],
-            );
-          }
-        }
-        let fd: number;
-        try {
-          fd = openSync(
-            at,
-            constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
-            options?.mode ?? 0o644,
+        // With `expectPre`, one open neither creates nor truncates, and the pre-image is read through
+        // it, so the bytes compared are the file written (ADR-361 decision 7); an absent file never
+        // equals a digest. The code is the one the seam's reader and its fake use (decision 8).
+        const pre = options?.expectPre;
+        const f =
+          pre === undefined
+            ? openFile(
+                at,
+                constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC,
+                options?.mode ?? 0o644,
+              )
+            : openFile(at, constants.O_RDWR);
+        const moved = () =>
+          refusal(
+            "pre_image_mismatch",
+            "the file's pre-image differs from the expected one; nothing was written",
+            ["expectPre"],
           );
-        } catch {
-          return refuse("entry_unreachable", "no writable file can be at that path", ["path"]);
+        if (typeof f === "string") {
+          return pre !== undefined && f === "ENOENT"
+            ? moved()
+            : refuse("entry_unreachable", "no writable file can be at that path", ["path"]);
         }
         try {
-          writeSync(fd, data);
+          if (pre !== undefined) {
+            if (sha(readAt(f.fd, f.size)) !== pre) {
+              return moved();
+            }
+            ftruncateSync(f.fd, 0);
+          }
+          writeAt(f.fd, data);
         } finally {
-          closeSync(fd);
+          closeSync(f.fd);
         }
         return { kind: "written", post: sha(data) };
       },
@@ -761,36 +903,24 @@ export function createMacosBackend(
         if (no) {
           throw new RefusedError("sandbox", no);
         }
-        const walk = function* (dir: string, disk: string): Generator<FileEntry> {
-          for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-            a.name < b.name ? -1 : 1,
-          )) {
-            const p = join(dir, e.name);
-            const key = fold(join(disk, e.name));
-            if (protectedKeys.some((r) => within(key, r))) {
-              continue;
-            }
-            const s = lstatSync(p);
-            const kind = entryKind(e);
-            const digestOk =
-              options?.digests === true && kind === "file" && decide(p, "read", key) === null;
-            yield {
-              path: relative(workspace, p) || ".",
-              kind,
-              size: s.size,
-              mode: s.mode & 0o7777,
-              ...(digestOk ? { digest: sha(readFileSync(p)) } : {}),
-            };
-            if (kind === "directory" && options?.recursive === true) {
-              yield* walk(p, join(disk, e.name));
-            }
-          }
-        };
-        for (const e of walk(at, onDisk(at))) {
+        // Walked link-free (ADR-361 decision 9): a protected root is passed over by its deny key before
+        // it is opened, and a link entry is listed by its path and kind alone.
+        const walked = walkFree(at, onDisk(at), {
+          strict: true,
+          recursive: options?.recursive === true,
+          skip: (_p, key) => protectedKeys.some((r) => within(key, r)),
+          digest: (p, key) => options?.digests === true && decide(p, "read", key) === null,
+        });
+        for (const e of walked) {
           if (options?.signal?.aborted) {
             return;
           }
-          yield e;
+          yield {
+            path: relative(workspace, e.path) || ".",
+            kind: e.kind,
+            ...e.facts,
+            ...(e.digest ? { digest: e.digest } : {}),
+          } satisfies FileEntry;
         }
       },
       async close() {

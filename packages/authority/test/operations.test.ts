@@ -269,7 +269,7 @@ describe("AC4: REQ-SEC-635, a repeat after an unknown and the unattended default
       decideEffect({ effect: repeat("irreversible"), context: unattended, grants, facts: fenced }),
     ).toMatchObject({ verdict: "deny", basis: "no-approver" });
     expect(monitorVersionRecord().decide).toBe(DECIDE_VERSION);
-    expect(DECIDE_VERSION).toBe("heniochos/authority-decide@3");
+    expect(DECIDE_VERSION).toBe("heniochos/authority-decide@4");
   });
 
   it("the unknown effect's own permit never authorizes its repeat", async () => {

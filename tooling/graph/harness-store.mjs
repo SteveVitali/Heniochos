@@ -35,7 +35,7 @@ function isReadOnly(flags) {
     return isReadOnly(flags.left) && isReadOnly(flags.right);
   }
   const name = ts.isPropertyAccessExpression(flags) ? flags.name.text : flags.getText();
-  return /^O_[A-Z]+$/u.test(name) && !WRITE_FLAGS.has(name);
+  return /^O_[A-Z]+(?:_[A-Z]+)*$/u.test(name) && !WRITE_FLAGS.has(name);
 }
 
 const isFsSpecifier = (node) =>

@@ -60,16 +60,22 @@ describe("the macOS backend's surface", () => {
   });
 
   it("refuses with the sandbox's codes, or a code another part already spells, and names residuals in snake_case", () => {
-    const reused = new Set(["digest_mismatch", "not_found"]);
+    const reused = new Set(["not_found", "pre_image_mismatch"]);
+    const spelled = new Set<string>();
     for (const f of sources) {
       for (const [, code] of read(`packages/sandbox/src/macos/${f}`).matchAll(
-        /refus(?:e|al)\("([a-z_]+)"/gu,
+        /refus(?:e|al)\(\s*"([a-z_]+)"/gu,
       )) {
+        spelled.add(code as string);
         expect(
           Object.hasOwn(SANDBOX_REFUSALS, code as string) || reused.has(code as string),
           `${f}: ${code}`,
         ).toBe(true);
       }
+    }
+    // Each reused code is one a macOS source spells, so a stale entry fails (ADR-361 decision 8).
+    for (const code of reused) {
+      expect(spelled.has(code), code).toBe(true);
     }
     for (const r of FENCE_RESIDUALS) {
       expect(r).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/u);
