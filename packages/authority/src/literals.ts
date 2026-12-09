@@ -5,8 +5,11 @@
  * permit), and an `opaque` requirement matches only an `opaque` rule. A deny (a floor or forbid
  * rule) needs no proof of safety, so it also sees through opacity: it matches the literal words
  * extracted from an opaque script, and from a command whose first token is an interpreter or a
- * wrapper. Such a first token is never prefix-allowable without a rule that names it: matching is
- * on exact tokens, and a permit never unwraps a wrapper or an interpreter's script.
+ * wrapper. Such a first token is never prefix-allowable without a rule that names it: a permit or
+ * ask matches on exact tokens, and never unwraps a wrapper or an interpreter's script. A deny reads a
+ * command's program word under `fold`, by its whole path or its base name, since a case-insensitive
+ * volume runs `/usr/bin/curl` for `CURL`, and it asks `indirectionOf` about the folded first token;
+ * its later words stay exact, as the program reads them (ADR-360).
  */
 import {
   type JsonSchema,
@@ -108,6 +111,16 @@ export type ExecRuleMatch =
       readonly rules: readonly number[];
     }
   | { readonly kind: "unmatched"; readonly commands: readonly number[] | "opaque" };
+
+/**
+ * The fold the deny side reads a program word by (ADR-360): NFD, then lower, upper and lower case,
+ * then NFD again, so each name a case-insensitive volume resolves to the same program reads alike. The
+ * `sandbox` part writes the same fold for paths. Not a package export.
+ */
+export const fold = (s: string): string =>
+  s.normalize("NFD").toLowerCase().toUpperCase().toLowerCase().normalize("NFD");
+/** A word's base name: its text after the last `/`. */
+const baseOf = (w: string) => w.slice(w.lastIndexOf("/") + 1);
 
 /** Whether `token` is an interpreter or a wrapper, by its base name with any version suffix (`/usr/bin/python3.12` is `python`). */
 export function indirectionOf(token: string): "interpreter" | "wrapper" | null {
@@ -242,7 +255,7 @@ export function denyViews(d: ExecDecomposition): {
   };
   if (d.kind === "commands") {
     for (const c of d.commands) {
-      if (indirectionOf(c[0] ?? "") !== null) {
+      if (indirectionOf(fold(c[0] ?? "")) !== null) {
         behind(c);
       }
     }
@@ -260,10 +273,21 @@ export function denyViews(d: ExecDecomposition): {
     truncated: st.truncated,
   };
 }
-/** Whether pattern `p` matches `run` starting at any word. */
+/** Whether a deny's program word `alts` names `word`: the fold of its whole path or of its base name equals one alternative's fold. */
+const programIs = (alts: readonly string[], word: string) => {
+  const [whole, base] = [fold(word), fold(baseOf(word))];
+  return alts.some((a) => fold(a) === whole || fold(a) === base);
+};
+/** The deny side's prefix match: the program word under the fold, each later word exact. */
+const denyPrefix = (p: ArgvPattern, argv: readonly string[]) =>
+  argv.length >= p.length &&
+  p.every((alts, i) =>
+    i === 0 ? programIs(alts, argv[0] as string) : alts.includes(argv[i] as string),
+  );
+/** Whether deny pattern `p` matches `run` starting at any word. */
 const anywhere = (p: ArgvPattern, run: readonly string[]) => {
   for (let k = 0; k + p.length <= run.length; k++) {
-    if (p.every((alts, i) => alts.includes(run[k + i] as string))) {
+    if (denyPrefix(p, run.slice(k))) {
       return true;
     }
   }
@@ -315,7 +339,7 @@ export function matchExecRules(
       if (r.commands === "opaque") {
         return "opaque";
       }
-      if (r.commands.some((p) => v.direct.some((c) => prefixMatches(p, c)))) {
+      if (r.commands.some((p) => v.direct.some((c) => denyPrefix(p, c)))) {
         return "prefix";
       }
       return r.commands.some((p) => v.through.some((run) => anywhere(p, run))) ? "literal" : null;

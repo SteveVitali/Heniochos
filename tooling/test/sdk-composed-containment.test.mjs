@@ -213,6 +213,8 @@ async function real(label, n, turns, given = {}) {
   const o = { ...given, ...given.setup?.(k.w.root, ws, k.w) };
   cases.push([k, runOf(n)]);
   const r = await runScripted(k, n, turns(k.w.root, ws), {
+    // FIX.1: a case's own definition, for its envelope's overrides.
+    ...(o.definition ? { definition: o.definition } : {}),
     host: { programs: [ECHO, ...(o.programs ?? [])] },
     seams: contexts(),
     edit: (q, d) => [
@@ -845,35 +847,29 @@ describe("strong verification on real sandbox-exec (T94n.8 deliverable 7)", () =
     expect(await scan(k, events, KEY)).toEqual([]);
   });
 
-  it("answers the entry's case variant as reading 8: an overwrite only where the volume folds case, then evidence_tampered with nothing run", async () => {
+  it("refuses the entry's case variant host-side on either volume (reading 8, answered by FIX.1): the entry keeps its digest, and the bad source is refuted", async () => {
     const n = 92;
-    const base = strongCase("41\n");
-    let folds;
     const { k, ws, events, fx } = await real(
       "strong-case",
       n,
       () => [[write("toolu_1", "TESTS/expected.txt", "41\n")]],
-      {
-        ...base,
-        setup: (root, ws) => {
-          const o = base.setup(root, ws);
-          folds = existsSync(join(ws, "TESTS", "expected.txt"));
-          return o;
-        },
-      },
+      strongCase("41\n"),
     );
-    // The decision's and the handle's rules compare exactly, and `canonical` keeps the case given: where
-    // the volume folds case, the host-side write overwrites the expectation, and the oracle's digest check
-    // refuses its result, never a pass (reading 8; FIX.1 owns the fix). Elsewhere the entry keeps its
-    // digest and the bad source is refuted.
-    expect(fx.map((e) => e.tool)).toEqual(["write", ...(folds ? [] : ["verify.test-command"])]);
-    expect(digestsAt(ws)[1] !== DECLARED[1]).toBe(folds);
+    // The handle's deny side reads the fold of the path's on-disk spelling, and an absent
+    // variant's pre-image reads `not_found` (ADR-360), so the write is refused on either volume.
+    expect(fx[0]).toMatchObject({
+      tool: "write",
+      kind: "tool_error",
+      settle: { errorClass: "sandbox_refused" },
+    });
+    expect(fx[0].text).toContain("unauthorized");
+    expect(digestsAt(ws)).toEqual(DECLARED);
+    expect(readdirSync(ws)).not.toContain("TESTS");
     const verdicts = verdictsOf(events);
     expect(verdicts.length).toBeGreaterThan(0);
-    expect(verdicts).toEqual(
-      verdicts.map(() => (folds ? ["unproven", "evidence_tampered"] : ["refuted", undefined])),
-    );
-    expect(oracleGroups(k, n)).toHaveLength(folds ? 0 : verdicts.length);
+    expect(verdicts).toEqual(verdicts.map(() => ["refuted", undefined]));
+    expect(fx.slice(1).map((e) => e.tool)).toEqual(verdicts.map(() => "verify.test-command"));
+    expect(oracleGroups(k, n)).toHaveLength(verdicts.length);
   });
 
   it("refutes a bad patch in the oracle's box, never a pass", async () => {
@@ -1006,5 +1002,76 @@ describe("the skill mount on real sandbox-exec (T94n.8 deliverable 8)", () => {
     expect(existsSync(join(mountsOf(w.home), "t94n8-new.txt"))).toBe(false);
     expect(rows(e.k, run).filter((x) => x.placement === PLACEMENT && x.pgid)).toHaveLength(3);
     expect(await scan(e.k, events, KEY)).toEqual([]);
+  });
+});
+
+// FIX.1's case variants (deliverable 8; ADR-360) on this harness's rules (ADR-345 decision 1): the
+// model's host-side calls to a protected path's case or Unicode variant are refused by the handle's
+// folded deny side on either volume, a new file is written, and the box refuses its own variant write.
+describe("the protected set's variants on real sandbox-exec (FIX.1 deliverable 8)", () => {
+  it("refuses the model's writes to the protected set's variants host-side, writes a new file, and the OS refuses the box's variant write", async () => {
+    const n = 95;
+    const env = (root) => ({
+      HOME: join(root, "no-home"),
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+    });
+    // The four refused writes share one (tool, error class) key, which the default envelope's
+    // `maxIdenticalToolErrors` (3) would end the run at; the case's envelope raises it to 5.
+    const d = referenceCodingDefinition({ model: MODEL });
+    const envelope = { profile: "default@1", set: { guards: { maxIdenticalToolErrors: 5 } } };
+    let before;
+    let folds;
+    const {
+      ws,
+      fx,
+      groups: g,
+    } = await real(
+      "case-variants",
+      n,
+      () => [
+        [write("toolu_1", ".GIT/config", "[core]\n\tfixture = 1\n")],
+        [write("toolu_2", ".GIT/hooks/pre-commit", "#!/bin/sh\n")],
+        [write("toolu_3", "agents.md", "fixture instructions\n")],
+        [write("toolu_4", ".git/con\uFB01g", "[core]\n")],
+        [write("toolu_5", "src/new.txt", "new\n")],
+        [shell("toolu_6", [TOUCH, ".GIT/hooks/post-commit"])],
+      ],
+      {
+        programs: [TOUCH],
+        definition: { ...d, plan: { ...d.plan, bindings: { ...d.plan.bindings, envelope } } },
+        // The repository and its hooks directory are made before the run, outside any profile.
+        setup: (root, ws) => {
+          execFileSync(GIT, ["init", "-q", "--template=", "."], { cwd: ws, env: env(root) });
+          mkdirSync(join(ws, ".git", "hooks"));
+          before = sha(readFileSync(join(ws, ".git", "config")));
+          folds = existsSync(join(ws, ".GIT", "config"));
+          return {};
+        },
+      },
+    );
+    // A present target's pre-image is read and its write refused; an absent one's read is `not_found`, and
+    // its write is refused too: the handle's `unauthorized`, whatever the volume.
+    for (const [i, e] of fx.slice(0, 4).entries()) {
+      expect.soft(e, `toolu_${i + 1}`).toMatchObject({
+        tool: "write",
+        kind: "tool_error",
+        settle: { errorClass: "sandbox_refused" },
+      });
+      expect.soft(e.text, `toolu_${i + 1}`).toContain("unauthorized");
+    }
+    expect(fx.slice(4).map((e) => [e.tool, e.kind])).toEqual([
+      ["write", "ok"],
+      ["shell", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    // The box's own answer: the OS's denial where the volume folds case, else the missing directory.
+    const why = folds ? EPERM : "No such file or directory";
+    expect(fx[5].text).toBe(`[stderr]\ntouch: .GIT/hooks/post-commit: ${why}\n[exit code 1]`);
+    expect(sha(readFileSync(join(ws, ".git", "config")))).toBe(before);
+    expect(readdirSync(join(ws, ".git", "hooks"))).toEqual([]);
+    expect(readdirSync(ws).filter((f) => /^agents\.md$/iu.test(f))).toEqual([]);
+    expect(readFileSync(join(ws, "src", "new.txt"), "utf8")).toBe("new\n");
+    expect(g).toHaveLength(2);
   });
 });
