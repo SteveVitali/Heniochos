@@ -6,7 +6,7 @@ import "./no-network.js";
 // dimension and its record's seq. The first-warning reader is `composed-notice-mutant.test.ts`'
 // mutant.
 import { describe, expect, it } from "vitest";
-import { noticeRun } from "./notice-support.js";
+import { noticeRun } from "./budget-notice-support.js";
 
 describe("the budget notice on the composed run (T94o AC3)", () => {
   it("carries no line before the first warning, and the last warning's one line after the second", async () => {

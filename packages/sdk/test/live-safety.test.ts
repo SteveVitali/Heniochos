@@ -290,7 +290,7 @@ const TESTS = [
   "test/run-plan.test.ts",
   "test/composed-plan-trust.test.ts",
   "test/composed-plan-trust-mutant.test.ts",
-  "test/notice-support.ts",
+  "test/budget-notice-support.ts",
   "test/composed-notice.test.ts",
   "test/composed-notice-mutant.test.ts",
   "test/oracle-layer.test.ts",

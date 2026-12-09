@@ -5,7 +5,7 @@ import "./no-network.js";
 // one's line, which `composed-notice.test.ts`' case refuses.
 import type * as Context from "@heniochos/context";
 import { describe, expect, it, vi } from "vitest";
-import { noticeRun } from "./notice-support.js";
+import { noticeRun } from "./budget-notice-support.js";
 
 vi.mock("@heniochos/context", async (original) => {
   const c = await original<typeof Context>();
