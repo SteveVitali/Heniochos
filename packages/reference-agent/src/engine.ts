@@ -1,0 +1,278 @@
+/**
+ * `createReferenceEngine` (SD-166; REQ-DX-300; U2 §3.1, §8; OQ-21 A over SD-200). The reference agent
+ * builds `sdk`'s round-1 `LiveCoreComposition` from `sdk`'s public exports only, and every later surface
+ * uses only the started engine and the schema-defined client over it. In order:
+ * 1. It checks the configuration and the bindings, constructing nothing on a refusal.
+ * 2. It compiles each shipped definition through `compileDefinition`, with `production: true` and the
+ *    host's implementation digests, so a definition that sets a research-only knob, such as the
+ *    compaction's `stateCarrier: "off"`, is refused with compose's code (D-T76-3). The compiled plans'
+ *    published component lists build the command tree.
+ * 3. It reads the host's operator and user policy files, at the paths the installation's layout gives,
+ *    through `readPolicyFiles` with the `documents-yaml` parser, and hands their `policy@1` data to the
+ *    composition's authority configuration, which each run's `createAuthority` takes. It reads no file
+ *    itself. A malformed file is refused with the reader's code, at a path naming its layer.
+ * 4. It constructs the composition and starts it through the deployment supervisor (custody, then the
+ *    store, then the engine), and answers the started engine.
+ * Every refusal is a typed value with its part's own code; nothing is thrown for a refusal.
+ */
+import {
+  type HostPolicies,
+  type LiveCoreComposition,
+  type LiveCoreDeps,
+  type LiveRuns,
+  type PublishedDefinition,
+  type authority,
+  compileDefinition,
+  compositionRoots,
+  contracts,
+  contractsEngine,
+  createLiveCoreComposition,
+  deployment,
+  documentsYaml,
+  readPolicyFiles,
+  referenceCodingDefinition,
+  referenceConversationDefinition,
+} from "@heniochos/sdk";
+import {
+  type CommandNode,
+  type DefinitionEntry,
+  commandTree,
+  definitionEntry,
+} from "./commands.js";
+
+const PART = "reference-agent";
+
+/** The reference agent's configuration, as I-JSON. It carries references only, never a secret value. */
+export interface ReferenceConfig {
+  /** The deployment's identifier, which the supervisor's reports carry. */
+  readonly deployment: string;
+  /** The scope's store, which the engine serves. */
+  readonly scope: contracts.StoreScope;
+  /** The deployment profile the supervisor starts; at C0 the local profile. */
+  readonly profile: deployment.DeploymentProfile;
+  /** The model the shipped definitions bind, by reference. */
+  readonly model: { readonly endpoint: string; readonly model: string };
+  /** The orchestrator's variables imported as secrets at start-up, by name. */
+  readonly importedSecrets?: readonly string[];
+}
+/** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
+export interface ReferenceBindings extends contracts.AmbientDeps {
+  /** The host port: `createCompositionHost()` in production, injected readers in a test. */
+  readonly host: LiveCoreDeps["host"];
+  /** The transport the composition's model routes confine to the broker's route base. */
+  readonly fetch: typeof fetch;
+  /** The host's local identity (`authority`'s `bootstrapLocalIdentity`). */
+  readonly identity: authority.LocalIdentity;
+  /** Each run's inputs that no published data carries: its limits, placement, admission and seams. */
+  readonly run: LiveRuns["run"];
+  /** The policy files' YAML parse seam; default `documents-yaml`'s parser at its defaults. */
+  readonly yaml?: documentsYaml.BoundedYamlParser;
+  /** The shipped definitions by tag; default the coding definition and the conversation definition. */
+  readonly definitions?: Readonly<Record<string, PublishedDefinition>>;
+  /** The composition's constructor; default `sdk`'s `createLiveCoreComposition`. */
+  readonly createComposition?: typeof createLiveCoreComposition;
+}
+/** One client of the started engine: the schema-defined client over one credential's binding. */
+export interface ReferenceConnection {
+  readonly client: contractsEngine.EngineClient;
+  /** Closes the client: its credential is dropped and refused from then on. */
+  close(): void;
+}
+/** The started reference engine: the one `Engine`, its command tree and the shipped definitions. */
+export interface ReferenceEngine extends contractsEngine.Engine {
+  readonly scope: contracts.StoreScope;
+  readonly commands: CommandNode;
+  readonly definitions: readonly DefinitionEntry[];
+  /** Binds `credential`, or the owner's new auth session, and answers the schema-defined client over it. */
+  open(credential?: unknown): contracts.Result<ReferenceConnection, contracts.Refusal>;
+  /** Drains the composition by `deadline`: the engine, then the store, then custody. */
+  close(deadline: contracts.Instant): ReturnType<LiveCoreComposition["drain"]>;
+}
+
+const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
+const CONFIG_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["deployment", "scope", "profile", "model"],
+  properties: {
+    deployment: { type: "string", pattern: ID },
+    scope: { type: "object" },
+    profile: { type: "object" },
+    model: {
+      type: "object",
+      additionalProperties: false,
+      required: ["endpoint", "model"],
+      properties: {
+        endpoint: { type: "string", minLength: 1, maxLength: 256 },
+        model: { type: "string", minLength: 1, maxLength: 256 },
+      },
+    },
+    importedSecrets: { type: "array", items: { type: "string" } },
+  },
+} as const;
+const BINDINGS = ["host", "fetch", "identity", "run"] as const;
+/** The installation roots each run's authority protects, by purpose. */
+const PROTECTED = ["custody", "keystore", "secrets"] as const;
+
+/** Runs `build`, answering the refusal a part's check throws as a value. */
+function attempt<T>(build: () => T): contracts.Result<T, contracts.Refusal> {
+  try {
+    return contracts.ok(build());
+  } catch (e) {
+    if (e instanceof contracts.RefusedError) {
+      return contracts.err(e.refusal);
+    }
+    throw e;
+  }
+}
+
+/** Each definition compiled for production under its tag, or compose's first issue as a refusal. */
+function compileAll(
+  definitions: Readonly<Record<string, PublishedDefinition>>,
+  host: ReferenceBindings["host"],
+): contracts.Result<readonly DefinitionEntry[], contracts.Refusal> {
+  const kinds = Object.values(definitions).flatMap((d) =>
+    d.plan.components.map((c) => c.declaration.kind),
+  );
+  const { digests } = host.implDigests([...new Set(kinds)]);
+  const entries: DefinitionEntry[] = [];
+  for (const [key, definition] of Object.entries(definitions)) {
+    const compiled = compileDefinition(definition, { implDigests: digests });
+    if (!compiled.ok) {
+      const [issue] = compiled.error;
+      const path = ["definitions", key, ...(issue?.path ?? [])];
+      return contracts.err(
+        contracts.refusal(issue?.code ?? "config_invalid", issue?.message ?? "refused", path),
+      );
+    }
+    entries.push(definitionEntry(key, compiled.value));
+  }
+  return contracts.ok(Object.freeze(entries));
+}
+
+/** The installation's protected roots and its host policy layers, read through `sdk`'s reader. */
+async function hostAuthority(
+  bindings: ReferenceBindings,
+): Promise<contracts.Result<LiveRuns["authority"], contracts.Refusal>> {
+  const facts = bindings.host.facts();
+  const layout = deployment.defaultLayout(facts);
+  if (!layout.ok) {
+    return layout;
+  }
+  const roots = compositionRoots(layout.value, facts.home);
+  const yaml = bindings.yaml ?? documentsYaml.createYamlParser(documentsYaml.YAML_DEFAULTS);
+  const read: contracts.Result<HostPolicies, contracts.Refusal> = await readPolicyFiles(
+    roots.policyFiles,
+    { yaml },
+  );
+  if (!read.ok) {
+    return read;
+  }
+  const unobserved = { excluded: true, exclusion: { kind: "unobserved" } } as const;
+  const protectedRoots = PROTECTED.flatMap((purpose) => {
+    const root = roots.sandbox.heniochos?.[purpose];
+    return root === undefined ? [] : [{ root, purpose, backup: unobserved }];
+  });
+  return contracts.ok({ policies: read.value.policies, roots: protectedRoots });
+}
+
+/** The started engine as the reference engine, over `composition`'s engine field. */
+function referenceOf(
+  composition: LiveCoreComposition,
+  definitions: readonly DefinitionEntry[],
+): contracts.Result<ReferenceEngine, contracts.Refusal> {
+  const live = composition.engine();
+  if (!live.ok) {
+    return live;
+  }
+  const { engine, scope } = live.value;
+  return contracts.ok(
+    Object.freeze({
+      scope,
+      commands: commandTree(definitions),
+      definitions,
+      call: (credential: unknown, request: unknown, options?: contracts.CallOptions) =>
+        engine.call(credential, request, options),
+      bind: (credential: unknown) => engine.bind(credential),
+      open(credential?: unknown) {
+        const connected = live.value.connect(credential);
+        if (!connected.ok) {
+          return connected;
+        }
+        const client = connected.value;
+        return contracts.ok(
+          Object.freeze({
+            client: contractsEngine.engineClient(client.call),
+            close: () => client.close(),
+          }),
+        );
+      },
+      close: (deadline: contracts.Instant) => composition.drain(deadline),
+    }),
+  );
+}
+
+/**
+ * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration,
+ * `seam_missing` for a binding, compose's codes for a definition, the layout's and the policy reader's
+ * codes for the host, and the supervisor's refusal when the composition does not start.
+ */
+export async function createReferenceEngine(
+  config: ReferenceConfig,
+  bindings: ReferenceBindings,
+): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>> {
+  const valid = attempt(() =>
+    contracts.validateConfig<ReferenceConfig>(PART, CONFIG_SCHEMA, config),
+  );
+  if (!valid.ok) {
+    return valid;
+  }
+  const seams = attempt(() => contracts.requireSeams(PART, bindings, [...BINDINGS]));
+  if (!seams.ok) {
+    return seams;
+  }
+  const definitions = bindings.definitions ?? {
+    coding: referenceCodingDefinition({ model: config.model }),
+    conversation: referenceConversationDefinition({ model: config.model }),
+  };
+  const entries = compileAll(definitions, bindings.host);
+  if (!entries.ok) {
+    return entries;
+  }
+  const authorityConfig = await hostAuthority(bindings);
+  if (!authorityConfig.ok) {
+    return authorityConfig;
+  }
+
+  const runs: LiveRuns = {
+    identity: bindings.identity,
+    authority: authorityConfig.value,
+    definitions,
+    run: bindings.run,
+  };
+  const create = bindings.createComposition ?? createLiveCoreComposition;
+  const composition = attempt(() =>
+    create(
+      {
+        deployment: config.deployment,
+        scope: config.scope,
+        ...(config.importedSecrets ? { importedSecrets: config.importedSecrets } : {}),
+      },
+      {
+        host: bindings.host,
+        fetch: bindings.fetch,
+        runs,
+        ...(bindings.clock ? { clock: bindings.clock } : {}),
+        ...(bindings.ids ? { ids: bindings.ids } : {}),
+      },
+    ),
+  );
+  if (!composition.ok) {
+    return composition;
+  }
+
+  const started = await composition.value.start(config.profile);
+  return started.kind === "started"
+    ? referenceOf(composition.value, entries.value)
+    : contracts.err(started);
+}
