@@ -21,6 +21,7 @@ import {
   NOT_FOUND,
   RATE_LIMITED,
   REASONING,
+  REPEATED,
   SIGNATURE,
   STALL,
   STREAM_ERROR,
@@ -108,6 +109,34 @@ describe("stream normalization and the terminal invariant (AC1; REQ-KRN-300)", (
       checkEventStream(b.events),
       b.terminal.type === "error" && b.terminal.error.class,
     ]).toEqual([undefined, "transport"]);
+  });
+
+  it("a response that opens one tool call id twice ends in an error terminal, emitting no call (T94n.8a)", async () => {
+    const { events, terminal } = await run(REPEATED);
+    expect([checkEventStream(events), warningCodes(events), of(events, "tool_call")]).toEqual([
+      undefined,
+      ["tool_call_id_repeated", "usage_incomplete"],
+      [],
+    ]);
+    expect(terminal).toMatchObject({
+      type: "error",
+      error: { class: "unknown", retryable: false },
+    });
+    // Only within one response: a later response's call may reuse an earlier response's id.
+    const replay = replayExchanges([TOOL, TOOL]);
+    const client = createModelClient(config(), deps(replay.fetch));
+    const later = [
+      await collect(client.stream(request(), CALL)),
+      await collect(client.stream(request(), CALL)),
+    ];
+    const ends = later.map((e) => [
+      ...of(e, "tool_call").map((c) => c.call),
+      of(e, "finish")[0]?.stop,
+    ]);
+    expect(ends).toEqual([
+      ["call-test-1", "tool_use"],
+      ["call-test-1", "tool_use"],
+    ]);
   });
 
   it("finish carries the mapped stop with its raw value, the response model and priced usage", async () => {

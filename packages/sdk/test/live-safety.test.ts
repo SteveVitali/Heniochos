@@ -274,6 +274,10 @@ const TESTS = [
   "test/composed-strong-recovery.test.ts",
   // FIX.2's tools' write over the macOS handle (AC8), which builds no host port.
   "test/handle-pre-image.test.ts",
+  // T94n.8a's cases: the credential modes, the composed REQ-SEC-521 check and the held attempt.
+  "test/composed-credential-mode.test.ts",
+  "test/composed-placements.test.ts",
+  "test/composed-held-attempt.test.ts",
 ];
 const READERS = [
   "platform",

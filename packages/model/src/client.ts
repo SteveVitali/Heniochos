@@ -585,6 +585,8 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
 
       // Normalization: blocks close at the message-level stop, so a partial tool call is never emitted (ADR-167).
       const blocks = new Map<number, Block>();
+      // The tool call ids this response opened: one response never opens an id twice (T94n.8a).
+      const opened = new Set<string>();
       const closeBlocks = async function* (): AsyncGenerator<ModelEvent> {
         for (const index of [...blocks.keys()].sort((a, b) => a - b)) {
           const b = blocks.get(index) as Block;
@@ -666,7 +668,12 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
             st.responseModel = p.responseModel;
           }
           Object.assign(st.usage, p.usage ?? {});
+        } else if (p.type === "block" && p.kind === "tool" && p.call && opened.has(p.call)) {
+          violate("tool_call_id_repeated");
         } else if (p.type === "block") {
+          if (p.kind === "tool" && p.call) {
+            opened.add(p.call);
+          }
           blocks.set(p.block, openBlock(p));
           if (p.kind === "other" || (p.kind === "tool" && !(p.call && p.name))) {
             yield {

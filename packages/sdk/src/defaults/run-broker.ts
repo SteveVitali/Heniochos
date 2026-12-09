@@ -27,6 +27,10 @@
  * T94m (ADR-328) adds the lease gate: the child's estimate inputs go ahead of the model placement's
  * `load`, each renewal the broker asks is the run's leases' (`run-leases`), an `exec` dispatch's leases
  * close at its settle, before its `revoke`, and what a drive left open closes with the broker.
+ * T94n.8a (ADR-362) admits a caller's named `direct` route: on one frozen copy of the member, only when
+ * the operator layer on the run's grants record names it, with no model-placement binding beside it and
+ * at an origin the model placement's policy declares; the route is built on that copy, and the model
+ * placement is still loaded, bound and minted, with no binding of its own.
  */
 import {
   type Issue,
@@ -52,6 +56,7 @@ import type { RunAuthority } from "@heniochos/authority";
 import {
   EGRESS_PRESET_IDS,
   type EgressBrokerHandle,
+  admitCredentialHandle,
   type EgressDecider,
   type EgressRequestFacts,
   type SecretUseGrant,
@@ -61,7 +66,12 @@ import {
 import { CONTENT_EPOCH, type LedgerWriter, type RunLedger } from "@heniochos/ledger";
 import { leaseFrames } from "./lease-frames.js";
 import type { LiveCoreComposition } from "./live.js";
-import { type ModelRoute, type ModelRouteRequest, modelRoutePolicy } from "./model-route.js";
+import {
+  type DirectModelRoute,
+  type ModelRoute,
+  type ModelRouteRequest,
+  modelRoutePolicy,
+} from "./model-route.js";
 import { type RunLeases, runLeases } from "./run-leases.js";
 
 const GRANTS_BOUND = "authority.grants.bound";
@@ -146,11 +156,11 @@ export interface RunBroker {
   readonly fingerprints: RegisteredFingerprints;
   /** The model placement's credentialed route, once `admit` has loaded it and bound its secret (T94n.4c; ADR-351). */
   modelRoute(): ModelRouteCredential | undefined;
-  /** The kernel's `credentials`, made before the kernel: each field resolves to the route's brokered handle. */
+  /** The kernel's `credentials`, made before the kernel: each field resolves to the route's handle, whichever its kind. */
   readonly handle: CredentialHandle;
   /** The run's model client, which delegates to the route's client once it is built. */
   readonly client: ModelClient;
-  /** The route base, once the route is built. */
+  /** The route's base once it is built: the broker's route base, or a named `direct` route's provider base. */
   base(): string;
   /** The scope's MAC key, for the run's request key, once `admit` has read it. */
   key(): Uint8Array | undefined;
@@ -318,18 +328,26 @@ export async function connectRunBroker(
     }
     return built;
   };
+  const field = (name: string): unknown =>
+    (route().credentials as unknown as Readonly<Record<string, unknown>>)[name];
   const handle = {
     get kind() {
       return route().credentials.kind;
     },
     get route() {
-      return route().credentials.route;
+      return field("route");
     },
     get baseUrl() {
-      return route().credentials.baseUrl;
+      return field("baseUrl");
     },
     get headers() {
-      return route().credentials.headers;
+      return field("headers");
+    },
+    get mode() {
+      return field("mode");
+    },
+    get source() {
+      return field("source");
     },
   } as unknown as CredentialHandle;
   const client: ModelClient = {
@@ -345,6 +363,8 @@ export async function connectRunBroker(
   const loaded = new Map<string, EgressPolicy>();
   // Each binding the admission bound, by id: its secret, read before a miss is decided (ADR-326).
   const credentialed = new Map<string, string>();
+  // The caller's named `direct` route as admitted: `admit`'s frozen copy, the route's base (ADR-362).
+  let named: DirectModelRoute | undefined;
   /** The `exec` placement's compiled egress at the run's current version, its bindings applied. */
   const execPolicy = (): Result<EgressPolicy, Refusal> => {
     const compiled = granted
@@ -362,12 +382,19 @@ export async function connectRunBroker(
     fingerprints: registered.value,
     handle,
     client,
-    base: () => built?.credentials.baseUrl ?? "",
+    base: () =>
+      named?.baseUrl ?? (built?.credentials.kind === "brokered" ? built.credentials.baseUrl : ""),
     key: () => mac,
     async admit(w, authority, settle) {
       // The grants: authority's header promise settles with the committed record, read back as the kernel reads it.
       let bound: RecordRef | undefined;
+      // The operator layer's `direct` names, as the record binds them: never the host's (ADR-362).
+      let operatorDirect: unknown;
       for await (const e of inputs.reader.events(run, { kinds: [GRANTS_BOUND] })) {
+        if (!bound) {
+          const set = (e.payload as { set?: { operator?: { direct?: unknown } } }).set;
+          operatorDirect = set?.operator?.direct;
+        }
         bound ??= { stream: { kind: "run", ref: run }, seq: e.seq, hash: e.hash } as RecordRef;
       }
       settle(
@@ -430,6 +457,18 @@ export async function connectRunBroker(
         }
         bindings.push(...bound.value.bindings);
       }
+      if (inputs.route.direct !== undefined) {
+        const admitted = admitNamed(
+          inputs.route.direct,
+          Array.isArray(operatorDirect) ? (operatorDirect as unknown[]) : [],
+          compiled.value.bindings.length,
+          compiled.value.policy,
+        );
+        if (!admitted.ok) {
+          return refused(admitted.error);
+        }
+        named = admitted.value;
+      }
       // The child estimates from here on; a request before its inputs has no estimate and is refused.
       await leases.admit();
       const load = await broker.load({ id: placement }, compiled.value.policy);
@@ -452,7 +491,11 @@ export async function connectRunBroker(
       if (!minted.ok) {
         return refused(minted.error);
       }
-      const made = composition.model({ ...inputs.route, credentials: minted.value });
+      const made = composition.model({
+        ...inputs.route,
+        ...(named ? { direct: named } : {}),
+        credentials: minted.value,
+      });
       if (!made.ok) {
         return refused(made.error);
       }
@@ -603,6 +646,60 @@ export async function connectRunBroker(
   });
 }
 
+/**
+ * A caller's named `direct` route, checked on one frozen copy of it, read once (ADR-362): its handle is
+ * admitted by `admitCredentialHandle` only when the run's recorded operator layer names it, and one
+ * answering the brokered kind is refused; one mode per route, so the model placement binds nothing
+ * beside it; and its base is an origin some route of the model placement's policy declares.
+ */
+function admitNamed(
+  member: DirectModelRoute,
+  names: readonly unknown[],
+  bindings: number,
+  policy: EgressPolicy,
+): Result<DirectModelRoute, Refusal> {
+  const once = { ...member };
+  const copy = Object.freeze({ ...once, handle: Object.freeze({ ...once.handle }) });
+  const mode = admitCredentialHandle(copy.handle, {
+    adopter: "composition",
+    operatorDirect: names.includes(copy.name),
+  });
+  if (!mode.ok) {
+    return mode;
+  }
+  if (mode.value === "brokered") {
+    return err(
+      refusal("credential_mode_refused", "a named route's handle is never the brokered kind", [
+        "credentials",
+      ]),
+    );
+  }
+  if (bindings > 0) {
+    return err(
+      refusal("credential_mode_refused", "a named route's run binds no model credential", [
+        "credentials",
+      ]),
+    );
+  }
+  const origin = originOf(copy.baseUrl);
+  if (origin === undefined || !policy.routes.some((r) => originOf(r.upstream.origin) === origin)) {
+    return err(
+      refusal("destination_mismatch", "a named route's base is a route the model policy declares", [
+        "baseUrl",
+      ]),
+    );
+  }
+  return ok(copy);
+}
+/** A URL's origin, or undefined for one that does not parse or has no origin of its own. */
+const originOf = (url: unknown): string | undefined => {
+  try {
+    const origin = new URL(String(url)).origin;
+    return origin === "null" ? undefined : origin;
+  } catch {
+    return undefined;
+  }
+};
 /** An upstream origin's `host:port`, with its scheme's port when the origin names none. */
 const hostPort = (origin: string): string => {
   const u = new URL(origin);

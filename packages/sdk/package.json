@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/sdk",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "private": true,
   "description": "The sdk composition's default definitions as data: the reference coding definition built from the parts' public exports, with U2 §3.2's finite default@1 execution envelope and compaction values, its run settings, its debt records and calibration obligations, and its ablation overlays. It adds no mechanism, and importing it does nothing.",
   "license": "Apache-2.0",

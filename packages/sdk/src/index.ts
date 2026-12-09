@@ -94,6 +94,7 @@ export {
   createLiveCoreComposition,
 } from "./defaults/live.js";
 export {
+  type DirectModelRoute,
   MODEL_ROUTE,
   type ModelRoute,
   type ModelRouteRequest,

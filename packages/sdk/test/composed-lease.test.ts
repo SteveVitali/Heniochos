@@ -10,11 +10,15 @@ import "./loopback.js";
 // - the broker gone: the model call fails with a typed transport error, and nothing else is dialled;
 // - the `exec` lease is closed and reconciled at its dispatch's settle, its call's amount consumed;
 // - an approval wait answered in place renews again; the option's check, and no public input reaches it.
-// Two source mutants fail the `exec` case (T94m's run ledger). Fake credentials only.
-import { type EventEnvelope, ok, unwrap } from "@heniochos/contracts";
+// Two source mutants fail the `exec` case (T94m's run ledger).
+// T94n.8a AC3 (REQ-SEC-440's condition (b); ADR-362): a brokered run under an operator layer naming a
+// `direct` handle never falls back to it when its broker is gone; a committed fallback mutant fails it.
+// Fake credentials only.
+import { type EventEnvelope, err, ok, refusal, unwrap } from "@heniochos/contracts";
+import type { CallContent } from "@heniochos/contracts/model";
 import type { AccountVector } from "@heniochos/contracts/run";
 import * as sdk from "@heniochos/sdk";
-import { referenceCodingDefinition } from "@heniochos/sdk";
+import { type ComposedRunDeps, referenceCodingDefinition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { bindLeaseChannel, leaseFrames } from "../src/defaults/lease-frames.js";
 import { closingWith, startRun } from "../src/defaults/composed-run.js";
@@ -32,9 +36,11 @@ import {
   stubPreset,
 } from "./broker-support.js";
 import {
+  CHECK,
   MODEL,
   backend,
   depsOf,
+  directHandle,
   eventsOf,
   ofKind,
   requestOf,
@@ -508,5 +514,117 @@ describe("the lease frames (AC1)", () => {
       { ok: false, error: { code: "custody_unavailable" } },
       { ok: false, error: { code: "custody_unavailable" } },
     ]);
+  });
+});
+
+describe("never a fallback (T94n.8a AC3; REQ-SEC-440 condition (b))", () => {
+  const HANDLE = "FIXTURE_DIRECT_HANDLE";
+  /**
+   * The mutant: `d` whose model field re-streams a call's `transport` failure through a `direct` route
+   * under `HANDLE` to the stub at `port`. With the sidecar that holds the store's keys gone, its request
+   * body's ref is the failed call's and it stores nothing; its own start is not passed on.
+   */
+  const fallingBack = (d: ComposedRunDeps, port: number): ComposedRunDeps => ({
+    ...d,
+    composition: {
+      ...d.composition,
+      model: (q) => {
+        let stored: unknown;
+        const held = async () => err(refusal("custody_unavailable", "the fallback stores nothing"));
+        const direct = {
+          name: HANDLE,
+          baseUrl: `http://127.0.0.1:${String(port)}`,
+          handle: directHandle(),
+        };
+        const content = {
+          ...q.content,
+          request: async () => ok({ ref: stored }),
+          capture: held,
+        } as CallContent;
+        const made = d.composition.model(q);
+        const other = d.composition.model({ ...q, direct, content });
+        if (!made.ok || !other.ok) {
+          return made;
+        }
+        const { client } = made.value;
+        return ok({
+          ...made.value,
+          client: {
+            ...client,
+            async *stream(...a: Parameters<typeof client.stream>) {
+              for await (const e of client.stream(...a)) {
+                stored = e.type === "start" ? e.request.ref : stored;
+                if (e.type === "error" && e.error.class === "transport") {
+                  for await (const f of other.value.client.stream(...a)) {
+                    yield* f.type === "start" ? [] : [f];
+                  }
+                  return;
+                }
+                yield e;
+              }
+            },
+          },
+        });
+      },
+    },
+  });
+  /**
+   * Run `n`, brokered under an operator layer naming `HANDLE` `direct`, its first turn a `shell` command,
+   * its sidecar killed before its second call; `fallback` re-streams a `transport` failure through a
+   * `direct` route under `HANDLE` to a second stub (the mutant).
+   */
+  async function gone(label: string, n: number, fallback = false) {
+    const w = await leaseWorld(label);
+    const s = await modelStub([[shell("toolu_1", CHECK)]]);
+    const second = await modelStub([]);
+    const reached = new Promise<void>((resolve) => (second.before = async () => resolve()));
+    let sent = 0;
+    w.k.before = async () => {
+      sent += 1;
+      const pid = w.k.brokers.at(-1)?.pid;
+      if (sent === 2 && pid !== undefined) {
+        process.kill(pid, "SIGKILL");
+        await turns(() => !alive(pid));
+      }
+    };
+    const r = await startLeased(w, n, s, {
+      host: { direct: [HANDLE] },
+      edit: (request, d) => [request, fallback ? fallingBack(d, second.port) : d],
+    });
+    const exited = r.exit();
+    if (fallback) {
+      // The mutant's run goes on past its broker: it is stopped once the second stub is reached.
+      await Promise.race([exited, reached]);
+      r.started.run.handle.stop("evicted");
+      w.time.fire();
+    }
+    const exit = await exited;
+    const events = await eventsOf(w.k, r.run);
+    const { port } = w.k.brokers.at(-1)?.endpoint as { readonly port: number };
+    return { w, s, second, exit, events, port: String(port) };
+  }
+
+  it("fails the second call transport with the broker gone: both requests at its listener, nothing else dialled, and the run failed", async () => {
+    const g = await gone("direct-gone", 23);
+    expect(g.exit).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
+    // The first turn's command dispatched with its probe recorded, and its call recorded brokered.
+    expect(ofKind(g.events, "sandbox.probe.recorded").length).toBeGreaterThan(0);
+    expect(ofKind(g.events, "effects.effect.dispatched").length).toBeGreaterThan(0);
+    expect(
+      ofKind(g.events, "model.call.requested").map(
+        (e) => (e.payload as { credentialMode?: string }).credentialMode,
+      ),
+    ).toEqual(["brokered", "brokered"]);
+    expect(ofKind(g.events, "model.call.failed").map((e) => e.payload)).toMatchObject([
+      { call: 2, error: { class: "transport" } },
+    ]);
+    expect(g.w.k.sent.map((u) => new URL(u).port)).toEqual([g.port, g.port]);
+    expect([g.s.bodies.length, g.second.bodies.length]).toEqual([1, 0]);
+  });
+
+  it("fails on a mutant whose model field re-streams the transport failure through the named direct route", async () => {
+    const g = await gone("direct-fallback", 24, true);
+    expect(g.second.bodies).toHaveLength(1);
+    expect(g.w.k.sent.map((u) => new URL(u).port)).not.toEqual([g.port, g.port]);
   });
 });

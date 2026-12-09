@@ -470,6 +470,17 @@
       ],
       "doc": "df6b1a7824f2c601"
     },
+    "DirectModelRoute": {
+      "kind": "interface",
+      "signature": [
+        "interface DirectModelRoute {",
+        "    readonly name: string;",
+        "    readonly baseUrl: string;",
+        "    readonly handle: Exclude<CredentialHandle, BrokeredHandle>;",
+        "}"
+      ],
+      "doc": "072a810d342cbd3f"
+    },
     "EvalRequest": {
       "kind": "interface",
       "signature": [
@@ -667,10 +678,10 @@
       "signature": [
         "interface ModelRoute {",
         "    readonly client: ModelClient;",
-        "    readonly credentials: BrokeredHandle;",
+        "    readonly credentials: CredentialHandle;",
         "}"
       ],
-      "doc": "2cda6e00f4341ea6"
+      "doc": "5f83d5795821d67f"
     },
     "ModelRouteRequest": {
       "kind": "interface",
@@ -682,6 +693,7 @@
         "    readonly content?: CallContent;",
         "    readonly prices?: PriceTable;",
         "    readonly capabilities?: readonly ModelCapabilities[];",
+        "    readonly direct?: DirectModelRoute;",
         "}"
       ],
       "doc": "e27e5ef40b10f371"
