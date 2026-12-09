@@ -3,7 +3,9 @@
  * REQ-KRN-702, -703), and its Node adapter. The port never follows a link: a listing reports a link
  * and whether its target stays inside the root, so a caller refuses an escape or an alias before it
  * probes one. A read binds to the identity the listing saw (device, inode, size and modification
- * time), so a file swapped between selection and read is refused `source_changed`, never used.
+ * time), so a file swapped between selection and read is refused `source_changed`, never used. On
+ * darwin a read opens with `O_NOFOLLOW_ANY`, so a directory swapped for a link after its listing is
+ * refused too, and every read opens non-blocking, so a FIFO put at a listed name is refused at once.
  */
 import type { BigIntStats } from "node:fs";
 import { constants } from "node:fs";
@@ -54,10 +56,16 @@ export function segments(path: string): Result<readonly string[], Refusal> {
 }
 const bytes = (a: string, b: string) => Buffer.compare(Buffer.from(a), Buffer.from(b));
 const identityOf = (s: BigIntStats) => `${s.dev}:${s.ino}:${s.size}:${s.mtimeNs}`;
+/**
+ * darwin's `O_NOFOLLOW_ANY` (`<sys/fcntl.h>`, 0x20000000), which Node's `fs.constants` does not name: an
+ * open refuses a link at any component of its path, where `O_NOFOLLOW` refuses one only as the last. It
+ * never combines with `O_NOFOLLOW` (`EINVAL`), and only darwin defines it (ADR-361).
+ */
+const O_NOFOLLOW_ANY = 0x20000000;
 /** Whether resolved path `p` is `root` or inside it. */
 export const within = (root: string, p: string): boolean => p === root || p.startsWith(root + sep);
 
-/** The Node adapter over `node:fs/promises`. Every read opens with `O_NOFOLLOW` and checks the open file's identity before reading. */
+/** The Node adapter over `node:fs/promises`. Every read opens non-blocking with `O_NOFOLLOW_ANY` on darwin, `O_NOFOLLOW` elsewhere, and checks the open file's identity before reading. */
 export function nodeFiles(): InstructionFiles {
   return {
     async root(path) {
@@ -108,9 +116,11 @@ export function nodeFiles(): InstructionFiles {
       return ok(out);
     },
     async read(root, path, identity) {
-      const handle = await open(
-        join(root, ...path),
-        constants.O_RDONLY | constants.O_NOFOLLOW,
+      const at = join(root, ...path);
+      const handle = await (
+        process.platform === "darwin"
+          ? open(at, constants.O_RDONLY | constants.O_NONBLOCK | O_NOFOLLOW_ANY)
+          : open(at, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW)
       ).catch(() => undefined);
       if (!handle) {
         return err(

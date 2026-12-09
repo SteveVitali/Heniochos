@@ -272,6 +272,8 @@ const TESTS = [
   "test/strong-support.ts",
   "test/composed-strong.test.ts",
   "test/composed-strong-recovery.test.ts",
+  // FIX.2's tools' write over the macOS handle (AC8), which builds no host port.
+  "test/handle-pre-image.test.ts",
 ];
 const READERS = [
   "platform",

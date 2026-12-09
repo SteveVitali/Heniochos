@@ -505,6 +505,31 @@ describe("the AdoptionGraph gate over the workspace", () => {
       expect(codes(root).filter((c) => c.startsWith("harness-store"))).toEqual([]);
     });
 
+    // FIX.2 (ADR-361; worker ruling 2 for FIX.2): an `O_` name with underscored segments, as darwin's
+    // `O_NOFOLLOW_ANY`, reads by its name like any other, and a write flag joined to it still fails.
+    it("passes a Harness package's open naming O_NOFOLLOW_ANY, and fails the same open with O_RDWR joined", () => {
+      const opened = (flags) =>
+        codes(
+          base({
+            instructions: {
+              files: {
+                "src/index.ts": [
+                  'import { constants } from "node:fs";',
+                  'import { open } from "node:fs/promises";',
+                  "const O_NOFOLLOW_ANY = 0x20000000;",
+                  `export const r = (p: string) => open(p, ${flags});`,
+                  "",
+                ].join("\n"),
+              },
+            },
+          }),
+        ).filter((c) => c.startsWith("harness-store"));
+      expect(opened("constants.O_RDONLY | constants.O_NONBLOCK | O_NOFOLLOW_ANY")).toEqual([]);
+      expect(
+        opened("constants.O_RDONLY | constants.O_NONBLOCK | O_NOFOLLOW_ANY | constants.O_RDWR"),
+      ).toEqual(["harness-store.write packages/instructions/src/index.ts:4"]);
+    });
+
     it("fails contracts declaring a dependency on compose (T12 AC4)", () => {
       const root = base({
         contracts: {

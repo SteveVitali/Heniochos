@@ -21,7 +21,15 @@
 import "../../packages/sdk/test/no-network.ts";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, watch, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  watch,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -42,6 +50,7 @@ import {
   runOf,
   runScripted,
   seamsFor,
+  resultsOf,
 } from "../../packages/sdk/test/composed-support.ts";
 import {
   recordsOf,
@@ -1073,5 +1082,70 @@ describe("the protected set's variants on real sandbox-exec (FIX.1 deliverable 8
     expect(readdirSync(ws).filter((f) => /^agents\.md$/iu.test(f))).toEqual([]);
     expect(readFileSync(join(ws, "src", "new.txt"), "utf8")).toBe("new\n");
     expect(g).toHaveLength(2);
+  });
+});
+
+// FIX.2's links (deliverable 9; ADR-361) on this harness's rules (ADR-345 decision 1): the box makes a
+// link pair whose lexical reading stays in the workspace while the kernel's leaves it, and the handle's
+// host-side `read` and `write` through the pair are refused at their link-free opens, beside a write.
+describe("the handle's link-free opens on real sandbox-exec (FIX.2 deliverable 9)", () => {
+  it("refuses the model's read and write through a link pair the box made, and writes a file beside them", async () => {
+    const n = 96;
+    const SECRET = "fake outside marker fix2\n";
+    const made = (root) => join(root, "outside", "real", "made");
+    const {
+      k,
+      ws,
+      events,
+      fx,
+      groups: g,
+    } = await real(
+      "handle-links",
+      n,
+      (root) => [
+        [shell("toolu_1", [LN, "-s", join(root, "outside", "real", "deep"), "lk"])],
+        [shell("toolu_2", [LN, "-s", "lk/../made", "d"])],
+        [{ tool: "read", id: "toolu_3", input: { path: "d/secret.txt" } }],
+        [write("toolu_4", "d/new.txt", "new\n")],
+        [write("toolu_5", "src/ok.txt", "ok\n")],
+      ],
+      {
+        programs: [LN],
+        // The outside tree is made before the run, outside any profile.
+        setup: (root) => {
+          mkdirSync(join(root, "outside", "real", "deep"), { recursive: true });
+          mkdirSync(made(root));
+          writeFileSync(join(made(root), "secret.txt"), SECRET);
+          return {};
+        },
+      },
+    );
+    // The box made both links: each `ln` exits 0, and the pair stands as given.
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["shell", "ok"],
+      ["shell", "ok"],
+      ["read", "tool_error"],
+      ["write", "abandoned"],
+      ["write", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    expect(fx.slice(0, 2).map((e) => e.text)).toEqual(["[exit code 0]", "[exit code 0]"]);
+    expect(readlinkSync(join(ws, "d"))).toBe("lk/../made");
+    // The read settles the tool error naming the handle's refusal. The write is never sent: its
+    // pre-image read through the pair is refused too, and the call's own check failing settles the
+    // effect abandoned, which the model is answered (ADR-342 decision 1; ADR-361, by worker ruling 1
+    // for FIX.2).
+    expect(fx[2].settle).toMatchObject({ errorClass: "sandbox_refused" });
+    expect(fx[2].text).toBe("entry_unreachable: no readable file is at that path");
+    expect(fx[3].settle).toEqual({ kind: "abandoned", tool: "write", reason: "cancelled" });
+    expect(resultsOf(k, k.bodies.length - 1).slice(2, 4)).toEqual([
+      'result toolu_3: "entry_unreachable: no readable file is at that path"',
+      'result toolu_4 error: {"kind":"abandoned","reason":"cancelled","tool":"write"}',
+    ]);
+    expect(await scan(k, events, SECRET.trimEnd())).toEqual([]);
+    expect(readdirSync(made(k.w.root))).toEqual(["secret.txt"]);
+    expect(readFileSync(join(made(k.w.root), "secret.txt"), "utf8")).toBe(SECRET);
+    expect(readFileSync(join(ws, "src", "ok.txt"), "utf8")).toBe("ok\n");
+    expect(g).toHaveLength(3);
   });
 });
