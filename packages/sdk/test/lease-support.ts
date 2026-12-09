@@ -6,7 +6,7 @@
 import http from "node:http";
 import type net from "node:net";
 import { Readable } from "node:stream";
-import { type RunRef, digest, unwrap } from "@heniochos/contracts";
+import { type RunRef, unwrap } from "@heniochos/contracts";
 import type { AccountVector, FundingState } from "@heniochos/contracts/run";
 import { DEFAULT_EXECUTION_ENVELOPE, callVector } from "@heniochos/budget";
 import { estimateBody } from "@heniochos/model";
@@ -152,9 +152,8 @@ export async function accountOf(k: Pick<Composed, "c">, run: RunRef) {
   const x = await budget.meter.exposure(budget.account);
   return { steps, state, open: "exposures" in x ? x.exposures : [] };
 }
-/** The account reservation that funds `lease` of `run` (`lease.ts`'s `grant`). */
-export const reservationOf = (lease: string, run: RunRef): string =>
-  `lease-${unwrap(digest({ lease, run }), "sdk-test").slice(7, 39)}`;
+/** The account reservation that funds `lease` of `run`: `src`'s copy of `lease.ts`' `grant`, pinned by the cases that read it (ADR-364). */
+export { leaseReservation as reservationOf } from "../src/defaults/run-leases.js";
 /** A body's estimate on the default account's funded keys: what the gate reserves for it. */
 export const estimateOf = (body: Uint8Array): AccountVector | null => {
   const e = estimateBody("anthropic-messages", body);

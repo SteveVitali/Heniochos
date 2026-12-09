@@ -82,6 +82,7 @@ import type {
 import {
   type AuthorityConfig,
   type AuthorityDeps,
+  type ContentReleaseAuthority,
   type EnforcementBackend,
   type LocalIdentity,
   type PlacementInput,
@@ -177,7 +178,13 @@ import {
   connectRunBroker,
   grantedSecrets,
 } from "./run-broker.js";
-import { type RunBudgetInputs, runAllocation, runBound, runBudget } from "./run-budget.js";
+import {
+  type RunBudget,
+  type RunBudgetInputs,
+  runAllocation,
+  runBound,
+  runBudget,
+} from "./run-budget.js";
 import { latestAuthorization, runDecisions } from "./run-decide.js";
 import { type RunEgress, foldPresented, runEgress } from "./run-egress.js";
 import { type StoredRequest, runContextPlane } from "./run-context.js";
@@ -373,6 +380,8 @@ export interface BuildOptions {
   readonly held?: HeldAnswer;
   /** The engine's run submission, its operation and request commitment, which the run's own header records (ADR-357). */
   readonly submission?: CreateRunOptions["submission"];
+  /** The engine's T70 release, whose `covers` the run's secret-use check takes (T94n.9a; ADR-364); else it covers nothing. */
+  readonly release?: Pick<ContentReleaseAuthority, "covers">;
 }
 /**
  * An answer to an approval of a run with no lease (T94n.2; ADR-339): the resume binding commits it
@@ -418,6 +427,8 @@ export interface StartedRun {
   readonly fence?: () => ComputeFence | undefined;
   /** T63's recovery operations, built in the hand-over and kept per run, as its approvals are (ADR-339). */
   readonly operations: () => RecoveryOperations | undefined;
+  /** The run's live meter and account, kept off `ComposedRun` (REQ-POS-221): a held run's disclosure reserves on it (ADR-364). */
+  readonly budget: () => Pick<RunBudget, "meter" | "account"> | undefined;
 }
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
@@ -437,6 +448,8 @@ interface BuiltRun extends Omit<ComposedRun, "handle"> {
   readonly cancel: (c: ParkedCancel) => Promise<Result<unknown, Refusal>>;
   /** Empties the run's skill mount root after its terminal, once any copy began (T94n.5). */
   readonly unmount: () => void;
+  /** The run's spend (`runBudget`), kept off `ComposedRun`. */
+  readonly budget: RunBudget;
 }
 
 const MEDIATION = {
@@ -553,6 +566,7 @@ export async function startRun(
     operations,
     cancel: _,
     unmount,
+    budget,
     ...started
   } = built.value;
   const handle = kernel.start(request.spec, env);
@@ -581,6 +595,7 @@ export async function startRun(
     egress,
     fence,
     operations,
+    budget: () => budget,
   });
 }
 
@@ -776,6 +791,7 @@ export async function buildRun(
     generation: () => contextOf(run).generation,
     instructions: () => filler?.current()?.set,
     ...(options.flow ? { probe: options.flow } : {}),
+    ...(options.release ? { releases: options.release } : {}),
   });
   // The installation's roots: the admission store (`trust/`), the protected roots and the installed
   // extensions' directory (ADR-321).
@@ -1801,8 +1817,10 @@ export async function buildRun(
         () => undefined,
       );
       const funded = a.ok ? await budget.open(broker.key() as Uint8Array, CONTENT_EPOCH) : a;
-      if (!funded.ok) {
-        throw new RefusedError("sdk", funded.error);
+      // An earlier child's leases, settled once the account is open, before any recovery act or grant (ADR-364).
+      const settled = funded.ok ? await broker.leases.restart() : funded;
+      if (!settled.ok) {
+        throw new RefusedError("sdk", settled.error);
       }
     };
     // The gate `recover` admits at: after the resumer's guard passes, before the fold and any action.
@@ -2365,6 +2383,7 @@ export async function buildRun(
       Promise.resolve(err(refusal("not_resumed", "only a resumed build cancels a parked run"))),
     writer: () => writer,
     unmount: mounts.close,
+    budget,
     ...(mcp ? { mcp } : {}),
   });
 }

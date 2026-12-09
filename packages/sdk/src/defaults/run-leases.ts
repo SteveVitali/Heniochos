@@ -12,13 +12,19 @@
  * - **The charge.** The guard charges the kernel's own calls, so a model lease's reservation only held
  *   capacity and is released, on the run's accounted records. The guard charges no `exec` call, so an
  *   `exec` lease's is held and reconciled: what its attempts settled or hold is consumed, the rest released.
+ * - **A resume's restart** (T94n.9a; ADR-364): at the hand-over, an earlier child's lease reservations are
+ *   settled whole, fail closed, before any recovery act or resumed grant.
  */
 import {
   type AccountRef,
   type RecordRef,
+  type Refusal,
+  type Result,
   type RunRef,
   canonicalize,
+  digest,
   err,
+  ok,
   refusal,
   unwrap,
 } from "@heniochos/contracts";
@@ -30,6 +36,10 @@ import type { RunBudget } from "./run-budget.js";
 /** The steps one settlement, and the closes one stop, try before they give up: each retries a conflict or a live attempt. */
 const TRIES = 8;
 const CUT_TRIES = 64;
+
+/** The account reservation that funds `lease` of `run`: `budget`'s derivation (`lease.ts`' `grant`), copied, pinned by the composed lease cases. */
+export const leaseReservation = (lease: string, run: RunRef): string =>
+  `lease-${unwrap(digest({ lease, run }), "sdk").slice(7, 39)}`;
 
 /** What the run's leases are granted over, bound by the run's builder: its spend and the child's estimate inputs. */
 export interface LeaseSpend {
@@ -51,6 +61,13 @@ export interface RunLeases {
   reopen(): void;
   /** Once the broker has stopped: closes what is left, unless `suspended`, whose lease another may hold already. */
   close(suspended: boolean): Promise<void>;
+  /**
+   * At a resume's hand-over, once the account is open (ADR-364): settles every open `lease-` reservation
+   * whole, never asking the restarted child, which granted none of them. One its run's recorded lease
+   * names on the model placement is released on the accounted head; any other is consumed. A settlement
+   * that cannot complete refuses `budget_unavailable`, and no renewal is answered after it.
+   */
+  restart(): Promise<Result<void, Refusal>>;
 }
 export interface RunLeasesInputs {
   readonly run: RunRef;
@@ -61,6 +78,13 @@ export interface RunLeasesInputs {
   readonly holds: () => boolean;
   /** The broker hands over its batch, and it is committed. */
   readonly flush: () => Promise<void>;
+  /** A resumed run's leases its committed `egress.request.decided` records name, each with its placement. */
+  readonly recorded?: readonly RecordedLease[];
+}
+/** A lease a committed `egress.request.decided` record names, and the placement it was decided on. */
+export interface RecordedLease {
+  readonly lease: string;
+  readonly placement: string | undefined;
 }
 interface Granted {
   readonly lease: string;
@@ -149,7 +173,7 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
     const at = { account, reservation: open.reservation, expectedRevision: f.revision };
     const stream = { kind: "run" as const, ref: run };
     const head = f.cursors.find((c) => same(c.stream, stream))?.head;
-    if (g.placement !== exec && head?.kind === "committed") {
+    if (g.placement === inputs.model && open.cause === "dispatched" && head?.kind === "committed") {
       const proof = [{ stream, seq: head.seq, hash: head.hash } as RecordRef];
       return meter.settle({ ...at, proof }, operation());
     }
@@ -203,6 +227,40 @@ export function runLeases(inputs: RunLeasesInputs): RunLeases {
       await closeAll();
     },
     reopen: () => void (ended = false),
+    async restart() {
+      const s = spend;
+      // Each recorded lease's reservation by `budget`'s derivation; an unmatched one has no placement.
+      const named = new Map(
+        (inputs.recorded ?? []).map((r) => [leaseReservation(r.lease, run), r.placement ?? ""]),
+      );
+      try {
+        const x = s ? await s.budget.meter.exposure(s.budget.account) : undefined;
+        if (!s || !x || !("exposures" in x)) {
+          throw new RangeError("the run's account is not read");
+        }
+        for (const e of x.exposures.filter((o) => o.reservation.startsWith("lease-"))) {
+          const placement = named.get(e.reservation) ?? "";
+          const g = {
+            lease: e.reservation,
+            placement,
+            reservation: e.reservation,
+            vector: e.amount,
+          };
+          if (!(await settle(g, e.amount, s))) {
+            throw new RangeError("a lease's reservation was not settled");
+          }
+        }
+        return ok(undefined);
+      } catch {
+        ended = true;
+        return err(
+          refusal("budget_unavailable", "an earlier lease's reservation was not settled", [
+            "budget",
+            "leases",
+          ]),
+        );
+      }
+    },
     async close(suspended) {
       ended = true;
       await awaited();
