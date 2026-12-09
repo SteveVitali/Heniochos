@@ -45,6 +45,7 @@ import {
 import { type LoadedWorkspace, loadWorkspaceManifest } from "@heniochos/sandbox";
 import { TEST_COMMAND_KIND, type TestCommandConfig } from "@heniochos/verify";
 import type { EvalRunInputs, LiveRunInputs, LiveRunLaunch, LiveRuns } from "./composed-engine.js";
+import { caseOracle } from "./eval-oracle.js";
 import { type EvalScorer, evalScorer } from "./eval-scorer.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
@@ -259,7 +260,10 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     } as unknown as CodingTaskFields;
   }
 
-  /** The in-loop test command: the case's `tests.command` over the subject's workspace. */
+  /**
+   * The in-loop test command: the case's `tests.command` over the subject's workspace, its
+   * protected tests the oracle's (ADR-365).
+   */
   function configOf(launch: LiveRunLaunch, data: BenchmarkCase, root: string, timeoutMs: number) {
     const [instance] = launch.definition.verify.stopOn;
     const component = launch.definition.plan.components.find((c) => c.name === instance);
@@ -273,6 +277,7 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
       implDigest,
       argv: data.tests.command,
       cwd: root,
+      ...caseOracle(data, root),
       timeoutMs,
       receipt: { executed: data.tests.receiptKey, failed: EVAL_FAILED_KEY },
       minExecuted: 1,

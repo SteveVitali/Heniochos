@@ -95,9 +95,9 @@ const withDigest =
   };
 
 /**
- * The compile options a definition's plan is compiled under: budget's resolver, `production: true` and
- * the caller's credential checks. `compileDefinition`'s `toPlan` and a fresh start's `resolvePlan` both
- * take them from here, so the two compiles cannot drift (ADR-365).
+ * The compile options a definition's plan is compiled under: budget's resolver, `production: true`
+ * and the caller's credential checks. `compileDefinition`'s `toPlan` and a fresh start's
+ * `resolvePlan` both take them from here, so the two compiles cannot drift (ADR-365).
  */
 export function compileOptionsOf(options: DefinitionCompileOptions): CompileOptions {
   const { credentialChecks } = options;

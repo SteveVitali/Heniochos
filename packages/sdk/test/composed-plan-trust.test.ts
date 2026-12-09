@@ -1,9 +1,9 @@
 import "./no-network.js";
-// T94o AC2 (deliverable 1; REQ-SEC-342; ADR-365), on the composed run over the scope's SQLite store and
-// T94a's one sidecar: a fresh start binds its plan's trust resolution. The reference cell, every
-// component first-party, records `compose.plan.bound` with the resolution's binding and the engine's
-// definition digest, and no `trust` member. The seam case and the no-`firstParty` mutant are
-// `composed-plan-trust-mutant.test.ts`'; the unidentified start is `composed-run.test.ts`'.
+// T94o AC2 (deliverable 1; REQ-SEC-342; ADR-365), on the composed run over the scope's SQLite store
+// and T94a's one sidecar: a fresh start binds its plan's trust resolution. The reference cell,
+// every component first-party, records `compose.plan.bound` with the resolution's binding and the
+// engine's definition digest, and no `trust` member. The seam case and the no-`firstParty` mutant
+// are `composed-plan-trust-mutant.test.ts`'; the unidentified start is `composed-run.test.ts`'.
 import { digest, unwrap } from "@heniochos/contracts";
 import { compileDefinition, referenceCodingDefinition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";

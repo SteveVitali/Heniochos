@@ -210,6 +210,7 @@ import {
   producersOf,
   skillMounts,
   withMount,
+  withOracleLayer,
 } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import type { RunSandbox } from "./run-sandbox.js";
@@ -915,7 +916,7 @@ export async function buildRun(
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
     ...(request.admission.layers || oracle
-      ? { layers: [...(request.admission.layers ?? []), ...(oracle ? [oracle.layer] : [])] }
+      ? { layers: withOracleLayer(request.admission.layers ?? [], oracle?.layer) }
       : {}),
     placement: withMount({ kind: "exec", ...request.placement }, mountRoot.value),
     others: [

@@ -1,9 +1,9 @@
-// T94o AC3's run (ADR-365): the reference agent under an envelope bounding steps and model calls at 5
-// (`composed-spend.test.ts`' `enveloped` form), with four read turns and its final answer, so `steps`
-// warns at the fourth step's directive and `model_calls` after the fourth call's consumption. Each
-// request is read as sent, its budget lines, and as stored, its assembly record's notices. Over the
-// scope's SQLite store and T94a's one sidecar; the model replays scripted exchanges. It loads no guard:
-// it takes the guard of the test that imports it.
+// T94o AC3's run (ADR-365): the reference agent under an envelope bounding steps and model calls at
+// 5 (`composed-spend.test.ts`' `enveloped` form), with four read turns and its final answer, so
+// `steps` warns at the fourth step's directive and `model_calls` after the fourth call's
+// consumption. Each request is read as sent, its budget lines, and as stored, its assembly record's
+// notices. Over the scope's SQLite store and T94a's one sidecar; the model replays scripted
+// exchanges. It loads no guard: it takes the guard of the test that imports it.
 import type { EventEnvelope } from "@heniochos/contracts";
 import type { AssemblyArtifact } from "@heniochos/context";
 import { referenceCodingDefinition } from "@heniochos/sdk";
@@ -33,7 +33,10 @@ const read = (id: string): Block => ({ tool: "read", id, input: { path: "src/a.t
 /** A budget notice's line as the body carries it, inside a JSON string. */
 const LINE = /Budget: [^"\\]* remaining\./gu;
 
-/** One request: its record's seq, the budget lines its body carries, and its assembly record's notices. */
+/**
+ * One request: its record's seq, the budget lines its body carries, and its assembly record's
+ * notices.
+ */
 export interface NoticedRequest {
   readonly seq: number;
   readonly lines: readonly string[];

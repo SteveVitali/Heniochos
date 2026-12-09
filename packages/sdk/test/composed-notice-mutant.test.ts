@@ -1,8 +1,8 @@
 import "./no-network.js";
 // T94o AC3's mutant (ADR-365): a reader that keeps the first warning in the lineage. `context`'s
-// `budgetNotice` is replaced (`vi.mock`, with its original spread) by one whose reader answers the first
-// warning it was ever given, so the request after the run's second warning carries the first one's
-// line, which `composed-notice.test.ts`' case refuses.
+// `budgetNotice` is replaced (`vi.mock`, with its original spread) by one whose reader answers the
+// first warning it was ever given, so the request after the run's second warning carries the first
+// one's line, which `composed-notice.test.ts`' case refuses.
 import type * as Context from "@heniochos/context";
 import { describe, expect, it, vi } from "vitest";
 import { noticeRun } from "./notice-support.js";

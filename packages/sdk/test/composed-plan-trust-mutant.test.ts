@@ -1,9 +1,10 @@
 import "./no-network.js";
-// T94o AC2's seam case and its no-`firstParty` mutant (deliverable 1; ADR-365), each through the run-plan
-// module's input or answer: `resolveRunPlan` is replaced (`vi.mock`, with its original spread) by one
-// that adds a test admission id to an identified plan's binding, which the started run's
-// `compose.plan.bound` lists, so the start binds the function's result; and by one that passes no
-// first-party digests, which refuses every component `trust/not_admitted` before any header record.
+// T94o AC2's seam case and its no-`firstParty` mutant (deliverable 1; ADR-365), each through the
+// run-plan module's input or answer: `resolveRunPlan` is replaced (`vi.mock`, with its original
+// spread) by one that adds a test admission id to an identified plan's binding, which the started
+// run's `compose.plan.bound` lists, so the start binds the function's result; and by one that
+// passes no first-party digests, which refuses every component `trust/not_admitted` before any
+// header record.
 import { type Issue, ok } from "@heniochos/contracts";
 import { referenceCodingDefinition } from "@heniochos/sdk";
 import { describe, expect, it, vi } from "vitest";

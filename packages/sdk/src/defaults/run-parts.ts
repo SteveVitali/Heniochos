@@ -452,6 +452,11 @@ export const withMount = (placement: PlacementInput, root: string): PlacementInp
 });
 
 /**
+ * The suffix of a strong run's oracle placement id, `<exec id>.oracle` (T94n.8; ADR-359; ADR-365).
+ */
+export const ORACLE_SUFFIX = ".oracle";
+
+/**
  * A strong test command's oracle (T94n.8; ADR-359), one derivation for a start and a resume: with
  * `oracleFiles` declared, its own `exec` placement, `<exec id>.oracle`, over `oracleFiles.root` with the
  * run's forbids and mount root read-only, and the repository layer forbidding writes to each entry, each
@@ -472,7 +477,7 @@ export function oracleOf(
     parts.forEach((_, i) => paths.add(`${files.root}/${parts.slice(0, i + 1).join("/")}`));
   }
   const { id, forbids } = exec;
-  const placement = { kind: "exec" as const, id: `${id}.oracle`, workspace: [files.root] };
+  const placement = { kind: "exec" as const, id: `${id}${ORACLE_SUFFIX}`, workspace: [files.root] };
   const forbid = {
     id: "verify-oracle-files",
     kind: "fs.write",
@@ -485,6 +490,34 @@ export function oracleOf(
       document: { schema: POLICY_SCHEMA, grants: [], forbid: [forbid] },
     },
   };
+}
+
+/**
+ * The run's policy layers with a strong run's oracle layer joined (ADR-365, refining ADR-359).
+ * Authority takes each layer once, so a request `repository` layer is replaced, in its place, by a
+ * copy whose `forbid` is its own forbids and then the oracle's; with none, the oracle's layer is
+ * appended; with no oracle, `layers` as given. A request `repository` layer that already names the
+ * oracle's forbid, or whose `forbid` is no list, is never joined: it goes as given, beside the
+ * oracle's layer, and authority refuses the pair (`layer_duplicate`). Nothing given is mutated.
+ */
+export function withOracleLayer(
+  layers: readonly PolicyLayerInput[],
+  oracle: PolicyLayerInput | undefined,
+): readonly PolicyLayerInput[] {
+  if (!oracle) {
+    return layers;
+  }
+  type Rule = { readonly id?: unknown } | null | undefined;
+  const at = layers.findIndex((l) => l.layer === "repository");
+  const own = layers[at]?.document as { readonly forbid?: unknown } | null | undefined;
+  const { forbid: added = [] } = oracle.document as { readonly forbid?: readonly Rule[] };
+  const listed: unknown = typeof own === "object" && own !== null ? (own.forbid ?? []) : undefined;
+  const forbid = Array.isArray(listed) ? (listed as readonly Rule[]) : undefined;
+  if (!forbid || forbid.some((f) => added.some((a) => a?.id === f?.id))) {
+    return [...layers, oracle];
+  }
+  const document = { ...own, forbid: [...forbid, ...added] };
+  return layers.map((l, i) => (i === at ? { ...l, document } : l));
 }
 
 /**

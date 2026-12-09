@@ -1,9 +1,10 @@
 import "./no-network.js";
-// T94o AC3 (deliverable 2; REQ-KRN-511 bound; ADR-365): `context`'s `budgetNotice` on the composed run's
-// context plane, reading the run's last committed `budget.limit.warned` in the lineage each request is
-// folded from. A run warned on `steps` and then on `model_calls` carries no budget line before its
-// first warning, and after its second exactly one: the last warning's, keyed by its dimension and its
-// record's seq. The first-warning reader is `composed-notice-mutant.test.ts`' mutant.
+// T94o AC3 (deliverable 2; REQ-KRN-511 bound; ADR-365): `context`'s `budgetNotice` on the composed
+// run's context plane, reading the run's last committed `budget.limit.warned` in the lineage each
+// request is folded from. A run warned on `steps` and then on `model_calls` carries no budget line
+// before its first warning, and after its second exactly one: the last warning's, keyed by its
+// dimension and its record's seq. The first-warning reader is `composed-notice-mutant.test.ts`'
+// mutant.
 import { describe, expect, it } from "vitest";
 import { noticeRun } from "./notice-support.js";
 

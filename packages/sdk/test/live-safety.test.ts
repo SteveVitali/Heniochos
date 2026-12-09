@@ -285,13 +285,20 @@ const TESTS = [
   "test/composed-resumed-lease.test.ts",
   "test/composed-held-orchestrator.test.ts",
   "test/fixtures/held-stub.worker.mjs",
-  // T94o's cases and support: the plan's trust binding and the budget notice.
+  // T94o's cases and support: the plan's trust binding, the budget notice, the eval path's oracle
+  // mapping with the oracle's layer joined, and the raw-TCP preset's refusal.
   "test/run-plan.test.ts",
   "test/composed-plan-trust.test.ts",
   "test/composed-plan-trust-mutant.test.ts",
   "test/notice-support.ts",
   "test/composed-notice.test.ts",
   "test/composed-notice-mutant.test.ts",
+  "test/oracle-layer.test.ts",
+  "test/eval-oracle.test.ts",
+  "test/eval-oracle-mutant.test.ts",
+  "test/egress-raw-support.ts",
+  "test/composed-egress-raw.test.ts",
+  "test/composed-egress-raw-mutant.test.ts",
 ];
 const READERS = [
   "platform",

@@ -1,9 +1,10 @@
 import "./no-network.js";
-// T94o AC1 (deliverable 1; REQ-SEC-342; ADR-365): a fresh start's plan resolution, called directly over
-// plans compiled with `compileDefinition`'s options and the host's digests of the installed packages.
-// A third-party tools provider placed `in-process`, carrying its own code digest, is resolved under the
-// reader's current admission of that digest; a shipped cell is first-party throughout; an unidentified
-// plan keeps `compileDefinition`'s resolution. The reader is a stand-in over fixture admissions.
+// T94o AC1 (deliverable 1; REQ-SEC-342; ADR-365): a fresh start's plan resolution, called directly
+// over plans compiled with `compileDefinition`'s options and the host's digests of the installed
+// packages. A third-party tools provider placed `in-process`, carrying its own code digest, is
+// resolved under the reader's current admission of that digest; a shipped cell is first-party
+// throughout; an unidentified plan keeps `compileDefinition`'s resolution. The reader is a stand-in
+// over fixture admissions.
 import type { Digest, Issue, Result } from "@heniochos/contracts";
 import type { AdmissionReader, AdmittedSubject } from "@heniochos/contracts/authority";
 import { type PlanResolution, toPlan } from "@heniochos/compose";
@@ -25,7 +26,9 @@ const H = (c: string) => `sha256:${c.repeat(64)}`;
 const coding = () => referenceCodingDefinition({ model: MODEL });
 const KINDS = coding().plan.components.map((c) => c.declaration.kind);
 const TOOLS = coding().plan.components.findIndex((c) => c.name === "coding-tools");
-/** The reference definition with its coding tools replaced by a third-party provider, in process. */
+/**
+ * The reference definition with its coding tools replaced by a third-party provider, in process.
+ */
 function thirdParty() {
   const d = coding();
   const components = d.plan.components.map((c, i) =>
@@ -33,7 +36,9 @@ function thirdParty() {
   );
   return { ...d, plan: { ...d.plan, components } } as typeof d;
 }
-/** An active admission `id` of the provider's code, in the run's scope, carrying the tcb statement. */
+/**
+ * An active admission `id` of the provider's code, in the run's scope, carrying the tcb statement.
+ */
 const admitted = (id: string, extra: object = {}) =>
   ({
     scope: RUN.scope,
@@ -57,7 +62,10 @@ const compiled = (r: Result<CompiledPlan, readonly Issue[]>): CompiledPlan => {
 const codesOf = (r: Result<PlanResolution, readonly Issue[]>) =>
   r.ok ? [] : r.error.map((i) => [i.code, i.path]);
 
-/** The host's digests of the installed packages, over a per-test world, and the resolution over them. */
+/**
+ * The host's digests of the installed packages, over a per-test world, and the resolution over
+ * them.
+ */
 function host() {
   const w = world("run-plan");
   install(w, KINDS);
