@@ -278,6 +278,8 @@ const TESTS = [
   "test/composed-credential-mode.test.ts",
   "test/composed-placements.test.ts",
   "test/composed-held-attempt.test.ts",
+  // T94n.9's cases: the disclosure gate over the composed engine's plaintext export.
+  "test/engine-disclosure.test.ts",
 ];
 const READERS = [
   "platform",
