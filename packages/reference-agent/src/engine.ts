@@ -1,5 +1,5 @@
 /**
- * `createReferenceEngine` (SD-166; REQ-DX-300; U2 §3.1, §8; OQ-21 A over SD-200). The reference agent
+ * `createReferenceEngine` (SD-166; REQ-DX-300; U2 §3.1; OQ-21 A over SD-200). The reference agent
  * builds `sdk`'s round-1 `LiveCoreComposition` from `sdk`'s public exports only, and every later surface
  * uses only the started engine and the schema-defined client over it. In order:
  * 1. It checks the configuration and the bindings, constructing nothing on a refusal.
@@ -12,7 +12,8 @@
  *    composition's authority configuration, which each run's `createAuthority` takes. It reads no file
  *    itself. A malformed file is refused with the reader's code, at a path naming its layer.
  * 4. It constructs the composition and starts it through the deployment supervisor (custody, then the
- *    store, then the engine), and answers the started engine.
+ *    store, then the engine), and answers the started engine. A started composition whose engine is
+ *    not ready is drained at once, so no child is left running behind a refusal.
  * Every refusal is a typed value with its part's own code; nothing is thrown for a refusal.
  */
 import {
@@ -272,7 +273,14 @@ export async function createReferenceEngine(
   }
 
   const started = await composition.value.start(config.profile);
-  return started.kind === "started"
-    ? referenceOf(composition.value, entries.value)
-    : contracts.err(started);
+  if (started.kind !== "started") {
+    return contracts.err(started);
+  }
+  const reference = referenceOf(composition.value, entries.value);
+  if (!reference.ok) {
+    // A started composition whose engine is not ready is drained at once, never left running.
+    const now = new Date(contracts.ambient(bindings).clock.now()).toISOString();
+    await composition.value.drain(now);
+  }
+  return reference;
 }

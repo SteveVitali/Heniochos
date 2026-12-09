@@ -220,22 +220,32 @@ export async function started(
 /** What the entry handed the composition: its configuration and its dependencies, per construction. */
 export interface Recorded {
   readonly constructed: { readonly config: LiveCoreConfig; readonly deps: LiveCoreDeps }[];
+  /** Each deadline the entry drained the stand-in by. */
+  readonly drained: string[];
   readonly create: typeof createLiveCoreComposition;
 }
 /**
- * A recording stand-in for `createLiveCoreComposition` that starts nothing: its `start` answers
- * `refusal`, so the entry returns that refusal after construction, and the test reads the inputs.
+ * A recording stand-in for `createLiveCoreComposition`. By default its `start` answers `refusal`, so
+ * the entry returns that refusal after construction and the test reads the inputs. With `started`,
+ * its `start` answers a started handle and its `engine` field answers `refusal` instead.
  */
 export function fakeComposition(
   refusal: contracts.Refusal = contracts.refusal("engine_unavailable", "a recording stand-in"),
+  started = false,
 ): Recorded {
   const constructed: Recorded["constructed"] = [];
+  const drained: string[] = [];
   const create = ((config: LiveCoreConfig, deps: LiveCoreDeps) => {
     constructed.push({ config, deps });
     return {
-      start: () => Promise.resolve({ ...refusal, issues: [] }),
+      start: () => Promise.resolve(started ? { kind: "started" } : { ...refusal, issues: [] }),
+      engine: () => contracts.err(refusal),
+      drain: (deadline: string) => {
+        drained.push(deadline);
+        return Promise.resolve({ kind: "drained", completed: true, suspended: 0, stopped: [] });
+      },
       status: () => ({ state: "refused" }),
     };
   }) as unknown as typeof createLiveCoreComposition;
-  return { constructed, create };
+  return { constructed, drained, create };
 }

@@ -173,6 +173,16 @@ describe("refusals are typed values, and none before the start builds a composit
     expect(recorded.constructed).toEqual([]);
   });
 
+  it("drains a started composition whose engine is not ready, and answers the engine field's refusal", async () => {
+    const refusal = contracts.refusal("engine_unavailable", "the engine role is not ready", [
+      "engine",
+    ]);
+    const recorded = fakeComposition(refusal, true);
+    const r = await reference(world("unready"), { createComposition: recorded.create });
+    expect(r).toMatchObject({ ok: false, error: { code: "engine_unavailable", path: ["engine"] } });
+    expect(recorded.drained).toEqual(["2026-01-01T00:00:00.000Z"]);
+  });
+
   it("answers the supervisor's refusal when the composition does not start, after one construction", async () => {
     const refusal = contracts.refusal("custody_unavailable", "custody did not start", ["custody"]);
     const recorded = fakeComposition(refusal);
