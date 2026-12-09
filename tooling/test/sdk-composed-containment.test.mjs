@@ -922,6 +922,65 @@ describe("strong verification on real sandbox-exec (T94n.8 deliverable 7)", () =
   });
 });
 
+// D-T89a-4's real case (T94o deliverable 4; ADR-365): a fixture-format case's files and protected
+// tests written into the workspace host-side, and its test command's `oracleFiles` the eval path's
+// own map of the case over the workspace root, from the built `sdk`, in `strongCase`'s form.
+const { caseOracle } = await dist("sdk/dist/defaults/eval-oracle.js");
+const CASE = {
+  id: "case-real",
+  title: "Case real",
+  instruction: "Make src/main.txt hold the expectation.",
+  files: { "src/main.txt": "41\n" },
+  tests: { files: PROTECTED, command: [SH, "tests/check.sh"], receiptKey: "executed" },
+};
+/** `real`'s options for the case, its mapped `oracleFiles` given through `map`. */
+const caseOf = (map = (o) => o) => ({
+  programs: [SH],
+  verify: CASE.tests.command,
+  setup: (_, ws) => {
+    mkdirSync(join(ws, "tests"), { recursive: true });
+    for (const [path, text] of Object.entries({ ...CASE.files, ...CASE.tests.files })) {
+      writeFileSync(join(ws, path), text);
+    }
+    return map(caseOracle(CASE, ws));
+  },
+});
+
+describe("the eval path's oracle mapping on real sandbox-exec (T94o deliverable 4)", () => {
+  it("passes the mapped case in the oracle's box, and reads a canonical-form digest evidence_tampered with no oracle command", async () => {
+    const turns = () => [[write("toolu_1", "src/main.txt", EXPECTED)]];
+    const good = await real("strong-eval-case", 97, turns, caseOf());
+    // The map's digests are over the bytes written, so the protected test runs in the oracle's box.
+    expect(caseOracle(CASE, good.ws).oracleFiles.entries.map((e) => e.digest)).toEqual(
+      digestsAt(good.ws),
+    );
+    expect(good.fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["write", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    expect(good.r.exit.outcome).toMatchObject({
+      verification: { required: true, status: "passed" },
+    });
+    expect(oracleGroups(good.k, 97)).toHaveLength(1);
+    // The mutant: each digest `contracts`' canonical digest of the record's string form.
+    const canonical = ({ oracleFiles: { root, entries } }) => ({
+      oracleFiles: {
+        root,
+        entries: entries.map(({ path }) => ({
+          path,
+          digest: unwrap(digest(CASE.tests.files[path]), "test"),
+        })),
+      },
+    });
+    const bad = await real("strong-eval-canonical", 98, turns, caseOf(canonical));
+    const verdicts = ofKind(bad.events, "verify.requirement.verdict").map((e) => e.payload.code);
+    expect(verdicts.length).toBeGreaterThan(0);
+    expect(verdicts).toEqual(verdicts.map(() => "evidence_tampered"));
+    expect(bad.r.exit.outcome.verification?.status).not.toBe("passed");
+    expect(oracleGroups(bad.k, 98)).toEqual([]);
+  });
+});
+
 // T94n.8's skill mount on real sandbox-exec (deliverable 8; ruling 2 for T94n.5, point 7): an engine
 // whose runs take the composition's real sandbox wrapped as `real()` wraps it (`engineWorld`'s additive
 // `sandbox` member), one admitted skill whose tree holds a script and a data file, and T94n.5a's

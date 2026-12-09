@@ -411,7 +411,12 @@ export function rewardValue(
   return checkValue(declaration, value).ok ? value : undefined;
 }
 
-/** A read refusal that means no file is there: testkit's workspace says `not_found`, the macOS backend `entry_unreachable`. */
+/**
+ * A read refusal that means no regular file is there to read: `not_found` for an absent file
+ * (testkit's workspace and the macOS backend, ADR-360), and the macOS backend's `entry_unreachable`
+ * for a link in the path, a path through a file, a non-regular entry or another failed open
+ * (ADR-361).
+ */
 const ABSENT = new Set(["not_found", "entry_unreachable"]);
 /** Reads a file of the verifier's workspace up to `max`: its bytes, or none. */
 async function readOutput(

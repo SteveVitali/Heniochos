@@ -19,6 +19,7 @@ import {
   type RewardFileConfig,
   type RewardFileSpec,
   createDatasetStore,
+  type LocalTaskReport,
   fixtureDataset,
   instrumentDigest,
 } from "@heniochos/evals";
@@ -143,7 +144,10 @@ export async function evalWorld(
       return "";
     },
   };
-  const b = backend({ scripts });
+  // Each placement lists the cases' protected tests, as the oracle's protection check reads them
+  // (ADR-365).
+  const files = Object.fromEntries(CASES.flatMap((c) => Object.entries(c.tests.files)));
+  const b = backend({ scripts, files });
   const verifiers = o.verifiers ?? b;
   const w = o.w ?? world(label);
   const layout = defaultLayout(w.host.facts());
@@ -274,6 +278,28 @@ function grant(program: string, cwd: string) {
       pty: false,
     },
     mode: "permit",
+  };
+}
+
+/**
+ * Case a's eval in its own cell (T94o AC4; ADR-365): its subject's workspace root, the placements
+ * its run probed in order, and the verification its run completed with.
+ */
+export async function caseRun(e: EvalWorld, cell: string) {
+  const r = await e.k.c.eval(
+    e.request({ version: ONE.version, config: { ...e.request().config, cell } }),
+  );
+  if (!r.ok) {
+    throw new Error(JSON.stringify(r.error));
+  }
+  const t = r.value.trials[0] as LocalTaskReport["trials"][number];
+  const events = await eventsOf(e.k, t.attempts.at(-1)?.run as RunRef);
+  const payloads = (kind: string) => events.filter((x) => x.kind === kind).map((x) => x.payload);
+  return {
+    root: `${e.root}/subjects/${t.identity.trial}.1`,
+    probed: payloads("sandbox.probe.recorded").map((p) => (p as { placement: string }).placement),
+    end: (payloads("ledger.run.completed")[0] as { verification?: unknown } | undefined)
+      ?.verification,
   };
 }
 

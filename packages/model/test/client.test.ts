@@ -2,7 +2,7 @@
 // in-process replay of synthetic exchanges. No test reaches a network (`no-network.ts`).
 import "./no-network.js";
 import { createHash } from "node:crypto";
-import { RefusedError, canonicalize } from "@heniochos/contracts";
+import { RefusedError, canonicalize, refusal } from "@heniochos/contracts";
 import {
   NO_KNOBS,
   MODEL_EVENT_TYPES,
@@ -331,6 +331,50 @@ describe("the request digest, the added-content list and the knobs (AC4; REQ-KRN
       refused.replay.received.length,
     ]).toEqual(["content_missing", "invalid_request", 0]);
   });
+  it("ends a refused body store error with nothing sent, the stream and the backend's iterator settled (T94o AC5b)", async () => {
+    // A content port refusing as the composed run's can; the backend's iterator notes its `return`
+    // settling.
+    const content = {
+      ...memoryContent(),
+      request: async () => ({
+        ok: false as const,
+        error: refusal("keystore_unavailable", "the content keystore is unavailable"),
+      }),
+    };
+    let returned = false;
+    const wire = createWireBackend();
+    const backend = mutantBackend((ctx) => ctx, {
+      open: (req, ctx) => {
+        const it = wire.open(req, ctx)[Symbol.asyncIterator]();
+        const settle = async () => {
+          const r = await it.return?.();
+          returned = true;
+          return r ?? { done: true as const, value: undefined };
+        };
+        return { [Symbol.asyncIterator]: () => ({ next: () => it.next(), return: settle }) };
+      },
+    });
+    // The case's own bound, under the test's timeout and cleared on the good path: a hang fails by
+    // name.
+    let timer: NodeJS.Timeout | undefined;
+    const bound = new Promise<"bound">((resolve) => (timer = setTimeout(resolve, 2_000, "bound")));
+    const done = await Promise.race([
+      run(TEXT, {
+        call: { ...CALL, capture: { requestBody: "digest+artifact", raw: false } },
+        deps: { content },
+        config: { backend },
+      }),
+      bound,
+    ]).finally(() => clearTimeout(timer));
+    expect(done).not.toBe("bound");
+    const { events, terminal, replay } = done as Exclude<typeof done, "bound">;
+    expect(terminal).toMatchObject({
+      type: "error",
+      error: { class: "unknown", retryable: false },
+    });
+    expect(warningCodes(events)).toContain("request_not_stored");
+    expect([replay.received.length, returned]).toEqual([0, true]);
+  }, 10_000);
   it("lists declared added content, and refuses an undeclared header, another destination and a second attempt", async () => {
     const declaring = mutantBackend((ctx) => (ctx.declare("knob:test-level", { level: 1 }), ctx));
     expect(

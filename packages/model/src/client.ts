@@ -567,6 +567,11 @@ export function createModelClient(config: ModelClientConfig, deps: ModelClientDe
           .request([prepared.body], { signal: ac.signal })
           .catch(() => undefined);
         if (!stored?.ok || !isContentRef(stored.value.ref)) {
+          // Abort, then release, with no await between: the gated fetch resumes with its signal
+          // aborted and throws before any credential or transport, so nothing is sent and its
+          // `next()` settles.
+          ac.abort(new DOMException("the request body was not stored", "AbortError"));
+          gate.release();
           await it.return?.().catch(() => undefined);
           return yield* end("error", { class: "unknown", retryable: false }, "request_not_stored");
         }

@@ -62,7 +62,7 @@ import type { LiveStore } from "./roles.js";
 import { type RunAdmissionSeam, runAdmission } from "./run-admission.js";
 import { runContext } from "./run-approvals.js";
 import { type RunDecisions, runDecisions } from "./run-decide.js";
-import { mountRootFor, placementHandle, withMount } from "./run-parts.js";
+import { ORACLE_SUFFIX, mountRootFor, placementHandle, withMount } from "./run-parts.js";
 import { recordSink, runRecorder } from "./run-records.js";
 
 /** The verifier's placement id in its scoring run. */
@@ -204,12 +204,18 @@ export const skeletonOf = (spec: RewardFileSpec): readonly string[] => [
       .filter((d) => d.length > 0),
   ),
 ];
-/** The last committed `sandbox.probe.recorded` of `run`: its placement and admitted profile digest. */
-async function viewOf(reader: LiveStore["ledger"]["reader"], run: RunRef) {
+/**
+ * The last committed `sandbox.probe.recorded` of `run`: its placement and admitted profile digest.
+ * A subject's view skips a strong run's oracle placement (`oracleOf`), so it is the subject's own
+ * `exec` placement's, never the oracle's (ADR-365, refining ADR-313).
+ */
+async function viewOf(reader: LiveStore["ledger"]["reader"], run: RunRef, subject = false) {
   let view: PlacementView | undefined;
   for await (const e of reader.events(run, { kinds: ["sandbox.probe.recorded"] })) {
     const { placement, profile } = e.payload as PlacementView;
-    view = { placement, profile };
+    if (!subject || !placement.endsWith(ORACLE_SUFFIX)) {
+      view = { placement, profile };
+    }
   }
   return view;
 }
@@ -355,7 +361,7 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
           return err(session);
         }
         const [s, v] = [
-          await viewOf(reader, subject.subject.run),
+          await viewOf(reader, subject.subject.run, true),
           await viewOf(reader, writer.run),
         ];
         if (!s || !v) {

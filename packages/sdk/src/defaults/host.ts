@@ -129,7 +129,12 @@ export function compositionRoots(layout: DeploymentLayout, home: string): Compos
 const OWNER_ONLY = 0o700;
 /** The package that owns a component kind, `@heniochos/<package>#<name>`, or undefined. */
 const ownerOf = (kind: string): string | undefined => /^(@heniochos\/[a-z0-9-]+)#/u.exec(kind)?.[1];
-const sha256 = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
+/**
+ * The lowercase hex SHA-256 of `bytes`, a string read as UTF-8. Internal: exported for the eval
+ * path's oracle map (T94o; ADR-365), not from `src/index.ts`.
+ */
+export const sha256 = (bytes: Uint8Array | string) =>
+  createHash("sha256").update(bytes).digest("hex");
 
 /** Every file under `dir`, recursively, less `node_modules`, as `subjectOf` walks a member's `dist/`. */
 function filesUnder(dir: string): string[] {

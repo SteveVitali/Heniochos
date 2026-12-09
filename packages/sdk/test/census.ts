@@ -179,6 +179,9 @@ export const REGISTERED = [
   entry("toolSetChange", "@heniochos/context"),
   entry("messageDraft", "@heniochos/context"),
   entry("lastSurface", "@heniochos/tools"),
+  // The plan's trust binding and the budget notice (ADR-365).
+  entry("resolvePlan", "@heniochos/compose"),
+  entry("budgetNotice", "@heniochos/context"),
 ] as const;
 
 /** How one cell's census is run: its oracles, and a forwarder left unbound (the unbound-forwarder case). */

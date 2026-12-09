@@ -95,6 +95,20 @@ const withDigest =
   };
 
 /**
+ * The compile options a definition's plan is compiled under: budget's resolver, `production: true`
+ * and the caller's credential checks. `compileDefinition`'s `toPlan` and a fresh start's
+ * `resolvePlan` both take them from here, so the two compiles cannot drift (ADR-365).
+ */
+export function compileOptionsOf(options: DefinitionCompileOptions): CompileOptions {
+  const { credentialChecks } = options;
+  return {
+    resolveEnvelope: resolveExecutionEnvelope,
+    production: true,
+    ...(credentialChecks ? { credentialChecks } : {}),
+  };
+}
+
+/**
  * Compiles `definition` (with `options.overlay`, if given) through compose's `toPlan`, with budget's
  * resolver and `production: true`, after binding the caller's implementation digests. Returns the
  * plan, its digest, its `RunSettings` digest and its component list, or compose's issues.
@@ -103,7 +117,7 @@ export function compileDefinition(
   definition: PublishedDefinition,
   options: DefinitionCompileOptions = {},
 ): Result<CompiledPlan, readonly Issue[]> {
-  const { overlay, implDigests = {}, credentialChecks } = options;
+  const { overlay, implDigests = {} } = options;
   const bind = withDigest(implDigests);
   const overlays = overlay
     ? [{ ...overlay.plan, components: (overlay.plan.components ?? []).map(bind) }]
@@ -113,11 +127,7 @@ export function compileDefinition(
     components: definition.plan.components.map(bind),
     ...(overlays.length > 0 ? { overlays } : {}),
   };
-  const resolved = toPlan(source, {
-    resolveEnvelope: resolveExecutionEnvelope,
-    production: true,
-    ...(credentialChecks ? { credentialChecks } : {}),
-  });
+  const resolved = toPlan(source, compileOptionsOf(options));
   if (!resolved.ok) {
     return resolved;
   }

@@ -160,6 +160,7 @@ import {
   testCommandAttempt,
 } from "@heniochos/verify";
 import {
+  type DefinitionCompileOptions,
   type DefinitionFillers,
   type PublishedDefinition,
   compileDefinition,
@@ -209,6 +210,7 @@ import {
   producersOf,
   skillMounts,
   withMount,
+  withOracleLayer,
 } from "./run-parts.js";
 import { runRecorder, recordSink } from "./run-records.js";
 import type { RunSandbox } from "./run-sandbox.js";
@@ -238,6 +240,7 @@ import {
   composedToolPlane,
   runCodingTools,
 } from "./run-tools.js";
+import { resolveRunPlan } from "./run-plan.js";
 import { type ConfiguredAdmission, extensionsRoot, runTrust } from "./run-trust.js";
 import { runUse } from "./run-use.js";
 import { runWaits } from "./run-waits.js";
@@ -682,11 +685,12 @@ export async function buildRun(
     (c) => c.declaration.kind,
   );
   const digests = deps.host.implDigests(kinds);
-  const compiled = compileDefinition(definition, {
+  const compileOptions: DefinitionCompileOptions = {
     ...(overlay ? { overlay } : {}),
     implDigests: digests.digests,
     credentialChecks: broker.checks,
-  });
+  };
+  const compiled = compileDefinition(definition, compileOptions);
   if (!compiled.ok) {
     return compiled;
   }
@@ -829,6 +833,19 @@ export async function buildRun(
   if (!trust.ok) {
     return trust;
   }
+  // A fresh start resolves its plan against trust, the host's own digests first-party (ADR-365); a
+  // resume keeps the compiled resolution, since its header was recorded at the start.
+  const planned = resumption
+    ? ok(compiled.value.resolution)
+    : await resolveRunPlan(compiled.value, {
+        run,
+        options: compileOptions,
+        firstParty: Object.values(digests.digests),
+        reader: trust.value,
+      });
+  if (!planned.ok) {
+    return planned;
+  }
   // The skill selection, each path resolved and its tree digested for the loader's resolver (ADR-322).
   const selection = request.skills?.selection ?? [];
   const selected =
@@ -899,7 +916,7 @@ export async function buildRun(
     ids: () => deps.ids?.next() ?? crypto.randomUUID(),
     facts: request.admission.facts,
     ...(request.admission.layers || oracle
-      ? { layers: [...(request.admission.layers ?? []), ...(oracle ? [oracle.layer] : [])] }
+      ? { layers: withOracleLayer(request.admission.layers ?? [], oracle?.layer) }
       : {}),
     placement: withMount({ kind: "exec", ...request.placement }, mountRoot.value),
     others: [
@@ -1221,7 +1238,7 @@ export async function buildRun(
   const plans = planStore(live.value.scope);
   // The engine's stored definition is named on the plan binding as data: compose writes `sdk-built`
   // after `planDigest` is taken, so no plan digest covers it (ADR-311).
-  const { resolution } = compiled.value;
+  const resolution = planned.value;
   const resolved = options.definitionDigest
     ? {
         ...resolution,
