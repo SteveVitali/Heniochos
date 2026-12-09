@@ -3,9 +3,12 @@
 // read here from `sdk`'s exports, so the page cannot omit one and this test pins no literal. It names
 // its surface, each an export in the API report, shows `test/compile.snippet.ts` as it is, which runs
 // here to the plan digest `toPlan` gives over the exported definition, and its claims name a layer no
-// higher than `fixture-verified` and the owed legs. With the section or the claims removed, a value
-// dropped or a layer raised, the page's problems are not empty.
+// higher than `fixture-verified` and the owed legs by REQ and LV id only: the page names no ticket,
+// deferral, marker or Q id, no build role and no link outside the package (T94o.1, replacing the check
+// that the claims name the leg tickets). With the section or the claims removed, a value dropped or a
+// layer raised, the page's problems are not empty.
 import { readFileSync } from "node:fs";
+import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveExecutionEnvelope } from "@heniochos/budget";
 import { toPlan } from "@heniochos/compose";
@@ -64,7 +67,18 @@ const SURFACE = [
   "CONVERSATION_DEFINITION",
 ];
 const LEGS = ["REQ-DX-303", "REQ-DX-305", "REQ-DX-307", "REQ-POS-508", "LV-01", "LV-03"];
-const LEG_TICKETS = ["T101", "T102", "T121"];
+/** The build's own ids and role words: a ticket, tail, marker, gate, deferral or Q id, a build-memory rule. */
+const BUILD_WORDS = [
+  /\bT\d+[a-z]?(?:\.\d+[a-z]?)?\b/u,
+  /\b(?:DOC|REC|CAP|FIX)\.\d+\b/u,
+  /\b(?:HUMAN-[A-Z]\d+|GATE-[A-Z0-9-]+|SD-\d+)\b/u,
+  /\bD-[A-Za-z0-9.]+-\d+\b/u,
+  /\bQ-\d+\b|\bQ\d+-\d+\b/u,
+  /\bBM-[A-Z]+-\d+\b/u,
+  /\b(?:coordinator|ruling|ticket|worker)s?\b/iu,
+];
+/** A link target that leaves the package: a scheme, an absolute path, a climb, or the build's records. */
+const OUTSIDE = /^(?:[a-z][a-z\d+.-]*:|\/|\.\.(?:\/|$))|docs\/build\//iu;
 const DEFINITION = "The default coding definition";
 const CLAIMS = "Claims and their evidence layers";
 const PATHS = [
@@ -144,6 +158,17 @@ function missing(definition: string): string[] {
   }
   return out;
 }
+/** What the page names that is the build's own: an id, a role word, or a link outside the package. */
+function buildWords(page: string): string[] {
+  const words = BUILD_WORDS.flatMap((pattern) => pattern.exec(page)?.[0] ?? []);
+  const out = words.map((word) => `the page names a build id or role: ${word}`);
+  for (const [, target = ""] of page.matchAll(/\]\(([^)\s]+)/gu)) {
+    if (OUTSIDE.test(posix.normalize(target))) {
+      out.push(`the page links outside the package: ${target}`);
+    }
+  }
+  return out;
+}
 /** What the page fails of its rules, by name: none for a page that holds them all. */
 function problems(page: string): string[] {
   const out = missing(section(page, DEFINITION));
@@ -161,12 +186,13 @@ function problems(page: string): string[] {
       out.push(`a claim names a layer above fixture-verified: ${layer}`);
     }
   }
-  for (const leg of [...LEGS, ...LEG_TICKETS].filter((l) => !claims.includes(l))) {
+  for (const leg of LEGS.filter((l) => !claims.includes(l))) {
     out.push(`the claims do not name ${leg}`);
   }
   if (!page.includes(NEUTRAL) || REFUSED.test(page)) {
     out.push("the page lacks the neutral phrase or holds a refused one");
   }
+  out.push(...buildWords(page));
   return out;
 }
 

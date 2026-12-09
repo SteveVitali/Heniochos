@@ -229,13 +229,13 @@ export function compileReference(fields: CodingTaskFields) {
 
 ## Claims and their evidence layers
 
-Each claim names the layer its evidence reached, in BM-STATUS-01's words. Nothing here is above `fixture-verified`, and every live leg is owed.
+Each claim names the layer its evidence reached. `engineered` means built and recorded in a decision record, with no case that runs it; `fixture-verified` means a passing case shows it over fixtures, stand-ins and synthetic model exchanges, on the real macOS sandbox backend where the claim says so. No claim here is above `fixture-verified`. The last column names the live check each claim still owes, by the spec's requirement id and the live-validation scenario it runs in, or says that nothing live is owed.
 
 | claim | layer | evidence | the rest is owed to |
 |---|---|---|---|
-| The definition binds the `default@1` execution envelope and U2's compaction values, with versioned plan digests and a debt record for every value | fixture-verified | `test/definition.test.ts` | REQ-DX-305 on LV-01 (T101, then T121) |
-| The definition admits zero spawns | fixture-verified | `test/safety.test.ts` | REQ-DX-307 on LV-01 (T101, then T121) |
-| The sandbox is on with a non-empty command policy, and no automated reviewer is bound | fixture-verified | `test/safety.test.ts` | REQ-POS-508 on LV-03 (T102, then T121) |
-| The verified definition binds a consistent task and strategy, and a definition missing its required verification is refused before any run | fixture-verified | `test/verification.test.ts` | REQ-DX-303 on LV-01 (T101, then T121) |
-| A verified run completes only on a demonstrated pass, and an unverified conversation run is labelled apart | fixture-verified | `tooling/test/sdk-verification.test.mjs` | REQ-DX-303 on LV-01 (T101, then T121) |
-| This page, its values and its snippet, as shown | fixture-verified | `test/docs.test.ts` | REQ-DX-305 on LV-01 (T101, then T121) |
+| The definition binds the `default@1` execution envelope and U2's compaction values, with versioned plan digests and a debt record for every value | fixture-verified | `test/definition.test.ts` | REQ-DX-305 on LV-01 |
+| The definition admits zero spawns | fixture-verified | `test/safety.test.ts` | REQ-DX-307 on LV-01 |
+| The sandbox is on with a non-empty command policy, and no automated reviewer is bound | fixture-verified | `test/safety.test.ts` | REQ-POS-508 on LV-03 |
+| The verified definition binds a consistent task and strategy, and a definition missing its required verification is refused before any run | fixture-verified | `test/verification.test.ts` | REQ-DX-303 on LV-01 |
+| A verified run completes only on a demonstrated pass, and an unverified conversation run is labelled apart | fixture-verified | `tooling/test/sdk-verification.test.mjs` | REQ-DX-303 on LV-01 |
+| This page, its values and its snippet, as shown | fixture-verified | `test/docs.test.ts` | REQ-DX-305 on LV-01 |
