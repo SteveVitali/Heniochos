@@ -71,3 +71,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **live-
   - OQ-02 (answered Mixed; A-07): Amendment 1 defines every LV-01 residual row's condition (AC4, AC5); none of §3.4.2's ten rows decided at exit (as the 2026-11-12 erratum amends it) is on LV-01.
   - OQ-20 (answered; A-18): the reasoning clauses are later slices (AC7).
   - Gap MAP-LEGS 9 (class 2): the case choice is T100's pre-registration, which decides the seven conditional rows.
+
+> Amended 2026-12-09: from T94o.1's landing (`095o_T94o.1__sdk-docs-page-and-closes.md`, chain row 95o after T94o), REQ-DX-110's LV-01 leg over the composed run, every part T94a to T94o landed at fixture layer, is its own kind-V row, opened at T94o.1's close (D-T94o.1-1 expected), beside D-T94-2, which keeps T94's part and REQ-KRN-231. This ticket runs it at GATE-LIVE-0 and T121 re-checks it at GATE-LIVE-1. Nothing else here changes.
