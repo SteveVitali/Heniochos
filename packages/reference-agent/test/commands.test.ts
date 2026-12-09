@@ -25,6 +25,7 @@ import {
   commandAt,
   commandTree,
   definitionEntry,
+  registerFlows,
 } from "../src/index.js";
 import { MODEL, started, world } from "./support.js";
 
@@ -82,12 +83,28 @@ function handBuilt(definition: PublishedDefinition) {
 describe("the command tree over the published component lists (AC1)", () => {
   it("has a start and a definitions leaf for each definition, in order, each naming its compiled plan", () => {
     const entries = ENTRIES();
-    const tree = commandTree(entries);
+    const tree = commandTree(entries, registerFlows().flows);
     expect(tree.name).toBe(ROOT_COMMAND);
     expect(tree.children.map((c) => [c.name, c.children.map((l) => l.name)])).toEqual([
       ["start", ["coding", "conversation"]],
       ["definitions", ["coding", "conversation"]],
+      ["resume", []],
+      ["unpark", []],
+      ["fork", []],
+      ["diff", []],
+      ["diff-workspace", []],
+      ["acp", []],
+      ["idle", []],
+      ["serve", []],
+      ["research", []],
+      ["notifications", []],
+      ["export", []],
+      ["retention", []],
+      ["hold", []],
+      ["release", []],
+      ["erase", []],
     ]);
+    expect(tree.children.slice(2).map((c) => c.flow)).toEqual(registerFlows().flows);
     for (const [n, entry] of entries.entries()) {
       expect(tree.children[0]?.children[n]?.entry).toBe(entry);
       expect(tree.children[1]?.children[n]?.entry).toBe(entry);

@@ -5,9 +5,12 @@
  * definition whose plan does not compile has no command, since `createReferenceEngine` refuses it first.
  * - `start <definition>` names the definition a run starts, by the tag the engine stores it under.
  * - `definitions <definition>` names the same entry, so a user can read what a run would bind.
- * The tree calls nothing. Binding a command to the engine's methods is the call map's.
+ * - Each flow the call map registers joins the tree as one command naming its map entry (T95a; ADR-370),
+ *   after `start` and `definitions`, in the map's order.
+ * The tree calls nothing. A command reaches the engine only by the call map's dispatch of its entry.
  */
 import type { CompiledPlan, PublishedComponent, ShippedCell, contracts } from "@heniochos/sdk";
+import type { FlowEntry } from "./call-map.js";
 
 /** One shipped definition, as its compiled plan names it. */
 export interface DefinitionEntry {
@@ -22,11 +25,13 @@ export interface DefinitionEntry {
   /** The published component list. */
   readonly components: readonly PublishedComponent[];
 }
-/** One command: its name, what it does, the definition it names (a leaf's), and its subcommands. */
+/** One command: its name, what it does, the definition or the map entry it names, and its subcommands. */
 export interface CommandNode {
   readonly name: string;
   readonly summary: string;
   readonly entry?: DefinitionEntry;
+  /** A registered flow's call map entry, which the dispatch reaches the engine by. */
+  readonly flow?: FlowEntry;
   readonly children: readonly CommandNode[];
 }
 
@@ -52,8 +57,18 @@ const branch = (name: string, summary: string, children: readonly CommandNode[])
   Object.freeze({ name, summary, children: Object.freeze([...children]) });
 const labelOf = (entry: DefinitionEntry) => (entry.verified ? "a verified" : "an unverified");
 
-/** The command tree over `entries`, one `start` and one `definitions` leaf for each, in their order. */
-export function commandTree(entries: readonly DefinitionEntry[]): CommandNode {
+/** A registered flow's command, named after its map entry. */
+const flowLeaf = (flow: FlowEntry): CommandNode =>
+  Object.freeze({ name: flow.flow, summary: flow.row, flow, children: Object.freeze([]) });
+
+/**
+ * The command tree over `entries`, one `start` and one `definitions` leaf for each, in their order,
+ * then one command for each of the registered `flows` (the call map's registration point).
+ */
+export function commandTree(
+  entries: readonly DefinitionEntry[],
+  flows: readonly FlowEntry[] = [],
+): CommandNode {
   const starts = entries.map((e) => leaf(e.key, `Start ${labelOf(e)} run of ${e.definition}`, e));
   const shown = entries.map((e) =>
     leaf(e.key, `Show the ${e.definition} plan and its published component list`, e),
@@ -61,6 +76,7 @@ export function commandTree(entries: readonly DefinitionEntry[]): CommandNode {
   return branch(ROOT_COMMAND, "The reference agent's commands", [
     branch("start", "Start a run of a shipped definition", starts),
     branch("definitions", "Show a shipped definition's published component list", shown),
+    ...flows.map(flowLeaf),
   ]);
 }
 

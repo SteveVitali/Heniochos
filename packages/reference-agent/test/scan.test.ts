@@ -63,10 +63,22 @@ const SOURCES = () =>
 describe("the import scan of the reference agent's source (AC1, AC7)", () => {
   it("finds only sdk's public entry point and relative modules inside the source, and no second policy reader", () => {
     const sources = SOURCES();
-    expect(sources.map(([f]) => f).sort()).toEqual(["commands.ts", "engine.ts", "index.ts"]);
+    expect(sources.map(([f]) => f).sort()).toEqual([
+      "call-map.ts",
+      "commands.ts",
+      "engine.ts",
+      "flows.ts",
+      "index.ts",
+    ]);
     expect(scan(sources)).toEqual([]);
     const imported = new Set(sources.flatMap(([f, t]) => specifiers(f, t)));
-    expect([...imported].sort()).toEqual(["./commands.js", "./engine.js", SDK]);
+    expect([...imported].sort()).toEqual([
+      "./call-map.js",
+      "./commands.js",
+      "./engine.js",
+      "./flows.js",
+      SDK,
+    ]);
     const engine = sources.find(([f]) => f === "engine.ts")?.[1] ?? "";
     expect(engine).toMatch(/\breadPolicyFiles\(\s*roots\.policyFiles,/u);
   });
