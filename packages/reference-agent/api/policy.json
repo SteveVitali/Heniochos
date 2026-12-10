@@ -1,4 +1,4 @@
 {
-  "asyncExports": ["createReferenceEngine"],
+  "asyncExports": ["createReferenceEngine", "requestFlow"],
   "runtimes": ["node"]
 }

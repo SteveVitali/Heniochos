@@ -34,12 +34,14 @@ import {
   referenceCodingDefinition,
   referenceConversationDefinition,
 } from "@heniochos/sdk";
+import { registerFlows } from "./call-map.js";
 import {
   type CommandNode,
   type DefinitionEntry,
   commandTree,
   definitionEntry,
 } from "./commands.js";
+import type { FlowHost } from "./flows.js";
 
 const PART = "reference-agent";
 
@@ -79,8 +81,11 @@ export interface ReferenceConnection {
   /** Closes the client: its credential is dropped and refused from then on. */
   close(): void;
 }
-/** The started reference engine: the one `Engine`, its command tree and the shipped definitions. */
-export interface ReferenceEngine extends contractsEngine.Engine {
+/**
+ * The started reference engine: the one `Engine`, its command tree with the registered flows, the
+ * shipped definitions, and the composition's governance calls, which C0 serves no engine method for.
+ */
+export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
   readonly scope: contracts.StoreScope;
   readonly commands: CommandNode;
   readonly definitions: readonly DefinitionEntry[];
@@ -190,7 +195,7 @@ function referenceOf(
   return contracts.ok(
     Object.freeze({
       scope,
-      commands: commandTree(definitions),
+      commands: commandTree(definitions, registerFlows().flows),
       definitions,
       call: (credential: unknown, request: unknown, options?: contracts.CallOptions) =>
         engine.call(credential, request, options),
@@ -209,6 +214,8 @@ function referenceOf(
         );
       },
       close: (deadline: contracts.Instant) => composition.drain(deadline),
+      governance: () => composition.governance(),
+      erasure: () => composition.erasure(),
     }),
   );
 }

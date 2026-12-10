@@ -15,3 +15,17 @@ export {
   commandTree,
   definitionEntry,
 } from "./commands.js";
+export {
+  FLOWS,
+  type FlowEntry,
+  type FlowRegistration,
+  type FlowTier,
+  type FlowTierName,
+  type FlowUnavailable,
+  type GovernanceCall,
+  type OperationDeclaration,
+  flowIssues,
+  flowUnavailable,
+  registerFlows,
+} from "./call-map.js";
+export { type FlowHost, type FlowRequests, requestFlow } from "./flows.js";

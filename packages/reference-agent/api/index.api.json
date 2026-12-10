@@ -10,10 +10,11 @@
         "    readonly name: string;",
         "    readonly summary: string;",
         "    readonly entry?: DefinitionEntry;",
+        "    readonly flow?: FlowEntry;",
         "    readonly children: readonly CommandNode[];",
         "}"
       ],
-      "doc": "e9a962b6688aaed1"
+      "doc": "b2a7259dc2d58598"
     },
     "DefinitionEntry": {
       "kind": "interface",
@@ -29,6 +30,131 @@
         "}"
       ],
       "doc": "2a50064ff1fe9b38"
+    },
+    "FLOWS": {
+      "kind": "const",
+      "signature": [
+        "const FLOWS: readonly FlowEntry[];"
+      ],
+      "doc": "c56ed765076f4ba9"
+    },
+    "FlowEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowEntry {",
+        "    readonly flow: string;",
+        "    readonly row: string;",
+        "    readonly methods: readonly string[];",
+        "    readonly capability?: string;",
+        "    readonly governance?: GovernanceCall;",
+        "    readonly tier: FlowTier;",
+        "    readonly owner?: \"T95b\" | \"T96\" | \"T110\";",
+        "    readonly operations?: readonly OperationDeclaration[];",
+        "}"
+      ],
+      "doc": "25e045b2d9ad336e"
+    },
+    "FlowHost": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowHost {",
+        "    readonly commands: CommandNode;",
+        "    governance(): ReturnType<LiveCoreComposition[\"governance\"]>;",
+        "    erasure(): ReturnType<LiveCoreComposition[\"erasure\"]>;",
+        "}"
+      ],
+      "doc": "83acde440d6fab78"
+    },
+    "FlowRegistration": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowRegistration {",
+        "    readonly flows: readonly FlowEntry[];",
+        "    readonly issues: readonly contracts.Issue[];",
+        "}"
+      ],
+      "doc": "151929e668da2aa4"
+    },
+    "FlowRequests": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowRequests {",
+        "    readonly resume: {",
+        "        readonly operationId: string;",
+        "        readonly run: contracts.RunRef;",
+        "    };",
+        "    readonly unpark: {",
+        "        readonly operationId: string;",
+        "        readonly run: contracts.RunRef;",
+        "        readonly reason: string;",
+        "    };",
+        "    readonly diff: Parameters<Session[\"runs\"][\"events\"]>[0];",
+        "    readonly export: Parameters<Session[\"content\"][\"export\"]>[0];",
+        "    readonly retention: Parameters<Governance[\"override\"]>[0];",
+        "    readonly hold: Parameters<Governance[\"holdRestored\"]>[0];",
+        "    readonly release: Parameters<Governance[\"releaseHold\"]>[0];",
+        "    readonly erase: Parameters<Erasure[\"erase\"]>[0];",
+        "}"
+      ],
+      "doc": "1d996545455bc890"
+    },
+    "FlowTier": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowTier {",
+        "    readonly inProcess: FlowTierName;",
+        "    readonly wire: FlowTierName;",
+        "}"
+      ],
+      "doc": "03714927b59f00b2"
+    },
+    "FlowTierName": {
+      "kind": "type",
+      "signature": [
+        "type FlowTierName = \"C0\" | \"C1\" | \"C2\";"
+      ],
+      "doc": "a7e3fde7b69e0aea"
+    },
+    "FlowUnavailable": {
+      "kind": "interface",
+      "signature": [
+        "interface FlowUnavailable extends contracts.Refusal {",
+        "    readonly code: \"engine/feature_unavailable\";",
+        "    readonly flow: string;",
+        "    readonly mapping: Pick<FlowEntry, \"methods\" | \"capability\" | \"governance\">;",
+        "    readonly tier: FlowTier;",
+        "    readonly missing: string;",
+        "}"
+      ],
+      "doc": "3fd7c1932db7f11e"
+    },
+    "GovernanceCall": {
+      "kind": "type",
+      "signature": [
+        "type GovernanceCall = \"governance.override\" | \"governance.holdRestored\" | \"governance.releaseHold\" | \"erasure.erase\";"
+      ],
+      "doc": "68499dc593d1d5ae"
+    },
+    "OperationDeclaration": {
+      "kind": "interface",
+      "signature": [
+        "interface OperationDeclaration {",
+        "    readonly method: string;",
+        "    readonly tier: FlowTier;",
+        "    readonly authority: string;",
+        "    readonly idempotency: {",
+        "        readonly key: \"operationId\" | \"none\";",
+        "        readonly precondition: \"expectedHead\" | \"none\";",
+        "        readonly receipt: \"engine-life\" | \"durable\" | \"none\";",
+        "    };",
+        "    readonly recovery: {",
+        "        readonly classes: readonly string[];",
+        "        readonly refusals: readonly string[];",
+        "        readonly unknown: \"records-then-same-operation\" | \"none\";",
+        "    };",
+        "}"
+      ],
+      "doc": "43269833d1d90a56"
     },
     "ROOT_COMMAND": {
       "kind": "const",
@@ -81,7 +207,7 @@
     "ReferenceEngine": {
       "kind": "interface",
       "signature": [
-        "interface ReferenceEngine extends contractsEngine.Engine {",
+        "interface ReferenceEngine extends contractsEngine.Engine, FlowHost {",
         "    readonly scope: contracts.StoreScope;",
         "    readonly commands: CommandNode;",
         "    readonly definitions: readonly DefinitionEntry[];",
@@ -89,7 +215,7 @@
         "    close(deadline: contracts.Instant): ReturnType<LiveCoreComposition[\"drain\"]>;",
         "}"
       ],
-      "doc": "551326d48a7d3200"
+      "doc": "1b6797cc92763a71"
     },
     "commandAt": {
       "kind": "function",
@@ -101,9 +227,9 @@
     "commandTree": {
       "kind": "function",
       "signature": [
-        "function commandTree(entries: readonly DefinitionEntry[]): CommandNode;"
+        "function commandTree(entries: readonly DefinitionEntry[], flows?: readonly FlowEntry[]): CommandNode;"
       ],
-      "doc": "706d7caca4579fb9"
+      "doc": "847cc47c6c147597"
     },
     "createReferenceEngine": {
       "kind": "function",
@@ -119,7 +245,53 @@
         "function definitionEntry(key: string, compiled: CompiledPlan): DefinitionEntry;"
       ],
       "doc": "fd415f6971b8ac31"
+    },
+    "flowIssues": {
+      "kind": "function",
+      "signature": [
+        "function flowIssues(entry: FlowEntry): contracts.Issue[];"
+      ],
+      "doc": "e1cbf622105856d1"
+    },
+    "flowUnavailable": {
+      "kind": "function",
+      "signature": [
+        "function flowUnavailable(entry: FlowEntry, missing?: string): FlowUnavailable;"
+      ],
+      "doc": "d924c20a26c8dcc6"
+    },
+    "registerFlows": {
+      "kind": "function",
+      "signature": [
+        "function registerFlows(entries?: readonly FlowEntry[]): FlowRegistration;"
+      ],
+      "doc": "8d21f0af0213c7bb"
+    },
+    "requestFlow": {
+      "kind": "function",
+      "signature": [
+        "function requestFlow<F extends string>(host: FlowHost, session: Session, flow: F, request: F extends keyof FlowRequests ? FlowRequests[F] : unknown): Promise<Answer>;"
+      ],
+      "doc": "03803063bbf370cd",
+      "async": true
     }
   },
-  "internal": {}
+  "internal": {
+    "Answer": [
+      "type Answer = contracts.Result<unknown, contracts.Refusal>;"
+    ],
+    "Erasure": [
+      "type Erasure = Extract<ReturnType<LiveCoreComposition[\"erasure\"]>, {",
+      "    ok: true;",
+      "}>[\"value\"];"
+    ],
+    "Governance": [
+      "type Governance = Extract<ReturnType<LiveCoreComposition[\"governance\"]>, {",
+      "    ok: true;",
+      "}>[\"value\"];"
+    ],
+    "Session": [
+      "type Session = contractsEngine.EngineClient;"
+    ]
+  }
 }
