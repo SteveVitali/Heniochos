@@ -40,6 +40,7 @@ import {
   type ParkedCancel,
   type StartedRun,
   buildRun,
+  closedOnThrow,
   closingWith,
 } from "./composed-run.js";
 import type { ModelRouteRequest } from "./model-route.js";
@@ -118,7 +119,8 @@ export async function cancelRun(
   if (!resumed.ok) {
     return resumed;
   }
-  const r = await resumed.value.built.cancel(cancel);
+  // The broker is closed once the cancel answers, or throws (ADR-374 decision 3).
+  const r = await closedOnThrow(resumed.value.broker, () => resumed.value.built.cancel(cancel));
   resumed.value.broker.abandon();
   await resumed.value.broker.close();
   return r;
@@ -235,81 +237,84 @@ async function resumedBuild(
   if (!broker.ok) {
     return broker;
   }
-  // The run's authority, made as the start's admission makes it (T94n.2b; ADR-342): over the restarted
-  // broker's endpoint and with its egress enforcer, reopened by the build over the run's own backend.
-  const runAuthority = createAuthority(
-    { ...deps.authority, broker: [...(deps.authority.broker ?? []), broker.value.endpoint] },
-    {
-      store: live.value.scope,
-      ids: () => deps.ids?.next() ?? crypto.randomUUID(),
-      header: () => Promise.reject(new RangeError("a resumed run records no header")),
-      // A grant change after the takeover appends through the taken-over writer.
-      append: async (draft) => {
-        if (!handed) {
-          throw new RangeError("a grant change appends once the run is taken over");
-        }
-        const receipt = await handed.append([draft]);
-        return { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash };
-      },
-      egress: (policy) =>
-        checkEnforceability(policy, BROKER_ENFORCEMENT) as ReturnType<
-          NonNullable<AuthorityDeps["egress"]>
-        >,
-    },
-  );
-  if (!runAuthority.ok) {
-    broker.value.abandon();
-    await broker.value.close();
-    return runAuthority;
-  }
   const grantsBound = recorded.bound;
-  const built = await buildRun(
-    request,
-    deps,
-    live.value,
-    broker.value,
-    calls,
-    {
-      reopen: async (backend) => {
-        const r = await reopenAuthority(runAuthority.value, {
-          runId: run.run,
-          bound: grantsBound,
-          revoked: recorded.revoked,
-          placements,
-          ...(backend ? { backend } : {}),
-        });
-        return r.ok ? r : err(r.error.refusal);
+  // From the connect to the build's return, a throw closes the broker too (ADR-374 decision 3).
+  return closedOnThrow(broker.value, async () => {
+    // The run's authority, made as the start's admission makes it (T94n.2b; ADR-342): over the restarted
+    // broker's endpoint and with its egress enforcer, reopened by the build over the run's own backend.
+    const runAuthority = createAuthority(
+      { ...deps.authority, broker: [...(deps.authority.broker ?? []), broker.value.endpoint] },
+      {
+        store: live.value.scope,
+        ids: () => deps.ids?.next() ?? crypto.randomUUID(),
+        header: () => Promise.reject(new RangeError("a resumed run records no header")),
+        // A grant change after the takeover appends through the taken-over writer.
+        append: async (draft) => {
+          if (!handed) {
+            throw new RangeError("a grant change appends once the run is taken over");
+          }
+          const receipt = await handed.append([draft]);
+          return { stream: { kind: "run", ref: run }, seq: receipt.last, hash: receipt.head.hash };
+        },
+        egress: (policy) =>
+          checkEnforceability(policy, BROKER_ENFORCEMENT) as ReturnType<
+            NonNullable<AuthorityDeps["egress"]>
+          >,
       },
-      ...(recorded.reference ? { reference: recorded.reference } : {}),
-      // The takeover's fence target: the recorded `exec` placement, and a strong run's oracle (T94n.8).
-      placements: [
-        ...(recorded.reference ? [recorded.reference.placement] : []),
-        ...(oracle ? [oracle.id as Id<"placement">] : []),
-      ],
-      probes: recorded.probes,
-      taken: await takenAccount(
-        ledger,
-        run,
-        request.spec.principal as string,
-        request.spec.conversation.conversation as string,
-      ),
-      handed: (w) => (handed = w),
-    },
-    {
-      ...(options.definitionDigest ? { definitionDigest: options.definitionDigest } : {}),
-      ...(options.commit ? { commit: options.commit } : {}),
-      ...(options.channel ? { channel: options.channel } : {}),
-      ...(options.sessions ? { sessions: options.sessions } : {}),
-      ...(options.held ? { held: options.held } : {}),
-      ...(options.release ? { release: options.release } : {}),
-    },
-  );
-  if (!built.ok) {
-    broker.value.abandon();
-    await broker.value.close();
-    return built;
-  }
-  return ok({ built: built.value, broker: broker.value });
+    );
+    if (!runAuthority.ok) {
+      broker.value.abandon();
+      await broker.value.close();
+      return runAuthority;
+    }
+    const built = await buildRun(
+      request,
+      deps,
+      live.value,
+      broker.value,
+      calls,
+      {
+        reopen: async (backend) => {
+          const r = await reopenAuthority(runAuthority.value, {
+            runId: run.run,
+            bound: grantsBound,
+            revoked: recorded.revoked,
+            placements,
+            ...(backend ? { backend } : {}),
+          });
+          return r.ok ? r : err(r.error.refusal);
+        },
+        ...(recorded.reference ? { reference: recorded.reference } : {}),
+        // The takeover's fence target: the recorded `exec` placement, and a strong run's oracle (T94n.8).
+        placements: [
+          ...(recorded.reference ? [recorded.reference.placement] : []),
+          ...(oracle ? [oracle.id as Id<"placement">] : []),
+        ],
+        probes: recorded.probes,
+        taken: await takenAccount(
+          ledger,
+          run,
+          request.spec.principal as string,
+          request.spec.conversation.conversation as string,
+        ),
+        handed: (w) => (handed = w),
+      },
+      {
+        ...(options.definitionDigest ? { definitionDigest: options.definitionDigest } : {}),
+        ...(options.commit ? { commit: options.commit } : {}),
+        ...(options.channel ? { channel: options.channel } : {}),
+        ...(options.sessions ? { sessions: options.sessions } : {}),
+        ...(options.held ? { held: options.held } : {}),
+        ...(options.release ? { release: options.release } : {}),
+      },
+    );
+    if (!built.ok) {
+      broker.value.abandon();
+      await broker.value.close();
+      return built;
+    }
+    return ok({ built: built.value, broker: broker.value });
+  });
 }
 
 /**

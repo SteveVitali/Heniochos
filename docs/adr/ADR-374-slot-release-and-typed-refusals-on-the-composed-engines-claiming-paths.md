@@ -1,0 +1,77 @@
+# ADR-374: Slot release and typed refusals on the composed engine's claiming paths (REQ-DX-126, REQ-POS-316, REQ-PLAT-323)
+
+- **Status:** Accepted
+- **Date:** 2026-12-10
+- **Ticket:** FIX.3
+- **Requirement ids:** REQ-DX-126 (spec :4480), REQ-POS-316 (:3057) and REQ-PLAT-323 (:4687), each stamped as a part; their owners' rows stay T2's, T77's and T85's. REQ-DX-127 (:4481) is read only: every error that propagates is the one thrown. This ADR holds D-T95a.1-2 and opens D-FIX.3-1.
+- **Spec:** REQ-DX-126's construction refusals, thrown, beside the values of an operation's own outcome type; REQ-POS-316's four answer classes, an `outcome-unknown` never retried; REQ-PLAT-323's bounded run limit. Refines, never amends: ADR-311 (decisions 3, 5, 12 and 13), ADR-305 decision 13, ADR-339 decision 7, ADR-363's per-run order and ADR-371 (decisions 1 and 9). Cites: ADR-297 decision 3 (the sidecar's one broker), ADR-307 (the resume and takeover), ADR-317 (the approval route), ADR-323 (the census), ADR-340 decision 11 (a patch inside a peer range moves no range), ADR-359 (strong verification's effective config), ADR-372 and ADR-373 (their statements of the throw, below).
+- **Consumers:**
+  - T96: its headless client meets the typed refusal of a coding start without a test command, and an `outcome-unknown` start no longer costs the engine its slot;
+  - T103: LV-02's resumes over the composed engine, where a resume's construction refusal is `resume_refused` typed and a build's fault answers `handler_fault` and frees the engine;
+  - T110: its interactive client shows the refusal with its path;
+  - REC.2: D-FIX.3-1's readings (decision 7).
+- **Evidence:** `packages/sdk/test/engine-claim-release.test.ts` (AC1 to AC6, 11 cases), with the thirteen mutants M1a to M5c, run against their named cases and never committed.
+
+## Context
+
+The composed engine holds one live-run slot (ADR-311 decision 3), claimed at three places in `sdk`'s `composed-engine.ts`: the launch (`launch`, behind `runs/start`), the resume (`taking`, behind the `runs/resume` and `runs/unpark` handlers' late handle, F7's held answer and the start-up sweep) and the parked cancel (`cancelled`, behind `runs/cancel` for a run no engine holds). Each released the slot only on an `err`, or after the parked cancel's answer, and `keep` owned it from there. A throw between the claim and the `keep` left it claimed, so that engine refused every later start and resume `run_limit_reached`.
+
+Beside the slot, the census (the insert's notes § 1) found three more resources held after a throw:
+- **the run's broker,** connected before the build in `startRun` and `resumedBuild` and closed only on the build's `err` or after `cancelRun`'s `built.cancel` returned. The sidecar serves one run's listener, so an open broker refuses the next connect `config_invalid` (ADR-305 decision 13; ADR-297 decision 3);
+- **the parked cancel's writer lease,** taken at the takeover and released on a `RefusedError` or an `ok` answer only, so any other throw after the takeover left it held and renewed;
+- **the resume's late handle,** which the kernel's handlers hold before it settles. A rejected exit was never dropped by the host's `hold`, so a later `runs/cancel` of the run took the driven cancel and failed, and `drain` rejected. `lateHandle`'s `done`, the host's `then` and the engine's commit hint `wake` each left a rejection no one observed.
+
+One throw was a client's request. Three constructions in `buildRun` throw the construction convention's `RefusedError`: the early test-command binding (a configuration outside its schema), `definitionComponents` in the assembly (a plan with a validator and no `verification`, `config_invalid` at `["fillers","validator"]`) and `bindCodingTask` (a conversation definition given `verification`, at `["definition","verify","stopOn"]`, or a configuration that is not the definition's). They ran after the broker's connect and outside any catch, so the kernel answered `outcome-unknown` (`handler_fault`) though nothing was appended. ADR-371 decision 1 said `buildRun` refuses such a request; it did so only as a throw.
+
+## Decision
+
+1. **The three constructions' refusals are answered as `buildRun`'s `err`.** An internal helper, `constructed(construct)` in `composed-run.ts`, returns the construction's value, or `err(e.refusal)` for a thrown `RefusedError`, as thrown, with its code, reason and path; any other throw propagates. It wraps exactly the early binding's `testCommand(…).binding`, the assembly's `[...definitionComponents(…)]` and the task's `bindCodingTask(…)`. Under compose's census the assembly is the census's and is not built, as landed. The pure constructions (`refuse`, `fillerOf`, `definitionComponents`, `bindCodingTask`, `createTestCommand`) are unchanged and still throw, with their landed tests. The precedent is `sdk`'s own: the composition's `sandbox` field (`live.ts`) answers a `RefusedError` typed and rethrows anything else, and `instructionSet` answers a fault typed.
+   - **What follows, through the landed `err` paths, with no other change:** `runs/start` answers `refused-before-mutation`, `config_invalid` with the path, appending nothing; `startRun` and `resumedBuild` abandon and close the broker; `launch` and `taking` release the slot. A resume's late handle exits `resume_refused` with the refusal, answered before any takeover (`answerBefore`). A parked `runs/cancel` answers `refused-before-mutation` with the refusal; F7's held answer answers `unavailable` with the refusal's code as its reason; the start-up sweep's resume answers `{ kind: "refused", code }`, which the sweeper keeps in its report only, appending nothing, so the run stays suspended and listed and the sweep goes on to its later runs. `startComposedRun` and `resumeComposedRun` resolve the refusal as a value.
+   - **The forms not taken.** An early check before the broker's connect would restate the assembly's and the task's rules in a second place that can drift, and would still need the build's conversion for the resume. Result-returning constructions would change exported functions and their landed tests, while REQ-DX-126 lets a construction refuse by throwing.
+2. **The slot is released on every way out of a claiming path before `keep`.** In `launch` and `taking`, an internal helper, `releasedOnThrow(release, build)` in `composed-engine.ts`, runs everything from the claim to the build's answer and releases the slot on a throw before it propagates; the landed `err` releases stay as they were. `keep` stays outside it, so a kept run's slot is released only at its handle's exit, as landed. In `cancelled`, which keeps no handle, the slot is released in a `finally` once the cancel answers or throws. The release stays idempotent (`composedHost`'s `held` flag). The one-live-run bound holds: a live run still holds the slot, and a second start while it runs is still refused `run_limit_reached`.
+3. **The broker is closed on a throw after its connect.** An internal helper, `closedOnThrow(broker, build)` in `composed-run.ts`, abandons and closes the broker on a throw, as the landed `err` paths do, then propagates the error thrown; a close that also fails does not replace it (REQ-DX-127). It wraps `startRun`'s `buildRun`; `resumedBuild` from after the connect through `buildRun`'s return, the run authority's construction and `takenAccount` included; and `cancelRun`'s `built.cancel`, after which the broker is closed as landed. The catch ends at `buildRun`'s return: past it the kernel's handle exists and `closingWith` closes the broker with the run's exit.
+4. **The parked cancel's taken lease is released on a throw after its takeover.** `cancelParked` gains a `catch`: a throw that `answered` rethrows with `taken` set releases the taken lease through `closed` before it propagates, as `answered`'s `RefusedError` branch already does. `answered` itself, and the resumed drive's use of it, are unchanged.
+5. **The host holds no handle whose resume threw.** The composed host's `hold` drops a handle whose exit rejects, as it drops one whose exit resolves; `lateHandle`'s derived `done` carries a handler; and the engine's commit hint `wake` takes the exit with `then(done, done)`, which also drops its commit listener. The late handle's `exit` still rejects, so the kernel's `settle` still throws and the handler still answers `handler_fault`. Mapping the rejection to an exit would invent a refusal, which this decision does not do. The `kernel` is unchanged.
+6. **The answer after a throw stays the kernel's `outcome-unknown`, `handler_fault`.** The kernel cannot know what a handler appended, and the parked cancel's takeover does append (`ledger.run.resumed`, and the reason's content). No throw is mapped to a refusal or to `unavailable` in `sdk`, nothing retries it, and no check is relaxed or fallback added.
+7. **What it leaves, as D-FIX.3-1's readings for REC.2:**
+   1. the answer after a throw stays `handler_fault` even where nothing was appended (a throw before any record on the launch, the resume or the parked cancel); and ADR-371 decision 9's reading now holds for a held run only: a start, resume or parked cancel that refuses or throws before its handle is kept frees its slot before it answers;
+   2. a throw after `buildRun` returns (`kernel.start`, `kernel.resume` or `kernel.unpark`, `interrupts`, `closingWith`) is outside the broker's catch: the census found none, and the slot is still released;
+   3. a non-refusal throw after a resumed drive's takeover (`answered`, past `keep`) is the kernel exit's: whether its lease is released there was not read;
+   4. the start-up sweep stops at a rejected resume, which the engine swallows, so its later runs wait for a restart; beside it, a drain begun while a resume's build runs answers `completed: false` if that build throws, and the run scope's content port a resume's or parked cancel's build may open is retired only at a kept run's exit; and a parked cancel, F7's answer or a resume whose build the host's own inputs refuse answers that construction's code and path, so such a run is cancelled only once its host gives the build what it needs (the parked cancel is the resume's build, ADR-339 decision 7);
+   5. the parked cancel's typed `append_refused` after its takeover releases no lease (`cancelParked` releases it only on an `ok` answer). It is not a throw.
+
+**The points the contract left to the worker:**
+- the conversion helper is `constructed`, and the release's forms are `releasedOnThrow` (the launch and the resume), a `finally` (the parked cancel) and `closedOnThrow` (the broker);
+- the schema leg's malformed field is `minExecuted: 0`, which the command's schema bounds at 1, refused at `["config","minExecuted"]`;
+- the new file's fixtures: `UNVERIFIED` (a request with `verification: undefined` spread over the binding's own), `throwing()` (a request whose `verification` getter throws, so the world's `run` binding and with it `inputsOf` throw before the broker), `failingTariff()` (a tariff seam that throws after the connect), `failing(armed)` (the host identity, throwing for the recovery operation's own call), `evicted` (`engine-resume.test.ts`' form) and `completes`;
+- AC6's seam is the host identity's `authorize` for `method: "runs.cancel"`, the recovery operation's own call, which the Session's authorization of `runs/cancel` does not make under that name: the world's `asked` reads `["runs/cancel", "runs.cancel"]`. The recovery operation does not answer the throw typed, so no other seam was needed.
+
+**Versions.** `sdk` moves from 0.17.3 to 0.17.4, a patch: `index.api.json` is unchanged and `package.api.json` moves only its version line. No export is added or changed: `closedOnThrow` is exported from its module to `composed-resume.ts` only, not from the package. `reference-agent`'s peer range `^0.17.0` holds 0.17.4, so by ADR-340 decision 11's rule it does not move, nor does its `workspace:*` dev edge or the lockfile. No other package moves. No `@heniochos` package has been published, so the fix lands at these pre-release versions.
+
+## Consequences
+
+- A request the build refuses is answered as a value, with its code and path and nothing appended, on every claiming path, and a throw on any of them frees the engine's slot and the run's broker before it is answered. An engine is never left refusing every start `run_limit_reached`, or every connect `config_invalid`, by a run that never started.
+- **These landed statements are now outdated,** each recorded without an edit of a landed record:
+  - T95b's contract (`096b_T95b__session-diff-and-install-views.md`) :51, :85, :86, :102, :117 and :200, which say such a start throws `outcome-unknown` and keeps the slot. After this decision it answers `refused-before-mutation`, `config_invalid`, and frees the slot. Its :87, :101 and :198 stay true;
+  - ADR-372, where it records how the onboarding routes around the throw: cited here, never amended;
+  - T95c's contract (`096c_T95c__packaging-and-release-admission.md`) :106 and :223, recorded as T95b's are;
+  - ADR-371 decision 1 becomes literal: `buildRun` refuses, as a value. Its decision 9 stays true for a held run, and decision 2 above adds that a start, resume or parked cancel that fails before its handle is kept frees its slot before it answers;
+  - T96's contract note of 2026-12-10, which the insert's amendment note replaces for T96's drafter; and the chain notes' T95a.1 facts, which are the coordinator's to update.
+- A resume or parked cancel whose build the host's own inputs refuse is now refused typed every time, where it threw: such a run stays suspended and listed until its host supplies what its build needs (reading (4)).
+- The thrown error is kept intact through every release, so a fault's cause is never replaced by a cleanup's.
+
+## Alternatives considered
+
+- **An early check before the broker's connect.** It restates the assembly's and the task's rules and still needs the build's conversion for a resume (decision 1).
+- **Result-returning constructions.** They would change `sdk`'s exported constructions and their landed tests, which REQ-DX-126 does not ask for.
+- **Mapping a throw to `refused-before-mutation` or `unavailable` where nothing was appended.** A fallback over a fault the kernel cannot see into; the parked cancel's takeover appends (decision 6).
+- **Releasing in `keep` or in the handle's exit only.** A run that never reached `keep` has no exit to release through; `keep` stays the owner after it, and the release before it is the claiming path's.
+- **Releasing the parked cancel's lease in `answered`.** It would change the resumed drive's takeover path, which is the kernel exit's (reading (3)).
+- **A `resume_refused` exit for a rejected resume.** It would invent a refusal for a fault (decision 5).
+
+## Revisit trigger
+
+- **A throw is found after `buildRun` returns,** in `kernel.start`, `kernel.resume`, `kernel.unpark`, `interrupts` or `closingWith`: the broker's catch extends past the build's return (reading (2)).
+- **REC.2 rules any of D-FIX.3-1's readings,** in particular the answer after a throw where nothing was appended (reading (1)) or the sweep's stop (reading (4)).
+- **The kernel's handlers stop holding the late handle before it settles,** or a claiming path is added: decisions 2 and 5 are read again for it.
+- **A construction in `buildRun` gains a client-facing `RefusedError`** outside the three wrapped here: it is wrapped the same way, or answered by its own `err`.

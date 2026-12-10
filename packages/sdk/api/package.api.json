@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/sdk",
-  "version": "0.17.3",
+  "version": "0.17.4",
   "graph": {
     "part": "sdk",
     "kind": "core",
