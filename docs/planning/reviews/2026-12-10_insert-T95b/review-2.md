@@ -1,0 +1,48 @@
+REVIEW REVISE
+
+Review 1's 20 replacements are applied word for word, and none of the old wording is left. All 27 input hashes and the START hash (ae395462…) match. Code was checked at 80bf339a.
+
+Findings:
+1. **BLOCKING: a check is stated wrongly (the degraded probe).** Contract :96, AC3 :116 and the security row :187 say a degraded probe is refused at `["probe","net","helper_missing"]` and that the summary shows "the degraded value". In fact authority's admission refuses it at the kernel's start, before any command, so sandbox.ts:335–337 is never reached.
+   - The chain: authority enforce.ts:98–132 gives `backend_dimension_missing`, cause `enforcement_unavailable` (admit.ts:289–299, :687–697, and enforce.ts:269–274). The kernel answers that as `sandbox.probe_none` (kernel.ts:801–806, :834–837; table.ts:99).
+   - Nothing names the dimension or the probe's level. The header group ends in `ledger.run.refused` with `{kind:"refused",by:"sandbox",reason:"enforcement_unavailable",cause:"infrastructure"}` (kernel.ts:1046–1062; ledger header.ts:194–208). No grants.bound and no probe report are written.
+   - So the degraded value exists only in configuration, which is what the mutant reads.
+2. **BLOCKING: a check is stated wrongly (base identity).** Deliverable 2 (:74) reads base identity from "the workspace manifest digest on the plan binding", and deliverable 1 (:67) shows that digest too. No C0 run's plan binding carries one: `bindings.sandbox.workspaceManifest` is Optional (contracts compose.ts:195) and comes only from a published plan (compose resolve.ts:480–482). The shipped coding definition binds none (sdk coding.ts:202–205). A composed run records the manifest only on `sandbox.workspace.materialized` (materialize.ts:223–224), and only when its launch declares `request.workspace`, which T95a.1's world does not.
+3. **Advisory: AC4's read-back.** The validator's `effects.effect.intended` holds `args` as a content reference to `{"argv":[…]}` (composed-run.ts:1508–1512; drafts.ts:88–103). The decision record holds only `requirementDigest` (point.ts:267). Reading the argv back therefore needs `content/read`, which is in the call map (call-map.ts:142).
+4. **Advisory: AC2's shell.** testkit's fake exec can't write through `sh`: it exits 127 unless scripted, and a scripted program has no file effect. The shell effect only has to exist, and the harness's outside change stands in for what it wrote.
+5. **Advisory: AC3's tunnel.** A tunnel rule's run is refused at admission the same way as finding 1, so its record also says only `enforcement_unavailable`. The typed `unenforceable_bound` is what the summary computes with `egress.checkEnforceability`, as split ruling 1 settles. This is wording only; the ruling stays.
+6. **Advisory: row D-T95a.1-2 (hunt item 3).** Its form is right: kind F, 7 cells, the FIX.2-style unblock column, appended after D-T95a.1-1, and the validator flagged nothing. Its facts are narrow in three ways:
+   - The slot is also released when `inputsOf` answers an `err` (composed-engine.ts:742–746).
+   - The resume (`taking`, :615–635) and the parked cancel (`cancelled`, :638–646) claim the same slot. They leak it on a throw in `buildOf`, `resumeRun` (composed-resume.ts:266 `buildRun`, no catch) or `cancelRun`.
+   - It misses another throw on the same path: `bindCodingTask` throws in `buildRun` (composed-run.ts:1287–1290) for a conversation definition given `verification`, or for a config that isn't the definition's.
+   - Its proxy-now cell lacks the evidence-class prefix the D-FIX rows use.
+7. **Checked and feasible: hunt item 2.**
+   - The verified run works: CHECK is granted as an opaque exec, `FAKE_SANDBOX` has net.denyAll, and the validator goes through `broker.dispatch` with lazy admission.
+   - The conversation run works: `stopOn: []`, and the wrapper drops `verification`.
+   - The diff reads digest pairs (tools files.ts:21–25).
+   - The egress presets admit with a loopback hop.
+   - The run is reached only through the Session and the sdk/testkit exports, and T95a.1's three facts hold.
+8. **Checked: hunt item 5.** The size arithmetic holds (850 / 1,870 / 2,380; the checkpoint is 935 against 1,870, stopping past 1,006). Fixes 1 to 3 add a few lines in parts 2 and 4, which the measured checkpoint covers. The PHASE LOG line is 1,811 bytes filled, under the 2,048 limit.
+
+Validator (tree mode, run once; insert placed at 2026-12-10T05:03:45Z; each block checked placed exactly once): **0 violations, 115 warnings.** These are the 112 accepted lines, all present, plus the three expected reqindex lines on 096b (REQ-DX-311, -312, -332). There were no other warnings and nothing for the coordinator's row.
+
+Replacements (I checked that each old string occurs exactly once, applying in order; the row stays at 7 cells):
+```
+C: «A degraded probe is refused before `sandbox.probe.recorded` (`sandbox/src/sandbox.ts:335–337`, `:360`): its one record is the run's `ledger.run.refused` (`kernel/src/kernel.ts:1026–1061`), `enforcement_unavailable` at `["probe","net","helper_missing"]`, which the summary reads;» ⇒ «A degraded probe is refused by authority's admission at the kernel's start, before any command, so `sandbox`'s own check (`sandbox/src/sandbox.ts:335–337`) is never reached and neither `sandbox.probe.recorded` nor `authority.grants.bound` is written: `checkEnforceability` gives `backend_dimension_missing` (`authority/src/enforce.ts:98–132`), whose cause is `enforcement_unavailable` (`authority/src/admit.ts:289–299`, `:687–697`), which the kernel answers as `sandbox.probe_none` (`kernel/src/kernel.ts:801–806`, `:834–837`; `kernel/src/table.ts:99`). The run's records are its header group, ending in `ledger.run.refused` with `{ kind: "refused", by: "sandbox", reason: "enforcement_unavailable", cause: "infrastructure" }` (`kernel/src/kernel.ts:1046–1062`; `ledger/src/header.ts:194–208`), which the summary reads; no record names the dimension or the probe's level;»
+C: «shows the refusal and the degraded value, never the configured one;» ⇒ «shows the refusal as its record holds it (`ledger.run.refused`: `by` `sandbox`, `reason` `enforcement_unavailable`, `cause` `infrastructure`) and no enforcement established, never the configured one;»
+C: «| a degraded probe shows the refusal and the degraded value |» ⇒ «| a degraded probe shows its recorded refusal and no enforcement established |»
+C: «base identity (the workspace manifest digest on the plan binding);» ⇒ «base identity (the workspace manifest digest where the run recorded one, on its `sandbox.workspace.materialized` record (`sandbox/src/materialize.ts:223–224`), which a composed run writes only when its launch declares `request.workspace`, as T95a.1's world does not: the shipped definitions bind none on the plan binding (`sdk/src/defaults/coding.ts:202–205`; `compose/src/resolve.ts:480–482`); otherwise each changed path's first recorded pre-image digest, `absent` for a create (`tools/src/files.ts:21–25`), ADR-372 recording the reading);»
+C: «the plan binding's plan and definition digests, the workspace manifest digest, and each placement's recorded probe report;» ⇒ «the plan binding's plan and definition digests, the workspace manifest digest where one is recorded (deliverable 2's base identity), and each placement's recorded probe report;»
+C: «reads it back from the run's records (the validator effect's `exec` intent: `verify/src/test-command.ts:266–281`)» ⇒ «reads it back from the run's records (the validator effect's `effects.effect.intended` from `runs/events`, whose `args` is a content reference to `{"argv":[…]}`, read with `content/read`: `sdk/src/defaults/composed-run.ts:1508–1512`, `effects/src/drafts.ts:88–103`)»
+C: «ran a shell command that wrote with no captured patch» ⇒ «ran a shell command that may have written, with no captured patch (testkit's fake exec runs no shell and writes no file, so the harness's own change stands in for it)»
+C: «a tunnel shows admission's typed refusal (`unenforceable_bound`, `egress/src/enforce.ts:5–8`)» ⇒ «a tunnel shows the typed refusal `egress.checkEnforceability` gives it (`unenforceable_bound`, `egress/src/enforce.ts:5–8`; the run's own record holds only `enforcement_unavailable`, as the degraded probe's does)»
+R: «and releases it only when `startRun` answers an `err`» ⇒ «and releases it only when `inputsOf` or `startRun` answers an `err`»
+R: «unclosed; that engine then refuses every later start and resume `run_limit_reached`.» ⇒ «unclosed; that engine then refuses every later start and resume `run_limit_reached`. The resume (`taking`) and the parked cancel (`cancelled`) claim the same slot and release it only on an answer, so a throw in `buildOf`, `resumeRun` (whose `buildRun` has no catch, `packages/sdk/src/defaults/composed-resume.ts`) or `cancelRun` leaks it the same way.»
+R: «(`packages/kernel/src/engine.ts`)» ⇒ «(`packages/kernel/src/engine.ts`); `bindCodingTask` (`packages/sdk/src/defaults/task.ts`) throws the same way in `buildRun` for a conversation definition given `verification` or a config not the definition's»
+R: «and a throw on the launch path after the claim releasing the slot and closing the broker» ⇒ «and a throw on the launch, resume or parked-cancel path after the claim releasing the slot and closing any broker it connected»
+R: «| T95b's and T95c's contracts send no coding start» ⇒ «| engineered: T95b's and T95c's contracts send no coding start»
+```
+
+Operator points: none.
+
+Writes: nothing was written outside `/private/tmp/claude-501/s/529820194874/scratchpad/T95b-review-2/`, and that directory has been deleted. Git was used only for `show`/`grep` at 80bf339a and the one `archive`.

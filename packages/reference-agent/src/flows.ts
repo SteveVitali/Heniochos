@@ -7,9 +7,10 @@
  *   and a declared method the engine does not list is refused the same way; so is a read the engine
  *   answers `engine/feature_unavailable`, or a mutation it answers `unavailable`. Nothing falls back to
  *   another method, a part or a private path.
- * - **Resume and unpark** read the run's head through `runs/get` and call `runs/resume` or `runs/unpark`
- *   at that head, under the caller's `operationId`, so a repeat is the same operation. Neither ever
- *   calls the other: a resume of a parked run answers the Resumer's `parked` refusal.
+ * - **Resume and unpark** call `runs/resume` or `runs/unpark` at the caller's `expectedHead`, else at
+ *   the head `runs/get` reads, under the caller's `operationId`. The engine keys a retry on the whole
+ *   request, so a repeat is the same operation only if it resends the first attempt's head (ADR-371).
+ *   Neither ever calls the other: a resume of a parked run answers the Resumer's `parked` refusal.
  * - **Export** takes one run's content at a time: a selection over several erasure scopes is refused
  *   `bounds_exceeded` before any call, as the engine's plaintext release refuses it.
  */
@@ -33,11 +34,18 @@ export interface FlowHost {
 }
 /** What each dispatched flow is asked. */
 export interface FlowRequests {
-  readonly resume: { readonly operationId: string; readonly run: contracts.RunRef };
+  readonly resume: {
+    readonly operationId: string;
+    readonly run: contracts.RunRef;
+    /** The head the call names: a retry resends its first attempt's. Absent, `runs/get` reads it. */
+    readonly expectedHead?: contracts.Head;
+  };
   readonly unpark: {
     readonly operationId: string;
     readonly run: contracts.RunRef;
     readonly reason: string;
+    /** The head the call names: a retry resends its first attempt's. Absent, `runs/get` reads it. */
+    readonly expectedHead?: contracts.Head;
   };
   readonly diff: Parameters<Session["runs"]["events"]>[0];
   readonly export: Parameters<Session["content"]["export"]>[0];
@@ -74,14 +82,17 @@ async function discovered(session: Session, entry: FlowEntry): Promise<Answer> {
     ? contracts.ok(undefined)
     : contracts.err(flowUnavailable(entry, missing));
 }
-/** Resumes or unparks the run at the head `runs/get` reads, under the caller's operation. */
+/** Resumes or unparks the run at the caller's head, else the one `runs/get` reads, under its operation. */
 function resumeOf(method: "runs/resume" | "runs/unpark"): Runner {
   return async (session, entry, request: FlowRequests["unpark"] | FlowRequests["resume"]) => {
-    const got = answered(entry, "runs/get", await session.runs.get({ run: request.run }));
-    if (!got.ok) {
-      return got;
+    let head = request.expectedHead;
+    if (head === undefined) {
+      const got = answered(entry, "runs/get", await session.runs.get({ run: request.run }));
+      if (!got.ok) {
+        return got;
+      }
+      ({ head } = got.value as { readonly head: contracts.Head });
     }
-    const { head } = got.value as { readonly head: contracts.Head };
     const at = { operationId: request.operationId, run: request.run, expectedHead: head };
     const reply =
       method === "runs/unpark"
