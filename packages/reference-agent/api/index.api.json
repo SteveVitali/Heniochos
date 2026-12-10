@@ -1,0 +1,125 @@
+{
+  "report": "heniochos/api-report@1",
+  "package": "@heniochos/reference-agent",
+  "entry": ".",
+  "exports": {
+    "CommandNode": {
+      "kind": "interface",
+      "signature": [
+        "interface CommandNode {",
+        "    readonly name: string;",
+        "    readonly summary: string;",
+        "    readonly entry?: DefinitionEntry;",
+        "    readonly children: readonly CommandNode[];",
+        "}"
+      ],
+      "doc": "e9a962b6688aaed1"
+    },
+    "DefinitionEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface DefinitionEntry {",
+        "    readonly key: string;",
+        "    readonly definition: CompiledPlan[\"definition\"];",
+        "    readonly cell: ShippedCell;",
+        "    readonly planDigest: contracts.Digest;",
+        "    readonly settingsDigest: contracts.Digest;",
+        "    readonly verified: boolean;",
+        "    readonly components: readonly PublishedComponent[];",
+        "}"
+      ],
+      "doc": "2a50064ff1fe9b38"
+    },
+    "ROOT_COMMAND": {
+      "kind": "const",
+      "signature": [
+        "const ROOT_COMMAND = \"reference-agent\";"
+      ],
+      "doc": "8dca6c9fe519feec"
+    },
+    "ReferenceBindings": {
+      "kind": "interface",
+      "signature": [
+        "interface ReferenceBindings extends contracts.AmbientDeps {",
+        "    readonly host: LiveCoreDeps[\"host\"];",
+        "    readonly fetch: typeof fetch;",
+        "    readonly identity: authority.LocalIdentity;",
+        "    readonly run: LiveRuns[\"run\"];",
+        "    readonly yaml?: documentsYaml.BoundedYamlParser;",
+        "    readonly definitions?: Readonly<Record<string, PublishedDefinition>>;",
+        "    readonly createComposition?: typeof createLiveCoreComposition;",
+        "}"
+      ],
+      "doc": "065d955c43d281a0"
+    },
+    "ReferenceConfig": {
+      "kind": "interface",
+      "signature": [
+        "interface ReferenceConfig {",
+        "    readonly deployment: string;",
+        "    readonly scope: contracts.StoreScope;",
+        "    readonly profile: deployment.DeploymentProfile;",
+        "    readonly model: {",
+        "        readonly endpoint: string;",
+        "        readonly model: string;",
+        "    };",
+        "    readonly importedSecrets?: readonly string[];",
+        "}"
+      ],
+      "doc": "c8806cdfa10b97e0"
+    },
+    "ReferenceConnection": {
+      "kind": "interface",
+      "signature": [
+        "interface ReferenceConnection {",
+        "    readonly client: contractsEngine.EngineClient;",
+        "    close(): void;",
+        "}"
+      ],
+      "doc": "c574615c7714b9d6"
+    },
+    "ReferenceEngine": {
+      "kind": "interface",
+      "signature": [
+        "interface ReferenceEngine extends contractsEngine.Engine {",
+        "    readonly scope: contracts.StoreScope;",
+        "    readonly commands: CommandNode;",
+        "    readonly definitions: readonly DefinitionEntry[];",
+        "    open(credential?: unknown): contracts.Result<ReferenceConnection, contracts.Refusal>;",
+        "    close(deadline: contracts.Instant): ReturnType<LiveCoreComposition[\"drain\"]>;",
+        "}"
+      ],
+      "doc": "551326d48a7d3200"
+    },
+    "commandAt": {
+      "kind": "function",
+      "signature": [
+        "function commandAt(tree: CommandNode, path: readonly string[]): CommandNode | undefined;"
+      ],
+      "doc": "a065cc7f21f33b40"
+    },
+    "commandTree": {
+      "kind": "function",
+      "signature": [
+        "function commandTree(entries: readonly DefinitionEntry[]): CommandNode;"
+      ],
+      "doc": "706d7caca4579fb9"
+    },
+    "createReferenceEngine": {
+      "kind": "function",
+      "signature": [
+        "function createReferenceEngine(config: ReferenceConfig, bindings: ReferenceBindings): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;"
+      ],
+      "doc": "2855fdc944fa11cd",
+      "async": true
+    },
+    "definitionEntry": {
+      "kind": "function",
+      "signature": [
+        "function definitionEntry(key: string, compiled: CompiledPlan): DefinitionEntry;"
+      ],
+      "doc": "fd415f6971b8ac31"
+    }
+  },
+  "internal": {}
+}

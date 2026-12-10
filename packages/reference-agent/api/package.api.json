@@ -1,0 +1,28 @@
+{
+  "report": "heniochos/package-report@1",
+  "package": "@heniochos/reference-agent",
+  "version": "0.1.0",
+  "graph": {
+    "part": "reference-agent",
+    "kind": "core",
+    "tier": "C0"
+  },
+  "engines": ">=24.15.0",
+  "runtimes": [
+    "node"
+  ],
+  "entries": [
+    "."
+  ],
+  "asyncExports": [
+    "createReferenceEngine"
+  ],
+  "schemas": {},
+  "vocabularies": {},
+  "kinds": {},
+  "safetyDefaults": {},
+  "upcasters": [],
+  "migrations": [],
+  "apiVersions": {},
+  "releases": {}
+}

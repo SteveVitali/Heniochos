@@ -213,6 +213,15 @@ importers:
         specifier: workspace:*
         version: link:../testkit
 
+  packages/reference-agent:
+    devDependencies:
+      '@heniochos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@heniochos/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+
   packages/sandbox:
     devDependencies:
       '@heniochos/contracts':

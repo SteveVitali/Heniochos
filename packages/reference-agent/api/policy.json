@@ -1,0 +1,4 @@
+{
+  "asyncExports": ["createReferenceEngine"],
+  "runtimes": ["node"]
+}
