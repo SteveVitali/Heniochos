@@ -17,6 +17,7 @@ export {
 } from "./commands.js";
 export {
   FLOWS,
+  VIEW_FLOWS,
   type FlowEntry,
   type FlowRegistration,
   type FlowTier,
@@ -28,4 +29,31 @@ export {
   flowUnavailable,
   registerFlows,
 } from "./call-map.js";
-export { type FlowHost, type FlowRequests, requestFlow } from "./flows.js";
+export { type EngineHealth, type FlowHost, type FlowRequests, requestFlow } from "./flows.js";
+export { type DiffEffect, type DiffPath, type DiffView, diffLines, diffView } from "./diff-view.js";
+export {
+  type EgressRow,
+  type InstallRequest,
+  type InstallSummary,
+  type PresetRefused,
+  type RunEnforcement,
+  installLines,
+  installSummary,
+} from "./install-summary.js";
+export {
+  type ConversationState,
+  type ConversationView,
+  type LineageEntry,
+  type ProbeView,
+  type RunControl,
+  conversationLines,
+  conversationOfRecords,
+  conversationView,
+  listRuns,
+} from "./conversation-view.js";
+export {
+  type Onboarded,
+  type Onboarding,
+  type OnboardingAnswers,
+  type OnboardingRequest,
+} from "./onboarding.js";

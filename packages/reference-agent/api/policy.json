@@ -1,4 +1,11 @@
 {
-  "asyncExports": ["createReferenceEngine", "requestFlow"],
+  "asyncExports": [
+    "conversationView",
+    "createReferenceEngine",
+    "diffView",
+    "installSummary",
+    "listRuns",
+    "requestFlow"
+  ],
   "runtimes": ["node"]
 }

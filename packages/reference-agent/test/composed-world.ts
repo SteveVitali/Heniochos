@@ -22,6 +22,7 @@ import {
   type RunSandboxRequest,
   authority,
   contracts,
+  type contractsAuthority,
   contractsCompute,
   type contractsEngine,
   model,
@@ -32,12 +33,12 @@ import {
 import { createFakeExec, createFakeProbe, steppedClock } from "@heniochos/testkit";
 import type { ReferenceBindings } from "../src/index.js";
 import { type Captured, captured } from "./flow-support.js";
-import { CONFIG, LATER, MODEL, later, world, writePolicy } from "./support.js";
+import { CONFIG, LATER, MODEL, type World, later, world, writePolicy } from "./support.js";
 
 /** The model route's imported secret, a fake key, and the Anthropic preset's upstream it is granted at. */
 const NAME = "FIXTURE_PROVIDER_KEY";
 const KEY = contracts.fakeCredential("anthropic-api-key", 95);
-const CHECK = "/fixture/bin/check";
+export const CHECK = "/fixture/bin/check";
 const H = (c: string) => `sha256:${c.repeat(64)}`;
 /** The test tariff: fake rates, never a real price (D-T35-3). */
 const TARIFF = {
@@ -88,7 +89,7 @@ const content = (n: number) => ({
 /** A schema-pinned case reference of the task's. */
 const ref = (c: string) => ({ schema: { id: "heniochos/case@1", digest: H("c") }, digest: H(c) });
 /** The verified definition's test command, `CHECK` in the workspace, and the task's own fields. */
-const verification = (cwd: string) => ({
+export const verification = (cwd: string) => ({
   config: {
     instance: "tests-pass",
     version: "0.1.0",
@@ -132,9 +133,35 @@ const verification = (cwd: string) => ({
   },
 });
 
-/** A scripted answer to one model request: `text` and `end_turn`, in the Anthropic stream, usage fake. */
-export function answer(text: string): model.RecordedExchange {
+/**
+ * One tool call of a scripted answer (T95b): the built-in's name, the provider's call id and its
+ * input.
+ */
+export interface ToolCall {
+  readonly tool: string;
+  readonly id: string;
+  readonly input: object;
+}
+/**
+ * A scripted answer to one model request, in the Anthropic stream, usage fake: `text`, then each of
+ * `calls` (T95b) as a tool-use block, stopping at `tool_use`, else at `end_turn`.
+ */
+export function answer(text: string, calls: readonly ToolCall[] = []): model.RecordedExchange {
   const usage = { input_tokens: 3, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const uses = calls.flatMap(({ tool, id, input }, n) => [
+    {
+      type: "content_block_start",
+      index: n + 1,
+      content_block: { type: "tool_use", id, name: tool, input: {} },
+    },
+    {
+      type: "content_block_delta",
+      index: n + 1,
+      delta: { type: "input_json_delta", partial_json: JSON.stringify(input) },
+    },
+    { type: "content_block_stop", index: n + 1 },
+  ]);
+  const stop = calls.length > 0 ? "tool_use" : "end_turn";
   const events = [
     {
       type: "message_start",
@@ -147,7 +174,8 @@ export function answer(text: string): model.RecordedExchange {
     { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
     { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } },
     { type: "content_block_stop", index: 0 },
-    { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 2 } },
+    ...uses,
+    { type: "message_delta", delta: { stop_reason: stop }, usage: { output_tokens: 2 } },
     { type: "message_stop" },
   ];
   return {
@@ -198,26 +226,60 @@ function holdPoint() {
   };
 }
 
+/**
+ * What a case needs of the world beyond T95a.1's (T95b). Each is off by default, so a landed caller
+ * is unchanged.
+ */
+export interface WorldOptions {
+  /**
+   * The task's test command `CHECK` on the fake exec, passing, and the user policy's `exec` grant
+   * of it.
+   */
+  readonly check?: boolean;
+  /** The probe's level, `full` by default; any other refuses admission. */
+  readonly level?: "partial" | "none";
+  /**
+   * The backend's record reaches a loopback broker, these presets ride on the run's placement, and
+   * the user policy grants `grants`.
+   */
+  readonly egress?: {
+    readonly presets: readonly contractsAuthority.EgressPreset[];
+    readonly grants: readonly object[];
+  };
+}
+/** The verified receipt the task's configuration reads: one test executed, none failed. */
+const PASSED = { stdout: `${JSON.stringify({ executed: 1, failed: 0 })}\n` };
+
 /** The fixture backend over `testkit`'s fakes, whose fence waits at `fence` before it answers `unproven`. */
 function fixtureBackend(
   fence: ReturnType<typeof holdPoint>,
+  o: WorldOptions = {},
 ): NonNullable<LiveRunInputs["sandbox"]> {
-  const probe = createFakeProbe({ level: "full" });
+  const probe = createFakeProbe({ level: o.level ?? "full" });
   const custody = Object.fromEntries(
     contractsCompute.CUSTODY_TARGETS.map((t) => [t, "unreachable"]),
   );
+  // With egress, the record reaches a broker on loopback and the probe's report names it, as
+  // `sdk`'s backend does.
+  const net = { denyAll: true, brokerHop: "loopback" } as const;
+  const enforcement = { ...probe.capabilities.enforcement, net };
+  const record = o.egress ? { ...probe.capabilities, enforcement } : probe.capabilities;
+  const named = o.egress
+    ? { capabilities: contracts.unwrap(contracts.digest(record), "t95b") }
+    : {};
+  const programs = o.check ? { programs: { [CHECK]: PASSED } } : {};
   const provider = {
-    capabilities: probe.capabilities,
+    capabilities: record,
     access: "execution-capable",
-    probe: async (p: never) => ({ ...(await probe.probe(p)), custody }),
+    probe: async (p: never) => ({ ...(await probe.probe(p)), ...named, custody }),
     create: async (r: { run: unknown; placement: string; fence: unknown }) => ({
       backend: probe.capabilities.backend.id,
       provider: `fixture-${r.placement}`,
       ...r,
     }),
     setup: async (placement: { placement: string; fence: never }) => ({
-      ...createFakeExec(placement),
-      capabilities: probe.capabilities,
+      ...createFakeExec({ ...placement, ...programs }),
+      capabilities: record,
     }),
     async *list() {
       // The fixture backend lists no placement.
@@ -254,15 +316,32 @@ export interface ComposedWorld {
   holdFence(): Hold;
   /** The reference engine, started over the world: a restart over the same store. */
   start(): Promise<Captured>;
+  /** The world under it, and its on-disk workspace root (T95b). */
+  readonly world: World;
+  readonly workspace: string;
 }
 /** A composed world over a fresh `world`, whose model requests are answered from `script`. */
 export function composedWorld(
   label: string,
   script: readonly model.RecordedExchange[] = [],
+  o: WorldOptions = {},
 ): ComposedWorld {
   const w = world(label);
   const root = `${w.root}/workspace`;
   mkdirSync(root, { recursive: true });
+  // With `check`, the validator's effect runs `CHECK` in the workspace (`coding@1` grants only
+  // `/bin/sh`).
+  const exec = {
+    kind: "exec",
+    scope: {
+      program: CHECK,
+      commands: "opaque",
+      cwd: { include: [`${root}/**`], except: [] },
+      network: "none",
+      pty: false,
+    },
+    mode: "permit",
+  };
   writePolicy(
     w,
     "user",
@@ -274,6 +353,8 @@ export function composedWorld(
           scope: { name: NAME, destination: ["api.anthropic.com:443"], exposure: "header" },
           mode: "permit",
         },
+        ...(o.check ? [exec] : []),
+        ...(o.egress?.grants ?? []),
       ],
       forbid: [],
     }),
@@ -291,7 +372,11 @@ export function composedWorld(
   const run = (launch: Parameters<ReferenceBindings["run"]>[0]): LiveRunInputs => ({
     request: {
       limits: LIMITS as never,
-      placement: { id: "exec-t95a1", workspace: [root] },
+      placement: {
+        id: "exec-t95a1",
+        workspace: [root],
+        ...(o.egress ? { presets: o.egress.presets } : {}),
+      },
       admission: {
         facts: {
           mode: "interactive",
@@ -307,10 +392,12 @@ export function composedWorld(
       tariff: () => TARIFF as never,
       model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES as never] },
     },
-    sandbox: fixtureBackend(fence),
+    sandbox: fixtureBackend(fence, o),
   });
   const more: Partial<ReferenceBindings> = { fetch: transport, run };
   return {
+    world: w,
+    workspace: root,
     holdRequest: () => requests.hold(),
     holdFence: () => fence.hold(),
     async start() {
