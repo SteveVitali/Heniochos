@@ -13,6 +13,7 @@
  *   beside a verified completion, as REQ-DX-537 asks.
  */
 import { contracts, type contractsRun } from "@heniochos/sdk";
+import type { ConversationView } from "./conversation-view.js";
 
 /** One row of the exit table: its code, the outcome it names, and what it means. */
 export interface ExitRow {
@@ -122,8 +123,8 @@ export interface CliResult {
   readonly content: readonly contracts.ContentRef[];
   readonly outputComplete: boolean;
   readonly exitCode: number;
-  /** `run inspect`'s conversation view (T95b), when the invocation asked for one. */
-  readonly view?: object;
+  /** `run inspect`'s conversation view (T95b), when the invocation asked for one (T96a). */
+  readonly view?: ConversationView;
 }
 /** The facts one exit is mapped from. */
 export interface ExitFacts {

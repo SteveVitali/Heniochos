@@ -294,6 +294,34 @@ export const VIEW_FLOWS: readonly FlowEntry[] = frozen([
   },
 ] satisfies FlowEntry[]);
 
+/** `runs/start`'s declaration: keyed by its operation id, its receipt durable across restarts. */
+const START: OperationDeclaration = {
+  method: "runs/start",
+  tier: C0,
+  authority: "run.start",
+  idempotency: { key: "operationId", precondition: "none", receipt: "durable" },
+  recovery: { ...MUTATION, refusals: ["not_found", "conflict", "config_invalid", "sweep_pending"] },
+};
+/**
+ * The headless client's flow (T96a; ADR-376): every method its run path calls, each declared, in an
+ * entry beside `FLOWS` as the views' are, so the map's own `headless` row stays as landed. T96b
+ * extends it; the client is its own entry, `runHeadless`, never a dispatched flow.
+ */
+export const HEADLESS_FLOWS: readonly FlowEntry[] = frozen([
+  {
+    flow: "headless",
+    row: "Headless run / wait / inspect",
+    methods: ["runs/start", "runs/get", "runs/subscribe", "runs/events"],
+    tier: C0,
+    operations: [
+      START,
+      RUN_GET,
+      readOf("runs/subscribe", "run.observe"),
+      readOf("runs/events", "run.observe"),
+    ],
+  },
+] satisfies FlowEntry[]);
+
 const METHOD_NAMES = contractsEngine.ENGINE_METHODS.map((m) => m.name);
 const GOVERNANCE_CALLS: readonly GovernanceCall[] = [
   "governance.override",

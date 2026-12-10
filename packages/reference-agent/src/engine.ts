@@ -81,6 +81,8 @@ export interface ReferenceBindings extends contracts.AmbientDeps {
 /** One client of the started engine: the schema-defined client over one credential's binding. */
 export interface ReferenceConnection {
   readonly client: contractsEngine.EngineClient;
+  /** A subscription's frames, in order, as the engine delivers them to this client (T96a). */
+  frames(subscription: string): AsyncIterable<contractsEngine.EngineFrame>;
   /** Closes the client: its credential is dropped and refused from then on. */
   close(): void;
 }
@@ -218,6 +220,7 @@ function referenceOf(
         return contracts.ok(
           Object.freeze({
             client: contractsEngine.engineClient(client.call),
+            frames: (subscription: string) => live.value.frames(subscription),
             close: () => client.close(),
           }),
         );

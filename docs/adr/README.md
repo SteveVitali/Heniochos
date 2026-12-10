@@ -381,3 +381,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-373](ADR-373-the-reference-agents-target-manifest-preflight-packed-box-and-release-admission.md) | The reference agent's target manifest, preflight, packed box and release admission (REQ-DX-328, REQ-DX-309) | T95c | Accepted |
 | [ADR-374](ADR-374-slot-release-and-typed-refusals-on-the-composed-engines-claiming-paths.md) | Slot release and typed refusals on the composed engine's claiming paths (REQ-DX-126, REQ-POS-316, REQ-PLAT-323) | FIX.3 | Accepted |
 | [ADR-375](ADR-375-the-headless-clients-request-and-exit-table.md) | The headless client's request and exit table (SD-167, T96's part; REQ-DX-317, REQ-DX-319, REQ-DX-537) | T96 | Accepted |
+| [ADR-376](ADR-376-the-headless-clients-run-path.md) | The headless client's run path (SD-167, T96a's part; REQ-DX-318, REQ-DX-333) | T96a | Accepted |
