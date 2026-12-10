@@ -17,6 +17,7 @@ export {
 } from "./commands.js";
 export {
   FLOWS,
+  HEADLESS_FLOWS,
   VIEW_FLOWS,
   type FlowEntry,
   type FlowRegistration,
@@ -89,3 +90,14 @@ export {
   usageOf,
   verificationOf,
 } from "./headless-exit.js";
+export {
+  CLI_OUTPUT_RECORD,
+  CLI_OUTPUT_SCHEMA,
+  type CliRecord,
+  type CliRecordBody,
+  type EventReference,
+  OUTPUT_BOUNDS,
+  OUTPUT_KINDS,
+  type OutputWriters,
+} from "./headless-output.js";
+export { DRAIN_BUDGET_MS, type HeadlessIO, runHeadless } from "./headless.js";

@@ -3,6 +3,57 @@
   "package": "@heniochos/reference-agent",
   "entry": ".",
   "exports": {
+    "CLI_OUTPUT_RECORD": {
+      "kind": "const",
+      "signature": [
+        "const CLI_OUTPUT_RECORD: Readonly<{",
+        "    oneOf: ({",
+        "        type: string;",
+        "        additionalProperties: boolean;",
+        "        required: string[];",
+        "        properties: {",
+        "            schema: {",
+        "                const: string;",
+        "            };",
+        "            kind: {",
+        "                const: string;",
+        "            };",
+        "            outputSeq: {",
+        "                type: string;",
+        "                minimum: number;",
+        "            };",
+        "        };",
+        "    } | {",
+        "        oneOf: {",
+        "            required: string[];",
+        "        }[];",
+        "        type: string;",
+        "        additionalProperties: boolean;",
+        "        required: string[];",
+        "        properties: {",
+        "            schema: {",
+        "                const: string;",
+        "            };",
+        "            kind: {",
+        "                const: string;",
+        "            };",
+        "            outputSeq: {",
+        "                type: string;",
+        "                minimum: number;",
+        "            };",
+        "        };",
+        "    })[];",
+        "}>;"
+      ],
+      "doc": "b47db758f4775faf"
+    },
+    "CLI_OUTPUT_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const CLI_OUTPUT_SCHEMA = \"heniochos/cli-output@1\";"
+      ],
+      "doc": "b33e209cbfa6369a"
+    },
     "CLI_REQUEST_SCHEMA": {
       "kind": "const",
       "signature": [
@@ -24,6 +75,69 @@
       ],
       "doc": "8a22258df8fc7fde"
     },
+    "CliRecord": {
+      "kind": "type",
+      "signature": [
+        "type CliRecord = CliRecordBody & {",
+        "    readonly schema: typeof CLI_OUTPUT_SCHEMA;",
+        "    readonly outputSeq: number;",
+        "};"
+      ],
+      "doc": "f8250c12e2c49a44"
+    },
+    "CliRecordBody": {
+      "kind": "type",
+      "signature": [
+        "type CliRecordBody = {",
+        "    readonly kind: \"hello\";",
+        "    readonly version: 1;",
+        "    readonly format: CliFormat;",
+        "    readonly content: \"references\" | \"plaintext\";",
+        "    readonly deltas: boolean;",
+        "    readonly features: readonly string[];",
+        "} | {",
+        "    readonly kind: \"receipt\";",
+        "    readonly operationId: string;",
+        "    readonly status: \"accepted\" | \"refused\" | \"unknown\";",
+        "    readonly runId?: string;",
+        "    readonly replayed?: boolean;",
+        "    readonly refusal?: Pick<contracts.Refusal, \"code\" | \"reason\" | \"path\">;",
+        "} | {",
+        "    readonly kind: \"event\";",
+        "    readonly cursor: Cursor;",
+        "    readonly event: contracts.EventEnvelope;",
+        "} | {",
+        "    readonly kind: \"event\";",
+        "    readonly cursor: Cursor;",
+        "    readonly reference: EventReference;",
+        "} | {",
+        "    readonly kind: \"delta\";",
+        "    readonly after: Cursor;",
+        "    readonly delta: object;",
+        "    readonly dropped: number;",
+        "} | {",
+        "    readonly kind: \"approval\";",
+        "    readonly approval: string;",
+        "    readonly class: string;",
+        "    readonly deadline: string;",
+        "    readonly state: string;",
+        "    readonly preview?: contracts.ContentRef;",
+        "} | {",
+        "    readonly kind: \"resync\";",
+        "    readonly reason: (typeof contractsEngine.RESYNC_REASONS)[number];",
+        "    readonly resumeFrom?: Cursor;",
+        "} | {",
+        "    readonly kind: \"content\";",
+        "    readonly ref: contracts.ContentRef;",
+        "    readonly offset: number;",
+        "    readonly chunk: string;",
+        "    readonly final: boolean;",
+        "} | ({",
+        "    readonly kind: \"result\";",
+        "} & ResultBody);"
+      ],
+      "doc": "4a5dcaa2299b8a19"
+    },
     "CliResult": {
       "kind": "interface",
       "signature": [
@@ -44,7 +158,7 @@
         "    readonly content: readonly contracts.ContentRef[];",
         "    readonly outputComplete: boolean;",
         "    readonly exitCode: number;",
-        "    readonly view?: object;",
+        "    readonly view?: ConversationView;",
         "}"
       ],
       "doc": "1f22f49af0eb5e84"
@@ -96,6 +210,13 @@
         "}"
       ],
       "doc": "af1d4852f0283002"
+    },
+    "DRAIN_BUDGET_MS": {
+      "kind": "const",
+      "signature": [
+        "const DRAIN_BUDGET_MS = 10000;"
+      ],
+      "doc": "78d099e9646e732c"
     },
     "DefinitionEntry": {
       "kind": "interface",
@@ -193,6 +314,19 @@
         "};"
       ],
       "doc": "28466a238c051b21"
+    },
+    "EventReference": {
+      "kind": "interface",
+      "signature": [
+        "interface EventReference {",
+        "    readonly stream: contracts.EventEnvelope[\"stream\"];",
+        "    readonly seq: number;",
+        "    readonly hash: string;",
+        "    readonly kind: string;",
+        "    readonly bytes: number;",
+        "}"
+      ],
+      "doc": "2024091ce7516db2"
     },
     "ExitFacts": {
       "kind": "interface",
@@ -330,6 +464,23 @@
       ],
       "doc": "68499dc593d1d5ae"
     },
+    "HEADLESS_FLOWS": {
+      "kind": "const",
+      "signature": [
+        "const HEADLESS_FLOWS: readonly FlowEntry[];"
+      ],
+      "doc": "5173925ed4ab533e"
+    },
+    "HeadlessIO": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessIO extends OutputWriters {",
+        "    readonly clock: contracts.Clock;",
+        "    readonly task?: OnboardingRequest[\"task\"];",
+        "}"
+      ],
+      "doc": "0714c398bb472830"
+    },
     "HeadlessInput": {
       "kind": "interface",
       "signature": [
@@ -437,6 +588,36 @@
       ],
       "doc": "1e1e291c7ab8a9bd"
     },
+    "OUTPUT_BOUNDS": {
+      "kind": "const",
+      "signature": [
+        "const OUTPUT_BOUNDS: Readonly<{",
+        "    recordBytes: 1048576;",
+        "    chunkBytes: 65536;",
+        "    queue: 16;",
+        "    deltas: 4;",
+        "    attachments: 64;",
+        "    presentations: 32;",
+        "}>;"
+      ],
+      "doc": "e78b47e3eb96a4b8"
+    },
+    "OUTPUT_KINDS": {
+      "kind": "const",
+      "signature": [
+        "const OUTPUT_KINDS: readonly [",
+        "    \"hello\",",
+        "    \"receipt\",",
+        "    \"event\",",
+        "    \"delta\",",
+        "    \"approval\",",
+        "    \"resync\",",
+        "    \"content\",",
+        "    \"result\"",
+        "];"
+      ],
+      "doc": "57a338ab16897fdb"
+    },
     "Observed": {
       "kind": "type",
       "signature": [
@@ -522,6 +703,16 @@
         "}"
       ],
       "doc": "bd53175bf8617589"
+    },
+    "OutputWriters": {
+      "kind": "interface",
+      "signature": [
+        "interface OutputWriters {",
+        "    stdout(text: string): void | Promise<void>;",
+        "    stderr(text: string): void | Promise<void>;",
+        "}"
+      ],
+      "doc": "782cee4dc3993ddc"
     },
     "PreflightInput": {
       "kind": "interface",
@@ -610,6 +801,7 @@
       "signature": [
         "interface ReferenceConnection {",
         "    readonly client: contractsEngine.EngineClient;",
+        "    frames(subscription: string): AsyncIterable<contractsEngine.EngineFrame>;",
         "    close(): void;",
         "}"
       ],
@@ -670,7 +862,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:028cacc91d825e4cd5bf972664b62e1d2f13b3a329f2d2c008ba998220c0be82\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:48249429a5639ea68af1793c2eac7839e9450db748902a784ea3059d26478596\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -917,6 +1109,14 @@
       "doc": "03803063bbf370cd",
       "async": true
     },
+    "runHeadless": {
+      "kind": "function",
+      "signature": [
+        "function runHeadless(engine: ReferenceEngine, argv: readonly string[], input: HeadlessInput, io: HeadlessIO): Promise<CliResult>;"
+      ],
+      "doc": "f44a800cda3efd40",
+      "async": true
+    },
     "usageOf": {
       "kind": "function",
       "signature": [
@@ -935,6 +1135,12 @@
   "internal": {
     "Answer": [
       "type Answer = contracts.Result<unknown, contracts.Refusal>;"
+    ],
+    "Cursor": [
+      "type Cursor = {",
+      "    readonly run: contracts.RunRef;",
+      "    readonly seq: number;",
+      "};"
     ],
     "Erasure": [
       "type Erasure = Extract<ReturnType<LiveCoreComposition[\"erasure\"]>, {",
@@ -960,6 +1166,9 @@
     ],
     "Read": [
       "type Read = contracts.Result<HeadlessInvocation, contracts.Refusal>;"
+    ],
+    "ResultBody": [
+      "type ResultBody = Omit<CliResult, \"schema\" | \"kind\" | \"outputSeq\">;"
     ],
     "Session (dist/conversation-view.d.ts)": [
       "type Session = contractsEngine.EngineClient;"

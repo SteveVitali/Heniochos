@@ -6,7 +6,8 @@
     "installSummary",
     "listRuns",
     "readInvocation",
-    "requestFlow"
+    "requestFlow",
+    "runHeadless"
   ],
   "runtimes": ["node"]
 }

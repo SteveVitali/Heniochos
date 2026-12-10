@@ -248,6 +248,8 @@ export interface WorldOptions {
   };
   /** Each command the fixture exec runs is pushed here (T95c), so a case counts them. */
   readonly commands?: unknown[];
+  /** The composition's clock (T96a), which a headless client's drain deadline reads too. */
+  readonly clock?: contracts.Clock;
 }
 /** The verified receipt the task's configuration reads: one test executed, none failed. */
 const PASSED = { stdout: `${JSON.stringify({ executed: 1, failed: 0 })}\n` };
@@ -405,7 +407,11 @@ export function composedWorld(
     },
     sandbox: fixtureBackend(fence, o),
   });
-  const more: Partial<ReferenceBindings> = { fetch: transport, run };
+  const more: Partial<ReferenceBindings> = {
+    fetch: transport,
+    run,
+    ...(o.clock ? { clock: o.clock } : {}),
+  };
   return {
     world: w,
     workspace: root,
