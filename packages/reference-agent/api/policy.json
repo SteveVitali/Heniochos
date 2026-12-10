@@ -5,6 +5,7 @@
     "diffView",
     "installSummary",
     "listRuns",
+    "readInvocation",
     "requestFlow"
   ],
   "runtimes": ["node"]
