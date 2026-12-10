@@ -19,13 +19,11 @@ import { syncBuiltinESMExports } from "node:module";
 import net from "node:net";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
+// The target manifest from the box, by its file and a literal specifier: the module imports nothing,
+// so loading it first loads nothing else before the patches.
+import { TARGET_DECLARATION } from "./node_modules/@heniochos/reference-agent/dist/target-manifest.js";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
-// The target manifest from the box, by its file: the module imports nothing, so loading it here loads
-// nothing else before the patches.
-const { TARGET_DECLARATION } = await import(
-  new URL("./node_modules/@heniochos/reference-agent/dist/target-manifest.js", import.meta.url).href
-);
 /** Each helper the manifest names, by the path it runs from in the box. */
 const HELPERS = new Map(
   TARGET_DECLARATION.helpers.map(({ helper }) => [
