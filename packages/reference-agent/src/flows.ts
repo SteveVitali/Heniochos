@@ -17,6 +17,9 @@
 import { type LiveCoreComposition, contracts, type contractsEngine } from "@heniochos/sdk";
 import { type FlowEntry, FLOWS, type GovernanceCall, flowUnavailable } from "./call-map.js";
 import { type CommandNode, commandAt } from "./commands.js";
+import { conversationView } from "./conversation-view.js";
+import { diffView } from "./diff-view.js";
+import { type InstallRequest, installSummary } from "./install-summary.js";
 
 type Governance = Extract<ReturnType<LiveCoreComposition["governance"]>, { ok: true }>["value"];
 type Erasure = Extract<ReturnType<LiveCoreComposition["erasure"]>, { ok: true }>["value"];
@@ -24,9 +27,19 @@ type Session = contractsEngine.EngineClient;
 type Answer = contracts.Result<unknown, contracts.Refusal>;
 const LATER = { inProcess: "C1", wire: "C1" } as const;
 
-/** The started engine as a flow reaches it: its command tree and its governance calls. */
+/**
+ * The started engine's health (T95b): the composition's `status()` and the store's recovery hold.
+ */
+export type EngineHealth = ReturnType<LiveCoreComposition["status"]> & {
+  readonly storeHeld: boolean;
+};
+/**
+ * The started engine as a flow reaches it: its command tree, its governance calls and its health.
+ */
 export interface FlowHost {
   readonly commands: CommandNode;
+  /** The started engine's health, which the views read (T95b); a host without one reads none. */
+  health?(): EngineHealth;
   /** The started composition's governance module. */
   governance(): ReturnType<LiveCoreComposition["governance"]>;
   /** The started composition's erase coordinator. */
@@ -48,13 +61,20 @@ export interface FlowRequests {
     readonly expectedHead?: contracts.Head;
   };
   readonly diff: Parameters<Session["runs"]["events"]>[0];
+  readonly sessions: { readonly run: contracts.RunRef };
+  readonly install: InstallRequest;
   readonly export: Parameters<Session["content"]["export"]>[0];
   readonly retention: Parameters<Governance["override"]>[0];
   readonly hold: Parameters<Governance["holdRestored"]>[0];
   readonly release: Parameters<Governance["releaseHold"]>[0];
   readonly erase: Parameters<Erasure["erase"]>[0];
 }
-type Runner = (session: Session, entry: FlowEntry, request: never) => Promise<Answer>;
+type Runner = (
+  session: Session,
+  entry: FlowEntry,
+  request: never,
+  host: FlowHost,
+) => Promise<Answer>;
 
 /**
  * A reply as a flow's answer. `engine/feature_unavailable`, as a read's error or a mutation's
@@ -106,8 +126,17 @@ const RUNNERS: ReadonlyMap<string, Runner> = new Map<string, Runner>([
   ["unpark", resumeOf("runs/unpark")],
   [
     "diff",
-    async (session, entry, request: FlowRequests["diff"]) =>
-      answered(entry, "runs/events", await session.runs.events(request)),
+    async (session, _entry, request: FlowRequests["diff"]) => diffView(session, request.run),
+  ],
+  [
+    "sessions",
+    async (session, _entry, request: FlowRequests["sessions"], host) =>
+      conversationView(session, request.run, host.health?.().storeHeld),
+  ],
+  [
+    "install",
+    async (session, _entry, request: FlowRequests["install"], host) =>
+      installSummary(session, request, host.health?.()),
   ],
   [
     "export",
@@ -182,5 +211,5 @@ export async function requestFlow<F extends string>(
     return contracts.err(flowUnavailable(entry, entry.methods[0]));
   }
   const served = await discovered(session, entry);
-  return served.ok ? runner(session, entry, request as never) : served;
+  return served.ok ? runner(session, entry, request as never, host) : served;
 }

@@ -16,6 +16,41 @@
       ],
       "doc": "b2a7259dc2d58598"
     },
+    "ConversationState": {
+      "kind": "type",
+      "signature": [
+        "type ConversationState = \"running\" | \"suspended\" | \"parked\" | \"ended\";"
+      ],
+      "doc": "d3783dde9bb04cdb"
+    },
+    "ConversationView": {
+      "kind": "interface",
+      "signature": [
+        "interface ConversationView {",
+        "    readonly run: contracts.RunRef;",
+        "    readonly cursor: number;",
+        "    readonly state: ConversationState;",
+        "    readonly lineage: readonly LineageEntry[];",
+        "    readonly binding: {",
+        "        readonly planDigest?: string;",
+        "        readonly definitionDigest?: string;",
+        "        readonly workspaceManifest?: string;",
+        "        readonly probes: readonly ProbeView[];",
+        "    };",
+        "    readonly holds: {",
+        "        readonly parked: boolean;",
+        "        readonly runHeld: boolean;",
+        "        readonly storeHeld: boolean;",
+        "    };",
+        "    readonly terminal?: {",
+        "        readonly seq: number;",
+        "        readonly outcome: Payload;",
+        "    };",
+        "    readonly controls: readonly RunControl[];",
+        "}"
+      ],
+      "doc": "af1d4852f0283002"
+    },
     "DefinitionEntry": {
       "kind": "interface",
       "signature": [
@@ -30,6 +65,81 @@
         "}"
       ],
       "doc": "2a50064ff1fe9b38"
+    },
+    "DiffEffect": {
+      "kind": "interface",
+      "signature": [
+        "interface DiffEffect {",
+        "    readonly effect: number;",
+        "    readonly tool: string;",
+        "    readonly path?: string;",
+        "    readonly digests?: {",
+        "        readonly pre: string;",
+        "        readonly post: string;",
+        "    };",
+        "    readonly outcome: string;",
+        "}"
+      ],
+      "doc": "3ad943d5e3225044"
+    },
+    "DiffPath": {
+      "kind": "interface",
+      "signature": [
+        "interface DiffPath {",
+        "    readonly path: string;",
+        "    readonly base: string;",
+        "    readonly head: string;",
+        "    readonly effects: readonly number[];",
+        "}"
+      ],
+      "doc": "d9cb6805dc41b2a6"
+    },
+    "DiffView": {
+      "kind": "interface",
+      "signature": [
+        "interface DiffView {",
+        "    readonly mode: \"recorded-effects\";",
+        "    readonly run: contracts.RunRef;",
+        "    readonly cursor: number;",
+        "    readonly base: {",
+        "        readonly workspaceManifest?: string;",
+        "    };",
+        "    readonly paths: readonly DiffPath[];",
+        "    readonly changedPaths: number;",
+        "    readonly completeness: \"complete\" | \"incomplete\";",
+        "    readonly unpatched: readonly DiffEffect[];",
+        "    readonly stale: boolean;",
+        "    readonly unknown: readonly number[];",
+        "    readonly effects: readonly DiffEffect[];",
+        "    readonly workspace: \"not-shown\";",
+        "}"
+      ],
+      "doc": "4c40a978dfc71a97"
+    },
+    "EgressRow": {
+      "kind": "interface",
+      "signature": [
+        "interface EgressRow {",
+        "    readonly preset: string;",
+        "    readonly rule: string;",
+        "    readonly mode: egress.EgressMode;",
+        "    readonly target: string;",
+        "    readonly methods: readonly string[];",
+        "    readonly methodsEnforced: boolean;",
+        "    readonly readOnly: boolean;",
+        "    readonly issues: readonly egress.EgressIssue[];",
+        "}"
+      ],
+      "doc": "2db0c1af74c2bd26"
+    },
+    "EngineHealth": {
+      "kind": "type",
+      "signature": [
+        "type EngineHealth = ReturnType<LiveCoreComposition[\"status\"]> & {",
+        "    readonly storeHeld: boolean;",
+        "};"
+      ],
+      "doc": "28466a238c051b21"
     },
     "FLOWS": {
       "kind": "const",
@@ -59,11 +169,12 @@
       "signature": [
         "interface FlowHost {",
         "    readonly commands: CommandNode;",
+        "    health?(): EngineHealth;",
         "    governance(): ReturnType<LiveCoreComposition[\"governance\"]>;",
         "    erasure(): ReturnType<LiveCoreComposition[\"erasure\"]>;",
         "}"
       ],
-      "doc": "83acde440d6fab78"
+      "doc": "f0f12c5d368de2c3"
     },
     "FlowRegistration": {
       "kind": "interface",
@@ -91,6 +202,10 @@
         "        readonly expectedHead?: contracts.Head;",
         "    };",
         "    readonly diff: Parameters<Session[\"runs\"][\"events\"]>[0];",
+        "    readonly sessions: {",
+        "        readonly run: contracts.RunRef;",
+        "    };",
+        "    readonly install: InstallRequest;",
         "    readonly export: Parameters<Session[\"content\"][\"export\"]>[0];",
         "    readonly retention: Parameters<Governance[\"override\"]>[0];",
         "    readonly hold: Parameters<Governance[\"holdRestored\"]>[0];",
@@ -137,6 +252,86 @@
       ],
       "doc": "68499dc593d1d5ae"
     },
+    "InstallRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface InstallRequest {",
+        "    readonly runs?: readonly contracts.RunRef[];",
+        "    readonly presets?: readonly (string | Preset)[];",
+        "    readonly platform?: string;",
+        "}"
+      ],
+      "doc": "46f0eae732788549"
+    },
+    "InstallSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface InstallSummary {",
+        "    readonly runs: readonly RunEnforcement[];",
+        "    readonly asked: readonly (EgressRow | PresetRefused)[];",
+        "    readonly health?: EngineHealth;",
+        "    readonly host?: PlatformCell;",
+        "}"
+      ],
+      "doc": "69f31fe3c017f062"
+    },
+    "LineageEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface LineageEntry {",
+        "    readonly seq: number;",
+        "    readonly kind: string;",
+        "    readonly detail: Readonly<Record<string, string | number | boolean>>;",
+        "}"
+      ],
+      "doc": "09a507452be552c4"
+    },
+    "Onboarded": {
+      "kind": "interface",
+      "signature": [
+        "interface Onboarded {",
+        "    readonly run: contracts.RunRef;",
+        "    readonly verified: boolean;",
+        "    readonly contract?: ReturnType<typeof bindCodingTask>;",
+        "}"
+      ],
+      "doc": "b0dff5abc3fa19de"
+    },
+    "Onboarding": {
+      "kind": "interface",
+      "signature": [
+        "interface Onboarding {",
+        "    readonly run: (launch: LiveRunLaunch) => LiveRunInputs;",
+        "    readonly onboard: (session: contractsEngine.EngineClient, request: OnboardingRequest) => Promise<contracts.Result<Onboarded, contracts.Refusal>>;",
+        "}"
+      ],
+      "doc": "3b172329faba7ba2"
+    },
+    "OnboardingAnswers": {
+      "kind": "interface",
+      "signature": [
+        "interface OnboardingAnswers {",
+        "    testArgv(entry: DefinitionEntry): Promise<readonly string[] | undefined>;",
+        "    unverified(entry: DefinitionEntry): Promise<void>;",
+        "}"
+      ],
+      "doc": "bb7b6d0d518a78c9"
+    },
+    "OnboardingRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface OnboardingRequest {",
+        "    readonly operationId: string;",
+        "    readonly definition: string;",
+        "    readonly answers: OnboardingAnswers;",
+        "    readonly task?: {",
+        "        readonly command: Omit<Verification[\"config\"], \"argv\">;",
+        "        readonly fields: Verification[\"task\"];",
+        "    };",
+        "}"
+      ],
+      "doc": "0c0eacd77da27c17"
+    },
     "OperationDeclaration": {
       "kind": "interface",
       "signature": [
@@ -157,6 +352,28 @@
         "}"
       ],
       "doc": "43269833d1d90a56"
+    },
+    "PresetRefused": {
+      "kind": "interface",
+      "signature": [
+        "interface PresetRefused {",
+        "    readonly preset: string;",
+        "    readonly refusal: contracts.Refusal;",
+        "}"
+      ],
+      "doc": "9e03d05e1d828bcb"
+    },
+    "ProbeView": {
+      "kind": "interface",
+      "signature": [
+        "interface ProbeView {",
+        "    readonly placement: string;",
+        "    readonly level: string;",
+        "    readonly enforcement: string;",
+        "    readonly dimensions: Readonly<Record<string, string>>;",
+        "}"
+      ],
+      "doc": "6d3f1099bf61f730"
     },
     "ROOT_COMMAND": {
       "kind": "const",
@@ -215,9 +432,48 @@
         "    readonly definitions: readonly DefinitionEntry[];",
         "    open(credential?: unknown): contracts.Result<ReferenceConnection, contracts.Refusal>;",
         "    close(deadline: contracts.Instant): ReturnType<LiveCoreComposition[\"drain\"]>;",
+        "    readonly onboard: Onboarding[\"onboard\"];",
+        "    health(): EngineHealth;",
         "}"
       ],
       "doc": "1b6797cc92763a71"
+    },
+    "RunControl": {
+      "kind": "interface",
+      "signature": [
+        "interface RunControl {",
+        "    readonly control: \"resume\" | \"unpark\" | \"cancel\";",
+        "    readonly summary: string;",
+        "}"
+      ],
+      "doc": "acd5ca974214b474"
+    },
+    "RunEnforcement": {
+      "kind": "interface",
+      "signature": [
+        "interface RunEnforcement {",
+        "    readonly run: contracts.RunRef;",
+        "    readonly probes: readonly ProbeView[];",
+        "    readonly refused?: {",
+        "        readonly by: string;",
+        "        readonly reason: string;",
+        "        readonly cause: string;",
+        "    };",
+        "    readonly credential: {",
+        "        readonly mode: \"brokered\" | \"direct\" | \"none\";",
+        "        readonly names?: readonly string[];",
+        "    };",
+        "    readonly egress: readonly (EgressRow | PresetRefused)[];",
+        "}"
+      ],
+      "doc": "17736cf8d2956140"
+    },
+    "VIEW_FLOWS": {
+      "kind": "const",
+      "signature": [
+        "const VIEW_FLOWS: readonly FlowEntry[];"
+      ],
+      "doc": "f8431abb671fbc6b"
     },
     "commandAt": {
       "kind": "function",
@@ -232,6 +488,28 @@
         "function commandTree(entries: readonly DefinitionEntry[], flows?: readonly FlowEntry[]): CommandNode;"
       ],
       "doc": "847cc47c6c147597"
+    },
+    "conversationLines": {
+      "kind": "function",
+      "signature": [
+        "function conversationLines(view: ConversationView): readonly string[];"
+      ],
+      "doc": "3ced1913e6587558"
+    },
+    "conversationOfRecords": {
+      "kind": "function",
+      "signature": [
+        "function conversationOfRecords(run: contracts.RunRef, records: readonly Event[], storeHeld?: boolean): ConversationView;"
+      ],
+      "doc": "5714f157ef2dd4b9"
+    },
+    "conversationView": {
+      "kind": "function",
+      "signature": [
+        "function conversationView(session: Session, run: contracts.RunRef, storeHeld?: boolean): Promise<contracts.Result<ConversationView, contracts.Refusal>>;"
+      ],
+      "doc": "126c4417aae077e0",
+      "async": true
     },
     "createReferenceEngine": {
       "kind": "function",
@@ -248,6 +526,21 @@
       ],
       "doc": "fd415f6971b8ac31"
     },
+    "diffLines": {
+      "kind": "function",
+      "signature": [
+        "function diffLines(view: DiffView): readonly string[];"
+      ],
+      "doc": "3ced1913e6587558"
+    },
+    "diffView": {
+      "kind": "function",
+      "signature": [
+        "function diffView(session: Session, run: contracts.RunRef): Promise<contracts.Result<DiffView, contracts.Refusal>>;"
+      ],
+      "doc": "68beae9d7a495347",
+      "async": true
+    },
     "flowIssues": {
       "kind": "function",
       "signature": [
@@ -261,6 +554,29 @@
         "function flowUnavailable(entry: FlowEntry, missing?: string): FlowUnavailable;"
       ],
       "doc": "d924c20a26c8dcc6"
+    },
+    "installLines": {
+      "kind": "function",
+      "signature": [
+        "function installLines(summary: InstallSummary): readonly string[];"
+      ],
+      "doc": "b2cdc7c85bf261ef"
+    },
+    "installSummary": {
+      "kind": "function",
+      "signature": [
+        "function installSummary(session: Session, request?: InstallRequest, health?: EngineHealth): Promise<contracts.Result<InstallSummary, contracts.Refusal>>;"
+      ],
+      "doc": "6ca702151132ac98",
+      "async": true
+    },
+    "listRuns": {
+      "kind": "function",
+      "signature": [
+        "function listRuns(session: Session): Promise<contracts.Result<readonly contracts.RunRef[], contracts.Refusal>>;"
+      ],
+      "doc": "7fb4e6a32865a165",
+      "async": true
     },
     "registerFlows": {
       "kind": "function",
@@ -287,13 +603,37 @@
       "    ok: true;",
       "}>[\"value\"];"
     ],
+    "Event": [
+      "type Event = contracts.EventEnvelope;"
+    ],
     "Governance": [
       "type Governance = Extract<ReturnType<LiveCoreComposition[\"governance\"]>, {",
       "    ok: true;",
       "}>[\"value\"];"
     ],
-    "Session": [
+    "Payload": [
+      "type Payload = Readonly<Record<string, unknown>>;"
+    ],
+    "PlatformCell": [
+      "type PlatformCell = ReturnType<typeof sandbox.supportStatement>[\"platforms\"][number];"
+    ],
+    "Preset": [
+      "type Preset = contractsAuthority.EgressPreset;"
+    ],
+    "Session (dist/conversation-view.d.ts)": [
       "type Session = contractsEngine.EngineClient;"
+    ],
+    "Session (dist/diff-view.d.ts)": [
+      "type Session = contractsEngine.EngineClient;"
+    ],
+    "Session (dist/flows.d.ts)": [
+      "type Session = contractsEngine.EngineClient;"
+    ],
+    "Session (dist/install-summary.d.ts)": [
+      "type Session = contractsEngine.EngineClient;"
+    ],
+    "Verification": [
+      "type Verification = NonNullable<LiveRunInputs[\"request\"][\"verification\"]>;"
     ]
   }
 }

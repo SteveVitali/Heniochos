@@ -66,17 +66,25 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
     expect(sources.map(([f]) => f).sort()).toEqual([
       "call-map.ts",
       "commands.ts",
+      "conversation-view.ts",
+      "diff-view.ts",
       "engine.ts",
       "flows.ts",
       "index.ts",
+      "install-summary.ts",
+      "onboarding.ts",
     ]);
     expect(scan(sources)).toEqual([]);
     const imported = new Set(sources.flatMap(([f, t]) => specifiers(f, t)));
     expect([...imported].sort()).toEqual([
       "./call-map.js",
       "./commands.js",
+      "./conversation-view.js",
+      "./diff-view.js",
       "./engine.js",
       "./flows.js",
+      "./install-summary.js",
+      "./onboarding.js",
       SDK,
     ]);
     const engine = sources.find(([f]) => f === "engine.ts")?.[1] ?? "";

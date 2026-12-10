@@ -272,6 +272,27 @@ export const FLOWS: readonly FlowEntry[] = frozen([
     tier: C0,
   },
 ] satisfies FlowEntry[]);
+/**
+ * The views' flows (T95b; ADR-372): the `sessions` row with its reads declared, and the install
+ * summary over each run's records (U2:671). They join the command tree beside `FLOWS` at the
+ * engine's registration point, so the map's own rows and registration stay as they are.
+ */
+export const VIEW_FLOWS: readonly FlowEntry[] = frozen([
+  {
+    flow: "sessions",
+    row: "Sessions / attach",
+    methods: ["runs/list", "runs/get", "runs/events"],
+    tier: C0,
+    operations: [RUN_GET, readOf("runs/list", "run.observe"), readOf("runs/events", "run.observe")],
+  },
+  {
+    flow: "install",
+    row: "Install and clone summary (U2:671)",
+    methods: ["runs/get", "runs/events"],
+    tier: C0,
+    operations: [RUN_GET, readOf("runs/events", "run.observe")],
+  },
+] satisfies FlowEntry[]);
 
 const METHOD_NAMES = contractsEngine.ENGINE_METHODS.map((m) => m.name);
 const GOVERNANCE_CALLS: readonly GovernanceCall[] = [

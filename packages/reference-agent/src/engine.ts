@@ -34,14 +34,15 @@ import {
   referenceCodingDefinition,
   referenceConversationDefinition,
 } from "@heniochos/sdk";
-import { registerFlows } from "./call-map.js";
+import { VIEW_FLOWS, registerFlows } from "./call-map.js";
 import {
   type CommandNode,
   type DefinitionEntry,
   commandTree,
   definitionEntry,
 } from "./commands.js";
-import type { FlowHost } from "./flows.js";
+import type { EngineHealth, FlowHost } from "./flows.js";
+import { type Onboarding, createOnboarding } from "./onboarding.js";
 
 const PART = "reference-agent";
 
@@ -93,6 +94,10 @@ export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
   open(credential?: unknown): contracts.Result<ReferenceConnection, contracts.Refusal>;
   /** Drains the composition by `deadline`: the engine, then the store, then custody. */
   close(deadline: contracts.Instant): ReturnType<LiveCoreComposition["drain"]>;
+  /** Starts a run of a `start` leaf, verified or explicitly unverified (T95b; ADR-372). */
+  readonly onboard: Onboarding["onboard"];
+  /** The composition's `status()` and the store's recovery hold, read now (T95b; ADR-372). */
+  health(): EngineHealth;
 }
 
 const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
@@ -186,6 +191,8 @@ async function hostAuthority(
 function referenceOf(
   composition: LiveCoreComposition,
   definitions: readonly DefinitionEntry[],
+  commands: CommandNode,
+  onboarding: Onboarding,
 ): contracts.Result<ReferenceEngine, contracts.Refusal> {
   const live = composition.engine();
   if (!live.ok) {
@@ -195,7 +202,7 @@ function referenceOf(
   return contracts.ok(
     Object.freeze({
       scope,
-      commands: commandTree(definitions, registerFlows().flows),
+      commands,
       definitions,
       call: (credential: unknown, request: unknown, options?: contracts.CallOptions) =>
         engine.call(credential, request, options),
@@ -216,6 +223,12 @@ function referenceOf(
       close: (deadline: contracts.Instant) => composition.drain(deadline),
       governance: () => composition.governance(),
       erasure: () => composition.erasure(),
+      onboard: onboarding.onboard,
+      health() {
+        const store = composition.store();
+        const storeHeld = store.ok && store.value.ledger.describe().recoveryHold;
+        return Object.freeze({ ...composition.status(), storeHeld });
+      },
     }),
   );
 }
@@ -252,11 +265,15 @@ export async function createReferenceEngine(
     return authorityConfig;
   }
 
+  // The views register beside the map's flows; the onboarding wraps the entry's `run` binding.
+  const flows = [...registerFlows().flows, ...registerFlows(VIEW_FLOWS).flows];
+  const commands = commandTree(entries.value, flows);
+  const onboarding = createOnboarding(commands, definitions, bindings.run);
   const runs: LiveRuns = {
     identity: bindings.identity,
     authority: authorityConfig.value,
     definitions,
-    run: bindings.run,
+    run: onboarding.run,
   };
   const create = bindings.createComposition ?? createLiveCoreComposition;
   const composition = attempt(() =>
@@ -283,7 +300,7 @@ export async function createReferenceEngine(
   if (started.kind !== "started") {
     return contracts.err(started);
   }
-  const reference = referenceOf(composition.value, entries.value);
+  const reference = referenceOf(composition.value, entries.value, commands, onboarding);
   if (!reference.ok) {
     // A started composition whose engine is not ready is drained at once, never left running.
     const now = new Date(contracts.ambient(bindings).clock.now()).toISOString();
