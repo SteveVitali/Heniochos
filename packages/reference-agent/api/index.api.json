@@ -3,6 +3,52 @@
   "package": "@heniochos/reference-agent",
   "entry": ".",
   "exports": {
+    "CLI_REQUEST_SCHEMA": {
+      "kind": "const",
+      "signature": [
+        "const CLI_REQUEST_SCHEMA = \"heniochos/cli-request@1\";"
+      ],
+      "doc": "257023e91d8a3016"
+    },
+    "CLI_RESULT_EXAMPLES": {
+      "kind": "const",
+      "signature": [
+        "const CLI_RESULT_EXAMPLES: readonly CliResult[];"
+      ],
+      "doc": "616369c34ce3b58f"
+    },
+    "CliFormat": {
+      "kind": "type",
+      "signature": [
+        "type CliFormat = \"json\" | \"jsonl\";"
+      ],
+      "doc": "8a22258df8fc7fde"
+    },
+    "CliResult": {
+      "kind": "interface",
+      "signature": [
+        "interface CliResult {",
+        "    readonly schema: \"heniochos/cli-output@1\";",
+        "    readonly kind: \"result\";",
+        "    readonly outputSeq: number;",
+        "    readonly runId?: string;",
+        "    readonly cursor?: {",
+        "        readonly run: contracts.RunRef;",
+        "        readonly seq: number;",
+        "    };",
+        "    readonly operation: OperationSummary;",
+        "    readonly observed: Observed;",
+        "    readonly terminal?: contractsRun.TerminalOutcome;",
+        "    readonly verification: VerificationSummary;",
+        "    readonly usage: UsageSummary;",
+        "    readonly content: readonly contracts.ContentRef[];",
+        "    readonly outputComplete: boolean;",
+        "    readonly exitCode: number;",
+        "    readonly view?: object;",
+        "}"
+      ],
+      "doc": "1f22f49af0eb5e84"
+    },
     "CommandNode": {
       "kind": "interface",
       "signature": [
@@ -116,6 +162,13 @@
       ],
       "doc": "4c40a978dfc71a97"
     },
+    "EXIT_TABLE": {
+      "kind": "const",
+      "signature": [
+        "const EXIT_TABLE: readonly ExitRow[];"
+      ],
+      "doc": "a89b6062a6fcd434"
+    },
     "EgressRow": {
       "kind": "interface",
       "signature": [
@@ -140,6 +193,31 @@
         "};"
       ],
       "doc": "28466a238c051b21"
+    },
+    "ExitFacts": {
+      "kind": "interface",
+      "signature": [
+        "interface ExitFacts {",
+        "    readonly operation: OperationSummary[\"status\"];",
+        "    readonly signal?: \"SIGINT\" | \"SIGTERM\";",
+        "    readonly detached?: boolean;",
+        "    readonly observed: Observed;",
+        "    readonly terminal?: contractsRun.TerminalOutcome;",
+        "    readonly outputComplete: boolean;",
+        "}"
+      ],
+      "doc": "3d09fd042498b990"
+    },
+    "ExitRow": {
+      "kind": "interface",
+      "signature": [
+        "interface ExitRow {",
+        "    readonly code: number;",
+        "    readonly outcome: string;",
+        "    readonly meaning: string;",
+        "}"
+      ],
+      "doc": "010c0aa2ce77783e"
     },
     "FLOWS": {
       "kind": "const",
@@ -252,6 +330,61 @@
       ],
       "doc": "68499dc593d1d5ae"
     },
+    "HeadlessInput": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessInput {",
+        "    readonly stdin?: AsyncIterable<Uint8Array>;",
+        "    open?(path: string): AsyncIterable<Uint8Array>;",
+        "    mint?(): string;",
+        "}"
+      ],
+      "doc": "3255ece6c5dfa809"
+    },
+    "HeadlessInvocation": {
+      "kind": "type",
+      "signature": [
+        "type HeadlessInvocation = {",
+        "    readonly format: CliFormat;",
+        "    readonly deltas: boolean;",
+        "} & ({",
+        "    readonly verb: \"run\";",
+        "    readonly request: HeadlessRequest;",
+        "} | {",
+        "    readonly verb: \"wait\" | \"inspect\";",
+        "    readonly run: string;",
+        "});"
+      ],
+      "doc": "bd6fb9ce5625141c"
+    },
+    "HeadlessRequest": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessRequest {",
+        "    readonly schema: typeof CLI_REQUEST_SCHEMA;",
+        "    readonly definition: string;",
+        "    readonly input: {",
+        "        readonly text: string;",
+        "    } | {",
+        "        readonly content: contracts.ContentRef;",
+        "    };",
+        "    readonly operationId: string;",
+        "    readonly test?: {",
+        "        readonly argv: readonly string[];",
+        "    };",
+        "    readonly content: \"references\" | \"plaintext\";",
+        "    readonly approvals: \"deny\" | \"external\";",
+        "}"
+      ],
+      "doc": "732f50054c29f5d5"
+    },
+    "INPUT_LIMIT_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const INPUT_LIMIT_BYTES = 1048576;"
+      ],
+      "doc": "15e0779f473a0a0d"
+    },
     "InstallRequest": {
       "kind": "interface",
       "signature": [
@@ -285,6 +418,31 @@
         "}"
       ],
       "doc": "09a507452be552c4"
+    },
+    "OBSERVED": {
+      "kind": "const",
+      "signature": [
+        "const OBSERVED: readonly [",
+        "    \"completed\",",
+        "    \"failed\",",
+        "    \"cancelled\",",
+        "    \"budget_exhausted\",",
+        "    \"refused\",",
+        "    \"running\",",
+        "    \"suspended\",",
+        "    \"parked\",",
+        "    \"not_admitted\",",
+        "    \"unknown\"",
+        "];"
+      ],
+      "doc": "1e1e291c7ab8a9bd"
+    },
+    "Observed": {
+      "kind": "type",
+      "signature": [
+        "type Observed = (typeof OBSERVED)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "Onboarded": {
       "kind": "interface",
@@ -352,6 +510,18 @@
         "}"
       ],
       "doc": "43269833d1d90a56"
+    },
+    "OperationSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface OperationSummary {",
+        "    readonly status: \"invalid\" | \"accepted\" | \"refused\" | \"unknown\";",
+        "    readonly operationId?: string;",
+        "    readonly replayed?: boolean;",
+        "    readonly refusal?: Pick<contracts.Refusal, \"code\" | \"reason\" | \"path\">;",
+        "}"
+      ],
+      "doc": "bd53175bf8617589"
     },
     "PreflightInput": {
       "kind": "interface",
@@ -500,7 +670,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:88c23ed5cafa571c802a39a0a2da3ba281887cb169b313d1c25977164dbaa55e\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:028cacc91d825e4cd5bf972664b62e1d2f13b3a329f2d2c008ba998220c0be82\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -568,12 +738,37 @@
       ],
       "doc": "eda4525ec8a0353c"
     },
+    "UsageSummary": {
+      "kind": "type",
+      "signature": [
+        "type UsageSummary = {",
+        "    readonly provenance: \"missing\";",
+        "} | {",
+        "    readonly provenance: \"actual\";",
+        "    readonly dimension: string;",
+        "    readonly limit: unknown;",
+        "    readonly observed: unknown;",
+        "    readonly overshoot: unknown;",
+        "};"
+      ],
+      "doc": "01293fcc3d1a942d"
+    },
     "VIEW_FLOWS": {
       "kind": "const",
       "signature": [
         "const VIEW_FLOWS: readonly FlowEntry[];"
       ],
       "doc": "f8431abb671fbc6b"
+    },
+    "VerificationSummary": {
+      "kind": "interface",
+      "signature": [
+        "interface VerificationSummary {",
+        "    readonly required: boolean;",
+        "    readonly status: \"passed\" | \"failed\" | \"not-run\" | \"not-scorable\";",
+        "}"
+      ],
+      "doc": "8331375fba664399"
     },
     "commandAt": {
       "kind": "function",
@@ -641,6 +836,13 @@
       "doc": "68beae9d7a495347",
       "async": true
     },
+    "exitCodeOf": {
+      "kind": "function",
+      "signature": [
+        "function exitCodeOf(f: ExitFacts): number;"
+      ],
+      "doc": "6e9c64b2b62bebed"
+    },
     "flowIssues": {
       "kind": "function",
       "signature": [
@@ -654,6 +856,13 @@
         "function flowUnavailable(entry: FlowEntry, missing?: string): FlowUnavailable;"
       ],
       "doc": "d924c20a26c8dcc6"
+    },
+    "formatOf": {
+      "kind": "function",
+      "signature": [
+        "function formatOf(argv: readonly string[]): CliFormat;"
+      ],
+      "doc": "485d748f992b29ee"
     },
     "installLines": {
       "kind": "function",
@@ -685,6 +894,14 @@
       ],
       "doc": "6dd48b4fe1350f53"
     },
+    "readInvocation": {
+      "kind": "function",
+      "signature": [
+        "function readInvocation(argv: readonly string[], input: HeadlessInput): Promise<Read>;"
+      ],
+      "doc": "4a56654773526fc3",
+      "async": true
+    },
     "registerFlows": {
       "kind": "function",
       "signature": [
@@ -699,6 +916,20 @@
       ],
       "doc": "03803063bbf370cd",
       "async": true
+    },
+    "usageOf": {
+      "kind": "function",
+      "signature": [
+        "function usageOf(terminal: contractsRun.TerminalOutcome | undefined): UsageSummary;"
+      ],
+      "doc": "b5482aec7107616c"
+    },
+    "verificationOf": {
+      "kind": "function",
+      "signature": [
+        "function verificationOf(terminal: contractsRun.TerminalOutcome | undefined, required: boolean): VerificationSummary;"
+      ],
+      "doc": "323359a0cc00a193"
     }
   },
   "internal": {
@@ -726,6 +957,9 @@
     ],
     "Preset": [
       "type Preset = contractsAuthority.EgressPreset;"
+    ],
+    "Read": [
+      "type Read = contracts.Result<HeadlessInvocation, contracts.Refusal>;"
     ],
     "Session (dist/conversation-view.d.ts)": [
       "type Session = contractsEngine.EngineClient;"

@@ -64,3 +64,28 @@ export {
   type OnboardingAnswers,
   type OnboardingRequest,
 } from "./onboarding.js";
+export {
+  CLI_REQUEST_SCHEMA,
+  type CliFormat,
+  type HeadlessInput,
+  type HeadlessInvocation,
+  type HeadlessRequest,
+  INPUT_LIMIT_BYTES,
+  formatOf,
+  readInvocation,
+} from "./headless-request.js";
+export {
+  CLI_RESULT_EXAMPLES,
+  type CliResult,
+  EXIT_TABLE,
+  type ExitFacts,
+  type ExitRow,
+  OBSERVED,
+  type Observed,
+  type OperationSummary,
+  type UsageSummary,
+  type VerificationSummary,
+  exitCodeOf,
+  usageOf,
+  verificationOf,
+} from "./headless-exit.js";
