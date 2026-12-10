@@ -209,8 +209,9 @@ export async function reference(
 export async function started(
   w: World,
   more: Partial<ReferenceBindings> = {},
+  config: ReferenceConfig = CONFIG,
 ): Promise<ReferenceEngine> {
-  const r = await reference(w, more);
+  const r = await reference(w, more, config);
   if (!r.ok) {
     throw new Error(`${r.error.code} ${JSON.stringify(r.error.path)}`);
   }

@@ -1,0 +1,412 @@
+// The reference agent's composed world (T95a.1; SD-166; REQ-DX-302's C0 slice; ADR-371). It imports
+// `sdk`'s public entry point, and `testkit`'s exec and probe fakes over the package's dev edge, only.
+// - **The scripted transport** is the `fetch` binding. It answers the model route's requests from the
+//   test's own script, and holds the next request when the test arms it, until the test releases it
+//   or the request is aborted, as a fetch is.
+// - **The `run` binding** answers each launch's inputs: the request's limits, placement, admission and
+//   verified task, the run's stand-in seams, and the fixture backend as the run's sandbox.
+// - **The fixture backend** is `sandbox`'s `createSandbox` over a provider on `testkit`'s fakes, and
+//   runs no process. Its compute fence answers `unproven`, and the test may hold it: a resume's
+//   recovery calls it after the takeover's `ledger.run.resumed` and before the crash-loop guard.
+// - **A restart** drains the reference engine and starts it again over the same world, whose store
+//   persists under its home. Its start-up sweep resumes the run through the `run` binding.
+// - **The parking** is INJ-02i's order: a coding run started through the Session by its stored tag
+//   is drained while its first model request is held, its first stop; then five restarts, the first
+//   four each drained while its resume is held in the fence, before any step opens, and the fifth's
+//   guard parks the run. No record is the test's own: each is the engine's or the Resumer's, read
+//   back through the Session.
+// Every hold is released before its test ends, in its cleanup on failure too; fake credentials only.
+import { mkdirSync } from "node:fs";
+import {
+  type LiveRunInputs,
+  type RunSandboxRequest,
+  authority,
+  contracts,
+  contractsCompute,
+  type contractsEngine,
+  model,
+  sandbox,
+  sandboxMacos,
+  VERIFICATION_POLICIES,
+} from "@heniochos/sdk";
+import { createFakeExec, createFakeProbe, steppedClock } from "@heniochos/testkit";
+import type { ReferenceBindings } from "../src/index.js";
+import { type Captured, captured } from "./flow-support.js";
+import { CONFIG, LATER, MODEL, later, world, writePolicy } from "./support.js";
+
+/** The model route's imported secret, a fake key, and the Anthropic preset's upstream it is granted at. */
+const NAME = "FIXTURE_PROVIDER_KEY";
+const KEY = contracts.fakeCredential("anthropic-api-key", 95);
+const CHECK = "/fixture/bin/check";
+const H = (c: string) => `sha256:${c.repeat(64)}`;
+/** The test tariff: fake rates, never a real price (D-T35-3). */
+const TARIFF = {
+  priceRecord: H("f"),
+  currency: "USD",
+  rates: [{ input: { coefficient: "1", scale: 6 }, output: { coefficient: "2", scale: 6 } }],
+  change: { kind: "agreed" },
+};
+/** The model's capability record: tools supported, no strict schemas, no provider tools. */
+const CAPABILITIES = {
+  model: MODEL,
+  tools: { supported: true, strictSchemas: false, providerTools: [] },
+};
+const SCHEMA = { schema: { id: "heniochos/t95a1/closure@1", digest: H("c") }, digest: H("d") };
+/** The kernel definition values no published data carries at C0: the output cap and the closure reserve. */
+const LIMITS = {
+  maxOutputTokens: 256,
+  closure: {
+    identity: SCHEMA,
+    serializer: SCHEMA,
+    maxAttempts: 3,
+    maxFrontierSlots: 8,
+    maxOpenEffects: 8,
+    maxOpenChildren: 0,
+    maxPendingApprovals: 4,
+    maxPendingInputs: 1,
+    maxResidualEntriesPerPage: 8,
+    maxResidualPages: 2,
+    terminalClasses: ["completed", "failed", "cancelled", "budget_exhausted", "refused"],
+    protected: {
+      events: 16,
+      metadataBytes: 3 * 65_536,
+      contentBytes: 0,
+      work: { scope: CONFIG.scope, id: "acct-recovery" },
+    },
+  },
+};
+
+/** A keyed content reference of the task's, standing for text the fixture never holds. */
+const content = (n: number) => ({
+  origin: CONFIG.scope,
+  erasureScope: "conversation:fixture",
+  epoch: 0,
+  digest: `hmac-sha256:${String(n).repeat(64)}`,
+  digestDomain: "keyed-content@1",
+  byteLength: 16,
+});
+/** A schema-pinned case reference of the task's. */
+const ref = (c: string) => ({ schema: { id: "heniochos/case@1", digest: H("c") }, digest: H(c) });
+/** The verified definition's test command, `CHECK` in the workspace, and the task's own fields. */
+const verification = (cwd: string) => ({
+  config: {
+    instance: "tests-pass",
+    version: "0.1.0",
+    implDigest: H("9"),
+    argv: [CHECK],
+    cwd,
+    timeoutMs: 30_000,
+    receipt: { executed: "executed", failed: "failed" },
+    minExecuted: 1,
+    validator: {
+      declaration: {
+        scorer: { id: "@heniochos/verify#testCommand", version: "0.1.0" },
+        scale: { kind: "binary" },
+        direction: "higher",
+        gating: true,
+        threshold: true,
+      },
+      onNotScorable: VERIFICATION_POLICIES.onNotScorable,
+    },
+    onFail: VERIFICATION_POLICIES.onFail,
+  },
+  task: {
+    id: "task-1",
+    revision: 0,
+    instruction: content(2),
+    authoredBy: { kind: "principal", principal: "principal-operator" },
+    scope: { workspace: ref("b"), exclusions: [] },
+    aggregation: ref("a"),
+    requirement: {
+      id: "tests",
+      statement: content(3),
+      predicate: { kind: "assertion-group", definition: ref("f") },
+      evidence: [ref("e")],
+      coverage: {
+        domain: content(4),
+        exclusions: [],
+        adequacy: "bounded-fixture",
+        acceptedLimitations: [],
+      },
+    },
+  },
+});
+
+/** A scripted answer to one model request: `text` and `end_turn`, in the Anthropic stream, usage fake. */
+export function answer(text: string): model.RecordedExchange {
+  const usage = { input_tokens: 3, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const events = [
+    {
+      type: "message_start",
+      message: {
+        id: "msg-t95a1",
+        model: "fixture-model-snapshot",
+        usage: { ...usage, output_tokens: 1 },
+      },
+    },
+    { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } },
+    { type: "content_block_stop", index: 0 },
+    { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 2 } },
+    { type: "message_stop" },
+  ];
+  return {
+    format: model.EXCHANGE_FORMAT,
+    dialect: "anthropic-messages",
+    provenance: { kind: "synthetic", basis: "hand-built for the reference agent's composed world" },
+    request: { method: "POST", path: "/v1/messages", headers: {} },
+    response: {
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+      chunks: model.eventChunks(events.map((data) => ({ event: data.type, data: data as never }))),
+    },
+  } as model.RecordedExchange;
+}
+
+/** A hold the test arms: `reached` once a caller waits at it, which waits until `release`. */
+export interface Hold {
+  readonly reached: Promise<void>;
+  release(): void;
+}
+/** One hold point: `hold` arms it for the next caller; `pass` is that caller's wait, cut by `signal`. */
+function holdPoint() {
+  let armed: { readonly held: Promise<void>; readonly reach: () => void } | undefined;
+  const releases: (() => void)[] = [];
+  return {
+    hold(): Hold {
+      let release = () => undefined as void;
+      let reach = () => undefined as void;
+      const held = new Promise<void>((r) => (release = r));
+      const reached = new Promise<void>((r) => (reach = r));
+      armed = { held, reach };
+      releases.push(release);
+      return { reached, release };
+    },
+    async pass(signal?: AbortSignal | null): Promise<void> {
+      const at = armed;
+      armed = undefined;
+      if (at === undefined) {
+        return;
+      }
+      at.reach();
+      await new Promise<void>((resolve, reject) => {
+        void at.held.then(resolve);
+        signal?.addEventListener("abort", () => reject(signal.reason as Error), { once: true });
+      });
+    },
+    releaseAll: () => releases.forEach((r) => r()),
+  };
+}
+
+/** The fixture backend over `testkit`'s fakes, whose fence waits at `fence` before it answers `unproven`. */
+function fixtureBackend(
+  fence: ReturnType<typeof holdPoint>,
+): NonNullable<LiveRunInputs["sandbox"]> {
+  const probe = createFakeProbe({ level: "full" });
+  const custody = Object.fromEntries(
+    contractsCompute.CUSTODY_TARGETS.map((t) => [t, "unreachable"]),
+  );
+  const provider = {
+    capabilities: probe.capabilities,
+    access: "execution-capable",
+    probe: async (p: never) => ({ ...(await probe.probe(p)), custody }),
+    create: async (r: { run: unknown; placement: string; fence: unknown }) => ({
+      backend: probe.capabilities.backend.id,
+      provider: `fixture-${r.placement}`,
+      ...r,
+    }),
+    setup: async (placement: { placement: string; fence: never }) => ({
+      ...createFakeExec(placement),
+      capabilities: probe.capabilities,
+    }),
+    async *list() {
+      // The fixture backend lists no placement.
+    },
+    fence: {
+      stop: async () => {
+        await fence.pass();
+        return { kind: "unproven", reason: "the fixture fences nothing" };
+      },
+    },
+  } as unknown as sandbox.SandboxProvider;
+  return (r: RunSandboxRequest) =>
+    contracts.ok({
+      sandbox: sandbox.createSandbox(
+        { run: r.run },
+        {
+          record: r.record,
+          macos: provider,
+          platform: () => ({ os: "darwin", arch: "arm64", version: "14.4" }),
+          guard: sandboxMacos.spawnGuard(() => r.fingerprints),
+          ...(r.authorizations ? { authorizations: r.authorizations } : {}),
+          clock: steppedClock(Date.UTC(2026, 0, 1), 1000),
+        },
+      ),
+      provider,
+    });
+}
+
+/** One composed world: its bindings' transport and fence holds, and its restarts over one store. */
+export interface ComposedWorld {
+  /** Arms the transport: the next model request waits until released, or until it is aborted. */
+  holdRequest(): Hold;
+  /** Arms the fixture backend's fence: the next resume's recovery waits there until released. */
+  holdFence(): Hold;
+  /** The reference engine, started over the world: a restart over the same store. */
+  start(): Promise<Captured>;
+}
+/** A composed world over a fresh `world`, whose model requests are answered from `script`. */
+export function composedWorld(
+  label: string,
+  script: readonly model.RecordedExchange[] = [],
+): ComposedWorld {
+  const w = world(label);
+  const root = `${w.root}/workspace`;
+  mkdirSync(root, { recursive: true });
+  writePolicy(
+    w,
+    "user",
+    JSON.stringify({
+      schema: authority.POLICY_SCHEMA,
+      grants: [
+        {
+          kind: "secret.use",
+          scope: { name: NAME, destination: ["api.anthropic.com:443"], exposure: "header" },
+          mode: "permit",
+        },
+      ],
+      forbid: [],
+    }),
+  );
+  const requests = holdPoint();
+  const fence = holdPoint();
+  const replay = model.replayExchanges(script);
+  // A request under a run's route base (`/<token>/<route>/…`) is answered at its path below the base.
+  const transport: typeof fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    await requests.pass(init?.signal);
+    const u = new URL(url);
+    return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
+  };
+  const run = (launch: Parameters<ReferenceBindings["run"]>[0]): LiveRunInputs => ({
+    request: {
+      limits: LIMITS as never,
+      placement: { id: "exec-t95a1", workspace: [root] },
+      admission: {
+        facts: {
+          mode: "interactive",
+          channel: true,
+          principal: launch.principal,
+          writableRoots: [root],
+        },
+      } as never,
+      verification: verification(root) as never,
+    },
+    seams: {
+      decisions: {},
+      tariff: () => TARIFF as never,
+      model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES as never] },
+    },
+    sandbox: fixtureBackend(fence),
+  });
+  const more: Partial<ReferenceBindings> = { fetch: transport, run };
+  return {
+    holdRequest: () => requests.hold(),
+    holdFence: () => fence.hold(),
+    async start() {
+      // Each start takes the imported secret out of the host's environment; a new process gets it again.
+      w.env[NAME] = KEY;
+      // Cleanups run latest first. A held request is released after the engine's drain, whose stop
+      // aborts it; a held fence before, since the resume's fence call takes no signal.
+      later(() => requests.releaseAll());
+      const e = await captured(w, more, { ...CONFIG, importedSecrets: [NAME] });
+      later(() => fence.releaseAll());
+      return e;
+    },
+  };
+}
+
+/** Waits, by event-loop turns and never a wall-clock sleep, until `ready()` holds. */
+export async function until(ready: () => boolean | Promise<boolean>, turns = 200_000) {
+  for (let n = 0; n < turns; n += 1) {
+    if (await ready()) {
+      return;
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  throw new Error("the awaited condition never held");
+}
+/** The owner's Session over each started engine, opened once. */
+const sessions = new WeakMap<Captured, contractsEngine.EngineClient>();
+/** The owner's Session over the started engine `e`. */
+export function sessionOf(e: Captured): contractsEngine.EngineClient {
+  let client = sessions.get(e);
+  if (client === undefined) {
+    const connection = e.engine.open(e.session());
+    if (!connection.ok) {
+      throw new Error(connection.error.code);
+    }
+    client = connection.value.client;
+    sessions.set(e, client);
+  }
+  return client;
+}
+/** Every committed record of `run`, read back through the owner's Session (`runs/events`, one page). */
+export async function recordsOf(e: Captured, run: contracts.RunRef) {
+  const reply = await sessionOf(e).runs.events({ run });
+  if (reply.kind !== "result") {
+    throw new Error(reply.error.data.code);
+  }
+  const { events } = reply.value as { readonly events: readonly contracts.EventEnvelope[] };
+  // The page's default bound: a world's run stays under it, so a full page is a test fault, never a count.
+  if (events.length >= 1024) {
+    throw new Error("the run's records pass one page");
+  }
+  return events;
+}
+/**
+ * Drains `e` while its run's resume waits at the armed fence `held`. The drain enters `draining` and
+ * stops each driven run in one synchronous step, so once the state has left `ready` the host's stop is
+ * on the run: the fence is released then, and the run suspends before any step opens.
+ */
+async function closeHeld(e: Captured, held: Hold) {
+  const closing = e.engine.close(LATER);
+  await until(() => e.composition.status().state !== "ready");
+  held.release();
+  return closing;
+}
+
+/**
+ * A coding run started through the Session by its stored tag and parked in INJ-02i's order, each
+ * stop's drain report, and the engine of a sixth start, whose sweep skips the parked run. The engine
+ * that parked it is drained once the park is recorded: its takeover's handle holds the one live run's
+ * slot until it exits, and a parked exit appends nothing.
+ */
+export async function parkedRun(cw: ComposedWorld) {
+  let e = await cw.start();
+  const first = cw.holdRequest();
+  const started = await sessionOf(e).runs.start({
+    operationId: "op-start",
+    definition: { tag: "coding" },
+  } as never);
+  if (started.kind !== "result" || started.value.class !== "success") {
+    throw new Error(JSON.stringify(started));
+  }
+  const { run } = started.value.receipt.result as { readonly run: contracts.RunRef };
+  await first.reached;
+  const drains = [await e.engine.close(LATER)];
+  for (let n = 1; n <= 5; n += 1) {
+    const fence = n < 5 ? cw.holdFence() : undefined;
+    e = await cw.start();
+    if (fence !== undefined) {
+      await fence.reached;
+      drains.push(await closeHeld(e, fence));
+    }
+  }
+  const parking = e;
+  await until(async () =>
+    (await recordsOf(parking, run)).some((r) => r.kind === "ledger.run.parked"),
+  );
+  await parking.engine.close(LATER);
+  return { e: await cw.start(), run, drains };
+}

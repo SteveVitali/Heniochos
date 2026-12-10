@@ -19,6 +19,7 @@ import {
 import {
   type FlowHost,
   type ReferenceBindings,
+  type ReferenceConfig,
   type ReferenceEngine,
   commandTree,
   registerFlows,
@@ -86,13 +87,17 @@ export interface Captured {
   /** The owner's new auth session. */
   session(): contractsAuthority.PrincipalAuthSession;
 }
-/** T95's started engine over `w`, captured. */
-export async function captured(w: World, more: Partial<ReferenceBindings> = {}): Promise<Captured> {
+/** T95's started engine over `w`, with `config`, captured. */
+export async function captured(
+  w: World,
+  more: Partial<ReferenceBindings> = {},
+  config?: ReferenceConfig,
+): Promise<Captured> {
   const identity = more.identity ?? localIdentity();
   let composition: LiveCoreComposition | undefined;
   const create = (c: LiveCoreConfig, d: LiveCoreDeps) =>
     (composition = createLiveCoreComposition(c, d));
-  const engine = await started(w, { identity, ...more, createComposition: create });
+  const engine = await started(w, { identity, ...more, createComposition: create }, config);
   if (composition === undefined) {
     throw new Error("no composition was built");
   }

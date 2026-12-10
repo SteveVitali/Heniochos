@@ -221,6 +221,9 @@ importers:
       '@heniochos/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@heniochos/testkit':
+        specifier: workspace:*
+        version: link:../testkit
 
   packages/sandbox:
     devDependencies:

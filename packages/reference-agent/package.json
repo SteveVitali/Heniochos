@@ -1,6 +1,6 @@
 {
   "name": "@heniochos/reference-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "The reference agent, a coding agent built on the sdk composition's public entry point only. It compiles the shipped definitions for production, reads the host's policy files through the sdk's reader, starts the local composition and serves its one engine, with a command tree built from each definition's published component list.",
   "license": "Apache-2.0",
@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",
-    "@heniochos/sdk": "workspace:*"
+    "@heniochos/sdk": "workspace:*",
+    "@heniochos/testkit": "workspace:*"
   }
 }
