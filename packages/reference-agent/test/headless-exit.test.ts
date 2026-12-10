@@ -108,6 +108,13 @@ const CASES: readonly (readonly [string, ExitFacts, number, string, string])[] =
   ],
   ["an unknown final state", accepted("unknown"), 8, "false not-run", "missing"],
   [
+    "a completion observed without its terminal record",
+    accepted("completed"),
+    8,
+    "false not-run",
+    "missing",
+  ],
+  [
     "a completion whose output was cut short",
     { ...accepted("completed", completed()), outputComplete: false },
     8,

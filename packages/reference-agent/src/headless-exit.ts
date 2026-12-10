@@ -160,7 +160,10 @@ export function exitCodeOf(f: ExitFacts): number {
   if (f.detached === true) {
     return 141;
   }
-  if (f.operation === "unknown" || f.observed === "unknown" || !f.outputComplete) {
+  // A run outcome observed without its own terminal record is a schema uncertainty, never a success.
+  const outcome = (contracts.RUN_OUTCOMES as readonly string[]).includes(f.observed);
+  const unrecorded = outcome && f.terminal?.kind !== f.observed;
+  if (f.operation === "unknown" || f.observed === "unknown" || !f.outputComplete || unrecorded) {
     return 8;
   }
   if (f.operation === "refused") {
