@@ -73,6 +73,8 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "index.ts",
       "install-summary.ts",
       "onboarding.ts",
+      "preflight.ts",
+      "target-manifest.ts",
     ]);
     expect(scan(sources)).toEqual([]);
     const imported = new Set(sources.flatMap(([f, t]) => specifiers(f, t)));
@@ -85,6 +87,8 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "./flows.js",
       "./install-summary.js",
       "./onboarding.js",
+      "./preflight.js",
+      "./target-manifest.js",
       SDK,
     ]);
     const engine = sources.find(([f]) => f === "engine.ts")?.[1] ?? "";

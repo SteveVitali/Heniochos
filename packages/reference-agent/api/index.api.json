@@ -353,6 +353,28 @@
       ],
       "doc": "43269833d1d90a56"
     },
+    "PreflightInput": {
+      "kind": "interface",
+      "signature": [
+        "interface PreflightInput {",
+        "    readonly node: string;",
+        "    readonly host: Pick<CompositionHost, \"facts\" | \"macosFacts\" | \"checkHelper\">;",
+        "    readonly profile: deployment.DeploymentProfile;",
+        "}"
+      ],
+      "doc": "88bd7eea2c2853f4"
+    },
+    "PreflightReport": {
+      "kind": "interface",
+      "signature": [
+        "interface PreflightReport {",
+        "    readonly digest: contracts.Digest;",
+        "    readonly platform: string;",
+        "    readonly macos?: ReturnType<CompositionHost[\"macosFacts\"]>;",
+        "}"
+      ],
+      "doc": "febf24f31cc67ee0"
+    },
     "PresetRefused": {
       "kind": "interface",
       "signature": [
@@ -468,6 +490,84 @@
       ],
       "doc": "17736cf8d2956140"
     },
+    "TARGET_DECLARATION": {
+      "kind": "const",
+      "signature": [
+        "const TARGET_DECLARATION: TargetDeclaration;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "TARGET_DECLARATION_DIGEST": {
+      "kind": "const",
+      "signature": [
+        "const TARGET_DECLARATION_DIGEST = \"sha256:88c23ed5cafa571c802a39a0a2da3ba281887cb169b313d1c25977164dbaa55e\";"
+      ],
+      "doc": "c2df12428b605fe2"
+    },
+    "TargetDeclaration": {
+      "kind": "interface",
+      "signature": [
+        "interface TargetDeclaration {",
+        "    readonly schema: \"heniochos/reference-agent/target-manifest@1\";",
+        "    readonly reference: {",
+        "        readonly name: string;",
+        "        readonly version: string;",
+        "    };",
+        "    readonly definitions: readonly string[];",
+        "    readonly protocol: {",
+        "        readonly engine: string;",
+        "        readonly revision: string;",
+        "    };",
+        "    readonly targets: {",
+        "        readonly advertised: readonly {",
+        "            readonly id: string;",
+        "            readonly os: string;",
+        "            readonly arch: string;",
+        "            readonly osVersion: string;",
+        "            readonly nodeLine: number;",
+        "        }[];",
+        "        readonly declared: readonly {",
+        "            readonly os: string;",
+        "            readonly until: string;",
+        "        }[];",
+        "        readonly refused: readonly {",
+        "            readonly os: string;",
+        "            readonly refusal: string;",
+        "        }[];",
+        "    };",
+        "    readonly node: {",
+        "        readonly floor: string;",
+        "    };",
+        "    readonly dependencies: {",
+        "        readonly workspace: readonly string[];",
+        "        readonly thirdParty: Readonly<Record<string, string>>;",
+        "    };",
+        "    readonly helpers: readonly {",
+        "        readonly helper: string;",
+        "        readonly role: string;",
+        "        readonly check: \"preflight\" | \"supervisor-start\";",
+        "    }[];",
+        "    readonly custody: {",
+        "        readonly provider: string;",
+        "    };",
+        "    readonly terminal: {",
+        "        readonly claimed: readonly TerminalCell[];",
+        "        readonly unclaimed: readonly TerminalCell[];",
+        "    };",
+        "}"
+      ],
+      "doc": "bb1a832953cdff96"
+    },
+    "TerminalCell": {
+      "kind": "interface",
+      "signature": [
+        "interface TerminalCell {",
+        "    readonly path: \"plain\" | \"headless\" | \"screen-reader\";",
+        "    readonly target: string;",
+        "}"
+      ],
+      "doc": "eda4525ec8a0353c"
+    },
     "VIEW_FLOWS": {
       "kind": "const",
       "signature": [
@@ -516,7 +616,7 @@
       "signature": [
         "function createReferenceEngine(config: ReferenceConfig, bindings: ReferenceBindings): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;"
       ],
-      "doc": "2855fdc944fa11cd",
+      "doc": "41a3f62f78412680",
       "async": true
     },
     "definitionEntry": {
@@ -577,6 +677,13 @@
       ],
       "doc": "7fb4e6a32865a165",
       "async": true
+    },
+    "preflight": {
+      "kind": "function",
+      "signature": [
+        "function preflight(input: PreflightInput, manifest?: TargetDeclaration, digest?: string): contracts.Result<PreflightReport, contracts.Refusal>;"
+      ],
+      "doc": "6dd48b4fe1350f53"
     },
     "registerFlows": {
       "kind": "function",

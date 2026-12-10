@@ -22,6 +22,7 @@ import {
   contracts,
   referenceCodingDefinition,
   referenceConversationDefinition,
+  sandbox,
 } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { commandAt, createReferenceEngine } from "../src/index.js";
@@ -161,14 +162,18 @@ describe("refusals are typed values, and none before the start builds a composit
     },
   );
 
-  it("refuses the host's layout with its own code on a platform with no C0 layout", async () => {
+  it("the preflight refuses a platform with no C0 layout with the support statement's code, before the layout", async () => {
     const recorded = fakeComposition();
     const r = await reference(world("platform", { platform: () => "win32" }), {
       createComposition: recorded.create,
     });
+    const refusing = sandbox.supportStatement().platforms.find((p) => p.status === "refusing");
     expect(r).toMatchObject({
       ok: false,
-      error: { code: "target_unsupported", path: ["host", "platform"] },
+      error: {
+        code: refusing?.status === "refusing" && refusing.refusal,
+        path: ["host", "platform"],
+      },
     });
     expect(recorded.constructed).toEqual([]);
   });

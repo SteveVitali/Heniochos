@@ -2,7 +2,8 @@
  * `createReferenceEngine` (SD-166; REQ-DX-300; U2 §3.1; OQ-21 A over SD-200). The reference agent
  * builds `sdk`'s round-1 `LiveCoreComposition` from `sdk`'s public exports only, and every later surface
  * uses only the started engine and the schema-defined client over it. In order:
- * 1. It checks the configuration and the bindings, constructing nothing on a refusal.
+ * 1. It checks the configuration and the bindings, then the host against the target manifest (the
+ *    preflight, T95c; ADR-373), constructing nothing on a refusal.
  * 2. It compiles each shipped definition through `compileDefinition`, with `production: true` and the
  *    host's implementation digests, so a definition that sets a research-only knob, such as the
  *    compaction's `stateCarrier: "off"`, is refused with compose's code (D-T76-3). The compiled plans'
@@ -43,6 +44,7 @@ import {
 } from "./commands.js";
 import type { EngineHealth, FlowHost } from "./flows.js";
 import { type Onboarding, createOnboarding } from "./onboarding.js";
+import { preflight } from "./preflight.js";
 
 const PART = "reference-agent";
 
@@ -235,7 +237,8 @@ function referenceOf(
 
 /**
  * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration,
- * `seam_missing` for a binding, compose's codes for a definition, the layout's and the policy reader's
+ * `seam_missing` for a binding, the preflight's codes for the host against the target manifest,
+ * compose's codes for a definition, the layout's and the policy reader's
  * codes for the host, and the supervisor's refusal when the composition does not start.
  */
 export async function createReferenceEngine(
@@ -251,6 +254,15 @@ export async function createReferenceEngine(
   const seams = attempt(() => contracts.requireSeams(PART, bindings, [...BINDINGS]));
   if (!seams.ok) {
     return seams;
+  }
+  // The host against the target manifest, before anything is compiled, read or constructed (T95c).
+  const host = preflight({
+    node: process.versions.node,
+    host: bindings.host,
+    profile: config.profile,
+  });
+  if (!host.ok) {
+    return host;
   }
   const definitions = bindings.definitions ?? {
     coding: referenceCodingDefinition({ model: config.model }),

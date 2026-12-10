@@ -51,6 +51,13 @@ export {
   conversationView,
   listRuns,
 } from "./conversation-view.js";
+export { type PreflightInput, type PreflightReport, preflight } from "./preflight.js";
+export {
+  TARGET_DECLARATION,
+  TARGET_DECLARATION_DIGEST,
+  type TargetDeclaration,
+  type TerminalCell,
+} from "./target-manifest.js";
 export {
   type Onboarded,
   type Onboarding,
