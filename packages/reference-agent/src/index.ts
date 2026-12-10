@@ -101,3 +101,15 @@ export {
   type OutputWriters,
 } from "./headless-output.js";
 export { DRAIN_BUDGET_MS, type HeadlessIO, runHeadless } from "./headless.js";
+export {
+  type HeadlessStop,
+  type HeadlessTrigger,
+  type HeadlessTriggers,
+} from "./headless-dispatch.js";
+export {
+  type ApprovalInput,
+  type HeadlessApprovalSurface,
+  NO_ELIGIBLE_MEDIATOR,
+  approvalRecord,
+  headlessApprovalSurface,
+} from "./headless-approvals.js";

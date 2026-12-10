@@ -36,25 +36,27 @@ import { type Captured, captured } from "./flow-support.js";
 import { CONFIG, LATER, MODEL, type World, later, world, writePolicy } from "./support.js";
 
 /** The model route's imported secret, a fake key, and the Anthropic preset's upstream it is granted at. */
-const NAME = "FIXTURE_PROVIDER_KEY";
-const KEY = contracts.fakeCredential("anthropic-api-key", 95);
+export const NAME = "FIXTURE_PROVIDER_KEY";
+export const KEY = contracts.fakeCredential("anthropic-api-key", 95);
 export const CHECK = "/fixture/bin/check";
+/** The program the user policy asks for with the `ask` option (T96b): every call is an approval. */
+export const ASKED = "/fixture/bin/asked";
 const H = (c: string) => `sha256:${c.repeat(64)}`;
 /** The test tariff: fake rates, never a real price (D-T35-3). */
-const TARIFF = {
+export const TARIFF = {
   priceRecord: H("f"),
   currency: "USD",
   rates: [{ input: { coefficient: "1", scale: 6 }, output: { coefficient: "2", scale: 6 } }],
   change: { kind: "agreed" },
 };
 /** The model's capability record: tools supported, no strict schemas, no provider tools. */
-const CAPABILITIES = {
+export const CAPABILITIES = {
   model: MODEL,
   tools: { supported: true, strictSchemas: false, providerTools: [] },
 };
 const SCHEMA = { schema: { id: "heniochos/t95a1/closure@1", digest: H("c") }, digest: H("d") };
 /** The kernel definition values no published data carries at C0: the output cap and the closure reserve. */
-const LIMITS = {
+export const LIMITS = {
   maxOutputTokens: 256,
   closure: {
     identity: SCHEMA,
@@ -250,6 +252,8 @@ export interface WorldOptions {
   readonly commands?: unknown[];
   /** The composition's clock (T96a), which a headless client's drain deadline reads too. */
   readonly clock?: contracts.Clock;
+  /** The user policy asks for `ASKED` in the workspace (T96b), so a call of it waits for an answer. */
+  readonly ask?: boolean;
 }
 /** The verified receipt the task's configuration reads: one test executed, none failed. */
 const PASSED = { stdout: `${JSON.stringify({ executed: 1, failed: 0 })}\n` };
@@ -367,6 +371,7 @@ export function composedWorld(
           mode: "permit",
         },
         ...(o.check ? [exec] : []),
+        ...(o.ask ? [{ ...exec, scope: { ...exec.scope, program: ASKED }, mode: "ask" }] : []),
         ...(o.egress?.grants ?? []),
       ],
       forbid: [],

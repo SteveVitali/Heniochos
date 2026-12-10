@@ -24,6 +24,8 @@ export interface DefinitionEntry {
   readonly verified: boolean;
   /** The published component list. */
   readonly components: readonly PublishedComponent[];
+  /** The plan's resolved execution envelope, whose earliest bound the headless client shows (T96b). */
+  readonly envelope: CompiledPlan["plan"]["bindings"]["envelope"];
 }
 /** One command: its name, what it does, the definition or the map entry it names, and its subcommands. */
 export interface CommandNode {
@@ -48,6 +50,7 @@ export function definitionEntry(key: string, compiled: CompiledPlan): Definition
     settingsDigest: compiled.settingsDigest,
     verified: compiled.verify.stopOn.length > 0,
     components: compiled.components,
+    envelope: compiled.plan.bindings.envelope,
   });
 }
 
