@@ -486,6 +486,34 @@ const STATIC_CEILINGS = ["steps", "model_calls", "input_tokens"] as const;
 /** The catalogue version a run's `instruction.discovered` bound (ADR-265), from the rebind's fold. */
 const catalogueOf = (fold: InstructionFold | undefined) =>
   fold?.discovered?.bindings.find((b) => b.subject === SKILL_CATALOGUE_REQUEST.subject)?.version;
+/**
+ * A construction a client's request can refuse, answered as a value (ADR-374 decision 1): its
+ * `RefusedError` is the build's refusal as thrown, with its code, reason and path; any other throw
+ * propagates, as `instructionSet`'s and the composition's `sandbox` field's catches answer it.
+ */
+function constructed<T>(construct: () => T): Result<T, Refusal> {
+  try {
+    return ok(construct());
+  } catch (e) {
+    if (e instanceof RefusedError) {
+      return err(e.refusal);
+    }
+    throw e;
+  }
+}
+/**
+ * Runs `build` over a connected broker: a throw abandons and closes the broker, as a refused build's
+ * `err` does, then propagates the error thrown (ADR-374 decision 3).
+ */
+export async function closedOnThrow<T>(broker: RunBroker, build: () => Promise<T>): Promise<T> {
+  try {
+    return await build();
+  } catch (e) {
+    broker.abandon();
+    await broker.close().catch(() => undefined);
+    throw e;
+  }
+}
 
 /**
  * Starts one composed run of `request.definition`; resolves the started run, or a refusal or compose's
@@ -552,7 +580,9 @@ export async function startRun(
   if (!broker.ok) {
     return broker;
   }
-  const built = await buildRun(request, deps, live.value, broker.value, calls, undefined, options);
+  const built = await closedOnThrow(broker.value, () =>
+    buildRun(request, deps, live.value, broker.value, calls, undefined, options),
+  );
   if (!built.ok) {
     broker.value.abandon();
     await broker.value.close();
@@ -1162,17 +1192,25 @@ export async function buildRun(
       ...(protection ? { protection } : {}),
     });
   const unopened = () => Promise.reject(new RangeError("no run is open"));
-  const early = config
-    ? testCommand({
-        gate: { run: unopened },
-        context: contextOf(run),
-        exec: validatorExec,
-        fence: liveFence,
-        budget: budget.validation,
-        propose: unopened,
-        capture: unopened,
-      }).binding
-    : undefined;
+  // A configuration outside the command's schema is the request's refusal, answered (ADR-374).
+  const binding = config
+    ? constructed(
+        () =>
+          testCommand({
+            gate: { run: unopened },
+            context: contextOf(run),
+            exec: validatorExec,
+            fence: liveFence,
+            budget: budget.validation,
+            propose: unopened,
+            capture: unopened,
+          }).binding,
+      )
+    : ok(undefined);
+  if (!binding.ok) {
+    return binding;
+  }
+  const early = binding.value;
   let command: TaskValidator | undefined;
   const capture = async (value: Uint8Array, mediaType: string) => {
     const r = await (writer as LedgerWriter).content.capture({ bytes: value, mediaType });
@@ -1258,12 +1296,16 @@ export async function buildRun(
   // each forwarder takes the run's own filler before the assembly is first read (ADR-323).
   const { census } = options;
   census?.fillers(fillers);
+  // A plan with a validator and no test command is the request's refusal, answered (ADR-374).
+  const components = census
+    ? ok([])
+    : constructed(() => [...definitionComponents(compiled.value, fillers)]);
+  if (!components.ok) {
+    return components;
+  }
   const assembled = census
     ? ok(census.assembly)
-    : await assemble(bound.value, {
-        components: [...definitionComponents(compiled.value, fillers)],
-        seams: {},
-      });
+    : await assemble(bound.value, { components: components.value, seams: {} });
   if (!assembled.ok) {
     return assembled;
   }
@@ -1284,10 +1326,16 @@ export async function buildRun(
     const knobsHash = knobs.ok ? knobs.value : undefined;
     return { planDigest: compiled.value.planDigest, strategy: { id, version, knobsHash } } as never;
   };
-  const task =
-    config && request.verification
-      ? bindCodingTask(definition, config, request.verification.task)
-      : undefined;
+  // A definition and configuration that do not match are the request's refusal, answered (ADR-374).
+  const { verification } = request;
+  const tasked =
+    config && verification
+      ? constructed(() => bindCodingTask(definition, config, verification.task))
+      : ok(undefined);
+  if (!tasked.ok) {
+    return tasked;
+  }
+  const task = tasked.value;
   const paired = pairCompletionGate(
     { strategy },
     { run, assembly: assembled.value },
@@ -2012,6 +2060,13 @@ export async function buildRun(
           await closed(taken.lease);
         }
         return r;
+      } catch (e) {
+        // A throw after the takeover, which `answered` rethrows, releases the taken lease before it
+        // propagates, as a refusal's does (ADR-374 decision 4).
+        if (taken) {
+          await closed(taken.lease);
+        }
+        throw e;
       } finally {
         cancelling = undefined;
       }

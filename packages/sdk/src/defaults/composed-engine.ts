@@ -224,7 +224,9 @@ function composedHost(limit: number) {
         return;
       }
       handles.set(key, handle);
-      void handle.exit.then(() => handles.get(key) === handle && handles.delete(key));
+      // A handle whose exit rejects (a resume whose build threw) is dropped too (ADR-374 decision 5).
+      const drop = () => handles.get(key) === handle && handles.delete(key);
+      void handle.exit.then(drop, drop);
     },
     held: (run) => handles.get(runKey(run)),
     handles: () => [...handles.values()],
@@ -243,6 +245,19 @@ function composedHost(limit: number) {
     },
   };
   return host;
+}
+
+/**
+ * Runs `build` holding a claimed live-run slot: a throw releases the slot, then propagates (ADR-374
+ * decision 2). The caller's `keep` stays outside it: once kept, the run's exit releases the slot.
+ */
+async function releasedOnThrow<T>(release: () => void, build: () => Promise<T>): Promise<T> {
+  try {
+    return await build();
+  } catch (e) {
+    release();
+    throw e;
+  }
 }
 
 /**
@@ -343,10 +358,16 @@ function lateHandle(
     }
     return r.value;
   };
+  // The exit of a resume whose build threw rejects; `done` carries a handler, so its rejection is
+  // observed while no caller awaits it (ADR-374 decision 5).
+  const done = exit.then((x) =>
+    x.kind === "ended" ? x.outcome : new Promise<never>(() => undefined),
+  );
+  done.catch(() => undefined);
   return {
     run,
     exit,
-    done: exit.then((x) => (x.kind === "ended" ? x.outcome : new Promise<never>(() => undefined))),
+    done,
     send: async (...a) => (await driven()).send(...a),
     cancel: async (...a) => (await driven()).cancel(...a),
     stop(s) {
@@ -532,7 +553,7 @@ export async function startEnginePlane(
         }
       });
       options?.signal?.addEventListener("abort", done, { once: true });
-      void host.held(run)?.exit.then(done);
+      void host.held(run)?.exit.then(done, done);
       void reader.head(run).then((h) => h.kind === "committed" && h.seq > after && done());
     });
   /** The principal's runs, in the store's stream order (deliverable 8; T42's listing over the store). */
@@ -616,16 +637,17 @@ export async function startEnginePlane(
     if (!release.ok) {
       return release;
     }
-    const built = await buildOf(run);
-    if (!built.ok) {
-      release.value();
-      return built;
-    }
-    const [q, d, o] = built.value;
-    const r = await resumeRun(q, d, {
-      ...o,
-      ...(unpark ? { unpark } : {}),
-      ...(held ? { held } : {}),
+    const r = await releasedOnThrow(release.value, async () => {
+      const built = await buildOf(run);
+      if (!built.ok) {
+        return built;
+      }
+      const [q, d, o] = built.value;
+      return resumeRun(q, d, {
+        ...o,
+        ...(unpark ? { unpark } : {}),
+        ...(held ? { held } : {}),
+      });
     });
     if (!r.ok) {
       release.value();
@@ -639,11 +661,15 @@ export async function startEnginePlane(
     if (!release.ok) {
       return release;
     }
-    const built = await buildOf(run);
-    const [q, d, o] = built.ok ? built.value : [];
-    const r = q && d ? await cancelRun(q, d, cancel, o) : (built as Result<never, Refusal>);
-    release.value();
-    return r.ok ? r : err(refusalOf(r.error));
+    // The slot is released once the cancel answers, or throws (ADR-374 decision 2).
+    try {
+      const built = await buildOf(run);
+      const [q, d, o] = built.ok ? built.value : [];
+      const r = q && d ? await cancelRun(q, d, cancel, o) : (built as Result<never, Refusal>);
+      return r.ok ? r : err(refusalOf(r.error));
+    } finally {
+      release.value();
+    }
   }
   /** A run's request, deps and build options, from its header and its stored definition. */
   async function buildOf(run: RunRef) {
@@ -732,30 +758,31 @@ export async function startEnginePlane(
       if (!release.ok) {
         return release;
       }
-      const launch: LiveRunLaunch = {
-        run: { scope, run: ids() } as unknown as RunRef,
-        principal: request.principal.subject.principal,
-        definition: definition.document as unknown as PublishedDefinition,
-        ...(request.task ? { task: request.task } : {}),
-        operation: request.operation,
-      };
-      const asked = inputsOf(launch);
-      if (!asked.ok) {
-        release.value();
-        return asked;
-      }
-      const inputs = asked.value;
-      const commitment = submitted.get(operationKey(request.operation));
-      const started = await startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
-        definitionDigest: definition.digest,
-        commit,
-        ...(commitment
-          ? { submission: { operation: request.operation, request: commitment } }
-          : {}),
-        // An approval route serves the run while the engine holds it (T94j; ADR-317).
-        channel: () => host.held(launch.run) !== undefined,
-        sessions,
-        release: covering,
+      const started = await releasedOnThrow(release.value, async () => {
+        const launch: LiveRunLaunch = {
+          run: { scope, run: ids() } as unknown as RunRef,
+          principal: request.principal.subject.principal,
+          definition: definition.document as unknown as PublishedDefinition,
+          ...(request.task ? { task: request.task } : {}),
+          operation: request.operation,
+        };
+        const asked = inputsOf(launch);
+        if (!asked.ok) {
+          return asked;
+        }
+        const inputs = asked.value;
+        const commitment = submitted.get(operationKey(request.operation));
+        return startRun(requestOf(launch, ids(), inputs), depsOf(inputs), {
+          definitionDigest: definition.digest,
+          commit,
+          ...(commitment
+            ? { submission: { operation: request.operation, request: commitment } }
+            : {}),
+          // An approval route serves the run while the engine holds it (T94j; ADR-317).
+          channel: () => host.held(launch.run) !== undefined,
+          sessions,
+          release: covering,
+        });
       });
       if (!started.ok) {
         release.value();
