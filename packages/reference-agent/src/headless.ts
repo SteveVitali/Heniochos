@@ -23,7 +23,11 @@
  *   bound, a second one exits at once; a broken pipe or an expired `--wait-ms` never cancels, and the
  *   drain leaves the run at a resumable suspension. Each approval of the client's run is denied at
  *   once through the headless renderer (`headless-approvals.ts`).
- * - **No plaintext leaves before T96c's gate:** no plaintext export and no `content` record from a run.
+ * - **The presentation gate (T96c; ADR-378).** Plaintext leaves only through it: under `content:
+ *   "plaintext"` and `--format jsonl`, after the run's terminal record and before its result and the
+ *   drain, the result's content references are exported to the `presentation@1` destination and
+ *   written as `content` records only once the export's committed answer admits them, whole or not at
+ *   all, and cut by a stop (`headless-gate.ts`). Under `--format json` the result keeps references.
  */
 import { contracts, type contractsEngine, type contractsRun } from "@heniochos/sdk";
 import { type DefinitionEntry, commandAt } from "./commands.js";
@@ -31,6 +35,7 @@ import { conversationView } from "./conversation-view.js";
 import type { ReferenceConnection, ReferenceEngine } from "./engine.js";
 import { denyAsked, earliestOf } from "./headless-approvals.js";
 import { type Dispatch, type HeadlessTriggers, dispatcher } from "./headless-dispatch.js";
+import { PRESENTATION_CODES, presented } from "./headless-gate.js";
 import {
   type CliResult,
   type ExitFacts,
@@ -47,6 +52,7 @@ import {
   createOutput,
 } from "./headless-output.js";
 import {
+  type CliFormat,
   type HeadlessInput,
   type HeadlessInvocation,
   type HeadlessRequest,
@@ -134,7 +140,12 @@ interface At {
   readonly required: boolean;
   readonly signal?: ExitFacts["signal"];
   readonly detached?: boolean;
+  /** A stop cut the presentation gate's writing (T96c): the output is incomplete. */
+  readonly isCut?: boolean;
 }
+/** The content references of a completed run's result. */
+const contentOf = (terminal: contractsRun.TerminalOutcome | undefined) =>
+  terminal?.kind === "completed" && terminal.result ? [terminal.result] : [];
 /** The result body of `operation` on `run`, as `seen`, for an output `complete` or not. */
 function resultOf(operation: OperationSummary, at: At, complete: boolean): ResultBody {
   const { run, seen } = at;
@@ -148,7 +159,6 @@ function resultOf(operation: OperationSummary, at: At, complete: boolean): Resul
     ...(terminal ? { terminal } : {}),
     outputComplete: complete,
   };
-  const result = terminal?.kind === "completed" ? terminal.result : undefined;
   return {
     ...(run ? { runId: run.run as string } : {}),
     ...(run && seen ? { cursor: { run, seq: seen.cursor } } : {}),
@@ -157,7 +167,7 @@ function resultOf(operation: OperationSummary, at: At, complete: boolean): Resul
     ...(terminal ? { terminal } : {}),
     verification: verificationOf(terminal, at.required),
     usage: usageOf(terminal),
-    content: result ? [result] : [],
+    content: contentOf(terminal),
     outputComplete: complete,
     exitCode: exitCodeOf(facts),
   };
@@ -365,7 +375,7 @@ async function ended(out: CliOutput, d: Dispatch, operation: OperationSummary, a
     return unwritten(resultOf(operation, { ...at, detached: true }, false));
   }
   const signal = stop === "SIGINT" || stop === "SIGTERM" ? { signal: stop } : {};
-  return out.end((complete) => resultOf(operation, { ...at, ...signal }, complete));
+  return out.end((complete) => resultOf(operation, { ...at, ...signal }, complete && !at.isCut));
 }
 
 /** The operation a start's reply says: never sent, accepted, definitely refused, or unknown. */
@@ -390,11 +400,15 @@ function operationOf(
   const status = result.class === "outcome-unknown" ? "unknown" : "refused";
   return { status, operationId, refusal: summaryOf(result.refusal) };
 }
-/** `run`: the start through the onboarding over the task-giving wrapper, then the observation. */
+/**
+ * `run`: the start through the onboarding over the task-giving wrapper, then the observation, then a
+ * plaintext request's presentation gate in `format`.
+ */
 async function started(
   engine: ReferenceEngine,
   c: ReferenceConnection,
   request: HeadlessRequest,
+  format: CliFormat,
   out: CliOutput,
   io: HeadlessIO,
   d: Dispatch,
@@ -434,7 +448,14 @@ async function started(
     return unobserved(out, operation, required);
   }
   const { seen } = await followed(engine, c, run, out, d);
-  return ended(out, d, operation, { run, seen, required: required ?? false });
+  let isCut = false;
+  if (request.content === "plaintext" && format === "json") {
+    // The JSON framing writes only the result: no export, no decision, references only (ADR-378).
+    await out.diagnose(PRESENTATION_CODES.referencesOnly);
+  } else if (request.content === "plaintext") {
+    isCut = await presented(engine.presentation, c.client, contentOf(seen.terminal), out, d);
+  }
+  return ended(out, d, operation, { run, seen, required: required ?? false, isCut });
 }
 /** `run wait`: the run's observation, after `runs/get` answers that the Session may read it. */
 async function waited(
@@ -531,7 +552,7 @@ async function answered(
     kind: "hello",
     version: 1,
     format: invocation.format,
-    content: "references",
+    content: invocation.verb === "run" ? invocation.request.content : "references",
     deltas: invocation.deltas,
     features: invocation.deltas ? ["deltas"] : [],
   });
@@ -546,7 +567,7 @@ async function answered(
     }
     d.expire(invocation.waitMs);
     return invocation.verb === "run"
-      ? await started(engine, c, invocation.request, out, io, d)
+      ? await started(engine, c, invocation.request, invocation.format, out, io, d)
       : await waited(engine, c, runOf(engine, invocation.run), out, d);
   } finally {
     c.close();

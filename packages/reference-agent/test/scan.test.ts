@@ -73,6 +73,7 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "headless-approvals.ts",
       "headless-dispatch.ts",
       "headless-exit.ts",
+      "headless-gate.ts",
       "headless-output.ts",
       "headless-request.ts",
       "headless.ts",
@@ -80,6 +81,7 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "install-summary.ts",
       "onboarding.ts",
       "preflight.ts",
+      "presentation.ts",
       "target-manifest.ts",
     ]);
     expect(scan(sources)).toEqual([]);
@@ -94,12 +96,14 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "./headless-approvals.js",
       "./headless-dispatch.js",
       "./headless-exit.js",
+      "./headless-gate.js",
       "./headless-output.js",
       "./headless-request.js",
       "./headless.js",
       "./install-summary.js",
       "./onboarding.js",
       "./preflight.js",
+      "./presentation.js",
       "./target-manifest.js",
       SDK,
     ]);

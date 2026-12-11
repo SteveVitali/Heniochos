@@ -14,7 +14,8 @@
  *    itself. A malformed file is refused with the reader's code, at a path naming its layer.
  * 4. It constructs the composition and starts it through the deployment supervisor (custody, then the
  *    store, then the engine), and answers the started engine. A started composition whose engine is
- *    not ready is drained at once, so no child is left running behind a refusal.
+ *    not ready is drained at once, so no child is left running behind a refusal. The composition's one
+ *    export destination is the `presentation@1` buffer, which only the headless gate reads (T96c).
  * Every refusal is a typed value with its part's own code; nothing is thrown for a refusal.
  */
 import {
@@ -45,6 +46,7 @@ import {
 import type { EngineHealth, FlowHost } from "./flows.js";
 import { type Onboarding, createOnboarding } from "./onboarding.js";
 import { preflight } from "./preflight.js";
+import { type Presentation, createPresentation } from "./presentation.js";
 
 const PART = "reference-agent";
 
@@ -102,6 +104,8 @@ export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
   readonly onboard: Onboarding["onboard"];
   /** The composition's `status()` and the store's recovery hold, read now (T95b; ADR-372). */
   health(): EngineHealth;
+  /** The `presentation@1` destination the composition exports to, and its buffer (T96c; ADR-378). */
+  readonly presentation: Presentation;
 }
 
 const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
@@ -197,6 +201,7 @@ function referenceOf(
   definitions: readonly DefinitionEntry[],
   commands: CommandNode,
   onboarding: Onboarding,
+  presentation: Presentation,
 ): contracts.Result<ReferenceEngine, contracts.Refusal> {
   const live = composition.engine();
   if (!live.ok) {
@@ -234,6 +239,7 @@ function referenceOf(
         const storeHeld = store.ok && store.value.ledger.describe().recoveryHold;
         return Object.freeze({ ...composition.status(), storeHeld });
       },
+      presentation,
     }),
   );
 }
@@ -290,6 +296,8 @@ export async function createReferenceEngine(
     definitions,
     run: onboarding.run,
   };
+  // The one export destination, `presentation@1`, whose buffer only the headless gate reads (T96c).
+  const presentation = createPresentation();
   const create = bindings.createComposition ?? createLiveCoreComposition;
   const composition = attempt(() =>
     create(
@@ -302,6 +310,7 @@ export async function createReferenceEngine(
         host: bindings.host,
         fetch: bindings.fetch,
         runs,
+        exports: [presentation.destination],
         ...(bindings.clock ? { clock: bindings.clock } : {}),
         ...(bindings.ids ? { ids: bindings.ids } : {}),
       },
@@ -315,7 +324,13 @@ export async function createReferenceEngine(
   if (started.kind !== "started") {
     return contracts.err(started);
   }
-  const reference = referenceOf(composition.value, entries.value, commands, onboarding);
+  const reference = referenceOf(
+    composition.value,
+    entries.value,
+    commands,
+    onboarding,
+    presentation,
+  );
   if (!reference.ok) {
     // A started composition whose engine is not ready is drained at once, never left running.
     const now = new Date(contracts.ambient(bindings).clock.now()).toISOString();

@@ -493,7 +493,7 @@
       "signature": [
         "const HEADLESS_FLOWS: readonly FlowEntry[];"
       ],
-      "doc": "0c40ba95e99f7e66"
+      "doc": "c246b154f2772a22"
     },
     "HeadlessApprovalSurface": {
       "kind": "interface",
@@ -790,6 +790,31 @@
       ],
       "doc": "782cee4dc3993ddc"
     },
+    "PRESENTATION_CODES": {
+      "kind": "const",
+      "signature": [
+        "const PRESENTATION_CODES: Readonly<{",
+        "    referencesOnly: \"presentation/references-only\";",
+        "    pastBound: \"presentation/bound-exceeded\";",
+        "    mismatch: \"presentation/count-mismatch\";",
+        "}>;"
+      ],
+      "doc": "fda34659df4d6286"
+    },
+    "PRESENTATION_DESTINATION": {
+      "kind": "const",
+      "signature": [
+        "const PRESENTATION_DESTINATION = \"presentation-1\";"
+      ],
+      "doc": "2ebf2ac94b815782"
+    },
+    "PRESENTATION_LIMIT_BYTES": {
+      "kind": "const",
+      "signature": [
+        "const PRESENTATION_LIMIT_BYTES = 4194304;"
+      ],
+      "doc": "4a96d322a737c731"
+    },
     "PreflightInput": {
       "kind": "interface",
       "signature": [
@@ -811,6 +836,19 @@
         "}"
       ],
       "doc": "febf24f31cc67ee0"
+    },
+    "Presentation": {
+      "kind": "interface",
+      "signature": [
+        "interface Presentation {",
+        "    readonly destination: ExportDestination;",
+        "    buffered<T>(exporting: () => Promise<T>): Promise<{",
+        "        readonly answer: T;",
+        "        readonly bytes?: Uint8Array;",
+        "    }>;",
+        "}"
+      ],
+      "doc": "6aee992f6070112e"
     },
     "PresetRefused": {
       "kind": "interface",
@@ -894,6 +932,7 @@
         "    close(deadline: contracts.Instant): ReturnType<LiveCoreComposition[\"drain\"]>;",
         "    readonly onboard: Onboarding[\"onboard\"];",
         "    health(): EngineHealth;",
+        "    readonly presentation: Presentation;",
         "}"
       ],
       "doc": "1b6797cc92763a71"
@@ -938,7 +977,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:00d54a719856c96612ce045586c825838489f386b4f9f7d1c956ebd7b765d115\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:3190a7e7f6030fcccfe44e3f306b41322120b377eec473f69d70e5954ed03410\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1080,6 +1119,13 @@
       ],
       "doc": "126c4417aae077e0",
       "async": true
+    },
+    "createPresentation": {
+      "kind": "function",
+      "signature": [
+        "function createPresentation(limit?: number): Presentation;"
+      ],
+      "doc": "cb023e54e3c1ed8a"
     },
     "createReferenceEngine": {
       "kind": "function",

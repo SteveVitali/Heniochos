@@ -13,7 +13,7 @@
  *   UTF-8 and never splits a code point. The queue holds at most 16 records and the writer waits for
  *   room, so a consumer that stops reading stops the client; a delta never waits: past its share of
  *   the queue it is dropped, and the next delta carries the count. The result's content references,
- *   and the presentation cache T96b's gate fills, are bounded too.
+ *   and the presentation cache T96c's gate fills, are bounded too.
  * - **Never a false complete.** A stdout write that throws or rejects cuts the output: later records
  *   are not written. That, a record past its bound or a result past its attachments makes the result
  *   say `outputComplete: false`.
@@ -221,7 +221,7 @@ export const CLI_OUTPUT_RECORD = Object.freeze({
   ],
 });
 
-/** The bounded cache of presentation receipts T96b's gate fills: the oldest entry leaves first. */
+/** The bounded cache of presentation receipts T96c's gate fills: the oldest entry leaves first. */
 export interface PresentationCache {
   get(key: string): object | undefined;
   set(key: string, receipt: object): void;
