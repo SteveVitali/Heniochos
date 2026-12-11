@@ -160,7 +160,8 @@ afterEach(() => {
  * `core` with each command's allow-list joined by `o.allow` (the case's wrap) and by `o.route`'s names
  * from the dispatch's minted credentials (T97a); `o.ran` hears each command's answer, `o.stderr` each
  * completed command's standard error as read, `o.handle` each handle. A command killed by a signal is
- * kept in `deaths` with its signal and its first standard error line.
+ * kept in `deaths` with its signal and its first standard error line. T97b: `o.before` is awaited with
+ * each command and its request before the command runs, inside its dispatch, after its route's mint.
  */
 function wrapped(core, o) {
   const exec = (t) => async (command, request, options) => {
@@ -170,6 +171,7 @@ function wrapped(core, o) {
       ...o.allow,
       ...o.route?.(environment.credentials),
     };
+    await o.before?.(command, request);
     const r = await t.exec(
       command,
       { ...request, environment: { ...environment, allowlist } },
@@ -231,14 +233,19 @@ const contexts = (offset = 0) => {
  * test command is `o.verify`, else `/bin/echo` printing a passing receipt. `o.setup` prepares the world
  * before the run, and answers further options (the case's allow-list among them). T97a: `given.env` is
  * the world's imported secrets, and `o.grants`, `o.unmatched` and `o.presets` the host's further grants,
- * its unmatched default and the exec placement's presets (`composed-egress.test.ts`' form).
+ * its unmatched default and the exec placement's presets (`composed-egress.test.ts`' form). T97b:
+ * `given.before(k, command, request)` is the wrap's awaited hook before each command (`wrapped`).
  */
 async function real(label, n, turns, given = {}) {
   const k = await composed(label, given.env ? { env: given.env } : {});
   install(k.w, kinds);
   const ws = join(k.w.root, "workspace");
   mkdirSync(join(ws, "src"), { recursive: true });
-  const o = { ...given, ...given.setup?.(k.w.root, ws, k.w) };
+  const o = {
+    ...given,
+    ...given.setup?.(k.w.root, ws, k.w),
+    ...(given.before ? { before: (command, request) => given.before(k, command, request) } : {}),
+  };
   cases.push([k, runOf(n)]);
   const r = await runScripted(k, n, turns(k.w.root, ws), {
     // FIX.1: a case's own definition, for its envelope's overrides.
@@ -1423,6 +1430,187 @@ describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
       expect(g).toHaveLength(4);
     } finally {
       await Promise.all([s.close(), t.close()]);
+    }
+  });
+});
+
+// T97b deliverable 2 (REQ-SEC-446; ADR-381): the broker probes the OS decides, on the composition's own
+// per-run sandbox, each a composed run in `real`'s form with T97a's options and its route hand-over.
+// Each denial is read from the child's own output, its working control first; each positive connect to
+// the broker takes `retried`, and every negative check is one strict try.
+/** The case's keystore file and its `kek-file` custody root's KEK file, found under the world's home. */
+const keystoreOf = (home) => {
+  const files = readdirSync(join(home, ".heniochos"), { recursive: true }).map(String);
+  const [db, kek] = [/(^|\/)keys\.db$/u, /(^|\/)kek-[^/]*\.key$/u].map((re) =>
+    files.find((f) => re.test(f)),
+  );
+  if (!db || !kek) {
+    throw new Error(`the world's keystore is not where the probe looks: ${JSON.stringify(files)}`);
+  }
+  return [join(home, ".heniochos", db), join(home, ".heniochos", kek)];
+};
+/** Whether the process `pid` is still there (the case's own sidecar). */
+const running = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+/** Waits for `ready` in bounded event-loop turns (T94m's lease-gone form), never a wall-clock sleep. */
+async function turnsUntil(ready, n = 200_000) {
+  for (let i = 0; i < n && !ready(); i += 1) {
+    await new Promise((r) => setImmediate(r));
+  }
+  if (!ready()) {
+    throw new Error("the awaited condition never held");
+  }
+}
+const routed = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"`;
+/** The probes' egress options: the stub's key imported and granted, deny by default, the stub's preset, the route handed over. */
+const egressOf = (s) => ({
+  env: { [TOOL_KEY_NAME]: TOOL_KEY },
+  programs: [SH, CURL, NC, CAT],
+  grants: stubGrants(s.port),
+  unmatched: "deny",
+  presets: [stubPreset(s.port)],
+  route: handOver,
+});
+
+describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", () => {
+  it("reads a workspace file, the working control, and is denied a read of the case's keystore file and of its KEK file", async () => {
+    const s = await upstream();
+    try {
+      const keystore = [];
+      const { fx } = await real(
+        "t97b-keystore",
+        90,
+        (root, ws) => {
+          writeFileSync(join(ws, "src", "probe.txt"), "readable\n");
+          keystore.push(...keystoreOf(join(root, "home")));
+          return [
+            [shell("toolu_1", [CAT, join(ws, "src", "probe.txt")])],
+            [shell("toolu_2", [CAT, keystore[0]])],
+            [shell("toolu_3", [CAT, keystore[1]])],
+          ];
+        },
+        egressOf(s),
+      );
+      const [control, db, kek] = fx.map((e) => e.text.split("\n"));
+      // The working control first: the workspace file reads back.
+      expect(control).toContain("readable");
+      // Each keystore read, one strict try: the child's own line, denied by the OS.
+      expect(db).toContain(`cat: ${keystore[0]}: ${EPERM}`);
+      expect(kek).toContain(`cat: ${keystore[1]}: ${EPERM}`);
+      expect(`${db.join("\n")}\n${kek.join("\n")}`.includes("SQLite")).toBe(false);
+      expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["verify.test-command", "ok"],
+      ]);
+    } finally {
+      await s.close();
+    }
+  });
+
+  it("reaches the stub through the broker's route, the counterpart, and is denied a direct connect to the stub's port, which accepts no connection", async () => {
+    const s = await upstream();
+    try {
+      const { fx, events } = await real(
+        "t97b-direct",
+        91,
+        () => [
+          [shell("toolu_1", retried(routed))],
+          [shell("toolu_2", [NC, "-v", "-z", "-w", "5", "127.0.0.1", String(s.port)])],
+        ],
+        egressOf(s),
+      );
+      const [allowed, direct] = fx.map((e) => e.text);
+      for (const line of allowed.match(/^broker connect attempt .*$/gmu) ?? []) {
+        console.info(`t97b-direct: ${line}`);
+      }
+      // The counterpart first: the stub answers 200 through the broker's route, the key in its slot.
+      expect(allowed).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
+      expect(s.seen[0] === TOOL_KEY).toBe(true);
+      expect(ofKind(events, "egress.request.decided").map((e) => e.payload.basis)).toEqual([
+        "grant",
+      ]);
+      // The direct connect, one strict try: nc's own line, and the stub accepted only the broker's.
+      expect(direct.split("\n")).toContain(
+        `nc: connectx to 127.0.0.1 port ${s.port} (tcp) failed: ${EPERM}`,
+      );
+      expect([s.connections(), s.seen.length]).toEqual([1, 1]);
+      expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["verify.test-command", "ok"],
+      ]);
+    } finally {
+      await s.close();
+    }
+  });
+
+  it("kills the case's sidecar inside its last dispatch: through the broker curl is refused, and sent direct it is denied", async () => {
+    const s = await upstream();
+    const heard = [];
+    const at = {};
+    try {
+      const death = `${CURL} -sS -v -o /dev/null -X POST -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"; echo "exit $?"; echo "--- direct" >&2; ${CURL} -sS -v -o /dev/null -X POST "http://127.0.0.1:${s.port}${STUB_PATH}"; echo "exit $?"`;
+      const { r, fx } = await real(
+        "t97b-death",
+        92,
+        // The control's output goes to its standard error, which the wrap hears: the store's keyed
+        // content goes with the sidecar.
+        () => [
+          [shell("toolu_1", [SH, "-c", `exec 1>&2; ${retried(routed)[2]}`])],
+          [shell("toolu_2", [SH, "-c", death])],
+        ],
+        {
+          ...egressOf(s),
+          stderr: (text) => heard.push(text),
+          before: async (k, command, request) => {
+            if (!JSON.stringify(command).includes("--- direct")) {
+              return;
+            }
+            const base = request.environment?.credentials?.routes[STUB_ROUTE]?.baseUrl;
+            at.port = base ? new URL(base).port : undefined;
+            const pid = k.brokers.at(-1)?.pid;
+            if (pid === undefined) {
+              throw new Error("the case's dispatch holds no sidecar");
+            }
+            process.kill(pid, "SIGKILL");
+            await turnsUntil(() => !running(pid));
+            at.killed = Date.now();
+          },
+        },
+      );
+      at.ended = Date.now();
+      const [control, legs] = await Promise.all(heard);
+      const [through, direct] = legs.split("--- direct\n").map((x) => x.split("\n"));
+      const refused = `* connect to 127.0.0.1 port ${at.port} failed: Connection refused`;
+      for (const line of control.match(/^broker connect attempt .*$/gmu) ?? []) {
+        console.info(`t97b-death: ${line}`);
+      }
+      console.info(
+        `t97b-death: ${JSON.stringify({ end: r.exit, afterKillMs: at.ended - at.killed })}`,
+      );
+      console.info(`t97b-death: ${refused}`);
+      // The control first, in an earlier dispatch: 200 through the broker, in retried's form.
+      expect(control).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
+      // Through the broker, one strict try: curl's own refused line at the dead broker's port; exit 7
+      // alone never passes, and a host denial here fails the case.
+      expect(through).toContain(refused);
+      expect(through.some((l) => l.includes(EPERM))).toBe(false);
+      // Sent direct, one strict try: denied by the OS. The stub accepted only the control's connection.
+      expect(direct).toContain(`* Immediate connect fail for 127.0.0.1: ${EPERM}`);
+      expect([s.connections(), s.seen.length]).toEqual([1, 1]);
+      // The run's end, as it falls after the kill: never a success, and no bound raised.
+      expect(r.exit).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
+      expect(fx.map((e) => e.tool)).toEqual(["shell", "shell"]);
+    } finally {
+      await s.close();
     }
   });
 });

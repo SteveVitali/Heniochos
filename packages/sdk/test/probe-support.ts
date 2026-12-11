@@ -2,7 +2,7 @@
 // command, as T94j.1's `CALLER` does, over T94j.1's broker fixtures (`broker-support`). `postVia` posts
 // to the stub's route only, so the client here sends any request line to the broker's listener: an
 // origin-form route request under any token, route, method or path (dot segments included, never
-// normalized). The probe preset adds a second route, `other`, with no credential slot, so a placeholder
+// normalized), or an absolute-form request with the dispatch's own proxy authorization. The probe preset adds a second route, `other`, with no credential slot, so a placeholder
 // presented on it is misplaced. Fake credentials only; every listener is the case's own, on loopback.
 import http from "node:http";
 import net from "node:net";
@@ -86,6 +86,20 @@ export const onRoute = (
     `/${o.token ?? credentials.routeToken}/${o.route ?? STUB_ROUTE}${path}`,
     o,
   );
+
+/**
+ * An absolute-form request for `http://<at>/` to the broker's listener, as a forward-proxy client sends it,
+ * with a valid `Proxy-Authorization` for the dispatch's placement (`Basic placement:routeToken`, S4's C0
+ * tunnel-client form).
+ */
+export const absolute = (credentials: PlacementCredentials, at: string): Promise<Answer> =>
+  send(portOf(credentials), `http://${at}/`, {
+    method: "GET",
+    headers: {
+      host: at,
+      "proxy-authorization": `Basic ${Buffer.from(`${credentials.placement}:${credentials.routeToken}`).toString("base64")}`,
+    },
+  });
 
 /** A sealed preset with the stub's credentialed POST route and a second POST route, `other`, with no credential slot. */
 export function probePreset(

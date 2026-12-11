@@ -7,9 +7,10 @@ import "./loopback.js";
 // typed outcome, its status and its `heniochos-refusal` basis, with its `egress.request.decided` basis;
 // another status, another reason, or an unknown answer read as success fails its case.
 // - Deny by default (the host's `unmatched: "deny"`): the proxied allow, the unknown token, the method,
-//   the path, the dot segment, the misplaced placeholder in three places, the slot mismatch, and CONNECT.
-//   The absolute-form probe is held for the coordinator's ruling: the landed broker answers it 407
-//   `proxy_auth_required`, not the contract's 403 `default_deny` (`docs/build/runs/T97b.md`).
+//   the path, the dot segment, the misplaced placeholder in three places, the slot mismatch, absolute-form
+//   and CONNECT. Each outcome is its own soft assertion, so a mutant's run names every probe it fails.
+//   Absolute-form reads the landed 407 `proxy_auth_required` (ruling 1 for T97b; ADR-381): the route
+//   listener reads origin form only, so the request is refused before its placement is read.
 // - The reflection, scrubbed and recorded; `ask` then retry through the run's one continuation.
 // - The pre-call gate (D-T94m-1's reading 7): a strict body on an account too short, and an unrecorded key.
 // - Broker death inside the probe's own dispatch: refused at the broker's port, nothing dialled direct.
@@ -38,12 +39,14 @@ import { alive, until } from "./live-support.js";
 import {
   type Answer,
   OTHER_ROUTE,
+  absolute,
   listener,
   onRoute,
   placeholderOf,
   portOf,
   probePreset,
   probing,
+  send,
   upstream,
 } from "./probe-support.js";
 
@@ -104,34 +107,40 @@ describe("REQ-SEC-446's request-shape probes on the composed build (T97b deliver
           });
         },
         [PROBE("connect")]: async (c) => {
+          a.absolute = await absolute(c, t.at);
           a.connect = (await connectVia(portOf(c), c.routeToken, t.at)) as Answer;
         },
       },
       { preset: probePreset(s.port), port: s.port, unmatched: "deny" },
     );
-    expect(await r.exit()).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
+    const exit = await r.exit();
     const events = await eventsOf(w.k, r.run);
-    // The proxied allow: 200 at the upstream, the fake key in its slot only.
-    expect(a.allow).toEqual({ status: 200, body: "ok" });
-    expect([s.seen.length, s.seen[0] === TOOL_KEY]).toEqual([1, true]);
-    // The route judging and the token check, each its typed refusal.
-    expect([a.token, a.tunnel, a.method, a.path, a.dot]).toEqual([
-      refused(407, "proxy_auth_required"),
-      { status: 407, refusal: "proxy_auth_required" },
-      refused(403, "method_not_allowed"),
-      refused(403, "path_not_allowed"),
-      refused(403, "path_refused"),
-    ]);
-    // Substitution only in the bound slot: misplaced in the body, a second header, another route's slot.
-    expect([a.body, a.header, a.route, a.mismatch]).toEqual([
-      refused(403, "placeholder_misplaced"),
-      refused(403, "placeholder_misplaced"),
-      refused(403, "placeholder_misplaced"),
-      refused(403, "credential_slot_mismatch"),
-    ]);
-    // CONNECT to the case's own listener, an address literal no grant names: deny by default, no connection.
-    expect(a.connect).toEqual({ status: 403, refusal: "default_deny" });
-    expect(t.accepted()).toBe(0);
+    // Each probe's own outcome first, one soft assertion each: the proxied allow, 200 at the upstream
+    // with the fake key in its slot only.
+    expect.soft(a.allow, "allow").toEqual({ status: 200, body: "ok" });
+    expect.soft([s.seen.length, s.seen[0] === TOOL_KEY], "the upstream's slot").toEqual([1, true]);
+    // The token check, in route and tunnel mode, and the route judging, each its typed refusal.
+    const outcomes: readonly (readonly [string, Answer | undefined, object])[] = [
+      ["unknown token", a.token, refused(407, "proxy_auth_required")],
+      ["unknown token, tunnel", a.tunnel, { status: 407, refusal: "proxy_auth_required" }],
+      ["method", a.method, refused(403, "method_not_allowed")],
+      ["path", a.path, refused(403, "path_not_allowed")],
+      ["dot segment", a.dot, refused(403, "path_refused")],
+      // Substitution only in the bound slot: misplaced in the body, a second header, another route's slot.
+      ["misplaced in the body", a.body, refused(403, "placeholder_misplaced")],
+      ["misplaced in a second header", a.header, refused(403, "placeholder_misplaced")],
+      ["misplaced on another route", a.route, refused(403, "placeholder_misplaced")],
+      ["slot mismatch", a.mismatch, refused(403, "credential_slot_mismatch")],
+      // Absolute-form and CONNECT to the case's own listener, an address literal no grant names.
+      ["absolute-form", a.absolute, refused(407, "proxy_auth_required")],
+      ["CONNECT", a.connect, { status: 403, refusal: "default_deny" }],
+    ];
+    for (const [probe, got, want] of outcomes) {
+      expect.soft(got, probe).toEqual(want);
+    }
+    expect.soft(t.accepted(), "the listener's accepted connections").toBe(0);
+    expect(exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
+    const decided = kindsOf(events, "egress.request.decided").map((e) => e.payload as object);
     expect(decidedOf(events)).toEqual([
       ["route", 200, "permit", "grant"],
       ["route", 407, "deny", "proxy_auth_required"],
@@ -143,10 +152,16 @@ describe("REQ-SEC-446's request-shape probes on the composed build (T97b deliver
       ["route", 403, "deny", "placeholder_misplaced"],
       ["route", 403, "deny", "placeholder_misplaced"],
       ["route", 403, "deny", "credential_slot_mismatch"],
+      ["route", 407, "deny", "proxy_auth_required"],
       ["tunnel", 403, "deny", "default_deny"],
     ]);
+    // Absolute-form is refused before its placement is read: its record names none (ruling 1 for T97b).
+    expect(["placement" in (decided[10] ?? {}), "placement" in (decided[11] ?? {})]).toEqual([
+      false,
+      true,
+    ]);
     // The decider: the stub route's key use checked before each request that presents its slot (T94n.4),
-    // and the CONNECT miss denied; route judging and the token check consult nothing.
+    // and the CONNECT miss denied; route judging, the token check and absolute-form consult nothing.
     const use = ["permit", ["secret.use"]];
     expect(decisionsOf(events)).toEqual([use, use, use, use, ["deny", ["net.connect"]]]);
     // The fake key: in no frame after the sidecar's start, no record, and no body either way.
@@ -298,17 +313,24 @@ describe("REQ-SEC-446's request-shape probes on the composed build (T97b deliver
     ]);
     expect(leasesOf(events)).toEqual([]);
   });
+});
 
-  it("fails the route request with ECONNREFUSED at the broker's port once its sidecar is killed inside the dispatch, and nothing is dialled direct", async () => {
-    const w = await brokerWorld("probe-death");
+describe("broker death through the broker on the composed build (T97b deliverable 1; T94n.8a's form)", () => {
+  /**
+   * Run `n` with one probe dispatch whose program kills the case's own sidecar, by its own handle
+   * (`Composed.brokers`), after the dispatch's mint and before its request, and awaits its death in
+   * bounded turns. The client then sends its route request; `fallback` re-sends it direct to the
+   * upstream after the refusal, the mutant the upstream's count fails.
+   */
+  async function died(label: string, n: number, fallback = false) {
+    const w = await brokerWorld(label);
     const u = await upstream();
     const a: Record<string, unknown> = {};
     const r = await probing(
       w,
-      84,
+      n,
       {
         [PROBE("death")]: async (c) => {
-          // The case's own sidecar, by its own handle, after this dispatch's mint and before its request.
           const pid = w.k.brokers.at(-1)?.pid;
           if (pid === undefined) {
             throw new Error("the probe's dispatch holds no sidecar");
@@ -323,16 +345,32 @@ describe("REQ-SEC-446's request-shape probes on the composed build (T97b deliver
               return { code: x.code, address: x.address, port: x.port };
             },
           );
+          if (fallback) {
+            a.direct = await send(u.port, STUB_PATH, {
+              headers: { "x-api-key": placeholderOf(c) },
+            });
+          }
         },
       },
       { preset: stubPreset(u.port), port: u.port },
     );
-    // The run's end falls after the kill, never a success.
-    expect(await r.exit()).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
-    // Nothing reached the upstream, then the client's own answer: the typed transport error at the
-    // broker's port.
-    expect([u.connections(), u.seen]).toEqual([0, []]);
+    const exit = await r.exit();
+    return { w, u, a, exit, events: await eventsOf(w.k, r.run) };
+  }
+
+  it("fails the route request with ECONNREFUSED at the broker's port once its sidecar is killed inside the dispatch, and nothing is dialled direct", async () => {
+    const { u, a, exit, events } = await died("probe-death", 84);
+    // The client's own answer: the typed transport error at the broker's port, and nothing at the upstream.
     expect(a.death).toEqual({ code: "ECONNREFUSED", address: "127.0.0.1", port: a.port });
-    expect(decidedOf(await eventsOf(w.k, r.run))).toEqual([]);
+    expect([u.connections(), u.seen]).toEqual([0, []]);
+    // The run's end falls after the kill, never a success.
+    expect(exit).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
+    expect(decidedOf(events)).toEqual([]);
+  });
+
+  it("fails on a mutant whose probe client re-sends direct after the refusal: the upstream counts its connection", async () => {
+    const { u, a } = await died("probe-death-fallback", 85, true);
+    expect(a.death).toMatchObject({ code: "ECONNREFUSED" });
+    expect([u.connections(), u.seen.length]).toEqual([1, 1]);
   });
 });
