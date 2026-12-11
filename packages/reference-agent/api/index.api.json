@@ -3,6 +3,21 @@
   "package": "@heniochos/reference-agent",
   "entry": ".",
   "exports": {
+    "ApprovalInput": {
+      "kind": "type",
+      "signature": [
+        "type ApprovalInput = {",
+        "    readonly kind: \"enter\" | \"navigate\" | \"deny\" | \"confirm\";",
+        "} | {",
+        "    readonly kind: \"paste\";",
+        "    readonly text: string;",
+        "} | {",
+        "    readonly kind: \"approve\";",
+        "    readonly scope: View[\"offered\"][number];",
+        "};"
+      ],
+      "doc": "bec9efadc832074a"
+    },
     "CLI_OUTPUT_RECORD": {
       "kind": "const",
       "signature": [
@@ -122,6 +137,14 @@
         "    readonly deadline: string;",
         "    readonly state: string;",
         "    readonly preview?: contracts.ContentRef;",
+        "    readonly scope?: readonly string[];",
+        "    readonly complete?: boolean;",
+        "    readonly controls?: contractsAuthority.ApprovalView[\"controls\"];",
+        "    readonly history?: contractsAuthority.ApprovalView[\"history\"];",
+        "    readonly earliest?: {",
+        "        readonly clock: string;",
+        "        readonly ms: number;",
+        "    };",
         "} | {",
         "    readonly kind: \"resync\";",
         "    readonly reason: (typeof contractsEngine.RESYNC_REASONS)[number];",
@@ -216,7 +239,7 @@
       "signature": [
         "const DRAIN_BUDGET_MS = 10000;"
       ],
-      "doc": "78d099e9646e732c"
+      "doc": "8d9f777028f6cbb3"
     },
     "DefinitionEntry": {
       "kind": "interface",
@@ -229,6 +252,7 @@
         "    readonly settingsDigest: contracts.Digest;",
         "    readonly verified: boolean;",
         "    readonly components: readonly PublishedComponent[];",
+        "    readonly envelope: CompiledPlan[\"plan\"][\"bindings\"][\"envelope\"];",
         "}"
       ],
       "doc": "2a50064ff1fe9b38"
@@ -469,7 +493,22 @@
       "signature": [
         "const HEADLESS_FLOWS: readonly FlowEntry[];"
       ],
-      "doc": "5173925ed4ab533e"
+      "doc": "0c40ba95e99f7e66"
+    },
+    "HeadlessApprovalSurface": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessApprovalSurface {",
+        "    readonly surface: \"headless\";",
+        "    show(views: readonly View[], generation: number): string;",
+        "    input(approval: string, input: ApprovalInput): Intent | null;",
+        "    authChanged(reauthenticate: () => Promise<{",
+        "        readonly generation: number;",
+        "        readonly views: readonly View[];",
+        "    } | undefined>): Promise<string>;",
+        "}"
+      ],
+      "doc": "7d47edd3d0bf7bcb"
     },
     "HeadlessIO": {
       "kind": "interface",
@@ -477,9 +516,10 @@
         "interface HeadlessIO extends OutputWriters {",
         "    readonly clock: contracts.Clock;",
         "    readonly task?: OnboardingRequest[\"task\"];",
+        "    readonly triggers?: HeadlessTriggers;",
         "}"
       ],
-      "doc": "0714c398bb472830"
+      "doc": "4986334adaa9dfd3"
     },
     "HeadlessInput": {
       "kind": "interface",
@@ -501,12 +541,17 @@
         "} & ({",
         "    readonly verb: \"run\";",
         "    readonly request: HeadlessRequest;",
+        "    readonly waitMs?: number;",
         "} | {",
-        "    readonly verb: \"wait\" | \"inspect\";",
+        "    readonly verb: \"wait\";",
+        "    readonly run: string;",
+        "    readonly waitMs?: number;",
+        "} | {",
+        "    readonly verb: \"inspect\";",
         "    readonly run: string;",
         "});"
       ],
-      "doc": "bd6fb9ce5625141c"
+      "doc": "fd08b178438771e7"
     },
     "HeadlessRequest": {
       "kind": "interface",
@@ -528,6 +573,30 @@
         "}"
       ],
       "doc": "732f50054c29f5d5"
+    },
+    "HeadlessStop": {
+      "kind": "type",
+      "signature": [
+        "type HeadlessStop = HeadlessTrigger | \"wait\";"
+      ],
+      "doc": "c63087326ecff986"
+    },
+    "HeadlessTrigger": {
+      "kind": "type",
+      "signature": [
+        "type HeadlessTrigger = \"SIGINT\" | \"SIGTERM\" | \"pipe\";"
+      ],
+      "doc": "e531802c7954e90a"
+    },
+    "HeadlessTriggers": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessTriggers {",
+        "    bind(fire: (trigger: HeadlessTrigger) => void): () => void;",
+        "    readonly timer: kernel.Timer;",
+        "}"
+      ],
+      "doc": "0587e0808a20dad8"
     },
     "INPUT_LIMIT_BYTES": {
       "kind": "const",
@@ -569,6 +638,13 @@
         "}"
       ],
       "doc": "09a507452be552c4"
+    },
+    "NO_ELIGIBLE_MEDIATOR": {
+      "kind": "const",
+      "signature": [
+        "const NO_ELIGIBLE_MEDIATOR = \"approval/no-eligible-mediator\";"
+      ],
+      "doc": "735cab4e439b2255"
     },
     "OBSERVED": {
       "kind": "const",
@@ -862,7 +938,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:48249429a5639ea68af1793c2eac7839e9450db748902a784ea3059d26478596\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:00d54a719856c96612ce045586c825838489f386b4f9f7d1c956ebd7b765d115\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -962,6 +1038,13 @@
       ],
       "doc": "8331375fba664399"
     },
+    "approvalRecord": {
+      "kind": "function",
+      "signature": [
+        "function approvalRecord(view: View, off?: \"auth_changed\"): ApprovalRecord;"
+      ],
+      "doc": "03391c19862e2443"
+    },
     "commandAt": {
       "kind": "function",
       "signature": [
@@ -1056,6 +1139,13 @@
       ],
       "doc": "485d748f992b29ee"
     },
+    "headlessApprovalSurface": {
+      "kind": "function",
+      "signature": [
+        "function headlessApprovalSurface(): HeadlessApprovalSurface;"
+      ],
+      "doc": "408b7f0d3fb881fb"
+    },
     "installLines": {
       "kind": "function",
       "signature": [
@@ -1114,7 +1204,7 @@
       "signature": [
         "function runHeadless(engine: ReferenceEngine, argv: readonly string[], input: HeadlessInput, io: HeadlessIO): Promise<CliResult>;"
       ],
-      "doc": "f44a800cda3efd40",
+      "doc": "af980973dd8c7068",
       "async": true
     },
     "usageOf": {
@@ -1136,6 +1226,11 @@
     "Answer": [
       "type Answer = contracts.Result<unknown, contracts.Refusal>;"
     ],
+    "ApprovalRecord": [
+      "type ApprovalRecord = Extract<CliRecordBody, {",
+      "    readonly kind: \"approval\";",
+      "}>;"
+    ],
     "Cursor": [
       "type Cursor = {",
       "    readonly run: contracts.RunRef;",
@@ -1154,6 +1249,9 @@
       "type Governance = Extract<ReturnType<LiveCoreComposition[\"governance\"]>, {",
       "    ok: true;",
       "}>[\"value\"];"
+    ],
+    "Intent": [
+      "type Intent = contractsAuthority.ApprovalIntent;"
     ],
     "Payload": [
       "type Payload = Readonly<Record<string, unknown>>;"
@@ -1184,6 +1282,9 @@
     ],
     "Verification": [
       "type Verification = NonNullable<LiveRunInputs[\"request\"][\"verification\"]>;"
+    ],
+    "View": [
+      "type View = contractsAuthority.ApprovalView;"
     ]
   }
 }

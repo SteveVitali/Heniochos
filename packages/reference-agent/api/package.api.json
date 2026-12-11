@@ -1,7 +1,7 @@
 {
   "report": "heniochos/package-report@1",
   "package": "@heniochos/reference-agent",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "graph": {
     "part": "reference-agent",
     "kind": "core",

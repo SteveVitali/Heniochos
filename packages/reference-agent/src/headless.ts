@@ -3,26 +3,34 @@
  * entry, `runHeadless`, reads one command line with T96's `readInvocation`, answers it over the
  * reference engine, writes `cli-output@1` through the embedder's writers, drains the engine and
  * returns the one result, whose exit code is T96's `exitCodeOf`. It reads no terminal and touches no
- * `process` member: the process binding, its signals and its exit are the embedder's (T96b's).
+ * `process` member: the process binding and its exit are the embedder's, which reports its signals and
+ * its stdout's broken pipe through `HeadlessIO.triggers` (T96b).
  * - **The start** goes through T95b's onboarding over a Session wrapper that gives the prompt, or the
  *   request's content reference, as `runs/start`'s `task`, and keeps the start reply's class: an
  *   `outcome-unknown` start exits 8, never 3. A verified definition with no test argv is refused by
  *   the onboarding before any call (D-T93a-2), and exits 2.
  * - **The observation** reads the run by its cursor over `runs/events`, woken by the frames of a
- *   `runs/subscribe` opened from that cursor before each read. Each event must follow the last one by
- *   its sequence and its hash chain, else a `resync` record is written first; an `evicted` frame
- *   reopens the subscription from the client's own cursor, and an engine `resync` is written as one.
- *   The writer's bounded queue holds the loop, so a consumer that stops reading stops the client's
- *   reads, never its committed facts. It ends at the terminal record, or at a suspended or parked head.
- * - **`run wait`** observes an existing run the same way; **`run inspect`** answers T95b's conversation
- *   view. Neither mutates the run.
- * - **Nothing leaves before T96b.** No plaintext export, no `content` record from a run, no approval
- *   answer, no signal handler: an approval waits on the engine's own route until its deadline.
+ *   `runs/subscribe` opened from that cursor before the first read and again after each eviction or
+ *   end, and kept open between reads. Each event must follow the last one by its sequence and its hash
+ *   chain, else a `resync` record is written first; an engine `resync` is written as one. The writer's
+ *   bounded queue holds the loop, so a consumer that stops reading stops the client's reads, never its
+ *   committed facts. It ends at the terminal record, or at a suspended or parked head, but reads on
+ *   past a suspension whose every wait is an approval of the run that the client answered (T96b).
+ * - **`run wait`** observes an existing run the same way, from cursor 0; **`run inspect`** answers
+ *   T95b's conversation view. Neither mutates the run.
+ * - **The live controls (T96b; ADR-377).** The embedder's triggers stop the observation wherever it
+ *   waits (`headless-dispatch.ts`): a signal cancels the run once and reconciles within the drain
+ *   bound, a second one exits at once; a broken pipe or an expired `--wait-ms` never cancels, and the
+ *   drain leaves the run at a resumable suspension. Each approval of the client's run is denied at
+ *   once through the headless renderer (`headless-approvals.ts`).
+ * - **No plaintext leaves before T96c's gate:** no plaintext export and no `content` record from a run.
  */
 import { contracts, type contractsEngine, type contractsRun } from "@heniochos/sdk";
-import { commandAt } from "./commands.js";
+import { type DefinitionEntry, commandAt } from "./commands.js";
 import { conversationView } from "./conversation-view.js";
 import type { ReferenceConnection, ReferenceEngine } from "./engine.js";
+import { denyAsked, earliestOf } from "./headless-approvals.js";
+import { type Dispatch, type HeadlessTriggers, dispatcher } from "./headless-dispatch.js";
 import {
   type CliResult,
   type ExitFacts,
@@ -32,23 +40,34 @@ import {
   usageOf,
   verificationOf,
 } from "./headless-exit.js";
-import { type CliOutput, type OutputWriters, createOutput } from "./headless-output.js";
+import {
+  CLI_OUTPUT_SCHEMA,
+  type CliOutput,
+  type OutputWriters,
+  createOutput,
+} from "./headless-output.js";
 import {
   type HeadlessInput,
+  type HeadlessInvocation,
   type HeadlessRequest,
   formatOf,
   readInvocation,
 } from "./headless-request.js";
 import type { OnboardingRequest } from "./onboarding.js";
 
-/** The embedder's side of one invocation: its writers, the engine's clock, and a verified task. */
+/**
+ * The embedder's side of one invocation: its writers, the engine's clock, a verified task, and its
+ * trigger source.
+ */
 export interface HeadlessIO extends OutputWriters {
   /** The clock the engine's composition was given, which the drain's deadline is read from. */
   readonly clock: contracts.Clock;
   /** A verified start's test command less its argv, and the task's fields (the onboarding's). */
   readonly task?: OnboardingRequest["task"];
+  /** The process's signals and its stdout's broken pipe, and the alarm (T96b); none by default. */
+  readonly triggers?: HeadlessTriggers;
 }
-/** The drain's budget after the result (U2 §5.2's proposed 10 seconds). */
+/** The drain's budget after the result, and a signal's reconciliation bound (U2 §5.2's 10 seconds). */
 export const DRAIN_BUDGET_MS = 10_000;
 /** One `runs/events` page: with the queue, the most events the client holds. */
 const PAGE = 16;
@@ -61,38 +80,70 @@ const LIFE: Readonly<Record<string, Observed>> = Object.freeze({
   "ledger.run.unparked": "running",
   "ledger.run.suspended": "suspended",
   "ledger.run.parked": "parked",
+  // A turn opens only on a driven run: the in-process wake past an answered approval (T96b).
+  "ledger.turn.opened": "running",
 });
 const OUTCOME = "ledger.run.";
+/** The stderr code of a broken pipe's detach (T96b). */
+const DETACHED = "stdout/detached";
 
 type Session = contractsEngine.EngineClient;
 type Event = contracts.EventEnvelope;
 type Frame = contractsEngine.EngineFrame;
 type ResultBody = Omit<CliResult, "schema" | "kind" | "outputSeq">;
-/** What one observation read: its cursor and chain, the run's state, and its terminal outcome. */
+type Wait = { readonly source: { readonly kind: string; readonly approval?: string } };
+/**
+ * What one observation read: its cursor and chain, the run's state, its terminal outcome, its last
+ * suspension, and the approvals it saw requested and has not sent an answer for, and those it denied.
+ */
 interface Seen {
   cursor: number;
   hash?: string;
   observed: Observed;
   terminal?: contractsRun.TerminalOutcome;
   plan?: string | undefined;
+  suspension?: { readonly waits?: readonly Wait[]; readonly driverStop?: string };
+  readonly asked: Set<string>;
+  readonly answered: Set<string>;
 }
+/** A cut: settled once its stop comes, and read at once by `done`. */
+interface Cut {
+  readonly settled: Promise<void>;
+  done: boolean;
+}
+const cutOf = (p: Promise<unknown>): Cut => {
+  const cut: Cut = { done: false, settled: p.then(() => void (cut.done = true)) };
+  return cut;
+};
+const seenAt = (): Seen => ({
+  cursor: 0,
+  observed: "running",
+  asked: new Set(),
+  answered: new Set(),
+});
 
 const summaryOf = (r: contracts.Refusal) => ({
   code: r.code,
   reason: r.reason,
   ...(r.path ? { path: r.path } : {}),
 });
+/** Where a result stands: its run, what was seen of it, and the stop that ended its observation. */
+interface At {
+  readonly run?: contracts.RunRef;
+  readonly seen?: Seen;
+  readonly required: boolean;
+  readonly signal?: ExitFacts["signal"];
+  readonly detached?: boolean;
+}
 /** The result body of `operation` on `run`, as `seen`, for an output `complete` or not. */
-function resultOf(
-  operation: OperationSummary,
-  at: { readonly run?: contracts.RunRef; readonly seen?: Seen; readonly required: boolean },
-  complete: boolean,
-): ResultBody {
+function resultOf(operation: OperationSummary, at: At, complete: boolean): ResultBody {
   const { run, seen } = at;
   const terminal = seen?.terminal;
   const observed = seen?.observed ?? (operation.status === "unknown" ? "unknown" : "not_admitted");
   const facts: ExitFacts = {
     operation: operation.status,
+    ...(at.signal ? { signal: at.signal } : {}),
+    ...(at.detached ? { detached: true } : {}),
     observed,
     ...(terminal ? { terminal } : {}),
     outputComplete: complete,
@@ -111,6 +162,9 @@ function resultOf(
     exitCode: exitCodeOf(facts),
   };
 }
+/** A result that is never written: after a broken pipe, or at a second signal. */
+const unwritten = (body: ResultBody): CliResult =>
+  Object.freeze({ schema: CLI_OUTPUT_SCHEMA, kind: "result", outputSeq: 0, ...body });
 /** An invocation that observes no run: its refusal's code on stderr, then its result. */
 async function unobserved(
   out: CliOutput,
@@ -120,6 +174,9 @@ async function unobserved(
   await out.diagnose(operation.refusal?.code ?? "unknown");
   return out.end((complete) => resultOf(operation, { required }, complete));
 }
+/** The run `run` names in `engine`'s scope. */
+const runOf = (engine: ReferenceEngine, run: string) =>
+  ({ scope: engine.scope, run }) as unknown as contracts.RunRef;
 /** A refusal before any run is observed, by the client (`invalid`) or by the engine. */
 const refusedBy = (out: CliOutput, status: "invalid" | "refused", r: contracts.Refusal) =>
   unobserved(out, { status, refusal: summaryOf(r) });
@@ -152,6 +209,15 @@ async function readOn(session: Session, run: contracts.RunRef, out: CliOutput, s
       if (e.kind === "compose.plan.bound") {
         seen.plan = (e.payload as { binding?: { planDigest?: string } }).binding?.planDigest;
       }
+      if (e.kind === "authority.approval.requested") {
+        seen.asked.add((e.payload as { approval: string }).approval);
+      }
+      if (e.kind === "authority.approval.resolved") {
+        seen.asked.delete((e.payload as { approval: string }).approval);
+      }
+      if (e.kind === "ledger.run.suspended") {
+        seen.suspension = e.payload as NonNullable<Seen["suspension"]>;
+      }
       if (contracts.RUN_OUTCOMES.some((o) => e.kind === `${OUTCOME}${o}`)) {
         seen.terminal = e.payload as contractsRun.TerminalOutcome;
         seen.observed = e.kind.slice(OUTCOME.length) as Observed;
@@ -166,11 +232,15 @@ async function readOn(session: Session, run: contracts.RunRef, out: CliOutput, s
 }
 /**
  * Waits on `frames` for a reason to read again: an event past the cursor, the run's end, or an
- * engine `resync`, which is written first. Answers false when the subscription must be reopened.
+ * engine `resync`, which is written first. Answers false when the subscription must be reopened, and
+ * undefined at `cut`.
  */
-async function woken(frames: AsyncIterator<Frame>, out: CliOutput, seen: Seen) {
+async function woken(frames: AsyncIterator<Frame>, out: CliOutput, seen: Seen, cut: Cut) {
   for (;;) {
-    const next = await frames.next();
+    const next = await Promise.race([frames.next(), cut.settled]);
+    if (next === undefined) {
+      return undefined;
+    }
     if (next.done === true || next.value.type === "evicted") {
       return false;
     }
@@ -196,9 +266,27 @@ async function woken(frames: AsyncIterator<Frame>, out: CliOutput, seen: Seen) {
     }
   }
 }
-/** Observes `run` from its start until its terminal record, or a suspended or parked head. */
-async function observe(c: ReferenceConnection, run: contracts.RunRef, out: CliOutput) {
-  const seen: Seen = { cursor: 0, observed: "running" };
+/** Whether `seen`'s suspended head waits only on approvals of the run that the client denied. */
+const isAnswered = ({ observed, suspension: s, answered }: Seen) =>
+  observed === "suspended" &&
+  s?.driverStop === undefined &&
+  (s?.waits?.length ?? 0) > 0 &&
+  (s?.waits ?? []).every(
+    (w) => w.source.kind === "hitl_response" && answered.has(w.source.approval as string),
+  );
+/**
+ * Observes `run` after `seen` until its terminal record, a suspended or parked head it does not read
+ * past, or `cut`; with `settle`, only until the terminal record or `cut`. `deny` answers each approval
+ * the observation saw requested.
+ */
+async function observe(
+  c: ReferenceConnection,
+  run: contracts.RunRef,
+  out: CliOutput,
+  seen: Seen,
+  cut: Cut,
+  o: { readonly settle?: boolean; readonly deny?: () => Promise<void> } = {},
+) {
   let frames: AsyncIterator<Frame> | undefined;
   let idle = 0;
   for (;;) {
@@ -210,22 +298,74 @@ async function observe(c: ReferenceConnection, run: contracts.RunRef, out: CliOu
           ? undefined
           : await c.client.runs.subscribe({ runs: [run], from });
       if (sub?.kind !== "result") {
-        return { ...seen, observed: "unknown" as const };
+        seen.observed = "unknown";
+        return;
       }
       frames = c.frames(sub.value.subscription)[Symbol.asyncIterator]();
     }
     const before = seen.cursor;
     if (!(await readOn(c.client, run, out, seen))) {
-      return { ...seen, observed: "unknown" as const };
+      seen.observed = "unknown";
+      return;
+    }
+    if (seen.asked.size > 0 && o.deny && !cut.done) {
+      await o.deny();
     }
     idle = seen.cursor > before ? 0 : idle;
-    if (seen.observed !== "running") {
-      return seen;
+    const isStopped = seen.observed !== "running" && !isAnswered(seen);
+    if (seen.terminal !== undefined || (isStopped && !o.settle) || cut.done) {
+      return;
     }
-    if (!(await woken(frames, out, seen))) {
+    const woke = await woken(frames, out, seen, cut);
+    if (woke === undefined) {
+      return;
+    }
+    if (!woke) {
       frames = undefined;
     }
   }
+}
+/**
+ * Observes `run` until its end or `d`'s first stop, denying each approval it saw requested. On a
+ * signal, a run with no terminal record is cancelled once and read on until its terminal record or the
+ * drain bound on `io.clock`; past the bound, a run the records show running is `unknown`.
+ */
+async function followed(
+  engine: ReferenceEngine,
+  c: ReferenceConnection,
+  run: contracts.RunRef,
+  out: CliOutput,
+  d: Dispatch,
+) {
+  const seen = seenAt();
+  const entryOf = (): DefinitionEntry | undefined =>
+    engine.definitions.find((e) => e.planDigest === seen.plan);
+  const deny = () => denyAsked(c.client, run, out, seen, earliestOf(entryOf()));
+  await observe(c, run, out, seen, cutOf(d.stopped), { deny });
+  const { stop } = d;
+  if ((stop === "SIGINT" || stop === "SIGTERM") && seen.terminal === undefined) {
+    const reason = `the headless client caught ${stop}`;
+    await c.client.runs.cancel({ operationId: `op-${crypto.randomUUID()}`, run, reason });
+    const bound = cutOf(Promise.race([d.after(DRAIN_BUDGET_MS), d.again]));
+    void bound.settled.then(() => out.interrupt());
+    await observe(c, run, out, seen, bound, { settle: true });
+    seen.observed =
+      seen.terminal === undefined && seen.observed === "running" ? "unknown" : seen.observed;
+  }
+  return { seen, entry: entryOf() };
+}
+/** The result at `at`: written, unless the pipe broke, when stderr names the detach and nothing is. */
+async function ended(out: CliOutput, d: Dispatch, operation: OperationSummary, at: At) {
+  const { stop } = d;
+  if (d.exited) {
+    return unwritten(resultOf(operation, at, false));
+  }
+  if (stop === "pipe") {
+    await out.diagnose(DETACHED);
+    return unwritten(resultOf(operation, { ...at, detached: true }, false));
+  }
+  const signal = stop === "SIGINT" || stop === "SIGTERM" ? { signal: stop } : {};
+  return out.end((complete) => resultOf(operation, { ...at, ...signal }, complete));
 }
 
 /** The operation a start's reply says: never sent, accepted, definitely refused, or unknown. */
@@ -257,6 +397,7 @@ async function started(
   request: HeadlessRequest,
   out: CliOutput,
   io: HeadlessIO,
+  d: Dispatch,
 ): Promise<CliResult> {
   const part =
     "text" in request.input
@@ -292,9 +433,8 @@ async function started(
   if (run === undefined) {
     return unobserved(out, operation, required);
   }
-  const seen = await observe(c, run, out);
-  const at = { run, seen, required: required ?? false };
-  return out.end((complete) => resultOf(operation, at, complete));
+  const { seen } = await followed(engine, c, run, out, d);
+  return ended(out, d, operation, { run, seen, required: required ?? false });
 }
 /** `run wait`: the run's observation, after `runs/get` answers that the Session may read it. */
 async function waited(
@@ -302,6 +442,7 @@ async function waited(
   c: ReferenceConnection,
   run: contracts.RunRef,
   out: CliOutput,
+  d: Dispatch,
 ) {
   const got = await c.client.runs.get({ run });
   if (got.kind !== "result") {
@@ -311,10 +452,8 @@ async function waited(
       contracts.refusal(got.error.data.code, got.error.message, ["run"]),
     );
   }
-  const seen = await observe(c, run, out);
-  const entry = engine.definitions.find((d) => d.planDigest === seen.plan);
-  const at = { run, seen, required: entry?.verified ?? true };
-  return out.end((complete) => resultOf({ status: "accepted" }, at, complete));
+  const { seen, entry } = await followed(engine, c, run, out, d);
+  return ended(out, d, { status: "accepted" }, { run, seen, required: entry?.verified ?? true });
 }
 /** `run inspect`: one result carrying the run's conversation view, read through the Session. */
 async function inspected(
@@ -331,7 +470,12 @@ async function inspected(
   const terminal = view.terminal?.outcome as contractsRun.TerminalOutcome | undefined;
   const observed: Observed = terminal?.kind ?? (view.state === "ended" ? "unknown" : view.state);
   const entry = engine.definitions.find((d) => d.planDigest === view.binding.planDigest);
-  const seen: Seen = { cursor: view.cursor, observed, ...(terminal ? { terminal } : {}) };
+  const seen: Seen = {
+    ...seenAt(),
+    cursor: view.cursor,
+    observed,
+    ...(terminal ? { terminal } : {}),
+  };
   const at = { run, seen, required: entry?.verified ?? true };
   return out.end((complete) => ({ ...resultOf({ status: "accepted" }, at, complete), view }));
 }
@@ -340,7 +484,8 @@ async function inspected(
  * Answers one headless command line over the reference engine `engine`: `run`, `run wait` or `run
  * inspect`, with its one input from `input`, writing `cli-output@1` through `io`. A refusal of the
  * command line, or a reader that throws, exits 2 before any engine call. The engine is drained by
- * `io`'s clock plus `DRAIN_BUDGET_MS` before the result is returned.
+ * `io`'s clock plus `DRAIN_BUDGET_MS` before the result is returned. A signal caught after the first
+ * stop answers at once, without waiting for the output or the drain, with a result never written.
  */
 export async function runHeadless(
   engine: ReferenceEngine,
@@ -354,36 +499,56 @@ export async function runHeadless(
   const read = await readInvocation(argv, input).catch(() => contracts.err(unread));
   const format = read.ok ? read.value.format : formatOf(argv);
   const out = createOutput(format, io, read.ok && read.value.deltas);
+  const d = dispatcher(io);
+  void d.stopped.then(() => out.interrupt());
+  let isAtOnce = false;
+  const atOnce = d.again.then((signal) => {
+    isAtOnce = true;
+    out.interrupt();
+    return unwritten(resultOf({ status: "unknown" }, { required: false, signal }, false));
+  });
   try {
-    if (!read.ok) {
-      return await refusedBy(out, "invalid", read.error);
-    }
-    const invocation = read.value;
-    await out.record({
-      kind: "hello",
-      version: 1,
-      format,
-      content: "references",
-      deltas: invocation.deltas,
-      features: invocation.deltas ? ["deltas"] : [],
-    });
-    const opened = engine.open();
-    if (!opened.ok) {
-      return await refusedBy(out, "refused", opened.error);
-    }
-    const c = opened.value;
-    try {
-      if (invocation.verb === "run") {
-        return await started(engine, c, invocation.request, out, io);
-      }
-      const run = { scope: engine.scope, run: invocation.run } as unknown as contracts.RunRef;
-      return invocation.verb === "wait"
-        ? await waited(engine, c, run, out)
-        : await inspected(engine, c, run, out);
-    } finally {
-      c.close();
-    }
+    return await Promise.race([answered(engine, read, out, io, d), atOnce]);
   } finally {
-    await engine.close(new Date(io.clock.now() + DRAIN_BUDGET_MS).toISOString());
+    const closing = engine.close(new Date(io.clock.now() + DRAIN_BUDGET_MS).toISOString());
+    await Promise.race([closing, isAtOnce ? undefined : atOnce]);
+    d.close();
+  }
+}
+/** The invocation `read`, answered through `out` with `d`'s stops. */
+async function answered(
+  engine: ReferenceEngine,
+  read: contracts.Result<HeadlessInvocation, contracts.Refusal>,
+  out: CliOutput,
+  io: HeadlessIO,
+  d: Dispatch,
+): Promise<CliResult> {
+  if (!read.ok) {
+    return refusedBy(out, "invalid", read.error);
+  }
+  const invocation = read.value;
+  await out.record({
+    kind: "hello",
+    version: 1,
+    format: invocation.format,
+    content: "references",
+    deltas: invocation.deltas,
+    features: invocation.deltas ? ["deltas"] : [],
+  });
+  const opened = engine.open();
+  if (!opened.ok) {
+    return refusedBy(out, "refused", opened.error);
+  }
+  const c = opened.value;
+  try {
+    if (invocation.verb === "inspect") {
+      return await inspected(engine, c, runOf(engine, invocation.run), out);
+    }
+    d.expire(invocation.waitMs);
+    return invocation.verb === "run"
+      ? await started(engine, c, invocation.request, out, io, d)
+      : await waited(engine, c, runOf(engine, invocation.run), out, d);
+  } finally {
+    c.close();
   }
 }

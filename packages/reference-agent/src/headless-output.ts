@@ -18,7 +18,7 @@
  *   are not written. That, a record past its bound or a result past its attachments makes the result
  *   say `outputComplete: false`.
  */
-import { contracts, contractsEngine } from "@heniochos/sdk";
+import { contracts, type contractsAuthority, contractsEngine } from "@heniochos/sdk";
 import { type CliResult, EXIT_TABLE, OBSERVED } from "./headless-exit.js";
 import type { CliFormat } from "./headless-request.js";
 
@@ -94,6 +94,15 @@ export type CliRecordBody =
       readonly deadline: string;
       readonly state: string;
       readonly preview?: contracts.ContentRef;
+      /** T96b's members (ADR-377): the view's scope lines, verbatim, with their exclusions. */
+      readonly scope?: readonly string[];
+      /** Whether the preview the reference names is the whole of the effect's input. */
+      readonly complete?: boolean;
+      /** The controls, with the typed reason of one that is off. */
+      readonly controls?: contractsAuthority.ApprovalView["controls"];
+      readonly history?: contractsAuthority.ApprovalView["history"];
+      /** The run's earliest bound on the wait, `ledger.longHitl`'s over its resolved envelope. */
+      readonly earliest?: { readonly clock: string; readonly ms: number };
     }
   | {
       readonly kind: "resync";
@@ -171,6 +180,16 @@ export const CLI_OUTPUT_RECORD = Object.freeze({
       deadline: STRING,
       state: STRING,
       preview: OBJECT,
+      scope: { type: "array", items: { type: "string" } },
+      complete: BOOLEAN,
+      controls: OBJECT,
+      history: { type: "array", items: OBJECT },
+      earliest: {
+        type: "object",
+        additionalProperties: false,
+        required: ["clock", "ms"],
+        properties: { clock: STRING, ms: COUNT },
+      },
     }),
     record("resync", ["reason"], {
       reason: { enum: [...contractsEngine.RESYNC_REASONS] },
@@ -218,6 +237,8 @@ export interface CliOutput {
   event(cursor: Cursor, event: contracts.EventEnvelope): Promise<void>;
   /** Offers one provisional delta: queued while it has room, else dropped and counted. */
   delta(after: Cursor, delta: object): void;
+  /** Ends a wait for the queue's room (T96b): the record waiting is not written, and the output is incomplete. */
+  interrupt(): void;
   /** Writes one content-free diagnostic on stderr: a stable code, never a message. */
   diagnose(code: string): Promise<void>;
   /** Writes the one result `build` gives for the output's completeness, then waits for stdout. */
@@ -300,7 +321,7 @@ export function createOutput(format: CliFormat, io: OutputWriters, deltas: boole
   let dropped = 0;
   let lastAfter: Cursor | undefined;
   let pumping: Promise<void> | undefined;
-  let room: (() => void) | undefined;
+  let room: ((cut: boolean) => void) | undefined;
 
   async function pump() {
     for (let next = queue[0]; next !== undefined; next = queue[0]) {
@@ -313,14 +334,20 @@ export function createOutput(format: CliFormat, io: OutputWriters, deltas: boole
         isIncomplete = true;
       }
       queue.shift();
-      room?.();
+      room?.(false);
     }
     pumping = undefined;
   }
-  /** Queues `body` as the next record once the queue has room; false, writing nothing, past the bound. */
+  /**
+   * Queues `body` as the next record once the queue has room; false, writing nothing, past the bound.
+   * A wait for room that `interrupt` ends writes nothing, and the output is incomplete.
+   */
   async function enqueue(body: CliRecordBody, delta = false): Promise<boolean> {
     while (queue.length >= OUTPUT_BOUNDS.queue) {
-      await new Promise<void>((resolve) => (room = resolve));
+      if (await new Promise<boolean>((resolve) => (room = resolve))) {
+        isIncomplete = true;
+        return true;
+      }
     }
     const { kind, ...members } = body;
     const record = { schema: CLI_OUTPUT_SCHEMA, kind, outputSeq: outputSeq + 1, ...members };
@@ -364,6 +391,7 @@ export function createOutput(format: CliFormat, io: OutputWriters, deltas: boole
       void enqueue({ kind: "delta", after, delta, dropped }, true);
       dropped = 0;
     },
+    interrupt: () => room?.(true),
     async diagnose(code) {
       try {
         await io.stderr(`heniochos-cli: ${CODE.test(code) ? code : "error"}\n`);

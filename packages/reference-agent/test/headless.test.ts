@@ -49,9 +49,14 @@ type RunRef = contracts.RunRef;
 /** The process's signal listeners, which the entry never adds to. */
 const listeners = () => ["SIGINT", "SIGTERM", "SIGPIPE"].map((s) => process.listenerCount(s));
 /** The headless modules' text, which names no `process` member: the process binding is the embedder's. */
-const SOURCE = ["headless.ts", "headless-output.ts", "headless-request.ts", "headless-exit.ts"].map(
-  (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"),
-);
+const SOURCE = [
+  "headless.ts",
+  "headless-output.ts",
+  "headless-request.ts",
+  "headless-exit.ts",
+  "headless-dispatch.ts",
+  "headless-approvals.ts",
+].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
 
 /** The records of `kind` among `records`. */
 const ofKind = <K extends CliRecord["kind"]>(records: readonly CliRecord[], kind: K) =>

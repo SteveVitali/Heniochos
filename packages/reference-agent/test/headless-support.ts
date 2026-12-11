@@ -9,7 +9,13 @@
 //   frames its script gives, for the cases the composed engine has no producer for.
 import { onTestFinished } from "vitest";
 import { type contracts, contractsEngine } from "@heniochos/sdk";
-import type { CliRecord, HeadlessIO, ReferenceEngine } from "../src/index.js";
+import type {
+  CliRecord,
+  HeadlessIO,
+  HeadlessTrigger,
+  HeadlessTriggers,
+  ReferenceEngine,
+} from "../src/index.js";
 import { SCOPE, steppedClock } from "./support.js";
 
 /** A stdout and stderr pair the case owns; `hold` stops stdout until `open`, `failFrom` rejects. */
@@ -54,6 +60,39 @@ export const stdin = (text: string) => ({
     yield new TextEncoder().encode(text);
   })(),
 });
+
+/**
+ * A trigger source the case drives (T96b): `fire` reports a trigger to the bound client, and the
+ * alarm's sleeps settle only at `ring`, each then read against the client's clock.
+ */
+export function triggers() {
+  let bound: ((t: HeadlessTrigger) => void) | undefined;
+  const sleeping = new Set<() => void>();
+  const source: HeadlessTriggers = {
+    bind(fire) {
+      bound = fire;
+      return () => (bound = undefined);
+    },
+    timer: {
+      sleep: (_ms, signal) =>
+        new Promise<void>((resolve) => {
+          const done = () => {
+            sleeping.delete(done);
+            resolve();
+          };
+          sleeping.add(done);
+          signal?.addEventListener("abort", done, { once: true });
+        }),
+    },
+  };
+  return {
+    source,
+    fire: (t: HeadlessTrigger) => bound?.(t),
+    ring: () => [...sleeping].forEach((done) => done()),
+    /** True while a client is bound. */
+    isBound: () => bound !== undefined,
+  };
+}
 
 type Reply = contractsEngine.EngineReply<{ readonly events: readonly unknown[] }>;
 /** `engine`, its connections recording each method and frame, its `close` drained only with `drain`. */
@@ -127,18 +166,22 @@ export const COMPLETED = {
 };
 /**
  * An engine stub serving `events` of `RUN`, the first `visible` of them at first, and the frames of
- * `script`, each event frame making the events up to its cursor visible as it is delivered.
+ * `script`, each event frame making the events up to its cursor visible as it is delivered; `more`
+ * answers further methods by name (T96b), and every request is kept.
  */
 export function fixtureRun(
   events: readonly contracts.EventEnvelope[],
   visible: number,
   script: readonly object[] = [],
+  more: Readonly<Record<string, object>> = {},
 ) {
+  const requests: { readonly method: string; readonly params: unknown }[] = [];
   const closed: string[] = [];
   let shown = visible;
   let reads = 0;
   const binding: contractsEngine.EngineBinding = (request) => {
     reads += request.method === "runs/events" ? 1 : 0;
+    requests.push({ method: request.method, params: request.params });
     const p = request.params as { readonly after?: number; readonly limit?: number };
     const results: Record<string, object> = {
       "runs/get": { run: RUN, head: { kind: "empty" } },
@@ -149,6 +192,7 @@ export function fixtureRun(
           .filter((e) => e.seq > (p.after ?? 0))
           .slice(0, p.limit ?? 1024),
       },
+      ...more,
     };
     const result = results[request.method] ?? {};
     return Promise.resolve({ jsonrpc: "2.0", id: request.id, result } as never);
@@ -168,5 +212,5 @@ export function fixtureRun(
     }),
     close: (deadline: string) => Promise.resolve(void closed.push(deadline)),
   } as unknown as ReferenceEngine;
-  return { engine, closed, reads: () => reads };
+  return { engine, closed, reads: () => reads, requests };
 }

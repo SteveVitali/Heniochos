@@ -38,10 +38,14 @@ export interface HeadlessRequest {
   readonly content: "references" | "plaintext";
   readonly approvals: "deny" | "external";
 }
-/** One command line, read: what it asks and how its output is framed. */
+/**
+ * One command line, read: what it asks and how its output is framed. `run` and `run wait` may bound
+ * their observation with `--wait-ms` (T96b; ADR-377), never their run's execution.
+ */
 export type HeadlessInvocation = { readonly format: CliFormat; readonly deltas: boolean } & (
-  | { readonly verb: "run"; readonly request: HeadlessRequest }
-  | { readonly verb: "wait" | "inspect"; readonly run: string }
+  | { readonly verb: "run"; readonly request: HeadlessRequest; readonly waitMs?: number }
+  | { readonly verb: "wait"; readonly run: string; readonly waitMs?: number }
+  | { readonly verb: "inspect"; readonly run: string }
 );
 /** Where the one input comes from: stdin for `-`, or the embedder's reader for a path. */
 export interface HeadlessInput {
@@ -95,8 +99,10 @@ const VALUED = new Set([
   "--content",
   "--operation-id",
   "--test-arg",
+  "--wait-ms",
 ]);
 const DELTAS = "--deltas";
+const WAIT = "--wait-ms";
 const mint = () => `op-${crypto.randomUUID()}`;
 /** The switches a request file holds itself, which conflict with it on the command line. */
 const IN_REQUEST = ["--definition", "--content", "--operation-id", "--test-arg"];
@@ -251,18 +257,29 @@ export async function readInvocation(argv: readonly string[], input: HeadlessInp
     return invalid("--format is json or jsonl", ["--format"]);
   }
   const deltas = values.has(DELTAS);
+  const wait = values.get(WAIT)?.[0];
+  const waitMs = Number(wait);
+  if (wait !== undefined && !(/^[1-9][0-9]*$/u.test(wait) && Number.isSafeInteger(waitMs))) {
+    return invalid("--wait-ms is a positive integer of milliseconds", [WAIT]);
+  }
+  const waiting = wait === undefined ? {} : { waitMs };
   if (named) {
     const [run, ...extra] = words;
-    const other = [...values.keys()].find((s) => s !== "--format" && s !== DELTAS);
+    const allowed = ["--format", DELTAS, ...(sub === "wait" ? [WAIT] : [])];
+    const other = [...values.keys()].find((s) => !allowed.includes(s));
     if (
       run === undefined ||
       extra.length > 0 ||
       other !== undefined ||
       !new RegExp(ID, "u").test(run)
     ) {
-      return invalid(`run ${sub} takes one run id, --format and --deltas only`, ["argv"]);
+      return invalid(`run ${sub} takes one run id and only ${allowed.join(", ")}`, ["argv"]);
     }
-    return contracts.ok({ verb: sub, format, deltas, run });
+    return contracts.ok(
+      sub === "wait"
+        ? { verb: sub, format, deltas, run, ...waiting }
+        : { verb: sub, format, deltas, run },
+    );
   }
   if (words.length > 0) {
     return invalid("run takes no positional word", ["argv"]);
@@ -275,5 +292,5 @@ export async function readInvocation(argv: readonly string[], input: HeadlessInp
     const reason = "external approvals need an eligible mediator, which C0 does not serve";
     return refused("engine/feature_unavailable", reason, ["approvals"]);
   }
-  return contracts.ok({ verb: "run", format, deltas, request });
+  return contracts.ok({ verb: "run", format, deltas, request, ...waiting });
 }

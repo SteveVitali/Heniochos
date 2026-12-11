@@ -302,22 +302,44 @@ const START: OperationDeclaration = {
   idempotency: { key: "operationId", precondition: "none", receipt: "durable" },
   recovery: { ...MUTATION, refusals: ["not_found", "conflict", "config_invalid", "sweep_pending"] },
 };
+/** A keyed mutation with no head precondition, receipted for one engine's life (T96b). */
+const keyedOf = (method: string, authority: string): OperationDeclaration => ({
+  method,
+  tier: C0,
+  authority,
+  idempotency: { key: "operationId", precondition: "none", receipt: "engine-life" },
+  recovery: { ...MUTATION, refusals: ["not_found", "conflict"] },
+});
 /**
  * The headless client's flow (T96a; ADR-376): every method its run path calls, each declared, in an
- * entry beside `FLOWS` as the views' are, so the map's own `headless` row stays as landed. T96b
- * extends it; the client is its own entry, `runHeadless`, never a dispatched flow.
+ * entry beside `FLOWS` as the views' are, so the map's own `headless` row stays as landed. T96b adds
+ * the signal's cancel, the resume, and the unattended deny's list and answer (ADR-377); the client is
+ * its own entry, `runHeadless`, never a dispatched flow.
  */
 export const HEADLESS_FLOWS: readonly FlowEntry[] = frozen([
   {
     flow: "headless",
     row: "Headless run / wait / inspect",
-    methods: ["runs/start", "runs/get", "runs/subscribe", "runs/events"],
+    methods: [
+      "runs/start",
+      "runs/get",
+      "runs/subscribe",
+      "runs/events",
+      "runs/cancel",
+      "runs/resume",
+      "approvals/list",
+      "approvals/answer",
+    ],
     tier: C0,
     operations: [
       START,
       RUN_GET,
       readOf("runs/subscribe", "run.observe"),
       readOf("runs/events", "run.observe"),
+      keyedOf("runs/cancel", "run.control"),
+      resumeOf("runs/resume"),
+      readOf("approvals/list", "approval.answer"),
+      keyedOf("approvals/answer", "approval.answer"),
     ],
   },
 ] satisfies FlowEntry[]);
