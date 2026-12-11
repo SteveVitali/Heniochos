@@ -1,6 +1,8 @@
-// T46 AC9: the sandbox kit skeleton runs through T19's runner over the bare loop. S2's adoption and
-// every S3 case and mutant pass by name; the stages this skeleton gives nothing for (S4, and S6 on
-// LV-03) are not-run, never a pass, until T61 and T97, so the report is not a pass either.
+import "./macos/no-network.js";
+// T46 AC9, and T97 (D-T46-8's clause): the sandbox kit runs through T19's runner over the bare loop,
+// over the macOS backend on the real `/usr/bin/sandbox-exec`. S2's plain-library check and adoption,
+// every S3 case and mutant (the backend's `LOCAL_CASES` among them) and each S4 knob pass by name; S6
+// on LV-03 (T97a's hook, T102's run) is not-run, never a pass, so the report is not a pass either.
 import {
   type ConformanceReport,
   runStandalone,
@@ -9,6 +11,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { SANDBOX_CASES, SANDBOX_MUTANTS } from "./cases.js";
 import { kit } from "./kit.js";
+import { LOCAL_CASES } from "./macos/cases.js";
 
 describe("the sandbox kit (T46 skeleton)", () => {
   it("passes S2's adoption and every S3 case and mutant, and reports the missing stages not-run", async () => {
@@ -22,11 +25,18 @@ describe("the sandbox kit (T46 skeleton)", () => {
     });
     expect(validateConformanceReport(report).ok).toBe(true);
     expect(
-      [...report.stages.S2.details, ...report.stages.S3.details].filter(
-        (d) => d.outcome === "failed",
-      ),
+      [
+        ...report.stages.S2.details,
+        ...report.stages.S3.details,
+        ...report.stages.S4.details,
+      ].filter((d) => d.outcome === "failed"),
     ).toEqual([]);
-    for (const c of SANDBOX_CASES) {
+    expect(report.stages.S2.details.map((d) => [d.name, d.outcome])).toEqual([
+      ["s2.plain-library", "passed"],
+      ["s2.bare-loop", "passed"],
+      ["s2.module-load", "passed"],
+    ]);
+    for (const c of [...SANDBOX_CASES, ...LOCAL_CASES]) {
       expect(
         report.stages.S3.details.some((d) => d.name === c.id && d.outcome === "passed"),
         c.id,
@@ -45,8 +55,12 @@ describe("the sandbox kit (T46 skeleton)", () => {
         (d) => d.name === "s3.refusal deps.record" && d.outcome === "passed",
       ),
     ).toBe(true);
+    expect(report.knobs.map((k) => [k.name, k.outcome])).toEqual([
+      ["run", "passed"],
+      ["policy", "passed"],
+    ]);
     expect([report.stages.S2.outcome, report.stages.S3.outcome]).toEqual(["passed", "passed"]);
-    expect([report.stages.S4.outcome, report.stages.S6.outcome]).toEqual(["not-run", "not-run"]);
+    expect([report.stages.S4.outcome, report.stages.S6.outcome]).toEqual(["passed", "not-run"]);
     expect(report.summary.status).not.toBe("passed");
   }, 60_000);
 });

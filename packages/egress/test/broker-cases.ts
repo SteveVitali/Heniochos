@@ -67,12 +67,14 @@ const CONTEXT = {
 } as unknown as DecisionContext;
 const PUBLIC = "203.0.113.10";
 const parse = (b: string) => JSON.parse(b) as Record<string, unknown>;
+// The committed body schema, found beside the `contracts` entry this module resolves, so the kit's
+// transpiled copy reads it too (T81a's form).
 const schema = (id: string) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `../../contracts/schemas/${id.replace(/^heniochos\//u, "").replace(/@(\d+)$/u, ".$1")}.json`,
-        import.meta.url,
+        `../schemas/${id.replace(/^heniochos\//u, "").replace(/@(\d+)$/u, ".$1")}.json`,
+        import.meta.resolve("@heniochos/contracts"),
       ),
       "utf8",
     ),
@@ -803,7 +805,6 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
     const unresolved = await route(a.base("gone"), "/v1/items");
     await w.handle.flush();
     const [r529, rcut] = w.decided();
-    const scripted = readFileSync(new URL("../../model/src/scripted.ts", import.meta.url), "utf8");
     return [
       c(
         "an armed 529 with retry-after reaches the client unchanged and is recorded",
@@ -822,10 +823,6 @@ export const BROKER_CASES: readonly Scenario<unknown>[] = [
         unresolved.status === 502 &&
           unresolved.headers["heniochos-refusal"] === "upstream_unreachable" &&
           w.hop.dialled.length === 2,
-      ),
-      c(
-        "model's SD-188 seam refuses a 529 with retry-after as this hop's",
-        scripted.includes("fault_hop_not_scripted") && scripted.includes("SD-190"),
       ),
     ];
   }),

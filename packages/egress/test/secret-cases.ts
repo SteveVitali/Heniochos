@@ -91,12 +91,14 @@ const EXPIRES = "2030-01-01T00:00:00.000Z";
 const PUBLIC = "203.0.113.10";
 const code = (r: { ok: boolean; error?: unknown }) =>
   r.ok ? "ok" : (r.error as { code?: string }).code;
+// The committed body schema, found beside the `contracts` entry this module resolves, so the kit's
+// transpiled copy reads it too (T81a's form).
 const schema = (id: string) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `../../contracts/schemas/${id.replace(/^heniochos\//u, "").replace(/@(\d+)$/u, ".$1")}.json`,
-        import.meta.url,
+        `../schemas/${id.replace(/^heniochos\//u, "").replace(/@(\d+)$/u, ".$1")}.json`,
+        import.meta.resolve("@heniochos/contracts"),
       ),
       "utf8",
     ),
