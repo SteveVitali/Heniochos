@@ -1,0 +1,312 @@
+{
+  "recordedAt": "2026-12-11T06:34:59.027Z",
+  "load": {
+    "start": [
+      3.173828125,
+      3.47998046875,
+      3.2373046875
+    ],
+    "end": [
+      3.173828125,
+      3.47998046875,
+      3.2373046875
+    ]
+  },
+  "swap": {
+    "start": "total = 6144.00M  used = 5349.06M  free = 794.94M  (encrypted)",
+    "end": "total = 6144.00M  used = 5349.06M  free = 794.94M  (encrypted)"
+  },
+  "record": {
+    "record": "testkit.timing-record",
+    "schemaVersion": 1,
+    "claim": "REQ-SEC-446: a route request through the composed build's egress broker, decided and recorded in the run's store, against a direct request to the same loopback upstream",
+    "subjectDigest": "sha256:44b62731d8486d805cec7f64249cf9f2be84612801fce747b8ea951d071eda8c",
+    "qualification": {
+      "host": {
+        "os": "darwin",
+        "osVersion": "23.4.0",
+        "arch": "arm64",
+        "cpu": "Apple M3 Pro",
+        "cores": 12,
+        "memoryBytes": 38654705664,
+        "node": "24.22.2"
+      },
+      "durability": {
+        "store": "sqlite",
+        "mode": "sqlite-wal-full-fullfsync"
+      },
+      "workload": {
+        "name": "route-request",
+        "parameters": {
+          "path": "/v1/echo",
+          "bodyBytes": 110,
+          "order": "sequential",
+          "conditions": [
+            "route",
+            "direct"
+          ],
+          "command": "T97B_OVERHEAD_OUT=\"$PWD/../../docs/build/reports/T97b-broker-overhead-macos.json\" node_modules/.bin/vitest run test/broker-overhead.test.ts -t \"writes the committed record\" --testTimeout=120000 --hookTimeout=120000"
+        }
+      }
+    },
+    "basis": "monotonic-real",
+    "conditions": [
+      {
+        "name": "route",
+        "collection": "isolated",
+        "warmups": [
+          {
+            "iteration": 1,
+            "phase": "warmup",
+            "ms": 18.323791999999912
+          },
+          {
+            "iteration": 2,
+            "phase": "warmup",
+            "ms": 10.421875
+          },
+          {
+            "iteration": 3,
+            "phase": "warmup",
+            "ms": 9.561249999999973
+          }
+        ],
+        "samples": [
+          {
+            "iteration": 4,
+            "phase": "sample",
+            "ms": 13.904291999999941
+          },
+          {
+            "iteration": 5,
+            "phase": "sample",
+            "ms": 10.179999999999836
+          },
+          {
+            "iteration": 6,
+            "phase": "sample",
+            "ms": 11.727999999999838
+          },
+          {
+            "iteration": 7,
+            "phase": "sample",
+            "ms": 10.223582999999962
+          },
+          {
+            "iteration": 8,
+            "phase": "sample",
+            "ms": 11.30583300000012
+          },
+          {
+            "iteration": 9,
+            "phase": "sample",
+            "ms": 9.7506249999999
+          },
+          {
+            "iteration": 10,
+            "phase": "sample",
+            "ms": 12.754957999999988
+          },
+          {
+            "iteration": 11,
+            "phase": "sample",
+            "ms": 11.877459000000044
+          },
+          {
+            "iteration": 12,
+            "phase": "sample",
+            "ms": 11.481667000000016
+          },
+          {
+            "iteration": 13,
+            "phase": "sample",
+            "ms": 10.792040999999926
+          },
+          {
+            "iteration": 14,
+            "phase": "sample",
+            "ms": 10.979000000000042
+          },
+          {
+            "iteration": 15,
+            "phase": "sample",
+            "ms": 9.388916000000108
+          },
+          {
+            "iteration": 16,
+            "phase": "sample",
+            "ms": 10.464832999999999
+          },
+          {
+            "iteration": 17,
+            "phase": "sample",
+            "ms": 11.081500000000005
+          },
+          {
+            "iteration": 18,
+            "phase": "sample",
+            "ms": 9.657249999999976
+          },
+          {
+            "iteration": 19,
+            "phase": "sample",
+            "ms": 10.309207999999899
+          },
+          {
+            "iteration": 20,
+            "phase": "sample",
+            "ms": 11.371708000000126
+          },
+          {
+            "iteration": 21,
+            "phase": "sample",
+            "ms": 14.791249999999991
+          },
+          {
+            "iteration": 22,
+            "phase": "sample",
+            "ms": 10.958417000000054
+          },
+          {
+            "iteration": 23,
+            "phase": "sample",
+            "ms": 10.902833999999984
+          }
+        ]
+      },
+      {
+        "name": "direct",
+        "collection": "isolated",
+        "warmups": [
+          {
+            "iteration": 1,
+            "phase": "warmup",
+            "ms": 0.5658750000000055
+          },
+          {
+            "iteration": 2,
+            "phase": "warmup",
+            "ms": 0.4447499999998854
+          },
+          {
+            "iteration": 3,
+            "phase": "warmup",
+            "ms": 0.42920900000012807
+          }
+        ],
+        "samples": [
+          {
+            "iteration": 4,
+            "phase": "sample",
+            "ms": 0.42666699999995217
+          },
+          {
+            "iteration": 5,
+            "phase": "sample",
+            "ms": 0.41116599999986647
+          },
+          {
+            "iteration": 6,
+            "phase": "sample",
+            "ms": 0.40299999999979264
+          },
+          {
+            "iteration": 7,
+            "phase": "sample",
+            "ms": 0.4793329999999969
+          },
+          {
+            "iteration": 8,
+            "phase": "sample",
+            "ms": 0.44899999999984175
+          },
+          {
+            "iteration": 9,
+            "phase": "sample",
+            "ms": 0.4410000000000309
+          },
+          {
+            "iteration": 10,
+            "phase": "sample",
+            "ms": 0.44620800000006966
+          },
+          {
+            "iteration": 11,
+            "phase": "sample",
+            "ms": 0.41108299999996234
+          },
+          {
+            "iteration": 12,
+            "phase": "sample",
+            "ms": 0.3975829999999405
+          },
+          {
+            "iteration": 13,
+            "phase": "sample",
+            "ms": 0.38124999999990905
+          },
+          {
+            "iteration": 14,
+            "phase": "sample",
+            "ms": 0.3427090000000135
+          },
+          {
+            "iteration": 15,
+            "phase": "sample",
+            "ms": 0.3422499999999218
+          },
+          {
+            "iteration": 16,
+            "phase": "sample",
+            "ms": 0.3447909999999865
+          },
+          {
+            "iteration": 17,
+            "phase": "sample",
+            "ms": 0.32645800000000236
+          },
+          {
+            "iteration": 18,
+            "phase": "sample",
+            "ms": 0.3297500000001037
+          },
+          {
+            "iteration": 19,
+            "phase": "sample",
+            "ms": 0.3377500000001419
+          },
+          {
+            "iteration": 20,
+            "phase": "sample",
+            "ms": 0.3505830000001424
+          },
+          {
+            "iteration": 21,
+            "phase": "sample",
+            "ms": 0.3430409999998574
+          },
+          {
+            "iteration": 22,
+            "phase": "sample",
+            "ms": 0.3313339999999698
+          },
+          {
+            "iteration": 23,
+            "phase": "sample",
+            "ms": 0.3194579999999405
+          }
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "finding": "S4 F11 (docs/design/S4_credentials_egress.md:169-170): a route request through the spike's child-process broker added +0.39 ms unpaced, and +0.55 and +3.62 ms in two paced batches, over a direct request, median, N = 30 per condition",
+    "form": "F11 timed a route request through the spike's child-process broker against a direct request to the same mock upstream, a fresh TCP connection per request, about 110-byte bodies, no TLS, 5 warm-ups per condition discarded, in one unpaced and two paced batches (docs/design/S4_artifacts/spike-egress-broker.md §6.4, §7). This record times route requests through the composed build's broker and sidecar inside one composed run's dispatch, each decided (the secret-use consult and its authority.decision.recorded) and recorded (egress.request.decided) in the run's SQLite store, against direct requests to the same loopback upstream: a fresh connection per request, 110-byte bodies, no TLS, 3 warm-ups apart, the conditions sampled one after the other.",
+    "command": "T97B_OVERHEAD_OUT=\"$PWD/../../docs/build/reports/T97b-broker-overhead-macos.json\" node_modules/.bin/vitest run test/broker-overhead.test.ts -t \"writes the committed record\" --testTimeout=120000 --hookTimeout=120000"
+  },
+  "medians": {
+    "route": 10.958417000000054,
+    "direct": 0.3505830000001424,
+    "difference": 10.607833999999912
+  }
+}
