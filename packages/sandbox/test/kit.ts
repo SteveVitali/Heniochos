@@ -7,9 +7,10 @@ import "./macos/no-network.js";
 // the recorder. S3 runs the core's cases over fakes, kills its required mutants, and runs the
 // backend's cases on the real `sandbox-exec` (T61's and T82a's `LOCAL_CASES`: the per-dimension
 // probes, the lifecycle, the fence and the teardown sweep, each holding every recorded process group
-// gone). S4 shows each configuration key takes effect over the macOS backend. S6 (LV-03, through S1's
-// probes against the local OS backend) is T97a's hook and T102's run, so it is not-run here. CI-11a
-// runs it from a transpiled copy, so it imports only public entry points (S1).
+// gone). S4 shows each configuration key takes effect over the macOS backend. S6 runs S1's five probes
+// at the backend's level (T97a's `SANDBOX_LIVE`, ADR-380) under a live leg only: with none, as CI-11a
+// runs it, S6 is not-run; its run on LV-03 is T102's. CI-11a runs the kit from a transpiled copy, so it
+// imports only public entry points (S1).
 import { type JsonObject, type JsonValue, RefusedError, type RunRef } from "@heniochos/contracts";
 import {
   type SandboxAdmission,
@@ -24,6 +25,7 @@ import type { KitAdoption, KnobCase, LoopTool, StandaloneKit } from "@heniochos/
 import { SANDBOX_CASES, SANDBOX_MUTANTS } from "./cases.js";
 import { CLOCK, RUN, recorder } from "./fakes.js";
 import { LOCAL_CASES } from "./macos/cases.js";
+import { SANDBOX_LIVE } from "./macos/live.js";
 import { FENCE, backend, dispose, profileOf, world } from "./macos/support.js";
 
 const argv = (args: JsonObject): string[] =>
@@ -180,4 +182,5 @@ export const kit: StandaloneKit<SandboxConfig, SandboxDeps> = {
   scenarios: [...SANDBOX_CASES, ...LOCAL_CASES],
   mutants: SANDBOX_MUTANTS,
   knobs: KNOBS,
+  live: SANDBOX_LIVE,
 };

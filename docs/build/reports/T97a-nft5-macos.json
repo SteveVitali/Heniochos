@@ -1,0 +1,310 @@
+{
+  "recordedAt": "2026-12-11T04:37:07.966Z",
+  "load": {
+    "start": [
+      1.9697265625,
+      2.05712890625,
+      1.9990234375
+    ],
+    "end": [
+      1.9697265625,
+      2.05712890625,
+      1.9990234375
+    ]
+  },
+  "swap": {
+    "start": "total = 7168.00M  used = 5474.06M  free = 1693.94M  (encrypted)",
+    "end": "total = 7168.00M  used = 5474.06M  free = 1693.94M  (encrypted)"
+  },
+  "record": {
+    "record": "testkit.timing-record",
+    "schemaVersion": 1,
+    "claim": "REQ-SEC-113 NFT-5: the start-up of /usr/bin/true through the composition's per-run macOS sandbox handle, against a plain execFile",
+    "subjectDigest": "sha256:1cab58c4ccd5b737e0dd1d7b65ec719123465e58adece1150fd7e3c6508a9068",
+    "qualification": {
+      "host": {
+        "os": "darwin",
+        "osVersion": "23.4.0",
+        "arch": "arm64",
+        "cpu": "Apple M3 Pro",
+        "cores": 12,
+        "memoryBytes": 38654705664,
+        "node": "24.22.2"
+      },
+      "durability": {
+        "store": "fence-registry",
+        "mode": "fsync"
+      },
+      "workload": {
+        "name": "true-start-up",
+        "parameters": {
+          "command": "/usr/bin/true",
+          "order": "sequential",
+          "conditions": [
+            "sandboxed",
+            "plain"
+          ]
+        }
+      }
+    },
+    "basis": "monotonic-real",
+    "conditions": [
+      {
+        "name": "sandboxed",
+        "collection": "isolated",
+        "warmups": [
+          {
+            "iteration": 1,
+            "phase": "warmup",
+            "ms": 28.144249999999943
+          },
+          {
+            "iteration": 2,
+            "phase": "warmup",
+            "ms": 24.158458999999993
+          },
+          {
+            "iteration": 3,
+            "phase": "warmup",
+            "ms": 23.958541000000082
+          }
+        ],
+        "samples": [
+          {
+            "iteration": 4,
+            "phase": "sample",
+            "ms": 24.023459000000003
+          },
+          {
+            "iteration": 5,
+            "phase": "sample",
+            "ms": 23.327542000000108
+          },
+          {
+            "iteration": 6,
+            "phase": "sample",
+            "ms": 24.74750000000006
+          },
+          {
+            "iteration": 7,
+            "phase": "sample",
+            "ms": 24.04337499999997
+          },
+          {
+            "iteration": 8,
+            "phase": "sample",
+            "ms": 22.578125
+          },
+          {
+            "iteration": 9,
+            "phase": "sample",
+            "ms": 23.38708299999996
+          },
+          {
+            "iteration": 10,
+            "phase": "sample",
+            "ms": 22.857333999999923
+          },
+          {
+            "iteration": 11,
+            "phase": "sample",
+            "ms": 25.008583999999928
+          },
+          {
+            "iteration": 12,
+            "phase": "sample",
+            "ms": 23.032958000000008
+          },
+          {
+            "iteration": 13,
+            "phase": "sample",
+            "ms": 23.042540999999915
+          },
+          {
+            "iteration": 14,
+            "phase": "sample",
+            "ms": 23.605207999999948
+          },
+          {
+            "iteration": 15,
+            "phase": "sample",
+            "ms": 23.362457999999947
+          },
+          {
+            "iteration": 16,
+            "phase": "sample",
+            "ms": 22.017291999999998
+          },
+          {
+            "iteration": 17,
+            "phase": "sample",
+            "ms": 22.87504100000001
+          },
+          {
+            "iteration": 18,
+            "phase": "sample",
+            "ms": 22.037500000000023
+          },
+          {
+            "iteration": 19,
+            "phase": "sample",
+            "ms": 22.01045799999997
+          },
+          {
+            "iteration": 20,
+            "phase": "sample",
+            "ms": 22.889749999999935
+          },
+          {
+            "iteration": 21,
+            "phase": "sample",
+            "ms": 25.024249999999938
+          },
+          {
+            "iteration": 22,
+            "phase": "sample",
+            "ms": 22.04516599999988
+          },
+          {
+            "iteration": 23,
+            "phase": "sample",
+            "ms": 24.136166999999887
+          }
+        ]
+      },
+      {
+        "name": "plain",
+        "collection": "isolated",
+        "warmups": [
+          {
+            "iteration": 1,
+            "phase": "warmup",
+            "ms": 1.0954580000000078
+          },
+          {
+            "iteration": 2,
+            "phase": "warmup",
+            "ms": 0.6882909999999356
+          },
+          {
+            "iteration": 3,
+            "phase": "warmup",
+            "ms": 0.630292000000054
+          }
+        ],
+        "samples": [
+          {
+            "iteration": 4,
+            "phase": "sample",
+            "ms": 0.6265419999999722
+          },
+          {
+            "iteration": 5,
+            "phase": "sample",
+            "ms": 0.5649170000001504
+          },
+          {
+            "iteration": 6,
+            "phase": "sample",
+            "ms": 0.54424999999992
+          },
+          {
+            "iteration": 7,
+            "phase": "sample",
+            "ms": 0.691707999999835
+          },
+          {
+            "iteration": 8,
+            "phase": "sample",
+            "ms": 0.6607079999998859
+          },
+          {
+            "iteration": 9,
+            "phase": "sample",
+            "ms": 0.6655419999999594
+          },
+          {
+            "iteration": 10,
+            "phase": "sample",
+            "ms": 0.5959169999998721
+          },
+          {
+            "iteration": 11,
+            "phase": "sample",
+            "ms": 0.5728750000000673
+          },
+          {
+            "iteration": 12,
+            "phase": "sample",
+            "ms": 0.5344170000000759
+          },
+          {
+            "iteration": 13,
+            "phase": "sample",
+            "ms": 0.5298749999999472
+          },
+          {
+            "iteration": 14,
+            "phase": "sample",
+            "ms": 0.5471249999998236
+          },
+          {
+            "iteration": 15,
+            "phase": "sample",
+            "ms": 0.5650419999999485
+          },
+          {
+            "iteration": 16,
+            "phase": "sample",
+            "ms": 0.5560829999999441
+          },
+          {
+            "iteration": 17,
+            "phase": "sample",
+            "ms": 0.5708750000001146
+          },
+          {
+            "iteration": 18,
+            "phase": "sample",
+            "ms": 0.6035830000000715
+          },
+          {
+            "iteration": 19,
+            "phase": "sample",
+            "ms": 0.5316250000000764
+          },
+          {
+            "iteration": 20,
+            "phase": "sample",
+            "ms": 0.5210830000000897
+          },
+          {
+            "iteration": 21,
+            "phase": "sample",
+            "ms": 0.5130829999998241
+          },
+          {
+            "iteration": 22,
+            "phase": "sample",
+            "ms": 0.5031669999998485
+          },
+          {
+            "iteration": 23,
+            "phase": "sample",
+            "ms": 0.6171249999999873
+          }
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "finding": "S1 F22 (docs/research/S1_local_sandbox.md): median start-up of true rises about 9-10 ms under Seatbelt, +9.84 ms (batch 1) and +8.72 ms (batch 2) over sh, N = 20 each after 3 warm-ups",
+    "target": "docs/2_canonical_spec.md, NFT-5's row: macOS p50 <= 15 ms, p99 <= 40 ms",
+    "form": "S1 timed bare `sandbox-exec -p <profile> /bin/sh -c true` against `/bin/sh -c true`, round-robin within each repetition (docs/research/S1_artifacts/spike-os-enforcement.md §4, §6.4). This record times /usr/bin/true through the composition's sandbox handle, which also carries the handle's checks and its fence-registry appends, against a plain execFile, and samples the two conditions one after the other."
+  },
+  "medians": {
+    "sandboxed": 23.042540999999915,
+    "plain": 0.5649170000001504,
+    "difference": 22.477623999999764
+  }
+}
