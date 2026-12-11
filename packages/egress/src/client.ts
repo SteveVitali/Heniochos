@@ -30,6 +30,7 @@ import {
   err,
   ok,
   refusal,
+  requireSeams,
   unwrap,
 } from "@heniochos/contracts";
 import type {
@@ -504,12 +505,17 @@ const unrecorded = () =>
     "the policy version was not recorded, so it is not pushed to the broker",
   );
 
+/** The client's seams that no default may replace: a missing one throws `RefusedError` (`seam_missing`) at construction. */
+const REQUIRED_SEAMS = ["append", "keyed"] as const;
+
 /** Connects to the broker module at the other end of `channel` and starts the run's listener. */
 export async function connectBroker(
   channel: BrokerChannel & { once?(event: "exit", listener: () => void): unknown },
   start: BrokerStart,
   deps: BrokerClientDeps,
 ): Promise<Result<EgressBrokerHandle, Refusal>> {
+  // A missing seam is refused before anything is sent.
+  requireSeams("egress", deps, [...REQUIRED_SEAMS]);
   const pending = new Map<string, (result: unknown) => void>();
   const tokens = new Map<string, string>();
   const policies = new Map<string, EgressPolicy>();
@@ -979,6 +985,8 @@ export function startEgressBroker(
   start: BrokerStart,
   deps: BrokerClientDeps,
 ): Promise<Result<EgressBrokerHandle, Refusal>> {
+  // A missing seam throws before the fork, so no child is started.
+  requireSeams("egress", deps, [...REQUIRED_SEAMS]);
   const child = fork(new URL("../child/broker-child.mjs", import.meta.url), [], {
     env: {},
     execArgv: [],
