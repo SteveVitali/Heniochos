@@ -254,6 +254,14 @@ export interface WorldOptions {
   readonly clock?: contracts.Clock;
   /** The user policy asks for `ASKED` in the workspace (T96b), so a call of it waits for an answer. */
   readonly ask?: boolean;
+  /**
+   * The engine's definitions in place of the shipped ones, and each run's final-output schemas (T96c):
+   * a definition declaring a final output completes with a result, which the presentation gate exports.
+   */
+  readonly output?: {
+    readonly definitions: NonNullable<ReferenceBindings["definitions"]>;
+    readonly schemas: (ref: { readonly id: string }) => contracts.JsonObject | undefined;
+  };
 }
 /** The verified receipt the task's configuration reads: one test executed, none failed. */
 const PASSED = { stdout: `${JSON.stringify({ executed: 1, failed: 0 })}\n` };
@@ -409,6 +417,7 @@ export function composedWorld(
       decisions: {},
       tariff: () => TARIFF as never,
       model: { endpoint: MODEL.endpoint, capabilities: [CAPABILITIES as never] },
+      ...(o.output ? { output: { schemas: o.output.schemas } } : {}),
     },
     sandbox: fixtureBackend(fence, o),
   });
@@ -416,6 +425,7 @@ export function composedWorld(
     fetch: transport,
     run,
     ...(o.clock ? { clock: o.clock } : {}),
+    ...(o.output ? { definitions: o.output.definitions } : {}),
   };
   return {
     world: w,

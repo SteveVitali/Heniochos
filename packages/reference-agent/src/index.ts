@@ -101,6 +101,13 @@ export {
   type OutputWriters,
 } from "./headless-output.js";
 export { DRAIN_BUDGET_MS, type HeadlessIO, runHeadless } from "./headless.js";
+export { PRESENTATION_CODES } from "./headless-gate.js";
+export {
+  PRESENTATION_DESTINATION,
+  PRESENTATION_LIMIT_BYTES,
+  type Presentation,
+  createPresentation,
+} from "./presentation.js";
 export {
   type HeadlessStop,
   type HeadlessTrigger,

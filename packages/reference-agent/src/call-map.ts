@@ -313,8 +313,9 @@ const keyedOf = (method: string, authority: string): OperationDeclaration => ({
 /**
  * The headless client's flow (T96a; ADR-376): every method its run path calls, each declared, in an
  * entry beside `FLOWS` as the views' are, so the map's own `headless` row stays as landed. T96b adds
- * the signal's cancel, the resume, and the unattended deny's list and answer (ADR-377); the client is
- * its own entry, `runHeadless`, never a dispatched flow.
+ * the signal's cancel, the resume, and the unattended deny's list and answer (ADR-377), and T96c the
+ * presentation gate's export, with T95a's `EXPORT` declaration (ADR-378); the client is its own entry,
+ * `runHeadless`, never a dispatched flow.
  */
 export const HEADLESS_FLOWS: readonly FlowEntry[] = frozen([
   {
@@ -329,6 +330,7 @@ export const HEADLESS_FLOWS: readonly FlowEntry[] = frozen([
       "runs/resume",
       "approvals/list",
       "approvals/answer",
+      "content/export",
     ],
     tier: C0,
     operations: [
@@ -340,6 +342,7 @@ export const HEADLESS_FLOWS: readonly FlowEntry[] = frozen([
       resumeOf("runs/resume"),
       readOf("approvals/list", "approval.answer"),
       keyedOf("approvals/answer", "approval.answer"),
+      EXPORT,
     ],
   },
 ] satisfies FlowEntry[]);

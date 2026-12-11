@@ -30,10 +30,13 @@ import {
   verification,
 } from "./composed-world.js";
 import { instrumented, ioOf, stdin, writer } from "./headless-support.js";
+import { PRESENTING, presented } from "./presenting.js";
 import { steppedClock } from "./support.js";
 
 const PROMPT = "Summarise the fixture repository, T96A-PROMPT-7f3a";
 const ANSWER = "T96A-ANSWER-91c2, the fixture holds one file";
+/** The answer as the presenting world's final output (T96c). */
+const PRESENTED = presented(ANSWER);
 const prompted = (definition: string, ...more: string[]) => [
   "run",
   "--definition",
@@ -56,6 +59,8 @@ const SOURCE = [
   "headless-exit.ts",
   "headless-dispatch.ts",
   "headless-approvals.ts",
+  "headless-gate.ts",
+  "presentation.ts",
 ].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
 
 /** The records of `kind` among `records`. */
@@ -91,7 +96,7 @@ const identities = (records: readonly CliRecord[]) =>
 describe("the start path and the framing over the composed world (AC1, AC3, AC6)", () => {
   it("starts a plaintext-mode prompt with the prompt as its task, and writes only committed facts by the schema", async () => {
     const clock = steppedClock();
-    const cw = composedWorld("headless-prompt", [answer(ANSWER)], { clock });
+    const cw = composedWorld("headless-prompt", [PRESENTED.reply], { clock, output: PRESENTING });
     const e = await cw.start();
     const h = instrumented(e.engine);
     const w = writer();
@@ -120,12 +125,14 @@ describe("the start path and the framing over the composed world (AC1, AC3, AC6)
     expect(result.terminal).toEqual(committed.at(-1)?.payload);
     expect(identities(records)).toEqual(committed.map((r) => [r.seq, r.hash]));
     expect(await taskText(e, run)).toEqual([PROMPT]);
-    // AC6: no content record, no export, no answer, no byte of the task or the answer on stdout.
-    expect(ofKind(records, "content")).toEqual([]);
+    // T96c (ADR-378): the gate's one export of the result, written as content records; no byte of the
+    // task on stdout. A references-mode run keeps AC6's assertions (`headless-gate.test.ts`).
+    expect(h.methods().filter((m) => m === "content/export")).toHaveLength(1);
+    expect(ofKind(records, "content").map((r) => r.chunk)).toEqual([PRESENTED.stored]);
     expect(h.methods().filter((m) => !DECLARED.includes(m))).toEqual([]);
     expect(h.methods().filter((m) => m === "runs/start")).toHaveLength(1);
     const text = w.lines.join("");
-    expect([text.includes("T96A-PROMPT"), text.includes("T96A-ANSWER")]).toEqual([false, false]);
+    expect([text.includes("T96A-PROMPT"), text.includes("T96A-ANSWER")]).toEqual([false, true]);
     const isFramed = (l: string) => l.startsWith("{") && l.endsWith("}\n") && !l.includes("\u001b");
     expect(w.lines.every((l) => isFramed(l) && l.indexOf("\n") === l.length - 1)).toBe(true);
     expect(w.diagnostics).toEqual([]);
