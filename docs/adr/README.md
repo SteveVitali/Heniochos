@@ -385,3 +385,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-377](ADR-377-the-headless-clients-live-controls.md) | The headless client's live controls (SD-167, T96b's part; REQ-DX-320, REQ-DX-321) | T96b | Accepted |
 | [ADR-378](ADR-378-the-headless-clients-presentation-gate-and-byte-scan.md) | The headless client's presentation gate and byte scan (SD-167, T96c's part; REQ-DX-315, REQ-DX-316) | T96c | Accepted |
 | [ADR-379](ADR-379-the-egress-and-sandbox-kits-the-brokers-seam-refusal-and-t97s-cut.md) | The egress and sandbox conformance kits, the broker's seam refusal, and T97's cut (SD-048's kits; REQ-SEC-445, REQ-SEC-446) | T97 | Accepted |
+| [ADR-380](ADR-380-the-s1-probes-on-the-composed-build-the-nft5-record-and-the-sandbox-kits-s6-hook.md) | The S1 probes on the composed build, the NFT-5 start-up record, and the sandbox kit's S6 hook (REQ-SEC-113) | T97a | Accepted |

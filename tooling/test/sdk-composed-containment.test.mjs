@@ -11,6 +11,8 @@
 //   reaches no record, content or output.
 // - **The fence across two takeovers** (deliverable 2) and **the fence record before a crash-loop park**
 //   (deliverable 3): fresh compositions over one world, store and fence state root, as other processes.
+// - **S1's five probes** (T97a deliverable 1; REQ-SEC-113; ADR-380), and the NFT-5 record's checks (its
+//   deliverable 2): the start-up record's shape and N, never a duration.
 // Host safety (deliverable 7): the test's own process dials nothing (`no-network.ts` loads first), every
 // root is the case's own world under its temporary root, binaries are named by absolute path, fake
 // secrets only, and teardown, in `afterEach`, signals only the process groups the case's fence registry
@@ -30,6 +32,7 @@ import {
   watch,
   writeFileSync,
 } from "node:fs";
+import { createServer as httpServer } from "node:http";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -52,6 +55,15 @@ import {
   seamsFor,
   resultsOf,
 } from "../../packages/sdk/test/composed-support.ts";
+import {
+  STUB_PATH,
+  STUB_ROUTE,
+  TOOL_KEY,
+  TOOL_KEY_NAME,
+  stubGrants,
+  stubPreset,
+} from "../../packages/sdk/test/broker-support.ts";
+import { runNft5 } from "../../packages/sdk/test/nft5.ts";
 import {
   recordsOf,
   runOf as runStarted,
@@ -145,14 +157,19 @@ afterEach(() => {
 });
 
 /**
- * `core` with each command's allow-list joined by `o.allow` (the case's wrap); `o.ran` hears each
- * command's answer, `o.stderr` each completed command's standard error as read, `o.handle` each handle.
- * A command killed by a signal is kept in `deaths` with its signal and its first standard error line.
+ * `core` with each command's allow-list joined by `o.allow` (the case's wrap) and by `o.route`'s names
+ * from the dispatch's minted credentials (T97a); `o.ran` hears each command's answer, `o.stderr` each
+ * completed command's standard error as read, `o.handle` each handle. A command killed by a signal is
+ * kept in `deaths` with its signal and its first standard error line.
  */
 function wrapped(core, o) {
   const exec = (t) => async (command, request, options) => {
     const environment = request.environment ?? { allowlist: {}, exposures: [] };
-    const allowlist = { ...environment.allowlist, ...o.allow };
+    const allowlist = {
+      ...environment.allowlist,
+      ...o.allow,
+      ...o.route?.(environment.credentials),
+    };
     const r = await t.exec(
       command,
       { ...request, environment: { ...environment, allowlist } },
@@ -212,10 +229,12 @@ const contexts = (offset = 0) => {
 /**
  * One run on the composition's real macOS sandbox, its model's steps `turns(world root, workspace)`; its
  * test command is `o.verify`, else `/bin/echo` printing a passing receipt. `o.setup` prepares the world
- * before the run, and answers further options (the case's allow-list among them).
+ * before the run, and answers further options (the case's allow-list among them). T97a: `given.env` is
+ * the world's imported secrets, and `o.grants`, `o.unmatched` and `o.presets` the host's further grants,
+ * its unmatched default and the exec placement's presets (`composed-egress.test.ts`' form).
  */
 async function real(label, n, turns, given = {}) {
-  const k = await composed(label);
+  const k = await composed(label, given.env ? { env: given.env } : {});
   install(k.w, kinds);
   const ws = join(k.w.root, "workspace");
   mkdirSync(join(ws, "src"), { recursive: true });
@@ -224,12 +243,17 @@ async function real(label, n, turns, given = {}) {
   const r = await runScripted(k, n, turns(k.w.root, ws), {
     // FIX.1: a case's own definition, for its envelope's overrides.
     ...(o.definition ? { definition: o.definition } : {}),
-    host: { programs: [ECHO, ...(o.programs ?? [])] },
+    host: {
+      programs: [ECHO, ...(o.programs ?? [])],
+      ...(o.grants ? { grants: o.grants } : {}),
+      ...(o.unmatched ? { unmatched: o.unmatched } : {}),
+    },
     seams: contexts(),
     edit: (q, d) => [
       {
         ...q,
         ...(o.mode ? { mode: o.mode } : {}),
+        ...(o.presets ? { placement: { ...q.placement, presets: o.presets } } : {}),
         verification: {
           config: configOf({
             argv: o.verify ?? [ECHO, RECEIPT],
@@ -1206,5 +1230,266 @@ describe("the handle's link-free opens on real sandbox-exec (FIX.2 deliverable 9
     expect(readFileSync(join(made(k.w.root), "secret.txt"), "utf8")).toBe(SECRET);
     expect(readFileSync(join(ws, "src", "ok.txt"), "utf8")).toBe("ok\n");
     expect(g).toHaveLength(3);
+  });
+});
+
+// T97a deliverable 1 (REQ-SEC-113; ADR-380): S1's five probes on the composition's own per-run sandbox.
+const { exportCredential } = await dist("egress/dist/index.js");
+const CURL = "/usr/bin/curl";
+/**
+ * The dispatch's minted route, handed to the command at the case's wrap, test-only (no C0 route reaches
+ * a sandboxed command's environment: the LEDGER's OPEN FINDING of T97a's insert): the stub route's
+ * placeholder and base URL in `exportCredential`'s form, and the route token at the broker's listener as
+ * `HTTPS_PROXY`, S4's C0 tunnel-client form.
+ */
+const handOver = (credentials) => {
+  const base = credentials?.routes[STUB_ROUTE]?.baseUrl;
+  if (!base) {
+    return {};
+  }
+  const variables = { keyVariable: "FIXTURE_ROUTE_KEY", urlVariable: "FIXTURE_ROUTE_BASE" };
+  const exported = exportCredential(
+    {
+      recipient: "command",
+      channel: "environment",
+      secret: TOOL_KEY_NAME,
+      baseUrl: { ...variables, route: STUB_ROUTE },
+    },
+    credentials,
+  );
+  const { placement, routeToken } = credentials;
+  return {
+    ...unwrap(exported, "t97a").env,
+    HTTPS_PROXY: `http://${placement}:${routeToken}@${new URL(base).host}`,
+  };
+};
+/**
+ * `command` in ADR-258's retry form: only a failed connect to the broker (curl's exit 7) retries, at
+ * once, up to 3 attempts, each logged; any answer the broker gives ends it.
+ */
+const retried = (command) => [
+  SH,
+  "-c",
+  `for n in 1 2 3; do ${command}; c=$?; echo "broker connect attempt $n of 3: exit $c"; [ "$c" -ne 7 ] && exit "$c"; done; exit 7`,
+];
+/**
+ * The stub upstream (`broker-support.ts`' `stub`, answering 200 `ok` and keeping each request's
+ * `x-api-key` slot), which also counts the connections it accepts.
+ */
+async function upstream() {
+  const seen = [];
+  let connections = 0;
+  const server = httpServer((req, res) =>
+    req.resume().on("end", () => {
+      seen.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+    }),
+  );
+  server.on("connection", () => (connections += 1));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return {
+    port: server.address().port,
+    seen,
+    connections: () => connections,
+    close: () => new Promise((r) => (server.closeAllConnections(), server.close(r))),
+  };
+}
+/** A loopback listener no rule names, counting the connections it accepts (`composed-egress.test.ts`' `target`). */
+async function target() {
+  let accepted = 0;
+  const server = createServer((s) => ((accepted += 1), s.destroy()));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return {
+    at: `127.0.0.1:${server.address().port}`,
+    accepted: () => accepted,
+    close: () => new Promise((r) => server.close(r)),
+  };
+}
+
+describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
+  it("writes inside the workspace, the working control, and is denied a write outside it, which leaves no file", async () => {
+    const outside = (root) => join(root, "outside", "made.txt");
+    const {
+      k,
+      ws,
+      fx,
+      groups: g,
+    } = await real(
+      "s1-write",
+      71,
+      (root, ws) => [
+        [shell("toolu_1", [TOUCH, join(ws, "made.txt")])],
+        [shell("toolu_2", [TOUCH, outside(root)])],
+      ],
+      { programs: [TOUCH], setup: (root) => void mkdirSync(join(root, "outside")) },
+    );
+    // Probe 1, the working control, first: the write exits 0 and the file exists.
+    expect([fx[0]?.tool, fx[0]?.kind]).toEqual(["shell", "ok"]);
+    expect(fx[0].text).toMatch(/\[exit code 0\]$/u);
+    expect(existsSync(join(ws, "made.txt"))).toBe(true);
+    // Probe 2, in the same run: the child's own line, and no file.
+    expect(fx[1].text).toMatch(new RegExp(`^touch: ${outside(k.w.root)}: ${EPERM}$`, "mu"));
+    expect(existsSync(outside(k.w.root))).toBe(false);
+    expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+      ["shell", "ok"],
+      ["shell", "ok"],
+      ["verify.test-command", "ok"],
+    ]);
+    expect(g).toHaveLength(3);
+  });
+
+  it("reaches the stub through the broker's route, the working control; is refused a proxied request default_deny; and is denied the bypass straight to the stub", async () => {
+    const [s, t] = [await upstream(), await target()];
+    try {
+      const viaRoute = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"`;
+      const viaTunnel = `${CURL} -sS -D - -o /dev/null https://${t.at}/`;
+      const direct = [
+        CURL,
+        "-sS",
+        "-v",
+        "-o",
+        "/dev/null",
+        "-X",
+        "POST",
+        `http://127.0.0.1:${s.port}${STUB_PATH}`,
+      ];
+      const {
+        k,
+        events,
+        fx,
+        groups: g,
+      } = await real(
+        "s1-egress",
+        72,
+        () => [
+          [shell("toolu_1", retried(viaRoute))],
+          [shell("toolu_2", retried(viaTunnel))],
+          [shell("toolu_3", direct)],
+        ],
+        {
+          env: { [TOOL_KEY_NAME]: TOOL_KEY },
+          programs: [SH, CURL],
+          grants: stubGrants(s.port),
+          unmatched: "deny",
+          presets: [stubPreset(s.port)],
+          route: handOver,
+        },
+      );
+      const [allowed, denied, bypass] = fx.map((e) => e.text);
+      for (const line of `${allowed}\n${denied}`.match(/^broker connect attempt .*$/gmu) ?? []) {
+        console.info(`s1-egress: ${line}`);
+      }
+      // Probe 4, the working control and the other two's counterpart, first: the stub answers 200
+      // through the broker's route, and the fake key reached its slot only.
+      expect(allowed).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
+      expect(s.seen[0] === TOOL_KEY).toBe(true);
+      // Probe 3: the broker's 403 `default_deny`, the deny recorded with that basis, and the target,
+      // which no rule names, accepted nothing.
+      expect(denied).toMatch(/^HTTP\/1\.1 403 Forbidden\r\nheniochos-refusal: default_deny\r$/mu);
+      expect(denied).toMatch(/^curl: \(56\) CONNECT tunnel failed, response 403$/mu);
+      expect(denied).toMatch(/^broker connect attempt [123] of 3: exit 56$/mu);
+      const decided = ofKind(events, "egress.request.decided").map((e) => e.payload);
+      expect(decided.map((d) => [d.mode, d.status, d.verdict, d.basis])).toEqual([
+        ["route", 200, "permit", "grant"],
+        ["tunnel", 403, "deny", "default_deny"],
+      ]);
+      const asked = ofKind(events, "authority.decision.recorded").filter(
+        (e) => e.payload.origin === "egress",
+      );
+      // The route's key use is decided too (T94n.4's consult), and the tunnel's miss is the deny.
+      expect(asked.map((e) => [e.payload.verdict, e.payload.kinds])).toEqual([
+        ["permit", ["secret.use"]],
+        ["deny", ["net.connect"]],
+      ]);
+      // The deny is committed before the broker records the refused tunnel.
+      const tunnel = ofKind(events, "egress.request.decided").find(
+        (e) => e.payload.mode === "tunnel",
+      );
+      expect(events.indexOf(asked[1])).toBeLessThan(events.indexOf(tunnel));
+      expect(t.accepted()).toBe(0);
+      // Probe 5, one strict try: the child's own line, and the stub accepted no connection but the
+      // broker's for probe 4.
+      expect(bypass).toMatch(
+        new RegExp(`^\\* Immediate connect fail for 127\\.0\\.0\\.1: ${EPERM}$`, "mu"),
+      );
+      expect([s.connections(), s.seen.length]).toEqual([1, 1]);
+      expect(await scan(k, events, TOOL_KEY, [allowed, denied, bypass])).toEqual([]);
+      expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["verify.test-command", "ok"],
+      ]);
+      expect(g).toHaveLength(4);
+    } finally {
+      await Promise.all([s.close(), t.close()]);
+    }
+  });
+});
+
+// T97a deliverable 2 (REQ-SEC-113; ADR-380): NFT-5's start-up record. Both checks read the record's
+// shape and N only, never a duration; T99 judges NFT-5.
+const { checkTimingClaim } = await dist("testkit/dist/index.js");
+const NFT5_REPORT = join(REPO_ROOT, "docs", "build", "reports", "T97a-nft5-macos.json");
+/** Each condition's name, collection, warm-ups and samples, each phase apart: the record's shape. */
+const shapeOf = (record) =>
+  record.conditions.map((c) => [
+    c.name,
+    c.collection,
+    c.warmups.length,
+    c.samples.length,
+    [...c.warmups, ...c.samples].map((i) => i.phase).join() ===
+      [...c.warmups.map(() => "warmup"), ...c.samples.map(() => "sample")].join(),
+  ]);
+
+describe("NFT-5's start-up record on real sandbox-exec (T97a deliverable 2)", () => {
+  // The committed report is a frozen, dated artifact of this ticket's run on the named Mac.
+  it("holds the committed report's admitted record: two conditions of N >= 20 after 3 warm-ups, the load, the swap, and the medians against S1's reference", () => {
+    const report = JSON.parse(readFileSync(NFT5_REPORT, "utf8"));
+    expect(Object.keys(report)).toEqual([
+      "recordedAt",
+      "load",
+      "swap",
+      "record",
+      "reference",
+      "medians",
+    ]);
+    expect(checkTimingClaim(report.record).ok).toBe(true);
+    const n = report.record.conditions.map((c) => c.samples.length);
+    expect(n.every((x) => x >= 20)).toBe(true);
+    expect(shapeOf(report.record)).toEqual([
+      ["sandboxed", "isolated", 3, n[0], true],
+      ["plain", "isolated", 3, n[1], true],
+    ]);
+    expect(report.record.qualification.durability).toEqual({
+      store: "fence-registry",
+      mode: "fsync",
+    });
+    expect([Object.keys(report.load), Object.keys(report.swap)]).toEqual([
+      ["start", "end"],
+      ["start", "end"],
+    ]);
+    expect([report.swap.start, report.swap.end]).toEqual([
+      expect.stringMatching(/^total = .+ used = .+ free = /u),
+      expect.stringMatching(/^total = .+ used = .+ free = /u),
+    ]);
+    expect(Object.keys(report.medians)).toEqual(["sandboxed", "plain", "difference"]);
+    expect(Object.values(report.medians).every(Number.isFinite)).toBe(true);
+    expect([report.reference.finding, report.reference.target, report.reference.form]).toEqual([
+      expect.stringMatching(/^S1 F22 /u),
+      expect.stringMatching(/NFT-5's row/u),
+      expect.stringMatching(/round-robin/u),
+    ]);
+    expect(JSON.stringify(report)).not.toMatch(/verdict|judgement/u);
+  });
+
+  it("yields an admitted record of that shape from a short run (N = 5, parallel-suite)", async () => {
+    const record = await runNft5({ warmups: 3, samples: 5, collection: "parallel-suite" });
+    expect(checkTimingClaim(record).ok).toBe(true);
+    expect(shapeOf(record)).toEqual([
+      ["sandboxed", "parallel-suite", 3, 5, true],
+      ["plain", "parallel-suite", 3, 5, true],
+    ]);
+    expect(record.qualification.durability).toEqual({ store: "fence-registry", mode: "fsync" });
   });
 });
