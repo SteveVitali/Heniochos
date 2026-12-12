@@ -127,6 +127,12 @@ placeholder or a route token.
   placement's own placeholder is presented there, over verified TLS or to a declared loopback endpoint.
   Otherwise it refuses `placeholder_misplaced` (a placeholder in a body, query, path, other header or on
   another route) or `credential_slot_mismatch` (any other value in the slot). A tunnel never injects.
+  When the placement's loaded policy permits or asks, `mint`'s `env` gives a sandboxed command or
+  MCP server its run capabilities: `HENIOCHOS_ROUTE_<N>_BASE_URL` for each permitted or asked route
+  that is bound or declares no credential, `HENIOCHOS_ROUTE_<N>_KEY` for each bound route's
+  placeholder, and `HTTPS_PROXY` with the route token on a loopback listener (`<N>` the route id
+  upper-cased, each other character `_`). Two routes with one `<N>`, or a name over 128 characters,
+  are refused `config_invalid`.
 - **Reflections.** A credentialed response is scrubbed while it streams (`createScrubber`, holding back
   `length - 1` bytes across chunk boundaries) and in its headers, with `[heniochos:scrubbed]`, and
   recorded as `secrets.reflection.scrubbed`. The third reflecting response in a run revokes the binding.

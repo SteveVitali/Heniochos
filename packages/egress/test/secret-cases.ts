@@ -7,6 +7,7 @@
 // is a boolean, so no value is printed. The child-process placements are custody.test.ts's and secrets.test.ts's.
 import { readFileSync } from "node:fs";
 import net from "node:net";
+import { join } from "node:path";
 import tls from "node:tls";
 import {
   type ContentRef,
@@ -23,6 +24,7 @@ import {
   BROKER_ENFORCEMENT,
   type BrokerClientDeps,
   type BrokerDeps,
+  type BrokerStart,
   EGRESS_PRESETS,
   EGRESS_PRESET_IDS,
   SCRUBBED,
@@ -48,6 +50,7 @@ import {
 import type { Scenario } from "@heniochos/testkit";
 import { dest } from "./cases.js";
 import {
+  type Answer,
   type UpstreamAnswer,
   channelPair,
   credentialUpstream,
@@ -58,6 +61,7 @@ import {
   route,
   standInCustody,
   standInPoint,
+  tempDir,
   testCa,
 } from "./support.js";
 
@@ -146,6 +150,8 @@ export async function secretWorld(
     broker?: Partial<BrokerDeps>;
     client?: Partial<BrokerClientDeps>;
     custody?: Readonly<Record<string, string>>;
+    /** The listener (FIX.5): a Unix socket in place of the loopback default. */
+    start?: BrokerStart;
   } = {},
 ) {
   const ca = testCa(["api.example.com", "other.example.com"]);
@@ -175,17 +181,13 @@ export async function secretWorld(
     // A permitted credential consult pairs with the route's binding unless `pairs: false` (T94n.4).
     ...(o.pairs === false ? {} : { binding: () => bindingId }),
   });
-  const r = await connectBroker(
-    parent,
-    {},
-    {
-      append: async (d) => void drafts.push(...d),
-      keyed: async (t) => keyed(t),
-      content: async (v) => (contents.push(v), contentRef(v)),
-      decider,
-      ...o.client,
-    },
-  );
+  const r = await connectBroker(parent, o.start ?? {}, {
+    append: async (d) => void drafts.push(...d),
+    keyed: async (t) => keyed(t),
+    content: async (v) => (contents.push(v), contentRef(v)),
+    decider,
+    ...o.client,
+  });
   if (!r.ok) {
     throw new Error(r.error.reason);
   }
@@ -271,6 +273,47 @@ export function viaTunnel(
     });
   });
 }
+/**
+ * FIX.5's world (ADR-388): `svc`, and `open`, a credential-less route; its upstream answers 200.
+ */
+const open = httpRoute("open", "https://other.example.com");
+const opened = (o: Parameters<typeof secretWorld>[0] = {}) =>
+  secretWorld({ routes: [svc(), open], reply: () => ({ status: 200, chunks: ["ok"] }), ...o });
+/** Loads `routes` as placement `id` of `w`, then mints it. */
+async function mintAs(
+  w: Awaited<ReturnType<typeof secretWorld>>,
+  id: string,
+  routes: EgressRouteRule[] = [],
+) {
+  if (!(await w.handle.load({ id }, policy({ placement: id, routes }))).ok) {
+    throw new Error("the placement did not load");
+  }
+  return w.handle.mint({ id, run: RUN, expiresAt: EXPIRES });
+}
+const names = (env: object) => Object.keys(env).sort().join();
+const refusedAt = (r: { ok: boolean; error?: { code: string; path?: unknown } }) =>
+  r.ok ? "minted" : `${r.error?.code} ${JSON.stringify(r.error?.path)}`;
+/**
+ * A CONNECT to `target` through the proxy `HTTPS_PROXY` names, its user information sent as curl
+ * sends it (`Basic`): the status and refusal.
+ */
+const viaProxy = (proxy: string, target: string): Promise<string> =>
+  new Promise((resolve) => {
+    if (!URL.canParse(proxy)) {
+      return resolve("no proxy");
+    }
+    const u = new URL(proxy);
+    const basic = Buffer.from(`${u.username}:${u.password}`).toString("base64");
+    const s = net.connect(Number(u.port), u.hostname).on("error", () => resolve("error"));
+    s.write(
+      `CONNECT ${target} HTTP/1.1\r\nhost: ${target}\r\nproxy-authorization: Basic ${basic}\r\n\r\n`,
+    );
+    s.once("data", (d: Buffer) => {
+      const head = d.toString("latin1");
+      s.destroy();
+      resolve(`${head.split(" ")[1]} ${/heniochos-refusal: (\S+)/u.exec(head)?.[1]}`);
+    });
+  });
 
 export const SECRET_CASES: readonly Scenario<unknown>[] = [
   // AC3 — bindings (REQ-SEC-403, REQ-SEC-407).
@@ -837,6 +880,156 @@ export const SECRET_CASES: readonly Scenario<unknown>[] = [
       c(
         "one that cannot take a base URL is refused at C0, and no other recipient or channel gets a route (HOST-07p)",
         others.every((x) => x === "secret_export_refused"),
+      ),
+    ];
+  }),
+  // FIX.5 (ADR-388; REQ-SEC-400, REQ-SEC-428): the environment `mint` gives a placement.
+  run("secrets/minted-environment-names-and-values (FIX.5)", async () => {
+    const w = await opened();
+    const { env, routeToken } = w.creds;
+    const port = w.handle.endpoint.kind === "loopback" ? w.handle.endpoint.port : 0;
+    const openBase = w.handle.routeBase("pl-1", "open");
+    const [none, asked] = [
+      await mintAs(w, "pl-none"),
+      await mintAs(w, "pl-ask", [
+        httpRoute("asked", "https://other.example.com", { verdict: "ask" }),
+      ]),
+    ];
+    const unbound = await opened({ custody: {} });
+    const path = join(tempDir("sock"), "broker.sock");
+    const unix = await opened({ start: { listen: { kind: "unix", path } } });
+    const unixOpen = unix.handle.routeBase("pl-1", "open");
+    return [
+      c(
+        "a networked placement's environment names its permitted routes' base URLs, the bound route's placeholder and HTTPS_PROXY",
+        names(env) ===
+          "HENIOCHOS_ROUTE_OPEN_BASE_URL,HENIOCHOS_ROUTE_SVC_BASE_URL,HENIOCHOS_ROUTE_SVC_KEY,HTTPS_PROXY",
+      ),
+      c(
+        "the values are the placeholder, each route's broker base URL, and the proxy with the route token at the listener",
+        env.HENIOCHOS_ROUTE_SVC_KEY === w.ph &&
+          env.HENIOCHOS_ROUTE_SVC_BASE_URL === w.creds.routes.svc?.baseUrl &&
+          openBase.ok &&
+          env.HENIOCHOS_ROUTE_OPEN_BASE_URL === openBase.value &&
+          env.HTTPS_PROXY === `http://heniochos:${routeToken}@127.0.0.1:${port}`,
+      ),
+      c(
+        "no value holds the secret or a credential pattern, and the credentials validate as heniochos/placement-credentials@1",
+        Object.values(env).every((v) => !v.includes(SECRET) && findCredentials(v).length === 0) &&
+          check(
+            schema("heniochos/placement-credentials@1") as never,
+            JSON.parse(JSON.stringify(w.creds)),
+          ).ok,
+      ),
+      c(
+        "a placement whose policy permits and asks for nothing gets no environment",
+        none.ok && names(none.value.env) === "",
+      ),
+      c(
+        "an asked credential-less route gets its base URL, and the placement HTTPS_PROXY",
+        asked.ok && names(asked.value.env) === "HENIOCHOS_ROUTE_ASKED_BASE_URL,HTTPS_PROXY",
+      ),
+      c(
+        "a slot-declaring route whose secret is unbound gets no name; the credential-less route and the proxy keep theirs",
+        names(unbound.creds.env) === "HENIOCHOS_ROUTE_OPEN_BASE_URL,HTTPS_PROXY",
+      ),
+      c(
+        "on a Unix-socket listener the same names but HTTPS_PROXY, each base URL routeBase's",
+        names(unix.creds.env) ===
+          "HENIOCHOS_ROUTE_OPEN_BASE_URL,HENIOCHOS_ROUTE_SVC_BASE_URL,HENIOCHOS_ROUTE_SVC_KEY" &&
+          unix.creds.env.HENIOCHOS_ROUTE_SVC_BASE_URL === unix.creds.routes.svc?.baseUrl &&
+          unixOpen.ok &&
+          unix.creds.env.HENIOCHOS_ROUTE_OPEN_BASE_URL === unixOpen.value &&
+          unixOpen.value.startsWith("http://localhost/"),
+      ),
+    ];
+  }),
+  run("secrets/minted-environment-credential-less-route (FIX.5)", async () => {
+    const w = await opened();
+    const base = w.creds.env.HENIOCHOS_ROUTE_OPEN_BASE_URL ?? "";
+    // A request with no base URL to send it to answers status 0, so a missing name fails its check.
+    const get = (headers: Record<string, string> = {}) =>
+      route(base, "/v1/items", { headers }).catch((): Answer => ({
+        status: 0,
+        headers: {},
+        body: "",
+      }));
+    const got = await get();
+    const seen = w.up.seen.length;
+    const misplaced = await get({ "x-api-key": w.ph });
+    return [
+      c("routes stays the bound routes: svc only", names(w.creds.routes) === "svc"),
+      c(
+        "a GET on the credential-less route's base URL answers 200, and the upstream saw no x-api-key",
+        got.status === 200 && seen === 1 && w.up.seen[0]?.headers["x-api-key"] === undefined,
+      ),
+      c(
+        "the placeholder on that route is refused placeholder_misplaced before forwarding",
+        misplaced.status === 403 &&
+          misplaced.headers["heniochos-refusal"] === "placeholder_misplaced" &&
+          w.up.seen.length === 1,
+      ),
+    ];
+  }),
+  run("secrets/minted-environment-clash-refused (FIX.5)", async () => {
+    const w = await opened();
+    const other = "https://other.example.com";
+    const clash = await mintAs(w, "pl-clash", [open, httpRoute("OPEN", other)]);
+    const id = "r".repeat(128);
+    const long = await mintAs(w, "pl-long", [httpRoute(id, other, { from: { grant: "grant-r" } })]);
+    const minted = payloads(w.drafts, "secrets.placement.minted").map((p) => p.placement);
+    return [
+      c(
+        "two routes whose names coincide are refused config_invalid at the second's id",
+        refusedAt(clash) === 'config_invalid ["routes",1,"id"]',
+      ),
+      c(
+        "a 128-character route id, whose name is 153 characters, is refused config_invalid at its id",
+        refusedAt(long) === 'config_invalid ["routes",0,"id"]' &&
+          `HENIOCHOS_ROUTE_${id}_BASE_URL`.length === 153,
+      ),
+      c(
+        "a refused mint records nothing: no secrets.placement.minted names either placement",
+        JSON.stringify(minted) === '["pl-1"]',
+      ),
+      c(
+        "the working control: pl-1, minted before in the same world, holds its names",
+        names(w.creds.env).split(",").length === 4,
+      ),
+    ];
+  }),
+  run("secrets/minted-proxy-token-void-after-revoke (FIX.5)", async () => {
+    const consulted: unknown[] = [];
+    const decide = async (f: unknown) => (consulted.push(f), { verdict: "permit" as const });
+    const w = await opened({ client: { decider: { decide } } });
+    const proxy = w.creds.env.HTTPS_PROXY ?? "";
+    const target = `${PUBLIC}:443`;
+    const ours = async () => (
+      await w.handle.flush(),
+      w.decided().filter((d) => d.placement === "pl-1")
+    );
+    const before = [await viaProxy(proxy, target), await ours()] as const;
+    const revoked = await w.handle.revoke("pl-1", "settled", 1);
+    const after = [await viaProxy(proxy, target), await ours()] as const;
+    const replaced = (await w.place("pl-1", 1)).env.HTTPS_PROXY ?? "";
+    return [
+      c(
+        "before revoke the proxy's token authenticates: 403 host_not_allowed for pl-1, no consult and no dial",
+        before[0] === "403 host_not_allowed" &&
+          JSON.stringify(before[1].map((d) => [d.mode, d.basis])) ===
+            '[["tunnel","host_not_allowed"]]' &&
+          consulted.length === 0 &&
+          w.up.seen.length === 0,
+      ),
+      c(
+        "after revoke the token is a 407 proxy_auth_required, and no new decision names the placement",
+        revoked.ok && after[0] === "407 proxy_auth_required" && after[1].length === 1,
+      ),
+      c(
+        "a fresh load and mint gives HTTPS_PROXY a new token, and the revoked one still reads 407",
+        replaced.startsWith("http://heniochos:") &&
+          replaced !== proxy &&
+          (await viaProxy(proxy, target)) === "407 proxy_auth_required",
       ),
     ];
   }),
