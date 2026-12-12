@@ -1,0 +1,20 @@
+RULING 1 FOR FIX.4 (the coordinator, 2026-12-12T08:11:52Z), on review 1 of draft 1
+Review: docs/planning/work/BUILD/inserts/FIX.4-review-1-return.md, SHA256 968a5a7c3d92ea3ab9f91492aecfd4872e2c12323d6bf98955c0a3599c0fa778 (REVIEW REVISE, read at 6daf681b).
+Draft 1: contract da476c795c7b39a9e48396268af8adc5830ea9a95fc18951233d01238002f02a, ledger-lines 6a6c094f9668ec54d2a0317e5179a97e78018ea4a63bc13f08cc8eef6c68e233, notes 3ce8008ffc51615199757e9543cd2bcf1cdcb9e5555680e78250a8e2f2995569.
+
+1. Review 1 is accepted in full. Its 22 replacements are applied by script, in order, to rev-1/. Finding 2's id swap (D-FIX.4-1 and D-FIX.4-2 exchanged in all three files) is then applied, so the row opened at the insert takes the lower id: D-FIX.4-1 (kind F, the eval path's owner reads) at the insert, D-FIX.4-2 (kind D, REC.2) at the close. Findings 3 to 9 are carried by the replacements. Finding 10 changes nothing: AC7's list stays.
+
+2. The eval path's owner reads (the drafter's point 1; review finding 1). The coordinator checked the review's reading at 834d2407: C0's identity authenticates only the owner's sessions (packages/authority/src/identity.ts:1-14); the evaluation's credential is the owner's auth session (packages/sdk/src/defaults/eval-path.ts:400-406); scoring runs are opened for config.principal, "the evaluation's, never the subject's" (packages/evals/src/runner.ts:80).
+   - At C0 the effect is a denial only: where config.principal is not the owner's, once a scoring run's header commits the owner is refused its subject run's items for a read and an export, and the export reservation. No other principal reads them at C0.
+   - It is not FIX.4's, and FIX.4 builds nothing of it. D-FIX.4-1 (kind F) opens at FIX.4's insert with the review's corrected text, its latest point T101.
+   - Its route is the coordinator's, before T101's START: a read-only diagnosis of whether LV-01's configuration reaches it, and of what the spec says about a scoring run's principal and erasure scope. Then a ruling: an sdk digest-index fix insert, a change to where scoring runs sit, or T101's configuration. If the spec does not settle whether a scoring run under the evaluation's principal may share its subject's erasure scope, the coordinator puts that point to the operator with a recommendation.
+
+3. The principal check (point 2) is accepted: a landed invariant made explicit (owners and owning come from one header). Finding 6's other-principal leg in AC4 and mutant M6b are in.
+
+4. The two refusals (point 3) are accepted: registered, landed answers for content/export, and not a fallback. A scope with no indexed run keeps run-disclosure.ts:294-295's landed answer, with no path (finding 5).
+
+5. The resolution's cost (point 4) is accepted as bounded (at most every run of one scope, stopping at the first covering run). It stays unmeasured; D-FIX.4-2's reading (3) carries it to REC.2.
+
+6. Size. Finding 6 adds about 15 raw case lines: about 283 raw, about 962 at 3.4 and 821 at 2.9, under the read budget of about 1,050. The checkpoint stays after the source. The drafter restates the figures at the re-anchor; the named cut is unchanged.
+
+7. The re-anchor. The drafter re-anchors rev-1 at T98a's close, 834d24071b2d944b98788890d68fb36ac7fedb13 (PR #188): anchors, names and records only. T98a changed no package source, so the drafter confirms that no sdk anchor moved since 4aed7068 (its own point 4) and that D-T97c.1-3's committed text matches disclosure ruling 1, point 3. The row sits after T98a's landed row 99a; the insert goes on T98a's branch, stevenvitali/heniochos-spec1-t98a; the ticket branch is stevenvitali/heniochos-spec1-fix-4. With no substantive change, no further review round runs. If the re-anchor needs a substantive change, the drafter stops and returns it.
