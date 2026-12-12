@@ -438,3 +438,52 @@ describe("first-write encryption, the request manifest and the redactor over SQL
     expect(credentialRedactor().redact(clean)).toEqual({ bytes: clean, losses: [] });
   });
 });
+
+// T99a (REQ-ARCH-911, NFT-6; ADR-389): the stores' group cap of 64, five times past it by a different amount.
+describe("the group cap past its bound (T99a)", () => {
+  it("refuses groups of 65 to 69 drafts envelope_invalid group_over_limit, storing none, and commits 64, on the memory and SQLite stores", async () => {
+    const sqlite = openSqliteStore({
+      scope: SCOPE,
+      path: join(dir, "t99a.db"),
+      busyTimeoutMs: 1000,
+    });
+    opened.push(sqlite);
+    for (const store of [createMemoryStore({ scope: SCOPE }), sqlite]) {
+      const r = rig(store);
+      const w = await run(r);
+      const captured = await w.content.capture({
+        bytes: utf8("t99a group"),
+        mediaType: "text/plain",
+      });
+      const group = (n: number) =>
+        Array.from({ length: n }, () => attach(captured.ok && captured.value.ref));
+      const stored = async () => {
+        let n = 0;
+        for await (const _ of r.ledger.reader.events(w.run)) {
+          n += 1;
+        }
+        return n;
+      };
+      const before = await stored();
+      for (const n of [65, 66, 67, 68, 69]) {
+        const past = await w.tryAppend(group(n));
+        const e = (past.ok ? {} : past.error) as {
+          code?: string;
+          reason?: string;
+          index?: number;
+          detail?: { code: string };
+        };
+        expect([n, e.code, e.reason, e.index, e.detail?.code]).toEqual([
+          n,
+          "refused",
+          "envelope_invalid",
+          64,
+          "group_over_limit",
+        ]);
+      }
+      expect(await stored()).toBe(before);
+      expect((await w.tryAppend(group(64))).ok).toBe(true);
+      expect(await stored()).toBe(before + 64);
+    }
+  });
+});

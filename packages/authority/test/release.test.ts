@@ -320,3 +320,29 @@ describe("the secret-use route apart from export (AC7; REQ-SEC-712)", () => {
     );
   });
 });
+
+// T99a (REQ-ARCH-911, NFT-6; ADR-389): a decision's chunk count, five times past it by a different amount.
+describe("the chunk count past its bound (T99a)", () => {
+  it("refuses 1 to 5 chunks past the decision's 4 each limit_exceeded, zero-filled, and delivers the 4 admitted intact", async () => {
+    const { w, release, request, decision } = await exported({
+      limits: { bytes: CANARY.byteLength, items: 1, chunks: 4 },
+    });
+    const channel = value(await release.open(decision.body.decision, useOf(request)));
+    const admitted = [1, 2, 3, 4].map((n) => `chunk ${n}`);
+    for (const [n, text] of admitted.entries()) {
+      expect(value(await channel.enqueue(utf8(text)))).toBe(n + 1);
+    }
+    for (const over of [1, 2, 3, 4, 5]) {
+      for (let n = 0; n < over; n += 1) {
+        const chunk = utf8(`past ${over}.${n}`);
+        expect([over, codeOf(await channel.enqueue(chunk)), chunk.every((x) => x === 0)]).toEqual([
+          over,
+          "limit_exceeded",
+          true,
+        ]);
+      }
+    }
+    expect(value(await channel.handoff())).toBe(4);
+    expect(w.delivered.map((b) => new TextDecoder().decode(b))).toEqual(admitted);
+  });
+});
