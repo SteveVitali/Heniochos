@@ -1,0 +1,41 @@
+RULING 1 FOR FIX.5 (the coordinator, 2026-12-12T09:48:27Z), on review 1
+Review: docs/planning/work/BUILD/inserts/FIX.5-review-1-return.md, SHA256 a350ce7668c7c1a906d050c185a620a1c0926c34afa7d8c584ac951439bbf201 (REVIEW REVISE: 7 blocking, 5 advisory, 31 replacements; audit clean: git show, grep, ls-tree and archive at ff77e98a only, writes only in its own directory, now deleted).
+Draft: BUILD/inserts/FIX.5/ (contract 863d667f…, ledger-lines 9a876984…, notes 207106e1…).
+
+1. **Review 1 is accepted in full.** BUILD/inserts/FIX.5-apply-review-1.py applies all 31 replacements, each matching once, to BUILD/inserts/FIX.5/rev-1/.
+
+2. **The coordinator checked these claims at ff77e98a. Each holds.**
+   - **The world's decider permits,** and the resolver maps other.example.com to a public address (egress/test/secret-cases.ts:158-176), so AC4's before-leg needs the address literal.
+   - **revoke** sends the broker's op before tokens.delete (egress/src/client.ts:959-964), so only a re-place leg can kill M10.
+   - **A nested call** dispatches with inputs.placement and nested = true (sdk/src/defaults/run-tools.ts:930).
+   - **testkit's openJobChildren** merges credentials.env after the allowlist and refuses env_name_conflict (testkit/src/children.ts:116-129).
+   - **REQ-SEC-105 and REQ-SEC-424** are both T59's (00_MANIFEST.md:2645, :2764).
+   - **ADR-381 :74:** each positive connect to the broker takes retried.
+   - **The pattern-check odds.** The route token is randomBytes(32) in base64url, 43 characters (client.ts:741). Over contracts' patterns (contracts/src/credentials.ts) the coordinator recomputed AIza 3.0e-7, gh?_ 3.8e-7, e2b_ 4.5e-7, npm_ 7.6e-8 and xox?- 1.4e-7. The sum is about 1.34e-6 per mint, so about 1 in 750,000 is right.
+
+3. **The six review points,** as the drafter chose them and the review agreed:
+   - (1) a network-denied placement gets nothing, and the settings-layer residual is D-FIX.5-1 reading (2);
+   - (2) the names are HTTPS_PROXY, HENIOCHOS_ROUTE_<N>_BASE_URL and HENIOCHOS_ROUTE_<N>_KEY. A clash is refused config_invalid before the record, counting only routes that get a name (finding 9);
+   - (3) ask routes and destinations count as networked;
+   - (4) one new real case, with findings 3 and 10 applied;
+   - (5) the death case's "no * Connected to line" assertion is kept, and every landed predicate stays;
+   - (6) no predicate moves. The printed lines tell the readings apart, and a recurrence comes back to the coordinator.
+
+4. **The size.** About 328 raw after the review, about 1,045 at 3.4 times, against the read budget of about 1,050.
+   - **The checkpoint** stays after the source and the fixture cases.
+   - **The named cut** (AC6's credential-less legs) stands, and the worker states the measured figure at the checkpoint. Its stop-past is the drafter's figure, re-derived at the re-anchor.
+
+5. **The re-anchor, by the broker-route finding's ruling 2** (2026-12-12-broker-route-ruling-2.txt, SHA256 612f1bdd5ca24ed44a9590eac8fd45c71ca45ed8a6481c01321128b5d34795fb). FIX.5 moves to chain row 100a after T99, and the drafter re-anchors rev-1 at T99's close:
+   - the file name 100a_FIX.5__minted-route-environment.md, the row, its Sequence line and the Depends-on line (T99's close);
+   - ADR-388 for ADR-387 everywhere;
+   - the Plan extensions line naming T100 as the next ticket;
+   - the PHASE LOG line at T99's close;
+   - the BUILD_INDEX seq: 100a, unless T99's row already holds it;
+   - the notes for T99, which become moot or move to T100;
+   - any line T99's landed records move. That includes a D-T99 row or note naming the broker route or HTTPS_PROXY, and T99's ADR-387 where it cites NFT-5 or the composed path.
+
+   A re-anchor that changes no substance needs no fresh review. A substantive change calls one.
+
+6. **For T101's START (the coordinator's note).** Reading (13) is a behaviour change on the composed path. A proxy-honouring tool's HTTPS traffic now reaches the broker, where an unlisted host is decided, recorded and counted, instead of being denied by the OS. T101's START names it for LV-01's run.
+
+7. **Operator points:** none.
