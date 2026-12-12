@@ -1,0 +1,19 @@
+RULING 6 FOR THE T97 SPLIT: T97c.1's residual rows 11 and 13 against T97c's pattern pass. From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-11T08:25:49Z.
+
+THE QUESTION. The drafter's re-anchor of T97c.1 at T97c's close (revision START 5; return `BUILD/inserts/T97c.1/drafter-return-1.md`, a585efe7e6c2f401b6156491941731b35838aa7fc7b52feb4d690e5679ef08e7) made no substantive change. It named one difference from what T97c.1 assumed. T97c's scanner runs T3's credential patterns over every read (ADR-382 decision 3), so any credential-shaped value in a sink is a find, bound or not. Deliverable 1 exercises rows 11 and 13 in the C0 census, while deliverable 3 lists them as residuals and AC1 asks that the census find no secret value. The drafter recommended leaving the steps with the worker.
+
+THE FACTS (S4 §6 at 4fe871ea, :1068–1117).
+- **Row 11** (a permitted call returns a newly minted secret; Tool, Ctx, Ldg): the route presets exclude credential-minting paths by default, and the capture-time redactor's credential patterns apply. Residual: an unknown format is user content of the run, outside brokered custody.
+- **Row 13** (the user pastes a key into the conversation or a tool argument; Ctx, Ldg): the input redactor runs on principal input before capture, with credential patterns and fingerprints. Residual: unknown formats, and the provider has already received what the user sent.
+- **S4's reading:** rows 11 and 13 are user content the run did not obtain from custody, defended in depth and recorded as residuals. A capture-time redactor has landed (`ledger/src/content.ts:201`, `credentialRedactor`). Which sinks each landed redactor reaches is for the worker to establish from the code.
+- So rows 11 and 13 cannot read clean on every sink: for row 13, Ctx holds what the provider received. In the C0 census they would make AC1 contradict itself.
+
+THE RULING.
+1. **Rows 11 and 13 leave the C0 census.** The C0 census reads clean (exit 0), with each pass's positive control found, over the other C0 rows exactly as drafted.
+2. **They run in a residual census of their own:** a second composed world and census in the same file, in deliverable 1's form.
+   - **The values:** for each row, one known-format value (a pattern-shaped fake made at run time by `fakeCredential`, bound to nothing) and one unknown-format value (made at run time, matching no pattern). Each is a text canary of this census, beside the bound values.
+   - **The steps:** row 11, a permitted call to a loopback upstream returns both values; row 13, the principal input and a tool argument hold both values.
+   - **The reading:** the census reads `findings` (exit 1), with each pass's positive control found. The case pins the exact finds the landed code gives, each by sink kind, row, pass and value, and asserts that no bound value is found. The census records each find as its row's residual, with S4's reason.
+3. **The stop.** A known-format value found in a sink that a landed redactor covers, by that redactor's own code or ADR, is a landed-part defect. The worker commits green and returns TICKET-BLOCKED T97c.1 with the evidence and the smallest fix. Any other find is pinned and recorded, and a known-format one is named as a point for the coordinator in the return. The worker routes none of them.
+4. **The size:** about 40 raw more in the fixture-backend file, about 360 raw in all. That is about 1,224 at 3.4 times, 1,044 at 2.9, and about 784 at the measured rates. No cut is named, and the checkpoint's stop-past figure stays about 1,140.
+5. **No further review.** This is the coordinator's ruling, applied by `BUILD/inserts/T97c.1/apply-ruling-6.py` to rev-1, which writes `final/`, as rulings 4 and 5 were applied. The rounds stay 2. The insert's README records this ruling.
