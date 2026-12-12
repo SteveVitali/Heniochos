@@ -8,6 +8,8 @@ import "./no-network.js";
 // One flag swaps T70's landed `covers` into governance: AC6's committed mutant.
 // T94n.9a (ADR-364): a held run's export over its live meter, its release retried under its own ids (AC3),
 // and `drain`'s revokes, their order and the slot marking (AC6).
+// FIX.4 (ADR-386): runs started without the engine in `composed-support.ts`' one conversation share an
+// erasure scope; a plaintext export is charged to the run that captured its selection, or refused.
 import { readFileSync } from "node:fs";
 import {
   type ContentRef,
@@ -21,7 +23,7 @@ import type * as AuthorityPart from "@heniochos/authority";
 import type * as BudgetPart from "@heniochos/budget";
 import type { ExportChannel } from "@heniochos/kernel";
 import type * as LedgerPart from "@heniochos/ledger";
-import { foldSystem } from "@heniochos/ledger";
+import { LEASE_SCHEMAS, foldSystem, referencedDigests } from "@heniochos/ledger";
 import { describe, expect, it, vi } from "vitest";
 import * as Disclosure from "../dist/defaults/run-disclosure.js";
 import {
@@ -37,13 +39,18 @@ import {
   CHECK,
   KEY,
   ROUTE_PATH,
+  SECRET_USE,
+  type ScriptOptions,
   backend,
   depsOf,
   exchange,
+  runOf as numbered,
   requestOf,
+  runScripted,
   seamsFor,
 } from "./composed-support.js";
 import {
+  type Answer,
   CODING,
   type EngineWorld,
   engineWorld,
@@ -53,7 +60,7 @@ import {
   terminalOf,
   until,
 } from "./engine-support.js";
-import { confirming, erasingIdentity } from "./erasure-support.js";
+import { confirming, erasingIdentity, parkedBeside } from "./erasure-support.js";
 import {
   ROOTS,
   TASK,
@@ -199,12 +206,12 @@ const exportOf = (selection: readonly ContentRef[]) => ({
   plaintext: true,
 });
 /** The run's account stream (`composed-spend.test.ts`' form) and its entries as `<kind> <reservation>`. */
-const accountOf = (run: RunRef) =>
+const accountOf = (run: RunRef, partition = "principal-1") =>
   ({
     kind: "control",
     ref: {
       scope: SCOPE,
-      partition: "principal-1",
+      partition,
       domain: "accounting",
       stream: `acct-${run.run}`,
     },
@@ -484,11 +491,12 @@ describe("budgets before preparing (AC2)", () => {
     };
     const [rebuilt, retired] = [[] as unknown[], [] as unknown[]];
     const r = Disclosure.engineDisclosures({
-      owning: (scope) => ({
-        run: { scope: SCOPE, run: scope } as never,
-        principal: "principal-1",
-        conversation: "c-1",
-      }),
+      owning: async (refs) =>
+        ok({
+          run: { scope: SCOPE, run: refs[0]?.erasureScope } as never,
+          principal: "principal-1",
+          conversation: "c-1",
+        }),
       held: async () => true,
       meter: async () => ({ meter, account: {} }) as never,
       account: async (o) => (rebuilt.push(o), ok({ meter, account: {} } as never)),
@@ -573,11 +581,12 @@ describe("the barrier: revoke and erase ordered with each handoff (AC3)", () => 
       revoke: () => revoked.fired,
     };
     const r = Disclosure.engineDisclosures({
-      owning: (scope) => ({
-        run: { scope: SCOPE, run: scope } as never,
-        principal: "principal-1",
-        conversation: "c-1",
-      }),
+      owning: async (refs) =>
+        ok({
+          run: { scope: SCOPE, run: refs[0]?.erasureScope } as never,
+          principal: "principal-1",
+          conversation: "c-1",
+        }),
       held: async () => false,
       meter: async () => undefined,
       account: async () => ok({ meter, account: {}, key: new Uint8Array(32) } as never),
@@ -855,11 +864,12 @@ describe("drain's revokes (T94n.9a AC6)", () => {
       revoke: async () => undefined,
     };
     const r = Disclosure.engineDisclosures({
-      owning: (scope) => ({
-        run: { scope: SCOPE, run: scope } as never,
-        principal: "principal-1",
-        conversation: "c-1",
-      }),
+      owning: async (refs) =>
+        ok({
+          run: { scope: SCOPE, run: refs[0]?.erasureScope } as never,
+          principal: "principal-1",
+          conversation: "c-1",
+        }),
       held: async () => false,
       meter: async () => undefined,
       account: async () => ok({ meter, account: {}, key: new Uint8Array(32) } as never),
@@ -887,5 +897,262 @@ describe("drain's revokes (T94n.9a AC6)", () => {
     const two = exported("es-2");
     expect(await two).toMatchObject({ ok: false, error: { code: "authority_revoked" } });
     expect([reserved, sent]).toEqual([[], []]);
+  });
+});
+
+/** FIX.4's commands: A's own, the one both runs run, and B's own, each answering its own path. */
+const [ONLY_A, BOTH, ONLY_B] = ["/fixture/bin/only-a", "/fixture/bin/both", "/fixture/bin/only-b"];
+const PROGRAMS = [ONLY_A, BOTH, ONLY_B];
+const echoes = Object.fromEntries(
+  PROGRAMS.map((p) => [
+    p,
+    async (_o?: unknown, _r?: unknown, echo?: (out: string) => unknown) => echo?.(p),
+  ]),
+);
+/** An engine world with dest-1 (FIX.4): its runs start without the engine, in one conversation. */
+async function sharing(label: string) {
+  const w = world(label);
+  const dest = destination(w.root, "dest-1");
+  return { e: await engineWorld(label, { w, exports: [dest] }), dest };
+}
+/** Run `n`, one shell call of each program in turn, awaited to its exit; `grants` join the user layer. */
+const scripted = (
+  e: EngineWorld,
+  n: number,
+  programs: readonly string[],
+  o: { grants?: readonly object[]; edit?: ScriptOptions["edit"] } = {},
+) =>
+  runScripted(
+    e.k,
+    n,
+    programs.map((p, x) => [{ tool: "shell", id: `toolu_${x + 1}`, input: { argv: [p] } }]),
+    {
+      host: { programs: PROGRAMS, ...(o.grants ? { grants: o.grants } : {}) },
+      backend: { programs: echoes },
+      ...(o.edit ? { edit: o.edit } : {}),
+    },
+  );
+/** Each settled tool result's content, in order (T97c.1's `resultsOf`). */
+const resultsIn = (es: readonly EventEnvelope[] = []) =>
+  es.flatMap((x) => {
+    const p = x.payload as { outcome?: { result?: { content?: ContentRef } } };
+    const c = x.kind === "effects.effect.settled" ? p.outcome?.result?.content : undefined;
+    return c ? [c] : [];
+  });
+const refusalIn = (a: Answer) => (a.result as { refusal?: object } | undefined)?.refusal;
+/** What an export may write: the decisions, the system stream and each named account, as counts. */
+const written = async (e: EngineWorld, accounts: readonly StreamRef[]) =>
+  Promise.all(
+    [disclosuresOf(e.k), systemOf(e.k), ...accounts.map((s) => streamOf(e.k, s))].map(
+      async (x) => (await x).length,
+    ),
+  );
+/** A plaintext export of `selection` delivered whole: one reserve and its release on `run`'s account, nothing on `others'`. */
+async function chargedTo(
+  e: EngineWorld,
+  selection: readonly ContentRef[],
+  run: RunRef,
+  others: readonly RunRef[],
+) {
+  const at = [run, ...others];
+  const before = await Promise.all(at.map(async (r) => (await streamOf(e.k, accountOf(r))).length));
+  const a = await e.call("content/export", exportOf(selection));
+  expect(resultOf(a)).toMatchObject({ delivery: "plaintext", items: selection.length });
+  const [{ decision } = { decision: "" }] = (await disclosuresOf(e.k))
+    .slice(-1)
+    .map((x) => x.payload as { decision: string });
+  const reserved = `disclosure-${decision}`;
+  expect(await Promise.all(at.map((r, n) => accountAfter(e, r, before[n] ?? 0)))).toEqual([
+    [`reserve ${reserved}`, `release ${reserved}`],
+    ...others.map(() => []),
+  ]);
+}
+/** A header-only child of `parent` in a conversation of its own, parked as `parkedBeside` parks. */
+async function childOf(e: EngineWorld, parent: RunRef): Promise<RunRef> {
+  const header = {
+    conversation: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4d99",
+    principal: "principal-1",
+    participantClass: "native",
+    start: "started",
+    parent: { run: parent.run },
+  };
+  const created = await storeOf(e).ledger.createRun(header as never, [{ part: "_fix4" }]);
+  if (!created.ok) {
+    throw new Error(created.error.code);
+  }
+  const w = created.value;
+  const payload = { resumesWithoutProgress: 5, maxResumesWithoutProgress: 5 };
+  const schema = LEASE_SCHEMAS["ledger.run.parked"];
+  const parked = await w.tryAppend([{ kind: "ledger.run.parked", schema, payload } as never]);
+  if (!parked.ok) {
+    throw new Error(parked.error.code);
+  }
+  await w.lease.release();
+  return w.run as RunRef;
+}
+/** AC3's world: run A of its own command and the shared one, then run B of the shared one and its own. */
+async function twoRuns(label: string) {
+  const { e, dest } = await sharing(label);
+  const a = await scripted(e, 1, [ONLY_A, BOTH]);
+  const b = await scripted(e, 2, [BOTH, ONLY_B]);
+  const [own, shared] = resultsIn(a.events) as [ContentRef, ContentRef];
+  const [again, theirs] = resultsIn(b.events) as [ContentRef, ContentRef];
+  return { e, dest, a, b, A: numbered(1), B: numbered(2), own, shared, again, theirs };
+}
+
+describe("the capturing run in an erasure scope several runs share (FIX.4; ADR-386)", () => {
+  it("delivers a completed run's export after a start in its conversation refused after its header, on its own account (AC1)", async () => {
+    const { e, dest } = await sharing("refused-start");
+    const a = await scripted(e, 1, [ONLY_A]);
+    const env = SECRET_USE();
+    const grant = { ...env, scope: { ...env.scope, exposure: "process-env" } };
+    const r = await scripted(e, 2, [], { grants: [grant] });
+    const [A, R] = [numbered(1), numbered(2)];
+    expect([
+      a.events?.at(-1)?.kind,
+      (r.exit as { error?: unknown } | undefined)?.error,
+      r.events?.map((x) => x.kind).includes("ledger.run.created"),
+      (await streamOf(e.k, accountOf(R))).map((x) => x.kind),
+    ]).toEqual([
+      "ledger.run.completed",
+      expect.objectContaining({ code: "feature_unavailable" }),
+      true,
+      [],
+    ]);
+    const items = resultsIn(a.events);
+    expect(items.length).toBeGreaterThan(0);
+    await chargedTo(e, items, A, [R]);
+    expect(readFileSync(dest.file, "utf8")).toContain(ONLY_A);
+  });
+
+  it("delivers a completed run's export beside header-only runs of its scope, the scoring run's form and a child, on its own account (AC2)", async () => {
+    const { e } = await sharing("header-only");
+    const a = await scripted(e, 1, [ONLY_A]);
+    const A = numbered(1);
+    const items = resultsIn(a.events);
+    expect([a.events?.at(-1)?.kind, items.length > 0]).toEqual(["ledger.run.completed", true]);
+    const parked = await parkedBeside(e, A);
+    await chargedTo(e, items, A, [parked]);
+    const child = await childOf(e, A);
+    expect(await scopeOf(e.k, child)).toEqual(await scopeOf(e.k, A));
+    await chargedTo(e, items, A, [parked, child]);
+  });
+
+  it("charges each export to the first run whose records reference its item, never a later run (AC3)", async () => {
+    const { e, a, b, A, B, own, shared, again, theirs } = await twoRuns("later-run");
+    // One digest for the shared item, since content is keyed per scope; each own item in its run's records only.
+    const inA = referencedDigests(a.events?.map((x) => x.payload));
+    const inB = referencedDigests(b.events?.map((x) => x.payload));
+    expect([
+      [a, b].map((x) => x.events?.at(-1)?.kind),
+      shared.digest === again.digest,
+      [own, shared, theirs].map((x) => [inA.has(x.digest), inB.has(x.digest)]),
+    ]).toEqual([
+      ["ledger.run.completed", "ledger.run.completed"],
+      true,
+      [
+        [true, false],
+        [true, true],
+        [false, true],
+      ],
+    ]);
+    await chargedTo(e, [own], A, [B]);
+    await chargedTo(e, [theirs], B, [A]);
+    await chargedTo(e, [shared], A, [B]);
+  });
+
+  it("refuses a selection spanning two runs bounds_exceeded and an item no record references forbidden, recording nothing (AC4)", async () => {
+    const { e, dest, A, B, own, theirs } = await twoRuns("no-capture");
+    const forged = { ...own, digest: `hmac-sha256:${"0".repeat(64)}` } as const;
+    const before = await written(e, [accountOf(A), accountOf(B)]);
+    const span = await e.call("content/export", exportOf([own, theirs]));
+    const unreferenced = await e.call("content/export", exportOf([forged]));
+    expect([
+      refusalIn(span),
+      refusalIn(unreferenced),
+      await written(e, [accountOf(A), accountOf(B)]),
+      received(dest),
+    ]).toEqual([
+      expect.objectContaining({ code: "bounds_exceeded", path: ["selection"] }),
+      expect.objectContaining({
+        code: "forbidden",
+        reason: "an export needs current read authority over every item",
+        path: ["selection"],
+      }),
+      before,
+      false,
+    ]);
+  });
+
+  it("refuses another principal's item forbidden, though a header-only run of the caller's passes the owner check, recording nothing (AC4)", async () => {
+    const { e, dest } = await sharing("other-principal");
+    const x = await scripted(e, 1, [ONLY_A], {
+      edit: (r, d) => [{ ...r, spec: { ...r.spec, principal: "principal-2" } as never }, d],
+    });
+    const X = numbered(1);
+    const items = resultsIn(x.events);
+    expect(items.length).toBeGreaterThan(0);
+    await parkedBeside(e, X);
+    const before = await written(e, [accountOf(X, "principal-2")]);
+    const a = await e.call("content/export", exportOf(items));
+    expect([refusalIn(a), await written(e, [accountOf(X, "principal-2")]), received(dest)]).toEqual(
+      [
+        expect.objectContaining({
+          code: "forbidden",
+          reason: "an export needs current read authority over every item",
+        }),
+        before,
+        false,
+      ],
+    );
+  });
+
+  it("resolves the capturing run over stub runs: the first covering run of the call's principal, or a refusal, reading nothing past it (AC5)", async () => {
+    const stub = (id: string, principal = "principal-1") =>
+      ({ run: { scope: SCOPE, run: id } as never, principal, conversation: "c-1" }) as const;
+    const [r1, r2, r3, r4] = [stub("r1"), stub("r2"), stub("r3", "principal-2"), stub("r4")];
+    const referenced: Record<string, readonly string[]> = {
+      r1: ["d1", "d2"],
+      r2: ["d2", "d3"],
+      r3: ["d4"],
+      r4: ["d4"],
+    };
+    const item = (d: string) => ({ digest: d, erasureScope: "es-1", origin: SCOPE }) as never;
+    const resolve = async (
+      runs: readonly Disclosure.OwningRun[],
+      digests: readonly string[],
+      principal: string | undefined,
+    ) => {
+      const read: string[] = [];
+      const r = await Disclosure.capturingRun(runs, digests.map(item), principal, async (o) => {
+        read.push(o.run.run);
+        return new Set(referenced[o.run.run]);
+      });
+      return [r.ok ? r.value.run.run : [r.error.code, r.error.path ?? null], read];
+    };
+    const p1 = "principal-1";
+    expect(
+      await Promise.all([
+        resolve([r1, r2], ["d9"], p1),
+        resolve([], ["d1"], p1),
+        resolve([r1, r2], ["d1", "d3"], p1),
+        resolve([r1, r2], ["d2"], p1),
+        resolve([r3, r4], ["d4"], p1),
+        resolve([r1], ["d1"], undefined),
+      ]),
+    ).toEqual([
+      [
+        ["forbidden", ["selection"]],
+        ["r1", "r2"],
+      ],
+      [["forbidden", null], []],
+      [
+        ["bounds_exceeded", ["selection"]],
+        ["r1", "r2"],
+      ],
+      ["r1", ["r1"]],
+      [["forbidden", ["selection"]], ["r3"]],
+      [["forbidden", ["selection"]], []],
+    ]);
   });
 });
