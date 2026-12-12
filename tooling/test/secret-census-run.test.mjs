@@ -337,6 +337,11 @@ async function c0World() {
   const environments = (from, to) =>
     Buffer.from(JSON.stringify(seen.slice(from, to).map((x) => x.request.environment)));
   const brokerLog = [...eventsA, ...eventsB].filter((e) => /^(egress|secrets)\./u.test(e.kind));
+  // Each command's captured standard error, from its result's `[stderr]` part (`tools`' shell.ts:131).
+  const results = [...resultsOf(eventsA), ...resultsOf(eventsB)].filter(Boolean);
+  const stderr = (await Promise.all(results.map((ref) => contentText(k, ref))))
+    .filter((t) => t.includes("[stderr]"))
+    .map((t) => t.slice(t.indexOf("[stderr]")));
   const db = join(k.w.home, ".heniochos");
   const sinks = [
     at("Ctx", 21, "the model's received requests", SHELL_DESCRIPTION, {
@@ -364,6 +369,9 @@ async function c0World() {
       bytes: Buffer.from(JSON.stringify(seen.map((x) => x.command.argv))),
     }),
     at("Log", 15, "the sidecar's command line", "sidecar", { bytes: Buffer.from(sidecar) }),
+    at("Log", 8, "the commands' captured standard error", "placeholder", {
+      bytes: Buffer.from(stderr.join("\n")),
+    }),
     at("Log", 8, "the broker's records", "egress.request.decided", {
       bytes: Buffer.from(JSON.stringify(brokerLog)),
     }),
