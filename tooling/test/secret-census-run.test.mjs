@@ -288,8 +288,9 @@ async function c0World() {
     params: { operationId: "op-t97c1-1", selection, destination: destination.id, plaintext: true },
   });
   // Run B: row 27. It places its command, is stopped `evicted` at its next model request, and is resumed
-  // by a fresh build over the same store (T94n.2's form): the restarted broker re-binds from the run's
-  // state and the keystore, and the credentials recorded before the stop are void on it.
+  // by `resumeComposedRun` over the same store (T94n.1's form, `composed-mcp-reconnect.test.ts`): the
+  // restarted broker re-binds from the run's state and the keystore, and the credentials recorded before
+  // the stop are void on it.
   const held = {};
   let requests = 0;
   k.before = async () => {
