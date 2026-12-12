@@ -159,9 +159,18 @@ const MAX_OUTPUT = 64 * 1024 * 1024;
  * child loaded, or null when none was printed (the child exited, crashed or hung). The directory is
  * removed before it returns. When no report is printed, `onCrash` (if given) receives the child's
  * cause: the spawn error's code (`ETIMEDOUT` at the cap), its signal, its exit status, its elapsed
- * milliseconds and the cap, and never its output (ADR-266).
+ * milliseconds and the cap, and never its output (ADR-266). `env`, when given, is the child's whole
+ * environment (ADR-385: a witness case builds it); with none, the child inherits Node's own.
  */
-export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_MS, onCrash }) {
+export function runInChild({
+  program,
+  main,
+  urls,
+  body,
+  timeout = CHILD_TIMEOUT_MS,
+  onCrash,
+  env,
+}) {
   const { dir, url } = transpileInto(program, main);
   try {
     const { marker, args } = childArgs(urls, url, body);
@@ -171,6 +180,7 @@ export function runInChild({ program, main, urls, body, timeout = CHILD_TIMEOUT_
       encoding: "utf8",
       timeout,
       maxBuffer: MAX_OUTPUT,
+      ...(env ? { env } : {}),
     });
     const report = reportOf(r.stdout, marker);
     if (report === null) {

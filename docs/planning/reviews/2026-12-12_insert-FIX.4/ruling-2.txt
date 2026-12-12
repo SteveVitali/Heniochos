@@ -1,0 +1,30 @@
+RULING 2 FOR FIX.4 (the coordinator, 2026-12-12T08:26:33Z), on D-FIX.4-1's route (ruling 1 for FIX.4, point 2)
+Input: the read-only diagnosis docs/planning/work/BUILD/returns/eval-owner-diag-1.md, SHA256 745955777c5bdadfb31a26cede677ebd97a6c2a384d6cc310b4b59836dbdff9c (DIAGNOSIS-READY, read at 834d2407).
+Applies to: BUILD/inserts/FIX.4/rev-2/ (contract 5b216dbf1a89b15d1fed93593e799f5e227212a810fb13a768c11fb6fc174b80, ledger-lines b6d5d36ea36684ead9c09205b9ee7f00d6721451df75b51d5a0f7945dd3ec0fd, notes 5352b3e51c0f90f8ec7dac7142fc671d12dfbccc84c87dc9cfa6ec3478b64674), by script, to final/.
+
+1. Round 1 takes the diagnosis's option (c), by configuration. At C0 the composed eval's scoring runs carry the host identity's owner principal (identity.owner.principal), the principal of every subject run.
+   - The coordinator checked, at 834d2407, ADR-313 decision 5: "At C0 the host's LocalIdentity has one owner, so the two need not differ; that reading is marked for REC.2."
+   - No spec row requires a scoring run's principal to differ from its subject's (the diagnosis read REQ-EVAL-306, REQ-ARCH-108, REQ-ARCH-1501 and REQ-EVAL-532). "Never the subject's" is ADR-291 decision 2's and packages/evals/src/runner.ts:80's wording, which REC.2 reconciles with ADR-313 decision 5 under D-T94i-1 reading (2).
+   - No package changes, and no insert. The diagnosis's guard (d1) is not taken: T101's AC9 checks the configuration on fixtures before any paid call.
+   - The coordinator rules this under the operator's delegation, and reports it to the operator, who may reverse it.
+
+2. Two amendment notes are committed at FIX.4's insert (ledger lines § 4):
+   - **T100:** where it writes a G0 leg's composed eval configuration (LV-01's first), config.principal is the host identity's owner principal. If the owner's principal does not fit the evals runner's principal pattern (the diagnosis: 64 characters against the identity's 128), the worker stops and returns. The pre-registration states the principal.
+   - **T101:** AC9's fixture run also asserts, after a trial's scoring run commits:
+     - the scoring run's header principal equals its subject's;
+     - HOST-01b's plaintext export delivers on the subject run's account;
+     - HOST-01q's diff view reads its subject's items, never incomplete from a refused read.
+
+     An owner's own read or export refused forbidden is a stop, never a typed-refusal outcome. T101's close notes D-FIX.4-1 with AC9's result.
+
+3. D-FIX.4-1 opens at FIX.4's insert. Its what and why stand as review 1 gave them; its route and verify are this ruling's:
+   - **Round 1:** met by the configuration, which T100 writes and T101's AC9 checks.
+   - **C1:** REC.2 rules whose a scope with two principals' runs is. It names the per-item form, an sdk digest index for reads and exports. The diagnosis recommends per item for reads and exports, and unanimity for erase and policy.
+   - **Latest point and owner:** REC.2. The row stays OPEN after T101.
+
+4. The diagnosis's operator points:
+   - (1) is ruled here, by the coordinator, and reported;
+   - (2) goes to REC.2 through D-FIX.4-1;
+   - (3) is moot, since option (b) is not taken.
+
+5. FIX.4's own scope, ACs, cases, mutants and paths do not change. The changes are records only: the row's cells, the amendment notes, the route's wording in the contract, the ledger lines and notes, and § 7's notes. So no review round runs. <rounds> stays 1.
