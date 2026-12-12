@@ -1,0 +1,18 @@
+RULING 1 FOR THE T98 SPLIT (insert T98a).
+From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-12T06:58:33Z.
+
+Inputs:
+- the drafter's return, BUILD/inserts/T98a/drafter-return-1.md, 47df8b8bda46740b88951293476e577c27c0e5fbbf31118728ac9c3d7ec3e5c1 (audit clean: 264 entries claude-opus-5-5 at xhigh; writes only its three files);
+- review 1, BUILD/inserts/T98a/review-1-return.md, 32b2b3d658ff6107cd931800eced6c8ae5a6579e285798aef49246da91339b2c (REVIEW REVISE, 2 blocking and 13 advisory; audit clean, writes only in its own scratch directory).
+
+1. Review 1 is accepted in full. Its 23 replacements are applied by BUILD/inserts/T98a/apply-review-1.py to rev-1/: contract 147fdc823bbed41bc9aa3b95d052b56aa2e46b0f59669f42f0c32a7d69defbcd, ledger lines c0b4a417232faa56f2655a66726067075102e9846417d0b96150c15e55ca51a5, notes unchanged (9356a0ec…). The coordinator checked the two blocking findings against the code at 4a1dd46f: a repository-scope settings layer carrying weaken is refused widening_layer and a user-scope one presence_verifier_not_admitted (packages/sandbox/src/layers.ts:99-126); and the authority example S-HR2 copies binds an approval channel (examples/authority/standalone.ts:109).
+
+2. Open point 1, the refusal reading: settled as the drafter and the review give it. "Refused for want of a decision point" is the sandbox's weakening refusal presence_verifier_not_admitted, for exactly the twelve requests AC1 lists, each with its weakening-refused fact durable first; unauthorized is a command-authorization refusal and is not this reading.
+
+3. Open point 2, the drift: settled. For T98a, REQ-KRN-223's row and K7:1039 govern: S-HR1 adopts ledger, sandbox and evals; S-HR2 adopts budget and authority. The three drifts (Appendix A naming compose as the owner; §2.3 and the claims table naming effects and authority for S-HR2; live-legs.csv line 10 naming a six-part loop for LV-09) take a contract note and a "For REC.2" line in ADR-385, in ADR-264's form. No row and no OPEN FINDING: nothing is deferred. T118's re-anchor reads the third.
+
+4. Open point 3, runInChild's optional env (tooling/graph/example-run.mjs, about 2 lines): accepted as a named tooling change. With no env given the call is as landed; the landed callers and the AST checks stay unchanged.
+
+5. Open point 4, the build race: accepted as drafted with the review's addition (model's dist for the test process's checkExchange). The runner fails naming a missing entry and never skips; turbo.json does not change. A gate failure from the race is the watched one, and goes to the coordinator under the START's rules.
+
+6. The re-anchor at T98's close. The drafter revises rev-1 against T98's landed close: ROUND_ONE_JOBS and the form of its S-HR1 entry; testkit's version; ADR-384 and any environment builder T98 exports; the moved-items row's id and opening date; T98 leaving examples/, tooling/graph/ and tooling/kits/ untouched; the next free ADR number. It also records points 2 to 5 as settled by this ruling, in place of "the coordinator's to settle". A substantive change from the re-anchor calls one fresh review; a confirmation does not.
