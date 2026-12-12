@@ -78,6 +78,7 @@ import {
   type EraseCoordinator,
   type Governance,
   createReceiptJournal,
+  referencedDigests,
   uuidv7,
 } from "@heniochos/ledger";
 import type { PublishedDefinition } from "./assembly.js";
@@ -97,7 +98,7 @@ import { type RestoreSources, engineGovernance } from "./engine-governance.js";
 import type { CompositionHost } from "./host.js";
 import type { LiveCoreComposition } from "./live.js";
 import type { CustodyStart, LiveStore } from "./roles.js";
-import { type OwningRun, engineDisclosures, runAccount } from "./run-disclosure.js";
+import { type OwningRun, capturingRun, engineDisclosures, runAccount } from "./run-disclosure.js";
 
 const PART = "sdk";
 /** The engine's own erasure scope: its MAC key is the store-scoped request key, and no run captures into it. */
@@ -477,9 +478,10 @@ export async function startEnginePlane(
   // Each held run's live meter, until its exit settles: a plaintext export of it reserves there (ADR-364).
   const budgetsOf = new Map<string, StartedRun["budget"]>();
   // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`,
-  // and to its run and conversation, a plaintext export's account (T94n.9).
+  // the last run's (ADR-311), and to every run of the scope with its conversation, each once, in the order
+  // their headers committed, of which a plaintext export is charged to the capturing run (FIX.4; ADR-386).
   const owners = new Map<string, string>();
-  const owning = new Map<string, OwningRun>();
+  const owning = new Map<string, OwningRun[]>();
   const indexed = new Set<string>();
   const index = async (run: RunRef) => {
     if (indexed.has(run.run)) {
@@ -490,27 +492,45 @@ export async function startEnginePlane(
       indexed.add(run.run);
       const at = (await reader.erasureScope(run)).erasureScope;
       owners.set(at, header.principal);
-      owning.set(at, {
+      const listed = owning.get(at) ?? [];
+      listed.push({
         run,
         principal: header.principal,
         conversation: header.conversation as string,
       });
+      owning.set(at, listed);
     }
   };
   const runStreams = async () =>
     (await reader.streams()).flatMap((s) => (s.kind === "run" ? [s.ref as RunRef] : []));
+  // The store answers its streams in creation order, a run's at its header's commit (`ORDER BY id`; a map's
+  // insertion order), and the hook's calls run in one serial order, so each scope's list keeps commit order.
   for (const run of await runStreams()) {
     await index(run);
   }
+  let indexing: Promise<void> = Promise.resolve();
   ledger.onCommit((w) => {
     if (w.stream.kind === "run") {
-      void index(w.stream.ref as RunRef).catch(() => undefined);
+      const run = w.stream.ref as RunRef;
+      indexing = indexing.then(() => index(run)).catch(() => undefined);
     }
   });
   // The engine's live disclosures (T94n.9; ADR-363): each plaintext export's gate over its run's account,
   // rebuilt under the run scope's key from custody's start port, as run admission releases it.
   const disclosures = engineDisclosures({
-    owning: (at) => owning.get(at),
+    // Once the index has every run whose header committed before the call, the scope's runs in that order,
+    // each one's committed records read under the call's signal for the digests they reference (ADR-386).
+    async owning(refs, principal, options) {
+      await indexing;
+      const runs = owning.get(refs[0]?.erasureScope ?? "") ?? [];
+      return capturingRun(runs, refs, principal, async (o) => {
+        const digests = new Set<string>();
+        for await (const e of reader.events(o.run, options)) {
+          referencedDigests(e.payload, digests);
+        }
+        return digests;
+      });
+    },
     // A held run whose terminal is committed is only closing its broker, so its exit is awaited, as `claim` does.
     async held(run) {
       const h = host.held(run);

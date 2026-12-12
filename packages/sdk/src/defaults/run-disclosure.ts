@@ -2,9 +2,11 @@
  * The composed engine's disclosure gate over a plaintext export (T94n.9; ADR-363; REQ-SEC-716 bound;
  * REQ-DX-110 as a part). One plaintext `content/export` of a run the engine does not hold is one
  * disclosure, over that run's own account, `acct-<run>` (ADR-305), through `budget`'s gate:
- * - `take`, in `decide` before the landed steps: the selection names one run's erasure scope
- *   (`bounds_exceeded` otherwise); the run's slot is taken once no export or resume of the run holds
- *   it; and a run the engine holds takes its live meter (T94n.9a; ADR-364);
+ * - `take`, in `decide` before the landed steps: the selection names one erasure scope
+ *   (`bounds_exceeded` otherwise), and its run is the capturing run, the first of the scope's runs
+ *   whose committed records reference every selected item, of the call's own principal (FIX.4;
+ *   ADR-386); the run's slot is taken once no export or resume of the run holds it; and a run the
+ *   engine holds takes its live meter (T94n.9a; ADR-364);
  * - `open`, before T70's: the run's meter rebuilt from the store under the run scope's request key at
  *   `CONTENT_EPOCH`, the key its account opened under, or a held run's live meter, and the gate
  *   reserving the resource, capture and recipient budgets on it, so a refusal answers
@@ -46,7 +48,10 @@ import type { CustodyKeystore } from "@heniochos/keystore";
 import { CONTENT_EPOCH, type RunLedger } from "@heniochos/ledger";
 import { type RunBudget, accountMeter, takenAccount } from "./run-budget.js";
 
-/** The run an erasure scope belongs to, by the owner index: its ref, its principal and its conversation. */
+/**
+ * A run of an erasure scope, as the owner index lists it in header-commit order: its ref, its principal
+ * and its conversation. A plaintext export's is the capturing run (`capturingRun`; ADR-386).
+ */
 export interface OwningRun {
   readonly run: RunRef;
   readonly principal: string;
@@ -60,8 +65,15 @@ export interface DisclosureAccount {
 }
 /** What the registry is built over. */
 export interface DisclosureInputs {
-  /** The owner index's run of an erasure scope. */
-  owning(erasureScope: string): OwningRun | undefined;
+  /**
+   * The capturing run of a plaintext selection of one erasure scope, for the call's principal: the
+   * scope's runs, once the index's pending work has settled, read by `capturingRun` (ADR-386).
+   */
+  owning(
+    refs: readonly ContentRef[],
+    principal: string | undefined,
+    options?: CallOptions,
+  ): Promise<Result<OwningRun, Refusal>>;
   /** Whether the engine holds the run, a terminal-committed one's exit awaited first. */
   held(run: RunRef): Promise<boolean>;
   /** A held run's live meter, kept until its exit settles; without it, once the exit has settled (ADR-364). */
@@ -124,6 +136,48 @@ const stopped = (code: "authority_revoked" | "generation_stale", reason: string)
   err(refusal(code, reason, ["step", "handoff"]));
 /** The release's tries: each `revision_stale` answer is retried under its own operation id. */
 const TRIES = 8;
+/** The kernel's reason for an item outside the caller's read authority (`content.ts`), and the landed one. */
+const UNREAD = "an export needs current read authority over every item";
+
+/**
+ * The capturing run of a plaintext selection (ADR-386 decisions 2 and 3): the first of the scope's runs,
+ * in header-commit order, whose committed records reference every selected item's digest, if it is the
+ * call's principal's. Content is keyed per scope, so two runs that captured the same bytes reference one
+ * digest, and the first is charged. Nothing is read past the first covering run, and nothing falls back:
+ * no indexed run answers as landed; no principal, a covering run of another principal, or an item no run
+ * references answers `forbidden` at the selection; items each referenced, but by no one run,
+ * `bounds_exceeded`.
+ */
+export async function capturingRun(
+  runs: readonly OwningRun[],
+  refs: readonly ContentRef[],
+  principal: string | undefined,
+  digestsOf: (run: OwningRun) => Promise<ReadonlySet<string>>,
+): Promise<Result<OwningRun, Refusal>> {
+  if (runs.length === 0) {
+    return err(refusal("forbidden", UNREAD));
+  }
+  const unread = err(refusal("forbidden", UNREAD, ["selection"]));
+  if (principal === undefined) {
+    return unread;
+  }
+  const wanted = [...new Set(refs.map((r) => r.digest))];
+  const seen = new Set<string>();
+  for (const run of runs) {
+    const digests = await digestsOf(run);
+    if (wanted.every((d) => digests.has(d))) {
+      return run.principal === principal ? ok(run) : unread;
+    }
+    wanted.filter((d) => digests.has(d)).forEach((d) => seen.add(d));
+  }
+  return seen.size === wanted.length
+    ? err(
+        refusal("bounds_exceeded", "a plaintext export's selection names one run's items", [
+          "selection",
+        ]),
+      )
+    : unread;
+}
 
 /**
  * The run's account rebuilt from the store: its accounting history folded with its opened record's
@@ -159,8 +213,8 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
   const holders = new Map<string, Promise<void>>();
   const live = new Set<Slot>();
   const byDecision = new Map<string, Slot>();
-  /** Each export call's slot, by the options `ending` gives the call. */
-  const calls = new WeakMap<object, { slot?: Slot }>();
+  /** Each export call's principal and slot, by the options `ending` gives the call. */
+  const calls = new WeakMap<object, { slot?: Slot; readonly principal: string | undefined }>();
   /** The scopes an erasure reached: an export on one opens nothing after (ruling 5 for T94n.9). */
   const kept = new Set<string>();
   /** Set by `revokeAll`: every slot taken after it is marked as it is taken. */
@@ -289,11 +343,16 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
           ),
         );
       }
-      const owning = i.owning(scopes[0] as string);
       const [first] = refs;
-      if (!owning || !first) {
-        return err(refusal("forbidden", "an export needs current read authority over every item"));
+      if (!first) {
+        return err(refusal("forbidden", UNREAD));
       }
+      // The run that captured the selection, of the call's own principal (ADR-386); nothing is held before it.
+      const resolved = await i.owning(refs, call.principal, options);
+      if (!resolved.ok) {
+        return resolved;
+      }
+      const owning = resolved.value;
       const free = await acquire(owning.run);
       const scope = { scope: first.origin, erasureScope: first.erasureScope } as ErasureScopeRef;
       // After `revokeAll`, each slot is marked as it is taken.
@@ -398,7 +457,10 @@ export function engineDisclosures(i: DisclosureInputs): EngineDisclosures {
     resuming: (run) => acquire(run),
     ending: (handler) => async (call, options) => {
       const own = { ...options };
-      const at: { slot?: Slot } = {};
+      // The authenticated call's principal, which `take` passes to the resolver (ADR-386).
+      const at: { slot?: Slot; principal: string | undefined } = {
+        principal: call.principal?.subject.principal,
+      };
       calls.set(own, at);
       const answered = (async () => {
         try {
