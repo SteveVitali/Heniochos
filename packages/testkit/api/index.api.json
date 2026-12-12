@@ -1334,7 +1334,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.11.0\";"
+        "const KIT_VERSION = \"0.12.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -1660,6 +1660,34 @@
       ],
       "doc": "aa67ed5f806e4203"
     },
+    "NFT_IDS": {
+      "kind": "const",
+      "signature": [
+        "const NFT_IDS: readonly [",
+        "    \"NFT-1\",",
+        "    \"NFT-2\",",
+        "    \"NFT-3\",",
+        "    \"NFT-4\",",
+        "    \"NFT-5\",",
+        "    \"NFT-6\"",
+        "];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NFT_STATEMENT": {
+      "kind": "const",
+      "signature": [
+        "const NFT_STATEMENT = \"Planning targets measured on the named host: a miss holds its claim, and no figure here is a public performance claim before a release gate (spec \\u00A74.1, \\u00A714.2).\";"
+      ],
+      "doc": "5fed6217bfd4fa82"
+    },
+    "NFT_TARGETS": {
+      "kind": "const",
+      "signature": [
+        "const NFT_TARGETS: readonly NftTarget[];"
+      ],
+      "doc": "afdabdd55b7a130e"
+    },
     "NONE_GROUPS": {
       "kind": "const",
       "signature": [
@@ -1689,6 +1717,125 @@
         "const NOT_SCORABLE = \"not-scorable\";"
       ],
       "doc": "e7e56f50adf2baae"
+    },
+    "NftClaim": {
+      "kind": "interface",
+      "signature": [
+        "interface NftClaim {",
+        "    readonly nft: NftId;",
+        "    readonly platform: string;",
+        "    readonly verdict: NftVerdict;",
+        "}"
+      ],
+      "doc": "6326075b954c7306"
+    },
+    "NftId": {
+      "kind": "type",
+      "signature": [
+        "type NftId = (typeof NFT_IDS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NftJudgement": {
+      "kind": "interface",
+      "signature": [
+        "interface NftJudgement {",
+        "    readonly cell: string;",
+        "    readonly part: string;",
+        "    readonly target: NftTarget;",
+        "    readonly source: string;",
+        "    readonly qualification?: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NftLine": {
+      "kind": "interface",
+      "signature": [
+        "interface NftLine {",
+        "    readonly cell: string;",
+        "    readonly nft: NftId;",
+        "    readonly part: string;",
+        "    readonly target: NftTarget;",
+        "    readonly platform: EvidenceTarget;",
+        "    readonly samples: number;",
+        "    readonly warmups: number;",
+        "    readonly observed: number | null;",
+        "    readonly verdict: NftVerdict;",
+        "    readonly notRun?: NotRun;",
+        "    readonly reason?: string;",
+        "    readonly qualification: readonly string[];",
+        "    readonly source: string;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NftMeasured": {
+      "kind": "interface",
+      "signature": [
+        "interface NftMeasured extends NftJudgement {",
+        "    readonly record: TimingRecord;",
+        "    readonly condition: string;",
+        "    readonly minus?: string;",
+        "}"
+      ],
+      "doc": "c13e338689718153"
+    },
+    "NftNotRun": {
+      "kind": "interface",
+      "signature": [
+        "interface NftNotRun extends NftJudgement {",
+        "    readonly notRun: NotRun;",
+        "    readonly reason: string;",
+        "    readonly platform: EvidenceTarget;",
+        "}"
+      ],
+      "doc": "f10163009abb6093"
+    },
+    "NftReport": {
+      "kind": "interface",
+      "signature": [
+        "interface NftReport {",
+        "    readonly record: \"testkit.nft-report\";",
+        "    readonly schemaVersion: 1;",
+        "    readonly observedAt: Instant;",
+        "    readonly statement: string;",
+        "    readonly lines: readonly NftLine[];",
+        "    readonly claims: readonly NftClaim[];",
+        "    readonly evidence: EvidenceReport;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NftStatistic": {
+      "kind": "type",
+      "signature": [
+        "type NftStatistic = \"p50\" | \"p99\" | \"max\" | \"rate\";"
+      ],
+      "doc": "5c71249a2f424cb7"
+    },
+    "NftTarget": {
+      "kind": "interface",
+      "signature": [
+        "interface NftTarget {",
+        "    readonly nft: NftId;",
+        "    readonly name: string;",
+        "    readonly statistic: NftStatistic;",
+        "    readonly direction: \"at-most\" | \"at-least\";",
+        "    readonly limit: number | null;",
+        "    readonly unit: \"ms\" | \"MiB\" | \"per-second\" | \"count\";",
+        "    readonly platform: string;",
+        "    readonly tier: \"C0\" | \"C1\" | \"C2\";",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "NftVerdict": {
+      "kind": "type",
+      "signature": [
+        "type NftVerdict = \"met\" | \"held\" | \"not-run\";"
+      ],
+      "doc": "8e2d0c61b0acc423"
     },
     "NoLiveStatement": {
       "kind": "interface",
@@ -2605,6 +2752,13 @@
       ],
       "doc": "bf9f9c0fd0680e3e"
     },
+    "checkNftReport": {
+      "kind": "function",
+      "signature": [
+        "function checkNftReport(report: unknown): Result<NftReport, readonly Issue[]>;"
+      ],
+      "doc": "6c5e52fc0be6eedf"
+    },
     "checkPlainLibrary": {
       "kind": "function",
       "signature": [
@@ -2790,6 +2944,13 @@
       ],
       "doc": "159ab7e32a8f5a6f"
     },
+    "judgeNft": {
+      "kind": "function",
+      "signature": [
+        "function judgeNft(j: NftMeasured | NftNotRun): NftLine;"
+      ],
+      "doc": "4f756f890f702439"
+    },
     "ledgerFacts": {
       "kind": "function",
       "signature": [
@@ -2811,6 +2972,16 @@
         "const monotonicClock: TimingClock;"
       ],
       "doc": "c253797bba76a91c"
+    },
+    "nftReport": {
+      "kind": "function",
+      "signature": [
+        "function nftReport(head: {",
+        "    readonly observedAt: Instant;",
+        "    readonly subjectDigest: Digest;",
+        "}, lines: readonly NftLine[]): NftReport;"
+      ],
+      "doc": "c7627a51614af9f9"
     },
     "obligationStatus": {
       "kind": "function",

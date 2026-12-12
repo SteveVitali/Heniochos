@@ -464,3 +464,83 @@ export async function liveJob(
   return { book, record: await runJob(admission, { book, ...deps }) };
 }
 ```
+
+## The NFT report (T99)
+
+Spec §14.2's nonfunctional targets are planning targets, and a missed one holds its performance
+claim. `NFT_TARGETS` holds them, each an `NftTarget`: its NFT (`NftId`, one of `NFT_IDS`), its
+statistic (`NftStatistic`), direction, limit, unit, platform and tier. NFT-5's Linux target stays
+unset, a null limit, until LV-12, and nothing meets an unset target.
+
+`judgeNft` sets one condition of a timing record against a target (`NftMeasured`), by nearest rank,
+less another condition's median where one is given, as NFT-5 sets its sandboxed command against the
+plain one. A record that `checkTimingClaim` refuses, a host other than the target's platform, or a
+figure past the limit holds the claim. Only a valid record inside the limit meets it, and nothing is
+ever passed. A line that did not run (`NftNotRun`) names T17's not-run class and its reason code.
+Each `NftLine` keeps its sample size, its warm-ups, discarded and counted, its platform and its
+`NftVerdict`.
+
+`nftReport` builds an `NftReport` over its lines. The report carries `NFT_STATEMENT`: no figure in
+it is a public performance claim before a release gate. It holds one `NftClaim` per NFT and platform
+at C0, held on any held line and met only when all its lines are met, and a T17 evidence report with
+one cell per line. A met line's cell is `passed`, a held line's is `failed` with the reason
+`claim-held`, and a not-run line's keeps its class. `checkNftReport` validates the evidence with
+`validateReport`, then refuses:
+- a line without its sample size (`nft_samples_missing`), warm-ups (`nft_warmups_missing`),
+  platform (`nft_platform_missing`) or verdict (`nft_verdict_missing`);
+- a measured line under `TIMING_MIN_SAMPLES` samples, and a met line past its limit;
+- a cell whose outcome is not its line's verdict, and a claim its lines contradict;
+- a report that leaves any of NFT-1 to NFT-6 uncovered.
+
+T99's report, `docs/build/reports/T99-nft-macos.json`, is written by
+`node test/nft-report.ts --out <file>`, which runs no measurement. It carries T72's NFT-2 record
+and T97a's NFT-5 record from the named Mac, both held, and leaves NFT-1, NFT-3, NFT-4 and NFT-6
+not-run until their measurements land.
+
+The example below is `test/nft-example.ts` as it is, and the docs test runs it.
+
+```ts
+// NFT-1's p50 target set against a seeded record: steps of 4 ms meet it, and the same steps slowed to
+// 6 ms hold the claim. No verdict here is a public performance claim.
+import type { Digest } from "@heniochos/contracts";
+import { NFT_TARGETS, type NftVerdict, type TimingRecord, judgeNft } from "@heniochos/testkit";
+
+const target = NFT_TARGETS.find(
+  (t) => t.name === "step-overhead-p50" && t.platform === "darwin-arm64",
+);
+
+/** Five seeded steps of `ms` each on the named Mac, after one warm-up kept apart. */
+function seeded(ms: number): TimingRecord {
+  const host = { os: "darwin", osVersion: "23.4.0", arch: "arm64", cpu: "seeded", cores: 1 };
+  return {
+    record: "testkit.timing-record",
+    schemaVersion: 1,
+    claim: "NFT-1: per-step overhead, seeded",
+    subjectDigest: `sha256:${"0".repeat(64)}` as Digest,
+    basis: "monotonic-real",
+    qualification: {
+      host: { ...host, memoryBytes: 1, node: "24.15.0" },
+      durability: { store: "sqlite", mode: "sqlite-wal-full-fullfsync" },
+      workload: { name: "seeded-steps", parameters: { steps: 5 } },
+    },
+    conditions: [
+      {
+        name: "step",
+        collection: "isolated",
+        warmups: [{ iteration: 1, phase: "warmup", ms }],
+        samples: [2, 3, 4, 5, 6].map((iteration) => ({ iteration, phase: "sample" as const, ms })),
+      },
+    ],
+  };
+}
+
+/** The verdict on steps of `ms`: met inside NFT-1's 5 ms, held past it, never passed. */
+export function verdictAt(ms: number): NftVerdict {
+  if (target === undefined) {
+    throw new Error("NFT-1's p50 target is missing");
+  }
+  const record = seeded(ms);
+  const line = { cell: "nft-1.example", part: "kernel", target, source: "seeded" };
+  return judgeNft({ ...line, record, condition: "step" }).verdict;
+}
+```
