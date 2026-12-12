@@ -1,0 +1,52 @@
+[
+  {
+    "format": "heniochos/model/exchange@1",
+    "dialect": "anthropic-messages",
+    "provenance": {
+      "kind": "synthetic",
+      "basis": "hand-built for S-HR1 (T98a) from the anthropic-messages dialect table's cited names (stop reasons tool_use K4:434 and end_turn K4:433; usage input_tokens K4:293 and output_tokens K2:280), with a fictitious model id, ids and text; replayed at the reserved origin https://provider.test"
+    },
+    "request": {
+      "method": "POST",
+      "path": "/v1/messages",
+      "headers": {
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "chunks": [
+        "{\"id\":\"msg-witness-1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"test-model-witness\",\"content\":[{\"type\":\"tool_use\",\"id\":\"call-witness-1\",\"name\":\"exec\",\"input\":{\"argv\":[\"echo\",\"hello\"]}}],\"stop_reason\":\"tool_use\",\"usage\":{\"input_tokens\":41,\"output_tokens\":17}}"
+      ],
+      "end": "complete"
+    }
+  },
+  {
+    "format": "heniochos/model/exchange@1",
+    "dialect": "anthropic-messages",
+    "provenance": {
+      "kind": "synthetic",
+      "basis": "hand-built for S-HR1 (T98a) from the anthropic-messages dialect table's cited names (stop reasons tool_use K4:434 and end_turn K4:433; usage input_tokens K4:293 and output_tokens K2:280), with a fictitious model id, ids and text; replayed at the reserved origin https://provider.test"
+    },
+    "request": {
+      "method": "POST",
+      "path": "/v1/messages",
+      "headers": {
+        "content-type": "application/json"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "chunks": [
+        "{\"id\":\"msg-witness-2\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"test-model-witness\",\"content\":[{\"type\":\"text\",\"text\":\"The command printed hello.\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":73,\"output_tokens\":9}}"
+      ],
+      "end": "complete"
+    }
+  }
+]

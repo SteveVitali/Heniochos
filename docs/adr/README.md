@@ -390,3 +390,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-382](ADR-382-the-secret-path-census-scanner-its-census-passes-report-and-command.md) | The secret-path census scanner: its census, its passes, its report and its command (REQ-SEC-445, as a part) | T97c | Accepted |
 | [ADR-383](ADR-383-the-c0-secret-path-census-run-on-the-composed-build.md) | The C0 secret-path census run on the composed build (REQ-SEC-445; SD-103) | T97c.1 | Accepted |
 | [ADR-384](ADR-384-live-job-control-job-admission-and-limits-isolated-children-and-t98s-cut.md) | Live-job control: job admission and limits, isolated children, the round's job list, and T98's cut (SD-054; REQ-PLAT-413, REQ-PLAT-414, REQ-PLAT-415) | T98 | Accepted |
+| [ADR-385](ADR-385-the-standalone-witnesses-s-hr1-and-s-hr2-and-their-runner.md) | The standalone witnesses S-HR1 and S-HR2, and their runner (REQ-KRN-223) | T98a | Accepted |
