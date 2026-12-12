@@ -1074,6 +1074,251 @@
       ],
       "doc": "ec40c94d4fb4129f"
     },
+    "JOB_LIMITS": {
+      "kind": "const",
+      "signature": [
+        "const JOB_LIMITS: readonly [",
+        "    \"call\",",
+        "    \"trial\",",
+        "    \"job\",",
+        "    \"aggregate\"",
+        "];"
+      ],
+      "doc": "b28e1f81060d5273"
+    },
+    "JOB_REFUSALS": {
+      "kind": "const",
+      "signature": [
+        "const JOB_REFUSALS: Readonly<{",
+        "    readonly invalid_params: \"a malformed plan, price, limit, release or child request\";",
+        "    readonly not_admitted: \"not one of the round's jobs at that gate\";",
+        "    readonly unauthorized: \"no release of the job's gate carries the plan's authorization\";",
+        "    readonly secret_unbound: \"the model route's credential is not among the job's named credentials\";",
+        "    readonly secret_unavailable: \"a named credential is not present\";",
+        "    readonly budget_unpriced: \"the worst case has no price, or the plan sets no hard limit\";",
+        "    readonly budget_insufficient: \"the worst case passes what the gate's release holds, or a release the cap\";",
+        "    readonly forbidden: \"STOP-PAID is present (the refusal's path names it)\";",
+        "    readonly budget_exhausted: \"a limit (call, trial, job or aggregate, named in the path) stops the job\";",
+        "    readonly reservation_held: \"a cost the price table cannot settle holds the job and its reservation\";",
+        "    readonly secret_in_environment: \"a child's variable holds one of the job's credentials\";",
+        "    readonly credential_pattern_in_environment: \"a child's variable holds a credential-shaped value\";",
+        "    readonly env_name_conflict: \"the allowlist and the broker's environment both name a variable\";",
+        "    readonly credential_in_argv: \"a child's argument holds a credential\";",
+        "}>;"
+      ],
+      "doc": "67eff74e1c533af6"
+    },
+    "JobAdmission": {
+      "kind": "interface",
+      "signature": [
+        "interface JobAdmission {",
+        "    readonly plan: JobPlan;",
+        "    readonly ref: string;",
+        "    readonly paid: boolean;",
+        "    readonly credentials: readonly JobCredential[];",
+        "    readonly reserved: Money | null;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobAdmissionDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface JobAdmissionDeps {",
+        "    readonly book: JobBook;",
+        "    readonly present: (name: string) => boolean;",
+        "    readonly stopPaid: () => boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobBook": {
+      "kind": "interface",
+      "signature": [
+        "interface JobBook {",
+        "    release(gate: LiveGate, amount: Money, reference: string): Refusal | null;",
+        "    reconcile(ref: string, cost: Money): Refusal | null;",
+        "    entry(ref: string): JobEntry | undefined;",
+        "    remaining(gate: LiveGate): Money | null;",
+        "}"
+      ],
+      "doc": "6877177b42a37ccd"
+    },
+    "JobBroker": {
+      "kind": "interface",
+      "signature": [
+        "interface JobBroker {",
+        "    hold(credentials: ReadonlyMap<string, string>): Promise<PlacementCredentials>;",
+        "}"
+      ],
+      "doc": "859e2ddd2b82dc81"
+    },
+    "JobChild": {
+      "kind": "interface",
+      "signature": [
+        "interface JobChild {",
+        "    readonly exitCode: number | null;",
+        "    readonly signal: string | null;",
+        "    readonly stdout: string;",
+        "    readonly stderr: string;",
+        "    readonly command: RedactedCommand;",
+        "}"
+      ],
+      "doc": "b2385fadb94c5ec3"
+    },
+    "JobChildren": {
+      "kind": "interface",
+      "signature": [
+        "interface JobChildren {",
+        "    readonly record: SpawnEnvironmentRecord;",
+        "    start(executable: string, args: readonly string[]): Promise<JobChild | Refusal>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobChildrenDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface JobChildrenDeps {",
+        "    readonly environment: Record<string, string | undefined>;",
+        "    readonly home: string;",
+        "    readonly broker: JobBroker;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobCode": {
+      "kind": "type",
+      "signature": [
+        "type JobCode = keyof typeof JOB_REFUSALS;"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobCredential": {
+      "kind": "interface",
+      "signature": [
+        "interface JobCredential {",
+        "    readonly name: string;",
+        "    readonly provided: \"yes\" | \"no\";",
+        "}"
+      ],
+      "doc": "116f422d3e675a29"
+    },
+    "JobEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface JobEntry {",
+        "    readonly gate: LiveGate;",
+        "    readonly reserved: Money;",
+        "    readonly spent: Money;",
+        "    readonly isHeld: boolean;",
+        "    readonly hasEnded: boolean;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobLimit": {
+      "kind": "type",
+      "signature": [
+        "type JobLimit = (typeof JOB_LIMITS)[number];"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobLimits": {
+      "kind": "interface",
+      "signature": [
+        "interface JobLimits {",
+        "    readonly call: Money;",
+        "    readonly trial: Money;",
+        "    readonly job: Money;",
+        "}"
+      ],
+      "doc": "b72747c9a2695d08"
+    },
+    "JobPlan": {
+      "kind": "interface",
+      "signature": [
+        "interface JobPlan {",
+        "    readonly id: string;",
+        "    readonly gate: LiveGate;",
+        "    readonly authorization?: string;",
+        "    readonly credentials: readonly string[];",
+        "    readonly routeCredential?: string;",
+        "    readonly trials: number;",
+        "    readonly callsPerTrial: number;",
+        "    readonly callBounds: {",
+        "        readonly inputTokens: number;",
+        "        readonly outputTokens: number;",
+        "    };",
+        "    readonly price?: JobPrice;",
+        "    readonly limits?: JobLimits;",
+        "    readonly childEnvNames: readonly string[];",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobPrice": {
+      "kind": "interface",
+      "signature": [
+        "interface JobPrice {",
+        "    readonly inputPerMTok?: Money;",
+        "    readonly outputPerMTok?: Money;",
+        "    readonly tier?: {",
+        "        readonly inputTokens: number;",
+        "        readonly inputPerMTok?: Money;",
+        "        readonly outputPerMTok?: Money;",
+        "    };",
+        "}"
+      ],
+      "doc": "a609edbedfbcbbcd"
+    },
+    "JobRecord": {
+      "kind": "interface",
+      "signature": [
+        "interface JobRecord {",
+        "    readonly ref: string;",
+        "    readonly gate: LiveGate;",
+        "    readonly credentials: readonly JobCredential[];",
+        "    readonly reserved: Money | null;",
+        "    readonly spent: Money;",
+        "    readonly steps: number;",
+        "    readonly outcome: \"completed\" | \"stopped\" | \"held\";",
+        "    readonly reason?: Refusal;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobRunDeps": {
+      "kind": "interface",
+      "signature": [
+        "interface JobRunDeps {",
+        "    readonly book: JobBook;",
+        "    readonly stopPaid: () => boolean;",
+        "    readonly step: (at: JobStep) => Promise<JobUsage>;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobStep": {
+      "kind": "interface",
+      "signature": [
+        "interface JobStep {",
+        "    readonly trial: number;",
+        "    readonly call: number;",
+        "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "JobUsage": {
+      "kind": "interface",
+      "signature": [
+        "interface JobUsage {",
+        "    readonly inputTokens?: number;",
+        "    readonly outputTokens?: number;",
+        "}"
+      ],
+      "doc": "e0a3cf0e5cd1470e"
+    },
     "KIT_TIERS": {
       "kind": "const",
       "signature": [
@@ -1089,7 +1334,7 @@
     "KIT_VERSION": {
       "kind": "const",
       "signature": [
-        "const KIT_VERSION = \"0.10.0\";"
+        "const KIT_VERSION = \"0.11.0\";"
       ],
       "doc": "9a8f045e2e4d364a"
     },
@@ -1214,6 +1459,13 @@
         "    readonly cells: readonly string[];",
         "    readonly binding: LiveBinding;",
         "}"
+      ],
+      "doc": "8e2d0c61b0acc423"
+    },
+    "LiveGate": {
+      "kind": "type",
+      "signature": [
+        "type LiveGate = \"GATE-LIVE-0\" | \"GATE-LIVE-1\";"
       ],
       "doc": "8e2d0c61b0acc423"
     },
@@ -1636,6 +1888,13 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "ROUND_ONE_JOBS": {
+      "kind": "const",
+      "signature": [
+        "const ROUND_ONE_JOBS: RoundOneJobs;"
+      ],
+      "doc": "d82be2ee873041fd"
+    },
     "RaceCase": {
       "kind": "interface",
       "signature": [
@@ -1825,6 +2084,36 @@
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
+    },
+    "RoundOneJob": {
+      "kind": "interface",
+      "signature": [
+        "interface RoundOneJob {",
+        "    readonly id: string;",
+        "    readonly gates: readonly LiveGate[];",
+        "    readonly paid: boolean;",
+        "}"
+      ],
+      "doc": "fea5056c1c9514a7"
+    },
+    "RoundOneJobs": {
+      "kind": "interface",
+      "signature": [
+        "interface RoundOneJobs {",
+        "    readonly core: readonly [",
+        "        \"model\",",
+        "        \"sandbox\",",
+        "        \"ledger\",",
+        "        \"evals\"",
+        "    ];",
+        "    readonly witnesses: {",
+        "        readonly standalone: \"S-HR1\";",
+        "        readonly composed: \"reference-agent\";",
+        "    };",
+        "    readonly jobs: readonly RoundOneJob[];",
+        "}"
+      ],
+      "doc": "b74ff769bbeb1835"
     },
     "RunOptions": {
       "kind": "interface",
@@ -2265,6 +2554,13 @@
       ],
       "doc": "932cf4e43198239f"
     },
+    "admitJob": {
+      "kind": "function",
+      "signature": [
+        "function admitJob(plan: JobPlan, deps: JobAdmissionDeps): JobAdmission | Refusal;"
+      ],
+      "doc": "e773b8dabdcd4881"
+    },
     "approvalRevocationSuite": {
       "kind": "function",
       "signature": [
@@ -2429,6 +2725,15 @@
       ],
       "doc": "8252c8a9e942785c"
     },
+    "createJobBook": {
+      "kind": "function",
+      "signature": [
+        "function createJobBook(config: {",
+        "    readonly cap: Money;",
+        "}): JobBook;"
+      ],
+      "doc": "7ad3211471799c11"
+    },
     "createLoopFixture": {
       "kind": "function",
       "signature": [
@@ -2525,6 +2830,14 @@
       "doc": "767cd1976c8c0cf6",
       "async": true
     },
+    "openJobChildren": {
+      "kind": "function",
+      "signature": [
+        "function openJobChildren(plan: JobPlan, deps: JobChildrenDeps): Promise<JobChildren | Refusal>;"
+      ],
+      "doc": "a9fab48d34a9cc3d",
+      "async": true
+    },
     "openObligation": {
       "kind": "function",
       "signature": [
@@ -2608,6 +2921,14 @@
         "]>, platforms: readonly PlatformLegs[]): Result<RoundOneExit, readonly Issue[]>;"
       ],
       "doc": "48dfa0401b0f2470"
+    },
+    "runJob": {
+      "kind": "function",
+      "signature": [
+        "function runJob(admission: JobAdmission, deps: JobRunDeps): Promise<JobRecord>;"
+      ],
+      "doc": "6c900e226365c4d3",
+      "async": true
     },
     "runMutants": {
       "kind": "function",

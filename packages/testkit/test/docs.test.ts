@@ -2,9 +2,23 @@
 // them, and its example compiles against the built declarations, importing only public entry points.
 // T19 AC9 (SD-048): the page itself, its conformance-kit section, and the adoption example it shows.
 // T20 AC9 (SD-049): its section for the fixtures, oracles and timing record, and that section's example.
-import { readFileSync } from "node:fs";
+// T98 deliverable 5 (SD-054): its live-job section shows `test/live-job.ts` as it is, which loads only
+// testkit, contracts types and Node built-ins, and runs here with a step that drives the bare loop over
+// testkit's own fixture; the section names each live-job export.
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createBareLoop, createLoopFixture } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
+import { liveJob } from "./live-job.js";
 import { compile } from "./support/compile.js";
 
 const PACKAGE_DIR = fileURLToPath(new URL("..", import.meta.url));
@@ -191,4 +205,97 @@ describe("the testkit docs page: fixtures, oracles and timing (T20 AC9)", () => 
     },
     HEAVY,
   );
+});
+
+describe("the testkit docs page: live-job control (T98)", () => {
+  const JOBS = README.slice(README.indexOf("## Live-job control (T98)"));
+  const SNIPPET = readFileSync(`${PACKAGE_DIR}test/live-job.ts`, "utf8");
+
+  it("shows the live-job example as it is, loading only testkit, contracts types and Node built-ins", () => {
+    expect(README.indexOf("## Live-job control (T98)")).toBeGreaterThan(
+      README.indexOf("## Shared vectors"),
+    );
+    expect(/```ts\n([\s\S]*?)```/u.exec(JOBS)?.[1]).toBe(SNIPPET);
+    const imports = [...SNIPPET.matchAll(/^import (type )?[^;]*? from "([^"]+)";$/gmsu)];
+    expect(imports.length).toBeGreaterThan(0);
+    for (const [, typeOnly, from] of imports) {
+      expect(
+        from === "@heniochos/testkit" ||
+          /^node:[a-z]+$/u.test(from ?? "") ||
+          (typeOnly !== undefined && from?.startsWith("@heniochos/contracts")),
+        from,
+      ).toBe(true);
+    }
+  });
+
+  it("names each live-job export, its codes and STOP-PAID", () => {
+    for (const name of [
+      "ROUND_ONE_JOBS",
+      "RoundOneJobs",
+      "RoundOneJob",
+      "LiveGate",
+      "createJobBook",
+      "JobBook",
+      "JobEntry",
+      "admitJob",
+      "JobPlan",
+      "JobAdmissionDeps",
+      "JobAdmission",
+      "JobCredential",
+      "JobPrice",
+      "JobLimits",
+      "runJob",
+      "JobRunDeps",
+      "JobStep",
+      "JobUsage",
+      "JobRecord",
+      "JOB_LIMITS",
+      "JobLimit",
+      "JOB_REFUSALS",
+      "JobCode",
+      "openJobChildren",
+      "JobChildrenDeps",
+      "JobBroker",
+      "JobChildren",
+      "JobChild",
+      "forbidden",
+      "budget_exhausted",
+      "reservation_held",
+      "secret_in_environment",
+      "credential_pattern_in_environment",
+      "credential_in_argv",
+      "env_name_conflict",
+    ]) {
+      expect(JOBS, name).toContain(`\`${name}`);
+    }
+    expect(JOBS).toContain("STOP-PAID");
+  });
+
+  it("runs the example with a step that drives the bare loop over testkit's fixture: the fake meters nothing, so the job is held", async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "testkit-docs-jobs-")));
+    try {
+      const stopPaid = () => existsSync(join(root, "STOP-PAID"));
+      const step = async () => {
+        const f = createLoopFixture();
+        const result = await createBareLoop(f.config, { ...f.seams, ...f.deps }).run(f.task, {
+          maxSteps: 4,
+        });
+        expect(result.outcome).toBe("completed");
+        return {};
+      };
+      const held = await liveJob({ present: (n) => n === "ANTHROPIC_API_KEY", stopPaid, step });
+      writeFileSync(join(root, "STOP-PAID"), "");
+      const stopped = await liveJob({ present: () => true, stopPaid, step });
+
+      expect(held.record).toMatchObject({
+        outcome: "held",
+        steps: 1,
+        reason: { code: "reservation_held" },
+      });
+      expect(held.book.entry("LV-10/1")).toMatchObject({ isHeld: true });
+      expect(stopped.refused).toMatchObject({ code: "forbidden", path: ["STOP-PAID"] });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

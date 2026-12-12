@@ -375,3 +375,92 @@ the suite through its own `ApprovalViewAdapter` (`show`, `input`, `authChanged`)
 an offered scope plus a separate confirmation, nothing from a stray Enter, a paste or navigation, typed
 holds shown and never approvable, history apart from the current state, and on an auth change controls
 off and preview text cleared until a reauthentication succeeds.
+
+## Live-job control (T98)
+
+Every paid or credentialed job of round 1 runs through `admitJob` and `runJob` (SD-054, ADR-384),
+and nothing in them calls a provider: each step is the caller's. `ROUND_ONE_JOBS` is the round's
+finite list (`RoundOneJobs`): its jobs (each a `RoundOneJob`, LV-01 to LV-13, with its `LiveGate`s
+and whether it spends money), the live core's four parts (`model`, `sandbox`, `ledger`, `evals`),
+and its two witnesses, S-HR1 standalone and the reference agent's run composed. LV-14 is optional
+and is not on it, and a job that is not on it, or not at one of its gates, is refused.
+
+`createJobBook` makes the round's `JobBook` over its cap. `release` gives each gate its share once,
+under the operator's release reference, and refuses releases past the cap; `remaining` is what a
+gate's release still holds, and `entry` is one job's `JobEntry`. `admitJob` takes a `JobPlan` and
+its `JobAdmissionDeps` (the book, a presence check by name, and a STOP-PAID reading) and returns a
+`JobAdmission` or a refusal. A paid job is admitted only when STOP-PAID is absent, the plan's
+`authorization` is its gate's release, its route credential is among its named credentials and
+each is present (a `JobCredential` records `provided: yes/no`, never a value), its worst case is
+priced by a `JobPrice` under `JobLimits`, and that worst case fits what the gate's release still
+holds. The worst case is then reserved.
+
+`runJob` takes the admission and its `JobRunDeps` and runs one `JobStep` at a time, once. Before
+every paid step it reads STOP-PAID, and the step's worst case must fit each of `JOB_LIMITS` (a
+`JobLimit`: call, trial, job and aggregate). A step's `JobUsage` that the price table cannot settle
+(a count left out, an unpriced tier, a step that throws) holds the job: its reservation stays,
+never counted as zero, until `JobBook.reconcile` records the cost. There is no retry and no
+fallback. The `JobRecord` holds the outcome, the exact spend, and the stop's or hold's reason. Each
+refusal, stop and hold carries a `JobCode` of `JOB_REFUSALS`, a code another part already spells:
+STOP-PAID is `forbidden` with the path naming it, a limit is `budget_exhausted` with the path
+naming the limit, and a hold is `reservation_held`.
+
+`openJobChildren` gives a job's CI and participant processes (`JobChildren`) an isolated HOME, with
+TMPDIR under it, and an explicit allowlist of names, under `contracts`' spawn-environment contract
+(SD-176). Before any child starts it takes the job's named credentials out of the environment
+object it reads (`JobChildrenDeps`) and hands them to the job's `JobBroker`, whose placeholders and
+routes are merged after the allowlist, so a model key is reached only through the broker. A value
+holding one of the job's credentials or a credential-shaped one refuses (`secret_in_environment`,
+`credential_pattern_in_environment`), as does an argument holding one (`credential_in_argv`) or a
+name in both parts (`env_name_conflict`). Each child runs by its executable's path with piped
+streams and no shell, and its `JobChild` carries its command as names-only evidence.
+
+The example below is `test/live-job.ts` as it is. testkit's docs test runs it with a step that
+drives the bare loop over `createLoopFixture`: the fake model meters nothing, so the job is held.
+
+```ts
+// One paid job under live-job control: GATE-LIVE-0's release, LV-10's admission, and its run.
+import type { Money, Refusal } from "@heniochos/contracts";
+import {
+  type JobBook,
+  type JobRecord,
+  type JobRunDeps,
+  admitJob,
+  createJobBook,
+  runJob,
+} from "@heniochos/testkit";
+
+const usd = (coefficient: string, scale = 0): Money => ({
+  currency: "USD",
+  amount: { coefficient, scale },
+});
+const KEY = "ANTHROPIC_API_KEY";
+
+/** `present` says whether a credential is set, by name; `stopPaid` reads the STOP-PAID file. */
+export async function liveJob(
+  deps: Pick<JobRunDeps, "stopPaid" | "step"> & { present: (name: string) => boolean },
+): Promise<{ book: JobBook; record?: JobRecord; refused?: Refusal }> {
+  const book = createJobBook({ cap: usd("162") });
+  book.release("GATE-LIVE-0", usd("27"), "release-g0");
+  const admission = admitJob(
+    {
+      id: "LV-10",
+      gate: "GATE-LIVE-0",
+      authorization: "release-g0",
+      credentials: [KEY],
+      routeCredential: KEY,
+      trials: 2,
+      callsPerTrial: 3,
+      callBounds: { inputTokens: 8192, outputTokens: 1024 },
+      price: { inputPerMTok: usd("10", 2), outputPerMTok: usd("50", 2) },
+      limits: { call: usd("1", 2), trial: usd("30", 2), job: usd("60", 2) },
+      childEnvNames: ["PATH", "LANG"],
+    },
+    { book, present: deps.present, stopPaid: deps.stopPaid },
+  );
+  if ("kind" in admission) {
+    return { book, refused: admission };
+  }
+  return { book, record: await runJob(admission, { book, ...deps }) };
+}
+```
