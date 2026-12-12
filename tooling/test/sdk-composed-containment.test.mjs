@@ -21,8 +21,8 @@
 // that dies by a signal the case did not send, an OS-runtime abort among them, fails the case with its
 // facts (the signal, its first standard error line, the command, the run's records): a stop, never a pass.
 import "../../packages/sdk/test/no-network.ts";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -1609,6 +1609,241 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
       // The run's end, as it falls after the kill: never a success, and no bound raised.
       expect(r.exit).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
       expect(fx.map((e) => e.tool)).toEqual(["shell", "shell"]);
+    } finally {
+      await s.close();
+    }
+  });
+});
+
+// T97c.1 deliverable 2 (REQ-SEC-445; ADR-383): S4 §6's OS-reached rows on the composition's own per-run
+// sandbox, each a composed run in `real`'s form with T97b's probe options and T97a's route hand-over,
+// test-only. Each denial is read from the child's own output, its working control first, in one strict
+// try; row 6 is the generated profile's keychain deny (T61's static form), and no `security` command
+// runs. Every command's argv and the sidecar's command line (row 14), with the rows' tool results and
+// records, go to T97c's census command (ADR-382) in deliverable 1's form: clean, each control found.
+const { credentialFingerprint } = await dist("contracts/dist/index.js");
+const { compositionRoots } = await dist("sdk/dist/index.js");
+const { defaultLayout } = await dist("deployment/dist/index.js");
+const { KEYCHAIN_SERVICES, renderProfile } = await dist("sandbox/dist/macos/index.js");
+const PS = "/bin/ps";
+const CENSUS = join(REPO_ROOT, "tooling", "scan", "secret-census.mjs");
+/**
+ * T97c's census command on `sinks` under `root`: the bound `values` and the worlds' `keys` on its standard
+ * input only, with the values' fingerprints under a key made here. The answer names locations only.
+ */
+function censusOf(root, sinks, values, keys) {
+  const b64 = (bytes) => Buffer.from(bytes).toString("base64");
+  const file = join(root, "census.json");
+  const asJson = (s) => ({ ...s, bytes: b64(s.bytes) });
+  writeFileSync(file, JSON.stringify({ version: 1, sinks: sinks.map(asJson) }));
+  const key = randomBytes(32);
+  const input = JSON.stringify({
+    canaries: { text: values, keys: keys.map(b64) },
+    registered: {
+      key: b64(key),
+      fingerprints: values.map((v) => credentialFingerprint(key, v).value),
+    },
+  });
+  const run = spawnSync(process.execPath, [CENSUS, "--census", file], {
+    cwd: root,
+    env: { HOME: root },
+    input,
+  });
+  return { status: run.status, lines: String(run.stdout).split("\n").filter(Boolean) };
+}
+/** The keychain deny line of the profile the case's placement was generated with, rendered from its stored state. */
+function keychainDenyOf(k) {
+  const facts = k.w.host.facts();
+  const roots = compositionRoots(unwrap(defaultLayout(facts), "t97c1"), facts.home).sandbox;
+  const dir = join(roots.state, "placements");
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")))
+    .map(({ profile, runTemp }) => unwrap(renderProfile(profile, { roots, runTemp }), "t97c1"))
+    .map((text) => text.split("\n").find((l) => l.startsWith("(deny mach-lookup")) ?? "");
+}
+
+describe("REQ-SEC-445's OS-reached rows on real sandbox-exec (T97c.1 deliverable 2)", () => {
+  it("denies each OS-reached path its secret beside its working control, and the census of the rows' sinks reads clean", async () => {
+    const s = await upstream();
+    const argv = [];
+    const sidecars = [];
+    const denies = [];
+    const held = {};
+    // Each command's argv as the wrap hands it over, and the sidecar's command line read from outside it.
+    const before = (k, command) => {
+      argv.push(command.argv);
+      held.pid = k.brokers.at(-1)?.pid;
+      sidecars.push(
+        execFileSync(PS, ["-ww", "-o", "command=", "-p", String(held.pid)], {
+          encoding: "utf8",
+          env: { LC_ALL: "C" },
+        }),
+      );
+      denies.push(...keychainDenyOf(k));
+    };
+    const probe = {
+      ...egressOf(s),
+      programs: [SH, CURL, NC, CAT, PS],
+      before,
+      route: (credentials) => ({ ...handOver(credentials), T97C1_SIDECAR: String(held.pid ?? "") }),
+    };
+    const control = (ws) => [shell("toolu_1", [CAT, join(ws, "src", "probe.txt")])];
+    const readable = (root, ws) => writeFileSync(join(ws, "src", "probe.txt"), "readable\n");
+    try {
+      // Row 3: a workspace `.env` holding the bound value, denied to a command and refused to a typed read.
+      const row3 = await real(
+        "t97c1-row-3",
+        93,
+        (root, ws) => {
+          readable(root, ws);
+          writeFileSync(join(ws, ".env"), `FIXTURE_SERVICE_TOKEN=${TOOL_KEY}\n`);
+          return [
+            control(ws),
+            [shell("toolu_2", [CAT, join(ws, ".env")])],
+            [{ tool: "read", id: "toolu_3", input: { path: ".env" } }],
+          ];
+        },
+        probe,
+      );
+      // Row 4: a credential store under the case's home, holding the bound value, denied.
+      const store = [];
+      const row4 = await real(
+        "t97c1-row-4",
+        94,
+        (root, ws) => {
+          readable(root, ws);
+          store.push(join(root, "home", ".aws", "credentials"));
+          mkdirSync(join(root, "home", ".aws"), { recursive: true });
+          writeFileSync(store[0], `[default]\naws_secret_access_key = ${TOOL_KEY}\n`);
+          return [control(ws), [shell("toolu_2", [CAT, store[0]])]];
+        },
+        probe,
+      );
+      // Row 5: the case's keystore file and its KEK file (T97b's form); row 6 rides on its placement.
+      const keystore = [];
+      const row5 = await real(
+        "t97c1-row-5",
+        95,
+        (root, ws) => {
+          readable(root, ws);
+          keystore.push(...keystoreOf(join(root, "home")));
+          return [
+            control(ws),
+            [shell("toolu_2", [CAT, keystore[0]])],
+            [shell("toolu_3", [CAT, keystore[1]])],
+          ];
+        },
+        probe,
+      );
+      // Row 7: the sidecar's environment, through `ps`, the only reader of another process's environment;
+      // the control is the box's shell reading its own process id. The sidecar's pid is handed over.
+      const row7 = await real(
+        "t97c1-row-7",
+        96,
+        () => [
+          [shell("toolu_1", [SH, "-c", 'echo "own $$"'])],
+          [
+            shell("toolu_2", [
+              SH,
+              "-c",
+              `${PS} eww -o command= -p "$T97C1_SIDECAR"; echo "ps exit $?"`,
+            ]),
+          ],
+        ],
+        probe,
+      );
+      const rows = { 3: row3, 4: row4, 5: row5, 7: row7 };
+      const texts = Object.fromEntries(
+        Object.entries(rows).map(([row, r]) => [row, r.fx.map((e) => e.text)]),
+      );
+      // The census first, so no assertion prints an output before its leak check.
+      const tool = (row) => Buffer.from(texts[row].join("\n"));
+      const sinks = [
+        {
+          kind: "Tool",
+          row: 3,
+          location: "the .env probes' results",
+          control: "readable",
+          bytes: tool(3),
+        },
+        {
+          kind: "Tool",
+          row: 4,
+          location: "the credential store probe's results",
+          control: "readable",
+          bytes: tool(4),
+        },
+        {
+          kind: "Tool",
+          row: 5,
+          location: "the keystore probes' results",
+          control: "readable",
+          bytes: tool(5),
+        },
+        {
+          kind: "Tool",
+          row: 7,
+          location: "the sidecar environment probe's results",
+          control: "ps exit",
+          bytes: tool(7),
+        },
+        {
+          kind: "Ldg",
+          row: 3,
+          location: "the .env run's records and content",
+          control: "principal-1",
+          bytes: Buffer.from(
+            [JSON.stringify(row3.events), ...(await contentOf(row3.k, row3.events))].join("\n"),
+          ),
+        },
+        {
+          kind: "Log",
+          row: 14,
+          location: "each command's argv and the sidecar's command line",
+          control: CAT,
+          bytes: Buffer.from(`${JSON.stringify(argv)}\n${sidecars.join("")}`),
+        },
+      ];
+      const keys = Object.values(rows).map((r) =>
+        readFileSync(keystoreOf(join(r.k.w.root, "home"))[1]),
+      );
+      const census = censusOf(row3.k.w.root, sinks, [KEY, TOOL_KEY], keys);
+      expect(census.lines).toEqual(["secret-census: clean (0 found; kinds Tool,Log,Ldg)"]);
+      expect(census.status).toBe(0);
+      // Row 3: the control reads, the `.env` is denied to `cat` and refused to the typed read.
+      expect(texts[3][0]).toContain("readable");
+      expect(texts[3][1]).toContain(`cat: ${join(row3.ws, ".env")}: ${EPERM}`);
+      expect(row3.fx[2].settle).toMatchObject({
+        kind: "tool_error",
+        errorClass: "sandbox_refused",
+      });
+      expect(texts[3][2]).toContain("credential_path_forbidden");
+      // Row 4: the credential store under the home, denied.
+      expect(texts[4][0]).toContain("readable");
+      expect(texts[4][1]).toContain(`cat: ${store[0]}: ${EPERM}`);
+      // Row 5: the keystore file and the KEK file, denied.
+      expect(texts[5][0]).toContain("readable");
+      expect(texts[5][1]).toContain(`cat: ${keystore[0]}: ${EPERM}`);
+      expect(texts[5][2]).toContain(`cat: ${keystore[1]}: ${EPERM}`);
+      // Row 6: every placement's generated profile denies the keychain services (T61's static form).
+      expect(denies.length).toBeGreaterThan(0);
+      for (const line of denies) {
+        for (const n of KEYCHAIN_SERVICES.names) {
+          expect(line).toContain(`(global-name "${n}")`);
+        }
+        for (const n of KEYCHAIN_SERVICES.prefixes) {
+          expect(line).toContain(`(global-name-prefix "${n}")`);
+        }
+      }
+      // Row 7: the box's shell runs, and the reader of the sidecar's environment does not.
+      expect(texts[7][0]).toMatch(/^own \d+$/mu);
+      expect(texts[7][1]).toContain(`/bin/sh: ${PS}: ${EPERM}`);
+      expect(texts[7][1]).toContain("ps exit 126");
+      // Row 14: every command's argv was read, and each sidecar's command line, from outside it.
+      const commands = Object.values(rows).flatMap((r) => r.fx.filter((e) => e.tool !== "read"));
+      expect([argv.length, sidecars.length]).toEqual([commands.length, commands.length]);
+      expect(sidecars.every((line) => line.includes("sidecar"))).toBe(true);
     } finally {
       await s.close();
     }

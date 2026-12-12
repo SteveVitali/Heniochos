@@ -234,8 +234,10 @@ function valueReads(sink, scan) {
           const isText = typeof value === "string";
           const read = isText ? records : value instanceof Uint8Array ? blobs : undefined;
           const where = `${table}.${named(column, "column", ordinal + 1)} row ${row}`;
-          const bytes = Buffer.from(value);
-          read?.units.push({ where: `${isText ? "record" : "blob"} ${where}`, bytes });
+          read?.units.push({
+            where: `${isText ? "record" : "blob"} ${where}`,
+            bytes: Buffer.from(value),
+          });
         }
       }
     }
