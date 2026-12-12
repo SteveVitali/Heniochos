@@ -394,4 +394,47 @@ describe("the census command (T97c deliverable 1)", () => {
     expect(lines[5]).toContain("setup census-unreadable");
     expect(lines[6]).toEqual(expect.arrayContaining([expect.stringMatching(/^error: \w+ at /u)]));
   });
+
+  it("reads a store's TEXT and BLOB values only, past its INTEGER, REAL and NULL values (T97c.1; ADR-383)", () => {
+    /** A store whose one table holds INTEGER, REAL and NULL values beside the TEXT and the BLOB. */
+    const typed = (root, body) => {
+      const path = join(root, "typed.db");
+      const store = new DatabaseSync(path);
+      try {
+        store.exec("CREATE TABLE events (seq INTEGER, at REAL, note TEXT, body TEXT, bytes BLOB)");
+        const insert = store.prepare("INSERT INTO events VALUES (?, ?, ?, ?, ?)");
+        insert.run(1, 0.5, null, "principal-1", Buffer.from("shell: argv"));
+        insert.run(2, 1.5, null, body, null);
+      } finally {
+        store.close();
+      }
+      const sink = { kind: "Ldg", row: 17, location: "a typed ledger", control: "principal-1" };
+      return { version: 1, sinks: [{ ...sink, blob: "shell: argv", store: path }] };
+    };
+    const secrets = JSON.stringify({
+      canaries: { text: [TEXT], keys: [raw.toString("base64")] },
+      registered: {
+        key: Buffer.from(FINGERPRINT_KEY).toString("base64"),
+        fingerprints: SECRETS.registered.fingerprints,
+      },
+    });
+    const [cleanRoot, leakyRoot] = [caseRoot(), caseRoot()];
+
+    const runs = [
+      command(cleanRoot, typed(cleanRoot, "run.started"), secrets),
+      command(leakyRoot, typed(leakyRoot, `key ${TEXT}`), secrets),
+    ];
+
+    expect(runs.map(({ output }) => leaks(output))).toEqual([0, 0]);
+    expect(runs.map(({ status }) => status)).toEqual([0, 1]);
+    const [clean, leaky] = runs.map(({ output }) => output.toString().split("\n"));
+    expect(clean).toContain("secret-census: clean (0 found; kinds Ldg)");
+    expect(leaky).toEqual(
+      expect.arrayContaining([
+        "found Ldg row 17 a typed ledger: canary text#0 utf8 record events.body row 2@4",
+        "found Ldg row 17 a typed ledger: pattern anthropic-api-key record events.body row 2@4",
+      ]),
+    );
+    expect(leaky.filter((line) => /^(vacuous|missed|setup) /u.test(line))).toEqual([]);
+  });
 });
