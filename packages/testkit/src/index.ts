@@ -8,7 +8,8 @@
  * and the conformance plan (SD-048). Beside them are the fixtures, oracles and timing record (SD-049):
  * the `fixture@1` contract and its admission, golden comparison, the crash, race, mode, class and
  * world-ledger oracles with the mutant harness, the C0 walks' adverse-branch catalogue, and the time
- * basis and timing sample record.
+ * basis and timing sample record. The NFT report (T99) judges timing records against spec §14.2's
+ * targets, where a miss holds the claim.
  *
  * Its one graph dependency is `contracts` (a peer at the caret major). `contracts` never depends on
  * `testkit`, so its S0 stage runs from the testkit and CI side (ADR-045). Module evaluation stays
@@ -333,3 +334,21 @@ export {
   type JobChildrenDeps,
   openJobChildren,
 } from "./children.js";
+export {
+  NFT_IDS,
+  NFT_STATEMENT,
+  NFT_TARGETS,
+  type NftClaim,
+  type NftId,
+  type NftJudgement,
+  type NftLine,
+  type NftMeasured,
+  type NftNotRun,
+  type NftReport,
+  type NftStatistic,
+  type NftTarget,
+  type NftVerdict,
+  checkNftReport,
+  judgeNft,
+  nftReport,
+} from "./nft.js";

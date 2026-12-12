@@ -5,6 +5,8 @@
 // T98 deliverable 5 (SD-054): its live-job section shows `test/live-job.ts` as it is, which loads only
 // testkit, contracts types and Node built-ins, and runs here with a step that drives the bare loop over
 // testkit's own fixture; the section names each live-job export.
+// T99 deliverable 4 (REQ-ARCH-909, -910, -911): its NFT section shows `test/nft-example.ts` as it is,
+// names each NFT export and refusal, and its example holds a seeded regression past NFT-1's target.
 import {
   existsSync,
   mkdtempSync,
@@ -19,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { createBareLoop, createLoopFixture } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { liveJob } from "./live-job.js";
+import { verdictAt } from "./nft-example.js";
 import { compile } from "./support/compile.js";
 
 const PACKAGE_DIR = fileURLToPath(new URL("..", import.meta.url));
@@ -297,5 +300,59 @@ describe("the testkit docs page: live-job control (T98)", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the testkit docs page: the NFT report (T99)", () => {
+  const NFT = README.slice(README.indexOf("## The NFT report (T99)"));
+  const SNIPPET = readFileSync(`${PACKAGE_DIR}test/nft-example.ts`, "utf8");
+
+  it("shows the NFT example as it is, loading only testkit and contracts types", () => {
+    expect(README.indexOf("## The NFT report (T99)")).toBeGreaterThan(
+      README.indexOf("## Live-job control (T98)"),
+    );
+    expect(/```ts\n([\s\S]*?)```/u.exec(NFT)?.[1]).toBe(SNIPPET);
+    const imports = [...SNIPPET.matchAll(/^import (type )?[^;]*? from "([^"]+)";$/gmsu)];
+    expect(imports.map(([, typeOnly, from]) => [typeOnly, from])).toEqual([
+      ["type ", "@heniochos/contracts"],
+      [undefined, "@heniochos/testkit"],
+    ]);
+  });
+
+  it("names each NFT export and refusal, and the report's path", () => {
+    for (const name of [
+      "NFT_TARGETS",
+      "NftTarget",
+      "NFT_IDS",
+      "NftId",
+      "NftStatistic",
+      "judgeNft",
+      "NftMeasured",
+      "NftNotRun",
+      "NftLine",
+      "NftVerdict",
+      "nftReport",
+      "NftReport",
+      "NFT_STATEMENT",
+      "NftClaim",
+      "checkNftReport",
+      "nft_samples_missing",
+      "nft_warmups_missing",
+      "nft_platform_missing",
+      "nft_verdict_missing",
+      "claim-held",
+      "docs/build/reports/T99-nft-macos.json",
+    ]) {
+      expect(NFT, name).toContain(`\`${name}`);
+    }
+  });
+
+  it("runs the example: steps inside NFT-1's p50 target are met, and the same steps slowed past it are held", () => {
+    expect([verdictAt(4), verdictAt(5), verdictAt(5.000001), verdictAt(6)]).toEqual([
+      "met",
+      "met",
+      "held",
+      "held",
+    ]);
   });
 });
