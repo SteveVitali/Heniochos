@@ -1,0 +1,31 @@
+RULING 3 FOR THE T99 SPLIT: T99b's round 2. From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-13T00:18:30Z, under the operator's standing delegation (2026-12-07).
+
+INPUT. Review 2 of T99b (`BUILD/inserts/T99b-review-2-return.md`, 20cf5f52ff0309edee3c9e6b7270ac9277800b77ace55dfba5996564e3ae85f9), read at 5108afc2 against T99b's rev-4: REVIEW REVISE, 2 blocking and 7 advisory findings, 26 replacements. Its audit is clean.
+
+1. **Accept review 2 in full.** Its 26 replacements apply in order. `BUILD/inserts/T99b-apply-review-2.py` applies them to `BUILD/inserts/T99-split/rev-5/`, with rev-4's `notes.md` carried over unchanged. They are review replacements applied by script, so no further round runs. `<rounds>` is 2.
+
+2. **NFT-4's 200-step line is not-run `blocked` (finding 1).** The coordinator confirmed that T99a's driver reads the worker's resident set at every mark (`packages/reference-agent/test/nft1.test.ts:149–156`).
+   - **Why not a measured line:** the figure is one world's, and it is the vitest worker's, not the kernel process's (ADR-389 decision 4). It meets neither X3's N ≥ 5 runs nor T99's AC2.
+   - **What the line carries:** T99a's figure is quoted in its qualification, never judged against 300 MiB, and D-T99b-1 carries the line. LV-01 (D-T99-2) is its leg.
+   - **ADR-390** records that it does not take ADR-389's "held" reading, and ADR-389 is not edited.
+   - **The read-only NFT-1 diagnosis** (`BUILD/returns/nft1-diag-1.md`, b624a402…) reached the same view of this figure. FIX.6's re-run of T99a's command does not change this line.
+
+3. **The date rule (finding 2).** The insert falls on 2026-12-13, so the coordinator's insert note puts that day into D-T99-5. A close on the same day flips D-T99-5 with the full stamp, in the `DONE` prefix and in the note.
+
+4. **Advisory findings 3 to 8** are accepted as their replacements give them:
+   - nearest rank, and the phase of each NFT-4 line;
+   - the warm-start check, with its mutant;
+   - the sidecar's reaping, in T95c's form;
+   - the record's `ready` slot and its units, with `maxRSS` as the peak;
+   - the warm line's envelope;
+   - the rounds.
+
+   The drafter's return table's "Driver 215" should read 185 (finding 9). It is a return figure, not contract text, and needs no change.
+
+5. **The size** is credible at about 1,088 at 3.4 (finding 9), with the checkpoint and cut as rev-4 gives them. The warm-start check adds a few raw lines inside the margin.
+
+6. **The insert.** On T99b's base, T99a's close (5108afc2), from rev-5.
+   - **The LEDGER:** the coordinator also places the `OPEN FINDINGS` line for NFT-1's growth (ruling 1 on the NFT-1 finding, point 7) in this commit.
+   - **The record:** `docs/planning/reviews/<DAY>_insert-T99b/` holds review 1 (the split's), review 2, rulings 1 and 3 for the split, and notes.md. Ruling 2 for the split is cited by path and SHA256.
+
+7. **Operator points.** None. The kernel process over a 200-step packed run is LV-01's leg, and needs no exception now.
