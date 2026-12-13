@@ -6,6 +6,10 @@
 // five times, in T99's line form with `nft6Verdict` (`judgeNft` judges only timing conditions), and
 // not-run otherwise. It runs under plain node and reads JSON only:
 // `node test/nft-lines.ts --insert T99a --out <absolute path>`.
+// T99b deliverable 4 (REQ-ARCH-910; ADR-390): `--insert T99b` builds T99b's report from T99a's committed
+// report and T99b's NFT-3/4 record (`t99bReport`), replacing the five lines T99 left not-run
+// `measured-by-t99b`. NFT-3 is two lines a target, warm by `judgeNft` and the cold cache not-run; NFT-4's
+// measured lines are in T99's line form with `nft4Verdict`, and its 200-step line is not-run.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { digest, unwrap } from "@heniochos/contracts";
@@ -25,6 +29,8 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 export const SOURCES = {
   t99: "docs/build/reports/T99-nft-macos.json",
   nft1: "docs/build/reports/T99a-nft1-macos.json",
+  t99a: "docs/build/reports/T99a-nft-macos.json",
+  nft34: "docs/build/reports/T99b-nft34-macos.json",
 } as const;
 const readJson = (path: string): unknown => JSON.parse(readFileSync(`${ROOT}${path}`, "utf8"));
 
@@ -199,16 +205,146 @@ export function t99aReport(observedAt: string, read: (path: string) => unknown =
   return report;
 }
 
+/** T99b's NFT-3/4 record (`nft34.test.ts`): the timing record and each start's memory in bytes. */
+export interface Nft34Record {
+  readonly record: TimingRecord;
+  readonly memory: {
+    readonly starts: readonly {
+      readonly phase: "warmup" | "sample";
+      readonly kernel: { readonly steady: number };
+      readonly custody: number;
+    }[];
+  };
+}
+const MIB = 1_048_576;
+/** NFT-4's verdict on a measured resident set in MiB: met only within the limit, held past it. */
+export const nft4Verdict = (observed: number, limit: number | null): NftVerdict =>
+  limit !== null && observed <= limit ? "met" : "held";
+/**
+ * One measured NFT-4 line in T99's line form: over the kept starts, the kernel process's steady RSS
+ * (`engine-rss-idle`, p50) or the custody child's (`custody-rss`, max), by nearest rank, in MiB.
+ */
+export function nft4Line(l: NftLine, run: Nft34Record, platform: NftLine["platform"]): NftLine {
+  const { starts } = run.memory;
+  const kept = starts.filter((s) => s.phase === "sample");
+  const custody = l.target.name === "custody-rss";
+  const mib = kept.map((s) => (custody ? s.custody : s.kernel.steady) / MIB).sort((a, b) => a - b);
+  const q = l.target.statistic === "p50" ? 0.5 : 1;
+  const observed = mib[Math.max(0, Math.ceil(q * mib.length) - 1)] ?? Number.NaN;
+  const turns = String(Number(run.record.qualification.workload.parameters.idleTurns));
+  const phase = custody
+    ? "the custody child (T94a's sidecar, holding custody and the broker) at idle after the start, with no run: its RSS by /bin/ps while the fixture held, its parent the fixture; observed the largest over the kept starts. Its peak over a run is LV-01's (D-T99-2)"
+    : `the kernel process (the reference agent's process, holding the store and the engine) at idle after the start, with no run: its own RSS after ${turns} idle event-loop turns (steady); observed the nearest-rank p50 over the kept starts. Its peak over a run is the 200-step line's, LV-01's (D-T99-2)`;
+  return {
+    cell: l.cell,
+    nft: l.nft,
+    part: l.part,
+    target: l.target,
+    source: SOURCES.nft34,
+    platform,
+    samples: kept.length,
+    warmups: starts.length - kept.length,
+    observed,
+    verdict: nft4Verdict(observed, l.target.limit),
+    qualification: [
+      phase,
+      "a fresh offline node per start from the packed box on an existing state root, T95c's denial loaded by --import",
+      "a record outside judgeNft in T99's line form, its verdict from nft4Verdict (ADR-390)",
+    ],
+  };
+}
+
+/** T99a's 200-step worker figure (ADR-389 decision 4), quoted in NFT-4's not-run run line. */
+interface T99aRss {
+  readonly warmup: { readonly peak: number; readonly steady: number };
+  readonly runs: readonly { readonly peak: number }[];
+}
+const grouped = (n: number) => Math.round(n).toLocaleString("en-US");
+/** NFT-4's 200-step line: not-run, with T99a's warm-up figure quoted inside ADR-389's envelope. */
+function runLine(l: NftLine, rss: T99aRss, platform: NftLine["platform"]): NftLine {
+  const peaks = rss.runs.map((r) => r.peak / MIB);
+  return judgeNft({
+    cell: l.cell,
+    part: l.part,
+    target: l.target,
+    source: SOURCES.nft1,
+    notRun: "blocked",
+    reason: "200-step-run-needs-model-and-sandbox",
+    platform,
+    qualification: [
+      "a 200-step run of the packed kernel process needs a model endpoint and real sandboxed tools, which this offline-only ticket forbids; LV-01's composed run is its leg (D-T99-2, D-T99b-1)",
+      `quoted, never judged against ${String(l.target.limit)} MiB: T99a's record's warm-up run, rss.warmup.peak ${grouped(rss.warmup.peak)} bytes (${grouped(rss.warmup.peak / MIB)} MiB), steady ${grouped(rss.warmup.steady / MIB)} MiB, is the vitest worker's resident set at the step marks, which holds the test runner, runs the fixture backend and transport and can miss a peak between marks, so it is not an upper bound on a kernel process (ADR-389 decision 4); one world's figure, with no sample count for X3's N ≥ 5 runs or T99's AC2`,
+      `the measured runs' peaks (${grouped(Math.min(...peaks))} to ${grouped(Math.max(...peaks))} MiB) are not one world's and are not used (ADR-390)`,
+    ],
+  });
+}
+
+/** T99b's report: T99a's lines, its five `measured-by-t99b` lines replaced; refused unless checked. */
+export function t99bReport(observedAt: string, read: (path: string) => unknown = readJson) {
+  const t99a = read(SOURCES.t99a) as NftReport;
+  const run = read(SOURCES.nft34) as Nft34Record;
+  const { record } = run;
+  const { rss } = read(SOURCES.nft1) as { readonly rss: T99aRss };
+  const { host } = record.qualification;
+  const platform = { os: host.os, arch: host.arch, version: host.osVersion };
+  const lines = t99a.lines.flatMap((l): NftLine[] => {
+    if (l.reason !== "measured-by-t99b") {
+      return [l];
+    }
+    if (l.nft === "NFT-4") {
+      const steps = l.target.name === "engine-rss-run";
+      return [steps ? runLine(l, rss, platform) : nft4Line(l, run, platform)];
+    }
+    const at = { part: l.part, target: l.target };
+    const warm = judgeNft({
+      ...at,
+      cell: `${l.cell}.warm`,
+      source: SOURCES.nft34,
+      record,
+      condition: "nft3.warm",
+      qualification: [
+        "warm: a fresh node per start from the packed box on an existing state root, T95c's denial loaded by --import, status() read on each setImmediate turn; the sample is the process's time origin to the supervisor reading ready",
+      ],
+    });
+    const cold = judgeNft({
+      ...at,
+      cell: `${l.cell}.cold-cache`,
+      source: "none",
+      notRun: "blocked",
+      reason: "cold-cache-needs-privileged-purge",
+      platform,
+      qualification: [
+        "a cold file cache needs a privileged purge or a reboot, which the host-safety rules forbid; the warm line is its compensating control (D-T99b-1)",
+      ],
+    });
+    return [warm, cold];
+  });
+  const subject = [t99a.evidence.subjectDigest, record.subjectDigest];
+  const subjectDigest = unwrap(digest({ report: "T99b", subject }), "t99b");
+  const report = nftReport(
+    { observedAt: observedAt as NftReport["observedAt"], subjectDigest },
+    lines,
+  );
+  const checked = checkNftReport(report);
+  if (!checked.ok) {
+    const issues = checked.error.map((i) => `${i.code} ${i.path.join(".")}`);
+    throw new Error(`checkNftReport refused the report: ${issues.join("; ")}`);
+  }
+  return report;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k: string) => {
     const at = process.argv.indexOf(k);
     return at > 1 ? process.argv[at + 1] : undefined;
   };
   const out = arg("--out");
-  if (arg("--insert") !== "T99a" || !out?.startsWith("/")) {
-    throw new Error("usage: node test/nft-lines.ts --insert T99a --out <absolute path>");
+  const insert = arg("--insert");
+  if (!(insert === "T99a" || insert === "T99b") || !out?.startsWith("/")) {
+    throw new Error("usage: node test/nft-lines.ts --insert T99a|T99b --out <absolute path>");
   }
-  const report = t99aReport(new Date().toISOString());
+  const now = new Date().toISOString();
+  const report = insert === "T99a" ? t99aReport(now) : t99bReport(now);
   writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(report.claims)}\n`);
 }

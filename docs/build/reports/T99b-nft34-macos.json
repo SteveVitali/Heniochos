@@ -1,0 +1,598 @@
+{
+  "recordedAt": "2026-12-13T00:40:37.426Z",
+  "load": {
+    "start": [
+      1.67626953125,
+      2.25634765625,
+      2.50927734375
+    ],
+    "end": [
+      2.134765625,
+      2.32568359375,
+      2.5283203125
+    ]
+  },
+  "swap": {
+    "start": "total = 5120.00M  used = 3979.44M  free = 1140.56M  (encrypted)",
+    "end": "total = 5120.00M  used = 3979.44M  free = 1140.56M  (encrypted)"
+  },
+  "record": {
+    "record": "testkit.timing-record",
+    "schemaVersion": 1,
+    "claim": "REQ-ARCH-910 (NFT-3): cold start to Engine ready, a fresh offline node process's time origin to the supervisor reading ready, the packed reference agent's C0 local composition on an existing state root",
+    "subjectDigest": "sha256:0e406fb1fd860a7661978ef9b67f0e98dc676473737910e6419e97a9be5424c4",
+    "qualification": {
+      "host": {
+        "os": "darwin",
+        "osVersion": "23.4.0",
+        "arch": "arm64",
+        "cpu": "Apple M3 Pro",
+        "cores": 12,
+        "memoryBytes": 38654705664,
+        "node": "26.13.0"
+      },
+      "durability": {
+        "store": "sqlite",
+        "mode": "sqlite-wal-full-fullfsync"
+      },
+      "workload": {
+        "name": "nft3-cold-start",
+        "parameters": {
+          "samples": 20,
+          "warmups": 3,
+          "idleTurns": 256
+        }
+      }
+    },
+    "basis": "monotonic-real",
+    "conditions": [
+      {
+        "name": "nft3.warm",
+        "collection": "isolated",
+        "warmups": [
+          {
+            "iteration": 1,
+            "phase": "warmup",
+            "ms": 525.727625
+          },
+          {
+            "iteration": 2,
+            "phase": "warmup",
+            "ms": 503.463708
+          },
+          {
+            "iteration": 3,
+            "phase": "warmup",
+            "ms": 504.442708
+          }
+        ],
+        "samples": [
+          {
+            "iteration": 4,
+            "phase": "sample",
+            "ms": 505.091375
+          },
+          {
+            "iteration": 5,
+            "phase": "sample",
+            "ms": 496.027291
+          },
+          {
+            "iteration": 6,
+            "phase": "sample",
+            "ms": 502.14875
+          },
+          {
+            "iteration": 7,
+            "phase": "sample",
+            "ms": 502.615583
+          },
+          {
+            "iteration": 8,
+            "phase": "sample",
+            "ms": 499.209375
+          },
+          {
+            "iteration": 9,
+            "phase": "sample",
+            "ms": 499.775583
+          },
+          {
+            "iteration": 10,
+            "phase": "sample",
+            "ms": 502.612041
+          },
+          {
+            "iteration": 11,
+            "phase": "sample",
+            "ms": 519.708792
+          },
+          {
+            "iteration": 12,
+            "phase": "sample",
+            "ms": 502.186792
+          },
+          {
+            "iteration": 13,
+            "phase": "sample",
+            "ms": 501.504958
+          },
+          {
+            "iteration": 14,
+            "phase": "sample",
+            "ms": 503.85575
+          },
+          {
+            "iteration": 15,
+            "phase": "sample",
+            "ms": 511.247
+          },
+          {
+            "iteration": 16,
+            "phase": "sample",
+            "ms": 501.908166
+          },
+          {
+            "iteration": 17,
+            "phase": "sample",
+            "ms": 513.466208
+          },
+          {
+            "iteration": 18,
+            "phase": "sample",
+            "ms": 505.305042
+          },
+          {
+            "iteration": 19,
+            "phase": "sample",
+            "ms": 504.445291
+          },
+          {
+            "iteration": 20,
+            "phase": "sample",
+            "ms": 500.656666
+          },
+          {
+            "iteration": 21,
+            "phase": "sample",
+            "ms": 502.01425
+          },
+          {
+            "iteration": 22,
+            "phase": "sample",
+            "ms": 500.700625
+          },
+          {
+            "iteration": 23,
+            "phase": "sample",
+            "ms": 510.065875
+          }
+        ]
+      }
+    ]
+  },
+  "ready": {
+    "unit": "ms",
+    "starts": [
+      {
+        "iteration": 1,
+        "phase": "warmup",
+        "custody": 352.191208,
+        "store": 352.194917,
+        "engine": 525.726375,
+        "line": 538.0665829999998
+      },
+      {
+        "iteration": 2,
+        "phase": "warmup",
+        "custody": 329.466166,
+        "store": 329.469375,
+        "engine": 503.462666,
+        "line": 515.0123329999997
+      },
+      {
+        "iteration": 3,
+        "phase": "warmup",
+        "custody": 331.679375,
+        "store": 331.683458,
+        "engine": 504.441625,
+        "line": 516.9629590000004
+      },
+      {
+        "iteration": 4,
+        "phase": "sample",
+        "custody": 331.707041,
+        "store": 331.709833,
+        "engine": 505.090125,
+        "line": 517.0106669999996
+      },
+      {
+        "iteration": 5,
+        "phase": "sample",
+        "custody": 323.880833,
+        "store": 323.884083,
+        "engine": 496.026291,
+        "line": 508.2429169999996
+      },
+      {
+        "iteration": 6,
+        "phase": "sample",
+        "custody": 327.922959,
+        "store": 327.925875,
+        "engine": 502.147667,
+        "line": 514.0713750000004
+      },
+      {
+        "iteration": 7,
+        "phase": "sample",
+        "custody": 330.63275,
+        "store": 330.636042,
+        "engine": 502.614333,
+        "line": 514.9652919999999
+      },
+      {
+        "iteration": 8,
+        "phase": "sample",
+        "custody": 328.301,
+        "store": 328.304625,
+        "engine": 499.208458,
+        "line": 511.1795830000001
+      },
+      {
+        "iteration": 9,
+        "phase": "sample",
+        "custody": 328.027958,
+        "store": 328.031041,
+        "engine": 499.7745,
+        "line": 511.5590830000001
+      },
+      {
+        "iteration": 10,
+        "phase": "sample",
+        "custody": 329.556375,
+        "store": 329.559083,
+        "engine": 502.610958,
+        "line": 514.8378750000002
+      },
+      {
+        "iteration": 11,
+        "phase": "sample",
+        "custody": 346.244417,
+        "store": 346.248167,
+        "engine": 519.70775,
+        "line": 531.2934589999986
+      },
+      {
+        "iteration": 12,
+        "phase": "sample",
+        "custody": 329.866625,
+        "store": 329.870833,
+        "engine": 502.185625,
+        "line": 514.0491250000014
+      },
+      {
+        "iteration": 13,
+        "phase": "sample",
+        "custody": 330.302125,
+        "store": 330.306208,
+        "engine": 501.504041,
+        "line": 513.1470420000005
+      },
+      {
+        "iteration": 14,
+        "phase": "sample",
+        "custody": 329.475416,
+        "store": 329.478416,
+        "engine": 503.854916,
+        "line": 515.9232090000005
+      },
+      {
+        "iteration": 15,
+        "phase": "sample",
+        "custody": 338.130667,
+        "store": 338.134292,
+        "engine": 511.245625,
+        "line": 523.2879999999986
+      },
+      {
+        "iteration": 16,
+        "phase": "sample",
+        "custody": 329.345041,
+        "store": 329.349,
+        "engine": 501.907083,
+        "line": 513.8567920000005
+      },
+      {
+        "iteration": 17,
+        "phase": "sample",
+        "custody": 341.817708,
+        "store": 341.820542,
+        "engine": 513.465333,
+        "line": 525.2699589999993
+      },
+      {
+        "iteration": 18,
+        "phase": "sample",
+        "custody": 328.299459,
+        "store": 328.303,
+        "engine": 505.303959,
+        "line": 517.0370419999999
+      },
+      {
+        "iteration": 19,
+        "phase": "sample",
+        "custody": 332.139666,
+        "store": 332.142833,
+        "engine": 504.444208,
+        "line": 516.2395830000005
+      },
+      {
+        "iteration": 20,
+        "phase": "sample",
+        "custody": 327.436541,
+        "store": 327.439833,
+        "engine": 500.655583,
+        "line": 512.7217500000006
+      },
+      {
+        "iteration": 21,
+        "phase": "sample",
+        "custody": 330.676542,
+        "store": 330.679375,
+        "engine": 502.013042,
+        "line": 513.7691670000004
+      },
+      {
+        "iteration": 22,
+        "phase": "sample",
+        "custody": 326.739958,
+        "store": 326.743416,
+        "engine": 500.699583,
+        "line": 512.5640000000003
+      },
+      {
+        "iteration": 23,
+        "phase": "sample",
+        "custody": 338.363417,
+        "store": 338.366709,
+        "engine": 510.065,
+        "line": 522.4908340000002
+      }
+    ]
+  },
+  "memory": {
+    "unit": "bytes",
+    "starts": [
+      {
+        "iteration": 1,
+        "phase": "warmup",
+        "kernel": {
+          "ready": 164675584,
+          "steady": 164724736,
+          "peak": 164724736
+        },
+        "custody": 100581376
+      },
+      {
+        "iteration": 2,
+        "phase": "warmup",
+        "kernel": {
+          "ready": 159498240,
+          "steady": 159547392,
+          "peak": 159547392
+        },
+        "custody": 98926592
+      },
+      {
+        "iteration": 3,
+        "phase": "warmup",
+        "kernel": {
+          "ready": 195985408,
+          "steady": 196034560,
+          "peak": 196034560
+        },
+        "custody": 98910208
+      },
+      {
+        "iteration": 4,
+        "phase": "sample",
+        "kernel": {
+          "ready": 162775040,
+          "steady": 162824192,
+          "peak": 162824192
+        },
+        "custody": 98992128
+      },
+      {
+        "iteration": 5,
+        "phase": "sample",
+        "kernel": {
+          "ready": 160907264,
+          "steady": 160956416,
+          "peak": 160972800
+        },
+        "custody": 100745216
+      },
+      {
+        "iteration": 6,
+        "phase": "sample",
+        "kernel": {
+          "ready": 164478976,
+          "steady": 164511744,
+          "peak": 164528128
+        },
+        "custody": 98664448
+      },
+      {
+        "iteration": 7,
+        "phase": "sample",
+        "kernel": {
+          "ready": 166264832,
+          "steady": 166313984,
+          "peak": 166313984
+        },
+        "custody": 100188160
+      },
+      {
+        "iteration": 8,
+        "phase": "sample",
+        "kernel": {
+          "ready": 163250176,
+          "steady": 163282944,
+          "peak": 163282944
+        },
+        "custody": 99516416
+      },
+      {
+        "iteration": 9,
+        "phase": "sample",
+        "kernel": {
+          "ready": 151748608,
+          "steady": 151781376,
+          "peak": 151797760
+        },
+        "custody": 100499456
+      },
+      {
+        "iteration": 10,
+        "phase": "sample",
+        "kernel": {
+          "ready": 162283520,
+          "steady": 162316288,
+          "peak": 162332672
+        },
+        "custody": 100630528
+      },
+      {
+        "iteration": 11,
+        "phase": "sample",
+        "kernel": {
+          "ready": 161120256,
+          "steady": 161153024,
+          "peak": 161153024
+        },
+        "custody": 98975744
+      },
+      {
+        "iteration": 12,
+        "phase": "sample",
+        "kernel": {
+          "ready": 164298752,
+          "steady": 164331520,
+          "peak": 164331520
+        },
+        "custody": 99909632
+      },
+      {
+        "iteration": 13,
+        "phase": "sample",
+        "kernel": {
+          "ready": 164495360,
+          "steady": 164528128,
+          "peak": 164528128
+        },
+        "custody": 99532800
+      },
+      {
+        "iteration": 14,
+        "phase": "sample",
+        "kernel": {
+          "ready": 162775040,
+          "steady": 162807808,
+          "peak": 162807808
+        },
+        "custody": 97746944
+      },
+      {
+        "iteration": 15,
+        "phase": "sample",
+        "kernel": {
+          "ready": 163102720,
+          "steady": 163151872,
+          "peak": 163151872
+        },
+        "custody": 99614720
+      },
+      {
+        "iteration": 16,
+        "phase": "sample",
+        "kernel": {
+          "ready": 159072256,
+          "steady": 159088640,
+          "peak": 159105024
+        },
+        "custody": 99827712
+      },
+      {
+        "iteration": 17,
+        "phase": "sample",
+        "kernel": {
+          "ready": 165445632,
+          "steady": 165494784,
+          "peak": 165494784
+        },
+        "custody": 99581952
+      },
+      {
+        "iteration": 18,
+        "phase": "sample",
+        "kernel": {
+          "ready": 161890304,
+          "steady": 161923072,
+          "peak": 161923072
+        },
+        "custody": 100270080
+      },
+      {
+        "iteration": 19,
+        "phase": "sample",
+        "kernel": {
+          "ready": 164691968,
+          "steady": 164741120,
+          "peak": 164741120
+        },
+        "custody": 98975744
+      },
+      {
+        "iteration": 20,
+        "phase": "sample",
+        "kernel": {
+          "ready": 166084608,
+          "steady": 166100992,
+          "peak": 166100992
+        },
+        "custody": 98844672
+      },
+      {
+        "iteration": 21,
+        "phase": "sample",
+        "kernel": {
+          "ready": 160514048,
+          "steady": 160546816,
+          "peak": 160546816
+        },
+        "custody": 100892672
+      },
+      {
+        "iteration": 22,
+        "phase": "sample",
+        "kernel": {
+          "ready": 161988608,
+          "steady": 162037760,
+          "peak": 162054144
+        },
+        "custody": 99532800
+      },
+      {
+        "iteration": 23,
+        "phase": "sample",
+        "kernel": {
+          "ready": 162185216,
+          "steady": 162234368,
+          "peak": 162250752
+        },
+        "custody": 99008512
+      }
+    ]
+  }
+}
