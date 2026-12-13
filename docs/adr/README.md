@@ -393,3 +393,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-385](ADR-385-the-standalone-witnesses-s-hr1-and-s-hr2-and-their-runner.md) | The standalone witnesses S-HR1 and S-HR2, and their runner (REQ-KRN-223) | T98a | Accepted |
 | [ADR-386](ADR-386-the-plaintext-exports-capturing-run.md) | The plaintext export's capturing run (REQ-DX-110 as a part) | FIX.4 | Accepted |
 | [ADR-387](ADR-387-the-nft-report-its-judgement-and-check-nft-5s-reading-and-t99s-cut.md) | The NFT report, its judgement and check, NFT-5's reading, and T99's cut (REQ-ARCH-909, REQ-ARCH-910, REQ-ARCH-911) | T99 | Accepted |
+| [ADR-388](ADR-388-the-minted-route-environment.md) | The minted route environment (REQ-SEC-400 and REQ-SEC-428 as parts) | FIX.5 | Accepted |

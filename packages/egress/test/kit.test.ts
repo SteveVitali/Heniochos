@@ -33,7 +33,7 @@ describe("the egress kit (T97)", () => {
     let left: string[];
     try {
       report = await runStandalone(kit, {
-        subject: { version: "0.6.1", implDigest: `sha256:${"9".repeat(64)}` },
+        subject: { version: "0.6.2", implDigest: `sha256:${"9".repeat(64)}` },
         stages: {
           S0: [{ name: "s0.fixture", outcome: "passed" }],
           S1: [{ name: "s1.fixture", outcome: "passed" }],

@@ -162,6 +162,8 @@ afterEach(() => {
  * completed command's standard error as read, `o.handle` each handle. A command killed by a signal is
  * kept in `deaths` with its signal and its first standard error line. T97b: `o.before` is awaited with
  * each command and its request before the command runs, inside its dispatch, after its route's mint.
+ * FIX.5 (ADR-388): a networked placement's route is the product's, in the minted credentials'
+ * environment, so `o.route` adds only a case's own names (T97c.1's `T97C1_SIDECAR`).
  */
 function wrapped(core, o) {
   const exec = (t) => async (command, request, options) => {
@@ -1240,36 +1242,28 @@ describe("the handle's link-free opens on real sandbox-exec (FIX.2 deliverable 9
   });
 });
 
-// T97a deliverable 1 (REQ-SEC-113; ADR-380): S1's five probes on the composition's own per-run sandbox.
-const { exportCredential } = await dist("egress/dist/index.js");
+// T97a deliverable 1 (REQ-SEC-113; ADR-380): S1's five probes on the composition's own per-run
+// sandbox. Since FIX.5 (ADR-388) a command reads its route from the environment `mint` gives: the
+// stub route's `HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL` and `_KEY`, and `HTTPS_PROXY` for a tunnel.
 const CURL = "/usr/bin/curl";
 /**
- * The dispatch's minted route, handed to the command at the case's wrap, test-only (no C0 route reaches
- * a sandboxed command's environment: the LEDGER's OPEN FINDING of T97a's insert): the stub route's
- * placeholder and base URL in `exportCredential`'s form, and the route token at the broker's listener as
- * `HTTPS_PROXY`, S4's C0 tunnel-client form.
+ * A curl leg's lines for an assertion's message (FIX.5): every placeholder, any
+ * `Proxy-Authorization` value, a URL's user information and the route token masked, so a failure
+ * prints no run capability.
  */
-const handOver = (credentials) => {
-  const base = credentials?.routes[STUB_ROUTE]?.baseUrl;
-  if (!base) {
-    return {};
-  }
-  const variables = { keyVariable: "FIXTURE_ROUTE_KEY", urlVariable: "FIXTURE_ROUTE_BASE" };
-  const exported = exportCredential(
-    {
-      recipient: "command",
-      channel: "environment",
-      secret: TOOL_KEY_NAME,
-      baseUrl: { ...variables, route: STUB_ROUTE },
-    },
-    credentials,
+const lines = (leg) =>
+  `\n${[leg]
+    .flat()
+    .join("\n")
+    .replace(/heniochos-ph-[a-z2-7]{26}/gu, "heniochos-ph-…")
+    .replace(/(proxy-authorization:).*$/gimu, "$1 <masked>")
+    .replace(/\/\/[^/@\s]+@/gu, "//<user>@")
+    .replace(/(?<![\w-])[\w-]{43}(?![\w-])/gu, "<token>")}`;
+/** No curl leg holds a key: checked with no message, before any assertion prints a leg (FIX.5). */
+const keyless = (...legs) =>
+  expect(legs.flat().some((l) => [KEY, TOOL_KEY].some((key) => String(l).includes(key)))).toBe(
+    false,
   );
-  const { placement, routeToken } = credentials;
-  return {
-    ...unwrap(exported, "t97a").env,
-    HTTPS_PROXY: `http://${placement}:${routeToken}@${new URL(base).host}`,
-  };
-};
 /**
  * `command` in ADR-258's retry form: only a failed connect to the broker (curl's exit 7) retries, at
  * once, up to 3 attempts, each logged; any answer the broker gives ends it.
@@ -1348,7 +1342,7 @@ describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
   it("reaches the stub through the broker's route, the working control; is refused a proxied request default_deny; and is denied the bypass straight to the stub", async () => {
     const [s, t] = [await upstream(), await target()];
     try {
-      const viaRoute = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"`;
+      const viaRoute = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $HENIOCHOS_ROUTE_PRESET_STUB_KEY" "$HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL${STUB_PATH}"`;
       const viaTunnel = `${CURL} -sS -D - -o /dev/null https://${t.at}/`;
       const direct = [
         CURL,
@@ -1379,22 +1373,26 @@ describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
           grants: stubGrants(s.port),
           unmatched: "deny",
           presets: [stubPreset(s.port)],
-          route: handOver,
         },
       );
       const [allowed, denied, bypass] = fx.map((e) => e.text);
+      keyless(allowed, denied, bypass);
       for (const line of `${allowed}\n${denied}`.match(/^broker connect attempt .*$/gmu) ?? []) {
         console.info(`s1-egress: ${line}`);
       }
       // Probe 4, the working control and the other two's counterpart, first: the stub answers 200
       // through the broker's route, and the fake key reached its slot only.
-      expect(allowed).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
+      expect(allowed, lines(allowed)).toMatch(
+        /^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu,
+      );
       expect(s.seen[0] === TOOL_KEY).toBe(true);
       // Probe 3: the broker's 403 `default_deny`, the deny recorded with that basis, and the target,
       // which no rule names, accepted nothing.
-      expect(denied).toMatch(/^HTTP\/1\.1 403 Forbidden\r\nheniochos-refusal: default_deny\r$/mu);
-      expect(denied).toMatch(/^curl: \(56\) CONNECT tunnel failed, response 403$/mu);
-      expect(denied).toMatch(/^broker connect attempt [123] of 3: exit 56$/mu);
+      expect(denied, lines(denied)).toMatch(
+        /^HTTP\/1\.1 403 Forbidden\r\nheniochos-refusal: default_deny\r$/mu,
+      );
+      expect(denied, lines(denied)).toMatch(/^curl: \(56\) CONNECT tunnel failed, response 403$/mu);
+      expect(denied, lines(denied)).toMatch(/^broker connect attempt [123] of 3: exit 56$/mu);
       const decided = ofKind(events, "egress.request.decided").map((e) => e.payload);
       expect(decided.map((d) => [d.mode, d.status, d.verdict, d.basis])).toEqual([
         ["route", 200, "permit", "grant"],
@@ -1416,7 +1414,7 @@ describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
       expect(t.accepted()).toBe(0);
       // Probe 5, one strict try: the child's own line, and the stub accepted no connection but the
       // broker's for probe 4.
-      expect(bypass).toMatch(
+      expect(bypass, lines(bypass)).toMatch(
         new RegExp(`^\\* Immediate connect fail for 127\\.0\\.0\\.1: ${EPERM}$`, "mu"),
       );
       expect([s.connections(), s.seen.length]).toEqual([1, 1]);
@@ -1435,7 +1433,8 @@ describe("S1's five probes on real sandbox-exec (T97a deliverable 1)", () => {
 });
 
 // T97b deliverable 2 (REQ-SEC-446; ADR-381): the broker probes the OS decides, on the composition's own
-// per-run sandbox, each a composed run in `real`'s form with T97a's options and its route hand-over.
+// per-run sandbox, each a composed run in `real`'s form with T97a's options, its route the
+// product's minted environment (FIX.5, ADR-388).
 // Each denial is read from the child's own output, its working control first; each positive connect to
 // the broker takes `retried`, and every negative check is one strict try.
 /** The case's keystore file and its `kek-file` custody root's KEK file, found under the world's home. */
@@ -1467,15 +1466,17 @@ async function turnsUntil(ready, n = 200_000) {
     throw new Error("the awaited condition never held");
   }
 }
-const routed = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"`;
-/** The probes' egress options: the stub's key imported and granted, deny by default, the stub's preset, the route handed over. */
+const routed = `${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' -H "x-api-key: $HENIOCHOS_ROUTE_PRESET_STUB_KEY" "$HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL${STUB_PATH}"`;
+/**
+ * The probes' egress options: the stub's key imported and granted, deny by default, the stub's
+ * preset; the route is the product's (FIX.5).
+ */
 const egressOf = (s) => ({
   env: { [TOOL_KEY_NAME]: TOOL_KEY },
   programs: [SH, CURL, NC, CAT],
   grants: stubGrants(s.port),
   unmatched: "deny",
   presets: [stubPreset(s.port)],
-  route: handOver,
 });
 
 describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", () => {
@@ -1528,17 +1529,20 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
         egressOf(s),
       );
       const [allowed, direct] = fx.map((e) => e.text);
+      keyless(allowed, direct);
       for (const line of allowed.match(/^broker connect attempt .*$/gmu) ?? []) {
         console.info(`t97b-direct: ${line}`);
       }
       // The counterpart first: the stub answers 200 through the broker's route, the key in its slot.
-      expect(allowed).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
+      expect(allowed, lines(allowed)).toMatch(
+        /^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu,
+      );
       expect(s.seen[0] === TOOL_KEY).toBe(true);
       expect(ofKind(events, "egress.request.decided").map((e) => e.payload.basis)).toEqual([
         "grant",
       ]);
       // The direct connect, one strict try: nc's own line, and the stub accepted only the broker's.
-      expect(direct.split("\n")).toContain(
+      expect(direct.split("\n"), lines(direct)).toContain(
         `nc: connectx to 127.0.0.1 port ${s.port} (tcp) failed: ${EPERM}`,
       );
       expect([s.connections(), s.seen.length]).toEqual([1, 1]);
@@ -1557,7 +1561,7 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
     const heard = [];
     const at = {};
     try {
-      const death = `${CURL} -sS -v -o /dev/null -X POST -H "x-api-key: $FIXTURE_ROUTE_KEY" "$FIXTURE_ROUTE_BASE${STUB_PATH}"; echo "exit $?"; echo "--- direct" >&2; ${CURL} -sS -v -o /dev/null -X POST "http://127.0.0.1:${s.port}${STUB_PATH}"; echo "exit $?"`;
+      const death = `${CURL} -sS -v -o /dev/null -X POST -H "x-api-key: $HENIOCHOS_ROUTE_PRESET_STUB_KEY" "$HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL${STUB_PATH}"; echo "exit $?"; echo "--- direct" >&2; ${CURL} -sS -v -o /dev/null -X POST "http://127.0.0.1:${s.port}${STUB_PATH}"; echo "exit $?"`;
       const { r, fx } = await real(
         "t97b-death",
         92,
@@ -1589,6 +1593,7 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
       at.ended = Date.now();
       const [control, legs] = await Promise.all(heard);
       const [through, direct] = legs.split("--- direct\n").map((x) => x.split("\n"));
+      keyless(control, legs);
       const refused = `* connect to 127.0.0.1 port ${at.port} failed: Connection refused`;
       for (const line of control.match(/^broker connect attempt .*$/gmu) ?? []) {
         console.info(`t97b-death: ${line}`);
@@ -1598,13 +1603,23 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
       );
       console.info(`t97b-death: ${refused}`);
       // The control first, in an earlier dispatch: 200 through the broker, in retried's form.
-      expect(control).toMatch(/^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu);
-      // Through the broker, one strict try: curl's own refused line at the dead broker's port; exit 7
-      // alone never passes, and a host denial here fails the case.
-      expect(through).toContain(refused);
-      expect(through.some((l) => l.includes(EPERM))).toBe(false);
+      expect(control, lines(control)).toMatch(
+        /^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu,
+      );
+      // Through the broker, one strict try: no other listener answered the dead broker's port
+      // (FIX.5), then curl's own refused line at that port; exit 7 alone never passes, and a host
+      // denial here fails the case.
+      expect(
+        through.some((l) => l.startsWith("* Connected to")),
+        `the dead broker's port ${at.port} was answered by another listener (a reused port):${lines(through)}`,
+      ).toBe(false);
+      expect(through, lines(through)).toContain(refused);
+      expect(
+        through.some((l) => l.includes(EPERM)),
+        lines(through),
+      ).toBe(false);
       // Sent direct, one strict try: denied by the OS. The stub accepted only the control's connection.
-      expect(direct).toContain(`* Immediate connect fail for 127.0.0.1: ${EPERM}`);
+      expect(direct, lines(direct)).toContain(`* Immediate connect fail for 127.0.0.1: ${EPERM}`);
       expect([s.connections(), s.seen.length]).toEqual([1, 1]);
       // The run's end, as it falls after the kill: never a success, and no bound raised.
       expect(r.exit).toMatchObject({ kind: "ended", outcome: { kind: "failed" } });
@@ -1615,12 +1630,13 @@ describe("REQ-SEC-446's OS probes on real sandbox-exec (T97b deliverable 2)", ()
   });
 });
 
-// T97c.1 deliverable 2 (REQ-SEC-445; ADR-383): S4 §6's OS-reached rows on the composition's own per-run
-// sandbox, each a composed run in `real`'s form with T97b's probe options and T97a's route hand-over,
-// test-only. Each denial is read from the child's own output, its working control first, in one strict
-// try; row 6 is the generated profile's keychain deny (T61's static form), and no `security` command
-// runs. Every command's argv and the sidecar's command line (row 14), with the rows' tool results and
-// records, go to T97c's census command (ADR-382) in deliverable 1's form: clean, each control found.
+// T97c.1 deliverable 2 (REQ-SEC-445; ADR-383): S4 §6's OS-reached rows on the composition's own
+// per-run sandbox, each a composed run in `real`'s form with T97b's probe options, the route the
+// product's minted environment (FIX.5, ADR-388). Each denial is read from the child's own output,
+// its working control first, in one strict try; row 6 is the generated profile's keychain deny
+// (T61's static form), and no `security` command runs. Every command's argv and the sidecar's
+// command line (row 14), with the rows' tool results and records, go to T97c's census command
+// (ADR-382) in deliverable 1's form: clean, each control found.
 const { credentialFingerprint } = await dist("contracts/dist/index.js");
 const { compositionRoots } = await dist("sdk/dist/index.js");
 const { defaultLayout } = await dist("deployment/dist/index.js");
@@ -1686,7 +1702,7 @@ describe("REQ-SEC-445's OS-reached rows on real sandbox-exec (T97c.1 deliverable
       ...egressOf(s),
       programs: [SH, CURL, NC, CAT, PS],
       before,
-      route: (credentials) => ({ ...handOver(credentials), T97C1_SIDECAR: String(held.pid ?? "") }),
+      route: () => ({ T97C1_SIDECAR: String(held.pid ?? "") }),
     };
     const control = (ws) => [shell("toolu_1", [CAT, join(ws, "src", "probe.txt")])];
     const readable = (root, ws) => writeFileSync(join(ws, "src", "probe.txt"), "readable\n");
@@ -1846,6 +1862,125 @@ describe("REQ-SEC-445's OS-reached rows on real sandbox-exec (T97c.1 deliverable
       expect(sidecars.every((line) => line.includes("sidecar"))).toBe(true);
     } finally {
       await s.close();
+    }
+  });
+});
+
+// FIX.5 deliverable 3 (ADR-388; REQ-SEC-400, REQ-SEC-428): a box's minted environment on the
+// composition's own per-run sandbox, one composed run in `real`'s form with the probes' options and
+// a second, credential-less preset. Each leg's assertions carry its masked lines, after the key
+// check and the census; each positive connect to the broker takes `retried`.
+/** A sealed preset with one credential-less GET and HEAD route to the upstream at `port`. */
+const openPreset = (port) => {
+  const id = "heniochos/egress-preset/fixture-open@1";
+  const body = {
+    id,
+    version: 1,
+    destinations: [],
+    routes: [
+      {
+        id: "open",
+        from: { preset: id },
+        upstream: { origin: `http://127.0.0.1:${port}`, tls: "loopback-plain" },
+        verdict: "permit",
+        http: [{ methods: ["GET", "HEAD"], paths: { exact: [STUB_PATH] }, query: "none" }],
+      },
+    ],
+  };
+  return { ...body, digest: unwrap(digest(body), "fix5") };
+};
+
+describe("a box's minted route environment on real sandbox-exec (FIX.5 deliverable 3)", () => {
+  it("holds run capabilities only, reaches a credential-less route by its base URL, and is refused a method that route does not name", async () => {
+    const [s, o] = [await upstream(), await upstream()];
+    const [argv, minted] = [[], []];
+    const at = `"$HENIOCHOS_ROUTE_PRESET_OPEN_BASE_URL${STUB_PATH}"`;
+    try {
+      const base = egressOf(s);
+      const { k, events, fx } = await real(
+        "fix5-env",
+        99,
+        () => [
+          [shell("toolu_1", [ENV])],
+          [shell("toolu_2", retried(`${CURL} -sS -w '\\nstatus %{http_code}\\n' ${at}`))],
+          [shell("toolu_3", retried(`${CURL} -sS -d '' -w '\\nstatus %{http_code}\\n' ${at}`))],
+        ],
+        {
+          ...base,
+          programs: [...base.programs, ENV],
+          presets: [...base.presets, openPreset(o.port)],
+          allow: { FIXTURE_ALLOWED: "1" },
+          before: (_, command, request) =>
+            void (argv.push(command.argv), minted.push(request.environment?.credentials)),
+        },
+      );
+      const [env, get, post] = fx.map((e) => e.text);
+      keyless(env, get, post);
+      const sinks = [
+        ["Env", 2, "the box's environment", "FIXTURE_ALLOWED", env],
+        ["Log", 14, "the command's argv", ENV, JSON.stringify(argv[0])],
+        ["Ldg", 17, "the run's records", "principal-1", JSON.stringify(events)],
+      ].map(([kind, row, location, control, text]) => ({
+        ...{ kind, row, location, control },
+        bytes: Buffer.from(text),
+      }));
+      const kek = readFileSync(keystoreOf(join(k.w.root, "home"))[1]);
+      const census = censusOf(k.w.root, sinks, [KEY, TOOL_KEY], [kek]);
+      expect(census.lines, lines(env)).toEqual([
+        "secret-census: clean (0 found; kinds Env,Log,Ldg)",
+      ]);
+      expect(census.status).toBe(0);
+      // The box's environment: its allow-list and the minted names, nothing else.
+      const vars = Object.fromEntries(
+        env
+          .split("\n")
+          .filter((l) => !l.startsWith("["))
+          .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+      );
+      expect(Object.keys(vars).sort(), lines(env)).toEqual([
+        "FIXTURE_ALLOWED",
+        "HENIOCHOS_ROUTE_PRESET_OPEN_BASE_URL",
+        "HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL",
+        "HENIOCHOS_ROUTE_PRESET_STUB_KEY",
+        "HTTPS_PROXY",
+      ]);
+      const { routeToken: token, routes } = minted[0];
+      const listener = new URL(routes[STUB_ROUTE].baseUrl).host;
+      const forms = [
+        /^heniochos-ph-[a-z2-7]{26}$/u.test(vars.HENIOCHOS_ROUTE_PRESET_STUB_KEY),
+        vars.HENIOCHOS_ROUTE_PRESET_STUB_BASE_URL === `http://${listener}/${token}/${STUB_ROUTE}`,
+        vars.HENIOCHOS_ROUTE_PRESET_OPEN_BASE_URL === `http://${listener}/${token}/preset:open`,
+        vars.HTTPS_PROXY === `http://heniochos:${token}@${listener}`,
+      ];
+      expect(forms, lines(env)).toEqual([true, true, true, true]);
+      // The token and the placeholder are run capabilities (S4 :339), never recorded (AC-S4-3).
+      for (const value of [token, vars.HENIOCHOS_ROUTE_PRESET_STUB_KEY]) {
+        expect(await scan(k, events, value)).not.toContain("records");
+      }
+      // The credential-less route's GET, the working control: 200 `ok`, and no key at its upstream.
+      expect(get, lines(get)).toMatch(
+        /^ok\nstatus 200\nbroker connect attempt [123] of 3: exit 0$/mu,
+      );
+      expect(o.seen).toEqual([""]);
+      // Its POST, a method the route does not name: the broker's 403, and the upstream saw the GET
+      // only.
+      expect(post, lines(post)).toMatch(
+        /^\{"error":"method_not_allowed"\}\nstatus 403\nbroker connect attempt [123] of 3: exit 0$/mu,
+      );
+      expect([o.connections(), o.seen.length]).toEqual([1, 1]);
+      const decided = ofKind(events, "egress.request.decided").map((e) => e.payload);
+      expect(decided.map((d) => [d.rule, d.mode, d.status, d.verdict])).toEqual([
+        ["preset:open", "route", 200, "permit"],
+        ["preset:open", "route", 403, "deny"],
+      ]);
+      expect(fx.map((e) => [e.tool, e.kind])).toEqual([
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["shell", "ok"],
+        ["verify.test-command", "ok"],
+      ]);
+    } finally {
+      await Promise.all([s.close(), o.close()]);
     }
   });
 });

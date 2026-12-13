@@ -64,7 +64,7 @@ import {
   type EgressRequestFacts,
   type EgressVerdict,
 } from "./broker.js";
-import { EGRESS_BASES, type EgressBasis, checkPolicy } from "./policy.js";
+import { EGRESS_BASES, type EgressBasis, checkPolicy, networkMode } from "./policy.js";
 import {
   bindingsBoundDraft,
   brokerLifecycleDraft,
@@ -463,7 +463,15 @@ export interface EgressBrokerHandle {
   bind(bindings: readonly CredentialBinding[]): Promise<Result<void, Refusal>>;
   /** The run's `FingerprintKey` and the keyed fingerprints of `secrets` (SD-101), for `fingerprintCheck` at compile; no value comes back. */
   fingerprints(secrets: readonly SecretRef[]): Promise<Result<RegisteredFingerprints, Refusal>>;
-  /** Mints a loaded placement's placeholders for its bound routes, records `secrets.placement.minted`, then pushes them. */
+  /**
+   * Mints a loaded placement's placeholders for its bound routes, records
+   * `secrets.placement.minted`, then pushes them. When its loaded policy permits or asks, `env`
+   * holds run capabilities only: `HENIOCHOS_ROUTE_<N>_BASE_URL` for each permitted or asked route
+   * that is bound or declares no credential, `HENIOCHOS_ROUTE_<N>_KEY` for each bound route's
+   * placeholder, and `HTTPS_PROXY` with the route token on a loopback listener (`<N>` the route id
+   * upper-cased, each other character `_`). Two routes with one `<N>`, or a name over 128
+   * characters, are refused `config_invalid`, nothing recorded.
+   */
   mint(placement: {
     readonly id: string;
     readonly run: RunRef;
@@ -504,6 +512,44 @@ const unrecorded = () =>
     "egress_unavailable",
     "the policy version was not recorded, so it is not pushed to the broker",
   );
+/**
+ * The environment `mint` gives a placement (ADR-388): run capabilities only, and none unless its
+ * loaded policy permits or asks (`networkMode`, the predicate its profile's network is compiled
+ * by). Each permitted or asked route that is bound or declares no credential gets
+ * `HENIOCHOS_ROUTE_<N>_BASE_URL`, a bound one also its placeholder as `HENIOCHOS_ROUTE_<N>_KEY`,
+ * and a loopback listener `HTTPS_PROXY` with the route token; `<N>` is the route id upper-cased,
+ * each other character `_`. Two named routes with one `<N>`, or a name over 128 characters, are
+ * refused `config_invalid` at the route's id.
+ */
+function routeEnvironment(
+  loaded: EgressPolicy,
+  placeholders: ReadonlyMap<string, string>,
+  base: (route: string) => string,
+  proxy: string | undefined,
+): Result<Record<string, string>, Refusal> {
+  const env: Record<string, string> = {};
+  if (networkMode(loaded) === "none") {
+    return ok(env);
+  }
+  for (const [i, r] of loaded.routes.entries()) {
+    const ph = placeholders.get(r.id);
+    if ((r.verdict !== "permit" && r.verdict !== "ask") || (r.credential && ph === undefined)) {
+      continue;
+    }
+    const url = `HENIOCHOS_ROUTE_${r.id.toUpperCase().replace(/[^A-Z0-9]/gu, "_")}_BASE_URL`;
+    if (Object.hasOwn(env, url) || url.length > 128) {
+      const reason = Object.hasOwn(env, url)
+        ? "two routes' environment names coincide"
+        : "a route's environment name is longer than 128 characters";
+      return err(refusal("config_invalid", reason, ["routes", i, "id"]));
+    }
+    env[url] = base(r.id);
+    if (ph !== undefined) {
+      env[`${url.slice(0, -"_BASE_URL".length)}_KEY`] = ph;
+    }
+  }
+  return ok(proxy === undefined ? env : { ...env, HTTPS_PROXY: proxy });
+}
 
 /** The client's seams that no default may replace: a missing one throws `RefusedError` (`seam_missing`) at construction. */
 const REQUIRED_SEAMS = ["append", "keyed"] as const;
@@ -910,6 +956,19 @@ export async function connectBroker(
         bySecret.set(b.secret.name, ph);
         return [{ route: r, b, ph }];
       });
+      // Built before the record, so a refused environment records and pushes nothing; the
+      // environment itself is never recorded or pushed (ADR-388).
+      const env = routeEnvironment(
+        loaded,
+        new Map(entries.map((e) => [e.route.id, e.ph])),
+        (route) => (routeBase(placement.id, route) as { value: string }).value,
+        endpoint.kind === "loopback"
+          ? `http://heniochos:${token}@127.0.0.1:${endpoint.port}`
+          : undefined,
+      );
+      if (!env.ok) {
+        return env;
+      }
       const origin = placement.origin === undefined ? {} : { origin: placement.origin };
       if (
         !(await commit([
@@ -951,7 +1010,7 @@ export async function connectBroker(
           ...origin,
           routeToken: token,
           routes: credentialed,
-          env: {},
+          env: env.value,
           expiresAt: placement.expiresAt,
         } as unknown as PlacementCredentials),
       );

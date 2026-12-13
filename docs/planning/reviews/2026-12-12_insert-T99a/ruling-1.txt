@@ -1,0 +1,57 @@
+RULING 1 FOR THE T99 SPLIT (T99a, row 100b; T99b, row 100c). From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-12T21:03:21Z, under the operator's standing delegation (2026-12-07).
+
+INPUT. Review 1 (`BUILD/inserts/T99-split-review-1-return.md`, 0fb71db59b1eb3993dee3ce56f8cd9eb03a448096bc2faa7ef94661c4e44dd97), read at 697a65ea against draft 1: REVIEW REVISE, 8 blocking and 7 advisory findings, 24 replacements, with two points it marked for the operator. Audit clean (git show, grep, ls-tree and one archive; no writes outside its own directory, removed).
+
+1. **Accept review 1 in full.** Its 24 replacements apply in order, then this ruling's four replacements C1 to C4. `BUILD/inserts/T99-split-apply-review-1.py` applies both to `BUILD/inserts/T99-split/rev-1/`. The coordinator confirmed these at 697a65ea and c738b996:
+   - the stepped clock, one second a read (`reference-agent/test/support.ts:78–81`), against the 30-minute `turn_wall_ms` (`budget/src/profiles.ts:33`);
+   - the broker's flush at 32 or on its 100 ms timer (`egress/src/broker.ts:316–330`);
+   - the 4 MiB presentation buffer (`reference-agent/src/presentation.ts:21`).
+
+2. **The sandbox's one-shot output cap (the review's operator point 1, finding 5).** This is a reading under D-T99a-1, not a stop and not a fix in round 1. The coordinator rules it, since nothing in round 1 changes `contracts`.
+   - **NFT-6 does not cover it.** §14.2 limits queues and pages. The cap is a per-item bound, as the input and test-command output limits are (replacement 10).
+   - **The landed design names its mark:** the stream's length (`packages/sandbox/src/macos/spawn.ts:21`).
+   - **The asymmetry is REC.2's to rule.** The sandbox's file read carries `truncated` (`backend.ts:841`), and its exec completion carries none.
+   - **A truncation field on the exec completion** would be a `contracts` change. If REC.2 chooses it, it goes to the operator then.
+   - **C2 and C3** replace the review's "as the coordinator rules" wording.
+
+3. **The Node line of NFT records (the review's operator point 2).** The spec's Runtime paragraph (`docs/2_canonical_spec.md:4529` at c738b996) settles it: v26 is the reference runtime, v24 the floor, and the round-1 host runs v26.13.0. Accordingly:
+   - **New measurements:** T99a's and T99b's run on v26 (replacements 3 and 16).
+   - **Landed records on 24.22.2** (T72's, T97a's, T97b's, and the lines of T99's report from them) stay quoted inside their own envelope, by their `host.node`. None reads met, and none is rerun in round 1.
+   - **GATE-G1's readout** names each figure's Node line.
+   - No row opens.
+
+4. **NFT-1's statistic (finding 2), C1.** T99 has landed, and its `judgeNft` judges one condition's samples (`packages/testkit/src/nft.ts:182` at c738b996).
+   - **The record holds one condition per measured run,** each its own line for each of NFT-1's two targets, judged by `judgeNft` unchanged.
+   - **The claim** is met only when every run's line is met (ADR-387, decision 4). So a met claim implies X3's per-run medians meet, and a hold is conservative.
+   - **X3's median [min–max]** goes beside the lines in the run ledger and PR body.
+   - **The stop** is only if `checkNftReport` refuses more than one line on one target.
+   - **The warm-up layout** is settled at the re-anchor against T20's `TimingCondition` (`packages/testkit/src/timing.ts:212–215`).
+
+5. **Finding 6's T99b half.** At c738b996 `checkNftReport` refuses a met line past its limit (`nft_verdict_inconsistent`; ADR-387, decision 5). Replacement 20 stands anyway, as the stronger case. **C4:** replacement 6's "pass NFT-1's targets" reads as "meet" or "go past". It becomes "exceed NFT-1's limits", and every line is held.
+
+6. **The drafter's ten points** are settled as the review reads them: 1, 2, 6, 7 (with finding 3's fake timers), 9 and 10 as drafted; 3, 4, 5 and 8 as the findings correct them.
+
+7. **Size.** Review 1 adds about 20 raw lines and C1 about 5.
+   - **T99a:** about 340 raw, about 1,156 at 3.4 and about 986 at 2.9.
+   - **T99b:** about 270 raw, about 918 at 3.4.
+
+   Both are under the read budget of about 1,225. The re-anchor recomputes them, and the checkpoints move with them.
+
+8. **The re-anchors.** The split drafter re-anchors T99a at FIX.5's close and T99b at T99a's close, reading each as built. T99 as built is at c738b996:
+   - `nft.ts`;
+   - `test/nft-report.ts`, and whether it takes inputs;
+   - the report path `docs/build/reports/T99-nft-macos.json`;
+   - the not-run reasons `measured-by-t99a` and `measured-by-t99b`;
+   - D-T99-5's committed text;
+   - testkit 0.12.0.
+
+   **Numbers:** FIX.5 takes ADR-388, T99a ADR-389 and T99b ADR-390, each confirmed at its read commit.
+
+   **What needs review:** a change that applies this ruling is a record of it. Any other substantive change calls one fresh review. `<rounds>` is 1.
+
+9. **Notes.** T99's README refusal list omits `nft_target_altered` and the cell-reason check (T99's known limit). A later testkit docs change may add them. T99a and T99b are not required to.
+
+C1 (T99a contract): «(T99's, confirmed at its close; the draft assumes T72's pooled form: one condition `nft1.step`, iterations numbered by run and step, the warm-up run's steps in phase `warmup`, `workload.parameters` `{ steps: 200, runs: 5, warmupRuns: 1 }`). The statistic is X3 §9's (:625): each measured run's p50 and p99 over its 199 samples, then their median [min–max] across the 5 runs, the line judged on those medians; a percentile over the pooled samples is not it. If T99's `judgeNft` judges NFT-1 on pooled samples, stop and return (§ Notes, "Open at the re-anchor").» ⇒ «(T99's as built at c738b996: `judgeNft` judges one condition's samples, `packages/testkit/src/nft.ts:182`). The record holds one condition per measured run, `nft1.run-1` to `nft1.run-5`, each with its run's 199 samples; the warm-up run's steps are kept as warm-ups in the form T20's `TimingCondition` takes them (`packages/testkit/src/timing.ts:212–215`) and `checkTimingClaim` accepts, settled at the re-anchor; `workload.parameters` is `{ steps: 200, runs: 5, warmupRuns: 1 }`. Each run is its own line for each of NFT-1's two targets, ten lines in all, judged by `judgeNft` unchanged and qualified with its run. X3 §9's statistic (:625) is each run's p50 and p99, then their median [min–max] across the 5 runs; NFT-1's claim is met only when every run's line is met (ADR-387, decision 4), so a met claim implies X3's medians meet, and the run ledger and PR body give X3's medians [min–max] beside the lines. No line is judged on pooled samples. If `checkNftReport` refuses more than one line on one target, stop and return (§ Notes, "Open at the re-anchor").»
+C2 (T99a contract): «| no case; the coordinator's ruling at the insert: D-T99a-1's reading, or a landed-part finding routed to a fix |» ⇒ «| no case; D-T99a-1's reading (ruling 1 for the T99 split, point 2): a per-item bound, not a queue or page, whose cut only its length marks; REC.2 rules whether the exec completion gains a truncation field |»
+C3 (T99a ledger lines): «and, as the coordinator rules, the sandbox's one-shot output keeps 8 MiB a stream with its length its only mark (`spawn.ts:21–22`)» ⇒ «and the sandbox's one-shot output keeps 8 MiB a stream with its length its only mark (`packages/sandbox/src/macos/spawn.ts:21–22`; ruling 1 for the T99 split, point 2)»
+C4 (T99a contract): «whose runs' samples pass NFT-1's targets, writes the line held» ⇒ «whose runs' samples exceed NFT-1's limits, writes every line held»

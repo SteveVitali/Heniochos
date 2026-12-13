@@ -26,3 +26,5 @@ G1 halves of LV-01, -02, -03, -05, -08, -10 and -11 on the final build, and the 
 ## REQ coverage
 1 id, exactly as `req-index.csv` indexes it to T121 (role in brackets):
 - [REQ-SCOPE-300](../2_canonical_spec.md#req-req-scope-300) [impl]
+
+> Amended 2026-12-12: REQ-ARCH-909's and REQ-ARCH-911's measured parts are T99a's, the run-time insert at chain row 100b of `00_MANIFEST.md`, after FIX.5 (`100b_T99a__nft1-driver-and-caps.md`; see that manifest's `## Plan extensions` line of 2026-12-12T22:33:10Z; ADR-389), by the coordinator's ruling 1 for T99 of 2026-12-12 (`2026-12-12-T99-ruling-1.txt`, a gitignored work file, SHA256 `56091413991247fceb438983b6c54f5af4f8461174ccd42dbc1bc70fba7410e0`): NFT-1's driver and the NFT-6 lines. Where GATE-LIVE-1 closes D-T99-1 and D-T99-3, read T99a's report beside T99's. Nothing else here changes.
