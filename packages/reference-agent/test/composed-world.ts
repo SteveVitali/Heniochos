@@ -262,7 +262,14 @@ export interface WorldOptions {
     readonly definitions: NonNullable<ReferenceBindings["definitions"]>;
     readonly schemas: (ref: { readonly id: string }) => contracts.JsonObject | undefined;
   };
+  /**
+   * Called before and after each model answer and each fixture exec (T99a), so a driver times what lies
+   * between them: the product's own work.
+   */
+  readonly marks?: (mark: Mark) => void;
 }
+/** The moments `WorldOptions.marks` is called at. */
+export type Mark = "request" | "answered" | "exec" | "executed";
 /** The verified receipt the task's configuration reads: one test executed, none failed. */
 const PASSED = { stdout: `${JSON.stringify({ executed: 1, failed: 0 })}\n` };
 
@@ -295,15 +302,19 @@ function fixtureBackend(
     }),
     setup: async (placement: { placement: string; fence: never }) => {
       const exec = createFakeExec({ ...placement, ...programs });
-      const { commands } = o;
-      const counted: Partial<typeof exec> = commands
-        ? {
-            exec: (c, ...rest) => {
-              commands.push(c);
-              return exec.exec(c, ...rest);
-            },
-          }
-        : {};
+      const { commands, marks } = o;
+      const counted: Partial<typeof exec> =
+        commands || marks
+          ? {
+              exec: async (c, ...rest) => {
+                commands?.push(c);
+                marks?.("exec");
+                const done = await exec.exec(c, ...rest);
+                marks?.("executed");
+                return done;
+              },
+            }
+          : {};
       return { ...exec, ...counted, capabilities: record };
     },
     async *list() {
@@ -391,9 +402,15 @@ export function composedWorld(
   // A request under a run's route base (`/<token>/<route>/…`) is answered at its path below the base.
   const transport: typeof fetch = async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
+    o.marks?.("request");
     await requests.pass(init?.signal);
     const u = new URL(url);
-    return replay.fetch(`${u.origin}/${u.pathname.split("/").slice(3).join("/")}`, init);
+    const answered = await replay.fetch(
+      `${u.origin}/${u.pathname.split("/").slice(3).join("/")}`,
+      init,
+    );
+    o.marks?.("answered");
+    return answered;
   };
   const run = (launch: Parameters<ReferenceBindings["run"]>[0]): LiveRunInputs => ({
     request: {

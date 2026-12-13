@@ -168,6 +168,50 @@ describe("the other run methods (REQ-DX-202)", () => {
   });
 });
 
+// T99a (REQ-ARCH-911, NFT-6; ADR-389): each run page past its 1024 cap, five times by a different amount.
+describe("the run pages past their cap (T99a)", () => {
+  it("answers runs/list, runs/events and runs/receipts a page at limit 1024, and engine/invalid_params with no page at five limits past it", async () => {
+    const w = await c0World();
+    await w.call("runs/start", { operationId: "op-1", definition: { inline: DOC } });
+    await until(async () => (await recordsOf(w)).some((e) => e.kind === "ledger.run.completed"));
+    const pages = [
+      ["runs/list", "runs", {}],
+      ["runs/events", "events", { run: w.started[0] }],
+      ["runs/receipts", "receipts", {}],
+    ] as const;
+    for (const [method, page, params] of pages) {
+      const control = await w.call(method, { ...params, limit: 1024 });
+      expect([method, control.error, Array.isArray(control.result?.[page])]).toEqual([
+        method,
+        undefined,
+        true,
+      ]);
+      for (const limit of [1025, 1026, 1100, 2048, 65_536]) {
+        const past = await w.call(method, { ...params, limit });
+        const data = (past.error?.data ?? {}) as {
+          code: string;
+          refusal?: { code: string; path: unknown };
+        };
+        expect([
+          method,
+          limit,
+          past.result,
+          data.code,
+          data.refusal?.code,
+          data.refusal?.path,
+        ]).toEqual([
+          method,
+          limit,
+          undefined,
+          "engine/invalid_params",
+          "invalid_params",
+          ["params"],
+        ]);
+      }
+    }
+  });
+});
+
 /** Subscribes the owner to the first run from `from`, and reads its frames until `stop` holds. */
 async function subscribed(w: World, stop: (f: EngineFrame[]) => boolean, from?: number) {
   const s = await w.call("runs/subscribe", {

@@ -394,3 +394,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-386](ADR-386-the-plaintext-exports-capturing-run.md) | The plaintext export's capturing run (REQ-DX-110 as a part) | FIX.4 | Accepted |
 | [ADR-387](ADR-387-the-nft-report-its-judgement-and-check-nft-5s-reading-and-t99s-cut.md) | The NFT report, its judgement and check, NFT-5's reading, and T99's cut (REQ-ARCH-909, REQ-ARCH-910, REQ-ARCH-911) | T99 | Accepted |
 | [ADR-388](ADR-388-the-minted-route-environment.md) | The minted route environment (REQ-SEC-400 and REQ-SEC-428 as parts) | FIX.5 | Accepted |
+| [ADR-389](ADR-389-nft-1s-composed-world-driver-and-nft-6s-past-cap-lines.md) | NFT-1's driver on the composed world, and NFT-6's past-cap cases and lines | T99a | Accepted |
