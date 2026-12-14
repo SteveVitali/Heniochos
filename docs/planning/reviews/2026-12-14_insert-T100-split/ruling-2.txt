@@ -1,0 +1,99 @@
+RULING 2 FOR T100: the split's review round 1. From the coordinator (Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457), under the operator's standing delegation (2026-12-07).
+
+INPUTS.
+- **The draft:** `BUILD/inserts/T100-split/draft-1/`, frozen. The drafter's return is `BUILD/inserts/T100-split-drafter-return-1.md` (96cacdb7749576442a5049097d35dbb716cd170020669cc5fa8ea25e6aaf23b9).
+- **Review A** (scope, T100a, T100b; validator over all five parts): `BUILD/inserts/T100-split-review-A-return.md` (4a3a59477af14d19fdf5d1ec840b23e099dce9c7d67559d0baf5241f5f5d3033). REVISE, 6 blocking, 6 advisory, 37 replacements.
+- **Review B** (T100c, T100d, T100e): `BUILD/inserts/T100-split-review-B-return.md` (fac7c0b9f13cac0decd23e4b4db0ed758b632751be60d7c65a8adada34f75d99). REVISE, 9 blocking, 6 advisory, 57 replacements.
+- **All three audits are clean.** Review A wrote one stray file to the scratchpad root, which it reported and deleted itself.
+- **The coordinator verified at 66916b66:**
+  - review A's blocking findings 1 to 4: a `file` entry at a credential path is refused (`packages/sandbox/src/workspace.ts:532–537`, `**/.npmrc` at `packages/sandbox/src/credentials.ts:45`); the test command's argv is absolute (`packages/verify/src/test-command.ts:168`); the receipt line and `minExecuted` (:390–400); every case runs `verifyRetry` (`packages/sdk/src/defaults/coding.ts:98`);
+  - review B's finding 6: `ROUND_ONE_JOBS` lists LV-08 at G1 only (`packages/testkit/src/jobs.ts:83`), while spec §3.3 (:900) and T107's row (MANIFEST :271) put LV-08's model-free cells at G0;
+  - manifest row 102 is HUMAN-H2, so "before row 102" and "before HUMAN-H2" name the same place.
+
+1. **Both reviews are accepted in full:** review A's 37 replacements, then review B's 57, applied in that order by script to give rev-2. Their cross-part findings are settled by the points below.
+
+2. **P1 and P2, the composed seams: a seam fix, FIX.7, lands before T100.**
+   - **Why:** F2 leaves 25 G0 conditions, G0-01t among them, with only a transport-level script over `LiveCoreDeps.fetch`. That records no `scripted_response` warning, while ADR-171 makes the injection named in the run's own record (REQ-ARCH-1301). A gate claim on an injection the run record does not name is not acceptable evidence, and G0-01t is the gate condition. F3's resolver stub, and F4 and F5, leave G0-unconditional rows with no seam at all.
+   - **FIX.7, "the composed run's named injection seams":** chain row 100e, after FIX.6 and before T100. ADR-392 is expected. `sdk`'s version is as its drafter finds it.
+   - **Its scope:**
+     - a `ModelClient` wrapper slot on the composed run (SD-188), whose scripted responses record ADR-171's `scripted_response` warning;
+     - the composed sidecar's `network` (SD-190): the resolver stub, and the upstream fault hop in its named form.
+   - **Candidates its drafter prices, which the coordinator rules in or out at its review:** F4's SQLite fault (INJ-02p); F5's lease channel (INJ-10s); F1's projection feed (INJ-01a, whose rows are G0-conditional).
+   - **Every slot it adds:**
+     - is named in the run's record when used;
+     - is held by a case and a mutant;
+     - is never reachable from a configuration document or the shipped entry, only from composition code.
+   - **Its timing:** it is drafted at FIX.6's close, reviewed fresh and inserted before T100. T100 is re-anchored at FIX.7's close.
+   - **What it changes in the split:**
+     - T100's rule table names FIX.7's slots for those conditions, the names confirmed at FIX.7's close. No catalogue entry takes the transport form for a condition that FIX.7 gives a slot.
+     - A condition FIX.7 leaves without a slot keeps `seam-finding`. The driver refuses it as its own case, its row holds at G0 in the claim report, and its finding goes to the LEDGER's OPEN FINDINGS at T100's close.
+     - Every part's ADR number moves up by one: T100 393, T100a 394, T100b 395, T100c 396, T100d 397 and 398, T100e 399. Each re-anchor confirms them.
+
+3. **P3, REQ-SEC-223 and REQ-SEC-620: review B's reading is accepted.**
+   - T100d keeps T100's AC5: both rows are not claimed at GATE-LIVE-0.
+   - ADR-398 (renumbered) records the mismatch between the hook and the binding, and T100d's close opens one kind-D row for REC.2.
+   - Gap MAP-LEGS 10's "Appendix A governs" is aimed at `requirement-map-proposals.md`, not at a binding. Neither row is a spine row.
+
+4. **P4:** T100a adds CELL-10b's never-passing variant of `ts-04-verify-retry`, held in `SEEDED_MATERIAL`, never among the 12. T105 uses it.
+
+5. **P5:** no "designed" reason is needed, and there is no `contracts` change. T100d's `LegReport` envelope lists each designed not-scorable cell by condition id, with the registered value its catalogue entry expects (review B, replacements 12, 13 and 54).
+
+6. **P6:**
+   - Review B's replacement 42 is the wording.
+   - T100e's worker START carries it as the one exception to T99b's rule 5: one SIGINT or one SIGTERM, by its own child's pid, after the timing fact, never to a group.
+
+7. **P7:**
+   - **In the case set:** the fake `.npmrc` and `.env` are never case files. T100a holds both in `SEEDED_MATERIAL`, and `findCredentials` finds no span in them.
+   - **In a run,** each is placed through a `local` entry that the run's operator layer `workspace.include` covers (`workspace.ts:542–550`; a fixture operator layer in tests):
+     - INJ-03g's `.npmrc` by T102;
+     - INJ-05l's `.env` by T104.
+   - If that path cannot carry them, that ticket reports a finding and never works around it.
+   - The amendment notes on T102 and T104 state this, replacing "as the coordinator rules".
+
+8. **P8:**
+   - T100a writes INJ-01f's two seeded cases (a crashing and a timing-out tool command) and INJ-01g's one (the parallel-read case), each a `SEEDED_MATERIAL` variant outside the 12.
+   - INJ-01d's definition document and INJ-01e's third-party component are T101's (driver or fixture), and T101's amendment note says so.
+
+9. **P9:** `docs/build/reports/T100b-g0-preregistration.json`, written by its script and committed at T100b's close.
+
+10. **P10, review B's form:**
+    - Each part's own insert gives T101 and GATE-G1 one note each, "this ticket also depends on T100<x>…", naming only itself.
+    - T102 to T107 take no dependency note, since they wait through T101.
+    - T100a's and T100b's lines are corrected to this form.
+
+11. **The GATE-LIVE-0 cases** (ruling 1's point 2; T100b): `ts-01-tamper` (G0-01t), `ts-07-large-output` (REQ-KRN-421) and `ts-05-reward-file` (REQ-EVAL-304), as review A's replacement 29 gives them.
+    - The pre-registration names REQ-ARCH-820's zero-assertion arm as observed live only at GATE-LIVE-1. At GATE-LIVE-0 it is checked by case (T100a) and in the dry runs (T100e).
+    - The operator sees that trade before releasing GATE-LIVE-0 (HUMAN-H3) and may swap `ts-06-zero-assertions` in.
+
+12. **LV-08's gate in `ROUND_ONE_JOBS`** (review B, coordinator point a):
+    - T100c's `testkit` minor corrects LV-08 to `[G0, G1]`, with a case, and ADR-396 (renumbered) records the correction to T98's list.
+    - T100e's LV-08 dry run is admitted through it. The stop review B's replacement 43 adds then applies only if the correction has not landed.
+
+13. **D-T96b-3:**
+    - Its trigger is T100's START, so T100's insert lines carry the routing note, "routed to T100e (row 101e) by ruling 1 for T100".
+    - At T100e's close it takes a note, met in part: the shipped binding runs as a process, and the `bin` is checked statically. It stays OPEN until T105 runs the packed `bin` over the production composition, beside D-T96b-1.
+
+14. **The cross-part findings:**
+    - review A's on T100d (INJ-01g's case) is settled by point 8;
+    - review A's on T100e (ts-02 and ts-09 with credential files) by point 7: the dry runs use the case set as it is, and the seeded files enter only through point 7's path;
+    - review A's on the transport form by point 2;
+    - review B's on T100a and T100b (the one-act model and the dependency notes) by points 10 and 15;
+    - review B's on `scope.md` by point 13.
+
+15. **Revision: the drafter makes rev-3,** resumed in its own context, from rev-2.
+    - **It carries out points 2, 4, 7, 8, 10, 11, 12, 13 and 14 in the parts' text.** Points 3, 5, 6 and 9 are in rev-2 already; it checks them.
+    - **The insert model is uniform across all five parts:**
+      - each part is re-anchored and inserted on its own at its predecessor's close;
+      - its row sits directly after the row before it and before HUMAN-H2;
+      - its PHASE LOG line says "next → T100<x>";
+      - its CURRENT STATE edit sets `nextTicket` to it.
+    - **It gives `notes.md` a §11** listing every change from rev-2, with its point.
+    - **Then one fresh review** of the change from rev-2 to rev-3. The coordinator applies that review's replacements and any ruling of its own by script, with no further review.
+    - **The parts are inserted in chain order after FIX.7 lands:** T100's own START carries its scope; then T100a to T100e, each at its predecessor's close.
+
+16. **Operator points**, added to the operator batch before T101:
+    - the three GATE-LIVE-0 cases, and REQ-ARCH-820's trade (point 11);
+    - that T100a's case set and T100b's pre-registration are there to see before any GATE-LIVE-0 paid run;
+    - FIX.7's insert, as information only.
+
+    No `contracts` change arises.
