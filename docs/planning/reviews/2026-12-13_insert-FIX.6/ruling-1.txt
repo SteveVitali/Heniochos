@@ -1,0 +1,46 @@
+RULING 1 FOR FIX.6: its review round 1 and its re-anchor. From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-13T01:17:03Z, under the operator's standing delegation (2026-12-07).
+
+INPUT. Review 1 of FIX.6 (`BUILD/inserts/FIX.6-review-1-return.md`, 10660576b31407507bceb6f2444b3c3a147e3c3c9ef4a74e3636dc1b6bfe8c9b), read at 60e3ddd7 against the draft in `BUILD/inserts/FIX.6/draft-1/` (contract 8932fc42…, ledger lines 1a12e7d8…, notes eaf4647d…): REVIEW REVISE, 4 blocking and 9 advisory findings, 47 replacements. Its audit is clean. Its validator run (full placement) read 0 violations and 140 warnings: the 137 accepted, the insert's two reqindex lines, and the expected nextTicket line.
+
+1. **Accept review 1 in full.** Its 47 replacements apply in order. `BUILD/inserts/FIX.6-apply-review-1.py` applies them to `BUILD/inserts/FIX.6/rev-2/`, then this ruling's own replacements (point 3). They are review replacements and a coordinator ruling applied by script, so no further round runs. `<rounds>` is 1.
+   - **The coordinator checked the blocking findings at 60e3ddd7:**
+     - **finding 1:** `composed-resume.ts:302–309` forwards `definitionDigest`, `commit`, `channel`, `sessions`, `held` and `release` to `buildRun`, and never `flow`;
+     - **finding 2:** D-T70-6 is REQ-SEC-704's LV-06 leg (T116 at GATE-LIVE-1), and D-T70-2 holds REQ-SEC-702, -703 and -705;
+     - **finding 3:** `provenanceOf` caches by its key (`run-flow.ts:313–322`), so a label stays bounded by the run's distinct provenances;
+     - **finding 4:** the committed OPEN FINDINGS line is LEDGER :82, dated 2026-12-13.
+
+2. **Finding 1 takes its first option:** `composed-resume.ts`'s `resumedBuild` forwards `options.flow` to `buildRun`, in one line.
+   - **Why it is safe:** the engine's `buildOf` never passes `flow` (`composed-engine.ts:720–730`), so only a test reaches it. `FlowProbe` and `BuildOptions` stay internal (ADR-326 decision 12), and the change is `sdk` only, inside ruling 1 on the finding.
+   - **The records:** ADR-391 records that it supersedes ADR-326 decision 7's "`resumeRun` does not forward the test probe" for the test probe only. ADR-326 takes no line.
+   - **Why not a records-only AC4:** it could not tell a request's segment facts from its context's inputs without the probe's `CoveredRequest`, so M5's kill would rest on a weaker reading.
+
+3. **The re-anchor at T99b's close, 9d50783d (PR #193; change 40f81f72).** The coordinator compared 5108afc2 with 9d50783d:
+   - **What is unchanged:** `packages/sdk`, `authority`, `contracts`, `kernel`, `ledger` and `tooling`, and `reference-agent`'s `nft1.test.ts` and `support.ts`. `nft-lines.ts`' `SOURCES.nft1` still names `docs/build/reports/T99a-nft1-macos.json`. So every "at 5108afc2" anchor holds at 9d50783d.
+   - **T99b's records:** none of ADR-390, T99b's run ledger or its PR body reads T99a's growth or counts as current. So D-T99b-1 takes no note, and ledger lines § 8.1 is resolved.
+   - **The coordinator's replacements:**
+     - the base and the re-anchor named;
+     - this ruling cited in § Load and § Ruled;
+     - review 1's finding 11 cites made exact (`flowRun` :93–124, the flow-cover case :81–156, the prior chain :148–155, the refusal case :331–346, the nft1 record case :270–290, `checkInputs` :297–310);
+     - AC9's record SHA256 in the run ledger (review point 5's suggestion);
+     - § 8.1 resolved.
+
+4. **The six review points** stand as drafted, with the review's agreement:
+   1. `[32, 8]` unchanged, with AC1 showing the growth;
+   2. the re-join at a resume;
+   3. one fact named again;
+   4. `redactFirst` moved, with finding 12's pruned imports;
+   5. the evidence run reports and never asserts;
+   6. the fit as a stop, at a k² term above about 0.0154 ms a step².
+
+5. **The size** is credible: about 796 at 3.4, plus the review's additions of about 9 raw (about 31), so near 827, under the read budget of about 1,050. The checkpoint (about 374, stop past about 493) and the named cut (AC3 with `redactFirst`'s move) stand.
+
+6. **The insert.** On T99b's close (9d50783d), on branch stevenvitali/heniochos-spec1-t99b, from rev-2.
+   - **`<ruling>`** reads "ruling 1 for FIX.6", with this file's path and SHA256 in the Plan extensions line.
+   - **The CURRENT STATE edit:** `nextTicket` FIX.6.
+   - **The notes on later contracts:** ledger lines § 4, with T116's (§ 4.7).
+   - **No DEFERRALS change** at the insert.
+   - **The accepted-warning lines:** § 7's two lines.
+   - **The record:** `docs/planning/reviews/<DAY>_insert-FIX.6/` holds review 1, this ruling, notes.md, and the drafter's return. Ruling 1 on the NFT-1 finding and the diagnosis are cited by path and SHA256.
+   - **At FIX.6's close the coordinator updates the chain notes:** T94l.1's entry ("one `flow.context.bound` joins them") and T99a's ("These are open with the coordinator").
+
+7. **Operator points.** None new. NFT-1's macOS target (a §14.2 restatement) stays with REC.2, as ruling 1 on the finding, point 8, has it.

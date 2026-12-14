@@ -17,84 +17,23 @@ import "./no-network.js";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   readlinkSync,
-  realpathSync,
-  renameSync,
   rmSync,
-  symlinkSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { deployment } from "@heniochos/sdk";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
+import { NODE, PACKED, alive, env, fill, manifestOf, newBox } from "./packed-box.js";
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const box = realpathSync(mkdtempSync(join(tmpdir(), "heniochos-t95c-packed-")));
+const b = newBox("heniochos-t95c-packed-");
+const { box, modules } = b;
 afterAll(() => rmSync(box, { recursive: true, force: true }));
-const consumer = join(box, "consumer");
-const modules = join(consumer, "node_modules");
-/** The fresh environment a child runs in: a toolchain PATH, and `home` inside the box. */
-const env = (home: string) => ({
-  PATH: [dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"),
-  HOME: home,
-  XDG_CONFIG_HOME: join(home, "config"),
-  XDG_CACHE_HOME: join(home, "cache"),
-  XDG_DATA_HOME: join(home, "data"),
-  XDG_STATE_HOME: join(home, "state"),
-  npm_config_update_notifier: "false",
-});
-/** How the first run's Node starts: the test's denial loaded before any other module. */
-const NODE = ["--disable-warning=ExperimentalWarning", "--import", "./denial.mjs"];
-
-type Manifest = { readonly name: string; readonly [field: string]: unknown };
-const manifestOf = (dir: string) =>
-  JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as Manifest;
-/** Each workspace package's directory, by its manifest's name. */
-const DIRS = new Map(
-  readdirSync(join(ROOT, "packages"))
-    .map((d) => join(ROOT, "packages", d))
-    .filter((d) => existsSync(join(d, "package.json")))
-    .map((d) => [manifestOf(d).name, d]),
-);
-const namesIn = (field: unknown) => Object.keys((field ?? {}) as Record<string, string>);
-const isOurs = (name: string) => name.startsWith("@heniochos/");
-const SDK = "@heniochos/sdk";
-const PACKED = [
-  "@heniochos/reference-agent",
-  SDK,
-  ...namesIn(manifestOf(DIRS.get(SDK) as string).peerDependencies).filter(isOurs),
-];
-
-/** Packs the package `name` and extracts it under the name its packed `package.json` gives. */
-function install(name: string, n: number): string {
-  const out = join(box, "packs", String(n));
-  const staging = join(box, "staging", String(n));
-  mkdirSync(out, { recursive: true });
-  mkdirSync(staging, { recursive: true });
-  execFileSync(
-    process.execPath,
-    [join(ROOT, ".toolchain/pnpm/bin/pnpm.cjs"), "pack", "--pack-destination", out],
-    { cwd: DIRS.get(name) as string, env: env(join(box, "home")), stdio: "pipe" },
-  );
-  const tgz = readdirSync(out).find((f) => f.endsWith(".tgz")) as string;
-  // The system tar adds `._*` members for provenance-tagged files otherwise (ADR-259).
-  execFileSync("/usr/bin/tar", ["-xzf", join(out, tgz), "-C", staging, "--strip-components=1"], {
-    env: { ...env(join(box, "home")), COPYFILE_DISABLE: "1" },
-  });
-  const packed = manifestOf(staging).name;
-  mkdirSync(dirname(join(modules, packed)), { recursive: true });
-  renameSync(staging, join(modules, packed));
-  return packed;
-}
 
 /** Every entry under `dir`: a file by its content's digest, a link by its target. */
 function snapshot(dir: string, at = ""): Record<string, string> {
@@ -128,21 +67,12 @@ interface FirstRun {
     readonly exited: boolean | null;
   }[];
 }
-/** True while the process `pid` exists. */
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
 /** Runs the first run from the box with its own home there, bounded; every child it made is reaped. */
 function firstRun(label: string): FirstRun {
   const home = join(box, `home-${label}`);
   mkdirSync(home, { recursive: true });
   const out = execFileSync(process.execPath, [...NODE, "first-run.mjs"], {
-    cwd: consumer,
+    cwd: b.consumer,
     env: env(home),
     encoding: "utf8",
     timeout: 90_000,
@@ -171,22 +101,7 @@ function storeOf(label: string): string {
 describe("the packed reference agent, offline (AC2)", () => {
   let links: string[] = [];
   beforeAll(() => {
-    mkdirSync(join(box, "home"), { recursive: true });
-    const installed = PACKED.map(install);
-    const third = new Set(
-      installed.flatMap((n) => namesIn(manifestOf(join(modules, n)).dependencies)),
-    );
-    links = [...third].filter((n) => !isOurs(n)).sort();
-    for (const dep of links) {
-      const from = (installed.map((n) => DIRS.get(n) as string) as string[])
-        .map((d) => join(d, "node_modules", dep))
-        .find((p) => existsSync(p)) as string;
-      mkdirSync(dirname(join(modules, dep)), { recursive: true });
-      symlinkSync(realpathSync(from), join(modules, dep));
-    }
-    for (const f of ["denial.mjs", "first-run.mjs"]) {
-      copyFileSync(new URL(`fixtures/${f}`, import.meta.url), join(consumer, f));
-    }
+    links = fill(b, ["denial.mjs", "first-run.mjs"]);
   }, 300_000);
 
   it("holds the 23 packed packages by their packed names and the realpath links, and nothing else", () => {
