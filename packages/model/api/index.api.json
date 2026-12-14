@@ -550,6 +550,15 @@
       ],
       "doc": "28f8e69115feeba2"
     },
+    "ScriptModelOptions": {
+      "kind": "interface",
+      "signature": [
+        "interface ScriptModelOptions {",
+        "    readonly adapter?: \"backend\" | \"scripted\";",
+        "}"
+      ],
+      "doc": "dcd508cf13ef2d48"
+    },
     "ScriptStep": {
       "kind": "interface",
       "signature": [
@@ -926,9 +935,9 @@
     "scriptModelClient": {
       "kind": "function",
       "signature": [
-        "function scriptModelClient(config: ModelClientConfig, deps: ModelClientDeps, steps: readonly ScriptStep[]): ModelClient;"
+        "function scriptModelClient(config: ModelClientConfig, deps: ModelClientDeps, steps: readonly ScriptStep[], options?: ScriptModelOptions): ModelClient;"
       ],
-      "doc": "efd398216e4e34ba"
+      "doc": "045000a692de0e35"
     },
     "scriptedToolCall": {
       "kind": "function",
@@ -941,7 +950,7 @@
         "    readonly usage?: JsonObject;",
         "}): RecordedExchange;"
       ],
-      "doc": "4b6849c00d97d995"
+      "doc": "965df165338d8b18"
     },
     "selectPrice": {
       "kind": "function",

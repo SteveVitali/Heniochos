@@ -7,7 +7,8 @@
  * caller's named `direct` handle, which no code here builds or admits: the composed run admits it by
  * the operator layer on its grants record (`run-broker.ts`; ADR-362). The client's transport is the
  * composition's own, and the client's dispatch gate admits a call only under the route's base: the
- * broker's route base, or a named route's provider base.
+ * broker's route base, or a named route's provider base. A composition's code may build the client
+ * through the request's `wrapper` (SD-188's slot; ADR-392) over the same config and deps.
  */
 import { type AmbientDeps, type Digest, type Refusal, type Result, ok } from "@heniochos/contracts";
 import type { EgressPolicy } from "@heniochos/contracts/authority";
@@ -25,7 +26,7 @@ import {
   brokeredHandle,
   presetDocument,
 } from "@heniochos/egress";
-import { type ModelClientDeps, createModelClient } from "@heniochos/model";
+import { type ModelClientConfig, type ModelClientDeps, createModelClient } from "@heniochos/model";
 import { createAiSdkBackend } from "@heniochos/model-aisdk";
 
 /** The route the Anthropic Messages preset declares, which the model client's calls take. */
@@ -46,6 +47,12 @@ export interface ModelRouteRequest {
   readonly capabilities?: readonly ModelCapabilities[];
   /** A caller's named `direct` route (REQ-SEC-440; ADR-362); without it, every call is brokered. */
   readonly direct?: DirectModelRoute;
+  /**
+   * SD-188's `ModelClient` wrapper slot (ADR-392): builds the run's model client in place of
+   * `createModelClient`, its default, over the same config and deps (a leg harness's
+   * `scriptModelClient`). Only composition code binds it; no document or shipped entry does.
+   */
+  readonly wrapper?: (config: ModelClientConfig, deps: ModelClientDeps) => ModelClient;
 }
 /**
  * A caller's named `direct` route: the handle, the provider base its calls go to, and the name the
@@ -100,7 +107,7 @@ export function buildModelRoute(
     ? brokered.value
     : (named as DirectModelRoute).handle;
   const baseUrl = brokered ? brokered.value.baseUrl : (named as DirectModelRoute).baseUrl;
-  const inner = createModelClient(
+  const inner = (request.wrapper ?? createModelClient)(
     {
       endpoint: { id: request.endpoint, class: "provider", baseUrl },
       backend: createAiSdkBackend(),

@@ -99,7 +99,12 @@ export {
   replayExchanges,
   tableGaps,
 } from "./exchange.js";
-export { type ScriptStep, scriptModelClient, scriptedToolCall } from "./scripted.js";
+export {
+  type ScriptModelOptions,
+  type ScriptStep,
+  scriptModelClient,
+  scriptedToolCall,
+} from "./scripted.js";
 export {
   type AdmittedSnapshots,
   type OfflinePlan,
