@@ -398,3 +398,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-390](ADR-390-nft-3s-and-nft-4s-driver-on-the-packed-box.md) | NFT-3's and NFT-4's driver on the packed box, and their lines | T99b | Accepted |
 | [ADR-391](ADR-391-the-flow-contexts-fan-in.md) | The flow context's fan-in (REQ-SEC-704 and REQ-ARCH-909 as parts) | FIX.6 | Accepted |
 | [ADR-392](ADR-392-the-composed-runs-scripted-response-slot.md) | The composed run's scripted-response slot (REQ-ARCH-1301 as a part) | FIX.7 | Accepted |
+| [ADR-393](ADR-393-the-injection-harness-core.md) | The injection harness core: a generated condition catalogue and a public-seam driver (SD-171) | T100 | Accepted |
