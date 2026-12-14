@@ -950,7 +950,7 @@
         "    readonly usage?: JsonObject;",
         "}): RecordedExchange;"
       ],
-      "doc": "4b6849c00d97d995"
+      "doc": "965df165338d8b18"
     },
     "selectPrice": {
       "kind": "function",

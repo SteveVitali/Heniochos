@@ -44,7 +44,9 @@ const SCRIPTED_KIND = "@heniochos/model#scriptModelClient";
  * A synthetic Anthropic Messages exchange answering with one tool call (`tool_use` stop). The
  * argument string is sent exactly as given, so a malformed one stays malformed. `usage` is the raw
  * usage the harness declares for the scripted answer; without it the call's usage stays missing,
- * never zero. The event and field names are the wire tables' (`@heniochos/model/wire`).
+ * never zero. Its `output_tokens` is also the `message_delta`'s usage, and `message_stop` ends the
+ * stream, as model-aisdk's backend (the composed run's) needs to finish it (ADR-392). The other event
+ * and field names are the wire tables' (`@heniochos/model/wire`).
  */
 export function scriptedToolCall(input: {
   readonly call: string;
@@ -87,8 +89,15 @@ export function scriptedToolCall(input: {
         },
         {
           event: "message_delta",
-          data: { type: "message_delta", delta: { stop_reason: "tool_use" } },
+          data: {
+            type: "message_delta",
+            delta: { stop_reason: "tool_use" },
+            ...(input.usage?.output_tokens === undefined
+              ? {}
+              : { usage: { output_tokens: input.usage.output_tokens } }),
+          },
         },
+        { event: "message_stop", data: { type: "message_stop" } },
       ]),
     },
   };
