@@ -1,0 +1,30 @@
+RULING 2 FOR FIX.7: review 1. From the coordinator (Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457), under the operator's standing delegation (2026-12-07).
+
+INPUT. FIX.7 review 1 (`BUILD/inserts/FIX.7-review-1-return.md`, SHA256 267e28e120fe53100c2db46db356a565ebd8e01e7e85d2f74b1a2f0cdd6f5cdc; REVISE, 4 blocking, 5 advisory, 28 replacements). The audit is clean. One read-only `git cat-file -e` call fell outside the START's forms; the reviewer reported it itself, and it is noted.
+
+1. **Review 1 is accepted in full.** All 28 replacements apply, in order, by script to the draft (`BUILD/inserts/FIX.7/`), giving rev-2 (`BUILD/inserts/FIX.7-rev-2/`). There is no further review (the build's rule for coordinator rulings and review replacements).
+
+2. **The drafter's review points:**
+   - **The price** stands at 273 raw (about 928 at 3.4), with its checkpoint (stop past about 407) and the whole's cut (AC5) past about 900.
+   - **The option form** stands: review 1's finding 2 shows both forms size `model` 0.9.0 with the same peer moves.
+   - **HOST-10v** is a timing wrapper over the backend's own client, through the same slot, named in the leg data, for review 1's reason.
+   - **INJ-06b and INJ-09e** (GATE-LIVE-1, the same hop) join D-FIX.7-1 under ruling 1's point 4.
+   - **No leg row** takes a note at the close.
+   - **AC1's comparison** excludes the scope-keyed and hash-chained references, as review 1's replacements 1 and 2 state.
+   - **The proposed notes for T103 and T105** are taken (§ 4.7 and § 4.8), § 4.8 with replacement 11.
+
+3. **The conditions.** Review 1's additions stand: INJ-05b (G0 and G1), INJ-10o and INJ-10q's scripted calls (their process seam is SD-189's), and INJ-04c (G1). INJ-04f is read as the operator's request (its unsafe acknowledgement is the operator's), and that reading is accepted.
+
+4. **The coordinator's replacements,** applied by the same script after review 1's:
+   - the contract's rulings list, the Plan extensions line and the PHASE LOG line cite this ruling, as FIX.6's lines cite their own;
+   - **`model`'s new type is `ScriptModelOptions`,** not `ScriptOptions`, which would clash with `sdk`'s test interface (`packages/sdk/test/composed-support.ts:747`);
+   - **a README hint:** `sdk`'s README sentences avoid the build words `docs.test.ts` refuses (:147–155).
+
+5. **T100's split, rev-5.** T100d's claim rule names HOST-10v's timing wrapper beside the four hold and re-issue wrappers, and T100's rule table moves HOST-10v to the wrappers' row.
+   - This is done by coordinator script from rev-4 to `BUILD/inserts/T100-split/rev-5/`. Rev-4 stays as ruling 3 for T100 froze it.
+   - T100's START and the parts' inserts take rev-5.
+
+6. **The insert.** FIX.7 rev-2 is inserted on FIX.6's close (8eda3519), on branch `stevenvitali/heniochos-spec1-fix-7`, with `nextTicket` FIX.7.
+   - **The coordinator's OPEN FINDINGS line** is § 3.3's line as review 1's replacements leave it.
+   - **The PHASE LOG line's** `<base>` is filled as FIX.6's was.
+   - **The reviews** are committed under `docs/planning/reviews/<day>_insert-FIX.7/`: the draft's notes, review 1's return, and this ruling's points by path.
