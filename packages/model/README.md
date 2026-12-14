@@ -27,7 +27,9 @@ provider layer, which is the only place a third-party package is imported.
   the rest before anything is sent. Recorded exchanges (`heniochos/model/exchange@1`) replay through an
   injected `fetch` (`replayExchanges`), the recorder captures them (`recordExchanges`), and `tableGaps`
   lists what an exchange holds that the dialect tables do not map. `scriptModelClient` answers named
-  calls with scripted exchanges through the same path, for deterministic test legs.
+  calls with scripted exchanges through the same path, for deterministic test legs. Its
+  `scripted_response` warning stays in memory; with `{ adapter: "scripted" }` a scripted call's
+  `start` carries the wrapper's own adapter identity, which the call's `model.call.requested` records.
 
 ## What the tables and records guarantee
 

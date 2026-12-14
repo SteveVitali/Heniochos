@@ -694,6 +694,7 @@
         "    readonly prices?: PriceTable;",
         "    readonly capabilities?: readonly ModelCapabilities[];",
         "    readonly direct?: DirectModelRoute;",
+        "    readonly wrapper?: (config: ModelClientConfig, deps: ModelClientDeps) => ModelClient;",
         "}"
       ],
       "doc": "e27e5ef40b10f371"

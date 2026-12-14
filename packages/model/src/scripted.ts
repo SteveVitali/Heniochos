@@ -5,10 +5,13 @@
  * recorded exchange served in-process. The scripted call runs the real path, the client's gate,
  * the backend's mapping and the normalizer, so it reaches the consumer as the typed events a real
  * answer would produce; it never reaches a network or a provider. A `scripted_response` warning
- * follows its `start`, so the run records the injection (REQ-ARCH-1301). Upstream faults, INJ-10f's
- * 529 with `retry-after` among them, are SD-190's fault hop (T59): this seam refuses them.
+ * follows its `start`, an in-memory event only: no run record holds it. With `{ adapter: "scripted" }`
+ * the scripted call's `start` carries the wrapper's own identity as its `adapter`, which the call's
+ * `model.call.requested` records, so the run names the script by call and attempt (REQ-KRN-317,
+ * REQ-ARCH-1301; ADR-392). Upstream faults, INJ-10f's 529 with `retry-after` among them, are
+ * SD-190's fault hop (T59): this seam refuses them.
  */
-import { type JsonObject, RefusedError, refusal } from "@heniochos/contracts";
+import { type JsonObject, RefusedError, digest, refusal, unwrap } from "@heniochos/contracts";
 import type { ModelClient, ModelEvent, ModelRequest } from "@heniochos/contracts/model";
 import { type ModelClientConfig, type ModelClientDeps, createModelClient } from "./client.js";
 import {
@@ -18,6 +21,7 @@ import {
   eventChunks,
   replayExchanges,
 } from "./exchange.js";
+import { WIRE_VERSION } from "./wire.js";
 
 /** One scripted answer: the call (and attempt) it answers, and the exchange served for it. */
 export interface ScriptStep {
@@ -25,6 +29,16 @@ export interface ScriptStep {
   readonly attempt?: number;
   readonly response: RecordedExchange;
 }
+/**
+ * The identity a scripted call's `start` carries as its `adapter`: `"backend"` (the default) the wrapped
+ * backend's, so its events equal an unscripted call's but for the warning; `"scripted"` the wrapper's
+ * own, `@heniochos/model#scriptModelClient` at the package's version, its digest over the backend's.
+ */
+export interface ScriptModelOptions {
+  readonly adapter?: "backend" | "scripted";
+}
+/** The scripted identity's kind: the wrapper's own export. */
+const SCRIPTED_KIND = "@heniochos/model#scriptModelClient";
 
 /**
  * A synthetic Anthropic Messages exchange answering with one tool call (`tool_use` stop). The
@@ -84,12 +98,15 @@ export function scriptedToolCall(input: {
  * Wraps the client `createModelClient(config, deps)` builds: a call a step names is answered by its
  * exchange through a client over the same backend and an in-process replay; every other call goes to
  * the real transport. A step with status 529 or a `retry-after` header is refused at construction
- * (`fault_hop_not_scripted`), and so is an exchange that fails `checkExchange`.
+ * (`fault_hop_not_scripted`), and so is an exchange that fails `checkExchange`. The warning that
+ * follows a scripted call's `start` is in memory only; `options.adapter: "scripted"` names the call
+ * in its `model.call.requested` instead, by the scripted identity (REQ-KRN-317).
  */
 export function scriptModelClient(
   config: ModelClientConfig,
   deps: ModelClientDeps,
   steps: readonly ScriptStep[],
+  options: ScriptModelOptions = {},
 ): ModelClient {
   for (const [i, s] of steps.entries()) {
     const bad = checkExchange(s.response);
@@ -112,6 +129,24 @@ export function scriptModelClient(
     }
   }
   const real = createModelClient(config, deps);
+  // Built after the real client, which refuses a backend that states no implementation digest.
+  const identity = { kind: SCRIPTED_KIND, version: WIRE_VERSION } as const;
+  const named: ModelClientConfig =
+    options.adapter === "scripted"
+      ? {
+          ...config,
+          backend: {
+            ...config.backend,
+            identity: {
+              ...identity,
+              implDigest: unwrap(
+                digest({ ...identity, backend: config.backend.identity }),
+                "model",
+              ),
+            },
+          },
+        }
+      : config;
   const stepFor = (r: ModelRequest) =>
     steps.find((s) => s.call === r.call && (s.attempt === undefined || s.attempt === r.attempt));
   return {
@@ -124,7 +159,7 @@ export function scriptModelClient(
         yield* real.stream(request, call, options);
         return;
       }
-      const scripted = createModelClient(config, {
+      const scripted = createModelClient(named, {
         ...deps,
         fetch: replayExchanges([step.response]).fetch,
       });

@@ -2,16 +2,22 @@
 // the public wrapper a test scripts a protected-file edit tool call, a malformed tool call and an
 // in-process provider error response on a recorded exchange; each reaches the consumer as the typed
 // events the real path produces, and the scripted call never reaches the transport. No 529 with
-// retry-after is offered: that is the egress fault hop's (SD-190, T59).
+// retry-after is offered: that is the egress fault hop's (SD-190, T59). FIX.7 AC7 (ADR-392): with
+// `{ adapter: "scripted" }` only a scripted call's `start` carries the wrapper's own identity.
 import "./no-network.js";
-import { RefusedError } from "@heniochos/contracts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { RefusedError, digest, unwrap } from "@heniochos/contracts";
 import type { ModelEvent } from "@heniochos/contracts/model";
 import {
+  type ModelClientConfig,
+  type ScriptModelOptions,
   checkEventStream,
   replayExchanges,
   scriptModelClient,
   scriptedToolCall,
 } from "@heniochos/model";
+import { createWireBackend } from "@heniochos/model/wire";
 import { describe, expect, it } from "vitest";
 import { MODEL_ID, NOT_FOUND, TEXT, request, unanswered } from "./fixtures/exchanges.fixture.js";
 import { CALL, collect, config, deps, run, warningCodes } from "./support.js";
@@ -99,5 +105,68 @@ describe("the scripted-response wrapper (AC8; SD-188)", () => {
     );
     expect(code({ ...NOT_FOUND, format: "x" } as never)).toBe("exchange_format_unknown");
     expect(code(unanswered(500, "test_unlisted_type"))).toBe("accepted");
+  });
+});
+
+const json = (...path: string[]) =>
+  JSON.parse(readFileSync(join(import.meta.dirname, ...path), "utf8")) as unknown;
+const KIND = "@heniochos/model#scriptModelClient";
+const VERSION = (json("..", "package.json") as { version: string }).version;
+/** `call-requested.2`'s pattern for `adapter.kind`, as the committed schema states it. */
+const KIND_PATTERN = (
+  json("..", "..", "contracts", "schemas", "model", "call-requested.2.json") as {
+    properties: { adapter: { properties: { kind: { pattern: string } } } };
+  }
+).properties.adapter.properties.kind.pattern;
+/** Call 1 scripted and call 2 to the transport, through one wrapper given `options`. */
+async function twoCalls(options?: ScriptModelOptions, over: Partial<ModelClientConfig> = {}) {
+  const client = scriptModelClient(
+    config(over),
+    deps(replayExchanges([TEXT]).fetch),
+    [{ call: 1, response: NOT_FOUND }],
+    options,
+  );
+  return {
+    scripted: await collect(client.stream(request(), CALL)),
+    unscripted: await collect(client.stream(request({ call: 2 as never }), CALL)),
+  };
+}
+const adapterOf = (events: readonly ModelEvent[]) =>
+  events.flatMap((e) => (e.type === "start" ? [e.adapter] : []))[0];
+
+describe("the named adapter (FIX.7 AC7; ADR-392)", () => {
+  it("names a scripted call by the wrapper's identity, every other event the default's", async () => {
+    const backend = createWireBackend().identity;
+    const named = await twoCalls({ adapter: "scripted" });
+    const plain = await twoCalls();
+    expect(adapterOf(named.scripted)).toEqual({
+      kind: KIND,
+      version: VERSION,
+      implDigest: unwrap(digest({ kind: KIND, version: VERSION, backend })),
+    });
+    expect(
+      named.scripted.map((e) => (e.type === "start" ? { ...e, adapter: backend } : e)),
+    ).toEqual(plain.scripted);
+  });
+  it("keeps the backend's identity on a call no step names, and the warning after the start", async () => {
+    const named = await twoCalls({ adapter: "scripted" });
+    expect(adapterOf(named.unscripted)).toEqual(createWireBackend().identity);
+    expect(named.unscripted).toEqual((await twoCalls()).unscripted);
+    // The warning still follows the scripted call's start.
+    expect(named.scripted.slice(0, 2).map((e) => e.type)).toEqual(["start", "warning"]);
+    expect(warningCodes(named.scripted)[0]).toBe("scripted_response");
+  });
+  it("gives a kind the requested record's pattern admits, and a digest over the wrapped backend", async () => {
+    const wire = createWireBackend();
+    const other = {
+      ...wire,
+      identity: { ...wire.identity, implDigest: `sha256:${"0".repeat(64)}` as const },
+    };
+    const a = adapterOf((await twoCalls({ adapter: "scripted" })).scripted);
+    const b = adapterOf((await twoCalls({ adapter: "scripted" }, { backend: other })).scripted);
+    expect(new RegExp(KIND_PATTERN, "u").test(a?.kind ?? "")).toBe(true);
+    expect([a?.kind, b?.kind]).toEqual([KIND, KIND]);
+    expect(a?.implDigest).toMatch(/^sha256:[0-9a-f]{64}$/u);
+    expect(a?.implDigest).not.toBe(b?.implDigest);
   });
 });
