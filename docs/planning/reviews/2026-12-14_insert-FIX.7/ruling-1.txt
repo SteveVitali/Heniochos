@@ -1,0 +1,56 @@
+RULING 1 FOR FIX.7: the drafter's block on naming. From the coordinator (Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457), under the operator's standing delegation (2026-12-07). It amends ruling 2 for T100, point 2.
+
+INPUT. The FIX.7 drafter's return (`BUILD/inserts/FIX.7-drafter-return-1.md`, SHA256 227b4e73aef3bfe560d1046a50f504aaa67466d8ca73d6e81bf91833a864c5b8; DRAFT-BLOCKED FIX.7) and its notes (`BUILD/inserts/FIX.7/notes.md`, 4aa2ae70199ac12fa31a60c3293e00162c22a319b593b3f8230894e3738b281b).
+- **The audit is clean.** Its two `git cat-file` reads were outside the START's list of forms. They were read-only and are noted.
+- **The coordinator checked at 8eda3519:**
+  - `model.call.requested` records the stream start's adapter identity (`adapter: start.adapter`, `packages/sdk/src/defaults/run-model.ts:353`);
+  - the kernel buffers stream events, warnings among them, without recording them (`packages/kernel/src/kernel.ts:1478–1486`).
+
+1. **Ruling 2's premise is withdrawn.** The part-level script's `scripted_response` warning does not reach any run record. So "exactly as the part-level script does" names nothing, and point 2's naming requirement is restated here.
+
+2. **SD-188 takes option D, with no `contracts` change.**
+   - An opt-in `scriptModelClient` option sets a scripted call's adapter identity. `model.call.requested` then names the script per call and attempt in the run's own record (REQ-KRN-317; ADR-171's intent).
+   - The composed slot is `ModelRouteRequest.wrapper`, reached through `ComposedRunSeams.model`. It defaults to `createModelClient`, and when unset it is today's code path.
+   - A static check over `sdk/src` and `reference-agent/src`, with its mutant, shows that nothing in production binds the slot.
+   - FIX.7 is this slot and option alone: about 208 raw, about 707 at 3.4. It fits the budget. `model` 0.9.0, `sdk` 0.18.0, and `reference-agent`'s peer range, all as the drafter expects, confirmed by `pnpm api` and `pnpm semver`.
+
+3. **Wrappers over real content are named in the leg data (option C).** The hold and re-issue wrappers T100 writes over the same slot (INJ-02i, INJ-05k, INJ-10n, INJ-10w) change timing or repetition, never the model's content. T100d's `LegReport` names each use per cell. Such a cell may be claimed, since its content is the provider's and its effects show in the run's own attempts.
+   - Scripted content may be claimed only when the run record names it, by point 2's adapter identity.
+
+4. **SD-190 is not built in round 1.**
+   - **Why not:** its slot would supersede ADR-211's "never through a frame", a security decision, for one condition (INJ-05a). The fault hop also cannot forward or withhold a chunk at 8eda3519.
+   - **What stays `seam-finding`** in T100's catalogue, refused by the driver as its own case, with its rows holding at GATE-LIVE-0:
+     - INJ-05a (the resolver stub);
+     - INJ-02g, INJ-10f and INJ-10u (a 529 before forwarding);
+     - INJ-01u, INJ-10g and INJ-10t (no landed rewrite seam: the drafter's reading, accepted).
+   - **HOST-10h, HOST-10r and HOST-10v** are met through SD-188's slot (the drafter's reading, accepted). T100's rule table cites that reading.
+
+5. **The candidates are out:** F4 (INJ-02p), F5 (INJ-10s; the drafter's corrected seam is the guard's meter) and F1 (INJ-01a). Each stays `seam-finding`.
+
+6. **One kind-D row (REC.2) at FIX.7's close** names every `seam-finding` above, with its reason and the round-2 route. That includes the additive `contracts` option (A) for naming any injection in the run record. A is the operator's, and is offered through REC.2, not decided here.
+
+7. **The re-draft.** The drafter, resumed in its own context, writes FIX.7's contract and `ledger-lines.md` under this ruling, and updates `notes.md`.
+   - **The cut:** at its checkpoint (about 350 changed lines, stop past 900), the eval-subject case moves to T100.
+   - **The records:**
+     - the OPEN FINDINGS line (the coordinator's, at the insert) naming F1 to F5, the six hop and rewrite conditions and INJ-05a, with FIX.7 for SD-188;
+     - FIX.7's CLOSED line for SD-188;
+     - REQ-ARCH-1301's Form A line as it is indexed (`deferred(spec)`);
+     - the notes for T100, T101, T102, T104, T121 and REC.2.
+   - **Then one fresh review.** It runs the validator once, against its archive of 8eda3519.
+   - **Then the insert,** at FIX.6's close (8eda3519).
+   - **ADR numbers:** FIX.7 stays ADR-392, and T100's parts stay at ADR-393 to ADR-399. There is no FIX.7a.
+
+8. **What this changes in T100's split (rev-3), by coordinator script after review C:**
+   - **T100's rule table:**
+     - each F2 condition names FIX.7's `ModelRouteRequest.wrapper` (SD-188), with its name confirmed at FIX.7's close;
+     - the four wrappers are named in the leg data;
+     - HOST-10h, -10r and -10v name SD-188;
+     - INJ-05a, the six hop and rewrite conditions, and F1, F4 and F5 are `seam-finding`.
+   - **SD-190's slot** is cited nowhere.
+   - **T100d's claim report** carries point 3's rule.
+   - **T100e's dry runs** run no SD-190 condition.
+
+9. **The operator is told,** in the batch before T101:
+   - FIX.7 is reduced to the scripted-response slot;
+   - the conditions above hold at GATE-LIVE-0;
+   - the additive `contracts` option that would let the run record name every injection is open to the operator through REC.2.

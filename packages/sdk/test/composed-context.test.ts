@@ -4,8 +4,7 @@ import "./no-network.js";
 // the model receives (deliverable 7), the kernel's own rejections recorded through the plane's
 // `rejected`, the chain and the state port bound from the plan (deliverable 4), and the `context`
 // producer. Fake credentials only; every root is temporary; no real sandbox-exec.
-import { type EventEnvelope, type RunRef, err, refusal } from "@heniochos/contracts";
-import { createGovernance } from "@heniochos/ledger";
+import { type EventEnvelope, type RunRef, refusal } from "@heniochos/contracts";
 import { SUMMARY_TEMPLATE, foldLineage } from "@heniochos/context";
 import {
   ABLATE_COMPACTION,
@@ -37,6 +36,7 @@ import {
   type ScriptOptions,
   seamsFor,
 } from "./composed-support.js";
+import { redactFirst } from "./flow-support.js";
 
 const kinds = referenceCodingDefinition({ model: MODEL }).plan.components.map(
   (c) => c.declaration.kind,
@@ -473,37 +473,6 @@ describe("the projection's commits (AC2)", () => {
     );
   });
 });
-
-/** Redacts `run`'s first tool output through the store's governance, as a principal's redaction does. */
-async function redactFirst(k: Composed, run: RunRef): Promise<void> {
-  const at = ofKind(await eventsOf(k, run), "effects.effect.settled")[0];
-  const store = k.c.store();
-  const keystore = k.c.keystore();
-  if (!at || !store.ok || !keystore.ok) {
-    throw new Error("nothing to redact");
-  }
-  const governance = createGovernance(store.value.ledger, {
-    keystore: keystore.value as never,
-    erasureBody: () => err(refusal("unused", "the case erases nothing")),
-  });
-  const ref = (at.payload as { outcome: { result: { content: unknown } } }).outcome.result.content;
-  const done = await governance.redact({
-    target: { run, seq: at.seq, hash: at.hash },
-    ref: ref as never,
-    rule: "heniochos/redaction/test@1",
-    by: "principal-1",
-    // The whole output, as a principal's redaction of a tool result removes it.
-    redactor: {
-      redact: (bytes) => ({
-        bytes: new TextEncoder().encode("[removed]"),
-        losses: [{ at: 0, length: bytes.length, kind: "redacted" }] as never,
-      }),
-    },
-  });
-  if (!done.ok) {
-    throw new Error(done.error.code);
-  }
-}
 
 describe("the context producer on the header and the takeover (AC5's producers)", () => {
   for (const [cell, overlay] of [
