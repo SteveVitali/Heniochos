@@ -306,6 +306,7 @@ async function resumedBuild(
         ...(options.sessions ? { sessions: options.sessions } : {}),
         ...(options.held ? { held: options.held } : {}),
         ...(options.release ? { release: options.release } : {}),
+        ...(options.flow ? { flow: options.flow } : {}),
       },
     );
     if (!built.ok) {

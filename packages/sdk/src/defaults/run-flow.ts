@@ -8,9 +8,11 @@
  *   context's tuple, and a source's `edge` is its own tuple at the store's epoch and the identity's
  *   generations, never the run's grants or writer, or `erased` once its erasure scope is erased;
  * - at each request, once the recorder names its call and attempt: each held chunk's segment is bound
- *   once per ref and chunk by the source table, then one `flow.context.bound` joins them over its stored
- *   body, its prior the run's previous context fact, before `model.call.requested` commits; a refusal is
- *   the request's, so a request whose facts are refused is never sent;
+ *   once per ref and chunk by the source table, then one `flow.context.bound` over its stored body joins
+ *   the segment facts no earlier context of this flow joined (its first one again when none is new; a
+ *   resume's new flow joins them all once), its prior the run's previous context fact, which joins the
+ *   rest (FIX.6; ADR-391), before `model.call.requested` commits; a refusal is the request's and marks
+ *   nothing joined, so a request whose facts are refused is never sent;
  * - the decider's secret-use check: `checkSecretUse` over the permit's authorization, a request fact
  *   derived (`arguments`) from the run's latest context fact over the miss's stored arguments, and no
  *   export decision, since no plaintext export exists until T94o. Each verdict is kept with its failed
@@ -152,7 +154,7 @@ export interface RunFlow {
   ): RequestCheck;
   /** Each secret-use check so far. */
   checked(): readonly CheckedUse[];
-  /** Each covered request: its call, each segment's key (its ref and chunk) and fact in order, the facts its context joined, and that fact. */
+  /** Each covered request: its call, each segment's key (its ref and chunk) and fact in order, its prior, the facts its context names, and that fact. */
   requests(): readonly CoveredRequest[];
   /** A resume's rebind: the run's committed flow facts re-admitted in record order, before its first request. */
   rebind(): Promise<Result<void, Refusal>>;
@@ -160,6 +162,7 @@ export interface RunFlow {
 export interface CoveredRequest {
   readonly call: number;
   readonly segments: readonly { readonly key: string; readonly fact: FlowFact }[];
+  readonly prior?: FlowFact;
   readonly inputs: readonly FlowFact[];
   readonly fact: FlowFact;
 }
@@ -308,6 +311,9 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
   const provenances = new Map<string, ContentRef>();
   const byCall = new Map<number, FlowFact>();
   let latest: FlowFact | undefined;
+  // The segment facts a committed context of the run's chain joined, directly or composed (ADR-391): each
+  // is behind `latest`, so the next context joins it through its prior. A resumed run's flow starts empty.
+  const chained = new Set<FlowFact>();
   const checks: CheckedUse[] = [];
   const covered: CoveredRequest[] = [];
   const provenanceOf = async (value: object): Promise<ContentRef> => {
@@ -534,9 +540,13 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
           inputs.push(f.value);
         }
       }
-      // A join past the record's inputs composes through intermediate derivations over the request's body.
-      let joined = inputs;
-      while (joined.length + (latest ? 1 : 0) > FLOW_LIMITS.inputs) {
+      // Only the facts the chain has not joined, `prior` joining the rest; with none, the first again, since
+      // a record's inputs are never empty (ADR-391). A join past the record's inputs composes through
+      // intermediate derivations over the request's body.
+      const prior = latest;
+      const fresh = inputs.filter((f) => !chained.has(f));
+      let joined = fresh.length > 0 ? fresh : inputs.slice(0, 1);
+      while (joined.length + (prior ? 1 : 0) > FLOW_LIMITS.inputs) {
         const next: FlowFact[] = [];
         for (let at = 0; at < joined.length; at += FLOW_LIMITS.inputs) {
           const d = await facts.derive(
@@ -551,11 +561,20 @@ export function runFlow(inputs: RunFlowInputs): RunFlow {
         }
         joined = next;
       }
-      const made = await facts.context(joined, body, latest ? { prior: latest } : {});
+      const made = await facts.context(joined, body, prior ? { prior } : {});
       if (made.ok) {
+        for (const f of fresh) {
+          chained.add(f);
+        }
         latest = made.value;
         byCall.set(call, made.value);
-        covered.push({ call, segments, inputs: joined, fact: made.value });
+        covered.push({
+          call,
+          segments,
+          ...(prior ? { prior } : {}),
+          inputs: joined,
+          fact: made.value,
+        });
       }
       return made;
     } catch (e) {

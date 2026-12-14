@@ -24,6 +24,7 @@ import {
   call,
   flowRun,
   flowWorld,
+  fullJoin,
   ofKind,
   storeOf,
   talk,
@@ -120,13 +121,16 @@ describe("flow facts on the composed run (AC1)", () => {
     const covered = r.flow?.requests() ?? [];
     expect(covered.length).toBe(requested.length);
     const factOf = new Map<string, unknown>();
+    const earlier: unknown[] = [];
     for (const req of covered) {
       for (const s of req.segments) {
-        // Each segment's fact is among the context's inputs, and one ref keeps one fact in the run.
-        expect(req.inputs).toContain(s.fact);
+        // Each segment's fact is among the context's inputs, or a segment of an earlier request, which
+        // the context joins through its prior (ADR-391); and one ref keeps one fact in the run.
+        expect([...req.inputs, ...earlier]).toContain(s.fact);
         expect(factOf.get(s.key) ?? s.fact).toBe(s.fact);
         factOf.set(s.key, s.fact);
       }
+      earlier.push(...req.segments.map((s) => s.fact));
     }
     // One ref names several chunks, and each has its own fact.
     const chunksOf = new Map<string, Set<unknown>>();
@@ -153,6 +157,8 @@ describe("flow facts on the composed run (AC1)", () => {
       digestOf((e.payload as { derived: { label: unknown } }).derived.label),
     );
     expect(priors.slice(1)).toEqual(labels.slice(0, -1));
+    // And each label is the full join of every segment so far (ADR-391).
+    expect(fullJoin(r.flow as RunFlow)).toEqual([]);
   });
 
   it("binds each segment by the source table, and joins past a record's inputs through intermediate derivations, dropping none", async () => {

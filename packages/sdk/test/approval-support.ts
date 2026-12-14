@@ -170,18 +170,21 @@ export async function startAsking(
       },
   };
 }
-/** Resumes `r`'s run by a fresh build over the same store (`resumeRun`), its model answering `turns`, then "Done". */
+/** Resumes `r`'s run by a fresh build over the same store (`resumeRun`) with `build`, its model answering `turns`, then "Done". */
 export async function resumeAsking(
   r: ApprovalRun,
   turns: readonly (readonly Block[])[],
-  o: { readonly channel?: boolean } = {},
+  o: { readonly channel?: boolean; readonly build?: BuildOptions } = {},
 ): Promise<ApprovalRun> {
   r.k.script([
     ...turns.map((t) => exchange(ROUTE_PATH, t)),
     exchange(ROUTE_PATH),
     exchange(ROUTE_PATH),
   ]);
-  const resumed = await resumeRun(r.request, r.deps, { channel: () => o.channel !== false });
+  const resumed = await resumeRun(r.request, r.deps, {
+    ...o.build,
+    channel: () => o.channel !== false,
+  });
   if (!resumed.ok) {
     throw new Error(`not resumed: ${JSON.stringify(resumed.error)}`);
   }
