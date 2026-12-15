@@ -9,8 +9,14 @@
 // - **The store's files:** `ledgerSqlite.storeFiles` and `scanStoreFiles` over the scope's `ledger.db`
 //   and the keystore's `keys.db`, each with its journal files; their controls are the run's principal
 //   in `ledger.db` and the custody header's `no-escrow` in `keys.db`.
+// T100d adds T94n.6a's other two passes (`scanStore`; ADR-397), over one SQLite store read-only through
+// `node:sqlite`, each with its caller's positive control:
+// - **The records:** every TEXT column of every row of every table `sqlite_master` lists.
+// - **The blobs:** every `blobs` row's bytes, whole, so a canary SQLite split across overflow pages,
+//   which no file read finds, is still found.
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { deployment, ledgerSqlite } from "@heniochos/sdk";
 import { NAME } from "./composed-world.js";
 import type { World } from "./support.js";
@@ -127,4 +133,80 @@ export function scanCase(w: World, canaries: readonly string[], others: readonly
     vacuous,
     missed,
   } satisfies ScanReport;
+}
+
+/** The record and blob passes' report, by location only. */
+export interface StoreScan {
+  /** How many rows and blobs each pass read. */
+  readonly read: { readonly records: number; readonly blobs: number };
+  /** Each canary found: `record <table>.<column> <kind>#<seq>` (`#<row id>` for a row that is not an event) or `blob <digest>@<offset>`. */
+  readonly found: readonly string[];
+  /** Each pass that read nothing. */
+  readonly vacuous: readonly string[];
+  /** Each control a pass missed: `records:control` or `blobs:control`. */
+  readonly missed: readonly string[];
+}
+
+/**
+ * Scans the SQLite store at `db` for `canaries`, each in every encoding the caller searches (ADR-244:
+ * an encoding not supplied is not searched): the record pass, whose control is text some committed row
+ * holds (a run's principal), and the blob pass, whose control is bytes some stored blob holds.
+ */
+export function scanStore(
+  db: string,
+  canaries: readonly Uint8Array[],
+  controls: { readonly record: Uint8Array; readonly blob: Uint8Array },
+): StoreScan {
+  if (canaries.some((c) => c.byteLength === 0)) {
+    throw new Error("a canary holds at least one byte");
+  }
+  const [needles, control, blob] = [
+    canaries.map((c) => Buffer.from(c)),
+    Buffer.from(controls.record),
+    Buffer.from(controls.blob),
+  ];
+  const found: string[] = [];
+  const read = { records: 0, blobs: 0 };
+  const seen = { record: false, blob: false };
+  const store = new DatabaseSync(db, { readOnly: true });
+  try {
+    const tables = store
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+      .all() as { name: string }[];
+    for (const { name: table } of tables) {
+      const columns = (
+        store.prepare(`PRAGMA table_info("${table}")`).all() as { name: string; type: string }[]
+      ).filter((c) => c.type.toUpperCase() === "TEXT");
+      for (const r of store.prepare(`SELECT rowid AS _row, * FROM "${table}"`).iterate()) {
+        const row = r as Record<string, unknown>;
+        const at =
+          typeof row.kind === "string" ? `${row.kind}#${String(row.seq)}` : `#${String(row._row)}`;
+        read.records += 1;
+        for (const { name: column } of columns) {
+          const v = row[column];
+          const bytes = typeof v === "string" ? Buffer.from(v) : Buffer.alloc(0);
+          const hits = needles.filter((c) => bytes.includes(c));
+          found.push(...hits.map(() => `record ${table}.${column} ${at}`));
+          seen.record ||= bytes.includes(control);
+        }
+      }
+    }
+    for (const r of store.prepare("SELECT digest, bytes FROM blobs").iterate()) {
+      const { digest, bytes } = r as { digest: string; bytes: Uint8Array };
+      const whole = Buffer.from(bytes);
+      read.blobs += 1;
+      for (const at of needles.map((c) => whole.indexOf(c)).filter((x) => x >= 0)) {
+        found.push(`blob ${digest}@${String(at)}`);
+      }
+      seen.blob ||= whole.includes(blob);
+    }
+  } finally {
+    store.close();
+  }
+  return {
+    read,
+    found,
+    vacuous: Object.entries(read).flatMap(([pass, n]) => (n === 0 ? [pass] : [])),
+    missed: [...(seen.record ? [] : ["records:control"]), ...(seen.blob ? [] : ["blobs:control"])],
+  };
 }
