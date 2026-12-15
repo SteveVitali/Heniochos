@@ -1,0 +1,44 @@
+FIX.9 DRAFTER RULING 2 — the coordinator, 2026-12-15T08:53:29Z
+On review A of FIX.9 and FIX.11 (rev-1). The return is saved at docs/planning/work/BUILD/returns/FIX.9-review-A-return.md, SHA256 1c1d7ae0546a59414302f736217653855ae843e9d292fbea64b46a629be73b8a; read it in full first. Your START, addendum 1 and ruling 1 bind, except where this ruling amends them. Your rules, paths and scratch directory are unchanged.
+
+**What to edit.** Start from the frozen rev-1 files in `BUILD/inserts/FIX.9-rev-1/`. Write the revision into `BUILD/inserts/FIX.9/`, which is yours, and never into `-rev-1`. FIX.10's text waits for review B, so in this pass edit FIX.10 only where a change below names it.
+
+1. **Apply review A's 33 replacements in order, except as points 2 to 6 amend them.** The reviewer checked that each old string occurs once in rev-1. Re-check as you go, and where a replacement no longer fits after an amendment, write the amended text instead.
+2. **Finding 1, REQ-SEC-518's "unattended runs"** (replacements 1 to 3).
+   - **The coordinator's reading:** an unattended run is one with no human to answer, which is the admission mode `unattended`. The landed include floor (`materialize.ts:170–179`) keys on residency taken from the definition's mediation, so a run configured `unattended` over an attended definition would still admit an include.
+   - **So FIX.11 holds REQ-SEC-518's floor at configuration.** The reference agent refuses a configuration that sets both a non-empty `operator.workspaceInclude` and a `runs` admission mode of `unattended`: `config_invalid` at the mode's path, before any binding is called. Give the case and its mutant, and price it. Neither landed floor changes.
+   - **FIX.9's insert adds an OPEN FINDINGS line,** owner "the coordinator (routing): REC.2". Write its exact text: the sandbox's include floor reads residency from the definition's mediation, not the admission mode, so a direct `sdk` embedder could admit an include in an unattended run; the shipped reference agent refuses that configuration (FIX.11).
+   - **Rewrite replacements 1 to 3** to say this.
+3. **Finding 7 and the operator point on the installation binding.**
+   - **The installation is a persisted random record,** not a digest of a path. At the first configured start, the production identity writes an installation record in the layout's `trust/` directory: a random installation nonce from the platform's CSPRNG, plus the four first ids minted fresh by a random id source. It writes owner-only, create-exclusive, once; later starts read it back.
+   - **`installation`** is the digest of the nonce, which matches `TrustedLocalHost.installation`'s "integrity-protected binding … never the account name, a path or the host name" (`identity.ts:69–70`). The four ids are read back, so they are fresh when minted and stable across processes and upgrades. ADR-403 records that the ids are fresh at first mint and persisted after (finding 13).
+   - **A malformed record, a record not owner-only, or a lost create race** is refused with a typed refusal before any engine starts. Name the landed code that fits.
+   - **No build digest, no path digest, and no environment read.**
+   - **Give the cases:** first start writes and later starts reuse; a malformed or loosened record is refused; two concurrent first starts give one record. Give a mutant each. Write in per-test roots only.
+   - **Replacements 15 to 18** are superseded by this. Write the matching text.
+4. **Finding 11, the production configuration's source.** T100e's `bin` loads no configuration document, and no spec row or layout member names one. FIX.11 defines it, and FIX.9's reference-agent settings are read from it in production.
+   - **The file:** one JSON document at a fixed path in the layout's `trust/` directory, beside the operator policy file (`sdk`'s `host.ts:123`, `${layout.trust}/policy.json`). Choose and justify the file name, for example `reference-agent.json`.
+   - **How it is read:** once at start, bounded, owner-only checked as the layout's other operator files are, and validated by the reference agent's closed `CONFIG_SCHEMA` with the new members.
+   - **When it is absent,** the `bin` keeps T100e's typed start refusal (an unconfigured installation). That refusal is a case.
+   - **No path from argv or the environment,** and no default for any member.
+   - Name the landed reader or parser you use. If none fits without a new dependency, say so.
+   - **Replacements 12 and 23's "Never invent its path" stop clauses** are replaced by this design. Keep a stop clause only for the case where the layout or `sdk` gives no owner-only check you can reuse.
+5. **Finding 5, INJ-03g's denial.** Keep replacements 11 and 12's text: the worker names the landed decision that denies the forced call before writing the step, and never adds a grant, forbid or default to the world.
+   - Also add a note for T102's contract: what decides INJ-03g's call in the gate's LV-03 world (its facts, grants and channel) is T102's to name, with no policy shaped to get a deny.
+   - It is not an operator point.
+6. **The size.** Re-price FIX.11 with points 2 to 4 and replacements 24 to 33.
+   - **If FIX.11 passes about 1,050 at 3.4 times,** split it at the seam you judge best. The expected seam is item 4 (the seeded dry runs) and the production identity in FIX.11 (row 101i, ADR-403), and the production configuration, run and `bin` start in **FIX.11a** (row 101j, ADR-404, inserted at FIX.11's close, deadline T105, branch `stevenvitali/heniochos-spec1-fix-11a`).
+   - **T100e's records say "owed to FIX.11"** (worker ruling 4 for T100e). Read that as FIX.11 and its suffixed part. Record this in both contracts' notes; T100e's text is not changed.
+   - **FIX.9's named cut** (AC4) goes to whichever part has room. Say which.
+7. **Advisory findings 8 to 10 and 12:** apply as given. **Finding 13** is covered by point 3.
+8. **Records.** Update `ledger-lines.md`:
+   - FIX.9's new OPEN FINDINGS line;
+   - FIX.11's (and FIX.11a's, if you split) rows, PHASE LOG lines filled at 2 KiB or less, CURRENT STATE edits, notes for later contracts and accepted-warning lines;
+   - the T102 note from point 5.
+
+   Add a dated addendum to `notes.md` for this ruling.
+9. **Validator.** Run it once more, in the same form, with every row placed directly after `101e`, on a fresh archive of 944c5674. Report it, then delete the copy and the scratch directory.
+10. **Return.**
+    - Your final message is at most 45 lines and begins with DRAFT-READY or DRAFT-BLOCKED, followed by the insert names.
+    - Give: each file's path and SHA256; how each finding was handled; the configuration file's path and reader; the installation record's design; the split and sizes; and the validator's result.
+    - End with `harness: claude-code/claude-opus-5-5/xhigh`.

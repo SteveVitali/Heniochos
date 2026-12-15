@@ -1,0 +1,84 @@
+# ADR-405: The local host reads a lease holder's start time on macOS (REQ-RUN-331 as a part)
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Ticket:** FIX.12
+- **Requirement ids:** REQ-RUN-331 (spec :1606), stamped as a part: "its holder is a dead process on the same host". Bound, not stamped: REQ-RUN-330 (:1605), REQ-PLAT-101 (:4542) and REQ-PLAT-302 (:4676).
+- **Spec:** no spec, schema, registry or `contracts` change. R3 §5.3 item 3 (`docs/design/R3_effect_transaction_model.md`: "the pid is gone, or it belongs to a process with a different start time"). It builds on ADR-118 (the run lease and the dead-holder probe), ADR-119 (the drain's use of the dead-holder rule), ADR-116 (the SQLite subpath), ADR-299 (the production host port's store over `localHost()`), ADR-248 (the crash matrix, its rig and its storm), ADR-263 (a failed kit names its cases) and ADR-340 decision 11 (a peer range moves only for a depended-on package's minor). It cites them and amends none.
+- **Taken out of turn.** The last landed ADR before it is FIX.8's ADR-400. ADR-401 to ADR-404 are held by FIX.9, FIX.10, FIX.11 and FIX.11a, which land after FIX.12.
+- **Consumers:** T103 (LV-02: its resumes after a SIGKILL take over at once when the engine's pid has been taken); T106 (LV-11: CI-11a's conformance kits, the `effects` kit's S3 among them); T121 (the re-checks at GATE-LIVE-1); REC.2 (decision 7's unbounded reads and decision 9's residuals, pid reuse on every platform but macOS among them).
+- **Evidence:** `packages/ledger/test/host-probe.test.ts` (AC1 to AC5, with `test/fixtures/host.child.mjs`); the mutants M1 to M9, named in the run ledger and the PR body; the `effects` kit's S3 crash matrix in FIX.12's development run and gate (`docs/build/runs/FIX.12.md`).
+
+## Context
+
+In T100e's gate runs 2 and 3 (LV-11), krn-221 found `kit.s3-failed` for `packages/effects/test/kit.ts`: the scenario `the-crash-matrix-holds-under-sigkill-on-memory-sqlite-and-the-hand-rolled-adoption` threw `scenario-threw.error.takeover-refused-held` (ADR-263 named it). The LEDGER's 2026-11-25 watched line had recorded the same kit and stage, with no case named.
+
+- **The probe could not see reuse.** `localHost()`'s probe answered `gone` on `ESRCH` and `running`, with no start time, for any pid that answered the signal or failed it with another code (`EPERM` among them). `holderDead` finds a `running` holder dead only when the probe gives a start that differs from the holder's `processStart`. So a dead holder whose pid another process had taken kept its lease until `DEFAULT_LEASE_MS` (30 s) ran out.
+- **The rig takes over at once.** `recoverAll` makes one `localHost()` and `takeOver` throws `takeover_refused_<code>`, so a reused pid failed the scenario with `held`.
+- **Pids wrap in minutes on the build host under other jobs' load.** The coordinator's probe saw 16 of 100 reaped children's pids read alive again within 420 s, the first at 85.4 s; a spawn 20 s after pid 18730 took 16686, a wrap.
+- **ADR-118 foresaw it.** Its Consequences record the delay, its Alternatives rejected a `ps` reader, and its revisit trigger names "a probe that reads process start times portably".
+
+The operator answered on 2026-12-15 "Land, fix alongside (Recommended)", and the coordinator's worker ruling 7 for T100e routed the fix here.
+
+## Decision
+
+1. **The reading.**
+   - **macOS** (`process.platform === "darwin"`, the build host) reads another process's start by one `/bin/ps -o lstart= -p <pid>`, through `execFileSync` with exactly: `encoding: "utf8"`, `env: { LC_ALL: "C", TZ: "UTC" }`, `timeout: 2_000`, `killSignal: "SIGKILL"`, `maxBuffer: 4_096`, `stdio: ["ignore", "pipe", "ignore"]` and `shell: false`. The output (`Tue Dec 15 15:44:52 2026`, the day space-padded, the column padded and ended by a newline) is trimmed and parsed as UTC with `Date.UTC`, to the second. `lstart` is the kernel's start of the process, taken at its fork and floored to the second.
+   - **Every other platform,** Linux included, has no reader, and its probe answers exactly as before: `gone` on `ESRCH`, otherwise `running` with no start.
+   - **This process's own start** is Node's `performance.timeOrigin` on every platform, as an ISO instant: the wall clock as the Node process began, read once and fixed for the process's life. Today's formula (`Date.now() − process.uptime() × 1000`, rounded) stands in only when the time origin gives no finite reading. It reads no other process and starts no child process.
+2. **The comparison.** A reading more than `START_TOLERANCE_MS` (5,000 ms) after the holder's recorded `processStart` is reported as `running` with the reading as an ISO instant; any other reading is reported as `running` with the holder's own `processStart` string; an unread start is reported as `running` with no start. So `holderDead`'s landed comparison decides unchanged: a later start differs from the holder's, a match equals it, and no start is never dead.
+   - **Why the late side only.** A reusing process started after the holder died, so an earlier reading is never a reuse, and that side has no bound. A symmetric window would call a live holder dead after a host sleep or a late record (AC1 i, M1).
+   - **Why 5 s.** A live holder's reading is its fork, floored, and its record is its time origin moments later, so its reading is never later than its record except across a backward wall-clock step inside its start-up. The 5 s is the margin for that step. A reused pid's process starts at least one wrap of the pid space after the holder's pid was taken: about 20 s at the fastest seen on the build host, 85.4 s in the probe. Less the holder's start-up of a few seconds under load, about 10 s of margin remains.
+   - **Bound:** pid reuse within 5 s of a holder's recorded start is not seen (decision 9).
+3. **The fail-safe.** Each unreadable or doubtful reading gives the landed answer, `running` with no start, which `holderDead` reads as alive:
+   - a pid that is not a positive safe integer: `running`, with no signal and no read (pid 0 signals the process group, so the landed probe read it `running` too);
+   - `ESRCH`: `gone`; any code other than `EPERM`: `running` with no start;
+   - `EPERM`: a process holds the pid that this process may not signal. That is evidence of a process, not of the holder, so its start is read like any other. The landed probe answered it `running`, so a dead holder whose pid another user's process took stayed held;
+   - a holder `processStart` that does not match `heniochos/lease-holder@1`'s `processStart` pattern (a UTC instant) or does not give a finite `Date.parse`: `running` with no start, the pid unread;
+   - **the self-check:** before the first read of another process, the reader reads this process and must not read it later than its recorded start by decision 2's rule. A pass is kept for the probe's life. A failure is not kept, so the next probe checks again, because the crash rig uses one host for every seed and one slow `ps` under load must not disable the reading for the rest of the run. A failed check answers `running` with no start. It catches a reader that reads late (a changed `ps` format or output);
+   - a `ps` that times out, exits non-zero (a pid with no process), fails to spawn, overruns its buffer or prints text that does not parse: `running` with no start.
+   - **No wall-clock step after a live holder's start, and no host sleep, reads it dead:** `lstart` and Node's time origin are each the wall clock read once as the process starts, fixed for its life, so neither moves against the other afterwards.
+   - **The residual:** a step of more than 5 s backward between a macOS process's fork and Node's start or, for a record by today's formula (only when the time origin is not finite), backward before its first `localHost()`, could read a live holder dead. R3 §5.3 and REQ-RUN-331 do not allow that takeover; the fence's refusal of the superseded writer limits the harm but does not license it.
+4. **The own-process path and the kept start.** A holder with this process's pid and the same `processStart` string is answered `running` with that string, with no signal and no read. `localHost()` takes this process's start at its first call and keeps it in module state, so every later call in the process gives the same string and a fresh `localHost()` per `acquire` (`leaseAndFence`'s second `acquire`) takes the own-process path, with no child process. This refines ADR-118's Consequences (:30, "computed once per `localHost()`", from the clock and `process.uptime()`) to once per process, at the first call, from Node's time origin, with no child process. The first call is lazy, so nothing runs at import.
+5. **Where it lives.** A new internal module, `packages/ledger/src/host-probe.ts`, imported only by `sqlite.ts` and re-exported by neither `sqlite.ts` nor `index.ts`, as `scan.ts` is reached. REQ-PLAT-101's scan (`tooling/scan/rules.mjs`) passes a `node:` built-in, and the graph's isolation rule (`tooling/graph/isolation.mjs`) skips built-ins except `async_hooks`, `diagnostics_channel`, and `sqlite` in a harness part, so `node:child_process` is admitted. The main entry still loads no built-in, and `opaqueHost` stays its default. The README's built-ins sentence names `node:child_process` beside `node:sqlite`, `node:fs` and `node:os`, all on the SQLite subpath. `localHost`'s signature and its host name rule are unchanged, and `pnpm api` moves only its doc digest.
+   - **The worker's choices** (left to it by the contract): the internal names `START_TOLERANCE_MS`, `ownStart(clock)`, `holderProbe(reads)`, `startReader(platform, exec)` and `parseLstart(text)`; the reads' shape, `HostReads { self: { pid, processStart }, signal(pid), readStart?(pid) }` and `StartClock { timeOrigin, now(), uptime() }`, with `ExecFile` as `execFileSync`'s string form; the fixture `test/fixtures/host.child.mjs`, which writes its `localHost().process` as one JSON line and exits when its stdin closes; the describe titles by AC, and AC1's rows as one table of holder, fake reads, answer, `holderDead` and the reads called.
+6. **Why ADR-118's rejected reader is now taken.** Each of its three objections is answered:
+   - *platform-specific:* one reader, for macOS, none elsewhere, and the self-check at run time;
+   - *slow on a takeover path:* no spawn for a dead pid (`ESRCH`), for a pid that is not positive, or for this process's own start or holder; one bounded spawn on macOS for another live one;
+   - *local-time text:* a fixed `TZ=UTC` and `LC_ALL=C`, parsed as UTC.
+
+   Its revisit trigger asks for a portable reader; this takes one for macOS, the build host, and leaves the rest to REC.2 (decision 9). T100e's evidence (its gate runs 2 and 3, and the coordinator's probe) is why it is taken now.
+7. **The cost.** On macOS, one synchronous child process of at most 2 s per probe of another live process (with one more for the self-check on a probe's first read), blocking the event loop and this process's renewal timers meanwhile. `acquire` probes once per attempt. The drain probes every unexpired lease at each poll. `open()` probes every unreleased lease, expired ones included, before its expiry check, and `sdk` calls it at each fresh run and each scorer admission. So one `open()` or drain poll takes one read per probed lease whose pid answers the signal, this process's own aside: each lease another live process on this host holds and, since `open()` probes expired leases too, each lease of a crashed run not yet taken over whose pid another process has since taken (on this host within minutes). With one engine per home that is one read per such crashed run left in the home: about N × 2 s for N of them at worst, under load, with no bound on N. Nothing spawns on any other platform. A read budget per probe was declined (drafter ruling 1 for FIX.12, point 4), since round 1 runs one engine per home.
+8. **What stays.** `holderDead` and its rule, `ProcessProbe`, `LeaseHost`, `opaqueHost`, `DEFAULT_LEASE_MS` and the renewal timer; `heniochos/lease-holder@1` and every `contracts` source, schema, kind and registry row, with `processStart`'s meaning (the holder's start as it records it); `acquire`'s reason order, the drain, `open()`'s standing and the conformance suite with its fake hosts; the crash rig and matrix, the `effects` kit and krn-221's check; the spec. A takeover from a reused pid records `holder_dead`, as from a gone one. `ledger` moves 0.18.0 → 0.18.1, the patch `pnpm semver` sizes for a doc change, with no peer range moved: `sdk`'s `^0.18.0` admits 0.18.1, and `effects`' and `budget`'s `workspace:*` dev edges carry no range (ADR-340 decision 11's rule). No `@heniochos` package has been published, so the fix lands at this pre-release version.
+9. **What it leaves.**
+   - pid reuse on every platform but macOS, Linux included, answered as before (the expiry), because no Linux run in round 1a can test a reader; left to REC.2;
+   - on macOS, pid reuse within 5 s of a holder's recorded start;
+   - unreaped zombies (a killed child its parent has not reaped answers the signal and keeps its start, so it reads `running` with a matching start) and an unreadable start, each answered as before;
+   - decision 3's residual;
+   - a holder in another pid namespace, or on another machine, under the same host name: the landed probe already read it `gone` when its pid was free here, and on macOS it now also reads dead when a later-started process here holds that pid;
+   - decision 7's unbounded reads per `open()` or drain poll, for REC.2: one per crashed run left in a home, more when several local processes share it.
+
+## Consequences
+
+- On macOS a dead holder whose pid another process has taken, or that this process may not signal, is taken over at once with `holder_dead`, as R3 §5.3 item 3 states; the `effects` kit's S3 crash matrix no longer depends on the host's pid churn.
+- A live holder is never read dead by a clock step after its start or a host sleep; decision 3's residual is the one exception, recorded.
+- **Outdated statements, each recorded here without an edit of a landed record** (BM-ADR-01): ADR-118 :20 ("It cannot read another process's start time"), :29 (a reused pid delays a takeover until expiry), :30 (`processStart` computed once per `localHost()`) and :38 (the rejected `ps` reader); ADR-116 :15 ("The subpath is the only module that loads a built-in, `node:sqlite`"); ADR-119 :31 (the subpath loads `node:os` too). The subpath now also loads `node:child_process`, and still alone among the package's entries. ADR-118's rule stands, and its revisit trigger names this case, so no landed ADR takes a line. `sqlite.ts`' doc above `localHost` and the README's built-ins sentence are corrected in the source; `index.ts`' module doc ("the only place a built-in is loaded") still holds.
+- On macOS, a probe of another live process costs one bounded `ps` (decision 7).
+- No reserved string changes: `holder_dead`, `held`, `gone`, `running` and `unknown` are as landed.
+
+## Alternatives considered
+
+- **A shorter lease, a retry or wait in the rig, or a looser rig expectation:** each changes a landed contract (ADR-118, ADR-248) and hides the defect.
+- **An asynchronous reader:** `LeaseHost.probe` is synchronous and `holderDead` runs inside `acquire`, the drain and `open()`; changing the seam is out of scope.
+- **A symmetric tolerance:** refused; a host sleep or a late record would read a live holder dead (M1).
+- **1 s, 10 s, 30 s or a configurable tolerance:** 1 s leaves no room for a step; 10 s leaves about 5 s against the fastest wrap seen; 30 s, the lease, leaves none; a setting is a new seam.
+- **A Linux reader (`/proc/<pid>/stat` with the boot time):** drafted, then dropped (drafter ruling 1 for FIX.12, point 3): no Linux run in round 1a can test it. Left to REC.2.
+- **A `ps` read of this process at `localHost()`:** refused; the reference agent's packed box records every child process and allows only the sidecar's fork, and the time origin needs none.
+- **`ps -o etime=`:** relative, and needs the clock at read; `lstart` is absolute.
+- **A native addon (`proc_pidinfo`, `sysctl`) or a dependency:** refused by the contract.
+- **A zombie check (`ps -o stat=`):** out of scope; the rigs reap before they take over.
+- **A cache of starts by pid, or a read budget per probe:** not needed at round 1's one engine per home; the budget was declined (decision 7).
+
+## Revisit trigger
+
+A Linux (or any non-macOS) run that can test a start reader; REC.2 rules decision 7's reads or a decision 9 residual; several local engines share one home; a macOS or `ps` change that the self-check refuses on the build host; a Node line whose `performance.timeOrigin` is not the process's start; or a recurrence of the `effects` kit's S3 `takeover-refused-held`.

@@ -16,7 +16,8 @@
  *   never a hang. The checks and the fault points are the memory store's, in its order.
  * - **Leases and the two fences (T25).** A run's lease is on its `runs` row, its expiry on this store's
  *   clock, beside the writer fence on its `streams` row. The maintenance fence is on the `stores` row,
- *   which holds no writer fence or lease.
+ *   which holds no writer fence or lease. `localHost()` reads, on macOS, the start time of the process
+ *   holding another holder's pid (`host-probe.ts`; ADR-405).
  * - **Migrations (REQ-ARCH-814, -920).** The schema is a list of numbered, forward-only steps, each
  *   declaring its minimum writer and reader versions; this code writes the highest step it knows. A new
  *   file gets step 1. Later steps run only through the ledger's `migrate`, in the commit that records
@@ -40,6 +41,7 @@ import {
   type Head,
   HeniochosError,
   type ImmutableRef,
+  type Instant,
   type JsonValue,
   type RunRef,
   RefusedError,
@@ -53,6 +55,7 @@ import {
   validateConfig,
 } from "@heniochos/contracts";
 import type { JournalLimits, StoreCapabilities, StoreDescriptor } from "@heniochos/contracts/run";
+import { holderProbe, ownStart, startReader } from "./host-probe.js";
 import type { LeaseHost } from "./lease.js";
 export {
   type ByteScanReport,
@@ -144,14 +147,25 @@ export interface SqliteStore extends StoreAdapter {
   close(): void;
 }
 
+/** This process's start as its lease holders record it, taken at the first `localHost()` call. */
+let keptStart: Instant | undefined;
+
 /**
- * This host as the local tier's lease holders see it (R3 §5.3's dead-holder fast path): this process,
- * by host name, pid and start time, and a probe that finds a holder's pid gone when no process has it.
- * A pid that is running is reported running without a start time, which this probe cannot read, so a
- * reused pid is never found dead here: its run waits for the lease to expire.
+ * This host as the local tier's lease holders see it (R3 §5.3's dead-holder fast path; ADR-405): this
+ * process, by host name, pid and start time, and a probe of another holder's process. The start is
+ * Node's time origin (the clock less the uptime only where that is not finite), taken at the first
+ * call and kept for the process, with no child process. The probe finds a holder dead when no
+ * process has its pid and, on macOS, when the process now at its pid started more than 5 s after the
+ * holder's recorded start, read by one bounded `/bin/ps`. A start it cannot read, and any live pid
+ * on another platform, is reported running with no start, so that run waits for its lease to expire.
  */
 export function localHost(): LeaseHost {
-  const processStart = new Date(Math.round(Date.now() - process.uptime() * 1000)).toISOString();
+  keptStart ??= ownStart({
+    timeOrigin: performance.timeOrigin,
+    now: () => Date.now(),
+    uptime: () => process.uptime(),
+  });
+  const processStart = keptStart;
   return {
     process: {
       host:
@@ -161,15 +175,13 @@ export function localHost(): LeaseHost {
       pid: process.pid,
       processStart,
     },
-    probe(holder) {
-      try {
-        process.kill(holder.pid, 0);
-        return { kind: "running" };
-      } catch (e) {
-        // ESRCH: no such process; EPERM: a process we may not signal exists.
-        return (e as { code?: string }).code === "ESRCH" ? { kind: "gone" } : { kind: "running" };
-      }
-    },
+    probe: holderProbe({
+      self: { pid: process.pid, processStart },
+      signal: (pid) => {
+        process.kill(pid, 0);
+      },
+      readStart: startReader(process.platform),
+    }),
   };
 }
 

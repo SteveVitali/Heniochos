@@ -8,7 +8,8 @@ chain and its verifier, the run lease and takeover, the maintenance fence and th
 in-memory store, the SQLite store on the `@heniochos/ledger/sqlite` subpath, the conformance suite
 every store passes, and the invariant checker and captured-content byte scan the live legs run over a
 store. On the read side it runs projections, P-search and P-live. The one dependency is `@heniochos/contracts`; the SQLite subpath uses Node's
-built-ins `node:sqlite`, `node:fs` and `node:os`, and nothing else loads a built-in.
+built-ins `node:sqlite`, `node:fs`, `node:os` and `node:child_process` (the macOS start-time read), and
+nothing else loads a built-in.
 
 This package contains no third-party proprietary material.
 
@@ -203,7 +204,9 @@ fence, with an expiry on the store's clock.
 - **The same host.** `deps.host` names this process and probes other holders. The default observes
   nothing, so a takeover waits for an expiry or a release. `localHost()` from
   `@heniochos/ledger/sqlite` probes this host's processes. A holder whose pid is gone is dead, and its
-  run is taken over without waiting for the expiry.
+  run is taken over without waiting for the expiry. On macOS, a holder whose pid is now held by a
+  process that started more than 5 s later than the holder did is dead too. On other platforms, and
+  where a start cannot be read, the run waits for its expiry, as before.
 
 ## The maintenance fence and migrations
 

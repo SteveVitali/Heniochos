@@ -406,3 +406,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-398](ADR-398-the-gate-live-0-claim-report.md) | The GATE-LIVE-0 claim report | T100d | Accepted |
 | [ADR-399](ADR-399-the-dry-runs-and-the-shipped-headless-entry.md) | The GATE-LIVE-0 dry runs and the shipped headless entry | T100e | Accepted |
 | [ADR-400](ADR-400-the-eval-paths-in-loop-test-environment.md) | The eval path's in-loop test environment (REQ-EVAL-527 as a part) | FIX.8 | Accepted |
+| [ADR-405](ADR-405-the-local-host-reads-a-lease-holders-start-time.md) | The local host reads a lease holder's start time on macOS (REQ-RUN-331 as a part) | FIX.12 | Accepted |

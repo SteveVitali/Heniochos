@@ -1,0 +1,32 @@
+FIX.9 DRAFTER ADDENDUM 1 — the coordinator, 2026-12-15T07:20:09Z
+This adds one item to your START's scope (cb064f77…). Everything else in your START binds unchanged. Fold it in wherever you are.
+
+**The source.** T100e's worker found it after your START was written (return 2, `BUILD/returns/T100e-worker-return-2.md`, SHA256 2fb92fe96fc6db0061b807ddf30c82a5f53c902bceac6461bb0cce0acf7cc067). The coordinator ruled on it in worker ruling 3 for T100e (`_coordinator/2026-12-15-T100e-worker-ruling-3.txt`, SHA256 fe589621e2ca4a2d67cc08e3c1221493f48abeb28a53ab58528eb47bb336f62b). Re-hash both. On a mismatch, return DRAFT-BLOCKED FIX.9.
+
+**SCOPE ITEM 0: composed runs' plan refs resolve.**
+- **The defect.**
+  - `planStore` (`packages/sdk/src/defaults/run-parts.ts:107–124`, called at `composed-run.ts:1276` and handed to `createPlanBinder`) keeps each plan's canonical text in an in-process Map.
+  - Yet it returns a ContentRef with `origin` set to the run's own store scope, `erasureScope: "plans"`, and the plan's sha256 hex relabelled as `hmac-sha256:` in the `keyed-content@1` domain. No blob is ever committed.
+  - So T72's `content-resolves` check (`packages/ledger/src/invariants.ts:196–201`) flags `blob_missing` on `compose.plan.bound` in every composed run. T100d's `assembleLegReport` then holds every leg report. T101 to T107's real legs would hold the same way.
+  - It is the only scope-origin ref in `sdk`'s and `compose`'s source.
+- **Design the smallest fix.** The plan's canonical text is committed as a blob in the run's ledger store, under the digest its ref names, in the same transaction as the record that cites it or before it.
+  - Read the store's `commit` request and its blob field (`packages/ledger/src/store.ts`), compose's `PlanStore` and plan binder, and how the landed code computes a keyed `keyed-content@1` digest for other committed content. A relabelled sha256 is not a keyed digest.
+  - **Then say:**
+    - whether the ref's digest must change to the store's keyed digest;
+    - whether `PlanStore.get` must read the store back;
+    - what `erasureScope: "plans"` means for the blob's erasure;
+    - which REQ text binds (REQ-RUN-219, and the requirements on keyed content digests and plan binding).
+  - If the right fix is in `compose` or `ledger` rather than `sdk`, say so and size it.
+- **The evidence:**
+  - a case that `checkLedger` over a composed run's store reports no `content-resolves` violation, with a mutant: the pre-fix `planStore` fails it;
+  - every landed assertion that reads the plan ref's digest or the `compose.plan.bound` payload (search `sdk`'s, `compose`'s, `ledger`'s, `reference-agent`'s and `tooling/`'s tests for `planStore`, `planDigest`, `compose.plan.bound` and `hmac-sha256:`), and each kit that runs them.
+- **T100e's pinned hold.**
+  - T100e lands with its end-to-end dry-run case pinning this one hold: an exported constant in `packages/reference-agent/test/legs/dry-run.ts`, expected to be named `OWED_TO_FIX_9`, with invariant `content-resolves`, kind `compose.plan.bound` and code `blob_missing`.
+  - FIX.9's close removes the constant and turns the case into a clean pass. It also regenerates any committed claim report T100e generated from the held reports.
+  - The re-anchor at FIX.9's insert confirms the constant's name and anchors.
+- **Records.**
+  - T100e's close adds an OPEN FINDINGS line with owner FIX.9. Its text is in ruling 3, point 3. Give FIX.9's CLOSED line for it in FIX.7's form, with the change and ADR-401.
+  - T100e's close also adds a second OPEN FINDINGS line, owner "the coordinator (routing)": a composed run whose user policy holds a `net.fetch` grant did not end in the dry-run probe. That is out of your scope. Do not design for it, and name it only if your design touches it.
+- **If you split,** this item goes with parts 1 to 4 (the `sdk` run-parts seam), in FIX.9. Price it with the rest.
+
+Your RETURN gains one bullet: the plan-ref fix, giving where it sits, the digest and blob it commits, its erasure scope, its case and mutant, and the landed assertions it changes.

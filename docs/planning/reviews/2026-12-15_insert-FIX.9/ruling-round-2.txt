@@ -1,0 +1,12 @@
+FIX.11 AND FIX.11a ROUND-2 RULING — the coordinator, 2026-12-15T10:18:36Z
+On round-2 review of FIX.11 and FIX.11a (rev-2), saved at docs/planning/work/BUILD/returns/FIX.11-review-2-return.md, SHA256 cf85c210714eb06480b68a04a523b157d146385663a3b05608a06fc9d9001f23.
+
+1. **All 39 replacements are applied by script, in order,** to copies of rev-2's FIX.11 and FIX.11a contracts, `ledger-lines.md` and `notes.md`. Each old string occurred exactly once. The result is frozen as `BUILD/inserts/FIX.9-rev-3/`, with no further review, as the review START gives it. FIX.9's and FIX.10's rev-2 texts are unchanged.
+2. **Operator point 1 is ruled under the operator's standing delegation: the host port.**
+   - The installation record's reads and writes, the owner-only check and the configuration document's read move to two members of `sdk`'s host port, `installation(layout)` and `operatorFile(layout, name, maxBytes)`. Hence `sdk` 0.19.2 → 0.20.0 at FIX.11, and `reference-agent`'s `sdk` peer moves to `^0.20.0`.
+   - No exception to `reference-agent`'s REQ-DX-300 scan (`test/scan.test.ts`) is granted. A landed check is never weakened to fit a design.
+3. **Operator point 2 is ruled under the same delegation.** REQ-SEC-518 for a direct `sdk` embedder, an embedder's own `ReferenceBindings.run`, or an eval request's subject facts stays an OPEN FINDINGS line (ledger lines § 6.5) routed to REC.2. The shipped `bin` is covered by FIX.11a's configuration check, and a resume or the sweep reopens the recorded mode.
+4. **Open choices 1, 3 and 4 stand as drafted:** `config_invalid`, `reference-agent.json`, and the stable ids recorded in ADR-403. Open choice 2 is superseded by point 2.
+5. **Size.**
+   - FIX.11 is about 921 at 3.4 times, or about 1,010 if FIX.9's named cut comes to it; both are inside the read budget. FIX.9's cut still goes to FIX.11, as rev-3 gives it.
+   - FIX.11a's figures stay as an upper bound, since its reader moved to FIX.11. Its worker re-prices it at PLAN-CHECK.
