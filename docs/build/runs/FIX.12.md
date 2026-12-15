@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-15T18:52:36Z (the clock as this ledger was first written; the branch was made at 18:48:11Z)
-- Closed: (at close)
+- Closed: 2026-12-15T19:51:36Z
 - Spec: docs/tickets/101f_FIX.12__holder-start-time-probe.md (SHA256 5d2900e4…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-8 at 15415c4ace4871b76044e0bbd667cd33c6cb439d (FIX.12's insert on FIX.8's close 132450ac)
 - Branch: stevenvitali/heniochos-spec1-fix-12; PR stacked (opened by the coordinator at landing)
@@ -15,6 +15,11 @@
 
 - 2026-12-15T18:48:11Z: branch made from 15415c4a, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.12, `chainTip` stevenvitali/heniochos-spec1-fix-8.
 - 2026-12-15T18:52:36Z: load 12.70 / 11.38 / 11.04, 42 GiB free, swap 10,965 of 12,288 MB in use, AC power.
+- 2026-12-15T19:50:33Z (git 70afbad8 committer time): the change committed (`70afbad8`), the sweeps clean on its staged set (confidentiality 50 terms, floor 50; secrets clean, names only), and the validator clean in tree and staged modes (tree: no violations, 142 warnings, each a reqindex warning, FIX.12's the one its insert expected; staged: no violations).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.12 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.12.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. Its measurement reads the harness's session transcripts, which the START keeps this run from reading. There is no `runs/FIX.12.trace.jsonl`.
+- The close (2026-12-15T19:51:36Z): the LEDGER gains the two CLOSED lines at the end of OPEN FINDINGS, as ledger lines § 5.1 and § 5.2 give them, with `<day>` 2026-12-15 and `<change>` `70afbad8`; CURRENT STATE moves (`lastCompleted` FIX.12, `nextTicket` T101, `chainTip` this branch, `updatedAt`); the PHASE LOG gains the done line (1,529 bytes). D-T25-1's status cell takes ledger lines § 6's note with `<day>` 2026-12-15 (the date alone; the row held no 2026-12-15 date); no row opens or flips. BUILD_INDEX gains FIX.12's row at seq `101f.0a`, not the START's `101f`: FIX.8's row already holds `101f`, and the validator's history mode refuses a reused seq ("added BUILD_INDEX row reuses seq 101f (first at line 205) (BM-INDEX-01)", exit 1). `101f.0a` follows the build's form for a fix that shares an earlier row's chain seq (FIX.0 to FIX.2 at `95n.0a` to `95n.0c`, FIX.3 at `96c.0a`, FIX.4 at `99a.0a`). Reported to the coordinator.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds (§ Evidence log); no directive, `prettier-ignore` or `@ts-expect-error` is added.
 
 ## Deferrals read
 
