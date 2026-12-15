@@ -26,6 +26,7 @@ import {
   rmSync,
 } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { deployment } from "@heniochos/sdk";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
@@ -123,7 +124,12 @@ describe("the packed reference agent, offline (AC2)", () => {
     );
     const shipped = manifestOf(join(modules, "@heniochos/reference-agent"));
     expect(shipped).toMatchObject({ engines: { node: `>=${TARGET_DECLARATION.node.floor}` } });
-    expect(shipped).not.toHaveProperty("bin");
+    // T100e (ADR-399): the one entry, the shipped headless binding's `bin`, packed as the worktree holds it.
+    expect(shipped).toHaveProperty("bin", { "heniochos-cli": "./bin/heniochos-cli.mjs" });
+    const bin = (root: string) => readFileSync(join(root, "bin", "heniochos-cli.mjs"), "utf8");
+    expect(bin(join(modules, "@heniochos/reference-agent"))).toBe(
+      bin(fileURLToPath(new URL("..", import.meta.url))),
+    );
   });
 
   it("starts the first run under the denial: preflight, composition start and drain, no network attempt", () => {
