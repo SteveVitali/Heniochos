@@ -61,15 +61,20 @@ const SOURCES = () =>
 describe("the static public-import check over test/legs (T100, direction 3)", () => {
   it("finds every import of the harness public, and a mutant private import fails it", () => {
     const sources = SOURCES();
-    expect(sources.map(([f]) => f).sort()).toEqual([
-      "catalogue.test.ts",
-      "catalogue/generate.mjs",
-      "driver.test.ts",
-      "driver.ts",
-      "public-import.test.ts",
-      "seam-check.test.ts",
-      "seams.ts",
-    ]);
+    // The walk reaches the harness and `cases/`; later inserts add modules (ADR-394).
+    expect(sources.map(([f]) => f).sort()).toEqual(
+      expect.arrayContaining([
+        "cases/case-set.test.ts",
+        "cases/case-set.ts",
+        "catalogue.test.ts",
+        "catalogue/generate.mjs",
+        "driver.test.ts",
+        "driver.ts",
+        "public-import.test.ts",
+        "seam-check.test.ts",
+        "seams.ts",
+      ]),
+    );
     expect(check(sources)).toEqual([]);
     const mutant = (text: string) => check([...sources, ["mutant.ts", text]]);
     expect(mutant('import { x } from "../../../sdk/src/defaults/live.js";')).toEqual([
