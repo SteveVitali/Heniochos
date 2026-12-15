@@ -43,7 +43,7 @@ describe("the manifest and the target manifest (AC1)", () => {
     expect(TARGET_DECLARATION.reference).toEqual({ name: PACKAGE.name, version: PACKAGE.version });
     expect(PACKAGE.engines.node).toBe(`>=${TARGET_DECLARATION.node.floor}`);
     expect(PACKAGE).toMatchObject({ private: true, files: ["dist", "api", "LICENSE", "NOTICE"] });
-    expect(PACKAGE).not.toHaveProperty("bin");
+    expect(PACKAGE).toHaveProperty("bin", { "heniochos-cli": "./bin/heniochos-cli.mjs" });
     expect(TARGET_DECLARATION.protocol).toEqual({
       engine: contractsEngine.ENGINE_PROTOCOL,
       revision: contractsEngine.ENGINE_REVISION,

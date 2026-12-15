@@ -1,0 +1,33 @@
+RULING 1 FOR FIX.8 — the coordinator, 2026-12-15T01:01:54Z
+On FIX.8 review 1 (REVIEW REVISE, saved at docs/planning/work/BUILD/inserts/FIX.8-review-1.md, SHA256 0c62515a45b6c21a14ebfec251561a8186417ae24e2686b927f4bda90727ec38) of the draft in BUILD/inserts/FIX.8/ (contract b6cf4f2b…, ledger lines 910f86df…, notes aad7a408…; drafter return 69ff8f12…).
+
+1. **All six blocking findings are accepted** (F1 to F6). The coordinator confirmed F1, F3 and F6 at 4e7eac6c:
+   - F1: `authority/src/compile.ts:180–186` adds every `fs.write` include to an `exec` placement's write allows.
+   - F1, further: `sandbox/src/macos/profile.ts:199` writes only the profile's write allows and the run temp, so no fixed system write path escapes the check.
+   - F3: `sandbox/src/records.ts:46–58`'s probe body carries the profile digest, never paths.
+   - F6: `composed-engine.ts:789–795` answers `ask` before `startRun`.
+2. **All advisories are accepted** (A1 to A8).
+3. **The operator-only points,** decided by the coordinator under the operator's delegation (2026-12-07):
+   - (b) **Extend the check** to the host's `fs.write` grants, under the case fold. The requirement's claim is not narrowed.
+   - (a) **No realpath reader on the host port in round 1.** The check stays lexical. Links and spellings the fold does not join are D-FIX.8-1 reading (5). T101 computes its PATH with `realpathSync` (its note).
+     - **Why:** the PATH is the eval request's author's input, never the subject's. The residual needs that author to pick a path that reaches a write grant through a link.
+     - **What REC.2 may weigh:** a host realpath reader.
+4. **The drafter's six review points,** ruled as drafted:
+   - (1) the eval request;
+   - (2) `PATH` alone;
+   - (3) the read root's reach, wider as A5 states, recorded in D-FIX.8-1 (3);
+   - (4) `test_environment_invalid`;
+   - (5) the no-start reading stays verify's;
+   - (6) `evalWorld` over the composition's real sandbox.
+5. **Ledger lines § 8:**
+   - T100b's note (§ 5.6) is placed at T100b's insert, before T100b's START.
+   - T102 and T104 take notes (F5, replacements 26 and 27).
+   - The phase cell and the OPEN FINDINGS line's subject naming are as drafted.
+6. **The replacements:** the coordinator applied all 42 in order by script. Each old string occurred exactly once. There is no further review. The final draft is in BUILD/inserts/FIX.8-rev-2/:
+   - `101f_FIX.8__eval-test-environment.md` 6643b4d193f8225f5987abaceb5db021623a0510f52f880d105f0d616f3438a7
+   - `ledger-lines.md` db8ebbb2a6b1db11c8eecf4e383e3fb4cd20a90cb00f73b95a95d70edfc8b01c
+   - `notes.md` 01d4ea921e511c24d5b4353b698e9ff2fa4bf1b41a9c75a5acd564280f2e3564
+7. **The size,** recomputed by the review: 263 raw, about 894 at 3.4 and 763 at 2.9. The checkpoint is about 459 at 3.4, with a stop past about 539; the read budget is about 1,050. The named cut is unchanged.
+8. **Placement:** FIX.8 is inserted at T100e's close, as row 101f, before HUMAN-H2 and T101.
+   - The coordinator re-anchors then: the close commit, ADR-400 if T100e used 399, the row's neighbours, the D-ids, and the line numbers T100b to T100e may move. T100b to T100e change `reference-agent` test code only, so no source line FIX.8 cites should move.
+   - The validator and sweeps run at the insert.

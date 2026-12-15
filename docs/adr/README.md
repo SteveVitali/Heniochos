@@ -404,3 +404,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-396](ADR-396-the-leg-jobs-and-the-beyond-the-cap-check.md) | The leg jobs, the beyond-the-cap check, the durable job book and the broker binding | T100c | Accepted |
 | [ADR-397](ADR-397-the-leg-report-the-sr-03-binding-and-the-store-byte-scan.md) | The leg report, the SR-03 binding and the store's record and blob passes | T100d | Accepted |
 | [ADR-398](ADR-398-the-gate-live-0-claim-report.md) | The GATE-LIVE-0 claim report | T100d | Accepted |
+| [ADR-399](ADR-399-the-dry-runs-and-the-shipped-headless-entry.md) | The GATE-LIVE-0 dry runs and the shipped headless entry | T100e | Accepted |

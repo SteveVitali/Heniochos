@@ -510,6 +510,34 @@
       ],
       "doc": "7d47edd3d0bf7bcb"
     },
+    "HeadlessBindings": {
+      "kind": "type",
+      "signature": [
+        "type HeadlessBindings = Pick<ReferenceBindings, \"fetch\" | \"identity\" | \"run\">;"
+      ],
+      "doc": "89eb97b04d3d0093"
+    },
+    "HeadlessConfiguration": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessConfiguration {",
+        "    readonly config?: ReferenceConfig;",
+        "    readonly bindings?: Partial<HeadlessBindings>;",
+        "}"
+      ],
+      "doc": "7a0ac309049cf705"
+    },
+    "HeadlessEntry": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessEntry {",
+        "    readonly start: (config: ReferenceConfig, bindings: ReferenceBindings) => Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;",
+        "    readonly host: ReferenceBindings[\"host\"];",
+        "    readonly configuration: HeadlessConfiguration;",
+        "}"
+      ],
+      "doc": "f49e5860dd7a4bc2"
+    },
     "HeadlessIO": {
       "kind": "interface",
       "signature": [
@@ -552,6 +580,33 @@
         "});"
       ],
       "doc": "fd08b178438771e7"
+    },
+    "HeadlessPipe": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessPipe {",
+        "    write(text: string, done: (error?: Error | null) => void): unknown;",
+        "    on(event: \"error\", listener: (error: Error & {",
+        "        readonly code?: string;",
+        "    }) => void): unknown;",
+        "}"
+      ],
+      "doc": "7bb05f0f56fd4ebc"
+    },
+    "HeadlessProcess": {
+      "kind": "interface",
+      "signature": [
+        "interface HeadlessProcess {",
+        "    readonly argv: readonly string[];",
+        "    readonly stdin: AsyncIterable<Uint8Array>;",
+        "    readonly stdout: HeadlessPipe;",
+        "    readonly stderr: HeadlessPipe;",
+        "    on(signal: \"SIGINT\" | \"SIGTERM\", listener: () => void): unknown;",
+        "    off(signal: \"SIGINT\" | \"SIGTERM\", listener: () => void): unknown;",
+        "    exit(code: number): unknown;",
+        "}"
+      ],
+      "doc": "ace89d4cac97adfe"
     },
     "HeadlessRequest": {
       "kind": "interface",
@@ -977,7 +1032,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:3190a7e7f6030fcccfe44e3f306b41322120b377eec473f69d70e5954ed03410\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:a919ff20654d2aab1406b46e21843cb3473e171d70772964dddafaf202de91df\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1251,6 +1306,14 @@
         "function runHeadless(engine: ReferenceEngine, argv: readonly string[], input: HeadlessInput, io: HeadlessIO): Promise<CliResult>;"
       ],
       "doc": "af980973dd8c7068",
+      "async": true
+    },
+    "runHeadlessProcess": {
+      "kind": "function",
+      "signature": [
+        "function runHeadlessProcess(proc: HeadlessProcess, entry: HeadlessEntry): Promise<number>;"
+      ],
+      "doc": "f9082e2254940a9f",
       "async": true
     },
     "usageOf": {

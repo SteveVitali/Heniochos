@@ -101,6 +101,14 @@ export {
   type OutputWriters,
 } from "./headless-output.js";
 export { DRAIN_BUDGET_MS, type HeadlessIO, runHeadless } from "./headless.js";
+export {
+  type HeadlessBindings,
+  type HeadlessConfiguration,
+  type HeadlessEntry,
+  type HeadlessPipe,
+  type HeadlessProcess,
+  runHeadlessProcess,
+} from "./headless-entry.js";
 export { PRESENTATION_CODES } from "./headless-gate.js";
 export {
   PRESENTATION_DESTINATION,
