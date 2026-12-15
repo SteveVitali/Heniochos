@@ -29,12 +29,13 @@ import {
   readFileSync,
   readdirSync,
   readlinkSync,
+  realpathSync,
   watch,
   writeFileSync,
 } from "node:fs";
 import { createServer as httpServer } from "node:http";
 import { createServer } from "node:net";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
 import {
@@ -82,6 +83,7 @@ import {
   skillFile,
   stepped,
 } from "../../packages/sdk/test/skill-support.ts";
+import { evalWorld } from "../../packages/sdk/test/eval-support.ts";
 import { ORACLE } from "../../packages/sdk/test/strong-support.ts";
 import { FIELDS, configOf } from "../../packages/sdk/test/support.ts";
 
@@ -2049,5 +2051,126 @@ describe("NFT-5's start-up record on real sandbox-exec (T97a deliverable 2)", ()
       ["plain", "parallel-suite", 3, 5, true],
     ]);
     expect(record.qualification.durability).toEqual({ store: "fence-registry", mode: "fsync" });
+  });
+});
+
+// FIX.8's real case (AC4; ADR-400): the eval path's in-loop test command on real sandbox-exec. Each
+// case is its own `evalWorld`, whose subjects take the composition's real sandbox, wrapped as
+// `realSandbox` wraps it with no `allow` or `route`, and the host-clock contexts; the verifiers stay
+// on the fixture backend. The case is in T100a's ruled form, a TypeScript protected test that
+// `/usr/bin/env` starts as `node --experimental-strip-types`. The host grants `exec` of `/usr/bin/env`
+// under the subjects' root and `fs.read` over the running Node's bin directory, which is also the
+// slot's PATH: computed here, never written down.
+const { createDatasetStore, fixtureDataset } = await dist("evals/dist/index.js");
+const NODE_BIN = dirname(realpathSync(process.execPath));
+const TS_CASE = {
+  id: "case-ts",
+  title: "Case ts",
+  instruction: "Keep src/answer.ts exporting the answer.",
+  files: { "src/answer.ts": "export const answer: number = 42;\n" },
+  tests: {
+    files: {
+      "tests/check.ts": [
+        'import { answer } from "../src/answer.ts";',
+        "const failed: number = answer === 42 ? 0 : 1;",
+        "console.log(JSON.stringify({ assertions_executed: 1, assertions_failed: failed }));",
+        "process.exitCode = failed;",
+        "",
+      ].join("\n"),
+    },
+    command: [ENV, "node", "--experimental-strip-types", "tests/check.ts"],
+    receiptKey: "assertions_executed",
+  },
+};
+const TS_SET = unwrap(
+  fixtureDataset({
+    schema: "heniochos/evals/benchmark-fixture@1",
+    fixture: "fix8-ts",
+    language: "typescript",
+    cases: [TS_CASE],
+  }),
+  "test",
+);
+/** One eval of the case in its own world and cell: its subject's records, each command's argv and exit. */
+async function tsEval(label, slot) {
+  const commands = [];
+  const e = await evalWorld(label, {
+    grants: (root) => [
+      {
+        kind: "exec",
+        scope: {
+          program: ENV,
+          commands: "opaque",
+          cwd: { include: [`${root}/subjects/**`], except: [] },
+          network: "none",
+          pty: false,
+        },
+        mode: "permit",
+      },
+      {
+        kind: "fs.read",
+        scope: { paths: { include: [`${NODE_BIN}/**`], except: [] } },
+        mode: "permit",
+      },
+    ],
+    seams: contexts(),
+    subjects: (k) => (r) => {
+      cases.push([k, r.run]);
+      return realSandbox(k, {
+        before: (command) => void commands.push({ argv: command.argv }),
+        ran: (x) =>
+          void (commands.at(-1).exit = x.kind === "completed" ? x.completion.exit : x.kind),
+      })(r);
+    },
+  });
+  const datasets = createDatasetStore();
+  datasets.put(TS_SET);
+  const r = await e.k.c.eval(
+    e.request({
+      config: { ...e.request().config, cell: `cell-${label}` },
+      version: TS_SET.version,
+      datasets,
+      verifier: e.verifier({ artifacts: ["src/answer.ts"] }),
+      ...(slot ? { testEnvironment: slot } : {}),
+    }),
+  );
+  if (!r.ok) {
+    throw new Error(JSON.stringify(r.error));
+  }
+  const died = await Promise.all(deaths);
+  const run = r.value.trials[0].attempts.at(-1).run;
+  const events = await eventsOf(e.k, run);
+  if (died.length > 0) {
+    const facts = { died, records: events.map((x) => x.kind) };
+    throw new Error(`a real case's command died by a signal: ${JSON.stringify(facts)}`);
+  }
+  return { k: e.k, run, events, commands, end: events.at(-1) };
+}
+
+describe("the eval path's in-loop test environment on real sandbox-exec (FIX.8 AC4)", () => {
+  it("passes a TypeScript protected test in-loop with the slot's PATH and the host's read root, the PATH in no record but the host's grant", async () => {
+    const t = await tsEval("fix8-ts-pass", { PATH: NODE_BIN });
+    expect(t.end.payload.verification).toEqual({ required: true, status: "passed" });
+    expect(verdictsOf(t.events)).toEqual([["demonstrated", undefined]]);
+    expect(t.commands).toEqual([{ argv: TS_CASE.tests.command, exit: { kind: "code", code: 0 } }]);
+    expect(rows(t.k, t.run).filter((x) => x.placement === ORACLE && x.pgid)).toHaveLength(1);
+    // The grants record holds the PATH only as the host's read grant's path; no other record, no
+    // captured content and no request body holds it.
+    const bound = JSON.stringify(ofKind(t.events, "authority.grants.bound"));
+    expect(bound).toContain(`${NODE_BIN}/**`);
+    expect(bound.split(`${NODE_BIN}/**`).join("")).not.toContain(NODE_BIN);
+    const rest = t.events.filter((x) => x.kind !== "authority.grants.bound");
+    expect(await scan(t.k, rest, NODE_BIN)).toEqual([]);
+  });
+
+  it("never passes the same eval without the slot: every oracle command exits non-zero", async () => {
+    const t = await tsEval("fix8-ts-none");
+    expect(t.end.payload.verification?.status).not.toBe("passed");
+    expect(t.commands.length).toBeGreaterThan(0);
+    for (const c of t.commands) {
+      expect(c.argv).toEqual(TS_CASE.tests.command);
+      expect(c.exit).toMatchObject({ kind: "code" });
+      expect(c.exit.code).not.toBe(0);
+    }
   });
 });

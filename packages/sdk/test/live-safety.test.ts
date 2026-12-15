@@ -302,6 +302,8 @@ const TESTS = [
   // T94o.1's docs test and the page's second snippet, which it runs over the composed world.
   "test/docs.test.ts",
   "test/run.snippet.ts",
+  // FIX.8's cases: the eval path's in-loop test environment.
+  "test/eval-environment.test.ts",
 ];
 const READERS = [
   "platform",

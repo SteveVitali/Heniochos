@@ -1,0 +1,12 @@
+FIX.12 RULING 2 — the coordinator, 2026-12-15T17:37:51Z
+On review 2 of FIX.12's second draft (`BUILD/returns/FIX.12-review-2-return.md`, SHA256 79beb283bb67c6b58c95e9e07a9c76bb7999dabf3b84b8e37f49c91e9179f2f6). Ruled under the operator's standing delegation; no further review, as review 2's START gave.
+
+1. **All 11 replacements are accepted,** and the coordinator applied them by script, in order, to copies of the second draft (`BUILD/inserts/FIX.12-rev-2/`, frozen). Each old string occurred exactly once. The result is `BUILD/inserts/FIX.12-rev-3/`, frozen:
+   - the contract, 2b41121df0e5013c0af83bf6d22d7a459ca25691f8a418514137f8a9e5e0cf3c;
+   - `ledger-lines.md`, 2d7d2cde9b0bd3785959fbf1bf22538aa5f33cffb7f7d04c8ce9d1ffa9e495d0;
+   - `notes.md`, 7b5274366f8c62ecec207287e49d446a58ca6370ea1a635bb6295ee23081f53c.
+2. **Finding A** (AC2 off `darwin`): fixed by replacements 1 and 2. AC2's real legs are skipped off `darwin` with AC5's reason, and the kept-start leg's probe answers as today there.
+3. **Finding B** (the cost): the record is corrected by replacements 3, 4 and 8 to 10. With one engine per home, each crashed run left in a home whose pid another process has since taken costs one bounded `ps` per `open()` on macOS. The per-probe read budget stays declined, as drafter ruling 1 (point 4) gave it. The cost is bounded per call by the 2 s timeout, and it is recorded for REC.2.
+4. **Findings C to E** (advisory) are taken by replacements 5, 6, 7 and 11. The holder's `processStart` must match the lease-holder schema's UTC pattern before it is compared, so any other string answers `running` with no start.
+5. **The size** stays as stated (about 271 raw, 921 at 3.4; checkpoint about 605, stop past about 690). Review 2 measured its edits at about 3 raw more, within each "about".
+6. **The insert** goes in on FIX.8's close, reviewed in 2 rounds, with this ruling in its review record.

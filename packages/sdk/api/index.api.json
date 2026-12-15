@@ -490,6 +490,9 @@
         "    readonly datasets: Pick<DatasetStore, \"get\">;",
         "    readonly verifier: (record: CaseRecord) => RewardFileConfig;",
         "    readonly sandbox?: LiveCoreComposition[\"sandbox\"];",
+        "    readonly testEnvironment?: {",
+        "        readonly PATH: string;",
+        "    };",
         "}"
       ],
       "doc": "e3516afdeaff6d02"

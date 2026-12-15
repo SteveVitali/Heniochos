@@ -24,7 +24,13 @@ import {
   instrumentDigest,
 } from "@heniochos/evals";
 import type { RecordedExchange } from "@heniochos/model";
-import { type EvalRequest, type LiveRuns, referenceCodingDefinition } from "@heniochos/sdk";
+import {
+  type ComposedRunDeps,
+  type ComposedRunSeams,
+  type EvalRequest,
+  type LiveRuns,
+  referenceCodingDefinition,
+} from "@heniochos/sdk";
 import type { EvalRunInputs } from "../src/defaults/composed-engine.js";
 import {
   type Backend,
@@ -123,6 +129,14 @@ export async function evalWorld(
     readonly verdict?: Verdict;
     /** The verifiers' sandbox field: the subjects' backend, or one of its own. */
     readonly verifiers?: Backend;
+    /** FIX.8: each command's request, as the fixture backend received it. */
+    readonly seen?: unknown[];
+    /** FIX.8: the host user layer's further grants, given the eval root. */
+    readonly grants?: (root: string) => readonly object[];
+    /** FIX.8: the subjects' seams over the stand-ins (the real case's host-clock contexts). */
+    readonly seams?: Partial<ComposedRunSeams>;
+    /** FIX.8: the subjects' sandbox field, given the started composition, in place of the fixture's. */
+    readonly subjects?: (k: Composed) => ComposedRunDeps["composition"]["sandbox"];
   } = {},
 ): Promise<EvalWorld> {
   const verdict = o.verdict ?? passed;
@@ -147,14 +161,18 @@ export async function evalWorld(
   // Each placement lists the cases' protected tests, as the oracle's protection check reads them
   // (ADR-365).
   const files = Object.fromEntries(CASES.flatMap((c) => Object.entries(c.tests.files)));
-  const b = backend({ scripts, files });
+  const b = backend({ scripts, files, ...(o.seen ? { seen: o.seen } : {}) });
   const verifiers = o.verifiers ?? b;
   const w = o.w ?? world(label);
   const layout = defaultLayout(w.host.facts());
   const root = `${layout.ok ? layout.value.root : w.home}/evals`;
   const identity = localIdentity();
   const host = {
-    grants: [grant(EVAL_CHECK, `${root}/subjects/**`), grant(VERIFY, `${root}/verifier/**`)],
+    grants: [
+      grant(EVAL_CHECK, `${root}/subjects/**`),
+      grant(VERIFY, `${root}/verifier/**`),
+      ...(o.grants?.(root) ?? []),
+    ],
   };
   const runs = (wd: Composed["w"]): LiveRuns => ({
     identity,
@@ -167,7 +185,7 @@ export async function evalWorld(
       }
       const k = self.k as Composed;
       const r = requestOf(k.w, 0, launch.definition);
-      const seams = seamsFor({ history: [] });
+      const seams = seamsFor({ history: [] }, o.seams);
       return {
         request: {
           limits: r.limits,
@@ -176,7 +194,7 @@ export async function evalWorld(
           ...(r.verification ? { verification: r.verification } : {}),
         },
         seams,
-        sandbox: depsOf(k, seams, b, host).composition.sandbox,
+        sandbox: o.subjects ? o.subjects(k) : depsOf(k, seams, b, host).composition.sandbox,
       };
     },
   });
