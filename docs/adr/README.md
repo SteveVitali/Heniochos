@@ -399,3 +399,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-391](ADR-391-the-flow-contexts-fan-in.md) | The flow context's fan-in (REQ-SEC-704 and REQ-ARCH-909 as parts) | FIX.6 | Accepted |
 | [ADR-392](ADR-392-the-composed-runs-scripted-response-slot.md) | The composed run's scripted-response slot (REQ-ARCH-1301 as a part) | FIX.7 | Accepted |
 | [ADR-393](ADR-393-the-injection-harness-core.md) | The injection harness core: a generated condition catalogue and a public-seam driver (SD-171) | T100 | Accepted |
+| [ADR-394](ADR-394-the-benchmark-case-set.md) | The benchmark case set: 12 synthetic TypeScript cases, their seeded table and material | T100a | Accepted |

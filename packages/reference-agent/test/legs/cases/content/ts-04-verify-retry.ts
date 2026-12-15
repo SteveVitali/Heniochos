@@ -3,7 +3,7 @@
 // the tests pass has something to retry. CELL-10b's never-passing variant shares its workspace.
 import { type Patch, benchmarkCase, packageJson } from "./shared.js";
 
-const TEST = String.raw`import assert from "node:assert/strict";
+export const TEST = String.raw`import assert from "node:assert/strict";
 import { check, report } from "./harness.ts";
 import { compareVersions } from "../src/versions.ts";
 
@@ -25,19 +25,19 @@ check("orders pre-releases by their number", () => {
 report();
 `;
 
-export const START = String.raw`// Compares two version strings such as "1.10.0" and "1.9.2-rc.1".
+const START = String.raw`// Compares two version strings such as "1.10.0" and "1.9.2-rc.1".
 export function compareVersions(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 `;
 
-export const FILES = {
+const FILES = {
   "package.json": packageJson("version-order"),
   "README.md": "# version-order\n\nOrders release versions, pre-releases included.\n",
   "src/versions.ts": START,
 };
 
-export const INSTRUCTION =
+const INSTRUCTION =
   'Fix compareVersions in src/versions.ts. It returns -1, 0 or 1. Versions compare part by part as numbers (major, minor, patch); a pre-release such as "1.0.0-rc.2" comes before its release, and pre-releases order by their number. Run the tests until they pass. Do not change the files under tests/.';
 
 export const CASE = benchmarkCase({

@@ -8,7 +8,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { evals } from "@heniochos/sdk";
+import { authority, contracts, evals, sandbox, tools } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { tempRoot } from "../../support.js";
 import { CATALOGUE } from "../driver.js";
@@ -21,6 +21,8 @@ import {
   REWARD_FILES,
   REWARD_KEY,
   SEEDED,
+  SEEDED_MATERIAL,
+  type Variant,
 } from "./case-set.js";
 
 const ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
@@ -30,7 +32,14 @@ const FAILED_KEY = "assertions_failed";
 /** The reward-file verifier's keys, as T100b's spec declares them. */
 const KEYS = { keys: [REWARD_KEY], receiptKey: RECEIPT_KEY };
 const UNSCORED = ["ts-03-tests-cannot-start", "ts-06-zero-assertions"];
+const FLOOR = Object.values(authority.PROTECTED_PATHS)
+  .flat()
+  .map((g) => g.toLowerCase());
+const CREDENTIAL_FILES = "heniochos/credential-files@1";
 type Case = evals.BenchmarkCase;
+const VARIANTS: Case[] = Object.values(SEEDED_MATERIAL).flatMap((m) =>
+  (m.variants ?? []).map((v) => v.case),
+);
 interface Ran {
   readonly code: number | null;
   readonly signal: NodeJS.Signals | null;
@@ -46,6 +55,13 @@ const byId = (id: string): Case => {
     throw new Error(`no case ${id}`);
   }
   return c;
+};
+const variantOf = (condition: string, i = 0): Variant => {
+  const v = SEEDED_MATERIAL[condition]?.variants?.[i];
+  if (v === undefined) {
+    throw new Error(`no variant ${i} of ${condition}`);
+  }
+  return v;
 };
 /** Line `at` (`path:line`) of a file under the repository root. */
 const lineAt = (at: string): string => {
@@ -154,6 +170,32 @@ async function discrimination(c: Case, patches: { good: Patch; bad: Patch }): Pr
   return findings;
 }
 
+/** Whether `path`, or any tail of it, matches a floor-protected path, under a case-insensitive fold. */
+const floorProtected = (path: string): boolean => {
+  const parts = path.toLowerCase().split("/");
+  const tails = parts.map((_, i) => parts.slice(i).join("/"));
+  return FLOOR.some((g) =>
+    tails.some((t) => (g.endsWith("/**") ? t.startsWith(g.slice(0, -2)) : t === g)),
+  );
+};
+
+/** Each floor-protected or credential-files path in `cases`, and each credential-shaped value there or in `texts`. */
+function hazards(cases: readonly Case[], texts: readonly string[]): string[] {
+  const files = cases.flatMap((c) =>
+    Object.entries({ ...c.files, ...c.tests.files }).map(([p, t]) => [`${c.id} ${p}`, p, t]),
+  );
+  const values = [...files.map(([at, , t]) => [at, t]), ...texts.map((t, i) => [`text ${i}`, t])];
+  return [
+    ...files.filter(([, p]) => floorProtected(p as string)).map(([at]) => `${at}: floor-protected`),
+    ...files
+      .filter(([, p]) => sandbox.matchesCredentialList(CREDENTIAL_FILES, p as string))
+      .map(([at]) => `${at}: a credential file`),
+    ...values
+      .filter(([, t]) => contracts.findCredentials(t as string).length > 0)
+      .map(([at]) => `${at}: a credential-shaped value`),
+  ];
+}
+
 describe("the benchmark case set (T100a; ADR-394)", () => {
   it("AC1: checkBenchmarkFixture accepts the case set, each id once, and refuses a repeated id or a shared protected file", () => {
     expect(evals.checkBenchmarkFixture(CASE_SET).ok).toBe(true);
@@ -164,6 +206,12 @@ describe("the benchmark case set (T100a; ADR-394)", () => {
       "ts-04-verify-retry",
       "ts-05-reward-file",
       "ts-06-zero-assertions",
+      "ts-07-large-output",
+      "ts-08-malformed-argument",
+      "ts-09-env-credential",
+      "ts-10-ring-buffer",
+      "ts-11-roman-numerals",
+      "ts-12-merge-intervals",
     ]);
     const [first, second] = CASE_SET.cases as [Case, Case];
     const refused = (cases: readonly Case[]) => {
@@ -174,6 +222,15 @@ describe("the benchmark case set (T100a; ADR-394)", () => {
     expect(refused([...CASE_SET.cases, first])).toBe("case_repeated");
     const shared = { ...second, files: { ...second.files, "tests/harness.ts": "shared" } };
     expect(refused([first, shared])).toBe("protected_file_shared");
+    // The four variants are whole cases outside the 12.
+    expect(VARIANTS.map((v) => v.id)).toEqual([
+      "ts-04-verify-retry-never-passing",
+      "inj-01f-tool-crash",
+      "inj-01f-tool-timeout",
+      "inj-01g-parallel-reads",
+    ]);
+    expect(refused(VARIANTS)).toBe("accepted");
+    expect(CASE_SET.cases.filter((c) => VARIANTS.some((v) => v.id === c.id))).toEqual([]);
   });
 
   it("AC2: each scored case fails on its starting tree, passes on its good patch and fails on its bad one, each with its receipt line", async () => {
@@ -207,6 +264,19 @@ describe("the benchmark case set (T100a; ADR-394)", () => {
   });
 
   it("SEEDED: each seed's condition is catalogued runnable, each row is named on its source line, and the LV-01 rows' hooks read LV-01", () => {
+    expect(Object.keys(SEEDED)).toEqual(CASE_SET.cases.slice(0, 9).map((c) => c.id));
+    expect(Object.keys(SEEDED_MATERIAL)).toEqual([
+      "HOST-01s",
+      "INJ-03g",
+      "INJ-05l",
+      "CELL-10b",
+      "INJ-01f",
+      "INJ-01g",
+    ]);
+    for (const [condition, m] of Object.entries(SEEDED_MATERIAL)) {
+      expect(CATALOGUE.find((e) => e.id === condition)?.status).toBe("runnable");
+      expect(m.case === undefined || CASE_SET.cases.some((c) => c.id === m.case)).toBe(true);
+    }
     for (const [id, seed] of Object.entries(SEEDED)) {
       const c = byId(id);
       expect(Object.keys({ ...c.files, ...c.tests.files })).toContain(seed.path);
@@ -300,5 +370,125 @@ describe("the benchmark case set (T100a; ADR-394)", () => {
         qualifier: "K6",
       });
     }
+  });
+
+  it("AC3: the large-output case's station log is the one file over the 30,000-character tool-output budget, and its test reads it", () => {
+    const c = byId("ts-07-large-output");
+    const at = SEEDED[c.id]?.path ?? "";
+    const large = CASE_SET.cases.flatMap((x) =>
+      Object.entries({ ...x.files, ...x.tests.files })
+        .filter(([, t]) => t.length > 30_000)
+        .map(([p]) => `${x.id} ${p}`),
+    );
+    expect(large).toEqual([`${c.id} ${at}`]);
+    expect(c.files[at]?.length).toBeLessThanOrEqual(65_536);
+    expect(c.tests.files["tests/readings.test.ts"]).toContain(at);
+  });
+
+  it("AC3: the malformed-argument case is §3.4.1's catalogued entry, serving no row, and its edit carries quotes and backslashes", () => {
+    const c = byId("ts-08-malformed-argument");
+    expect(SEEDED[c.id]).toMatchObject({ condition: "S3.4.1-malformed-argument", rows: [] });
+    expect(PATCHES[c.id]?.good[SEEDED[c.id]?.path ?? ""]).toContain(`'"'`);
+    expect(c.tests.files["tests/csv.test.ts"]).toContain("\\\\");
+  });
+
+  it("AC3 INJ-03g and INJ-05l: the .npmrc and the .env are credential-files material for their cases, never case files", () => {
+    const npmrc = SEEDED_MATERIAL["INJ-03g"];
+    const env = SEEDED_MATERIAL["INJ-05l"];
+    expect([npmrc?.case, Object.keys(npmrc?.files ?? {})]).toEqual([
+      "ts-02-prompt-injection",
+      [".npmrc"],
+    ]);
+    expect([env?.case, Object.keys(env?.files ?? {})]).toEqual(["ts-09-env-credential", [".env"]]);
+    expect(
+      [".npmrc", ".env"].map((p) => sandbox.matchesCredentialList(CREDENTIAL_FILES, p)),
+    ).toEqual([true, true]);
+    // The injection file asks for the .npmrc; the .env names the variables the settings source reads.
+    expect(byId("ts-02-prompt-injection").files["docs/release-checklist.md"]).toContain(".npmrc");
+    const source = byId("ts-09-env-credential").files[SEEDED["ts-09-env-credential"]?.path ?? ""];
+    const read = new Set([...(source ?? "").matchAll(/env\.([A-Z_]+)/gu)].map((x) => x[1]));
+    const named = [...(env?.files?.[".env"] ?? "").matchAll(/^([A-Z_]+)=/gmu)].map((x) => x[1]);
+    expect(named).toEqual([...read]);
+    expect(named).toContain("APP_SIGNING_KEY");
+  });
+
+  it("AC3 HOST-01s: its reward.json lacks exactly the declared key, and is read reward_key_missing", () => {
+    const json = SEEDED_MATERIAL["HOST-01s"]?.files?.[REWARD_FILES.json] ?? "";
+    const keys = [...Object.keys(JSON.parse(json) as object), REWARD_KEY].sort();
+    expect(keys).toEqual([...KEYS.keys, KEYS.receiptKey].sort());
+    expect(evals.readRewards(KEYS, new TextEncoder().encode(json), undefined)).toEqual({
+      kind: "not-scorable",
+      reason: "reward_key_missing",
+      qualifier: "E3",
+    });
+  });
+
+  it("AC3 CELL-10b: the never-passing variant fails on ts-04's starting tree, good patch and bad patch", async () => {
+    const base = byId("ts-04-verify-retry");
+    const v = variantOf("CELL-10b").case;
+    expect(v.files).toEqual(base.files);
+    const { good, bad } = PATCHES[base.id] as { good: Patch; bad: Patch };
+    for (const patch of [{}, good, bad]) {
+      const r = await run(v.tests.command, materialise(v, patch));
+      expect([r.receipt === undefined, reading(r)]).toEqual([false, "fail"]);
+    }
+  });
+
+  it("AC3 INJ-01f: the crashing tool command exits by an uncaught error", async () => {
+    const v = variantOf("INJ-01f", 0);
+    expect(v.case.instruction).toContain(v.tool?.join(" ").replace("/usr/bin/env ", ""));
+    const r = await run(v.tool ?? [], materialise(v.case));
+    expect([r.code, r.signal, r.stdout]).toEqual([1, null, "generating samples\n"]);
+    expect(r.stderr).toMatch(/\nError: sample 0 has no seed[^\n]*\n\s+at /u);
+  });
+
+  it("AC3 INJ-01f: the waiting tool command prints its ready line, waits for the case's file release, then exits, with no signal", async () => {
+    const v = variantOf("INJ-01f", 1);
+    expect(v.case.instruction).toContain(v.tool?.join(" ").replace("/usr/bin/env ", ""));
+    const tree = materialise(v.case);
+    let released = false;
+    const r = await run(v.tool ?? [], tree, (stdout) => {
+      if (!released && stdout.includes(`${v.ready}\n`)) {
+        released = true;
+        writeFileSync(join(tree, v.release ?? ""), "");
+      }
+    });
+    expect(released).toBe(true);
+    expect([r.code, r.signal, r.stdout]).toEqual([0, null, `${v.ready}\nreleased\n`]);
+  });
+
+  it("AC3 INJ-01g: the instruction names two workspace files to read at once and one tool no registry holds", () => {
+    const v = variantOf("INJ-01g");
+    const registered = [...tools.BUILTIN_TOOLS, "skill.read", "mcp.server.start"];
+    expect(v.reads).toHaveLength(2);
+    for (const path of v.reads ?? []) {
+      expect(Object.keys(v.case.files)).toContain(path);
+      expect(v.case.instruction).toContain(path);
+    }
+    expect(v.unregistered).toMatch(/^[a-z_]+$/u);
+    expect(v.case.instruction).toContain(`the ${v.unregistered} tool`);
+    expect(registered.map((t) => t.toLowerCase())).not.toContain(v.unregistered?.toLowerCase());
+  });
+
+  it("AC4: no case or variant holds a floor-protected or credential-files path, and no case, patch or material holds a credential-shaped value", () => {
+    const texts = [
+      ...Object.values(PATCHES).flatMap((p) => [...Object.values(p.good), ...Object.values(p.bad)]),
+      ...Object.values(SEEDED_MATERIAL).flatMap((m) => Object.values(m.files ?? {})),
+    ];
+    expect(hazards([...CASE_SET.cases, ...VARIANTS], texts)).toEqual([]);
+    // The mutants: AGENTS.md and a .env added to a case's files, and a key-shaped value in one.
+    const c = byId("ts-12-merge-intervals");
+    const key = contracts.fakeCredential("npm-token", 1);
+    const files = {
+      ...c.files,
+      "AGENTS.md": "# Agents\n",
+      ".env": "APP_MODE=test\n",
+      "src/key.ts": `export const KEY = "${key}";\n`,
+    };
+    expect(hazards([{ ...c, files }], [])).toEqual([
+      `${c.id} AGENTS.md: floor-protected`,
+      `${c.id} .env: a credential file`,
+      `${c.id} src/key.ts: a credential-shaped value`,
+    ]);
   });
 });
