@@ -405,6 +405,12 @@ refusal, stop and hold carries a `JobCode` of `JOB_REFUSALS`, a code another par
 STOP-PAID is `forbidden` with the path naming it, a limit is `budget_exhausted` with the path
 naming the limit, and a hold is `reservation_held`.
 
+The book outlives a process through its journal (ADR-396): `JobBook.journal` returns a frozen
+`JobJournal`, each gate's release and each attempt's entry in order, and `createJobBook({ cap,
+journal })` restores the book from it, with the same shares, entries and next attempt. A journal
+that does not replay (a release that `release` refuses, an entry out of its job's attempt order,
+under no release or not in USD) is refused `invalid_params`.
+
 `openJobChildren` gives a job's CI and participant processes (`JobChildren`) an isolated HOME, with
 TMPDIR under it, and an explicit allowlist of names, under `contracts`' spawn-environment contract
 (SD-176). Before any child starts it takes the job's named credentials out of the environment

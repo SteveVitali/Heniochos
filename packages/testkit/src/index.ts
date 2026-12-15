@@ -311,6 +311,7 @@ export {
   type JobCode,
   type JobCredential,
   type JobEntry,
+  type JobJournal,
   type JobLimit,
   type JobLimits,
   type JobPlan,
