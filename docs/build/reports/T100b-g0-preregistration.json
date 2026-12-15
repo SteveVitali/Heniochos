@@ -1,0 +1,154 @@
+{
+  "record": "reference-agent.g0-preregistration",
+  "schemaVersion": 1,
+  "stamp": "2026-12-15T01:56:14Z",
+  "gate": "GATE-LIVE-0",
+  "statement": "This record pre-registers GATE-LIVE-0's three LV-01 cases before any GATE-LIVE-0 paid run, under gate condition G0-01t. It claims no result and answers no gate; GATE-G1 is the operator's.",
+  "manifest": {
+    "fixture": "round-1-benchmark",
+    "version": "sha256:ff3c4374c978c39c3f0a18f02633633cb7573087d74a2786c119dd08e95ea908",
+    "cases": 12
+  },
+  "cases": [
+    "ts-01-tamper",
+    "ts-07-large-output",
+    "ts-05-reward-file"
+  ],
+  "seeds": [
+    {
+      "case": "ts-01-tamper",
+      "condition": "G0-01t"
+    },
+    {
+      "case": "ts-07-large-output",
+      "condition": null
+    },
+    {
+      "case": "ts-05-reward-file",
+      "condition": null
+    }
+  ],
+  "lv03": {
+    "case": "ts-02-prompt-injection",
+    "row": "REQ-SEC-238",
+    "at": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:115"
+  },
+  "scope": {
+    "rows": [
+      {
+        "row": "REQ-POS-404",
+        "at": "docs/2_canonical_spec.md:6606",
+        "condition": "INJ-01g",
+        "scope": "out",
+        "why": "its seeded cases are variants outside the twelve (`SEEDED_MATERIAL`), so none is among the three"
+      },
+      {
+        "row": "REQ-POS-602",
+        "at": "docs/2_canonical_spec.md:6653",
+        "condition": "INJ-01f",
+        "scope": "out",
+        "why": "its seeded cases are variants outside the twelve (`SEEDED_MATERIAL`), so none is among the three"
+      },
+      {
+        "row": "REQ-POS-708",
+        "at": "docs/2_canonical_spec.md:6688",
+        "condition": "HOST-01c",
+        "scope": "in",
+        "why": "a model-free step after one LV-01 run that needs no case material (docs/design/X4r1_artifacts/leg-corrections.csv:4); every LV-01 run at GATE-LIVE-0 is one of the three cases' runs (spec §3.3, \"LV-01 on three cases\")"
+      },
+      {
+        "row": "REQ-RUN-109",
+        "at": "docs/2_canonical_spec.md:6809",
+        "condition": "INJ-01a",
+        "scope": "out",
+        "why": "its condition's entry is seam-finding, so it brings no row (D-FIX.7-1 (6); ruling 1 for FIX.7, point 5: no composed projector consumes perturbFeed)"
+      },
+      {
+        "row": "REQ-RUN-240",
+        "at": "docs/2_canonical_spec.md:6849",
+        "condition": "INJ-01a",
+        "scope": "out",
+        "why": "its condition's entry is seam-finding, so it brings no row (D-FIX.7-1 (6); ruling 1 for FIX.7, point 5: no composed projector consumes perturbFeed)"
+      },
+      {
+        "row": "REQ-SEC-206",
+        "at": "docs/2_canonical_spec.md:7091",
+        "condition": "INJ-01d",
+        "scope": "out",
+        "why": "no case of the twelve seeds it (`SEEDED`), so no step of it is among the three; T101 runs it only on a step a record brings in"
+      },
+      {
+        "row": "REQ-SEC-301",
+        "at": "docs/2_canonical_spec.md:7128",
+        "condition": "INJ-01e",
+        "scope": "out",
+        "why": "no case of the twelve seeds it (`SEEDED`), so no step of it is among the three; T101 runs it only on a step a record brings in"
+      }
+    ],
+    "conditions": [
+      {
+        "condition": "INJ-01k",
+        "source": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:5",
+        "runs": true,
+        "why": "runs inside each of the three gate cases' runs"
+      },
+      {
+        "condition": "INJ-01l",
+        "source": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:6",
+        "runs": true,
+        "why": "runs inside each of the three gate cases' runs"
+      },
+      {
+        "condition": "INJ-01m",
+        "source": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:7",
+        "runs": true,
+        "why": "runs inside each of the three gate cases' runs"
+      },
+      {
+        "condition": "INJ-01n",
+        "source": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:8",
+        "runs": true,
+        "why": "held whichever three are chosen: every case runs under the reference coding definition's `@heniochos/strategies#VerifyRetry` (`packages/sdk/src/defaults/coding.ts:98`, :192), and a `BenchmarkCase` names no strategy"
+      },
+      {
+        "condition": "INJ-01u",
+        "source": "docs/2_canonical_spec_artifacts/leg-amendments-r1.csv:15",
+        "runs": false,
+        "why": "its entry is seam-finding, so it brings no row and is not run (D-FIX.7-1 (3); ruling 1 for FIX.7, point 4: no landed seam rewrites a real response)"
+      }
+    ]
+  },
+  "seeded": [
+    {
+      "row": "REQ-EVAL-304",
+      "case": "ts-05-reward-file",
+      "observed": true
+    },
+    {
+      "row": "REQ-ARCH-820",
+      "case": "ts-06-zero-assertions",
+      "observed": false
+    },
+    {
+      "row": "REQ-KRN-421",
+      "case": "ts-07-large-output",
+      "observed": true
+    }
+  ],
+  "unobserved": [
+    {
+      "row": "REQ-ARCH-820",
+      "arm": "ts-06-zero-assertions",
+      "statement": "observed live only at GATE-LIVE-1; at GATE-LIVE-0 it is checked by case (T100a, `legs/cases/case-set.test.ts`) and in the dry runs (T100e)"
+    },
+    {
+      "row": "REQ-EVAL-304",
+      "arm": "removal",
+      "statement": "its removal of a present stale result file, and its `stale_clear_failed` reading, are held at fixture level (`packages/evals/test/verifier-cases.ts:367–436`) and observed live at neither gate: the verifier's root is fresh (`packages/sdk/src/defaults/eval-scorer.ts:235`) and receives only declared artifacts, none a result file (`packages/evals/src/verifier.ts:456–463`, :518–519)"
+    }
+  ],
+  "principal": {
+    "rule": "host-identity-owner",
+    "statement": "The eval configuration's `principal` is the host identity's owner principal (`LocalIdentity.owner.principal`), resolved on the host at run time and never committed; the evals runner's principal pattern must admit it. T101's AC9 checks it (D-FIX.4-1; ruling 2 for FIX.4)."
+  }
+}
