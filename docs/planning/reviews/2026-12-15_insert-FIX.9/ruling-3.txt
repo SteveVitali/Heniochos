@@ -1,0 +1,29 @@
+FIX.9 DRAFTER RULING 3 — the coordinator, 2026-12-15T09:27:15Z
+On review B of FIX.10 (rev-1). The return is saved at docs/planning/work/BUILD/returns/FIX.9-review-B-return.md, SHA256 5fed3ca5fe45822bc0de9b18d194aa989a062b4b3a05039121c9ae13b6d2c120; read it in full. This ruling comes with drafter ruling 2 (on review A). Do both in one pass: ruling 2 first, then this one. Your START, addendum 1 and ruling 1 bind, except where these rulings amend them.
+
+1. **Apply review B's 50 replacements in order** to the FIX.10 contract (`C10:`) and `ledger-lines.md` (`L:`).
+   - Apply them after ruling 2's changes to `ledger-lines.md`.
+   - Where one of ruling 2's changes has moved an old string, re-check that it is unique and apply the same change to the moved text.
+   - No `L:` replacement of review B's touches FIX.9's or FIX.11's lines. If one would, stop and say so.
+2. **Finding 1, `plan-resolves`, is adopted:** a tenth invariant in a new ADR row (ADR-402), with its seeded corruption and M7. It is not optional, and it is not a cut candidate.
+3. **Finding 6, the size: no cut from the start.**
+   - The whole is about 1,139 at 3.4 times, about 972 at 2.9 times, and about 723 to 942 at every measured rate.
+   - The checkpoint (about 157 raw; stop past about 492 measured) is the guard: if the source and `ledger` part measures above it, the worker returns and the coordinator takes the named cut then (AC2 (d), AC3 (b), AC3 (c)).
+   - Rewrite replacement 42's sentence "The coordinator rules at the insert whether the cut is taken from the start." to say that the cut is taken only at that checkpoint.
+   - The cut's destination stays T101, as review B gives it.
+4. **Advisory 11a is adopted.** AC2 (a) also tests REQ-RUN-219's discard rule: after the faulted transaction, the same `createRun` commits the records and the blob together. Price it in the cases table, at about 3 to 5 raw.
+5. **Advisory 11b, the date form.** Where the LEDGER writes a bare day (OPEN FINDINGS and PHASE LOG dates such as `2026-12-14 · CLOSED`), use `<day>`, not `<date>`, across all the inserts' ledger lines.
+6. **Review points 1 and 5, confirmed under the operator's delegation:**
+   - the in-place replacement under `@1` (ADR-026:35, ADR-034:26, ADR-295 decision 1, with D-T93b-1 as the earlier in-place reading; replacement 10);
+   - reusing `plan_artifact_mismatch`.
+
+   Record both in ADR-402's decisions as the coordinator's rulings.
+7. **The host-resource cap.**
+   - Every contract's host-safety note names "the host-resource cap in force when the worker's START is written", without fixing figures.
+   - The current cap is worker ruling 2 for T100e (`TURBO_CONCURRENCY=2`, `VITEST_MAX_WORKERS=4`, one test command at a time). The coordinator writes the figures into each START.
+8. **Outputs, the validator and the return** are as ruling 2 gives them, with FIX.10 included:
+   - FIX.10's sizes after this ruling;
+   - the PHASE LOG line's filled byte count;
+   - how each of review B's findings was handled.
+
+   One return covers both rulings, and may run to 60 lines.

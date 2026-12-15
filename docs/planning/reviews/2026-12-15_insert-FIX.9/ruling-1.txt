@@ -1,0 +1,53 @@
+FIX.9 DRAFTER RULING 1 — the coordinator, 2026-12-15T07:39:28Z
+On your DRAFT-BLOCKED FIX.9 (return 1, saved at docs/planning/work/BUILD/returns/FIX.9-drafter-return-1.md, SHA256 3faee4ba312ad62eb92c2a4b70390a15177b590dcbe79239153d72ca50c35813). Your START (cb064f77…) and addendum 1 (2f869bc0…) bind, except where this ruling amends them. Your rules, paths and scratch directory are unchanged.
+
+1. **Scope item 0: option 1, ruled by the coordinator under the operator's standing delegation.**
+   - **Why it is not the operator's.** `heniochos/compose/plan-bound@1` is the build's own schema in the `contracts` package, not one of the files §0.1 adopts by reference. Making it conform to REQ-RUN-224 is a code correction, not a spec amendment, so the START's "those are the operator's" does not apply. Check this: if `plan-bound@1`, or the plan ref's kind, is fixed by a file §0.1 adopts (X1's content contract and its registries, or X3), return DRAFT-BLOCKED with the file and line.
+   - **Option 2 is rejected:** it contradicts REQ-RUN-224.
+   - **Option 3 is rejected:** a held integrity check accepted across every live leg is a blanket waiver, which live-first acceptance bars.
+   - **The design:**
+     - `PlanBinding.plan` and `PlanResolved.plan` take the structural ref (`structural@1`, plain `sha256:` over the canonical text's UTF-8 bytes, true `byteLength`, no erasure scope).
+     - `ledger`'s `CreateRunOptions` gains a member that stages the plan's structural blob into the header group's transaction.
+     - `sdk`'s `planStore` and the composed run's `createRun` wrapper hand the text over.
+   - **The schema's form: you decide, with reasons.**
+     - The choice is between a union that keeps the keyed branch and a replacement, and between widening `@1` in place and a new id.
+     - Follow the build's own schema-evolution rules: find the ADRs that govern a published schema id and `COMPOSE_EVENT_SCHEMAS`' digests, and cite them.
+     - No production store exists before release, so compatibility with landed test fixtures alone is not a reason to keep a branch that REQ-RUN-224 bars for plans.
+     - If you keep a union, writers emit only the structural form, and a case proves it.
+   - **Evidence:**
+     - a case in which `checkLedger` over a composed run's store reports no `content-resolves` violation, with the pre-fix `planStore` as its mutant;
+     - `engine-disclosure.test.ts:711–718` and the other landed assertions you listed in notes § 4, each named with its change;
+     - T100e's `OWED_TO_FIX_10` case turned into a clean pass;
+     - T100e's generated claim report regenerated.
+2. **Three inserts, in this chain order, all before HUMAN-H2 (row 102) and so before T101:**
+   - **FIX.9,** row 101g, ADR-401, inserted at FIX.8's close: your FIX.9 as drafted (scope items 1 to 3).
+   - **FIX.10,** row 101h, ADR-402, inserted at FIX.9's close: NEW, scope item 0 by option 1, plus point 3 below.
+     - Slug: your choice. File `101h_FIX.10__<slug>.md`.
+     - Its branch is `stevenvitali/heniochos-spec1-fix-10`.
+   - **FIX.11,** row 101i, ADR-403, inserted at FIX.10's close: your current FIX.10, renumbered (scope items 4 and 5).
+     - File `101i_FIX.11__seeded-dry-runs-and-production-bindings.md`, branch `stevenvitali/heniochos-spec1-fix-11`, ADR-403.
+     - Its deadline stays T105. Its dry runs expect clean passes, because FIX.10's close removes the pinned hold.
+     - Its named cut (the `bin`'s process case) goes to T105.
+   - **FIX.9's named cut** (AC4) goes to FIX.11, not FIX.10.
+3. **Your point 3, the credential-store roots on the composed copy, is a REQ-SEC-518 defect.** It goes in FIX.10 with the plan refs: both are composed-run integrity fixes, and FIX.10 has room.
+   - **The fix:** the composed run's materialisation deps receive the roots the composition already computes. Give its case and mutant.
+   - **Its OPEN FINDINGS line** is added at FIX.9's insert, beside the operator-layer line, with owner FIX.10, and is CLOSED at FIX.10's close.
+   - If you show that the fix belongs in FIX.9 and fits there by moving FIX.9's named cut, say so instead.
+4. **Your point 4, the floor.** Check that INJ-03g's and INJ-05l's runs, as FIX.9 routes them and FIX.11 dry-runs them, meet the floor: a non-empty include in a run whose residency is not `attached` is refused `forbidden`. Say what residency each run has.
+   - If the floor refuses them, design within the floor and name it in the return. Never weaken the floor.
+5. **Points 5 to 7 and FIX.11's open choices** (formerly FIX.10's) stand as your choices, for the reviewers to weigh. Point 9 is noted.
+6. **The names T100e will use** (worker ruling 4 for T100e, `_coordinator/2026-12-15-T100e-worker-ruling-4.txt`, SHA256 f6cd6d6208216fc31e3fdebfeec5fe4e195ca5a891902ae09f8a95c65c9e5674; re-hash it):
+   - the pinned hold's constant is `OWED_TO_FIX_10`, and the plan-ref OPEN FINDINGS line has owner FIX.10;
+   - INJ-03g's and INJ-05l's not-dry-run entries read "owed to FIX.11 by worker rulings 1 and 4 for T100e";
+   - the `bin`'s production bindings are routed to FIX.11.
+
+   Cite them so in all three contracts. They re-anchor at each insert.
+7. **Outputs.**
+   - Write all three contracts. Write `ledger-lines.md` for all three: rows, plan extensions, PHASE LOG lines of 2 KiB or less each, the CURRENT STATE edits, OPEN FINDINGS and CLOSED lines, amendment and DEFERRALS notes, accepted-warning lines, and the notes for later tickets.
+   - Update `notes.md`, leaving § 4's analysis as written, with a dated addendum for this ruling.
+   - Price FIX.10 at the three rates, with its checkpoint, stop-past figure and named cut, against the 600-line budget read at 1.75 times.
+   - Run the validator once more, in the same form, with all three rows placed directly after T100e's row `101e`, on a fresh archive of 944c5674. Report it, then delete the copy and the scratch directory.
+8. **Return.**
+   - Your final message is at most 45 lines and begins with DRAFT-READY FIX.9-FIX.11 or DRAFT-BLOCKED FIX.9-FIX.11.
+   - Give each file's path and SHA256, FIX.10's design (with the schema form and its reasons), the floor's answer, each size, the points, and the validator's result.
+   - End with `harness: claude-code/claude-opus-5-5/xhigh`.
