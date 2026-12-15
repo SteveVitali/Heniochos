@@ -176,7 +176,7 @@
       "signature": [
         "function localHost(): LeaseHost;"
       ],
-      "doc": "d84e07e9ad14c616"
+      "doc": "7273631b5f23d6e1"
     },
     "openSqliteProjectionStore": {
       "kind": "function",
