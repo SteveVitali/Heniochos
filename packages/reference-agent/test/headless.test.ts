@@ -60,6 +60,7 @@ const SOURCE = [
   "headless-dispatch.ts",
   "headless-approvals.ts",
   "headless-gate.ts",
+  "headless-entry.ts",
   "presentation.ts",
 ].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8"));
 
