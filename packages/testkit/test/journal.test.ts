@@ -114,14 +114,14 @@ describe("the job book's journal (T100c deliverable 5; ADR-384's revisit trigger
 
 describe("LV-08 at GATE-LIVE-0 (T100c deliverable 6; ruling 2 for T100, point 12)", () => {
   it("lists LV-08 at both gates, model-free, and admits its GATE-LIVE-0 job with no reservation", () => {
+    const book = createJobBook({ cap: usd("16200") });
+    const lv08 = { id: "LV-08", credentials: [] };
+    expect(verdict(admit(book, lv08))).toEqual(["LV-08/1", null]);
+    expect(book.journal().entries).toEqual([]);
     expect(ROUND_ONE_JOBS.jobs.find((j) => j.id === "LV-08")).toEqual({
       id: "LV-08",
       gates: ["GATE-LIVE-0", "GATE-LIVE-1"],
       paid: false,
     });
-    const book = createJobBook({ cap: usd("16200") });
-    const lv08 = { id: "LV-08", credentials: [] };
-    expect(verdict(admit(book, lv08))).toEqual(["LV-08/1", null]);
-    expect(book.journal().entries).toEqual([]);
   });
 });

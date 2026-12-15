@@ -103,12 +103,13 @@ describe("the leg job (T100c AC1; T100's AC1 on fixture jobs)", () => {
     expect(same(a.admission.reserved, usd("60"))).toBe(true);
     expect(same(w.journal.book.entry("LV-10/1")?.reserved, usd("60"))).toBe(true);
     const free = admitted(w.admit({ leg: "LV-11", cell: "LV-11", credentials: ["GITHUB_TOKEN"] }));
-    const costs = [usd("1234", 4), usd("1", 1)];
+    const [costs, seen] = [[usd("1234", 4), usd("1", 1)], [] as unknown[]];
     const ran = await runLegJob(
       a,
-      runDeps(w.journal, w.root, async () => ({ cost: costs.pop() })),
+      runDeps(w.journal, w.root, async (at) => ({ cost: (seen.push(at.ceiling), costs.pop()) })),
     );
     expect(ran).toMatchObject({ outcome: "completed", steps: 2 });
+    expect(seen).toEqual([LEG_LIMITS.ceiling.full, LEG_LIMITS.ceiling.full]);
     expect(same(ran.spent, usd("2234", 4))).toBe(true);
     expect(ran.credentials).toEqual([{ name: KEY, provided: "yes" }]);
     expect(free.admission.credentials).toEqual([{ name: "GITHUB_TOKEN", provided: "no" }]);
@@ -258,5 +259,14 @@ describe("the beyond-the-cap check (T100c AC3; T100's AC7): HUMAN-H7", () => {
     expect(w.journal.release("GATE-LIVE-1", usd("13500"), "release-g1")).toBeNull();
     const g1 = { ...again, gate: "GATE-LIVE-1" as const, authorization: "release-g1", runs: 1 };
     expect(verdict(w.admit(g1))).toEqual(h7At("rerun"));
+    // The spine legs' allowance is X4's RERUN line, a frozen design record: its legs and its 84 runs.
+    const spend = readFileSync(
+      new URL("../../../../docs/design/X4_artifacts/round1-spend.csv", import.meta.url),
+      "utf8",
+    );
+    const [, legs = "", runs = ""] = /^RERUN,"([^"]*)",(\d+),/mu.exec(spend) ?? [];
+    const spine = Object.entries(LEG_LIMITS.reruns).filter(([cell]) => cell.startsWith("LV-"));
+    expect(spine.map(([leg]) => leg)).toEqual(legs.match(/LV-\d\d/gu));
+    expect(spine.reduce((n, [, r]) => n + r, 0)).toBe(Number(runs));
   });
 });

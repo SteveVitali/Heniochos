@@ -1218,6 +1218,22 @@
       ],
       "doc": "8e2d0c61b0acc423"
     },
+    "JobJournal": {
+      "kind": "interface",
+      "signature": [
+        "interface JobJournal {",
+        "    readonly releases: readonly {",
+        "        readonly gate: LiveGate;",
+        "        readonly amount: Money;",
+        "        readonly reference: string;",
+        "    }[];",
+        "    readonly entries: readonly (JobEntry & {",
+        "        readonly ref: string;",
+        "    })[];",
+        "}"
+      ],
+      "doc": "0c7f4bcf458c5f09"
+    },
     "JobLimit": {
       "kind": "type",
       "signature": [
@@ -3211,18 +3227,5 @@
       "doc": "aa9b9c8e4aa5696c"
     }
   },
-  "internal": {
-    "JobJournal": [
-      "interface JobJournal {",
-      "    readonly releases: readonly {",
-      "        readonly gate: LiveGate;",
-      "        readonly amount: Money;",
-      "        readonly reference: string;",
-      "    }[];",
-      "    readonly entries: readonly (JobEntry & {",
-      "        readonly ref: string;",
-      "    })[];",
-      "}"
-    ]
-  }
+  "internal": {}
 }

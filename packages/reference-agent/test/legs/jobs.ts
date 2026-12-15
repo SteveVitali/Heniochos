@@ -5,10 +5,11 @@
 //   its ceiling before each model call: USD 0.30 per full coding run, USD 0.90 for LV-06's long
 //   cases. The book meters a run in nano-USD (USD 0.001 per million), so a run reserves its ceiling.
 // - **`admitLegJob`** runs the leg's own checks before `admitJob`, so each refusal carries its own
-//   path: L7's limits, HUMAN-H2's spend limit, the GATE-LIVE-0 pre-registration and HUMAN-H7's three
-//   instances. Then T98's: the round's list, STOP-PAID's file, the release's authorization, the
-//   credentials by presence, and the reservation against the gate's released share. Every
-//   admission and refusal is recorded in the job journal.
+//   path: L7's limits, HUMAN-H2's spend limit, the GATE-LIVE-0 pre-registration (the latest accepted
+//   record by its stamp) and HUMAN-H7's three instances. Then T98's: the round's list, STOP-PAID's
+//   file, the release's authorization, the credentials by presence, and the reservation against the
+//   gate's released share. Every admission, with the record it was admitted over, and every refusal
+//   is recorded in the job journal.
 // - **`runLegJob`** runs an admission through `runJob`: one model request at a time, and no run
 //   started past the job's 150 minutes on the injected clock.
 // Every code is one of `JOB_REFUSALS` (ruling 1 for T100, point 3).
@@ -192,7 +193,9 @@ export function preregistrationRecords(): string[] {
   return [RECORD, ...later.map((f) => `docs/build/reports/${f}`)].map((f) => join(ROOT, f));
 }
 /** The accepted record with the latest stamp; else the latest one's refusal, or none committed. */
-function latestRecord(o: LegAdmissionDeps["preregistration"]): contracts.Refusal | null {
+function latestRecord(
+  o: LegAdmissionDeps["preregistration"],
+): contracts.Result<Preregistration, contracts.Refusal> {
   const read = (o.records ?? preregistrationRecords()).flatMap((path) => {
     try {
       return [JSON.parse(readFileSync(path, "utf8")) as Preregistration];
@@ -203,11 +206,8 @@ function latestRecord(o: LegAdmissionDeps["preregistration"]): contracts.Refusal
   const checked = read
     .sort((a, b) => String(b?.stamp).localeCompare(String(a?.stamp)))
     .map((r) => checkPreregistration(r, o));
-  const [latest] = checked;
-  if (latest === undefined) {
-    return refused("not_admitted", "no committed pre-registration", "pre-registration");
-  }
-  return checked.some((c) => c.ok) || latest.ok ? null : latest.error;
+  const none = refused("not_admitted", "no committed pre-registration", "pre-registration");
+  return checked.find((c) => c.ok) ?? checked[0] ?? contracts.err(none);
 }
 /** Whether HUMAN-H2 is recorded: its readout signed with the operator's words, and a GATE DECISIONS row of HUMAN-H2's carrying them verbatim. */
 function h2Recorded(h2: LegAdmissionDeps["h2"]): boolean {
@@ -220,7 +220,11 @@ function h2Recorded(h2: LegAdmissionDeps["h2"]): boolean {
 }
 
 /** The leg's own refusal of `plan`, or null: L7's limits, HUMAN-H2, the pre-registration, HUMAN-H7. */
-function legChecks(plan: LegPlan, deps: LegAdmissionDeps): contracts.Refusal | null {
+function legChecks(
+  plan: LegPlan,
+  deps: LegAdmissionDeps,
+  record: contracts.Result<Preregistration, contracts.Refusal> | null,
+): contracts.Refusal | null {
   const ended = new Set(deps.journal.events.flatMap((e) => (e.kind === "ended" ? [e.ref] : [])));
   const live = deps.journal.events.flatMap((e) =>
     e.kind === "admitted" && !ended.has(e.ref) ? [e] : [],
@@ -240,8 +244,10 @@ function legChecks(plan: LegPlan, deps: LegAdmissionDeps): contracts.Refusal | n
   if (paid && !h2Recorded(deps.h2)) {
     return refused("unauthorized", "HUMAN-H2's provider spend limit is not recorded", "HUMAN-H2");
   }
-  const record = plan.gate === G0 ? latestRecord(deps.preregistration) : null;
-  return record ?? (paid ? human7Checks(plan, deps.journal) : null);
+  if (record?.ok === false) {
+    return record.error;
+  }
+  return paid ? human7Checks(plan, deps.journal) : null;
 }
 /** HUMAN-H7's three instances for a paid plan: an unfunded cell, a re-run past the allowance, the cap. */
 function human7Checks(plan: LegPlan, journal: LegJournal): contracts.Refusal | null {
@@ -281,7 +287,8 @@ export function admitLegJob(
   const isListed = ROUND_ONE_JOBS.jobs.some(
     (j) => j.id === plan.leg && j.gates.includes(plan.gate),
   );
-  const own = isListed ? legChecks(plan, deps) : null;
+  const record = isListed && plan.gate === G0 ? latestRecord(deps.preregistration) : null;
+  const own = isListed ? legChecks(plan, deps, record) : null;
   const stopPaid = () => existsSync(deps.stopPaid);
   const admission = own ?? admitJob(plan.job, { ...deps, book: deps.journal.book, stopPaid });
   const { leg, gate, cell } = plan;
@@ -304,6 +311,7 @@ export function admitLegJob(
     probe: plan.probe === true,
     credentials: admission.credentials,
     reserved: admission.reserved,
+    preregistration: record?.ok ? { stamp: record.value.stamp, cases: record.value.cases } : null,
   };
   deps.journal.record(event);
   return { plan, admission: { ...admission, ref } };

@@ -1,12 +1,18 @@
 // T100c's job journal (ADR-396): the leg jobs' durable record, one JSON file at the path the leg
-// ticket names (a per-test root in the cases). It holds `testkit`'s book journal, the book's releases
+// ticket names (a per-test root in the cases). It holds `testkit`'s `JobJournal`, the book's releases
 // and entries, and the leg events the book does not: each admission with its leg's facts, each end,
 // and each refusal, HUMAN-H7's among them. Every change rewrites the file whole through a temporary
 // file and a rename, so a reader finds the journal before the change or after it. Credentials are
 // recorded by name and presence only, never a value.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { contracts } from "@heniochos/sdk";
-import { type JobBook, type JobCredential, type LiveGate, createJobBook } from "@heniochos/testkit";
+import {
+  type JobBook,
+  type JobCredential,
+  type JobJournal,
+  type LiveGate,
+  createJobBook,
+} from "@heniochos/testkit";
 
 /** One leg event: an admission, an end or a refusal. */
 export type LegEvent =
@@ -22,6 +28,11 @@ export type LegEvent =
       readonly probe: boolean;
       readonly credentials: readonly JobCredential[];
       readonly reserved: contracts.Money | null;
+      /** The GATE-LIVE-0 pre-registration the job was admitted over, by its stamp and cases. */
+      readonly preregistration: {
+        readonly stamp: string;
+        readonly cases: readonly string[];
+      } | null;
     }
   | {
       readonly kind: "ended";
@@ -44,8 +55,9 @@ export interface LegJournal {
   record(event: LegEvent): void;
   /** Releases `gate`'s share of the cap under the operator's `reference`, GATE-LIVE-0's first, and writes the journal. */
   release(gate: LiveGate, amount: contracts.Money, reference: string): contracts.Refusal | null;
+  /** Records a held job's cost in the book (`JobBook.reconcile`), and writes the journal. */
+  reconcile(ref: string, cost: contracts.Money): contracts.Refusal | null;
 }
-type JobJournal = ReturnType<JobBook["journal"]>;
 interface JournalFile {
   readonly journal: "reference-agent.leg-job-journal";
   readonly schemaVersion: 1;
@@ -115,6 +127,11 @@ export function openLegJournal(path: string, cap: contracts.Money): LegJournal {
         return contracts.refusal("invalid_params", why, ["release", gate]);
       }
       const r = book.release(gate, amount, reference);
+      write();
+      return r;
+    },
+    reconcile(ref, cost) {
+      const r = book.reconcile(ref, cost);
       write();
       return r;
     },

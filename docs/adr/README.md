@@ -401,3 +401,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-393](ADR-393-the-injection-harness-core.md) | The injection harness core: a generated condition catalogue and a public-seam driver (SD-171) | T100 | Accepted |
 | [ADR-394](ADR-394-the-benchmark-case-set.md) | The benchmark case set: 12 synthetic TypeScript cases, their seeded table and material | T100a | Accepted |
 | [ADR-395](ADR-395-the-case-manifest-and-the-g0-pre-registration.md) | The case manifest and the GATE-LIVE-0 pre-registration (SD-170) | T100b | Accepted |
+| [ADR-396](ADR-396-the-leg-jobs-and-the-beyond-the-cap-check.md) | The leg jobs, the beyond-the-cap check, the durable job book and the broker binding | T100c | Accepted |
