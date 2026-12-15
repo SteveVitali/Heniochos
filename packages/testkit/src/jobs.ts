@@ -64,9 +64,10 @@ export interface RoundOneJobs {
 const G0: LiveGate = "GATE-LIVE-0";
 const G1: LiveGate = "GATE-LIVE-1";
 /**
- * Round 1's live legs as jobs (REQ-PLAT-413): the gates of X4's `live-legs.csv`, and the legs that
- * spend money per spec §3.8. LV-08 and LV-11 are model-free; LV-12 spends runner time. LV-14 is
- * optional and outside round-1 exit (Q-42), so it is not on the list.
+ * Round 1's live legs as jobs (REQ-PLAT-413): the gates of X4's `live-legs.csv`, with LV-08 also at
+ * GATE-LIVE-0, where spec §3.3 places its model-free cells over the gate's stores (ADR-396), and the
+ * legs that spend money per spec §3.8. LV-08 and LV-11 are model-free; LV-12 spends runner time.
+ * LV-14 is optional and outside round-1 exit (Q-42), so it is not on the list.
  */
 export const ROUND_ONE_JOBS: RoundOneJobs = Object.freeze({
   core: Object.freeze(["model", "sandbox", "ledger", "evals"] as const),
@@ -80,7 +81,7 @@ export const ROUND_ONE_JOBS: RoundOneJobs = Object.freeze({
       { id: "LV-05", gates: [G0, G1], paid: true },
       { id: "LV-06", gates: [G1], paid: true },
       { id: "LV-07", gates: [G1], paid: true },
-      { id: "LV-08", gates: [G1], paid: false },
+      { id: "LV-08", gates: [G0, G1], paid: false },
       { id: "LV-09", gates: [G1], paid: true },
       { id: "LV-10", gates: [G0, G1], paid: true },
       { id: "LV-11", gates: [G0, G1], paid: false },
@@ -146,8 +147,19 @@ export interface JobEntry {
   readonly isHeld: boolean;
   readonly hasEnded: boolean;
 }
+/** The book as its journal holds it: each gate's release, and each attempt's entry, in order. */
+export interface JobJournal {
+  readonly releases: readonly {
+    readonly gate: LiveGate;
+    readonly amount: Money;
+    readonly reference: string;
+  }[];
+  readonly entries: readonly (JobEntry & { readonly ref: string })[];
+}
 /** The round's reservations against its cap, released per gate. */
 export interface JobBook {
+  /** A frozen copy of the book's releases and entries, from which `createJobBook` restores it. */
+  journal(): JobJournal;
   /** Releases `amount` of the cap to `gate` under the operator's release `reference`. */
   release(gate: LiveGate, amount: Money, reference: string): Refusal | null;
   /** Records a held job's unsettled cost, which ends the hold and frees the rest of its reservation. */
@@ -213,8 +225,70 @@ const larger = (a: Money, b: Money): Money => (exceeds(a, b) ? a : b);
 const claimOf = (e: Entry): Money =>
   e.hasEnded && !e.isHeld ? e.spent : larger(e.reserved, e.spent);
 
-/** Makes the round's book: nothing is released until `release` names each gate's share. */
-export function createJobBook(config: { readonly cap: Money }): JobBook {
+/** A frozen deep copy of plain data. */
+const frozen = <T>(value: T): T => {
+  const copy = structuredClone(value);
+  const freeze = (v: unknown): void => {
+    if (typeof v === "object" && v !== null) {
+      Object.values(v).forEach(freeze);
+      Object.freeze(v);
+    }
+  };
+  freeze(copy);
+  return copy;
+};
+
+/** Replays `journal` into a fresh book: each release as `release` takes it, then each entry in order. */
+function replay(book: JobBook, state: BookState, journal: JobJournal): Refusal | null {
+  const bad = (reason: string, ...at: (string | number)[]) =>
+    refusal("invalid_params", reason, ["journal", ...at]);
+  // A plain boolean, so the lists keep their declared element types below.
+  const isList = (x: unknown): boolean => Array.isArray(x);
+  if (!isList(journal?.releases) || !isList(journal.entries)) {
+    return bad("a journal lists its releases and its entries");
+  }
+  for (const [i, r] of journal.releases.entries()) {
+    const isGate = r?.gate === G0 || r?.gate === G1;
+    if (!isGate || book.release(r.gate, r.amount, r.reference) !== null) {
+      return bad(
+        "each release names a gate once, in USD, under a reference, within the cap",
+        "releases",
+        i,
+      );
+    }
+  }
+  for (const [i, e] of journal.entries.entries()) {
+    const [, id = "", attempt = ""] = /^(.+)\/([1-9]\d*)$/u.exec(String(e?.ref)) ?? [];
+    const before = [...state.entries.keys()].filter((r) => r.startsWith(`${id}/`)).length;
+    const isEntry =
+      Number(attempt) === before + 1 &&
+      state.releases.has(e.gate) &&
+      isUsd(e.reserved) &&
+      isUsd(e.spent) &&
+      typeof e.hasEnded === "boolean" &&
+      typeof e.isHeld === "boolean" &&
+      (e.hasEnded || !e.isHeld);
+    if (!isEntry) {
+      return bad(
+        "each entry is its job's next attempt, under its gate's release, in USD",
+        "entries",
+        i,
+      );
+    }
+    const { gate, reserved, spent, isHeld, hasEnded } = e;
+    state.entries.set(e.ref, { gate, reserved, spent, isHeld, hasEnded });
+  }
+  return null;
+}
+
+/**
+ * Makes the round's book: nothing is released until `release` names each gate's share. Given a
+ * `journal` (`JobBook.journal`), it is restored from it, and an inconsistent one is refused.
+ */
+export function createJobBook(config: {
+  readonly cap: Money;
+  readonly journal?: JobJournal;
+}): JobBook {
   if (!isUsd(config?.cap)) {
     throw new RefusedError(
       "testkit",
@@ -223,6 +297,11 @@ export function createJobBook(config: { readonly cap: Money }): JobBook {
   }
   const state: BookState = { cap: config.cap, releases: new Map(), entries: new Map() };
   const book: JobBook = {
+    journal: () =>
+      frozen({
+        releases: [...state.releases].map(([gate, r]) => ({ gate, ...r })),
+        entries: [...state.entries].map(([ref, e]) => ({ ref, ...e })),
+      }),
     release(gate, amount, reference) {
       const isMalformed = !isUsd(amount) || typeof reference !== "string" || reference === "";
       if (isMalformed || state.releases.has(gate)) {
@@ -250,6 +329,10 @@ export function createJobBook(config: { readonly cap: Money }): JobBook {
     entry: (ref) => (state.entries.has(ref) ? { ...(state.entries.get(ref) as Entry) } : undefined),
     remaining: (gate) => remainingOf(state, gate),
   };
+  const restored = config.journal === undefined ? null : replay(book, state, config.journal);
+  if (restored) {
+    throw new RefusedError("testkit", restored);
+  }
   BOOKS.set(book, state);
   return book;
 }
