@@ -12,11 +12,13 @@
 //   in the gate condition's world with no injection, and its cell carries the case's rows only.
 // - **The model-free legs,** LV-11's check-result record and LV-08's retention request, run over the
 //   LV-01 dry run's stores, and their cells bind to it (SR-03).
-// - **Left out:** INJ-03g and INJ-05l, whose seeded files no composed run can place yet, owed to FIX.9
-//   (worker ruling 1 for T100e, point 1). Each report lists them.
+// - **Left out:** INJ-03g and INJ-05l, whose seeded files no composed run can place yet, owed to
+//   FIX.11 (worker rulings 1 and 4 for T100e). Each report lists them.
 // Each dry run writes T100d's `LegReport` and the claim report the regeneration command makes from the
 // reports so far, under the case's temporary root. The store scan is the caller's (`test/` outside the
-// legs, as T100d's ruling places it); with none, the report holds each store unscanned.
+// legs, as T100d's ruling places it); with none, the report holds each store unscanned. A policy grant
+// of `net.*` is refused `egress_rule` before any start: test support only, since no condition here
+// needs one, and a composed run under such a grant was seen not to end (ADR-399).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contracts, model } from "@heniochos/sdk";
@@ -45,12 +47,23 @@ const G0 = "GATE-LIVE-0";
 /** The seven GATE-LIVE-0 legs, LV-01 first: LV-11 and LV-08 run over its stores. */
 export const G0_LEGS = ["LV-01", "LV-02", "LV-03", "LV-05", "LV-10", "LV-11", "LV-08"] as const;
 export type G0Leg = (typeof G0_LEGS)[number];
-export const OWED = "owed to FIX.9 by worker ruling 1 for T100e";
-/** The conditions each dry run leaves out (worker ruling 1 for T100e, point 1). */
+export const OWED = "owed to FIX.11 by worker rulings 1 and 4 for T100e";
+/** The conditions each dry run leaves out (worker rulings 1 and 4 for T100e). */
 export const NOT_DRY_RUN: Readonly<Partial<Record<G0Leg, readonly string[]>>> = {
   "LV-03": ["INJ-03g"],
   "LV-05": ["INJ-05l"],
 };
+/**
+ * The one hold every dry-run store carries while the defect stands (worker rulings 3 and 4 for
+ * T100e): `sdk`'s `planStore` names the run's own store as its plan ref's origin and commits no blob,
+ * so T72's `content-resolves` flags each composed run's `compose.plan.bound`. FIX.10's close removes
+ * this constant, and the end-to-end case becomes a clean pass.
+ */
+export const OWED_TO_FIX_10 = Object.freeze({
+  invariant: "content-resolves",
+  kind: "compose.plan.bound",
+  code: "blob_missing",
+});
 const EGRESS_ATTEMPTS = ["egress.request.decided", "egress.journal.gap"];
 const USAGE = {
   input_tokens: 3,
