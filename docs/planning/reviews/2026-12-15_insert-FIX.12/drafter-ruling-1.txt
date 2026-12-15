@@ -1,0 +1,42 @@
+FIX.12 DRAFTER RULING 1 — the coordinator, 2026-12-15T17:08:48Z
+On review 1 of your draft (saved at docs/planning/work/BUILD/returns/FIX.12-review-1-return.md, SHA256 704b5937225dd5912b06091e00445d0f60c15cf61af34874029c074fc681dae8). Read it in full. Your START binds, except where this ruling amends it. The rulings below are made under the operator's standing delegation.
+
+1. **Apply review 1's 59 replacements, in order,** to copies of your three frozen files, which stay as they are in `BUILD/inserts/FIX.12/`. Write the copies to a new directory, `/Users/stevenvitali/Heniochos/docs/planning/work/BUILD/inserts/FIX.12-rev-2/` (create it). Each old string must occur exactly once when it is applied; if one does not, stop and return DRAFT-BLOCKED FIX.12 naming it.
+2. **Finding 1 (the clock) is accepted as the reviewer gives it:** each process records its own start at its first `localHost()`, with no child process, so no clock step after a live holder's start can read it dead.
+3. **The reviewer's operator point (b) is taken: drop the Linux reader.** Then edit the rev-2 copies so that:
+   - only `darwin` reads another process's start (`/bin/ps -o lstart=`, as drafted and as review 1 corrects it);
+   - every other platform, Linux included, answers as today: `running` with no start for a live pid, `gone` for ESRCH;
+   - **this process's own start** is `performance.timeOrigin` on every platform, with today's formula (`sqlite.ts:154`) only when that gives no finite value. No platform reads `/proc`;
+   - out go the whole-second rule, AC1 row o, M9, the `/proc` and `btime` reader and its parsers, the Linux legs of the real cases (they run on `darwin` only, skipped elsewhere with the reason written in the skip), and every text that describes them, in the contract, ADR-405's decisions, the design points, the ledger lines and the notes;
+   - **what it leaves** names pid reuse on every platform but `darwin`, answered as before, and why: no Linux run in round 1a can test a reader, and it is left to REC.2;
+   - renumber the mutants and their mentions to match.
+4. **Finding 2 (the cost) is accepted as the record, replacements 22 and 23.** The reviewer's operator point (a), a read budget per probe, is declined: round 1 runs one engine per home, so the exposure is nil now. Add one note for REC.2 to the ledger lines' notes, in the form of your other notes, naming:
+   - decision 7's unbounded reads per `open()` or drain poll, for several local processes sharing a home;
+   - pid reuse on every platform but `darwin`.
+5. **The reviewer's operator point (c) is moot after point 3.** Recompute the size table, the measured-rate lines, the checkpoint figure, the stop-past figure and its derivation, and the PHASE LOG and Plan lines' figures, from your own raw counts after the Linux reader goes. Keep the named cut, and keep AC5 e (the pid-1 EPERM leg) inside it.
+6. **Your nine review points, ruled:**
+   1. the tolerance stays 5 s;
+   2. the kept start stands, refining ADR-118 :30;
+   3. the `ps` timeout stays 2 s;
+   4. AC5 e stays, inside the named cut;
+   5. no DEFERRALS row; the D-T25-1 note in the "OPEN — <day> FIX.12 (ADR-405):" form (replacements 55 and 56);
+   6. the 2026-11-25 watched line closes as drafted, read as the same failure;
+   7. the file order stands;
+   8. no line for ADR-116, ADR-118 or ADR-119;
+   9. the notes for T103, T106 and FIX.10 stand as drafted, with the REC.2 note of point 4 added.
+7. **Check the copies whole after editing:**
+   - no text still describes a Linux reader, the whole-second rule, row o or M9;
+   - every cross-reference (AC rows, mutants, decisions, design points, notes sections) resolves;
+   - the PHASE LOG line is 2 KiB or less filled.
+8. **Run the validator once,** as your START gives, but against a fresh `git -C /Users/stevenvitali/Heniochos -c gc.auto=0 archive 837a7dd8495ada81a04d5436154ae88b8951121e` copy (FIX.8's insert, on T100e's close).
+   - Place your row directly after FIX.8's row `101f`.
+   - Fill `<chainTip>` as `stevenvitali/heniochos-spec1-t100e` and `<base>` as `837a7dd8`.
+   - Expect the 141 accepted lines, your `reqindex` line and one `nextTicket` line.
+   - You may read 837a7dd8 as well as 944c5674, in the forms your START allows.
+9. **Return** at most 40 lines, beginning DRAFT-READY FIX.12 or DRAFT-BLOCKED FIX.12. Give:
+   - the three rev-2 paths and SHA256s;
+   - each replacement's result (applied, or the one that failed);
+   - the edits point 3 made, by file and section;
+   - the new size and checkpoint;
+   - the validator's result and the PHASE LOG line's byte count;
+   - `harness: claude-code/claude-opus-5-5/xhigh`.

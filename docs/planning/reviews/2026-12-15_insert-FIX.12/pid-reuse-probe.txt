@@ -1,0 +1,32 @@
+PID-REUSE PROBE — the coordinator, 2026-12-15 (run 15:0x–15:1xZ on the build host, load about 45, swap 10,477 of 11,264 MB).
+
+Earlier the same afternoon: consecutive shell spawns took pids 39747, 39758, 39786, 39823, 39843, 39859, 39876, 39897; a spawn 20 s after pid 18730 took 16686 (a wrap); 732 live processes, highest pid 99930.
+
+The script (python3 -I -B):
+```
+import os, subprocess, time, errno, json
+pids = []
+for _ in range(100):
+    p = subprocess.Popen(["/usr/bin/true"]); p.wait(); pids.append(p.pid)
+t0 = time.time(); first_alive = {}; samples = 0; hits = 0
+while time.time() - t0 < 420:
+    samples += 1
+    for pid in pids:
+        try:
+            os.kill(pid, 0); alive = True
+        except OSError as e:
+            alive = (e.errno == errno.EPERM)
+        if alive:
+            hits += 1
+            first_alive.setdefault(pid, round(time.time() - t0, 1))
+    time.sleep(1)
+print(json.dumps({"children": len(pids), "pid_range": [min(pids), max(pids)], "sweeps": samples, "alive_hits": hits,
+                  "pids_seen_alive_again": len(first_alive), "first_reuse_s": sorted(first_alive.values())[:10]}))
+```
+
+Its output:
+```
+{"children": 100, "pid_range": [28924, 30395], "sweeps": 419, "alive_hits": 27, "pids_seen_alive_again": 16, "first_reuse_s": [85.4, 85.4, 105.5, 105.5, 105.5, 106.5, 147.7, 165.8, 267.2, 310.4]}
+```
+
+Reading: of 100 children that had exited and been reaped, 16 pids read alive again (kill(pid, 0) succeeded, or failed EPERM) within 420 s, the first at 85.4 s. ledger's localHost().probe would read each of those as a running holder.
