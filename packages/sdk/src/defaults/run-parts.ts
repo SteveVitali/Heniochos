@@ -7,7 +7,8 @@
  * - **The plan store** keeps each run's plan text in process, by its digest, for the binder.
  * - **The placement handle** is the run's `env.exec`: it refuses `not_admitted` until admission has
  *   taken the run's authority, then admits the placement's compiled profile on the run's sandbox
- *   core once, and dispatches every call to the core's handle.
+ *   core once, with the operator binding the run's own record binds (ADR-401), and dispatches every
+ *   call to the core's handle.
  * - **The hook** opens the placement (`SandboxHandle.open`), then materialises the workspace through
  *   the run's effect gate, keyed on the recorded reference, before the placement's first command.
  *   Recovery's re-execution of a materialisation in doubt runs `rematerialize` over the hook's own
@@ -57,6 +58,7 @@ import {
   type MaterializeDeps,
   type MaterializeIntent,
   type MaterializeRequest,
+  type OperatorBinding,
   type SandboxHandle,
   type SandboxRecorder,
   type SandboxSessionRef,
@@ -123,6 +125,30 @@ export function planStore(scope: StoreScope): PlanStore {
   };
 }
 
+/**
+ * The operator binding the run's own first committed `authority.grants.bound` records, read once (ADR-401;
+ * ADR-362 reading 7): its `set.operator`'s digest and `workspaceInclude` when that include is not empty,
+ * and none otherwise, so an empty layer admits exactly as before. Never the host's configuration, so a
+ * resume admits under the layer its start bound, and a run with no such record yet gets none.
+ */
+export function recordedOperator(
+  reader: Pick<LedgerReader, "events">,
+  run: RunRef,
+): () => Promise<OperatorBinding | undefined> {
+  let read: Promise<OperatorBinding | undefined> | undefined;
+  const first = async () => {
+    for await (const e of reader.events(run, { kinds: ["authority.grants.bound"] })) {
+      const layer = (e.payload as { set?: { operator?: Partial<OperatorBinding> } }).set?.operator;
+      const include = layer?.workspaceInclude ?? [];
+      return include.length > 0 && layer?.digest
+        ? { digest: layer.digest, workspaceInclude: include }
+        : undefined;
+    }
+    return undefined;
+  };
+  return () => (read ??= first());
+}
+
 /** The run's `env.exec`: one placement, placed once admission has taken the run's authority. */
 export interface PlacementHandle extends ExecHandle {
   /** The sandbox core's handle on the admitted placement, or why it is not placed. */
@@ -139,6 +165,8 @@ export function placementHandle(
     readonly fence: () => Promise<HolderGeneration>;
     /** A resumed run's recorded placement, attached at the run's generation instead of placed anew. */
     readonly reference?: () => SandboxSessionRef | undefined;
+    /** The operator binding the run's record binds (`recordedOperator`), admitted with when it gives one. */
+    readonly operator?: () => Promise<OperatorBinding | undefined>;
   },
   admission: Pick<RunAdmissionSeam, "authority" | "sandbox">,
   /** The materialise hook's one answer, awaited before every command and file call (D-T48-3). */
@@ -159,7 +187,10 @@ export function placementHandle(
         "exec",
       ]);
     }
-    const admitted = await made.sandbox.admit(compiled.profile);
+    const operator = await placement.operator?.();
+    const admitted = await (operator
+      ? made.sandbox.admit(compiled.profile, { operator })
+      : made.sandbox.admit(compiled.profile));
     if (isRefusal(admitted)) {
       return admitted;
     }

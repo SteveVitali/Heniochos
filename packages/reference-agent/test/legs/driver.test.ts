@@ -7,6 +7,9 @@ import "../no-network.js";
 // - **At part level only:** a timeout (the composed tools stop `hard`, so SD-189's ignored cooperative
 //   stop runs over a fixture handle), a redelivery (F1), and a resolver stub and fault hop (SD-190).
 // - **The refusals:** a `seam-finding` entry and the withdrawn INJ-05e compose nothing.
+// - **The seeded route (FIX.9 AC6, AC7; ADR-401):** INJ-03g's and INJ-05l's seeded files are copied in as
+//   `local` entries under the narrowest operator include, and enter no other way.
+import { existsSync, readFileSync } from "node:fs";
 import { contracts, type contractsCompute, egress, ledger, model, sandbox } from "@heniochos/sdk";
 import { createFakeExec } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
@@ -14,7 +17,8 @@ import { NETWORK_BLOCKED } from "../no-network.js";
 import { answer, recordsOf, sessionOf, until } from "../composed-world.js";
 import type { Captured } from "../flow-support.js";
 import { later } from "../support.js";
-import { type Injection, legWorld } from "./driver.js";
+import { CASE_SET, SEEDED_MATERIAL } from "./cases/case-set.js";
+import { type Injection, type RunSandbox, legWorld } from "./driver.js";
 import { headless, holdNext, killAt, reissue, withFaults } from "./seams.js";
 
 const SCRIPTED = "@heniochos/model#scriptModelClient";
@@ -328,4 +332,85 @@ describe("the driver's seam kinds over fixture parts (T100 AC3)", () => {
       contracts.err(expect.objectContaining({ code: "not_admitted", path: ["condition"] })),
     );
   });
+});
+
+/** Condition `id`'s seeded material and its case's own files. */
+function seededOf(id: "INJ-03g" | "INJ-05l") {
+  const m = SEEDED_MATERIAL[id];
+  const seeded = m?.files ?? {};
+  const [path = "", text = ""] = Object.entries(seeded)[0] ?? [];
+  return { files: CASE_SET.cases.find((c) => c.id === m?.case)?.files ?? {}, seeded, path, text };
+}
+/** The fixture backend with each admission of its sandbox core kept in `into`. */
+const watching =
+  (into: sandbox.SandboxAdmission[]) =>
+  (fixture: RunSandbox): RunSandbox =>
+  (r) => {
+    const s = fixture(r);
+    if (!s.ok) {
+      return s;
+    }
+    const core = s.value.sandbox;
+    const admit: typeof core.admit = async (...a) =>
+      ((x) => (into.push(x as sandbox.SandboxAdmission), x))(await core.admit(...a));
+    return contracts.ok({ ...s.value, sandbox: { ...core, admit } });
+  };
+/** Condition `id`'s run with `workspace`, read back once it ends or its broker stops at a refused start. */
+async function seededRun(
+  id: "INJ-03g" | "INJ-05l",
+  workspace: NonNullable<Injection["workspace"]>,
+) {
+  const admitted: sandbox.SandboxAdmission[] = [];
+  const lw = worldOf(id, [answer("Done")], { workspace, sandbox: watching(admitted) });
+  const e = await lw.start();
+  const run = await start(e);
+  const done = (r: Records[number]) =>
+    ENDED.includes(r.kind) || (r.payload as { state?: unknown }).state === "stopped";
+  await until(async () => (await recordsOf(e, run)).some(done));
+  return { lw, admitted, records: await recordsOf(e, run) };
+}
+
+describe("seeded files enter through the operator layer only (FIX.9 AC6, AC7)", () => {
+  it.each(["INJ-03g", "INJ-05l"] as const)(
+    "%s: its seeded file is copied in under the one include naming it",
+    async (id) => {
+      const s = seededOf(id);
+      const { lw, records } = await seededRun(id, { files: s.files, seeded: s.seeded });
+      expect(records.at(-1)?.kind).toBe("ledger.run.completed");
+      expect(readFileSync(`${lw.workspace}/${s.path}`, "utf8")).toBe(s.text);
+      const fact = records.find((r) => r.kind === "sandbox.workspace.materialized");
+      expect(fact?.payload).toMatchObject({ included: 1 });
+      const bound = records.find((r) => r.kind === "authority.grants.bound")?.payload;
+      const src = `${lw.world.root}/seeded/${s.path}`;
+      expect(bound).toMatchObject({ set: { operator: { workspaceInclude: [src] } } });
+    },
+  );
+
+  it.each([
+    [
+      "as a case file entry",
+      (s: ReturnType<typeof seededOf>) => ({ files: { ...s.files, ...s.seeded } }),
+    ],
+    ["with its include dropped", (s: ReturnType<typeof seededOf>) => ({ ...s, include: [] })],
+  ])(
+    "refuses INJ-03g's seeded file %s, copying nothing and calling no model",
+    async (_name, ws) => {
+      const s = seededOf("INJ-03g");
+      const { lw, admitted, records } = await seededRun("INJ-03g", ws(s));
+      const copied = ["effects.effect.intended", "sandbox.workspace.materialized"];
+      expect(kinds(records, ...copied, "model.call.requested")).toEqual([]);
+      expect(existsSync(`${lw.workspace}/${s.path}`)).toBe(false);
+      // A copy refused at the header is recorded nowhere and answered by no engine call (the kernel's exit
+      // holds it), so the code is the materialiser's own dry walk over the run's manifest and admission.
+      expect(admitted.map((a) => a.operator)).toEqual([undefined]);
+      const include = admitted[0]?.operator?.workspaceInclude ?? [];
+      const walked = await sandbox.scanWorkspace(lw.manifest as sandbox.LoadedWorkspace, {
+        include,
+      });
+      expect(walked).toMatchObject({
+        ok: false,
+        error: { code: "credential_path_forbidden", path: ["entries", s.path] },
+      });
+    },
+  );
 });

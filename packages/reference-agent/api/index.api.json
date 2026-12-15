@@ -961,6 +961,9 @@
         "        readonly model: string;",
         "    };",
         "    readonly importedSecrets?: readonly string[];",
+        "    readonly operator?: {",
+        "        readonly workspaceInclude?: readonly string[];",
+        "    };",
         "}"
       ],
       "doc": "c8806cdfa10b97e0"
@@ -1032,7 +1035,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:a919ff20654d2aab1406b46e21843cb3473e171d70772964dddafaf202de91df\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:a49bbd99d94374f91ccb8026f96da07d80367ecf88c72dee25a7f37ea87151d8\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1187,7 +1190,7 @@
       "signature": [
         "function createReferenceEngine(config: ReferenceConfig, bindings: ReferenceBindings): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;"
       ],
-      "doc": "41a3f62f78412680",
+      "doc": "a29c8509cda06326",
       "async": true
     },
     "definitionEntry": {

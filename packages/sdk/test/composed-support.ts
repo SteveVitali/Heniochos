@@ -601,6 +601,8 @@ export interface HostOptions {
   readonly unmatched?: "ask" | "deny";
   /** The credential handles the operator layer names `direct`, by name (T94n.8a); none states none. */
   readonly direct?: readonly string[];
+  /** The excluded paths the operator layer's `workspace.include` names (FIX.9); none states none. */
+  readonly include?: readonly string[];
 }
 /** The host's authority configuration over `k`'s world: T94c's user layer and the custody and keystore roots. */
 export function authorityOf(
@@ -641,7 +643,14 @@ export function authorityOf(
         backup: { excluded: true, exclusion: { kind: "unobserved" } },
       },
     ] as never,
-    ...(o.direct ? { operator: { direct: o.direct } } : {}),
+    ...(o.direct || o.include
+      ? {
+          operator: {
+            ...(o.direct ? { direct: o.direct } : {}),
+            ...(o.include ? { workspaceInclude: o.include } : {}),
+          },
+        }
+      : {}),
   };
 }
 /** The deps of a start over `k` with `seams` and `sandbox` as the composition's sandbox field. */

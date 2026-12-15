@@ -208,6 +208,7 @@ import {
   placementHandle,
   planStore,
   producersOf,
+  recordedOperator,
   skillMounts,
   withMount,
   withOracleLayer,
@@ -1009,10 +1010,13 @@ export async function buildRun(
     (materialized ??= hooks.materialize
       ? hooks.materialize(request.placement.id)
       : Promise.resolve(null));
+  // The operator binding the run's own record binds, read once for every placement (ADR-401).
+  const operator = recordedOperator(ledger.reader, run);
   const exec = placementHandle(
     {
       id: request.placement.id,
       fence,
+      operator,
       ...(resumption?.reference ? { reference: () => resumption.reference } : {}),
     },
     admission,
@@ -1020,7 +1024,7 @@ export async function buildRun(
   );
   // The oracle's own handle (T94n.8): never attached, so a resume places it anew at the taker's generation.
   const oracleExec =
-    oracle && placementHandle({ id: oracle.placement.id, fence }, admission, ready);
+    oracle && placementHandle({ id: oracle.placement.id, fence, operator }, admission, ready);
   const box = oracleExec ?? exec;
   // The effect gate's decisions, by effect ordinal: a validator's command carries the authorization
   // its own effect was minted, stamped as T64a's permit handle stamps a tool call's (D-T87a-6).
@@ -1588,7 +1592,7 @@ export async function buildRun(
           context: () => contextOf(run),
           authorization: (effect) => currentFor(minted.get(effect)),
           handle: (id) => {
-            const h = handles.get(id) ?? placementHandle({ id, fence }, admission);
+            const h = handles.get(id) ?? placementHandle({ id, fence, operator }, admission);
             handles.set(id, h);
             return h;
           },
