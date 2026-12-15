@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-15T20:12:11Z (the clock as this ledger was first written; the branch was made at 20:07:03Z)
-- Closed: (at close)
+- Closed: 2026-12-15T22:15:23Z
 - Spec: docs/tickets/101g_FIX.9__operator-include-route.md (SHA256 a6ec099c…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-12 at a5e393b8bdcc4123bbe01d5ef657db43942e45e5 (FIX.9's insert on FIX.12's close 10c9c9eb)
 - Branch: stevenvitali/heniochos-spec1-fix-9; PR stacked (opened by the coordinator at landing)
@@ -15,6 +15,11 @@
 
 - 2026-12-15T20:07:03Z: branch made from a5e393b8, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.9, `chainTip` stevenvitali/heniochos-spec1-fix-12.
 - 2026-12-15T20:12:11Z: load 12.40 / 14.11 / 15.67, 38 GiB free, swap 10,089 of 11,264 MB in use, AC power.
+- 2026-12-15T22:14:51Z (git 6ec94170 committer time): the change committed (`6ec94170`). On its staged set the sweeps were clean (confidentiality 50 terms, floor 50; secrets clean, names only; the full-surface sweep clean), and so was the validator's staged history check (no violations).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.9 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.9.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. Its measurement reads the harness's session transcripts, which the START keeps this run from reading.
+- The close (2026-12-15T22:15:23Z): the LEDGER gains the CLOSED line at the end of OPEN FINDINGS, as ledger lines § 6.2 gives it, with `<day>` 2026-12-15 and `<change>` `6ec94170`. CURRENT STATE reads `nextTicket` T101, `lastCompleted` FIX.9 and `chainTip` stevenvitali/heniochos-spec1-fix-9, and the PHASE LOG gains its done line (1,714 bytes). BUILD_INDEX gains row `101g`. No DEFERRALS row opens, flips or takes a note.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds (§ Evidence log). No directive, `prettier-ignore` or `@ts-expect-error` was added.
 
 ## Deferrals read
 
