@@ -9,7 +9,8 @@
  * - the eval path answers `launch` for its own subjects (`ask`): an operation `<trial>.<attempt>` maps
  *   to its case through `trialId`, and its run takes the host's `LiveRuns.run` inputs with the case's
  *   fresh workspace, the forbid layer over the case's protected files and the case's coding task;
- * - every case is checked, and its task's texts sealed, before any subject starts.
+ * - every case is checked, and its task's texts sealed, before any subject starts;
+ * - the in-loop test command's environment is the request's `testEnvironment`, checked first (ADR-400).
  * Construction reads nothing; a call before the engine or store role is ready answers its code.
  */
 import {
@@ -22,6 +23,7 @@ import {
   type StoreScope,
   digest,
   err,
+  findCredentials,
   ok,
   refusal,
 } from "@heniochos/contracts";
@@ -71,6 +73,11 @@ export interface EvalRequest {
   readonly verifier: (record: CaseRecord) => RewardFileConfig;
   /** The verifiers' sandbox field, in place of the composition's (a test's fixture backend). */
   readonly sandbox?: LiveCoreComposition["sandbox"];
+  /**
+   * Each subject's in-loop test command's whole environment: `PATH` alone, checked before any subject
+   * starts, and never the host's own. With none, the command's environment is empty.
+   */
+  readonly testEnvironment?: { readonly PATH: string };
 }
 /** What the eval path is built over: the composition's fields, its host port and its engine inputs. */
 export interface EvalPathInputs {
@@ -107,6 +114,8 @@ interface Running {
   readonly subjects: Map<string, { readonly bound: BoundCase; readonly root: string }>;
   readonly byRun: Map<string, LiveRunInputs>;
   readonly root: string;
+  /** The checked test environment, frozen, or none. */
+  readonly environment: { readonly PATH: string } | undefined;
 }
 
 const refusalOf = (e: unknown): Refusal => {
@@ -119,6 +128,80 @@ const inside = (path: string, root: string) => path === root || path.startsWith(
 const fail = (code: string, reason: string, path: readonly (string | number)[]): never => {
   throw new RefusedError(PART, refusal(code, reason, path));
 };
+
+const ENV_INVALID = "test_environment_invalid";
+/** An absolute path with no empty, `.` or `..` component and no trailing `/` (but `/` itself). */
+const NORMAL = /^(?:\/(?!\.\.?(?:\/|$))[^/]+)+$|^\/$/u;
+/** Whether `s` holds a control character, U+0000 to U+001F or U+007F. */
+const control = (s: string) => [...s].some((c) => c < " " || c === "\u007f");
+/** A host policy grant as a layer's document holds it, before admission parses it. */
+interface HostGrant {
+  readonly kind?: unknown;
+  readonly mode?: unknown;
+  readonly scope?: { readonly paths?: { readonly include?: unknown } };
+}
+/** `sandbox`'s case fold (ADR-360; `src/macos/credentials.ts`), which it does not export. */
+const fold = (s: string): string =>
+  s.normalize("NFD").toLowerCase().toUpperCase().toLowerCase().normalize("NFD");
+const within = (path: string, dir: string) => dir === "/" || inside(path, dir);
+/**
+ * Each `fs.write` include of the host's own layers, which reach every subject's writes, as a
+ * directory: `dir/**` and `dir/*` both the subtree `dir`, wider than `authority`'s compile, which
+ * drops `dir/*` from a box's allows while its monitor still permits it.
+ */
+const hostWrites = (layers: readonly { readonly document: unknown }[] = []): string[] =>
+  layers.flatMap(({ document }) => {
+    const grants = (document as { readonly grants?: unknown } | null)?.grants;
+    return (Array.isArray(grants) ? (grants as (HostGrant | null)[]) : [])
+      .filter((g) => g?.kind === "fs.write" && (g.mode === "permit" || g.mode === "ask"))
+      .flatMap((g) => {
+        const include = g?.scope?.paths?.include;
+        return Array.isArray(include) ? include.filter((p) => typeof p === "string") : [];
+      })
+      .map((p: string) => p.replace(/\/\*\*?$/u, "") || "/");
+  });
+/**
+ * The eval's in-loop test environment (ADR-400): a plain object holding `PATH` alone, read once; a
+ * string of 1 to 4,096 characters with no control character and no credential-shaped span; each
+ * segment absolute, normal, outside the layout root and apart from every host write grant, compared
+ * under the case fold. A refusal names `PATH` and a segment's index, never a value or a caller's key.
+ */
+function environmentOf(given: unknown, layoutRoot: string, writes: readonly string[]) {
+  if (given === undefined) {
+    return undefined;
+  }
+  const at = ["testEnvironment"];
+  const proto: unknown =
+    typeof given === "object" && given !== null ? Object.getPrototypeOf(given) : undefined;
+  if (
+    (proto !== Object.prototype && proto !== null) ||
+    Reflect.ownKeys(given as object).some((key) => key !== "PATH")
+  ) {
+    return fail(ENV_INVALID, "the test environment is a plain object holding PATH alone", at);
+  }
+  const PATH: unknown = (given as { readonly PATH?: unknown }).PATH;
+  if (typeof PATH !== "string" || PATH.length === 0 || PATH.length > 4_096) {
+    return fail(ENV_INVALID, "PATH is a string of 1 to 4,096 characters", [...at, "PATH"]);
+  }
+  if (control(PATH) || findCredentials(PATH).length > 0) {
+    return fail(ENV_INVALID, "PATH holds no control character and no credential", [...at, "PATH"]);
+  }
+  const [layout, written] = [fold(layoutRoot), writes.map(fold)];
+  for (const [i, segment] of PATH.split(":").entries()) {
+    const path = [...at, "PATH", i];
+    if (!NORMAL.test(segment)) {
+      return fail(ENV_INVALID, "each PATH segment is an absolute, normal path", path);
+    }
+    const f = fold(segment);
+    if (within(f, layout)) {
+      return fail(ENV_INVALID, "no PATH segment is in the layout root, where subjects write", path);
+    }
+    if (written.some((w) => within(f, w) || within(w, f))) {
+      return fail(ENV_INVALID, "no PATH segment holds or lies in a host write grant's path", path);
+    }
+  }
+  return Object.freeze({ PATH });
+}
 
 /** The store's commit wake-up in `RecordWatch.wake`'s shape: the run's committed head passed `after`. */
 function commitWake(ledger: LiveStore["ledger"]): Wake {
@@ -264,7 +347,13 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
    * The in-loop test command: the case's `tests.command` over the subject's workspace, its
    * protected tests the oracle's (ADR-365).
    */
-  function configOf(launch: LiveRunLaunch, data: BenchmarkCase, root: string, timeoutMs: number) {
+  function configOf(
+    launch: LiveRunLaunch,
+    data: BenchmarkCase,
+    root: string,
+    timeoutMs: number,
+    environment: Running["environment"],
+  ) {
     const [instance] = launch.definition.verify.stopOn;
     const component = launch.definition.plan.components.find((c) => c.name === instance);
     const implDigest = inputs.host.implDigests([TEST_COMMAND_KIND]).digests[TEST_COMMAND_KIND];
@@ -277,6 +366,7 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
       implDigest,
       argv: data.tests.command,
       cwd: root,
+      ...(environment ? { environment } : {}),
       ...caseOracle(data, root),
       timeoutMs,
       receipt: { executed: data.tests.receiptKey, failed: EVAL_FAILED_KEY },
@@ -297,13 +387,18 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
   }
 
   /** The eval subject's inputs: the host's, with the case's workspace, forbid layer and coding task. */
-  function subjectInputs(launch: LiveRunLaunch, bound: BoundCase, root: string): LiveRunInputs {
+  function subjectInputs(
+    launch: LiveRunLaunch,
+    bound: BoundCase,
+    root: string,
+    environment: Running["environment"],
+  ): LiveRunInputs {
     const base = inputs.runs.run(launch);
     const { request } = base;
     const { verification: _host, ...rest } = request;
     const config =
       bound.fields && launch.definition.verify.stopOn.length > 0
-        ? configOf(launch, bound.data, root, bound.verifier.spec.timeoutMs)
+        ? configOf(launch, bound.data, root, bound.verifier.spec.timeoutMs, environment)
         : undefined;
     return {
       ...base,
@@ -347,7 +442,7 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     if (!made.ok) {
       return made as Result<never, Refusal>;
     }
-    const given = subjectInputs(launch, bound, root);
+    const given = subjectInputs(launch, bound, root, now.environment);
     now.subjects.set(`${m[1]}`, { bound, root });
     now.byRun.set(launch.run.run, given);
     return ok(given);
@@ -375,9 +470,16 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
 
   async function walk(request: EvalRequest, engine: LiveEngine, live: LiveStore) {
     const layout = defaultLayout(inputs.host.facts());
-    const root = layout.ok
-      ? `${layout.value.root}/evals`
+    const top = layout.ok
+      ? layout.value.root
       : fail("host_unavailable", "the host's layout has no eval root", ["host"]);
+    const root = `${top}/evals`;
+    // Before the runner is built, so a refused test environment starts nothing (ADR-400).
+    const environment = environmentOf(
+      request.testEnvironment,
+      top,
+      hostWrites(inputs.runs.authority.policies),
+    );
     const scorer: EvalScorer = evalScorer({
       live,
       host: inputs.host,
@@ -393,6 +495,7 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
       subjects: new Map(),
       byRun: new Map(),
       root,
+      environment,
     };
     const base = commitWake(live.ledger);
     const runner = createLocalTaskRunner(request.config, {

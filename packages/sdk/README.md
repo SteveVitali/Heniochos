@@ -389,7 +389,7 @@ The named exports, by group:
 
 ## The eval path and the census
 
-- **The eval path.** `eval(request)` runs one eval at a time over the engine and the store. Each subject starts on a fresh workspace holding its case's files, and is scored in a scoring run of its own, whose verifier runs in its own placement.
+- **The eval path.** `eval(request)` runs one eval at a time over the engine and the store. Each subject starts on a fresh workspace holding its case's files, and is scored in a scoring run of its own, whose verifier runs in its own placement. The request's `testEnvironment`, `PATH` alone, is each subject's in-loop test command's whole environment: it is checked before any subject starts, and without it that environment is empty.
 - **The scoring run's guard.** The verifier's one effect runs its two commands under one single-use permit, through the run's guard.
 - **The static stage.** The package's static stage checks its one package against its graph row.
 - **The census.** `startCensusRun` runs a shipped cell with its census, so each cell's census passes with `compose`'s invariants, every slot is exercised, and a missing binder or a bypassed part fails.
@@ -547,6 +547,7 @@ Each claim names the layer its evidence reached. `engineered` means built and re
 | A held run's plaintext export is charged to that run's own live meter | fixture-verified | `test/engine-disclosure.test.ts` | REQ-DX-110 on LV-01 |
 | With the orchestrator's event loop blocked, the sidecar child reads the upstream response, and after the block the run completes with its lease's reservation released | fixture-verified | `test/composed-held-orchestrator.test.ts` | REQ-OBS-319 on LV-05 |
 | `eval` runs one eval at a time, each subject on a fresh workspace, scored in its own scoring run with its verifier in its own placement | fixture-verified | `test/eval-path.test.ts` | REQ-DX-110 on LV-01 |
+| Each subject's in-loop test command takes the eval request's `testEnvironment`, `PATH` alone, checked before any subject starts, and an unset one leaves its environment empty | fixture-verified | `test/eval-environment.test.ts`, `tooling/test/sdk-composed-containment.test.mjs` | REQ-EVAL-527 on LV-01 |
 | The verifier's two commands run under one single-use permit, through the run's guard | fixture-verified | `test/eval-guard.test.ts` | REQ-DX-110 on LV-01 |
 | The package's static stage checks its one package against its graph row | fixture-verified | `tooling/test/sdk-s0.test.mjs` | REQ-DX-110 on LV-01 |
 | Each shipped cell's census passes with `compose`'s invariants, every slot is exercised, and a missing binder or a bypassed part fails | fixture-verified | `test/census.test.ts`, `test/census-bypass-mutant.test.ts`, `test/census-tools-mutant.test.ts`, `tooling/test/composition-census.test.mjs` | REQ-DX-330 on LV-11 |
