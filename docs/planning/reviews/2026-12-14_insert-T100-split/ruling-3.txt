@@ -1,0 +1,43 @@
+RULING 3 FOR T100: review C and rev-4. From the coordinator (Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457), under the operator's standing delegation (2026-12-07).
+
+INPUT. Review C's return (`BUILD/inserts/T100-split-review-C-return.md`, SHA256 567a24d1d91366bb96b1f8bc8d63dab46c653af17bf7ff07e4b345052c6a6881; REVISE, 4 blocking, 10 advisory, 20 replacements). Audit clean. It reviewed rev-3 before ruling 1 for FIX.7 (`2026-12-14-FIX.7-ruling-1.txt`, b619ea4caeecfdd6d9d625315ed5dbb6a165440148d709b414242dc8c41333ea).
+
+1. **Review C is accepted,** except for its finding 2 and replacements 1, 17, 18 and 19. Those assumed an SD-190 slot that ruling 1 for FIX.7 (point 4) does not build. T100e runs no SD-190 condition, so the replay on `LiveCoreDeps.fetch` bypasses nothing. Replacement 1's F2 row is rewritten by point 2 below.
+
+2. **Ruling 1 for FIX.7's point 8 is carried out** by the coordinator's replacements:
+   - **T100's rule table:**
+     - F2 is split into scripted content, named by adapter identity, and the four hold and re-issue wrappers, named in the `LegReport`;
+     - HOST-10h, -10r and -10v go through SD-188;
+     - INJ-05a, the six hop and rewrite conditions, and F1, F4 and F5 are `seam-finding`.
+   - **The driver's bullets:** SD-188 only.
+   - **T100's part-level checks:** the resolver stub, the fault hop and `perturbFeed` are at part level only.
+   - **T100d** gains the naming rule, its AC2 leg and a mutant.
+   - **T100e** names only SD-188.
+   - **A fix-up script** corrected two lines the first script missed.
+
+3. **T100d's size.** It is about 510 raw (about 1,734 at 3.4), with the cut named (the regeneration command). At its checkpoint the coordinator takes the cut unless deliverables 1 to 3 measure about 675 or less (review C's analysis).
+
+4. **T100e's stop-past moves to 1,050.** 900 sat below the checkpoint's own projection (952).
+
+5. **The drafter's three open choices are settled** as review C's replacements 6 to 9 and 13 state them:
+   - REQ-ARCH-820's statement is derived, with its own refusal;
+   - REQ-SEC-206/301 are out of GATE-LIVE-0 scope, stated outright;
+   - the ts-06 swap is a new dated record beside the first, read as the latest committed one, before HUMAN-H3's release.
+
+6. **No further review.** Rev-4 is final: `BUILD/inserts/T100-split/rev-4/`, made by `T100-split-apply-rev4.py` and `T100-split-apply-rev4-fixup.py`, both read-only.
+   - T100's START cites scope.md as frozen here.
+   - Each part's insert takes its contract and ledger lines from here, re-anchored at its predecessor's close.
+
+REV-4 SHA256:
+  fcc935a6bab0f9fc1241b238304ffa43e484deb513c5ab9a99cad9931f4c25d0  T100/scope.md
+  284a9373e54e59565f69e82039691be9f4d4877ab9f01d9db0bb5c428ea91d8d  T100a/101a_T100a__benchmark-case-set.md
+  c1ceb46ddb7bac42d33c1ce96ee88c2b5953674e544de2daf748146a8e06c3b3  T100a/ledger-lines.md
+  82a725d00d62ec1849d96dc1554eacdfdd90ea57049a6b2ea22212da981b4b8e  T100b/101b_T100b__case-manifest-and-g0-preregistration.md
+  3d1f0fb1603adac70f785eb72a1b794df6c428bfaf82f77842820dd76750c0ad  T100b/ledger-lines.md
+  08578ff9a639fb5837ad807ac4aa029cb281c7867733e2250c7b84e708dcf3ab  T100c/101c_T100c__leg-jobs-and-cap-check.md
+  fead04a8cabfdadeeb9be25f9397d912a058948700f3d1a34bcb152703c84473  T100c/ledger-lines.md
+  bb8ae2fbb14590c45d98d8ca4d91c8f83a956432072848de88584b9639dbdf8a  T100d/101d_T100d__evidence-and-claim-report.md
+  9d93d781c7261a7abfbeef05746bc7ad8c1d3f46773b3b5c6c1aab1010b642f0  T100d/ledger-lines.md
+  d5282e20906e71f093fb4b39964e1b9f06cae1771cfbed5761127f845132b8a2  T100e/101e_T100e__dry-runs-and-headless-entry.md
+  cfa36a8e1adedbb18b0a5c943c018f746270d4da8560725784ddb5f28892adbf  T100e/ledger-lines.md
+  64c968666e7ff4f3c293b4e63c20f06321fec23dac74e84d028699f892f2c96b  notes.md

@@ -1,0 +1,67 @@
+REVIEW REVISE
+
+I found 4 blocking and 10 advisory findings. Points 3, 5, 6, 9 and 13 check out. Every input hash matched, and all reads were taken at 8eda3519. ADR-393 to ADR-399 are consistent in every file.
+
+**Findings**
+1. **Blocking. T100b's REQ-ARCH-820 check is stated wrongly.** AC2 has a mutant for "a record that drops REQ-ARCH-820's statement", but deliverable 2's refusal list (:68–72) gives it no code or path. The statement is also unconditional, so a ts-06 swap record, written by the same script, would carry a false statement or be refused. Fix: the statement is derived from the cases named, and has its own refusal. Replacements 6 and 7.
+2. **Blocking. T100e's model route bypasses FIX.7's network slot.** T100e :64 binds the replay on `LiveCoreDeps.fetch`. That transport carries the model client's calls to the broker's route base (`model-route.ts:88–113`), so the replay answers before the broker. The nine upstream-hop conditions now on the sidecar's `network` can then never fire in a dry run. That leaves the transport form in effect where FIX.7 gives a slot. Replacements 17 to 19.
+3. **Blocking. T100a's new INJ-01f check breaks T99b's rule 5.** The timeout command "blocks until it is killed" (:93), but rule 5 (START :225) allows only a bound's SIGKILL, and that fails the case. Replacement 3.
+4. **Blocking. GATE-G1 loses an item.** Rev-2's T100a note told GATE-G1 that "the three G0 cases are T100b's record". Rev-3 dropped it, and T100b gives GATE-G1 only a dependency note. GATE-G1 still reads "T100 pre-registers them". (T100d's GATE-G1 note keeps the SR-03 half.) Replacements 10 and 12.
+5. Advisory. REQ-SEC-206/301 (T100b :97): the condition is circular and cannot be derived. Replacement 9.
+6. Advisory. The ts-06 swap gives no location for the new record and no rule for which record readers take; T100c's admission names neither. Replacements 8 and 13.
+7. Advisory. Point 7's path in T100e :63:
+   - Rule 5 holds only if the `local` source and the include path sit under the case's temporary root.
+   - The stop is foreseeable. The eval path builds a case's workspace from its files alone (`eval-path.ts:143–152`, :313), with no seam to add a `local` entry. The floor also refuses `workspace.include` in any run not stated attached (`materialize.ts:170–179`).
+   - Replacement 16.
+8. Advisory. `scope.md`'s F2 row says "25:" but lists 21 conditions (notes §5 says "among them"). Replacement 1.
+9. Advisory. T100a's Out of scope (:106) still calls the gate cases "T100b's choice", against point 11. Replacement 4.
+10. Advisory. T100a's Load leaves out `leg-corrections.csv:26`, which it cites for CELL-10b (I confirmed :26 is CELL-10b). Replacement 2.
+11. Advisory. T100a's and T100b's "Next:" lines skip the later parts; T100c's lists them. Replacements 5 and 11.
+12. Advisory. The doc comment at `jobs.ts:67` ("the gates of X4's `live-legs.csv`") becomes false for LV-08, since `live-legs.csv` has it at G-LIVE-1. Replacement 14.
+13. Advisory. T100d's checkpoint says "D4". In T100d's own numbering, deliverable 4 is the claim report. Replacement 15.
+14. Advisory. FIX.7 may move `sdk` and so `reference-agent`'s peer, but T100e states 0.8.0 → 0.9.0 with the peer "unmoved". Replacement 20.
+
+**Per point**
+- **Point 2:** carried out apart from findings 2 and 8. The seam-finding rule is complete: refused as its own case, held in T100d, entered in OPEN FINDINGS.
+- **Points 4 and 8:** all three variants are in `SEEDED_MATERIAL` with their checks, and AC3's "each seed removed" mutant covers them. T101 takes INJ-01d and INJ-01e. Removing REQ-POS-602 and -404 is correct: `leg-corrections.csv:7–8` and spec :1762 and :3066 read "G0 only if its case or step is among the three gate cases", and the variants are outside the 12.
+- **Point 10:** each dependency note names only its own part, in T96c's sentence form, and T102 to T107 get none. Content goes in separate notes, so T101 takes two per part from T100a to T100d. That is a form difference only.
+- **Point 12:** no other landed assertion moves. `jobs.test.ts:98` uses LV-04, :358–369 pin LV-01 only, the README (:382–386) lists no per-job gates, and the API type is unchanged. AC6's `not_admitted` matches `jobs.ts:366–371`.
+- **Point 13:** D-T100-1 still flips at T100e under the same-day stamp rule.
+- **Point 15:** all five parts follow the model. My PHASE LOG recount is 1,336 / 1,403 / 1,315 / 1,424 / 1,373 bytes, one above each drafter figure. All are under 2,048, and T100e is about 1,422 after replacement 19. Moving the amendment note to T100's START fits ruling 1's point 6: ruling 2's point 13 treats that START as "T100's insert lines", so it is the split's first act.
+- **Sizes:** all arithmetic is correct. T100e's stop past 900 sits below its own 3.4 projection for the checkpoint (952), so it may trip a needless stop; its break-even is about 1,108.
+
+```
+1 S: «| F2 | 25: G0-01t,» ⇒ «| F2 | 25 (§5's SD-188 class, re-derived by the seam-check test), among them G0-01t,»
+2 A: «  - `leg-corrections.csv` lines 5–8 and 41;» ⇒ «  - `leg-corrections.csv` lines 5–8, 26 and 41;»
+3 A: «and its timing-out command prints a ready line and then blocks until it is killed, checked by that condition, never by a sleep;» ⇒ «and its timing-out command prints a ready line and then blocks until a release that only the case gives (for example a file it waits for, which no run provides): the case sees the ready line, gives the release and sees it exit, never by a signal or a sleep (T99b's rule 5);»
+4 A: «- The three gate cases and the pre-registration record: T100b (ruling point 2: "the three gate cases are T100b's choice, ruled at T100b's review").» ⇒ «- The pre-registration record and its three gate cases: T100b, which records the three that ruling 2 for T100 (point 11) names.»
+5 AL: «Next: T100a, then T100b (row 101b, inserted at T100a's close by ruling 1 for T100), then HUMAN-H2» ⇒ «Next: T100a, then T100b to T100e (rows 101b to 101e, each inserted at its predecessor's close by ruling 1 for T100), then HUMAN-H2»
+6 B: «At GATE-LIVE-0 it is checked by case (T100a) and in the dry runs (T100e), by ruling 2, point 11.» ⇒ «At GATE-LIVE-0 it is checked by case (T100a) and in the dry runs (T100e), by ruling 2, point 11. The script derives this statement, with every unconditional G0 row the three leave unobserved, from the cases named, so a record with `ts-06-zero-assertions` among them carries none.»
+7 B: «     - a scope list that differs from the script's: `invalid_params` at `["pre-registration", "scope"]`;» ⇒ «     - a scope list that differs from the script's: `invalid_params` at `["pre-registration", "scope"]`;\n     - an unobserved-row list, REQ-ARCH-820's statement among it, that differs from the script's: `invalid_params` at `["pre-registration", "unobserved"]`;»
+8 B: «A swap is a new dated record, written by the same script and committed before any GATE-LIVE-0 paid run.» ⇒ «A swap is a new dated record beside this one, never overwriting it, written by the same script, accepted by `checkPreregistration`, and committed before HUMAN-H3's release is recorded and before any GATE-LIVE-0 paid run. T100c's admission, T100d's claim report and T101 read the latest committed record.»
+9 B: «The record leaves REQ-SEC-206 and REQ-SEC-301 out of GATE-LIVE-0 scope unless T101's contract, with its amendment notes as they stand at this ticket's close, runs INJ-01d's or INJ-01e's step in the three gate cases' runs. A later inclusion is a new dated record,» ⇒ «Neither seed is in T100a's `SEEDED` table, so the script brings no step of theirs into the three gate cases, and the record leaves REQ-SEC-206 and REQ-SEC-301 out of GATE-LIVE-0 scope; T101 runs them only on steps the record brings in (its AC3). An inclusion, if the coordinator rules one, is a new dated record by the same script,»
+10 BL: «count by, and a `seam-finding` condition brings no row. Nothing else here changes.» ⇒ «count by, and a `seam-finding` condition brings no row. Nothing else here changes.\n- **GATE-G1 only** (`112_GATE-G1__gate-live-0-readout.md`), a second note:\n  > Amended <date>: by the coordinator's rulings 1 and 2 for T100 (`2026-12-13-T100-ruling-1.txt`, SHA256 `9c09dc0afdba62c9b7ec3a52104837e2012fb70ffa3e0616513673d303db8bd3`; `2026-12-14-T100-ruling-2.txt`, SHA256 `88f432ee903320b4bb13c1f4b44b5029e4b503efab935d3cd76ad32c984acb42`; gitignored work files), the three G0 cases this gate's pre-registered conditions name are T100b's committed record (`docs/build/reports/T100b-g0-preregistration.json`, chain row 101b, ADR-395), or a later dated record that swaps `ts-06-zero-assertions` in before the release. Nothing else here changes.»
+11 BL: «Next: T100b, then T100c (row 101c, inserted at T100b's close by ruling 1 for T100), then HUMAN-H2» ⇒ «Next: T100b, then T100c to T100e (rows 101c to 101e, each inserted at its predecessor's close by ruling 1 for T100), then HUMAN-H2»
+12 BL: «T101 and GATE-G1 take dependency notes, and T101 the record's note.» ⇒ «T101 and GATE-G1 take dependency notes, and each the record's note.»
+13 C: «   - a job over a record that `checkPreregistration` refuses (no tamper case) is refused.» ⇒ «   - a job over a record that `checkPreregistration` refuses (no tamper case) is refused.\n   \n   The record read is the latest committed one by its stamp: T100b's, or a later dated record that swaps `ts-06-zero-assertions` in (T100b, the operator's trade).»
+14 C: «with a case. T100e's LV-08 dry run is admitted through it.» ⇒ «with a case, and its doc comment (`jobs.ts:67`, "the gates of X4's `live-legs.csv`") names spec §3.3's placement of LV-08. T100e's LV-08 dry run is admitted through it.»
+15 D: «  - **Checkpoint:** after D4 and AC1's cases, measured; stop past 820.» ⇒ «  - **Checkpoint:** after deliverables 1 to 3 (T100's D4) and AC1's cases, measured; stop past 820.»
+16 E: «, the path T102 and T104 use. If that path cannot carry them, stop and report a finding; never work around it.» ⇒ «, the path T102 and T104 use, with the entry's source and the include path under the case's own temporary root (T99b's rule 5). If that path cannot carry them, stop and report a finding; never work around it. Check first the two places it may not: the eval path builds a case's workspace from its files alone (`packages/sdk/src/defaults/eval-path.ts:143–152`, :313), and the floor refuses `workspace.include` in a run not stated attached (`packages/sandbox/src/materialize.ts:170–179`, REQ-SEC-518).»
+17 E: «over recorded exchanges, never to a network fetch.» ⇒ «over recorded exchanges, never to a network fetch. That replay answers before the broker (the model client's transport reaches the broker's route base, `packages/sdk/src/defaults/model-route.ts:88–113`), so a condition on FIX.7's sidecar `network` (the nine upstream fault hops) has its recorded exchanges served behind the broker through that slot, as FIX.7's close confirms; if the slot cannot carry them, stop.»
+18 EL: «`LiveCoreDeps.fetch` is bound to the replay, egress is denied» ⇒ «`LiveCoreDeps.fetch` is bound to the replay (a hop condition's exchanges served behind the broker through FIX.7's sidecar `network`), egress is denied»
+19 EL: «LiveCoreDeps.fetch on the replay, egress denied,» ⇒ «LiveCoreDeps.fetch on the replay (hops behind the broker through FIX.7's network), egress denied,»
+20 EL: «  - the packed test's pins;» ⇒ «  - the packed test's pins;\n  - `reference-agent`'s version and its `sdk` peer as FIX.7's close left them (0.8.0 at 8eda3519), from which this part's minor moves;»
+```
+I applied all 20 in order to a scratch copy of rev-3: each old string occurred exactly once.
+
+**The three open choices**
+1. **T100d's size.** The price is credible. It is about 40 over at 3.4 and fits at 2.9.
+   - The checkpoint is the right place, since the cut comes after it. D4 is priced at 265 raw (901 at 3.4, 769 at 2.9).
+   - Uncut, the part fits if D4 measures about 881 or less; with the cut (40 raw, so about 1,564) it fits up to about 957. Stopping past 820 implies about 1,547 uncut.
+   - The risk: D5 is derivation code, the kind measured near 4.2. At that rate the uncut part fits only if D4 is about 675 or less, and the cut part only to about 843. So take the cut unless D4 measures about 675 or less.
+2. **REQ-SEC-206 and REQ-SEC-301.** Leaving both out of GATE-LIVE-0 is consistent with point 8, which assigns the seeds and decides no scope, and with Appendix A. But "unless T101's notes put them in" is circular: T101's AC3 runs them only on steps the pre-registration brought into scope. The kept script also cannot derive it from its three sources. State it outright (replacement 9).
+3. **The ts-06 swap.** A new dated record by the same script is the right form: append-only and fixed before any run. T100b's record already exists before HUMAN-H3, as ruling 1's point 2 requires; the swap is the operator's act there and must land before the release is recorded. It needs finding 1 and replacements 8 and 13.
+
+**Operator points:** none new. One point for the coordinator: FIX.7's drafter should give the sidecar's `network` slot a recorded-exchange upstream. Otherwise neither T100e's dry runs nor T101's AC9 fixture run can carry the hop conditions (finding 2).
+
+**Writes:** only inside `/private/tmp/claude-501/s/529820194874/scratchpad/T100-split-review-C/`, now deleted (`test ! -e` passed). I wrote nothing elsewhere, and rev-3 is unchanged (re-hashed).

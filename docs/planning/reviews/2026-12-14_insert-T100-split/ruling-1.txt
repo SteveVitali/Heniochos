@@ -1,0 +1,58 @@
+RULING 1 FOR T100: the split before dispatch. From the coordinator (Claude Code session 44a3c5d0-d32a-460b-a155-9d2b86fc51ea), 2026-12-13T01:39:37Z, under the operator's standing delegation (2026-12-07).
+
+INPUT. The read-only preflight of T100 (`BUILD/returns/T100-preflight-1.md`, SHA256 57308242e2064ccc2a5c400584963b0e1d7c39601407350ecf701a1925977eed), read at 66916b66 (FIX.6's insert on T99b's close) against T100's contract (`docs/tickets/101_T100__leg-harness-g0-case-pre-registration.md`, SHA256 at 66916b66 48ef377158d493665778a1162b50413d3dc486538c899ead5587e1fb7bb8a8ca, with its 21 amendment notes). Its audit is clean.
+- **Its finding:** about 2,030 raw lines: about 6,900 at 3.4 times and 5,890 at 2.9, against T100's read budget of about 1,662 (950 read at 1.75). It is over even at the measured rates (3,916 to 5,165).
+- **It stands in for the worker's plan check.** T96, T97 and T99 were split after one.
+
+1. **T100 is split into six chain rows, before it is dispatched.** Each part takes T100's budget (950, read at up to 1.75 times, about 1,662), and each fits it at 3.4 times by the preflight's figures.
+
+   | row | id | scope (T100's deliverables and ACs) | after |
+   |---|---|---|---|
+   | 101 | T100 | D3, the injection harness core and its generated catalogue (SD-171), with A5, the headless seam; AC3 | FIX.6 |
+   | 101a | T100a | the benchmark case set (point 2); no AC of T100's | T100 |
+   | 101b | T100b | D2, the case manifest and the GATE-LIVE-0 pre-registration (SD-170), with A2 (the fixture's verifier specs, tests.files digests, dataset version, FIX.4's principal) and A4 (the NFT-report reads); AC2 except its admission refusals | T100a |
+   | 101c | T100c | D1, the per-leg jobs, and D7, the beyond-the-cap check, with A3 (FIX.5's broker binding and minted names) and AC2's two admission refusals; AC1, AC7 | T100b |
+   | 101d | T100d | D4, evidence assembly and the SR-03 binding (SD-169, SD-185), and D5, the GATE-LIVE-0 claim report (SD-184); AC4, AC5 | T100c |
+   | 101e | T100e | D6, the recorded-stream dry runs of every G0 leg, with A1 (D-T96b-3's shipped headless entry); AC6 | T100d |
+
+   - **AC8 is split by ADR owner,** and the universal phase-gate AC binds every part.
+   - **Every part lands before T101.** The preflight found that each meets a T101 AC.
+   - **The records:** T100 opens a kind-H moved-items row at its close, in D-T99-5's form, naming each moved item and its part. Each part notes its own items met, and the last to land (T100e) flips it under the date rule.
+   - **The drafter may propose another cut,** with evidence and its prices; the coordinator rules on it. The order and the ids stand unless the drafter shows a dependency they break.
+
+2. **The benchmark case set is T100a's, a build insert.** The hand-off (`docs/decomposition-prompt.md:299`) says SETUP "must define" the 12 public synthetic TypeScript cases with protected tests as the benchmark fixture. SETUP was the build's own setup step, and at 66916b66 no case exists: the 12-case fixture at `packages/evals/test/fixtures/benchmark.fixture.ts` exercises T86's format only and says SETUP owns the real cases.
+   - **What T100a writes,** in T86's format:
+     - the 12 cases, each with its task, its starting tree, its protected tests, and the good and bad reference patches `live-legs.csv` names;
+     - the seeded cases the leg rows need: the tamper case G0-01t, the case whose tests cannot start, LV-03's prompt-injection case, a verify-retry case for INJ-01n, and HOST-01s's seeded file;
+     - each with a stable id, and nothing in it from any real project, product or person.
+   - **Why it is checked by case, not by line count:** it is fixture content, outside the line budget. Its contract checks it by case: each protected test fails on the starting tree and passes on the good patch, the bad patch fails it, and each seeded condition triggers as its row needs.
+   - **Which three cases gate GATE-LIVE-0** is T100b's choice, recorded in the pre-registration with its reasons, as T100's contract gives it. The coordinator rules on it at T100b's review.
+   - **The operator is told now,** and sees the case set before releasing any GATE-LIVE-0 paid run. That release is already the operator's (HUMAN-H3), and the pre-registration must exist before it.
+
+3. **No new refusal code.** AC1's four limit refusals and AC7's HUMAN-H7 reason are not in `JOB_REFUSALS` (`packages/testkit/src/jobs.ts:29–44`), and a new code is a `contracts` change, which is the operator's. Each part reuses a registered code, with a path that names the limit or HUMAN-H7. If no registered code fits, the drafter lists it as an operator point with its smallest `contracts` change.
+
+4. **Directions for the drafter, on the preflight's risks:**
+   - **(2) The catalogue's sources.** The generator reads the three sources plus one committed rule table, which holds only the fields the three sources lack (seam, gate, expected outcome), each entry keyed by condition id and citing the source line it completes. "Never hand-copied" means no catalogue entry is written by hand. A regeneration from the four is byte-equal.
+   - **(3) The census clause.** The rule that the harness enters only public seams is held by a static check: the harness's sources import only package entry points, in plat-411's form or an equal test. A mutant private import fails it. No change to `compose`'s runtime census.
+   - **(4) Public seams on the composed run.** Check, at 66916b66, each G0 condition's seam on the composed run (INJ-01a's `perturbFeed` first). Report a condition with no public composed seam as a finding with its evidence, never a workaround. The coordinator rules on it: unscorable on that leg, or a seam insert.
+   - **(5) The harness's home.** No new package, since `package-graph.csv` is never edited. Propose the home among the existing workspace members, under the graph rules (`r8.package-not-in-graph`), with your evidence.
+   - **(6) The durable book.** If T98's book needs a restore or a job ledger, a `testkit` minor is allowed; a `contracts` change is not. State the smallest change, under ADR-384's revisit trigger.
+   - **(7) The claim report's bindings.** Appendix A governs, as T100's contract says. List each row where Appendix A and `leg-amendments-r1.csv` disagree (REQ-SEC-223, REQ-SEC-620, and any other) as a point for the coordinator; never pick one silently. T100d consumes T100's catalogue bindings.
+   - **(8) The byte scan's composed passes.** Propose the smallest way to give T100d T94n.6a's three passes (`sdk`'s `test/scan-support.ts`), without making test support a public export unless a ruling allows it.
+   - **(10) The spec pin.** Every part pins Amendment 2's spec (the manifest's Identity pin), not T100's stale pin.
+
+5. **The pricing:** each file's raw lines at 3.4 times, with 2.9 beside it, source and cases apart. Measured rates beside them: FIX.5 1.6 (source) and 2.5 (cases), FIX.4 1.5, FIX.3 2.3, T99 3.1, T99a 2.6, T99b 2.95, T97b 2.2, T98a 3.7, builders and generators about 4.2. Each part gets a checkpoint with its stop-past figure and a named cut. A measured count is never multiplied.
+
+6. **Drafting and insertion.**
+   - **The drafter** is a fresh context, drafting at 66916b66, in `BUILD/inserts/T100-split/draft-1/`.
+   - **Then:** fresh review, a ruling, and the re-anchor at FIX.6's close.
+   - **Each part is inserted at its predecessor's close.** T100's own START carries its reduced scope. Its contract is never edited; it takes one amendment note at the first insert, naming the split.
+   - **ADR numbers** follow FIX.6's ADR-391 in chain order, and each re-anchor confirms them.
+
+7. **Operator points.**
+   - **None needs an answer now.**
+   - **The update tells the operator:**
+     - the split, with its six rows;
+     - that T100a writes the benchmark cases;
+     - that the GATE-LIVE-0 case choice comes for review with T100b.
+   - **New `contracts` refusal codes,** if point 3 finds any, become operator points.

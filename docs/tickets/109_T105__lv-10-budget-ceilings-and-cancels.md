@@ -88,3 +88,5 @@ From `docs/tickets/00_MANIFEST.md § Cross-cutting invariants`, by name: **live-
 > - INJ-10s (F5; its receipts are the guard's meter's).
 >
 > D-T59-2's INJ-10f leg and D-T43-3's fault-hop wording read so. Nothing else here changes.
+
+> Amended 2026-12-14: by the coordinator's rulings 1 and 2 for T100 (`2026-12-13-T100-ruling-1.txt`, SHA256 `9c09dc0afdba62c9b7ec3a52104837e2012fb70ffa3e0616513673d303db8bd3`; `2026-12-14-T100-ruling-2.txt`, SHA256 `88f432ee903320b4bb13c1f4b44b5029e4b503efab935d3cd76ad32c984acb42`; gitignored work files), CELL-10b's verify-retry case whose tests never pass is T100a's never-passing variant of `ts-04-verify-retry`, held in `SEEDED_MATERIAL` outside the 12 (chain row 101a, ADR-394; ruling 2, point 4). Nothing else here changes.
