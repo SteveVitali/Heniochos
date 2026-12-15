@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-15T16:38:25Z (the clock as this ledger was first written; the branch was made at 16:32:22Z)
-- Closed: (at close)
+- Closed: 2026-12-15T18:36:38Z
 - Spec: docs/tickets/101f_FIX.8__eval-test-environment.md (SHA256 15b377bb…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-t100e at 837a7dd8495ada81a04d5436154ae88b8951121e (FIX.8's insert on T100e's close 253a00e6)
 - Branch: stevenvitali/heniochos-spec1-fix-8; PR stacked (opened by the coordinator at landing)
@@ -15,6 +15,10 @@
 
 - 2026-12-15T16:32:22Z: branch made from 837a7dd8, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.8, `chainTip` stevenvitali/heniochos-spec1-t100e.
 - 2026-12-15T16:38:25Z: load 18.46 / 21.05 / 23.58, 41 GiB free, swap 9,853 of 11,264 MB in use, AC power.
+- 2026-12-15T18:35:05Z (git 5ec80920 committer time): the change committed (`5ec80920`), the sweeps clean on its staged set (confidentiality 50 terms, floor 50; secrets clean, names only), and the validator clean in tree and staged modes.
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.8 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.8.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. Its measurement reads the harness's session transcripts, which the START keeps this run from reading. There is no `runs/FIX.8.trace.jsonl`.
+- The close (2026-12-15T18:36:38Z): DEFERRALS gains D-FIX.8-1 as its last row and the note on D-T94i-1, as ledger lines § 6.1 give them, with `<date>` and `<when>` the date alone (neither row held the close's UTC date). The LEDGER gains the CLOSED line at the end of OPEN FINDINGS (§ 6.2, `<change>` 5ec80920), CURRENT STATE (`nextTicket` T101, `lastCompleted` FIX.8, `chainTip` stevenvitali/heniochos-spec1-fix-8, `updatedAt`) and the PHASE LOG done line (1,623 bytes). BUILD_INDEX gains row `101f`. No other row takes a note or a flip.
 
 ## Deferrals read
 
