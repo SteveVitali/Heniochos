@@ -2,7 +2,7 @@
 // recorded exchanges, through T100c's leg job and T100's driver over FIX.7's named slot.
 // - **Admitted against fixtures only:** the case's journal with GATE-LIVE-0 released, a fixture copy of
 //   HUMAN-H2's readout and LEDGER row, STOP-PAID absent, and `present` true only for the fake
-//   credential the case binds. The pre-registration is T100b's committed record.
+//   credential the case binds. The pre-registration is the latest accepted record (ADR-396 decision 5).
 // - **The model route** is `LiveCoreDeps.fetch` bound to `model.replayExchanges` (the driver's world):
 //   every request the backend sends must reach the replay. **Egress is denied** by the fixture backend:
 //   its record's network is all-or-nothing, so any `net.fetch` or `net.connect` grant is refused at

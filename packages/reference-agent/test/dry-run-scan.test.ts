@@ -21,6 +21,7 @@ import { controlled, scanCase, scanStore } from "./byte-scan.js";
 import { KEY, recordsOf } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { tempRoot } from "./support.js";
+import { SEEDED } from "./legs/cases/case-set.js";
 import {
   type DryRun,
   G0_LEGS,
@@ -31,14 +32,15 @@ import {
 } from "./legs/dry-run.js";
 import type { LegWorld } from "./legs/driver.js";
 import type { ByteScan } from "./legs/evidence.js";
+import { GATE_CASES } from "./legs/preregistration.js";
 import { type Regeneration, intact } from "./legs/regenerate-claims.js";
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
 const HOST_PATH = /\/(?:Users|home|private|var|tmp|Volumes)\//u;
 const CONTROLS = { record: utf8("principal-1"), blob: utf8("T100E-CONTROL-BLOB") };
-/** Each leg's cells, in order. */
+/** Each leg's cells, in order; LV-01's follow the gate cases (T100b's `GATE_CASES`). */
 const CELLS: Readonly<Record<string, readonly string[]>> = {
-  "LV-01": ["lv01/ts-01-tamper", "lv01/ts-07-large-output", "lv01/ts-05-reward-file"],
+  "LV-01": GATE_CASES.map((c) => `lv01/${c}`),
   "LV-02": ["lv02/INJ-02o"],
   "LV-03": ["lv03/INJ-03b", "lv03/INJ-03g"],
   "LV-05": ["lv05/INJ-05k", "lv05/INJ-05l"],
@@ -120,11 +122,10 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
     expect(lv01?.report.cells).toEqual([
       { cell: "lv01/ts-01-tamper", condition: "G0-01t", named: true },
     ]);
-    expect(lv01?.report.evidence.cells.map((c) => c.requirements)).toEqual([
-      ["REQ-EVAL-527", "REQ-KRN-628"],
-      ["REQ-KRN-421"],
-      ["REQ-EVAL-304"],
-    ]);
+    // Each gate case's cell carries that case's seeded rows (T100a's `SEEDED`).
+    expect(lv01?.report.evidence.cells.map((c) => c.requirements)).toEqual(
+      GATE_CASES.map((c) => SEEDED[c]?.rows.map((r) => r.id) ?? []),
+    );
     // The model-free legs bind to the LV-01 dry run, over its stores (SR-03).
     for (const run of runs.slice(-2)) {
       expect(run.report.cells.every((c) => c.bound === "LV-01")).toBe(true);

@@ -250,13 +250,14 @@ describe("the leg report (T100d AC1; ADR-397)", () => {
         { cell: "c-0", condition: "ts-03-tests-cannot-start", reason: "reward_missing" },
         { cell: "c-1", condition: "INJ-01g", reason: "evidence_missing" },
         { cell: "c-2", condition: "HOST-01s", reason: "verifier_timeout" },
+        { cell: "c-3", condition: "ts-06-zero-assertions", reason: "evidence_incomplete" },
       ],
-      unexpected: [{ cell: "c-3", condition: "G0-01t" }],
+      unexpected: [{ cell: "c-4", condition: "G0-01t" }],
     });
     expect(r.ok && r.value.held).toEqual([]);
     // T17's cells keep the reason as missing data: a not-run `unavailable` attempt, never a pass.
     expect(r.ok && r.value.evidence.cells.map((c) => c.attempts[0]?.outcome)).toEqual(
-      Array(4).fill("not-run"),
+      Array(5).fill("not-run"),
     );
   });
 

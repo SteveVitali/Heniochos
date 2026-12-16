@@ -219,7 +219,7 @@ describe("the claim report (T100d AC2; ADR-398)", () => {
     });
   });
 
-  it("takes the seven conditional rows' scope from T100b's record, and lists its unobserved arms beside their rows", () => {
+  it("takes the seven conditional rows' scope from the latest accepted record, and lists its unobserved arms beside their rows", () => {
     const r = report([
       leg([
         { id: "c-01c", row: "REQ-POS-708", condition: "HOST-01c" },
@@ -234,12 +234,21 @@ describe("the claim report (T100d AC2; ADR-398)", () => {
       "docs/2_canonical_spec.md:6606",
       `the GATE-LIVE-0 pre-registration of ${record.stamp}`,
     ]);
-    expect(at("REQ-ARCH-820")?.unobserved?.map((u) => u.arm)).toEqual(["ts-06-zero-assertions"]);
-    expect(at("REQ-EVAL-304")?.unobserved?.[0]?.cites).toEqual([
-      `the GATE-LIVE-0 pre-registration of ${record.stamp}`,
-      FINDINGS.removal,
-    ]);
-    // Neither arm counts as observed: each row's status still comes from its cells.
+    // Each arm the record names stands beside its row, citing the record; REQ-EVAL-304's arms also
+    // cite the removal finding (ADR-398 decision 4). No other row carries an arm.
+    const cite = `the GATE-LIVE-0 pre-registration of ${record.stamp}`;
+    expect(record.unobserved.map((u) => u.arm)).toContain("removal");
+    for (const u of record.unobserved) {
+      expect(at(u.row)?.unobserved).toContainEqual({
+        arm: u.arm,
+        statement: u.statement,
+        cites: u.row === "REQ-EVAL-304" ? [cite, FINDINGS.removal] : [cite],
+      });
+    }
+    const pair = (row: string, arm: string) => `${row} ${arm}`;
+    const carried = r.rows.flatMap((x) => (x.unobserved ?? []).map((u) => pair(x.row, u.arm)));
+    expect(carried.sort()).toEqual(record.unobserved.map((u) => pair(u.row, u.arm)).sort());
+    // No arm counts as observed: each row's status still comes from its cells.
     expect([at("REQ-ARCH-820")?.status, at("REQ-EVAL-304")?.status]).toEqual([
       "not-run",
       "not-run",
