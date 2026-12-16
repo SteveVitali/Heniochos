@@ -1,15 +1,15 @@
 /**
  * Binding a run's plan (SD-052; ADR-120; REQ-KRN-207, REQ-KRN-218, REQ-SEC-335; K7 §3.5, §3.8 and F6).
- * Before a run's first model call its plan is stored as an artifact, by its canonical text, through the
- * host's injected plan store, and the binding the run header records as `compose.plan.bound` names
- * the plan's digest and that artifact. A resumed run reads its plan back by the digest its header
- * recorded, checked against that digest, never from a newer plan. A run keeps its plan for its whole
- * lifetime: at C0 there is no swap, so a binder refuses a second plan for a run it has bound, and a
- * new plan applies only to a new run. Nothing here imports or loads code.
+ * Before a run's first model call its plan is stored as a structural artifact, by its canonical text,
+ * through the host's injected plan store, and the binding the run header records as
+ * `compose.plan.bound` names the plan's digest and that artifact's structural ref (ADR-402). A
+ * resumed run reads its plan back by the digest its header recorded, checked against that digest,
+ * never from a newer plan. A run keeps its plan for its whole lifetime: at C0 there is no swap, so a
+ * binder refuses a second plan for a run it has bound, and a new plan applies only to a new run.
+ * Nothing here imports or loads code.
  */
 import {
   type CallOptions,
-  type ContentRef,
   type Digest,
   type Refusal,
   type Result,
@@ -22,7 +22,7 @@ import {
   validateConfig,
 } from "@heniochos/contracts";
 import type { PlanBound, PlanResolved, ResolvedPlan } from "@heniochos/contracts/compose";
-import type { EventDraft, PlanBinding } from "@heniochos/contracts/run";
+import type { EventDraft, PlanBinding, StructuralRef } from "@heniochos/contracts/run";
 import { planDigest } from "./identity.js";
 import type { PlanResolution } from "./source.js";
 
@@ -33,7 +33,8 @@ export interface StoredPlan {
 }
 /** The host's plan artifact store (the content store of the composed run): it keeps a plan and reads it back by its digest. */
 export interface PlanStore {
-  put(plan: StoredPlan, options?: CallOptions): Promise<ContentRef>;
+  /** Keeps `plan` and returns its structural ref: plain `sha256:` over the canonical text's UTF-8 bytes (REQ-RUN-224). */
+  put(plan: StoredPlan, options?: CallOptions): Promise<StructuralRef>;
   /** The canonical text stored for `planDigest`, if any. */
   get(planDigest: Digest, options?: CallOptions): Promise<string | undefined>;
 }
@@ -181,11 +182,11 @@ export function createPlanBinder(config: Record<string, never>, deps: PlanBinder
 export const COMPOSE_EVENT_SCHEMAS = Object.freeze({
   "compose.plan.bound": {
     id: "heniochos/compose/plan-bound@1",
-    digest: "sha256:fa1f837092aac1a072729ce50c045f608c26507bfdad0bfe54187efb33951a2e",
+    digest: "sha256:0aa71b9d7d592f6acc5f4b6cd9517fbdfd33c86a77723eae904993090da73c26",
   },
   "compose.plan.resolved": {
     id: "heniochos/compose/plan-resolved@1",
-    digest: "sha256:696e9da6d3ad56ae44fa7f37b5ab1769dc8697e546a2b8f158e6c75b86ad02de",
+    digest: "sha256:86cc29dd5d479d0fa2a16dff419a646b80f52345bfc2621124df935c88c052b3",
   },
   "compose.component.placed": {
     id: "heniochos/compose/component-placed@1",

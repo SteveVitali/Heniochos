@@ -3,11 +3,12 @@
 // log their creates, calls and disposals and fail on request, and a synthetic composition for the
 // census. Kinds, knobs and digests are illustrative; nothing here names a real package's code.
 import {
-  type ContentRef,
   type Digest,
   type EventEnvelope,
+  type JsonValue,
   type ProducerRef,
   type RunRef,
+  digest,
   unwrap,
 } from "@heniochos/contracts";
 import {
@@ -80,14 +81,10 @@ export function planStore(): PlanStore & { readonly texts: Map<string, string> }
     texts,
     async put(p) {
       texts.set(p.planDigest, p.canonical);
-      return {
-        origin: RUN.scope,
-        erasureScope: "plans",
-        epoch: 0,
-        digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-        digestDomain: "keyed-content@1",
-        byteLength: p.canonical.length,
-      } as ContentRef;
+      // The plan's structural ref: `sha256:` over its canonical text, which is its JCS digest (ADR-402).
+      const bytes = new TextEncoder().encode(p.canonical);
+      const d = unwrap(digest(JSON.parse(p.canonical) as JsonValue), "compose");
+      return { digest: d, digestDomain: "structural@1", byteLength: bytes.byteLength };
     },
     async get(d: Digest) {
       return texts.get(d);

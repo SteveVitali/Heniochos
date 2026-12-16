@@ -4,12 +4,12 @@ import "./no-network.js";
 // the store's files, then the record and blob passes, each with its positive control). Each dry run is
 // admitted on fixtures, replayed, with its egress denied and its census empty, and writes T100d's
 // report and the regenerated claim report under the case's root.
-// - **The one owed hold** (worker rulings 3 and 4 for T100e): every store carries exactly T72's
-//   `content-resolves` on `compose.plan.bound` (`OWED_TO_FIX_10`), read from the held report and from
-//   `checkLedger` itself, and nothing else. FIX.10's close turns this into a clean pass.
+// - **The clean pass** (FIX.10; ADR-402): no store holds a violation, read from each report and from
+//   `checkLedger` itself, so no report holds and each cell reads its own status. T100e's one owed hold,
+//   T72's `content-resolves` on `compose.plan.bound`, went with the plan's structural artifact.
 // - **The mutants** (run by name, restored byte-exact): a network fetch bound in the model route, a
-//   placement given an egress rule, a leg skipped, a `seam-finding` condition added, an extra violation
-//   on one store, and an expectation of a clean pass while the defect stands.
+//   placement given an egress rule, a leg skipped, a `seam-finding` condition added, and an extra
+//   violation on one store.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contracts, deployment, ledger } from "@heniochos/sdk";
@@ -23,7 +23,6 @@ import {
   G0_LEGS,
   NOT_DRY_RUN,
   OWED,
-  OWED_TO_FIX_10,
   dryRunLeg,
   fixtureAdmission,
 } from "./legs/dry-run.js";
@@ -101,20 +100,15 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
       expect(results).toEqual((CELLS[run.leg] ?? []).map((id) => [id, "passed"]));
       const owed = (NOT_DRY_RUN[run.leg] ?? []).map((condition) => ({ condition, owed: OWED }));
       expect(run.notDryRun).toEqual(owed);
-      // Each store: scanned clean, and holding the one owed violation and no other.
+      // Each store: scanned clean and checked clean, so the report holds nothing.
       for (const s of run.report.stores) {
         expect([s.scan.found, s.scan.vacuous, s.scan.missed]).toEqual([[], [], []]);
         expect(Object.keys(s.scan.read).sort()).toEqual(["blobs", "paths", "records", "store"]);
-        expect(s.check.violations).toEqual([
-          expect.stringMatching(`^${OWED_TO_FIX_10.invariant}: ${OWED_TO_FIX_10.code}$`),
-        ]);
+        expect(s.check.violations).toEqual([]);
       }
-      expect(run.report.held).toHaveLength(run.report.stores.length);
-      run.report.stores.forEach((s, i) => {
-        expect(run.report.held[i]).toContain(String(s.check.violations[0]));
-      });
+      expect(run.report.held).toEqual([]);
       for (const { e } of run.worlds) {
-        expect(await violations(e)).toEqual([OWED_TO_FIX_10]);
+        expect(await violations(e)).toEqual([]);
       }
       expect(run.census).toEqual({ egress: 0, unanswered: 0 });
       expect(JSON.stringify(run.report)).not.toMatch(HOST_PATH);
@@ -148,11 +142,15 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
       [...G0_LEGS].sort().map((leg) => `<reports>/${leg}.json`),
     );
     expect(text).not.toMatch(HOST_PATH);
-    // Every held report holds its cells; the rows only the conditions left out serve are not run.
+    // No report holds, so each cell reads its own status: every leg's cell passes (FIX.10). The rows
+    // only the conditions left out serve are not run.
     const cells = claims.report.rows.flatMap((r) => r.cells);
-    expect(cells.length).toBeGreaterThan(0);
-    expect(cells.every((c) => c.status === "hold" && c.why === `the ${c.leg} report holds`)).toBe(
-      true,
+    expect(Object.fromEntries(cells.map((c) => [c.cell, [c.status, c.why]]))).toEqual(
+      Object.fromEntries(
+        Object.values(CELLS)
+          .flat()
+          .map((cell) => [cell, ["pass", undefined]]),
+      ),
     );
     const status = (row: string) => claims.report.rows.find((r) => r.row === row)?.status;
     expect([status("REQ-SEC-710"), status("REQ-POS-211")]).toEqual(["not-run", "not-run"]);

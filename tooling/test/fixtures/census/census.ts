@@ -3,6 +3,7 @@
 // accept any call, and a run that reserves budget, calls the model, reads every slot, decides,
 // checkpoints and runs one command. `MODE` is rewritten by the gate's tests: `pass`, `gap` (the exec
 // seam is never called) or `forged` (a result whose mutant survived). Nothing here is product code.
+import { createHash } from "node:crypto";
 import { componentProducer, createPlanBinder, runCensus, toPlan } from "@heniochos/compose";
 import { SLOT_KEYS } from "@heniochos/contracts/compose";
 
@@ -149,15 +150,13 @@ export const census = {
     }
     const store = new Map<string, string>();
     const plans = {
+      // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
       put: async (p: { planDigest: string; canonical: string }) => (
         store.set(p.planDigest, p.canonical),
         {
-          origin: SCOPE,
-          erasureScope: "plans",
-          epoch: 0,
-          digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-          digestDomain: "keyed-content@1",
-          byteLength: p.canonical.length,
+          digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+          digestDomain: "structural@1",
+          byteLength: Buffer.byteLength(p.canonical),
         }
       ),
       get: async (d: string) => store.get(d),

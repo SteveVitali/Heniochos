@@ -169,14 +169,7 @@ describe("the run's snapshots (AC6, REQ-KRN-332)", () => {
         planDigest: PRICES.digest,
         definitionDigest: "sdk-built",
         identified: false,
-        plan: {
-          origin: { deployment: "dep-1", tenant: "ten-1", store: "store-1", storeEpoch: 0 },
-          erasureScope: "conversation:conv-1",
-          epoch: 1,
-          digest: `hmac-sha256:${"a".repeat(64)}`,
-          digestDomain: "keyed-content@1",
-          byteLength: 1,
-        },
+        plan: { digest: `sha256:${"a".repeat(64)}`, digestDomain: "structural@1", byteLength: 1 },
         bindings: s.bindings,
       }).ok,
     ).toBe(true);

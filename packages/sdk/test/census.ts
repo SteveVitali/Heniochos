@@ -8,6 +8,7 @@ import "./no-network.js";
 // cell's run calls a built-in through the decide path, compacts where the cell holds `compact`, runs
 // the test command where it holds `tests-pass`, and binds one `AGENTS.md`; one oracle per kind reads
 // the run's committed records (L7 §5.3). The result merges the four cells' reports and mutants.
+import { createHash } from "node:crypto";
 import type * as Compose from "@heniochos/compose";
 import type { CensusResult, CensusSubject } from "@heniochos/compose";
 import type { Assembly } from "@heniochos/contracts/compose";
@@ -193,15 +194,13 @@ export interface CensusOptions {
 async function bindCell(compose: typeof Compose, cell: ShippedCensusCell) {
   const texts = new Map<string, string>();
   const plans = {
+    // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
     put: async (p: { planDigest: string; canonical: string }) => (
       texts.set(p.planDigest, p.canonical),
       {
-        origin: SCOPE,
-        erasureScope: "plans",
-        epoch: 0,
-        digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-        digestDomain: "keyed-content@1",
-        byteLength: p.canonical.length,
+        digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+        digestDomain: "structural@1",
+        byteLength: Buffer.byteLength(p.canonical),
       }
     ),
     get: async (d: string) => texts.get(d),

@@ -1,6 +1,7 @@
 // T72's checker fixture (SD-186; ADR-244). `cleanStore(store)` writes a small, valid ledger into a
 // fresh store through the real ledger: a closed run with captured content and a terminal event, an
-// open run with an intent and a redacted capture, and the redaction on the system stream. Each entry
+// open run with a plan (its structural blob committed with the header; ADR-402), an intent and a
+// redacted capture, and the redaction on the system stream. Each entry
 // of `CORRUPTIONS` seeds exactly one violation of one invariant into what a delegate of that store
 // reads back, re-chaining the records it changes so that no other invariant moves. Synthetic values only.
 import type { ContentRef, EventEnvelope, KindSpec, StreamRef } from "@heniochos/contracts";
@@ -10,6 +11,7 @@ import {
   type LedgerInvariantId,
   type LedgerWriter,
   type StoreAdapter,
+  bytesDigest,
   chainHash,
   createGovernance,
   createLedger,
@@ -31,11 +33,12 @@ export const CHECKER_REGISTRY = loadKindRegistry({
   ] as KindSpec[],
 });
 const PRODUCERS = [{ part: "_fixture" }];
-const header = (conversation: string) =>
+const header = (conversation: string, plan?: RunHeader["plan"]) =>
   ({
     conversation,
     principal: "unknown",
     participantClass: "native",
+    ...(plan ? { plan } : {}),
     start: "started",
   }) as RunHeader;
 const draft = (kind: string, payload: unknown) =>
@@ -54,6 +57,8 @@ export interface CheckerFacts {
   readonly open: StreamRef;
   /** The closed run's captured blob, which no removal covers. */
   readonly captured: string;
+  /** The open run's structural plan blob. */
+  readonly plan: string;
 }
 
 /** Writes the clean fixture ledger into `store`. */
@@ -63,8 +68,26 @@ export async function cleanStore(store: StoreAdapter): Promise<CheckerFacts> {
     {},
     { store, registry: CHECKER_REGISTRY, keystore, timers: fixtureTime().timers },
   );
-  const run = async (conversation: string): Promise<LedgerWriter> => {
-    const w = await ledger.createRun(header(conversation), PRODUCERS);
+  const text = utf8('{"plan":"checker fixture"}');
+  const plan = {
+    planDigest: H("f"),
+    definitionDigest: "sdk-built",
+    identified: false,
+    plan: {
+      digest: await bytesDigest(text),
+      digestDomain: "structural@1",
+      byteLength: text.length,
+    },
+    bindings: {},
+  } as RunHeader["plan"];
+  const run = async (conversation: string, planned = false): Promise<LedgerWriter> => {
+    const w = await ledger.createRun(
+      header(conversation, planned ? plan : undefined),
+      PRODUCERS,
+      undefined,
+      undefined,
+      planned ? { plan: text } : {},
+    );
     if (!w.ok) {
       throw new Error(`createRun refused: ${w.error.code}`);
     }
@@ -82,7 +105,7 @@ export async function cleanStore(store: StoreAdapter): Promise<CheckerFacts> {
   await closed.append([draft(NOTE, { n: 1 })]);
   await closed.append([draft(ATTACHED, { content: x })]);
   await closed.append([draft(NOTE, { n: 2 }), draft("ledger.run.completed", COMPLETED)]);
-  const open = await run("0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a6c");
+  const open = await run("0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a6c", true);
   const y = await capture(open, "checker fixture capture, redacted");
   await open.append([draft(INTENT, { correlationId: "c-1" })]);
   const attached = await open.append([draft(ATTACHED, { content: y })]);
@@ -103,6 +126,7 @@ export async function cleanStore(store: StoreAdapter): Promise<CheckerFacts> {
     closed: { kind: "run", ref: closed.run } as StreamRef,
     open: { kind: "run", ref: open.run } as StreamRef,
     captured: x.digest,
+    plan: plan?.plan.digest as string,
   };
 }
 
@@ -233,5 +257,10 @@ export const CORRUPTIONS: readonly {
     invariant: "content-resolves",
     seed: async (s, f) =>
       delegate(s, { blob: async (d) => (d === f.captured ? undefined : s.blob(d)) }),
+  },
+  {
+    invariant: "plan-resolves",
+    seed: async (s, f) =>
+      delegate(s, { blob: async (d) => (d === f.plan ? undefined : s.blob(d)) }),
   },
 ];

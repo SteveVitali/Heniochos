@@ -3,6 +3,7 @@
 // calls (tests only: nothing under `src` uses a stand-in seam), and the compile: compose's `toPlan`
 // with budget's resolver, `createPlanBinder(...).bind` and `assemble`, over stand-in fillers whose
 // validator slot answers that binding. Synthetic values only.
+import { createHash } from "node:crypto";
 import type { ContentRef, Digest, RunRef } from "@heniochos/contracts";
 import { type Assembly, type ResolvedPlan, SLOT_KEYS } from "@heniochos/contracts/compose";
 import { resolveExecutionEnvelope } from "@heniochos/budget";
@@ -103,9 +104,14 @@ export async function compile(plan: CodePlan, binding = bindingOf(configOf())): 
   }
   const texts = new Map<string, string>();
   const plans = {
+    // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
     put: async (p: { planDigest: string; canonical: string }) => (
       texts.set(p.planDigest, p.canonical),
-      content(5)
+      {
+        digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}` as const,
+        digestDomain: "structural@1" as const,
+        byteLength: Buffer.byteLength(p.canonical),
+      }
     ),
     get: async (d: string) => texts.get(d),
   };

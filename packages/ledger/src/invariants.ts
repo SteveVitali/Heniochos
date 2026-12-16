@@ -2,15 +2,16 @@
  * The ledger invariant checker (SD-186; ADR-244). `checkLedger(store)` reads every stream a store
  * holds through its adapter and reports each violation of `LEDGER_INVARIANTS` by invariant, source
  * row and location (a stream key and a position), never by value: a report quotes no record body.
- * Each invariant is one spec row's rule over committed records, and the set is ADR-244's. The chain
- * and position rules are T24's `verifyChain`, so a store's checker and its `verify` agree by
- * construction. T100's harness and every leg ticket run it over each leg's stores, beside the byte
- * scan on the SQLite subpath (`scanStoreFiles`).
+ * Each invariant is one spec row's rule over committed records, and the set is ADR-244's, with
+ * ADR-402's tenth row (`plan-resolves`). The chain and position rules are T24's `verifyChain`, so a
+ * store's checker and its `verify` agree by construction. T100's harness and every leg ticket run it
+ * over each leg's stores, beside the byte scan on the SQLite subpath (`scanStoreFiles`).
  */
 import type { ContentRef, EventEnvelope, StoreScope, StreamRef } from "@heniochos/contracts";
+import type { ArtifactRef } from "@heniochos/contracts/run";
 import { checkMetadataBody } from "./append.js";
 import { verifyChain } from "./chain.js";
-import { isArtifactRef } from "./content.js";
+import { isArtifactRef, readContent } from "./content.js";
 import { TERMINAL_KINDS, headerOrderBreak } from "./header.js";
 import { type KindRegistry, loadKindRegistry } from "./registry.js";
 import { type StoreAdapter, emptyHead, streamKey } from "./store.js";
@@ -68,6 +69,12 @@ export const LEDGER_INVARIANTS = Object.freeze([
     id: "content-resolves",
     source: "REQ-RUN-219",
     rule: "every reference to this store's captured content names a committed blob, or a removal the system stream records",
+  },
+  // ADR-244's table gains this row in ADR-402: the plan's ref is structural, so `content-resolves` never reads it.
+  {
+    id: "plan-resolves",
+    source: "REQ-KRN-207",
+    rule: "a run's compose.plan.bound names its plan as a structural artifact this store holds, whose bytes hash to the reference",
   },
 ] as const) satisfies readonly LedgerInvariant[];
 export type LedgerInvariantId = (typeof LEDGER_INVARIANTS)[number]["id"];
@@ -198,6 +205,19 @@ export async function checkLedger(
         const mine = sameScope(r.origin, store.scope);
         if (mine && !removedState(index, r) && (await store.blob(r.digest)) === undefined) {
           add("content-resolves", key, e.seq, "blob_missing");
+        }
+      }
+      if (e.kind === "compose.plan.bound") {
+        // The stored plan, read by its structural ref and checked against it (REQ-KRN-207; ADR-402).
+        const plan = (e.payload as { binding?: { plan?: ArtifactRef } } | null)?.binding?.plan;
+        const read = await readContent(store, undefined, plan as ArtifactRef);
+        if (read.state !== "ok") {
+          add(
+            "plan-resolves",
+            key,
+            e.seq,
+            read.state === "missing" ? "blob_missing" : "blob_corrupt",
+          );
         }
       }
     }

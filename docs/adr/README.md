@@ -407,4 +407,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-399](ADR-399-the-dry-runs-and-the-shipped-headless-entry.md) | The GATE-LIVE-0 dry runs and the shipped headless entry | T100e | Accepted |
 | [ADR-400](ADR-400-the-eval-paths-in-loop-test-environment.md) | The eval path's in-loop test environment (REQ-EVAL-527 as a part) | FIX.8 | Accepted |
 | [ADR-401](ADR-401-the-operators-workspace-include-on-the-composed-run.md) | The operator's workspace include on the composed run (REQ-SEC-518 as a part) | FIX.9 | Accepted |
+| [ADR-402](ADR-402-the-plan-as-a-structural-artifact-and-the-copys-store-roots.md) | The composed run's plan as a structural artifact, and its copy's credential-store roots | FIX.10 | Accepted |
 | [ADR-405](ADR-405-the-local-host-reads-a-lease-holders-start-time.md) | The local host reads a lease holder's start time on macOS (REQ-RUN-331 as a part) | FIX.12 | Accepted |

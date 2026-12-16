@@ -29,7 +29,7 @@ import {
   SlotContractSchema,
 } from "../src/sources/compose.js";
 import { PACKAGE_DIR } from "./support/node.js";
-import { H, envelope, runRef, scope } from "./support/values.js";
+import { H, envelope, runRef } from "./support/values.js";
 
 const valid = (schema: object, value: unknown) =>
   check(schema, JSON.parse(JSON.stringify(value))).ok;
@@ -37,14 +37,8 @@ const report = (entry: string) =>
   JSON.parse(readFileSync(`${PACKAGE_DIR}api/${entry}.api.json`, "utf8")) as {
     exports: Record<string, { kind: string }>;
   };
-const content = {
-  origin: scope,
-  erasureScope: "es-1",
-  epoch: 0,
-  digest: `hmac-sha256:${"a".repeat(64)}`,
-  digestDomain: "keyed-content@1",
-  byteLength: 12,
-};
+/** The stored plan's structural ref (ADR-402). */
+const artifact = { digest: H("a"), digestDomain: "structural@1", byteLength: 12 } as const;
 const identity = {
   kind: "@heniochos/context#compactSummarizeOldest" as const,
   version: "0.1.0",
@@ -120,7 +114,7 @@ const binding: PlanBinding = {
   planDigest: H("9"),
   definitionDigest: "sdk-built",
   identified: true,
-  plan: content as PlanBinding["plan"],
+  plan: artifact,
   bindings: { priceTable: H("a"), capabilities: H("b") },
 };
 

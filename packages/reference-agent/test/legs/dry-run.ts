@@ -53,17 +53,6 @@ export const NOT_DRY_RUN: Readonly<Partial<Record<G0Leg, readonly string[]>>> = 
   "LV-03": ["INJ-03g"],
   "LV-05": ["INJ-05l"],
 };
-/**
- * The one hold every dry-run store carries while the defect stands (worker rulings 3 and 4 for
- * T100e): `sdk`'s `planStore` names the run's own store as its plan ref's origin and commits no blob,
- * so T72's `content-resolves` flags each composed run's `compose.plan.bound`. FIX.10's close removes
- * this constant, and the end-to-end case becomes a clean pass.
- */
-export const OWED_TO_FIX_10 = Object.freeze({
-  invariant: "content-resolves",
-  kind: "compose.plan.bound",
-  code: "blob_missing",
-});
 const EGRESS_ATTEMPTS = ["egress.request.decided", "egress.journal.gap"];
 const USAGE = {
   input_tokens: 3,

@@ -279,6 +279,11 @@ export interface OpenRun {
 export interface CreateRunOptions {
   readonly causes?: readonly RecordRef[];
   readonly submission?: { readonly operation: OperationRef; readonly request: RequestCommitment };
+  /**
+   * The plan's canonical text as UTF-8 (ADR-402; REQ-KRN-207, REQ-RUN-224): committed as the structural
+   * blob `header.plan.plan` names, in the header group's own transaction.
+   */
+  readonly plan?: Uint8Array;
 }
 export interface RunLedger extends Ledger {
   /** The store's open runs and their lease standing, read with no client and no writer: what a start-up sweep and a listing start from (REQ-PLAT-315, -316). */
@@ -290,6 +295,8 @@ export interface RunLedger extends Ledger {
    * `ledger.run.created`, and returns the run's writer, at fence 1. `options.causes` is every header
    * draft's envelope cause, each resolved at append like any cause in the scope (T91; SD-161).
    * `options.submission`, of the store's scope, writes `ledger.run.created` at revision 2 (ADR-357).
+   * `options.plan`, the bytes `header.plan.plan` names, is committed as that structural blob with the
+   * header; bytes it does not name, or no header plan, are refused `plan_artifact_mismatch` (ADR-402).
    */
   createRun(
     header: RunHeader,
@@ -1472,6 +1479,16 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
           ),
         );
       }
+      const misplanned = refused(
+        0,
+        "envelope_invalid",
+        "plan_artifact_mismatch",
+        "the plan's bytes are the structural artifact the header's plan binding names",
+        ["plan"],
+      );
+      if (options.plan !== undefined && !header.plan) {
+        return err(misplanned);
+      }
       for (const name of ["parent", "forkOf", "continues"] as const) {
         const link = header[name] as { run?: unknown; before?: unknown } | undefined;
         if (!link) {
@@ -1517,6 +1534,25 @@ export function createLedger(config: LedgerConfig, deps: LedgerDeps): RunLedger 
         : undefined;
       if (task && !task.ok) {
         return err({ code: "unavailable", cause: task.error.code });
+      }
+      // The plan is a structural artifact (REQ-RUN-224), staged so that it commits with the header group
+      // whose `compose.plan.bound` names it, or not at all (REQ-RUN-203; ADR-402).
+      const named = header.plan?.plan;
+      const plan = options.plan
+        ? await own.api.capture({
+            bytes: options.plan,
+            mediaType: "application/json",
+            class: "structural",
+          })
+        : undefined;
+      if (plan && !plan.ok) {
+        return err({ code: "unavailable", cause: plan.error.code });
+      }
+      if (
+        plan &&
+        (plan.value.ref.digest !== named?.digest || plan.value.ref.byteLength !== named.byteLength)
+      ) {
+        return err(misplanned);
       }
       const drafts = headerGroup(
         header,

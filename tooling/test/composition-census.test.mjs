@@ -1,6 +1,7 @@
 // T26 (SD-046, SD-052; ADR-120, ADR-123): the composition-census gate over a synthetic composition
 // (AC7), and `compose.plan.bound` in the ledger's header group before any later event (AC4), on the
 // built compose and ledger packages. The census module is tooling/test/fixtures/census/census.ts.
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -308,15 +309,13 @@ describe("compose.plan.bound in the ledger's header group (AC4; T23's order)", (
     expect(resolved.ok).toBe(true);
     const texts = new Map();
     const plans = {
+      // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
       put: async (p) => (
         texts.set(p.planDigest, p.canonical),
         {
-          origin: scope,
-          erasureScope: "plans",
-          epoch: 0,
-          digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-          digestDomain: "keyed-content@1",
-          byteLength: p.canonical.length,
+          digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+          digestDomain: "structural@1",
+          byteLength: Buffer.byteLength(p.canonical),
         }
       ),
       get: async (d) => texts.get(d),

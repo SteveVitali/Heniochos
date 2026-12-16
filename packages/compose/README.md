@@ -85,7 +85,8 @@ The admissions a resolution relied on are returned beside the plan, outside its 
 ## Binding a run's plan
 
 `createPlanBinder({}, { plans })` takes the host's plan store. `bind(run, resolution)` stores the
-plan's canonical text as an artifact and returns the binding the run header records as
+plan's canonical text as a structural artifact, and the store returns the plan's structural ref: plain
+`sha256:` over the text's UTF-8 bytes. It returns the binding the run header records as
 `compose.plan.bound`, the first event after `ledger.run.created`. A run keeps its plan for its whole
 lifetime: another plan for a bound run is refused `plan_already_bound`, and a changed plan applies
 only to a new run. `resume(run, recorded)` reads the plan back by the digest the header recorded,

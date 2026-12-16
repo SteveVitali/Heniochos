@@ -1277,7 +1277,7 @@ export async function buildRun(
       return presented.output(text, budget, seam);
     },
   );
-  const plans = planStore(live.value.scope);
+  const plans = planStore();
   // The engine's stored definition is named on the plan binding as data: compose writes `sdk-built`
   // after `planDigest` is taken, so no plan digest covers it (ADR-311).
   const resolution = planned.value;
@@ -1817,6 +1817,9 @@ export async function buildRun(
     reader: ledger.reader,
     context: (r) => contextOf(r),
     capture,
+    // The copy's store list is rooted at the composition's sandbox roots, its home and Heniochos stores
+    // (REQ-SEC-518; ADR-402).
+    roots: roots.sandbox,
   };
   // The run's skill mounts over the same inputs, their table T94n.5a's executor's (T94n.5; ADR-352).
   const mounts = skillMounts(copyInputs, mountRoot.value, deps.host);
@@ -2205,16 +2208,23 @@ export async function buildRun(
     describe: () => calls.ledger.describe(),
     async createRun(header, ...rest) {
       // The engine's run submission, on this run's own header only, as `ledger`'s fifth argument, which
-      // `run-model.ts`' spread carries past the `Ledger` seam's four (ADR-357).
+      // `run-model.ts`' spread carries past the `Ledger` seam's four (ADR-357). Beside it, the text of
+      // any header plan this run's store holds, which `ledger` commits as the structural artifact the
+      // binding names (ADR-402), merged into any fifth argument the caller gave.
       const own = !header.parent && !header.forkOf && !header.continues;
       const create = calls.ledger.createRun as (
         ...a: unknown[]
       ) => ReturnType<typeof calls.ledger.createRun>;
       const [producers, evidence, content] = rest;
-      const opened =
-        options.submission && own
-          ? await create(header, producers, evidence, content, { submission: options.submission })
-          : await calls.ledger.createRun(header, ...rest);
+      const text = header.plan && (await plans.get(header.plan.planDigest));
+      const fifth = {
+        ...((rest as readonly unknown[])[3] as object | undefined),
+        ...(options.submission && own ? { submission: options.submission } : {}),
+        ...(text ? { plan: utf8(text) } : {}),
+      };
+      const opened = Object.keys(fifth).length
+        ? await create(header, producers, evidence, content, fifth)
+        : await calls.ledger.createRun(header, ...rest);
       if (!opened.ok || header.start !== "started") {
         broker.abandon();
         return opened;

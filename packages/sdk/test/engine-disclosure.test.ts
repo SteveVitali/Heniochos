@@ -708,13 +708,14 @@ describe("governance's content-bearing export on the composed engine (AC6)", () 
     ]);
   });
 
-  // The contract's form, the bundle passing with the plaintext in it, cannot be met by a composed run:
-  // its `compose.plan.bound` names the plan document in the shared `plans` scope, which no principal owns.
-  it("the committed mutant: governance over T70's landed covers finds every exported item covered, refusing only the plan document no principal's decision can name", async () => {
+  // The contract's form, the bundle passing with the plaintext in it. A composed run meets it since the
+  // plan's ref is structural (ADR-402): a structural plan is not captured content, and governance gates
+  // only keyed refs, so `compose.plan.bound` names nothing a principal's decision must cover.
+  it("the committed mutant: governance over T70's landed covers finds every exported item covered, and the bundle passes", async () => {
     t.mutant = true;
     try {
-      const { r, at } = await bundled("bundle-mutant");
-      expect([r.ok || r.error.code, at]).toEqual(["release_required", "compose.plan.bound"]);
+      const { r } = await bundled("bundle-mutant");
+      expect(r.ok || r.error.code).toBe(true);
     } finally {
       t.mutant = false;
     }

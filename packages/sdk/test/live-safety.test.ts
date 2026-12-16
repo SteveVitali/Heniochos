@@ -306,6 +306,8 @@ const TESTS = [
   "test/eval-environment.test.ts",
   // FIX.9's cases: the operator's workspace include on the composed run.
   "test/composed-operator.test.ts",
+  // FIX.10's cases: the composed run's plan artifact and its copy's credential-store roots.
+  "test/composed-integrity.test.ts",
 ];
 const READERS = [
   "platform",

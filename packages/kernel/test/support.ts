@@ -153,14 +153,7 @@ export const RESERVE: KernelDefinition["closure"] = {
 } as unknown as KernelDefinition["closure"];
 export const DEFINITION: KernelDefinition = {
   plan: {
-    plan: {
-      origin: SCOPE,
-      erasureScope: "conv-1.content",
-      epoch: 0,
-      digest: `hmac-sha256:${"1".repeat(64)}`,
-      digestDomain: "keyed-content@1",
-      byteLength: 10,
-    },
+    plan: { digest: H("1"), digestDomain: "structural@1", byteLength: 10 },
     planDigest: H("2"),
     definitionDigest: "sdk-built",
     identified: false,

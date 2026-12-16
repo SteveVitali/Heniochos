@@ -301,6 +301,7 @@
         "        readonly operation: OperationRef;",
         "        readonly request: RequestCommitment;",
         "    };",
+        "    readonly plan?: Uint8Array;",
         "}"
       ],
       "doc": "167421b68d984209"
@@ -807,7 +808,7 @@
         "    };",
         "    readonly \"compose.plan.bound\": {",
         "        readonly id: \"heniochos/compose/plan-bound@1\";",
-        "        readonly digest: \"sha256:fa1f837092aac1a072729ce50c045f608c26507bfdad0bfe54187efb33951a2e\";",
+        "        readonly digest: \"sha256:0aa71b9d7d592f6acc5f4b6cd9517fbdfd33c86a77723eae904993090da73c26\";",
         "    };",
         "    readonly \"ledger.run.started\": {",
         "        readonly id: \"heniochos/ledger/run-started@1\";",
@@ -981,6 +982,11 @@
         "        readonly id: \"content-resolves\";",
         "        readonly source: \"REQ-RUN-219\";",
         "        readonly rule: \"every reference to this store's captured content names a committed blob, or a removal the system stream records\";",
+        "    },",
+        "    {",
+        "        readonly id: \"plan-resolves\";",
+        "        readonly source: \"REQ-KRN-207\";",
+        "        readonly rule: \"a run's compose.plan.bound names its plan as a structural artifact this store holds, whose bytes hash to the reference\";",
         "    }",
         "];"
       ],

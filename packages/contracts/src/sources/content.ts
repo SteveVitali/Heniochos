@@ -11,7 +11,14 @@
  */
 import { Type } from "typebox";
 import { ErasureScopeRefSchema } from "./custody.js";
-import { contentDigest, contentRef, digest, literals, object, safeUInt } from "./identity.js";
+import {
+  contentDigest,
+  contentRef,
+  literals,
+  object,
+  safeUInt,
+  structuralRef,
+} from "./identity.js";
 
 /** The most chunks one request manifest lists. */
 export const MANIFEST_CHUNK_LIMIT = 4096;
@@ -23,15 +30,11 @@ export const ContentClassSchema = Type.Union(literals(["content", "structural"] 
   $id: "heniochos/content-class@1",
 });
 /** A structural artifact (plan, definition, profile, price or capability table, dataset version): plain `sha256:` over its bytes, never encrypted per scope. */
-export const StructuralRefSchema = object(
-  { digest: digest(), digestDomain: Type.Literal("structural@1"), byteLength: safeUInt() },
-  "heniochos/structural-ref@1",
-);
+export const StructuralRefSchema = structuralRef("heniochos/structural-ref@1");
 /** A reference to stored bytes: captured content by its keyed `ContentRef`, or a structural artifact by its `StructuralRef`. */
-export const ArtifactRefSchema = Type.Union(
-  [contentRef(), Type.Object(StructuralRefSchema.properties, { additionalProperties: false })],
-  { $id: "heniochos/artifact-ref@1" },
-);
+export const ArtifactRefSchema = Type.Union([contentRef(), structuralRef()], {
+  $id: "heniochos/artifact-ref@1",
+});
 /** R2's erasure scope: its kind and the subject it is keyed to. The id spells no `:`, so the scope id `<kind>:<id>` is unambiguous. */
 export const ErasureScopeSchema = object(
   {
