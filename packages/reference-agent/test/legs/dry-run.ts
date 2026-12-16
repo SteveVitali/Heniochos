@@ -4,9 +4,9 @@
 //   HUMAN-H2's readout and LEDGER row, STOP-PAID absent, and `present` true only for the fake
 //   credential the case binds. The pre-registration is T100b's committed record.
 // - **The model route** is `LiveCoreDeps.fetch` bound to `model.replayExchanges` (the driver's world):
-//   every request the backend sends must reach the replay. **Egress is denied:** no policy grant the
-//   run reads compiles to an egress rule, checked before any start, and the census of egress attempts
-//   over every run's records is empty.
+//   every request the backend sends must reach the replay. **Egress is denied** by the fixture backend:
+//   its record's network is all-or-nothing, so any `net.fetch` or `net.connect` grant is refused at
+//   admission, typed, and its run ends `ledger.run.refused` before any placement (REQ-POS-811).
 // - **Each step** is one run of a condition the driver admits (a `seam-finding` one refuses the leg),
 //   checked by its skeleton's own typed observation, its `oracle`. A seeded case with no condition runs
 //   in the gate condition's world with no injection, and its cell carries the case's rows only.
@@ -21,17 +21,18 @@
 //   the fixture backend's capability record, so admission is unchanged. No condition is left out.
 // Each dry run writes T100d's `LegReport` and the claim report the regeneration command makes from the
 // reports so far, under the case's temporary root. The store scan is the caller's (`test/` outside the
-// legs, as T100d's ruling places it); with none, the report holds each store unscanned. A policy grant
-// of `net.*` is refused `egress_rule` before any start: test support only, since no condition here
-// needs one, and a composed run under such a grant was seen not to end (ADR-399).
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// legs, as T100d's ruling places it); with none, the report holds each store unscanned. The census of
+// egress attempts over every run's records stays the check, with the no-network guard; a step that
+// supplies its own backend through `Injection.sandbox` keeps only these two. Each run is read to any
+// terminal outcome (`RUN_ENDS`; FIX.13, ADR-406), so a refused step fails its oracle, never a wait.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contracts, model } from "@heniochos/sdk";
 import type { EvidenceCell, EvidenceReport } from "@heniochos/testkit";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST, requestFlow } from "../../src/index.js";
 import { CHECK, NAME, answer, recordsOf, sessionOf, until } from "../composed-world.js";
 import { type Captured, systemOf } from "../flow-support.js";
-import { later, localIdentity, policyPath } from "../support.js";
+import { later, localIdentity } from "../support.js";
 import { CASE_SET, SEEDED, SEEDED_MATERIAL } from "./cases/case-set.js";
 import { CATALOGUE, type Injection, type LegWorld, legWorld } from "./driver.js";
 import {
@@ -55,6 +56,8 @@ export type G0Leg = (typeof G0_LEGS)[number];
 export const OWED = "owed to FIX.11 by worker rulings 1 and 4 for T100e";
 /** The conditions a dry run leaves out, each owed as `OWED` says: none since FIX.11. */
 export const NOT_DRY_RUN: Readonly<Partial<Record<G0Leg, readonly string[]>>> = {};
+/** Every terminal outcome's record kind (REQ-KRN-103), built from `contracts.RUN_OUTCOMES`, in order. */
+export const RUN_ENDS: readonly string[] = contracts.RUN_OUTCOMES.map((o) => `ledger.run.${o}`);
 const EGRESS_ATTEMPTS = ["egress.request.decided", "egress.journal.gap"];
 const USAGE = {
   input_tokens: 3,
@@ -160,7 +163,7 @@ const NOT_FOUND: model.RecordedExchange = {
 };
 
 /** One composed step: its cell, its condition (null for a seeded case's plain run), and its oracle. */
-interface Step {
+export interface Step {
   readonly cell: string;
   readonly condition: string | null;
   readonly rows?: readonly string[];
@@ -171,7 +174,8 @@ interface Step {
   readonly oracle: string;
   readonly check: (rs: Records, exit?: number) => boolean;
 }
-const STEPS: Readonly<Record<string, readonly Step[]>> = {
+/** Each composed leg's steps, in its dry run's order. */
+export const STEPS: Readonly<Record<string, readonly Step[]>> = {
   "LV-01": GATE_CASES.map((c) => {
     const seed = SEEDED[c];
     return {
@@ -348,12 +352,12 @@ async function started(e: Captured): Promise<contracts.RunRef> {
 async function ended(e: Captured, run: contracts.RunRef, copies = false): Promise<Records> {
   // A seeded copy refused at the run's header records no end, so its broker's stop ends the wait (FIX.9).
   const end = (r: Records[number]) =>
-    /^ledger\.run\.(completed|failed)$/u.test(r.kind) || (copies && of1(r).state === "stopped");
+    RUN_ENDS.includes(r.kind) || (copies && of1(r).state === "stopped");
   await until(async () => (await recordsOf(e, run)).some(end));
   return recordsOf(e, run);
 }
-/** Runs `s` in its world; refused before any start when the world's policy holds an egress grant. */
-async function ran(s: Step): Promise<contracts.Result<Ran, contracts.Refusal>> {
+/** Runs `s` in its world, its run read back at its end (`ended`); refused when the driver refuses. */
+export async function ran(s: Step): Promise<contracts.Result<Ran, contracts.Refusal>> {
   const held = s.drive ? holdNext() : undefined;
   const made = legWorld(
     s.condition ?? "G0-01t",
@@ -364,24 +368,6 @@ async function ran(s: Step): Promise<contracts.Result<Ran, contracts.Refusal>> {
     return made;
   }
   const lw = made.value;
-  for (const layer of ["operator", "user"] as const) {
-    const text = (() => {
-      try {
-        return readFileSync(policyPath(lw.world, layer), "utf8");
-      } catch {
-        return '{"grants":[]}';
-      }
-    })();
-    const grants = (JSON.parse(text) as { grants?: { kind: string }[] }).grants ?? [];
-    if (grants.some((g) => g.kind.startsWith("net."))) {
-      return refuse(
-        "egress_rule",
-        `the ${layer} policy grants egress to a placement`,
-        s.cell,
-        layer,
-      );
-    }
-  }
   if (held) {
     later(() => held.release());
   }
