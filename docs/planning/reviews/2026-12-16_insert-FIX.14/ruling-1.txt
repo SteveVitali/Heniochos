@@ -1,0 +1,17 @@
+FIX.14 ruling 1 — the coordinator, Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457, 2026-12-16T06:56:27Z.
+
+Inputs: the drafter's return BUILD/returns/FIX.14-drafter-return-1.md (c07306609c710466208dcc798176aebfda1117dccb230140c230637817a55f10); review 1, BUILD/returns/FIX.14-review-1-return.md (cea86105fb4cb6ab850b6f49278fc9a5efdb750877213f7a53431d9bc8a94e47), REVIEW REVISE, one blocking and six advisory findings, no operator point; the drafts in BUILD/inserts/FIX.14-rev-1/.
+
+1. **Review 1's nine replacements are accepted as written** and applied by script, in order, each old string found exactly once, into BUILD/inserts/FIX.14-rev-2/.
+   - Finding 1 (blocking) is the decisive one: a ts-06 cell is named by its case id only when its scoring run's own reading is not-scorable evidence_incomplete with no score. Any other not-scorable reading (sandbox, verifier, provider or other instrument failure) stays unnamed, is listed unexpected, and holds its rows. ADR-407 records the rule through design point 5. This also settles drafter point 1: DESIGNED's fourth entry stands, with this rule, and the predicate-verdict alternative is not taken.
+2. **The stale comment** (finding 3): FIX.13 has landed (PR #208, close cfc2b961) before FIX.14 is inserted, so there is no collision. FIX.14 rewrites the one header sentence in test/legs/dry-run.ts, comment only, to "The pre-registration is the latest accepted record (ADR-396 decision 5)." Applied as coordinator replacement 10 to the contract's out-of-scope bullet. It adds one changed line to the size.
+3. **The drafter's other points**, as review 1 reads them:
+   - point 2: T100b's record refused at unobserved under the new derivation is accepted. It is superseded, unchanged and can never govern again;
+   - point 3: correct. The removal-arm finding is T100b's (runs/T100b.md), and takes a note, not a CLOSED line;
+   - point 4: the claim report's cite rule is left alone;
+   - point 5: the three conversions count as BM-TEST-01 pins and land in their own commit first;
+   - point 6: the <record> placeholder is filled by the worker at the close, from the record its run of the kept script wrote;
+   - point 7: no D-T91-1 note.
+4. **The spine:** no §3.4.2 G0 spine row is lost beyond the four the operator accepted (round 2, item 2). LV-01 stays at 9 runs, USD 0.42 expected and 2.70 at the ceilings. Nothing goes back to the operator.
+5. **Rounds:** one. The blocking finding's fix is the reviewer's own exact text, and the coordinator checked it against evidence.ts's listing rule. The insert goes in at FIX.13's close (cfc2b961) with the kit's re-anchor block for files FIX.13 changed (dry-run.ts).
+6. **Size:** 161 raw drafted plus one comment line; the checkpoint, stop-past figure and cut stand as drafted.
