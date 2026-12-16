@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-16T01:47:24Z (the clock as this ledger was first drafted; the branch was made at 01:01:29Z)
-- Closed: (at the close)
+- Closed: 2026-12-16T04:05:41Z
 - Spec: docs/tickets/101i_FIX.11__seeded-dry-runs-and-production-bindings.md (SHA256 89b13755…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-10 at 91b7a3e7edc1836cb030d81457fe03ec4d250159 (FIX.11's insert, on FIX.10's close fb0c1099)
 - Branch: stevenvitali/heniochos-spec1-fix-11; PR stacked (opened by the coordinator at landing)
@@ -22,6 +22,15 @@
 - 2026-12-16T02:30:24Z: run 2's matrix failed on v24 on the egress kit's S2 `forbidden-lookup`, a failure outside the rerun rule, while v26 passed. Returned TICKET-BLOCKED FIX.11 (return 3).
 - 2026-12-16T02:33:03Z: worker ruling 3 for FIX.11 (SHA256 2ee2887c…): run 3 as evidence, with v24 run to its end. The fence's timeout, INJ-01f's bound and the egress kit's `forbidden-lookup` each get START's one matrix retry when alone.
 - 2026-12-16T03:56:00Z: run 3 complete and green. Its matrix failed only on v26's fence timeout; the one load-attributed retry passed 51/51 on both lines, then LV-11 (59/66, red only on scope-104), format, lint, api, semver, registry and schemas.
+- 2026-12-16T04:05:14Z (git 8d793afe committer time): the change committed (`8d793afe`). On its staged set the sweeps were clean: confidentiality (50 terms, floor 50; pre-commit), secrets (clean, names only), and the full-surface sweep (clean: contents, paths, commit messages, refs). The validator, plain and `--staged`, exited 0 on the staged change (no violations; 146 earlier reqindex warnings; history: 512 protected lines judged, none violated). A grep of every new and changed file, the records included, for the four host-path prefixes found none, and no path outside the contract's scope moved (`pnpm-lock.yaml` unchanged).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.11 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.11.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. Its measurement reads the harness's session transcripts, which the START keeps this run from reading.
+- The close (2026-12-16T04:05:41Z):
+  - The LEDGER gains worker ruling 1's OPEN FINDINGS line (point 2), word for word, at the end of that section, with `<day>` 2026-12-16 (no fact changed).
+  - CURRENT STATE reads `lastCompleted` FIX.11, `nextTicket` T101, `chainTip` stevenvitali/heniochos-spec1-fix-11 and `updatedAt` 2026-12-16T04:05:41Z.
+  - The PHASE LOG gains the done line at its end (1,805 bytes), and BUILD_INDEX gains row `101i`.
+  - No `DEFERRALS.md` row opens, flips or takes a note, and ledger lines §§ 10 and 11 are not applied.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in run 3 of the final gate, before the change commit, on the tree it holds. The two records were checked with Prettier before they were staged. No directive, `prettier-ignore` or `@ts-expect-error` is added.
 
 ## Deferrals read
 
