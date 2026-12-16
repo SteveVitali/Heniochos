@@ -409,4 +409,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-401](ADR-401-the-operators-workspace-include-on-the-composed-run.md) | The operator's workspace include on the composed run (REQ-SEC-518 as a part) | FIX.9 | Accepted |
 | [ADR-402](ADR-402-the-plan-as-a-structural-artifact-and-the-copys-store-roots.md) | The composed run's plan as a structural artifact, and its copy's credential-store roots | FIX.10 | Accepted |
 | [ADR-403](ADR-403-the-installation-record-the-production-identity-and-the-seeded-dry-runs.md) | The installation record, the production identity, and the seeded dry runs | FIX.11 | Accepted |
+| [ADR-404](ADR-404-the-production-configuration-run-and-bin-start.md) | The production configuration, the production run, and the bin's start | FIX.11a | Accepted |
 | [ADR-405](ADR-405-the-local-host-reads-a-lease-holders-start-time.md) | The local host reads a lease holder's start time on macOS (REQ-RUN-331 as a part) | FIX.12 | Accepted |
