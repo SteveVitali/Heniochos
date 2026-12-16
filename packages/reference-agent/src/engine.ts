@@ -19,9 +19,11 @@
  * Every refusal is a typed value with its part's own code; nothing is thrown for a refusal.
  */
 import {
+  type ComposedRunSeams,
   type HostPolicies,
   type LiveCoreComposition,
   type LiveCoreDeps,
+  type LiveRunInputs,
   type LiveRuns,
   type PublishedDefinition,
   type authority,
@@ -72,6 +74,19 @@ export interface ReferenceConfig {
   readonly operator?: {
     readonly workspaceInclude?: readonly string[];
     readonly designation?: string;
+  };
+  /**
+   * The inputs `productionRun` builds each run's request and seams from (FIX.11a; ADR-404): the
+   * kernel limits, the run's one workspace root (absolute and resolved), the admission mode and
+   * approval channel, the model's capability records and the tariff. No member is defaulted, and an
+   * operator include is refused with the mode `unattended` (REQ-SEC-518).
+   */
+  readonly runs?: {
+    readonly limits: LiveRunInputs["request"]["limits"];
+    readonly workspace: string;
+    readonly admission: Pick<authority.AdmissionFacts, "mode" | "channel">;
+    readonly capabilities: NonNullable<ComposedRunSeams["model"]["capabilities"]>;
+    readonly tariff: NonNullable<ReturnType<NonNullable<ComposedRunSeams["tariff"]>>>;
   };
 }
 /** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
@@ -152,6 +167,27 @@ const CONFIG_SCHEMA = {
         designation: { type: "string", pattern: ID },
       },
     },
+    // Closed here; its limits, capabilities and tariff are checked by the run's start (FIX.11a).
+    runs: {
+      type: "object",
+      additionalProperties: false,
+      required: ["limits", "workspace", "admission", "capabilities", "tariff"],
+      properties: {
+        limits: { type: "object" },
+        workspace: { type: "string", minLength: 1, maxLength: 4096 },
+        admission: {
+          type: "object",
+          additionalProperties: false,
+          required: ["mode", "channel"],
+          properties: {
+            mode: { enum: ["interactive", "unattended"] },
+            channel: { type: "boolean" },
+          },
+        },
+        capabilities: { type: "array", items: { type: "object" } },
+        tariff: { type: "object" },
+      },
+    },
   },
 } as const;
 const BINDINGS = ["host", "fetch", "identity", "run"] as const;
@@ -159,7 +195,7 @@ const BINDINGS = ["host", "fetch", "identity", "run"] as const;
 const PROTECTED = ["custody", "keystore", "secrets"] as const;
 
 /** An absolute, resolved path, by authority's operator-layer rule: no empty, `.` or `..` segment and no NUL. */
-const resolved = (p: string): boolean =>
+export const resolved = (p: string): boolean =>
   p.startsWith("/") &&
   p.length > 1 &&
   !p.includes("\u0000") &&
@@ -190,6 +226,37 @@ function attempt<T>(build: () => T): contracts.Result<T, contracts.Refusal> {
     }
     throw e;
   }
+}
+
+/**
+ * `config` against `CONFIG_SCHEMA`, each operator include absolute and resolved (FIX.9), and
+ * REQ-SEC-518's floor at configuration (FIX.11a; ADR-404): a non-empty include is refused with the
+ * admission mode `unattended`, since the sandbox's include floor keys on the definition's
+ * residency, not the mode.
+ */
+export function checkedConfig(
+  config: unknown,
+): contracts.Result<ReferenceConfig, contracts.Refusal> {
+  const valid = attempt(() =>
+    contracts.validateConfig<ReferenceConfig>(PART, CONFIG_SCHEMA, config),
+  );
+  if (!valid.ok) {
+    return valid;
+  }
+  const include = includeIssue(valid.value);
+  if (include) {
+    return contracts.err(include);
+  }
+  const included = (valid.value.operator?.workspaceInclude ?? []).length > 0;
+  return included && valid.value.runs?.admission.mode === "unattended"
+    ? contracts.err(
+        contracts.refusal(
+          "config_invalid",
+          "the configuration is invalid: no operator include is admitted in an unattended run",
+          ["config", "runs", "admission", "mode"],
+        ),
+      )
+    : valid;
 }
 
 /** Each definition compiled for production under its tag, or compose's first issue as a refusal. */
@@ -302,7 +369,7 @@ function referenceOf(
 
 /**
  * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration
- * (an operator include that is not absolute and resolved among it),
+ * (an operator include that is not absolute and resolved, or one with an unattended run, among it),
  * `seam_missing` for a binding, the preflight's codes for the host against the target manifest,
  * compose's codes for a definition, the layout's and the policy reader's
  * codes for the host, and the supervisor's refusal when the composition does not start.
@@ -311,16 +378,10 @@ export async function createReferenceEngine(
   config: ReferenceConfig,
   bindings: ReferenceBindings,
 ): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>> {
-  const valid = attempt(() =>
-    contracts.validateConfig<ReferenceConfig>(PART, CONFIG_SCHEMA, config),
-  );
+  // The schema, the operator includes and the unattended floor, before any binding is called.
+  const valid = checkedConfig(config);
   if (!valid.ok) {
     return valid;
-  }
-  // Each operator include is absolute and resolved, before any binding is called (FIX.9).
-  const include = includeIssue(config);
-  if (include) {
-    return contracts.err(include);
   }
   const seams = attempt(() => contracts.requireSeams(PART, bindings, [...BINDINGS]));
   if (!seams.ok) {

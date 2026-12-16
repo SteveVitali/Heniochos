@@ -84,6 +84,7 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "onboarding.ts",
       "preflight.ts",
       "presentation.ts",
+      "production.ts",
       "target-manifest.ts",
     ]);
     expect(scan(sources)).toEqual([]);
@@ -108,6 +109,7 @@ describe("the import scan of the reference agent's source (AC1, AC7)", () => {
       "./onboarding.js",
       "./preflight.js",
       "./presentation.js",
+      "./production.js",
       "./target-manifest.js",
       SDK,
     ]);

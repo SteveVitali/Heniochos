@@ -965,6 +965,13 @@
         "        readonly workspaceInclude?: readonly string[];",
         "        readonly designation?: string;",
         "    };",
+        "    readonly runs?: {",
+        "        readonly limits: LiveRunInputs[\"request\"][\"limits\"];",
+        "        readonly workspace: string;",
+        "        readonly admission: Pick<authority.AdmissionFacts, \"mode\" | \"channel\">;",
+        "        readonly capabilities: NonNullable<ComposedRunSeams[\"model\"][\"capabilities\"]>;",
+        "        readonly tariff: NonNullable<ReturnType<NonNullable<ComposedRunSeams[\"tariff\"]>>>;",
+        "    };",
         "}"
       ],
       "doc": "c8806cdfa10b97e0"
@@ -1036,7 +1043,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:b6b959e56468118f7ee9b5cfe0d38cee12f5efa57006dcffee05ac305fb8b429\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1191,7 +1198,7 @@
       "signature": [
         "function createReferenceEngine(config: ReferenceConfig, bindings: ReferenceBindings): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;"
       ],
-      "doc": "a29c8509cda06326",
+      "doc": "8d2a6c8bb9e6c62a",
       "async": true
     },
     "definitionEntry": {
@@ -1287,6 +1294,13 @@
         "function productionIdentity(host: CompositionHost, config: ReferenceConfig): contracts.Result<authority.LocalIdentity, contracts.Refusal>;"
       ],
       "doc": "a6901eb845b0d72e"
+    },
+    "productionRun": {
+      "kind": "function",
+      "signature": [
+        "function productionRun(config: ReferenceConfig): contracts.Result<LiveRuns[\"run\"], contracts.Refusal>;"
+      ],
+      "doc": "994bb64457a79492"
     },
     "readInvocation": {
       "kind": "function",

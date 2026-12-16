@@ -7,8 +7,11 @@
  * - **The pipes.** Stdin is the prompt (`--prompt-file -`); each record is written to stdout and
  *   awaited, and each diagnostic to stderr.
  * - **The start.** The engine starts through `entry.start` over `entry.host` and the operator's
- *   configuration. A configuration that names no production `identity`, `run` or `fetch` binding, or
- *   no configuration of the reference agent, is refused `config_invalid` at that path before any
+ *   configuration. With no reference-agent configuration handed, it is read from the
+ *   installation's `trust/reference-agent.json`, which binds the production `identity` and `run`
+ *   (ADR-404); with no document the configuration stands as handed. A configuration that names no production
+ *   `identity`, `run` or `fetch` binding, or no configuration of the reference agent, is refused
+ *   `config_invalid` at that path before any
  *   engine starts: no fallback, default or stub stands in (worker ruling 1 for T100e, point 2). A start
  *   refusal writes T96's records, a diagnostic and the result, and exits by `exitCodeOf`: 2 for the
  *   configuration's refusals, 3 for any other.
@@ -22,6 +25,7 @@ import { type OperationSummary, exitCodeOf, usageOf, verificationOf } from "./he
 import { createOutput } from "./headless-output.js";
 import { formatOf } from "./headless-request.js";
 import { type HeadlessIO, runHeadless } from "./headless.js";
+import { configuredStart } from "./production.js";
 
 /** One of the process's writable pipes: written with a completion callback, its errors observed. */
 export interface HeadlessPipe {
@@ -111,7 +115,15 @@ export async function runHeadlessProcess(
 async function startOf(
   entry: HeadlessEntry,
 ): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>> {
-  const { config, bindings = {} } = entry.configuration;
+  // With no configuration in code, the operator's document configures the start (FIX.11a; ADR-404).
+  const configured =
+    entry.configuration.config === undefined
+      ? configuredStart(entry.host, entry.configuration)
+      : contracts.ok(entry.configuration);
+  if (!configured.ok) {
+    return configured;
+  }
+  const { config, bindings = {} } = configured.value;
   const missing = REQUIRED.find((k) => bindings[k] === undefined);
   const why = (path: string[], what: string) =>
     contracts.err(

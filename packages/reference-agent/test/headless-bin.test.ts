@@ -11,13 +11,17 @@ import "./no-network.js";
 //   `config_invalid` at its path before any engine starts, exit 2, and the `bin` refuses so today
 //   (worker ruling 1 for T100e, point 2).
 // - **The `bin`** only calls the binding: a static case reads its text and fails any other call.
+// - **A configured installation** (FIX.11a AC4; ADR-404): with the case's
+//   `trust/reference-agent.json` under its `HOME`, the packed `bin` starts the engine and refuses a
+//   request naming an unknown definition before any model call, starting only the sidecar; a module
+//   loaded after the denial writes its record as one `denial:` line on stderr at exit.
 // - **The mutants** (run by name, restored byte-exact, the package rebuilt): the binding installs no
 //   trigger, leaves the broken pipe unreported, or ignores the wait; each fails its case.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { authority } from "@heniochos/sdk";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { authority, deployment } from "@heniochos/sdk";
 import ts from "typescript";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CliRecord } from "../src/index.js";
@@ -29,6 +33,21 @@ const BIN = fileURLToPath(new URL("../bin/heniochos-cli.mjs", import.meta.url));
 const NODE = ["--disable-warning=ExperimentalWarning", "--import", "./headless-denial.mjs"];
 const SIDECAR = "@heniochos/sdk/child/sidecar.mjs";
 const RUN = ["run", "--definition", "conversation", "--prompt-file", "-", "--format", "jsonl"];
+const UNKNOWN = [
+  "run",
+  "--definition",
+  "fix11a-unknown",
+  "--prompt-file",
+  "-",
+  "--format",
+  "jsonl",
+];
+/** Writes the denial's record as one `denial:` line on stderr when the process exits. */
+const AT_EXIT = [
+  'import { writeSync } from "node:fs";',
+  'const record = () => JSON.stringify(globalThis[Symbol.for("heniochos.t96b.denial")] ?? null);',
+  'process.on("exit", () => writeSync(2, `denial: ${record()}\\n`));',
+].join("\n");
 type Denial = {
   readonly attempts: readonly unknown[];
   readonly processes: readonly { api: string; helper: string | null; pid: number | null }[];
@@ -52,10 +71,32 @@ const shows = (stream: NodeJS.ReadableStream, text: () => string, wanted: string
   });
 
 /** The entry's child over a fresh world: the binding's fixture, or with `o.bin` the `bin` itself. */
-function child(label: string, words: readonly string[], o: { omit?: string[]; bin?: true } = {}) {
+function child(
+  label: string,
+  words: readonly string[],
+  o: { omit?: string[]; bin?: true; configured?: true } = {},
+) {
   const w = world(label);
   const workspace = join(w.root, "workspace");
   mkdirSync(workspace, { recursive: true });
+  const layout = deployment.defaultLayout(w.host.facts());
+  if (!layout.ok) {
+    throw new Error(layout.error.code);
+  }
+  const trust = layout.value.trust;
+  const atExit = join(w.root, "at-exit.mjs");
+  if (o.configured) {
+    const runs = { limits: LIMITS, workspace, admission: { mode: "interactive", channel: true } };
+    const more = { capabilities: [CAPABILITIES], tariff: TARIFF };
+    const document = {
+      ...CONFIG,
+      operator: { designation: "op-fix11a" },
+      runs: { ...runs, ...more },
+    };
+    mkdirSync(trust, { recursive: true, mode: 0o700 });
+    writeFileSync(join(trust, "reference-agent.json"), JSON.stringify(document), { mode: 0o600 });
+    writeFileSync(atExit, AT_EXIT);
+  }
   const secret = { name: NAME, destination: ["api.anthropic.com:443"], exposure: "header" };
   const grants = [{ kind: "secret.use", scope: secret, mode: "permit" }];
   writePolicy(w, "user", JSON.stringify({ schema: authority.POLICY_SCHEMA, grants, forbid: [] }));
@@ -75,7 +116,12 @@ function child(label: string, words: readonly string[], o: { omit?: string[]; bi
   const script = o.bin ? [BIN] : ["./headless-bin-child.mjs", data];
   const p: ChildProcessWithoutNullStreams = spawn(
     process.execPath,
-    [...NODE, ...script, ...words],
+    [
+      ...NODE,
+      ...(o.configured ? ["--import", pathToFileURL(atExit).href] : []),
+      ...script,
+      ...words,
+    ],
     // Bounded, as `packed.test.ts`'s first run is: a child alive at the bound is killed and fails its case.
     { cwd: FIXTURES, env, stdio: "pipe", timeout: 60_000, killSignal: "SIGKILL" },
   );
@@ -97,7 +143,7 @@ function child(label: string, words: readonly string[], o: { omit?: string[]; bi
       .split("\n")
       .filter((l) => l !== "")
       .map((l) => JSON.parse(l) as CliRecord);
-  return { p, exited, started, denial, records, err: () => err };
+  return { p, exited, started, denial, records, err: () => err, trust };
 }
 /** The child's denial: no network attempt, only `forks` (the sidecar's) started, each exited. */
 function contained(denial: Denial | null, forks: readonly string[] = [SIDECAR]) {
@@ -218,6 +264,20 @@ describe("the shipped headless entry in a real process (T100e AC2)", () => {
       operation: { status: "invalid", refusal: { path: ["bindings", "identity"] } },
       exitCode: 2,
     });
+  }, 60_000);
+
+  it("starts the packed bin when configured and refuses an unknown definition (FIX.11a AC4)", async () => {
+    const c = child("bin-configured", UNKNOWN, { bin: true, configured: true });
+    expect(await c.exited).toBe(2);
+    expect(c.err()).toMatch(/^heniochos-cli: not_found\ndenial: /u);
+    expect(c.records().map((r) => r.kind)).toEqual(["hello", "result"]);
+    expect(c.records().at(-1)).toMatchObject({
+      kind: "result",
+      operation: { status: "invalid", refusal: { code: "not_found", path: ["definition"] } },
+      exitCode: 2,
+    });
+    contained(c.denial());
+    expect(existsSync(join(c.trust, "installation.json"))).toBe(true);
   }, 60_000);
 
   it("reads the bin: it only calls the binding, over createReferenceEngine and createCompositionHost()", () => {
