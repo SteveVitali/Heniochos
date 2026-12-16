@@ -1,0 +1,42 @@
+FIX.13 RULING 1 — the coordinator, 2026-12-15T23:36:55Z
+On review 1 of FIX.13's draft (`BUILD/returns/FIX.13-review-1-return.md`, SHA256 7f896e5e9c6e6b36caa78ac78509cb6c1c0e53a9ac2b9d138c57cc34511d4ef3; the drafter's return `BUILD/returns/FIX.13-drafter-return-1.md`, a9201cf5a854721ff90393f1718920ea80f46828d543a01a8a3d2a3fc5cd9741). Ruled under the operator's standing delegation. There is no further review, as review 1's START gave.
+
+1. **All 38 replacements are accepted.** The coordinator applied them by script, in order, to copies of the draft (`BUILD/inserts/FIX.13-rev-1/`, frozen). Each old string occurred exactly once. The result is frozen at `BUILD/inserts/FIX.13-rev-2/`:
+   - the contract, 248c72073bc14086ac76890519a772393fc3effd98b4a384fa196fa6df4cd731;
+   - `ledger-lines.md`, eb44a4eada9c438b20daf84230249d953d9ba5af2c6d5f42f92ab3aa90c5edb5;
+   - `notes.md`, fa5647ade2b46886a85ca144781c71e7892f5541c11f692b8c2f59fcf71732e8.
+2. **The diagnosis stands,** confirmed by the review.
+   - No package hangs. Over the fixture backend's all-or-nothing record, authority refuses a `net.fetch` or `net.connect` grant at admission, and the header group ends `ledger.run.refused`.
+   - T100e's probe and the dry run's `ended` waited only for `completed` or `failed`.
+   - `until`'s per-turn `runs/events` reads over SQLite let both bounds (120 s, then 60 s) pass before its last turn. That explains "nothing was written": the case wrote nothing, because its wait never returned.
+3. **Finding 1** (blocking: the refusal record sits in the header group, in place of `ledger.run.started`, not "before its header") is fixed by replacements 1–3, 23, 25, 28, 31, 32 and 35–37.
+4. **Finding 2** (blocking: a `net.connect` grant needs `origin`) is fixed by replacements 14 and 22.
+   - The coordinator checked the form at 9fa7534e: `packages/authority/src/scopes.ts`, the `effect` form at :653–658 and `"net.connect"`'s `origin: effect` at :688–694.
+   - The named cut is now AC2's `net.connect` row with its `origin`, at about 11 raw.
+5. **Finding 3** (blocking: M1 was killed only by the bound) is fixed by replacements 11, 13, 19 and 20. AC1 asserts `RUN_ENDS` against `contracts.RUN_OUTCOMES` before any run. A failure at the bound alone is never a kill.
+6. **Findings 4–11** (advisory) are taken by their replacements:
+   - a sixth mutant (M6, `done` taking `refused`) and AC1's never-a-pass assertion on the landed INJ-05k step (`STEPS` exported);
+   - the versions note (`sdk` peer at FIX.11, `contracts` peer at FIX.10);
+   - AC4's authority range;
+   - ADR-406 amending ADR-399 decision 4 in its own text, as ADR-402 does, with no landed ADR taking a line, and recording how "nothing was written" reads;
+   - the CLOSED line naming the finding by date and subject;
+   - the T104 notes scoped to a destination grant;
+   - the own-backend caveat;
+   - the header group's full record list.
+7. **The drafter's points**, ruled as recommended:
+   1. **LV-05's dry run keeps the registry preset's GET out.**
+      - The GET's cells are held by the egress kit (`packages/egress/test/cases.ts:654–717`) and FIX.5's real cases with a stub preset.
+      - On the review's operator point (a), the coordinator reads T104's AC7 "every condition above" to mean every condition the fixture backend can reach. T104's AC7 fixture report names the GET's cells as held by those cases, not by the dry run (replacement 34). T104's START carries this.
+      - If T104's worker finds AC7 binding the GET over fixtures, it returns PLAN-CHECK, and the coordinator rules then: a presets seam in T100's driver, or the reading above.
+   2. **The preset path on an all-or-nothing backend** is an OPEN FINDINGS line at the insert, owner the coordinator (routing): REC.2.
+      - On operator point (b), the coordinator checked that the one shipped backend, macOS (`packages/sandbox/src/macos/backend.ts:124`), states `brokerHop: "loopback"`. Only `testkit`'s fake states `"none"`, so no shipped deployment reaches the gap.
+      - A third-party backend that states `"none"` would reach it: REQ-SEC-416's HTTP-rule clause is unmet there.
+      - The line names that clause (replacement 29). It goes in the operator batch before T101 as information, with this routing.
+   3. **A broker-hop fixture for the dry runs** is left to the legs, through `Injection.sandbox`, with replacement 8's caveat that such a step keeps only the census and the no-network guard.
+   4. **The refusal record names the cause only.** This is landed, recorded and not changed.
+   5. **No requirement is stamped.** The coordinator confirms that the defect was in test support.
+8. **The validator.** The review ran it once, on the draft as given: 0 violations, the 146 accepted warnings, and the expected `nextTicket` line. The coordinator validates again in both modes at the insert.
+9. **The size** is about 141 raw (about 480 at 3.4), with the stop past about 926 unchanged.
+10. **The insert** goes in on FIX.11a's close, reviewed in 1 round, with this ruling in its review record.
+    - First, the coordinator re-anchors every `dry-run.ts`, `dry-run-scan.test.ts` and `driver.ts` line against FIX.11a's close. FIX.10 and FIX.11 move `dry-run.ts`'s lines; the review found the deliverables disjoint.
+    - Versions are read from FIX.11a's close.
