@@ -124,6 +124,13 @@ then `kernel.strategy.bound` for a native kernel run, then `ledger.run.started`,
 group is too. A run is a line: a fork is a new run whose header records its source run and the
 exclusive position (`forkOf: { run, before }`).
 
+**The plan artifact** (ADR-402). `createRun`'s `options.plan`, the plan's canonical text as UTF-8, is
+committed as the structural blob (`sha256:`, never sealed) that `header.plan.plan` names, in the header
+group's own transaction, so the plan is stored and retrievable by digest before the first model call.
+Bytes whose structural ref is not that one, or `plan` with no header plan, are refused
+`envelope_invalid` / `plan_artifact_mismatch` before anything commits. Without the option, a header
+appends as before.
+
 **The run submission and the durable receipt** (T94n.7; ADR-357). `createRun`'s `options.submission`,
 the engine call's operation and its keyed request commitment, both of the store's scope, writes
 `ledger.run.created` at revision 2 (`RUN_CREATED_REVISION`) with `submission` beside revision 1's
@@ -409,6 +416,7 @@ The invariants are the rows the ledger enforces at append, read back from commit
 | `maintenance-on-system-stream` | REQ-RUN-214 | maintenance kinds are on the system stream, and it holds nothing else |
 | `metadata-only` | REQ-RUN-210 | a body carries metadata only, with captured content by reference in its slots |
 | `content-resolves` | REQ-RUN-219 | each reference to this store's captured content names a committed blob or a recorded removal |
+| `plan-resolves` | REQ-KRN-207 | a run's `compose.plan.bound` names a structural plan this store holds, whose bytes hash to it |
 
 The chain and position invariants are `verifyChain`'s own result, so the checker and `verify` agree.
 `scanStoreFiles(files, captured)` on `@heniochos/ledger/sqlite` reads each file `storeFiles(path)`

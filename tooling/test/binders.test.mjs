@@ -5,6 +5,7 @@
 // run's producers and the run's writer handed over), by a hand-rolled loop (testkit's bare loop) and by
 // an experiment cell (a participant factory injected into a cell). A static check holds each binder
 // free of side effects, and `Assembly` declared in `contracts` alone.
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -127,13 +128,13 @@ async function assembled() {
   expect(resolved.ok ? "ok" : JSON.stringify(resolved.error)).toBe("ok");
   const texts = new Map();
   const plans = {
+    // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
     put: async (p) => (
       texts.set(p.planDigest, p.canonical),
       {
-        ...SCOPE_CONTENT,
-        erasureScope: "plans",
-        digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-        byteLength: p.canonical.length,
+        digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+        digestDomain: "structural@1",
+        byteLength: Buffer.byteLength(p.canonical),
       }
     ),
     get: async (d) => texts.get(d),

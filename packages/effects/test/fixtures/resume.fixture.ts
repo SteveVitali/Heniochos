@@ -101,7 +101,7 @@ export const HEADER_PLAN = {
   planDigest: PLAN,
   definitionDigest: "sdk-built",
   identified: false,
-  plan: cref("6"),
+  plan: { digest: `sha256:${hex("6")}`, digestDomain: "structural@1", byteLength: 1 },
   bindings: {},
 } as const;
 export const HEADER_STRATEGY = {

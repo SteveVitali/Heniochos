@@ -4,6 +4,7 @@
 // cover what this ticket's checks do not exercise: the execution guard admits everything, the model
 // answers one empty step, and the call recorder writes small `model.*` bodies. The run's producers gain
 // `{ part: "effects" }`, as a composition's would, so the validator's effect records are admitted.
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { REPO_ROOT } from "../lib/common.mjs";
 
@@ -32,7 +33,7 @@ const POLICY = budget.resolveExecutionEnvelope("default@1", {
 });
 const DEFINITION = {
   plan: {
-    plan: content(1),
+    plan: { digest: H("1"), digestDomain: "structural@1", byteLength: 8 },
     planDigest: H("2"),
     definitionDigest: "sdk-built",
     identified: false,
@@ -472,7 +473,15 @@ export async function commandWorld(options = {}) {
   }
   const texts = new Map();
   const plans = {
-    put: async (p) => (texts.set(p.planDigest, p.canonical), content(5)),
+    // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
+    put: async (p) => (
+      texts.set(p.planDigest, p.canonical),
+      {
+        digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+        digestDomain: "structural@1",
+        byteLength: Buffer.byteLength(p.canonical),
+      }
+    ),
     get: async (d) => texts.get(d),
   };
   const planRun = { scope: SCOPE, run: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a00" };

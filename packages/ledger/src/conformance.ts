@@ -698,14 +698,7 @@ export const STORE_CASES: readonly StoreCase[] = [
         planDigest: H("1"),
         definitionDigest: "sdk-built",
         identified: false,
-        plan: {
-          origin: r.store.scope,
-          erasureScope: "conv-1",
-          epoch: 1,
-          digest: `hmac-sha256:${"e".repeat(64)}`,
-          digestDomain: "keyed-content@1",
-          byteLength: 64,
-        } as ContentRef,
+        plan: { digest: H("e"), digestDomain: "structural@1", byteLength: 64 },
         bindings: { priceTable: H("2") },
       } as unknown as PlanBinding;
       const header = async (h: Partial<RunHeader>, producers?: readonly { part: string }[]) =>

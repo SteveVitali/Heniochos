@@ -25,7 +25,7 @@ import {
   startComposedRun,
 } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
-import { producersOf } from "../src/defaults/run-parts.js";
+import { planStore, producersOf } from "../src/defaults/run-parts.js";
 import { runAdmission } from "../src/defaults/run-admission.js";
 import { recordSink, runRecorder } from "../src/defaults/run-records.js";
 import {
@@ -104,20 +104,8 @@ describe("the compaction slot's strategy filler through compose (AC1, sdk half)"
       if (!compiled.ok) {
         throw new Error("compile");
       }
-      const texts = new Map<string, string>();
-      const plans = {
-        put: async (p: { planDigest: string; canonical: string }) =>
-          (texts.set(p.planDigest, p.canonical),
-          {
-            origin: SCOPE,
-            erasureScope: "plans",
-            epoch: 0,
-            digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-            digestDomain: "keyed-content@1",
-            byteLength: 1,
-          }) as never,
-        get: async (d: string) => texts.get(d),
-      };
+      // The composition's own plan store, which names the plan's structural ref (ADR-402).
+      const plans = planStore();
       const bound = await createPlanBinder({}, { plans }).bind(run, compiled.value.resolution);
       const withValidator = compiled.value.components.some(
         (c) => c.slot === SLOT_KEYS.verifyValidator,

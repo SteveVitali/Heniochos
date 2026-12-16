@@ -49,14 +49,7 @@ const HEADER = {
   principal: "p-1",
   participantClass: "native",
   plan: {
-    plan: {
-      origin: SCOPE,
-      erasureScope: "conv-1.content",
-      epoch: 0,
-      digest: `hmac-sha256:${"1".repeat(64)}`,
-      digestDomain: "keyed-content@1",
-      byteLength: 10,
-    },
+    plan: { digest: `sha256:${"1".repeat(64)}`, digestDomain: "structural@1", byteLength: 10 },
     planDigest: `sha256:${"2".repeat(64)}`,
     definitionDigest: DEFINITION,
     identified: true,

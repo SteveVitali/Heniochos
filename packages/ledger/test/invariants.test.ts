@@ -54,7 +54,7 @@ describe.each(STORES)("the ledger invariant checker over the %s store (AC4)", (_
     await cleanStore(store);
     const report = await check(store);
     expect(report.violations).toEqual([]);
-    expect([report.streams, report.records]).toEqual([3, 11]);
+    expect([report.streams, report.records]).toEqual([3, 12]);
   });
 
   it("reports exactly one violation for each seeded corruption, named for its invariant and source row", async () => {

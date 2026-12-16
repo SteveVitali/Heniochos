@@ -7,6 +7,7 @@
 // model error, a retry, a tool call and a yielded turn; compose then fails each missing-binder mutant.
 // The stand-ins are of `contracts` types: the guard asks the run's meter before each model call, as
 // budget's does, and the projection renders from the assembler's filler synchronously. Fixture only.
+import { createHash } from "node:crypto";
 import { type Refusal, type Result, type StoreScope, ok } from "@heniochos/contracts";
 import { SLOT_KEYS } from "@heniochos/contracts/compose";
 import type { Assembly, SlotKey } from "@heniochos/contracts/compose";
@@ -386,13 +387,13 @@ export const census = {
     }
     const texts = new Map<string, string>();
     const plans = {
+      // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
       put: async (p: { planDigest: string; canonical: string }) => (
         texts.set(p.planDigest, p.canonical),
         {
-          ...cref("1"),
-          erasureScope: "plans",
-          digest: `hmac-sha256:${p.planDigest.slice(7)}`,
-          byteLength: p.canonical.length,
+          digest: `sha256:${createHash("sha256").update(p.canonical).digest("hex")}`,
+          digestDomain: "structural@1",
+          byteLength: Buffer.byteLength(p.canonical),
         }
       ),
       get: async (d: string) => texts.get(d),

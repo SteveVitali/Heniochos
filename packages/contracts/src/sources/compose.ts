@@ -17,7 +17,16 @@ import {
 import { SECRET_NAME_PATTERN } from "../compute/vocabulary.js";
 import { identifierPatterns } from "../identifiers.js";
 import { executionEnvelopeOverrides, executionEnvelopePolicy } from "./control.js";
-import { contentRef, digest, id, literals, object, runRef, safeUInt } from "./identity.js";
+import {
+  contentRef,
+  digest,
+  id,
+  literals,
+  object,
+  runRef,
+  safeUInt,
+  structuralRef,
+} from "./identity.js";
 import { modelRef } from "./model.js";
 
 const label = () => Type.String({ minLength: 1, maxLength: 256, pattern: "^\\S+$" });
@@ -224,14 +233,15 @@ export const RunSettingsSchema = object(
   },
   "heniochos/run-settings@1",
 );
-/** R2's plan binding on the run header: the digest, the stored plan, and the refreshed facts recorded beside the digest. */
+/** R2's plan binding on the run header: the digest, the stored plan as a structural artifact, and the refreshed facts recorded beside the digest. */
 export const planBinding = ($id?: string) =>
   object(
     {
       planDigest: digest(),
       definitionDigest: Type.Union([digest(), Type.Literal("sdk-built")]),
       identified: Type.Boolean(),
-      plan: contentRef(),
+      /** The stored plan, a structural artifact: plain `sha256:` over its canonical text (REQ-RUN-224). */
+      plan: structuralRef(),
       bindings: object({
         priceTable: Type.Optional(digest()),
         capabilities: Type.Optional(digest()),
@@ -278,7 +288,8 @@ export const PlanResolvedSchema = object(
   {
     run: runRef(),
     planDigest: digest(),
-    plan: contentRef(),
+    /** The stored plan, a structural artifact: plain `sha256:` over its canonical text (REQ-RUN-224). */
+    plan: structuralRef(),
     identified: Type.Boolean(),
     researchOnly: Type.Boolean(),
     instances: Type.Array(id("component-instance"), { maxItems: PLAN_INSTANCE_LIMIT }),

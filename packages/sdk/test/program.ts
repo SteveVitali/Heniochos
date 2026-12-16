@@ -8,6 +8,7 @@
 // The kernel's guard, projection and call recorder are stand-ins of `contracts` types, shared by both
 // forms: they are not what this program compares. The credential is fake (T3's convention), and the
 // model id and origin are fictitious. Synthetic values only.
+import { createHash } from "node:crypto";
 import { type JsonObject, type RunRef, fakeCredential } from "@heniochos/contracts";
 import type { Component } from "@heniochos/contracts/compose";
 import type { ModelRequest } from "@heniochos/contracts/model";
@@ -185,15 +186,13 @@ export async function program(
   const { resolved, components } = assembler(p, definition);
   const texts = new Map<string, string>();
   const plans = {
+    // The plan's structural ref: plain `sha256:` over its canonical text (ADR-402).
     put: async (s: { planDigest: string; canonical: string }) => (
       texts.set(s.planDigest, s.canonical),
       {
-        origin: SCOPE,
-        erasureScope: "plans",
-        epoch: 0,
-        digest: `hmac-sha256:${s.planDigest.slice(7)}`,
-        digestDomain: "keyed-content@1",
-        byteLength: s.canonical.length,
+        digest: `sha256:${createHash("sha256").update(s.canonical).digest("hex")}`,
+        digestDomain: "structural@1",
+        byteLength: Buffer.byteLength(s.canonical),
       }
     ),
     get: async (d: string) => texts.get(d),

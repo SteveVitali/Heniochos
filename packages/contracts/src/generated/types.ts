@@ -6854,7 +6854,7 @@ export type PlanBinding = {
     })[];
     readonly domains: readonly `sha256:${string}`[];
   };
-  readonly plan: ContentRef;
+  readonly plan: StructuralRef;
   readonly planDigest: `sha256:${string}`;
   readonly definitionDigest: "sdk-built" | `sha256:${string}`;
   readonly identified: boolean;
@@ -6877,7 +6877,7 @@ export type PlanBound = {
 /** Schema `heniochos/compose/plan-resolved@1`. */
 export type PlanResolved = {
   readonly run: RunRef;
-  readonly plan: ContentRef;
+  readonly plan: StructuralRef;
   readonly planDigest: `sha256:${string}`;
   readonly identified: boolean;
   readonly researchOnly: boolean;

@@ -61,7 +61,7 @@ describe("the plan bound by digest (AC4)", () => {
       unwrap(planDigest(JSON.parse(text as string) as Parameters<typeof planDigest>[0]), "compose"),
     ).toBe(r.planDigest);
     expect(bound.binding).toEqual({ ...r.binding, plan: bound.binding.plan });
-    expect(bound.binding.plan.digestDomain).toBe("keyed-content@1");
+    expect(bound.binding.plan.digestDomain).toBe("structural@1");
     expect(planBoundDraft(bound)).toEqual({
       kind: "compose.plan.bound",
       schema: COMPOSE_EVENT_SCHEMAS["compose.plan.bound"],

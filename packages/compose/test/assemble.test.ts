@@ -1,9 +1,11 @@
 // T26 AC1–AC3 (REQ-KRN-219, REQ-POS-219; ADR-121): assembly over fixture components is all or
 // nothing in dependency order, tears down LIFO and sequentially, turns an in-call throw into a typed
 // `compose.component.failed` by slot criticality, and refuses an unbuildable plan before creating anything.
-import { HeniochosError } from "@heniochos/contracts";
+// FIX.10 (ADR-402): the resolved record's plan is the bound record's structural ref.
+import { createHash } from "node:crypto";
+import { HeniochosError, canonicalize } from "@heniochos/contracts";
 import { SLOT_KEYS } from "@heniochos/contracts/compose";
-import { assemble } from "@heniochos/compose";
+import { assemble, planBoundDraft } from "@heniochos/compose";
 import { describe, expect, it } from "vitest";
 import {
   ARGS,
@@ -43,7 +45,7 @@ describe("assembly is all or nothing, in dependency order (AC1)", () => {
     });
     const journal: Journal = [];
     const log = runLog();
-    const { bound } = await bindFor(SMALL);
+    const { bound, store } = await bindFor(SMALL);
     const r = await assemble(bound, {
       components: [
         component(ASSEMBLE, journal),
@@ -68,6 +70,22 @@ describe("assembly is all or nothing, in dependency order (AC1)", () => {
       plan: bound.binding.plan,
       instances: bound.plan.instances.map((i) => i.id),
     });
+    // FIX.10 (ADR-402; worker ruling 1 for FIX.10, point 4): `compose.plan.resolved`'s `plan` and
+    // `compose.plan.bound`'s `binding.plan` are one structural ref, compared canonically: plain `sha256:`
+    // over the canonical text's UTF-8 bytes, their count its byte length.
+    const bytes = new TextEncoder().encode((await store.get(bound.planDigest)) ?? "");
+    const structural = {
+      digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+      digestDomain: "structural@1",
+      byteLength: bytes.byteLength,
+    };
+    const boundPlan = (planBoundDraft(bound).payload as { binding: { plan: unknown } }).binding
+      .plan;
+    const resolvedPlan = (log.events[0]?.payload as { plan?: unknown }).plan;
+    expect([canonicalize(resolvedPlan), canonicalize(boundPlan)]).toEqual([
+      canonicalize(structural),
+      canonicalize(structural),
+    ]);
     expect(
       log.events.every((e) => e.producer.part === "compose" && e.producer.instance === undefined),
     ).toBe(true);

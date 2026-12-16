@@ -237,7 +237,7 @@
       "signature": [
         "type PlanResolved = {",
         "    readonly run: RunRef;",
-        "    readonly plan: ContentRef;",
+        "    readonly plan: StructuralRef;",
         "    readonly planDigest: `sha256:${string}`;",
         "    readonly identified: boolean;",
         "    readonly researchOnly: boolean;",
@@ -2257,7 +2257,7 @@
       "        })[];",
       "        readonly domains: readonly `sha256:${string}`[];",
       "    };",
-      "    readonly plan: ContentRef;",
+      "    readonly plan: StructuralRef;",
       "    readonly planDigest: `sha256:${string}`;",
       "    readonly definitionDigest: \"sdk-built\" | `sha256:${string}`;",
       "    readonly identified: boolean;",
@@ -2813,6 +2813,13 @@
       "} | {",
       "    readonly kind: \"run\";",
       "    readonly ref: RunRef;",
+      "};"
+    ],
+    "StructuralRef": [
+      "type StructuralRef = {",
+      "    readonly digest: `sha256:${string}`;",
+      "    readonly digestDomain: \"structural@1\";",
+      "    readonly byteLength: number;",
       "};"
     ],
     "TerminalOutcome": [

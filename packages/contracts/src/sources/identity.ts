@@ -150,6 +150,12 @@ export const contentRef = ($id?: string) =>
     $id,
   );
 export const ContentRefSchema = contentRef("heniochos/content-ref@1");
+/** A structural artifact's reference (REQ-RUN-224): plain `sha256:` over its bytes and their true size, never keyed. */
+export const structuralRef = ($id?: string) =>
+  object(
+    { digest: digest(), digestDomain: Type.Literal("structural@1"), byteLength: safeUInt() },
+    $id,
+  );
 /** A request commitment, scoped to a store and keyed by that store's custody epoch. */
 export const requestCommitment = ($id?: string) =>
   object(

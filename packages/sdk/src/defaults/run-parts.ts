@@ -22,7 +22,6 @@ import {
   RefusedError,
   type Result,
   type RunRef,
-  type StoreScope,
   digest,
   err,
   ok,
@@ -50,9 +49,10 @@ import type {
   LedgerReader,
 } from "@heniochos/contracts/run";
 import { defaultLayout } from "@heniochos/deployment";
-import type { RunLedger } from "@heniochos/ledger";
+import { type RunLedger, bytesDigest } from "@heniochos/ledger";
 import type { Materialize } from "@heniochos/kernel";
 import {
+  type CredentialRoots,
   type LoadedWorkspace,
   MATERIALIZE_TOOL,
   type MaterializeDeps,
@@ -106,21 +106,22 @@ export function producersOf(
   return ok(out);
 }
 
-/** The composition's in-process plan store over `scope`: each plan's canonical text by its digest. */
-export function planStore(scope: StoreScope): PlanStore {
+/**
+ * The composition's in-process plan store: each plan's canonical text by its digest. `put` names the
+ * text's structural artifact, which the run's `createRun` commits with its header (ADR-402).
+ */
+export function planStore(): PlanStore {
   const texts = new Map<string, string>();
   return {
-    put: async (p) => (
-      texts.set(p.planDigest, p.canonical),
-      {
-        origin: scope,
-        erasureScope: "plans",
-        epoch: scope.storeEpoch,
-        digest: `hmac-sha256:${p.planDigest.slice("sha256:".length)}`,
-        digestDomain: "keyed-content@1",
-        byteLength: p.canonical.length,
-      } as ContentRef
-    ),
+    put: async (p) => {
+      texts.set(p.planDigest, p.canonical);
+      const bytes = utf8(p.canonical);
+      return {
+        digest: await bytesDigest(bytes),
+        digestDomain: "structural@1",
+        byteLength: bytes.byteLength,
+      };
+    },
     get: async (d) => texts.get(d),
   };
 }
@@ -257,6 +258,8 @@ export interface MaterializeInputs {
   readonly reader: LedgerReader & Pick<RunLedger["reader"], "content">;
   readonly context: (run: RunRef) => DecisionContext;
   readonly capture: (bytes: Uint8Array, mediaType: string) => Promise<ContentRef>;
+  /** The composition's credential-store roots, which the copy's store list is rooted at (REQ-SEC-518; ADR-402). */
+  readonly roots?: CredentialRoots;
 }
 const utf8 = (s: string) => new TextEncoder().encode(s);
 /** A host-side copy's mediation, as sandbox's own materialisation proposes it. */
@@ -361,6 +364,7 @@ async function materialization(
         return { content, label: content } as never;
       },
       prior: async (key: Digest) => prior(inputs, key),
+      ...(inputs.roots ? { roots: inputs.roots } : {}),
     },
   };
 }
