@@ -9,6 +9,8 @@
 // A condition's workspace (FIX.9; ADR-401) is placed through the operator layer the spec names: its
 // files are `file` entries, and its seeded files are written under the world's temporary root and placed
 // as `local` entries, which the configuration's `operator.workspaceInclude` covers, path by path.
+// A condition's further grants (FIX.13; ADR-406) follow the world's two in its user policy, test-only
+// policy as `sdk`'s broker fixtures' are; with none, the policy is the world's alone.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   type LiveRunInputs,
@@ -83,6 +85,12 @@ export interface Injection {
     readonly seeded?: Readonly<Record<string, string>>;
     readonly include?: readonly string[];
   };
+  /** FIX.13: further user-layer grants, as the policy file spells them, after the world's two. */
+  readonly grants?: readonly {
+    readonly kind: string;
+    readonly scope: object;
+    readonly mode: "permit" | "ask";
+  }[];
 }
 export type RunSandbox = NonNullable<LiveRunInputs["sandbox"]>;
 /** A leg's composed world: its engine's starts over one store, each with the condition's injection. */
@@ -169,6 +177,7 @@ export function legWorld(
       scope: { ...exec, cwd: { include: [`${root}/**`], except: [] } },
       mode: "permit",
     },
+    ...(injection.grants ?? []),
   ];
   writePolicy(w, "user", JSON.stringify({ schema: authority.POLICY_SCHEMA, grants, forbid: [] }));
   const replay = model.replayExchanges(answers);

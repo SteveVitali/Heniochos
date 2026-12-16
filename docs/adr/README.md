@@ -411,3 +411,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-403](ADR-403-the-installation-record-the-production-identity-and-the-seeded-dry-runs.md) | The installation record, the production identity, and the seeded dry runs | FIX.11 | Accepted |
 | [ADR-404](ADR-404-the-production-configuration-run-and-bin-start.md) | The production configuration, the production run, and the bin's start | FIX.11a | Accepted |
 | [ADR-405](ADR-405-the-local-host-reads-a-lease-holders-start-time.md) | The local host reads a lease holder's start time on macOS (REQ-RUN-331 as a part) | FIX.12 | Accepted |
+| [ADR-406](ADR-406-a-network-grants-run-read-to-its-typed-end.md) | A network grant's run, read to its typed end | FIX.13 | Accepted |
