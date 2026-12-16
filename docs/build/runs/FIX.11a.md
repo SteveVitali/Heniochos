@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-16T04:31:17Z (the clock as this ledger was first drafted; the branch was made at 04:24:55Z)
-- Closed: (open)
+- Closed: 2026-12-16T05:26:47Z
 - Spec: docs/tickets/101j_FIX.11a__production-configuration-and-bin-start.md (SHA256 04d49100…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-11 at 64c5868c5f1066811e1eba80800c07eff6bfaf3d (FIX.11a's insert, on FIX.11's close 5727b421)
 - Branch: stevenvitali/heniochos-spec1-fix-11a; PR stacked (opened by the coordinator at landing)
@@ -15,6 +15,14 @@
 
 - 2026-12-16T04:24:55Z: branch made from 64c5868c, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.11a, `chainTip` stevenvitali/heniochos-spec1-fix-11.
 - 2026-12-16T05:18:28Z: the final gate complete and green on the final tree, run once with no rerun: typecheck 50/50; the matrix 51/51 on v24.22.2 and v26.13.0; LV-11 59/66, red only on scope-104 (`corpus-not-supplied`), plat-100 and scope-107 passing; format clean; lint 51/51; api, semver, registry and schemas clean. AC power and no host sleep in any window; load 4.3 to 15.7, swap 7,943 to 8,135 MB of 9,216 MB, 40 to 41 GiB free.
+- 2026-12-16T05:26:15Z (git 27831290 committer time): the change committed (`27831290`). On its staged set the sweeps were clean: confidentiality (50 terms, floor 50; pre-commit), secrets (clean, names only), and the full-surface sweep (clean: 50 terms; contents, paths, commit messages, refs). The validator, plain and `--staged`, exited 0 on the staged change (no violations; 146 earlier reqindex warnings; history: 336 protected lines judged, none violated). A grep of every new and changed file, the records included, for the four host-path prefixes found none, and no path outside `packages/reference-agent/` and the records moved (`pnpm-lock.yaml` unchanged).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.11a --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.11a.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build.
+- The close (2026-12-16T05:26:47Z):
+  - `DEFERRALS.md`: D-T96b-3 and D-T96b-1 each take the ledger lines' note (§§ 5.1 and 5.2), `<when>` 2026-12-16 (neither row held the date) and `<change>` 27831290, at the end of the row's last cell. Both stay OPEN for T105. No row opens or flips, and no OPEN FINDINGS line is added.
+  - CURRENT STATE reads `lastCompleted` FIX.11a, `nextTicket` T101, `chainTip` stevenvitali/heniochos-spec1-fix-11a and `updatedAt` 2026-12-16T05:26:47Z.
+  - The PHASE LOG gains the done line at its end (1,665 bytes), and BUILD_INDEX gains row `101j`.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. The records were checked with Prettier before they were staged. No directive, `prettier-ignore` or `@ts-expect-error` is added.
 
 ## Deferrals read
 
