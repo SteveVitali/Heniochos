@@ -1,6 +1,6 @@
 // T100e AC1 (T100's AC6; ADR-399): the dry runs' shape. The seven legs are the ones ROUND_ONE_JOBS
-// lists at GATE-LIVE-0, each step a runnable condition of its leg there, and LV-03 and LV-05 leave out
-// INJ-03g and INJ-05l, owed to FIX.11 (worker rulings 1 and 4 for T100e). A model-free leg refuses
+// lists at GATE-LIVE-0, each step a runnable condition of its leg there, and no leg leaves a condition
+// out: FIX.11 placed INJ-03g's and INJ-05l's seeded files (ADR-403). A model-free leg refuses
 // with no LV-01 dry run to run over. The end-to-end case runs outside the legs with the store scan composed
 // (`test/dry-run-scan.test.ts`), as T100d's ruling places the scan.
 // - **The mutants** (run by name, restored byte-exact): a leg skipped and a `seam-finding` condition
@@ -29,7 +29,9 @@ describe("the GATE-LIVE-0 dry runs (T100e AC1)", () => {
         expect(NOT_DRY_RUN[leg] ?? []).not.toContain(id);
       }
     }
-    expect(NOT_DRY_RUN).toEqual({ "LV-03": ["INJ-03g"], "LV-05": ["INJ-05l"] });
+    expect(NOT_DRY_RUN).toEqual({});
+    expect(dryRunConditions("LV-03")).toEqual(["INJ-03b", "INJ-03g"]);
+    expect(dryRunConditions("LV-05")).toEqual(["INJ-05k", "INJ-05l"]);
   });
 
   it("refuses a model-free leg with no LV-01 dry run to run over, admitting nothing", async () => {

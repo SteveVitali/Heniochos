@@ -52,6 +52,7 @@ export {
   conversationView,
   listRuns,
 } from "./conversation-view.js";
+export { productionIdentity } from "./installation.js";
 export { type PreflightInput, type PreflightReport, preflight } from "./preflight.js";
 export {
   TARGET_DECLARATION,

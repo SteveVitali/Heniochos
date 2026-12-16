@@ -963,6 +963,7 @@
         "    readonly importedSecrets?: readonly string[];",
         "    readonly operator?: {",
         "        readonly workspaceInclude?: readonly string[];",
+        "        readonly designation?: string;",
         "    };",
         "}"
       ],
@@ -1035,7 +1036,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:a49bbd99d94374f91ccb8026f96da07d80367ecf88c72dee25a7f37ea87151d8\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:b6b959e56468118f7ee9b5cfe0d38cee12f5efa57006dcffee05ac305fb8b429\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1279,6 +1280,13 @@
         "function preflight(input: PreflightInput, manifest?: TargetDeclaration, digest?: string): contracts.Result<PreflightReport, contracts.Refusal>;"
       ],
       "doc": "6dd48b4fe1350f53"
+    },
+    "productionIdentity": {
+      "kind": "function",
+      "signature": [
+        "function productionIdentity(host: CompositionHost, config: ReferenceConfig): contracts.Result<authority.LocalIdentity, contracts.Refusal>;"
+      ],
+      "doc": "a6901eb845b0d72e"
     },
     "readInvocation": {
       "kind": "function",
