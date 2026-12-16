@@ -62,6 +62,12 @@ export interface ReferenceConfig {
   readonly model: { readonly endpoint: string; readonly model: string };
   /** The orchestrator's variables imported as secrets at start-up, by name. */
   readonly importedSecrets?: readonly string[];
+  /**
+   * The operator layer's settings, handed to each run's authority (FIX.9; ADR-401): `workspaceInclude`
+   * names the excluded host paths a workspace's `local` entries may copy in, each absolute and resolved.
+   * None, or no member, states none; nothing is read from the environment and nothing is defaulted.
+   */
+  readonly operator?: { readonly workspaceInclude?: readonly string[] };
 }
 /** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
 export interface ReferenceBindings extends contracts.AmbientDeps {
@@ -127,11 +133,45 @@ const CONFIG_SCHEMA = {
       },
     },
     importedSecrets: { type: "array", items: { type: "string" } },
+    // The bound record's bounds (contracts' `SET_BOUNDS.operator`: 256 paths of up to 4,096 characters).
+    operator: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        workspaceInclude: {
+          type: "array",
+          maxItems: 256,
+          items: { type: "string", minLength: 1, maxLength: 4096 },
+        },
+      },
+    },
   },
 } as const;
 const BINDINGS = ["host", "fetch", "identity", "run"] as const;
 /** The installation roots each run's authority protects, by purpose. */
 const PROTECTED = ["custody", "keystore", "secrets"] as const;
+
+/** An absolute, resolved path, by authority's operator-layer rule: no empty, `.` or `..` segment and no NUL. */
+const resolved = (p: string): boolean =>
+  p.startsWith("/") &&
+  p.length > 1 &&
+  !p.includes("\u0000") &&
+  p
+    .slice(1)
+    .split("/")
+    .every((seg) => seg !== "" && seg !== "." && seg !== "..");
+
+/** The first operator include that is not absolute and resolved, refused at its index (FIX.9). */
+function includeIssue(config: ReferenceConfig): contracts.Refusal | undefined {
+  const at = (config.operator?.workspaceInclude ?? []).findIndex((p) => !resolved(p));
+  return at < 0
+    ? undefined
+    : contracts.refusal(
+        "config_invalid",
+        "the configuration is invalid: an operator include is an absolute, resolved path",
+        ["config", "operator", "workspaceInclude", at],
+      );
+}
 
 /** Runs `build`, answering the refusal a part's check throws as a value. */
 function attempt<T>(build: () => T): contracts.Result<T, contracts.Refusal> {
@@ -169,9 +209,13 @@ function compileAll(
   return contracts.ok(Object.freeze(entries));
 }
 
-/** The installation's protected roots and its host policy layers, read through `sdk`'s reader. */
+/**
+ * The installation's protected roots and its host policy layers, read through `sdk`'s reader, with the
+ * configuration's operator include when it gives one (FIX.9; ADR-401) and no other operator member.
+ */
 async function hostAuthority(
   bindings: ReferenceBindings,
+  config: ReferenceConfig,
 ): Promise<contracts.Result<LiveRuns["authority"], contracts.Refusal>> {
   const facts = bindings.host.facts();
   const layout = deployment.defaultLayout(facts);
@@ -192,7 +236,12 @@ async function hostAuthority(
     const root = roots.sandbox.heniochos?.[purpose];
     return root === undefined ? [] : [{ root, purpose, backup: unobserved }];
   });
-  return contracts.ok({ policies: read.value.policies, roots: protectedRoots });
+  const include = config.operator?.workspaceInclude;
+  return contracts.ok({
+    policies: read.value.policies,
+    roots: protectedRoots,
+    ...(include ? { operator: { workspaceInclude: include } } : {}),
+  });
 }
 
 /** The started engine as the reference engine, over `composition`'s engine field. */
@@ -245,7 +294,8 @@ function referenceOf(
 }
 
 /**
- * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration,
+ * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration
+ * (an operator include that is not absolute and resolved among it),
  * `seam_missing` for a binding, the preflight's codes for the host against the target manifest,
  * compose's codes for a definition, the layout's and the policy reader's
  * codes for the host, and the supervisor's refusal when the composition does not start.
@@ -259,6 +309,11 @@ export async function createReferenceEngine(
   );
   if (!valid.ok) {
     return valid;
+  }
+  // Each operator include is absolute and resolved, before any binding is called (FIX.9).
+  const include = includeIssue(config);
+  if (include) {
+    return contracts.err(include);
   }
   const seams = attempt(() => contracts.requireSeams(PART, bindings, [...BINDINGS]));
   if (!seams.ok) {
@@ -281,7 +336,7 @@ export async function createReferenceEngine(
   if (!entries.ok) {
     return entries;
   }
-  const authorityConfig = await hostAuthority(bindings);
+  const authorityConfig = await hostAuthority(bindings, config);
   if (!authorityConfig.ok) {
     return authorityConfig;
   }

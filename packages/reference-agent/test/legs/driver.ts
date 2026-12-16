@@ -6,7 +6,10 @@
 // Its world follows `../composed-world.ts` (T95a.1; ADR-371), whose run binding is internal: the same
 // user policy, scripted transport, run request and fixture backend over `testkit`'s fakes, with the
 // run binding's two slots open. No process starts, and fake credentials only.
-import { mkdirSync, readFileSync } from "node:fs";
+// A condition's workspace (FIX.9; ADR-401) is placed through the operator layer the spec names: its
+// files are `file` entries, and its seeded files are written under the world's temporary root and placed
+// as `local` entries, which the configuration's `operator.workspaceInclude` covers, path by path.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import {
   type LiveRunInputs,
   type RunSandboxRequest,
@@ -70,6 +73,16 @@ export interface Injection {
   readonly wrap?: (client: contractsModel.ModelClient) => contractsModel.ModelClient;
   /** SD-189: the run's sandbox, as `seams.ts`' `withFaults` wraps the fixture backend. */
   readonly sandbox?: (fixture: RunSandbox) => RunSandbox;
+  /**
+   * FIX.9: the run's workspace, its `files` as `file` entries and its `seeded` files written under the
+   * world's root at `seeded/<path>` and placed as `local` entries. The operator include is every seeded
+   * file's path unless `include` names it.
+   */
+  readonly workspace?: {
+    readonly files?: Readonly<Record<string, string>>;
+    readonly seeded?: Readonly<Record<string, string>>;
+    readonly include?: readonly string[];
+  };
 }
 export type RunSandbox = NonNullable<LiveRunInputs["sandbox"]>;
 /** A leg's composed world: its engine's starts over one store, each with the condition's injection. */
@@ -77,6 +90,8 @@ export interface LegWorld {
   readonly entry: Entry;
   readonly world: World;
   readonly workspace: string;
+  /** FIX.9: the run's workspace manifest, when the injection gives a workspace. */
+  readonly manifest?: sandbox.LoadedWorkspace;
   /** Each request body the provider's transport received, in order: what the model is sent. */
   readonly sent: readonly string[];
   /** The composition's clock, every start's, which the headless client's `io.clock` reads. */
@@ -141,6 +156,7 @@ export function legWorld(
   const w = world(id.toLowerCase());
   const root = `${w.root}/workspace`;
   mkdirSync(root, { recursive: true });
+  const placed = injection.workspace && seededWorkspace(w, injection.workspace);
   const exec = { program: CHECK, commands: "opaque", network: "none", pty: false };
   const grants = [
     {
@@ -177,6 +193,7 @@ export function legWorld(
     request: {
       limits: LIMITS as never,
       placement: { id: "exec-t100", workspace: [root] },
+      ...(placed ? { workspace: { manifest: placed.manifest, root } } : {}),
       admission: {
         facts: {
           mode: "interactive",
@@ -202,12 +219,37 @@ export function legWorld(
     entry: admitted.value,
     world: w,
     workspace: root,
+    ...(placed ? { manifest: placed.manifest } : {}),
     sent,
     clock,
     async start() {
       // Each start takes the imported secret out of the host's environment, as a new process gets it.
       w.env[NAME] = KEY;
-      return captured(w, { fetch: transport, run, clock }, { ...CONFIG, importedSecrets: [NAME] });
+      const operator = placed ? { operator: { workspaceInclude: placed.include } } : {};
+      const config = { ...CONFIG, importedSecrets: [NAME], ...operator };
+      return captured(w, { fetch: transport, run, clock }, config);
     },
   });
+}
+
+/** `workspace`'s manifest, its seeded files written under `w`'s root, and the include that covers them. */
+function seededWorkspace(w: World, workspace: NonNullable<Injection["workspace"]>) {
+  const files = Object.entries(workspace.files ?? {}).map(
+    ([path, text]) => [path, { kind: "file", content: { text } }] as const,
+  );
+  const seeded = Object.entries(workspace.seeded ?? {}).map(([path, text]) => {
+    const src = `${w.root}/seeded/${path}`;
+    mkdirSync(src.slice(0, src.lastIndexOf("/")), { recursive: true });
+    writeFileSync(src, text);
+    return [path, { kind: "local", src, select: "all" }] as const;
+  });
+  const manifest = sandbox.loadWorkspaceManifest({
+    schema: "heniochos/workspace-manifest@1",
+    entries: Object.fromEntries<object>([...files, ...seeded]),
+  });
+  if (!manifest.ok) {
+    throw new Error(`${manifest.error.code} ${JSON.stringify(manifest.error.path)}`);
+  }
+  const include = workspace.include ?? seeded.map(([, e]) => e.src);
+  return { manifest: manifest.value, include };
 }

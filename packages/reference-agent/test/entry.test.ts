@@ -11,6 +11,9 @@ import "./no-network.js";
 //   the same plan compiles outside production.
 // - **Refusals** are typed values, each with its part's own code, and a refusal before the start
 //   builds no composition: the configuration, a missing binding, the host's layout, the start.
+// - **The operator setting (FIX.9 AC5; ADR-401).** `operator.workspaceInclude` reaches the authority
+//   configuration the engine hands `LiveRuns`, absent states none, and an include that is not absolute
+//   and resolved, or an unknown member, is refused `config_invalid` before any binding is read.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -20,6 +23,7 @@ import {
   compileDefinition,
   compose,
   contracts,
+  createLiveCoreComposition,
   referenceCodingDefinition,
   referenceConversationDefinition,
   sandbox,
@@ -201,5 +205,58 @@ describe("refusals are typed values, and none before the start builds a composit
       deployment: CONFIG.deployment,
       scope: SCOPE,
     });
+  });
+});
+
+describe("the operator setting reaches the run's authority, or is refused first (FIX.9 AC5)", () => {
+  const ABS = "/fixture/seeded/.npmrc";
+  it("hands authority the include when given, and an engine so configured starts", async () => {
+    const handed: unknown[] = [];
+    const recording = ((c, d) => (
+      handed.push(d.runs.authority),
+      createLiveCoreComposition(c, d)
+    )) as typeof createLiveCoreComposition;
+    const config = { ...CONFIG, operator: { workspaceInclude: [ABS] } };
+    await started(world("operator"), { createComposition: recording }, config);
+    expect(handed).toMatchObject([{ operator: { workspaceInclude: [ABS] } }]);
+  });
+
+  it("hands exactly the policies and roots when the setting is absent", async () => {
+    const recorded = fakeComposition();
+    await reference(world("operator-none"), { createComposition: recorded.create });
+    expect(Object.keys(recorded.constructed[0]?.deps.runs.authority ?? {})).toEqual([
+      "policies",
+      "roots",
+    ]);
+  });
+
+  it.each<[string, string | undefined, number | undefined]>([
+    ["a relative path", "fixture/seeded/.npmrc", 1],
+    ["a . segment", "/fixture/./seeded/.npmrc", 1],
+    ["a .. segment", "/fixture/../seeded/.npmrc", 1],
+    ["an empty string", "", 1],
+    ["an unknown member", undefined, undefined],
+  ])("refuses config_invalid for %s, reading no binding", async (_name, entry, at) => {
+    const recorded = fakeComposition();
+    const read: string[] = [];
+    const given = new Proxy(
+      bindings(world("operator-bad"), { createComposition: recorded.create }),
+      {
+        get: (t, k, r): unknown => (read.push(String(k)), Reflect.get(t, k, r) as unknown),
+      },
+    );
+    const operator =
+      entry === undefined
+        ? { workspaceInclude: [ABS], direct: ["X"] }
+        : { workspaceInclude: [ABS, entry] };
+    const r = await createReferenceEngine({ ...CONFIG, operator } as never, given);
+    // An unknown member is refused under `operator`, at its own key, as the schema's validator names it.
+    const path = [
+      "config",
+      "operator",
+      ...(at === undefined ? ["direct"] : ["workspaceInclude", at]),
+    ];
+    expect(r).toMatchObject({ ok: false, error: { code: "config_invalid", path } });
+    expect([read, recorded.constructed]).toEqual([[], []]);
   });
 });

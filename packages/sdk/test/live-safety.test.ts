@@ -304,6 +304,8 @@ const TESTS = [
   "test/run.snippet.ts",
   // FIX.8's cases: the eval path's in-loop test environment.
   "test/eval-environment.test.ts",
+  // FIX.9's cases: the operator's workspace include on the composed run.
+  "test/composed-operator.test.ts",
 ];
 const READERS = [
   "platform",
