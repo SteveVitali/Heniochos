@@ -355,6 +355,16 @@
         "    freshWorkspace(root: string, dirs: readonly string[]): Result<void, Refusal>;",
         "    instructionFiles(): InstructionFiles;",
         "    extensions(root: string): ExtensionResolver;",
+        "    installation(layout: DeploymentLayout): Result<{",
+        "        readonly installation: Digest;",
+        "        readonly ids: {",
+        "            readonly deployment: string;",
+        "            readonly tenant: string;",
+        "            readonly principal: string;",
+        "            readonly device: string;",
+        "        };",
+        "    }, Refusal>;",
+        "    operatorFile(layout: DeploymentLayout, name: string, maxBytes: number): Result<unknown, Refusal>;",
         "}"
       ],
       "doc": "8a8c031f271c6b12"
@@ -538,6 +548,7 @@
         "    readonly workspaceFile: (root: string, path: string) => Uint8Array | undefined;",
         "    readonly freshWorkspace: (root: string, dirs: readonly string[]) => void;",
         "    readonly instructionFiles: () => InstructionFiles;",
+        "    readonly uid: () => number;",
         "}"
       ],
       "doc": "50460944677020f0"

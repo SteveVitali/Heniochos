@@ -66,8 +66,13 @@ export interface ReferenceConfig {
    * The operator layer's settings, handed to each run's authority (FIX.9; ADR-401): `workspaceInclude`
    * names the excluded host paths a workspace's `local` entries may copy in, each absolute and resolved.
    * None, or no member, states none; nothing is read from the environment and nothing is defaulted.
+   * `designation` is the operator `productionIdentity` binds the host's identity to (FIX.11; ADR-403);
+   * it is never handed to authority.
    */
-  readonly operator?: { readonly workspaceInclude?: readonly string[] };
+  readonly operator?: {
+    readonly workspaceInclude?: readonly string[];
+    readonly designation?: string;
+  };
 }
 /** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
 export interface ReferenceBindings extends contracts.AmbientDeps {
@@ -143,6 +148,8 @@ const CONFIG_SCHEMA = {
           maxItems: 256,
           items: { type: "string", minLength: 1, maxLength: 4096 },
         },
+        // `authority`'s identifier pattern, which `bootstrapLocalIdentity` checks the operator against.
+        designation: { type: "string", pattern: ID },
       },
     },
   },

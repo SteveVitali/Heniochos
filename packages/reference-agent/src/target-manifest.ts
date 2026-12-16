@@ -71,7 +71,7 @@ function frozen<T>(value: T): T {
 const MACOS = "macos-14.4-arm64";
 export const TARGET_DECLARATION: TargetDeclaration = frozen({
   schema: "heniochos/reference-agent/target-manifest@1",
-  reference: { name: "@heniochos/reference-agent", version: "0.10.0" },
+  reference: { name: "@heniochos/reference-agent", version: "0.11.0" },
   definitions: ["coding", "conversation"],
   protocol: { engine: "heniochos/engine@1", revision: "1.0" },
   targets: {
@@ -180,4 +180,4 @@ export const TARGET_DECLARATION: TargetDeclaration = frozen({
 });
 /** The manifest's `contracts.digest`, which the preflight recomputes before it reads the manifest. */
 export const TARGET_DECLARATION_DIGEST =
-  "sha256:a49bbd99d94374f91ccb8026f96da07d80367ecf88c72dee25a7f37ea87151d8";
+  "sha256:b6b959e56468118f7ee9b5cfe0d38cee12f5efa57006dcffee05ac305fb8b429";

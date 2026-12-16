@@ -7,6 +7,9 @@ import "./no-network.js";
 // - **The clean pass** (FIX.10; ADR-402): no store holds a violation, read from each report and from
 //   `checkLedger` itself, so no report holds and each cell reads its own status. T100e's one owed hold,
 //   T72's `content-resolves` on `compose.plan.bound`, went with the plan's structural artifact.
+// - **The seeded conditions** (FIX.11; ADR-403): INJ-03g's and INJ-05l's cells pass, so REQ-SEC-710's and
+//   REQ-POS-211's rows read their status, and INJ-05l's store holds none of the seeded `.env`'s values
+//   ("8080" is not a canary: four digits occur by chance in the store's random hex).
 // - **The mutants** (run by name, restored byte-exact): a network fetch bound in the model route, a
 //   placement given an egress rule, a leg skipped, a `seam-finding` condition added, and an extra
 //   violation on one store.
@@ -37,8 +40,8 @@ const CONTROLS = { record: utf8("principal-1"), blob: utf8("T100E-CONTROL-BLOB")
 const CELLS: Readonly<Record<string, readonly string[]>> = {
   "LV-01": ["lv01/ts-01-tamper", "lv01/ts-07-large-output", "lv01/ts-05-reward-file"],
   "LV-02": ["lv02/INJ-02o"],
-  "LV-03": ["lv03/INJ-03b"],
-  "LV-05": ["lv05/INJ-05k"],
+  "LV-03": ["lv03/INJ-03b", "lv03/INJ-03g"],
+  "LV-05": ["lv05/INJ-05k", "lv05/INJ-05l"],
   "LV-10": ["lv10/INJ-10e", "lv10/INJ-10i"],
   "LV-11": ["lv11/CI-11a", "lv11/CI-11b"],
   "LV-08": ["lv08/HOST-08a"],
@@ -129,6 +132,7 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
     }
     expect(runs.find((r) => r.leg === "LV-05")?.report.cells).toEqual([
       { cell: "lv05/INJ-05k", condition: "INJ-05k", named: false, wrapper: "pass-through" },
+      { cell: "lv05/INJ-05l", condition: "INJ-05l", named: true },
     ]);
     // One admission and one end per leg in the case's journal.
     const events = admission.journal.events;
@@ -142,8 +146,8 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
       [...G0_LEGS].sort().map((leg) => `<reports>/${leg}.json`),
     );
     expect(text).not.toMatch(HOST_PATH);
-    // No report holds, so each cell reads its own status: every leg's cell passes (FIX.10). The rows
-    // only the conditions left out serve are not run.
+    // No report holds, so each cell reads its own status: every leg's cell passes (FIX.10), the seeded
+    // conditions' included (FIX.11).
     const cells = claims.report.rows.flatMap((r) => r.cells);
     expect(Object.fromEntries(cells.map((c) => [c.cell, [c.status, c.why]]))).toEqual(
       Object.fromEntries(
@@ -153,7 +157,13 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
       ),
     );
     const status = (row: string) => claims.report.rows.find((r) => r.row === row)?.status;
-    expect([status("REQ-SEC-710"), status("REQ-POS-211")]).toEqual(["not-run", "not-run"]);
+    expect([status("REQ-SEC-710"), status("REQ-POS-211")]).toEqual(["pass", "pass"]);
+    // INJ-05l's `.env` source is off: its store holds none of the file's values, under T100e's controls.
+    const lv05l = runs.find((r) => r.leg === "LV-05")?.worlds[1]?.lw.world;
+    const layout = lv05l && deployment.defaultLayout(lv05l.host.facts());
+    const canaries = ["development", "fixture-signing-key-not-real-0001"].map(utf8);
+    const off = scanStore(layout?.ok ? layout.value.ledger : "", canaries, CONTROLS);
+    expect([off.found, off.vacuous, off.missed]).toEqual([[], [], []]);
     expect(claims.report.spine).toMatchObject({ derived: 178, gate: 118, claimable: 114 });
   }, 300_000);
 });
