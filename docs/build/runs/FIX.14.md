@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-16T07:36:34Z (the clock as this ledger was first drafted; the branch was made at 07:33:33Z)
-- Closed: (at close)
+- Closed: 2026-12-16T08:34:54Z
 - Spec: docs/tickets/101l_FIX.14__g0-case-swap.md (SHA256 d9dab482…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-13 at 8a1c15412a85c398167eeade1b85594036e1adda (FIX.14's insert, on FIX.13's close cfc2b961)
 - Branch: stevenvitali/heniochos-spec1-fix-14; PR stacked (opened by the coordinator at landing)
@@ -16,6 +16,16 @@
 - 2026-12-16T07:33:33Z: branch made from 8a1c1541, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.14, `chainTip` stevenvitali/heniochos-spec1-fix-13.
 - 2026-12-16T07:36:34Z: AC power; load 2.16; swap 6,768 of 8,192 MB; 40 GiB free.
 - 2026-12-16T08:29:47Z: the final gate ran once on the final tree with no rerun, and was green (§ Evidence log). Typecheck passed 50/50. The matrix passed 51/51 on v24.22.2 and v26.13.0. LV-11 was 59/66, red only on scope-104 (`corpus-not-supplied`), with plat-100, scope-107, plat-410 and krn-224 passing. Format was clean, lint 51/51, and api, semver, registry and schemas showed no drift. There was no host sleep.
+- 2026-12-16T08:34:42Z (git ff3c2fd8 committer time): the change committed (`ff3c2fd8`). The sweeps were clean on its staged set: confidentiality (50 terms, floor 50; pre-commit), secrets (clean, pre-commit), and the full-surface sweep (clean: 50 terms; contents, paths, commit messages, refs). `check-build-memory.sh . --staged` found no violations (2 record dates, 539 changed protected lines judged), and `check-build-memory.sh .` exited 0 with no warning naming FIX.14. The conversions commit is `827eef28` (2026-12-16T07:42:24Z, git committer time). The PR body's `git diff --stat 8a1c1541 <change>` reads `ff3c2fd8` for `<change>`.
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.14 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.14.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build.
+- The close (2026-12-16T08:34:54Z):
+  - The LEDGER's OPEN FINDINGS list gains the ledger lines' § 6 note at its end, `<day>` 2026-12-16T08:34:54Z (the list already holds the close's UTC date in that position, so the START's date rule gives the full stamp), `<change>` ff3c2fd8, and `<record>` `docs/build/reports/T100b-g0-preregistration-2026-12-16T074454Z.json`. The 2026-12-15 removal-arm finding stays OPEN, owner REC.2. The 2026-12-15 line on the 114 takes nothing.
+  - The ledger lines' § 8 notes are appended at the end of `docs/tickets/105_T101__lv-01-composed-coding-eval-g0.md` and `docs/tickets/112_GATE-G1__gate-live-0-readout.md`. Each `<day>` is 2026-12-16 (neither contract holds a 2026-12-16 note), `<date>` is 2026-12-16T07:24:23Z (the manifest's `## Plan extensions` line for FIX.14), and `<record>` is as above. The T101 note's `evidence.ts:239–245` reads the base's lines (Progress, the anchor drift).
+  - CURRENT STATE reads `lastCompleted` FIX.14, `nextTicket` T101, `chainTip` stevenvitali/heniochos-spec1-fix-14 and `updatedAt` 2026-12-16T08:34:54Z.
+  - The PHASE LOG gains the done line at its end (1,797 bytes), and BUILD_INDEX gains row `101l`.
+  - `DEFERRALS.md` is untouched: no row opens, flips or takes a note.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. No directive, `prettier-ignore` or `@ts-expect-error` was added.
 
 ## Deferrals read
 
@@ -166,3 +176,5 @@ The PR body (`docs/build/pr/FIX.14.md`) is the full report, drawn from this ledg
 - **Gaps found after the first implementation:** two, both from the self-review. The converted LV-01 rows check lacked the dry run's `?? []`, and `RECORD`'s doc still called it "the committed record". Both were fixed. A third finding was in this ledger: four typed Progress stamps, replaced before any commit of it.
 - **Deviations:** none. One recorded drift: the ledger lines' T101 note cites `evidence.ts:239–245`, the base's lines, which sit at :242–248 after FIX.14. It is applied as written.
 - **Not run:** no live leg, since none is this ticket's. The trace is not recorded, following the chain's precedent.
+- **ci:** none-declared (locally-green), read at the close.
+- **Host paths:** the grep at the close covered every line added since the base, in both commits after the conversions and in the close: the test code, the record, ADR-407, the ADR index, BUILD_INDEX, the LEDGER, the two contract notes, this ledger and the PR body. It searched for the four host-path prefixes the START names and found no match.
