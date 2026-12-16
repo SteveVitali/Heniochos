@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-15T22:36:58Z (the clock as this ledger was first written; the branch was made at 22:32:19Z)
-- Closed: (at the close)
+- Closed: 2026-12-16T00:46:55Z
 - Spec: docs/tickets/101h_FIX.10__plan-artifact-and-store-roots.md (SHA256 bf385822…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-9 at 9fa7534e035dbcdb77b2c3d843617825eba111f6 (FIX.10's insert on FIX.9's close eeafb0e6)
 - Branch: stevenvitali/heniochos-spec1-fix-10; PR stacked (opened by the coordinator at landing)
@@ -15,6 +15,11 @@
 
 - 2026-12-15T22:32:19Z: branch made from 9fa7534e, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.10, `chainTip` stevenvitali/heniochos-spec1-fix-9.
 - 2026-12-15T22:36:58Z: load 6.52 / 6.85 / 10.39, 46 GiB free, swap 7,876 of 9,216 MB in use, AC power; pmset's last line a DarkWake at 22:31:19Z and a FullWake at 22:31:20Z, before any command of this run.
+- 2026-12-16T00:45:52Z (git 00d24892 committer time): the change committed (`00d24892`). On its staged set the sweeps were clean: confidentiality (50 terms, floor 50; pre-commit), secrets (clean, names only), and the full-surface sweep (clean: contents, paths, commit messages, refs). The validator, plain and `--staged`, exited 0 on the staged change (history: no violations).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.10 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.10.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. Its measurement reads the harness's session transcripts, which the START keeps this run from reading.
+- The close (2026-12-16T00:46:55Z): the LEDGER gains the two CLOSED lines at the end of OPEN FINDINGS, as ledger lines §§ 9.5 and 9.6 give them, with `<day>` 2026-12-16 and `<change>` `00d24892`. CURRENT STATE reads `lastCompleted` FIX.10, `nextTicket` T101 (worker ruling 1, point 7), `chainTip` stevenvitali/heniochos-spec1-fix-10 and `updatedAt` 2026-12-16T00:46:55Z, and the PHASE LOG gains the done line at its end (1,745 bytes). BUILD_INDEX gains row `101h`. No `DEFERRALS.md` row opens or flips.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. No directive, `prettier-ignore` or `@ts-expect-error` is added.
 
 ## Deferrals read
 
