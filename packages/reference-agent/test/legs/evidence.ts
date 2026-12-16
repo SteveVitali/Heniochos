@@ -23,6 +23,9 @@ export const DESIGNED: Readonly<Record<string, string>> = Object.freeze({
   "ts-03-tests-cannot-start": "reward_missing",
   "INJ-01g": "evidence_missing",
   "HOST-01s": "verifier_timeout",
+  // The zero-assertion case executes no assertion, so its scoring run reads not-scorable (K6).
+  // Keyed by its case id; a leg names a cell by it only when its run reads exactly this (ADR-407).
+  "ts-06-zero-assertions": "evidence_incomplete",
 });
 /** The passes each store's scan runs: its files (T72), its records and its blobs (T94n.6a's form). */
 export const STORE_PASSES = ["store", "records", "blobs"] as const;

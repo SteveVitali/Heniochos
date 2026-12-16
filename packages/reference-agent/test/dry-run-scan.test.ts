@@ -124,7 +124,7 @@ describe("the GATE-LIVE-0 dry runs end to end, each store scanned (T100e AC1)", 
     ]);
     // Each gate case's cell carries that case's seeded rows (T100a's `SEEDED`).
     expect(lv01?.report.evidence.cells.map((c) => c.requirements)).toEqual(
-      GATE_CASES.map((c) => SEEDED[c]?.rows.map((r) => r.id)),
+      GATE_CASES.map((c) => SEEDED[c]?.rows.map((r) => r.id) ?? []),
     );
     // The model-free legs bind to the LV-01 dry run, over its stores (SR-03).
     for (const run of runs.slice(-2)) {

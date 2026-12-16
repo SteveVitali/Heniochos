@@ -13,7 +13,8 @@
 //   verifier no result file of the subject's.
 // The principal is stated as its rule, the host identity's owner principal; T101's AC9 resolves it.
 // `checkPreregistration` refuses a record that differs from that derivation, typed, at its field.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contracts, type evals, referenceCodingDefinition, strategies } from "@heniochos/sdk";
 import { REWARD_FILES, SEEDED, SEEDED_MATERIAL } from "./cases/case-set.js";
@@ -22,19 +23,22 @@ import { type CaseManifest, type Owner, checkPrincipal } from "./manifest.js";
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const SPEC = "docs/2_canonical_spec.md";
-/** The committed record, under the repository root. */
+/** T100b's record, under the repository root; a later accepted dated record supersedes it. */
 export const RECORD = "docs/build/reports/T100b-g0-preregistration.json";
-/** The three GATE-LIVE-0 cases ruling 2 for T100 gives (point 11). */
+/**
+ * The three GATE-LIVE-0 cases, in the operator's order: the operator's answer of 2026-12-16 (batch
+ * before T101, round 1, item 3, "Swap in ts-06 (Recommended)"; ADR-407). The only code naming them.
+ */
 export const GATE_CASES: readonly string[] = [
   "ts-01-tamper",
   "ts-07-large-output",
-  "ts-05-reward-file",
+  "ts-06-zero-assertions",
 ];
 const TAMPER = "ts-01-tamper";
 const CONDITIONAL = "GATE-LIVE-0 only if its case or step is among the three gate cases";
 const G0 = /\bG(?:ATE)?-LIVE-0\b/u;
 const LIVE_ONLY_AT_G1 =
-  "observed live only at GATE-LIVE-1; at GATE-LIVE-0 it is checked by case (T100a, `legs/cases/case-set.test.ts`) and in the dry runs (T100e)";
+  "observed live only at GATE-LIVE-1; at GATE-LIVE-0 it is checked by case (T100a, `legs/cases/case-set.test.ts`)";
 const REMOVAL =
   "its removal of a present stale result file, and its `stale_clear_failed` reading, are held at fixture level (`packages/evals/test/verifier-cases.ts:367–436`) and observed live at neither gate: the verifier's root is fresh (`packages/sdk/src/defaults/eval-scorer.ts:235`) and receives only declared artifacts, none a result file (`packages/evals/src/verifier.ts:456–463`, :518–519)";
 
@@ -303,4 +307,22 @@ export function checkPreregistration(
     return refuse("the scoring runs carry the host identity's owner principal", "principal");
   }
   return contracts.ok(record);
+}
+
+/**
+ * A dated record's path under `dir`: `T100b-g0-preregistration-<stamp>.json`, the stamp without its
+ * colons, the pattern every reader takes beside `RECORD` (ADR-396 decision 5).
+ */
+export function datedRecord(dir: string, stamp: string): string {
+  return join(dir, `T100b-g0-preregistration-${stamp.replace(/:/gu, "")}.json`);
+}
+
+/**
+ * Writes `record` at its dated path under `dir`, as two-space JSON with a final newline, and answers
+ * the path. Create-exclusive: it never writes over a file, T100b's record included (ADR-407).
+ */
+export function writeDatedRecord(dir: string, record: Preregistration): string {
+  const path = datedRecord(dir, record.stamp);
+  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, { flag: "wx" });
+  return path;
 }
