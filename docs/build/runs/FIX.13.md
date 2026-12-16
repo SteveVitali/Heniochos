@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-16T05:42:18Z (the clock as this ledger was first drafted; the branch was made at 05:39:52Z)
-- Closed: (at close)
+- Closed: 2026-12-16T06:29:37Z
 - Spec: docs/tickets/101k_FIX.13__net-grant-run-end.md (SHA256 d6a6064f…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-11a at 2f4057c0b6a8d50122fe747746c2e8b2387ba8a5 (FIX.13's insert, on FIX.11a's close 719d92bd)
 - Branch: stevenvitali/heniochos-spec1-fix-13; PR stacked (opened by the coordinator at landing)
@@ -16,6 +16,15 @@
 - 2026-12-16T05:39:52Z: branch made from 2f4057c0, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.13, `chainTip` stevenvitali/heniochos-spec1-fix-11a.
 - 2026-12-16T05:42:18Z: AC power; load 2.26; swap 7,911 of 9,216 MB; 40 GiB free.
 - 2026-12-16T06:23:19Z: the final gate ran once on the final tree with no rerun, and was green. Typecheck passed 50/50. The matrix passed 51/51 on v24.22.2 and v26.13.0. LV-11 was 59/66, red only on scope-104 (`corpus-not-supplied`), with plat-100, scope-107, krn-224 and plat-410 passing. Format was clean and lint passed 51/51. `pnpm api` changed no file, and api, semver (0 changes), registry and schemas were clean. All runs were on AC power, with no host sleep in any window, swap from 7,534 to 7,742 MB, and 43 GiB free. The table is in the PR body.
+- 2026-12-16T06:29:13Z (git 598b7fe5 committer time): the change committed (`598b7fe5`). The sweeps were clean on its staged set: confidentiality (50 terms, floor 50; pre-commit), secrets (clean, names only), and the full-surface sweep (clean: 50 terms; contents, paths, commit messages, refs). The validators exited 0 on it: `check-build-memory.sh .` (no violations, 146 warnings, none on FIX.13) and `. --staged` (no violations, 0 warnings).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.13 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.13.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build.
+- The close (2026-12-16T06:29:37Z):
+  - The LEDGER's OPEN FINDINGS list gains the ledger lines' CLOSED line (§ 6.2) at its end, `<day>` 2026-12-16 and `<change>` 598b7fe5, closing the 2026-12-15 net-grant finding. The 2026-12-16 preset line stays OPEN for REC.2.
+  - The ledger lines' notes (§§ 10.1 and 10.2) are appended at the end of `docs/tickets/108_T104__lv-05-broker-only-model-route.md` and `docs/tickets/106_T102__lv-03-sandbox-probes.md`, `<day>` 2026-12-16 and `<date>` 2026-12-16T05:34:50Z (the manifest's insert line). No other contract, and not the manifest, changes. `DEFERRALS.md` takes no row, flip or note.
+  - CURRENT STATE reads `lastCompleted` FIX.13, `nextTicket` T101, `chainTip` stevenvitali/heniochos-spec1-fix-13 and `updatedAt` 2026-12-16T06:29:37Z.
+  - The PHASE LOG gains the done line at its end (1,843 bytes), and BUILD_INDEX gains row `101k`.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. The records were checked with Prettier before they were staged. No directive, `prettier-ignore` or `@ts-expect-error` is added.
 
 ## Deferrals read
 
@@ -126,3 +135,5 @@ The PR body (`docs/build/pr/FIX.13.md`) is the full report, drawn from this ledg
 - **AC tally:** AC1 to AC4 met (fixture-verified); AC5 to AC7 and the universal AC met (engineered). None is partial or missed.
 - **Deviations:** none. `STEPS`, now exported, takes a one-line JSDoc that the contract did not name, because the style guide asks for one on every export.
 - **Not run:** no live leg, since none is this ticket's. The preset path (ADR-406 decision 7) was read, not run. The trace is not recorded, following the chain's precedent.
+- **ci:** none-declared (locally-green), read at the close.
+- **Host paths:** the grep at the close, over every line added since the base (both commits: the test code, ADR-406, the ADR index, BUILD_INDEX, the LEDGER, the two contract notes, this ledger and the PR body), for the four host-path prefixes the START names: no match. The LEDGER's `buildWorktree` field and its SETUP line held a host path before this ticket and are unchanged.
