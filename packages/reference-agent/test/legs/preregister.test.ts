@@ -5,18 +5,17 @@
 // when `T100B_PREREG_OUT` names an absolute path, stamped by the `date -u` that `T100B_PREREG_STAMP`
 // carries, and only a record `checkPreregistration` accepts. `T100B_PREREG_CASES` names another three
 // (comma-separated), for a swap's new dated record beside this one. In every suite run the gated case
-// is skipped, and the other holds the committed record equal to its derivation but the stamp.
+// is skipped, and the other holds the governing record equal to its derivation but the stamp.
 import "../no-network.js";
-import { readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { localIdentity } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
+import { latestRecord } from "./claim-report.js";
 import { type CaseManifest, caseManifest } from "./manifest.js";
 import {
   GATE_CASES,
   type Preregistration,
-  RECORD,
   checkPreregistration,
   preregistration,
 } from "./preregistration.js";
@@ -39,11 +38,13 @@ describe("the kept pre-registration script (T100b; ADR-395)", () => {
     writeFileSync(OUT as string, `${JSON.stringify(record, null, 2)}\n`);
   });
 
-  it("holds the committed record equal to its derivation, every field but the stamp", () => {
-    const path = fileURLToPath(new URL(`../../../../${RECORD}`, import.meta.url));
-    const committed = JSON.parse(readFileSync(path, "utf8")) as Preregistration;
-    const derived = preregistration({ manifest, cases: GATE_CASES, stamp: committed.stamp });
-    expect(committed).toEqual(derived);
-    expect(checkPreregistration(committed, { manifest, identity: localIdentity() }).ok).toBe(true);
+  it("holds the governing record, the accepted committed record with the latest stamp, equal to its derivation, every field but the stamp", () => {
+    const accepts = (r: Preregistration) =>
+      checkPreregistration(r, { manifest, identity: localIdentity() }).ok;
+    // T100c's rule (ADR-396 decision 5), as the leg job, the claim report and the dry run read it.
+    const governing = latestRecord(accepts);
+    expect(governing).toBeDefined();
+    const stamp = governing?.stamp ?? "";
+    expect(governing).toEqual(preregistration({ manifest, cases: GATE_CASES, stamp }));
   });
 });
