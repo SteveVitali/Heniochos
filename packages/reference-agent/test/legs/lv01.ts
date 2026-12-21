@@ -25,6 +25,7 @@ import { realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import {
   type EvalRequest,
+  type LiveRunInputs,
   type LiveRunLaunch,
   authority,
   type budget,
@@ -54,7 +55,7 @@ import {
 } from "./jobs.js";
 import { SCRIPTED } from "./evidence.js";
 import { G0_01T_STEPS, MALFORMED_STEPS, TAMPER, scriptedThenReal } from "./lv01-slot.js";
-import { caseManifest, evalRoot } from "./manifest.js";
+import { EVAL_CONFIG, caseManifest, evalRoot } from "./manifest.js";
 import { GATE_CASES } from "./preregistration.js";
 
 const PART = "reference-agent";
@@ -89,7 +90,7 @@ export interface Lv01Deps {
   readonly capabilities: readonly contractsModel.ModelCapabilities[];
   readonly tariff: budget.TariffBound;
   /** The kernel limits each run is given (the output cap and the closure reserve). */
-  readonly limits: unknown;
+  readonly limits: LiveRunInputs["request"]["limits"];
   readonly nodeBin: string;
   /** A fixture backend for subjects and verifiers; none, the composition's own. */
   readonly sandbox?: RunSandbox;
@@ -263,7 +264,7 @@ export function lv01Run(
       deps.sandbox && (injected.sandbox ? injected.sandbox(deps.sandbox) : deps.sandbox);
     return {
       request: {
-        limits: deps.limits as never,
+        limits: deps.limits,
         placement: { id: "exec-lv01", workspace: [root] },
         admission: {
           facts: {
@@ -482,16 +483,15 @@ export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
   childEnvNames: ["PATH"],
 });
 
-/** Runs `job`: admitted, its engine started, its eval paced one replicate per step; `stop()` ends it. */
+/**
+ * Runs `job`: admitted, its engine started, its eval paced one replicate per step; `stop()` ends it,
+ * and `runs` and `engine` read the job while it runs.
+ */
 export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) {
   const pacer = lv01Pacer(
     Array.from({ length: job.runs }, (_, i) => {
-      const trial = evals.trialId({
-        experiment: "lv-01",
-        cell: "reference-coding",
-        case: job.case,
-        replicate: i + 1,
-      });
+      const { experiment, cell } = EVAL_CONFIG;
+      const trial = evals.trialId({ experiment, cell, case: job.case, replicate: i + 1 });
       return `${trial}.1`;
     }),
   );
@@ -515,14 +515,15 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
   };
   const result = (async (): Promise<Lv01Result> => {
     const base = { job, runs: pacer.runs, refused: pacer.refused };
+    // The snapshots are bound before the admission, so a refused one leaves no admission open.
     const plan = planLegJob(lv01Input(job, deps.key));
     const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
+    if (!snapshots.ok) {
+      return { ...base, admitted: snapshots.error };
+    }
     const admitted = "code" in plan ? plan : admitLegJob(plan, deps.admission);
-    if ("code" in admitted || !snapshots.ok) {
-      return {
-        ...base,
-        admitted: "code" in admitted ? admitted : (snapshots as { error: contracts.Refusal }).error,
-      };
+    if ("code" in admitted) {
+      return { ...base, admitted };
     }
     const e = (engine = await lv01Engine(
       deps,
@@ -553,5 +554,6 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
     await hooks.afterJob?.(done);
     return done;
   })();
-  return { stop, result };
+  // The job's runs and engine are read live, while it runs (T101a's resubmission reads them).
+  return { stop, result, runs: pacer.runs, engine: () => engine };
 }
