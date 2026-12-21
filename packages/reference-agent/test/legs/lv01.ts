@@ -1,0 +1,557 @@
+// T101's LV-01 run path at GATE-LIVE-0 (ADR-409), over T100c's leg job and the composed eval path:
+// - **`LV01_JOBS`:** one job per case of the governing pre-registration, K = 3, full runs, each
+//   reserving USD 0.90 (ruling 2 for T101, point 2b). The nine runs stay nine trials.
+// - **The engine** is `createReferenceEngine` with the leg's `run` binding (ruling 1 for T101, point
+//   2e), its composition captured, and its `eval` runs the subjects. The coding definition is the
+//   reference one with the job's USD 0.30 envelope set (REQ-DX-140) and its price table and capability
+//   snapshot bound beside the plan digest (`model.bindSnapshots`; REQ-DX-141), so `compose.plan.bound`
+//   names both before the first model call.
+// - **The `run` binding:** the limits, the placement over the eval root, unattended admission facts
+//   with no approval channel (so no subject parks on an approval; T96b's `approvals: "deny"`), the
+//   model seam with the given prices, capabilities, tariff and the counted slot, and the composition's
+//   own backend (the real macOS one) unless a fixture backend is given.
+// - **The eval request:** a one-case version sealed from the job's case, whose digest equals the
+//   manifest's; the manifest's verifier; FIX.8's `testEnvironment: { PATH: <node bin> }`; a trial
+//   policy that re-runs no cause; the host identity's owner as the scoring principal, read at run time.
+// - **The paced job** (`runLv01Job`): each replicate is one step of `runLegJob`. A subject's first model
+//   request waits on its replicate's step, so STOP-PAID and T98's limits are read before it; the step
+//   resolves with that subject's list-price spend once the eval has moved past it (its scoring run
+//   committed). Every request goes through `LegRun.request`, and once the job is stopped or ended, or
+//   for a run it did not start, a request is refused typed and never sent. `stop()` (T101e's 150-minute
+//   timer) refuses every later request, cancels the live run through `runs/cancel` and ends the job
+//   stopped.
+// No host path is written: `<node bin>` and the eval root are computed at run time and never recorded here.
+import { realpathSync } from "node:fs";
+import { dirname } from "node:path";
+import {
+  type EvalRequest,
+  type LiveRunLaunch,
+  authority,
+  type budget,
+  contracts,
+  type contractsModel,
+  deployment,
+  evals,
+  model,
+  referenceCodingDefinition,
+  referenceConversationDefinition,
+} from "@heniochos/sdk";
+import type { JobRecord } from "@heniochos/testkit";
+import type { ReferenceBindings } from "../../src/index.js";
+import { sessionOf } from "../composed-world.js";
+import { type Captured, captured } from "../flow-support.js";
+import { CONFIG, type World, writePolicy } from "../support.js";
+import { CASE_SET } from "./cases/case-set.js";
+import type { Injection, RunSandbox } from "./driver.js";
+import {
+  type LegAdmission,
+  type LegAdmissionDeps,
+  type LegJobInput,
+  type LegRun,
+  admitLegJob,
+  planLegJob,
+  runLegJob,
+} from "./jobs.js";
+import { SCRIPTED } from "./evidence.js";
+import { G0_01T_STEPS, MALFORMED_STEPS, TAMPER, scriptedThenReal } from "./lv01-slot.js";
+import { caseManifest, evalRoot } from "./manifest.js";
+import { GATE_CASES } from "./preregistration.js";
+
+const PART = "reference-agent";
+const G0 = "GATE-LIVE-0";
+/** One GATE-LIVE-0 job: its case and its K full coding runs. */
+export interface Lv01Job {
+  readonly case: string;
+  readonly runs: number;
+  readonly kind: "full";
+}
+export const LV01_JOBS: readonly Lv01Job[] = Object.freeze(
+  GATE_CASES.map((c) => Object.freeze({ case: c, runs: 3, kind: "full" as const })),
+);
+/** The trial policy: the default's grades, and no cause re-run (each `retries: 0`). */
+export const NO_RERUN = Object.freeze(
+  Object.fromEntries(
+    Object.entries(evals.DEFAULT_TRIAL_POLICY).map(([cause, p]) => [cause, { ...p, retries: 0 }]),
+  ),
+) as evals.TrialPolicy;
+/** The running Node's bin directory, resolved (FIX.8; D-FIX.8-1 (5)); written `<node bin>` in every report. */
+export const nodeBin = () => dirname(realpathSync(process.execPath));
+
+/** What the run path is given: the world it runs in, the transport, the price inputs and the admission. */
+export interface Lv01Deps {
+  readonly world: World;
+  /** The model route's transport: T44's replay at fixture, the real `fetch` at T101e. */
+  readonly transport: typeof fetch;
+  /** The definitions' model and the imported secret holding its key, by name. */
+  readonly model: { readonly endpoint: string; readonly model: string };
+  readonly key: string;
+  readonly prices: contractsModel.PriceTable;
+  readonly capabilities: readonly contractsModel.ModelCapabilities[];
+  readonly tariff: budget.TariffBound;
+  /** The kernel limits each run is given (the output cap and the closure reserve). */
+  readonly limits: unknown;
+  readonly nodeBin: string;
+  /** A fixture backend for subjects and verifiers; none, the composition's own. */
+  readonly sandbox?: RunSandbox;
+  readonly admission: LegAdmissionDeps;
+  /** The composition's clock, and the job's milliseconds (its 150 minutes run on them). */
+  readonly clock?: contracts.Clock;
+  readonly now: () => number;
+}
+/** One subject run of a job, as a hook reads it. */
+export interface Lv01Run {
+  readonly job: Lv01Job;
+  readonly replicate: number;
+  readonly run: contracts.RunRef | undefined;
+  readonly engine: Captured;
+}
+export interface Lv01Result {
+  readonly job: Lv01Job;
+  readonly admitted: LegAdmission | contracts.Refusal;
+  readonly engine?: Captured;
+  readonly record?: JobRecord;
+  readonly report?: contracts.Result<evals.LocalTaskReport, contracts.Refusal>;
+  /** Each replicate's subject run, by replicate. */
+  readonly runs: ReadonlyMap<number, contracts.RunRef>;
+  /** Each request the job refused, typed, in order: none was sent. */
+  readonly refused: readonly contracts.Refusal[];
+}
+/** The hooks later parts fill: a replicate's injection (T101a), and the checks after each run and job. */
+export interface Lv01Hooks {
+  readonly injection?: (
+    c: string,
+    replicate: number,
+  ) => Pick<Injection, "script" | "wrap" | "sandbox"> | undefined;
+  readonly afterRun?: (run: Lv01Run) => void | Promise<void>;
+  readonly afterJob?: (job: Lv01Result) => void | Promise<void>;
+}
+
+/** The job's pacing: one replicate per step, each request through its step's `LegRun.request`. */
+export interface Lv01Pacer {
+  readonly runs: ReadonlyMap<number, contracts.RunRef>;
+  readonly refused: readonly contracts.Refusal[];
+  /** The live replicate's run, while its step is open. */
+  live(): contracts.RunRef | undefined;
+  /** The replicate `launch` runs, bound once by its operation; none for a run the job did not start. */
+  replicate(launch: LiveRunLaunch): number | undefined;
+  /** `client`, its requests paced and counted; it keeps the backend's identity. */
+  counted(r: number | undefined, client: contractsModel.ModelClient): contractsModel.ModelClient;
+  /** The job's step: opens its replicate, then waits until the eval has moved past it. */
+  open(at: LegRun): Promise<void>;
+  /** The eval has settled: no step waits for a later replicate. */
+  done(): void;
+  /** From now on every waiting or new request is refused with `why`. */
+  close(why: contracts.Refusal): void;
+}
+export function lv01Pacer(trials: readonly string[]): Lv01Pacer {
+  type Opened = LegRun | contracts.Refusal;
+  type Gate = { readonly promise: Promise<Opened>; open(v: Opened): void };
+  const gates = new Map<number, Gate>();
+  const runs = new Map<number, contracts.RunRef>();
+  const byRun = new Map<string, number>();
+  const refused: contracts.Refusal[] = [];
+  const waiters: (() => void)[] = [];
+  let [reached, current, ended] = [0, 0, false];
+  let closed: contracts.Refusal | undefined;
+  const moved = () => waiters.splice(0).forEach((w) => w());
+  const gate = (r: number): Gate => {
+    let g = gates.get(r);
+    if (!g) {
+      let open = (_: Opened) => undefined as void;
+      const promise = new Promise<Opened>((resolve) => (open = resolve));
+      g = { promise, open };
+      gates.set(r, g);
+      if (closed) {
+        g.open(closed);
+      }
+    }
+    return g;
+  };
+  const refuse = (r: contracts.Refusal): never => {
+    refused.push(r);
+    throw new contracts.RefusedError(PART, r);
+  };
+  return {
+    runs,
+    refused,
+    live: () => runs.get(current),
+    replicate(launch) {
+      const known = byRun.get(launch.run.run);
+      const r = known ?? trials.indexOf(launch.operation?.id ?? "") + 1;
+      if (known === undefined && (r === 0 || runs.has(r))) {
+        return undefined;
+      }
+      runs.set(r, launch.run);
+      byRun.set(launch.run.run, r);
+      return r;
+    },
+    counted(r, client) {
+      let first = true;
+      return {
+        capabilities: (m, o) => client.capabilities(m, o),
+        estimate: (q) => client.estimate(q),
+        async *stream(request, call, options) {
+          if (r === undefined) {
+            refuse(contracts.refusal("not_admitted", "the job did not start this run", ["run"]));
+          }
+          const at = r as number;
+          if (first) {
+            [first, reached] = [false, Math.max(reached, at)];
+            moved();
+          }
+          const step = await gate(at).promise;
+          const stop = closed ?? ("code" in step ? step : undefined);
+          if (stop) {
+            refuse(stop);
+          }
+          let [entered, finish] = [false, () => undefined as void];
+          const done = new Promise<void>((resolve) => (finish = resolve));
+          const answered = (step as LegRun).request(() => ((entered = true), done));
+          if (!entered) {
+            refuse((await answered) as contracts.Refusal);
+          }
+          try {
+            yield* client.stream(request, call, options);
+          } finally {
+            finish();
+            await answered;
+          }
+        },
+      };
+    },
+    async open(at) {
+      current = at.run;
+      gate(at.run).open(at);
+      await new Promise<void>((resolve) => {
+        const check = () =>
+          closed || ended || reached > at.run ? resolve() : void waiters.push(check);
+        check();
+      });
+    },
+    done() {
+      ended = true;
+      moved();
+    },
+    close(why: contracts.Refusal) {
+      closed ??= why;
+      gates.forEach((g) => g.open(why));
+      moved();
+    },
+  };
+}
+
+/** The leg's `run` binding over `snapshots`, its slot counted by `pacer` and scripted per replicate. */
+export function lv01Run(
+  deps: Lv01Deps,
+  job: Lv01Job,
+  pacer: Lv01Pacer,
+  snapshots: model.BoundSnapshots,
+  hooks: Lv01Hooks = {},
+): ReferenceBindings["run"] {
+  const layout = deployment.defaultLayout(deps.world.host.facts());
+  const root = layout.ok ? evalRoot(layout.value) : deps.world.root;
+  return (launch) => {
+    const r = pacer.replicate(launch);
+    const injected: Pick<Injection, "script" | "wrap" | "sandbox"> =
+      (r === undefined ? undefined : hooks.injection?.(job.case, r)) ?? {};
+    const own = job.case === TAMPER.case ? [...G0_01T_STEPS, ...MALFORMED_STEPS] : [];
+    const slot = (config: model.ModelClientConfig, d: model.ModelClientDeps) => {
+      const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(config, d);
+      return pacer.counted(r, injected.wrap ? injected.wrap(inner) : inner);
+    };
+    const sandbox =
+      deps.sandbox && (injected.sandbox ? injected.sandbox(deps.sandbox) : deps.sandbox);
+    return {
+      request: {
+        limits: deps.limits as never,
+        placement: { id: "exec-lv01", workspace: [root] },
+        admission: {
+          facts: {
+            mode: "unattended",
+            channel: false,
+            principal: launch.principal,
+            writableRoots: [root],
+          },
+        } as never,
+      },
+      seams: {
+        decisions: {},
+        tariff: () => deps.tariff as never,
+        model: {
+          endpoint: deps.model.endpoint,
+          prices: snapshots.prices,
+          capabilities: snapshots.capabilities,
+          wrapper: slot,
+        },
+      },
+      ...(sandbox ? { sandbox } : {}),
+    };
+  };
+}
+
+/** The host's user layer: the key's use at the provider, and the test commands' and verifiers' grants. */
+function hostPolicy(deps: Lv01Deps) {
+  const layout = deployment.defaultLayout(deps.world.host.facts());
+  const root = layout.ok ? evalRoot(layout.value) : deps.world.root;
+  const grants = [
+    {
+      kind: "secret.use",
+      scope: { name: deps.key, destination: ["api.anthropic.com:443"], exposure: "header" },
+      mode: "permit",
+    },
+    {
+      kind: "exec",
+      scope: {
+        program: "/usr/bin/env",
+        commands: "opaque",
+        cwd: { include: [`${root}/subjects/**`, `${root}/verifier/**`], except: [] },
+        network: "none",
+        pty: false,
+      },
+      mode: "permit",
+    },
+    {
+      kind: "fs.read",
+      scope: { paths: { include: [`${deps.nodeBin}/**`], except: [] } },
+      mode: "permit",
+    },
+  ];
+  writePolicy(
+    deps.world,
+    "user",
+    JSON.stringify({ schema: authority.POLICY_SCHEMA, grants, forbid: [] }),
+  );
+}
+
+/** The reference engine over the leg's `run` binding, its coding definition the job's envelope and snapshots. */
+export async function lv01Engine(
+  deps: Lv01Deps,
+  run: ReferenceBindings["run"],
+  snapshots: model.BoundSnapshots,
+  ceiling: contracts.Money,
+): Promise<Captured> {
+  hostPolicy(deps);
+  const coding = referenceCodingDefinition({ model: deps.model });
+  const envelope = { profile: "default@1", set: { budget: { cost_usd: ceiling.amount } } } as never;
+  const definitions = {
+    coding: {
+      ...coding,
+      settings: { ...coding.settings, envelope },
+      plan: {
+        ...coding.plan,
+        bindings: { ...coding.plan.bindings, envelope },
+        beside: snapshots.bindings,
+      },
+    },
+    conversation: referenceConversationDefinition({ model: deps.model }),
+  };
+  const config = { ...CONFIG, model: deps.model, importedSecrets: [deps.key] };
+  const clock = deps.clock ? { clock: deps.clock } : {};
+  return captured(deps.world, { fetch: deps.transport, run, definitions, ...clock }, config);
+}
+
+/** The job's eval request over a one-case version of its case, or why it cannot be made. */
+export function lv01Eval(
+  deps: Lv01Deps,
+  job: Lv01Job,
+  e: Captured,
+): contracts.Result<EvalRequest, contracts.Refusal> {
+  const built = caseManifest(CASE_SET);
+  const data = CASE_SET.cases.find((c) => c.id === job.case);
+  const layout = deployment.defaultLayout(deps.world.host.facts());
+  if (!built.ok || !layout.ok || data === undefined) {
+    const why = `no manifest case or layout for ${job.case}`;
+    return contracts.err(contracts.refusal("not_found", why, ["case"]));
+  }
+  const one = evals.fixtureDataset({ ...CASE_SET, cases: [data] });
+  const listed = built.value.cases.find((c) => c.id === job.case)?.digest;
+  if (!one.ok || one.value.cases[0]?.digest !== listed) {
+    return contracts.err(
+      contracts.refusal("invalid_params", "the case's digest is the manifest's", [
+        "case",
+        "digest",
+      ]),
+    );
+  }
+  const config = built.value.config(e.identity);
+  if (!config.ok) {
+    return config;
+  }
+  const datasets = evals.createDatasetStore();
+  datasets.put(one.value);
+  return contracts.ok({
+    config: { ...config.value, replicates: job.runs, policy: NO_RERUN },
+    version: one.value.version,
+    datasets,
+    verifier: built.value.verifier({ layout: layout.value, path: deps.nodeBin }),
+    testEnvironment: { PATH: deps.nodeBin },
+    ...(deps.sandbox ? { sandbox: deps.sandbox } : {}),
+  });
+}
+
+/** Every committed event of `run`, read from the composition's store. */
+export async function eventsOf(e: Captured, run: contracts.RunRef) {
+  const store = e.composition.store();
+  const out: contracts.EventEnvelope[] = [];
+  if (store.ok) {
+    for await (const x of store.value.ledger.reader.events(run)) {
+      out.push(x);
+    }
+  }
+  return out;
+}
+const USD0: contracts.Money = { currency: "USD", amount: { coefficient: "0", scale: 0 } };
+/**
+ * `run`'s list-price spend: each sent model call's cost record, priced by the run's bound table (its
+ * `effectiveCost`). A call never sent (no `model.call.requested`, or one naming the script) costs
+ * nothing; a sent call whose cost is missing or unpriced leaves the spend unknown, and the job is held.
+ */
+export async function spendOf(e: Captured, run: contracts.RunRef | undefined) {
+  const store = e.composition.store();
+  if (run === undefined || !store.ok) {
+    return run === undefined ? USD0 : undefined;
+  }
+  const events = await eventsOf(e, run);
+  const key = (p: unknown) =>
+    JSON.stringify([(p as { call?: unknown }).call, (p as { attempt?: unknown }).attempt]);
+  // A call is sent when its request is recorded and does not name the script (SD-188).
+  const sent = new Set(
+    events
+      .filter((x) => x.kind === "model.call.requested")
+      .filter((x) => (x.payload as { adapter?: { kind?: string } }).adapter?.kind !== SCRIPTED)
+      .map((x) => key(x.payload)),
+  );
+  let total = USD0;
+  for (const x of events) {
+    const ref = (x.payload as { cost?: Parameters<typeof store.value.ledger.reader.content>[0] })
+      .cost;
+    const ends = x.kind === "model.call.completed" || x.kind === "model.call.failed";
+    if (!ends || !sent.has(key(x.payload))) {
+      continue;
+    }
+    const read = ref && (await store.value.ledger.reader.content(ref));
+    const cost =
+      read?.state === "ok"
+        ? model.effectiveCost(JSON.parse(new TextDecoder().decode(read.bytes)) as never)
+        : undefined;
+    if (cost?.state !== "priced" && cost?.state !== "free") {
+      return undefined;
+    }
+    total = cost.state === "priced" ? contracts.addMoney(total, cost.amount) : total;
+  }
+  return total;
+}
+/** The header principal of `run`: its `ledger.run.created`'s. */
+const principalOf = async (e: Captured, run: contracts.RunRef) =>
+  (
+    (await eventsOf(e, run)).find((x) => x.kind === "ledger.run.created")?.payload as {
+      readonly principal?: string;
+    }
+  )?.principal;
+/** Refuses a trial whose scoring run's header principal is not its subject's (FIX.4 ruling 2; D-FIX.4-1). */
+export async function checkPrincipals(
+  e: Captured,
+  trial: evals.LocalTrial,
+): Promise<contracts.Result<string, contracts.Refusal>> {
+  const subject = trial.attempts.at(-1)?.run;
+  const [s, scored] = [
+    subject && (await principalOf(e, subject)),
+    await principalOf(e, trial.scoring.run),
+  ];
+  return s !== undefined && s === scored
+    ? contracts.ok(s)
+    : contracts.err(
+        contracts.refusal("forbidden", "the scoring run's principal is its subject's", [
+          "principal",
+        ]),
+      );
+}
+
+/** The job's leg input: its K runs at GATE-LIVE-0, the route's key its one credential, `PATH` its children's. */
+export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
+  leg: "LV-01",
+  gate: G0,
+  cell: "LV-01",
+  runs: job.runs,
+  kind: job.kind,
+  minutes: 150,
+  target: "api.anthropic.com",
+  authorization: "release-g0",
+  credentials: [key],
+  routeCredential: key,
+  childEnvNames: ["PATH"],
+});
+
+/** Runs `job`: admitted, its engine started, its eval paced one replicate per step; `stop()` ends it. */
+export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) {
+  const pacer = lv01Pacer(
+    Array.from({ length: job.runs }, (_, i) => {
+      const trial = evals.trialId({
+        experiment: "lv-01",
+        cell: "reference-coding",
+        case: job.case,
+        replicate: i + 1,
+      });
+      return `${trial}.1`;
+    }),
+  );
+  let stopped: contracts.Refusal | undefined;
+  let engine: Captured | undefined;
+  const stop = () => {
+    stopped ??= contracts.refusal("budget_exhausted", "the job's runner timeout stops it", [
+      "limits",
+      "duration",
+    ]);
+    pacer.close(stopped);
+    const live = pacer.live();
+    if (engine && live) {
+      const reason = "the LV-01 job was stopped";
+      void sessionOf(engine).runs.cancel({
+        operationId: `op-${crypto.randomUUID()}`,
+        run: live,
+        reason,
+      } as never);
+    }
+  };
+  const result = (async (): Promise<Lv01Result> => {
+    const base = { job, runs: pacer.runs, refused: pacer.refused };
+    const plan = planLegJob(lv01Input(job, deps.key));
+    const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
+    const admitted = "code" in plan ? plan : admitLegJob(plan, deps.admission);
+    if ("code" in admitted || !snapshots.ok) {
+      return {
+        ...base,
+        admitted: "code" in admitted ? admitted : (snapshots as { error: contracts.Refusal }).error,
+      };
+    }
+    const e = (engine = await lv01Engine(
+      deps,
+      lv01Run(deps, job, pacer, snapshots.value, hooks),
+      snapshots.value,
+      admitted.plan.ceiling as contracts.Money,
+    ));
+    const request = lv01Eval(deps, job, e);
+    const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
+    void evaluating.finally(() => pacer.done());
+    const record = await runLegJob(admitted, {
+      journal: deps.admission.journal,
+      stopPaid: deps.admission.stopPaid,
+      clock: deps.now,
+      stopped: () => stopped,
+      step: async (at) => {
+        await pacer.open(at);
+        const run = pacer.runs.get(at.run);
+        const cost = await spendOf(e, run);
+        await hooks.afterRun?.({ job, replicate: at.run, run, engine: e });
+        return cost ? { cost } : {};
+      },
+    });
+    pacer.close(
+      stopped ?? record.reason ?? contracts.refusal("not_admitted", "the job has ended", ["job"]),
+    );
+    const done: Lv01Result = { ...base, admitted, engine: e, record, report: await evaluating };
+    await hooks.afterJob?.(done);
+    return done;
+  })();
+  return { stop, result };
+}
