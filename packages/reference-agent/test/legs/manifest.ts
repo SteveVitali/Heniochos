@@ -11,8 +11,11 @@ import { createHash } from "node:crypto";
 import { type authority, contracts, type deployment, evals } from "@heniochos/sdk";
 import { RECEIPT_KEY, REWARD_ARGS, REWARD_FILES, REWARD_KEY } from "./cases/case-set.js";
 
-/** Each verifier's timeout: under E3's 600 s cap. */
-export const VERIFIER_TIMEOUT_MS = 120_000;
+/**
+ * Each verifier's timeout: under E3's 600 s verifier cap, and at K6's 60 s in-loop cap, since the eval
+ * path gives the subject's in-loop test command the same value (worker ruling 1 for T101).
+ */
+export const VERIFIER_TIMEOUT_MS = 60_000;
 /** The eval configuration but its principal: LV-01's runs of the reference coding definition at K 3. */
 export const EVAL_CONFIG = {
   runner: "local-task",
