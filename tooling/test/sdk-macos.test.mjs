@@ -37,6 +37,7 @@ import { join } from "node:path";
 import tls from "node:tls";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
+import { retryingProvider } from "../../packages/sandbox/test/macos/runtime-abort.ts";
 
 // The test's own process dials nothing: the connecting entry points throw before the packages load.
 const BLOCKED = [
@@ -217,6 +218,8 @@ const profile = () => ({
 async function placed(over = {}) {
   const built = w.composition.sandbox({ run: RUN, sink, record: async () => REF, ...over });
   expect(built.ok).toBe(true);
+  // FIX.15 (ADR-408): the core's handles and `onBackend`'s run a runtime abort once more.
+  retryingProvider(built.value.provider);
   const { sandbox } = built.value;
   const admission = await sandbox.admit(profile());
   expect(admission.kind, JSON.stringify(admission)).not.toBe("refused");

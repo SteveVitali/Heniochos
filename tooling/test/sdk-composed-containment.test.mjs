@@ -17,9 +17,12 @@
 // root is the case's own world under its temporary root, binaries are named by absolute path, fake
 // secrets only, and teardown, in `afterEach`, signals only the process groups the case's fence registry
 // recorded, by their own ids, and asserts that no process of the case outlives it. Without the real
-// backend each case fails at its start, naming what is missing: never skipped, never passed. A command
-// that dies by a signal the case did not send, an OS-runtime abort among them, fails the case with its
-// facts (the signal, its first standard error line, the command, the run's records): a stop, never a pass.
+// backend each case fails at its start, naming what is missing: never skipped, never passed. FIX.15
+// (ADR-408): a command that dies by the OS sandbox runtime's abort, its one assertion line alone on
+// standard error, runs once more beneath the core's guard, the first attempt printed, kept in
+// `retriedAborts` and its execution left out of `rows`. A second abort, or any other signal the case did
+// not send, fails the case with its facts (the signal, its first standard error line, the command, the
+// run's records): a stop, never a pass.
 import "../../packages/sdk/test/no-network.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -86,6 +89,7 @@ import {
 import { evalWorld } from "../../packages/sdk/test/eval-support.ts";
 import { ORACLE } from "../../packages/sdk/test/strong-support.ts";
 import { FIELDS, configOf } from "../../packages/sdk/test/support.ts";
+import { abortedRows, retryingProvider } from "../../packages/sandbox/test/macos/runtime-abort.ts";
 
 const dist = (path) => import(join(REPO_ROOT, "packages", path));
 const { digest, ok, unwrap } = await dist("contracts/dist/index.js");
@@ -117,10 +121,17 @@ const children = () =>
       ([pid, ppid, comm]) => Number(ppid) === process.pid && Number(pid) > 0 && comm !== "/bin/ps",
     )
     .map(([pid, , comm]) => [Number(pid), comm]);
-/** The fence registry's rows for `run`, under the world's state root (`macos/fence.ts`). */
-const rows = (k, run) =>
+/** The fence registry's rows for `run`, whole, under the world's state root (`macos/fence.ts`). */
+const registry = (k, run) =>
   new FenceRegistry(join(k.w.home, ".heniochos", "state", "fence")).read(run) ?? [];
-const groups = (k, run) => rows(k, run).flatMap((x) => (x.pgid ? [x.pgid] : []));
+/** The rows less each retried attempt's own execution (FIX.15), so every count keeps its meaning. */
+const rows = (k, run) => {
+  const all = registry(k, run);
+  const retried = new Set(abortedRows(all, retriedAborts));
+  return all.filter((x) => !retried.has(x.id));
+};
+const pgids = (xs) => xs.flatMap((x) => (x.pgid ? [x.pgid] : []));
+const groups = (k, run) => pgids(rows(k, run));
 const alive = (pgid) => {
   try {
     process.kill(-pgid, 0);
@@ -134,6 +145,8 @@ const alive = (pgid) => {
 let cases = [];
 let baseline = [];
 let deaths = [];
+/** The case's commands' runtime aborts that ran once more (FIX.15; ADR-408). */
+let retriedAborts = [];
 beforeEach(() => {
   if (process.platform !== "darwin") {
     throw new Error(`the real backend needs a macOS host, and this host is ${process.platform}`);
@@ -143,10 +156,12 @@ beforeEach(() => {
   }
   cases = [];
   deaths = [];
+  retriedAborts = [];
   baseline = children().map(([pid]) => pid);
 });
 afterEach(() => {
-  const left = cases.flatMap(([k, run]) => groups(k, run)).filter(alive);
+  // The registry whole: a retried attempt's group is signalled and checked gone too.
+  const left = cases.flatMap(([k, run]) => pgids(registry(k, run))).filter(alive);
   for (const g of left) {
     process.kill(-g, "SIGKILL");
   }
@@ -217,6 +232,8 @@ const realSandbox =
     if (!s.ok) {
       return s;
     }
+    // The provider's own handles, beneath the core's single-use guard, run a runtime abort once more.
+    retryingProvider(s.value.provider, retriedAborts);
     o.made?.(s.value);
     return ok({ ...s.value, sandbox: wrapped(s.value.sandbox, o) });
   };

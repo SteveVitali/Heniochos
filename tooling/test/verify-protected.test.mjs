@@ -23,6 +23,7 @@ import { join } from "node:path";
 import tls from "node:tls";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { REPO_ROOT } from "../lib/common.mjs";
+import { retryingProvider } from "../../packages/sandbox/test/macos/runtime-abort.ts";
 
 // The test's own process dials nothing: the connecting entry points throw before the packages load.
 const BLOCKED = [
@@ -147,7 +148,7 @@ afterEach(() => {
 /** The real backend, its fence recorder answering with a committed reference. */
 function realBackend() {
   const key = new Uint8Array(randomBytes(32));
-  return createMacosBackend(
+  const backend = createMacosBackend(
     { roots: w.roots, temp: w.at("temp") },
     {
       record: async () => REF,
@@ -159,6 +160,8 @@ function realBackend() {
       helper: () => ({ state: "present" }),
     },
   );
+  // FIX.15 (ADR-408): its handles run a command that dies by the runtime's abort once more.
+  return retryingProvider(backend);
 }
 /** The `fs.write` forbid over the protected entries: the workspace's `test/` subtree. */
 const forbidOracle = () => ({
