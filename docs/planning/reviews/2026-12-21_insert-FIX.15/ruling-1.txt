@@ -1,0 +1,13 @@
+FIX.15 ruling 1 — the coordinator, Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457, 2026-12-16T08:02:17Z.
+
+Inputs: the drafter's return BUILD/returns/FIX.15-drafter-return-1.md (833356650bf8bf5c45cb8fffdeacf599a549d72803ab0713cbd93f90a5832ca3); review 1, BUILD/returns/FIX.15-review-1-return.md (a8ee816642e19658b9612947de08192b652c89daed6a07e6a06678bfbd884367), REVIEW REVISE, two blocking and six advisory findings, 27 replacements, two operator points; the operator's answers, _coordinator/2026-12-16-operator-answers-batch-3.txt (c19fef166fc97da1585096e116351566fc267e77814902b98582d8f588bfc234); the drafts in BUILD/inserts/FIX.15-rev-1/.
+
+1. **Review 1's 27 replacements are accepted as written** and applied by script, in order, each old string found exactly once, into BUILD/inserts/FIX.15-rev-2/.
+   - Finding 1 (blocking, REQ-PLAT-416): a retried attempt is kept only where the run keeps the test process's output. LV-11's plat-100 and the kit children keep no line; ADR-408 records that gap beside the LEDGER's 2026-12-14 plat-100 output line, for REC.2.
+   - Finding 2 (blocking): AC1's fake keeps each call's command, request and signal, as a Spawner's arguments are.
+2. **Operator point A,** answered "Retry everywhere (Recommended)": the retry stays active in every covered harness, the runs that keep no line included, with the gap recorded as finding 1 gives it. No tooling change.
+3. **Operator point B,** answered "Not a failure (Recommended)": replacement 2's reading stands. In a whole-gate rerun, a classified first abort whose retry answers is not the rerun's failure; an "attempt 2 of 2" line, or any other signal death, is its second failure, a stop.
+4. **The drafter's nine points,** as review 1 reads them: support.ts in scope; the in-place patch, test-only, before the core's first open; the scripted fake (with AC1 fixed); the exact line; the CLOSED line for the 2026-11-29 finding and its 2026-12-12 recurrence, with D-T94n.3-1 taking a note at the close (finding 6); a second abort on a denial check no weaker than today; the 2026-12-14 and the 2026-12-12 FIX.4 lines untouched; the T102 and T106 notes taken, as replacements 4 and 5 give them; no versions, nothing stamped.
+5. **Rounds:** one. Both blocking findings are fixed by the reviewer's exact text, and the operator settled both points.
+6. **The insert** goes in at FIX.14's close, re-anchored there (row after 101l, the base, the chain tip, lastCompleted and the cap in force). It waits for the operator to lift the pause of 2026-12-16 ("Complete the current in-progress ticket and then pause before starting the next one.").
+7. **Size:** 241 raw drafted, plus about 4 from the replacements; the checkpoint, stop-past figure and cut (AC4) stand as drafted.
