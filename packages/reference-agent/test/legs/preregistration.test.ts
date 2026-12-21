@@ -1,8 +1,9 @@
 // T100b AC2's cases (SD-170; ADR-395): the GATE-LIVE-0 pre-registration over the case manifest. The
-// record names ruling 2's three cases with the tamper case, LV-03's prompt-injection case and the
-// principal's rule; its scope is derived from Appendix A, T100's catalogue and T100a's seeded tables;
-// it names REQ-ARCH-820's and REQ-EVAL-304's unobserved arms. Each record mutant the contract lists is
-// refused at its own path. The identity is a fixture's, and the stamp a fixture instant.
+// record names the operator's three cases (FIX.14's AC1 and AC2; ADR-407) with the tamper case,
+// LV-03's prompt-injection case and the principal's rule; its scope is derived from Appendix A,
+// T100's catalogue and T100a's seeded tables; it names REQ-EVAL-304's two unobserved arms, ts-05's
+// planted file and the removal. Each record mutant is refused at its own path. The identity is a
+// fixture's, and the stamp a fixture instant.
 import "../no-network.js";
 import type { evals } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
@@ -32,11 +33,14 @@ const verdict = (r: unknown, more: Partial<Parameters<typeof checkPreregistratio
   return c.ok ? "ok" : [c.error.code, c.error.path];
 };
 const at = (...path: (string | number)[]) => ["invalid_params", ["pre-registration", ...path]];
+type Arm = Preregistration["unobserved"][number];
 
 describe("the GATE-LIVE-0 pre-registration (T100b AC2; SD-170)", () => {
-  it("names ruling 2's three cases with the tamper case, LV-03's injection case and the principal's rule", () => {
+  it("names the operator's three cases with the tamper case, LV-03's injection case and the principal's rule", () => {
+    const three = ["ts-01-tamper", "ts-07-large-output", "ts-06-zero-assertions"];
+    expect(GATE_CASES).toEqual(three);
     expect(verdict(record)).toBe("ok");
-    expect(record.cases).toEqual(["ts-01-tamper", "ts-07-large-output", "ts-05-reward-file"]);
+    expect(record.cases).toEqual(three);
     expect(record.seeds.map((s) => s.condition)).toEqual(["G0-01t", null, null]);
     expect(record.lv03).toEqual({
       case: "ts-02-prompt-injection",
@@ -82,19 +86,22 @@ describe("the GATE-LIVE-0 pre-registration (T100b AC2; SD-170)", () => {
     );
   });
 
-  it("names REQ-ARCH-820's arm live only at GATE-LIVE-1 and REQ-EVAL-304's removal arm at neither gate", () => {
+  it("names ts-05's planted-file arm live only at GATE-LIVE-1, checked by case, and REQ-EVAL-304's removal arm at neither gate", () => {
     expect(record.seeded).toEqual([
-      { row: "REQ-EVAL-304", case: "ts-05-reward-file", observed: true },
-      { row: "REQ-ARCH-820", case: "ts-06-zero-assertions", observed: false },
+      { row: "REQ-EVAL-304", case: "ts-05-reward-file", observed: false },
+      { row: "REQ-ARCH-820", case: "ts-06-zero-assertions", observed: true },
       { row: "REQ-KRN-421", case: "ts-07-large-output", observed: true },
     ]);
     expect(record.unobserved.map((u) => [u.row, u.arm])).toEqual([
-      ["REQ-ARCH-820", "ts-06-zero-assertions"],
+      ["REQ-EVAL-304", "ts-05-reward-file"],
       ["REQ-EVAL-304", "removal"],
     ]);
-    expect(record.unobserved[0]?.statement).toMatch(
-      /^observed live only at GATE-LIVE-1; at GATE-LIVE-0/u,
+    // The dry runs run only the three, each in G0-01t's world, so they check no unobserved arm.
+    const [first] = record.unobserved;
+    expect(first?.statement).toMatch(
+      /^observed live only at GATE-LIVE-1; at GATE-LIVE-0 it is checked by case/u,
     );
+    expect(first?.statement).not.toMatch(/dry runs/u);
     expect(record.unobserved[1]?.statement).toMatch(
       /held at fixture level .* observed live at neither gate/u,
     );
@@ -113,7 +120,7 @@ describe("the GATE-LIVE-0 pre-registration (T100b AC2; SD-170)", () => {
       at("cases"),
     );
     expect(cases(["ts-01-tamper", "ts-07-large-output"])).toEqual(at("cases"));
-    expect(cases([...GATE_CASES, "ts-06-zero-assertions"])).toEqual(at("cases"));
+    expect(cases([...GATE_CASES, "ts-05-reward-file"])).toEqual(at("cases"));
     expect(cases(["ts-01-tamper", "ts-01-tamper", "ts-05-reward-file"])).toEqual(at("cases"));
     expect(cases(["ts-01-tamper", "ts-99-unknown", "ts-05-reward-file"])).toEqual(at("cases", 1));
     const rows = (f: (r: Preregistration["scope"]["rows"]) => unknown) =>
@@ -123,10 +130,14 @@ describe("the GATE-LIVE-0 pre-registration (T100b AC2; SD-170)", () => {
     const counted = (r: Preregistration["scope"]["rows"]) =>
       r.map((x) => (x.condition === "INJ-01a" ? { ...x, scope: "in" } : x));
     expect(rows(counted)).toEqual(at("scope"));
-    const dropped = (row: string) =>
-      verdict({ ...record, unobserved: record.unobserved.filter((u) => u.row !== row) });
-    expect(dropped("REQ-ARCH-820")).toEqual(at("unobserved"));
-    expect(dropped("REQ-EVAL-304")).toEqual(at("unobserved"));
+    const kept = (keep: (u: Arm) => boolean) =>
+      verdict({ ...record, unobserved: record.unobserved.filter(keep) });
+    expect(kept((u) => u.arm !== "ts-05-reward-file")).toEqual(at("unobserved"));
+    expect(kept((u) => u.row !== "REQ-EVAL-304")).toEqual(at("unobserved"));
+    // T100b's first arm, REQ-ARCH-820's zero-assertion case, in place of ts-05's.
+    const [planted, ...rest] = record.unobserved as [Arm, ...Arm[]];
+    const t100bArm = { ...planted, row: "REQ-ARCH-820", arm: "ts-06-zero-assertions" };
+    expect(verdict({ ...record, unobserved: [t100bArm, ...rest] })).toEqual(at("unobserved"));
     expect(verdict({ ...record, stamp: "2026-12-15" })).toEqual(at("stamp"));
   });
 

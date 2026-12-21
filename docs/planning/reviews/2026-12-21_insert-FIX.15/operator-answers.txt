@@ -1,0 +1,12 @@
+Operator answers, batch 3 — recorded by the coordinator (Claude Code session d0ecbc75-6588-402c-93ad-d428562f4457) at 2026-12-16T08:01:54Z, verbatim from the AskUserQuestion result.
+
+Q1 (FIX.15, review 1 operator point A): "FIX.15 (retry a macOS sandbox-runtime abort once) — one review point is yours. One of the full test gate's checks (LV-11's plat-100) and the conformance kits throw away test output, so a retried first abort there would leave no trace. Should the retry still apply in those runs?"
+Answer: "Retry everywhere (Recommended)"
+
+Q2 (FIX.15, review 1 operator point B): "FIX.15: when a gate is already being rerun after a failure, how should a single sandbox abort that passed on its retry count?"
+Answer: "Not a failure (Recommended)"
+
+Q3 (HUMAN-H2): "HUMAN-H2's record needs the spend limit you set on the Anthropic API key (the provider you named). What amount is set?"
+Answer: "USD 50"
+
+Earlier context: before these questions the operator said "Complete the current in-progress ticket and then pause before starting the next one." These answers settle FIX.15's ruling and HUMAN-H2's limit; they do not lift that pause.
