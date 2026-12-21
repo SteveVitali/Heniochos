@@ -16,9 +16,9 @@
 > operator's explicit words: keep with a new date, amend the spec, or waive by ADR.
 
 ## Checklist
-- [ ] Set an external provider-side spend limit on the model key the paid legs use (hand-off §6; spec §3.8 line 1003). <!-- tick with `date -u +%F` + evidence pointer when done -->
-- [ ] Record in the readout that the limit is set: the provider, the date (`date -u +%F`) and the limit as the operator states it. The key is named by its environment variable only; no key value enters any file (manifest § Cross-cutting invariants, **secrets**).
-- [ ] Note that §3.8 line 1003 pairs this limit with per-job runner timeouts as hard bounds: a paid job without both stays blocked, with `STOP-PAID` in place (manifest § Operating rules, project rule 4).
+- [x] Set an external provider-side spend limit on the model key the paid legs use (hand-off §6; spec §3.8 line 1003). <!-- tick with `date -u +%F` + evidence pointer when done --> — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H2, the rows of 2026-12-16T05:45:43Z, 05:49:09Z and 08:01:44Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H2.md`
+- [x] Record in the readout that the limit is set: the provider, the date (`date -u +%F`) and the limit as the operator states it. The key is named by its environment variable only; no key value enters any file (manifest § Cross-cutting invariants, **secrets**). — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H2, the rows of 2026-12-16T05:45:43Z, 05:49:09Z and 08:01:44Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H2.md`
+- [x] Note that §3.8 line 1003 pairs this limit with per-job runner timeouts as hard bounds: a paid job without both stays blocked, with `STOP-PAID` in place (manifest § Operating rules, project rule 4). — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H2, the rows of 2026-12-16T05:45:43Z, 05:49:09Z and 08:01:44Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H2.md`
 
 ## Exit criterion
 The operator states that the limit is set, and the readout and `docs/build/LEDGER.md § GATE DECISIONS` record the words verbatim.
