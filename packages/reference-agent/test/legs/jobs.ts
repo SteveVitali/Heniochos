@@ -11,7 +11,7 @@
 //   gate's released share. Every admission, with the record it was admitted over, and every refusal
 //   is recorded in the job journal.
 // - **`runLegJob`** runs an admission through `runJob`: one model request at a time, and no run
-//   started past the job's 150 minutes on the injected clock.
+//   started past the job's 150 minutes on the injected clock, or after the leg's injected stop.
 // Every code is one of `JOB_REFUSALS` (ruling 1 for T100, point 3).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -133,6 +133,8 @@ export interface LegRunDeps {
   readonly clock: () => number;
   /** One run; its list-price cost, as the run's meter reports it. Left out or a throw, the cost is unknown and the job is held. */
   readonly step: (at: LegRun) => Promise<{ readonly cost?: contracts.Money }>;
+  /** A hard stop the leg injects (T101's `stop()`; ADR-409): once it answers, no run starts and the job ends stopped with it. */
+  readonly stopped?: () => contracts.Refusal | undefined;
 }
 
 const refused = (code: string, reason: string, ...path: string[]) =>
@@ -339,6 +341,7 @@ export async function runLegJob(admitted: LegAdmission, deps: LegRunDeps): Promi
     if (deps.clock() - start > LEG_LIMITS.minutes * 60_000) {
       stop ??= limit("duration");
     }
+    stop ??= deps.stopped?.();
     if (stop) {
       return { inputTokens: 0, outputTokens: 0 };
     }
@@ -349,6 +352,7 @@ export async function runLegJob(admitted: LegAdmission, deps: LegRunDeps): Promi
   };
   const stopPaid = () => existsSync(deps.stopPaid);
   const ran = await runJob(admitted.admission, { book: deps.journal.book, stopPaid, step });
+  stop ??= deps.stopped?.();
   const record: JobRecord = {
     ...ran,
     steps: runs,
