@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-21T16:47:46Z (the clock as this ledger was first drafted; the branch was made at 16:44Z)
-- Closed: (at close)
+- Closed: 2026-12-21T17:41:00Z
 - Spec: docs/tickets/101m_FIX.15__sandbox-runtime-abort-retry.md (SHA256 0a82a502…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-fix-14 at ef7371648c0248535abfd6ebcdf4eb8dcc91dd1b (FIX.15's insert, on FIX.14's close 38579e9b)
 - Branch: stevenvitali/heniochos-spec1-fix-15; PR stacked (opened by the coordinator at landing)
@@ -16,6 +16,16 @@
 - 2026-12-21T16:44:08Z: branch made from ef737164, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.15, `chainTip` stevenvitali/heniochos-spec1-fix-14.
 - 2026-12-21T16:47:46Z: AC power; load 5.29; swap 1,092 of 2,048 MB; 40 GiB free.
 - 2026-12-21T17:38:36Z: the final gate ran once on the final tree with no rerun, and was green (§ Evidence log). Typecheck passed 50/50. The matrix passed 51/51 on v24.22.2 and v26.13.0. LV-11 was 59/66, red only on scope-104 (`corpus-not-supplied`), with plat-100, scope-107, plat-410, krn-224 and arch-109 passing. Format, lint 51/51, api (no `api/` change), api:check, semver (0 changes), registry and schemas were clean. No `sandbox runtime abort (ADR-408)`, `intern.c` or `SIGABRT` line in any gate output or turbo-log snapshot.
+- 2026-12-21T17:40:52Z (git 91918cdd committer time): the change committed (`91918cdd`). The sweeps were clean on its staged set: confidentiality (50 terms, floor 50; pre-commit) and secrets (clean, pre-commit). `check-build-memory.sh .` and `--staged` exited 0 before it (history: no violations).
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.15 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.15.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build.
+- The close (2026-12-21T17:41:00Z):
+  - The LEDGER's OPEN FINDINGS list gains the ledger lines' § 5 CLOSED line at its end, `<day>` 2026-12-21 (the list held no 2026-12-21 line), `<change>` 91918cdd.
+  - The ledger lines' § 6 notes are appended at the end of `docs/tickets/106_T102__lv-03-sandbox-probes.md` and `docs/tickets/110_T106__lv-11-local-runner-pipeline.md`, each `<day>` 2026-12-21; `<program>` stays literal text inside the quoted line.
+  - `DEFERRALS.md`: D-T94n.3-1's status cell gains the ledger lines' § 8 note, `<day>` 2026-12-21; no row opens or flips.
+  - CURRENT STATE reads `lastCompleted` FIX.15, `nextTicket` T101, `chainTip` stevenvitali/heniochos-spec1-fix-15 and `updatedAt` 2026-12-21T17:41:00Z.
+  - The PHASE LOG gains the done line at its end (1,847 bytes), and BUILD_INDEX gains row `101m`.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. No directive, `prettier-ignore` or `@ts-expect-error` was added.
 
 ## Deferrals read
 
@@ -111,7 +121,7 @@ Built after re-reading the contract in full (2026-12-21T17:05Z) and diffing a fr
 | deliverable 3, left out by name | engineered | engineered | met | no change to `backend.ts`' probe, `mcp-sandbox.test.mjs`, session cases, `nft5.ts`, `handle-pre-image.test.ts`; ADR-408 decision 5 |
 | deliverable 4, the cases over a fake child | engineered | engineered | met | `runtime-abort.test.ts`, `./no-network.js` first, `child()` a `Spawner`, no process; 22/22 |
 | deliverable 5, ADR-408 | engineered | engineered | met | `docs/adr/ADR-408-…md`: every item deliverable 5 lists, decisions 1 to 8, the four revisit triggers; index regenerated |
-| deliverable 6 / AC10, the records | engineered | engineered | met | at the close (§ Progress, close entry) |
+| deliverable 6 / AC10, the records | engineered | engineered | met | at the close (§ Status, the close entry): the CLOSED line, the T102 and T106 notes, D-T94n.3-1's note, BUILD_INDEX `101m`, CURRENT STATE |
 | AC1 to AC6 | engineered | engineered | met | the test matrix's cases, each with its mutants (§ Progress) |
 | AC7 every landed real case unchanged, S1, `static.test.ts`, R1 to R6 | fixture-verified | fixture-verified | met | one-at-a-time runs after the wiring; the gate on v24 and v26; S1 probe no finding; R1 to R6 |
 | AC8 versions | engineered | engineered | met | `pnpm api` no `api/` change; `pnpm semver` 0 changes (§ Evidence log) |
