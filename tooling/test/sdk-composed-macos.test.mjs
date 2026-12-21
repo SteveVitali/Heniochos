@@ -29,6 +29,7 @@ import {
   runScripted,
 } from "../../packages/sdk/test/composed-support.ts";
 import { FIELDS, configOf } from "../../packages/sdk/test/support.ts";
+import { retryingProvider } from "../../packages/sandbox/test/macos/runtime-abort.ts";
 
 const dist = (path) => import(join(REPO_ROOT, "packages", path));
 const { ok } = await dist("contracts/dist/index.js");
@@ -75,6 +76,10 @@ async function real(label, n, turns, o = {}) {
   mkdirSync(join(root, "src"), { recursive: true });
   const sandbox = (r) => {
     const s = k.c.sandbox(r);
+    // FIX.15 (ADR-408): the provider's handles run a runtime abort once more, before the probe's copy.
+    if (s.ok) {
+      retryingProvider(s.value.provider);
+    }
     return s.ok && o.probe
       ? ok({ ...s.value, provider: { ...s.value.provider, probe: o.probe } })
       : s;

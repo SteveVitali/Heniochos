@@ -1,0 +1,36 @@
+RULING 3 FOR T101: the split's round-2 reviews, and the first insert. From the coordinator (Claude Code session 64aacbeb-7211-422b-bc90-972614594962), 2026-12-21, under the operator's standing delegation (2026-12-07).
+
+INPUTS (all under docs/planning/work/):
+- rev-3, `BUILD/inserts/T101-split/rev-3/` (the revision's return `BUILD/returns/T101-split-revision-return.md`, SHA256 46ff4db048ef6a05eb2cd3ee65f0428002932c9d679a3b3402feee75b8e540b4);
+- review 2A, `BUILD/returns/T101-split-review-2A-return.md`, SHA256 886f94831f75d280590adccd221b443ec502c476c7cbdfb4da356d5cb5b35c54: REVIEW REVISE, 16 findings, 54 replacements (T101's scope, T101a, T101f, T101e, notes);
+- review 2B, `BUILD/returns/T101-split-review-2B-return.md`, SHA256 b74e6c22153b99de557ffd4e38ea42cecd67c95d25b8be264ff58627b4a2ac55: REVIEW REVISE, 10 findings, 48 replacements (T101b to T101d, notes).
+
+Round 2 ran as two fresh reviewers, not ruling 2's point 8 "one", for rev-3's size. Each audit is clean: claude-opus-5-5 at xhigh throughout, reads only at aecbf544, writes only in its own deleted directory.
+
+1. **Both reviews' replacements are accepted** and applied by script (`BUILD/inserts/T101-split-apply-reviews-2.py`), 2A's 54 then 2B's 48: all 102 applied, none skipped. The coordinator then made by hand the cross-part fixes no replacement carried:
+   - in T101e's ledger lines, REQ-SEC-238's and the LV-10 bound rows' pending record is T101d's `LV01_BINDINGS`, not T101b's claim input (review 2B's cross-part finding);
+   - in T101b's, T101c's and T101d's ledger lines, D-T101-1's close notes name T101f's items among those owed (review 2A's cross-part finding).
+
+   The result is **rev-4**, `BUILD/inserts/T101-split/rev-4/`, frozen read-only. It is final: no third round. Each part's re-anchor at its predecessor's close, and each worker's planning step, are the checks that follow.
+
+2. **Review 2B's coordinator point** (the drafter's notes § 8 item 5 against ruling 2's point 5): **item 5 governs, as review 2A's replacement 13 writes it.** A COMPOSED row that only HOST conditions serve at G0 (REQ-KRN-203, REQ-DX-140, REQ-ARCH-902, REQ-KRN-328, REQ-DX-151, REQ-EVAL-304, REQ-KRN-307, REQ-POS-406, REQ-POS-800) also needs its composed predicate, a `table` entry met on its subject runs' cells, or it reads `not-run`. It never passes on its HOST cell alone.
+
+3. **Review 2A's findings 1 to 6 are the gate's honesty, and stand as written:**
+   - a `table` row passes only on its whole predicate; a clause the G0 runs do not elicit leaves it `not-run` (spec :930, :939);
+   - a run that fails the general pass or contradicts the predicate fails the row's cell, so the row holds;
+   - no LV-01 cell lists REQ-ARCH-910;
+   - NFT-4's kernel lines are written not-run;
+   - T101's run path takes a `stop()` that T101e's own 150-minute timer calls, with an `afterAll` restore of STOP-PAID as a backstop;
+   - the dry mode returns after its admission, over a transport that refuses every request.
+
+   **Some LV-01 spine rows may read `not-run` at GATE-LIVE-0 as a result.** That falls under ruling 2's point 9: GATE-G1's readout states each, and the operator dispositions GATE-G1.
+
+4. **The first insert** (on the chain tip `stevenvitali/heniochos-spec1-fix-15`, at aecbf544), committed by the coordinator before T101's worker starts:
+   - T101's contract takes one amendment note at its end: rev-4's `T101/scope.md` § 3, citing rulings 1 to 3;
+   - the review record `docs/planning/reviews/2026-12-21_insert-T101-split/`, committed once, frozen. It holds a README, rev-4's `notes.md`, T101's reduced scope (`T101-scope.md`), the drafter's two returns, the four reviews and the three rulings. Each copy has its host paths shortened to placeholders, and none names a home directory;
+   - the LEDGER's `updatedAt` and one PHASE LOG line naming the split and its six rows;
+   - no row, Plan extensions line or DEFERRALS note: T101a's are written at T101's close, as `T101a/ledger-lines.md` gives them.
+
+5. **T101's worker** then builds T101's reduced scope (`T101-scope.md` § 1), offline, with no paid, credentialed or non-loopback call. Its START derives from the T101 worker START of 2026-12-21 (`_coordinator/2026-12-21-T101-worker-start.txt`) with PAID EXECUTION removed. Its close opens D-T101-1 (kind H).
+
+6. **Operator points:** none.

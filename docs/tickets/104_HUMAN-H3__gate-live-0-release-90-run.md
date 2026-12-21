@@ -16,9 +16,9 @@
 > operator's explicit words: keep with a new date, amend the spec, or waive by ADR.
 
 ## Checklist
-- [ ] Release GATE-LIVE-0's share as spec §3.8 line 1010 states it: 90 run-equivalents, about USD 4.18 expected and USD 27.00 at the ceilings. It supersedes hand-off §6's 84 by the hand-off's Amendment 1 addendum. <!-- tick with `date -u +%F` + evidence pointer when done -->
-- [ ] The release covers these leg lines (`tickets.csv` live stages): T101 LV-01 G0, 9 runs (USD 0.42 / 2.70); T102 LV-03 G0, 5 runs (0.23 / 1.50); T103 LV-02 G0, 23 runs including CELL-02c (1.07 / 6.90); T104 LV-05 G0, 20 runs (0.93 / 6.00); T105 LV-10 G0, 33 runs including CELL-10b (1.53 / 9.90).
-- [ ] Record whether the re-run allowance (the RERUN line, §3.8 line 1011), which the plan assigns to GATE-LIVE-0, is released with this share. A re-run not released returns to the operator (HUMAN-H7).
+- [x] Release GATE-LIVE-0's share as spec §3.8 line 1010 states it: 90 run-equivalents, about USD 4.18 expected and USD 27.00 at the ceilings. It supersedes hand-off §6's 84 by the hand-off's Amendment 1 addendum. <!-- tick with `date -u +%F` + evidence pointer when done --> — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H3, the row of 2026-12-16T05:45:43Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H3.md`
+- [x] The release covers these leg lines (`tickets.csv` live stages): T101 LV-01 G0, 9 runs (USD 0.42 / 2.70); T102 LV-03 G0, 5 runs (0.23 / 1.50); T103 LV-02 G0, 23 runs including CELL-02c (1.07 / 6.90); T104 LV-05 G0, 20 runs (0.93 / 6.00); T105 LV-10 G0, 33 runs including CELL-10b (1.53 / 9.90). — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H3, the row of 2026-12-16T05:45:43Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H3.md`
+- [x] Record whether the re-run allowance (the RERUN line, §3.8 line 1011), which the plan assigns to GATE-LIVE-0, is released with this share. A re-run not released returns to the operator (HUMAN-H7). — ticked 2026-12-21: the operator's words in `docs/build/LEDGER.md § GATE DECISIONS` (HUMAN-H3, the row of 2026-12-16T05:45:43Z; the confirmation of 2026-12-21T16:47:29Z) and `docs/build/readouts/HUMAN-H3.md`
 - [ ] Before each paid job: HUMAN-H2 is ticked and the reservation bound holds (§3.8 line 1009). Only then is `STOP-PAID` lifted for that job (manifest § Operating rules, project rule 4).
 
 ## Exit criterion

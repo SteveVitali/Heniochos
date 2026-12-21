@@ -1,0 +1,57 @@
+RULING 1 FOR T101: the split before any paid call, and the worker's five points. From the coordinator (Claude Code session 64aacbeb-7211-422b-bc90-972614594962), 2026-12-21, under the operator's standing delegation (2026-12-07) and the contract's own Notes ("The split itself is the coordinator's, through the plan").
+
+INPUT. The T101 worker's PLAN-CHECK (`BUILD/returns/T101-worker-return-1.md`, SHA256 9956c95a43d86da3… in full at landing records) and its plan, the uncommitted run ledger it left (`BUILD/returns/T101-worker-plan-runledger-1.md`, SHA256 491bb7e3844ba8bb…; the worktree copy was removed and the empty branch deleted). It read at aecbf544 (the HUMAN-H2 and HUMAN-H3 records on FIX.15's close) against T101's contract (`docs/tickets/105_T101__lv-01-composed-coding-eval-g0.md`, SHA256 5dfac75ebb03f0fe514fcf59ae96d8455567364f001fc127c2a4aac95427119f, with its 23 amendment notes). Its audit is clean: no model, provider or network call, writes only its run ledger and `out/t101/STOP-PAID` (gitignored; left in place, present).
+- **Its finding:** about 1,770 raw lines, about 6,020 at 3.4 times and 5,130 at 2.9, against T101's read budget of about 1,750 (1,000 read at 1.75). Each half of the contract's own split seam is over the budget alone (980 raw and 790 raw).
+
+1. **T101 is split before any paid call.** Every part takes T101's budget (1,000 changed lines, read at up to 1.75 times, about 1,750) and must fit it at 3.4 times. The worker's breakdown is the starting cut (deliverable, raw):
+
+   | part | scope (the worker's items) | raw |
+   |---|---|---|
+   | T101 (105) | A1 the job command and run path; G0-01t and the scripted malformed call (from A2); A4 AC9's fixture mode; the real Haiku 5.5 price and capability entry (point 2a below); their tests | about 450 |
+   | T101a (105a) | the other in-run conditions through FIX.7's slot with their checks: INJ-01k, -01l, -01m, -01o, -01r (A2's rest); their tests | about 400 |
+   | T101b (105b) | A3 the per-job checks (T72's checker and byte scan, HOST-01b after every run, T97c.1's census, the broker's destination hosts); B2 the bindings; B3 the kept row-list generator, the evidence report and the claim regeneration; their tests | about 310 plus tests |
+   | T101c (105c) | B1's HOST conditions, first half | about 200 plus tests |
+   | T101d (105d) | B1's HOST conditions, second half | about 200 plus tests |
+   | T101e (105e) | deliverable 1's execution: the paid GATE-LIVE-0 runs, the model-free steps after them over the gate stores, the evidence and claim reports, and the records (AC1 to AC8's live layer, AC10) | small: execution and records |
+
+   - **The paid runs move to the last part.** No part before T101e makes a model, provider or non-loopback call. T101 and T101a to T101d are offline, fixture-verified over T44's recorded exchanges with egress denied.
+   - **Every part lands before T101e's paid runs.** The in-run conditions ride inside the nine gate runs and add no model run, so they must be built first; the HOST conditions are built before and run after the paid runs, bound to the gate stores (SR-03).
+   - **The records:** T101 opens a kind-H moved-items row at its close, in D-T99-5's (and D-T100-1's) form, naming each moved item and its part. Each part notes its own items met, and T101e flips it under the date rule.
+   - **The drafter may propose another cut,** with evidence and its prices (the HOST split between T101c and T101d is the drafter's to fix); the coordinator rules on it. The order and the ids stand unless the drafter shows a dependency they break.
+
+2. **The worker's five points.**
+   a. **The Haiku 5.5 id and list price** (D-T35-3: "no real price or capability value is entered from memory"; "the leg's price table cites its official or operator source with its retrieval record in each `PriceRecord.source`"). The coordinator retrieved the official sources on 2026-12-21 by plain HTTPS GET, kept byte for byte in `_coordinator/2026-12-21-pricing-retrieval/` (gitignored):
+      - `pricing.md` from `https://platform.claude.com/docs/en/about-claude/pricing.md`, fetched 2026-12-21T18:07:11Z, SHA256 6a0af8753acf19844612b1de8a4594c15db72301e46071c5ddb196ab93c4e99f. Line 15 is the header (Base input, 5m cache writes, 1h cache writes, Cache hits and refreshes, Output tokens). Line 36, Haiku 5.5 for prompts up to 100,000 tokens: $0.10, $0.125, $0.20, $0.01, $0.50 per MTok. Line 37, over 100,000 tokens: $0.50, $0.625, $1, $0.05, $2.50. Line 230: a request's prompt length counts all its input tokens, cache reads and writes included, and each request is priced on its own;
+      - `models-overview.md` from `https://platform.claude.com/docs/en/about-claude/models/overview.md`, SHA256 c287d636826aaca6fdb8c0feac6d289e7ea5f90b1d454a085f2d6ce08f16e7e5. Line 33: the Claude API id is `claude-haiku-5-5`;
+      - `fetched-at.txt`, SHA256 f69df799866306fb45e6cd9ee6c00dad7e90050c17c572c4556a12978431b591.
+
+      They agree with the operator-ratified spec's recorded figures (§3.8:998, USD 0.10 in and 0.50 out; X4:331, cache write 0.125 and hit 0.01). **Ruled:** T101's price table cites these retrievals (URL, fetch stamp, SHA256, line) in each `PriceRecord.source`, and carries both prompt-length tiers. The envelope and every ceiling price a request whose prompt may pass 100,000 tokens at the higher tier: worst case, never the lower. No 1-hour cache write is used unless the plan names it. The capability snapshot records only what the models overview states, the rest `unknown` (D-T35-3). Where the table lives is D-T35-3's and T35's (the drafter reads them and prices any package move).
+   b. **Nine one-trial jobs do not fit the eval runner** (`evals`' `runner.ts:386` runs a case's replicates 1..K in one call). **Ruled: three jobs, one case each at K = 3,** each reserving USD 0.90 (T100c's 0.90 envelope; three full runs at the 0.30 envelope), USD 2.70 in all. The nine runs stay nine trials. The replicates run one model request at a time (L7). A re-run under the RERUN allowance re-runs a whole job, on a coordinator ruling, and failed attempts count.
+   c. **The key's route. Ruled as the worker proposed:** the key goes from `.env`, through Node's own loader on the job's process (`node --env-file=<repository>/.env …`), into the composed run's own custody sidecar through `importedSecrets` (`sdk`'s `live.ts:256`, `takeImportedSecrets` then `startCustodySidecar`) only. T100c's `legBroker` is not on the model route. Conditions:
+      - the job imports `ANTHROPIC_API_KEY` alone, by name; no other `.env` name reaches any child, record, store, report or log;
+      - every child of the composed run gets T98's and the composition's allowlisted environment;
+      - AC9's fixture run asserts the children's environments carry no key name, with the fixture key in the real key's place;
+      - T97c.1's census and the byte scan read each job's stores, reports and logs clean.
+   d. **The job's process. Ruled as the worker proposed:** a vitest file, gated by an explicit flag so no test, matrix or gate command ever runs it, started as `node --env-file=… <worktree>/node_modules/.bin/vitest run <file> -t <name>`, importing a loopback-only guard in `sdk`'s `test/loopback.ts` form in place of `reference-agent`'s no-network guard. The job process itself connects only to loopback; the sidecar makes the provider call through the brokered route.
+   e. **"Headless through the shipped entry"** (the contract's note of 2026-12-15, from ruling 1 for T100). The shipped `bin` runs only `run`, `run wait` and `run inspect`, and `productionRun` binds no wrapper. **Ruled:** the subjects start through `createReferenceEngine`, the engine the shipped entry builds, with the leg's `run` binding (the wrapper and the scoring runs included), not through the `bin` process. HOST-01q and INJ-01r use the headless client over the gate store. The packed `bin`'s own production start stays T105's (FIX.11a's section). The drafter lists every row whose clause needs the `bin` process path, and each is held or noted, never claimed on another path. An ADR in T101 records the reading.
+
+3. **No new refusal code, no `contracts` change, no new package.** The leg's code lives with T100's harness in `reference-agent`'s `test/legs/`. A `testkit` or `model` minor is allowed only where D-T35-3, ADR-384 or T100c's form requires it, priced, and named as an ADR-340 move. A registered code that does not fit becomes an operator point with its smallest `contracts` change.
+
+4. **Directions for the drafter:**
+   - **Offline until T101e.** Every part before T101e is fixture-verified over T44's replay with egress denied, and each dry run's egress census is empty. Host safety follows FIX.15's worker START rule 5 for real `sandbox-exec`.
+   - **No fallback.** Each security-relevant check (admission, `STOP-PAID`, the H2 precondition, the reservation bound, the envelope at the worst-case tier, the cap and the gate share, the allowance, the SR-03 binding, the key-only-in-the-sidecar rule, a not-scorable cell never counted as a pass) is held by a case and a mutant that fail without it.
+   - **T101e's protocol** carries the T101 START's PAID EXECUTION whole (`_coordinator/2026-12-21-T101-worker-start.txt`, SHA256 2c9affdd9262b60b2f0874a64c26fb8f63a3c4aee234a72518839a9f119cb7c6): `PAID-READY` before any call and the coordinator's `PAID-GO`; one job at a time; `STOP-PAID` lifted per job; re-runs only on `RERUN-REQUEST` and a ruling; `HUMAN-H7` returns; incidents. It replaces item 1's nine jobs with point 2b's three.
+   - **Appendix A governs** the claim report; list every disagreement with the leg sources for the coordinator.
+   - **The spec pin** is Amendment 2's (116c9cc4…), not the contract's stale 134431b2….
+
+5. **The pricing:** each file's raw lines at 3.4 times, with 2.9 beside it, source and cases apart. Measured rates beside them: FIX.15 2.3, FIX.14 1.3, FIX.13 1.1, FIX.11a 2.7, FIX.11 3.0, T100e about 2.6, T100d 2.6, T100c 3.0. Each part gets a checkpoint with its stop-past figure and a named cut. A measured count is never multiplied.
+
+6. **Drafting and insertion.**
+   - **The drafter** is a fresh context, drafting at aecbf544, in `BUILD/inserts/T101-split/draft-1/`.
+   - **Then:** fresh review, a ruling, and each part's re-anchor at its predecessor's close.
+   - **T101 is inserted first in its reduced form** (its own contract takes one amendment note at the first insert naming the split; its START carries the reduced scope), then T101a to T101e, each at its predecessor's close.
+   - **ADR numbers** follow FIX.15's ADR-408 in chain order, and each re-anchor confirms them.
+
+7. **Operator points.**
+   - **None needs an answer now.** The price source agrees with the spec the operator ratified, and HUMAN-H2's and HUMAN-H3's releases stand unchanged for T101e.
+   - **The update tells the operator:** the split, with its six rows; that the first paid call moves to T101e; and that the three-job form keeps the nine runs and the USD 2.70 ceiling.

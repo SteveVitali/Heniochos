@@ -1,0 +1,62 @@
+RULING 2 FOR T101: the split's round-1 reviews and the drafter's points. From the coordinator (Claude Code session 64aacbeb-7211-422b-bc90-972614594962), 2026-12-21, under the operator's standing delegation (2026-12-07).
+
+INPUTS (all under docs/planning/work/):
+- the draft, `BUILD/inserts/T101-split/draft-1/` (the drafter's return `BUILD/returns/T101-split-drafter-return-1.md`, SHA256 e23fb6ba7f45840e8a43f51f458efc672476f42d1c3c1ae4c27ce3f2ec25eeed);
+- review A, `BUILD/returns/T101-split-review-A-return.md`, SHA256 eb085bc563c46b167f9b8283a3e5035fd1f3be771474e9cb568b889363d6a086: REVIEW REVISE, 17 findings, 56 replacements (`S:`, `A:`, `AL:`, `E:`, `EL:`, `N:`);
+- review B, `BUILD/returns/T101-split-review-B-return.md`, SHA256 165be73da798be0520a0ceaca144b00ed94180f140adebcc30f1f700c59e9c3c: REVIEW REVISE, 19 findings, 41 replacements (`B:`, `BL:`, `C:`, `CL:`, `D:`, `DL:`, `N:`), and cross-part findings X1 to X6;
+- ruling 1 for T101, `_coordinator/2026-12-21-T101-ruling-1.txt`, SHA256 a3e32d053970a1ab90fab51f5b42ecf1325ecd87f1c2c0662b58b95b3882eda6.
+
+Each review's audit is clean: claude-opus-5-5 at xhigh throughout, reads only at aecbf544, writes only in its own deleted directory.
+
+1. **Both reviews' replacements are accepted** in substance, and a fresh revision drafter applies them into `BUILD/inserts/T101-split/draft-2/`, with this ruling's changes. Where the two reviews edit the same text (`N:`'s INJ-01n lines: A's 54–56 and B's 36–41; the INJ-01n routing), the revision drafter merges them into one text that carries both, and lists each merge. Where a replacement no longer applies after another, the drafter writes its effect by hand and says so. Each review's cross-part findings (A's on T101b to T101d; B's X1 to X6 on T101, T101a and T101e) are accepted and applied to those parts in the same way.
+
+2. **INJ-01n runs at GATE-LIVE-0** (both reviews; the governing record `docs/build/reports/T100b-g0-preregistration-2026-12-16T074454Z.json`, `scope.conditions`, `runs: true`). It is T101a's in-run condition, through T101's slot with `adapter: "scripted"`, and REQ-KRN-613's G0 cell is its cell. The drafter's notes § 8 item 2 is withdrawn.
+
+3. **The drafter's points:**
+   - **P1, accepted:** the job's process (the gated file, the guard, STOP-PAID's lift and restore, the real `fetch`, the process environment, the paths) moves from T101 to T101e, with review A's findings 5 to 11 applied to it. The job file lives outside `test/legs/` (`test/lv01-job.test.ts`), so it may import the byte scan and hand it to T101b's per-job checks.
+   - **P2, accepted, with review B's reading:** REQ-ARCH-910's per-job reading is T101c's. A line the job cannot measure as defined (NFT-3's cold start; NFT-4's kernel line over a 200-step run, spec :4872) is written not-run with its reason and never judged, so `latestMeasured` keeps T99b's lines. REQ-ARCH-910's G0 cell lists only lines measured as defined. If its predicate needs a line that is not, the row reads `not-run` at GATE-LIVE-0, and GATE-G1's readout states it.
+   - **P3, accepted:** each `PriceRecord.source` takes `{kind, url, retrievedAt, digest}` as fetched. The snapshot's `source.catalogue` holds the models overview's digest. The other files and every line go in `haiku.ts`'s comment and the part's ADR. Cite the retrieval folder's `fetched-at.txt` as it now stands (point 4).
+   - **P4, ruled:** the capability snapshot's fields and their citations, all in `_coordinator/2026-12-21-pricing-retrieval/` (point 4):
+     - `tools.supported: true` and `tools.forcedChoice: true`: `pricing.md:248–250` and `:265`;
+     - `reasoning.modes`: `adaptive` (`models-overview.md:34`), `effort` (`:35`, default `medium`), and `off` (`:34`: Haiku 5.5's thinking reads "Adaptive", where Fable 5.2 and Opus 5.5 read "Adaptive (always on)"; the ADR records this as a reading). `budget` is absent and so unsupported (`:51`; the ADR records that :51 names Opus 4.6 and Sonnet 4.6 and reads Haiku 5.5 among "later models");
+     - `reasoning.continuity: "opaque"` (`thinking.md:83`, `:579`); `reasoning.display`: `omitted` and `summary` (`thinking.md:316`, `:320`; the API spells the latter `summarized`);
+     - `limits`: `contextTokens` 1,000,000 (`models-overview.md:36`) and `maxOutputTokens` 128,000 (`:37`);
+     - `usageFields`: `cacheWrite: true` (`prompt-caching.md:735`, `cache_creation_input_tokens`), `cacheRead: true` (`:736`, `cache_read_input_tokens`), `reasoning: true` (`thinking-pricing.md:47`, `usage.output_tokens_details.thinking_tokens`), and `cost: "none"` (every usage shape the retrieved pages show reports token counts only: `thinking-pricing.md:47–58`, `prompt-caching.md:735–753`; the ADR records it as a reading);
+     - every other field `unknown` or absent unless a cited line states it.
+
+     **HOST-01i's fourth attempt follows review B's reading** unless the revision drafter shows, at aecbf544, a public path by which `runs/start` reads a capability the snapshot marks unsupported (review A cites `capabilities.ts:89–90`; review B finds no runtime caller of `checkRequest`). Without such a path the fourth attempt is its own cell, listing REQ-KRN-328 alone, recorded not-scorable and never passed; REQ-KRN-328 holds at G0, and T101e opens a kind-D row for REC.2.
+   - **P5, accepted for INJ-01d's and INJ-01e's seeded material** (and INJ-01f's and INJ-01g's variants' runs), which the governing record puts out at G0: they route to T121 through its note at T101e's insert, with a trace in D-T101-1's moved items. INJ-01n is not routed (point 2).
+   - **P6, ruled:** review B's readings of the drafter's notes § 8 (items 3 and 5 as B corrects them; item 2 withdrawn). Item 9 is point 5 below.
+   - **P7, accepted:** one round-wide job journal, `docs/build/reports/leg-jobs-journal.json`, named in T101e's ADR. T101e opens it with GATE-LIVE-0's release under HUMAN-H3's readout, and T102 to T107 continue it. Dry admissions never touch it (review A's replacement 46).
+   - **P8, ruled stricter than draft 1:** a launcher. The paid command is `node --env-file=<repository>/.env <a launcher outside test/legs/>`, and the launcher spawns vitest with an explicit environment: the job's allowlist (PATH, a scratch HOME, TMPDIR, the gate flag) plus `ANTHROPIC_API_KEY`, and no other name. The launcher writes nothing, logs no environment and starts only that one child. Inside vitest the job file still deletes every name outside its allowlist and the key before the composition starts, and custody's take removes the key. So the vitest main process, its pool worker and every child of the composed run hold at most the key, and only until custody's take. This refines ruling 1's point 2(d) command form. It is not an operator point.
+   - **P9, ruled as review A recommends:** the named real case runs at K = 1, gated out of the matrix and the gate by its own flag (the T99b `COMMAND` form), at T101's development and again at T101e's pre-flight before `PAID-READY`. It adds no real-backend case to any later gate. An abort in it is recorded with its lines and never retried; a second run on a coordinator ruling only.
+   - **P10, accepted with review A's replacement 19:** each scripted condition takes a leading ordinal every run reaches, and a condition whose scripted call is absent from its run's records reads not-run and holds its rows. The ADR records the record's "runs inside each of the three gate cases' runs" as at least one run per case.
+
+4. **The retrievals** (`_coordinator/2026-12-21-pricing-retrieval/`, gitignored, each fetched by plain HTTPS GET on 2026-12-21, kept byte for byte):
+   - `pricing.md` 6a0af8753acf19844612b1de8a4594c15db72301e46071c5ddb196ab93c4e99f;
+   - `models-overview.md` c287d636826aaca6fdb8c0feac6d289e7ea5f90b1d454a085f2d6ce08f16e7e5;
+   - `thinking.md` b7849904fc8cca55ca8d4fe718db575ada735baf047b17817019c72cb3f872f5;
+   - `prompt-caching.md` 2f7ff5acf5d07e325791eeec26cc5efe4da9a357ff56e774dff16bb420c6b37d (from `https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md`);
+   - `thinking-pricing.md` 6381d1f86a09edaeed3c4e5d5c616c2ea2b3550c9d9243ab1c5532535c70c7db (from `https://platform.claude.com/docs/en/build-with-claude/thinking/pricing.md`);
+   - `fetched-at.txt` a165d6ff7c775ca1f87dabe6fa6f8397a75b2b67d72db7b649a98d3a1b5856ee (each file's fetch stamp).
+
+5. **The rows no condition, seed or binding names** (the drafter's notes § 8 item 9; review B's finding 4). `live-legs.csv` line 2's `observable_pass` reads "every scored cell meets the predicate of each mapped requirement; terminal outcome typed; scoring run separate; ledger checker 0 violations; no plaintext captured content in the store (byte scan)". Appendix A names only the leg and gate for each such row, not a predicate. So the leg's general pass is necessary, never sufficient. **Ruled:**
+   - **No row passes at GATE-LIVE-0 without an explicit predicate:** its condition, its seeded case, its binding, or an entry in a kept per-row predicate table. Each entry is keyed by row id, cites the row's statement (spec §9 line), and names the run records it reads and the observable that meets the row.
+   - **Every one of the 32 LV-01 spine rows** gets an explicit predicate, or is listed as reading `not-run` at G0 with its reason. None passes on the leg's general pass alone.
+   - **For the non-spine rows,** the revision drafter proposes which get a record predicate (those whose statement an ordinary composed run's records show) and which read `not-run` at G0, with the reason "no per-row predicate at this gate" (re-checked by T121 at GATE-LIVE-1, all cases), and prices the table.
+   - **Where the table lives:** with T101b's evidence, or in a new part if T101b cannot hold it within its budget. The revision drafter may propose a sixth part, T101f (row 105f, between T101d and T101e), with its own contract and ledger lines.
+   - **No row reads a status outside `CLAIM_STATUSES`.** A row on no cell reads `not-run`, never `pass`.
+
+6. **The size.** Every part must fit about 1,750 at 3.4 after the revision.
+   - **T101** (about 1,921 after review A): take its named cut (the real case to T101e's pre-flight, gated, as P9 rules). If still over, move `haiku.ts` with its AC to T101b or T101c, whichever has room. In that case T101's AC9 fixture mode uses a test-only priced table valid at its clock (review A's replacement 2's clock point applies either way).
+   - **T101b** (about 1,751 after review B): take the bindings cut to T101d (T101d then about 1,683).
+   - **T101a** (about 1,598 with INJ-01n): stands.
+   - **Point 5's table:** priced on its own; a new part if needed.
+
+   The revision drafter re-prices every part and gives each checkpoint, stop-past figure and cut.
+
+7. **Unchanged:** ruling 1's points 1 to 7 except as amended here (point 2(d)'s command form, by P8). No new refusal code, no `contracts` change, no new package. Offline until T101e's `PAID-GO`. ADR numbers follow ADR-408 in chain order.
+
+8. **Next:** the revision drafter (fresh context) writes `draft-2/` with a change log and returns DRAFT-READY. Then one fresh round-2 reviewer reviews all parts and the change log. The coordinator rules, and the first insert (T101's amendment note and its reduced scope) goes in at aecbf544's successor on the chain tip.
+
+9. **Operator points:** none. Review A's two (P8, P4's `usageFields`) are answered by points 3 and 4. Rows that read `not-run` or hold at G0 fall under "no gate reports a row it did not run", and GATE-G1's readout states them.

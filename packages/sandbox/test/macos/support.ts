@@ -35,6 +35,7 @@ import {
   createMacosBackend,
 } from "@heniochos/sandbox/macos";
 import { createFakeLedger } from "@heniochos/testkit";
+import { retryingProvider } from "./runtime-abort.js";
 
 export const SCOPE = {
   deployment: "fixture",
@@ -173,6 +174,10 @@ export function fenceLedger() {
   return { ledger, bodies, record };
 }
 
+/**
+ * The macOS backend over the world's roots, its fence rows recorded in a fake ledger. Its handles run a
+ * command that dies by the OS sandbox runtime's abort once more, printing the attempt (FIX.15; ADR-408).
+ */
 export function backend(
   w: World,
   config: Partial<MacosBackendConfig> = {},
@@ -183,7 +188,7 @@ export function backend(
     { roots: w.roots, temp: w.temp, ...config },
     { record: f.record, environment: {}, ...deps },
   );
-  return { backend: b, ...f };
+  return { backend: retryingProvider(b), ...f };
 }
 
 /** Sets up one placement directly on the backend (the core's admission is exercised in probe.test.ts). */
