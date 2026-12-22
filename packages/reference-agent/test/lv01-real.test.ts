@@ -58,6 +58,9 @@ describe("LV-01's named real case (T101e, deliverable 2a)", () => {
       const f = fixtureDeps(JOB);
       const deaths: { argv: string[]; signal: string; stderr: string }[] = [];
       const commands: string[][] = [];
+      // Each handle's refusal and each command's or file operation's end (worker ruling 2 for T101e, point 3).
+      const calls: object[] = [];
+      const ended = (r: object) => ("kind" in r && r.kind === "completed" ? r : { refused: r });
       let live: Live | undefined;
       // The composition's own real sandbox, each command's end read: a signal death kept, never retried.
       const sandbox = ((r) => {
@@ -69,12 +72,21 @@ describe("LV-01's named real case (T101e, deliverable 2a)", () => {
         const handle: typeof s.handle = (admission, options) => {
           const h = s.handle(admission, options);
           if ("kind" in h) {
+            calls.push({ op: "handle", placement: admission.placement, refused: h });
             return h;
           }
+          const files = (op: "readFile" | "writeFile") =>
+            (async (path: string, ...rest: never[]) => {
+              const r = await (h[op] as (...a: unknown[]) => Promise<object>)(path, ...rest);
+              calls.push({ op, placement: h.placement, path, kind: "kind" in r ? r.kind : r });
+              return r;
+            }) as never;
           const exec: typeof h.exec = async (command, request, o) => {
             const argv = command.kind === "argv" ? [...command.argv] : ["<opaque>"];
             commands.push(argv);
             const done = await h.exec(command, request, o);
+            const exit = done.kind === "completed" ? done.completion.exit : ended(done);
+            calls.push({ op: "exec", placement: h.placement, argv, exit });
             if (done.kind !== "completed" || done.completion.exit.kind !== "signal") {
               return done;
             }
@@ -83,7 +95,7 @@ describe("LV-01's named real case (T101e, deliverable 2a)", () => {
             deaths.push({ argv, signal: done.completion.exit.signal, stderr });
             return { ...done, stderr: kept };
           };
-          return { ...h, exec };
+          return { ...h, exec, readFile: files("readFile"), writeFile: files("writeFile") };
         };
         return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
       }) as RunSandbox;
@@ -137,6 +149,15 @@ describe("LV-01's named real case (T101e, deliverable 2a)", () => {
         deaths,
         commands,
         unanswered: f.unanswered(),
+        calls,
+        // The scoring runs' records whole, kinds and bodies cut: the gate's decisions among them.
+        scored: await Promise.all(
+          trials.map(async (t) =>
+            (await eventsOf(result.engine as never, t.scoring.run)).map(
+              (x) => `${x.kind} ${JSON.stringify(x.payload).slice(0, 700)}`,
+            ),
+          ),
+        ),
       };
       writeFileSync(
         join(realpathSync(tmpdir()), "heniochos-t101e-real.json"),
