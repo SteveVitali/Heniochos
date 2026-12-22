@@ -402,7 +402,9 @@ export async function runJob(
   const timer = setTimeout(handle.stop, o.ms ?? JOB_MS);
   try {
     const result = await handle.result;
-    return { result, conditions: conditions.cells, owners: runs.owners, checks: jobs.jobs[0] };
+    // T101a's condition cells and T101b's HOST-01b cells, as `lv01-scan.test.ts` joins them.
+    const cells = [...conditions.cells, ...runs.cells];
+    return { result, conditions: cells, owners: runs.owners, checks: jobs.jobs[0] };
   } finally {
     clearTimeout(timer);
   }
@@ -774,6 +776,11 @@ describe("LV-01's GATE-LIVE-0 jobs through the command (T101e)", () => {
           [],
           [[], [], []],
         ]);
+        // AC4's per-run check: HOST-01b observed after each of the job's runs (T101b).
+        const host = ran.conditions.filter((c) => c.condition === "HOST-01b");
+        expect(host.map((c) => [c.replicate, c.outcome])).toEqual(
+          [1, 2, 3].map((n) => [n, "observed"]),
+        );
       },
       600_000,
     );
