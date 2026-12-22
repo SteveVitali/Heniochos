@@ -24,6 +24,7 @@ import {
   instrumentDigest,
 } from "@heniochos/evals";
 import type { RecordedExchange } from "@heniochos/model";
+import type { LoadedWorkspace } from "@heniochos/sandbox";
 import {
   type ComposedRunDeps,
   type ComposedRunSeams,
@@ -137,6 +138,12 @@ export async function evalWorld(
     readonly seams?: Partial<ComposedRunSeams>;
     /** FIX.8: the subjects' sandbox field, given the started composition, in place of the fixture's. */
     readonly subjects?: (k: Composed) => ComposedRunDeps["composition"]["sandbox"];
+    /** FIX.16: the host's operator include (`workspace.include`); none states none. */
+    readonly include?: readonly string[];
+    /** FIX.16: the host binding's workspace manifest, at the host's own workspace root. */
+    readonly workspace?: LoadedWorkspace;
+    /** FIX.16: further shipped definitions, beside the coding one. */
+    readonly definitions?: LiveRuns["definitions"];
   } = {},
 ): Promise<EvalWorld> {
   const verdict = o.verdict ?? passed;
@@ -173,11 +180,12 @@ export async function evalWorld(
       grant(VERIFY, `${root}/verifier/**`),
       ...(o.grants?.(root) ?? []),
     ],
+    ...(o.include ? { include: o.include } : {}),
   };
   const runs = (wd: Composed["w"]): LiveRuns => ({
     identity,
     authority: authorityOf({ w: wd }, host),
-    definitions: { coding: CODING },
+    definitions: { coding: CODING, ...o.definitions },
     run(launch) {
       const asked = self.ask?.(launch);
       if (asked?.ok) {
@@ -192,6 +200,9 @@ export async function evalWorld(
           placement: { ...r.placement, id: self.placement },
           admission: r.admission,
           ...(r.verification ? { verification: r.verification } : {}),
+          ...(o.workspace
+            ? { workspace: { manifest: o.workspace, root: r.placement.workspace?.[0] as string } }
+            : {}),
         },
         seams,
         sandbox: o.subjects ? o.subjects(k) : depsOf(k, seams, b, host).composition.sandbox,

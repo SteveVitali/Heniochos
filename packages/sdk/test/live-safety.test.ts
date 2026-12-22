@@ -308,6 +308,8 @@ const TESTS = [
   "test/composed-operator.test.ts",
   // FIX.10's cases: the composed run's plan artifact and its copy's credential-store roots.
   "test/composed-integrity.test.ts",
+  // FIX.16's cases: the eval subject's seeded entries under the operator include.
+  "test/eval-operator.test.ts",
 ];
 const READERS = [
   "platform",
