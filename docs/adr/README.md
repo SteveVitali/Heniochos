@@ -421,3 +421,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-413](ADR-413-lv-01s-after-gate-host-cells-and-its-bindings.md) | LV-01's after-gate HOST cells, and its bindings | T101d | Accepted |
 | [ADR-414](ADR-414-lv-01s-per-row-predicate-table-and-req-arch-910s-per-job-reading.md) | LV-01's per-row predicate table, and REQ-ARCH-910's per-job reading | T101f | Accepted |
 | [ADR-416](ADR-416-model-aisdk-declares-the-anthropic-beta-header.md) | model-aisdk declares the `anthropic-beta` header | T101e (worker ruling 1 for T101e moved the fix into the ticket) | Accepted |
+| [ADR-417](ADR-417-the-verifier-skeleton-makes-each-staged-artifacts-parent.md) | The verifier's skeleton makes each staged artifact's parent | T101e (worker ruling 3 for T101e moved the fix into the ticket) | Accepted |
