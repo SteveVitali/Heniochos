@@ -30,7 +30,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { contracts, createCompositionHost, deployment, model } from "@heniochos/sdk";
+import { budget, contracts, createCompositionHost, deployment, model } from "@heniochos/sdk";
 import { monotonicClock, timingHost } from "@heniochos/testkit";
 import { afterAll, describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
@@ -54,9 +54,11 @@ import {
 } from "./legs/jobs.js";
 import {
   LV01_JOBS,
+  MAX_BODY_BYTES,
   type Lv01Deps,
   type Lv01Job,
   type Lv01Result,
+  bodyBound,
   eventsOf,
   lv01Input,
   nodeBin,
@@ -422,6 +424,63 @@ export async function runJob(
     return { result, conditions: cells, owners: runs.owners, checks: jobs.jobs[0] };
   } finally {
     clearTimeout(timer);
+  }
+}
+const usd = (coefficient: string, scale: number) => ({ coefficient, scale }) as contracts.Decimal;
+/**
+ * Run 3 of attempt 3 (`LV-01/3`) as recorded (E29): calls 4 to 22's body bytes and guard estimates,
+ * then each charge's input and output tokens before call 22, the three scripted calls first.
+ */
+const RUN_3 = {
+  bytes: [
+    4946, 5883, 6101, 6350, 7490, 8624, 9624, 9996, 10245, 10544, 11544, 12544, 13544, 13793, 14092,
+    15092, 16092, 17118, 17902,
+  ],
+  guard: [
+    5337, 6330, 6576, 6853, 8021, 9239, 10295, 10723, 11000, 11355, 12411, 13467, 14523, 14800,
+    15155, 16211, 17267, 18321, 19161,
+  ],
+  charged: [
+    1, 1, 1, 1, 1, 1, 2284, 421, 2667, 722, 2783, 454, 2888, 550, 3393, 680, 3864, 456, 4288, 624,
+    4436, 600, 4541, 703, 4657, 530, 5081, 575, 5505, 560, 5929, 363, 6034, 798, 6150, 555, 6574,
+    533, 6998, 813, 7452, 632,
+  ],
+};
+/**
+ * S4:471's lease rule (`budget`'s renewal) on `RUN_3` under `tariff`, its 4,096-token cap and USD 0.30:
+ * a call is refused when a tenth of what remains (less the guard's reservation) is short of the broker's
+ * estimate (its body's bytes + 250 tokens). Past call 22, at the run's growth from call 17 (nano-USD).
+ */
+function firstRefused(tariff: Parameters<typeof budget.priceTokens>[0]) {
+  const n = (a: readonly number[], i: number) => BigInt(a[i] ?? Number.NaN);
+  const nano = (i: bigint, o: bigint) => {
+    const d = budget.priceTokens(tariff, Number(i), Number(o));
+    return BigInt(d.coefficient) * 10n ** BigInt(9 - d.scale);
+  };
+  const { bytes: b, guard: g, charged: c } = RUN_3;
+  const charge = (p: number) => nano(n(c, 2 * p), n(c, 2 * p + 1));
+  const grow = [(n(b, 18) - n(b, 13)) / 5n, (n(g, 18) - n(g, 13)) / 5n, (n(c, 40) - n(c, 6)) / 17n];
+  const meanOut =
+    Array.from({ length: 18 }, (_, k) => n(c, 2 * k + 7)).reduce((s, o) => s + o) / 18n;
+  let [consumed, bytes, guard, input, at22] = [
+    charge(0) + charge(1) + charge(2),
+    0n,
+    0n,
+    n(c, 40),
+    0n,
+  ];
+  for (let call = 4; ; call += 1) {
+    const k = call - 4;
+    [bytes, guard] =
+      k < 19 ? [n(b, k), n(g, k)] : [bytes + (grow[0] ?? 0n), guard + (grow[1] ?? 0n)];
+    const vector = nano(bytes + 250n, 4096n);
+    const tenth = (300_000_000n - consumed - nano(guard, 4096n) + 9n) / 10n;
+    at22 = call === 22 ? tenth - vector : at22;
+    if (tenth < vector) {
+      return { call, bytes: Number(bytes), tenth, vector, at22 };
+    }
+    input += k < 18 ? 0n : (grow[2] ?? 0n);
+    consumed += k < 18 ? charge(k + 3) : nano(input, meanOut);
   }
 }
 /** LV-01's runs drawn from GATE-LIVE-0's re-run allowance in `events` (T100c's count, failed attempts included). */
@@ -1007,6 +1066,47 @@ describe("the command's guards at fixture (T101e, AC2)", () => {
       [false, true],
     ]);
     expect([drawnOf(admission.journal.events), LEG_LIMITS.reruns["LV-01"]]).toEqual([3, 9]);
+  });
+
+  it("refuses a request body over 90,000 bytes at its gate, typed, and passes 90,000 (ADR-420)", async () => {
+    const sent = async (n: number) => {
+      const gated: number[] = [];
+      const inner = {
+        ...bodyBound({} as never),
+        async *open(_q: unknown, c: model.BackendContext) {
+          await c.fetch("https://provider.test/v1/messages", {
+            method: "POST",
+            body: "x".repeat(n),
+          });
+          yield { type: "message" } as const;
+        },
+      } as unknown as model.ModelBackend;
+      const context = {
+        fetch: (_u: unknown, init?: RequestInit) => (
+          gated.push((init?.body as string).length),
+          Promise.resolve(new Response(""))
+        ),
+      } as unknown as model.BackendContext;
+      const parts: string[] = [];
+      for await (const p of bodyBound(inner).open({} as never, context)) {
+        parts.push(p.type === "refused" ? p.refusal.code : p.type);
+      }
+      return [parts, gated];
+    };
+    expect([await sent(MAX_BODY_BYTES + 1), await sent(MAX_BODY_BYTES)]).toEqual([
+      [["bounds_exceeded"], []],
+      [["message"], [90_000]],
+    ]);
+  });
+
+  it("replays attempt 3's run 3 through S4:471's lease rule: call 88 first refused now, 21 before (ADR-420)", () => {
+    const old = { ...HAIKU_TARIFF, rates: [{ input: usd("625", 9), output: usd("25", 7) }] };
+    const [now, before] = [firstRefused(HAIKU_TARIFF), firstRefused(old as never)];
+    expect([now, before.call]).toEqual([
+      { call: 88, bytes: 72_088, tenth: 10_751_800n, vector: 11_090_250n, at22: 23_641_000n },
+      21,
+    ]);
+    expect(now.bytes).toBeLessThan(MAX_BODY_BYTES);
   });
 
   it("gives the after-gate case a transport that refuses every request, never the job's", async () => {

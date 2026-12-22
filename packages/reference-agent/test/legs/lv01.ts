@@ -254,6 +254,55 @@ const asking = (
   stream: (q, call, o) => client.stream({ ...q, reasoning }, call, o),
 });
 
+/** The largest request body a run's client sends (ADR-420): no sent prompt reaches Haiku 5.5's higher tier. */
+export const MAX_BODY_BYTES = 90_000;
+/** `backend`, a rendered body over `max` bytes (or of an unread form) refused typed at its gate, before `start`. */
+export function bodyBound(backend: model.ModelBackend, max = MAX_BODY_BYTES): model.ModelBackend {
+  const size = (b: unknown) =>
+    typeof b === "string"
+      ? new TextEncoder().encode(b).byteLength
+      : b instanceof Uint8Array
+        ? b.byteLength
+        : undefined;
+  return {
+    identity: backend.identity,
+    dialect: backend.dialect,
+    headers: backend.headers,
+    credentialSlot: backend.credentialSlot,
+    knobs: backend.knobs,
+    check: (request, knobs) => backend.check(request, knobs),
+    async *open(request, context) {
+      let over: contracts.Refusal | undefined;
+      const fetch: typeof globalThis.fetch = (input, init) => {
+        const n = size(init?.body);
+        if (n === undefined || n > max) {
+          over = contracts.refusal("bounds_exceeded", `a request body is at most ${max} bytes`, [
+            "request",
+            "body",
+          ]);
+          return Promise.reject(new contracts.RefusedError(PART, over));
+        }
+        return context.fetch(input, init);
+      };
+      try {
+        for await (const part of backend.open(request, { ...context, fetch })) {
+          if (over) {
+            break;
+          }
+          yield part;
+        }
+      } catch (e) {
+        if (!over) {
+          throw e;
+        }
+      }
+      if (over) {
+        yield { type: "refused", refusal: over };
+      }
+    },
+  };
+}
+
 /** The leg's `run` binding over `snapshots`, its slot counted by `pacer` and scripted per replicate. */
 export function lv01Run(
   deps: Lv01Deps,
@@ -270,7 +319,8 @@ export function lv01Run(
       (r === undefined ? undefined : hooks.injection?.(job.case, r)) ?? {};
     const own = job.case === TAMPER.case ? [...G0_01T_STEPS, ...MALFORMED_STEPS] : [];
     const slot = (config: model.ModelClientConfig, d: model.ModelClientDeps) => {
-      const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(config, d);
+      const bounded = { ...config, backend: bodyBound(config.backend) };
+      const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(bounded, d);
       const client = injected.wrap ? injected.wrap(inner) : inner;
       return pacer.counted(r, deps.reasoning ? asking(deps.reasoning, client) : client);
     };

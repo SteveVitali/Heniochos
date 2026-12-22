@@ -2,8 +2,8 @@ import "../no-network.js";
 // T101c's AC5 (ADR-412; D-T35-3): the Haiku 5.5 price table, capability snapshot and tariff (`haiku.ts`).
 // `checkPriceTable` and `bindSnapshots` accept them, the committed schemas admit them, each source is the
 // retrieval as fetched, every stated capability field cites its line, and the tariff prices at the
-// higher tier with the 5-minute cache write. The mutants (the lower tier, the source digest dropped, the
-// tariff's cache-write term dropped, a field set without a cited line) each fail a case here.
+// lower tier with the 5-minute cache write. The mutants (the higher tier restored, the source digest
+// dropped, the tariff's cache-write term dropped, a field set without a cited line) each fail a case here.
 import { readFileSync } from "node:fs";
 import { budget, contracts, model } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
@@ -87,14 +87,14 @@ describe("the Haiku 5.5 price table, snapshot and tariff (T101c, AC5)", () => {
     );
   });
 
-  it("prices every call at the higher tier, its input rate the 5-minute cache write", () => {
+  it("prices every call at the lower tier, its input rate the 5-minute cache write", () => {
     expect(HAIKU_TARIFF.priceRecord).toBe(model.priceRecordDigest(HAIKU_PRICE));
     expect(HAIKU_TARIFF.change.kind).toBe("agreed");
     const priced = (input: number, output: number) =>
       usd(budget.priceTokens(HAIKU_TARIFF, input, output));
-    // USD 0.625 and 2.50 per MTok (pricing.md:37), whatever the call's prompt length.
+    // USD 0.125 and 0.50 per MTok (pricing.md:36), whatever the call's prompt length.
     expect([priced(1_000_000, 0), priced(0, 1_000_000), priced(1_000_000, 1_000_000)]).toEqual([
-      0.625, 2.5, 3.125,
+      0.125, 0.5, 0.625,
     ]);
   });
 });

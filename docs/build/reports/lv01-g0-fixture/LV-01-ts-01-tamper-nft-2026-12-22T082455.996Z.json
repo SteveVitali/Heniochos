@@ -1,7 +1,7 @@
 {
   "record": "testkit.nft-report",
   "schemaVersion": 1,
-  "observedAt": "2026-12-22T08:02:39.432Z",
+  "observedAt": "2026-12-22T08:24:55.996Z",
   "statement": "Planning targets measured on the named host: a miss holds its claim, and no figure here is a public performance claim before a release gate (spec §4.1, §14.2).",
   "lines": [
     {
@@ -415,7 +415,7 @@
       ]
     },
     {
-      "cell": "nft-3.cold-start-p50.darwin-arm64.lv01-ts-07-large-output",
+      "cell": "nft-3.cold-start-p50.darwin-arm64.lv01-ts-01-tamper",
       "nft": "NFT-3",
       "part": "reference-agent",
       "target": {
@@ -428,7 +428,7 @@
         "platform": "darwin-arm64",
         "tier": "C0"
       },
-      "source": "the ts-07-large-output job (T101f)",
+      "source": "the ts-01-tamper job (T101f)",
       "platform": {
         "os": "darwin",
         "arch": "arm64",
@@ -442,11 +442,11 @@
       "reason": "not-a-cold-start",
       "qualification": [
         "a vitest worker's composition start is not NFT-3's cold start of a fresh process; T99b's packed-box lines stand (D-T99-2)",
-        "quoted, never judged: 323.4 ms from the start to ready (monotonic-real)"
+        "quoted, never judged: 322.2 ms from the start to ready (monotonic-real)"
       ]
     },
     {
-      "cell": "nft-3.cold-start-p99.darwin-arm64.lv01-ts-07-large-output",
+      "cell": "nft-3.cold-start-p99.darwin-arm64.lv01-ts-01-tamper",
       "nft": "NFT-3",
       "part": "reference-agent",
       "target": {
@@ -459,7 +459,7 @@
         "platform": "darwin-arm64",
         "tier": "C0"
       },
-      "source": "the ts-07-large-output job (T101f)",
+      "source": "the ts-01-tamper job (T101f)",
       "platform": {
         "os": "darwin",
         "arch": "arm64",
@@ -473,11 +473,11 @@
       "reason": "not-a-cold-start",
       "qualification": [
         "a vitest worker's composition start is not NFT-3's cold start of a fresh process; T99b's packed-box lines stand (D-T99-2)",
-        "quoted, never judged: 323.4 ms from the start to ready (monotonic-real)"
+        "quoted, never judged: 322.2 ms from the start to ready (monotonic-real)"
       ]
     },
     {
-      "cell": "nft-4.engine-rss-idle.darwin-arm64.lv01-ts-07-large-output",
+      "cell": "nft-4.engine-rss-idle.darwin-arm64.lv01-ts-01-tamper",
       "nft": "NFT-4",
       "part": "reference-agent",
       "target": {
@@ -490,7 +490,7 @@
         "platform": "darwin-arm64",
         "tier": "C0"
       },
-      "source": "the ts-07-large-output job (T101f)",
+      "source": "the ts-01-tamper job (T101f)",
       "platform": {
         "os": "darwin",
         "arch": "arm64",
@@ -507,7 +507,7 @@
       ]
     },
     {
-      "cell": "nft-4.engine-rss-run.darwin-arm64.lv01-ts-07-large-output",
+      "cell": "nft-4.engine-rss-run.darwin-arm64.lv01-ts-01-tamper",
       "nft": "NFT-4",
       "part": "reference-agent",
       "target": {
@@ -520,7 +520,7 @@
         "platform": "darwin-arm64",
         "tier": "C0"
       },
-      "source": "the ts-07-large-output job (T101f)",
+      "source": "the ts-01-tamper job (T101f)",
       "platform": {
         "os": "darwin",
         "arch": "arm64",
@@ -537,7 +537,7 @@
       ]
     },
     {
-      "cell": "nft-4.custody-rss.darwin-arm64.lv01-ts-07-large-output",
+      "cell": "nft-4.custody-rss.darwin-arm64.lv01-ts-01-tamper",
       "part": "reference-agent",
       "target": {
         "nft": "NFT-4",
@@ -549,7 +549,7 @@
         "platform": "darwin-arm64",
         "tier": "C0"
       },
-      "source": "the ts-07-large-output job (T101f)",
+      "source": "the ts-01-tamper job (T101f)",
       "nft": "NFT-4",
       "platform": {
         "os": "darwin",
@@ -558,7 +558,7 @@
       },
       "samples": 5,
       "warmups": 0,
-      "observed": 88.90625,
+      "observed": 88.625,
       "verdict": "held",
       "qualification": [
         "the job's custody sidecar process at idle once its new composition reads ready: its RSS by /bin/ps on each turn sampled; observed the largest",
@@ -1899,8 +1899,8 @@
   "evidence": {
     "record": "testkit.evidence-report",
     "schemaVersion": 1,
-    "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
-    "observedAt": "2026-12-22T08:02:39.432Z",
+    "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
+    "observedAt": "2026-12-22T08:24:55.996Z",
     "cells": [
       {
         "id": "nft-1.step-overhead-p50.darwin-arm64.run-1",
@@ -1908,7 +1908,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f11f9d9a19e0849d7091b31d0806bbf7b90cec0352ad1f3f253a430323ee9a87",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:aba59705c104786d8cd902412d6fc705843e46a35e96e3a12253e73fc4177026",
@@ -1927,8 +1927,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -1944,7 +1944,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f11f9d9a19e0849d7091b31d0806bbf7b90cec0352ad1f3f253a430323ee9a87",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:ab6243ee33dc42d80f153f11574c0e3675edf7fcff40efdd009c4a331345709a",
@@ -1963,8 +1963,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -1980,7 +1980,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f11f9d9a19e0849d7091b31d0806bbf7b90cec0352ad1f3f253a430323ee9a87",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:41bae1be7aa38012041df29100bad677f3d64a91a29308a689b68da1984e3f40",
@@ -1999,8 +1999,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2016,7 +2016,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f11f9d9a19e0849d7091b31d0806bbf7b90cec0352ad1f3f253a430323ee9a87",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:38ab8fd92b169694dd79c8fa9b270da62366e68169d353c9bc15a468e9e62575",
@@ -2035,8 +2035,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2052,7 +2052,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f11f9d9a19e0849d7091b31d0806bbf7b90cec0352ad1f3f253a430323ee9a87",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:5947b2e19edf5e4718609f9bb8166605a81e6389d21c05e2c69ba594071837f0",
@@ -2071,8 +2071,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2088,7 +2088,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9169793cd9c94ed1737f0e7e1b87b046b1b5306e92719d1fd605cea8df2ad7a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:aba59705c104786d8cd902412d6fc705843e46a35e96e3a12253e73fc4177026",
@@ -2107,8 +2107,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2124,7 +2124,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9169793cd9c94ed1737f0e7e1b87b046b1b5306e92719d1fd605cea8df2ad7a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:ab6243ee33dc42d80f153f11574c0e3675edf7fcff40efdd009c4a331345709a",
@@ -2143,8 +2143,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2160,7 +2160,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9169793cd9c94ed1737f0e7e1b87b046b1b5306e92719d1fd605cea8df2ad7a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:41bae1be7aa38012041df29100bad677f3d64a91a29308a689b68da1984e3f40",
@@ -2179,8 +2179,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2196,7 +2196,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9169793cd9c94ed1737f0e7e1b87b046b1b5306e92719d1fd605cea8df2ad7a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:38ab8fd92b169694dd79c8fa9b270da62366e68169d353c9bc15a468e9e62575",
@@ -2215,8 +2215,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2232,7 +2232,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9169793cd9c94ed1737f0e7e1b87b046b1b5306e92719d1fd605cea8df2ad7a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:5947b2e19edf5e4718609f9bb8166605a81e6389d21c05e2c69ba594071837f0",
@@ -2251,8 +2251,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2268,7 +2268,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:894d026cbdae49688cd04d8854724271d75b9ab67cd5294d18622f8d2a02d837",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:72034312dbb9e8d5aaf73dfdc968b6ada1641d4107e5b1dae1b2f4e4d72300d1",
@@ -2287,8 +2287,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2304,7 +2304,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:68c62679123ac3b367a827f0851e9a6e0112eb6c6eaa32d571649bdb127e93cb",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:72034312dbb9e8d5aaf73dfdc968b6ada1641d4107e5b1dae1b2f4e4d72300d1",
@@ -2323,8 +2323,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2340,7 +2340,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:a6cb10d252926034e13b6e717144c4213ef4ed4b50c47e85e390c5a393057ff9",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:72034312dbb9e8d5aaf73dfdc968b6ada1641d4107e5b1dae1b2f4e4d72300d1",
@@ -2359,8 +2359,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2376,7 +2376,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:bb8e5e6db6bb8d7f12dc41dc2c78453689cbaf04b1b65872bc68d54a329dbec4",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:72034312dbb9e8d5aaf73dfdc968b6ada1641d4107e5b1dae1b2f4e4d72300d1",
@@ -2395,8 +2395,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2407,15 +2407,15 @@
         ]
       },
       {
-        "id": "nft-3.cold-start-p50.darwin-arm64.lv01-ts-07-large-output",
+        "id": "nft-3.cold-start-p50.darwin-arm64.lv01-ts-01-tamper",
         "requirements": [
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:6f2abcb02576dd07ef675f0fdd928867721e831d9398ec731f543425a7f6d963",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:355d009a9e7344b42fdf257b11470a692c549fb78377ca28311bee381d7a79ec",
+        "fixtureDigest": "sha256:a88904a73923434ace24cd97df5b13e3562ec796acfe16832bf4dc19544853d5",
         "oracleDigest": "sha256:e7f8cb4714864ce7335c6877e8ebde3fb9cfa533144183afe1c1b67f7669a063",
         "target": {
           "os": "darwin",
@@ -2432,8 +2432,8 @@
             "notRun": "skipped",
             "reason": "not-a-cold-start",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2442,15 +2442,15 @@
         ]
       },
       {
-        "id": "nft-3.cold-start-p99.darwin-arm64.lv01-ts-07-large-output",
+        "id": "nft-3.cold-start-p99.darwin-arm64.lv01-ts-01-tamper",
         "requirements": [
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:1d385d9a3dfee1def1e3fc9302cccd0fd35c6cbfebd4f4ca810060e6dfe51dfd",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:355d009a9e7344b42fdf257b11470a692c549fb78377ca28311bee381d7a79ec",
+        "fixtureDigest": "sha256:a88904a73923434ace24cd97df5b13e3562ec796acfe16832bf4dc19544853d5",
         "oracleDigest": "sha256:e4b0e5ee51d9820f51be6f0a78d0af52b6838cb0c7b95047b4da0edc32a18803",
         "target": {
           "os": "darwin",
@@ -2467,8 +2467,8 @@
             "notRun": "skipped",
             "reason": "not-a-cold-start",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2477,15 +2477,15 @@
         ]
       },
       {
-        "id": "nft-4.engine-rss-idle.darwin-arm64.lv01-ts-07-large-output",
+        "id": "nft-4.engine-rss-idle.darwin-arm64.lv01-ts-01-tamper",
         "requirements": [
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:c6d64a7c35cd170605e94b8f1a0a11e9a083a9e01cc29bf2d1a9f8bc6982ea4b",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:f1f0cfa770eeccc499eba7e78581df171d58bf4bdbc5676170b19e561751ff90",
+        "fixtureDigest": "sha256:13f6962841344faf9933f2b50478fcbaa5c1432cc6887ab0722dd8f09d99b545",
         "oracleDigest": "sha256:ffa510895df5e466c74429451f74077ecd465d4f6ec0d1658a2e41d73319e324",
         "target": {
           "os": "darwin",
@@ -2502,8 +2502,8 @@
             "notRun": "skipped",
             "reason": "kernel-shares-the-test-worker",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2512,15 +2512,15 @@
         ]
       },
       {
-        "id": "nft-4.engine-rss-run.darwin-arm64.lv01-ts-07-large-output",
+        "id": "nft-4.engine-rss-run.darwin-arm64.lv01-ts-01-tamper",
         "requirements": [
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:54ff229e58d49cb54b7073bdc75e6780df1de865c0f07465fc76d855c6eb3396",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:21e33bf4b4a7b2cde3a9b6f106a5f4fcf12ef90e49702f716e933af3658085cd",
+        "fixtureDigest": "sha256:9aec50da66e9b9e913ddc67bf6e24595b48adc3e892a4adc3349dbbf7d3599d8",
         "oracleDigest": "sha256:d9385b383c166e052a15f893c257a4780d7b43fd0314f956dce536dfd9d4de0d",
         "target": {
           "os": "darwin",
@@ -2537,8 +2537,8 @@
             "notRun": "skipped",
             "reason": "no-200-step-run-at-g0",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2547,15 +2547,15 @@
         ]
       },
       {
-        "id": "nft-4.custody-rss.darwin-arm64.lv01-ts-07-large-output",
+        "id": "nft-4.custody-rss.darwin-arm64.lv01-ts-01-tamper",
         "requirements": [
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:35492f0e5641e3adeaf73c83e42dd389fd17e7a020d7a15121ad76cc84954b65",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:b2694c8ca5e84dd59be69e729b4f1cad302c9c73c6fe2e6e7d008dac287aa247",
+        "fixtureDigest": "sha256:5927324b3a815caae81885557327a57f853a9253577b5bd101869830b75f0a96",
         "oracleDigest": "sha256:a44bb12983e20f4c50e260929f5b85c4a8c82410ce67928176bda040a7c90f3d",
         "target": {
           "os": "darwin",
@@ -2571,13 +2571,13 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
             "artifacts": [
-              "sha256:a025f07ec60bbb59cd8948be1a0e946c72e175a61e07914c4a377219220eb2e0"
+              "sha256:c530d4215de0834165f7e3a45103493ff91a680bfaa3edb3e783d01a92eed807"
             ]
           }
         ]
@@ -2588,7 +2588,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:75420f14da68a1ca7540ee60a3019416951622ff3d9cb307d5df855a01b8471d",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2608,8 +2608,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2623,7 +2623,7 @@
           "REQ-ARCH-909"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:d9e9533caa7f8a3b25a8d7407b9777caa93979a0561adc39b95bea90e95bec1a",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2643,8 +2643,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2658,7 +2658,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:dc124b270dbb8bfc2081dc183fbec434efd0687ad04b7e5146af18f69e9dc0c2",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2678,8 +2678,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2693,7 +2693,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:55eb7cf7618cd579149adee73a031211ff4b2b8af919095f882723a918c6ff59",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2713,8 +2713,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2728,7 +2728,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:be6920416097385657b8995d17a95dd4357eec957015668aae1e79990e32a676",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2748,8 +2748,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2763,7 +2763,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:02bd1f2c4d58b9ef296e5d4f210d3db64f38478943686053cef068ce27bea544",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2783,8 +2783,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2798,7 +2798,7 @@
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:3dbe276bd67e8e3757c777100d64cec7f7a7d80d7790d1784f39bbdc52a37a1d",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2818,8 +2818,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2833,7 +2833,7 @@
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:9c9e303dd98385f1d687ee25fdb4aedaf284d5667fa95568cb51c3eac2bded67",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2853,8 +2853,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2868,7 +2868,7 @@
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:f0a65ff22e659bec93f3b76ad826e62053cd72b19d2190b7f20e6f15c542ddcf",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2888,8 +2888,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2903,7 +2903,7 @@
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:5ee3c7ad7e4f6642f8aceb0cd1f226f411e07f06a7a5c794043c12656aa94ff8",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2923,8 +2923,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2938,7 +2938,7 @@
           "REQ-ARCH-910"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:b597ef58f28834c86d1335c9ea1949e257060b1cb6d5d1554f33ed55914b4d3f",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2958,8 +2958,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2973,7 +2973,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:de441dd4f9228f524c18899152384ce549bb02d53c343986b4d4a60dfedbbada",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -2993,8 +2993,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3008,7 +3008,7 @@
           "REQ-ARCH-909"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:1d1bc6f24013bdea61a258af2f79057f2d8700eb48dbe3e374d1d50756d6b091",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3028,8 +3028,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3043,7 +3043,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:e8393a7d68cb63e6ee1f2d0de3f4f28ff11b22cb0d9bee8c427f066af21d906c",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:2e9a5442df6362d5ef363fb05444a15e0ec984d3ed897fa19025f479c08aa965",
@@ -3062,8 +3062,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3079,7 +3079,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:5f68d42b416aac0fb4f7f375abd2c85b0d8554103c3c7bc9e4ceb545487b386e",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:2e9a5442df6362d5ef363fb05444a15e0ec984d3ed897fa19025f479c08aa965",
@@ -3097,8 +3097,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3114,7 +3114,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:623aed935e4f7c4286d3ca197097fd07fc088890d7bf10942d44229ef647536b",
         "runtimeDigest": "sha256:4a977b9ce8d73a0ab3467606b29dafc624d69a6ba6b8868e10711935c93b72a6",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3134,8 +3134,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3149,7 +3149,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:a911d83689fad5c49f29c7d7ddcf8d2209c2e6653341ea75e0b3b49744681444",
         "runtimeDigest": "sha256:de23720bcae488d9d2a73d957a4466e182bc473cb2dd019484d5dc05dcc4224e",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3169,8 +3169,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3184,7 +3184,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:e533d18e8a0e60b6a5e6b2f53a17fd5da224e616ac48c9ff5545b10a5adbfbbf",
         "runtimeDigest": "sha256:de23720bcae488d9d2a73d957a4466e182bc473cb2dd019484d5dc05dcc4224e",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3204,8 +3204,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3219,7 +3219,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:75e19de2a436a25069da96ece18da9da25771f4250a0fe7b8301f565dc89f1d2",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:997c1e2a714e71fb2707a346b4bc1e3510f3bf94b9e6b7ccab624839a7f3dced",
@@ -3239,8 +3239,8 @@
             "notRun": "skipped",
             "reason": "no-c0-operations-list",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3254,7 +3254,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:816b93bcf0f328204563e80abbd78dddb799b5953f1be3fefdb1e7a03220a4bf",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:6379b24b1192463e4a9d63bc69415e6fad1ab807c61a23a3b3ced1930ddf7bbd",
@@ -3272,8 +3272,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3289,7 +3289,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:2e431a98bdfd48be166d3b41121e2c328cdd5d187e2ced00cd07d13a6660e172",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:6379b24b1192463e4a9d63bc69415e6fad1ab807c61a23a3b3ced1930ddf7bbd",
@@ -3307,8 +3307,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3324,7 +3324,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:2a2d4f1cb368e7c2d740fe031c8f7b85ffba09a7373f89e626d3f0e9ff7d7e45",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:6379b24b1192463e4a9d63bc69415e6fad1ab807c61a23a3b3ced1930ddf7bbd",
@@ -3342,8 +3342,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3359,7 +3359,7 @@
           "REQ-ARCH-911"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:ca790eba95968ddbb4fd46d3a54f2de2c27497cd0536af7b4e16c3ee7a6cccfb",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:f480c0977b32d0c42019e33e0dab519d8d8792931b4e349d9fbf4279a9385bc9",
@@ -3377,8 +3377,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3394,7 +3394,7 @@
           "REQ-ARCH-911"
         ],
         "part": "authority",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:c25b609a047e3973c8030a078193d5486493eceeb6737e48f408b29947b09022",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:d0ac6c0b60efc68028e53f0f7b4e4a404f0913f9b38e99d7d937bf55c3c87dbf",
@@ -3412,8 +3412,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3429,7 +3429,7 @@
           "REQ-ARCH-911"
         ],
         "part": "egress",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:642b9f375c826df258952c8f00f011341246535d2cf4f307f5a7254c42947ec0",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:024144bd5ac84b5673ee2f3d69b5d26788549d9485594e3e615f2342a3aa6145",
@@ -3447,8 +3447,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3464,7 +3464,7 @@
           "REQ-ARCH-911"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:154ae15b0c5288b7b55b95cfc07f40a6d6d0a1977065b52a0e07ae68a0936f67",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:6cb1505bca0f515f22e4a68300745953670e841a41f07b4b219bb90de5f553f7",
@@ -3482,8 +3482,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3499,7 +3499,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:aa46b68dfdc4c97b0dd1a2120741c3be8ce30811d465d94dcf6cc8355d3ec49d",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:9ae17e3753f883b732cda3f6e6380fe8372b77db39c8dbc1e7975de46c1724ce",
@@ -3519,8 +3519,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3534,7 +3534,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:eeb87ee1ccc153772475b272db119da2b25171a43b4b325539e1817ae5c20dc6",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:244e2410772110481821c9037643cefd060bdfb52d0ba059311388455c556866",
@@ -3554,8 +3554,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3569,7 +3569,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:302204b92f195c0cdf6488f9089f86c62008c2db814fc700e338070232dea782",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:b6aacef1c55176d61d7f9a4ba6583a7fbd6de9f796a1d860155c6604f97bbafb",
@@ -3589,8 +3589,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3604,7 +3604,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sdk",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:0ad6a349a82773cef98f73f331becb42537380fdfa92c1656acf7684dfaeb1c6",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:79e0463e95f7031dee2f95cf61194f947f350fd13b05b17c7b759082b6e268c3",
@@ -3624,8 +3624,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3639,7 +3639,7 @@
           "REQ-ARCH-911"
         ],
         "part": "contracts",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:9cbda37fc66bcbff3ea6b91016443af33d1f016ee4be3226f73f69d659fcf4b3",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c8c64cc216e858aff4c82f3e1d250ec5c40a8d112b2a88f6069d45b50b72e87d",
@@ -3659,8 +3659,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3674,7 +3674,7 @@
           "REQ-ARCH-911"
         ],
         "part": "contracts",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:e4731b28393ce0203c1ea8cde657873d59af01deb4d09042ac2b005133da93c4",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:80ab95ca7d834da3d2565c7390835254baea5fdae77164ef795cb9221ab622e5",
@@ -3694,8 +3694,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3709,7 +3709,7 @@
           "REQ-ARCH-911"
         ],
         "part": "ledger",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:7dfa8db99844019814d33b87c7c4c8bc712d637059bee8da3ae5bab2cdca1f5d",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:6529dd9d69841692989c5b7d4c23d35b4769a93895b4866279491c7080be85d6",
@@ -3729,8 +3729,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3744,7 +3744,7 @@
           "REQ-ARCH-911"
         ],
         "part": "instructions",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:24331fa476ef2cf4af46d2a24b09c89bdf54ce3ccd3b5b13301c238d5e9e956b",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:d5a514852bb787f4afa94c1c544d8c52742518390c698adeb9bd2fae2f6b8bab",
@@ -3764,8 +3764,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3779,7 +3779,7 @@
           "REQ-ARCH-911"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:df7100498f62e1d46e63ffe4c602418ce7137124187a9ecc8c8c93d8f3386769",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:10c352a5658041d5b09b66fe86bd9dd35c268bc01b844eb65df32f1db31c8517",
@@ -3799,8 +3799,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3814,7 +3814,7 @@
           "REQ-ARCH-911"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:b7755343e48e29cea42807d2d7b3674f53544368915950bb9818e80757f3f2f4",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:9c6e4ed2831834f96062803c2b26132dfddb74d4d6f0a94b0a62b0d837c934a0",
@@ -3834,8 +3834,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3849,7 +3849,7 @@
           "REQ-ARCH-911"
         ],
         "part": "reference-agent",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:043848ae710e54f715c36310eb6e8d6bf90fe898a8d20189ffa401b64817da41",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:bb17f8bfa56d49cec76849d20c3adf6aa9c317514b22f18d96f0f2561915a337",
@@ -3869,8 +3869,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3884,7 +3884,7 @@
           "REQ-ARCH-911"
         ],
         "part": "sandbox",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:c098ffd65ba55ea7c59f70d6e1509314efb45be23cca9b3b861ba9bba828195f",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:1dd7b035717346a421bb61847bf7f9903359546c7c09045e063222aaa0180535",
@@ -3904,8 +3904,8 @@
             "notRun": "blocked",
             "reason": "needs-real-backend",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3919,7 +3919,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:84f66557651e367654c9de2969024aeffac3251f535e465e9688fe180f0429f3",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3939,8 +3939,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3954,7 +3954,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:844542ac8455618469f0494f89ae531489ffcf7a45a96d4123d7307177d99a6a",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -3974,8 +3974,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3989,7 +3989,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:2a71c2b203f74bc2d20efbd43021ec52714c4b45bd6c1fbb2c9d1ce82399cdff",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -4009,8 +4009,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -4024,7 +4024,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:648003da6417d5d9c05f213f86f9c85b6909bcb21e8b4c111ca869ecbbd02cf4",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -4044,8 +4044,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -4059,7 +4059,7 @@
           "REQ-ARCH-911"
         ],
         "part": "kernel",
-        "subjectDigest": "sha256:d21593310250aebbe0357c1413a94135278f6c4d7fbe4671a5f251a557e56bdf",
+        "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:c323d9b39278dfe34545e2d03fc099df6c57d67b2b18a9d3b04819af9615a520",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
         "fixtureDigest": "sha256:c71461dd5c305ee89250a30b8daea92a96a5dff3d674df4c8ff667b4706be3c4",
@@ -4079,8 +4079,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T08:02:39.432Z",
-              "endedAt": "2026-12-22T08:02:39.432Z",
+              "startedAt": "2026-12-22T08:24:55.996Z",
+              "endedAt": "2026-12-22T08:24:55.996Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
