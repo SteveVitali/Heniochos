@@ -8,7 +8,8 @@
  * - `reader` and `open` are the store's (`eval-scorer.ts`), `wake` the store's commit wake-ups;
  * - the eval path answers `launch` for its own subjects (`ask`): an operation `<trial>.<attempt>` maps
  *   to its case through `trialId`, and its run takes the host's `LiveRuns.run` inputs with the case's
- *   fresh workspace, the forbid layer over the case's protected files and the case's coding task;
+ *   fresh workspace, the forbid layer over the case's protected files and the case's coding task; the
+ *   workspace also takes the host binding's `local` entries the host's operator include covers (ADR-422);
  * - every case is checked, and its task's texts sealed, before any subject starts;
  * - the in-loop test command's environment is the request's `testEnvironment`, checked first (ADR-400).
  * Construction reads nothing; a call before the engine or store role is ready answers its code.
@@ -223,16 +224,46 @@ function commitWake(ledger: LiveStore["ledger"]): Wake {
     });
 }
 
-/** A case's starting workspace: its files and its protected tests, as `file` entries. */
-function manifestOf(data: BenchmarkCase): LoadedWorkspace {
+/**
+ * A subject's starting workspace (ADR-422): the case's files and protected tests as `file` entries and,
+ * beside them, each `local` entry of the host binding's workspace whose source the host's configured
+ * operator include covers, at its own path and unchanged. The cover is `sandbox`'s (`scanWorkspace`: the
+ * source is an include entry or lies under one), and every other host entry is left out. A carried
+ * entry at, over or under a path the case holds, read under the case fold, refuses the start.
+ */
+function manifestOf(
+  data: BenchmarkCase,
+  host?: LoadedWorkspace,
+  include: readonly string[] = [],
+): Result<LoadedWorkspace, Refusal> {
   const files = { ...data.files, ...data.tests.files };
+  const covered = (src: string) => include.some((i) => src === i || src.startsWith(`${i}/`));
+  const carried = Object.entries(host?.doc.entries ?? {}).filter(
+    ([, e]) => e.kind === "local" && covered(e.src),
+  );
+  const held = Object.keys(files).map(fold);
+  const clash = carried.find(([rel]) =>
+    held.some((p) => inside(p, fold(rel)) || inside(fold(rel), p)),
+  );
+  if (clash) {
+    return err(
+      refusal("manifest_invalid", "a host entry lies at, over or under a path the case holds", [
+        "workspace",
+        "entries",
+        clash[0],
+      ]),
+    );
+  }
   const loaded = loadWorkspaceManifest({
     schema: "heniochos/workspace-manifest@1",
-    entries: Object.fromEntries(
-      Object.entries(files).map(([path, text]) => [path, { kind: "file", content: { text } }]),
-    ),
+    entries: {
+      ...Object.fromEntries(
+        Object.entries(files).map(([path, text]) => [path, { kind: "file", content: { text } }]),
+      ),
+      ...Object.fromEntries(carried),
+    },
   });
-  return loaded.ok ? loaded.value : fail("case_invalid", loaded.error.reason, ["case", "files"]);
+  return loaded.ok ? loaded : fail("case_invalid", loaded.error.reason, ["case", "files"]);
 }
 /** The repository layer forbidding the subject's writes to the case's instrument files and outputs. */
 function forbidLayer(root: string, spec: RewardFileConfig["spec"]) {
@@ -386,33 +417,46 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     return config;
   }
 
-  /** The eval subject's inputs: the host's, with the case's workspace, forbid layer and coding task. */
+  /**
+   * The eval subject's inputs: the host's, with the case's workspace (and the host binding's covered
+   * `local` entries, ADR-422), forbid layer and coding task.
+   */
   function subjectInputs(
     launch: LiveRunLaunch,
     bound: BoundCase,
     root: string,
     environment: Running["environment"],
-  ): LiveRunInputs {
+  ): Result<LiveRunInputs, Refusal> {
     const base = inputs.runs.run(launch);
     const { request } = base;
     const { verification: _host, ...rest } = request;
+    // The host's configured include only narrows what is proposed; each placement still admits under
+    // the include its run's own record binds (`recordedOperator`; ADR-401).
+    const manifest = manifestOf(
+      bound.data,
+      request.workspace?.manifest,
+      inputs.runs.authority.operator?.workspaceInclude,
+    );
+    if (!manifest.ok) {
+      return manifest;
+    }
     const config =
       bound.fields && launch.definition.verify.stopOn.length > 0
         ? configOf(launch, bound.data, root, bound.verifier.spec.timeoutMs, environment)
         : undefined;
-    return {
+    return ok({
       ...base,
       request: {
         ...rest,
         placement: { ...request.placement, workspace: [root] },
-        workspace: { manifest: manifestOf(bound.data), root },
+        workspace: { manifest: manifest.value, root },
         admission: {
           facts: { ...request.admission.facts, writableRoots: [root] },
           layers: [...(request.admission.layers ?? []), forbidLayer(root, bound.verifier.spec)],
         },
         ...(config && bound.fields ? { verification: { config, task: bound.fields } } : {}),
       },
-    };
+    });
   }
 
   const ask: EvalRunInputs = (launch) => {
@@ -443,9 +487,12 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
       return made as Result<never, Refusal>;
     }
     const given = subjectInputs(launch, bound, root, now.environment);
+    if (!given.ok) {
+      return given;
+    }
     now.subjects.set(`${m[1]}`, { bound, root });
-    now.byRun.set(launch.run.run, given);
-    return ok(given);
+    now.byRun.set(launch.run.run, given.value);
+    return given;
   };
 
   async function run(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>> {
