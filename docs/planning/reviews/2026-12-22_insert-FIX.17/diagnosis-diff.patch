@@ -1,0 +1,181 @@
+diff -ru a/packages/authority/src/compile.ts b/packages/authority/src/compile.ts
+--- a/packages/authority/src/compile.ts	2026-12-22 10:51:13
++++ b/packages/authority/src/compile.ts	2026-12-22 10:52:23
+@@ -48,6 +48,12 @@
+   readonly readOnly?: readonly string[];
+   readonly forbids?: readonly PathRule[];
+   readonly presets?: readonly EgressPreset[];
++  /**
++   * `none`: the placement never has a network, whatever the set's network grants (FIX.17): its egress
++   * compiles to the deny value and its profile to `none`, and a bound preset is refused. An evals
++   * verifier's, which runs with no broker and records `network: "none"`. Left out, the grants decide.
++   */
++  readonly network?: "none";
+ }
+ /** What a version compiles against beside its grants: the placements, the configured protected roots and the broker's endpoints. */
+ export interface CompileContext {
+@@ -213,8 +219,9 @@
+ 
+ /**
+  * The egress policy of one placement. An exec placement's: tunnel destinations from `net.connect` and
+- * `net.fetch` grants, and the rules of its bound presets. An `mcp-stdio` placement's (T94n.5b; ADR-354):
+- * its bound presets' credentialed routes only, and, with a route, the `net.fetch` grants' IP literals.
++ * `net.fetch` grants, and the rules of its bound presets; none for one with `network: "none"` (FIX.17).
++ * An `mcp-stdio` placement's (T94n.5b; ADR-354): its bound presets' credentialed routes only, and, with
++ * a route, the `net.fetch` grants' IP literals.
+  */
+ function egressFor(
+   view: GrantSetView,
+@@ -253,7 +260,7 @@
+       mode: "tunnel",
+     } as EgressDestinationRule);
+   };
+-  if (p.kind === "exec") {
++  if (p.kind === "exec" && p.network !== "none") {
+     for (const g of view.grants()) {
+       const s = scopeOf(g);
+       if (g.kind === "net.connect") {
+@@ -355,6 +362,15 @@
+   const issues: CompileIssue[] = [];
+   const placements: PlacementCompile[] = [];
+   for (const p of ctx.placements) {
++    if (p.network === "none" && (p.presets ?? []).length > 0) {
++      return err(
++        refusal("config_invalid", "a placement with no network binds no egress preset", [
++          "placements",
++          p.id,
++          "presets",
++        ]),
++      );
++    }
+     const egress = egressFor(view, p, issues);
+     if (!egress.ok) {
+       return egress;
+diff -ru a/packages/authority/test/compile.test.ts b/packages/authority/test/compile.test.ts
+--- a/packages/authority/test/compile.test.ts	2026-12-22 10:51:13
++++ b/packages/authority/test/compile.test.ts	2026-12-22 10:52:24
+@@ -11,6 +11,7 @@
+ import { CUSTODY_TARGETS } from "@heniochos/contracts/compute";
+ import {
+   CUSTODY_TARGET_SOURCES,
++  type PlacementCompile,
+   type PlacementInput,
+   type RunAdmission,
+   compileAuthority,
+@@ -238,6 +239,38 @@
+     expect(
+       c.ok && [c.value.placements[0]?.profile.net, c.value.issues.map((i) => [i.code, i.rule])],
+     ).toEqual([{ mode: "none" }, [["unenforceable_bound", "broker"]]]);
++  });
++
++  it("compiles a placement with no network to the deny value under a fetch grant, with no broker issue, and refuses it a preset (FIX.17)", async () => {
++    const { run } = await admitted([G.fetch, G.exec]);
++    const none = { ...EXEC, id: "exec-none", network: "none" } as const;
++    // No broker endpoint, as an evals scoring run's admission: the networked placement keeps its issue.
++    const c = compileAuthority(run.view(), { placements: [EXEC, none], roots: ROOTS });
++    const read = (x: PlacementCompile | undefined) => [
++      x?.profile.net,
++      x?.egress.destinations,
++      x?.egress.routes,
++      x?.egress.addresses.literals,
++    ];
++    expect(
++      c.ok && [
++        read(c.value.placements[1]),
++        c.value.issues.map((i) => [i.code, i.rule, i.placement]),
++      ],
++    ).toEqual([
++      [{ mode: "none" }, [], [], []],
++      [["unenforceable_bound", "broker", "exec-1"]],
++    ]);
++    // With the broker configured, the networked placement is brokered and the other is not.
++    const b = compileAuthority(run.view(), {
++      placements: [EXEC, none],
++      roots: ROOTS,
++      broker: BROKER,
++    });
++    expect(b.ok && b.value.placements.map((p) => p.profile.net?.mode)).toEqual(["broker", "none"]);
++    expect(
++      compileAuthority(run.view(), { placements: [{ ...none, presets: [PRESET] }], roots: ROOTS }),
++    ).toMatchObject({ ok: false, error: { code: "config_invalid" } });
+   });
+ 
+   it("refuses a placement given twice and a preset whose digest is not its body's", async () => {
+diff -ru a/packages/reference-agent/test/legs/lv03.test.ts b/packages/reference-agent/test/legs/lv03.test.ts
+--- a/packages/reference-agent/test/legs/lv03.test.ts	2026-12-22 10:51:13
++++ b/packages/reference-agent/test/legs/lv03.test.ts	2026-12-22 10:52:10
+@@ -360,6 +360,8 @@
+       job: job.id,
+       admitted: "code" in r.admitted ? r.admitted.code : r.admitted.admission.ref,
+       record: [r.record?.outcome, r.record?.steps, r.refused],
++      // FIX.17: the eval's report is read, not only its subject: the trial is scored.
++      scored: [r.report?.ok, trial?.scoring.record.outcome.kind],
+       subject: [rs.at(-1)?.kind, body(rs.at(-1)).verification],
+       request: [
+         bound(rs).mode,
+@@ -379,6 +381,7 @@
+       job: "j1",
+       admitted: "LV-03/1",
+       record: ["completed", 1, []],
++      scored: [true, "scored"],
+       subject: ["ledger.run.completed", { required: true, status: "passed" }],
+       request: ["interactive", "deny", ["broker", "none"], true],
+       census: { egress: [], sent: 1, unanswered: 0, probeKey: [] },
+@@ -387,5 +390,42 @@
+     // The census's own control: the key planted in a file under a scanned root is found there.
+     writeFileSync(join(f.w.root, "planted"), `x${h.world.key}x`);
+     expect(census(h.world.key, roots, texts)).toEqual(["<root 0>/planted"]);
++  }, 120_000);
++});
++
++describe("LV-03's K > 1 job at fixture, every replicate scored (FIX.17)", () => {
++  it("runs job j2 at K = 2 over LV-03's broker-mode request: two subject runs, each scored in a scoring run whose verifier has no network", async () => {
++    const job: Lv03Job = { ...(LV03_JOBS[1] as Lv03Job), runs: 2 };
++    const f = await lv03Fixture(job);
++    const r = await (await started(job, f.deps)).result;
++    const trials = r.report?.ok ? r.report.value.trials : [];
++    // Before the fix: one run registered, and the report refused `scoring_run_refused` at `open`.
++    expect([r.record?.outcome, r.record?.steps, r.runs.size, r.report?.ok]).toEqual([
++      "completed",
++      2,
++      2,
++      true,
++    ]);
++    expect(trials.map((t) => [t.identity.replicate, t.attempts.at(-1)?.run.run])).toEqual(
++      [1, 2].map((n) => [n, r.runs.get(n)?.run]),
++    );
++    for (const t of trials) {
++      const scoring = await eventsOf(r.engine as Captured, t.scoring.run);
++      const verifier = body(of(scoring, "evals.verifier.started")[0]);
++      expect([verifier.network, t.scoring.record.outcome.kind, scoring.at(-1)?.kind]).toEqual([
++        "none",
++        "scored",
++        "ledger.run.completed",
++      ]);
++    }
++    // Each subject's exec placement ran in broker mode; the verifier's was probed with no network.
++    const modes = (id: string) => [
++      ...new Set(
++        f.hop.probed
++          .filter((p) => (p as { placement?: string }).placement === id)
++          .map((p) => (p as { net?: { mode?: string } }).net?.mode),
++      ),
++    ];
++    expect([modes("exec-lv01"), modes("evals-verifier")]).toEqual([["broker"], ["none"]]);
+   }, 120_000);
+ });
+diff -ru a/packages/sdk/src/defaults/eval-scorer.ts b/packages/sdk/src/defaults/eval-scorer.ts
+--- a/packages/sdk/src/defaults/eval-scorer.ts	2026-12-22 10:51:13
++++ b/packages/sdk/src/defaults/eval-scorer.ts	2026-12-22 10:51:26
+@@ -263,8 +263,10 @@
+         writableRoots: [spec.cwd],
+       },
+       layers: [definitionLayer(spec)],
++      // No network, whatever the host's layers grant: the scoring run has no broker, so a networked
++      // profile would be refused, and the verifier records `network: "none"` (FIX.17).
+       placement: withMount(
+-        { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd] },
++        { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd], network: "none" },
+         mount.value,
+       ),
+       selection: VERIFIER_MODE,
