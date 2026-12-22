@@ -1,7 +1,7 @@
 {
   "record": "testkit.nft-report",
   "schemaVersion": 1,
-  "observedAt": "2026-12-22T07:19:12.364Z",
+  "observedAt": "2026-12-22T08:02:30.822Z",
   "statement": "Planning targets measured on the named host: a miss holds its claim, and no figure here is a public performance claim before a release gate (spec §4.1, §14.2).",
   "lines": [
     {
@@ -442,7 +442,7 @@
       "reason": "not-a-cold-start",
       "qualification": [
         "a vitest worker's composition start is not NFT-3's cold start of a fresh process; T99b's packed-box lines stand (D-T99-2)",
-        "quoted, never judged: 296.1 ms from the start to ready (monotonic-real)"
+        "quoted, never judged: 319.9 ms from the start to ready (monotonic-real)"
       ]
     },
     {
@@ -473,7 +473,7 @@
       "reason": "not-a-cold-start",
       "qualification": [
         "a vitest worker's composition start is not NFT-3's cold start of a fresh process; T99b's packed-box lines stand (D-T99-2)",
-        "quoted, never judged: 296.1 ms from the start to ready (monotonic-real)"
+        "quoted, never judged: 319.9 ms from the start to ready (monotonic-real)"
       ]
     },
     {
@@ -558,7 +558,7 @@
       },
       "samples": 5,
       "warmups": 0,
-      "observed": 86.84375,
+      "observed": 88.5,
       "verdict": "held",
       "qualification": [
         "the job's custody sidecar process at idle once its new composition reads ready: its RSS by /bin/ps on each turn sampled; observed the largest",
@@ -1900,7 +1900,7 @@
     "record": "testkit.evidence-report",
     "schemaVersion": 1,
     "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
-    "observedAt": "2026-12-22T07:19:12.364Z",
+    "observedAt": "2026-12-22T08:02:30.822Z",
     "cells": [
       {
         "id": "nft-1.step-overhead-p50.darwin-arm64.run-1",
@@ -1927,8 +1927,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -1963,8 +1963,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -1999,8 +1999,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2035,8 +2035,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2071,8 +2071,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2107,8 +2107,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2143,8 +2143,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2179,8 +2179,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2215,8 +2215,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2251,8 +2251,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2287,8 +2287,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2323,8 +2323,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2359,8 +2359,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2395,8 +2395,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2415,7 +2415,7 @@
         "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:6f2abcb02576dd07ef675f0fdd928867721e831d9398ec731f543425a7f6d963",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:6fdc5e7aed1d7b5ae4804cbbbd42f6bede7436ee8456aa83237744d89dddbb7f",
+        "fixtureDigest": "sha256:0952382a57381080268f596675206bb4f18d7a0fe2a33e57cdcbaef19ee609bb",
         "oracleDigest": "sha256:e7f8cb4714864ce7335c6877e8ebde3fb9cfa533144183afe1c1b67f7669a063",
         "target": {
           "os": "darwin",
@@ -2432,8 +2432,8 @@
             "notRun": "skipped",
             "reason": "not-a-cold-start",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2450,7 +2450,7 @@
         "subjectDigest": "sha256:c0a9c1193ac4f7b9dd9a2b8de67ae24efaaf77447f94abd1b39637297e70bdfc",
         "definitionDigest": "sha256:1d385d9a3dfee1def1e3fc9302cccd0fd35c6cbfebd4f4ca810060e6dfe51dfd",
         "runtimeDigest": "sha256:46dc294c55f5d73a3ce8cd2d3993ac2f5e32e4badd7dd240c7cc84f4e672a569",
-        "fixtureDigest": "sha256:6fdc5e7aed1d7b5ae4804cbbbd42f6bede7436ee8456aa83237744d89dddbb7f",
+        "fixtureDigest": "sha256:0952382a57381080268f596675206bb4f18d7a0fe2a33e57cdcbaef19ee609bb",
         "oracleDigest": "sha256:e4b0e5ee51d9820f51be6f0a78d0af52b6838cb0c7b95047b4da0edc32a18803",
         "target": {
           "os": "darwin",
@@ -2467,8 +2467,8 @@
             "notRun": "skipped",
             "reason": "not-a-cold-start",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2502,8 +2502,8 @@
             "notRun": "skipped",
             "reason": "kernel-shares-the-test-worker",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2537,8 +2537,8 @@
             "notRun": "skipped",
             "reason": "no-200-step-run-at-g0",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2571,13 +2571,13 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
             "artifacts": [
-              "sha256:309ae1e4298e55d0c5dd2fb5a4929c68a04157126843e8af738f04de4dddf0de"
+              "sha256:d98256a1fd7e31c8350b32e9f26910a4d5578ec662e92d780e871436be82d1d9"
             ]
           }
         ]
@@ -2608,8 +2608,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2643,8 +2643,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2678,8 +2678,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2713,8 +2713,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2748,8 +2748,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2783,8 +2783,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2818,8 +2818,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2853,8 +2853,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2888,8 +2888,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2923,8 +2923,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2958,8 +2958,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -2993,8 +2993,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3028,8 +3028,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3062,8 +3062,8 @@
             "outcome": "failed",
             "reason": "claim-held",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3097,8 +3097,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3134,8 +3134,8 @@
             "notRun": "unavailable",
             "reason": "no-linux-host-until-lv-12",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3169,8 +3169,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3204,8 +3204,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3239,8 +3239,8 @@
             "notRun": "skipped",
             "reason": "no-c0-operations-list",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3272,8 +3272,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3307,8 +3307,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3342,8 +3342,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3377,8 +3377,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3412,8 +3412,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3447,8 +3447,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3482,8 +3482,8 @@
             "attempt": 1,
             "outcome": "passed",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3519,8 +3519,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3554,8 +3554,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3589,8 +3589,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3624,8 +3624,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3659,8 +3659,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3694,8 +3694,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3729,8 +3729,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3764,8 +3764,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3799,8 +3799,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3834,8 +3834,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3869,8 +3869,8 @@
             "notRun": "skipped",
             "reason": "under-five-overflows",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3904,8 +3904,8 @@
             "notRun": "blocked",
             "reason": "needs-real-backend",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3939,8 +3939,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -3974,8 +3974,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -4009,8 +4009,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -4044,8 +4044,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],
@@ -4079,8 +4079,8 @@
             "notRun": "skipped",
             "reason": "later-slice-c1",
             "clocks": {
-              "startedAt": "2026-12-22T07:19:12.364Z",
-              "endedAt": "2026-12-22T07:19:12.364Z",
+              "startedAt": "2026-12-22T08:02:30.822Z",
+              "endedAt": "2026-12-22T08:02:30.822Z",
               "timeBasis": "wall-real"
             },
             "commands": [],

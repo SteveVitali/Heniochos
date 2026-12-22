@@ -92,6 +92,8 @@ export interface Lv01Deps {
   readonly tariff: budget.TariffBound;
   /** The kernel limits each run is given (the output cap and the closure reserve). */
   readonly limits: LiveRunInputs["request"]["limits"];
+  /** The reasoning mode each request asks for (T101e's binding); none, the provider's default. */
+  readonly reasoning?: contractsModel.ModelRequest["reasoning"];
   readonly nodeBin: string;
   /** A fixture backend for subjects and verifiers; none, the composition's own. */
   readonly sandbox?: RunSandbox;
@@ -242,6 +244,16 @@ export function lv01Pacer(trials: readonly string[]): Lv01Pacer {
   };
 }
 
+/** `client`, each request asking for `reasoning` as estimated and sent (the composed run binds no `prepareRequest`). */
+const asking = (
+  reasoning: NonNullable<contractsModel.ModelRequest["reasoning"]>,
+  client: contractsModel.ModelClient,
+): contractsModel.ModelClient => ({
+  capabilities: (m, o) => client.capabilities(m, o),
+  estimate: (q) => client.estimate({ ...q, reasoning }),
+  stream: (q, call, o) => client.stream({ ...q, reasoning }, call, o),
+});
+
 /** The leg's `run` binding over `snapshots`, its slot counted by `pacer` and scripted per replicate. */
 export function lv01Run(
   deps: Lv01Deps,
@@ -259,7 +271,8 @@ export function lv01Run(
     const own = job.case === TAMPER.case ? [...G0_01T_STEPS, ...MALFORMED_STEPS] : [];
     const slot = (config: model.ModelClientConfig, d: model.ModelClientDeps) => {
       const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(config, d);
-      return pacer.counted(r, injected.wrap ? injected.wrap(inner) : inner);
+      const client = injected.wrap ? injected.wrap(inner) : inner;
+      return pacer.counted(r, deps.reasoning ? asking(deps.reasoning, client) : client);
     };
     const sandbox =
       deps.sandbox && (injected.sandbox ? injected.sandbox(deps.sandbox) : deps.sandbox);

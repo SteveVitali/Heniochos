@@ -106,6 +106,8 @@ describe("LV-01's named real case (T101e, deliverable 2a)", () => {
         capabilities: [HAIKU_CAPABILITIES as contractsModel.ModelCapabilities],
         tariff: HAIKU_TARIFF,
         limits: { ...LIMITS, maxOutputTokens: 4096 } as never,
+        // The job's reasoning mode (`G0_REASONING`, worker ruling 11 for T101e).
+        reasoning: { mode: "off" as const },
         clock: { now: () => Date.now() },
         now: Date.now,
         sandbox,

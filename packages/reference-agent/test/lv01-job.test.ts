@@ -119,6 +119,12 @@ const OUT: Record<Mode, string> = {
 const jobsRoot = (m: Mode) => join(realpathSync(tmpdir()), `heniochos-t101e-${m}`);
 /** The paid runs' output cap per model call: T95's fixture 256 cannot hold a real turn (ADR-415). */
 export const LIVE_LIMITS = { ...LIMITS, maxOutputTokens: 4096 };
+/**
+ * The G0 runs' reasoning mode, `off` (the provider's `thinking: {"type": "disabled"}`; worker ruling 11 for
+ * T101e): Haiku 5.5 thinks by default, and a replayed reasoning block reads back no continuation
+ * (D-T101e-4), so the run's next request is refused before it is sent. No G0 clause reads reasoning.
+ */
+export const G0_REASONING = Object.freeze({ mode: "off" as const });
 /** The job's runner timeout, inside L7's 150 minutes from the admission; the case's own sits above it. */
 export const JOB_MS = 145 * 60_000;
 const CASE_MS = 155 * 60_000;
@@ -233,6 +239,7 @@ function depsOf(
     capabilities: [HAIKU_CAPABILITIES],
     tariff: HAIKU_TARIFF,
     limits: LIVE_LIMITS as never,
+    reasoning: G0_REASONING,
     nodeBin: nodeBin(),
     ...(sandbox ? { sandbox } : {}),
     admission,
@@ -747,7 +754,13 @@ describe("LV-01's GATE-LIVE-0 jobs through the command (T101e)", () => {
     it.runIf(MODE === "dry")(`dry ${job.case}`, async () => {
       keepAllowed(process.env);
       const scratch = tempRoot("t101e-dry");
-      const admission = { ...fixtureAdmission(scratch), present, h2: PATHS.h2 };
+      // Over a scratch copy of the round's journal once a paid job has opened it (worker ruling 11).
+      const round = existsSync(PATHS.journal);
+      if (round) {
+        copyFileSync(PATHS.journal, join(scratch, "journal.json"));
+      }
+      const fixed = round ? fixtureAt(scratch) : fixtureAdmission(scratch);
+      const admission = { ...fixed, present, h2: PATHS.h2 };
       const answer = dryAdmission(job, refusingDeps(world("t101e-dry"), admission));
       const read = "code" in answer ? answer : { ...answer.admission, plan: undefined };
       const out = { answer: read, journal: admission.journal.events.map((e) => e.kind) };
@@ -939,6 +952,25 @@ describe("the command's guards at fixture (T101e, AC2)", () => {
       ["limits", "duration"],
       0,
     ]);
+  }, 120_000);
+
+  it("asks each request a job's run sends for reasoning mode off, as `thinking` disabled", async () => {
+    const job: Lv01Job = { case: "ts-07-large-output", runs: 1, kind: "full" };
+    const f = fixtureDeps(job);
+    const bodies: unknown[] = [];
+    const transport: typeof fetch = (input, init) => {
+      const b = init?.body;
+      bodies.push(
+        JSON.parse(typeof b === "string" ? b : new TextDecoder().decode(b as Uint8Array)),
+      );
+      return f.deps.transport(input, init);
+    };
+    // The job's binding over the fixture's world, backend, admission and key name.
+    const deps = { ...depsOf(f.w, f.deps.admission, transport, f.deps.sandbox), key: f.deps.key };
+    const scans: JobScans = { scan: () => CLEAN, census: () => CLEAN, hosts: [] };
+    await runJob(job, deps, scans);
+    const thinking = bodies.map((b) => (b as { thinking?: unknown }).thinking);
+    expect([bodies.length > 0, thinking]).toEqual([true, bodies.map(() => ({ type: "disabled" }))]);
   }, 120_000);
 
   it("admits a job dry and returns at its admission: no composition, nothing sent, no end", async () => {
