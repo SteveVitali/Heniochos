@@ -30,12 +30,14 @@ import {
   authority,
   type budget,
   contracts,
+  type contractsAuthority,
   type contractsModel,
   deployment,
   evals,
   model,
   referenceCodingDefinition,
   referenceConversationDefinition,
+  type sandbox,
 } from "@heniochos/sdk";
 import type { JobRecord } from "@heniochos/testkit";
 import type { ReferenceBindings } from "../../src/index.js";
@@ -66,6 +68,8 @@ export interface Lv01Job {
   readonly runs: number;
   readonly kind: "full";
   readonly rerun?: true;
+  /** T102 (ADR-423): the job's leg, its plan's `leg` and `cell`; none, LV-01. */
+  readonly leg?: string;
 }
 export const LV01_JOBS: readonly Lv01Job[] = Object.freeze(
   GATE_CASES.map((c) => Object.freeze({ case: c, runs: 3, kind: "full" as const })),
@@ -101,6 +105,14 @@ export interface Lv01Deps {
   /** The composition's clock, and the job's milliseconds (its 150 minutes run on them). */
   readonly clock?: contracts.Clock;
   readonly now: () => number;
+  /** T102 (ADR-423): further user-layer grants, after the host's three. */
+  readonly grants?: readonly object[];
+  /** T102: the configuration's operator layer, which each run's bound grants record (FIX.9). */
+  readonly operator?: { readonly workspaceInclude: readonly string[] };
+  /** T102: further secrets the composition imports, by name, after `key`. */
+  readonly imported?: readonly string[];
+  /** T102: guard settings merged into the bound envelope; none, `default@1`'s. */
+  readonly envelope?: { readonly guards: Readonly<Record<string, number>> };
 }
 /** One subject run of a job, as a hook reads it. */
 export interface Lv01Run {
@@ -128,6 +140,19 @@ export interface Lv01Hooks {
   ) => Pick<Injection, "script" | "wrap" | "sandbox"> | undefined;
   readonly afterRun?: (run: Lv01Run) => void | Promise<void>;
   readonly afterJob?: (job: Lv01Result) => void | Promise<void>;
+  /** T102 (ADR-423): a replicate's run request over the leg's; none, LV-01's. */
+  readonly request?: (c: string, replicate: number) => Lv01Request | undefined;
+}
+/** What a later leg's run request takes over LV-01's (T102); never a run layer, which authority mints. */
+export interface Lv01Request {
+  /** The run's admission mode and approval channel. */
+  readonly facts?: { readonly mode: "interactive" | "unattended"; readonly channel: boolean };
+  /** The exec placement's egress presets: with one, it is admitted in broker mode. */
+  readonly presets?: readonly contractsAuthority.EgressPreset[];
+  /** The run's starting workspace at the eval root; a subject takes its covered `local` entries (ADR-422). */
+  readonly workspace?: sandbox.LoadedWorkspace;
+  /** A definition layer a condition adds. */
+  readonly layers?: readonly { readonly layer: "definition"; readonly document: object }[];
 }
 
 /** The job's pacing: one replicate per step, each request through its step's `LegRun.request`. */
@@ -326,17 +351,22 @@ export function lv01Run(
     };
     const sandbox =
       deps.sandbox && (injected.sandbox ? injected.sandbox(deps.sandbox) : deps.sandbox);
+    const shaped = r === undefined ? undefined : hooks.request?.(job.case, r);
+    const presets = shaped?.presets ? { presets: shaped.presets } : {};
     return {
       request: {
         limits: deps.limits,
-        placement: { id: "exec-lv01", workspace: [root] },
+        placement: { id: "exec-lv01", workspace: [root], ...presets },
+        ...(shaped?.workspace ? { workspace: { manifest: shaped.workspace, root } } : {}),
         admission: {
           facts: {
             mode: "unattended",
             channel: false,
+            ...shaped?.facts,
             principal: launch.principal,
             writableRoots: [root],
           },
+          ...(shaped?.layers ? { layers: shaped.layers } : {}),
         } as never,
       },
       seams: {
@@ -380,6 +410,7 @@ function hostPolicy(deps: Lv01Deps) {
       scope: { paths: { include: [`${deps.nodeBin}/**`], except: [] } },
       mode: "permit",
     },
+    ...(deps.grants ?? []),
   ];
   writePolicy(
     deps.world,
@@ -397,7 +428,9 @@ export async function lv01Engine(
 ): Promise<Captured> {
   hostPolicy(deps);
   const coding = referenceCodingDefinition({ model: deps.model });
-  const envelope = { profile: "default@1", set: { budget: { cost_usd: ceiling.amount } } } as never;
+  const guards = deps.envelope ? { guards: deps.envelope.guards } : {};
+  const set = { budget: { cost_usd: ceiling.amount }, ...guards };
+  const envelope = { profile: "default@1", set } as never;
   const definitions = {
     coding: {
       ...coding,
@@ -410,7 +443,9 @@ export async function lv01Engine(
     },
     conversation: referenceConversationDefinition({ model: deps.model }),
   };
-  const config = { ...CONFIG, model: deps.model, importedSecrets: [deps.key] };
+  const importedSecrets = [deps.key, ...(deps.imported ?? [])];
+  const operator = deps.operator ? { operator: deps.operator } : {};
+  const config = { ...CONFIG, model: deps.model, importedSecrets, ...operator };
   const clock = deps.clock ? { clock: deps.clock } : {};
   return captured(deps.world, { fetch: deps.transport, run, definitions, ...clock }, config);
 }
@@ -534,9 +569,9 @@ export async function checkPrincipals(
 
 /** The job's leg input: its K runs at GATE-LIVE-0, the route's key its one credential, `PATH` its children's. */
 export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
-  leg: "LV-01",
+  leg: job.leg ?? "LV-01",
   gate: G0,
-  cell: "LV-01",
+  cell: job.leg ?? "LV-01",
   runs: job.runs,
   kind: job.kind,
   minutes: 150,
