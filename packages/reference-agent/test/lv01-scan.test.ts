@@ -28,10 +28,16 @@ import { CASE_SET, REWARD_FILES } from "./legs/cases/case-set.js";
 import type { RunSandbox } from "./legs/driver.js";
 import type { ByteScan, LegReport } from "./legs/evidence.js";
 import { LV01_JOBS, type Lv01Job, type Lv01Result, nodeBin, runLv01Job } from "./legs/lv01.js";
-import { type JobChecks, afterJobChecks, afterRunChecks } from "./legs/lv01-checks.js";
+import {
+  type JobChecks,
+  type JobScans,
+  afterJobChecks,
+  afterRunChecks,
+} from "./legs/lv01-checks.js";
 import { LV01_PLACEMENT, type Live, lv01Conditions } from "./legs/lv01-conditions.js";
 import { type Lv01Evidence, lv01Claims, lv01Report } from "./legs/lv01-evidence.js";
 import { fixtureDeps } from "./legs/lv01-fixture-support.js";
+import { perJobCells } from "./legs/lv01-host-job.js";
 import { lv01Rows } from "./legs/lv01-rows.js";
 import { evalRoot } from "./legs/manifest.js";
 import { type Regeneration, intact } from "./legs/regenerate-claims.js";
@@ -165,6 +171,8 @@ interface Ran {
   readonly ev: Lv01Evidence;
   readonly f: ReturnType<typeof fixtureDeps>;
   readonly journal: string;
+  /** The job's injected scan and census, which T101c's `perJobCells` runs again (AC9). */
+  readonly scans: JobScans;
 }
 /** `job` with T101a's conditions and T101b's checks; `o.name` keys it under another name, `o.fixed` scans with the fixed controls. */
 async function ran(
@@ -196,7 +204,7 @@ async function ran(
   const conditions = lv01Conditions(deps);
   const runs = afterRunChecks();
   const owner = (r: Lv01Result) => r.engine?.identity.owner.principal ?? "";
-  const jobs = afterJobChecks({
+  const scans: JobScans = {
     scan: (r) => scanOf(r, f.w, o.fixed ? undefined : { principal: owner(r), name }),
     census: (r) => {
       const ref = "code" in r.admitted ? "" : r.admitted.admission.ref;
@@ -207,7 +215,8 @@ async function ran(
       ]);
     },
     hosts: [],
-  });
+  };
+  const jobs = afterJobChecks(scans);
   const handle = runLv01Job(job, deps, {
     ...conditions.hooks,
     afterRun: async (x) => {
@@ -222,6 +231,7 @@ async function ran(
   return {
     f,
     journal,
+    scans,
     ev: { result, conditions: cells, owners: runs.owners, checks: jobs.jobs[0] as JobChecks },
   };
 }
@@ -367,6 +377,53 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
       conditional.map(() => "not-claimed-at-this-gate"),
     );
     expect(at("REQ-POS-708")?.status).toBe("not-run");
+
+    // T101c's AC9 for its scope: `perJobCells` in each job once STOP-PAID is restored, then T101b's
+    // per-job checks again over the store, each report with its HOST cells bound, the claims regenerated.
+    const hosted: Record<string, LegReport> = {};
+    for (const r of all) {
+      writeFileSync(r.f.deps.admission.stopPaid, "restored\n");
+      const input = { build: BUILD, scans: r.scans };
+      const made = contracts.unwrap(await perJobCells(r.ev.result, r.f.deps, input), "t101c");
+      const { scan, violations, destinations } = made.checks;
+      expect([violations, destinations, scan.found, scan.vacuous, scan.missed]).toEqual([
+        [],
+        [],
+        [],
+        [],
+        [],
+      ]);
+      expect([made.sent > 0, r.f.unanswered(), made.scope.map((c) => c.condition)]).toEqual([
+        true,
+        0,
+        ["HOST-01t"],
+      ]);
+      const ev = { ...r.ev, result: made.result, checks: made.checks, hosts: made.cells };
+      hosted[r.ev.result.job.case] = await reportOf({ ...r, ev });
+    }
+    const again = lv01Claims(hosted, tempRoot("t101c-claims"));
+    if (!again.ok) {
+      throw new Error(JSON.stringify(again.error));
+    }
+    expect(again.value).not.toMatch(HOST_PATH);
+    const host = (JSON.parse(again.value) as Regeneration).report;
+    const now = (id: string) => host.rows.find((x) => x.row === id)?.status;
+    for (const rep of Object.values(hosted)) {
+      const cells = rep.cells.filter((c) => c.condition.startsWith("HOST-01"));
+      expect([rep.held, cells.every((c) => c.bound === "LV-01")]).toEqual([[], true]);
+      expect(rep.cells.find((c) => c.condition === "HOST-01j")?.named).toBe(true);
+      expect(rep.notScorable.unexpected.map((u) => u.cell.split("/").slice(2).join("/"))).toEqual([
+        "HOST-01i/envelope",
+        "HOST-01i/store",
+        "HOST-01i/capability",
+      ]);
+    }
+    const ids = (s: string) => s.split(" ");
+    expect(ids("REQ-DX-141 REQ-KRN-108 REQ-KRN-206 REQ-KRN-111").map(now)).toEqual(
+      Array(4).fill("pass"),
+    );
+    expect(ids("REQ-DX-140 REQ-ARCH-902 REQ-KRN-328").map(now)).toEqual(Array(3).fill("hold"));
+    expect(ids("REQ-KRN-203 REQ-DX-151 REQ-KRN-307").map(now)).toEqual(Array(3).fill("not-run"));
   }, 300_000);
 
   it("reads a ts-06 cell under another reading as unexpected, and refuses a gate run of another build or store", async () => {

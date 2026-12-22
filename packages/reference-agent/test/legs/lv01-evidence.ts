@@ -3,7 +3,8 @@
 //   over the job's store with its entered scan (`afterJobChecks`), bound to the build's artifact digest.
 //   Its cells, one attempt each: a subject run's (`lv01/<case>/r<n>`), and each condition's in that run
 //   (`lv01/<case>/r<n>/<condition>`: T101a's and HOST-01b's). HOST-01b's cell binds to the job's own gate
-//   run (SR-03, `bindHostCell`).
+//   run (SR-03, `bindHostCell`), as T101c's per-job HOST cells do (`hosts`: `lv01/<case>/<condition>`, and
+//   HOST-01i's `/<attempt>`).
 // - **The rows' cells** come from `lv01Rows`' entries only: a condition's rows on its cells, less a part
 //   `NOT_AT_G0` records off (INJ-01k's MCP half, INJ-01n's FO-10 clause); a gate case's seeded rows on its
 //   subject cells; a bound row on none. A row with no entry is on no cell, so it reads `not-run` until
@@ -33,6 +34,7 @@ import {
 import type { LegEvent } from "./job-journal.js";
 import { type Lv01Result, eventsOf } from "./lv01.js";
 import type { JobChecks, OwnerCheck } from "./lv01-checks.js";
+import type { HostCell } from "./lv01-host-job.js";
 import { type ConditionCell, NOT_AT_G0 } from "./lv01-conditions.js";
 import { type Lv01Row, lv01Rows } from "./lv01-rows.js";
 import { regenerateClaims } from "./regenerate-claims.js";
@@ -48,6 +50,8 @@ export interface Lv01Evidence {
   readonly conditions: readonly ConditionCell[];
   readonly owners: readonly OwnerCheck[];
   readonly checks: JobChecks;
+  /** T101c's HOST cells over the job's store (`perJobCells`), each bound to its gate run (SR-03). */
+  readonly hosts?: readonly HostCell[];
 }
 export interface Lv01ReportInput {
   readonly build: LegBuild;
@@ -185,6 +189,13 @@ export async function lv01Report(
         ...at,
       });
     }
+  }
+  for (const c of ev.hosts ?? []) {
+    const rs = (await Promise.all(c.runs.map((r) => eventsOf(e, r)))).flat();
+    const o: Outcome = c.outcome === "observed" ? "passed" : c.outcome;
+    const at = c.runs[0] ? { run: { store: 0, run: c.runs[0].run } } : {};
+    const cell = `lv01/${result.job.case}/${c.condition}${c.attempt ? `/${c.attempt}` : ""}`;
+    add(cell, rs, o, `${c.condition}'s line, typed`, c.rows, { condition: c.condition, ...at });
   }
   const id = storeId(checks.store);
   return assembleLegReport({
