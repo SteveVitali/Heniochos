@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-22T17:12:03Z (the clock as this ledger was first drafted; the branch was made at 17:05:57Z)
-- Closed: (at close)
+- Closed: 2026-12-22T22:06:06Z
 - Spec: docs/tickets/106a_FIX.17__scoring-run-without-network.md (SHA256 5ad698e2…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-t102a at 03acc5d7c162bebbb34b9e2d95c3df5ac379da23 (FIX.17's insert, on T102a's close 7b2e1b94)
 - Branch: stevenvitali/heniochos-spec1-fix-17; PR stacked (opened by the coordinator at landing)
@@ -18,6 +18,19 @@
 - The re-anchor holds at 03acc5d7: `PlacementInput` `compile.ts:43–51`, `egressFor` :219–323 (the `exec` branch :256–277), the broker issue :365–373, `compile.test.ts:235–241`; `eval-scorer.ts` `runAdmission` :254–270, `withMount` :266, the refusal :293–294, `VERIFIER_PLACEMENT` built only there (:267); `run-admission.ts:227–231`; `lv01.ts` `lv01Pacer` :175, its `open` :251–258, `close` :264–268, `spendOf` :509, `runLv01Job` :590, the step :642–648; `lv03-world.ts:113`; T102's AC5 case `lv03.test.ts:307–356`; T102a's fixture job `lv03-probes.test.ts:376`, its AC4 job-2 case :353. `authority` 0.13.0, `sdk` 0.20.0 (its `authority` peer `^0.13.0`); ADR-425 free.
 - Spec rows read by script: REQ-EVAL-303 (spec :3730, C1 · round 2: "without it the subject phase gets the broker hop only and the verifier phase no network") and REQ-EVAL-325 (:3745, C1 · round 2).
 - Baseline at the base (17:11Z, direct vitest, `--maxWorkers=2`, scratch HOME): `authority` `compile.test.ts` 19/19 (0.54 s); `sdk` `eval-path.test.ts` 6/6 (10.9 s); `reference-agent` `legs/lv03.test.ts` 5/5 (8.7 s).
+- 2026-12-22T19:20:57Z–19:52:50Z: the final gate ran once on the final code tree, green, with no rerun (§ Evidence log). The results: typecheck 50/50; the matrix 51/51 on v24.22.2 and v26.13.0; LV-11 59/66, red only on scope-104 (`corpus-not-supplied`), with plat-100, scope-107 and krn-224 passing; format clean; lint 51/51; api showing only `authority`'s own report; semver pass; registry and schemas showing no drift. No host sleep fell in a gate window, and no ADR-408 line appeared.
+- 2026-12-22T22:04:29Z: all three sweeps ran on the final staged change and were clean. The confidentiality sweep read 50 terms against a floor of 50. The secrets sweep found nothing. The planning sweep covered contents, paths, commit messages and refs. `check-build-memory.sh .` gave "no violations (147 warning(s))", with none naming FIX.17. `check-build-memory.sh . --staged` gave "no violations (0 warning(s); 2 record date(s), 328 changed protected line(s) judged)". Each run used `--json` into the scratch directory, with TMPDIR and the `mktemp` shim.
+- 2026-12-22T22:05Z (git a32ccd5d committer time): the change was committed as `a32ccd5d`. It holds the code, the cases, the versions, the `api` report, ADR-425 and its index row, this ledger and the PR body.
+- ci: none-declared (locally-green). This was read by `ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.17 --no-wait`. The tree declares no CI, and the script's record `docs/build/logs/ci-FIX.17.json` is gitignored.
+- The trace: `build-trace.py record` was not run, as at every earlier ticket in this build; no `runs/*.trace.jsonl` exists.
+- The close (2026-12-22T22:06:06Z):
+  - OPEN FINDINGS gains the CLOSED line for T102a's LV-03 scoring finding (owner FIX.17) at its end. The line takes a full stamp, because the list already holds 2026-12-22 lines in that position.
+  - CURRENT STATE now reads `lastCompleted` FIX.17, `nextTicket` T103, `chainTip` stevenvitali/heniochos-spec1-fix-17 and `updatedAt` 2026-12-22T22:06:06Z. T103 is row 107, the lowest unlanded chain row, since T102b is not yet inserted.
+  - The PHASE LOG gains the done line at its end (1,631 bytes).
+  - BUILD_INDEX gains row `106a.0a`, in FIX.12's form beside FIX.8.
+  - D-T102-1 takes its dated note in the START's words, with no flip. No other row opens or flips.
+- The style gate ran in the final gate, before the change commit, on the tree that commit holds: `pnpm format:check` was clean and `TURBO_FORCE=true pnpm lint` passed 51/51. No directive, `prettier-ignore` or `@ts-expect-error` was added.
+- The scratch directory is deleted at the end, and its removal is checked with `test ! -e`.
 
 ## Deferrals read
 
