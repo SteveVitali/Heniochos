@@ -415,3 +415,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-407](ADR-407-the-gate-live-0-case-swap.md) | The GATE-LIVE-0 case swap: `ts-06-zero-assertions` in for `ts-05-reward-file` | FIX.14 | Accepted |
 | [ADR-408](ADR-408-the-sandbox-runtime-abort-retried-once-in-the-real-backend-test-harnesses.md) | The macOS sandbox runtime's abort, retried once in the real-backend test harnesses | FIX.15 | Accepted |
 | [ADR-409](ADR-409-the-lv-01-run-path-its-paced-job-and-its-scripted-then-real-slot.md) | The LV-01 run path, its paced job and its scripted-then-real slot | T101 | Accepted |
+| [ADR-410](ADR-410-lv-01s-in-run-conditions-their-placement-and-the-g0-scope-records.md) | LV-01's in-run conditions, their placement and the GATE-LIVE-0 scope records | T101a | Accepted |
