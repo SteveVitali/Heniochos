@@ -65,6 +65,7 @@ export interface Lv01Job {
   readonly case: string;
   readonly runs: number;
   readonly kind: "full";
+  readonly rerun?: true;
 }
 export const LV01_JOBS: readonly Lv01Job[] = Object.freeze(
   GATE_CASES.map((c) => Object.freeze({ case: c, runs: 3, kind: "full" as const })),
@@ -91,6 +92,8 @@ export interface Lv01Deps {
   readonly tariff: budget.TariffBound;
   /** The kernel limits each run is given (the output cap and the closure reserve). */
   readonly limits: LiveRunInputs["request"]["limits"];
+  /** The reasoning mode each request asks for (T101e's binding); none, the provider's default. */
+  readonly reasoning?: contractsModel.ModelRequest["reasoning"];
   readonly nodeBin: string;
   /** A fixture backend for subjects and verifiers; none, the composition's own. */
   readonly sandbox?: RunSandbox;
@@ -241,6 +244,65 @@ export function lv01Pacer(trials: readonly string[]): Lv01Pacer {
   };
 }
 
+/** `client`, each request asking for `reasoning` as estimated and sent (the composed run binds no `prepareRequest`). */
+const asking = (
+  reasoning: NonNullable<contractsModel.ModelRequest["reasoning"]>,
+  client: contractsModel.ModelClient,
+): contractsModel.ModelClient => ({
+  capabilities: (m, o) => client.capabilities(m, o),
+  estimate: (q) => client.estimate({ ...q, reasoning }),
+  stream: (q, call, o) => client.stream({ ...q, reasoning }, call, o),
+});
+
+/** The largest request body a run's client sends (ADR-420): no sent prompt reaches Haiku 5.5's higher tier. */
+export const MAX_BODY_BYTES = 90_000;
+/** `backend`, a rendered body over `max` bytes (or of an unread form) refused typed at its gate, before `start`. */
+export function bodyBound(backend: model.ModelBackend, max = MAX_BODY_BYTES): model.ModelBackend {
+  const size = (b: unknown) =>
+    typeof b === "string"
+      ? new TextEncoder().encode(b).byteLength
+      : b instanceof Uint8Array
+        ? b.byteLength
+        : undefined;
+  return {
+    identity: backend.identity,
+    dialect: backend.dialect,
+    headers: backend.headers,
+    credentialSlot: backend.credentialSlot,
+    knobs: backend.knobs,
+    check: (request, knobs) => backend.check(request, knobs),
+    async *open(request, context) {
+      let over: contracts.Refusal | undefined;
+      const fetch: typeof globalThis.fetch = (input, init) => {
+        const n = size(init?.body);
+        if (n === undefined || n > max) {
+          over = contracts.refusal("bounds_exceeded", `a request body is at most ${max} bytes`, [
+            "request",
+            "body",
+          ]);
+          return Promise.reject(new contracts.RefusedError(PART, over));
+        }
+        return context.fetch(input, init);
+      };
+      try {
+        for await (const part of backend.open(request, { ...context, fetch })) {
+          if (over) {
+            break;
+          }
+          yield part;
+        }
+      } catch (e) {
+        if (!over) {
+          throw e;
+        }
+      }
+      if (over) {
+        yield { type: "refused", refusal: over };
+      }
+    },
+  };
+}
+
 /** The leg's `run` binding over `snapshots`, its slot counted by `pacer` and scripted per replicate. */
 export function lv01Run(
   deps: Lv01Deps,
@@ -257,8 +319,10 @@ export function lv01Run(
       (r === undefined ? undefined : hooks.injection?.(job.case, r)) ?? {};
     const own = job.case === TAMPER.case ? [...G0_01T_STEPS, ...MALFORMED_STEPS] : [];
     const slot = (config: model.ModelClientConfig, d: model.ModelClientDeps) => {
-      const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(config, d);
-      return pacer.counted(r, injected.wrap ? injected.wrap(inner) : inner);
+      const bounded = { ...config, backend: bodyBound(config.backend) };
+      const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(bounded, d);
+      const client = injected.wrap ? injected.wrap(inner) : inner;
+      return pacer.counted(r, deps.reasoning ? asking(deps.reasoning, client) : client);
     };
     const sandbox =
       deps.sandbox && (injected.sandbox ? injected.sandbox(deps.sandbox) : deps.sandbox);
@@ -481,6 +545,7 @@ export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
   credentials: [key],
   routeCredential: key,
   childEnvNames: ["PATH"],
+  ...(job.rerun ? { rerun: true } : {}),
 });
 
 /**

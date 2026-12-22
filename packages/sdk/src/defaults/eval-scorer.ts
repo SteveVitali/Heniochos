@@ -196,10 +196,13 @@ const definitionLayer = (spec: RewardFileSpec) => ({
     forbid: [],
   },
 });
-/** The verifier workspace's skeleton: the parents of its outputs and of its instrument files. */
+/**
+ * The verifier workspace's skeleton: the parents of its outputs, of its instrument files and of its
+ * staged artifacts, since a backend's `writeFile` makes no parent (the macOS one refuses; ADR-417).
+ */
 export const skeletonOf = (spec: RewardFileSpec): readonly string[] => [
   ...new Set(
-    [spec.outputs.json, spec.outputs.txt, ...spec.instrument.map((f) => f.file)]
+    [spec.outputs.json, spec.outputs.txt, ...spec.instrument.map((f) => f.file), ...spec.artifacts]
       .map((f) => f.split("/").slice(0, -1).join("/"))
       .filter((d) => d.length > 0),
   ),

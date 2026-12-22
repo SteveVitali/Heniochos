@@ -81,15 +81,17 @@ function perToken(a: contracts.Decimal, b?: contracts.Decimal): contracts.Decima
   return d(top.coefficient, top.scale + 6);
 }
 /**
- * The tariff over both tiers, per token: each input rate the larger of base input and the 5-minute
- * cache write (a 1-hour write is never sent, D-T44-2), so `priceTokens` prices every call at the higher
- * tier's USD 0.625 and 2.50 per MTok. `agreed`: a run keeps the table it starts with, and each request
- * is priced on its own at its retrieved rate (`pricing.md:230`).
+ * The tariff at the tier up to 100,000 prompt tokens, per token (coordinator rulings 12 and 13 for
+ * T101e; ADR-420): the input rate the larger of base input and the 5-minute cache write (a 1-hour write
+ * is never sent, D-T44-2), so `priceTokens` prices every call at USD 0.125 and 0.50 per MTok. No sent
+ * prompt reaches the higher tier: T101's slot refuses a body over `MAX_BODY_BYTES`. `agreed`: a run
+ * keeps the table it starts with, and each request is priced on its own at its retrieved rate
+ * (`pricing.md:230`).
  */
 export const HAIKU_TARIFF: budget.TariffBound = Object.freeze({
   priceRecord: model.priceRecordDigest(HAIKU_PRICE),
   currency: "USD",
-  rates: [HAIKU_PRICE.rates, ...(HAIKU_PRICE.tiers ?? []).map((t) => t.rates)].map((r) => ({
+  rates: [HAIKU_PRICE.rates].map((r) => ({
     input: perToken(r.input, r.cacheWrite?.["5m"]),
     output: perToken(r.output),
   })),
