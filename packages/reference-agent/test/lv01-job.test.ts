@@ -260,12 +260,13 @@ const buildOf = (sourceSha: string) => ({
   sourceSha,
   helper: unwrap(contracts.digest(TARGET_DECLARATION.helpers as never)),
 });
-const head = (home: string) =>
-  execFileSync("/usr/bin/git", ["rev-parse", "HEAD"], {
+const git = (home: string, ...args: string[]) =>
+  execFileSync("/usr/bin/git", args, {
     cwd: ROOT,
     encoding: "utf8",
     env: { PATH: "/usr/bin:/bin", HOME: home, GIT_CONFIG_GLOBAL: "/dev/null" },
   }).trim();
+const head = (home: string) => git(home, "rev-parse", "HEAD");
 
 /** The job's canaries: its case's task text, in runs of 24 or more characters JSON never escapes (T101b). */
 const canariesOf = (c: string) =>
@@ -694,9 +695,14 @@ async function afterGateCase(m: Mode) {
     kept[job.case] = saved;
     Object.assign(placeholders, { [evalRoot(layoutOf(w))]: "<eval root>", [root]: "<job root>" });
   }
+  // One build: the jobs' commits may differ by records landed between jobs, never in `packages/`; the newest names it.
   const shas = [...new Set(Object.values(kept).map((s) => s.sourceSha))];
-  expect(shas).toHaveLength(1);
-  const build = buildOf(shas[0] as string);
+  const home = tempRoot("t101e-git");
+  const tree = (s: string) => (/^0+$/u.test(s) ? s : git(home, "rev-parse", `${s}:packages`));
+  expect(new Set(shas.map(tree)).size).toBe(1);
+  const newest =
+    shas.length > 1 ? git(home, "rev-list", "--no-walk", ...shas).split("\n")[0] : shas[0];
+  const build = buildOf(newest as string);
   const after = unwrap(await afterGateCells({ build, jobs }));
   const predicates = { cells: predicateCells, composed: composedOnly(lv01Rows()) };
   const reports: Record<string, LegReport> = {};
