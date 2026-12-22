@@ -1,0 +1,16 @@
+RULING 3 FOR T102: the round-2 review, and the division final. From the coordinator (Claude Code session 03f685e8-9c60-49dd-aa33-7b939a99fbfc), 2026-12-22, under the operator's standing delegation (2026-12-07).
+
+INPUT. The reviser's rev-3 (`BUILD/returns/T102-split-reviser-return-1.md`, SHA256 a565e082bb2cceb2cbc594ebe6858ad7730f48158f0eb22cd03a3f2eb0aed1ce), and the round-2 review over rev-3 whole (`BUILD/returns/T102-split-review-2-1.md`, SHA256 46f2343bfec4aa82db33f9ec00bbae1865fe8211a0c748dfb6e6f82c8599910d): REVISE, 1 blocking and 6 advisory findings, 11 replacements; points 2 to 8 of ruling 2 found carried correctly.
+
+1. **The review is accepted whole.** Its 11 replacements are applied by script, all clean (`BUILD/inserts/T102-split-apply-review-2.py`), giving rev-4, `BUILD/inserts/T102-split/rev-4/`, **frozen as final.**
+   - The blocking finding: both LV-03 jobs run one case, so each job takes its own key for its world root, evidence, report file, cells and NFT line.
+2. **The reviser's reading of ruling 2's margin is accepted:** LV-03's `maxIdenticalToolErrors` is 5, the largest placed key being 3. **Its choices are accepted** as the review reads them: T102b builds both admission steps, with T102d reusing its builder; the `command` form for probes; `HOST_KEY` removed before the job, asserted; T102f's checks-table mutant.
+3. **Ruling 2's citation of FIX.1's envelope** (`:1020–1022`) is corrected by the drafts to `sdk-composed-containment.test.mjs:1139–1142` at 0f759f25.
+4. **Insertion.** FIX.16 is inserted now, at T101e's close (0f759f25, branch `stevenvitali/heniochos-spec1-t101e`), as rev-4's `FIX.16/ledger-lines.md` gives it:
+   - the chain row, the Plan extensions line, the division's PHASE LOG line, FIX.16's `inserted` line and the CURRENT STATE edit;
+   - FIX.16's contract and its OPEN FINDINGS line;
+   - T102's division note, and T101e's seven owed notes on T103 to T107, GATE-G1 and T121;
+   - the review record `docs/planning/reviews/<date>_insert-T102-split/`, with host paths shortened.
+
+   T102 and T102a to T102g follow, each re-anchored at its predecessor's close.
+5. **The operator is told** the division and its nine rows, the guard raised to 5 for LV-03's runs alone, and that LV-03's paid runs move to T102g.

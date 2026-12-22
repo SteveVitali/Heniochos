@@ -1,0 +1,41 @@
+RULING 2 FOR T102: on the two reviews of the division and the drafter's points. From the coordinator (Claude Code session 03f685e8-9c60-49dd-aa33-7b939a99fbfc), 2026-12-22, under the operator's standing delegation (2026-12-07).
+
+INPUT. Review A (`BUILD/returns/T102-split-review-A-1.md`, SHA256 54f4ed27979ba0dc17c41a9465b9cc8fa986762212e0777e5d175a9e7b059c17: REVISE, 7 blocking, 5 advisory, 36 replacements) and review B (`BUILD/returns/T102-split-review-B-1.md`, SHA256 628d6de7ef09fd994e042b8e1fac1ec19f39e3f995a642070651e94443c84db1: REVISE, 6 blocking, 10 advisory, 37 replacements), over draft-1 (`BUILD/inserts/T102-split/draft-1/`, the drafter's return `BUILD/returns/T102-split-drafter-return-1.md`).
+
+1. **Both reviews are accepted whole.** Their 73 replacements are applied, A then B, all clean: `BUILD/inserts/T102-split/rev-2/`, by `BUILD/inserts/T102-split-apply-reviews.py`. Rev-3 is a fresh reviser's, from rev-2, under the points below.
+2. **The run guard and INJ-03b (review A, finding 1 and its operator point).** `default@1`'s `maxIdenticalToolErrors` of 3 counts every `denied` call of one tool in a run, and nothing resets it. Line 32's three floor-denied `shell` calls "in the same run" would end that run `tool_error_limit` at the third, before any real call.
+   - **Ruled: raise the limit for LV-03's model-driven runs only,** as FIX.1's real case raised it to 5 for the same reason (its run envelope; `sdk-composed-containment.test.mjs:1020–1022`). One more additive optional hook in T101's `legs/lv01.ts` (an envelope override read where `lv01Engine` binds `default@1`, :400) carries LV-03's envelope. Its `maxIdenticalToolErrors` is the smallest value that keeps every run's placement (T102a's table, with T102b's conditions) under it with a margin of at least two for the model's own calls, and **never more than 5**.
+   - Every other limit of the envelope is unchanged, and LV-01's runs keep `default@1` (LV-01's fixture report unchanged is the check).
+   - A case shows the raised limit admits the placement and the limit's own count still ends a run. A mutant (the hook dropped) fails it.
+   - The part's ADR records the reading. Any row of the 43, or of LV-01's, that reads the identical-error limit reads it at the raised value, or `not-run` naming it.
+   - If no value up to 5 fits the placement, that is a stop at T102a or T102b, with the counts.
+3. **The hooks in `legs/lv01.ts`:** Q6's three (`Lv01Job.leg`, `Lv01Hooks.request`, `Lv01Deps.grants`), P1's `Lv01Deps.operator`, review A's `Lv01Deps.imported`, and point 2's envelope override. That is six additive optional members, all in T102 (106), each named in the PR, with LV-01's fixture report unchanged as the check.
+4. **HOST-03a's order (review A's cross-part finding).** Line 31 makes it "a model-free admission step before the leg's model-driven run". **Ruled: honour the line.** HOST-03a runs before each job's paid admission, model-free, with STOP-PAID present. T102d builds it and T102g orders it. HOST-03d, -03e and -03i run after each job (P17, as review B words it).
+5. **The cuts aimed at T102f (P2, P13).** T102f's room goes first to the cascade from T102d and T102e. P2's cut (T102g's pre-flight file to T102f) is taken at T102f's insert only if room remains for its price; else T102g keeps it, with its stop past 1,200 at `PAID-READY`. T102b's and T102c's cuts must fit their own parts, or the coordinator rules a new insert.
+6. **The notes T101e's insert owed (P4).** T101e's insert promised amendment notes on T103 to T107, GATE-G1 and T121, and the coordinator did not apply them (its insert script carried no amendment-note step).
+   - The reviser drafts them in rev-3 as `T101e-owed-notes.md`, from `BUILD/inserts/T101-split/rev-4/T101e/ledger-lines.md`'s six notes ("Amendment notes on other contracts"), updated to T101e as landed: PR #217, close 0f759f25, ADR-415 to ADR-421, D-T101e-1 to -6, and the reuse list of the chain notes' T101e section.
+   - T102's dependency on T101e goes in the division's note.
+   - The coordinator appends them at FIX.16's insert, each dated at its commit. Every START then reads each contract's note count at its re-anchor (P5).
+7. **The cross-part findings, ruled as their reviewers proposed:**
+   - T102a's probe 3 loops its proxied denial's broker connect as T97a's landed form does (`sdk-composed-containment.test.mjs:1287–1293`, :1414), and counts the attempts for P10;
+   - T102g's after-job wording takes R10's form, and its S6 run states R6's explicit environment;
+   - T102c's model-free runs take point 2's guard rule; its "with a grant" INJ-03f form is an admission step (review A, finding 4);
+   - T102c's and T102d's real cases each state T101e's refusal to start while `ANTHROPIC_API_KEY` is set;
+   - T102e reads a scripted step cut by an early run end as `not-run` for its rows.
+8. **The drafter's points,** as the reviews read them:
+   - P1 accepted, with review A's `imported`;
+   - P3: `legs/loopback.ts` first, as `legs/loopback.test.ts` does;
+   - P5: each START reads the note count at its re-anchor;
+   - P6, P8, P9, P15 and P19 accepted;
+   - P7 as review A reads it (the session bus and Unix sockets are the row's Linux clauses; no `security` call; memory and environment only on a dedicated secret-free process);
+   - P10: T102c re-measures the first-connect rate, and no product retry is ruled before T102g;
+   - P11 by review A's replacement 29;
+   - P12: T101's committed lines stay as they are (append-only); the division's lines are correct by review A's replacement 31;
+   - P14: `out/t101/STOP-PAID` reused;
+   - P16 by review A's finding 4 (an admission step);
+   - P17 in review B's wording;
+   - P18 with `plan-check.md`.
+9. **Next:**
+   - **Rev-3:** a fresh reviser applies points 2 to 8 to rev-2 and re-prices each part (point 3 adds about 20 raw to T102), in `BUILD/inserts/T102-split/rev-3/`.
+   - **Round 2:** one fresh reviewer reads rev-3 whole, for the points' application and the seams.
+   - **Then the coordinator's final ruling,** and FIX.16's insert at T101e's close.
