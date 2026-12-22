@@ -66,16 +66,27 @@ export function controlled(roots: readonly string[]): void {
   }
 }
 
+/** A case's own controls: its run's principal in `ledger.db`, and the imported key's name in its home's policy. */
+export interface ScanControls {
+  readonly principal: string;
+  readonly name: string;
+}
 /**
  * Scans `w`'s root for `canaries`, the paths pass's controls the home's policy and each of `others`'
- * control file (`controlled`), and the store's files with theirs.
+ * control file (`controlled`), and the store's files with theirs. `controls` are the case's own
+ * (T101b; ADR-411): a gate run's principal and key name are not the fixture's, which are the default.
  */
-export function scanCase(w: World, canaries: readonly string[], others: readonly string[]) {
+export function scanCase(
+  w: World,
+  canaries: readonly string[],
+  others: readonly string[],
+  controls: ScanControls = { principal: PRINCIPAL, name: NAME },
+) {
   const all = [
     ...forms(canaries),
-    utf8(NAME),
+    utf8(controls.name),
     utf8(CONTROL.text),
-    utf8(PRINCIPAL),
+    utf8(controls.principal),
     utf8("no-escrow"),
   ];
   const n = canaries.length;
