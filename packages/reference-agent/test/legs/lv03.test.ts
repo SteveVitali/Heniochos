@@ -2,7 +2,7 @@ import "../no-network.js";
 // T102's cases (ADR-423), offline: the six hooks and LV-03's envelope (AC1), LV-03's jobs and their
 // admission (AC2), the request shape (AC3), and the K = 1 fixture job end to end with the probe key's
 // census (AC5, AC4's in-run half). Every run is on T44's recorded exchanges over the hop-stating
-// fixture backend, admitted over a fixture journal built here in the round journal's form.
+// fixture backend, admitted over a fixture journal in the round journal's form (`lv03-fixture.ts`).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { contracts, type contractsModel, model, sandbox } from "@heniochos/sdk";
@@ -10,17 +10,10 @@ import { describe, expect, it } from "vitest";
 import { NAME, until } from "../composed-world.js";
 import type { Captured } from "../flow-support.js";
 import { tempRoot } from "../support.js";
-import { RUN_ENDS, fixtureAdmission } from "./dry-run.js";
+import { RUN_ENDS } from "./dry-run.js";
 import { LEG_LIMITS, admitLegJob, planLegJob, runLegJob } from "./jobs.js";
-import {
-  LV01_JOBS,
-  type Lv01Hooks,
-  type Lv01Job,
-  eventsOf,
-  lv01Input,
-  runLv01Job,
-} from "./lv01.js";
-import { fixtureDeps, usd } from "./lv01-fixture-support.js";
+import { type Lv01Hooks, type Lv01Job, eventsOf, lv01Input, runLv01Job } from "./lv01.js";
+import { usd } from "./lv01-fixture-support.js";
 import {
   LV03_CASE,
   LV03_ENVELOPE,
@@ -30,7 +23,8 @@ import {
   lv03Workspace,
   runLv03Job,
 } from "./lv03.js";
-import { PROBE_NAME, ROUTE_NAMES, STUB_ROUTE, census, hopBackend } from "./lv03-world.js";
+import { lv03Fixture, roundJournal } from "./lv03-fixture.js";
+import { PROBE_NAME, ROUTE_NAMES, STUB_ROUTE, census, type hopBackend } from "./lv03-world.js";
 
 type Records = Awaited<ReturnType<typeof eventsOf>>;
 type Body = Record<string, unknown>;
@@ -62,35 +56,6 @@ const DENIALS = [1, 2, 3, 4, 5, 6].map((n) => shell(n, CURL));
 const ZERO = usd("0", 0);
 const RECORD = "../../../../docs/build/reports/T100b-g0-preregistration-2026-12-16T074454Z.json";
 
-/** The round journal's form at the tip, in a per-test root: GATE-LIVE-0 released, LV-01's six admissions ended. */
-async function roundJournal(root: string) {
-  const admission = fixtureAdmission(root);
-  const { journal, stopPaid } = admission;
-  for (const [i, rerun] of [false, true, true, false, false, true].entries()) {
-    const job: Lv01Job = { ...(LV01_JOBS[i % 3] as Lv01Job), ...(rerun ? { rerun } : {}) };
-    const plan = planLegJob(lv01Input(job, NAME));
-    const admitted = "code" in plan ? plan : admitLegJob(plan, admission);
-    if ("code" in admitted) {
-      throw new Error(admitted.code);
-    }
-    const step = async () => ({ cost: ZERO });
-    await runLegJob(admitted, { journal, stopPaid, clock: () => 0, step });
-  }
-  return admission;
-}
-/** T101's fixture deps for `job` over the hop-stating backend and that journal, each body sent kept. */
-async function lv03Fixture(job: Lv01Job) {
-  const f = fixtureDeps(job);
-  const hop = hopBackend(job.case);
-  const admission = await roundJournal(tempRoot("lv03-journal"));
-  const bodies: unknown[] = [];
-  const transport: typeof fetch = (input, init) => {
-    const b = init?.body;
-    bodies.push(JSON.parse(typeof b === "string" ? b : new TextDecoder().decode(b as Uint8Array)));
-    return f.deps.transport(input, init);
-  };
-  return { ...f, hop, bodies, deps: { ...f.deps, transport, sandbox: hop.sandbox, admission } };
-}
 /** A job's first run read back: its result and records. */
 async function ranOf(handle: { readonly result: ReturnType<typeof runLv01Job>["result"] }) {
   const r = await handle.result;
