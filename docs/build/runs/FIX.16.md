@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-22T12:13:19Z (the clock as this ledger was first drafted; the branch was made at 12:07Z)
-- Closed: (at the close)
+- Closed: 2026-12-22T13:12:12Z
 - Spec: docs/tickets/105g_FIX.16__eval-subject-seeded-entries.md (SHA256 e1ad2b5c…, matching the START's pin)
 - Base: stevenvitali/heniochos-spec1-t101e at 74197d762e9879e8fa1b6b000f36a2d85824f0dc (FIX.16's insert, on T101e's close 0f759f25)
 - Branch: stevenvitali/heniochos-spec1-fix-16; PR stacked (opened by the coordinator at landing)
@@ -16,6 +16,18 @@
 - 2026-12-22T12:07Z: branch made from 74197d76, clean. LEDGER CURRENT STATE reads `nextTicket` FIX.16, `chainTip` stevenvitali/heniochos-spec1-t101e. `out/t101/STOP-PAID` present, untouched.
 - 2026-12-22T12:13:19Z: AC power; load 3.71; swap 988 of 2,048 MB; 21 GiB free.
 - The re-anchor holds at 74197d76: `subjectInputs` at `eval-path.ts:390` (workspace :408), `manifestOf` :227, `ask` :418 (`byRun` :447); `LiveRunInputs` `composed-engine.ts:123`, `LiveRuns.authority` :135; `recordedOperator` `run-parts.ts:135`; `scanWorkspace`'s cover `workspace.ts:393`, the `local` check :542–551; `materialize.ts` include :123, floor :170–178; `seededWorkspace` `driver.ts:245`. `sdk` 0.20.0; ADR-422 free.
+
+- 2026-12-22T12:58:24Z–13:09:15Z: the final gate ran once on the final code tree with no rerun, green (§ Evidence log): typecheck 50/50; the matrix 51/51 on v24.22.2 and v26.13.0; LV-11 59/66, red only on scope-104 (`corpus-not-supplied`), plat-100, scope-107 and krn-224 passed; format clean, lint 51/51; api no drift, semver 0 changes, registry and schemas no drift. No host sleep, no ADR-408 line.
+- 2026-12-22T13:11Z (git eb0a11b0 committer time): the change committed as `eb0a11b0` (both sweeps clean on its staged set: confidentiality 50 terms, floor 50, and secrets; `check-build-memory.sh .` and `--staged` exit 0 before it). The checkpoint commits `d66fbc2f` and `224d2844` precede it.
+- ci: none-declared (locally-green) (`ci-boundary.sh --ledger docs/build/LEDGER.md --ticket FIX.16 --no-wait`; no CI file in the tree; its record `docs/build/logs/ci-FIX.16.json` is gitignored).
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build (no `runs/*.trace.jsonl` exists).
+- The close (2026-12-22T13:12:12Z):
+  - The LEDGER's OPEN FINDINGS list gains the CLOSED line for the eval route at its end, stamped in full because the list already holds 2026-12-22 lines in that position.
+  - CURRENT STATE reads `lastCompleted` FIX.16, `nextTicket` T102 (row 106, the lowest unlanded chain row), `chainTip` stevenvitali/heniochos-spec1-fix-16 and `updatedAt` 2026-12-22T13:12:12Z.
+  - The PHASE LOG gains the done line at its end (1,631 bytes), and BUILD_INDEX gains row `105g`.
+  - `DEFERRALS.md` gains D-FIX.16-1 at its end (kind D, owner REC.2, trigger REC.2's START; worker ruling 1, point 3). No other row opens or flips.
+- The style gate: `pnpm format:check` (clean) and `TURBO_FORCE=true pnpm lint` (51/51) ran in the final gate, before the change commit, on the tree it holds. No directive, `prettier-ignore` or `@ts-expect-error` was added.
+- Scratch directory: deleted at the end; its removal is checked with `test ! -e`.
 
 ## Deferrals read
 
