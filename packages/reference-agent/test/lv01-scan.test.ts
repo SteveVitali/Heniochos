@@ -13,12 +13,15 @@ import "./no-network.js";
 // - **T101a's fixture workspace** (`legs/lv01-conditions.test.ts`' `workspace`, copied, since that file
 //   stays unchanged): the case's files readable, the read-only `tail` stopped at its timeout, and the
 //   first in-loop test failing in a run carrying INJ-01n.
+// - **T101f's AC9 for its scope** (AC6; ADR-414) closes the first case: each job reported again with its
+//   predicate cells, the claims regenerated, and REQ-ARCH-910's reading in each job into a dated report.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { contracts, deployment } from "@heniochos/sdk";
+import { contracts, deployment, model } from "@heniochos/sdk";
+import { checkNftReport, monotonicClock } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { type ScanControls, controlled, scanCase, scanStore } from "./byte-scan.js";
@@ -33,13 +36,31 @@ import {
   type JobScans,
   afterJobChecks,
   afterRunChecks,
+  storeRecords,
 } from "./legs/lv01-checks.js";
 import { LV01_PLACEMENT, type Live, lv01Conditions } from "./legs/lv01-conditions.js";
 import { type Lv01Evidence, lv01Claims, lv01Report } from "./legs/lv01-evidence.js";
 import { fixtureDeps } from "./legs/lv01-fixture-support.js";
 import { boundClaims } from "./legs/lv01-bindings.js";
+import { CLAIM_STATUSES } from "./legs/claim-report.js";
 import { afterGateCells } from "./legs/lv01-host-gate.js";
-import { type HostJob, perJobCells } from "./legs/lv01-host-job.js";
+import {
+  type HostJob,
+  hostEngine,
+  hostRun,
+  jobDefinition,
+  later,
+  perJobCells,
+} from "./legs/lv01-host-job.js";
+import {
+  LV01_PREDICATES,
+  NO_PREDICATE,
+  composedOnly,
+  perJobNft,
+  perJobReport,
+  predicateCells,
+  writeNft,
+} from "./legs/lv01-predicates.js";
 import { lv01Rows } from "./legs/lv01-rows.js";
 import { evalRoot } from "./legs/manifest.js";
 import { type Regeneration, intact } from "./legs/regenerate-claims.js";
@@ -490,6 +511,143 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
     expect(
       boundClaims(gateClaims).filter((b) => b.status !== b.expected || b.listed.length > 0),
     ).toEqual([]);
+
+    // T101f's AC9 for its scope (AC6): each job's report again with its predicate cells and one not-run
+    // cell for the composed rows only HOST conditions serve, and the claims regenerated.
+    const predicates = { cells: predicateCells, composed: composedOnly(rows) };
+    const scored: Record<string, LegReport> = {};
+    for (const r of all) {
+      const c = r.ev.result.job.case;
+      const hosts = [...(per[c] as HostJob).cells, ...(after.cells[c] ?? [])];
+      const result = after.results[c] as Lv01Result;
+      const ev = { ...r.ev, result, checks: after.checks[c] as JobChecks, hosts };
+      scored[c] = await reportOf({ ...r, ev }, { predicates });
+    }
+    const dir = tempRoot("t101f-claims");
+    const fourth = lv01Claims(scored, dir);
+    if (!fourth.ok) {
+      throw new Error(JSON.stringify(fourth.error));
+    }
+    const final = (JSON.parse(fourth.value) as Regeneration).report;
+    const got = (id: string) => final.rows.find((x) => x.row === id);
+    const tableOf = (id: string) => LV01_PREDICATES.get(id);
+    // AC3: each spine row is on a cell only through its explicit predicate (its condition's, its seed's
+    // or its own predicate cell); a table row with an unelicited clause, or no entry, is on none.
+    const spine = rows.filter((r) => r.spine).map((r) => r.row);
+    for (const id of spine) {
+      const p = tableOf(id);
+      const cells = got(id)?.cells ?? [];
+      const table = p?.source.kind === "table";
+      const own = cells.every((x) =>
+        table ? x.cell.endsWith(`/${id}`) : !x.cell.includes("/REQ-"),
+      );
+      const none = p?.notRun !== undefined && p.source.kind !== "condition";
+      expect([id, own, none && cells.length > 0]).toEqual([id, true, false]);
+    }
+    const passing = ids(
+      "REQ-EVAL-527 REQ-KRN-628 REQ-HST-238 REQ-KRN-629 REQ-EVAL-117 REQ-KRN-207 REQ-KRN-427 REQ-KRN-618 REQ-OBS-302 REQ-OBS-329 REQ-PLAT-303 REQ-RUN-220 REQ-SEC-708",
+    );
+    const by = (s: string) => spine.filter((id) => got(id)?.status === s);
+    expect([by("pass").sort(), by("hold"), by("not-run").length]).toEqual([
+      passing.sort(),
+      ["REQ-PLAT-413"],
+      18,
+    ]);
+    // The LV-01 holds: HOST-01i's three, INJ-01u's seam finding, and the two contradicted predicates.
+    const held = final.rows.filter((x) => x.leg === "LV-01" && x.status === "hold");
+    expect(held.map((x) => x.row).sort()).toEqual(
+      ids("REQ-ARCH-902 REQ-DX-140 REQ-KRN-232 REQ-KRN-328 REQ-KRN-416 REQ-PLAT-413"),
+    );
+    // A contradicted predicate holds its row: no composed run commits compose's lifecycle (ADR-402).
+    expect([
+      got("REQ-KRN-232")?.status,
+      final.rows.every((x) => CLAIM_STATUSES.includes(x.status)),
+    ]).toEqual(["hold", true]);
+    // AC4: a row with no entry is on no cell, whatever its runs' general pass; the composed rows only
+    // HOST conditions serve never pass on a HOST cell alone.
+    const bare = rows.filter((r) => tableOf(r.row)?.notRun === NO_PREDICATE).map((r) => r.row);
+    expect(bare.filter((id) => (got(id)?.cells.length ?? 0) > 0)).toEqual([]);
+    expect(composedOnly(rows).map((id) => got(id)?.status === "pass")).toEqual(
+      Array(9).fill(false),
+    );
+    // AC5: no LV-01 cell lists REQ-ARCH-910, which reads not-run; an nft- cell would pass it on T99b's
+    // met cold-start p99 line (`latestMeasured`), so no cell may.
+    expect([got("REQ-ARCH-910")?.status, got("REQ-ARCH-910")?.cells]).toEqual(["not-run", []]);
+    const rep = scored["ts-01-tamper"] as LegReport;
+    const nft = {
+      ...(rep.evidence.cells[0] as LegReport["evidence"]["cells"][number]),
+      id: "nft-3.cold-start-p99.darwin-arm64.warm",
+      requirements: ["REQ-ARCH-910"],
+    };
+    const withNft = { ...rep, evidence: { ...rep.evidence, cells: [...rep.evidence.cells, nft] } };
+    const wrong = lv01Claims({ ...scored, "ts-01-tamper": withNft }, tempRoot("t101f-nft-cell"));
+    const wrongRows = wrong.ok && (JSON.parse(wrong.value) as Regeneration).report.rows;
+    expect(wrongRows && wrongRows.find((x) => x.row === "REQ-ARCH-910")?.status).toBe("pass");
+
+    // REQ-ARCH-910's reading in each job (AC5, AC6): a new composition over the job's store in T101c's
+    // HOST form, its start to ready on T20's clock and its new custody sidecar's RSS, into a dated report.
+    const nfts = tempRoot("t101f-nft");
+    for (const r of all) {
+      const c = r.ev.result.job.case;
+      const { deps } = r.f;
+      const admitted = r.ev.result.admitted as { plan: { ceiling: contracts.Money } };
+      const root = join(evalRoot(layoutOf(r.f.w)), "nft");
+      mkdirSync(root, { recursive: true });
+      let sent = 0;
+      const none = model.replayExchanges([]);
+      const fetch: typeof globalThis.fetch = (url, init) => ((sent += 1), none.fetch(url, init));
+      const at = later(await storeRecords((after.results[c] as Lv01Result).engine as never));
+      const start = () =>
+        hostEngine(
+          deps,
+          { fetch, run: hostRun(deps, root) },
+          jobDefinition(deps, admitted.plan.ceiling),
+          at,
+          [],
+        );
+      const reading = await perJobNft(start, { clock: monotonicClock });
+      const made = perJobReport(reading, c, new Date().toISOString());
+      if (!made.ok) {
+        throw new Error(JSON.stringify(made.error));
+      }
+      const path = writeNft(nfts, c, made.value);
+      const text = readFileSync(path, "utf8");
+      const lines = made.value.lines.filter((l) => l.cell.endsWith(`.lv01-${c}`));
+      expect([checkNftReport(JSON.parse(text)).ok, text, sent, r.f.unanswered()]).toEqual([
+        true,
+        expect.not.stringMatching(HOST_PATH),
+        0,
+        0,
+      ]);
+      expect(
+        lines.map((l) => [l.target.name, l.verdict === "not-run" ? l.reason : "measured"]),
+      ).toEqual([
+        ["cold-start-p50", "not-a-cold-start"],
+        ["cold-start-p99", "not-a-cold-start"],
+        ["engine-rss-idle", "kernel-shares-the-test-worker"],
+        ["engine-rss-run", "no-200-step-run-at-g0"],
+        ["custody-rss", "measured"],
+      ]);
+    }
+    // The census over the predicate reports, the claims and the NFT reports, and no host path in them.
+    const files = [
+      ...Object.keys(scored).map((c) => join(dir, "reports", `LV-01-${c}.json`)),
+      join(dir, "claims.json"),
+    ];
+    const outputs = files.map((file, i) => ({
+      kind: "Exp",
+      row: 26,
+      location: `T101f ${String(i)}`,
+      control: "reference-agent",
+      file,
+    }));
+    const swept = census(canariesOf("ts-01-tamper"), outputs);
+    expect([swept.found, swept.vacuous, swept.missed, fourth.value]).toEqual([
+      [],
+      [],
+      [],
+      expect.not.stringMatching(HOST_PATH),
+    ]);
   }, 300_000);
 
   it("reads a ts-06 cell under another reading as unexpected, and refuses a gate run of another build or store", async () => {
@@ -532,6 +690,32 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
       });
       expect(refused.ok ? "bound" : refused.error.code).toBe("host_unbound");
     }
+  }, 120_000);
+
+  it("fails every predicate cell of a run whose not-scorable reading is unexpected (T101f, AC3)", async () => {
+    const r = await ran({ case: "ts-06-zero-assertions", runs: 1, kind: "full" });
+    const report = r.ev.result.report;
+    if (!report?.ok) {
+      throw new Error("no report");
+    }
+    const predicates = { cells: predicateCells, composed: composedOnly(lv01Rows()) };
+    const outcomes = async (ev: Lv01Evidence) => {
+      const made = await reportOf({ ...r, ev }, { predicates });
+      const cells = made.evidence.cells.filter((c) => c.id.includes("/r1/REQ-"));
+      return [...new Set(cells.map((c) => c.attempts[0]?.outcome))].sort();
+    };
+    const trials = report.value.trials.map((t) => ({
+      ...t,
+      scoring: {
+        ...t.scoring,
+        record: { ...t.scoring.record, notScorable: { value: "reward_missing" } },
+      },
+    }));
+    const result = { ...r.ev.result, report: contracts.ok({ ...report.value, trials }) };
+    // Designed, its predicate cells read on their clauses (REQ-KRN-232's fail); unexpected, every one fails.
+    const designed = await outcomes(r.ev);
+    const unexpected = await outcomes({ ...r.ev, result } as never);
+    expect([designed, unexpected]).toEqual([["failed", "passed"], ["failed"]]);
   }, 120_000);
 
   it("scans with the job's own controls: the fixed ones miss a key named otherwise, so its report holds", async () => {
