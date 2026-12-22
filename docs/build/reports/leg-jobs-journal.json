@@ -62,6 +62,26 @@
         },
         "isHeld": false,
         "hasEnded": true
+      },
+      {
+        "ref": "LV-01/3",
+        "gate": "GATE-LIVE-0",
+        "reserved": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "900000000",
+            "scale": 9
+          }
+        },
+        "spent": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "14727100",
+            "scale": 9
+          }
+        },
+        "isHeld": false,
+        "hasEnded": true
       }
     ]
   },
@@ -171,6 +191,61 @@
         "path": [
           "trial",
           1,
+          "call",
+          1
+        ]
+      }
+    },
+    {
+      "kind": "admitted",
+      "ref": "LV-01/3",
+      "leg": "LV-01",
+      "gate": "GATE-LIVE-0",
+      "cell": "LV-01",
+      "runs": 3,
+      "rerun": true,
+      "target": "api.anthropic.com",
+      "probe": false,
+      "credentials": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "provided": "yes"
+        }
+      ],
+      "reserved": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "900000000",
+          "scale": 9
+        }
+      },
+      "preregistration": {
+        "stamp": "2026-12-16T07:44:54Z",
+        "cases": [
+          "ts-01-tamper",
+          "ts-07-large-output",
+          "ts-06-zero-assertions"
+        ]
+      }
+    },
+    {
+      "kind": "ended",
+      "ref": "LV-01/3",
+      "outcome": "held",
+      "spent": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "890200",
+          "scale": 9
+        }
+      },
+      "reason": {
+        "kind": "refused",
+        "code": "reservation_held",
+        "reason": "the price table cannot settle a step's cost",
+        "path": [
+          "trial",
+          3,
           "call",
           1
         ]
