@@ -263,7 +263,19 @@ function manifestOf(
       ...Object.fromEntries(carried),
     },
   });
-  return loaded.ok ? loaded : fail("case_invalid", loaded.error.reason, ["case", "files"]);
+  if (loaded.ok) {
+    return loaded;
+  }
+  // With carried entries, the loader's refusal (its 256-entry bound among them) is answered typed at the
+  // workspace; the case's files alone fail as before.
+  return carried.length > 0
+    ? err(
+        refusal(loaded.error.code, loaded.error.reason, [
+          "workspace",
+          ...(loaded.error.path ?? []),
+        ]),
+      )
+    : fail("case_invalid", loaded.error.reason, ["case", "files"]);
 }
 /** The repository layer forbidding the subject's writes to the case's instrument files and outputs. */
 function forbidLayer(root: string, spec: RewardFileConfig["spec"]) {

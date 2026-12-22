@@ -142,6 +142,8 @@ export async function evalWorld(
     readonly include?: readonly string[];
     /** FIX.16: the host binding's workspace manifest, at the host's own workspace root. */
     readonly workspace?: LoadedWorkspace;
+    /** FIX.16: further shipped definitions, beside the coding one. */
+    readonly definitions?: LiveRuns["definitions"];
   } = {},
 ): Promise<EvalWorld> {
   const verdict = o.verdict ?? passed;
@@ -183,7 +185,7 @@ export async function evalWorld(
   const runs = (wd: Composed["w"]): LiveRuns => ({
     identity,
     authority: authorityOf({ w: wd }, host),
-    definitions: { coding: CODING },
+    definitions: { coding: CODING, ...o.definitions },
     run(launch) {
       const asked = self.ask?.(launch);
       if (asked?.ok) {
