@@ -419,3 +419,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-411](ADR-411-lv-01s-per-run-and-per-job-checks-its-row-list-and-its-evidence.md) | LV-01's per-run and per-job checks, its row list and its evidence | T101b | Accepted |
 | [ADR-412](ADR-412-the-haiku-5-5-price-table-and-lv-01s-per-job-host-cells.md) | The Haiku 5.5 price table, and LV-01's per-job HOST cells | T101c | Accepted |
 | [ADR-413](ADR-413-lv-01s-after-gate-host-cells-and-its-bindings.md) | LV-01's after-gate HOST cells, and its bindings | T101d | Accepted |
+| [ADR-414](ADR-414-lv-01s-per-row-predicate-table-and-req-arch-910s-per-job-reading.md) | LV-01's per-row predicate table, and REQ-ARCH-910's per-job reading | T101f | Accepted |
