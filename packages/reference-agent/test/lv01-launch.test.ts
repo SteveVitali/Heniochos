@@ -66,6 +66,15 @@ describe("the launcher (T101e, AC2; P8)", () => {
     expect(t.files()).toEqual([...before, "node_modules/.bin/seen.json"].sort());
   });
 
+  it("sets the flag from a re-run's case word, `rerun` or `dry-rerun` (worker ruling 6)", () => {
+    const t = tree();
+    for (const flag of ["rerun", "dry-rerun"]) {
+      const ran = t.launch([`${flag} ts-01-tamper`], fixtureEnv(t.root));
+      const seen = JSON.parse(readFileSync(t.seen, "utf8")) as { flag: string; args: string[] };
+      expect([ran.status, seen.flag, seen.args.at(-1)]).toEqual([7, flag, `${flag} ts-01-tamper`]);
+    }
+  });
+
   it("starts nothing for any other argument, and exits 2 with no output", () => {
     const t = tree();
     const before = t.files();

@@ -1,7 +1,8 @@
 // T101e's launcher (ADR-415; ruling 2 for T101, point 3, P8). The one paid command, one job per
 // invocation, from `packages/reference-agent`, is
 //   node --env-file=<main checkout>/.env test/lv01-launch.mjs "<job case>"
-// where `<job case>` is `paid <case>` or `dry <case>` (`lv01-job.test.ts`' cases). It starts one child,
+// where `<job case>` is `paid <case>`, `dry <case>`, `rerun <case>` or `dry-rerun <case>` (`lv01-job.test.ts`'
+// cases; a re-run is drawn from the RERUN allowance on a coordinator ruling). It starts one child,
 // `<worktree>/node_modules/.bin/vitest run test/lv01-job.test.ts -t "<job case>"`, with an explicit
 // environment: the job's allowlist (PATH, a scratch HOME and TMPDIR, the gate flag the case's first word
 // names) and `ANTHROPIC_API_KEY`, and no other name. It writes nothing, logs nothing, and exits with the
@@ -14,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 export const FLAG = "LV01_JOB";
 export const KEY = "ANTHROPIC_API_KEY";
-const CASE = /^(paid|dry) (ts-\d\d-[a-z-]+)$/u;
+const CASE = /^(paid|dry|rerun|dry-rerun) (ts-\d\d-[a-z-]+)$/u;
 const PACKAGE = fileURLToPath(new URL("..", import.meta.url));
 const VITEST = fileURLToPath(new URL("../../../node_modules/.bin/vitest", import.meta.url));
 

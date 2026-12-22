@@ -18,7 +18,15 @@ import "./legs/loopback.js";
 // The ungated cases hold AC2 over fixtures: no job runs in any suite, matrix or gate run.
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -409,6 +417,13 @@ export async function runJob(
     clearTimeout(timer);
   }
 }
+/** LV-01's runs drawn from GATE-LIVE-0's re-run allowance in `events` (T100c's count, failed attempts included). */
+const drawnOf = (events: LegAdmissionDeps["journal"]["events"]) =>
+  events.reduce(
+    (n, e) =>
+      e.kind === "admitted" && e.rerun && e.cell === "LV-01" && e.gate === G0 ? n + e.runs : n,
+    0,
+  );
 /** `job`'s admission alone, at cost zero, as `runLv01Job` makes it; nothing after it starts. */
 export function dryAdmission(job: Lv01Job, deps: Lv01Deps): LegAdmission | contracts.Refusal {
   const plan = planLegJob(lv01Input(job, deps.key));
@@ -713,6 +728,8 @@ const GATED: [string, string][] = [
         [`paid ${j.case}`, "paid"],
         [`dry ${j.case}`, "dry"],
         [`fixture ${j.case}`, "fixture"],
+        [`rerun ${j.case}`, "rerun"],
+        [`dry-rerun ${j.case}`, "dry-rerun"],
       ] as [string, string][],
   ),
   ["fixture after the gate", "fixture"],
@@ -737,6 +754,32 @@ describe("LV-01's GATE-LIVE-0 jobs through the command (T101e)", () => {
       // Kept beside the paid jobs' roots for the return (vitest prints no passing case's output).
       mkdirSync(jobsRoot("paid"), { recursive: true });
       writeFileSync(join(jobsRoot("paid"), `dry-${job.case}.json`), JSON.stringify(out, null, 2));
+      expect(existsSync(admission.stopPaid)).toBe(false);
+    });
+    // A re-run from the RERUN allowance (worker rulings 5 and 6): the paid job, and its dry admission
+    // over a scratch copy of the round's journal, STOP-PAID's scratch path never created.
+    it.runIf(MODE === "rerun")(
+      `rerun ${job.case}`,
+      async () => void (await jobCase("paid", { ...job, rerun: true })),
+      CASE_MS,
+    );
+    it.runIf(MODE === "dry-rerun")(`dry-rerun ${job.case}`, () => {
+      keepAllowed(process.env);
+      const scratch = tempRoot("t101e-dry-rerun");
+      copyFileSync(PATHS.journal, join(scratch, "journal.json"));
+      const admission = { ...fixtureAt(scratch), h2: PATHS.h2 };
+      const answer = dryAdmission(
+        { ...job, rerun: true },
+        refusingDeps(world("t101e-dry"), admission),
+      );
+      const read = "code" in answer ? answer : { ...answer.admission, plan: undefined };
+      const drawn = drawnOf(admission.journal.events);
+      const out = { answer: read, drawn, allowance: LEG_LIMITS.reruns["LV-01"] };
+      mkdirSync(jobsRoot("paid"), { recursive: true });
+      writeFileSync(
+        join(jobsRoot("paid"), `dry-rerun-${job.case}.json`),
+        JSON.stringify(out, null, 2),
+      );
       expect(existsSync(admission.stopPaid)).toBe(false);
     });
     it.runIf(MODE === "fixture")(
@@ -913,6 +956,25 @@ describe("the command's guards at fixture (T101e, AC2)", () => {
       existsSync(admission.stopPaid),
       existsSync(layoutOf(w).ledger),
     ]).toEqual([["admitted"], false, false]);
+  });
+
+  it("admits a re-run dry as a re-run: the next attempt's ref, drawing its runs from the allowance", () => {
+    const admission = {
+      ...fixtureAdmission(tempRoot("t101e-rerun")),
+      present: (n: string) => n === KEY,
+    };
+    const deps = refusingDeps(world("t101e-rerun"), admission);
+    const job = LV01_JOBS[0] as Lv01Job;
+    const first = dryAdmission(job, deps);
+    const again = dryAdmission({ ...job, rerun: true }, deps);
+    const refOf = (a: typeof first) => ("code" in a ? a.code : a.admission.ref);
+    const admitted = admission.journal.events.filter((e) => e.kind === "admitted");
+    expect([refOf(first), refOf(again), admitted.map((e) => e.rerun)]).toEqual([
+      "LV-01/1",
+      "LV-01/2",
+      [false, true],
+    ]);
+    expect([drawnOf(admission.journal.events), LEG_LIMITS.reruns["LV-01"]]).toEqual([3, 9]);
   });
 
   it("gives the after-gate case a transport that refuses every request, never the job's", async () => {

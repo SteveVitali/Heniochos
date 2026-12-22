@@ -65,6 +65,7 @@ export interface Lv01Job {
   readonly case: string;
   readonly runs: number;
   readonly kind: "full";
+  readonly rerun?: true;
 }
 export const LV01_JOBS: readonly Lv01Job[] = Object.freeze(
   GATE_CASES.map((c) => Object.freeze({ case: c, runs: 3, kind: "full" as const })),
@@ -481,6 +482,7 @@ export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
   credentials: [key],
   routeCredential: key,
   childEnvNames: ["PATH"],
+  ...(job.rerun ? { rerun: true } : {}),
 });
 
 /**
