@@ -235,8 +235,9 @@ export function createAiSdkBackend(options: AiSdkBackendOptions = {}): ModelBack
       ),
     },
     dialect: "anthropic-messages",
-    // anthropic-version (anthropic/dist/index.js:6993), content-type (provider-utils/dist/index.js:3516), user-agent (provider-utils/dist/index.js:3544)
-    headers: Object.freeze(["anthropic-version", "content-type", "user-agent"]),
+    // anthropic-version (anthropic/dist/index.js:6993), content-type (provider-utils/dist/index.js:3516), user-agent (provider-utils/dist/index.js:3544);
+    // anthropic-beta (anthropic/dist/index.js:1540, :3989: structured-outputs-2025-11-13 for a tool request to a model the layer marks structured-output, claude-haiku-5-5 at :5272; ADR-416)
+    headers: Object.freeze(["anthropic-beta", "anthropic-version", "content-type", "user-agent"]),
     credentialSlot: ANTHROPIC_WIRE.credentialSlot,
     knobs: NO_KNOBS,
     check: (request: ModelRequest) => checkAnthropicRequest(request),
