@@ -18,6 +18,9 @@
 //   placeholder (`<eval root>`, `<node bin>`).
 // - **`lv01Claims`** writes each job's report and regenerates the claim report through T100e's
 //   `regenerateClaims`.
+// - **T101f's predicates** (`predicates`, ADR-414): with them, each subject run also carries one cell per
+//   row its `table` predicate scores there (`lv01/<case>/r<n>/<row>`), and the composed rows only HOST
+//   conditions serve go on one not-run cell (`lv01/<case>/composed`).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contracts } from "@heniochos/sdk";
@@ -36,6 +39,7 @@ import { type Lv01Result, eventsOf } from "./lv01.js";
 import type { JobChecks, OwnerCheck } from "./lv01-checks.js";
 import type { HostCell } from "./lv01-host-job.js";
 import { type ConditionCell, NOT_AT_G0 } from "./lv01-conditions.js";
+import type { PredicateCell, PredicateRun } from "./lv01-predicates.js";
 import { type Lv01Row, lv01Rows } from "./lv01-rows.js";
 import { regenerateClaims } from "./regenerate-claims.js";
 
@@ -63,6 +67,11 @@ export interface Lv01ReportInput {
   readonly rows?: readonly Lv01Row[];
   /** The gate run its HOST cells bind to (SR-03): by default the job's own build and store. */
   readonly gateRun?: GateRun;
+  /** T101f's predicate cells for a run (its general pass given), and the composed rows only HOST conditions serve. */
+  readonly predicates?: {
+    readonly cells: (run: PredicateRun, general: boolean) => Promise<readonly PredicateCell[]>;
+    readonly composed: readonly string[];
+  };
 }
 type Outcome = "passed" | "failed" | "not-run" | "not-scorable";
 
@@ -180,6 +189,14 @@ export async function lv01Report(
           : undefined;
     const oracle = "a typed end, a separate scoring run of its principal, and its case's verdict";
     add(id, rs, outcome, oracle, seed, condition ? { condition, ...at } : undefined);
+    // An unexpected not-scorable reading fails the run's general pass for its predicates (T101f).
+    const subject = { subject: rs, trial: t, job: result, checks };
+    for (const p of (await input.predicates?.cells(
+      subject,
+      general && (!unscorable || designed),
+    )) ?? []) {
+      add(`${id}/${p.row}`, rs, p.outcome, `${p.row}'s predicate (ADR-414)`, [p.row]);
+    }
     for (const c of ev.conditions.filter((x) => x.case === result.job.case && x.replicate === r)) {
       const ran: Outcome = c.outcome === "failed" ? "failed" : "not-run";
       const o: Outcome = c.outcome !== "observed" ? ran : general ? "passed" : "failed";
@@ -196,6 +213,10 @@ export async function lv01Report(
     const at = c.runs[0] ? { run: { store: 0, run: c.runs[0].run } } : {};
     const cell = `lv01/${result.job.case}/${c.condition}${c.attempt ? `/${c.attempt}` : ""}`;
     add(cell, rs, o, `${c.condition}'s line, typed`, c.rows, { condition: c.condition, ...at });
+  }
+  if (input.predicates) {
+    const composed = input.predicates.composed;
+    add(`lv01/${result.job.case}/composed`, [], "not-run", "a composed predicate", composed);
   }
   const id = storeId(checks.store);
   return assembleLegReport({
