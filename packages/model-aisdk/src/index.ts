@@ -92,6 +92,12 @@ const anthropic = (p: { readonly providerMetadata?: unknown }): JsonObject =>
   isObject(p.providerMetadata) && isObject(p.providerMetadata.anthropic)
     ? p.providerMetadata.anthropic
     : {};
+const TOP_LEVEL_COMBINATORS: readonly string[] = ["allOf", "anyOf", "oneOf"];
+/** A tool's input schema as the wire oracle renders it: a top-level `oneOf`, `anyOf` or `allOf` left out, which the provider refuses (ADR-418); nested ones and every other key stay. */
+const providerSchema = (schema: object): object =>
+  isObject(schema) && TOP_LEVEL_COMBINATORS.some((k) => Object.hasOwn(schema, k))
+    ? Object.fromEntries(Object.entries(schema).filter(([k]) => !TOP_LEVEL_COMBINATORS.includes(k)))
+    : schema;
 
 /**
  * `@ai-sdk/anthropic`'s Messages model with the backend's transport, base URL and slot placeholder, so it
@@ -183,7 +189,7 @@ function optionsOf(
     type: "function" as const,
     name: t.surfaceName,
     description: t.description,
-    inputSchema: (t.input as { readonly schema: object }).schema,
+    inputSchema: providerSchema((t.input as { readonly schema: object }).schema),
   }));
   const thinking =
     r?.mode === "off"

@@ -187,6 +187,19 @@ function safeParse(text: string): unknown {
   }
 }
 
+const TOP_LEVEL_COMBINATORS: readonly string[] = ["allOf", "anyOf", "oneOf"];
+/**
+ * A tool's input schema as the Messages API takes it: a top-level `oneOf`, `anyOf` or `allOf` left out,
+ * which the provider refuses ("input_schema does not support oneOf, allOf, or anyOf at the top level";
+ * ADR-418). Nested ones and every other key stay, and a schema with none is the declared object itself.
+ * The tool's own validation before dispatch still holds the whole declared schema.
+ */
+function providerSchema(schema: JsonValue): JsonValue {
+  return isObject(schema) && TOP_LEVEL_COMBINATORS.some((k) => Object.hasOwn(schema, k))
+    ? Object.fromEntries(Object.entries(schema).filter(([k]) => !TOP_LEVEL_COMBINATORS.includes(k)))
+    : schema;
+}
+
 /** The request body (JSON, before canonicalization), with each replayed reasoning block's continuation as `signatures` gives it, in order. */
 export function renderAnthropicRequest(
   request: ModelRequest,
@@ -257,7 +270,7 @@ export function renderAnthropicRequest(
           tools: request.tools.map((t) => ({
             name: t.surfaceName,
             description: t.description,
-            input_schema: (t.input as { schema: JsonValue }).schema,
+            input_schema: providerSchema((t.input as { schema: JsonValue }).schema),
           })),
         }
       : {}),

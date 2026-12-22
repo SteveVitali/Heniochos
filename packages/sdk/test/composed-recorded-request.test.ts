@@ -128,7 +128,15 @@ function asBody(p: RequestParts) {
     .map((t) => ({
       name: t.surfaceName,
       description: t.description,
-      input_schema: "schema" in t.input ? t.input.schema : undefined,
+      // The Messages rendering's rule (T101e, ADR-418), written here since the renderers' is private: a top-level allOf, anyOf or oneOf left out.
+      input_schema:
+        "schema" in t.input
+          ? Object.fromEntries(
+              Object.entries(t.input.schema).filter(
+                ([k]) => !["allOf", "anyOf", "oneOf"].includes(k),
+              ),
+            )
+          : undefined,
     }));
   return { system: p.system, messages, ...(tools.length > 0 ? { tools } : {}) };
 }
