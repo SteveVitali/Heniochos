@@ -68,7 +68,7 @@ export interface OwnerCheck {
 const codeOf = (a: Answer) =>
   a.value?.class === "success" ? undefined : (a.value?.refusal?.code ?? a.value?.class ?? a.kind);
 /** Every distinct content reference `rs` hold, in order. */
-function refsOf(rs: Records): unknown[] {
+export function refsOf(rs: Records): unknown[] {
   const refs = new Map<string, unknown>();
   const walk = (v: unknown): void => {
     if (v !== null && typeof v === "object") {
@@ -84,7 +84,7 @@ function refsOf(rs: Records): unknown[] {
   return [...refs.values()];
 }
 /** Every committed record of every run in `e`'s store. */
-async function storeRecords(e: Captured): Promise<Records> {
+export async function storeRecords(e: Captured): Promise<Records> {
   const store = e.composition.store();
   const runs = store.ok ? await store.value.ledger.reader.streams() : [];
   const out: contracts.EventEnvelope[] = [];
