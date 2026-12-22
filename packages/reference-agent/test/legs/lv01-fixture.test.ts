@@ -330,3 +330,41 @@ describe("the job's plans, its eval request and its pacing (AC2)", () => {
     expect([called, pacer.refused.map((x) => x.code)]).toEqual([0, ["not_admitted"]]);
   });
 });
+
+describe("a step with no run holds the job (FIX.17, AC4)", () => {
+  it("ends a job whose eval ended before its second step's run opened stopped, naming that step, never completed", async () => {
+    const job = { case: "ts-07-large-output", runs: 2, kind: "full" } as const;
+    const f = fixtureDeps(job);
+    // The verifier's probe fails (`sdk`'s verifier placement id), so trial 1's scoring run is refused
+    // at admission and the eval's runner stops there, as FIX.17's finding did under a network grant.
+    const made = f.deps.sandbox;
+    const sandbox: typeof made = (request) => {
+      const m = made(request);
+      const p = m.ok ? m.value.provider : undefined;
+      if (!m.ok || p === undefined) {
+        return m;
+      }
+      const probe: typeof p.probe = (profile) =>
+        profile.placement === "evals-verifier"
+          ? Promise.reject(new Error("the verifier's probe fails"))
+          : p.probe(profile);
+      return contracts.ok({ ...m.value, provider: { ...p, probe } });
+    };
+    const r = await runLv01Job(job, { ...f.deps, sandbox }).result;
+    expect([r.report?.ok === false && r.report.error.code, r.runs.size]).toEqual([
+      "scoring_run_refused",
+      1,
+    ]);
+    const why = { code: "not_admitted", path: ["trial", 2] };
+    expect([r.record?.outcome, r.record?.steps, r.record?.reason]).toMatchObject([
+      "stopped",
+      2,
+      why,
+    ]);
+    expect(f.deps.admission.journal.events.at(-1)).toMatchObject({
+      kind: "ended",
+      outcome: "stopped",
+      reason: why,
+    });
+  }, 120_000);
+});

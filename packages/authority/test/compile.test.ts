@@ -3,7 +3,7 @@
 // version's grant-set digest; a second compile of a version is served from its cache; and every field
 // the input leaves out compiles to its deny value. Every generated profile carries the custody
 // denials, the probe fixture asserts each REQ-SEC-438 target unreachable, and a mutant profile missing
-// any denial fails.
+// any denial fails. FIX.17 (ADR-425): a placement with no network compiles to none under any grant.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { check, digest, unwrap } from "@heniochos/contracts";
@@ -11,6 +11,7 @@ import type { EgressPreset, SandboxProfile } from "@heniochos/contracts/authorit
 import { CUSTODY_TARGETS } from "@heniochos/contracts/compute";
 import {
   CUSTODY_TARGET_SOURCES,
+  type PlacementCompile,
   type PlacementInput,
   type RunAdmission,
   compileAuthority,
@@ -238,6 +239,46 @@ describe("one compile per version (AC2; REQ-SEC-215)", () => {
     expect(
       c.ok && [c.value.placements[0]?.profile.net, c.value.issues.map((i) => [i.code, i.rule])],
     ).toEqual([{ mode: "none" }, [["unenforceable_bound", "broker"]]]);
+  });
+
+  it("compiles a placement with no network to no destination and no broker issue under a fetch grant, refuses it a preset, and changes no digest without a network grant (FIX.17)", async () => {
+    const { run } = await admitted([G.fetch, G.exec]);
+    const none: PlacementInput = { ...EXEC, id: "exec-none", network: "none" };
+    // No broker endpoint, as an eval's scoring run: the networked placement beside it keeps its issue.
+    const c = compileAuthority(run.view(), { placements: [EXEC, none], roots: ROOTS });
+    const read = (x: PlacementCompile | undefined) => [
+      x?.profile.net,
+      x?.egress.destinations,
+      x?.egress.routes,
+      x?.egress.addresses.literals,
+    ];
+    expect(
+      c.ok && [
+        read(c.value.placements[1]),
+        c.value.issues.map((i) => [i.code, i.rule, i.placement]),
+      ],
+    ).toEqual([[{ mode: "none" }, [], [], []], [["unenforceable_bound", "broker", "exec-1"]]]);
+    // With the broker configured, the networked placement is brokered and the other is not.
+    const b = compileAuthority(run.view(), {
+      placements: [EXEC, none],
+      roots: ROOTS,
+      broker: BROKER,
+    });
+    expect(b.ok && b.value.placements.map((p) => p.profile.net?.mode)).toEqual(["broker", "none"]);
+    expect(
+      compileAuthority(run.view(), { placements: [{ ...none, presets: [PRESET] }], roots: ROOTS }),
+    ).toMatchObject({
+      ok: false,
+      error: { code: "config_invalid", path: ["placements", "exec-none", "presets"] },
+    });
+    // With no network grant, the member is written into no artifact: equal profile and egress digests.
+    const plain = (await admitted([G.read, G.write, G.exec])).run.view();
+    const digests = [EXEC, { ...EXEC, network: "none" } as const].map((p) => {
+      const d = compileAuthority(plain, { placements: [p], roots: ROOTS, broker: BROKER });
+      return d.ok ? [d.value.profileDigest, d.value.egressDigest] : d.error.code;
+    });
+    // The plain placement compiles (its two digests, never a code), and the member's digests equal them.
+    expect([digests[0]?.length, digests[1]]).toEqual([2, digests[0]]);
   });
 
   it("refuses a placement given twice and a preset whose digest is not its body's", async () => {

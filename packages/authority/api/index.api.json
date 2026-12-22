@@ -1691,6 +1691,7 @@
         "    readonly readOnly?: readonly string[];",
         "    readonly forbids?: readonly PathRule[];",
         "    readonly presets?: readonly EgressPreset[];",
+        "    readonly network?: \"none\";",
         "}"
       ],
       "doc": "3119e25e01bceddd"
@@ -2836,7 +2837,7 @@
       "signature": [
         "function compileAuthority(view: GrantSetView, ctx: CompileContext): Result<CompiledAuthority, Refusal>;"
       ],
-      "doc": "5173096ff5fc928f"
+      "doc": "9dab168789fba562"
     },
     "contains": {
       "kind": "function",

@@ -48,6 +48,12 @@ export interface PlacementInput {
   readonly readOnly?: readonly string[];
   readonly forbids?: readonly PathRule[];
   readonly presets?: readonly EgressPreset[];
+  /**
+   * `none`: the placement has no network, whatever the version's network grants (FIX.17; ADR-425). It
+   * compiles no egress destination, so its profile's network is `none` and it raises no broker issue,
+   * and a preset bound to it is refused. Left out, the grants decide.
+   */
+  readonly network?: "none";
 }
 /** What a version compiles against beside its grants: the placements, the configured protected roots and the broker's endpoints. */
 export interface CompileContext {
@@ -213,8 +219,9 @@ function profileFor(
 
 /**
  * The egress policy of one placement. An exec placement's: tunnel destinations from `net.connect` and
- * `net.fetch` grants, and the rules of its bound presets. An `mcp-stdio` placement's (T94n.5b; ADR-354):
- * its bound presets' credentialed routes only, and, with a route, the `net.fetch` grants' IP literals.
+ * `net.fetch` grants, none with `network: "none"` (FIX.17), and the rules of its bound presets. An
+ * `mcp-stdio` placement's (T94n.5b; ADR-354): its bound presets' credentialed routes only, and, with a
+ * route, the `net.fetch` grants' IP literals.
  */
 function egressFor(
   view: GrantSetView,
@@ -253,7 +260,7 @@ function egressFor(
       mode: "tunnel",
     } as EgressDestinationRule);
   };
-  if (p.kind === "exec") {
+  if (p.kind === "exec" && p.network !== "none") {
     for (const g of view.grants()) {
       const s = scopeOf(g);
       if (g.kind === "net.connect") {
@@ -343,7 +350,10 @@ function monitorFor(view: GrantSetView): MonitorTable {
   };
 }
 
-/** Compiles one version; a placement id given twice or a preset whose digest is not its body's refuses. */
+/**
+ * Compiles one version; a placement id given twice, a preset bound to a placement with no network, or a
+ * preset whose digest is not its body's refuses.
+ */
 export function compileAuthority(
   view: GrantSetView,
   ctx: CompileContext,
@@ -355,6 +365,15 @@ export function compileAuthority(
   const issues: CompileIssue[] = [];
   const placements: PlacementCompile[] = [];
   for (const p of ctx.placements) {
+    if (p.network === "none" && (p.presets ?? []).length > 0) {
+      return err(
+        refusal("config_invalid", "a placement with no network binds no egress preset", [
+          "placements",
+          p.id,
+          "presets",
+        ]),
+      );
+    }
     const egress = egressFor(view, p, issues);
     if (!egress.ok) {
       return egress;

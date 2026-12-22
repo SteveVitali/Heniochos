@@ -356,3 +356,34 @@ describe("sdk: the eval path over the composed engine (T94i, AC1 to AC3)", () =>
     release();
   }, 300_000);
 });
+
+describe("sdk: the scoring run under a host network grant (FIX.17, AC2)", () => {
+  it("scores the trial of a host whose user layer grants net.fetch: its subject brokered, its verifier with no network", async () => {
+    // The loopback literal, on a backend whose record states a loopback hop (ADR-406 decision 1).
+    const loopback = {
+      kind: "net.fetch",
+      scope: { hosts: ["127.0.0.1:9"], methods: ["GET"] },
+      mode: "permit",
+    };
+    const e = await evalWorld("eval-net-grant", { brokerHop: true, grants: () => [loopback] });
+    const r = await e.k.c.eval(e.request({ version: ONE.version }));
+    // Unfixed, the verifier's admission is refused, so the report is `scoring_run_refused` at `open`.
+    const trials = r.ok ? r.value.trials : [];
+    expect([codeOf(r), trials.map(reading)]).toEqual(["ok", ["scored"]]);
+    const scoring = await eventsOf(e.k, (trials[0] as Trial).scoring.run);
+    const started = scoring.find((x) => x.kind === "evals.verifier.started");
+    expect([(started?.payload as { network?: string }).network, scoring.at(-1)?.kind]).toEqual([
+      "none",
+      "ledger.run.completed",
+    ]);
+    // The grant reached the subject, whose exec placement is brokered; the verifier is probed with none.
+    const modes = (id: string) => [
+      ...new Set(
+        e.b.probed
+          .filter((p) => (p as { placement?: string }).placement === id)
+          .map((p) => (p as { net?: { mode?: string } }).net?.mode),
+      ),
+    ];
+    expect([modes(PLACEMENT), modes(VERIFIER_PLACEMENT)]).toEqual([["broker"], ["none"]]);
+  }, 120_000);
+});
