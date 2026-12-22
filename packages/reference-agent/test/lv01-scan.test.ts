@@ -37,7 +37,9 @@ import {
 import { LV01_PLACEMENT, type Live, lv01Conditions } from "./legs/lv01-conditions.js";
 import { type Lv01Evidence, lv01Claims, lv01Report } from "./legs/lv01-evidence.js";
 import { fixtureDeps } from "./legs/lv01-fixture-support.js";
-import { perJobCells } from "./legs/lv01-host-job.js";
+import { boundClaims } from "./legs/lv01-bindings.js";
+import { afterGateCells } from "./legs/lv01-host-gate.js";
+import { type HostJob, perJobCells } from "./legs/lv01-host-job.js";
 import { lv01Rows } from "./legs/lv01-rows.js";
 import { evalRoot } from "./legs/manifest.js";
 import { type Regeneration, intact } from "./legs/regenerate-claims.js";
@@ -381,6 +383,7 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
     // T101c's AC9 for its scope: `perJobCells` in each job once STOP-PAID is restored, then T101b's
     // per-job checks again over the store, each report with its HOST cells bound, the claims regenerated.
     const hosted: Record<string, LegReport> = {};
+    const per: Record<string, HostJob> = {};
     for (const r of all) {
       writeFileSync(r.f.deps.admission.stopPaid, "restored\n");
       const input = { build: BUILD, scans: r.scans };
@@ -400,6 +403,7 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
       ]);
       const ev = { ...r.ev, result: made.result, checks: made.checks, hosts: made.cells };
       hosted[r.ev.result.job.case] = await reportOf({ ...r, ev });
+      per[r.ev.result.job.case] = made;
     }
     const again = lv01Claims(hosted, tempRoot("t101c-claims"));
     if (!again.ok) {
@@ -424,6 +428,68 @@ describe("LV-01's GATE-LIVE-0 jobs checked, reported and claimed at fixture (T10
     );
     expect(ids("REQ-DX-140 REQ-ARCH-902 REQ-KRN-328").map(now)).toEqual(Array(3).fill("hold"));
     expect(ids("REQ-KRN-203 REQ-DX-151 REQ-KRN-307").map(now)).toEqual(Array(3).fill("not-run"));
+
+    // T101d's AC9 for its scope: `afterGateCells` once over the three gate stores, outside every job with
+    // STOP-PAID present, then T101b's per-job checks again over each store; the reports and claims again.
+    const jobs = Object.fromEntries(
+      all.map((r) => {
+        const c = r.ev.result.job.case;
+        return [c, { result: (per[c] as HostJob).result, deps: r.f.deps, scans: r.scans }];
+      }),
+    );
+    const after = contracts.unwrap(await afterGateCells({ build: BUILD, jobs }), "t101d");
+    const gated: Record<string, LegReport> = {};
+    for (const r of all) {
+      const c = r.ev.result.job.case;
+      const { scan, violations, destinations } = after.checks[c] as JobChecks;
+      expect([
+        violations,
+        destinations,
+        scan.found,
+        scan.vacuous,
+        scan.missed,
+        r.f.unanswered(),
+      ]).toEqual([[], [], [], [], [], 0]);
+      const hosts = [...(per[c] as HostJob).cells, ...(after.cells[c] ?? [])];
+      const result = after.results[c] as Lv01Result;
+      gated[c] = await reportOf({
+        ...r,
+        ev: { ...r.ev, result, checks: after.checks[c] as JobChecks, hosts },
+      });
+    }
+    const third = lv01Claims(gated, tempRoot("t101d-claims"));
+    if (!third.ok) {
+      throw new Error(JSON.stringify(third.error));
+    }
+    expect([third.value, JSON.stringify(gated)]).toEqual([
+      expect.not.stringMatching(HOST_PATH),
+      expect.not.stringMatching(HOST_PATH),
+    ]);
+    const gateClaims = (JSON.parse(third.value) as Regeneration).report;
+    const status = (id: string) => gateClaims.rows.find((x) => x.row === id)?.status;
+    const conditions = Object.values(gated).flatMap((rep) => rep.cells.map((c) => c.condition));
+    expect(["HOST-01c", "HOST-01p", "HOST-01q"].filter((c) => conditions.includes(c))).toHaveLength(
+      3,
+    );
+    for (const rep of Object.values(gated)) {
+      const cells = rep.cells.filter((c) => c.condition.startsWith("HOST-01"));
+      expect([rep.held, cells.every((c) => c.bound === "LV-01")]).toEqual([[], true]);
+    }
+    expect(ids("REQ-POS-708 REQ-POS-306 REQ-DX-301 REQ-DX-311").map(status)).toEqual(
+      Array(4).fill("pass"),
+    );
+    // HOST-01s and HOST-01v held (worker ruling 1 for T101d): their rows not run at G0.
+    expect(after.scope.map((c) => [c.condition, c.rows])).toEqual([
+      ["HOST-01s", []],
+      ["HOST-01v", []],
+    ]);
+    expect(ids("REQ-EVAL-304 REQ-POS-406 REQ-POS-800 REQ-RUN-200").map(status)).toEqual(
+      Array(4).fill("not-run"),
+    );
+    // AC5a: each binding reads as its gate gives it, and no LV-01 cell lists a bound row.
+    expect(
+      boundClaims(gateClaims).filter((b) => b.status !== b.expected || b.listed.length > 0),
+    ).toEqual([]);
   }, 300_000);
 
   it("reads a ts-06 cell under another reading as unexpected, and refuses a gate run of another build or store", async () => {

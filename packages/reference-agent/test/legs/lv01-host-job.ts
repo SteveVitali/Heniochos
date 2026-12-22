@@ -60,14 +60,14 @@ const body = <T>(r: contracts.EventEnvelope | undefined) => (r?.payload ?? {}) a
 const h = (s: string) => contracts.unwrap(contracts.digest(`T101c ${s}`), "t101c");
 /** One HOST cell of a job: its condition (HOST-01i's attempt), typed outcome, listed rows and runs. */
 export interface HostCell {
-  readonly condition: "HOST-01h" | "HOST-01i" | "HOST-01j" | "HOST-01t";
+  readonly condition: `HOST-01${"h" | "i" | "j" | "t" | "c" | "p" | "q" | "s" | "v"}`;
   readonly attempt?: "children" | "envelope" | "store" | "capability";
   readonly outcome: "observed" | "failed" | "not-scorable";
   readonly why: readonly string[];
   readonly rows: readonly string[];
   readonly runs: readonly contracts.RunRef[];
 }
-const cell = (c: Omit<HostCell, "outcome">, notScorable = false): HostCell => ({
+export const cell = (c: Omit<HostCell, "outcome">, notScorable = false): HostCell => ({
   ...c,
   outcome: notScorable ? "not-scorable" : c.why.length ? "failed" : "observed",
 });
@@ -373,7 +373,7 @@ function throwing(root: string) {
   return { declaredClass, registry: contracts.unwrap(registry, "t101c") };
 }
 /** The HOST compositions' `run` binding: every run scripted, each operation's one changed part. */
-function hostRun(deps: Lv01Deps, root: string, registry: tools.ToolRegistry) {
+export function hostRun(deps: Lv01Deps, root: string, registry?: tools.ToolRegistry) {
   const snapshots = contracts.unwrap(model.bindSnapshots(deps.prices, deps.capabilities), "t101c");
   const kind = verify.TEST_COMMAND_KIND;
   const task = verification(root);
@@ -395,7 +395,7 @@ function hostRun(deps: Lv01Deps, root: string, registry: tools.ToolRegistry) {
       seams: {
         // Attempt 1 binds no decision inputs, so its run has no tools plane.
         ...(op === OPS.children ? {} : { decisions: op === OPS.fault ? { facts: fault } : {} }),
-        ...(op === OPS.classifier ? { registry } : {}),
+        ...(op === OPS.classifier && registry ? { registry } : {}),
         tariff: () => deps.tariff as never,
         model: {
           endpoint: deps.model.endpoint,
@@ -409,7 +409,7 @@ function hostRun(deps: Lv01Deps, root: string, registry: tools.ToolRegistry) {
   }) as ReferenceBindings["run"];
 }
 /** A new composition over the job's store and `definition`, its clock after `after`, importing `HOST_KEY` alone. */
-function hostEngine(
+export function hostEngine(
   deps: Lv01Deps,
   more: Pick<ReferenceBindings, "fetch" | "run"> & { readonly host?: ReferenceBindings["host"] },
   definition: ReturnType<typeof jobDefinition>,
@@ -534,7 +534,7 @@ export interface HostJob {
 const refuse = (code: string, reason: string, path: string) =>
   contracts.err(contracts.refusal(code, reason, [path]));
 /** An instant an hour after the latest of `records`, on the composition's own clock. */
-const later = (...records: Records[]) =>
+export const later = (...records: Records[]) =>
   Math.max(0, ...records.flat().map((x) => Date.parse(x.at))) + 3_600_000;
 
 /**
