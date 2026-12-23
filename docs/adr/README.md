@@ -436,3 +436,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-428](ADR-428-lv03-host-cells-and-host-rows-steps.md) | LV-03's HOST cells and the HOST rows' steps | T102d | Accepted |
 | [ADR-429](ADR-429-lv03-rows-and-per-row-predicate-table.md) | LV-03's 43 rows and the per-row predicate table | T102e | Accepted |
 | [ADR-430](ADR-430-lv03-leg-reports-claims-ac9-and-real-pre-flight.md) | LV-03's leg reports, the regenerated claims, AC9 and the real pre-flight | T102f | Accepted |
+| [ADR-431](ADR-431-lv03-gate-live-0-paid-runs-and-records.md) | LV-03's GATE-LIVE-0 command, its paid runs and their records | T102g | Accepted |
