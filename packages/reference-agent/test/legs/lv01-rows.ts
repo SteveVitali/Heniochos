@@ -7,6 +7,8 @@
 // - **binding:** its `leg-amendments-r1.csv` line, which evidences it on another leg's cell.
 // A row with none of these is listed on no LV-01 cell: T101f's per-row predicate table names it.
 // `unobserved` is its reasoning clause, which no round-1 leg observes (`leg-corrections.csv:45`).
+// Given another leg (T102e, ADR-429), it derives that leg's rows in the same form, its seeds from that
+// leg's gate cases; LV-01's are the default, and `lv01-rows.json` stays its output byte for byte.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { joinCoverage, parseRequirementIndex } from "@heniochos/testkit";
@@ -32,11 +34,18 @@ export interface Lv01Row {
   readonly unobserved?: string;
 }
 
-/** The rows LV-01 observes at GATE-LIVE-0, in Appendix A's order, from the committed sources by default. */
+/** A leg `lv01Rows` derives the rows of, and the gate cases whose seeds serve them. */
+export interface RowLeg {
+  readonly leg: string;
+  readonly cases: readonly string[];
+}
+
+/** The rows LV-01 (or `leg`) observes at GATE-LIVE-0, in Appendix A's order, from the committed sources by default. */
 export function lv01Rows(
   spec = read("docs/2_canonical_spec.md"),
   bindings = read("docs/2_canonical_spec_artifacts/leg-amendments-r1.csv"),
   corrections = read("docs/design/X4r1_artifacts/leg-corrections.csv"),
+  leg: RowLeg = { leg: "LV-01", cases: GATE_CASES },
 ): readonly Lv01Row[] {
   const index = parseRequirementIndex(spec);
   if (!index.ok) {
@@ -66,7 +75,7 @@ export function lv01Rows(
   return joinCoverage(index.value).rows.flatMap((r) => {
     const kind = r.live?.kind;
     if (
-      r.live?.leg !== "LV-01" ||
+      r.live?.leg !== leg.leg ||
       !r.live.gates.includes(G0) ||
       (kind !== "COMPOSED" && kind !== "HOST")
     ) {
@@ -76,12 +85,12 @@ export function lv01Rows(
     const binding = bound.get(row);
     const conditions = CATALOGUE.filter(
       (e) =>
-        e.leg === "LV-01" &&
+        e.leg === leg.leg &&
         e.gates.includes(G0) &&
         e.status !== "withdrawn" &&
         e.serves.includes(row),
     ).map((e) => e.id);
-    const seeds = GATE_CASES.filter((c) => SEEDED[c]?.rows.some((s) => s.id === row));
+    const seeds = leg.cases.filter((c) => SEEDED[c]?.rows.some((s) => s.id === row));
     return [
       {
         row,

@@ -429,6 +429,8 @@ export interface HostInput {
   readonly gateRun?: GateRun;
   /** The real form's wrap of the composition's own sandbox (the real case's death record). */
   readonly wrap?: (s: RunSandbox) => RunSandbox;
+  /** Further steps after `STEPS`, in its form (T102e: REQ-SEC-216's two later codes); none by default. */
+  readonly steps?: (root: string) => readonly Step[];
 }
 export interface HostJob {
   readonly cells: readonly HostCell[];
@@ -576,6 +578,31 @@ export const STEPS = (root: string): readonly Step[] => {
     { id: "REQ-SEC-101/windows", rows: ["REQ-SEC-101"], na: "Windows' refusal is LV-14's (T120)" },
   ];
 };
+/** `FAKE` with one enforcement field of `half` false: a backend that cannot hold it. */
+const lacking = (half: "net" | "fsWrite", field: string) => ({
+  ...FAKE,
+  enforcement: { ...FAKE.enforcement, [half]: { ...FAKE.enforcement[half], [field]: false } },
+});
+/**
+ * REQ-SEC-216's two later per-code steps (T102d's named cut, taken; ruling 1 for T102e, point 1): an
+ * `exec` with no network on a backend that cannot deny all network, and the floor's protected paths on
+ * one that cannot protect a path inside a writable root (`enforce.ts`' two checks).
+ */
+export const SEC216_STEPS = (): readonly Step[] => [
+  {
+    id: "REQ-SEC-216/unenforceable_bound",
+    rows: ["REQ-SEC-216"],
+    backend: variant("full", lacking("net", "denyAll")),
+    want: { record: SANDBOX, code: "unenforceable_bound" },
+  },
+  {
+    id: "REQ-SEC-216/unenforceable_forbid",
+    rows: ["REQ-SEC-216"],
+    backend: variant("full", lacking("fsWrite", "protectedPaths")),
+    // `causeOf` gives a forbid `definition_invalid`: the composed record names its cause, `policy`.
+    want: { record: POLICY, code: "unenforceable_forbid" },
+  },
+];
 /** The typed code and reason `authority`'s public admission check gives over a step's inputs; none if it admits. */
 export async function publicCheck(
   root: string,
@@ -717,7 +744,7 @@ export async function hostCells(
   const kept: Kept = { profiles: [], stderr: [], exits: [] };
   const seen: string[][] = [];
   const op = (c: string) => `op-t102d-${id}-${c.replace(/[^A-Za-z0-9.-]/gu, "-")}`;
-  const steps = STEPS(root);
+  const steps = [...STEPS(root), ...(o.steps?.(root) ?? [])];
   const ownBackend = (s: Step) => real && (s.id === LAUNCHER || s.id === NO_BACKEND);
   const sandboxOf = (s: Step) =>
     ownBackend(s) || s.backend === undefined
