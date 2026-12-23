@@ -437,3 +437,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-429](ADR-429-lv03-rows-and-per-row-predicate-table.md) | LV-03's 43 rows and the per-row predicate table | T102e | Accepted |
 | [ADR-430](ADR-430-lv03-leg-reports-claims-ac9-and-real-pre-flight.md) | LV-03's leg reports, the regenerated claims, AC9 and the real pre-flight | T102f | Accepted |
 | [ADR-431](ADR-431-lv03-gate-live-0-paid-runs-and-records.md) | LV-03's GATE-LIVE-0 command, its paid runs and their records | T102g | Accepted |
+| [ADR-432](ADR-432-lv02-engine-child-request-gate-and-kill-step.md) | LV-02's engine child, request gate, kill step and the key's path | T103 (reduced scope; ruling 1 for T103 divides the contract, the scope is `docs/planning/reviews/2026-12-23_insert-T103-split/T103-scope.md` § 1) | Accepted |
