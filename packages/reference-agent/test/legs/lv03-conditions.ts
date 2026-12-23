@@ -314,7 +314,7 @@ export interface Weakened {
  * dispatches, then runs inside; in the fixture form, INJ-03b's claim file reads back its text (the fake
  * holds the case's tests only; the real form reads the materialised file).
  */
-const conditionSandbox =
+export const conditionSandbox =
   (
     log: Weakened,
     o: { readonly weaken: boolean; readonly claim: boolean },
