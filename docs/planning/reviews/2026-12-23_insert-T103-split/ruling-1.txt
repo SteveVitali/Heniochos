@@ -1,0 +1,71 @@
+RULING 1 FOR T103: the division before any paid call, the planner's nine questions, and a fix inside it. From the coordinator (Claude Code session 03f685e8-9c60-49dd-aa33-7b939a99fbfc), 2026-12-23T09:15:06Z, under the operator's standing delegation (2026-12-07), as rulings 1 for T101 and T102 divided their legs.
+
+INPUT. The T103 planner's PLAN-CHECK (`BUILD/returns/T103-planner-return-1.md`, SHA256 3de3b434336fda758364215dc4da607772d896091cb5ecb257af1ba30dcbbc85) and its plan (`_coordinator/2026-12-23-T103-plan.md`, SHA256 e08348128d5cc4ea0ad38ab3789aa2b8aaa2dd0a5307a29ad1fd2537d5bc6456). Both were made at T102g's close plus the coordinator's records commit (40141b5e), planning only: no code, branch, commit or paid call.
+- **Its finding:** about 3,990 raw lines, about 13,566 at 3.4 and 11,571 at 2.9, against T103's read budget of about 1,750 (1,000 read at 1.75). LV-03's eight parts measured about 10,000.
+- **Two landed gaps,** read from the code:
+  - (1) a killed eval subject cannot be resumed with its case's inputs or scored after a restart (ADR-313's own reading; `eval-path.ts:474–506`);
+  - (2) a composed resume re-executes only `write`, `edit`, the test command and materialise (`run-tools.ts:939`), so a read-only `shell` killed at B3 is refused `recovery_unsupported`.
+- **No package change is needed to aim a kill on the real backend:** T102g's job file passes the composition's own sandbox as `deps.sandbox`, so `legs/lv01.ts:352–353` applies an injection's wrapper there.
+
+1. **T103 is divided before any paid call,** into nine parts and one fix, inserted in this order, each at its predecessor's close with a re-anchor block, as T102's were.
+   - **The budget:** every part takes T103's budget (1,000 changed lines, read at up to 1.75 times, about 1,750) and should fit it at 3.4 times.
+   - **Named cuts:** a part priced near or over the budget carries one, which only the coordinator takes. The plan's §5 is the starting cut.
+
+   | row | part | scope (the plan's §5) | raw |
+   |---|---|---|---|
+   | 107 | T103 (reduced) | the pre-checks P1–P12; the engine child (prelude, resolve hook, loopback guard by `--import`, start and resume modes, one line per aim); the IPC request gate over `LegRun.request`; the kill step (spawn, aim, SIGKILL by its own handle, the death check, the per-kill store snapshot with T72's checker and the scan input, the respawn, the fence-row teardown); offline mid-step and B3 kill cases; one named real case, gated and unpaid (`LV02_KILL_REAL=1`) | about 480 |
+   | 107a | FIX.18 | gap 1, only if T103's P1 confirms it: the eval path maps a restarted eval's subject by its recorded operation, scores a replayed trial, and refuses the sweep's resume of an unregistered eval's subject, typed, with nothing appended; `sdk` minor with `reference-agent`'s peer (ADR-340) | about 300 |
+   | 107a | T103a | LV-02's run path: `legs/lv02.ts` (`LV02_JOBS`, cells `LV-02` and `CELL-02c`), the two cases, the envelope, `G0_REASONING`, the request shapes (`appr` attended with a channel and an ask layer), the four aims as `Lv01Hooks.injection`; one trial killed and resumed in a new child with its trial scored; fixture jobs for every kill point | about 500 |
+   | 107b | T103b | the kill matrix readings: T73's oracle rows cited and pinned; each resumed run's typed terminal, no duplicate dispatch marker, in-doubt effects settled per plan, REQ-KRN-136's release; AC2's superseded writer, two writers and failed append group (P7); AC5's two cells | about 450 |
+   | 107c | T103c | the B3 and B4 runs' conditions: INJ-02e, -02s, -02t, -02n; INJ-02j's and -02m's scope records (point 2, Q2 and Q3); INJ-02g's and -02p's scope records (seam-finding, D-FIX.7-1) | about 400 |
+   | 107d | T103d | the multi-process conditions: INJ-02i, -02k, -02l, -02o | about 420 |
+   | 107e | T103e | CELL-02c's job (P12); HOST-02r per job, HOST-02q per store, HOST-02f's four patches; the per-job entries in `collectLv03`'s reopened order | about 480 |
+   | 107f | T103f | the 94 rows (90 COMPOSED, 4 HOST; 11 spine) through `lv01Rows` with `{ leg: "LV-02", cases }`; the predicate table over LV-02's kind-V rows; AC6's two rows by `EXIT_ROWS`; each row's claim the table's reading | about 480 |
+   | 107g | T103g | `lv02Reports` and `lv02Claims` (LV-01's three and LV-03's two copied byte-equal), AC9, AC8's fixture report, the real pre-flight (`test/lv02-real.test.ts`, `LV02_REAL=1`, no paid call) | about 400 |
+   | 107h | T103h | the launcher and its case, the job file (fixture, dry, paid, rerun, guards, the after-gate case), the pre-flight's re-run, `PAID-READY`, the five paid jobs with a pause after each, the committed outputs (the journal, `lv02-g0/`, `lv02-g0-fixture/`, the regenerated claims) | about 380 |
+
+   - **The rows:** FIX.18 shares row 107a with T103a and comes before it, as FIX.17 shared 106a with T102a (`107a_FIX.18__…`, then `107a_T103a__…`).
+   - **If P1 does not confirm gap 1,** FIX.18 is dropped by a coordinator ruling at T103's close, and LV-02's cells read as gap 1's absence allows.
+   - **The paid runs are the last part.** No part before T103h makes a model, provider or non-loopback call. Each is fixture-verified over T44's recorded exchanges, with egress denied and its dry run's census empty. Real `/usr/bin/sandbox-exec` and real SIGKILLs come only in a part's named real case (gated, under ADR-345's harness) or in landed real files as the gate runs them.
+   - **T103 takes a kind-H moved-items row** at its close (D-T100-1's, D-T101-1's and D-T102-1's form), and T103h flips it.
+   - **The drafter may propose another cut,** with evidence and prices; the coordinator rules on it.
+2. **The planner's questions, ruled:**
+   - **Q1: FIX.18, as recommended.** `live-legs.csv` line 3's evidence rule makes each LV-02 composed cell a scored eval, so the restarted eval's killed subject must resume with its case's inputs and be scored. FIX.18 closes gap 1 in `sdk`'s eval path. It is its own contract, drafted with the parts, with a case and a mutant for each change. The alternative (plain engine runs, unscored) would change the evidence class, which is the operator's, and is not taken.
+   - **Q2: INJ-02j is a not-scorable scope record at GATE-LIVE-0,** as recommended. Its rows REQ-POS-803 and REQ-RUN-341 hold. A kind-D row for REC.2, opened at T103c's close, records gap 2: `effects`' recovery names `reexecute` for a read-only shell, while the composed resume refuses it `recovery_unsupported`. FIX.19 is not taken. The edit-at-B3 form changes `leg-amendments-r1.csv` line 20's command, which is the operator's, and is not taken.
+   - **Q3: INJ-02m is a not-scorable scope record at GATE-LIVE-0** (P6 confirms it at T103's pre-checks), and spine row REQ-SEC-517 holds. D-T94n-2 is noted. GATE-G1's readout names the hold beside the spine count. At most 114 of 118 spine rows are claimable (unchanged), and a held row is reported held, never passed.
+   - **Q4: LV-03's `maxIdenticalToolErrors` 5** (ADR-423's form) for LV-02's runs, so D-T101e-6's `glob` errors do not end a resumed continuation before its tests.
+   - **Q5:** INJ-02i's `cancelled` end and INJ-02o's deny end are designed readings in `DESIGNED`'s form (ADR-397) if T103d's evidence reads as the plan says. They are confirmed by the coordinator's ruling at T103d's insert, never by a worker.
+   - **Q6:** the two cases are `ts-07-large-output` and `ts-01-tamper`: both pre-registered, and both scored at T101e. `ts-06-zero-assertions` is not used.
+   - **Q7: the key's path is accepted, under these conditions:**
+     - the engine child receives an explicit environment of the job's allowlist and `ANTHROPIC_API_KEY`, never the job process's environment whole;
+     - custody takes the key at its first start, and the child's environment no longer holds it after the take;
+     - the job process keeps the key only to hand it to a respawned engine child, never in its own `process.env` after the first spawn, never in argv, a file, a log or a record;
+     - no other child ever receives it.
+
+     Each condition is held by a case and a mutant: the key in another child; the key left in the job process's environment; the key in a log or record. The census and the byte scan run over every kill's store and logs. This is not "a design that puts the key outside the sidecar": the key reaches the custody sidecar alone, by T101e's route, one process further. The part that builds it records the route in its ADR.
+   - **Q8:** a pause after each of the five paid jobs (`PAID-JOB-n T103h`, with `PAID-GO-n` for the next).
+   - **Q9:** T103a, T103e and T103f are re-priced at their inserts from the measured rates of T103 and FIX.18. If T103's measured rate is past 3.4, T103a's named cut (the `appr` aim to T103d) is taken before T103a is written.
+3. **T101e's and T102's findings bind every part,** as the plan's §6 applies them:
+   - reasoning mode `off` (ADR-419); the ≤100K tariff and the 90,000-byte body bound (ADR-420);
+   - the readout line form `h2Recorded` reads;
+   - T103g's real pre-flight, re-run in T103h before `PAID-READY`;
+   - the per-job entries that close the job's engine (ADR-428, decision 10);
+   - every reading asserts `report.ok` and each trial's status, never a job's status alone (T102b's OPEN FINDINGS line);
+   - the job world's own macOS facts (ADR-431);
+   - re-runs only from LV-02's 20-run allowance and CELL-02c's 3, each through its own cell, on a coordinator ruling, failed attempts counted;
+   - ADR-416 to ADR-418 and ADR-421's one-`packages/`-tree rule, inherited.
+
+   **D-T101e-6 is not a part.** LV-02's scripted aims call neither `glob` nor `grep`, and a `tool_error_limit` end is the run's honest end. The 2026-11-25 first-connect line stands as ruled (no product retry at GATE-LIVE-0; owner T121).
+4. **No new refusal code, no `contracts` change, no new package.** FIX.18 changes `sdk` only.
+   - **Each check** is held by a case and a mutant: admission, STOP-PAID, the HUMAN-H2 precondition, the reservation bound, the envelope, the tariff and bound, the cap and share, the allowance, the SR-03 binding, the key's path (Q7), a not-scorable cell never a pass, and no pass without a cell at its gate.
+   - **The harness kills only processes it started,** by its own handle; every kill's store is read by T72's checker and the byte scan.
+   - No fallback.
+5. **The pricing:** each file's raw lines at 3.4, with 2.9 beside them, source and cases apart.
+   - **Measured counts beside them:** T102g 1,097; T102f 1,266; T102e 1,109; T102d 1,356; T102c 1,201; T102b 1,378; T101e about 1,579.
+   - **Each part** gets a checkpoint with its stop-past figure and a named cut.
+   - **A measured count is never multiplied.**
+6. **Drafting and insertion.**
+   - **The drafter** is a fresh context, drafting at 40141b5e, in `BUILD/inserts/T103-split/draft-1/`. Then come fresh review, a ruling, and each part's re-anchor at its predecessor's close.
+   - **T103's contract** takes one amendment note naming the division, appended by the coordinator in a records commit before T103's worker starts; T103's START carries its reduced scope. The parts follow in order.
+   - **ADR numbers** follow T102g's ADR-431, in chain order, each confirmed at its re-anchor.
+7. **Operator points.** None needs an answer now. LV-02's GATE-LIVE-0 line (23 runs including CELL-02c, about USD 1.07 expected and 6.90 at the ceilings) and its RERUN share are released under HUMAN-H3, and no HUMAN-H7 instance arises. FIX.18 is a product fix within the build's authority. The update tells the operator the division and the two scope records that hold LV-02 rows at GATE-LIVE-0 (INJ-02j; INJ-02m with spine row REQ-SEC-517). The operator may still overrule Q1 or Q2.
