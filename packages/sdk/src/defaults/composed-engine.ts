@@ -118,6 +118,11 @@ export interface LiveRunLaunch {
   readonly task?: PrincipalInput;
   /** The start's operation (`runs/start`'s); none on a resume or the sweep (T94i). */
   readonly operation?: OperationRef;
+  /**
+   * On a resume, an unpark, a cancel or the sweep (FIX.18): the operation the run's start recorded,
+   * read from its header (`run-created@2`'s `submission.operation`; ADR-357); else none.
+   */
+  readonly recorded?: OperationRef;
 }
 /** One run's inputs that no published data, host port or composition field carries (ADR-299 decision 12). */
 export interface LiveRunInputs {
@@ -156,11 +161,13 @@ export interface EnginePlane {
   readonly governance: Governance;
   /** The erase coordinator over the store and that module (T94l; ADR-325). */
   readonly erasure: EraseCoordinator;
+  /** Settles once the start-up sweep has ended, however it ended (FIX.18; ADR-433). */
+  readonly swept: Promise<void>;
 }
 /**
- * The eval path's ask (T94i; ADR-313): the inputs of the running eval's own subject, by the start's
- * operation or, on a resume, by the run its start recorded; a typed refusal for an eval operation that
- * maps to no case; or undefined for any other launch, which `LiveRuns.run` answers.
+ * The eval path's ask (T94i, FIX.18; ADR-433): the inputs of an eval's own subject, by the start's
+ * operation or, on a resume, by the operation its start recorded; a typed refusal for an eval
+ * operation that maps to no case; or undefined for any other launch, which `LiveRuns.run` answers.
  */
 export type EvalRunInputs = (launch: LiveRunLaunch) => Result<LiveRunInputs, Refusal> | undefined;
 /** What the engine role starts over: the supervisor's start, the started store and custody, and the composition. */
@@ -189,9 +196,16 @@ const refusalOf = (e: Refusal | readonly Issue[]): Refusal =>
     ? refusal("definition_invalid", "the stored definition does not compile", ["definition"])
     : (e as Refusal);
 
-/** The run's header facts: its principal, its conversation and the definition digest its plan binding names. */
+/**
+ * The run's header facts: its principal, its conversation, its recorded submission (ADR-357) and
+ * the definition digest its plan binding names.
+ */
 async function headerOf(reader: LiveStore["ledger"]["reader"], run: RunRef) {
-  type Created = { readonly principal?: string; readonly conversation?: string };
+  type Created = {
+    readonly principal?: string;
+    readonly conversation?: string;
+    readonly submission?: { readonly operation?: OperationRef };
+  };
   let created: Created | undefined;
   let definition: unknown;
   for await (const e of reader.events(run, {
@@ -707,10 +721,12 @@ export async function startEnginePlane(
           : refusal("run_unknown", "the store holds no header of the run", ["run"]),
       );
     }
+    const recorded = header.submission?.operation;
     const launch: LiveRunLaunch = {
       run,
       principal: header.principal as string,
       definition: stored.document as unknown as PublishedDefinition,
+      ...(recorded ? { recorded } : {}),
     };
     const asked = inputsOf(launch);
     if (!asked.ok) {
@@ -754,6 +770,7 @@ export async function startEnginePlane(
         .catch(() => undefined)
         .finally(() => (sweeping = undefined))
     : undefined;
+  const swept = (sweeping ?? Promise.resolve()).then(() => undefined);
 
   // Each `runs/start` call's request commitment, by its operation, while its handler runs: `launch`
   // records it on the run's header as the submission the receipt journal reads (ADR-357).
@@ -985,6 +1002,7 @@ export async function startEnginePlane(
     engine,
     governance: data.governance,
     erasure: data.erasure,
+    swept,
     connect(given?: unknown) {
       const opened = given === undefined ? runs.identity.openAuthSession() : ok(given);
       if (!opened.ok) {

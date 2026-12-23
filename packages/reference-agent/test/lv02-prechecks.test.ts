@@ -4,12 +4,13 @@ import "./no-network.js";
 // (`lv02-kill-real.test.ts`). A behavioural case reads what a kill or a restart does; where the scope
 // routes a construction to a later part, the case reads the landed anchor it rests on. Each reading and
 // its route is in ADR-432:
-// - P1 (gap 1; FIX.18's insert reads all eight): the restarted engine's start-up sweep alone asks for a
-//   killed eval subject's inputs, before any eval runs, and gets `LiveRuns.run`'s; on them its resume is
-//   refused (`unsupported_requirement` at `["mcp","servers"]`), appending nothing, so the subject is never
-//   resumed or scored; its header records its operation; the same eval in the new engine replays each
-//   trial's start with no launch and refuses its scoring `trial_unknown`; `eval_operation_unmapped` is the
-//   eval form's unmapped code.
+// - P1 (gap 1), reversed by FIX.18 (ADR-433) into its regression: a restarted engine with no eval
+//   bound refuses the killed eval subject's sweep and resume `eval_operation_unmapped`, appending
+//   nothing, where T103 read `unsupported_requirement` on `LiveRuns.run`'s inputs; its header
+//   records its operation; the same eval there replays each trial's start with no launch and
+//   refuses its scoring `trial_unknown`. Restarted again with the eval bound (`LiveCoreDeps.eval`),
+//   the start-up sweep alone resumes the subject on its case's inputs, and the eval scores the
+//   killed trial once, reading the other back.
 // - P2: the legs' modules load in a plain Node child only with the resolve hook's `vitest` stand-in.
 // - P3 and P11 over one mid-step kill: the custody sidecar exits with its engine child; the cut-off call's
 //   close, its reservation released at its bound before the next call, and the body after the resume.
@@ -18,24 +19,38 @@ import "./no-network.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { contracts, deployment, evals, ledger, ledgerSqlite, model, tools } from "@heniochos/sdk";
+import {
+  type EvalRequest,
+  type LiveCoreComposition,
+  contracts,
+  createLiveCoreComposition,
+  evals,
+  ledger,
+  ledgerSqlite,
+  model,
+  referenceCodingDefinition,
+  referenceConversationDefinition,
+  tools,
+} from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
+import type { ReferenceBindings } from "../src/index.js";
 import { NAME, sessionOf } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
-import { SCOPE, tempRoot } from "./support.js";
+import { CONFIG, LATER, SCOPE, localIdentity, started, tempRoot } from "./support.js";
 import { RUN_ENDS } from "./legs/dry-run.js";
 import {
+  type Lv01Deps,
   type Lv01Job,
+  type Lv01Pacer,
   eventsOf,
   lv01Engine,
   lv01Eval,
-  lv01Pacer,
   lv01Run,
   runLv01Job,
 } from "./legs/lv01.js";
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { type ChildMessage, type Kill, killJob, killOnAim, recordsOf } from "./legs/lv02-kill.js";
-import { EVAL_CONFIG, evalRoot } from "./legs/manifest.js";
+import { EVAL_CONFIG } from "./legs/manifest.js";
 import { holdNext, killAt } from "./legs/seams.js";
 
 const KEY = contracts.fakeCredential("anthropic-api-key", 104);
@@ -49,6 +64,86 @@ interface Answer {
 }
 const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
 const body = (r: Records[number] | undefined) => (r?.payload ?? {}) as Record<string, unknown>;
+/** A pacer admitting every request of a run the job did not start (a resumed subject's). */
+const ADMITTED: Lv01Pacer = {
+  runs: new Map(),
+  refused: [],
+  live: () => undefined,
+  replicate: () => undefined,
+  counted: (_r, client) => client,
+  open: async () => undefined,
+  done: () => undefined,
+  close: () => undefined,
+};
+/**
+ * `lv01Engine`'s engine (`legs/lv01.ts`) over the same world, definitions and run binding,
+ * constructed with `request` bound (`LiveCoreDeps.eval`; FIX.18, ADR-433), as a restarted job's
+ * engine is.
+ */
+async function boundEngine(
+  deps: Lv01Deps,
+  run: ReferenceBindings["run"],
+  snapshots: model.BoundSnapshots,
+  request: EvalRequest,
+): Promise<Captured> {
+  const coding = referenceCodingDefinition({ model: deps.model });
+  const envelope = { profile: "default@1", set: { budget: { cost_usd: usd("30", 2).amount } } };
+  const definitions = {
+    coding: {
+      ...coding,
+      settings: { ...coding.settings, envelope: envelope as never },
+      plan: {
+        ...coding.plan,
+        bindings: { ...coding.plan.bindings, envelope: envelope as never },
+        beside: snapshots.bindings,
+      },
+    },
+    conversation: referenceConversationDefinition({ model: deps.model }),
+  };
+  const identity = localIdentity();
+  let composition: LiveCoreComposition | undefined;
+  const createComposition = ((c, d) =>
+    (composition = createLiveCoreComposition(c, {
+      ...d,
+      eval: request,
+    }))) as typeof createLiveCoreComposition;
+  const more = { identity, fetch: deps.transport, run, definitions, createComposition };
+  const config = { ...CONFIG, model: deps.model, importedSecrets: [deps.key] };
+  const engine = await started(deps.world, more, config);
+  const session = () => {
+    const opened = identity.openAuthSession();
+    if (!opened.ok) {
+      throw new Error(opened.error.code);
+    }
+    return opened.value;
+  };
+  return { engine, composition: composition as LiveCoreComposition, identity, session };
+}
+/** A resume of `run` through `e`'s session at its head: the refusal it answers, if any. */
+async function resumeOf(e: Captured, run: contracts.RunRef) {
+  const got = await sessionOf(e).runs.get({ run });
+  const expectedHead = got.kind === "result" ? (got.value as { head: unknown }).head : undefined;
+  const at = { operationId: "op-p1", run, expectedHead };
+  const resumed = await sessionOf(e).runs.resume(at as never);
+  return resumed.kind === "result" ? (resumed.value as Answer).refusal : undefined;
+}
+/** Each scoring run's trial in `e`'s store, from each header that carries one. */
+async function scoringTrials(e: Captured) {
+  const store = e.composition.store();
+  const out: string[] = [];
+  const { reader } = store.ok ? store.value.ledger : { reader: undefined };
+  for (const s of (await reader?.streams()) ?? []) {
+    const headers = { kinds: ["ledger.run.created"] };
+    for await (const h of s.kind === "run" && reader
+      ? reader.events(s.ref as never, headers)
+      : []) {
+      const trial = (h.correlate as { trial?: string } | undefined)?.trial;
+      out.push(...(trial ? [trial] : []));
+    }
+  }
+  return out.sort();
+}
+
 /** A kill at `aim` and the next child's resume: the kill, the end message and the run's records. */
 async function killed(label: string, aim: "mid" | "b3", argv?: readonly string[], endMs?: number) {
   const j = killJob(label, NAME, KEY);
@@ -64,7 +159,7 @@ async function killed(label: string, aim: "mid" | "b3", argv?: readonly string[]
 }
 
 describe("the pre-checks (AC1)", () => {
-  it("P1: a restarted engine's sweep asks the host's inputs for a killed eval subject, and its resume is refused", async () => {
+  it("P1, reversed by FIX.18: unbound, a restarted engine refuses a killed eval subject eval_operation_unmapped; bound, its sweep resumes the subject and the trial is scored once", async () => {
     const job: Lv01Job = { case: "ts-07-large-output", runs: 2, kind: "full" };
     const f = fixtureDeps(job);
     const held = holdNext();
@@ -80,57 +175,61 @@ describe("the pre-checks (AC1)", () => {
     // E2 over the same world, its `run` binding recording each launch it is asked for.
     f.w.env[NAME] = f.deps.world.env[NAME] ?? contracts.fakeCredential("anthropic-api-key", 95);
     const snapshots = model.bindSnapshots(f.deps.prices, f.deps.capabilities);
-    const inner = lv01Run(
-      f.deps,
-      job,
-      lv01Pacer(ops),
-      snapshots.ok ? snapshots.value : ({} as never),
-    );
-    const launches: {
-      run: string;
-      op: string | undefined;
-      starting: boolean;
-      workspace: unknown;
-    }[] = [];
-    let up = false;
-    const e2 = await lv01Engine(
-      f.deps,
-      (launch) => {
-        const given = inner(launch);
-        const { run, operation } = launch;
-        const workspace = given.request.placement.workspace;
-        launches.push({ run: run.run, op: operation?.id, starting: !up, workspace });
-        return given;
-      },
-      snapshots.ok ? snapshots.value : ({} as never),
-      usd("30", 2),
-    );
-    up = true;
-    const layout = deployment.defaultLayout(f.w.host.facts());
-    const root = layout.ok ? evalRoot(layout.value) : "";
-    // Readings 3, 5 and the score: the same eval replays each start (no launch), its scoring refused.
-    const request = lv01Eval(f.deps, job, e2);
-    const again = request.ok ? await e2.composition.eval(request.value) : request;
-    expect([launches.length, again.ok ? "scored" : again.error.code]).toEqual([1, "trial_unknown"]);
-    // Readings 1, 4 and 6: the sweep alone asked for the subject's inputs, `LiveRuns.run`'s, before any eval
-    // ran; on them its resume is refused, appending nothing (the subject is never resumed or scored).
-    expect(launches).toEqual([{ run: subject.run, starting: false, workspace: [root] }]);
+    const bound = snapshots.ok ? snapshots.value : ({} as never);
+    const inner = lv01Run(f.deps, job, ADMITTED, bound);
+    const launches: { run: string; op: string | undefined; recorded: string | undefined }[] = [];
+    const run: ReferenceBindings["run"] = (launch) => {
+      launches.push({
+        run: launch.run.run,
+        op: launch.operation?.id,
+        recorded: launch.recorded?.id,
+      });
+      return inner(launch);
+    };
+    const e2 = await lv01Engine(f.deps, run, bound, usd("30", 2));
+    // With no eval bound, the sweep and a resume are refused before `LiveRuns.run` is asked,
+    // appending nothing: the code FIX.18's (d) names, where T103 read `unsupported_requirement` at
+    // `mcp.servers`.
     const kinds = (await eventsOf(e2, subject)).map((x) => x.kind);
     expect(kinds.slice(-1)).toEqual(["ledger.run.suspended"]);
-    const got = await sessionOf(e2).runs.get({ run: subject });
-    const expectedHead = got.kind === "result" ? (got.value as { head: unknown }).head : undefined;
-    const at = { operationId: "op-p1", run: subject, expectedHead };
-    const resumed = await sessionOf(e2).runs.resume(at as never);
-    const refusal = resumed.kind === "result" ? (resumed.value as Answer).refusal : undefined;
-    expect([refusal?.code, refusal?.path]).toEqual(["unsupported_requirement", ["mcp", "servers"]]);
+    const refusal = await resumeOf(e2, subject);
+    expect([refusal?.code, refusal?.path]).toEqual(["eval_operation_unmapped", ["operation"]]);
     expect((await eventsOf(e2, subject)).map((x) => x.kind)).toEqual(kinds);
-    // Reading 2: the subject's header records its start's operation (`run-created@2`'s `submission`).
+    // The subject's header records its start's operation (`run-created@2`'s `submission`).
     const created = body(of(await eventsOf(e2, subject), "ledger.run.created")[0]);
     expect((created.submission as { operation?: { id?: string } }).operation?.id).toBe(ops[1]);
-    // Reading 7: the code for an operation of the eval form that names no case.
-    expect(source("sdk/src/defaults/eval-path.ts")).toContain(
-      'refusal("eval_operation_unmapped", "the eval\'s operation names no case of its version"',
-    );
+    // The same eval, unbound, replays each start (no launch), its scoring refused, as before.
+    const request = lv01Eval(f.deps, job, e2);
+    const again = request.ok ? await e2.composition.eval(request.value) : request;
+    expect([launches, again.ok ? "scored" : again.error.code]).toEqual([[], "trial_unknown"]);
+    await e2.engine.close(LATER);
+    // E3, constructed with the eval bound: its start-up sweep alone resumes the subject on its
+    // case's inputs, and the eval scores the killed trial once. E2 took the imported key at its
+    // start, so E3 is given its own fake one.
+    f.w.env[NAME] = contracts.fakeCredential("anthropic-api-key", 118);
+    const e3 = await boundEngine(f.deps, run, bound, (request as { value: EvalRequest }).value);
+    const report = await e3.composition.eval((request as { value: EvalRequest }).value);
+    const trials = report.ok ? report.value.trials : [];
+    expect([report.ok, trials.map((t) => t.scoring.record.outcome.kind)]).toEqual([
+      true,
+      ["scored", "scored"],
+    ]);
+    expect(launches).toEqual([{ run: subject.run, op: undefined, recorded: ops[1] }]);
+    // Resumed once, on the case's inputs: it ran the case's test command (the host's inputs bind no
+    // verification in this job), which this fixture backend cannot execute in a re-attached
+    // placement, so the subject ends `verification_unavailable`, as T103's B3 kill reads it here
+    // (ADR-432).
+    const records = await eventsOf(e3, subject);
+    expect(records.filter((x) => x.kind === "ledger.run.resumed")).toHaveLength(1);
+    const tested = of(records, "effects.effect.intended").map((x) => body(x).tool);
+    expect(tested).toContainEqual({ id: "verify.test-command", version: "0.1.0" });
+    expect([records.at(-1)?.kind, body(records.at(-1)).reason]).toEqual([
+      "ledger.run.failed",
+      "verification_unavailable",
+    ]);
+    // One scoring run per trial attempt in the store: E1's for replicate 1, read back, E3's for 2.
+    const trialsOf = ops.map((o) => o.slice(0, -2)).sort();
+    expect(await scoringTrials(e3)).toEqual(trialsOf);
   });
 
   it("P2: the legs' modules load in a plain Node child only with the vitest stand-in", async () => {

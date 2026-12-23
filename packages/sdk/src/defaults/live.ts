@@ -11,7 +11,9 @@
  * - `keystore`: the keystore port with `custody: "sidecar"` over the custody child;
  * - `egress`: the broker client over the same child (deny by default, the model-provider preset);
  * - `eval`: `evals`' local-task runner over the engine and the store, each trial scored in its own
- *   scoring run, its verifier admitted in a placement of its own (T94i; `eval-path.ts`).
+ *   scoring run, its verifier admitted in a placement of its own (T94i; `eval-path.ts`); an eval
+ *   bound at construction is mapped at the engine role's start, before its start-up sweep (FIX.18;
+ *   ADR-433).
  * It starts through T85's supervisor, custody, then the store, then the engine, after taking the
  * imported secrets from the orchestrator's environment, and admits no engine while custody is not
  * ready. Construction checks the configuration and the seams and calls no port, reads no file, clock
@@ -101,6 +103,14 @@ export interface LiveCoreDeps extends AmbientDeps {
    * restore, since no principal session carries `data.policy`.
    */
   readonly restore?: RestoreSources;
+  /**
+   * The eval bound at construction (FIX.18; ADR-433): its mapping is resolved at the engine role's
+   * start, after the store's and before the start-up sweep, so the sweep resumes a subject of its
+   * version killed with an earlier engine on its case's inputs, and a later `eval` call of its
+   * version runs it once the sweep has ended. A mapping that cannot be resolved starts no engine.
+   * None by default.
+   */
+  readonly eval?: EvalRequest;
 }
 /** §3.2's seven fields, each bound to its kind, and the supervisor's calls. */
 export interface LiveCoreComposition {
@@ -197,7 +207,11 @@ export function createLiveCoreComposition(
       (minted) => () =>
         minted.next()
     )(uuidv7(deps.clock ? { clock: deps.clock } : {})),
+    ...(deps.eval ? { bound: deps.eval } : {}),
+    swept: () => swept,
   });
+  // The current engine start's sweep, which a later call of the bound eval waits for (FIX.18).
+  let swept: Promise<void> = Promise.resolve();
   // The values taken at start-up, handed to the first custody start only and then dropped.
   let pending: ReadonlyMap<string, string> = new Map();
   const take = () => {
@@ -215,22 +229,32 @@ export function createLiveCoreComposition(
       // a lost child's port refuses `custody_unavailable` itself.
       store: storePort(slots, c.scope, (scope) => slots.custody?.scoped(scope), ambient),
       // The engine's seams are bound at its role's start, over the started store and custody and the gate.
-      engine: enginePort(slots, c.scope, (start) =>
-        slots.store && slots.custody
-          ? startEnginePlane({
-              start,
-              live: slots.store,
-              custody: slots.custody,
-              runs: deps.runs,
-              host,
-              fields: () => self.value as LiveCoreComposition,
-              ambient,
-              evals: evals.ask,
-              ...(deps.exports ? { exports: deps.exports } : {}),
-              ...(deps.restore ? { restore: deps.restore } : {}),
-            })
-          : Promise.resolve(unavailable("store")),
-      ),
+      engine: enginePort(slots, c.scope, async (start) => {
+        if (!slots.store || !slots.custody) {
+          return unavailable("store");
+        }
+        // The bound eval's mapping first, so the sweep the plane begins finds it (FIX.18; ADR-433).
+        const mapped = await evals.bind(slots.store);
+        if (!mapped.ok) {
+          return mapped;
+        }
+        const plane = await startEnginePlane({
+          start,
+          live: slots.store,
+          custody: slots.custody,
+          runs: deps.runs,
+          host,
+          fields: () => self.value as LiveCoreComposition,
+          ambient,
+          evals: evals.ask,
+          ...(deps.exports ? { exports: deps.exports } : {}),
+          ...(deps.restore ? { restore: deps.restore } : {}),
+        });
+        if (plane.ok) {
+          swept = plane.value.swept;
+        }
+        return plane;
+      }),
     },
   );
   let gate: DeploymentGate | undefined;

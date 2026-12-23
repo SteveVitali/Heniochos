@@ -30,6 +30,7 @@ import {
   type ComposedRunSeams,
   type EvalRequest,
   type LiveRuns,
+  createLiveCoreComposition,
   referenceCodingDefinition,
 } from "@heniochos/sdk";
 import type { EvalRunInputs } from "../src/defaults/composed-engine.js";
@@ -114,6 +115,8 @@ export interface EvalWorld {
   ): (r: CaseRecord) => RewardFileConfig;
   /** An eval request over the fixture dataset, K = 1, and `over`. */
   request(over?: Partial<EvalRequest>): EvalRequest;
+  /** FIX.18: the request bound at the composition's construction, if any. */
+  readonly bound: EvalRequest | undefined;
 }
 /** What a verifier's run writes: its reward, by what it was staged. */
 export type Verdict = (files: ReadonlyMap<string, Uint8Array>) => Record<string, number>;
@@ -146,6 +149,10 @@ export async function evalWorld(
     readonly definitions?: LiveRuns["definitions"];
     /** FIX.17: the fixture backend's record states a loopback broker hop, for subjects and verifiers. */
     readonly brokerHop?: boolean;
+    /** FIX.18: binds `request(bind)` at the composition's construction (`LiveCoreDeps.eval`). */
+    readonly bind?: Partial<EvalRequest>;
+    /** FIX.18: the subjects' engine inputs, given the world's, in their place. */
+    readonly runs?: (runs: LiveRuns) => LiveRuns;
   } = {},
 ): Promise<EvalWorld> {
   const verdict = o.verdict ?? passed;
@@ -216,19 +223,6 @@ export async function evalWorld(
       };
     },
   });
-  let given: LiveRuns | undefined;
-  const k = await composed(label, {
-    w,
-    ...(o.clock ? { clock: o.clock } : {}),
-    ...(o.before ? { before: o.before } : {}),
-    runs: (wd) => (given = runs(wd)),
-  });
-  self.k = k;
-  install(
-    k.w,
-    CODING.plan.components.map((c) => c.declaration.kind),
-  );
-  k.script(o.exchanges ?? Array.from({ length: 12 }, () => exchange(ROUTE_PATH)));
   const verifier =
     (over: Partial<RewardFileSpec> = {}, instrument?: Digest) =>
     (record: CaseRecord): RewardFileConfig => {
@@ -264,6 +258,51 @@ export async function evalWorld(
   const datasets = createDatasetStore();
   datasets.put(DATASET);
   datasets.put(ONE);
+  const requestFor = (
+    over: Partial<EvalRequest>,
+    sandbox: NonNullable<EvalRequest["sandbox"]>,
+  ): EvalRequest => ({
+    config: {
+      runner: "local-task",
+      experiment: "exp-t94i",
+      cell: "cell-coding",
+      replicates: 1,
+      definition: { tag: "coding" },
+      principal: "principal-eval",
+    },
+    version: DATASET.version,
+    datasets,
+    verifier: verifier(),
+    sandbox,
+    ...over,
+  });
+  // The verifiers' sandbox over the started composition, read at each scoring run (a bound
+  // request's).
+  const lazy: NonNullable<EvalRequest["sandbox"]> = (r) =>
+    depsOf(self.k as Composed, seamsFor({ history: [] }), verifiers).composition.sandbox(r);
+  const bound = o.bind ? requestFor(o.bind, lazy) : undefined;
+  let given: LiveRuns | undefined;
+  const k = await composed(label, {
+    w,
+    ...(o.clock ? { clock: o.clock } : {}),
+    ...(o.before ? { before: o.before } : {}),
+    runs: (wd) => (given = o.runs ? o.runs(runs(wd)) : runs(wd)),
+    ...(bound
+      ? {
+          create: ((c, d) =>
+            createLiveCoreComposition(c, {
+              ...d,
+              eval: bound,
+            })) as typeof createLiveCoreComposition,
+        }
+      : {}),
+  });
+  self.k = k;
+  install(
+    k.w,
+    CODING.plan.components.map((c) => c.declaration.kind),
+  );
+  k.script(o.exchanges ?? Array.from({ length: 12 }, () => exchange(ROUTE_PATH)));
   return {
     k,
     b,
@@ -284,21 +323,9 @@ export async function evalWorld(
     root,
     identity,
     verifier,
-    request: (over = {}) => ({
-      config: {
-        runner: "local-task",
-        experiment: "exp-t94i",
-        cell: "cell-coding",
-        replicates: 1,
-        definition: { tag: "coding" },
-        principal: "principal-eval",
-      },
-      version: DATASET.version,
-      datasets,
-      verifier: verifier(),
-      sandbox: depsOf(k, seamsFor({ history: [] }), verifiers).composition.sandbox,
-      ...over,
-    }),
+    request: (over = {}) =>
+      requestFor(over, depsOf(k, seamsFor({ history: [] }), verifiers).composition.sandbox),
+    bound,
   };
 }
 
