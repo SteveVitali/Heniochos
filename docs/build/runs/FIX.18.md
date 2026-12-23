@@ -3,6 +3,9 @@
 - Harness: claude-code/claude-opus-5-5/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-23T13:34:00Z
+- Trace: no `runs/FIX.18.trace.jsonl`, as with every earlier ticket of this build (chain notes); `build-trace.py record --dry-run` wrote nothing.
+- Closed: 2026-12-23T16:51:46Z
+- ci: none-declared (locally-green)
 - Spec: docs/tickets/107a_FIX.18__eval-subject-after-restart.md (SHA256 d29ccb86…, matching the START's pin; its re-anchor block read first)
 - Base: stevenvitali/heniochos-spec1-t103 at 6e1b4891cdd525c983ec7748b184fce8d5f61c3f (T103's close ef84e957 and the coordinator's insert of FIX.18, records only)
 - Branch: stevenvitali/heniochos-spec1-fix-18; PR stacked (opened by the coordinator at landing)
@@ -15,6 +18,8 @@
 
 - 2026-12-23T13:34:00Z: branch made from 6e1b4891, clean.
 - 2026-12-23T13:51:04Z: AC power; load 3.92 / 4.23 / 5.80; swap 11,670 of 13,312 MB; 18 GiB free.
+- 2026-12-23T16:47Z: change commit `716cef87` (the sweeps clean, the validator clean); the gate (run 2) green on the tree it holds.
+- 2026-12-23T16:51:46Z: the close: `ci-boundary.sh --no-wait` read `ci: none-declared (locally-green)`; BUILD_INDEX row `107a`; the LEDGER's CLOSED line, CURRENT STATE (`lastCompleted: FIX.18`, `nextTicket: T104`, the lowest unlanded chain row, `chainTip` this branch) and the PHASE LOG `done` line; the D-T94i-1 and D-T103-1 notes. Interruption: the session stopped on an account error during gate run 2's matrix (the operator's re-login) and was resumed by the coordinator; the background matrix ran on and was read without a second start.
 
 ## Deferrals read
 
