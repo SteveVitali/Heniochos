@@ -16,8 +16,7 @@ import "./legs/loopback.js";
 //   one leg report per job and the claim report regenerated over the three, with STOP-PAID present, no
 //   key, and a transport that refuses every request.
 // The ungated cases hold AC2 over fixtures: no job runs in any suite, matrix or gate run.
-import { execFileSync, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -30,28 +29,54 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { budget, contracts, createCompositionHost, deployment, model } from "@heniochos/sdk";
+import { budget, contracts, type model } from "@heniochos/sdk";
 import { monotonicClock, timingHost } from "@heniochos/testkit";
-import { afterAll, describe, expect, it } from "vitest";
-import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
-import { controlled, scanCase, scanStore } from "./byte-scan.js";
-import { LIMITS } from "./composed-world.js";
+import { describe, expect, it } from "vitest";
 import type { Captured } from "./flow-support.js";
-import { type World, filesUnder, localIdentity, tempRoot, world } from "./support.js";
+import {
+  CASE_MS,
+  CLEAN,
+  FLAG,
+  HAIKU_HOST,
+  HOST_PATH,
+  JOB_MS,
+  KEY,
+  PATHS,
+  ROOT,
+  SECOND,
+  at,
+  buildOf,
+  canariesOf,
+  census,
+  depsOf,
+  drawnOf,
+  dryAdmission,
+  fixtureAt,
+  fixtureStart,
+  git,
+  head,
+  jobWorld,
+  keepAllowed,
+  layoutOf,
+  present,
+  readingsOf,
+  refusing,
+  refusingDeps,
+  roundAdmission,
+  scansOf,
+  stamp,
+  unwrap,
+  utf8,
+  withLifted,
+} from "./job-support.js";
+import { tempRoot, world } from "./support.js";
 import { CASE_SET, REWARD_FILES } from "./legs/cases/case-set.js";
 import { CLAIM_STATUSES } from "./legs/claim-report.js";
 import type { RunSandbox } from "./legs/driver.js";
 import { fixtureAdmission } from "./legs/dry-run.js";
-import { type ByteScan, type LegReport, SCRIPTED } from "./legs/evidence.js";
-import { HAIKU_5_5, HAIKU_CAPABILITIES, HAIKU_PRICES, HAIKU_TARIFF } from "./legs/haiku.js";
-import { openLegJournal } from "./legs/job-journal.js";
-import {
-  LEG_LIMITS,
-  type LegAdmission,
-  type LegAdmissionDeps,
-  admitLegJob,
-  planLegJob,
-} from "./legs/jobs.js";
+import type { LegReport } from "./legs/evidence.js";
+import { HAIKU_TARIFF } from "./legs/haiku.js";
+import { LEG_LIMITS } from "./legs/jobs.js";
 import {
   LV01_JOBS,
   MAX_BODY_BYTES,
@@ -59,11 +84,8 @@ import {
   type Lv01Job,
   type Lv01Result,
   bodyBound,
-  eventsOf,
-  lv01Input,
   nodeBin,
   runLv01Job,
-  spendOf,
 } from "./legs/lv01.js";
 import {
   type JobChecks,
@@ -92,26 +114,11 @@ import {
   writeNft,
 } from "./legs/lv01-predicates.js";
 import { lv01Rows } from "./legs/lv01-rows.js";
-import { caseManifest, evalRoot } from "./legs/manifest.js";
+import { evalRoot } from "./legs/manifest.js";
 import { type Regeneration, intact } from "./legs/regenerate-claims.js";
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const PKG = fileURLToPath(new URL("..", import.meta.url));
-const at = (p: string) => join(ROOT, p);
-export const FLAG = "LV01_JOB";
-const KEY = "ANTHROPIC_API_KEY";
-const SECOND = "LV01_SECOND_FAKE";
 const MODE = process.env[FLAG];
-const G0 = "GATE-LIVE-0";
-/** The job's allowlist (P8): the launcher's names; the key stays beside them until custody takes it. */
-export const ALLOWLIST: readonly string[] = ["PATH", "HOME", "TMPDIR", FLAG];
-/** STOP-PAID, the round's journal and HUMAN-H2's records (ADR-415). */
-export const PATHS = {
-  stopPaid: at("out/t101/STOP-PAID"),
-  journal: at("docs/build/reports/leg-jobs-journal.json"),
-  h2: { readout: at("docs/build/readouts/HUMAN-H2.md"), ledger: at("docs/build/LEDGER.md") },
-  reports: at("docs/build/reports"),
-};
 type Mode = "paid" | "fixture";
 /** Each mode's leg reports and claim report (`lv01Claims`' layout), and its jobs' kept roots outside the worktree. */
 const OUT: Record<Mode, string> = {
@@ -119,229 +126,6 @@ const OUT: Record<Mode, string> = {
   fixture: at("docs/build/reports/lv01-g0-fixture"),
 };
 const jobsRoot = (m: Mode) => join(realpathSync(tmpdir()), `heniochos-t101e-${m}`);
-/** The paid runs' output cap per model call: T95's fixture 256 cannot hold a real turn (ADR-415). */
-export const LIVE_LIMITS = { ...LIMITS, maxOutputTokens: 4096 };
-/**
- * The G0 runs' reasoning mode, `off` (the provider's `thinking: {"type": "disabled"}`; worker ruling 11 for
- * T101e): Haiku 5.5 thinks by default, and a replayed reasoning block reads back no continuation
- * (D-T101e-4), so the run's next request is refused before it is sent. No G0 clause reads reasoning.
- */
-export const G0_REASONING = Object.freeze({ mode: "off" as const });
-/** The job's runner timeout, inside L7's 150 minutes from the admission; the case's own sits above it. */
-export const JOB_MS = 145 * 60_000;
-const CASE_MS = 155 * 60_000;
-const HAIKU_HOST = "api.anthropic.com";
-const CLEAN: ByteScan = { read: {}, found: [], vacuous: [], missed: [] };
-const HOST_PATH = /\/(?:Users|home|private|var|tmp|Volumes)\//u;
-const BLOB = "T101E-CONTROL-BLOB";
-const utf8 = (s: string) => new TextEncoder().encode(s);
-const stamp = () => new Date().toISOString();
-const unwrap = <T>(r: contracts.Result<T, unknown>): T => {
-  if (!r.ok) {
-    throw new Error(JSON.stringify(r.error));
-  }
-  return r.value;
-};
-
-/** Removes from `env` every name outside the allowlist and the key (P8); answers how many it removed. */
-export function keepAllowed(env: Record<string, string | undefined>): number {
-  const gone = Object.keys(env).filter((n) => n !== KEY && !ALLOWLIST.includes(n));
-  for (const n of gone) {
-    Reflect.deleteProperty(env, n);
-  }
-  return gone.length;
-}
-/** Fixture mode's start: refused while the key's name is set; a fake key in its place, a second fake name beside it, then the clean-up. */
-export function fixtureStart(env: Record<string, string | undefined>): void {
-  if (env[KEY] !== undefined) {
-    throw new Error(`fixture mode refuses to start while ${KEY} is set`);
-  }
-  env[KEY] = contracts.fakeCredential("anthropic-api-key", 61);
-  env[SECOND] = contracts.fakeCredential("anthropic-api-key", 62);
-  keepAllowed(env);
-}
-
-const lifted = new Map<string, string>();
-/** Restores every STOP-PAID lifted and not yet restored: the job's `finally`, and the `afterAll` backstop. */
-export function restore(): void {
-  for (const [path, text] of lifted) {
-    if (!existsSync(path)) {
-      writeFileSync(path, text, { flag: "wx" });
-    }
-  }
-  lifted.clear();
-}
-afterAll(restore);
-/** `body` with STOP-PAID at `path` lifted, restored in `finally` whatever the outcome; each stamp in `log`. */
-export async function withLifted<T>(path: string, log: string[], body: () => Promise<T>) {
-  lifted.set(path, readFileSync(path, "utf8"));
-  rmSync(path);
-  log.push(`lifted ${stamp()}`);
-  try {
-    return await body();
-  } finally {
-    restore();
-    log.push(`restored ${stamp()}`);
-  }
-}
-
-/** A job's world at `root`, kept across processes: `HOME` under it, and the job's own live `process.env`. */
-function jobWorld(root: string): World {
-  const home = join(root, "home");
-  const env = process.env;
-  const host = createCompositionHost({
-    home: () => home,
-    environment: () => env,
-    instructionFiles: () => filesUnder(root),
-  });
-  return { root, home, env, release: join(root, "release"), host };
-}
-const layoutOf = (w: World) => unwrap(deployment.defaultLayout(w.host.facts()));
-const refusing = (): typeof fetch => model.replayExchanges([]).fetch;
-const present = (name: string) => process.env[name] !== undefined;
-const preregistration = () => ({
-  manifest: unwrap(caseManifest(CASE_SET)),
-  identity: localIdentity(),
-});
-/** The round's journal (P7), opened with GATE-LIVE-0's release under HUMAN-H3's readout (`lv01Input`'s reference). */
-function roundAdmission(): LegAdmissionDeps {
-  const journal = openLegJournal(PATHS.journal, LEG_LIMITS.cap);
-  if (journal.book.remaining(G0) === null) {
-    journal.release(G0, LEG_LIMITS.share[G0], "release-g0");
-  }
-  return {
-    journal,
-    present,
-    stopPaid: PATHS.stopPaid,
-    h2: PATHS.h2,
-    preregistration: preregistration(),
-  };
-}
-/** A fixture job's admission as T100e's dry run keeps it under `dir`, opened again by the after-gate case. */
-const fixtureAt = (dir: string): LegAdmissionDeps => ({
-  journal: openLegJournal(join(dir, "journal.json"), LEG_LIMITS.cap),
-  present,
-  stopPaid: join(dir, "STOP-PAID"),
-  h2: { readout: join(dir, "HUMAN-H2.md"), ledger: join(dir, "LEDGER.md") },
-  preregistration: preregistration(),
-});
-/** The job's deps: Haiku 5.5's price table, snapshot and tariff (T101c), the key by name, `transport`. */
-function depsOf(
-  w: World,
-  admission: LegAdmissionDeps,
-  transport: typeof fetch,
-  sandbox?: RunSandbox,
-): Lv01Deps {
-  return {
-    world: w,
-    transport,
-    model: HAIKU_5_5,
-    key: KEY,
-    prices: HAIKU_PRICES,
-    capabilities: [HAIKU_CAPABILITIES],
-    tariff: HAIKU_TARIFF,
-    limits: LIVE_LIMITS as never,
-    reasoning: G0_REASONING,
-    nodeBin: nodeBin(),
-    ...(sandbox ? { sandbox } : {}),
-    admission,
-    // The wall clock: Haiku 5.5's price record is valid from its retrieval, after T95's stepped 2026-01-01.
-    clock: { now: () => Date.now() },
-    now: Date.now,
-  };
-}
-/** The dry mode's and the after-gate case's deps: the job's, with a transport that refuses every request. */
-export const refusingDeps = (w: World, admission: LegAdmissionDeps) =>
-  depsOf(w, admission, refusing());
-
-/** The build the gate's runs ran on: the reference agent's target declaration, at `sourceSha`. */
-const buildOf = (sourceSha: string) => ({
-  artifact: TARGET_DECLARATION_DIGEST,
-  sourceSha,
-  helper: unwrap(contracts.digest(TARGET_DECLARATION.helpers as never)),
-});
-const git = (home: string, ...args: string[]) =>
-  execFileSync("/usr/bin/git", args, {
-    cwd: ROOT,
-    encoding: "utf8",
-    env: { PATH: "/usr/bin:/bin", HOME: home, GIT_CONFIG_GLOBAL: "/dev/null" },
-  }).trim();
-const head = (home: string) => git(home, "rev-parse", "HEAD");
-
-/** The job's canaries: its case's task text, in runs of 24 or more characters JSON never escapes (T101b). */
-const canariesOf = (c: string) =>
-  [...(CASE_SET.cases.find((x) => x.id === c)?.instruction ?? "")]
-    .map((ch) => (ch === '"' || ch === "\\" || ch.charCodeAt(0) < 0x20 ? "\n" : ch))
-    .join("")
-    .split("\n")
-    .filter((s) => s.length >= 24);
-/** The job's four-pass scan with its own controls (T101b's `scanOf`): its paths and store files, its records and blobs. */
-async function scanOf(job: Lv01Result, w: World): Promise<ByteScan> {
-  const store = job.engine?.composition.store();
-  if (store?.ok) {
-    const blobs = [{ digest: unwrap(contracts.digest(BLOB)), bytes: utf8(BLOB) }];
-    await store.value.store.commit({ commit: "t101e-control", writes: [], blobs } as never);
-  }
-  const [layout, tmp] = [layoutOf(w), join(w.root, "tmp")];
-  mkdirSync(tmp, { recursive: true });
-  controlled([evalRoot(layout), tmp]);
-  const principal = job.engine?.identity.owner.principal ?? "";
-  const canaries = canariesOf(job.job.case);
-  const files = scanCase(w, canaries, [evalRoot(layout), tmp], { principal, name: KEY });
-  const rows = scanStore(layout.ledger, canaries.map(utf8), {
-    record: utf8(principal),
-    blob: utf8(BLOB),
-  });
-  return {
-    read: { ...files.read, ...rows.read },
-    found: [...files.found, ...rows.found],
-    vacuous: [...files.vacuous, ...rows.vacuous],
-    missed: [...files.missed, ...rows.missed],
-  };
-}
-const CENSUS = fileURLToPath(new URL("../../../tooling/scan/secret-census.mjs", import.meta.url));
-/** T97c.1's census over `sinks`, its secrets on standard input only (a fake fingerprint), read back as a `ByteScan`. */
-function census(canaries: readonly string[], sinks: readonly object[]): ByteScan {
-  const file = join(tempRoot("t101e-census"), "census.json");
-  writeFileSync(file, JSON.stringify({ version: 1, sinks }));
-  const key = randomBytes(32);
-  const print = contracts.credentialFingerprint(
-    key,
-    contracts.fakeCredential("anthropic-api-key", 7),
-  );
-  const registered = { key: key.toString("base64"), fingerprints: print.ok ? [print.value] : [] };
-  const run = spawnSync(process.execPath, [CENSUS, "--census", file], {
-    cwd: dirname(file),
-    env: { HOME: dirname(file), PATH: "/usr/bin:/bin" },
-    input: JSON.stringify({ canaries: { text: canaries, keys: [] }, registered }),
-  });
-  const lines = String(run.stdout).split("\n");
-  const of = (w: string) =>
-    lines.filter((l) => l.startsWith(`${w} `)).map((l) => l.slice(w.length + 1));
-  const failed = run.status === 0 || of("found").length > 0 ? [] : [`exit ${String(run.status)}`];
-  return {
-    read: { census: sinks.length },
-    found: of("found"),
-    vacuous: of("vacuous"),
-    missed: [...of("missed"), ...of("setup"), ...failed],
-  };
-}
-/** The job's scan and census over its world and `journal`; `hosts` the destinations it may reach. */
-function scansOf(w: World, c: string, journal: string, hosts: readonly string[]): JobScans {
-  const owner = (r: Lv01Result) => r.engine?.identity.owner.principal ?? "";
-  return {
-    scan: (r) => scanOf(r, w),
-    census: (r) => {
-      const ref = "code" in r.admitted ? "" : r.admitted.admission.ref;
-      const store = { store: layoutOf(w).ledger, blob: BLOB, control: owner(r) };
-      return census(canariesOf(c), [
-        { kind: "Ldg", row: 1, location: "the job's store", ...store },
-        { kind: "Log", row: 15, location: "the job's journal", control: ref, file: journal },
-      ]);
-    },
-    hosts,
-  };
-}
 
 /** T101a's fixture workspace over the fixture backend (T101b's, as `lv01-scan.test.ts` keeps it). */
 function workspace(c: string, inner: RunSandbox, fails: (run: contracts.RunRef) => boolean) {
@@ -483,47 +267,6 @@ function firstRefused(tariff: Parameters<typeof budget.priceTokens>[0]) {
     input += k < 18 ? 0n : (grow[2] ?? 0n);
     consumed += k < 18 ? charge(k + 3) : nano(input, meanOut);
   }
-}
-/** LV-01's runs drawn from GATE-LIVE-0's re-run allowance in `events` (T100c's count, failed attempts included). */
-const drawnOf = (events: LegAdmissionDeps["journal"]["events"]) =>
-  events.reduce(
-    (n, e) =>
-      e.kind === "admitted" && e.rerun && e.cell === "LV-01" && e.gate === G0 ? n + e.runs : n,
-    0,
-  );
-/** `job`'s admission alone, at cost zero, as `runLv01Job` makes it; nothing after it starts. */
-export function dryAdmission(job: Lv01Job, deps: Lv01Deps): LegAdmission | contracts.Refusal {
-  const plan = planLegJob(lv01Input(job, deps.key));
-  const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
-  if (!snapshots.ok) {
-    return snapshots.error;
-  }
-  return "code" in plan ? plan : admitLegJob(plan, deps.admission);
-}
-/** Each subject run's reading: its end, its sent calls, its list-price spend and its scoring run's verdict. */
-async function readingsOf(r: Lv01Result) {
-  const e = r.engine;
-  const trials = r.report?.ok ? r.report.value.trials : [];
-  return Promise.all(
-    trials.map(async (t) => {
-      const run = t.attempts.at(-1)?.run;
-      const rs = e && run ? await eventsOf(e, run) : [];
-      const sent = rs.filter(
-        (x) =>
-          x.kind === "model.call.requested" &&
-          (x.payload as { adapter?: { kind?: string } }).adapter?.kind !== SCRIPTED,
-      );
-      return {
-        replicate: t.identity.replicate,
-        end: rs.at(-1)?.kind,
-        why: (rs.at(-1)?.payload as { reason?: string } | undefined)?.reason,
-        calls: sent.length,
-        spend: e ? await spendOf(e, run) : undefined,
-        scoring: t.scoring.record.outcome,
-        notScorable: t.scoring.record.notScorable?.value,
-      };
-    }),
-  );
 }
 /** What the after-gate case reads of a job: its result without its engine, its cells and readings. */
 interface Saved {

@@ -1,0 +1,60 @@
+RULING 2 FOR T103: on the two round-1 reviews of T103's division and the drafter's points. From the coordinator (Claude Code session 03f685e8-9c60-49dd-aa33-7b939a99fbfc), 2026-12-23T10:32:36Z. Ruling 1 for T103 (`2026-12-23-T103-ruling-1.txt`, SHA256 b4c41172dc0d16a0b17837b8a6869e86ba89a27cdb02e7fd801ad8b36bf4cd21) still governs the division.
+
+INPUT.
+- The drafter's draft-1 (`BUILD/inserts/T103-split/draft-1/`) and its return (`BUILD/returns/T103-split-drafter-return-1.md`, 662f65eeaa5a26c33006623d48d0cda2d110c083ac250684742ebcc20c260efc).
+- Review A (`BUILD/returns/T103-split-review-A-return-1.md`, 99ed53aef4fc90f877f43ed5b0237f2c804bc092f5b0429fb895a344c87b086e): REVISE, 6 blocking and 16 advisory findings, 35 replacements.
+- Review B (`BUILD/returns/T103-split-review-B-return-1.md`, d242426ff1eb0da8fdb504e7fb12ee9eec611018150c686a8a79d6cbbf747a3b): REVISE, 5 blocking and 11 advisory findings, 42 replacements.
+- **Their agreement.** Both reviews found the same defect in FIX.18 independently: the start-up sweep starts when the engine is built, before any eval can register (`eval-path.ts:510–515`; `composed-engine.ts:744–756`). So FIX.18's refusal, as drafted, answers every boot sweep's eval subject and every eval-less resume, unpark and cancel before the resumer. Both recommend the same form.
+
+1. **The replacements.** Both reviews' 77 replacements were applied by script to a copy of draft-1, A's 35 then B's 42, each matching once and all clean. The result is rev-2 (`BUILD/inserts/T103-split/rev-2/`). Every replacement stands unless a point below changes it.
+2. **FIX.18's form** (review A findings 1–3; review B finding 1 and X1; the drafter's P-E and P-N). FIX.18 binds the eval's case mapping before the engine role starts, so the engine's start-up sweep itself resumes a suspended eval subject on its case's inputs.
+   - **Its deliverables:**
+     - (a) a public way to bind an eval's mapping (operation to case, root and inputs) at the engine's construction, before its start begins the sweep, read from the run's recorded operation (`run-created@2`'s `submission.operation`, ADR-357);
+     - (b) the sweep resumes a subject whose eval is bound, on that eval's case inputs. REQ-PLAT-315's sweep, REQ-POS-405's boot sweep, CELL-02c and INJ-02i are met that way, with no other initiator;
+     - (c) the replayed trial (`replayed: true`, ADR-357) is entered in `subjects` and scored once its run ends. A trial an earlier engine already scored is not scored again: its report counts it once;
+     - (d) a subject whose eval is not bound is refused `eval_operation_unmapped` (the code `sdk` already raises, `eval-path.ts:490–494`), typed, with nothing appended. A plain run (an operation not of the eval form) never meets the refusal.
+   - **The checks:** a case and a mutant for each.
+   - **The price:** about 340 raw (1,156 at 3.4).
+   - **The stop:** if the form needs a `contracts` change or a new package, FIX.18's worker stops with PLAN-CHECK FIX.18. The coordinator then puts the operator points: hold REQ-PLAT-315 (spine) and REQ-POS-405's boot-sweep clause at GATE-LIVE-0 (113 of 118 spine rows), or run CELL-02c and INJ-02i unscored (a change of evidence class).
+   - **The P1 case:** T103's P1 case asserts gap 1, and FIX.18 reverses it into its regression, named in the PR (review A's replacement 21).
+   - Wherever rev-2 leaves "the initiator FIX.18's insert rules" or "as the coordinator rules at this insert" for this question, it reads point 2.
+3. **INJ-02l's extra process, and requests with no eval bound** (review B finding 1). A model-free extra process binds no eval, so its request to resume an eval subject is refused `eval_operation_unmapped` before the resumer's `held`. T103d's re-anchor reads which request reaches `held` (a plain run's, or one from a child with the eval bound), and the coordinator rules INJ-02l's form at T103d's insert.
+4. **P-M is replaced by review B finding 2.** Q5's designed readings are each a `DESIGNED` entry (`legs/evidence.ts:22`), with T100d's case extended, in ADR-397's own form, as FIX.14 added ts-06's (ADR-407). The coordinator's Q5 ruling at T103d's insert authorizes each entry. That is the one change to T100d's file this division makes. A reason with no registered value stops for the operator.
+5. **P-C, as both reviews support.** The HOST cells bind through `bindHostCell` to a gate run that reads leg `LV-01`, with the job's own artifact and stores. That is ruling 1 for T102, Q2's form for LV-03. The LV-01 gate run's own build cannot bind them, since LV-02 builds after FIX.18's `sdk` change. HOST-02f's patched copies are never a report store.
+6. **INJ-02s's unattended branch** (review B finding 3). `unknownPolicy` fails only an `external` unknown, and the built-in `shell` is `workspace`.
+   - **The re-anchor names** the public call with an `external` boundary that a scripted step can propose.
+   - **If none exists:** the branch is a not-scorable scope record, REQ-SEC-635's unattended clause reads `not-run` (T103f), and a kind-D row for REC.2 opens at T103e's close.
+   - The coordinator confirms this at T103e's insert.
+   - **INJ-02s's B3 repeat** (review A's cross-part note on T103c) needs fresh authority that asks by default with no channel. T103c's stop also covers that case.
+7. **HOST-02r and P8** (review B finding 4; X2). `fence_unavailable` is the store's writer fence (`ledger.ts:549–573`), not T61's compute fence, and the job's SQLite store declares it. T103's scope reads P8 as the store input, not a compute fence: the reviser writes that P8 text. The coordinator rules HOST-02r's SR-03 binding at T103e's insert.
+8. **REQ-POS-903's composed branch** is each step attempt's fencing key (`ledger`'s `fencingKey`, `ledger.ts:379–395`), read from the runs' records (review B finding 5).
+9. **The kill step's teardown** (review A finding 5). T103's teardown signals only a group whose leader is still the recorded process by its start time (`fence.ts:199–208`).
+   - **The landed gap:** LV-03's landed teardown (`test/lv03-job.test.ts:226–242`) signals after a signal-0 probe alone. The coordinator records it as an OPEN FINDINGS line, owner REC.2, in the records commit before T103 starts.
+   - **Its reach:** it binds only an LV-03 re-run (each needs a coordinator ruling), which takes T103's form.
+10. **P2's fallback** (review A finding 7). The legs modules import vitest at load (`test/support.ts:28`, :63; `job-support.ts:14`, :117).
+    - **If P2's plain Node child fails,** the engine child takes the resolve hook's stand-in for `vitest` (review A's replacement 8).
+    - **Failing that,** the child is a harness-spawned process that runs the engine on its own main thread (no worker pool or fork), killed by its own spawn handle.
+    - **The pre-check proves** that the SIGKILL of that handle ends the engine, its sidecar and every group it placed. If neither form works, stop.
+11. **The cuts.**
+    - **T103's named cut** (the real case and P4, to T103a) and **T103a's** (`appr`, to T103d) are each taken at the part's own checkpoint if its measure calls for it. Review A prices T103 at about 1,785 and T103a at about 1,800.
+    - **T103b's named cut** (the failed append group) lands on T103c, not T103d (review B finding 13; X3), so T103d's cascade stays under about 1,750.
+    - Every part is re-priced at its insert (Q9).
+12. **The cross-part notes, each carried into the part it names:**
+    - **T103d:** INJ-02i's five pre-egress holds each leave a reservation that REQ-KRN-136 charges at its bound, inside the run's USD 0.30 envelope. P11 sizes them.
+    - **T103e:**
+      - `gcBatch` is 256 (`test/support.ts:51`), so a gcBatch mutant with three runs cannot fail. Drop it, or replace it with one that fails.
+      - The parked third trial is answered or cancelled by the job so the runner does not wait (ADR-313:50).
+    - **T103g:** the signal-death rule exempts the harness's own SIGKILLs and the fence's stop of INJ-02e's group.
+    - **T103c to T103e:** every resumed run rests on T103's resume-mode mapping (review A finding 6).
+13. **The drafter's points:**
+    - **Agreed:** P-A (one case per job); P-B (a fixture SIGKILL of the harness's own child is allowed); P-D; P-F (FIX.18 stamps no row); P-J; P-K (34 OPEN rows, 27 kind-V); P-L.
+    - **P-G:** the reply after job 5 is `AFTER-GO T103h`. The word "gate" stays out of a reply word.
+    - **P-H:** re-price T103h at its insert from T102g's measured rate, about 3.0 with the shared helpers.
+    - **P-I:** the composition's clock is the public route (review A's replacement 28; `Lv01Deps.clock`), with the stop kept as the fallback.
+    - **P-M** is replaced by point 4, and **P-N** is folded into point 2.
+14. **The remaining advisories of both reviews** are accepted as their replacements carry them. Where a finding has no replacement, the reviser writes its text: review A finding 9's `spendOf` reading; review B findings 7, 9, 10, 12, 14 and 15.
+15. **Next.**
+    - **A fresh reviser** makes rev-3 from rev-2 by points 2 to 14, re-prices every part, and adds a §10 to `notes.md` listing every change.
+    - **Then** one fresh second-round reviewer reads rev-3 whole.
+    - **Then** the coordinator's ruling, and the final revision.
+16. **Operator points.** None needs an answer now. Point 2's stop and point 6's no-external-call case are the two that could become operator points, and each is put to the operator only if it arises.
