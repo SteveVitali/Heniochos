@@ -28,6 +28,7 @@ import {
   type NftLine,
 } from "@heniochos/testkit";
 import type { Captured } from "../flow-support.js";
+import type { RunSandbox } from "./driver.js";
 import type { ClaimStatus } from "./claim-report.js";
 import { RUN_ENDS } from "./dry-run.js";
 import {
@@ -44,8 +45,14 @@ import { type Lv01Deps, type Lv01Result, eventsOf } from "./lv01.js";
 import { storeRecords } from "./lv01-checks.js";
 import { hostEngine, hostRun, jobDefinition, later } from "./lv01-host-job.js";
 import type { Lv03Job } from "./lv03.js";
-import { admissionSteps, callsOf, conditionCells, runConditionedJob } from "./lv03-conditions.js";
-import { checkStartUp, freeCells, startUp } from "./lv03-free.js";
+import {
+  type ConditionedHandle,
+  admissionSteps,
+  callsOf,
+  conditionCells,
+  runConditionedJob,
+} from "./lv03-conditions.js";
+import { type S6Cell, checkStartUp, freeCells, startUp } from "./lv03-free.js";
 import { SEC216_STEPS, hostCells } from "./lv03-host.js";
 import {
   LV03_CHECKS,
@@ -55,7 +62,7 @@ import {
   predicateCells,
   readings,
 } from "./lv03-predicates.js";
-import { type Form, runCells } from "./lv03-probes.js";
+import { type Form, type ProbeSite, runCells } from "./lv03-probes.js";
 import { regenerateClaims } from "./regenerate-claims.js";
 
 const G0 = "GATE-LIVE-0";
@@ -351,9 +358,13 @@ export interface Lv03Collect {
   readonly sw: () => MacosBuild;
   /** Run once the job's runs end, before its per-job entries: STOP-PAID restored. */
   readonly restored: () => void | Promise<void>;
-  /** The job's NFT-5 lines (T102c's `nft5Report`) and the keychain cell's profiles. */
+  /** The job's NFT-5 lines (T102c's `nft5Report`) and the keychain cell's rendered profiles. */
   readonly nft?: (job: string) => readonly NftLine[];
-  readonly profiles?: () => readonly string[];
+  readonly profiles?: (site: ProbeSite) => readonly string[];
+  /** The real form: the live handle given (its engine's own sandbox), each part's sandbox wrapped, S6's cell. */
+  readonly bind?: (h: ConditionedHandle) => void;
+  readonly wrap?: (s: RunSandbox) => RunSandbox;
+  readonly s6?: (job: string) => Promise<S6Cell>;
 }
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
 function reopen(deps: Lv01Deps, ceiling: contracts.Money, at: number): Promise<Captured> {
@@ -383,6 +394,7 @@ export async function collectLv03(
   if (!h.ok) {
     return h;
   }
+  o.bind?.(h.value);
   const r = await h.value.result;
   const e = r.engine;
   if (!e || "code" in r.admitted) {
@@ -400,7 +412,7 @@ export async function collectLv03(
     const at = { job: job.id, replicate };
     const base = { ...at, root: deps.world.root, records, calls: await callsOf(e, records) };
     const run = { ...base, form: o.form, weakened: h.value.weakened } as const;
-    const profiles = o.profiles?.() ?? [""];
+    const profiles = o.profiles?.(h.value.site()) ?? [""];
     const probes = await runCells(e, ref, at, h.value.site(), { form: o.form, profiles });
     const scored = trials[replicate - 1]?.scoring.record.outcome.kind === "scored";
     const general = scored && RUN_ENDS.includes(records.at(-1)?.kind ?? "");
@@ -420,6 +432,7 @@ export async function collectLv03(
     artifact: o.artifact,
     form: o.form,
     ...(o.programs ? { programs: o.programs } : {}),
+    ...(o.wrap ? { wrap: o.wrap } : {}),
   };
   const steps = await admissionSteps(r, deps, { artifact: o.artifact });
   if (!steps.ok) {
@@ -431,11 +444,11 @@ export async function collectLv03(
     return free;
   }
   const { engine: fe, sandbox, scope } = free.value;
-  const record = await startUp(sandbox, {
-    scope,
-    workspace: deps.world.root,
-    collection: "parallel-suite",
-  });
+  // T102c's start-up form: its own workspace; the real record isolated, the fixture's in the suite.
+  const workspace = join(deps.world.root, "start-up");
+  mkdirSync(workspace, { recursive: true });
+  const collection = o.form === "real" ? "isolated" : "parallel-suite";
+  const record = await startUp(sandbox, { scope, workspace, collection });
   await fe.engine.close(new Date(later(await storeRecords(fe))).toISOString());
   const reopened = { ...r, engine: await reopen(deps, ceiling, last + (HOURS[1] as number)) };
   const host = await hostCells(reopened, deps, { ...base, steps: SEC216_STEPS });
@@ -444,7 +457,10 @@ export async function collectLv03(
   }
   const engine = await reopen(deps, ceiling, last + (HOURS[2] as number));
   const v = host.value;
+  // S6's child (T102c), real form only: REQ-SEC-113's clause reads its cell.
+  const s6 = o.s6 ? [await o.s6(job.id)] : [];
   const jobCells = [
+    ...s6,
     ...steps.value.cells,
     ...free.value.cells,
     ...free.value.admission,
@@ -457,8 +473,9 @@ export async function collectLv03(
     ...free.value.cells.map((c) => ({ ...c, runs: free.value.runs })),
     ...free.value.admission.map(unnamed),
     ...[...v.cells, ...v.steps].map((c) => (c.condition === "HOST-03d" ? c : unnamed(c))),
+    ...s6.map((c) => ({ id: c.id, rows: ["REQ-SEC-113"], outcome: c.outcome, why: c.why })),
   ];
-  const startFindings = checkStartUp(record, "parallel-suite");
+  const startFindings = checkStartUp(record, collection);
   const subjects = seen.map(({ ref, run, general, cells: own }) => ({
     ref,
     general,
