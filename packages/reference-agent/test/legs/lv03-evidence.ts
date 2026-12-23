@@ -119,6 +119,29 @@ export function withheld(readouts: Readonly<Record<string, string>>, id: string)
     : `| ${id} | kind P. ${open.join(" and ")} unticked: LV-03's live GATE-LIVE-0 claims withheld (T102's AC9, §3.7) | ${hs.join(", ")} pending · withholds: LV-03's live claims, the macOS rows of T102's deliverable 4 | ${hs.join(", ")} · owner: operator · trigger: T102g | Each readout reads \`Status: SIGNED\` with the operator's words in \`docs/build/LEDGER.md § GATE DECISIONS\` before an LV-03 paid job | the fixture reports only, claiming nothing live | OPEN |`;
 }
 
+/**
+ * Each broker decision in `rs` (`egress.request.decided`; T102g, ADR-431): its mode, verdict, basis and
+ * status, and its host by its binding's origin; an unmatched target is recorded only as a keyed digest
+ * (S4 §4.7), so a decision with no binding reads `(unbound)`.
+ */
+export function decisionsOf(rs: readonly { readonly kind: string; readonly payload: unknown }[]) {
+  type Bound = { readonly id: string; readonly destination: { readonly origin: string } };
+  const origins = new Map(
+    rs
+      .filter((r) => r.kind === "secrets.bindings.bound")
+      .flatMap((r) => (r.payload as { bindings?: readonly Bound[] }).bindings ?? [])
+      .map((b) => [b.id, new URL(b.destination.origin).hostname] as const),
+  );
+  type Decided = { mode: string; verdict: string; basis: string; status: number; binding?: string };
+  return rs
+    .filter((r) => r.kind === "egress.request.decided")
+    .map((r) => {
+      const { mode, verdict, basis, status, binding } = r.payload as Decided;
+      const host = binding === undefined ? "(unbound)" : (origins.get(binding) ?? "(unnamed)");
+      return { mode, verdict, basis, status, host };
+    });
+}
+
 /** One observed cell of T102a to T102e: its rows and outcome, the condition it is named by, its runs. */
 export interface Observed {
   readonly id: string;

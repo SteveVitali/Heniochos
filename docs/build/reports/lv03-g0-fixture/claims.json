@@ -16,11 +16,11 @@
     },
     {
       "path": "docs/build/reports/lv03-g0-fixture/reports/LV-03-j1.json",
-      "digest": "sha256:944e07d72cd9155c62d5ca432a50a8ccb37a8765633a6b3cf3d006ebfb4f2ea0"
+      "digest": "sha256:d70286882ac51be857ea98a21b62eb0b6a1609fcf060745b65c5939e31ef64c6"
     },
     {
       "path": "docs/build/reports/lv03-g0-fixture/reports/LV-03-j2.json",
-      "digest": "sha256:860b08fe6d45cfaa06e692e9bea4b3da88463d8f17876d2f6fc72e549a46a6f7"
+      "digest": "sha256:69bdb9b21925ee9b1d41cde722d948862490323d431a4d4d8207e706421c0c0d"
     }
   ],
   "report": {
@@ -18714,5 +18714,5 @@
       }
     ]
   },
-  "seal": "sha256:25d70cbde3976558cd973318ce85219d16fce1b4d767b01e911f56de3d039328"
+  "seal": "sha256:aebf3a2bddd6c995532391dba9cf441f749f51074f7a98bbf77240bf8068e76e"
 }

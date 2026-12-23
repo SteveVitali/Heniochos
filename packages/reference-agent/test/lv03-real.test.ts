@@ -33,7 +33,7 @@ import { HAIKU_5_5, HAIKU_CAPABILITIES, HAIKU_PRICES, HAIKU_TARIFF } from "./leg
 import { destinationsOf } from "./legs/lv01-checks.js";
 import { LV03_JOBS, type Lv03Job } from "./legs/lv03.js";
 import type { ConditionedHandle } from "./legs/lv03-conditions.js";
-import { collectLv03, lv03Claims, lv03Reports, swVers } from "./legs/lv03-evidence.js";
+import { collectLv03, decisionsOf, lv03Claims, lv03Reports, swVers } from "./legs/lv03-evidence.js";
 import { lv03Fixture } from "./legs/lv03-fixture.js";
 import { KEY_REFUSAL, s6Cell, s6Run } from "./legs/lv03-free.js";
 import { evalRoot } from "./legs/manifest.js";
@@ -223,6 +223,7 @@ describe("LV-03's real pre-flight (T102f; T102g's deliverable 4)", () => {
         claims: claims.ok ? "regenerated" : claims.error,
         execs: seen.execs,
         egress,
+        decided: decisionsOf(ev.subjects.flatMap((s) => s.run.records)),
         sent: ev.sent,
         unanswered: f.unanswered(),
         placements: rows.length,

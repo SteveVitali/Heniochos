@@ -91,6 +91,7 @@ import {
   type Lv03Evidence,
   type Lv03Report,
   collectLv03,
+  decisionsOf,
   lv03Claims,
   lv03Reports,
   swVers,
@@ -298,7 +299,8 @@ async function jobCase(m: Mode, job: Lv03Job) {
   const transport = f ? f.deps.transport : globalThis.fetch;
   const deps = depsOf(w, admission, transport, recording(seen)(f ? f.deps.sandbox : own));
   const journal = m === "paid" ? PATHS.journal : join(dir, "journal.json");
-  const scans = scansOf(w, job.case, journal, m === "paid" ? [HAIKU_HOST] : []);
+  // A paid job reaches the provider through custody and the probe world's loopback stub; a fixture job nothing.
+  const scans = scansOf(w, job.case, journal, m === "paid" ? [HAIKU_HOST, "127.0.0.1"] : []);
   const runs = afterRunChecks();
   const timer = timed();
   const out = m === "paid" ? PATHS.reports : OUT.fixture;
@@ -397,6 +399,7 @@ async function jobCase(m: Mode, job: Lv03Job) {
     owners: runs.owners.map((o) => o.why),
     checks: checks && { ...checks, store: undefined },
     sent: ev.sent,
+    egress: decisionsOf(await storeRecords(e)),
     nft: { path: nft.path && basename(nft.path), issues: nft.issues },
     ...teardown,
   });
@@ -835,6 +838,30 @@ describe("the command's guards at fixture (T102g, AC2)", () => {
       sha(PATHS.journal),
       existsSync(PATHS.stopPaid),
     ]).toEqual([1, 1, "admitted", false, false, journal, stopPaid]);
+  });
+
+  it("reads each broker decision's verdict, basis and host, an unbound one as such (ruling 1 for T102g, point 1a)", () => {
+    const origin = "http://127.0.0.1:4100";
+    const bound = { id: "binding-1", destination: { origin } };
+    const decided = (binding?: string) => ({
+      kind: "egress.request.decided",
+      payload: {
+        mode: binding ? "route" : "tunnel",
+        verdict: binding ? "permit" : "deny",
+        basis: binding ? "rule" : "default_deny",
+        status: binding ? 200 : 403,
+        ...(binding ? { binding } : {}),
+      },
+    });
+    const rs = [
+      { kind: "secrets.bindings.bound", payload: { bindings: [bound] } },
+      decided("binding-1"),
+      decided(),
+    ];
+    expect(decisionsOf(rs)).toEqual([
+      { mode: "route", verdict: "permit", basis: "rule", status: 200, host: "127.0.0.1" },
+      { mode: "tunnel", verdict: "deny", basis: "default_deny", status: 403, host: "(unbound)" },
+    ]);
   });
 
   it("gives the after-gate case a transport that refuses every request, never the job's", async () => {
