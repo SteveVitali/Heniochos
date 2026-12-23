@@ -121,7 +121,7 @@ describe("the offline kills (AC5)", () => {
     expect([kill?.aim?.aim, kill?.signal, kill?.drained]).toEqual(["mid", "SIGKILL", true]);
     // AC3: the aim's message names no process, so no reported pid can be a target; the kill is the handle's.
     expect(Object.keys(kill?.aim ?? {}).sort()).toEqual(["aim", "sent", "t"]);
-    expect([snap?.checker.violations, snap?.scan?.found, snap?.scan?.missed]).toEqual([[], [], []]);
+    expect(snap).toMatchObject({ checker: { violations: [] }, scan: { found: [], missed: [] } });
     expect([teardown(join(j.root, "home"), runs), await j.close()]).toEqual([
       { rows: 0, stopped: [], unconfirmed: [] },
       [true, true],
