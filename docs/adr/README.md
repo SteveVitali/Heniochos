@@ -435,3 +435,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-427](ADR-427-lv03-model-free-cells-start-up-nft5-and-s6.md) | LV-03's model-free cells, the start-up record at N = 20, NFT-5's per-job line and S6 on LV-03 | T102c | Accepted |
 | [ADR-428](ADR-428-lv03-host-cells-and-host-rows-steps.md) | LV-03's HOST cells and the HOST rows' steps | T102d | Accepted |
 | [ADR-429](ADR-429-lv03-rows-and-per-row-predicate-table.md) | LV-03's 43 rows and the per-row predicate table | T102e | Accepted |
+| [ADR-430](ADR-430-lv03-leg-reports-claims-ac9-and-real-pre-flight.md) | LV-03's leg reports, the regenerated claims, AC9 and the real pre-flight | T102f | Accepted |
