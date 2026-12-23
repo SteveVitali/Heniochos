@@ -34,7 +34,7 @@ import {
   runLv01Job,
 } from "./legs/lv01.js";
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
-import { type ChildMessage, type Kill, killJob, killOnAim } from "./legs/lv02-kill.js";
+import { type ChildMessage, type Kill, killJob, killOnAim, recordsOf } from "./legs/lv02-kill.js";
 import { EVAL_CONFIG, evalRoot } from "./legs/manifest.js";
 import { holdNext, killAt } from "./legs/seams.js";
 
@@ -49,19 +49,6 @@ interface Answer {
 }
 const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
 const body = (r: Records[number] | undefined) => (r?.payload ?? {}) as Record<string, unknown>;
-/** A run's records, read from its store file once every child is gone. */
-async function recordsOf(db: string, run: contracts.RunRef): Promise<Records> {
-  const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: db });
-  const out: Records = [];
-  try {
-    for await (const e of store.read({ kind: "run", ref: run } as never)) {
-      out.push(e);
-    }
-  } finally {
-    store.close();
-  }
-  return out;
-}
 /** A kill at `aim` and the next child's resume: the kill, the end message and the run's records. */
 async function killed(label: string, aim: "mid" | "b3", argv?: readonly string[], endMs?: number) {
   const j = killJob(label, NAME, KEY);

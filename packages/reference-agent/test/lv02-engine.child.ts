@@ -13,6 +13,7 @@
 // Each aim and end is one IPC message, then the child holds; it exits when its channel closes (the
 // sidecar's lifeline form). It writes nothing but under the job world's root, and prints no value.
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import {
   type LiveRunLaunch,
   contracts,
@@ -20,6 +21,7 @@ import {
   effects,
   ledgerSqlite,
   model,
+  sandboxMacos,
 } from "@heniochos/sdk";
 import { sessionOf, verification } from "./composed-world.js";
 import { jobWorld } from "./job-support.js";
@@ -54,19 +56,24 @@ const USAGE = {
   cache_creation_input_tokens: 0,
 };
 const send = (m: object) => void process.send?.(m);
-/** The aim's message, then the hold the kill lands in (or the exit a death-check case asks for). */
+/** The aim's message, then the hold the kill lands in; a death-check case's child exits 0 there instead. */
 function at(input: EngineInput, tally: GateTally): Promise<never> {
-  send({ t: "aim", aim: input.aim, sent: tally.sent });
   if (input.exitAtAim) {
     process.exit(0);
   }
+  send({ t: "aim", aim: input.aim, sent: tally.sent });
   return new Promise<never>(() => undefined);
 }
-/** `mid`: the client's stream holds after its first event; `b3`: the first `exec` holds after it ran. */
+/**
+ * `mid`: the client's stream holds after its first event; `b3`: a scripted `shell` call's `exec` holds after
+ * it ran; `b4`: a scripted `write`'s `writeFile` holds after it wrote. Each sandbox aim wraps the run's
+ * sandbox (the fixture backend, or the composition's own on the real backend), at its first use.
+ */
 function aimed(
   input: EngineInput,
   cwd: string,
   tally: GateTally,
+  home: string,
 ): Pick<Injection, "script" | "wrap" | "sandbox"> {
   if (input.aim === "mid") {
     return {
@@ -82,11 +89,14 @@ function aimed(
       }),
     };
   }
-  const argumentsJson = JSON.stringify({ argv: input.argv, cwd });
+  const b4 = input.aim === "b4";
+  const args = b4
+    ? { path: "subjects/lv02/b4.txt", content: "lv02 b4\n" }
+    : { argv: input.argv, cwd };
   const response = model.scriptedToolCall({
     call: "toolu_lv02_1",
-    name: "shell",
-    argumentsJson,
+    name: b4 ? "write" : "shell",
+    argumentsJson: JSON.stringify(args),
     model: "scripted",
     usage: USAGE,
   });
@@ -105,14 +115,34 @@ function aimed(
           return h;
         }
         const exec: typeof h.exec = async (...call) => {
-          const done = await h.exec(...call);
-          return armed ? ((armed = false), at(input, tally)) : done;
+          if (!armed || b4) {
+            return h.exec(...call);
+          }
+          armed = false;
+          // The aim is the command started: on the real backend `exec` settles at its exit, so the hold
+          // waits for its group's `started` row in this world's fence registry; the fixture's runs nothing.
+          const running = h.exec(...call);
+          void running.catch(() => undefined);
+          await (input.real ? groupStarted(home, r.run) : running);
+          return at(input, tally);
         };
-        return { ...h, exec };
+        const writeFile: typeof h.writeFile = async (...call) => {
+          const done = await h.writeFile(...call);
+          return armed && b4 ? ((armed = false), at(input, tally)) : done;
+        };
+        return { ...h, exec, writeFile };
       };
       return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
     };
   return { script: [{ call: 1, response }], sandbox };
+}
+/** Waits, bounded, for a live group among `run`'s fence rows under `home` (read only, never signalled). */
+async function groupStarted(home: string, run: contracts.RunRef) {
+  const fence = new sandboxMacos.FenceRegistry(join(home, ".heniochos", "state", "fence"));
+  const started = () => (fence.read(run) ?? []).some((x) => x.pgid !== undefined && !x.exited);
+  for (let n = 0; n < 1_500 && !started(); n += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
 }
 /** The run's start operation, read from its header in the store before any engine opens it. */
 async function recordedOperation(db: string, run: contracts.RunRef) {
@@ -156,7 +186,13 @@ export async function main(input: EngineInput): Promise<void> {
     );
     return f.deps.transport(u, init);
   };
-  const deps = { ...f.deps, world: w, key: input.key, transport };
+  // The real backend: the composition's own sandbox, so the aims wrap it (T102g's `own`).
+  const live: { e?: Awaited<ReturnType<typeof lv01Engine>> } = {};
+  const own: RunSandbox = (r) =>
+    live.e?.composition.sandbox(r) ??
+    contracts.err(contracts.refusal("not_found", "no composition yet"));
+  const sandbox = input.real ? own : f.deps.sandbox;
+  const deps = { ...f.deps, world: w, key: input.key, transport, sandbox };
   const local = lv01Pacer([input.op]);
   const tally: GateTally = { sent: 0, refused: [] };
   const pacer = {
@@ -173,13 +209,14 @@ export async function main(input: EngineInput): Promise<void> {
   }
   const cwd = `${root}/subjects/lv02`;
   mkdirSync(cwd, { recursive: true });
-  // A plain run's test command and task (the eval gives its subjects theirs): the fixture backend answers
-  // `/usr/bin/env`'s receipt, under the host's `/usr/bin/env` grant over `<eval root>/subjects/`.
+  // A plain run's test command and task (the eval gives its subjects theirs): `/usr/bin/env echo` of the
+  // receipt, under the host's `/usr/bin/env` grant over `<eval root>/subjects/` (the fixture echoes it too).
   const { config, task } = verification(cwd);
   const receipt = { executed: "assertions_executed", failed: "assertions_failed" };
-  const checked = { config: { ...config, argv: ["/usr/bin/env", "true"], receipt }, task };
+  const argv = ["/usr/bin/env", "echo", '{"assertions_executed":1,"assertions_failed":0}'];
+  const checked = { config: { ...config, argv, receipt }, task };
   const hooks: Lv01Hooks = {
-    injection: () => (input.aim ? aimed(input, cwd, tally) : undefined),
+    injection: () => (input.aim ? aimed(input, cwd, tally, w.home) : undefined),
     request: () => ({ verification: checked as never }),
   };
   const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
@@ -188,8 +225,12 @@ export async function main(input: EngineInput): Promise<void> {
   }
   const before = input.key in process.env;
   const run = lv01Run(deps, JOB, pacer, snapshots.value, hooks);
-  const e = await lv01Engine(deps, run, snapshots.value, usd("30", 2));
-  send({ t: "ready", names, recorded, key: { before, after: input.key in process.env } });
+  const e = (live.e = await lv01Engine(deps, run, snapshots.value, usd("30", 2)));
+  const store = e.composition.store();
+  // P4's approval aim reads the store's commit notifications: whether the seam is there.
+  const commits = store.ok && typeof store.value.ledger.onCommit === "function";
+  const key = { before, after: input.key in process.env };
+  send({ t: "ready", names, recorded, key, commits });
   let ref = input.run;
   if (input.mode === "start") {
     const s = await sessionOf(e).runs.start({

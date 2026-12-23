@@ -67,15 +67,15 @@ export interface EngineInput {
   readonly key: string;
   /** The run a resume waits on, from the start's message. */
   readonly run?: contracts.RunRef;
-  readonly aim?: "mid" | "b3";
+  readonly aim?: "mid" | "b3" | "b4";
   /** The B3 aim's argv. */
   readonly argv?: readonly string[];
   /** A test of the death check: the child exits 0 at its aim. */
   readonly exitAtAim?: boolean;
+  /** The real backend (the named real case): the composition's own sandbox in place of the fixture's. */
+  readonly real?: boolean;
   /** P2's plain form: no `vitest` stand-in. */
   readonly standIn?: boolean;
-  /** A test of the key's path (AC4): the child prints the key, or keeps a copy past custody's take. */
-  readonly leak?: "log" | "kept";
 }
 export interface ChildMessage {
   readonly t: string;
@@ -340,5 +340,24 @@ export function killJob(label: string, name: string, value: string) {
     const layout = deployment.defaultLayout(host.facts());
     return layout.ok ? layout.value.ledger : "";
   };
-  return { root, rootOf, key, started, children, granted, pacer, spawned, run, db };
+  /** Closes every child's channel, its lifeline, and answers whether each group is then empty. */
+  const close = async () => {
+    children.forEach((c) => c.child.connected && c.child.disconnect());
+    await Promise.all(children.map((c) => c.exited));
+    return Promise.all(children.map((c) => emptied(c.child.pid as number)));
+  };
+  return { root, rootOf, key, started, children, granted, pacer, spawned, run, db, close };
+}
+/** A run's records, read from its store file (by the case, once its children are gone). */
+export async function recordsOf(db: string, run: contracts.RunRef) {
+  const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: db });
+  const out: contracts.EventEnvelope[] = [];
+  try {
+    for await (const e of store.read({ kind: "run", ref: run } as never)) {
+      out.push(e);
+    }
+  } finally {
+    store.close();
+  }
+  return out;
 }

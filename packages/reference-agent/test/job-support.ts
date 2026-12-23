@@ -244,15 +244,18 @@ async function scanOf(job: Lv01Result, w: World): Promise<ByteScan> {
 }
 const CENSUS = fileURLToPath(new URL("../../../tooling/scan/secret-census.mjs", import.meta.url));
 /** T97c.1's census over `sinks`, its secrets on standard input only (a fake fingerprint), read back as a `ByteScan`. */
-function census(canaries: readonly string[], sinks: readonly object[]): ByteScan {
+function census(
+  canaries: readonly string[],
+  sinks: readonly object[],
+  /** T103 (ADR-432): the fake values whose fingerprints are registered; none given, index 7's. */
+  values: readonly string[] = [contracts.fakeCredential("anthropic-api-key", 7)],
+): ByteScan {
   const file = join(tempRoot("t101e-census"), "census.json");
   writeFileSync(file, JSON.stringify({ version: 1, sinks }));
   const key = randomBytes(32);
-  const print = contracts.credentialFingerprint(
-    key,
-    contracts.fakeCredential("anthropic-api-key", 7),
-  );
-  const registered = { key: key.toString("base64"), fingerprints: print.ok ? [print.value] : [] };
+  const prints = values.map((v) => contracts.credentialFingerprint(key, v));
+  const fingerprints = prints.flatMap((p) => (p.ok ? [p.value] : []));
+  const registered = { key: key.toString("base64"), fingerprints };
   const run = spawnSync(process.execPath, [CENSUS, "--census", file], {
     cwd: dirname(file),
     env: { HOME: dirname(file), PATH: "/usr/bin:/bin" },
