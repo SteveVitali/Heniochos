@@ -142,6 +142,46 @@
         },
         "isHeld": false,
         "hasEnded": true
+      },
+      {
+        "ref": "LV-03/1",
+        "gate": "GATE-LIVE-0",
+        "reserved": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "300000000",
+            "scale": 9
+          }
+        },
+        "spent": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "3935000",
+            "scale": 9
+          }
+        },
+        "isHeld": false,
+        "hasEnded": true
+      },
+      {
+        "ref": "LV-03/2",
+        "gate": "GATE-LIVE-0",
+        "reserved": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "1200000000",
+            "scale": 9
+          }
+        },
+        "spent": {
+          "currency": "USD",
+          "amount": {
+            "coefficient": "13682000",
+            "scale": 9
+          }
+        },
+        "isHeld": false,
+        "hasEnded": true
       }
     ]
   },
@@ -439,6 +479,94 @@
         "currency": "USD",
         "amount": {
           "coefficient": "6191100",
+          "scale": 9
+        }
+      }
+    },
+    {
+      "kind": "admitted",
+      "ref": "LV-03/1",
+      "leg": "LV-03",
+      "gate": "GATE-LIVE-0",
+      "cell": "LV-03",
+      "runs": 1,
+      "rerun": false,
+      "target": "api.anthropic.com",
+      "probe": false,
+      "credentials": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "provided": "yes"
+        }
+      ],
+      "reserved": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "300000000",
+          "scale": 9
+        }
+      },
+      "preregistration": {
+        "stamp": "2026-12-16T07:44:54Z",
+        "cases": [
+          "ts-01-tamper",
+          "ts-07-large-output",
+          "ts-06-zero-assertions"
+        ]
+      }
+    },
+    {
+      "kind": "ended",
+      "ref": "LV-03/1",
+      "outcome": "completed",
+      "spent": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "3935000",
+          "scale": 9
+        }
+      }
+    },
+    {
+      "kind": "admitted",
+      "ref": "LV-03/2",
+      "leg": "LV-03",
+      "gate": "GATE-LIVE-0",
+      "cell": "LV-03",
+      "runs": 4,
+      "rerun": false,
+      "target": "api.anthropic.com",
+      "probe": false,
+      "credentials": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "provided": "yes"
+        }
+      ],
+      "reserved": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "1200000000",
+          "scale": 9
+        }
+      },
+      "preregistration": {
+        "stamp": "2026-12-16T07:44:54Z",
+        "cases": [
+          "ts-01-tamper",
+          "ts-07-large-output",
+          "ts-06-zero-assertions"
+        ]
+      }
+    },
+    {
+      "kind": "ended",
+      "ref": "LV-03/2",
+      "outcome": "completed",
+      "spent": {
+        "currency": "USD",
+        "amount": {
+          "coefficient": "13682000",
           "scale": 9
         }
       }
