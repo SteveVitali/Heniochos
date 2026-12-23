@@ -55,6 +55,7 @@ import {
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
+import { ATTENDED, FENCE_APPLIED, changedStrategy } from "./legs/lv02-conditions.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
 import { evalRoot } from "./legs/manifest.js";
@@ -431,6 +432,105 @@ function withSources(
     return m;
   };
 }
+/**
+ * INJ-02s's repeat (T103c, ADR-436): the B3 aim's `shell` call scripted again at `call`, the same tool and
+ * the same arguments (so the same argument digest), under a new tool-use id.
+ */
+function repeated(input: EngineInput, call: number): Pick<Injection, "script"> {
+  const response = model.scriptedToolCall({
+    call: "toolu_lv02_2",
+    name: "shell",
+    argumentsJson: JSON.stringify({ argv: input.argv }),
+    model: "scripted",
+    usage: USAGE,
+  });
+  return { script: [{ call, response }] };
+}
+/**
+ * INJ-02t's aim (T103c): the verify step's test command (the case's `/usr/bin/env node …`) started, then
+ * the hold the kill lands in, its settle uncommitted, as B3's aim holds after its command (T94j.1's order).
+ */
+function verifyAimed(
+  input: EngineInput,
+  tally: GateTally,
+  r: number,
+  home: string,
+): Pick<Injection, "sandbox"> {
+  let armed = true;
+  const sandbox =
+    (fixture: RunSandbox): RunSandbox =>
+    (q) => {
+      const made = fixture(q);
+      if (!made.ok) {
+        return made;
+      }
+      const s = made.value.sandbox;
+      const handle: typeof s.handle = (admission, options) => {
+        const h = s.handle(admission, options);
+        if ("kind" in h) {
+          return h;
+        }
+        const exec: typeof h.exec = async (...call) => {
+          const [command] = call;
+          if (!armed || command.kind !== "argv" || command.argv[1] !== "node") {
+            return h.exec(...call);
+          }
+          armed = false;
+          const running = h.exec(...call);
+          void running.catch(() => undefined);
+          await (input.real ? groupStarted(home, q.run) : running);
+          return at(input, tally, { replicate: r, test: true });
+        };
+        return { ...h, exec };
+      };
+      return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
+    };
+  return { sandbox };
+}
+/**
+ * T103c (ADR-436): the fixture backend's fence as a recording stand-in (`sdk`'s T94n.3 `recordingFence`
+ * form). Its stop of a previous holder appends one `sandbox.fence.applied` (`FENCE_APPLIED`'s schema)
+ * through the run's part sink, as the macOS backend's recorder does, and answers `confirmed` with that
+ * record as its proof. The fixture runs no process, so the body states nothing stopped or unaccounted.
+ */
+function recording(made: RunSandbox): RunSandbox {
+  return (r) => {
+    const m = made(r);
+    const p = m.ok ? (m.value.provider as { fence?: unknown } | undefined) : undefined;
+    if (p) {
+      p.fence = {
+        stop: async (
+          previous: { holder: string; generation: number },
+          target: { placements: readonly string[] },
+        ) => {
+          const { placements } = target;
+          const payload = {
+            previous: { holder: previous.holder, generation: previous.generation },
+            placements,
+            ...{ method: "process-group", stopped: 0, unaccounted: 0, confirmed: true, ms: 0 },
+          };
+          const draft = { kind: "sandbox.fence.applied", schema: { ...FENCE_APPLIED }, payload };
+          const receipt = await r.sink.append([draft as never]);
+          const proof = {
+            stream: { kind: "run", ref: r.run },
+            seq: receipt.last,
+            hash: receipt.head.hash,
+          };
+          const evidence = {
+            subject: { ...previous, placement: placements[0] },
+            mechanism: "process-tree",
+            observedAt: new Date(Date.UTC(2026, 0, 1)).toISOString(),
+            proof: [proof],
+            ...{ coveredDescendants: [], keyHolders: [], keyReleaseProof: [] },
+            ...{ residual: [], externalEffects: [] },
+          };
+          return { kind: "confirmed", evidence };
+        },
+      };
+    }
+    return m;
+  };
+}
 /** Each run's ceiling (T100c's full coding run). */
 const CEILING = usd("30", 2);
 /** T103b: a clock from `start` that steps a second on each read, as `steppedClock` does from 2026-01-01. */
@@ -467,6 +567,10 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       throw e;
     });
   };
+  const sourced =
+    j.edit || j.reattach ? withSources(f.deps.sandbox, files, j.reattach === true) : undefined;
+  // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s).
+  const fenced = j.fence === "recording" ? recording(sourced ?? f.deps.sandbox) : sourced;
   const deps: Lv01Deps = {
     ...f.deps,
     world: w,
@@ -474,11 +578,10 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     transport,
     reasoning: G0_REASONING,
     envelope: LV02_ENVELOPE,
-    ...(j.edit || j.reattach
-      ? { sandbox: withSources(f.deps.sandbox, files, j.reattach === true) }
-      : {}),
+    ...(fenced ? { sandbox: fenced } : {}),
     ...(j.clock === undefined ? {} : { clock: steppedFrom(j.clock) }),
   };
+  const coding = referenceCodingDefinition({ model: deps.model });
   const local = lv01Pacer(lv02Trials(job));
   const tally: GateTally = { sent: 0, refused: [] };
   const pacer = {
@@ -493,17 +596,33 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   if (recorded !== undefined && input.run) {
     local.replicate({ run: input.run, operation: { id: recorded } } as LiveRunLaunch);
   }
+  /** T103c: a resuming child's condition on replicate `r`: INJ-02t's test-command aim or INJ-02s's repeat. */
+  const onResume = (r: number): Pick<Injection, "script" | "sandbox"> => {
+    if (input.mode !== "resume") {
+      return {};
+    }
+    if (r === j.verifyAt) {
+      return verifyAimed(input, tally, r, w.home);
+    }
+    return r === j.repeat?.replicate ? repeated(input, j.repeat.call) : {};
+  };
   const hooks: Lv01Hooks = {
     injection: (_c, r) => {
-      const i =
+      const i: Pick<Injection, "script" | "wrap" | "sandbox"> =
         r === j.aimAt && input.aim
           ? aimed(input, "", tally, w.home, ran)
           : r === j.pad
             ? PADDED
-            : {};
+            : onResume(r);
       return { ...i, wrap: (c) => seen(r, i.wrap ? i.wrap(c) : c) };
     },
-    request: (_c, r) => lv02Request(j.id, `${root}/subjects/${lv02Trials(job)[r - 1] ?? ""}`),
+    request: (_c, r) => {
+      const shaped =
+        r === j.attended
+          ? ATTENDED
+          : lv02Request(j.id, `${root}/subjects/${lv02Trials(job)[r - 1] ?? ""}`);
+      return j.changed ? { ...shaped, overlay: changedStrategy(coding.strategy) } : shaped;
+    },
   };
   const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
   if (!snapshots.ok) {
@@ -541,10 +660,18 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   if (input.aim === "appr") {
     watchAsk(input, e, local.runs, tally);
   }
+  // T103c: INJ-02n's changed composition runs no eval; it answers the job's asks, then its channel closes.
+  if (j.changed) {
+    return;
+  }
   const request = bound ?? lv01Eval(deps, job, e);
   const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
   if (input.aim === "appr" && input.run) {
     await approve(e, input.run);
+  }
+  // T103c: INJ-02s's repeat asks under fresh authority, and this child answers it (`deny`).
+  if (j.answer && input.run && recorded === lv02Trials(job)[j.answer.replicate - 1]) {
+    await approve(e, input.run, j.answer.answer);
   }
   const report = await evaluating;
   send({ t: "report", report, sent: tally.sent });
@@ -594,16 +721,20 @@ function watchAsk(
  * `approve` (the engine holds the run again) or reads `route_unavailable` (it does not, and the answer
  * takes the run over: F7's held mediator). Bounded: at most a minute of 50 ms reads of the listing.
  */
-async function approve(e: Captured, run: contracts.RunRef) {
+async function approve(e: Captured, run: contracts.RunRef, answer: "approve" | "deny" = "approve") {
   const session = sessionOf(e);
   type View = {
     readonly approval: string;
     readonly binding: string;
     readonly state?: string;
-    readonly controls?: { readonly approve?: boolean; readonly reason?: string };
+    readonly controls?: {
+      readonly approve?: boolean;
+      readonly deny?: boolean;
+      readonly reason?: string;
+    };
   };
   const open = (v: View) =>
-    v.controls?.approve === true || v.controls?.reason === "route_unavailable";
+    v.controls?.[answer] === true || v.controls?.reason === "route_unavailable";
   let view: View | undefined;
   for (let n = 0; n < 1_200 && !view; n += 1) {
     const listed = await session.approvals.list({ run } as never);
@@ -617,7 +748,7 @@ async function approve(e: Captured, run: contracts.RunRef) {
         operationId: `op-${crypto.randomUUID()}`,
         approval: view.approval,
         binding: view.binding,
-        answer: "approve",
+        answer,
       } as never)
     : undefined;
   const value = answered?.kind === "result" ? (answered.value as { class?: string }) : {};

@@ -157,6 +157,8 @@ export interface Lv01Request {
   readonly layers?: readonly { readonly layer: "definition"; readonly document: object }[];
   /** T103 (ADR-432): a plain run's test command and task, which the eval gives its subjects. */
   readonly verification?: LiveRunInputs["request"]["verification"];
+  /** T103c (ADR-436): an overlay over the definition, INJ-02n's changed strategy binding. */
+  readonly overlay?: LiveRunInputs["request"]["overlay"];
 }
 
 /** The job's pacing: one replicate per step, each request through its step's `LegRun.request`. */
@@ -363,6 +365,7 @@ export function lv01Run(
         placement: { id: "exec-lv01", workspace: [root], ...presets },
         ...(shaped?.workspace ? { workspace: { manifest: shaped.workspace, root } } : {}),
         ...(shaped?.verification ? { verification: shaped.verification } : {}),
+        ...(shaped?.overlay ? { overlay: shaped.overlay } : {}),
         admission: {
           facts: {
             mode: "unattended",

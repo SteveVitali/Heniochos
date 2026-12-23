@@ -101,6 +101,18 @@ export interface EngineJob {
   readonly reattach?: boolean;
   /** T103b: the composition's clock (`Lv01Deps.clock`) from this instant, stepping a second a read. */
   readonly clock?: number;
+  /** T103c (ADR-436): the fixture backend's fence a recording stand-in (`sandbox.fence.applied` through the run's part sink). */
+  readonly fence?: "recording";
+  /** T103c: the replicate whose run takes the attended request shape with an approval channel (INJ-02s). */
+  readonly attended?: number;
+  /** T103c: in a resuming child, the replicate's model call `call` scripted as the B3 aim's `shell` call again (INJ-02s). */
+  readonly repeat?: { readonly replicate: number; readonly call: number };
+  /** T103c: in a resuming child, the replicate's pending approval answered `answer` (INJ-02s's `deny`). */
+  readonly answer?: { readonly replicate: number; readonly answer: "approve" | "deny" };
+  /** T103c: in a resuming child, the replicate whose test command is the aim (INJ-02t). */
+  readonly verifyAt?: number;
+  /** T103c: INJ-02n's changed composition: every request with a changed strategy binding, and no eval run. */
+  readonly changed?: boolean;
 }
 export interface ChildMessage {
   readonly t: string;

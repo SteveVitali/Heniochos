@@ -226,6 +226,8 @@ export interface Lv02Writer {
   readonly next?: (copy: string, run: contracts.RunRef) => Promise<Partial<EngineJob>>;
   readonly beside?: (next: Spawned, run: contracts.RunRef) => Promise<void>;
   readonly after?: (next: Spawned, run: contracts.RunRef, held: Spawned) => Promise<void>;
+  /** T103c (ADR-436): the next child is killed at its own aim too, snapshotted, and a further child resumes the run. */
+  readonly twice?: boolean;
 }
 /** One kill: its replicate, the kill by the handle, and its snapshot's copy, checker and scan. */
 export interface Lv02Kill {
@@ -317,6 +319,18 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
   const layout = deployment.defaultLayout(host.facts());
   const db = layout.ok ? layout.value.ledger : "";
   let current: Spawned | undefined;
+  /** T103c: child `s` killed again at its own aim by its handle, the store snapshotted, a further child resuming `run`. */
+  const again = async (s: Spawned, r: number, run: contracts.RunRef) => {
+    const kill = await killOnAim(s, ms);
+    if (kill.signal !== "SIGKILL" || kill.aim?.replicate !== r) {
+      stopGroup(s);
+      halt(r, `replicate ${String(r)}'s second kill was not at its aim`);
+      return s;
+    }
+    const snap = await snapshot(db, join(deps.dir, `kill-${String(r)}-2`), deps.scan);
+    kills.push({ replicate: r, kill, copy: snap.copy, checker: snap.checker, scan: snap.scan });
+    return spawn(r, run);
+  };
   const result = (async (): Promise<Lv02Result> => {
     const base = { job: j, runs, refused: pacer.refused, kills, spend, children, started };
     const ended = { ...base, stopped: () => stopped };
@@ -365,7 +379,10 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
         // A held child is continued or killed before the step ends: at the latest here, by its own handle.
         const next = await (async () => {
           try {
-            const n = (current = spawn(at.run, run, await w?.next?.(snap.copy, run)));
+            let n = (current = spawn(at.run, run, await w?.next?.(snap.copy, run)));
+            if (w?.twice) {
+              n = current = await again(n, at.run, run);
+            }
             await w?.beside?.(n, run);
             // Until the eval has moved past this replicate, an aim is the resumed run's own: re-armed.
             const rearmed = await Promise.race([opened.then(() => undefined), n.next("aim", ms)]);
