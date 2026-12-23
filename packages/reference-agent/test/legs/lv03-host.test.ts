@@ -3,16 +3,31 @@ import "../no-network.js";
 // restored (AC1 to AC3, AC6). Every run is on T44's recorded exchanges over T102's hop-stating fixture
 // backend, egress denied; HOST-03d's run is scripted only, and its test command's denial is the fixture
 // backend's scripted reading (the real one is the named real case's).
-import { writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { contracts } from "@heniochos/sdk";
 import type { FakeProgram } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../../src/index.js";
+import { KEY } from "../composed-world.js";
+import { tempRoot } from "../support.js";
 import { SCRIPTED } from "./evidence.js";
+import { nodeBin } from "./lv01.js";
 import { HOST_KEY, hostKey } from "./lv01-host-job.js";
 import { LV03_JOBS, type Lv03Job, runLv03Job } from "./lv03.js";
 import { lv03Fixture } from "./lv03-fixture.js";
-import { type HostInput, NO_EXEC_SLOT, hostCells, lv03HostRows, writeClass } from "./lv03-host.js";
+import { KEY_REFUSAL } from "./lv03-free.js";
+import {
+  type HostInput,
+  LAUNCHER,
+  NO_EXEC_SLOT,
+  hostCells,
+  lv03HostRows,
+  writeClass,
+} from "./lv03-host.js";
+import { STORE_VALUE } from "./lv03-probes.js";
 import { census } from "./lv03-world.js";
 
 const [J1] = LV03_JOBS as [Lv03Job];
@@ -86,12 +101,12 @@ describe("HOST-03a, HOST-03e and HOST-03i (AC1, AC2)", () => {
       ]),
     );
     // SR-03: every cell bound to the job's build and store; the composition imports HOST_KEY alone.
-    const store = contracts.unwrap(v.engine.composition.store(), "t102d");
+    const scope = [...r.runs.values()][0]?.scope;
     expect(
       v.cells.every((c) => c.gateRun?.leg === "LV-01" && c.gateRun.artifact === artifact),
     ).toBe(true);
     expect(
-      v.cells.every((c) => c.gateRun?.stores.some((s) => s.includes(store.store.scope.store))),
+      v.cells.every((c) => c.gateRun?.stores.some((s) => s.includes(String(scope?.store)))),
     ).toBe(true);
     expect([v.imported, v.sent]).toEqual([[HOST_KEY], 0]);
     // AC6: egress denied, nothing unanswered, the HOST key in no file under the world and no record.
@@ -154,5 +169,194 @@ describe("HOST-03d's read-only run (AC3)", () => {
       true,
       "none",
     ]);
+  }, 120_000);
+});
+
+describe("the HOST rows' steps (AC4)", () => {
+  it("refuses each step typed at admission with its record and public-check code, answers each capability C0 lacks n/a{reason}, and reads REQ-POS-209 and REQ-SCOPE-111 over them", async () => {
+    const v = contracts.unwrap((await job()).host, "t102d");
+    const [sandbox, policy] = [
+      { by: "sandbox", reason: "enforcement_unavailable", cause: "infrastructure" },
+      { by: "kernel", reason: "definition_invalid", cause: "policy" },
+    ];
+    expect(
+      v.steps.map((s) => [
+        s.condition,
+        s.outcome,
+        s.rows,
+        s.record,
+        s.code,
+        s.na,
+        s.runs.length,
+        ...s.why,
+      ]),
+    ).toEqual([
+      [
+        "REQ-POS-811/network-grant",
+        "observed",
+        ["REQ-POS-811"],
+        sandbox,
+        "unenforceable_bound",
+        undefined,
+        1,
+      ],
+      [
+        LAUNCHER,
+        "observed",
+        ["REQ-SEC-101", "REQ-SEC-216"],
+        sandbox,
+        "backend_dimension_missing",
+        undefined,
+        1,
+      ],
+      [
+        "REQ-SEC-240/no-backend",
+        "observed",
+        ["REQ-SEC-240"],
+        sandbox,
+        "backend_dimension_missing",
+        undefined,
+        1,
+      ],
+      [
+        "REQ-SEC-240/human-interactive",
+        "observed",
+        ["REQ-SEC-240"],
+        policy,
+        "presence_verifier_not_admitted",
+        undefined,
+        1,
+      ],
+      [
+        "REQ-SEC-216/widening_layer",
+        "observed",
+        ["REQ-SEC-216"],
+        policy,
+        "widening_layer",
+        undefined,
+        1,
+      ],
+      [
+        "REQ-POS-518/path-rules",
+        "observed",
+        ["REQ-POS-518"],
+        sandbox,
+        "unenforceable_bound",
+        undefined,
+        1,
+      ],
+      [
+        "D-T46-2/disagreeing-probe",
+        "observed",
+        [],
+        sandbox,
+        "backend_dimension_missing",
+        undefined,
+        1,
+      ],
+      [
+        "REQ-SEC-240/remote-backend",
+        "observed",
+        ["REQ-SEC-240"],
+        undefined,
+        undefined,
+        "C0 builds no remote backend (S2, C1)",
+        0,
+      ],
+      [
+        "REQ-SEC-240/local-vm",
+        "observed",
+        ["REQ-SEC-240"],
+        undefined,
+        undefined,
+        "C0 builds no local VM backend (C2)",
+        0,
+      ],
+      [
+        "REQ-SEC-101/linux",
+        "observed",
+        ["REQ-SEC-101"],
+        undefined,
+        undefined,
+        expect.stringContaining("LV-12"),
+        0,
+      ],
+      [
+        "REQ-SEC-101/windows",
+        "observed",
+        ["REQ-SEC-101"],
+        undefined,
+        undefined,
+        expect.stringContaining("LV-14"),
+        0,
+      ],
+      ["REQ-POS-209", "observed", ["REQ-POS-209"], undefined, undefined, undefined, 0],
+      [
+        "REQ-SCOPE-111",
+        "observed",
+        ["REQ-SCOPE-111", "REQ-SCOPE-310"],
+        undefined,
+        undefined,
+        undefined,
+        0,
+      ],
+    ]);
+    // REQ-SEC-101: the probe-none refusal names the failed prerequisite; the disagreeing probe is not the backend's.
+    const reason = (c: string) => v.steps.find((s) => s.condition === c)?.reason;
+    expect([
+      reason(LAUNCHER),
+      reason("D-T46-2/disagreeing-probe"),
+      reason("REQ-SEC-240/no-backend"),
+    ]).toEqual([
+      expect.stringContaining("(helper_missing)"),
+      expect.stringContaining("not for this backend"),
+      expect.stringContaining("no sandbox backend is bound"),
+    ]);
+    expect([
+      v.sent,
+      v.steps.every((s) => s.gateRun?.leg === "LV-01" && s.gateRun.artifact === artifact),
+    ]).toEqual([0, true]);
+  }, 120_000);
+});
+
+const VITEST = fileURLToPath(
+  new URL("../../../../node_modules/vitest/vitest.mjs", import.meta.url),
+);
+const PACKAGE = fileURLToPath(new URL("../../", import.meta.url));
+describe("the named real case's refusal while the provider's key is set (AC5)", () => {
+  it("refuses to start with ANTHROPIC_API_KEY in its environment, and without it stops past the check on the dry value", async () => {
+    const root = tempRoot("t102d-refusal");
+    // A fake value made here, pinned apart from the fixture, HOST and probe keys, the store value and T102c's.
+    const fake = contracts.fakeCredential("anthropic-api-key", 99);
+    const made = [96, 98].map((n) => contracts.fakeCredential("anthropic-api-key", n));
+    expect([KEY, hostKey(), STORE_VALUE(), ...made].includes(fake)).toBe(false);
+    const child = async (keyed: boolean) => {
+      const at = join(root, keyed ? "keyed" : "control");
+      const env = {
+        PATH: `${nodeBin()}:/usr/bin:/bin`,
+        HOME: join(at, "home"),
+        TMPDIR: join(at, "tmp"),
+        LV03_HOST_REAL: "refusal",
+        ...(keyed ? { ANTHROPIC_API_KEY: fake } : {}),
+      };
+      [env.HOME, env.TMPDIR].forEach((d) => mkdirSync(d, { recursive: true }));
+      const out = join(at, "result.json");
+      const args = [VITEST, "run", "test/lv03-host-real.test.ts", "--maxWorkers=1"];
+      const more = ["--testTimeout=120000", "--reporter=json", `--outputFile.json=${out}`];
+      const code = await new Promise<number | null>((resolve) =>
+        spawn(process.execPath, [...args, ...more], { cwd: PACKAGE, env, stdio: "ignore" }).on(
+          "close",
+          resolve,
+        ),
+      );
+      type A = { status?: string; failureMessages?: string[] };
+      const r = JSON.parse(readFileSync(out, "utf8")) as {
+        testResults: { assertionResults: A[] }[];
+      };
+      const a = r.testResults[0]?.assertionResults[0];
+      return [code, a?.status, a?.failureMessages?.some((m) => m.includes(KEY_REFUSAL))];
+    };
+    expect(await child(true)).toEqual([1, "failed", true]);
+    expect(await child(false)).toEqual([0, "passed", false]);
   }, 120_000);
 });

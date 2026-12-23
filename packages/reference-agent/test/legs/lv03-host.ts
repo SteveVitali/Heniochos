@@ -26,15 +26,23 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   authority,
+  compositionRoots,
   type contractsAuthority,
   contracts,
+  contractsCompute,
   deployment,
+  egress,
   kernel,
   model,
   referenceConversationDefinition,
   tools,
 } from "@heniochos/sdk";
-import { type FakeProgram, joinCoverage, parseRequirementIndex } from "@heniochos/testkit";
+import {
+  type FakeProgram,
+  createFakeProbe,
+  joinCoverage,
+  parseRequirementIndex,
+} from "@heniochos/testkit";
 import type { ReferenceBindings } from "../../src/index.js";
 import { sessionOf, until } from "../composed-world.js";
 import { type Captured, captured } from "../flow-support.js";
@@ -47,7 +55,7 @@ import { type Lv01Deps, type Lv01Result, eventsOf } from "./lv01.js";
 import { HOST_KEY, hostKey, hostRows, hostRun, jobDefinition, later } from "./lv01-host-job.js";
 import type { Lv01Row } from "./lv01-rows.js";
 import { LV03_CASE, type Lv03Job } from "./lv03.js";
-import { turn } from "./lv03-conditions.js";
+import { ADMISSION_STEPS, turn } from "./lv03-conditions.js";
 import { evalRoot } from "./manifest.js";
 
 const G0 = "GATE-LIVE-0";
@@ -98,6 +106,10 @@ export interface HostCell {
   /** An admission step's end as the composed path records it, and its public check's typed code. */
   readonly record?: { readonly by: string; readonly reason: string; readonly cause: string };
   readonly code?: string;
+  /** A step's `n/a{reason}`, where its part cannot provide the capability at C0. */
+  readonly na?: string;
+  /** An admission step's public-check reason (an enforceability refusal names the first issue's). */
+  readonly reason?: string;
   readonly gateRun?: GateRun;
 }
 
@@ -124,26 +136,20 @@ export const REFUSALS = {
 } as const satisfies Record<string, { record: readonly string[]; code: string }>;
 /** HOST-03i's start: unattended with no channel. */
 export const UNATTENDED = { mode: "unattended", channel: false } as const;
+/** An opaque `exec` of `program` in `root`, with no network. */
+const exec = (program: string, root: string) => ({
+  kind: "exec",
+  scope: {
+    ...{ program, commands: "opaque", cwd: { include: [`${root}/**`], except: [] } },
+    ...{ network: "none", pty: false },
+  },
+});
 /** HOST-03i's definition layer: a required request no operator or user grant covers. */
 export const required = (root: string) => ({
   layer: "definition",
   document: {
-    schema: authority.POLICY_SCHEMA,
-    grants: [],
-    forbid: [],
-    requests: [
-      {
-        kind: "exec",
-        scope: {
-          program: "/usr/bin/true",
-          commands: "opaque",
-          cwd: { include: [`${root}/**`], except: [] },
-          network: "none",
-          pty: false,
-        },
-        required: true,
-      },
-    ],
+    ...{ schema: authority.POLICY_SCHEMA, grants: [], forbid: [] },
+    requests: [{ ...exec("/usr/bin/true", root), required: true }],
   },
 });
 /** HOST-03d's test command's program, its write and the scripted call's. */
@@ -159,17 +165,7 @@ export const userLayer = (root: string) => ({
       scope: { name: HOST_KEY, destination: ["api.anthropic.com:443"], exposure: "header" },
       mode: "permit",
     },
-    {
-      kind: "exec",
-      scope: {
-        program: TOUCH,
-        commands: "opaque",
-        cwd: { include: [`${root}/**`], except: [] },
-        network: "none",
-        pty: false,
-      },
-      mode: "permit",
-    },
+    { ...exec(TOUCH, root), mode: "permit" },
   ],
   forbid: [],
 });
@@ -294,7 +290,7 @@ export async function started(c: Captured, op: string, tag = "coding") {
 type Started = Awaited<ReturnType<typeof started>>;
 const RAN = (x: contracts.EventEnvelope) =>
   ["ledger.run.started", "authority.grants.bound"].includes(x.kind) ||
-  ["model.call.", "effects.", "sandbox."].some((k) => x.kind.startsWith(k));
+  ["model.call.", "effects.", "sandbox.", "egress."].some((k) => x.kind.startsWith(k));
 /** An admission step's cell: its end, refused as `want` with no run started, and its typed `code`. */
 export function refusedCell(
   id: string,
@@ -436,31 +432,234 @@ export interface HostInput {
 }
 export interface HostJob {
   readonly cells: readonly HostCell[];
+  /** The HOST rows' steps, REQ-POS-209's reading and REQ-SCOPE-111's after them. */
+  readonly steps: readonly HostCell[];
   /** The composition's imported names, and each request its in-process transport was asked. */
   readonly imported: readonly string[];
   readonly sent: number;
-  /** HOST-03d's kept profiles and test command ends, for REQ-POS-209's step and the real case. */
+  /** HOST-03d's kept profiles and test command ends. */
   readonly kept: Kept;
-  /** Each HOST run's records, by its cell's id, read before the caller's teardown. */
+  /** Each run's records, by its cell's id, read before the composition closes. */
   readonly records: ReadonlyMap<string, Records>;
   readonly root: string;
-  readonly engine: Captured;
 }
 type Bind = (stores: readonly string[]) => contracts.Result<GateRun, contracts.Refusal>;
-/** What a job gives its HOST cells: its engine, id, binding and definition. */
-export interface Ready {
-  readonly e: Captured;
-  readonly id: string;
-  readonly bound: Bind;
-  readonly definition: ReturnType<typeof jobDefinition>;
+
+// ---- The HOST rows' steps (deliverable 2): each a start refused at admission, or `n/a{reason}` ----
+
+/** `testkit`'s emulated record (`brokerHop: "none"`: all-or-nothing), custody asserted unreachable. */
+const FAKE = createFakeProbe({ level: "full" }).capabilities;
+const CUSTODY = Object.fromEntries(contractsCompute.CUSTODY_TARGETS.map((t) => [t, "unreachable"]));
+/** A probe variant: a backend claiming `claimed`, its probe reporting `level` for `record`. */
+export function variant(
+  level: "full" | "none",
+  record = FAKE,
+  claimed = record,
+): authority.EnforcementBackend {
+  const fake = createFakeProbe({ level });
+  const capabilities = contracts.unwrap(contracts.digest(record), "t102d");
+  const probe = async (p: contractsAuthority.SandboxProfile) =>
+    ({ ...(await fake.probe(p)), capabilities, custody: CUSTODY }) as never;
+  return { capabilities: claimed, probe };
 }
-/** The job's preconditions: an engine, a store, an admission, an id, STOP-PAID restored. */
-export function ready(
+/** `s` with its provider's record and probe replaced by `backend`, or with no backend bound. */
+const swapped =
+  (s: RunSandbox, backend?: authority.EnforcementBackend): RunSandbox =>
+  (q) => {
+    const made = s(q);
+    const provider = made.ok ? made.value.provider : undefined;
+    return !made.ok
+      ? made
+      : contracts.ok(
+          backend && provider
+            ? { ...made.value, provider: { ...provider, ...backend } }
+            : { sandbox: made.value.sandbox },
+        );
+  };
+const [SANDBOX, POLICY] = [
+  ["sandbox", "enforcement_unavailable", "infrastructure"],
+  ["kernel", "definition_invalid", "policy"],
+];
+const layer = (at: "definition" | "repository", entries: object) => ({
+  layer: at,
+  document: { schema: authority.POLICY_SCHEMA, grants: [], forbid: [], ...entries },
+});
+/** A step: its id and rows, its start's facts, layers and backend, and its expected end and typed code; or `n/a`. */
+export interface Step {
+  readonly id: string;
+  readonly rows: readonly string[];
+  readonly facts?: object;
+  readonly layers?: readonly object[];
+  /** A probe variant; `none`, no backend bound; absent, the run's own sandbox. */
+  readonly backend?: authority.EnforcementBackend | "none";
+  readonly want?: { readonly record: readonly string[]; readonly code: string };
+  readonly na?: string;
+}
+/** The launcher missing, and `/usr/bin/sandbox-exec` unavailable: the probe-none and no-backend steps. */
+export const [LAUNCHER, NO_BACKEND] = ["REQ-SEC-101/launcher-missing", "REQ-SEC-240/no-backend"];
+/** The steps under `root` (with the named cut, REQ-SEC-216's two later codes are T102e's). */
+export const STEPS = (root: string): readonly Step[] => {
+  const unconfined = {
+    ...FAKE,
+    enforcement: {
+      ...FAKE.enforcement,
+      fsRead: { ...FAKE.enforcement.fsRead, roots: false },
+      fsWrite: { ...FAKE.enforcement.fsWrite, roots: false },
+    },
+  };
+  const claimed = { ...FAKE, backend: { ...FAKE.backend, version: "9.9.9" } };
+  const [weaken, widen] = ADMISSION_STEPS(root).map((x) => x.layer);
+  const fetch = {
+    kind: "net.fetch",
+    scope: { hosts: ["registry.npmjs.org:443"], methods: ["GET"] },
+  };
+  return [
+    {
+      id: "REQ-POS-811/network-grant",
+      rows: ["REQ-POS-811"],
+      facts: { mode: "interactive", channel: true },
+      layers: [layer("definition", { requests: [{ ...fetch, required: false }] })],
+      backend: variant("full"),
+      want: { record: SANDBOX, code: "unenforceable_bound" },
+    },
+    {
+      id: LAUNCHER,
+      rows: ["REQ-SEC-101", "REQ-SEC-216"],
+      backend: variant("none"),
+      want: { record: SANDBOX, code: "backend_dimension_missing" },
+    },
+    {
+      id: NO_BACKEND,
+      rows: ["REQ-SEC-240"],
+      backend: "none",
+      want: { record: SANDBOX, code: "backend_dimension_missing" },
+    },
+    {
+      id: "REQ-SEC-240/human-interactive",
+      rows: ["REQ-SEC-240"],
+      layers: [
+        layer("repository", {
+          grants: [{ ...weaken, mode: "ask", approvalClass: "human-interactive" }],
+        }),
+      ],
+      want: { record: POLICY, code: "presence_verifier_not_admitted" },
+    },
+    {
+      id: "REQ-SEC-216/widening_layer",
+      rows: ["REQ-SEC-216"],
+      layers: [layer("repository", { grants: [widen] })],
+      want: { record: POLICY, code: "widening_layer" },
+    },
+    {
+      id: "REQ-POS-518/path-rules",
+      rows: ["REQ-POS-518"],
+      backend: variant("full", unconfined),
+      want: { record: SANDBOX, code: "unenforceable_bound" },
+    },
+    {
+      id: "D-T46-2/disagreeing-probe",
+      rows: [],
+      backend: variant("full", FAKE, claimed),
+      want: { record: SANDBOX, code: "backend_dimension_missing" },
+    },
+    {
+      id: "REQ-SEC-240/remote-backend",
+      rows: ["REQ-SEC-240"],
+      na: "C0 builds no remote backend (S2, C1)",
+    },
+    { id: "REQ-SEC-240/local-vm", rows: ["REQ-SEC-240"], na: "C0 builds no local VM backend (C2)" },
+    {
+      id: "REQ-SEC-101/linux",
+      rows: ["REQ-SEC-101"],
+      na: "no user namespaces or procfs on macOS: Linux's prerequisites are LV-12's (T120)",
+    },
+    { id: "REQ-SEC-101/windows", rows: ["REQ-SEC-101"], na: "Windows' refusal is LV-14's (T120)" },
+  ];
+};
+/** The typed code and reason `authority`'s public admission check gives over a step's inputs; none if it admits. */
+export async function publicCheck(
+  root: string,
+  step: Pick<Step, "facts" | "layers">,
+  o: { readonly mode: object; readonly roots: readonly object[] },
+  backend?: authority.EnforcementBackend,
+): Promise<readonly [string?, string?]> {
+  const built = authority.createAuthority(
+    { policies: [{ layer: "user", document: userLayer(root) }] as never, roots: o.roots as never },
+    {
+      store: CONFIG.scope as never,
+      ids: () => crypto.randomUUID(),
+      header: () => Promise.resolve({} as never),
+      egress: (p) => egress.checkEnforceability(p, egress.BROKER_ENFORCEMENT) as never,
+    },
+  );
+  if (!built.ok) {
+    return [built.error.code, built.error.reason];
+  }
+  const facts = { ...UNATTENDED, principal: "p", writableRoots: [root], ...step.facts };
+  const r = await built.value.admit({
+    runId: "t102d-public-check",
+    facts: facts as never,
+    ...(step.layers ? { layers: step.layers as never } : {}),
+    placements: [{ kind: "exec", id: "exec-lv01-host", workspace: [root] }] as never,
+    ...(backend ? { backend } : {}),
+    selection: o.mode as never,
+  });
+  return r.ok ? [] : [r.error.refusal.code, r.error.refusal.reason];
+}
+/** Every step's reading is a typed refusal with its record, or `n/a` with a reason: never a result or a zero. */
+export function scopeCell(job: string, steps: readonly HostCell[]): HostCell {
+  const why = steps.flatMap((x) =>
+    (x.code !== undefined && x.record !== undefined && x.outcome === "observed") ||
+    (typeof x.na === "string" && x.na.length > 0)
+      ? []
+      : [`${x.condition}: neither a typed refusal nor n/a{reason}`],
+  );
+  const rows = ["REQ-SCOPE-111", "REQ-SCOPE-310"];
+  return read(
+    `lv03/REQ-SCOPE-111/${job}`,
+    "REQ-SCOPE-111",
+    rows,
+    steps.length > 0 ? why : ["no step"],
+  );
+}
+/** A reading over other cells (or an `n/a` step): observed with no finding, else failed. */
+const read = (id: string, condition: string, rows: readonly string[], why: readonly string[]) =>
+  ({
+    id,
+    condition,
+    rows,
+    outcome: why.length > 0 ? "failed" : "observed",
+    why,
+    runs: [],
+  }) as HostCell;
+/** REQ-POS-209: the no-backend step fails closed, and HOST-03d's probed profile scopes reads, writes and network. */
+export function pos209(
+  job: string,
+  closed: HostCell | undefined,
+  profile?: contractsAuthority.SandboxProfile,
+): HostCell {
+  const why = [
+    ...(closed?.outcome === "observed" ? [] : ["the run with no usable backend was not refused"]),
+    ...(profile?.fs?.read && profile.fs.write && profile.net
+      ? []
+      : ["the profile lacks a read, write or network scope"]),
+  ];
+  return read(`lv03/REQ-POS-209/${job}`, "REQ-POS-209", ["REQ-POS-209"], why);
+}
+
+/**
+ * `job`'s HOST cells and the HOST rows' steps, once its runs have ended and STOP-PAID is restored, on
+ * one new composition over the job's world: HOST-03a's not-scorable cell, HOST-03e's and HOST-03i's
+ * refused starts, HOST-03d's read-only run, then each step's start; every cell bound to the job's build
+ * and store. In the real form the launcher-missing and no-backend steps run on the composition's own
+ * macOS backend configured through its host port (`checkHelper`, `macosFacts`), never made true on the
+ * host: its probe stops at the helper check, so nothing reaches `/usr/bin/sandbox-exec` there.
+ */
+export async function hostCells(
   job: Lv01Result,
   deps: Lv01Deps,
-  artifact: string,
-  gateRun?: GateRun,
-): contracts.Result<Ready, contracts.Refusal> {
+  o: HostInput,
+): Promise<contracts.Result<HostJob, contracts.Refusal>> {
   const e = job.engine;
   const live = e?.composition.store();
   const id = (job.job as Lv03Job).id;
@@ -470,50 +669,26 @@ export function ready(
   if (!existsSync(deps.admission.stopPaid) || HOST_KEY === deps.key) {
     return refuse("forbidden", "STOP-PAID restored, and never the job's key", "STOP-PAID");
   }
-  const own = { leg: "LV-01", gate: G0, artifact, stores: [storeId(live.value.store)] } as GateRun;
-  const bound: Bind = (stores) => bindHostCell({ gate: G0, artifact, stores }, gateRun ?? own);
+  const own = { leg: "LV-01", gate: G0, artifact: o.artifact, stores: [storeId(live.value.store)] };
+  const bound: Bind = (stores) =>
+    bindHostCell({ gate: G0, artifact: o.artifact, stores }, o.gateRun ?? (own as GateRun));
   const first = bound(own.stores);
   if (!first.ok) {
     return first;
   }
-  const ceiling = job.admitted.plan.ceiling as contracts.Money;
-  return contracts.ok({ e, id, bound, definition: jobDefinition(deps, ceiling) });
-}
-/** Each cell bound to the job's build and store through `c`'s store, or failed. */
-export function bindAll(c: Captured, bound: Bind, cells: readonly HostCell[]): HostCell[] {
-  const store = c.composition.store();
-  const last = store.ok ? bound([storeId(store.value.store)]) : undefined;
-  return cells.map((x) =>
-    last?.ok
-      ? { ...x, gateRun: last.value }
-      : {
-          ...x,
-          outcome: "failed" as const,
-          why: [...x.why, "the cell does not bind to the job's store"],
-        },
-  );
-}
-
-/**
- * `job`'s HOST cells, once its runs have ended and STOP-PAID is restored: HOST-03a's not-scorable
- * cell, HOST-03e's and HOST-03i's refused starts and HOST-03d's read-only run, on one new composition
- * over the job's world, each cell bound to the job's build and store. The composition is left open
- * for the caller's reads; the caller closes it.
- */
-export async function hostCells(
-  job: Lv01Result,
-  deps: Lv01Deps,
-  o: HostInput,
-): Promise<contracts.Result<HostJob, contracts.Refusal>> {
-  const at = ready(job, deps, o.artifact, o.gateRun);
-  if (!at.ok) {
-    return at;
-  }
-  const { e, id, bound, definition } = at.value;
+  const definition = jobDefinition(deps, job.admitted.plan.ceiling as contracts.Money);
   const all = await Promise.all([...job.runs.values()].map((r) => eventsOf(e, r)));
   await e.engine.close(new Date(later(...all)).toISOString());
-  const layout = deployment.defaultLayout(deps.world.host.facts());
+  const facts = deps.world.host.facts();
+  const layout = deployment.defaultLayout(facts);
   const root = `${layout.ok ? evalRoot(layout.value) : deps.world.root}/host-t102d/${id}`;
+  // The protected roots the reference engine binds (`engine.ts`' `hostAuthority`), for the public check.
+  const dirs = layout.ok ? compositionRoots(layout.value, facts.home).sandbox.heniochos : undefined;
+  const roots = (["custody", "keystore", "secrets"] as const).flatMap((purpose) => {
+    const at = dirs?.[purpose];
+    const backup = { excluded: true, exclusion: { kind: "unobserved" } };
+    return at === undefined ? [] : [{ root: at, purpose, backup }];
+  });
   mkdirSync(root, { recursive: true });
   if (o.programs) {
     o.programs[TOUCH] = {
@@ -521,14 +696,33 @@ export async function hostCells(
       code: 1,
     };
   }
-  const ref: { c?: Captured } = {};
+  const ref: {
+    c?: Captured;
+    step?: string | undefined;
+    provider?: authority.EnforcementBackend | undefined;
+  } = {};
   const composed: RunSandbox = (r) =>
     ref.c?.composition.sandbox(r) ??
     contracts.err(contracts.refusal("not_found", "no composition"));
-  const box = o.form === "real" ? (o.wrap ? o.wrap(composed) : composed) : deps.sandbox;
+  // The backend each step's admission bound, for its public check over the same inputs.
+  const capture =
+    (s: RunSandbox): RunSandbox =>
+    (r) => {
+      const made = s(r);
+      ref.provider = made.ok ? made.value.provider : undefined;
+      return made;
+    };
+  const real = o.form === "real";
+  const box = real ? (o.wrap ? o.wrap(composed) : composed) : (deps.sandbox as RunSandbox);
   const kept: Kept = { profiles: [], stderr: [], exits: [] };
   const seen: string[][] = [];
-  const op = (c: string) => `op-t102d-${id}-${c}`;
+  const op = (c: string) => `op-t102d-${id}-${c.replace(/[^A-Za-z0-9.-]/gu, "-")}`;
+  const steps = STEPS(root);
+  const ownBackend = (s: Step) => real && (s.id === LAUNCHER || s.id === NO_BACKEND);
+  const sandboxOf = (s: Step) =>
+    ownBackend(s) || s.backend === undefined
+      ? box
+      : swapped(box, s.backend === "none" ? undefined : s.backend);
   const ops = new Map<string, Op>([
     [op("HOST-03e"), { tag: "blanket" }],
     [op("HOST-03i"), { facts: UNATTENDED, layers: [required(root)], script: answers(1, 4) }],
@@ -536,25 +730,39 @@ export async function hostCells(
       op("HOST-03d"),
       {
         mode: "read-only",
-        ...(box ? { sandbox: keeping(kept)(box) } : {}),
+        sandbox: keeping(kept)(box),
         script: script03d(root),
         argv: [TOUCH, join(root, RECEIPT)],
         seen,
       },
     ],
+    ...steps.map(
+      (s) => [op(s.id), { ...s, sandbox: capture(sandboxOf(s)), script: answers(1, 4) }] as const,
+    ),
   ]);
+  const port = deps.world.host;
+  const host = {
+    ...port,
+    checkHelper: () =>
+      ref.step === LAUNCHER
+        ? { state: "missing", reason: "configured missing (T102d)" }
+        : port.checkHelper(),
+    macosFacts: () =>
+      ref.step === NO_BACKEND ? { ...port.macosFacts(), os: "linux" } : port.macosFacts(),
+  } as never;
   let sent = 0;
   const none = model.replayExchanges([]);
   const fetch: typeof globalThis.fetch = (url, init) => ((sent += 1), none.fetch(url, init));
   const run = hostOps(deps, root, ops, box);
-  const after = later(...all) + 10_800_000;
   const imported: string[] = [];
+  const after = later(...all) + 10_800_000;
   const c = (ref.c = await hostComposition(
     deps,
     definition,
     { root, after, run },
     fetch,
     imported,
+    real ? host : undefined,
   ));
   const e3 = await started(c, op("HOST-03e"), "blanket");
   const i3 = await started(c, op("HOST-03i"));
@@ -567,7 +775,7 @@ export async function hostCells(
     { ...UNATTENDED, principal: "p", writableRoots: [root] } as never,
     mode.ok ? mode.value.presets : [],
   );
-  const cells = bindAll(c, bound, [
+  const cells = [
     host03a(id),
     refusedCell(
       `lv03/HOST-03e/${id}`,
@@ -586,7 +794,46 @@ export async function hostCells(
       resolved.ok ? undefined : resolved.error.code,
     ),
     host03d(id, d3, { kept, seen, root }),
-  ]);
+  ];
   const records = new Map(cells.map((x, n) => [x.id, [undefined, e3, i3, d3][n]?.rs ?? []]));
-  return contracts.ok({ cells, imported, sent, kept, records, root, engine: c });
+  const done: HostCell[] = [];
+  for (const s of steps) {
+    const at = `lv03/${s.id}/${id}`;
+    if (s.want === undefined) {
+      done.push({ ...read(at, s.id, s.rows, []), na: s.na ?? "" });
+      continue;
+    }
+    [ref.step, ref.provider] = [s.id, undefined];
+    const ran = await started(c, op(s.id));
+    records.set(at, ran.rs);
+    const [code, reason] = await publicCheck(
+      root,
+      s,
+      { mode: definition.mode, roots },
+      ref.provider,
+    );
+    done.push({
+      ...refusedCell(at, s.id, s.rows, ran, s.want, code),
+      ...(reason ? { reason } : {}),
+    });
+  }
+  ref.step = undefined;
+  const closed = done.find((x) => x.condition === NO_BACKEND);
+  const readings = [pos209(id, closed, kept.profiles.at(-1)), scopeCell(id, done)];
+  const store = c.composition.store();
+  const last = store.ok ? bound([storeId(store.value.store)]) : undefined;
+  const bind = (x: HostCell): HostCell =>
+    last?.ok
+      ? { ...x, gateRun: last.value }
+      : { ...x, outcome: "failed", why: [...x.why, "the cell does not bind to the job's store"] };
+  await c.engine.close(new Date(later(...records.values())).toISOString());
+  return contracts.ok({
+    cells: cells.map(bind),
+    steps: [...done, ...readings].map(bind),
+    imported,
+    sent,
+    kept,
+    records,
+    root,
+  });
 }

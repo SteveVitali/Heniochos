@@ -433,3 +433,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-425](ADR-425-the-scoring-runs-verifier-placement-without-a-network.md) | The scoring run's verifier placement without a network | FIX.17 | Accepted |
 | [ADR-426](ADR-426-lv03-authority-conditions-inside-the-runs.md) | LV-03's authority conditions inside the model-driven runs, and REQ-SEC-238's cell | T102b | Accepted |
 | [ADR-427](ADR-427-lv03-model-free-cells-start-up-nft5-and-s6.md) | LV-03's model-free cells, the start-up record at N = 20, NFT-5's per-job line and S6 on LV-03 | T102c | Accepted |
+| [ADR-428](ADR-428-lv03-host-cells-and-host-rows-steps.md) | LV-03's HOST cells and the HOST rows' steps | T102d | Accepted |
