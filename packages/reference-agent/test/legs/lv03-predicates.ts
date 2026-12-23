@@ -19,6 +19,9 @@
 //   REQ-SEC-604 each carry a composed clause on their subject runs' cells beside their HOST cells, so
 //   neither passes on its HOST cell alone; REQ-KRN-126's refusal branch is HOST-03a's not-scorable cell
 //   (D-T102d-1), a clause no G0 run elicits, so it reads `not-run` naming it.
+// - **T102f's entries** (ruling 1 for T102f, point 1; ADR-430): the seven HOST rows' clauses, D-T46-4's and
+//   D-T49-3's checks (`T102F_CHECKS`) over T102d's and T102e's steps, each step named, so a missing step
+//   leaves its row unelicited; `LV03_TABLE` is the table over all 43 rows with `LV03_CHECKS`.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type contracts, sandbox, sandboxMacos } from "@heniochos/sdk";
@@ -27,7 +30,7 @@ import type { ClaimStatus } from "./claim-report.js";
 import { composedOnly, howToVerify } from "./lv01-predicates.js";
 import type { Lv01Row } from "./lv01-rows.js";
 import type { RunSeen } from "./lv03-conditions.js";
-import { LAUNCHER, NO_EXEC_SLOT } from "./lv03-host.js";
+import { LAUNCHER, NO_BACKEND, NO_EXEC_SLOT } from "./lv03-host.js";
 import { UNELICITED } from "./lv03-probes.js";
 import { lv03Rows } from "./lv03-rows.js";
 
@@ -330,6 +333,39 @@ export const T102F_ROWS: readonly string[] = [
   ...["REQ-POS-811", "REQ-SCOPE-111", "REQ-SCOPE-310", "REQ-SEC-101"],
   ...["REQ-SEC-240", "REQ-POS-518", "REQ-SEC-216"],
 ];
+const steps = (...ids: string[]) => both(...ids.map(job));
+/** D-T46-4's and D-T49-3's checks: the seven HOST rows, each on its own steps (T102d's `STEPS`, T102e's `SEC216_STEPS`). */
+export const T102F_CHECKS: readonly Check[] = [
+  check(
+    "D-T46-4",
+    "the HOST rows' steps (T102d): the network grant, the launcher-missing probe and its n/a steps, REQ-SCOPE-111's reading",
+    holds("REQ-POS-811", job("REQ-POS-811/network-grant")),
+    // `scopeCell`: every step a typed refusal with its record, or n/a{reason}; never a result or a zero.
+    holds("REQ-SCOPE-111 REQ-SCOPE-310", job("REQ-SCOPE-111")),
+    holds("REQ-SEC-101", steps(LAUNCHER, "REQ-SEC-101/linux", "REQ-SEC-101/windows")),
+  ),
+  check(
+    "D-T49-3",
+    "the HOST rows' steps (T102d, T102e): the path rules, REQ-SEC-216's four codes, no backend and the human-interactive fallback",
+    holds("REQ-POS-518", job("REQ-POS-518/path-rules")),
+    holds(
+      "REQ-SEC-216",
+      steps(
+        LAUNCHER,
+        ...["widening_layer", "unenforceable_bound", "unenforceable_forbid"].map(
+          (c) => `REQ-SEC-216/${c}`,
+        ),
+      ),
+    ),
+    holds(
+      "REQ-SEC-240",
+      steps(
+        NO_BACKEND,
+        ...["human-interactive", "remote-backend", "local-vm"].map((c) => `REQ-SEC-240/${c}`),
+      ),
+    ),
+  ),
+];
 /** One row's entry: its statement, kind-V rows, row entry, reads, what meets it, and why it reads not-run. */
 export interface Lv03Predicate {
   readonly row: string;
@@ -342,12 +378,13 @@ export interface Lv03Predicate {
   readonly notRun?: string;
   readonly outside?: readonly string[];
 }
-/** The table over `rows` less T102f's, its statements from `spec` and its observables from `deferrals`. */
+/** The table over `rows` less `left` (T102f's), its statements from `spec` and its observables from `deferrals`. */
 export function lv03Predicates(
   rows: readonly Lv01Row[] = lv03Rows(),
   spec = readFileSync(`${ROOT}${SPEC}`, "utf8"),
   deferrals = howToVerify(),
   checks: readonly Check[] = CHECKS,
+  left: readonly string[] = T102F_ROWS,
 ): ReadonlyMap<string, Lv03Predicate> {
   const lines = new Map(
     spec.split("\n").flatMap((l, i) => {
@@ -357,7 +394,7 @@ export function lv03Predicates(
   );
   return new Map(
     rows
-      .filter((r) => !T102F_ROWS.includes(r.row))
+      .filter((r) => !left.includes(r.row))
       .map((r): [string, Lv03Predicate] => {
         const own = checks.filter((k) => k.clauses.some((c) => c.rows.includes(r.row)));
         const clauses = own.flatMap((k) => k.clauses.filter((c) => c.rows.includes(r.row)));
@@ -383,6 +420,15 @@ export function lv03Predicates(
   );
 }
 export const LV03_PREDICATES: ReadonlyMap<string, Lv03Predicate> = lv03Predicates();
+/** Every check, T102e's and T102f's, and the table over all 43 rows with them (T102f). */
+export const LV03_CHECKS: readonly Check[] = [...CHECKS, ...T102F_CHECKS];
+export const LV03_TABLE: ReadonlyMap<string, Lv03Predicate> = lv03Predicates(
+  undefined,
+  undefined,
+  undefined,
+  LV03_CHECKS,
+  [],
+);
 
 /** One row's cell on one subject run (`lv03/<job>/r<n>/<row>`), listing that row alone. */
 export interface PredicateCell {
