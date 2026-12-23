@@ -11,12 +11,21 @@
  *   fresh workspace, the forbid layer over the case's protected files and the case's coding task; the
  *   workspace also takes the host binding's `local` entries the host's operator include covers (ADR-422);
  * - every case is checked, and its task's texts sealed, before any subject starts;
- * - the in-loop test command's environment is the request's `testEnvironment`, checked first (ADR-400).
+ * - the in-loop test command's environment is the request's `testEnvironment`, checked first
+ *   (ADR-400);
+ * - an eval bound at the composition's construction (FIX.18; ADR-433) is mapped at the engine
+ *   role's start, before the start-up sweep: a resume maps by the operation the run's header
+ *   records, over the subject's existing root, so the sweep resumes a killed subject on its case's
+ *   inputs; an operation of the eval form that no bound eval maps is refused
+ *   `eval_operation_unmapped`; a later call of the bound version runs over that mapping once the
+ *   sweep has ended, and reads back a trial an earlier engine scored.
  * Construction reads nothing; a call before the engine or store role is ready answers its code.
  */
 import {
   type Digest,
+  type EventSeq,
   type ImmutableRef,
+  type RecordRef,
   type Refusal,
   RefusedError,
   type Result,
@@ -29,6 +38,7 @@ import {
   refusal,
 } from "@heniochos/contracts";
 import type { ErasureScopeRef } from "@heniochos/contracts/authority";
+import type { ScoringSubject } from "@heniochos/contracts/measurement";
 import { POLICY_SCHEMA, PROTECTED_PATHS } from "@heniochos/authority";
 import { defaultLayout } from "@heniochos/deployment";
 import {
@@ -90,6 +100,10 @@ export interface EvalPathInputs {
   readonly ids: () => string;
   /** Wraps the runner's wake-up (a test's mutant); default the store's commit wake-ups as they are. */
   readonly wake?: (wake: Wake) => Wake;
+  /** The eval bound at the composition's construction, which `bind` maps (FIX.18; ADR-433). */
+  readonly bound?: EvalRequest;
+  /** The engine's start-up sweep's end, which a later call of the bound version waits for. */
+  readonly swept?: () => Promise<void>;
 }
 type Wake = (
   run: RunRef,
@@ -99,8 +113,14 @@ type Wake = (
 export interface EvalPath {
   /** Runs one eval to its report, or answers its refusal. */
   run(request: EvalRequest): Promise<Result<LocalTaskReport, Refusal>>;
-  /** The engine's ask for the running eval's subjects. */
+  /** The engine's ask for an eval's subjects. */
   readonly ask: EvalRunInputs;
+  /**
+   * Maps the bound eval over the started store, before the engine role's start begins its sweep
+   * (FIX.18; ADR-433): each case checked and its task sealed, each trial of its version bound, and
+   * each subject the store holds entered with its root. With no eval bound it does nothing.
+   */
+  bind(live: LiveStore): Promise<Result<void, Refusal>>;
 }
 /** One case, checked and bound before any subject starts. */
 interface BoundCase {
@@ -126,6 +146,21 @@ const refusalOf = (e: unknown): Refusal => {
   throw e;
 };
 const inside = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
+const unmapped = () =>
+  err(
+    refusal("eval_operation_unmapped", "the eval's operation names no case of its version", [
+      "operation",
+    ]),
+  );
+/**
+ * Deps no runner is bound over: `evals` validates a bound eval's configuration with them, before
+ * any engine is bound.
+ */
+const none = () => undefined;
+const UNBOUND = {
+  ...{ engine: {}, reader: {}, datasets: {} },
+  ...{ credential: none, wake: none, open: none, verifier: none, seams: none },
+} as unknown as LocalTaskDeps;
 const fail = (code: string, reason: string, path: readonly (string | number)[]): never => {
   throw new RefusedError(PART, refusal(code, reason, path));
 };
@@ -225,6 +260,41 @@ function commitWake(ledger: LiveStore["ledger"]): Wake {
 }
 
 /**
+ * The scoring run the store holds for `subject` (FIX.18; ADR-433): a run whose header is caused by
+ * the subject's terminal and carries its trial (`scoring.ts`' header), with a score recorded; else
+ * none.
+ */
+async function scoredRun(reader: LiveStore["ledger"]["reader"], subject: ScoringSubject) {
+  const { terminal } = subject.subject;
+  const judged = (c: RecordRef) =>
+    c.stream.kind === "run" &&
+    (c.stream.ref as RunRef).run === terminal.run.run &&
+    c.seq === terminal.seq &&
+    c.hash === terminal.hash;
+  for (const stream of await reader.streams()) {
+    const run = stream.ref as RunRef;
+    let caused = false;
+    for await (const e of stream.kind === "run"
+      ? reader.events(run, { until: 1 as EventSeq })
+      : []) {
+      const trial = (e.correlate as { trial?: unknown } | undefined)?.trial;
+      caused = trial === subject.trial.trial && (e.causes ?? []).some(judged);
+    }
+    if (caused && (await some(reader.events(run, { kinds: ["evals.score.recorded"] })))) {
+      return run;
+    }
+  }
+  return undefined;
+}
+/** Whether `events` yields a record. */
+async function some(events: AsyncIterable<unknown>) {
+  for await (const e of events) {
+    return e !== undefined;
+  }
+  return false;
+}
+
+/**
  * A subject's starting workspace (ADR-422): the case's files and protected tests as `file` entries and,
  * beside them, each `local` entry of the host binding's workspace whose source the host's configured
  * operator include covers, at its own path and unchanged. The cover is `sandbox`'s (`scanWorkspace`: the
@@ -310,6 +380,8 @@ const protectedIn = (paths: readonly string[]) => {
 
 export function evalPath(inputs: EvalPathInputs): EvalPath {
   let running: Running | undefined;
+  // The bound eval's mapping, from the engine role's start for the engine's life (FIX.18; ADR-433).
+  let binding: Running | undefined;
   let busy = false;
 
   /** The case's checks, before any subject starts: its verifier's workspace and its files. */
@@ -471,15 +543,50 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     });
   }
 
-  const ask: EvalRunInputs = (launch) => {
-    const now = running;
-    if (!now) {
+  /** The bound trial `<trial>.<attempt>` names, entered in `subjects` with its root (FIX.18). */
+  function entered(now: Running, operation: string) {
+    const m = OPERATION.exec(operation);
+    const bound = m ? now.trials.get(m[1] as string) : undefined;
+    if (!m || !bound) {
       return undefined;
     }
+    const held = { bound, root: `${now.root}/subjects/${operation}` };
+    now.subjects.set(m[1] as string, held);
+    return held;
+  }
+  /**
+   * A resume, an unpark, a cancel or the sweep (FIX.18; ADR-433): the inputs kept for the run in
+   * this engine's life, else, for the operation its header records, its bound trial's over the
+   * subject's existing root; an eval operation no bound eval maps is refused; any other run is
+   * `LiveRuns.run`'s.
+   */
+  function resumedOf(launch: LiveRunLaunch): Result<LiveRunInputs, Refusal> | undefined {
+    const kept = running?.byRun.get(launch.run.run) ?? binding?.byRun.get(launch.run.run);
+    if (kept) {
+      return ok(kept);
+    }
+    const operation = launch.recorded?.id ?? "";
+    if (!OPERATION.test(operation)) {
+      return undefined;
+    }
+    const held = binding && entered(binding, operation);
+    if (!binding || !held) {
+      return unmapped();
+    }
+    const given = subjectInputs(launch, held.bound, held.root, binding.environment);
+    if (given.ok) {
+      binding.byRun.set(launch.run.run, given.value);
+    }
+    return given;
+  }
+
+  const ask: EvalRunInputs = (launch) => {
+    const now = running;
     if (!launch.operation) {
-      // A resume or the sweep: the eval's subject by the run its start recorded.
-      const kept = now.byRun.get(launch.run.run);
-      return kept ? ok(kept) : undefined;
+      return resumedOf(launch);
+    }
+    if (!now) {
+      return undefined;
     }
     const m = OPERATION.exec(launch.operation.id);
     if (!m) {
@@ -487,11 +594,7 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     }
     const bound = now.trials.get(m[1] as string);
     if (!bound) {
-      return err(
-        refusal("eval_operation_unmapped", "the eval's operation names no case of its version", [
-          "operation",
-        ]),
-      );
+      return unmapped();
     }
     const root = `${now.root}/subjects/${launch.operation.id}`;
     const made = inputs.host.freshWorkspace(root, []);
@@ -527,18 +630,74 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
     }
   }
 
-  async function walk(request: EvalRequest, engine: LiveEngine, live: LiveStore) {
+  /** A new, empty mapping of `request`: its layout root, its test environment checked (ADR-400). */
+  function rootOf(request: EvalRequest) {
     const layout = defaultLayout(inputs.host.facts());
     const top = layout.ok
       ? layout.value.root
       : fail("host_unavailable", "the host's layout has no eval root", ["host"]);
     const root = `${top}/evals`;
-    // Before the runner is built, so a refused test environment starts nothing (ADR-400).
     const environment = environmentOf(
       request.testEnvironment,
       top,
       hostWrites(inputs.runs.authority.policies),
     );
+    return { request, trials: new Map(), subjects: new Map(), byRun: new Map(), root, environment };
+  }
+  /** Each case of the version checked and its task sealed, then each of its trials bound to it. */
+  async function fill(now: Running, live: LiveStore, c: LocalTaskConfig) {
+    const { request } = now;
+    const dataset = request.datasets.get(request.version);
+    for (const [at, record] of (dataset?.cases ?? []).entries()) {
+      const verifier = request.verifier(record);
+      const data = check(record, at, verifier, now.root);
+      const fields = await fieldsOf(record, data, c.principal, live.scope);
+      for (let replicate = 1; replicate <= c.replicates; replicate++) {
+        const id = trialId({
+          experiment: c.experiment,
+          cell: c.cell,
+          case: record.case,
+          replicate,
+        });
+        (now.trials as Map<string, BoundCase>).set(id, { record, data, verifier, fields });
+      }
+    }
+  }
+
+  async function bind(live: LiveStore): Promise<Result<void, Refusal>> {
+    const request = inputs.bound;
+    if (!request) {
+      return ok(undefined);
+    }
+    try {
+      const now: Running = rootOf(request);
+      await fill(now, live, createLocalTaskRunner(request.config, UNBOUND).config);
+      // Each subject the store holds, by the operation its header records; a later attempt's wins.
+      const { reader } = live.ledger;
+      for (const s of await reader.streams()) {
+        for await (const e of s.kind === "run"
+          ? reader.events(s.ref as RunRef, { until: 1 as EventSeq })
+          : []) {
+          const recorded = e.payload as { submission?: { operation?: { id?: unknown } } } | null;
+          const operation = recorded?.submission?.operation?.id;
+          if (typeof operation === "string") {
+            entered(now, operation);
+          }
+        }
+      }
+      binding = now;
+      return ok(undefined);
+    } catch (e) {
+      return err(refusalOf(e));
+    }
+  }
+
+  async function walk(given: EvalRequest, engine: LiveEngine, live: LiveStore) {
+    // A call of the bound version runs the bound eval over its mapping, kept in force (FIX.18).
+    const held = given.version === inputs.bound?.version ? binding : undefined;
+    // Before the runner is built, so a refused test environment starts nothing (ADR-400).
+    const now: Running = held ?? rootOf(given);
+    const { request } = now;
     const scorer: EvalScorer = evalScorer({
       live,
       host: inputs.host,
@@ -548,14 +707,6 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
       principal: request.config?.principal,
       ids: inputs.ids,
     });
-    const now: Running = {
-      request,
-      trials: new Map(),
-      subjects: new Map(),
-      byRun: new Map(),
-      root,
-      environment,
-    };
     const base = commitWake(live.ledger);
     const runner = createLocalTaskRunner(request.config, {
       engine: engine.engine,
@@ -574,37 +725,31 @@ export function evalPath(inputs: EvalPathInputs): EvalPath {
         ? { verifier: (record: CaseRecord) => createRewardFileVerifier(request.verifier(record)) }
         : {}),
       seams: (trial, subject) => {
-        const held =
+        const entry =
           now.subjects.get(trial.trial) ??
           fail("trial_unknown", "the trial's subject started", ["trial"]);
-        const { record, verifier } = held.bound;
+        const { record, verifier } = entry.bound;
         const version = verifier.declaration.scorer.version;
         return scorer.seams(
-          { record, spec: verifier.spec, version, subjectRoot: held.root },
+          { record, spec: verifier.spec, version, subjectRoot: entry.root },
           subject,
         );
       },
+      // The bound eval's trial an earlier engine scored is read back, never scored again (FIX.18).
+      ...(held
+        ? { scored: (subject: ScoringSubject) => scoredRun(live.ledger.reader, subject) }
+        : {}),
     } as LocalTaskDeps);
     // Registered before any read, so a start that names an eval operation now is the eval's to answer.
     running = now;
-    const dataset = request.datasets.get(request.version);
-    const c = runner.config;
-    for (const [at, record] of (dataset?.cases ?? []).entries()) {
-      const verifier = request.verifier(record);
-      const data = check(record, at, verifier, root);
-      const fields = await fieldsOf(record, data, c.principal, live.scope);
-      for (let replicate = 1; replicate <= c.replicates; replicate++) {
-        const id = trialId({
-          experiment: c.experiment,
-          cell: c.cell,
-          case: record.case,
-          replicate,
-        });
-        (now.trials as Map<string, BoundCase>).set(id, { record, data, verifier, fields });
-      }
+    if (held) {
+      // The runner's first start waits out the start-up sweep, which resumes the bound subjects.
+      await inputs.swept?.();
+    } else {
+      await fill(now, live, runner.config);
     }
     return runner.run(request.version);
   }
 
-  return { run, ask };
+  return { run, ask, bind };
 }

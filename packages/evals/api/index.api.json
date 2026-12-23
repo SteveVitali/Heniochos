@@ -306,6 +306,7 @@
         "    readonly open: OpenScoringRun;",
         "    readonly verifier: (record: CaseRecord) => RewardFileVerifier;",
         "    readonly seams: (trial: TrialIdentity, subject: ScoringSubject) => AttemptSeams;",
+        "    readonly scored?: (subject: ScoringSubject, options?: CallOptions) => Promise<RunRef | undefined>;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"

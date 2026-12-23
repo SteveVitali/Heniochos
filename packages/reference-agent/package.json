@@ -33,7 +33,7 @@
   },
   "peerDependencies": {
     "@heniochos/contracts": "^0.36.0",
-    "@heniochos/sdk": "^0.20.0"
+    "@heniochos/sdk": "^0.21.0"
   },
   "devDependencies": {
     "@heniochos/contracts": "workspace:*",

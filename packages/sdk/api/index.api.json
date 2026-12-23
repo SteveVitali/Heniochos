@@ -616,6 +616,7 @@
         "    readonly runs: LiveRuns;",
         "    readonly exports?: readonly ExportDestination[];",
         "    readonly restore?: RestoreSources;",
+        "    readonly eval?: EvalRequest;",
         "}"
       ],
       "doc": "8e2d0c61b0acc423"
@@ -653,6 +654,7 @@
         "    readonly definition: PublishedDefinition;",
         "    readonly task?: PrincipalInput;",
         "    readonly operation?: OperationRef;",
+        "    readonly recorded?: OperationRef;",
         "}"
       ],
       "doc": "09111cd2913fc3a9"

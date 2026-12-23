@@ -33,6 +33,7 @@ import {
 import { type Engine, type EngineClient, engineClient } from "@heniochos/contracts/engine";
 import type {
   EvalsScoreRecorded,
+  EvalsVerifierStarted,
   ScoreRecord,
   ScorerDeclaration,
   ScoringSubject,
@@ -109,6 +110,13 @@ export interface LocalTaskDeps {
   readonly verifier: (record: CaseRecord) => RewardFileVerifier;
   /** One scored attempt's seams, bound by the composition to the trial's placements. */
   readonly seams: (trial: TrialIdentity, subject: ScoringSubject) => AttemptSeams;
+  /**
+   * The scoring run the store already holds for the subject's terminal and trial, asked before a
+   * new one is opened (FIX.18; ADR-433): answered, the trial is not scored again and its score is
+   * read back from that run, whose header the terminal caused and whose score judges it, else
+   * `score_unreadable`. Absent, or answering none, the trial is scored in a new scoring run.
+   */
+  readonly scored?: (subject: ScoringSubject, options?: CallOptions) => Promise<RunRef | undefined>;
 }
 /** One subject attempt: its run, its committed terminal and that terminal's cause. */
 export interface SubjectAttempt {
@@ -325,6 +333,52 @@ export function createLocalTaskRunner(
     }
   }
 
+  /**
+   * An earlier engine's scoring attempt of `subject`, read from its run (FIX.18; ADR-433): its
+   * header caused by the subject's terminal, and its one score judging that terminal. The
+   * verifier's run is what the records hold: its staged artifacts, and executed once it started.
+   */
+  async function recorded(run: RunRef, subject: ScoringSubject, o: CallOptions) {
+    const { terminal } = subject.subject;
+    const judges = (at: RunRef | undefined, r: { readonly seq: number; readonly hash: unknown }) =>
+      at?.run === terminal.run.run && r.seq === terminal.seq && r.hash === terminal.hash;
+    let caused = false;
+    let started: { readonly ref: EventRef; readonly body: EvalsVerifierStarted } | undefined;
+    let score: { readonly ref: EventRef; readonly body: EvalsScoreRecorded } | undefined;
+    for await (const e of reader.events(run, o)) {
+      const ref = { run, seq: e.seq, hash: e.hash } as EventRef;
+      if (e.kind === "ledger.run.created") {
+        caused = (e.causes ?? []).some((c) => judges(c.stream.ref as RunRef, c));
+      } else if (e.kind === "evals.verifier.started") {
+        started = { ref, body: e.payload as EvalsVerifierStarted };
+      } else if (e.kind === "evals.score.recorded") {
+        score = { ref, body: e.payload as EvalsScoreRecorded };
+      }
+    }
+    if (!caused || !score || !judges(score.body.target.run, score.body.target)) {
+      return refuse("score_unreadable", "an earlier score judges the trial's terminal in its run", [
+        "scoring",
+      ]);
+    }
+    const record = recordOf(score.body, subject.case);
+    const qualifier = record.notScorable?.qualifier;
+    const attempt: ScoringAttempt = {
+      run,
+      attempt: started?.body.attempt ?? 1,
+      record,
+      verifier: {
+        outcome: record.outcome,
+        ...(qualifier ? { qualifier } : {}),
+        executed: started !== undefined,
+        staged: started?.body.artifacts ?? [],
+      },
+      ...(started ? { started: started.ref } : {}),
+      score: score.ref,
+      scoring: { run, causedBy: terminal },
+    };
+    return attempt;
+  }
+
   /** One trial: its attempts, re-run while the policy allows, then the last one scored. */
   async function trial(identity: TrialIdentity, record: CaseRecord, at: number, o: CallOptions) {
     const task = taskOf(record, at);
@@ -344,7 +398,10 @@ export function createLocalTaskRunner(
       evidence: [],
     } as unknown as ScoringSubject;
     const verifier = deps.verifier(record);
-    const scored = await scoring.attempt(subject, verifier, deps.seams(identity, subject), o);
+    const earlier = await deps.scored?.(subject, o);
+    const scored = earlier
+      ? await recorded(earlier, subject, o)
+      : await scoring.attempt(subject, verifier, deps.seams(identity, subject), o);
     const stored = await reader.get(scored.score, o);
     if (stored?.kind !== "evals.score.recorded") {
       return refuse("score_unreadable", "a trial's score is read back from its scoring run", [
