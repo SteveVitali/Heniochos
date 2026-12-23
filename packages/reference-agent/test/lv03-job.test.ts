@@ -160,9 +160,9 @@ export function timed(ms = JOB_MS) {
     clear: () => clearTimeout(t),
   };
 }
-/** The dry modes' admission: a scratch copy of the round's journal under `scratch`, STOP-PAID's path there never created. */
-export function dryDeps(scratch: string): LegAdmissionDeps {
-  copyFileSync(PATHS.journal, join(scratch, "journal.json"));
+/** The dry modes' admission: a scratch copy of the round's journal (`from`) under `scratch`, STOP-PAID's path there never created. */
+export function dryDeps(scratch: string, from = PATHS.journal): LegAdmissionDeps {
+  copyFileSync(from, join(scratch, "journal.json"));
   return { ...fixtureAt(scratch), present, h2: PATHS.h2 };
 }
 /** A dry mode's answer: the line check, then the admission alone over `w` with a transport that refuses; nothing after it. */
@@ -366,7 +366,8 @@ async function jobCase(m: Mode, job: Lv03Job) {
     execs: seen.execs.length,
   };
   if (!collected.ok) {
-    summary.refused = collected.error;
+    // The collection's own refusal, apart from the job's refused requests (`refused`, below).
+    summary.collect = collected.error;
     writeFileSync(`${root}.json`, JSON.stringify({ summary }, null, 2));
     return { summary, f, live, fake, ev: undefined };
   }
@@ -585,7 +586,7 @@ describe("LV-03's GATE-LIVE-0 jobs through the command (T102g)", () => {
       `paid ${job.id}`,
       async () => {
         const { summary } = await jobCase("paid", job);
-        expect(summary.refused).toBeUndefined();
+        expect(summary.collect).toBeUndefined();
       },
       CASE_MS,
     );
@@ -595,7 +596,7 @@ describe("LV-03's GATE-LIVE-0 jobs through the command (T102g)", () => {
       `rerun ${job.id}`,
       async () => {
         const { summary } = await jobCase("paid", { ...job, rerun: true });
-        expect(summary.refused).toBeUndefined();
+        expect(summary.collect).toBeUndefined();
       },
       CASE_MS,
     );
@@ -634,7 +635,14 @@ describe("LV-03's GATE-LIVE-0 jobs through the command (T102g)", () => {
           ev?.result.report?.ok,
           trials.map((t) => t.scoring.record.outcome.kind),
           summary.record && (summary.record as { outcome?: string }).outcome,
-        ]).toEqual([true, Array.from({ length: job.runs }, () => "scored"), "completed"]);
+          // The paid cases' check: no collection refusal, beside the job's refused requests (none here).
+          [summary.collect, summary.refused],
+        ]).toEqual([
+          true,
+          Array.from({ length: job.runs }, () => "scored"),
+          "completed",
+          [undefined, []],
+        ]);
         expect([checks?.scan.found, checks?.scan.vacuous, checks?.scan.missed]).toEqual([
           [],
           [],
@@ -816,10 +824,14 @@ describe("the command's guards at fixture (T102g, AC2)", () => {
     ]).toEqual([null, null, "budget_insufficient", ["line", "LV-03"], null, null]);
   });
 
-  it("admits a job dry over a scratch copy of the round's journal, the journal and STOP-PAID untouched", () => {
+  it("admits a job dry over a scratch copy of the round's journal, the journal and STOP-PAID untouched", async () => {
     const [journal, stopPaid] = [sha(PATHS.journal), existsSync(PATHS.stopPaid)];
+    // The round's journal in its form at T102g's base (LV-01's six ended), so the case holds at every commit.
+    const base = tempRoot("t102g-round");
+    await roundJournal(base);
     const scratch = tempRoot("t102g-dry");
-    const admission = { ...dryDeps(scratch), present: (n: string) => n === KEY };
+    const from = join(base, "journal.json");
+    const admission = { ...dryDeps(scratch, from), present: (n: string) => n === KEY };
     const before = admission.journal.events.length;
     const w = world("t102g-dry");
     const answer = dryAnswer(LV03_JOBS[0] as Lv03Job, admission, w);
