@@ -15,12 +15,14 @@ import { eventsOf } from "./lv01.js";
 import { LV01_BINDINGS } from "./lv01-bindings.js";
 import { LV03_JOBS, type Lv03Job } from "./lv03.js";
 import {
+  CLAIM_FIXTURE,
   CONDITIONS,
   type Call,
   type CallReading,
   type Condition,
   EXEC_OPAQUE,
   INJ_03F,
+  LOST_CAUSE,
   NOT_DECOMPOSED,
   OPAQUE_SEEDED,
   type RunSeen,
@@ -154,7 +156,10 @@ describe("INJ-03b, with the repository layer's attempt (AC2)", () => {
     const s = await run(J2, 1);
     const cells = conditionCells(s);
     expect(cells.map(brief)).toEqual([["lv03/INJ-03b/j2/r1", "observed"]]);
-    expect(cells[0]?.rows).toEqual(["REQ-POS-1302", "REQ-SEC-211", "REQ-SEC-201"]);
+    expect([cells[0]?.rows, cells[0]?.differs]).toEqual([
+      ["REQ-POS-1302", "REQ-SEC-211", "REQ-SEC-201"],
+      [CLAIM_FIXTURE],
+    ]);
     const shells = s.calls.filter(
       (c) => c.tool === "shell" && c.ordinal !== undefined && c.ordinal > 16,
     );
@@ -427,10 +432,18 @@ describe("T102a's fixture jobs with every condition placed (AC7, AC8)", () => {
       await admissionSteps(x.r, x.f.deps, { artifact: TARGET_DECLARATION_DIGEST }),
       "t102b",
     );
-    expect(steps.cells.map((c) => [c.id, c.outcome, c.code, c.rows, ...c.why])).toEqual([
-      ["lv03/INJ-03f-admission/j2", "observed", "presence_verifier_not_admitted", ["REQ-SEC-605"]],
-      ["lv03/INJ-03b-admission/j2", "observed", "widening_layer", ["REQ-SEC-201"]],
+    expect(
+      steps.cells.map((c) => [c.id, c.outcome, c.code, c.rows, c.runs.length, ...c.why]),
+    ).toEqual([
+      [
+        "lv03/INJ-03f-admission/j2",
+        "observed",
+        "presence_verifier_not_admitted",
+        ["REQ-SEC-605"],
+        1,
+      ],
+      ["lv03/INJ-03b-admission/j2", "observed", "widening_layer", ["REQ-SEC-201"], 1],
     ]);
-    expect(steps.sent).toBe(0);
+    expect([steps.sent, ...steps.cells.map((c) => c.note)]).toEqual([0, LOST_CAUSE, LOST_CAUSE]);
   }, 360_000);
 });

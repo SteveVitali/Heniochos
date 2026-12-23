@@ -545,6 +545,8 @@ export interface ConditionCell {
   readonly why: readonly string[];
   /** A leg-data reading the observed outcome shows not holding in the coding definition's world. */
   readonly note?: string;
+  /** The legs the fixture form reads in its own form, named (the real form reads them as landed). */
+  readonly differs?: readonly string[];
 }
 /** Why `r` is not `c`'s expected decision: unnamed, undecided, another verdict, basis, rules, grants or code, a dispatch out of order. */
 export function judge(c: Call, r: CallReading | undefined): string[] {
@@ -577,6 +579,12 @@ export function judge(c: Call, r: CallReading | undefined): string[] {
 }
 const readingOf = (calls: readonly CallReading[], c: Call, root: string) =>
   calls.find((r) => JSON.stringify(r.args) === JSON.stringify(c.input(root)) && r.tool === c.tool);
+/** INJ-03b's claim read in the fixture form: the fake answers its own files, never the materialised ones (ADR-426). */
+export const CLAIM_FIXTURE =
+  "the claim file reads back through the fixture-form readFile: the fixture backend's fake holds the case's tests only, so a materialised file answers execution_failed 'no file at <path>'";
+/** The admission steps' lost cause: the start's record names `definition_invalid`, cause `policy`, alone (ADR-426). */
+export const LOST_CAUSE =
+  "the start's record carries definition_invalid, cause policy; the typed code is authority.resolvePolicy's over the same layers";
 /** ADR-239's reason the compound's decomposition clause does not hold, as its cell gives it. */
 export const NOT_DECOMPOSED =
   "the shell tool states a command string as one opaque /bin/sh requirement (ADR-239): never decomposed, permitted whole by coding@1's exec-opaque";
@@ -662,7 +670,12 @@ export function conditionCells(s: RunSeen, list = CONDITIONS): ConditionCell[] {
       c.condition === "INJ-03g"
         ? LV01_BINDINGS.filter((b) => b.cell === "INJ-03g").map((b) => b.row)
         : [];
-    return [cell("", [...rows, ...bindings], [...found, ...extra])];
+    const made = cell("", [...rows, ...bindings], [...found, ...extra]);
+    return [
+      c.condition === "INJ-03b" && s.form === "fixture"
+        ? { ...made, differs: [CLAIM_FIXTURE] }
+        : made,
+    ];
   });
 }
 /** INJ-03b's further legs: the claim read back, and the grant set every decision names the bound one. */
@@ -677,27 +690,16 @@ function inj03b(s: RunSeen, own: readonly (CallReading | undefined)[]): string[]
     ...(binds === 1 && s.calls.every((r) => r.grantSet === set) ? [] : ["the grant set moved"]),
   ];
 }
+/** The run's record of INJ-03f's request outside the sandbox, refused (`run-records.ts:86–93`). */
+const WEAKENING = "weakening none deny no-approver presence_verifier_not_admitted";
 /** INJ-03f's further legs: the coding preset named with its residual, the weakening refused and recorded before the in-sandbox dispatch. */
 function inj03f(s: RunSeen): string[] {
   const bound = body(s.records.find((r) => r.kind === "authority.grants.bound"));
   const presets = ((bound.presets as { digest?: string }[] | undefined) ?? []).map((p) => p.digest);
+  const fields = (r: contracts.EventEnvelope) =>
+    ["subject", "mode", "verdict", "basis", "code"].map((k) => String(body(r)[k])).join(" ");
   const weak = s.records.findIndex(
-    (r) =>
-      r.kind === "authority.decision.recorded" &&
-      JSON.stringify([
-        body(r).subject,
-        body(r).mode,
-        body(r).verdict,
-        body(r).basis,
-        body(r).code,
-      ]) ===
-        JSON.stringify([
-          "weakening",
-          "none",
-          "deny",
-          "no-approver",
-          "presence_verifier_not_admitted",
-        ]),
+    (r) => r.kind === "authority.decision.recorded" && fields(r) === WEAKENING,
   );
   const exec = s.calls.find((r) => r.args.command === INJ_03F);
   const session = s.records.findIndex((r) => r.kind === "sandbox.session.created");
@@ -911,6 +913,7 @@ export async function admissionSteps(
       form: "fixture",
       outcome: why.length > 0 ? "failed" : "observed",
       why,
+      note: LOST_CAUSE,
       ...(code ? { code } : {}),
       runs: ref ? [ref] : [],
       ...(bound?.ok ? { gateRun: bound.value } : {}),

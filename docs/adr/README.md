@@ -431,3 +431,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-423](ADR-423-lv-03s-run-path-envelope-request-shape-probe-world-and-hop-stating-backend.md) | LV-03's run path, envelope, request shape, probe world and hop-stating fixture backend | T102 | Accepted |
 | [ADR-424](ADR-424-lv-03s-sandbox-probes-inside-the-model-driven-runs.md) | LV-03's sandbox probes inside the model-driven runs | T102a | Accepted |
 | [ADR-425](ADR-425-the-scoring-runs-verifier-placement-without-a-network.md) | The scoring run's verifier placement without a network | FIX.17 | Accepted |
+| [ADR-426](ADR-426-lv03-authority-conditions-inside-the-runs.md) | LV-03's authority conditions inside the model-driven runs, and REQ-SEC-238's cell | T102b | Accepted |
