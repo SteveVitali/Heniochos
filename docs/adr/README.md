@@ -439,3 +439,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-431](ADR-431-lv03-gate-live-0-paid-runs-and-records.md) | LV-03's GATE-LIVE-0 command, its paid runs and their records | T102g | Accepted |
 | [ADR-432](ADR-432-lv02-engine-child-request-gate-and-kill-step.md) | LV-02's engine child, request gate, kill step and the key's path | T103 (reduced scope; ruling 1 for T103 divides the contract, the scope is `docs/planning/reviews/2026-12-23_insert-T103-split/T103-scope.md` § 1) | Accepted |
 | [ADR-433](ADR-433-the-eval-subject-after-an-engine-restart.md) | The eval subject after an engine restart | FIX.18 | Accepted |
+| [ADR-434](ADR-434-lv02-run-path-jobs-aims-and-kill-and-resume-step.md) | LV-02's run path, its jobs, its four aims and the scored kill-and-resume step | T103a (the first of T103's eight run-time parts, chain row 107a after FIX.18; ruling 1 for T103, point 1; ruling 1 for T103a) | Accepted |

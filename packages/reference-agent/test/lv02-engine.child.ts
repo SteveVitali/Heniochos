@@ -9,36 +9,53 @@
 //   (`ledger.run.created`'s `submission`, ADR-357), so the start-up sweep's resume is paced and gated as
 //   its start was; it arms no aim;
 // - **dial:** a fetch to a non-loopback literal, its signal already aborted, so nothing is ever sent;
-// - **load:** the module graph alone (P2).
+// - **load:** the module graph alone (P2);
+// - **an LV-02 job's child** (T103a, ADR-434; `input.job`): the job's eval in place of a plain run, its aim
+//   armed for one replicate, reasoning `off` and LV-02's envelope; after the first child, the engine is
+//   constructed with the eval bound (FIX.18), so its own start-up sweep resumes the killed subject. It
+//   names each subject run's replicate, answers the job's ask for a run's spend, and sends the report.
 // Each aim and end is one IPC message, then the child holds; it exits when its channel closes (the
 // sidecar's lifeline form). It writes nothing but under the job world's root, and prints no value.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
+  type EvalRequest,
+  type LiveCoreComposition,
   type LiveRunLaunch,
   contracts,
+  type contractsModel,
+  createLiveCoreComposition,
   deployment,
   effects,
   ledgerSqlite,
   model,
+  referenceCodingDefinition,
+  referenceConversationDefinition,
   sandboxMacos,
 } from "@heniochos/sdk";
+import type { ReferenceBindings } from "../src/index.js";
 import { sessionOf, verification } from "./composed-world.js";
-import { jobWorld } from "./job-support.js";
-import { SCOPE } from "./support.js";
+import type { Captured } from "./flow-support.js";
+import { G0_REASONING, jobWorld } from "./job-support.js";
+import { CONFIG, SCOPE, localIdentity, started } from "./support.js";
 import type { Injection, RunSandbox } from "./legs/driver.js";
+import { CASE_SET } from "./legs/cases/case-set.js";
 import { RUN_ENDS } from "./legs/dry-run.js";
 import {
+  type Lv01Deps,
   type Lv01Hooks,
   type Lv01Job,
+  MAX_BODY_BYTES,
   eventsOf,
   lv01Engine,
+  lv01Eval,
   lv01Pacer,
   lv01Run,
 } from "./legs/lv01.js";
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
+import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
-import type { EngineInput } from "./legs/lv02-kill.js";
+import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
 import { evalRoot } from "./legs/manifest.js";
 
 /** `runs/start`'s answer: its class, the run on its receipt, or its refusal. */
@@ -56,24 +73,30 @@ const USAGE = {
   cache_creation_input_tokens: 0,
 };
 const send = (m: object) => void process.send?.(m);
-/** The aim's message, then the hold the kill lands in; a death-check case's child exits 0 there instead. */
-function at(input: EngineInput, tally: GateTally): Promise<never> {
+/**
+ * The aim's message, then the hold the kill lands in; a death-check case's child exits 0 there instead.
+ * An LV-02 job's child also names the replicate and what the aim read (T103a).
+ */
+function at(input: EngineInput, tally: GateTally, read: object = {}): Promise<never> {
   if (input.exitAtAim) {
     process.exit(0);
   }
-  send({ t: "aim", aim: input.aim, sent: tally.sent });
+  const job = input.job ? { replicate: input.job.aimAt, ...read } : {};
+  send({ t: "aim", aim: input.aim, sent: tally.sent, ...job });
   return new Promise<never>(() => undefined);
 }
 /**
  * `mid`: the client's stream holds after its first event; `b3`: a scripted `shell` call's `exec` holds after
- * it ran; `b4`: a scripted `write`'s `writeFile` holds after it wrote. Each sandbox aim wraps the run's
- * sandbox (the fixture backend, or the composition's own on the real backend), at its first use.
+ * it ran; `b4`: a scripted `write`'s `writeFile` holds after it wrote, or with `input.job.edit` a scripted
+ * `edit`'s (T103a). Each sandbox aim wraps the run's sandbox (the fixture backend, or the composition's own
+ * on the real backend), at its first use. An LV-02 job's B3 aim reads the commands the backend ran.
  */
 function aimed(
   input: EngineInput,
   cwd: string,
   tally: GateTally,
   home: string,
+  ran: readonly (readonly string[])[] = [],
 ): Pick<Injection, "script" | "wrap" | "sandbox"> {
   if (input.aim === "mid") {
     return {
@@ -90,12 +113,16 @@ function aimed(
     };
   }
   const b4 = input.aim === "b4";
-  const args = b4
-    ? { path: "subjects/lv02/b4.txt", content: "lv02 b4\n" }
-    : { argv: input.argv, cwd };
+  const edit = input.job?.edit;
+  const { path, ...edited } = edit ?? { path: "" };
+  const args = edit
+    ? { path, edits: [edited] }
+    : b4
+      ? { path: "subjects/lv02/b4.txt", content: "lv02 b4\n" }
+      : { argv: input.argv, ...(input.job ? {} : { cwd }) };
   const response = model.scriptedToolCall({
     call: "toolu_lv02_1",
-    name: b4 ? "write" : "shell",
+    name: edit ? "edit" : b4 ? "write" : "shell",
     argumentsJson: JSON.stringify(args),
     model: "scripted",
     usage: USAGE,
@@ -124,17 +151,19 @@ function aimed(
           const running = h.exec(...call);
           void running.catch(() => undefined);
           await (input.real ? groupStarted(home, r.run) : running);
-          return at(input, tally);
+          return at(input, tally, { ran: ran.map((a) => a.join(" ")) });
         };
         const writeFile: typeof h.writeFile = async (...call) => {
           const done = await h.writeFile(...call);
-          return armed && b4 ? ((armed = false), at(input, tally)) : done;
+          return armed && b4 ? ((armed = false), at(input, tally, { wrote: done.kind })) : done;
         };
         return { ...h, exec, writeFile };
       };
       return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
     };
-  return { script: [{ call: 1, response }], sandbox };
+  const script = [{ call: input.job?.at ?? 1, response }];
+  // The approval aim's edit parks at its ask; the aim is its request's commit (`evaluate`'s watch).
+  return input.aim === "appr" ? { script } : { script, sandbox };
 }
 /** Waits, bounded, for a live group among `run`'s fence rows under `home` (read only, never signalled). */
 async function groupStarted(home: string, run: contracts.RunRef) {
@@ -173,6 +202,9 @@ export async function main(input: EngineInput): Promise<void> {
       (e: unknown) => String((e as Error).message),
     );
     return send({ t: "dial", error });
+  }
+  if (input.job) {
+    return evaluate(input, input.job, names);
   }
   const f = fixtureDeps(JOB);
   const w = jobWorld(input.root);
@@ -264,4 +296,288 @@ export async function main(input: EngineInput): Promise<void> {
     bodies,
     commands: f.names,
   });
+}
+
+/** Each request replicate `r`'s client is asked, as T101's slot asks it (its reasoning set), and each warning code its stream gives. */
+const seen = (r: number, client: contractsModel.ModelClient): contractsModel.ModelClient => ({
+  capabilities: (m, o) => client.capabilities(m, o),
+  estimate: (q) => client.estimate(q),
+  async *stream(q, call, o) {
+    send({
+      t: "asked",
+      replicate: r,
+      call: q.call,
+      attempt: q.attempt,
+      reasoning: q.reasoning?.mode,
+    });
+    for await (const e of client.stream(q, call, o)) {
+      if (e.type === "warning") {
+        send({ t: "warned", replicate: r, call: q.call, code: e.warning.code });
+      }
+      yield e;
+    }
+  },
+});
+/** AC2's probe (T103a): each request padded past ADR-420's bound, which the slot refuses before dispatch. */
+const PADDED: Pick<Injection, "wrap"> = {
+  wrap: (client) => ({
+    capabilities: (m, o) => client.capabilities(m, o),
+    estimate: (q) => client.estimate(q),
+    stream: (q, call, o) =>
+      client.stream(
+        { ...q, system: [...q.system, { type: "text", text: "x".repeat(MAX_BODY_BYTES) }] },
+        call,
+        o,
+      ),
+  }),
+};
+/**
+ * `lv01Engine`'s engine (T101) over the same deps and run binding, constructed with `request` bound
+ * (`LiveCoreDeps.eval`, through `ReferenceBindings.createComposition`; FIX.18, ADR-433), as
+ * `lv02-prechecks`' E3 is; the host's user layer is the one the job's first child wrote.
+ */
+async function boundEngine(
+  deps: Lv01Deps,
+  run: ReferenceBindings["run"],
+  snapshots: model.BoundSnapshots,
+  request: EvalRequest,
+  identity: Captured["identity"],
+): Promise<Captured> {
+  const coding = referenceCodingDefinition({ model: deps.model });
+  const set = { budget: { cost_usd: CEILING.amount }, ...deps.envelope };
+  const envelope = { profile: "default@1", set } as never;
+  const definitions = {
+    coding: {
+      ...coding,
+      settings: { ...coding.settings, envelope },
+      plan: {
+        ...coding.plan,
+        bindings: { ...coding.plan.bindings, envelope },
+        beside: snapshots.bindings,
+      },
+    },
+    conversation: referenceConversationDefinition({ model: deps.model }),
+  };
+  let composition: LiveCoreComposition | undefined;
+  const createComposition = ((c, d) =>
+    (composition = createLiveCoreComposition(c, {
+      ...d,
+      eval: request,
+    }))) as typeof createLiveCoreComposition;
+  const more = { identity, fetch: deps.transport, run, definitions, createComposition };
+  const config = { ...CONFIG, model: deps.model, importedSecrets: [deps.key] };
+  const engine = await started(deps.world, more, config);
+  const session = () => {
+    const opened = identity.openAuthSession();
+    if (!opened.ok) {
+      throw new Error(opened.error.code);
+    }
+    return opened.value;
+  };
+  return { engine, composition: composition as LiveCoreComposition, identity, session };
+}
+/**
+ * The fixture backend with the case's starting files in each placement's map beside its tests (the landed
+ * backend holds the tests alone), so B4's and the approval's `edit` reads its pre-image there, as the
+ * real backend reads the materialised file. The provider's `setup` is wrapped in place, as FIX.15's
+ * `retryingProvider` wraps it, so the sandbox core built over it reaches the wrapper.
+ */
+function withSources(made: RunSandbox, files: Readonly<Record<string, string>>): RunSandbox {
+  return (r) => {
+    const m = made(r);
+    const p = m.ok
+      ? (m.value.provider as { setup: (x: never) => Promise<object> } | undefined)
+      : undefined;
+    if (p) {
+      const setup = p.setup.bind(p);
+      p.setup = async (x) => {
+        const h = (await setup(x)) as { files?: Map<string, Uint8Array> };
+        for (const [path, text] of Object.entries(files)) {
+          h.files?.set(path, h.files.get(path) ?? new TextEncoder().encode(text));
+        }
+        return h;
+      };
+    }
+    return m;
+  };
+}
+/** Each run's ceiling (T100c's full coding run). */
+const CEILING = usd("30", 2);
+
+/**
+ * An LV-02 job's child (T103a, ADR-434): the job's eval over the job world in LV-01's run path at
+ * fixture, every request asking reasoning `off` through the IPC gate, LV-02's envelope; the aim armed for
+ * `aimAt`'s run alone (never the run it resumes); the engine bound with the eval after the first child.
+ */
+async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Promise<void> {
+  const job: Lv01Job = {
+    case: j.case,
+    runs: j.runs,
+    kind: "full",
+    leg: "LV-02",
+    ...(j.cell ? { cell: j.cell } : {}),
+  };
+  const ran: string[][] = [];
+  const f = fixtureDeps(job, { onExec: (a) => ran.push([...a]) });
+  const files = CASE_SET.cases.find((c) => c.id === j.case)?.files ?? {};
+  const w = jobWorld(input.root);
+  // Each body sent, by its size, and each request the replay leaves unanswered (the census's count).
+  const transport: typeof fetch = (u, init) => {
+    const b: unknown = init?.body;
+    const bytes =
+      typeof b === "string" ? Buffer.byteLength(b) : b instanceof Uint8Array ? b.byteLength : -1;
+    send({ t: "body", bytes });
+    return f.deps.transport(u, init).catch((e: unknown) => {
+      send({ t: "unanswered" });
+      throw e;
+    });
+  };
+  const deps: Lv01Deps = {
+    ...f.deps,
+    world: w,
+    key: input.key,
+    transport,
+    reasoning: G0_REASONING,
+    envelope: LV02_ENVELOPE,
+    ...(j.edit ? { sandbox: withSources(f.deps.sandbox, files) } : {}),
+  };
+  const local = lv01Pacer(lv02Trials(job));
+  const tally: GateTally = { sent: 0, refused: [] };
+  const pacer = {
+    ...local,
+    counted: (r: number | undefined, c: Parameters<typeof gatedClient>[1]) =>
+      gatedClient(r, c, tally),
+  };
+  const layout = deployment.defaultLayout(w.host.facts());
+  const root = layout.ok ? evalRoot(layout.value) : w.root;
+  const recorded =
+    input.run && layout.ok ? await recordedOperation(layout.value.ledger, input.run) : undefined;
+  if (recorded !== undefined && input.run) {
+    local.replicate({ run: input.run, operation: { id: recorded } } as LiveRunLaunch);
+  }
+  const hooks: Lv01Hooks = {
+    injection: (_c, r) => {
+      const i =
+        r === j.aimAt && input.aim
+          ? aimed(input, "", tally, w.home, ran)
+          : r === j.pad
+            ? PADDED
+            : {};
+      return { ...i, wrap: (c) => seen(r, i.wrap ? i.wrap(c) : c) };
+    },
+    request: (_c, r) => lv02Request(j.id, `${root}/subjects/${lv02Trials(job)[r - 1] ?? ""}`),
+  };
+  const snapshots = model.bindSnapshots(deps.prices, deps.capabilities);
+  if (!snapshots.ok) {
+    throw new Error(snapshots.error.code);
+  }
+  const inner = lv01Run(deps, job, pacer, snapshots.value, hooks);
+  const run: ReferenceBindings["run"] = (launch) => {
+    const bound = inner(launch);
+    const r = [...local.runs].find(([, x]) => x.run === launch.run.run)?.[0];
+    if (r !== undefined) {
+      send({ t: "run", replicate: r, run: launch.run });
+    }
+    return bound;
+  };
+  const before = input.key in process.env;
+  const identity = localIdentity();
+  const bound = j.bound ? lv01Eval(deps, job, { identity } as Captured) : undefined;
+  if (bound && !bound.ok) {
+    throw new Error(bound.error.code);
+  }
+  const e = bound
+    ? await boundEngine(deps, run, snapshots.value, bound.value, identity)
+    : await lv01Engine(deps, run, snapshots.value, CEILING);
+  process.on("message", (m: { t?: string; run?: contracts.RunRef }) => {
+    if (m?.t === "spend" && m.run) {
+      void lv02Spend(e, m.run).then((s) => send({ t: "spent", run: m.run, ...s }));
+    }
+  });
+  const key = { before, after: input.key in process.env };
+  send({ t: "ready", names, recorded, key, bound: bound !== undefined });
+  if (input.aim === "appr") {
+    watchAsk(input, e, local.runs, tally);
+  }
+  const request = bound ?? lv01Eval(deps, job, e);
+  const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
+  if (input.aim === "appr" && input.run) {
+    await approve(e, input.run);
+  }
+  const report = await evaluating;
+  send({ t: "report", report, sent: tally.sent });
+}
+
+/**
+ * The approval aim (T103a): at the commit of the aimed run's `authority.approval.requested`, read from the
+ * store's commit notifications (T94j's `answered` form), while the run waits at its ask: one line, naming
+ * the asked effect's tool. The kill lands at the ask's wait.
+ */
+function watchAsk(
+  input: EngineInput,
+  e: Captured,
+  runs: ReadonlyMap<number, contracts.RunRef>,
+  tally: GateTally,
+) {
+  const store = e.composition.store();
+  let fired = false;
+  const off = store.ok
+    ? store.value.ledger.onCommit((wake) => {
+        const run = runs.get(input.job?.aimAt ?? 0);
+        if (
+          fired ||
+          run === undefined ||
+          (wake.stream as { ref?: contracts.RunRef }).ref?.run !== run.run
+        ) {
+          return;
+        }
+        void eventsOf(e, run).then((rs) => {
+          const ask = rs.find((x) => x.kind === "authority.approval.requested");
+          if (ask && !fired) {
+            fired = true;
+            off?.();
+            const intended = rs.filter((x) => x.kind === "effects.effect.intended").at(-1);
+            void at(input, tally, {
+              asked: (intended?.payload as { tool?: { id?: string } }).tool?.id,
+            });
+          }
+        });
+      })
+    : undefined;
+}
+/**
+ * The resuming child's answer to `run`'s pending approval, `approve`, through the engine's public path
+ * (`approvals/list`, then `approvals/answer` with the view's binding). The sweep's takeover resumes the
+ * killed run into its approval wait (`resumeApprovals`), so the answer waits until the view offers
+ * `approve` (the engine holds the run again) or reads `route_unavailable` (it does not, and the answer
+ * takes the run over: F7's held mediator). Bounded: at most a minute of 50 ms reads of the listing.
+ */
+async function approve(e: Captured, run: contracts.RunRef) {
+  const session = sessionOf(e);
+  type View = {
+    readonly approval: string;
+    readonly binding: string;
+    readonly state?: string;
+    readonly controls?: { readonly approve?: boolean; readonly reason?: string };
+  };
+  const open = (v: View) =>
+    v.controls?.approve === true || v.controls?.reason === "route_unavailable";
+  let view: View | undefined;
+  for (let n = 0; n < 1_200 && !view; n += 1) {
+    const listed = await session.approvals.list({ run } as never);
+    const views =
+      listed.kind === "result" ? (listed.value as { approvals?: View[] }).approvals : [];
+    view = views?.find((v) => v.state === "pending" && open(v));
+    await new Promise((resolve) => setTimeout(resolve, view ? 0 : 50));
+  }
+  const answered = view
+    ? await session.approvals.answer({
+        operationId: `op-${crypto.randomUUID()}`,
+        approval: view.approval,
+        binding: view.binding,
+        answer: "approve",
+      } as never)
+    : undefined;
+  const value = answered?.kind === "result" ? (answered.value as { class?: string }) : {};
+  send({ t: "answered", approval: view?.approval, class: value.class });
 }

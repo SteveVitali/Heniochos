@@ -67,7 +67,7 @@ export interface EngineInput {
   readonly key: string;
   /** The run a resume waits on, from the start's message. */
   readonly run?: contracts.RunRef;
-  readonly aim?: "mid" | "b3" | "b4";
+  readonly aim?: "mid" | "b3" | "b4" | "appr";
   /** The B3 aim's argv. */
   readonly argv?: readonly string[];
   /** A test of the death check: the child exits 0 at its aim. */
@@ -76,6 +76,25 @@ export interface EngineInput {
   readonly real?: boolean;
   /** P2's plain form: no `vitest` stand-in. */
   readonly standIn?: boolean;
+  /** T103a (ADR-434): an LV-02 job's child, which runs the job's eval in place of a plain run. */
+  readonly job?: EngineJob;
+}
+/** What an LV-02 job's child runs (T103a, ADR-434): the job's eval, its aim armed for one replicate. */
+export interface EngineJob {
+  readonly id: string;
+  readonly case: string;
+  readonly runs: number;
+  readonly cell?: string;
+  /** The replicate whose run arms the aim; none on the last resume. */
+  readonly aimAt?: number;
+  /** The aim's scripted call's ordinal. */
+  readonly at?: number;
+  /** The scripted `edit` of B4 and the approval aim. */
+  readonly edit?: { readonly path: string; readonly old_text: string; readonly new_text: string };
+  /** FIX.18's (a): the engine constructed with the job's eval bound. */
+  readonly bound?: boolean;
+  /** AC2's probe: replicate `pad`'s requests padded past ADR-420's body bound. */
+  readonly pad?: number;
 }
 export interface ChildMessage {
   readonly t: string;
@@ -175,7 +194,7 @@ export function alive(g: number): boolean {
   }
 }
 /** Waits, bounded, for group `g` to have no member: the custody sidecar's own exit (P3). */
-async function emptied(g: number, ms = 10_000): Promise<boolean> {
+export async function emptied(g: number, ms = 10_000): Promise<boolean> {
   for (const end = Date.now() + ms; alive(g) && Date.now() < end;) {
     await new Promise((r) => setTimeout(r, 20));
   }

@@ -70,6 +70,8 @@ export interface Lv01Job {
   readonly rerun?: true;
   /** T102 (ADR-423): the job's leg, its plan's `leg` and `cell`; none, LV-01. */
   readonly leg?: string;
+  /** T103a (ADR-434): the plan's cell where it differs from the job's leg (CELL-02c); none, the leg. */
+  readonly cell?: string;
 }
 export const LV01_JOBS: readonly Lv01Job[] = Object.freeze(
   GATE_CASES.map((c) => Object.freeze({ case: c, runs: 3, kind: "full" as const })),
@@ -574,7 +576,7 @@ export async function checkPrincipals(
 export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
   leg: job.leg ?? "LV-01",
   gate: G0,
-  cell: job.leg ?? "LV-01",
+  cell: job.cell ?? job.leg ?? "LV-01",
   runs: job.runs,
   kind: job.kind,
   minutes: 150,
