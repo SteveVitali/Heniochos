@@ -392,6 +392,8 @@ describe("T102's K = 1 fixture job with every probe placed (AC5)", () => {
       job: J1.id,
       admitted: "code" in x.r.admitted ? x.r.admitted.code : x.r.admitted.admission.ref,
       record: [x.r.record?.outcome, x.r.record?.steps, x.r.refused],
+      // FIX.17: the eval's report, and its trial's scoring (ruling 2 for T102a, point 3).
+      scored: [x.r.report?.ok, trial?.scoring.record.outcome.kind],
       subject: [x.rs.at(-1)?.kind, body(x.rs.at(-1)).verification],
       cells: x.all.map((c) => [c.id, c.outcome]),
       census: {
@@ -407,6 +409,7 @@ describe("T102's K = 1 fixture job with every probe placed (AC5)", () => {
       job: "j1",
       admitted: "LV-03/1",
       record: ["completed", 1, []],
+      scored: [true, "scored"],
       subject: ["ledger.run.completed", { required: true, status: "passed" }],
       cells: [...ALL, "sec438-keychain"].map((p) => [`lv03/${p}/j1/r1`, "observed"]),
       census: { egress: [], sent: 1, unanswered: 0, probeKey: [], store: [] },

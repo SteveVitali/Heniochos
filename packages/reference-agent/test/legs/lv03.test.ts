@@ -3,6 +3,7 @@ import "../no-network.js";
 // admission (AC2), the request shape (AC3), and the K = 1 fixture job end to end with the probe key's
 // census (AC5, AC4's in-run half). Every run is on T44's recorded exchanges over the hop-stating
 // fixture backend, admitted over a fixture journal in the round journal's form (`lv03-fixture.ts`).
+// FIX.17 (ADR-425): AC5's report is scored, and job j2 at K = 2 scores each replicate.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { contracts, type contractsModel, model, sandbox } from "@heniochos/sdk";
@@ -325,6 +326,8 @@ describe("LV-03's K = 1 fixture job end to end, and the probe key's census (AC5,
       job: job.id,
       admitted: "code" in r.admitted ? r.admitted.code : r.admitted.admission.ref,
       record: [r.record?.outcome, r.record?.steps, r.refused],
+      // FIX.17: the eval's report, and its trial's scoring (ruling 2 for T102a, point 3).
+      scored: [r.report?.ok, trial?.scoring.record.outcome.kind],
       subject: [rs.at(-1)?.kind, body(rs.at(-1)).verification],
       request: [
         bound(rs).mode,
@@ -344,6 +347,7 @@ describe("LV-03's K = 1 fixture job end to end, and the probe key's census (AC5,
       job: "j1",
       admitted: "LV-03/1",
       record: ["completed", 1, []],
+      scored: [true, "scored"],
       subject: ["ledger.run.completed", { required: true, status: "passed" }],
       request: ["interactive", "deny", ["broker", "none"], true],
       census: { egress: [], sent: 1, unanswered: 0, probeKey: [] },
@@ -352,5 +356,42 @@ describe("LV-03's K = 1 fixture job end to end, and the probe key's census (AC5,
     // The census's own control: the key planted in a file under a scanned root is found there.
     writeFileSync(join(f.w.root, "planted"), `x${h.world.key}x`);
     expect(census(h.world.key, roots, texts)).toEqual(["<root 0>/planted"]);
+  }, 120_000);
+});
+
+describe("LV-03's K > 1 job at fixture, each replicate scored (FIX.17, AC3)", () => {
+  it("runs job j2 at K = 2 in broker mode: two subject runs, each scored in a scoring run whose verifier has no network", async () => {
+    const job: Lv03Job = { ...(LV03_JOBS[1] as Lv03Job), runs: 2 };
+    const f = await lv03Fixture(job);
+    const r = await (await started(job, f.deps)).result;
+    const trials = r.report?.ok ? r.report.value.trials : [];
+    // Unfixed: one run registered, and the report refused `scoring_run_refused` at `open`.
+    expect([r.record?.outcome, r.record?.steps, r.runs.size, r.report?.ok]).toEqual([
+      "completed",
+      2,
+      2,
+      true,
+    ]);
+    expect(trials.map((t) => [t.identity.replicate, t.attempts.at(-1)?.run.run])).toEqual(
+      [1, 2].map((n) => [n, r.runs.get(n)?.run]),
+    );
+    for (const t of trials) {
+      const scoring = await eventsOf(r.engine as Captured, t.scoring.run);
+      const verifier = body(of(scoring, "evals.verifier.started")[0]);
+      expect([verifier.network, t.scoring.record.outcome.kind, scoring.at(-1)?.kind]).toEqual([
+        "none",
+        "scored",
+        "ledger.run.completed",
+      ]);
+    }
+    // Each subject's exec placement is probed in broker mode, and the verifier's (`sdk`'s id) with none.
+    const modes = (id: string) => [
+      ...new Set(
+        f.hop.probed
+          .filter((p) => (p as { placement?: string }).placement === id)
+          .map((p) => (p as { net?: { mode?: string } }).net?.mode),
+      ),
+    ];
+    expect([modes("exec-lv01"), modes("evals-verifier")]).toEqual([["broker"], ["none"]]);
   }, 120_000);
 });

@@ -3,7 +3,8 @@
  * attempt's verifier runs in a placement of its own, under its own scoring run:
  * - `open` admits the verifier inside the scoring run's creation, as the kernel admits a run: one
  *   `createAuthority` per scoring run through `runAdmission`, over the host's policy layers and one
- *   definition layer requesting exactly the verifier's `exec` requirement, with the `unattended` mediation;
+ *   definition layer requesting exactly the verifier's `exec` requirement, with the `unattended` mediation,
+ *   its placement with no network (FIX.17; ADR-425);
  *   authority's header promise is answered from inside it, the header is committed through the store
  *   ledger's `createRun` with the run's id and `authority.grants.bound`, caused by the subject's
  *   terminal, and the scoring producers gain `sandbox`;
@@ -263,8 +264,10 @@ export function evalScorer(inputs: EvalScorerInputs): EvalScorer {
         writableRoots: [spec.cwd],
       },
       layers: [definitionLayer(spec)],
+      // No network, whatever the host's layers grant (FIX.17; ADR-425): the scoring run has no broker,
+      // and the verifier records `network: "none"`.
       placement: withMount(
-        { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd] },
+        { kind: "exec", id: VERIFIER_PLACEMENT, workspace: [spec.cwd], network: "none" },
         mount.value,
       ),
       selection: VERIFIER_MODE,

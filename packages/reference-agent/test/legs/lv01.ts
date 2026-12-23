@@ -585,7 +585,8 @@ export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
 
 /**
  * Runs `job`: admitted, its engine started, its eval paced one replicate per step; `stop()` ends it,
- * and `runs` and `engine` read the job while it runs.
+ * as does a step whose replicate registered no run (FIX.17), and `runs` and `engine` read the job
+ * while it runs.
  */
 export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) {
   const pacer = lv01Pacer(
@@ -596,6 +597,8 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
     }),
   );
   let stopped: contracts.Refusal | undefined;
+  // A step whose replicate registered no run, the job's own stop aside, holds the job (FIX.17; ADR-425).
+  let runless: contracts.Refusal | undefined;
   let engine: Captured | undefined;
   const stop = () => {
     stopped ??= contracts.refusal("budget_exhausted", "the job's runner timeout stops it", [
@@ -638,10 +641,16 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
       journal: deps.admission.journal,
       stopPaid: deps.admission.stopPaid,
       clock: deps.now,
-      stopped: () => stopped,
+      stopped: () => stopped ?? runless,
       step: async (at) => {
         await pacer.open(at);
         const run = pacer.runs.get(at.run);
+        if (run === undefined && stopped === undefined) {
+          // The eval ended before this step's run opened: no later run starts, and the job ends stopped
+          // with this reason, never `completed`; the step sent nothing, so its cost is USD 0.
+          const why = `replicate ${String(at.run)} registered no subject run`;
+          runless ??= contracts.refusal("not_admitted", why, ["trial", at.run]);
+        }
         const cost = await spendOf(e, run);
         await hooks.afterRun?.({ job, replicate: at.run, run, engine: e });
         return cost ? { cost } : {};

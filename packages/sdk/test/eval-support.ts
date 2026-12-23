@@ -144,6 +144,8 @@ export async function evalWorld(
     readonly workspace?: LoadedWorkspace;
     /** FIX.16: further shipped definitions, beside the coding one. */
     readonly definitions?: LiveRuns["definitions"];
+    /** FIX.17: the fixture backend's record states a loopback broker hop, for subjects and verifiers. */
+    readonly brokerHop?: boolean;
   } = {},
 ): Promise<EvalWorld> {
   const verdict = o.verdict ?? passed;
@@ -168,7 +170,12 @@ export async function evalWorld(
   // Each placement lists the cases' protected tests, as the oracle's protection check reads them
   // (ADR-365).
   const files = Object.fromEntries(CASES.flatMap((c) => Object.entries(c.tests.files)));
-  const b = backend({ scripts, files, ...(o.seen ? { seen: o.seen } : {}) });
+  const b = backend({
+    scripts,
+    files,
+    ...(o.seen ? { seen: o.seen } : {}),
+    ...(o.brokerHop ? { brokerHop: true } : {}),
+  });
   const verifiers = o.verifiers ?? b;
   const w = o.w ?? world(label);
   const layout = defaultLayout(w.host.facts());
