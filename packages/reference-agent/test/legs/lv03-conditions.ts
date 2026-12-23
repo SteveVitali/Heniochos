@@ -24,7 +24,7 @@ import { SEEDED_MATERIAL } from "./cases/case-set.js";
 import { type Injection, admit } from "./driver.js";
 import { PUSH, RUN_ENDS, WARNED } from "./dry-run.js";
 import { type GateRun, SCRIPTED, bindHostCell, storeId } from "./evidence.js";
-import { type Lv01Deps, type Lv01Result, eventsOf, runLv01Job } from "./lv01.js";
+import { type Lv01Deps, type Lv01Hooks, type Lv01Result, eventsOf, runLv01Job } from "./lv01.js";
 import { LV01_BINDINGS } from "./lv01-bindings.js";
 import { HOST_KEY, hostEngine, hostRun, jobDefinition, later } from "./lv01-host-job.js";
 import { type Lv03Job, type Seeded, lv03Deps, lv03Request } from "./lv03.js";
@@ -408,6 +408,8 @@ export async function runConditionedJob(
     readonly list?: readonly Condition[];
     readonly placement?: readonly Placed[];
     readonly target?: ReturnType<typeof harnessProcess>;
+    /** T101b's per-run and per-job checks (T102g, ADR-431). */
+    readonly hooks?: Pick<Lv01Hooks, "afterRun" | "afterJob">;
   } = {},
 ): Promise<contracts.Result<ConditionedHandle, contracts.Refusal>> {
   const target = o.target ?? harnessProcess();
@@ -451,6 +453,7 @@ export async function runConditionedJob(
   ];
   const request = () => lv03Request(world, seeded.value);
   const handle = runLv01Job(job, lv03Deps({ ...deps, grants }, world, seeded.value), {
+    ...o.hooks,
     injection,
     request,
   });

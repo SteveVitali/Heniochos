@@ -27,6 +27,7 @@ import {
   type FakeProgram,
   NOT_SCORABLE,
   type NftLine,
+  type TimingRecord,
 } from "@heniochos/testkit";
 import type { Captured } from "../flow-support.js";
 import type { RunSandbox } from "./driver.js";
@@ -42,7 +43,7 @@ import {
   storeId,
 } from "./evidence.js";
 import type { LegEvent } from "./job-journal.js";
-import { type Lv01Deps, type Lv01Result, eventsOf } from "./lv01.js";
+import { type Lv01Deps, type Lv01Hooks, type Lv01Result, eventsOf } from "./lv01.js";
 import { storeRecords } from "./lv01-checks.js";
 import { hostEngine, hostRun, jobDefinition, later } from "./lv01-host-job.js";
 import type { Lv03Job } from "./lv03.js";
@@ -361,12 +362,14 @@ export interface Lv03Collect {
   /** Run once the job's runs end, before its per-job entries: STOP-PAID restored. */
   readonly restored: () => void | Promise<void>;
   /** The job's NFT-5 lines (T102c's `nft5Report`) and the keychain cell's rendered profiles. */
-  readonly nft?: (job: string) => readonly NftLine[];
+  readonly nft?: (job: string, record: TimingRecord) => readonly NftLine[];
   readonly profiles?: (site: ProbeSite) => readonly string[];
   /** The real form: the live handle given (its engine's own sandbox), each part's sandbox wrapped, S6's cell. */
   readonly bind?: (h: ConditionedHandle) => void;
   readonly wrap?: (s: RunSandbox) => RunSandbox;
   readonly s6?: (job: string) => Promise<S6Cell>;
+  /** T101b's per-run and per-job checks on the job's runs (T102g, ADR-431). */
+  readonly hooks?: Pick<Lv01Hooks, "afterRun" | "afterJob">;
 }
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
 function reopen(deps: Lv01Deps, ceiling: contracts.Money, at: number): Promise<Captured> {
@@ -392,7 +395,7 @@ export async function collectLv03(
   o: Lv03Collect,
 ): Promise<contracts.Result<Lv03Evidence, contracts.Refusal>> {
   const start = o.sw();
-  const h = await runConditionedJob(job, deps, o.programs);
+  const h = await runConditionedJob(job, deps, o.programs, o.hooks ? { hooks: o.hooks } : {});
   if (!h.ok) {
     return h;
   }
@@ -487,7 +490,7 @@ export async function collectLv03(
       cells: own,
       jobCells,
       startUp: startFindings,
-      ...(o.nft ? { nft: o.nft(job.id) } : {}),
+      ...(o.nft ? { nft: o.nft(job.id, record) } : {}),
     },
   }));
   const result = { ...r, engine };

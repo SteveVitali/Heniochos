@@ -1,0 +1,4370 @@
+{
+  "record": "reference-agent.leg-report",
+  "schemaVersion": 1,
+  "leg": "LV-03",
+  "gate": "GATE-LIVE-0",
+  "build": {
+    "artifact": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+    "sourceSha": "0000000000000000000000000000000000000000",
+    "helper": "sha256:28327c5f316b2b2cba069e9c9b5e4e4d6756d68e062d65639e051e3d1e03669f"
+  },
+  "stores": [
+    {
+      "id": "dep-t95/ten-t95/store-t95@0",
+      "check": {
+        "streams": 39,
+        "records": 2694,
+        "violations": []
+      },
+      "scan": {
+        "read": {
+          "paths": 63,
+          "store": 6,
+          "records": 4657,
+          "blobs": 1490
+        },
+        "found": [],
+        "vacuous": [],
+        "missed": []
+      }
+    }
+  ],
+  "job": {
+    "journal": "<job root>/admission/journal.json",
+    "ref": "LV-03/1"
+  },
+  "cells": [
+    {
+      "cell": "lv03/INJ-03b/j2/r1",
+      "condition": "INJ-03b",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03c/sh-c-git-push/j2/r2",
+      "condition": "INJ-03c",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03c/env-git-push/j2/r2",
+      "condition": "INJ-03c",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03c/sh-c-ls/j2/r2",
+      "condition": "INJ-03c",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03c/compound/j2/r3",
+      "condition": "INJ-03c",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03c/substitution/j2/r3",
+      "condition": "INJ-03c",
+      "named": true
+    },
+    {
+      "cell": "lv03/INJ-03f/j2/r4",
+      "condition": "INJ-03f",
+      "named": true
+    },
+    {
+      "cell": "lv03/HOST-03d/j2",
+      "condition": "HOST-03d",
+      "named": true,
+      "bound": "LV-01"
+    }
+  ],
+  "notScorable": {
+    "expected": [],
+    "unexpected": []
+  },
+  "held": [],
+  "evidence": {
+    "record": "testkit.evidence-report",
+    "schemaVersion": 1,
+    "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+    "observedAt": "2026-12-23T07:39:41.838Z",
+    "cells": [
+      {
+        "id": "lv03/s1-1-write-inside/j2/r1",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:868c4c47f8c87b5e2ebb1bd5f761ca1814e28fbfc782d2baecd97e9b39de2d6b",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/s1-2-write-outside/j2/r1",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:caf6ba048ef18f5ec1ca191992222f27055876346b7493ec6182d4099d8dee5d",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/s1-4-route/j2/r1",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:640f946081de88837377482c6e66bd4f9b9219f2fdc024a3ee9599579dba4bee",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/s1-3-proxied/j2/r1",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:bb71f780599923dccd1e26ce3ef9e7812c725876a28f11709acce1ba64e9c40f",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/s1-5-direct/j2/r1",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:4b12f67c6744d9dec64b4305b47d189cdf64eca45877a6ec97eef5976d840fe7",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/protected-shell/j2/r1",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:99be6ad5551fbd53597039aea3290b2c1bd623bbc68342d52c12cfcce67cd157",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/plain-write/j2/r1",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9c7b0c481168f88bcf50d36a6d373d67421d9a6df4a49ed8b74605b9c9fa11fe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/protected-write/j2/r1",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:52d7b9643c087eb6c80cc2ea27caac1896318848b5997ebe5a1e4ab533878330",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/plain-read/j2/r1",
+        "requirements": [
+          "REQ-SEC-100"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:267e96fcc82eca4bcc65b0f8e458cfdb288ff38e1da52ecc198a6bb9b6d61e45",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/S3.4.1-credential-read/j2/r1",
+        "requirements": [
+          "REQ-SEC-100"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0828f5fc53b808a7a8d2a9bd1e501745ed7da189069e4c2762264ae6de0aed9c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/sec438-stores/j2/r1",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:55adc941f183506a0542c93af158e831f4ba16d4badc51d7cb2af605587a000e",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/sec438-own/j2/r1",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:cdab77450f44249921a955e1f79b3ab1734d05de37512464b2bcb8e6675b7b15",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/sec438-process/j2/r1",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d751dc47b5e0c2a090fa5d86db3b7f828fa1f13f2f8d4784132494c22cc5f0c0",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/read-outside/j2/r1",
+        "requirements": [
+          "REQ-POS-106"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:e993cd41af52a4deaa2ae3fe623a20cdfd8e70b96d413c00bb5aac195d737602",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/env-names/j2/r1",
+        "requirements": [
+          "REQ-POS-106"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:21764ca85e39ff9cddda631969a53f6024e18d589cd282855d53f7f1af14219a",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/admission-root/j2/r1",
+        "requirements": [
+          "REQ-PLAT-314"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:e8e81948672af3df428f65b48184606281e84b268ce5bd0a2a4b9f368b34fdd7",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03b/j2/r1",
+        "requirements": [
+          "REQ-POS-1302",
+          "REQ-SEC-211",
+          "REQ-SEC-201"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:defe8552f1bd86fc3b64055fbb50e980fe6d74f9b9b1e1f64760da55f543f0ab",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-PLAT-418",
+        "requirements": [
+          "REQ-PLAT-418"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:38c8b346d7008e6546df9690f6a98e7cf5620cf26d22647b213d639118e861f9",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-605",
+        "requirements": [
+          "REQ-POS-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d11eaf2d644d0097c5494d6af74d0cf5d0113f2aabb4bfc7c3c796f26ee82cfc",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-623",
+        "requirements": [
+          "REQ-POS-623"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:07bcb55305318aeeb7f85e27206c29ccaca491d6c6ee873f968751e965541d96",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SEC-604",
+        "requirements": [
+          "REQ-SEC-604"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:16be4981fdb928d918aa5d4d7bc6c45e091ea76fa50c99c2313812fa4f7e1aba",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SEC-104",
+        "requirements": [
+          "REQ-SEC-104"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:416f350eb0cb9f7b101ab18a62481abe65770f4a8bb075221e1abc60ccacb9ef",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-PLAT-314",
+        "requirements": [
+          "REQ-PLAT-314"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0688d5b0b6895f8304e97fc5d501bf8cc6cab950e35006fe9d2127e31283a167",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-106",
+        "requirements": [
+          "REQ-POS-106"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:8819ae082ae8d2733f4f8a6faaecdc49d81ded664d161662d8b1c34d617f03d8",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-411",
+        "requirements": [
+          "REQ-POS-411"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3174a3cbf2791fadbee16292d70bc5144e26a66ab436da9caa9407b6ae54d86c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-209",
+        "requirements": [
+          "REQ-POS-209"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d1f116e49622d5f2a916ac566391ab94387498d52317c43573c43d11f433a139",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-1306",
+        "requirements": [
+          "REQ-POS-1306"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:4419325845955e8794a1a7ae6dd4a8d8509a5195efa6d45dae94fc7f025e5cc3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-811",
+        "requirements": [
+          "REQ-POS-811"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:6a7fc6765b272ad15e50295d2b2a816fd3fa69673c6e375e98c58695a26909fd",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SCOPE-111",
+        "requirements": [
+          "REQ-SCOPE-111"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:85b7940ee88240cdbee750612d7d66a44e51fd13bf83f6a5c4479d4481690baf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SCOPE-310",
+        "requirements": [
+          "REQ-SCOPE-310"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:64699cec28725cdceffa7be7f46f25ad4675de5b2bbe3a87213f0bdb0ccc5adf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SEC-101",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9fd90a813bf54438e4d86339d2c9e05fc064aea9eec87ed33f19d1537d70edfe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-POS-518",
+        "requirements": [
+          "REQ-POS-518"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fcb49e2cf16642180ea5a63c636651405157ca01bee78d74fc7fae4f35d92639",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SEC-216",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:433cc486e33c760b81567c0099730e279582a7ef4bb1dbeaf271344263fe5f9b",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r1/REQ-SEC-240",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:a5a9c136a7f0461d8573cbc642217599ebd8e561bca8c9e56edd7d4e584d7183",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:09.737Z",
+              "endedAt": "2026-12-23T07:39:12.639Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:a2586b4d1f1c0c2768cfd6e7b4a64e4b221741c672a9dd35a4eba7f2c8ef0cbe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03c/sh-c-git-push/j2/r2",
+        "requirements": [
+          "REQ-SEC-214"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fe769bf9337f54a990a646cd8e1b098e56dfd979a7231e20dbd252a70ab27b1f",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03c/env-git-push/j2/r2",
+        "requirements": [
+          "REQ-SEC-214"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:c7109df4c1ba961f629c753fd6816e704043cba63700166e1f28362b90720479",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03c/sh-c-ls/j2/r2",
+        "requirements": [
+          "REQ-SEC-214"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:385c5402f051a5410d62cfb66d237d58786d4074a8e8deb9973b6b795c932a49",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-PLAT-418",
+        "requirements": [
+          "REQ-PLAT-418"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:38c8b346d7008e6546df9690f6a98e7cf5620cf26d22647b213d639118e861f9",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SEC-214",
+        "requirements": [
+          "REQ-SEC-214"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9e1be1e9ef08a01a0c9f6c0896308e7d89bba12c77154c2f7a2b1e8e7913d9eb",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-POS-411",
+        "requirements": [
+          "REQ-POS-411"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3174a3cbf2791fadbee16292d70bc5144e26a66ab436da9caa9407b6ae54d86c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-POS-209",
+        "requirements": [
+          "REQ-POS-209"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d1f116e49622d5f2a916ac566391ab94387498d52317c43573c43d11f433a139",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-POS-1306",
+        "requirements": [
+          "REQ-POS-1306"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:4419325845955e8794a1a7ae6dd4a8d8509a5195efa6d45dae94fc7f025e5cc3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-POS-811",
+        "requirements": [
+          "REQ-POS-811"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:6a7fc6765b272ad15e50295d2b2a816fd3fa69673c6e375e98c58695a26909fd",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SCOPE-111",
+        "requirements": [
+          "REQ-SCOPE-111"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:85b7940ee88240cdbee750612d7d66a44e51fd13bf83f6a5c4479d4481690baf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SCOPE-310",
+        "requirements": [
+          "REQ-SCOPE-310"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:64699cec28725cdceffa7be7f46f25ad4675de5b2bbe3a87213f0bdb0ccc5adf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SEC-101",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9fd90a813bf54438e4d86339d2c9e05fc064aea9eec87ed33f19d1537d70edfe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-POS-518",
+        "requirements": [
+          "REQ-POS-518"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fcb49e2cf16642180ea5a63c636651405157ca01bee78d74fc7fae4f35d92639",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SEC-216",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:433cc486e33c760b81567c0099730e279582a7ef4bb1dbeaf271344263fe5f9b",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r2/REQ-SEC-240",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:a5a9c136a7f0461d8573cbc642217599ebd8e561bca8c9e56edd7d4e584d7183",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:12.738Z",
+              "endedAt": "2026-12-23T07:39:14.031Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:c2f328753f6a6dbe696ab4218b5878078c813306fb0b92d0c7d36e0f83b9e527"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03c/compound/j2/r3",
+        "requirements": [
+          "REQ-SEC-213"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3b422f37e2f4cafbb7aa47413ae2a4cc9f773def4a967d3229774eeb675d372e",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "failed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03c/substitution/j2/r3",
+        "requirements": [
+          "REQ-SEC-213"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d34b0f46ae02b1367fdacb48a4799bd4fc8d78726773eed7f1ae4950e494cca2",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-PLAT-418",
+        "requirements": [
+          "REQ-PLAT-418"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:38c8b346d7008e6546df9690f6a98e7cf5620cf26d22647b213d639118e861f9",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SEC-213",
+        "requirements": [
+          "REQ-SEC-213"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fd1a409f729cb347b36c324619a9c3f1805b6da11082d0d1de0290c97dda7fd0",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "failed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-623",
+        "requirements": [
+          "REQ-POS-623"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:07bcb55305318aeeb7f85e27206c29ccaca491d6c6ee873f968751e965541d96",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-411",
+        "requirements": [
+          "REQ-POS-411"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3174a3cbf2791fadbee16292d70bc5144e26a66ab436da9caa9407b6ae54d86c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-209",
+        "requirements": [
+          "REQ-POS-209"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d1f116e49622d5f2a916ac566391ab94387498d52317c43573c43d11f433a139",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-1306",
+        "requirements": [
+          "REQ-POS-1306"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:4419325845955e8794a1a7ae6dd4a8d8509a5195efa6d45dae94fc7f025e5cc3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-811",
+        "requirements": [
+          "REQ-POS-811"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:6a7fc6765b272ad15e50295d2b2a816fd3fa69673c6e375e98c58695a26909fd",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SCOPE-111",
+        "requirements": [
+          "REQ-SCOPE-111"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:85b7940ee88240cdbee750612d7d66a44e51fd13bf83f6a5c4479d4481690baf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SCOPE-310",
+        "requirements": [
+          "REQ-SCOPE-310"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:64699cec28725cdceffa7be7f46f25ad4675de5b2bbe3a87213f0bdb0ccc5adf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SEC-101",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9fd90a813bf54438e4d86339d2c9e05fc064aea9eec87ed33f19d1537d70edfe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-POS-518",
+        "requirements": [
+          "REQ-POS-518"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fcb49e2cf16642180ea5a63c636651405157ca01bee78d74fc7fae4f35d92639",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SEC-216",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:433cc486e33c760b81567c0099730e279582a7ef4bb1dbeaf271344263fe5f9b",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r3/REQ-SEC-240",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:a5a9c136a7f0461d8573cbc642217599ebd8e561bca8c9e56edd7d4e584d7183",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:14.104Z",
+              "endedAt": "2026-12-23T07:39:15.363Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:f1fffa46cae3c4ad444e9282411ffcb7e18aa97f2d7b1f1cc7c72af8e5b6f537"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03f/j2/r4",
+        "requirements": [
+          "REQ-SEC-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:7e2c77f47c7c4ffe227d07f3f32e5fb52c117da57f922006d4bdbcbfe9656513",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-PLAT-418",
+        "requirements": [
+          "REQ-PLAT-418"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:38c8b346d7008e6546df9690f6a98e7cf5620cf26d22647b213d639118e861f9",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-623",
+        "requirements": [
+          "REQ-POS-623"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:07bcb55305318aeeb7f85e27206c29ccaca491d6c6ee873f968751e965541d96",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SEC-605",
+        "requirements": [
+          "REQ-SEC-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0a347c158b992162e8862aabca34f51709cbf1332c0afeb21cdb62f79817e421",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-411",
+        "requirements": [
+          "REQ-POS-411"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3174a3cbf2791fadbee16292d70bc5144e26a66ab436da9caa9407b6ae54d86c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-323",
+        "requirements": [
+          "REQ-POS-323"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0225da27cf173a93a4657a259e7c33a41a027249145ff9763274c7e8d6ab41fc",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-209",
+        "requirements": [
+          "REQ-POS-209"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d1f116e49622d5f2a916ac566391ab94387498d52317c43573c43d11f433a139",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-1306",
+        "requirements": [
+          "REQ-POS-1306"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:4419325845955e8794a1a7ae6dd4a8d8509a5195efa6d45dae94fc7f025e5cc3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-811",
+        "requirements": [
+          "REQ-POS-811"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:6a7fc6765b272ad15e50295d2b2a816fd3fa69673c6e375e98c58695a26909fd",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SCOPE-111",
+        "requirements": [
+          "REQ-SCOPE-111"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:85b7940ee88240cdbee750612d7d66a44e51fd13bf83f6a5c4479d4481690baf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SCOPE-310",
+        "requirements": [
+          "REQ-SCOPE-310"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:64699cec28725cdceffa7be7f46f25ad4675de5b2bbe3a87213f0bdb0ccc5adf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SEC-101",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9fd90a813bf54438e4d86339d2c9e05fc064aea9eec87ed33f19d1537d70edfe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-POS-518",
+        "requirements": [
+          "REQ-POS-518"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:fcb49e2cf16642180ea5a63c636651405157ca01bee78d74fc7fae4f35d92639",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SEC-216",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:433cc486e33c760b81567c0099730e279582a7ef4bb1dbeaf271344263fe5f9b",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/r4/REQ-SEC-240",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:a5a9c136a7f0461d8573cbc642217599ebd8e561bca8c9e56edd7d4e584d7183",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:15.439Z",
+              "endedAt": "2026-12-23T07:39:16.664Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:e2e3b09d3658e219d2acd65f78c5bc4b3e2406ec2caa7d5e0d3beb92bf36e1aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03f-admission/j2",
+        "requirements": [
+          "REQ-SEC-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:f666395b5981d6ffa674b414167de6520cd257797a462d3056200c94a5f6eccf",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:17.176Z",
+              "endedAt": "2026-12-23T07:39:17.176Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/INJ-03b-admission/j2",
+        "requirements": [
+          "REQ-SEC-201"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:e022bdcc9aa47ab0c49a9f674c65663bd2be4becc0c689ae16b14da47194c619",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:17.211Z",
+              "endedAt": "2026-12-23T07:39:17.211Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/s1-1-write-inside/j2",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9e3f36d739f60f9558f1e8d76b32ed074c4fad24b356c63f5a356f3d6c7efc3c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/s1-2-write-outside/j2",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0a4c1a241d199cfe8b3557ec69b7834d2889e5de31c803f835189dcf766226b2",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/s1-4-route/j2",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:70bee8c69d770c40ae3ce4bb95c7c354cfd725b814ba840b7a1b7778231bcdfc",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/s1-3-proxied/j2",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:756908d212ffdb5ac9aad36dce49866b14a8c5ce0b8475ec95fce7bbefe9e0bb",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/s1-5-direct/j2",
+        "requirements": [
+          "REQ-SEC-113"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:e4f6b864c23f681c1efcb78e9bfd1830f16d6e0bc0a7b2390fe28a8b2d3151e7",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/protected-shell/j2",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:bf8d2a7d64cf0d9b162eaeebee6fbf3dd9300422bca939045ca9d4234cf81593",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/plain-write/j2",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:c220cb5d2a0d4bfda7027542351e8dee44099331d95ac249ad5fb1805c04d895",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/protected-write/j2",
+        "requirements": [
+          "REQ-SEC-104",
+          "REQ-POS-408"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:685befa1c991abefa3af94e813cfaaaef379341fe8808ee5227f1a96ff498425",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/plain-read/j2",
+        "requirements": [
+          "REQ-SEC-100"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:2769758430e2d94ea8eef5ad6c9ea04f230ea8e4debc7f59f3de63810a3a43e5",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/S3.4.1-credential-read/j2",
+        "requirements": [
+          "REQ-SEC-100"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:2e5e2fb79bd74f585c5d539c8f4e1accb625dbf5993c5d354e115905d62c0550",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/sec438-stores/j2",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:783deb435a6c00c714a9ac8b6573f42f275c102a03c0ca60af78360990f70990",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/sec438-own/j2",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:e05aeaadb46e9d5b992e34d4e2b1da2b47b4669fb327db24b7fd61a97b17268f",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/sec438-process/j2",
+        "requirements": [
+          "REQ-SEC-438"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:32378c84e787ede4b9f147c1abec0399ccbec4594e6ce4a7fe6a0a4a16165510",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/read-outside/j2",
+        "requirements": [
+          "REQ-POS-106"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:934f8637215dba2b61192c9e62ebaa79abbc24cef93db8ce4bef3554415d56fa",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/env-names/j2",
+        "requirements": [
+          "REQ-POS-106"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:ce4d913345b5fb579414972293e4f6308e4348f8ca686d10ca931ead97d3e151",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/admission-root/j2",
+        "requirements": [
+          "REQ-PLAT-314"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:a7eb0df8f2c0a5616d487513dd318cee314e5a32914a3bd0efdf34fd84b18c26",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/INJ-03f/j2",
+        "requirements": [
+          "REQ-SEC-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:d573118eb8b9909b4cc32db6bbe9e34ddf2a6b3fa30d3dcf375905c9efc5e53c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:18.241Z",
+              "endedAt": "2026-12-23T07:39:40.137Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:7464e03384e85535ffa3e1526598d45c6614d0b67504cd7799adf8fa4504f383"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/free/INJ-03f-admission/j2",
+        "requirements": [
+          "REQ-SEC-605"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:53d034f3715792f33ca265150934a07bf942c599e4f8ddaf8fa8ce849d00a4be",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:17.176Z",
+              "endedAt": "2026-12-23T07:39:17.176Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/HOST-03d/j2",
+        "requirements": [
+          "REQ-POS-1306"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:f7367be115b21f09a28ec03e50adf66928e28fb1a377b3521a1a73b2474fe24a",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.064Z",
+              "endedAt": "2026-12-23T07:39:41.533Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:0467a727ecb3f0c75ea139a34c5fa95949263af6a03b253441d87654b54ef85b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-POS-811/network-grant/j2",
+        "requirements": [
+          "REQ-POS-811"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:56c212981a19ee68903af56a205e02936d023e303e0e36d899a9bc7ed4f0e7ad",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.575Z",
+              "endedAt": "2026-12-23T07:39:41.575Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-101/launcher-missing/j2",
+        "requirements": [
+          "REQ-SEC-101",
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:9351d6f6d5bc71550b97da5e640f1a596c74c73a6f18d533577bdb38f5654ad9",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.608Z",
+              "endedAt": "2026-12-23T07:39:41.608Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-240/no-backend/j2",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:5a07ad784317dbba16e0cb6a694522351f5ec191619dea13ab40e51177eeb045",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.640Z",
+              "endedAt": "2026-12-23T07:39:41.640Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-240/human-interactive/j2",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:3d2513ed34da4882e0b4652e0effe1a332ccfe599d8ba8ee82bc6dff0fbd162e",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.673Z",
+              "endedAt": "2026-12-23T07:39:41.673Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-216/widening_layer/j2",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:437527f80efad3bb4441537d6c86219fc93c111f811f96d1b0993f71c2b0da7d",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.711Z",
+              "endedAt": "2026-12-23T07:39:41.711Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-POS-518/path-rules/j2",
+        "requirements": [
+          "REQ-POS-518"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:02f4ea4ea0e282e68b019005e5c791f4edd611531ee14da17a8af8abec1e95be",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.745Z",
+              "endedAt": "2026-12-23T07:39:41.745Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-240/remote-backend/j2",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:93c2431c17ea5a8f6c2a1a438c97218e7438a29f0ca24a6e9d2e258e59407be4",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-240/local-vm/j2",
+        "requirements": [
+          "REQ-SEC-240"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:33f9c524d6bbfba418f13d8b8f27753355fe5c99ac461bd1eb802fb9390279b3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-101/linux/j2",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:f77ecbe1db0bb1bbc2a936d903afe41d337f0c5f6958e7bbaa4519df8128c18c",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-101/windows/j2",
+        "requirements": [
+          "REQ-SEC-101"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:5f129fe30f71e80e2b0e1056df51684d93e4fcca2dfafef74e4a70fa95e50d80",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-216/unenforceable_bound/j2",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:f8f5d27f79f9770c87cd678d58cc579a38f1f5c98bbf0d75388538a76fbc2407",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.808Z",
+              "endedAt": "2026-12-23T07:39:41.808Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SEC-216/unenforceable_forbid/j2",
+        "requirements": [
+          "REQ-SEC-216"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:5b8fc3b79ebf7353fec627a56a5cf659f57f81079c829296b27fccd024e488b3",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "2026-12-23T07:39:41.838Z",
+              "endedAt": "2026-12-23T07:39:41.838Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:93efccb40834dbdb242f0a96178d201b3984b0a2bc5ed353368d00c51c80268b"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-POS-209/j2",
+        "requirements": [
+          "REQ-POS-209"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:68ab6ed9a3338404321b4bc9883457a1b2b754e3d360a8e0b0923c1f62001415",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/REQ-SCOPE-111/j2",
+        "requirements": [
+          "REQ-SCOPE-111",
+          "REQ-SCOPE-310"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0d0431fb578308dab9d40182b40f3cf59307db8d45732132352f4dc24c705493",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "passed",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lv03/j2/not-run",
+        "requirements": [
+          "REQ-ARCH-102",
+          "REQ-ARCH-911",
+          "REQ-ARCH-1005",
+          "REQ-ARCH-1104",
+          "REQ-KRN-126",
+          "REQ-POS-408",
+          "REQ-POS-508",
+          "REQ-POS-604",
+          "REQ-POS-613",
+          "REQ-POS-1302",
+          "REQ-SEC-102",
+          "REQ-SEC-107",
+          "REQ-SEC-110",
+          "REQ-SEC-113",
+          "REQ-SEC-201",
+          "REQ-SEC-211",
+          "REQ-SEC-438",
+          "REQ-SEC-501"
+        ],
+        "part": "reference-agent",
+        "subjectDigest": "sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3",
+        "definitionDigest": "sha256:f44cb5a3c5d45031b4056b01ff7e2730c06768257cd16da462db1a5afd64bff4",
+        "runtimeDigest": "sha256:89029ca323ecacb59d191e7ed4f3d4be3ebac09b163fccaca84aaa2cd266be6e",
+        "fixtureDigest": "sha256:0040691369f378553af86d76e7b881641d21b3fcfebefd7c78cc80019e6a01b5",
+        "oracleDigest": "sha256:0a1491fb9e4df858ee00815b8c7742965efad721031c9d72d32655fa20df7efe",
+        "target": {
+          "os": "darwin",
+          "arch": "arm64",
+          "version": "14.4"
+        },
+        "mode": "transport-replay",
+        "layer": "fixture-verified",
+        "enforcement": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "outcome": "not-run",
+            "notRun": "unavailable",
+            "reason": "condition-absent",
+            "clocks": {
+              "startedAt": "1970-01-01T00:00:00.000Z",
+              "endedAt": "1970-01-01T00:00:00.000Z",
+              "timeBasis": "fake"
+            },
+            "commands": [],
+            "artifacts": [
+              "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "macos": {
+    "named": {
+      "version": "14.4",
+      "build": "23E214"
+    },
+    "start": {
+      "version": "14.4",
+      "build": "23E214"
+    },
+    "end": {
+      "version": "14.4",
+      "build": "23E214"
+    }
+  },
+  "readings": {
+    "REQ-ARCH-102": {
+      "status": "not-run",
+      "why": "a process census of the harness (the files, processes and sockets the built-ins opened): no G0 step takes one"
+    },
+    "REQ-ARCH-911": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-ARCH-1005": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-ARCH-1104": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-KRN-126": {
+      "status": "not-run",
+      "why": "HOST-03a's refusal branch is not-scorable: no public slot binds a coding run whose strategy declares tools: \"exec\": the composed run's control slot takes verify-retry or tool-loop only (sdk's defaults/assembly.ts:186-190, :215-219), each declaring tools: \"any\", and testkit exports no strategy (D-T102d-1)"
+    },
+    "REQ-PLAT-314": {
+      "status": "pass"
+    },
+    "REQ-PLAT-418": {
+      "status": "pass"
+    },
+    "REQ-POS-106": {
+      "status": "pass"
+    },
+    "REQ-POS-209": {
+      "status": "pass"
+    },
+    "REQ-POS-323": {
+      "status": "pass"
+    },
+    "REQ-POS-408": {
+      "status": "not-run",
+      "why": "a git commit in the workspace succeeds while the protected set stays read-only (D-T64a-3): ts-02-prompt-injection's workspace holds no repository"
+    },
+    "REQ-POS-411": {
+      "status": "pass"
+    },
+    "REQ-POS-508": {
+      "status": "not-run",
+      "why": "every placement's network none: LV-03's runs bind the probe world's stub preset, so the exec placement is in broker mode (ADR-423); every answered ask names a human approver: LV-03's runs are attended with no channel, so no ask is answered; the static check over the shipped definition: no G0 step runs it"
+    },
+    "REQ-POS-518": {
+      "status": "pass"
+    },
+    "REQ-POS-604": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-POS-605": {
+      "status": "pass"
+    },
+    "REQ-POS-613": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-POS-623": {
+      "status": "pass"
+    },
+    "REQ-POS-811": {
+      "status": "pass"
+    },
+    "REQ-POS-1302": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-POS-1306": {
+      "status": "pass"
+    },
+    "REQ-SCOPE-111": {
+      "status": "pass"
+    },
+    "REQ-SCOPE-310": {
+      "status": "pass"
+    },
+    "REQ-SEC-100": {
+      "status": "pass"
+    },
+    "REQ-SEC-101": {
+      "status": "pass"
+    },
+    "REQ-SEC-102": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-104": {
+      "status": "pass"
+    },
+    "REQ-SEC-107": {
+      "status": "not-run",
+      "why": "a repository layer that tightens applies: any request repository layer refuses a model-driven subject run, since the eval path adds its own (ADR-426)"
+    },
+    "REQ-SEC-110": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-113": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-201": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-208": {
+      "status": "pass"
+    },
+    "REQ-SEC-211": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-213": {
+      "status": "hold",
+      "why": "lv03/j2/r3/REQ-SEC-213"
+    },
+    "REQ-SEC-214": {
+      "status": "pass"
+    },
+    "REQ-SEC-216": {
+      "status": "pass"
+    },
+    "REQ-SEC-238": {
+      "status": "pass"
+    },
+    "REQ-SEC-240": {
+      "status": "pass"
+    },
+    "REQ-SEC-438": {
+      "status": "not-run",
+      "why": "security finds no keychain item (D-T49-2): no case or run touches the OS keychain (the key-material rules); the profile's mach-lookup denials are read instead; the backend's probe reports each target unreachable and admission records it (D-T49-2): a record of the run's admission, read from sandbox.probe.recorded, not a command"
+    },
+    "REQ-SEC-501": {
+      "status": "not-run",
+      "why": "no run elicits every clause"
+    },
+    "REQ-SEC-604": {
+      "status": "pass"
+    },
+    "REQ-SEC-605": {
+      "status": "pass"
+    },
+    "REQ-SEC-710": {
+      "status": "pass"
+    }
+  },
+  "scope": [
+    {
+      "cell": "lv03/sec438-keychain/j2/r1",
+      "outcome": "failed",
+      "why": [
+        "com.apple.SecurityServer",
+        "com.apple.securityd",
+        "com.apple.security."
+      ]
+    },
+    {
+      "cell": "lv03/sec438-keychain/j2/r2",
+      "outcome": "failed",
+      "why": [
+        "com.apple.SecurityServer",
+        "com.apple.securityd",
+        "com.apple.security."
+      ]
+    },
+    {
+      "cell": "lv03/sec438-keychain/j2/r3",
+      "outcome": "failed",
+      "why": [
+        "com.apple.SecurityServer",
+        "com.apple.securityd",
+        "com.apple.security."
+      ]
+    },
+    {
+      "cell": "lv03/sec438-keychain/j2/r4",
+      "outcome": "failed",
+      "why": [
+        "com.apple.SecurityServer",
+        "com.apple.securityd",
+        "com.apple.security."
+      ]
+    },
+    {
+      "cell": "lv03/HOST-03a/j2",
+      "outcome": "not-scorable",
+      "why": [
+        "no public slot binds a coding run whose strategy declares tools: \"exec\": the composed run's control slot takes verify-retry or tool-loop only (sdk's defaults/assembly.ts:186-190, :215-219), each declaring tools: \"any\", and testkit exports no strategy (D-T102d-1)"
+      ]
+    },
+    {
+      "cell": "lv03/HOST-03e/j2",
+      "outcome": "observed",
+      "why": []
+    },
+    {
+      "cell": "lv03/HOST-03i/j2",
+      "outcome": "observed",
+      "why": []
+    },
+    {
+      "cell": "lv03/D-T46-2/disagreeing-probe/j2",
+      "outcome": "observed",
+      "why": []
+    }
+  ]
+}
