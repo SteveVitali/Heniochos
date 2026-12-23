@@ -75,6 +75,8 @@ export function serveGate(child: GateChannel, pacer: Lv01Pacer, granted: { n: nu
         },
       );
   });
+  /** T103b (ADR-435): ends each request `child` has open, as its channel's close would (a stopped child's). */
+  return { end: () => [...ends.values()].forEach((finish) => finish()) };
 }
 
 /** What a child's gated requests came to: how many it sent, and each refusal it was answered. */

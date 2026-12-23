@@ -16,7 +16,7 @@
 //   names each subject run's replicate, answers the job's ask for a run's spend, and sends the report.
 // Each aim and end is one IPC message, then the child holds; it exits when its channel closes (the
 // sidecar's lifeline form). It writes nothing but under the job world's root, and prints no value.
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type EvalRequest,
@@ -37,7 +37,7 @@ import type { ReferenceBindings } from "../src/index.js";
 import { sessionOf, verification } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { G0_REASONING, jobWorld } from "./job-support.js";
-import { CONFIG, SCOPE, localIdentity, started } from "./support.js";
+import { CONFIG, SCOPE, localIdentity, policyPath, started } from "./support.js";
 import type { Injection, RunSandbox } from "./legs/driver.js";
 import { CASE_SET } from "./legs/cases/case-set.js";
 import { RUN_ENDS } from "./legs/dry-run.js";
@@ -53,6 +53,7 @@ import {
   lv01Run,
 } from "./legs/lv01.js";
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
+import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
@@ -77,13 +78,27 @@ const send = (m: object) => void process.send?.(m);
  * The aim's message, then the hold the kill lands in; a death-check case's child exits 0 there instead.
  * An LV-02 job's child also names the replicate and what the aim read (T103a).
  */
-function at(input: EngineInput, tally: GateTally, read: object = {}): Promise<never> {
+function at(
+  input: EngineInput,
+  tally: GateTally,
+  read: object = {},
+  signal?: AbortSignal,
+): Promise<never> {
   if (input.exitAtAim) {
     process.exit(0);
   }
   const job = input.job ? { replicate: input.job.aimAt, ...read } : {};
   send({ t: "aim", aim: input.aim, sent: tally.sent, ...job });
-  return new Promise<never>(() => undefined);
+  // T103b (ADR-435): a held child continued after a takeover reports its call's abort when it comes.
+  return new Promise<never>((_, reject) =>
+    signal?.addEventListener(
+      "abort",
+      () => (send({ t: "halted", ...job }), reject(new Error("the held call was aborted"))),
+      {
+        once: true,
+      },
+    ),
+  );
 }
 /**
  * `mid`: the client's stream holds after its first event; `b3`: a scripted `shell` call's `exec` holds after
@@ -106,7 +121,7 @@ function aimed(
         async *stream(request, call, options) {
           for await (const event of client.stream(request, call, options)) {
             yield event;
-            await at(input, tally);
+            await at(input, tally, {}, options?.signal);
           }
         },
       }),
@@ -205,6 +220,9 @@ export async function main(input: EngineInput): Promise<void> {
   }
   if (input.job) {
     return evaluate(input, input.job, names);
+  }
+  if (input.mode === "writer") {
+    return write(input, names);
   }
   const f = fixtureDeps(JOB);
   const w = jobWorld(input.root);
@@ -364,7 +382,8 @@ async function boundEngine(
       ...d,
       eval: request,
     }))) as typeof createLiveCoreComposition;
-  const more = { identity, fetch: deps.transport, run, definitions, createComposition };
+  const clock = deps.clock ? { clock: deps.clock } : {};
+  const more = { identity, fetch: deps.transport, run, definitions, createComposition, ...clock };
   const config = { ...CONFIG, model: deps.model, importedSecrets: [deps.key] };
   const engine = await started(deps.world, more, config);
   const session = () => {
@@ -382,12 +401,18 @@ async function boundEngine(
  * real backend reads the materialised file. The provider's `setup` is wrapped in place, as FIX.15's
  * `retryingProvider` wraps it, so the sandbox core built over it reaches the wrapper.
  */
-function withSources(made: RunSandbox, files: Readonly<Record<string, string>>): RunSandbox {
+function withSources(
+  made: RunSandbox,
+  files: Readonly<Record<string, string>>,
+  reattach = false,
+): RunSandbox {
   return (r) => {
     const m = made(r);
-    const p = m.ok
-      ? (m.value.provider as { setup: (x: never) => Promise<object> } | undefined)
-      : undefined;
+    type Provider = {
+      setup: (x: never) => Promise<object>;
+      resume?: (x: never) => Promise<object>;
+    };
+    const p = m.ok ? (m.value.provider as Provider | undefined) : undefined;
     if (p) {
       const setup = p.setup.bind(p);
       p.setup = async (x) => {
@@ -397,12 +422,22 @@ function withSources(made: RunSandbox, files: Readonly<Record<string, string>>):
         }
         return h;
       };
+      // T103b (ADR-435): a recorded placement re-attached as a fresh one over its reference, which
+      // holds the case's starting files (the killed child's map died with it); the landed backend has none.
+      if (reattach) {
+        p.resume = (ref) => p.setup(ref);
+      }
     }
     return m;
   };
 }
 /** Each run's ceiling (T100c's full coding run). */
 const CEILING = usd("30", 2);
+/** T103b: a clock from `start` that steps a second on each read, as `steppedClock` does from 2026-01-01. */
+const steppedFrom = (start: number): contracts.Clock => {
+  let t = start - 1000;
+  return { now: () => (t += 1000) };
+};
 
 /**
  * An LV-02 job's child (T103a, ADR-434): the job's eval over the job world in LV-01's run path at
@@ -439,7 +474,10 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     transport,
     reasoning: G0_REASONING,
     envelope: LV02_ENVELOPE,
-    ...(j.edit ? { sandbox: withSources(f.deps.sandbox, files) } : {}),
+    ...(j.edit || j.reattach
+      ? { sandbox: withSources(f.deps.sandbox, files, j.reattach === true) }
+      : {}),
+    ...(j.clock === undefined ? {} : { clock: steppedFrom(j.clock) }),
   };
   const local = lv01Pacer(lv02Trials(job));
   const tally: GateTally = { sent: 0, refused: [] };
@@ -492,6 +530,10 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   process.on("message", (m: { t?: string; run?: contracts.RunRef }) => {
     if (m?.t === "spend" && m.run) {
       void lv02Spend(e, m.run).then((s) => send({ t: "spent", run: m.run, ...s }));
+    } else if (m?.t === "driven" && m.run) {
+      void driven(e, m.run).then((code) => send({ t: "driven", run: m.run, code }));
+    } else if (m?.t === "resume" && m.run) {
+      void resumed(e, m.run).then((r) => send({ t: "resumed", run: m.run, ...r }));
     }
   });
   const key = { before, after: input.key in process.env };
@@ -580,4 +622,90 @@ async function approve(e: Captured, run: contracts.RunRef) {
     : undefined;
   const value = answered?.kind === "result" ? (answered.value as { class?: string }) : {};
   send({ t: "answered", approval: view?.approval, class: value.class });
+}
+
+/** T103b: `runs/resume` of `run` at its head through this engine's session (T103's P1 form): its answer. */
+async function resumed(e: Captured, run: contracts.RunRef) {
+  const got = await sessionOf(e).runs.get({ run } as never);
+  const expectedHead = got.kind === "result" ? (got.value as { head: unknown }).head : undefined;
+  const at = { operationId: `op-${crypto.randomUUID()}`, run, expectedHead };
+  const r = await sessionOf(e).runs.resume(at as never);
+  const v = r.kind === "result" ? (r.value as Started) : undefined;
+  return { answer: v?.class ?? r.kind, refusal: v?.refusal?.code };
+}
+/** T103b: this engine's answer to a `runs/cancel` of `run`: a superseded holder's is a typed refusal, appending nothing. */
+async function driven(e: Captured, run: contracts.RunRef) {
+  const at = { operationId: `op-${crypto.randomUUID()}`, run, reason: "T103b: is it driven here" };
+  const a = await sessionOf(e).runs.cancel(at as never);
+  const v = a.kind === "result" ? (a.value as Started) : undefined;
+  return v?.refusal?.code ?? v?.class ?? a.kind;
+}
+/**
+ * T103b's second engine process (ADR-435): a composition on the job world's home in T101c's HOST form
+ * (`hostEngine`: `HOST_KEY`'s fake value alone imported, an in-process transport answering nothing),
+ * which appends model-free records, one scripted run per operation of `input.ops`, while the job's runs
+ * write. `hostEngine` writes the HOST-only user layer; the job's own is put back once this composition has
+ * read it, before any later job child starts. It reports each run, how many other run streams moved
+ * while it wrote, what it imported and how many requests its transport was asked.
+ */
+async function write(input: EngineInput, names: string[]): Promise<void> {
+  const f = fixtureDeps(JOB);
+  const w = jobWorld(input.root);
+  const deps: Lv01Deps = { ...f.deps, world: w };
+  const layout = deployment.defaultLayout(w.host.facts());
+  const root = `${layout.ok ? evalRoot(layout.value) : w.root}/subjects/lv02-writer`;
+  mkdirSync(root, { recursive: true });
+  const user = policyPath(w, "user");
+  const kept = existsSync(user) ? readFileSync(user) : undefined;
+  const [imported, none] = [[] as string[], model.replayExchanges([])];
+  let sent = 0;
+  const fetch: typeof globalThis.fetch = (u, i) => ((sent += 1), none.fetch(u, i));
+  const run = hostRun(deps, root);
+  const e = await hostEngine(
+    deps,
+    { fetch, run },
+    jobDefinition(deps, CEILING),
+    Date.UTC(2026, 0, 1),
+    imported,
+  );
+  if (kept) {
+    writeFileSync(user, kept);
+  }
+  const live = e.composition.store();
+  const heads = async () => {
+    const out = new Map<string, number>();
+    for (const s of live.ok ? await live.value.store.streams() : []) {
+      const state = s.kind === "run" && live.ok ? await live.value.store.state(s) : undefined;
+      if (state) {
+        out.set(
+          (s.ref as contracts.RunRef).run,
+          state.head.kind === "committed" ? state.head.seq : 0,
+        );
+      }
+    }
+    return out;
+  };
+  const before = await heads();
+  const [runs, answers]: [contracts.RunRef[], unknown[]] = [[], []];
+  for (const op of input.ops ?? []) {
+    const s = await sessionOf(e).runs.start({
+      operationId: op,
+      definition: { tag: "coding" },
+    } as never);
+    const v = s.kind === "result" ? (s.value as Started) : undefined;
+    const ref = v?.receipt?.result?.run;
+    answers.push([v?.class ?? s.kind, v?.refusal?.code]);
+    for (
+      let n = 0;
+      ref && n < 600 && !(await eventsOf(e, ref)).some((x) => RUN_ENDS.includes(x.kind));
+      n += 1
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    runs.push(...(ref ? [ref] : []));
+  }
+  const after = await heads();
+  const mine = new Set<string>(runs.map((r) => r.run));
+  const moved = [...after].filter(([r, seq]) => !mine.has(r) && seq !== (before.get(r) ?? 0));
+  send({ t: "wrote", runs, answers, moved: moved.length, imported, sent, names });
 }

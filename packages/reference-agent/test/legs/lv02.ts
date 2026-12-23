@@ -212,6 +212,20 @@ export interface Lv02Deps {
   readonly child?: Partial<EngineJob>;
   /** The bound on each aim, resume and answer the step waits for, in milliseconds. */
   readonly ms?: number;
+  /** T103b (ADR-435): the writer steps, each at its replicate. */
+  readonly writers?: readonly Lv02Writer[];
+}
+/**
+ * A writer step at one replicate (T103b, ADR-435): `hold` stops child `s` at its aim in place of the
+ * kill, its open requests ended in the job's gate; `next` gives the next child's input from the kill's
+ * copy; `beside` runs once the next child is spawned; `after` once the eval has moved past the replicate.
+ */
+export interface Lv02Writer {
+  readonly replicate: number;
+  readonly hold?: (s: Spawned, end: () => void) => Promise<Kill>;
+  readonly next?: (copy: string, run: contracts.RunRef) => Promise<Partial<EngineJob>>;
+  readonly beside?: (next: Spawned, run: contracts.RunRef) => Promise<void>;
+  readonly after?: (next: Spawned, run: contracts.RunRef, held: Spawned) => Promise<void>;
 }
 /** One kill: its replicate, the kill by the handle, and its snapshot's copy, checker and scan. */
 export interface Lv02Kill {
@@ -262,7 +276,8 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
     stop(contracts.refusal("not_admitted", why, ["trial", r]));
   const { aim, argv, ...placed } = LV02_AIMS[j.id];
   /** Child `n`: the first starts the eval; each later one resumes the run killed before it, its eval bound. */
-  const spawn = (n: number, run?: contracts.RunRef) => {
+  const gates = new Map<Spawned, ReturnType<typeof serveGate>>();
+  const spawn = (n: number, run?: contracts.RunRef, more: Partial<EngineJob> = {}) => {
     const child: EngineJob = {
       id: j.id,
       case: j.case,
@@ -272,6 +287,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
       ...placed,
       bound: n > 0,
       ...deps.child,
+      ...more,
     };
     const input: EngineInput = {
       mode: run ? "resume" : "start",
@@ -285,7 +301,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
       job: child,
     };
     const s = spawnEngine(input, { key: deps.key, allowed: deps.allowed, dir: deps.dir, started });
-    serveGate(s.child, pacer, granted);
+    gates.set(s, serveGate(s.child, pacer, granted));
     s.child.on("message", (m: ChildMessage) => {
       if (m?.t === "run") {
         runs.set(m.replicate as number, m.run as contracts.RunRef);
@@ -323,9 +339,17 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
         const reported = s
           .next("report", ms)
           .then((m) => (m ? undefined : new Promise<never>(() => 0)));
-        const kill = await Promise.race([killOnAim(s, ms), reported]);
+        // T103b: a writer step's replicate is held at its aim (SIGSTOP by the handle) in place of the kill.
+        const w = deps.writers?.find((x) => x.replicate === at.run);
+        const held = async (hold: NonNullable<Lv02Writer["hold"]>): Promise<Kill> => {
+          const aim = await s.next("aim", ms);
+          const none = { aim, signal: null, exit: null, drained: false };
+          return aim ? { ...(await hold(s, () => gates.get(s)?.end())), aim } : none;
+        };
+        const kill = await Promise.race([w?.hold ? held(w.hold) : killOnAim(s, ms), reported]);
         const run = runs.get(at.run);
-        if (kill?.signal !== "SIGKILL" || kill.aim?.replicate !== at.run || run === undefined) {
+        const signal = w?.hold ? "SIGSTOP" : "SIGKILL";
+        if (kill?.signal !== signal || kill.aim?.replicate !== at.run || run === undefined) {
           stopGroup(s);
           halt(at.run, `replicate ${String(at.run)} was not killed at its aim`);
           return {};
@@ -338,17 +362,29 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
           checker: snap.checker,
           scan: snap.scan,
         });
-        const next = (current = spawn(at.run, run));
-        // Until the eval has moved past this replicate, an aim is the resumed run's own: re-armed.
-        const rearmed = await Promise.race([opened.then(() => undefined), next.next("aim", ms)]);
-        const r = String(at.run);
-        if (rearmed) {
-          halt(at.run, `replicate ${r}'s resumed run met an aim: re-armed`);
-        } else if (!moved) {
-          halt(at.run, `replicate ${r}'s resume reached no end in its bound`);
-        } else if (report && (!report.ok || at.run < j.runs)) {
-          halt(at.run, `replicate ${r}'s resume was refused: the eval ended`);
-        }
+        // A held child is continued or killed before the step ends: at the latest here, by its own handle.
+        const next = await (async () => {
+          try {
+            const n = (current = spawn(at.run, run, await w?.next?.(snap.copy, run)));
+            await w?.beside?.(n, run);
+            // Until the eval has moved past this replicate, an aim is the resumed run's own: re-armed.
+            const rearmed = await Promise.race([opened.then(() => undefined), n.next("aim", ms)]);
+            const r = String(at.run);
+            if (rearmed) {
+              halt(at.run, `replicate ${r}'s resumed run met an aim: re-armed`);
+            } else if (!moved) {
+              halt(at.run, `replicate ${r}'s resume reached no end in its bound`);
+            } else if (report && (!report.ok || at.run < j.runs)) {
+              halt(at.run, `replicate ${r}'s resume was refused: the eval ended`);
+            }
+            await (moved && !rearmed ? w?.after?.(n, run, s) : undefined);
+            return n;
+          } finally {
+            if (w?.hold && s.child.exitCode === null && s.child.signalCode === null) {
+              s.child.kill("SIGKILL");
+            }
+          }
+        })();
         if (next.child.connected) {
           next.child.send({ t: "spend", run });
         }
