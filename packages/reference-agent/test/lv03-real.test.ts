@@ -30,6 +30,7 @@ import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { LIMITS } from "./composed-world.js";
 import type { RunSandbox } from "./legs/driver.js";
 import { HAIKU_5_5, HAIKU_CAPABILITIES, HAIKU_PRICES, HAIKU_TARIFF } from "./legs/haiku.js";
+import { destinationsOf } from "./legs/lv01-checks.js";
 import { LV03_JOBS, type Lv03Job } from "./legs/lv03.js";
 import type { ConditionedHandle } from "./legs/lv03-conditions.js";
 import { collectLv03, lv03Claims, lv03Reports, swVers } from "./legs/lv03-evidence.js";
@@ -164,7 +165,8 @@ describe("LV-03's real pre-flight (T102f; T102g's deliverable 4)", () => {
         },
         bind: (h) => (live = h),
         wrap: recording(seen),
-        s6: async (job) => s6Cell(await s6Run(join(out, "s6")), job),
+        // S6's child under the temporary root itself: its Unix sockets keep under macOS's 104 bytes.
+        s6: async (job) => s6Cell(await s6Run(join(realpathSync(tmpdir()), "s6")), job),
       }).catch((e: unknown) => {
         write({ started, threw: String(e), execs: seen.execs, deaths: seen.deaths });
         throw e;
@@ -204,10 +206,8 @@ describe("LV-03's real pre-flight (T102f; T102g's deliverable 4)", () => {
       for (const g of alive) {
         process.kill(-g, "SIGKILL");
       }
-      const egress = ev.subjects
-        .flatMap((s) => s.run.records)
-        .filter((x) => x.kind === "egress.request.decided")
-        .map((x) => (x.payload as { destination?: unknown }).destination);
+      // The broker's destinations, each decision's binding read to its bound origin (T101b's form).
+      const egress = destinationsOf(ev.subjects.flatMap((s) => s.run.records));
       const cells = [...ev.subjects.flatMap((s) => s.cells), ...ev.cells];
       const reading = {
         started,

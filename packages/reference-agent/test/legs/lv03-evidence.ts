@@ -3,8 +3,9 @@
 // - **`collectLv03`** runs one job with T102a's probes and T102b's conditions placed, reads each subject
 //   run's cells while the job's engine is open, then the per-job entries in their designed order, each
 //   taking the job's engine open and closing it (ADR-428, decision 10): T102b's admission steps, T102c's
-//   model-free cells with the start-up record, T102d's HOST cells and steps with T102e's two, the store
-//   reopened model-free between them and once more for the report. `sw_vers` is read at both ends.
+//   model-free cells with the start-up record, T102d's HOST cells and steps with T102e's two (and, in the
+//   real form, S6's cell), the store reopened model-free between them and once more for the report.
+//   `sw_vers` is read at both ends.
 // - **`lv03Reports`** reads every row of the table (`LV03_TABLE`, ruling 1 for T102f, point 1) over both
 //   jobs' runs, then assembles each job's report through `assembleLegReport`, bound to the build and the
 //   job's store: each observed cell of T102a to T102e lists its own rows less any row whose reading it
@@ -58,6 +59,7 @@ import {
   LV03_CHECKS,
   LV03_TABLE,
   type Lv03Run,
+  type PredicateCell,
   type Reading,
   predicateCells,
   readings,
@@ -206,7 +208,7 @@ async function lv03Report(
   ev: Lv03Evidence,
   leg: {
     readonly read: ReadonlyMap<string, Reading>;
-    readonly runs: readonly { readonly run: Lv03Run; readonly cells: readonly { id: string }[] }[];
+    readonly runs: readonly { readonly run: Lv03Run; readonly cells: readonly PredicateCell[] }[];
     readonly off: readonly string[];
   },
   input: Lv03ReportInput,
@@ -273,7 +275,7 @@ async function lv03Report(
       await add({ ...c, runs: [s.ref] }, o, listed(c.rows, o, leg.read), `${c.id}'s line, typed`);
     }
     const own = leg.runs.find((x) => x.run === s.run)?.cells ?? [];
-    for (const p of own as readonly { id: string; row: string; outcome: string }[]) {
+    for (const p of own) {
       await add({ ...p, rows: [p.row], runs: [s.ref] }, p.outcome, [p.row], `${p.row}'s predicate`);
     }
   }

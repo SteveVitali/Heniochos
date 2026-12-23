@@ -215,7 +215,7 @@ describe("LV-03's leg report per job (T102f, AC1)", () => {
   it("refuses a gate run of another leg or build, holds an unexpected not-scorable cell's row, and refuses a host path", async () => {
     const { refused } = await leg();
     expect(refused.codes).toEqual(["host_unbound", "host_unbound"]);
-    // HOST-03d not-scorable: listed unexpected, so its row holds, in the table and the claims.
+    // HOST-03d not-scorable: listed unexpected, and its row holds.
     const held = contracts.unwrap(refused.held, "t102f").j1;
     expect([held?.notScorable.unexpected, held?.readings["REQ-POS-1306"]?.status]).toEqual([
       [{ cell: "lv03/HOST-03d/j1", condition: "HOST-03d" }],
