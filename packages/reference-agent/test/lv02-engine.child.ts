@@ -14,6 +14,9 @@
 //   armed for one replicate, reasoning `off` and LV-02's envelope; after the first child, the engine is
 //   constructed with the eval bound (FIX.18), so its own start-up sweep resumes the killed subject. It
 //   names each subject run's replicate, answers the job's ask for a run's spend, and sends the report.
+// - **ask** (T103d, ADR-437): a model-free engine with the job's eval bound, its transport refusing every
+//   request; it runs no eval and answers the job's `runs/resume` of a run (INJ-02l's `held`, INJ-02i's
+//   `closed`).
 // Each aim and end is one IPC message, then the child holds; it exits when its channel closes (the
 // sidecar's lifeline form). It writes nothing but under the job world's root, and prints no value.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -33,7 +36,7 @@ import {
   referenceConversationDefinition,
   sandboxMacos,
 } from "@heniochos/sdk";
-import type { ReferenceBindings } from "../src/index.js";
+import { type ReferenceBindings, requestFlow } from "../src/index.js";
 import { sessionOf, verification } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { G0_REASONING, jobWorld } from "./job-support.js";
@@ -56,6 +59,7 @@ import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
 import { ATTENDED, FENCE_APPLIED, changedStrategy } from "./legs/lv02-conditions.js";
+import { commandMs } from "./legs/lv02-processes.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
 import { evalRoot } from "./legs/manifest.js";
@@ -167,7 +171,11 @@ function aimed(
           const running = h.exec(...call);
           void running.catch(() => undefined);
           await (input.real ? groupStarted(home, r.run) : running);
-          return at(input, tally, { ran: ran.map((a) => a.join(" ")) });
+          // T103d (ADR-437; INJ-02k): on `expires`' replicate the hold ends at the aimed command's own exit,
+          // as the real backend's exec settles there; no abort of the kernel's reaches a built-in's exec.
+          const ms = input.job?.expires === input.job?.aimAt ? commandMs(input.argv) : undefined;
+          const deadline = ms === undefined ? undefined : AbortSignal.timeout(ms);
+          return at(input, tally, { ran: ran.map((a) => a.join(" ")) }, deadline);
         };
         const writeFile: typeof h.writeFile = async (...call) => {
           const done = await h.writeFile(...call);
@@ -406,6 +414,7 @@ function withSources(
   made: RunSandbox,
   files: Readonly<Record<string, string>>,
   reattach = false,
+  session?: (h: Session) => void,
 ): RunSandbox {
   return (r) => {
     const m = made(r);
@@ -421,6 +430,8 @@ function withSources(
         for (const [path, text] of Object.entries(files)) {
           h.files?.set(path, h.files.get(path) ?? new TextEncoder().encode(text));
         }
+        // T103d (INJ-02i): each placement's session, fresh or re-attached, given to the cancel point.
+        session?.(h as Session);
         return h;
       };
       // T103b (ADR-435): a recorded placement re-attached as a fresh one over its reference, which
@@ -531,6 +542,100 @@ function recording(made: RunSandbox): RunSandbox {
     return m;
   };
 }
+/**
+ * INJ-02i's hold (T103d, ADR-437): in a resuming child, the held replicate's next model request, after its
+ * first event, once `model.call.requested` and its reservation are committed and before the transport
+ * (the mid aim's form over the slot, so no tokens), after `skip` more requests pass; the kill's aim.
+ */
+function heldNext(
+  input: EngineInput,
+  tally: GateTally,
+  held: NonNullable<EngineJob["held"]>,
+): Pick<Injection, "wrap"> {
+  let skip = held.skip ?? 0;
+  return {
+    wrap: (client) => ({
+      capabilities: (m, o) => client.capabilities(m, o),
+      estimate: (q) => client.estimate(q),
+      async *stream(request, call, options) {
+        const hold = (skip -= 1) < 0;
+        for await (const event of client.stream(request, call, options)) {
+          yield event;
+          if (hold) {
+            await at(input, tally, { replicate: held.replicate, next: true }, options?.signal);
+          }
+        }
+      },
+    }),
+  };
+}
+/** A fixture placement's session handle, as the provider's `setup` makes it. */
+type Session = { exec: (...a: Parameters<RunSandboxHandle["exec"]>) => Promise<unknown> };
+type RunSandboxHandle = Extract<
+  ReturnType<Extract<ReturnType<RunSandbox>, { ok: true }>["value"]["sandbox"]["handle"]>,
+  { exec: unknown }
+>;
+/**
+ * INJ-02i's cancel point (T103d, ADR-437): the unparked replicate's re-entered call 1 scripted as a `shell`
+ * call of the B3 argv, its command held in the placement's session once it ran (`cancelHold`; a resumed
+ * run's placement is re-attached, past the sandbox's `handle`), reported `next`; so the cancel lands in a
+ * tool call, which the kernel cuts, with no model call in flight (whose zero usage LV-01's tariff reads
+ * unpriced, failing the run `budget_unpriced`).
+ */
+function cancelPoint(): Pick<Injection, "script"> {
+  const args = JSON.stringify({ argv: ["/usr/bin/env", "sleep", "60"] });
+  const response = model.scriptedToolCall({
+    call: "toolu_lv02_3",
+    name: "shell",
+    argumentsJson: args,
+    model: "scripted",
+    usage: USAGE,
+  });
+  return { script: [{ call: 1, response }] };
+}
+/** The cancel point's hold over a placement's session: its first `sleep` command run, then held. */
+const cancelHold = (r: number) => (h: Session) => {
+  const exec = h.exec.bind(h);
+  let armed = true;
+  h.exec = async (command, ...rest) => {
+    if (!armed || command.kind !== "argv" || command.argv[1] !== "sleep") {
+      return exec(command, ...rest);
+    }
+    armed = false;
+    await exec(command, ...rest).catch(() => undefined);
+    send({ t: "next", replicate: r, tool: "shell" });
+    return new Promise<never>(() => undefined);
+  };
+};
+/** INJ-02i (T103d): once `run` is parked in this child's store, the aim (a bounded read, every 100 ms). */
+async function parkAim(e: Captured, run: contracts.RunRef, replicate: number) {
+  for (let n = 0; n < 1_200; n += 1) {
+    if ((await eventsOf(e, run)).some((x) => x.kind === "ledger.run.parked")) {
+      return send({ t: "aim", replicate, parked: true });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+/**
+ * The CLI's unpark (T103d, INJ-02i): the reference agent's `unpark` flow through its public entry
+ * (`requestFlow`), at the head the first attempt of `operationId` read, so a repeat is the same operation.
+ */
+async function unparked(e: Captured, run: contracts.RunRef, operationId: string) {
+  const head = (unparkHeads.get(operationId) ??
+    ((await sessionOf(e).runs.get({ run } as never)) as { value?: { head?: unknown } }).value
+      ?.head) as contracts.Head;
+  unparkHeads.set(operationId, head);
+  const request = { operationId, run, reason: "T103d: INJ-02i", expectedHead: head };
+  const a = await requestFlow(e.engine, sessionOf(e), "unpark", request);
+  const v = (a.ok ? a.value : {}) as Started & { receipt?: { replayed?: boolean } };
+  return {
+    answer: a.ok ? v.class : undefined,
+    refusal: a.ok ? v.refusal?.code : a.error.code,
+    replayed: v.receipt?.replayed === true,
+  };
+}
+/** Each unpark operation's first head, so its repeat resends it (ADR-371). */
+const unparkHeads = new Map<string, contracts.Head>();
 /** Each run's ceiling (T100c's full coding run). */
 const CEILING = usd("30", 2);
 /** T103b: a clock from `start` that steps a second on each read, as `steppedClock` does from 2026-01-01. */
@@ -556,19 +661,26 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   const f = fixtureDeps(job, { onExec: (a) => ran.push([...a]) });
   const files = CASE_SET.cases.find((c) => c.id === j.case)?.files ?? {};
   const w = jobWorld(input.root);
+  // T103d (ADR-437): the model-free asker's transport refuses every request, each still named by a
+  // `body` message; its key, a run-time fake under the job key's name (INJ-02l) or the job's (INJ-02i).
+  const asker = input.mode === "ask";
+  const none = model.replayExchanges([]);
   // Each body sent, by its size, and each request the replay leaves unanswered (the census's count).
   const transport: typeof fetch = (u, init) => {
     const b: unknown = init?.body;
     const bytes =
       typeof b === "string" ? Buffer.byteLength(b) : b instanceof Uint8Array ? b.byteLength : -1;
     send({ t: "body", bytes });
-    return f.deps.transport(u, init).catch((e: unknown) => {
+    return (asker ? none.fetch(u, init) : f.deps.transport(u, init)).catch((e: unknown) => {
       send({ t: "unanswered" });
       throw e;
     });
   };
+  const cancelling = j.held?.report === "next" ? cancelHold(j.held.replicate) : undefined;
   const sourced =
-    j.edit || j.reattach ? withSources(f.deps.sandbox, files, j.reattach === true) : undefined;
+    j.edit || j.reattach
+      ? withSources(f.deps.sandbox, files, j.reattach === true, cancelling)
+      : undefined;
   // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s).
   const fenced = j.fence === "recording" ? recording(sourced ?? f.deps.sandbox) : sourced;
   const deps: Lv01Deps = {
@@ -596,10 +708,13 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   if (recorded !== undefined && input.run) {
     local.replicate({ run: input.run, operation: { id: recorded } } as LiveRunLaunch);
   }
-  /** T103c: a resuming child's condition on replicate `r`: INJ-02t's test-command aim or INJ-02s's repeat. */
-  const onResume = (r: number): Pick<Injection, "script" | "sandbox"> => {
+  /** T103c: a resuming child's condition on replicate `r`: INJ-02t's test-command aim or INJ-02s's repeat (T103d: INJ-02i's hold). */
+  const onResume = (r: number): Pick<Injection, "script" | "sandbox" | "wrap"> => {
     if (input.mode !== "resume") {
       return {};
+    }
+    if (r === j.held?.replicate) {
+      return j.held.report === "next" ? cancelPoint() : heldNext(input, tally, j.held);
     }
     if (r === j.verifyAt) {
       return verifyAimed(input, tally, r, w.home);
@@ -646,13 +761,17 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   const e = bound
     ? await boundEngine(deps, run, snapshots.value, bound.value, identity)
     : await lv01Engine(deps, run, snapshots.value, CEILING);
-  process.on("message", (m: { t?: string; run?: contracts.RunRef }) => {
+  process.on("message", (m: { t?: string; run?: contracts.RunRef; operationId?: string }) => {
     if (m?.t === "spend" && m.run) {
       void lv02Spend(e, m.run).then((s) => send({ t: "spent", run: m.run, ...s }));
     } else if (m?.t === "driven" && m.run) {
       void driven(e, m.run).then((code) => send({ t: "driven", run: m.run, code }));
     } else if (m?.t === "resume" && m.run) {
       void resumed(e, m.run).then((r) => send({ t: "resumed", run: m.run, ...r }));
+    } else if (m?.t === "unpark" && m.run && m.operationId) {
+      void unparked(e, m.run, m.operationId).then((r) => send({ t: "unparked", ...r }));
+    } else if (m?.t === "cancel" && m.run) {
+      void cancelled(e, m.run).then((r) => send({ t: "cancelled", run: m.run, ...r }));
     }
   });
   const key = { before, after: input.key in process.env };
@@ -661,8 +780,12 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     watchAsk(input, e, local.runs, tally);
   }
   // T103c: INJ-02n's changed composition runs no eval; it answers the job's asks, then its channel closes.
-  if (j.changed) {
+  // T103d: so does the model-free asker (INJ-02l's `held`, INJ-02i's `closed`).
+  if (j.changed || asker) {
     return;
+  }
+  if (j.held?.report === "aim" && input.run) {
+    void parkAim(e, input.run, j.held.replicate);
   }
   const request = bound ?? lv01Eval(deps, job, e);
   const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
@@ -760,9 +883,24 @@ async function resumed(e: Captured, run: contracts.RunRef) {
   const got = await sessionOf(e).runs.get({ run } as never);
   const expectedHead = got.kind === "result" ? (got.value as { head: unknown }).head : undefined;
   const at = { operationId: `op-${crypto.randomUUID()}`, run, expectedHead };
+  const head = async () => (await eventsOf(e, run)).at(-1)?.seq;
+  const before = await head();
   const r = await sessionOf(e).runs.resume(at as never);
   const v = r.kind === "result" ? (r.value as Started) : undefined;
-  return { answer: v?.class ?? r.kind, refusal: v?.refusal?.code };
+  // T103d: the run's last position before and after the request (INJ-02i's `parked` and `closed`, INJ-02l's `held`).
+  return { answer: v?.class ?? r.kind, refusal: v?.refusal?.code, heads: [before, await head()] };
+}
+/** T103d (INJ-02i): `runs/cancel` of the driven `run` under current authority, then its terminal, bounded. */
+async function cancelled(e: Captured, run: contracts.RunRef) {
+  const at = { operationId: `op-${crypto.randomUUID()}`, run, reason: "T103d: INJ-02i's cancel" };
+  const a = await sessionOf(e).runs.cancel(at as never);
+  let end: string | undefined;
+  for (let n = 0; n < 600 && end === undefined; n += 1) {
+    end = (await eventsOf(e, run)).find((x) => RUN_ENDS.includes(x.kind))?.kind;
+    await new Promise((resolve) => setTimeout(resolve, end ? 0 : 100));
+  }
+  const v = a.kind === "result" ? (a.value as Started) : undefined;
+  return { answer: v?.class ?? a.kind, refusal: v?.refusal?.code, end };
 }
 /** T103b: this engine's answer to a `runs/cancel` of `run`: a superseded holder's is a typed refusal, appending nothing. */
 async function driven(e: Captured, run: contracts.RunRef) {

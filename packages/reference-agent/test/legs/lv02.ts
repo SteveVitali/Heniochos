@@ -228,7 +228,19 @@ export interface Lv02Writer {
   readonly after?: (next: Spawned, run: contracts.RunRef, held: Spawned) => Promise<void>;
   /** T103c (ADR-436): the next child is killed at its own aim too, snapshotted, and a further child resumes the run. */
   readonly twice?: boolean;
+  /** T103d (ADR-437): `hold` ends in the kill by the handle (SIGKILL), its open requests ended in the gate. */
+  readonly kills?: true;
+  /**
+   * T103d: after `next` (and `twice`), each entry in turn: the latest child killed at its own aim by the
+   * handle, snapshotted, and a further child resuming the run with the entry's input from the copy.
+   */
+  readonly further?: readonly ((
+    copy: string,
+    run: contracts.RunRef,
+  ) => Promise<Partial<EngineJob>>)[];
 }
+/** A further child's input, from the latest kill's copy (T103d). */
+type Furthered = NonNullable<Lv02Writer["further"]>[number];
 /** One kill: its replicate, the kill by the handle, and its snapshot's copy, checker and scan. */
 export interface Lv02Kill {
   readonly replicate: number;
@@ -319,17 +331,22 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
   const layout = deployment.defaultLayout(host.facts());
   const db = layout.ok ? layout.value.ledger : "";
   let current: Spawned | undefined;
-  /** T103c: child `s` killed again at its own aim by its handle, the store snapshotted, a further child resuming `run`. */
-  const again = async (s: Spawned, r: number, run: contracts.RunRef) => {
+  /**
+   * T103c: child `s` killed again at its own aim by its handle, the store snapshotted, a further child
+   * resuming `run` (T103d: with `more`'s input from the copy; its kill's ordinal names its directory).
+   */
+  const again = async (s: Spawned, r: number, run: contracts.RunRef, more?: Furthered) => {
     const kill = await killOnAim(s, ms);
+    const k = kills.filter((x) => x.replicate === r).length + 1;
     if (kill.signal !== "SIGKILL" || kill.aim?.replicate !== r) {
       stopGroup(s);
-      halt(r, `replicate ${String(r)}'s second kill was not at its aim`);
+      const which = k === 2 ? "second kill" : `kill ${String(k)}`;
+      halt(r, `replicate ${String(r)}'s ${which} was not at its aim`);
       return s;
     }
-    const snap = await snapshot(db, join(deps.dir, `kill-${String(r)}-2`), deps.scan);
+    const snap = await snapshot(db, join(deps.dir, `kill-${String(r)}-${String(k)}`), deps.scan);
     kills.push({ replicate: r, kill, copy: snap.copy, checker: snap.checker, scan: snap.scan });
-    return spawn(r, run);
+    return spawn(r, run, await more?.(snap.copy, run));
   };
   const result = (async (): Promise<Lv02Result> => {
     const base = { job: j, runs, refused: pacer.refused, kills, spend, children, started };
@@ -362,7 +379,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
         };
         const kill = await Promise.race([w?.hold ? held(w.hold) : killOnAim(s, ms), reported]);
         const run = runs.get(at.run);
-        const signal = w?.hold ? "SIGSTOP" : "SIGKILL";
+        const signal = w?.hold && !w.kills ? "SIGSTOP" : "SIGKILL";
         if (kill?.signal !== signal || kill.aim?.replicate !== at.run || run === undefined) {
           stopGroup(s);
           halt(at.run, `replicate ${String(at.run)} was not killed at its aim`);
@@ -382,6 +399,9 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
             let n = (current = spawn(at.run, run, await w?.next?.(snap.copy, run)));
             if (w?.twice) {
               n = current = await again(n, at.run, run);
+            }
+            for (const more of w?.further ?? []) {
+              n = current = stopped ? n : await again(n, at.run, run, more);
             }
             await w?.beside?.(n, run);
             // Until the eval has moved past this replicate, an aim is the resumed run's own: re-armed.
