@@ -104,10 +104,10 @@ describe("the table (AC2)", () => {
     ]);
     const bare = [...LV02_TABLE.values()].filter(
       (p) =>
-        p.source.deferrals.length > 0 &&
-        (!/^docs\/2_canonical_spec\.md:\d+$/u.test(p.statement) ||
-          p.reads === "" ||
-          !p.observable.includes(`${p.source.deferrals[0] ?? "?"}: `)),
+        p.source.deferrals.length === 0 ||
+        !/^docs\/2_canonical_spec\.md:\d+$/u.test(p.statement) ||
+        p.reads === "" ||
+        !p.observable.includes(`${p.source.deferrals[0] ?? "?"}: `),
     );
     expect(bare.map((p) => p.row)).toEqual([]);
     expect(new Set(CHECKS.map((k) => k.deferral)).size).toBe(CHECKS.length);
@@ -406,6 +406,7 @@ describe("the fixture reading (deliverable 5)", () => {
           all: count(all),
           spine: count(all.filter(([row]) => spine.has(row))),
           rows: all,
+          copies: runs.map((r) => [r.job, r.replicate, r.copy.at(-1)?.kind]),
         }),
       );
     }
@@ -414,5 +415,16 @@ describe("the fixture reading (deliverable 5)", () => {
       runs.flatMap((r) => of(r.records as Records, "egress.request.decided")).length,
       all.filter(([, x]) => x.status !== "pass" && !x.why).length,
     ]).toEqual([94, 0, 0]);
+    // The reading (ADR-439): pass, hold and not-run over the 94 and the spine. REQ-KRN-131 holds on the
+    // five `appr` runs, each killed live at its ask and resumed with no stop recorded (worker ruling 1, point 3).
+    expect([count(all), count(all.filter(([row]) => spine.has(row)))]).toEqual([
+      [43, 12, 39],
+      [4, 1, 6],
+    ]);
+    const appr = runs.filter((r) => r.job === "appr").map((r) => r.copy.at(-1)?.kind);
+    expect([got.get("REQ-KRN-131")?.why?.split(", ").length, [...new Set(appr)]]).toEqual([
+      5,
+      ["authority.approval.requested"],
+    ]);
   }, 900_000);
 });

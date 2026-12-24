@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type contracts, contractsRun, ledger } from "@heniochos/sdk";
 import { type ClaimStatus, EXIT_ROWS, EXIT_WHY } from "./claim-report.js";
+import { RUN_ENDS } from "./dry-run.js";
 import { howToVerify } from "./lv01-predicates.js";
 import type { Lv01Row } from "./lv01-rows.js";
 import { HOST02F_HELD, LV02_UNATTENDED } from "./lv02-cells.js";
@@ -181,6 +182,58 @@ const coded = test("each resume's code check, its result and its count", (r) =>
       typeof get(x, "resume", "code", "result") === "string" &&
       typeof get(x, "resume", "resumesWithoutProgress") === "number",
   ));
+const served = test("no recorded model response sent again after the resume", (r) => {
+  const from = resumed(r)[0]?.seq;
+  const done = of(r.records, "model.call.completed")
+    .filter((x) => x.seq < (from ?? 0))
+    .map((x) => get(x, "call"));
+  return from === undefined
+    ? undefined
+    : of(after(r.records, from), "model.call.requested").every(
+        (q) => !done.includes(get(q, "call")),
+      );
+});
+const STATES = ["ledger.run.resumed", "ledger.run.suspended", "ledger.run.parked", ...RUN_ENDS];
+/**
+ * REQ-KRN-131's stop (worker ruling 1 for T103f, point 3): a run killed while it stands suspended keeps
+ * that suspension to its `holder_dead` resume, no terminal between; a run killed live has each dead
+ * holder's stop recorded `suspended` (or parked) at its resume.
+ */
+const stopped =
+  test("each crash a driver stop that leaves the run `suspended`, never a terminal", (r) => {
+    const last = r.copy.at(-1);
+    const first = resumed(r)[0];
+    if (last === undefined || first === undefined) {
+      return undefined;
+    }
+    if (last.kind === "ledger.run.suspended") {
+      return (
+        get(first, "reason") === "holder_dead" &&
+        !r.records.some((x) => x.seq > last.seq && x.seq < first.seq && RUN_ENDS.includes(x.kind))
+      );
+    }
+    const xs = r.records.filter((x) => STATES.includes(x.kind));
+    const dead = xs.flatMap((x, k) => (get(x, "reason") === "holder_dead" ? [xs[k + 1]] : []));
+    return dead.every(
+      (n) =>
+        n?.kind === "ledger.run.parked" ||
+        (n?.kind === "ledger.run.suspended" &&
+          get(n, "reconstructed") === true &&
+          typeof get(n, "driverStop") === "string"),
+    );
+  });
+const stopCounted = test("each reconstructed stop's counters and uncertain interval", (r) =>
+  every(
+    of(r.records, "ledger.run.suspended").filter((x) => get(x, "reconstructed") === true),
+    (x) =>
+      get(x, "counters") !== undefined &&
+      get(x, "clock", "uncertain", "from") !== undefined &&
+      get(x, "clock", "uncertain", "to") !== undefined,
+  ));
+const reread = test("the run read again reads the same history (`inspect`'s same read)", (r) =>
+  every(r.copy, (x) => r.records.find((y) => y.seq === x.seq)?.hash === x.hash));
+const kept = test("the record kept after its terminal", (r) =>
+  r.copy.length === 0 ? undefined : RUN_ENDS.includes(r.records.at(-1)?.kind ?? ""));
 /** Each step attempt's fencing key (`ledger`'s `fencingKey`) from its ledger identity, in order. */
 const keys = (r: Lv02Run, rs: Records) => {
   const seen = new Map<number, number>();
@@ -291,6 +344,23 @@ export const CHECKS: readonly Check[] = [
     recorded("REQ-POS-803", "INJ-02j"),
   ),
   check(
+    "D-T33-2",
+    "no record",
+    bar(
+      "REQ-RUN-219",
+      "the takeover writer's blob sends (each staged one re-sent, none a committed append confirmed): no G0 case reads a writer's blob writes",
+    ),
+  ),
+  check(
+    "D-T36-3",
+    "the mid-step kill's release (T103b)",
+    holds("REQ-OBS-322", point("mid")),
+    bar(
+      "REQ-OBS-322",
+      "the abort, lost-receipt, erased-evidence and inbox-expiry branches: no G0 run injects them",
+    ),
+  ),
+  check(
     "D-T37-3",
     "the B3 kill's checks (T103b); each run's markers; INJ-02k's cell",
     holds("REQ-POS-505 REQ-RUN-102", point("b3")),
@@ -302,6 +372,14 @@ export const CHECKS: readonly Check[] = [
       "REQ-RUN-356",
       "the stores' refusal of a second marker per attempt and a second settle or resolve: no G0 writer presents one",
     ),
+  ),
+  check(
+    "D-T38-2",
+    "each resumed run's model requests and history; HOST-02q's entry (T103e)",
+    bar("REQ-RUN-440", "`admitReplay`'s modes over the resumed run: no G0 case calls it"),
+    holds("REQ-RUN-441 REQ-RUN-447 REQ-SCOPE-319", served),
+    holds("REQ-RUN-442", entry("HOST-02q")),
+    holds("REQ-RUN-442", reread),
   ),
   check(
     "D-T39-1",
@@ -349,7 +427,46 @@ export const CHECKS: readonly Check[] = [
     holds("REQ-POS-817", entry("HOST-02f", "stamp")),
     bar("REQ-RUN-114", HOST02F_HELD.plan.why),
   ),
+  check(
+    "D-T42-1",
+    "CELL-02c's restart (T103e); the boot sweep's three sources; INJ-02i's park (T103d)",
+    ...sweep("REQ-PLAT-315 REQ-ARCH-220"),
+    bar(
+      "REQ-PLAT-315",
+      "the sweep's roots-before-children order: no G0 store holds a parked run with a child",
+    ),
+    bar(
+      "REQ-PLAT-315",
+      "the sweep's bound (`gcBatch`, 256): no G0 store holds more eligible runs than one batch",
+    ),
+    bar(
+      "REQ-ARCH-220",
+      "an approval wait past its recorded deadline denied at resume: CELL-02c's ask is read inside its deadline",
+    ),
+  ),
+  check(
+    "D-T42-2",
+    "CELL-02c's wait (T103e); INJ-02l's and INJ-02i's cells (T103d); each reconstructed stop",
+    holds("REQ-RUN-601", on("CELL-02c")),
+    bar("REQ-RUN-601", "a timer wait read back: no G0 run suspends on a timer"),
+    bar(
+      "REQ-PLAT-316",
+      "the listing with no client showing the run parked or actionable: no G0 case lists runs without a client",
+    ),
+    holds("REQ-RUN-606", on("INJ-02l")),
+    holds("REQ-RUN-610", on("INJ-02i")),
+    bar("REQ-RUN-624", "a long-HITL profile's `long_hitl_unsupported`: no G0 run requests one"),
+    holds("REQ-RUN-624 REQ-SEC-622", stopCounted),
+  ),
   check("D-T48-2", "INJ-02m's scope record", recorded("REQ-SEC-517", "INJ-02m")),
+  check(
+    "D-T52-3",
+    "no record",
+    bar(
+      "REQ-KRN-513 REQ-KRN-547 REQ-KRN-550",
+      "the lineage refold of the P-transcript and handle table under `assertRebuildEqualsIncremental` (`ledger`'s `projection.ts:280`): no G0 case runs a projection over a job's store",
+    ),
+  ),
   check(
     "D-T63-1",
     "the approval kill's checks (T103b); INJ-02i's and INJ-02s's cells; CELL-02c's; INJ-02o's and INJ-02s's scope records",
@@ -369,11 +486,56 @@ export const CHECKS: readonly Check[] = [
     recorded("REQ-SEC-635", "INJ-02s"),
   ),
   check(
+    "D-T66-2",
+    "no record",
+    bar(
+      "REQ-KRN-507",
+      "the resumed request's `prefixReuse` (`contracts`' `calls.ts:224`): no G0 run's records carry one",
+    ),
+  ),
+  check(
+    "D-T73-1",
+    "the B3 and B4 kills' checks (T103b)",
+    holds("REQ-RUN-344 REQ-POS-821", point("b3")),
+    holds("REQ-RUN-344 REQ-POS-821", point("b4")),
+    bar(
+      "REQ-POS-821",
+      "the concurrent-resume storm on each store: no G0 case resumes one run from several processes at once",
+    ),
+  ),
+  check("D-T77a-2", "the mid-step kill's release (T103b)", holds("REQ-KRN-136", point("mid"))),
+  check(
+    "D-T78-1",
+    "each dead holder's stop; the cut-off call; each marker's intent and class; each takeover",
+    holds("REQ-KRN-131", stopped),
+    bar("REQ-KRN-131 REQ-POS-706", `the stop surfaced \`recording-degraded\`: ${FAILED}`),
+    bar(
+      "REQ-ARCH-101 REQ-POS-107",
+      "the resumed `KernelState` against its ledger's fold: no G0 case reads the resumed kernel's state",
+    ),
+    holds("REQ-KRN-118", reconstructed),
+    holds("REQ-KRN-118", point("mid")),
+    holds("REQ-POS-108 REQ-POS-208 REQ-POS-305 REQ-POS-403", classed),
+    holds("REQ-POS-108", kept),
+    holds("REQ-POS-207", point("b3")),
+    holds("REQ-POS-107", leased),
+  ),
+  check(
     "D-T78a-1",
     "INJ-02p's scope record; INJ-02i's cell (T103d); the boot sweep's three sources",
     recorded("REQ-POS-206", "INJ-02p"),
     holds("REQ-POS-405", on("INJ-02i")),
     ...sweep("REQ-POS-405"),
+  ),
+  check("D-T89-2", "INJ-02t's cell (T103c)", holds("REQ-KRN-619", on("INJ-02t"))),
+  check("D-T95a.1-1", "INJ-02i's cell (T103d)", holds("REQ-DX-302", on("INJ-02i"))),
+  check(
+    "D-T95b-2",
+    "no record",
+    bar(
+      "REQ-DX-312",
+      "the reference agent's session view of the killed and resumed run: no G0 case reads it",
+    ),
   ),
 ];
 
