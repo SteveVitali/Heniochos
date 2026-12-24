@@ -3,16 +3,18 @@
 // - **CELL-02c** (`runCellJob`; ruling 1 for T103e, point 2): trial 1's subject, started unattended by the
 //   first child's runner, is killed at B3 by the child's handle; trial 2's, started by the second child
 //   (unbound: its sweep's resume of trial 1 is refused `eval_operation_unmapped`, appending nothing, and its
-//   runner waits on trial 1), is drained at a held model request, its lease released; trial 3's, started by
-//   the third, attended with its `edit` asked, is drained at the ask's wait. One restart follows, its engine
-//   built with the job's eval bound (FIX.18): its start-up sweep advances trials 1 and 2 on their case's
-//   inputs and skips trial 3 (`waiting`), and its runner scores each once. The job then reads trial 3 (its
-//   standing, its approval pending with its original deadline, its head unmoved) and cancels it.
+//   runner waits on trial 1), is held before the transport (the `held` aim) and drained, its lease
+//   released; trial 3's, started by the third, attended with its `edit` asked, is killed by its handle once
+//   its suspension at the ask's wait is its last record (a drain there loses the wait). One restart follows,
+//   its engine built with the job's eval bound (FIX.18): its start-up sweep advances trials 1 and 2 on their
+//   case's inputs and skips trial 3 (`waiting`), and its runner scores each once. The job then reads trial
+//   3 (its standing, its approval pending with its original deadline, its head unmoved) and cancels it.
 // - **INJ-02s's unattended branch** (`LV02_UNATTENDED`, `unattendedHolds`): a scope record, never a pass;
 //   its case reads the residency, the B3 unknown's `workspace` boundary surfaced, and the run going on.
 // - **The HOST cells and the per-job entries** (`hostEntries`): HOST-02r, HOST-02q, HOST-02f (on `b4`) and
 //   T101b's per-job checks, each over its own scratch copy of the job's store in T101c's HOST form at its
-//   offset after the job's last record, one at a time, each bound through `bindHostCell`.
+//   offset after the job's last record, one at a time, each bound through `bindHostCell`. HOST-02f's
+//   patches 2 and 3 are read typed; patches 1 and 4 are scope records (`HOST02F_HELD`; worker ruling 2).
 // No step calls `glob` or `grep` (D-T101e-6); no reading writes a host path.
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -142,7 +144,9 @@ export function runCellJob(j: Lv02Job, deps: Lv02Deps) {
   const asked = async (s: Spawned, m: object, t: string) => {
     const of = () => s.messages.filter((x) => x.t === t);
     const seen = of().length;
-    s.child.connected && s.child.send(m);
+    if (s.child.connected) {
+      s.child.send(m);
+    }
     for (let n = 0; n * 25 < ms && of().length === seen && s.child.connected; n += 1) {
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
@@ -153,7 +157,9 @@ export function runCellJob(j: Lv02Job, deps: Lv02Deps) {
     const aim = await s.next("aim", ms);
     const d = aim?.replicate === r ? await asked(s, { t: "drain" }, "drained") : undefined;
     read.drains.push({ t: "drained", replicate: r, ...d });
-    s.child.connected && s.child.disconnect();
+    if (s.child.connected) {
+      s.child.disconnect();
+    }
     await s.exited;
     return d !== undefined && (await emptied(s.child.pid as number));
   };
