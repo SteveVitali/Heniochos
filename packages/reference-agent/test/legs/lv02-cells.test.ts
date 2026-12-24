@@ -12,9 +12,11 @@ import { NAME } from "../composed-world.js";
 import { SCOPE, later, tempRoot } from "../support.js";
 import { type LegAdmission, admitLegJob, planLegJob, runLegJob } from "./jobs.js";
 import { usd } from "./lv01-fixture-support.js";
-import { LV02_JOBS, type Lv02Job, type Lv02Key, lv02Trials } from "./lv02.js";
+import { LV02_JOBS, type Lv02Job, type Lv02Key, lv02Trials, runLv02Job } from "./lv02.js";
 import {
   LV02_UNATTENDED,
+  HOST02F_HELD,
+  heldClaims,
   hostEntries,
   runCellJob,
   storeDigest,
@@ -88,9 +90,63 @@ async function cellJob() {
   writeFileSync(admission.stopPaid, "");
   const ceiling = (r.admitted as LegAdmission).plan.ceiling as contracts.Money;
   const jobs = [{ job: job("c02c"), db: h.db, children: r.children, ceiling }];
-  const artifact = TARGET_DECLARATION_DIGEST;
-  const entries = await hostEntries({ jobs, artifact, stopPaid: admission.stopPaid });
-  return { r, drained, records, before, scoring, entries, source: storeDigest(h.db) };
+  const entries = await hostEntries({ jobs, artifact: ARTIFACT, stopPaid: admission.stopPaid });
+  const last = await lastAt(h.db, root);
+  return { r, drained, records, before, scoring, entries, source: storeDigest(h.db), last };
+}
+const ARTIFACT = TARGET_DECLARATION_DIGEST;
+/**
+ * T103a's fixture job `id` at one replicate (ADR-438: the entries read each store's form, not its count),
+ * then its per-job entries once its children are gone and STOP-PAID is restored in this test's root.
+ */
+async function entriesJob(id: Lv02Key, o: { readonly early?: true } = {}) {
+  const root = tempRoot(`lv02-e-${id}`);
+  mkdirSync(join(root, "tmp"), { recursive: true });
+  process.env[NAME] = KEY;
+  const key = holdKey(process.env, NAME);
+  const allowed = { PATH: "/usr/bin:/bin", HOME: join(root, "home"), TMPDIR: join(root, "tmp") };
+  const admission = await cellJournal(tempRoot(`lv02-e-${id}-journal`));
+  const deps = { root, key, allowed, admission, dir: join(root, "logs"), now: () => 0, ms: 60_000 };
+  const j = { ...job(id), runs: 1 };
+  const h = runLv02Job(j, deps);
+  later(() => h.result.then((r) => r.children.forEach((c) => stopGroup(c))));
+  const r = await h.result;
+  await h.close();
+  const [k] = r.kills;
+  const run = r.runs.get(1) as contracts.RunRef;
+  const kill = id === "b4" && k ? { copy: k.copy, run } : undefined;
+  const ceiling = (r.admitted as LegAdmission).plan.ceiling as contracts.Money;
+  const at = { job: j, db: h.db, children: r.children, ceiling };
+  const input = (more = {}) => ({
+    jobs: [{ ...at, ...(kill ? { kill } : {}), ...more }],
+    artifact: ARTIFACT,
+    stopPaid: admission.stopPaid,
+  });
+  // AC6's refusals first: STOP-PAID not restored, then a child still running (a stand-in handle).
+  const unpaid = await hostEntries(input());
+  writeFileSync(admission.stopPaid, "");
+  const running = { child: { exitCode: null, signalCode: null } } as never;
+  const early = await hostEntries(input({ children: [...r.children, running] }));
+  const source = [storeDigest(h.db), kill ? storeDigest(kill.copy) : undefined];
+  const got = await hostEntries(input(o.early ? { children: [...r.children, running] } : {}));
+  const after = [storeDigest(h.db), kill ? storeDigest(kill.copy) : undefined];
+  return { r, got, unpaid, early, source, after, last: await lastAt(h.db, root) };
+}
+/** The job's last record's instant, read from a snapshot of its store. */
+async function lastAt(db: string, root: string) {
+  const copy = (await snapshot(db, join(root, "last"))).copy;
+  const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: copy });
+  let last = 0;
+  try {
+    for (const s of await store.streams()) {
+      for await (const e of s.kind === "run" ? store.read(s as never) : []) {
+        last = Math.max(last, Date.parse(e.at));
+      }
+    }
+  } finally {
+    store.close();
+  }
+  return last;
 }
 let made: ReturnType<typeof cellJob> | undefined;
 const cell = () => (made ??= cellJob());
@@ -206,6 +262,27 @@ describe("INJ-02s's unattended branch (AC2)", () => {
   });
 });
 
+const HOURS = { "HOST-02r": 1.5, "HOST-02q": 2.5, "HOST-02f": 5, T101b: 5 } as const;
+/** The entries' reading common to every job (AC6): the order, one open at a time, each cell's binding. */
+function entriesOrder(got: Awaited<ReturnType<typeof hostEntries>>, source: unknown, last: number) {
+  const v = got.ok ? got.value : undefined;
+  const opened = v?.opened ?? [];
+  const alternate = opened.every((x, n) =>
+    n % 2 === 0 ? x.startsWith("open ") : x === `close ${opened[n - 1]?.slice(5)}`,
+  );
+  const cells = v?.cells ?? [];
+  return {
+    alternate,
+    conditions: [...new Set(cells.map((c) => c.condition))],
+    // A scope record (HOST-01v's form) is bound to no gate run; every observed cell is.
+    bound: cells.every(
+      (c) => c.source === source && (c.outcome === "not-scorable" || c.gateRun?.leg === "LV-01"),
+    ),
+    offsets: cells.every((c) => Date.parse(c.at) === last + HOURS[c.condition] * 3_600_000),
+    sent: v?.sent(),
+  };
+}
+
 describe("the per-job entries (AC3, AC4, AC6)", () => {
   it("HOST-02r: two workers over the copy's unfenced store refused fence_unavailable, nothing written; one worker reads store_unfenced", async () => {
     const { entries: got, source } = await cell();
@@ -221,5 +298,79 @@ describe("the per-job entries (AC3, AC4, AC6)", () => {
         "LV-01",
       ],
     ]);
+  });
+
+  it("c02c: HOST-02q and T101b's checks after HOST-02r, each on its own copy at its offset, one at a time", async () => {
+    const { entries: got, source, last } = await cell();
+    const cells = got.ok ? got.value.cells : [];
+    expect(cells.map((c) => [c.condition, c.outcome, c.why])).toEqual([
+      ["HOST-02r", "observed", []],
+      ["HOST-02q", "observed", []],
+      ["T101b", "observed", []],
+    ]);
+    expect(entriesOrder(got, source, last)).toEqual({
+      alternate: true,
+      conditions: ["HOST-02r", "HOST-02q", "T101b"],
+      bound: true,
+      offsets: true,
+      sent: 0,
+    });
+  });
+});
+
+describe("HOST-02q and the entries over T103a's fixture jobs (AC4 to AC6)", () => {
+  it.each(["mid", "b3", "appr"] as const)(
+    "%s: after every child exits and STOP-PAID is restored, each entry on its own copy at its offset, one at a time, bound to the job's store",
+    async (id) => {
+      const { got, unpaid, early, source, after, last } = await entriesJob(id);
+      expect([unpaid.ok ? "" : unpaid.error.reason, early.ok ? "" : early.error.reason]).toEqual([
+        "STOP-PAID is not restored",
+        "an engine child is running",
+      ]);
+      const cells = got.ok ? got.value.cells : [];
+      expect(cells.map((c) => [c.condition, c.outcome, c.why])).toEqual([
+        ["HOST-02r", "observed", []],
+        ["HOST-02q", "observed", []],
+        ["T101b", "observed", []],
+      ]);
+      expect(entriesOrder(got, source[0], last)).toEqual({
+        alternate: true,
+        conditions: ["HOST-02r", "HOST-02q", "T101b"],
+        bound: true,
+        offsets: true,
+        sent: 0,
+      });
+      expect(after).toEqual(source);
+    },
+  );
+
+  it("b4: HOST-02f over copies of the kill's snapshot: patches 2 and 3 refused, typed; patches 1 and 4 scope records, their rows not-run; the originals unchanged (AC5)", async () => {
+    const { got, source, after, last } = await entriesJob("b4");
+    const cells = got.ok ? got.value.cells : [];
+    const f = cells.filter((c) => c.condition === "HOST-02f");
+    const reading = f.map((c) => [c.id.split("/").at(-1), c.outcome, c.rows, c.why]);
+    expect(reading).toEqual([
+      ["stamp", "observed", ["REQ-POS-817"], []],
+      ["schema", "observed", ["REQ-POS-606"], []],
+      ["plan", "not-scorable", [], [HOST02F_HELD.plan.why]],
+      ["args", "not-scorable", [], [HOST02F_HELD.args.why]],
+    ]);
+    // Patch 2 (REQ-POS-817): the HOST composition's start refused, the ledger's open naming the stamp.
+    // Patch 3 (REQ-POS-606): the public accept-list refuses the one restamped record, `version_newer`.
+    expect(f[0]?.read).toEqual({ host: "store_unavailable", ledger: "store_schema_newer" });
+    const refused = (f[1]?.read as { refused: string[] }).refused;
+    expect(refused.map((x) => x.split(" ")[1])).toEqual(["version_newer"]);
+    expect([...heldClaims()]).toEqual([
+      ["REQ-RUN-114", "not-run"],
+      ["REQ-RUN-308", "not-run"],
+    ]);
+    expect(entriesOrder(got, source[0], last)).toEqual({
+      alternate: true,
+      conditions: ["HOST-02r", "HOST-02q", "HOST-02f", "T101b"],
+      bound: true,
+      offsets: true,
+      sent: 0,
+    });
+    expect(after).toEqual(source);
   });
 });

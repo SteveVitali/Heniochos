@@ -17,6 +17,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import {
   contracts,
   createCompositionHost,
@@ -32,6 +33,7 @@ import { type GateRun, bindHostCell, storeId } from "./evidence.js";
 import type { ClaimStatus } from "./claim-report.js";
 import { type LegRun, admitLegJob, planLegJob, runLegJob } from "./jobs.js";
 import { type Lv01Deps, type Lv01Result, lv01Pacer } from "./lv01.js";
+import { afterJobChecks } from "./lv01-checks.js";
 import { fixtureDeps } from "./lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./lv01-host-job.js";
 import { type Lv02Deps, type Lv02Job, type Lv02Spend, lv02Input, lv02Trials } from "./lv02.js";
@@ -317,7 +319,7 @@ type Condition = keyof typeof ENTRY_HOURS;
 export interface EntryCell {
   readonly id: string;
   readonly condition: Condition;
-  readonly outcome: "observed" | "failed";
+  readonly outcome: "observed" | "failed" | "not-scorable";
   readonly why: readonly string[];
   readonly rows: readonly string[];
   /** The cell's HOST input, by name. */
@@ -473,31 +475,140 @@ async function host02q(e: Captured) {
     input: "effectsReplay.inspect at each run's first, middle and last positions, twice",
   };
 }
-/** What the per-job entries are given: each job's store and children, the build, and STOP-PAID's path. */
+type Envelope = contracts.EventEnvelope;
+/** One record patch: the record of the run's stream it rewrites, and its rewritten form. */
+interface RecordPatch {
+  readonly pick: (rs: Records) => Envelope | undefined;
+  readonly edit: (e: Envelope, rs: Records) => Envelope;
+}
+/**
+ * The fixture patcher (worker ruling 1 for T103e, point 2): `db`, a scratch copy, rewritten by
+ * `node:sqlite`: one record of `run`'s stream rewritten and its chain from there re-hashed with the public
+ * `ledger.chainHash`, the stream's head (and terminal) hash with it. Each original link is recomputed
+ * first; one that does not recompute stops the patch. Its why, or nothing once written.
+ */
+async function patchRecord(db: string, run: contracts.RunRef, p: RecordPatch) {
+  const rs = (await storeRuns(db)).out.get(run.run) ?? [];
+  const target = p.pick(rs);
+  if (!target) {
+    return "no record to patch";
+  }
+  const edited = p.edit(target, rs);
+  const links: [number, string][] = [];
+  let prev = target.previous as contracts.Digest;
+  for (const e of rs.filter((x) => x.seq >= target.seq)) {
+    const own = await ledger.chainHash(e.previous as contracts.Digest, ledger.chainRecord(e));
+    const link = await ledger.chainHash(prev, ledger.chainRecord(e === target ? edited : e));
+    if (!own.ok || own.value !== e.hash || !link.ok) {
+      return `link ${e.seq} does not recompute`;
+    }
+    prev = link.value;
+    links.push([e.seq, link.value]);
+  }
+  const sql = new DatabaseSync(db);
+  try {
+    const row = sql.prepare("SELECT stream FROM runs WHERE run = ?").get(run.run);
+    const stream = (row as { stream?: number } | undefined)?.stream ?? -1;
+    const at = (q: string, ...v: (string | number)[]) => sql.prepare(q).run(...v);
+    sql.exec("BEGIN");
+    const schema = (edited.schema as { id: string }).id;
+    at(
+      "UPDATE events SET schema_id = ?, body = ? WHERE stream = ? AND seq = ?",
+      schema,
+      JSON.stringify(edited.payload),
+      stream,
+      target.seq,
+    );
+    for (const [seq, hash] of links) {
+      at("UPDATE events SET hash = ? WHERE stream = ? AND seq = ?", hash, stream, seq);
+    }
+    at("UPDATE streams SET head_hash = ? WHERE id = ?", prev, stream);
+    at("UPDATE streams SET terminal_hash = ? WHERE id = ? AND terminal IS NOT NULL", prev, stream);
+    sql.exec("COMMIT");
+  } finally {
+    sql.close();
+  }
+  return undefined;
+}
+/** REQ-POS-606's patch (deliverable 5): the run's last record stamped with an unknown version of its schema. */
+const SCHEMA_PATCH: RecordPatch = {
+  pick: (rs) => rs.at(-1),
+  edit: (e) => {
+    const id = (e.schema as { id: string }).id.replace(/@\d+$/u, "@99");
+    return { ...e, schema: { ...(e.schema as object), id } } as Envelope;
+  },
+};
+/**
+ * HOST-02f's patches 1 and 4 at GATE-LIVE-0 (worker ruling 2 for T103e, point 1): scope records in
+ * HOST-01v's form (D-T101d-1), each listing no passing row; REQ-RUN-114 and REQ-RUN-308 read `not-run`.
+ */
+export const HOST02F_HELD = Object.freeze({
+  plan: Object.freeze({
+    row: "REQ-RUN-114",
+    why: "held at GATE-LIVE-0: the composed resume never reads the Resumer's journal outcome (`effects`' `resume.ts:841–885`; nothing in `sdk`'s `src/defaults` or `kernel`'s `src` reads it), so a replay divergence is never surfaced (HOST-01v's gap, D-T101d-1); REQ-RUN-114 reads not-run",
+  }),
+  args: Object.freeze({
+    row: "REQ-RUN-308",
+    why: "held at GATE-LIVE-0: recovery rebuilds the presented call from the same intent it checks against (`sdk`'s `run-takeover.ts:261–277`, `run-tools.ts:1006–1015`), so `digest_mismatch` (`effects`' `gate.ts:1194–1199`) cannot be reached, and a step it cannot rebuild leaves the run open with no terminal (`composed-run.ts:1801–1808`); REQ-RUN-308 reads not-run",
+  }),
+});
+/** The two held rows' readings at GATE-LIVE-0: `not-run`, never a pass. */
+export const heldClaims = (held = HOST02F_HELD): ReadonlyMap<string, ClaimStatus> =>
+  new Map(Object.values(held).map((h) => [h.row, "not-run"]));
+/** REQ-POS-817's patch: the copy's store schema stamped one past this code's, its minimum reader with it. */
+function stampNewer(db: string) {
+  const sql = new DatabaseSync(db);
+  try {
+    const v = Number(
+      (sql.prepare("PRAGMA user_version").get() as { user_version?: number })?.user_version ?? 0,
+    );
+    sql.exec(`PRAGMA user_version=${v + 1}`);
+    sql.prepare("UPDATE stores SET min_reader = ?").run(v + 1);
+  } finally {
+    sql.close();
+  }
+}
+/** One job as the per-job entries read it: its store and world root, its children, and the `b4` kill. */
+export interface EntriesJob {
+  readonly job: Lv02Job;
+  readonly db: string;
+  readonly children: readonly Spawned[];
+  readonly ceiling: contracts.Money;
+  /** The `b4` kill's snapshot (HOST-02f's source), its run not ended. */
+  readonly kill?: { readonly copy: string; readonly run: contracts.RunRef };
+}
 export interface EntriesInput {
-  readonly jobs: readonly {
-    readonly job: Lv02Job;
-    readonly db: string;
-    readonly children: readonly Spawned[];
-    readonly ceiling: contracts.Money;
-  }[];
+  readonly jobs: readonly EntriesJob[];
   readonly artifact: string;
   readonly stopPaid: string;
 }
-/**
- * The per-job entries (deliverable 6; ADR-430 decision 1): for each job, once every engine child has exited
- * and STOP-PAID is restored, each entry over its own scratch copy of the job's store in T101c's HOST form
- * (`hostEngine`, its transport answering nothing, `HOST_KEY` alone), its clock at its offset after the
- * job's last record, its engine closed before the next opens; each cell bound through `bindHostCell` to
- * the gate run that reads leg LV-01 with the job's artifact and store, the job store's digest unchanged.
- */
 export interface Entries {
   readonly cells: readonly EntryCell[];
-  /** Each entry's composition opened and closed, in turn. */
+  /** Each entry's composition or child opened and closed, in turn. */
   readonly opened: readonly string[];
   /** Requests the HOST compositions' transport was asked (each refused in process). */
   readonly sent: () => number;
 }
+type Reading = {
+  readonly why: readonly string[];
+  readonly read: unknown;
+  readonly input: string;
+  /** A patch's own row (HOST-02f), read against its statement. */
+  readonly rows?: readonly string[];
+};
+const STRUCTURAL = { read: { store: 1, records: 1, blobs: 1 }, found: [], vacuous: [], missed: [] };
+/** A thrown refusal's code, or the first word of its message (the composition's start error). */
+const codeOf = (e: unknown) =>
+  (e as contracts.RefusedError).refusal?.code ??
+  (e instanceof Error ? e.message.split(" ")[0] : "thrown");
+/**
+ * The per-job entries (deliverable 6; ADR-430 decision 1): for each job, once every engine child has exited
+ * and STOP-PAID is restored, HOST-02r (+1.5 h), HOST-02q (+2.5 h), HOST-02f on `b4` (+5 h) and T101b's
+ * per-job checks (+5 h), each over its own scratch copy of the job's store in T101c's HOST form (`hostEngine`,
+ * its transport answering nothing, `HOST_KEY` alone) at its offset after the job's last record, its engine
+ * or child closed before the next opens; each cell bound through `bindHostCell` to the gate run that reads
+ * leg LV-01 with the job's artifact and store, the job's store and the kill's snapshot unchanged.
+ */
 export async function hostEntries(
   input: EntriesInput,
 ): Promise<contracts.Result<Entries, contracts.Refusal>> {
@@ -506,17 +617,18 @@ export async function hostEntries(
   let sent = 0;
   const none = model.replayExchanges([]);
   const fetch: typeof globalThis.fetch = (u, i) => ((sent += 1), none.fetch(u, i));
-  for (const { job, db, children, ceiling } of input.jobs) {
-    const running = children.filter(
-      (c) => c.child.exitCode === null && c.child.signalCode === null,
-    );
-    if (running.length > 0 || !existsSync(input.stopPaid)) {
-      const why = running.length > 0 ? "an engine child is running" : "STOP-PAID is not restored";
-      return contracts.err(contracts.refusal("forbidden", why, ["entries", job.id]));
+  const refuse = (why: string, job: string) =>
+    contracts.err(contracts.refusal("forbidden", why, ["entries", job]));
+  for (const j of input.jobs) {
+    const { job, db, ceiling } = j;
+    if (j.children.some((c) => c.child.exitCode === null && c.child.signalCode === null)) {
+      return refuse("an engine child is running", job.id);
     }
-    const source = storeDigest(db);
-    const snap = copied(db, `lv02-entries-${job.id}`);
-    const { out, id } = await storeRuns(snap.db);
+    if (!existsSync(input.stopPaid)) {
+      return refuse("STOP-PAID is not restored", job.id);
+    }
+    const source = [storeDigest(db), j.kill ? storeDigest(j.kill.copy) : ""];
+    const { out, id } = await storeRuns(copied(db, `lv02-entries-${job.id}`).db);
     const last = Math.max(0, ...[...out.values()].flat().map((x) => Date.parse(x.at)));
     const gateRun: GateRun = {
       leg: "LV-01",
@@ -524,45 +636,147 @@ export async function hostEntries(
       artifact: input.artifact,
       stores: [id],
     };
-    const order: Condition[] = ["HOST-02r", "HOST-02q"];
-    for (const condition of order) {
+    const cell = (condition: Condition, at: number, r: Reading, name = "", store?: string) => {
+      const bound = store
+        ? bindHostCell({ gate: "GATE-LIVE-0", artifact: input.artifact, stores: [store] }, gateRun)
+        : contracts.err(contracts.refusal("forbidden", "no store opened", ["store"]));
+      const why = [...r.why, ...(bound.ok ? [] : [bound.error.reason])];
+      cells.push({
+        id: `lv02/${condition}/${job.id}${name}`,
+        condition,
+        outcome: why.length > 0 ? "failed" : "observed",
+        why,
+        rows: r.rows ?? ROWS[condition],
+        input: r.input,
+        source: source[0] as string,
+        at: new Date(at).toISOString(),
+        ...(bound.ok ? { gateRun: bound.value } : {}),
+        read: r.read,
+      });
+    };
+    /** One HOST composition over a fresh copy of `base` at `at`, read by `f`, closed before the next. */
+    const entry = async (
+      condition: Condition,
+      f: (e: Captured | undefined, copy: string, refused?: string) => Promise<Reading>,
+      o: {
+        readonly base?: string;
+        readonly name?: string;
+        readonly patch?: (copy: string) => unknown;
+      } = {},
+    ) => {
       const at = last + ENTRY_HOURS[condition] * 3_600_000;
-      const { w, db: copy } = copied(db, `lv02-${condition}-${job.id}`);
+      const label = `${condition}-${job.id}${(o.name ?? "").replace("/", "-")}`;
+      const { w, db: copy } = copied(o.base ?? db, `lv02-${label}`);
+      const fresh = storeDigest(copy) === storeDigest(o.base ?? db);
+      await o.patch?.(copy);
       const deps: Lv01Deps = { ...fixtureDeps(job).deps, world: w };
       mkdirSync(join(w.root, "host"), { recursive: true });
       const run = hostRun(deps, join(w.root, "host"));
-      const e = await hostEngine(deps, { fetch, run }, jobDefinition(deps, ceiling), at, []);
-      opened.push(`open ${condition} ${job.id}`);
+      let e: Captured;
       try {
-        const store = contracts.unwrap(e.composition.store(), "t103e").store;
-        const bound = bindHostCell(
-          { gate: "GATE-LIVE-0", artifact: input.artifact, stores: [storeId(store)] },
-          gateRun,
-        );
-        const r = condition === "HOST-02r" ? await host02r(e, copy) : await host02q(e);
-        const why = [...r.why, ...(bound.ok ? [] : [bound.error.reason])];
-        cells.push({
-          id: `lv02/${condition}/${job.id}`,
+        e = await hostEngine(deps, { fetch, run }, jobDefinition(deps, ceiling), at, []);
+      } catch (thrown) {
+        // A composition the copy refuses to open: its refusal is the cell's reading.
+        cell(condition, at, await f(undefined, copy, codeOf(thrown)), o.name, id);
+        return;
+      }
+      opened.push(`open ${label}`);
+      try {
+        const store = storeId(contracts.unwrap(e.composition.store(), "t103e").store);
+        const r = await f(e, copy);
+        cell(
           condition,
-          outcome: why.length > 0 ? "failed" : "observed",
-          why,
-          rows: ROWS[condition],
-          input: r.input,
-          source,
-          at: new Date(at).toISOString(),
-          ...(bound.ok ? { gateRun: bound.value } : {}),
-          read: r.read,
-        });
+          at,
+          fresh ? r : { ...r, why: [...r.why, "the copy differs"] },
+          o.name,
+          store,
+        );
       } finally {
         await e.engine.close(new Date(at + 3_600_000).toISOString());
-        opened.push(`close ${condition} ${job.id}`);
+        opened.push(`close ${label}`);
+      }
+    };
+    await entry("HOST-02r", async (e, copy) => host02r(e as Captured, copy));
+    await entry("HOST-02q", async (e) => host02q(e as Captured));
+    if (j.kill) {
+      const run = j.kill.run;
+      const base = j.kill.copy;
+      await entry("HOST-02f", stamped, { base, name: "/stamp", patch: stampNewer });
+      const schema = (copy: string) => patchRecord(copy, run, SCHEMA_PATCH);
+      const read = (e: Captured | undefined) => schemaRead(e, run);
+      await entry("HOST-02f", read, { base, name: "/schema", patch: schema });
+      for (const [name, h] of Object.entries(HOST02F_HELD)) {
+        cells.push({
+          id: `lv02/HOST-02f/${job.id}/${name}`,
+          condition: "HOST-02f",
+          outcome: "not-scorable",
+          why: [h.why],
+          rows: [],
+          input: name,
+          source: source[0] as string,
+          at: new Date(last + ENTRY_HOURS["HOST-02f"] * 3_600_000).toISOString(),
+          read: {},
+        });
       }
     }
-    if (storeDigest(db) !== source) {
-      return contracts.err(
-        contracts.refusal("forbidden", "the job's store changed", ["entries", job.id]),
-      );
+    await entry("T101b", async (e) => {
+      const checks = afterJobChecks({
+        scan: () => STRUCTURAL,
+        census: () => STRUCTURAL,
+        hosts: [],
+      });
+      await checks.afterJob({ job: { case: job.case }, engine: e } as never);
+      const c = checks.jobs[0];
+      const why = [
+        ...(c?.violations ?? ["no check"]),
+        ...(c?.destinations ?? []),
+        ...(c?.scan.found ?? []),
+      ];
+      const read = { violations: c?.violations.length, destinations: c?.destinations.length };
+      return { why, read, input: "T101b's per-job checks" };
+    });
+    if (storeDigest(db) !== source[0] || (j.kill && storeDigest(j.kill.copy) !== source[1])) {
+      return refuse("the job's store changed", job.id);
     }
   }
   return contracts.ok({ cells, opened, sent: () => sent });
+}
+/**
+ * REQ-POS-817's reading (worker ruling 2 for T103e, point 1): the stamped copy's HOST composition refused
+ * at its start (`store_unavailable`), and the ledger's own open of the copy naming `store_schema_newer`.
+ */
+async function stamped(e: Captured | undefined, copy: string, host?: string): Promise<Reading> {
+  const input = "stamp: the store's user_version and min_reader one past this code's";
+  if (e) {
+    return { why: ["the stamped store opened"], read: {}, input, rows: ["REQ-POS-817"] };
+  }
+  let ledgerOpen = "opened";
+  try {
+    ledgerSqlite.openSqliteStore({ scope: SCOPE, path: copy }).close();
+  } catch (thrown) {
+    ledgerOpen = codeOf(thrown);
+  }
+  const read = { host, ledger: ledgerOpen };
+  const rows = ["REQ-POS-817"];
+  const why =
+    read.host === "store_unavailable" && ledgerOpen === "store_schema_newer"
+      ? []
+      : ["refused otherwise"];
+  return { why, read, input, rows };
+}
+/** REQ-POS-606's reading: the public reader over the run whose last record names an unknown schema version. */
+async function schemaRead(e: Captured | undefined, run: contracts.RunRef): Promise<Reading> {
+  const input = "schema: the run's last record at an unknown version of its schema";
+  if (!e) {
+    return { why: ["the copy did not open"], read: {}, input, rows: ["REQ-POS-606"] };
+  }
+  const L = contracts.unwrap(e.composition.store(), "t103e").ledger;
+  const registry = ledger.loadKindRegistry();
+  const refused: string[] = [];
+  for await (const x of L.reader.events(run)) {
+    const d = ledger.decodeEvent(x, registry);
+    refused.push(...(d.ok ? [] : [`${x.seq} ${d.error.code}`]));
+  }
+  const why = refused.length === 1 ? [] : ["not one record refused"];
+  return { why, read: { refused }, input, rows: ["REQ-POS-606"] };
 }
