@@ -702,9 +702,21 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   // T103g (ADR-440; worker ruling 1 for T103g, point 2): on the real backend the job path's base is the
   // composition's own sandbox (T102g's `own`, as the plain child's), which the sources then wrap.
   const live: { e?: { readonly composition: LiveCoreComposition } } = {};
-  const own: RunSandbox = (r) =>
-    live.e?.composition.sandbox(r) ??
-    contracts.err(contracts.refusal("not_found", "no composition yet"));
+  // Worker ruling 2 for T103g, point 3: each reach of the real backend says whether the composition was
+  // built, and its depth (a re-entry through the composition reads above 1).
+  let depth = 0;
+  const own: RunSandbox = (r) => {
+    depth += 1;
+    send({ t: "own", set: live.e !== undefined, depth });
+    try {
+      return (
+        live.e?.composition.sandbox(r) ??
+        contracts.err(contracts.refusal("not_found", "no composition yet"))
+      );
+    } finally {
+      depth -= 1;
+    }
+  };
   const base = input.real ? own : f.deps.sandbox;
   const sourced =
     j.edit || j.reattach ? withSources(base, files, j.reattach === true, cancelling) : undefined;

@@ -13,10 +13,18 @@ import "./no-network.js";
 // no real home, the harness's own SIGKILLs only, and a teardown over every run's fence rows that fails on a
 // group still alive. Its reading goes to `<tmpdir>/heniochos-t103g-real.json`, each root as its placeholder.
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { loadavg, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { contracts, evals } from "@heniochos/sdk";
+import { contracts, evals, sandboxMacos } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { tempRoot } from "./support.js";
@@ -32,6 +40,7 @@ import {
 import { teardown } from "./legs/lv02-kill.js";
 import { decisionsOf, swVers } from "./legs/lv03-evidence.js";
 import { KEY_REFUSAL } from "./legs/lv03-free.js";
+import { attemptsOf } from "./legs/lv03-probes.js";
 
 /** The one line that runs the case, from `packages/reference-agent`, through `env -i`, no loader. */
 export const COMMAND =
@@ -49,8 +58,30 @@ const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
 const body = (x: contracts.EventEnvelope | undefined) =>
   (x?.payload ?? {}) as Record<string, unknown>;
 
+/** Each kind in order with its run of repeats (worker ruling 2 for T103g, point 3). */
+const kindsOf = (rs: Records) =>
+  rs.reduce<[string, number][]>((a, x) => {
+    const last = a.at(-1);
+    return last?.[0] === x.kind ? (last[1]++, a) : [...a, [x.kind, 1]];
+  }, []);
+/** Each engine child's log copied out of the job's per-test root, read later and never committed: names, sizes, ADR-258's attempts. */
+function keep(dir: string, job: string) {
+  const to = join(realpathSync(tmpdir()), "heniochos-t103g-logs", job);
+  mkdirSync(to, { recursive: true });
+  return (existsSync(dir) ? readdirSync(dir) : []).map((f) => {
+    copyFileSync(join(dir, f), join(to, f));
+    const text = readFileSync(join(dir, f), "utf8");
+    return [f, Buffer.byteLength(text), attemptsOf(text)] as const;
+  });
+}
+
 /** One job's reading: its trials, kills, runs and fence rows, the teardown, its entries and its egress. */
-function readingOf(e: Lv02Evidence, fence: ReturnType<typeof teardown>) {
+function readingOf(
+  e: Lv02Evidence,
+  fence: ReturnType<typeof teardown>,
+  home: string,
+  logs: ReturnType<typeof keep>,
+) {
   const r = e.result;
   const trials = r.report?.ok ? r.report.value.trials : [];
   const kills = "kills" in r ? r.kills.map((k) => k.kill) : [r.read.kill];
@@ -85,7 +116,26 @@ function readingOf(e: Lv02Evidence, fence: ReturnType<typeof teardown>) {
       // T103f's two findings: an edit's marker with no pre-image; an `appr` run resumed unsuspended.
       preimage: of(x.records, "effects.effect.dispatched").map((d) => "preimage" in body(d)),
       suspended: of(x.records, "ledger.run.suspended").length,
+      kinds: kindsOf(x.records),
+      lifecycle: of(x.records, "egress.broker.lifecycle").map((f) => body(f).state),
     })),
+    // Worker ruling 2 for T103g, point 3: the step's stop, each child's messages by type and its reaches of `own`.
+    stopped: [r.stopped()?.code, ...(r.stopped()?.path ?? [])],
+    messages: r.children.map((c) =>
+      Object.entries(Object.groupBy(c.messages, (m) => String(m.t))).map(([k, v]) => [
+        k,
+        v?.length,
+      ]),
+    ),
+    own: r.children.map((c) =>
+      c.messages.filter((m) => m.t === "own").map((m) => [m.set, m.depth]),
+    ),
+    executions: [...r.runs.values()].flatMap((run) =>
+      (
+        new sandboxMacos.FenceRegistry(join(home, ".heniochos", "state", "fence")).read(run) ?? []
+      ).map((x) => [x.pgid !== undefined, x.exited]),
+    ),
+    logs,
     entries: e.entries.map((c) => [c.id, c.outcome, ...c.why]),
     order: e.order,
     sent: e.sent,
@@ -139,12 +189,12 @@ describe("LV-02's real pre-flight (T103g, deliverable 6)", () => {
             own: tempRoot(`lv02r-own-${j.id}`),
           },
         ).catch((e: unknown) => {
-          reading[j.id] = { threw: String(e) };
+          reading[j.id] = { threw: String(e), logs: keep(w.deps.dir, j.id) };
           write();
           throw e;
         });
         if (!made.ok) {
-          reading[j.id] = { refused: made.error };
+          reading[j.id] = { refused: made.error, logs: keep(w.deps.dir, j.id) };
           write();
         }
         const e = contracts.unwrap(made, "t103g");
@@ -156,7 +206,7 @@ describe("LV-02's real pre-flight (T103g, deliverable 6)", () => {
           ...trials.flatMap((t) => [...t.attempts.map((a) => a.run), t.scoring.run]),
         ];
         const fence = teardown(join(w.root, "home"), runs);
-        reading[j.id] = readingOf(e, fence);
+        reading[j.id] = readingOf(e, fence, join(w.root, "home"), keep(w.deps.dir, j.id));
         write();
         // The real path taken: the job's runs placed their groups through the real backend's registry.
         expect([j.id, fence.rows > 0, fence.stopped, fence.unconfirmed]).toEqual([
