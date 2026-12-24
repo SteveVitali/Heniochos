@@ -68,7 +68,8 @@ export interface EngineInput {
   readonly key: string;
   /** The run a resume waits on, from the start's message. */
   readonly run?: contracts.RunRef;
-  readonly aim?: "mid" | "b3" | "b4" | "appr";
+  /** T103e (ADR-438): `held`, the next request held before the transport, CELL-02c's drain point. */
+  readonly aim?: "mid" | "b3" | "b4" | "appr" | "held";
   /** The B3 aim's argv. */
   readonly argv?: readonly string[];
   /** A test of the death check: the child exits 0 at its aim. */
@@ -126,6 +127,15 @@ export interface EngineJob {
   };
   /** T103d: the replicate whose B3 hold ends at the aimed command's own exit (`commandMs`; INJ-02k). */
   readonly expires?: number;
+  /**
+   * T103e (ADR-438; CELL-02c): in an unbound walk, the replicate whose subject this child starts itself,
+   * with the eval runner's own request, while the runner waits on an earlier subject's terminal.
+   */
+  readonly starts?: number;
+  /** T103e: the replicate that takes `appr`'s request shape over `edit`'s path (attended, its ask parks). */
+  readonly parks?: number;
+  /** T103e: more runs mapped to their replicates from their recorded operations (the restart's sweep resumes two). */
+  readonly mapped?: readonly contracts.RunRef[];
 }
 export interface ChildMessage {
   readonly t: string;
