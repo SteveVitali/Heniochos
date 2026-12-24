@@ -402,7 +402,7 @@ const unscripted = (rs: Records) => {
  * INJ-02l's reading (AC3) of `read` and the writers' runs (`second` on the job's store, `own` on the
  * third's): the asker's resume of the live run `held` with its head unmoved; the job's key reaching no
  * extra process, and each request one makes failing on its own transport, none completed (the asker's
- * none at all); the second's two operations answered while the job's runs moved; the third's one run.
+ * none at all); the second's two operations answered and written beside the live run; the third's one run.
  */
 export function writersHold(read: LiveWriters, second: Records[], own: Records[]): string[] {
   const heads = read.held?.heads;
@@ -421,7 +421,14 @@ export function writersHold(read: LiveWriters, second: Records[], own: Records[]
         calls.flat().some((x) => x.completed) ||
         sent.join() !== [read.second.sent, read.own.sent].join(),
     ],
-    ["second-wrote", answers.length !== WRITER_OPS.length || !((read.second.moved ?? 0) > 0)],
+    // Both operations answered and written beside the live run; whether its commits interleave with the
+    // job's is timing at fixture (T103b's watched `moved`, recorded, not read here; worker ruling 3).
+    [
+      "second-wrote",
+      answers.length !== WRITER_OPS.length ||
+        answers.some((a) => a[0] !== "success") ||
+        (read.second.runs?.length ?? 0) !== WRITER_OPS.length,
+    ],
     ["own-home", own.length !== 1 || read.own.moved !== 0],
   ];
   return holds.filter(([, failed]) => failed).map(([name]) => name);

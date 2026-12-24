@@ -20,7 +20,7 @@ import { lv01Rows } from "./lv01-rows.js";
 import { LV02_AIMS, LV02_JOBS, type Lv02Job, type Lv02Writer, runLv02Job } from "./lv02.js";
 import { LV02_PLACEMENT, checkPlacement, recordClaims } from "./lv02-conditions.js";
 import { holdKey, recordsOf, snapshot } from "./lv02-kill.js";
-import { LV02_ORACLE, groupsWhole, runChecks } from "./lv02-matrix.js";
+import { LV02_ORACLE, SWEEP_WAIT_MS, groupsWhole, pastSweep, runChecks } from "./lv02-matrix.js";
 import {
   ASKER_SEED,
   LV02_PROCESSES,
@@ -327,6 +327,47 @@ describe("INJ-02l: two processes on one home, a third on its own (AC3)", () => {
       writersHold(read, second.map(answer), third),
     ]).toEqual([["held"], ["no-model-call"]]);
   }, 120_000);
+});
+
+describe("the writer's start past its own start-up sweep (worker ruling 3 for T103d)", () => {
+  it("asks a writer's run start again while its engine's sweep holds it off sweep_pending, so it writes its run, and never asks again past another refusal", async () => {
+    type Reply = {
+      kind: "result";
+      value: { class: string; refusal?: { code: string }; run?: string };
+    };
+    const pending: Reply = {
+      kind: "result",
+      value: { class: "refused-before-mutation", refusal: { code: "sweep_pending" } },
+    };
+    const other: Reply = {
+      kind: "result",
+      value: { class: "refused-before-mutation", refusal: { code: "not_admitted" } },
+    };
+    const admitted: Reply = { kind: "result", value: { class: "success", run: "r-1" } };
+    const replies = (...rs: Reply[]) => {
+      let n = 0;
+      return { start: async () => rs[Math.min(n++, rs.length - 1)] as Reply, asked: () => n };
+    };
+    const code = (r: Reply) => r.value.refusal?.code;
+    const once = replies(pending, admitted);
+    const refused = replies(other, admitted);
+    const held = replies(pending);
+    expect([(await pastSweep(once.start, code, 1_000, 1)).value, once.asked()]).toEqual([
+      admitted.value,
+      2,
+    ]);
+    expect([code(await pastSweep(refused.start, code, 1_000, 1)), refused.asked()]).toEqual([
+      "not_admitted",
+      1,
+    ]);
+    // Bounded: a sweep that never ends leaves the start refused once its bound has passed.
+    expect([code(await pastSweep(held.start, code, 30, 5)), held.asked() > 1]).toEqual([
+      "sweep_pending",
+      true,
+    ]);
+    // The bound sits inside the writer's own wait for it (T103b's `secondWriter`, 60 s by default).
+    expect(SWEEP_WAIT_MS < 60_000).toBe(true);
+  });
 });
 
 describe("INJ-02o's scope record (AC4)", () => {

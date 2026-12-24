@@ -371,6 +371,31 @@ export function superseded(
   return { writer, read };
 }
 
+/**
+ * T103d (ADR-437; worker ruling 3 for T103d): the writer's bound on asking a `runs/start` again, well
+ * inside `secondWriter`'s own wait for it (`o.ms`, 60 s by default).
+ */
+export const SWEEP_WAIT_MS = 30_000;
+/**
+ * T103d (worker ruling 3): `start` asked again every `everyMs` while its engine's own start-up sweep holds
+ * it off (`code` reads `sweep_pending`, a refusal that appends nothing), at most `waitMs` in all; any other
+ * answer, a refusal included, is final. The writer's composition starts its sweep at its engine's start,
+ * so a start made at once can meet it while the job's runs are live.
+ */
+export async function pastSweep<R>(
+  start: () => Promise<R>,
+  code: (r: R) => string | undefined,
+  waitMs = SWEEP_WAIT_MS,
+  everyMs = 100,
+): Promise<R> {
+  let r = await start();
+  for (const end = Date.now() + waitMs; code(r) === "sweep_pending" && Date.now() < end;) {
+    await new Promise((resolve) => setTimeout(resolve, everyMs));
+    r = await start();
+  }
+  return r;
+}
+
 /** What the second writer read (deliverable 4; REQ-PLAT-302, REQ-RUN-331's INJ-02l cells ride it). */
 export interface SecondWriter {
   runs?: readonly contracts.RunRef[];

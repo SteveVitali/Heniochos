@@ -59,6 +59,7 @@ import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
 import { ATTENDED, FENCE_APPLIED, changedStrategy } from "./legs/lv02-conditions.js";
+import { pastSweep } from "./legs/lv02-matrix.js";
 import { commandMs } from "./legs/lv02-processes.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
@@ -957,10 +958,11 @@ async function write(input: EngineInput, names: string[]): Promise<void> {
   const before = await heads();
   const [runs, answers]: [contracts.RunRef[], unknown[]] = [[], []];
   for (const op of input.ops ?? []) {
-    const s = await sessionOf(e).runs.start({
-      operationId: op,
-      definition: { tag: "coding" },
-    } as never);
+    // T103d (ADR-437; worker ruling 3): asked again while this composition's own start-up sweep runs.
+    const s = await pastSweep(
+      () => sessionOf(e).runs.start({ operationId: op, definition: { tag: "coding" } } as never),
+      (x) => (x.kind === "result" ? (x.value as Started).refusal?.code : undefined),
+    );
     const v = s.kind === "result" ? (s.value as Started) : undefined;
     const ref = v?.receipt?.result?.run;
     answers.push([v?.class ?? s.kind, v?.refusal?.code]);
