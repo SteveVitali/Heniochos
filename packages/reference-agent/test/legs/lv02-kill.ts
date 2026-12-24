@@ -59,7 +59,8 @@ await main(input);
 
 /** What an engine child is asked to do (no credential: argv is never a secret's place). */
 export interface EngineInput {
-  readonly mode: "start" | "resume" | "dial" | "load" | "writer";
+  /** T103d (ADR-437): `ask`, a model-free engine with the job's eval bound, answering a `runs/resume`. */
+  readonly mode: "start" | "resume" | "dial" | "load" | "writer" | "ask";
   /** The job world's root, HOME under it, kept across the children. */
   readonly root: string;
   /** The run's start operation; its replicate is 1. */
@@ -113,6 +114,18 @@ export interface EngineJob {
   readonly verifyAt?: number;
   /** T103c: INJ-02n's changed composition: every request with a changed strategy binding, and no eval run. */
   readonly changed?: boolean;
+  /**
+   * T103d (ADR-437): in a resuming child, the replicate held (INJ-02i): with `aim`, its next model request
+   * before the transport after `skip` more, the kill's aim (or the run's park, read from the store); with
+   * `next`, its call 1 scripted as a `shell` call whose command is held in the placement, the cancel's point.
+   */
+  readonly held?: {
+    readonly replicate: number;
+    readonly report: "aim" | "next";
+    readonly skip?: number;
+  };
+  /** T103d: the replicate whose B3 hold ends at the aimed command's own exit (`commandMs`; INJ-02k). */
+  readonly expires?: number;
 }
 export interface ChildMessage {
   readonly t: string;
