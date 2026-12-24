@@ -59,7 +59,7 @@ await main(input);
 
 /** What an engine child is asked to do (no credential: argv is never a secret's place). */
 export interface EngineInput {
-  readonly mode: "start" | "resume" | "dial" | "load";
+  readonly mode: "start" | "resume" | "dial" | "load" | "writer";
   /** The job world's root, HOME under it, kept across the children. */
   readonly root: string;
   /** The run's start operation; its replicate is 1. */
@@ -78,6 +78,8 @@ export interface EngineInput {
   readonly standIn?: boolean;
   /** T103a (ADR-434): an LV-02 job's child, which runs the job's eval in place of a plain run. */
   readonly job?: EngineJob;
+  /** T103b (ADR-435): the writer's operations, each one scripted run in T101c's HOST form. */
+  readonly ops?: readonly string[];
 }
 /** What an LV-02 job's child runs (T103a, ADR-434): the job's eval, its aim armed for one replicate. */
 export interface EngineJob {
@@ -95,6 +97,10 @@ export interface EngineJob {
   readonly bound?: boolean;
   /** AC2's probe: replicate `pad`'s requests padded past ADR-420's body bound. */
   readonly pad?: number;
+  /** T103b (ADR-435): the fixture backend re-attaches a recorded placement, holding the case's files. */
+  readonly reattach?: boolean;
+  /** T103b: the composition's clock (`Lv01Deps.clock`) from this instant, stepping a second a read. */
+  readonly clock?: number;
 }
 export interface ChildMessage {
   readonly t: string;
@@ -111,7 +117,7 @@ export interface Spawned {
 }
 /** Each child a step started: its role and its environment's names, never a value. */
 export interface Started {
-  readonly role: "engine";
+  readonly role: "engine" | "writer";
   readonly names: readonly string[];
 }
 
@@ -130,7 +136,8 @@ export type HeldKey = ReturnType<typeof holdKey>;
 export function spawnEngine(
   input: EngineInput,
   o: {
-    readonly key: HeldKey;
+    /** None for T103b's writer, which no provider key ever reaches (Q7's fourth condition). */
+    readonly key?: HeldKey;
     readonly allowed: Readonly<Record<string, string>>;
     readonly dir: string;
     readonly started?: Started[];
@@ -139,8 +146,9 @@ export function spawnEngine(
   mkdirSync(o.dir, { recursive: true });
   const log = join(o.dir, `child-${String(o.started?.length ?? 0)}.log`);
   const fd = openSync(log, "a");
-  const env = { ...o.allowed, ...o.key.of() };
-  o.started?.push({ role: "engine", names: Object.keys(env).sort() });
+  const env = { ...o.allowed, ...o.key?.of() };
+  const role = input.mode === "writer" ? "writer" : "engine";
+  o.started?.push({ role, names: Object.keys(env).sort() });
   const child = spawn(
     process.execPath,
     [
