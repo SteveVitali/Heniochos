@@ -115,11 +115,16 @@ export const LV02_AIMS: Readonly<Record<Lv02Key, Lv02Aim>> = Object.freeze({
  * parks pending; `shell` is never the asked tool (a parked `shell` ask is never approved, T94n.2), and an
  * `edit` approves after a takeover (T94n.2b).
  */
-export const lv02Request = (key: string, workspace: string): Lv01Request | undefined =>
+export const lv02Request = (
+  key: string,
+  workspace: string,
+  /** T103e (ADR-438): the asked file, CELL-02c's parked run's own case source. */
+  path = EDIT.path,
+): Lv01Request | undefined =>
   key === "appr"
     ? {
         facts: { mode: "interactive", channel: true },
-        layers: [{ layer: "definition", document: asked(`${workspace}/${EDIT.path}`) }],
+        layers: [{ layer: "definition", document: asked(`${workspace}/${path}`) }],
       }
     : undefined;
 /** A definition layer only requests: here an `ask` for one modification of `path` (`resolvePolicy`'s `granted-ask`). */

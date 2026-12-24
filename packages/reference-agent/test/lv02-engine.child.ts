@@ -30,6 +30,7 @@ import {
   createLiveCoreComposition,
   deployment,
   effects,
+  ledger,
   ledgerSqlite,
   model,
   referenceCodingDefinition,
@@ -63,7 +64,7 @@ import { pastSweep } from "./legs/lv02-matrix.js";
 import { commandMs } from "./legs/lv02-processes.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
-import { evalRoot } from "./legs/manifest.js";
+import { EVAL_CONFIG, evalRoot } from "./legs/manifest.js";
 
 /** `runs/start`'s answer: its class, the run on its receipt, or its refusal. */
 interface Started {
@@ -128,6 +129,26 @@ function aimed(
           for await (const event of client.stream(request, call, options)) {
             yield event;
             await at(input, tally, {}, options?.signal);
+          }
+        },
+      }),
+    };
+  }
+  if (input.aim === "held") {
+    // T103e (CELL-02c): the request held before the transport; on the drain's abort the stream ends with
+    // no event, as a stopped client's does (`legs/seams.ts`' `holdNext`), and the run suspends.
+    return {
+      wrap: (client) => ({
+        capabilities: (m, o) => client.capabilities(m, o),
+        estimate: (q) => client.estimate(q),
+        async *stream(request, call, options) {
+          const signal = options?.signal;
+          send({ t: "aim", aim: input.aim, sent: tally.sent, replicate: input.job?.aimAt });
+          await new Promise((resolve) =>
+            signal?.addEventListener("abort", resolve, { once: true }),
+          );
+          if (!signal?.aborted) {
+            yield* client.stream(request, call, options);
           }
         },
       }),
@@ -709,6 +730,11 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   if (recorded !== undefined && input.run) {
     local.replicate({ run: input.run, operation: { id: recorded } } as LiveRunLaunch);
   }
+  // T103e (CELL-02c): the restart's sweep resumes more than one run, each paced as its start was.
+  for (const run of layout.ok ? (j.mapped ?? []) : []) {
+    const id = await recordedOperation(layout.ok ? layout.value.ledger : "", run);
+    local.replicate({ run, operation: { id: id ?? "" } } as LiveRunLaunch);
+  }
   /** T103c: a resuming child's condition on replicate `r`: INJ-02t's test-command aim or INJ-02s's repeat (T103d: INJ-02i's hold). */
   const onResume = (r: number): Pick<Injection, "script" | "sandbox" | "wrap"> => {
     if (input.mode !== "resume") {
@@ -733,10 +759,13 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       return { ...i, wrap: (c) => seen(r, i.wrap ? i.wrap(c) : c) };
     },
     request: (_c, r) => {
+      const workspace = `${root}/subjects/${lv02Trials(job)[r - 1] ?? ""}`;
       const shaped =
         r === j.attended
           ? ATTENDED
-          : lv02Request(j.id, `${root}/subjects/${lv02Trials(job)[r - 1] ?? ""}`);
+          : r === j.parks
+            ? lv02Request("appr", workspace, j.edit?.path)
+            : lv02Request(j.id, workspace);
       return j.changed ? { ...shaped, overlay: changedStrategy(coding.strategy) } : shaped;
     },
   };
@@ -773,6 +802,12 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       void unparked(e, m.run, m.operationId).then((r) => send({ t: "unparked", ...r }));
     } else if (m?.t === "cancel" && m.run) {
       void cancelled(e, m.run).then((r) => send({ t: "cancelled", run: m.run, ...r }));
+    } else if (m?.t === "drain") {
+      // T103e (CELL-02c): the engine drained, each run it holds suspended `host_shutdown`.
+      const by = new Date(Date.now() + 3_600_000).toISOString();
+      void e.engine.close(by).then((d) => send({ t: "drained", ...d }));
+    } else if (m?.t === "standing" && m.run) {
+      void standing(e, m.run).then((s) => send({ t: "standing", run: m.run, ...s }));
     }
   });
   const key = { before, after: input.key in process.env };
@@ -790,6 +825,9 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   }
   const request = bound ?? lv01Eval(deps, job, e);
   const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
+  if (j.starts !== undefined && !bound) {
+    void startTrial(e, job, j.starts).then((r) => send({ t: "trial", ...r }));
+  }
   if (input.aim === "appr" && input.run) {
     await approve(e, input.run);
   }
@@ -902,6 +940,56 @@ async function cancelled(e: Captured, run: contracts.RunRef) {
   }
   const v = a.kind === "result" ? (a.value as Started) : undefined;
   return { answer: v?.class ?? a.kind, refusal: v?.refusal?.code, end };
+}
+/**
+ * T103e (ADR-438; CELL-02c): replicate `r`'s subject started as `evals`' runner starts it (its operation,
+ * the configuration's definition and the case's instruction as its task), so a later runner's start of the
+ * trial replays it. Asked again, bounded, while the start-up sweep runs (`sweep_pending`) or before the
+ * walk has bound its trials (`eval_operation_unmapped`); each refused ask appends nothing.
+ */
+async function startTrial(e: Captured, job: Lv01Job, r: number) {
+  const data = CASE_SET.cases.find((c) => c.id === job.case) as
+    { instruction?: string } | undefined;
+  const task = { parts: [{ kind: "text", text: data?.instruction ?? "" }] };
+  const params = { operationId: lv02Trials(job)[r - 1], definition: EVAL_CONFIG.definition, task };
+  const codes: (string | undefined)[] = [];
+  for (let n = 0; n < 600; n += 1) {
+    const s = await sessionOf(e).runs.start(params as never);
+    const v = s.kind === "result" ? (s.value as Started) : undefined;
+    codes.push(v?.refusal?.code ?? v?.class ?? s.kind);
+    if (!["sweep_pending", "eval_operation_unmapped"].includes(codes.at(-1) ?? "")) {
+      return { replicate: r, run: v?.receipt?.result?.run, answers: [...new Set(codes)] };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return { replicate: r, answers: [...new Set(codes)] };
+}
+/**
+ * T103e (CELL-02c): `run`'s standing as `ledger`'s sweeper lists it (a read: its `resume` is never
+ * called), its approvals as `approvals/list` shows them, and its head.
+ */
+async function standing(e: Captured, run: contracts.RunRef) {
+  const store = e.composition.store();
+  if (!store.ok) {
+    return {};
+  }
+  const resume = async () => ({ kind: "refused", code: "read_only" }) as const;
+  const listed = await ledger.createSweeper({ ledger: store.value.ledger, resume }).list();
+  const views = await sessionOf(e).approvals.list({ run } as never);
+  const approvals =
+    views.kind === "result" ? (views.value as { approvals?: unknown[] }).approvals : [];
+  const head = (await eventsOf(e, run)).at(-1);
+  const s = listed.find((x) => x.run.run === run.run);
+  const open = listed.map((x) => x.run.run);
+  const last = [head?.kind, (head?.payload as { waits?: unknown[] } | undefined)?.waits?.length];
+  return {
+    standing: s?.standing,
+    waits: s?.waits,
+    approvals,
+    head: [head?.seq, head?.hash],
+    open,
+    last,
+  };
 }
 /** T103b: this engine's answer to a `runs/cancel` of `run`: a superseded holder's is a typed refusal, appending nothing. */
 async function driven(e: Captured, run: contracts.RunRef) {
