@@ -699,12 +699,18 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     });
   };
   const cancelling = j.held?.report === "next" ? cancelHold(j.held.replicate) : undefined;
+  // T103g (ADR-440; worker ruling 1 for T103g, point 2): on the real backend the job path's base is the
+  // composition's own sandbox (T102g's `own`, as the plain child's), which the sources then wrap.
+  const live: { e?: { readonly composition: LiveCoreComposition } } = {};
+  const own: RunSandbox = (r) =>
+    live.e?.composition.sandbox(r) ??
+    contracts.err(contracts.refusal("not_found", "no composition yet"));
+  const base = input.real ? own : f.deps.sandbox;
   const sourced =
-    j.edit || j.reattach
-      ? withSources(f.deps.sandbox, files, j.reattach === true, cancelling)
-      : undefined;
-  // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s).
-  const fenced = j.fence === "recording" ? recording(sourced ?? f.deps.sandbox) : sourced;
+    j.edit || j.reattach ? withSources(base, files, j.reattach === true, cancelling) : undefined;
+  // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
+  const fenced =
+    j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
   const deps: Lv01Deps = {
     ...f.deps,
     world: w,
@@ -712,7 +718,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     transport,
     reasoning: G0_REASONING,
     envelope: LV02_ENVELOPE,
-    ...(fenced ? { sandbox: fenced } : {}),
+    ...(fenced ? { sandbox: fenced } : input.real ? { sandbox: own } : {}),
     ...(j.clock === undefined ? {} : { clock: steppedFrom(j.clock) }),
   };
   const coding = referenceCodingDefinition({ model: deps.model });
@@ -791,6 +797,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   const e = bound
     ? await boundEngine(deps, run, snapshots.value, bound.value, identity)
     : await lv01Engine(deps, run, snapshots.value, CEILING);
+  live.e = e;
   process.on("message", (m: { t?: string; run?: contracts.RunRef; operationId?: string }) => {
     if (m?.t === "spend" && m.run) {
       void lv02Spend(e, m.run).then((s) => send({ t: "spent", run: m.run, ...s }));

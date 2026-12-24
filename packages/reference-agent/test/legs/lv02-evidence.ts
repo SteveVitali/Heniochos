@@ -66,6 +66,7 @@ import {
   writersHold,
 } from "./lv02-processes.js";
 import {
+  LV02_EXIT,
   type Lv02Cell,
   type Lv02Run,
   type PredicateCell,
@@ -131,7 +132,13 @@ export interface Lv02Collect {
   /** INJ-02l's independent home's root, a per-test root. */
   readonly own: string;
 }
-export type Lv02Report = Lv03Report;
+/** A job's report; `hold` names its hold cell's rows, each with the table's clause or record (ADR-440). */
+export type Lv02Report = Lv03Report & {
+  readonly hold: {
+    readonly cell: string;
+    readonly rows: readonly { readonly row: string; readonly why: string }[];
+  };
+};
 /** Each placed condition that enters by a model wrapper, and the wrapper its run used (`claim-report.ts`' rule). */
 export const WRAPPERS: Readonly<Record<string, string>> = Object.freeze({
   "INJ-02i":
@@ -320,12 +327,14 @@ type Leg = {
   readonly read: ReadonlyMap<string, Reading>;
   readonly runs: readonly { readonly run: Lv02Run; readonly cells: readonly PredicateCell[] }[];
   readonly off: readonly string[];
+  readonly wrappers: Readonly<Record<string, string>>;
 };
 
 /** Every job's report over all jobs' readings (T103f's table): `evs` by job id. */
 export async function lv02Reports(
   evs: Readonly<Record<string, Lv02Evidence>>,
   input: (job: string) => Lv03ReportInput,
+  wrappers: Readonly<Record<string, string>> = WRAPPERS,
 ): Promise<contracts.Result<Record<string, Lv02Report>, contracts.Refusal>> {
   const runs = Object.values(evs).flatMap((ev) =>
     ev.runs.map((run) => ({ run, cells: predicateCells(run) })),
@@ -334,7 +343,7 @@ export async function lv02Reports(
   const off = macosHeld(Object.fromEntries(Object.entries(evs).map(([j, ev]) => [j, ev.macos])));
   const out: Record<string, Lv02Report> = {};
   for (const [job, ev] of Object.entries(evs)) {
-    const made = await lv02Report(job, ev, { read, runs, off }, input(job));
+    const made = await lv02Report(job, ev, { read, runs, off, wrappers }, input(job));
     if (!made.ok) {
       return made;
     }
@@ -406,9 +415,20 @@ async function lv02Report(
     });
   }
   const status = (s: string) => [...leg.read].filter(([, r]) => r.status === s).map(([row]) => row);
+  // The hold cell: the rows the table reads hold through a clause with no predicate cell (worker
+  // ruling 1 for T103g, point 3); a failed predicate cell lists its own row, and AC6's rows hold as exits.
+  const failing = leg.runs.flatMap((x) => x.cells).filter((c) => c.outcome === "failed");
+  const clause = [...leg.read].filter(
+    ([row, r]) =>
+      r.status === "hold" && !LV02_EXIT.includes(row) && !failing.some((c) => c.row === row),
+  );
+  const hold = {
+    cell: `lv02/${job}/hold`,
+    rows: clause.map(([row, r]) => ({ row, why: r.why ?? "" })),
+  };
   made.push(
     { id: `lv02/${job}/not-run`, rows: status("not-run"), outcome: "not-run", rs: [] },
-    { id: `lv02/${job}/hold`, rows: status("hold"), outcome: "failed", rs: [] },
+    { id: hold.cell, rows: hold.rows.map((x) => x.row), outcome: "failed", rs: [] },
   );
   const listing = rowClaims(made, leg.read).cells;
   const listed = made.map((m, i) => ({ ...m, rows: listing[i]?.rows ?? [] }));
@@ -429,7 +449,7 @@ async function lv02Report(
       continue;
     }
     if (c.condition !== undefined) {
-      const wrapper = WRAPPERS[c.condition];
+      const wrapper = leg.wrappers[c.condition];
       named.push({
         ...{ cell: c.id, condition: c.condition, ...(wrapper ? { wrapper } : {}) },
         ...(c.run ? { run: { store: 0, run: c.run.run } } : {}),
@@ -511,6 +531,7 @@ async function lv02Report(
       macos: { named: NAMED_BUILD, ...ev.macos },
       readings: Object.fromEntries(leg.read),
       scope,
+      hold,
     });
     const swaps = Object.entries(input.placeholders).sort(([a], [b]) => b.length - a.length);
     for (const [from, to] of swaps) {
@@ -521,7 +542,7 @@ async function lv02Report(
         "placeholders",
       ]);
     }
-    const more = JSON.parse(text) as Pick<Lv02Report, "macos" | "readings" | "scope">;
+    const more = JSON.parse(text) as Pick<Lv02Report, "macos" | "readings" | "scope" | "hold">;
     return contracts.ok({ ...report.value, held: [...report.value.held, ...leg.off], ...more });
   } finally {
     stores.forEach((s) => s.ledger.close());

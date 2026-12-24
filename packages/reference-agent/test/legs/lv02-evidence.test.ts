@@ -5,16 +5,20 @@ import "../no-network.js";
 // LV-03's two committed reports into a per-test root, every row's claim T103f's reading, `collectLv02`'s
 // order and AC9's reading. Its key is a fake made at run time (seed 144); the pre-flight's refusal case
 // sets a second (seed 148) in a child's own environment only.
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../../src/index.js";
+import { KEY as FIXTURE } from "../composed-world.js";
 import { tempRoot } from "../support.js";
 import { type ClaimReport, EXIT_WHY } from "./claim-report.js";
+import { HOST_KEY, hostKey } from "./lv01-host-job.js";
 import { LV02_JOBS } from "./lv02.js";
+import { LV02_PLACEMENT } from "./lv02-conditions.js";
 import {
   LV03_REPORTS,
   type Lv02Evidence,
@@ -26,8 +30,11 @@ import {
   lv02World,
 } from "./lv02-evidence.js";
 import { lv02Bound } from "./lv02-matrix.js";
+import { LV02_PROCESSES } from "./lv02-processes.js";
 import { lv02Rows } from "./lv02-rows.js";
 import { LV01_REPORTS, type Lv03ReportInput, NAMED_BUILD, ticked } from "./lv03-evidence.js";
+import { KEY_REFUSAL } from "./lv03-free.js";
+import { STORE_VALUE } from "./lv03-probes.js";
 import type { Regeneration } from "./regenerate-claims.js";
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -51,6 +58,8 @@ const status = (c: ClaimReport, row: string) => c.rows.find((r) => r.row === row
 const count = (s: (row: string) => string | undefined, rows: readonly string[]) =>
   ["pass", "hold", "not-run"].map((x) => rows.filter((row) => s(row) === x).length);
 type World = Awaited<ReturnType<typeof lv02World>>;
+/** Each job's `collectLv02` order, or its refusal's code, kept as it returns (AC3 reads it). */
+const orders: Record<string, readonly string[]> = {};
 
 async function collect(id: string) {
   const j = LV02_JOBS.find((x) => x.id === id) as (typeof LV02_JOBS)[number];
@@ -64,6 +73,7 @@ async function collect(id: string) {
     restored: () => writeFileSync(w.admission.stopPaid, ""),
     own: tempRoot(`lv02g-own-${id}`),
   });
+  orders[id] = made.ok ? made.value.order : [made.error.code];
   return { w, reads, ev: contracts.unwrap(made, "t103g") };
 }
 const inputOf =
@@ -144,7 +154,11 @@ async function variants(
   const path = { ...b3, entries: [...b3.entries, { ...t101b, id: "lv02/x/b3", why } as never] };
   const placed = await alone("b3", path);
   const bare = await alone("b3", path, { placeholders: {} });
-  return { other, unscanned, odd, placed, bare };
+  // INJ-02i's wrapper left unnamed, every report and its claims.
+  const unnamed = contracts.unwrap(await lv02Reports(evs, inputOf(ws), {}), "t103g");
+  const text = lv02Claims(unnamed, join(tempRoot("t103g-unnamed"), "lv02-g0"));
+  const wrapper = (JSON.parse(contracts.unwrap(text, "t103g")) as Regeneration).report;
+  return { other, unscanned, odd, placed, bare, wrapper };
 }
 const BOUND = 900_000;
 
@@ -272,6 +286,39 @@ describe("the claims over LV-01's three, LV-03's two and LV-02's five reports (T
         ["REQ-RUN-318", "pass", "lv02/mid/kill", "pass"],
       ]);
       expect([claims.spine.claimable <= 114, claims.spine.gate <= 118]).toEqual([true, true]);
+      // The hold cell lists only the rows held through a clause with no predicate cell, each named by it.
+      const cells = Object.values(reports).flatMap((r) => r.evidence.cells);
+      const predicate = /^lv02\/[^/]+\/r\d+\/REQ-/u;
+      const failed = cells.filter(
+        (c) => predicate.test(c.id) && c.attempts[0]?.outcome === "failed",
+      );
+      for (const [job, r] of Object.entries(reports)) {
+        const rows = r.hold.rows.map((x) => x.row);
+        const cell = cells.find((c) => c.id === `lv02/${job}/hold`);
+        expect([r.hold.cell, cell?.requirements ?? [], rows.length > 0]).toEqual([
+          `lv02/${job}/hold`,
+          rows,
+          true,
+        ]);
+        expect(
+          r.hold.rows.filter(
+            (x) =>
+              r.readings[x.row]?.status !== "hold" ||
+              x.why !== r.readings[x.row]?.why ||
+              x.why === EXIT_WHY ||
+              failed.some((c) => c.requirements.includes(x.row)),
+          ),
+        ).toEqual([]);
+      }
+      // A cell whose wrapper is left unnamed holds its rows, as the claim report reads it.
+      const { wrapper } = (await leg()).refused;
+      const served = cells.find((c) => c.id === "lv02/INJ-02i/mid/r2")?.requirements ?? [];
+      const lifted = ROWS.filter((row) => status(wrapper, row) !== status(claims, row));
+      expect([served.length > 0, lifted, served.map((row) => status(wrapper, row))]).toEqual([
+        true,
+        ROWS.filter((row) => served.includes(row) && status(claims, row) !== "hold"),
+        served.map(() => "hold"),
+      ]);
     },
     BOUND,
   );
@@ -281,17 +328,18 @@ describe("collectLv02's order (T103g, AC3)", () => {
   it(
     "runs the entries only once every engine child has exited and STOP-PAID is restored, one at a time",
     async () => {
-      const { evs } = await leg();
-      for (const e of Object.values(evs)) {
-        const [head, entries] = [e.order.slice(0, 3), e.order.slice(3)];
+      // A job whose entries are refused leaves the shared run unfinished: its order is the refusal's code.
+      const made = await leg().catch(() => undefined);
+      const jobs = ["mid", "b4", "b3", "appr", "c02c"];
+      expect(jobs.map((j) => orders[j]?.slice(0, 3))).toEqual(
+        jobs.map(() => ["read", "closed", "restored"]),
+      );
+      for (const e of Object.values(made?.evs ?? {})) {
+        const entries = e.order.slice(3);
         const exited = e.result.children.every(
           (c) => c.child.exitCode !== null || c.child.signalCode !== null,
         );
-        expect([head, exited, entries.length >= 6]).toEqual([
-          ["read", "closed", "restored"],
-          true,
-          true,
-        ]);
+        expect([exited, entries.length >= 6]).toEqual([true, true]);
         // Each entry's composition closed before the next opens.
         expect(entries.map((x) => x.split(" ")[0])).toEqual(
           entries.map((_, i) => (i % 2 ? "close" : "open")),
@@ -335,4 +383,97 @@ describe("AC9: the macOS claim held off LV-02's named build, and the HUMAN rows 
       row?.split(/(?<!\\)\|/u).length,
     ]).toEqual([true, true, 9]);
   });
+});
+
+describe("AC8 in memory (T103g, AC5)", () => {
+  it(
+    "runs the five jobs end to end with every aim, condition, cell, entry and predicate, egress denied and the census empty",
+    async () => {
+      const { evs, reports, ms } = await leg();
+      for (const [job, e] of Object.entries(evs)) {
+        const r = e.result;
+        const trials = r.report?.ok ? r.report.value.trials : [];
+        const kind = trials.map((t) => t.scoring.record.outcome.kind);
+        const kills = "kills" in r ? r.kills.map((k) => k.kill.signal) : [r.read.kill?.signal];
+        expect([job, r.record?.outcome, r.report?.ok, kind, [...new Set(kills)]]).toEqual([
+          job,
+          "completed",
+          true,
+          Array(job === "c02c" ? 3 : 5).fill("scored"),
+          job === "b3" ? ["SIGKILL", "SIGSTOP"] : ["SIGKILL"],
+        ]);
+        const placed = [
+          ...LV02_PLACEMENT,
+          ...LV02_PROCESSES,
+          { condition: "CELL-02c", job: "c02c", replicate: 1 },
+        ]
+          .filter((p) => p.job === job)
+          .map((p) => `lv02/${p.condition}/${job}/r${String(p.replicate)}`);
+        const named = ["HOST-02r", "HOST-02q", "T101b", ...(job === "b4" ? ["HOST-02f"] : [])];
+        const ids = [...e.runs.flatMap((x) => x.cells), ...e.entries].map((c) => c.id);
+        const want = [...placed, ...named.map((n) => `lv02/${n}/${job}`)];
+        expect(want.filter((x) => !ids.some((id) => id === x || id.startsWith(`${x}/`)))).toEqual(
+          [],
+        );
+        // The census: no egress record in any run, nothing unanswered, no entry request sent.
+        const egress = e.runs
+          .flatMap((x) => x.records)
+          .filter((x) => x.kind === "egress.request.decided");
+        const unanswered = r.children
+          .flatMap((c) => c.messages)
+          .filter((m) => m.t === "unanswered");
+        expect([egress.length, unanswered.length, e.sent]).toEqual([0, 0, 0]);
+      }
+      const read = (s: string) => reports.mid?.readings[s]?.status;
+      expect([count(read, ROWS), count(read, SPINE), ms < BOUND]).toEqual([
+        [43, 12, 39],
+        [4, 1, 6],
+        true,
+      ]);
+    },
+    BOUND,
+  );
+});
+
+const VITEST = fileURLToPath(
+  new URL("../../../../node_modules/vitest/vitest.mjs", import.meta.url),
+);
+const PACKAGE = fileURLToPath(new URL("../../", import.meta.url));
+describe("the real pre-flight's refusal while the provider's key is set (ruling 1 for T103g, point 3)", () => {
+  it("refuses to start with ANTHROPIC_API_KEY in its environment, and without it stops past the check", async () => {
+    const root = tempRoot("t103g-refusal");
+    // A fake value made here, pinned apart from the fixture, HOST, store and every LV-02 key.
+    const fake = contracts.fakeCredential("anthropic-api-key", 148);
+    const used = [104, 125, 127, 129, 131, 133, 138, 141, 144, 146];
+    const made = used.map((n) => contracts.fakeCredential("anthropic-api-key", n));
+    expect([FIXTURE, hostKey(), STORE_VALUE(), HOST_KEY, ...made].includes(fake)).toBe(false);
+    const child = async (keyed: boolean) => {
+      const at = join(root, keyed ? "keyed" : "control");
+      const env = {
+        PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
+        HOME: join(at, "home"),
+        TMPDIR: join(at, "tmp"),
+        LV02_REAL: "refusal",
+        ...(keyed ? { ANTHROPIC_API_KEY: fake } : {}),
+      };
+      [env.HOME, env.TMPDIR].forEach((d) => mkdirSync(d, { recursive: true }));
+      const out = join(at, "result.json");
+      const args = [VITEST, "run", "test/lv02-real.test.ts", "--maxWorkers=1"];
+      const more = ["--testTimeout=120000", "--reporter=json", `--outputFile.json=${out}`];
+      const code = await new Promise<number | null>((resolve) =>
+        spawn(process.execPath, [...args, ...more], { cwd: PACKAGE, env, stdio: "ignore" }).on(
+          "close",
+          resolve,
+        ),
+      );
+      type A = { status?: string; failureMessages?: string[] };
+      const r = JSON.parse(readFileSync(out, "utf8")) as {
+        testResults: { assertionResults: A[] }[];
+      };
+      const a = r.testResults[0]?.assertionResults[0];
+      return [code, a?.status, a?.failureMessages?.some((m) => m.includes(KEY_REFUSAL))];
+    };
+    expect(await child(true)).toEqual([1, "failed", true]);
+    expect(await child(false)).toEqual([0, "passed", false]);
+  }, 120_000);
 });
