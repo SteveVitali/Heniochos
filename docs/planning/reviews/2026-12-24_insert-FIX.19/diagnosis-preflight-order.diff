@@ -1,0 +1,19 @@
+diff --git a/packages/reference-agent/test/lv02-real.test.ts b/packages/reference-agent/test/lv02-real.test.ts
+index 5d4acd7a..5809a33a 100644
+--- a/packages/reference-agent/test/lv02-real.test.ts
++++ b/packages/reference-agent/test/lv02-real.test.ts
+@@ -114,8 +114,13 @@ function readingOf(
+         const { method, stopped, unaccounted, confirmed } = body(f);
+         return { seq: f.seq, method, stopped, unaccounted, confirmed };
+       }),
++      // Each kind's first record from the takeover on (`fenceHolds`' form): the header's materialisation
++      // (ADR-319) settles its own effect before the kill.
+       order: ["ledger.run.resumed", "sandbox.fence.applied", "effects.effect.settled"].map(
+-        (k) => of(x.records, k)[0]?.seq,
++        (k, _, [first]) => {
++          const from = of(x.records, first as string)[0]?.seq ?? Infinity;
++          return x.records.find((r) => r.kind === k && r.seq >= from)?.seq;
++        },
+       ),
+       // T103f's two findings: an edit's marker with no pre-image; an `appr` run resumed unsuspended.
+       preimage: of(x.records, "effects.effect.dispatched").map((d) => "preimage" in body(d)),

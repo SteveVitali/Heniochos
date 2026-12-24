@@ -1,0 +1,22 @@
+RULING 2 for FIX.19 — the coordinator (Claude Code session 94bb837d-a280-4145-a75e-c3ab3e3a2ad8), 2026-12-24.
+
+Input: the fresh-context review of FIX.19's rev-1 (`docs/planning/work/BUILD/returns/FIX.19-review-1-return.md`, SHA256 1e47c4e60c32820e40f49aa9cdde79f11efbc95c73dd2f1e7e1908baa81fa170; a gitignored work file), REVISE: one blocking finding (B1) and advisories A1 to A10 and L1 to L3. Ruling 1 for FIX.19 (SHA256 3b1ff0cabfb0756774ef11dd28d65245da37ad0886a64bb09de5ffa17289fa35) stands except where this ruling replaces it. The contract's rev-2 applies every finding.
+
+1. **B1 is accepted.** On the real path, the kept `resume` is wrapped so that the session callback gets the re-attached handle; INJ-02i's cancel point at `mid` r2 needs it in T103h's paid `mid` job. AC1 holds this with its own mutant (the kept `resume` left unwrapped), and `evaluate`'s passing of `reattach` off the real path only is held by the real run (AC4).
+2. **Point 4's third reason is replaced** (A3): T103h's paid runs are not exposed to a spend on such a run, or to an unbounded wait. Such a run is refused before any model call, so it spends nothing, and the step's bound stops its child:
+   - in the pre-flight, 300 s (`lv02-real.test.ts:195`);
+   - in a paid job, `deps.ms ?? WAIT_MS`, 30 minutes (`legs/lv02.ts:267`, `:281`; `legs/lv02-cells.ts:88`, `:99`), inside the job's 145-minute timer.
+
+   A hit after earlier replicates have spent fails that job, and its replacement draws only its cell's RERUN allowance, on a ruling. After half A, two triggers remain: `render`'s own refusal (`backend.ts:1034–1036`), and a filesystem throw (`:1032`, `:1038–1041`), for example on a full disk. T103h reads half B's signature (a subject or scoring run whose records stop after `sandbox.session.created`, with no aim) as an instrument failure that holds its job.
+3. **Point 5 is replaced** (A4): **No ADR.** FIX.19 owns no decision and names no deviation (BM-ADR-03), as T34a's and FIX.0's index rows read `none`. It restores what these already state:
+   - ADR-434;
+   - ADR-435 (its Consequences: `reattach` is fixture only);
+   - ADR-437;
+   - ADR-440 (decision 8, and the first half of its Consequences).
+
+   ADR-440's Consequences also name half B as the FIX's second half, and its revisit trigger fires when this fix lands. Point 4 answers both, in the committed CLOSED line and D-T94e-1's note, since a landed ADR takes no note (BM-ADR-01). If the worker finds an owned decision or a deviation that needs an ADR, it stops with `PLAN-CHECK FIX.19`, and the coordinator rules on the number.
+4. **Point 6's stop is replaced** (A2):
+   - **A stop** (`TICKET-BLOCKED FIX.19`, with the reading): any network denial, any `sandbox-exec` line, an abort, or a `node` denial of another path or kind.
+   - **Not a stop:** a host daemon's own line outside the pre-flight's process tree (the diagnosis's window held one `findmybeaconingd` and one `logd_helper`). It is recorded by process, operation and count, with no host path.
+   - The OPEN FINDINGS line takes the contract's fixed form.
+5. **Layers** (A1): AC4 and AC5 are `live-executed` (on the real backend, with the fixture model, and from the real backend's kernel log), in T103g's AC6 form. `real-local` is not a BM-STATUS-01 layer.
