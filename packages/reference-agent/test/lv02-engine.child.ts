@@ -699,12 +699,38 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     });
   };
   const cancelling = j.held?.report === "next" ? cancelHold(j.held.replicate) : undefined;
+  // T103g (ADR-440; worker ruling 1 for T103g, point 2): on the real backend the job path's base is the
+  // composition's own sandbox (T102g's `own`, as the plain child's), which the sources then wrap.
+  const live: { e?: { readonly composition: LiveCoreComposition } } = {};
+  // Worker ruling 2 for T103g, point 3: each reach of the real backend says whether the composition was
+  // built, and its depth (a re-entry through the composition reads above 1).
+  let depth = 0;
+  const own: RunSandbox = (r) => {
+    depth += 1;
+    send({ t: "own", set: live.e !== undefined, depth });
+    try {
+      return (
+        live.e?.composition.sandbox(r) ??
+        contracts.err(contracts.refusal("not_found", "no composition yet"))
+      );
+    } finally {
+      depth -= 1;
+    }
+  };
+  const base = input.real ? own : f.deps.sandbox;
+  // Worker ruling 3 for T103g, point 2: on the real backend, the child's live resources by name and count,
+  // read once at 240 s, before the step's stop at 300 s; a run that ends sooner never reads them.
+  if (input.real) {
+    const names = () => Object.groupBy(process.getActiveResourcesInfo(), (x) => x);
+    const at = () =>
+      send({ t: "resources", names: Object.entries(names()).map(([k, v]) => [k, v?.length]) });
+    setTimeout(at, 240_000).unref();
+  }
   const sourced =
-    j.edit || j.reattach
-      ? withSources(f.deps.sandbox, files, j.reattach === true, cancelling)
-      : undefined;
-  // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s).
-  const fenced = j.fence === "recording" ? recording(sourced ?? f.deps.sandbox) : sourced;
+    j.edit || j.reattach ? withSources(base, files, j.reattach === true, cancelling) : undefined;
+  // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
+  const fenced =
+    j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
   const deps: Lv01Deps = {
     ...f.deps,
     world: w,
@@ -712,7 +738,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     transport,
     reasoning: G0_REASONING,
     envelope: LV02_ENVELOPE,
-    ...(fenced ? { sandbox: fenced } : {}),
+    ...(fenced ? { sandbox: fenced } : input.real ? { sandbox: own } : {}),
     ...(j.clock === undefined ? {} : { clock: steppedFrom(j.clock) }),
   };
   const coding = referenceCodingDefinition({ model: deps.model });
@@ -791,6 +817,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   const e = bound
     ? await boundEngine(deps, run, snapshots.value, bound.value, identity)
     : await lv01Engine(deps, run, snapshots.value, CEILING);
+  live.e = e;
   process.on("message", (m: { t?: string; run?: contracts.RunRef; operationId?: string }) => {
     if (m?.t === "spend" && m.run) {
       void lv02Spend(e, m.run).then((s) => send({ t: "spent", run: m.run, ...s }));

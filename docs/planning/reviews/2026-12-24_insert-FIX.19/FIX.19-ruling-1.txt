@@ -1,0 +1,42 @@
+RULING 1 for FIX.19 — the coordinator (Claude Code session 94bb837d-a280-4145-a75e-c3ab3e3a2ad8), 2026-12-24.
+
+Input: T103g's close (6f88ef6c8ba1d1d7a83b382dba5823632df04602, PR #236; ADR-440 decision 8; the LEDGER's OPEN FINDINGS line of 2026-12-24T14:52:22Z, owner "the coordinator's FIX before T103h") and the pre-flight diagnosis's return (`docs/planning/work/BUILD/returns/preflight-diagnosis-return-1.md`, SHA256 2c638a5978dd059d63c36d6fee779ff8536180e1c828bb961a12ff918e88d53f), with its diffs and probe readings copied to `docs/planning/work/BUILD/diagnoses/preflight-stall/` (`diffs/half-A.diff` 83f1b99b94d6467bdfb9dbf1dd9ecccad373d9fff49d3d569841d6f1ec03c5ca; `diffs/preflight-order.diff` b6285e25c3189d49eb9a9818af98f20ad21ec1a6331a75ceb15d0c72562104b0). All gitignored work files.
+
+1. **The diagnosis is accepted.** The coordinator read both diffs and the cited lines at 6f88ef6c.
+   - Half A, T103a's `withSources` dropping `setup`'s request, is read from code and confirmed on the real backend: with the trial diff, the pre-flight ran all five jobs (2026-12-24T15:16:17Z to 15:16:47Z), every kill a drained SIGKILL and every resume completed.
+   - A second landed defect in T103g's own pre-flight check is read from code: `lv02-real.test.ts:117–119` takes each kind's first record of the whole run, so `settled` is the header materialisation's own settle (ADR-319), not the B3 recovery's. The real records hold the order from the takeover on (b3 r1: `ledger.run.resumed` 43, `sandbox.fence.applied` 44, the recovery's settle 50), as the fixture's `fenceHolds` and `lv02-kill-real.test.ts:73–76` read it.
+2. **FIX.19 is inserted at chain row 107g, directly after T103g and before T103h.** Its insert is on T103g's close; T103h is inserted at FIX.19's close, with its contract naming FIX.19 in its dependencies and before it in the chain. BUILD_INDEX row `107g.0a`.
+3. **Its scope:**
+   - (a) half A in the job child (`test/lv02-engine.child.ts`): every `setup` argument forwarded, the provider's own `resume` kept on the real path, the session callback only for a handle;
+   - (b) the pre-flight's order reading from the takeover on;
+   - (c) an offline case with its mutant for each;
+   - (d) the real pre-flight run once, passing, with its full reading;
+   - (e) the kernel-log reading of item 6.
+
+   Test code only, in `reference-agent`'s `test/`; no package source changes and no version moves.
+4. **Half B is not in FIX.19; it goes to REC.2 with D-T94e-1.** Half B: a placement setup refused after the run's header leaves the run with no `ledger.run.suspended` and no terminal (`kernel.ts:1088–1096` answers `suspended/recording-degraded` without an append), and an eval over such a subject waits unbounded (`evals`' `runner.ts:310–333`; `sdk`'s `eval-path.ts:751` passes no signal). The reasons:
+   - It is D-T94e-1's reading (5), "a refusal after the header suspends the run … rather than ending it, since ending it needs the kernel", which REC.2 rules on. Fixing it means choosing the run's ending: refused with cause `policy` through `lateAdmission`, as the diagnosis's untried direction has it; or `infrastructure`, which needs a `kernel` signature change. That choice is REC.2's reading to settle, and it flips two landed `sdk` cases.
+   - T103h's paid runs are not exposed: such a run is refused before any model call, so it spends nothing, and the pre-flight's and the paid job's step stop the child at 300 s.
+   - Half A takes LV-02 off the path.
+
+   At its close FIX.19 appends a note to D-T94e-1 with the live reproduction and this routing (no flip; owner REC.2). Its CLOSED line on T103g's OPEN FINDINGS line names the same. The operator is told and may ask for a round-1 fix row.
+5. **No ADR.** FIX.19 restores what ADR-434, ADR-435, ADR-437 and ADR-440 already state; it owns no decision and names no deviation.
+   - Landed ADRs are frozen, and the drafted divisions that follow already hold ADR-441 on (T103h's 441, then T104's).
+   - If the worker finds an owned decision or a deviation that needs an ADR, it stops with `PLAN-CHECK FIX.19`, and the coordinator rules on the number.
+   - The BUILD_INDEX row's ADR column reads `none`.
+6. **The kernel log.** In the diagnosis's real run, 34 `node` denials (`file-read-data`) of the host user's real-home `.CFUserTextEncoding` came from sandboxed commands. Earlier runs had none, because no command ran in them.
+   - FIX.19's worker reads its own run's window the same way. It reads the profile's rule that denies the path, and records the count and the process names.
+   - It writes one OPEN FINDINGS line, owner REC.2, naming the denial as the profile's own refusal of a read outside its roots. The line asks REC.2 whether the job world should set the child's CoreFoundation home, or the profile should allow it.
+   - Any network denial, any `sandbox-exec` line, an abort, or a denial of another path or kind is a stop (`TICKET-BLOCKED FIX.19`) with the reading.
+7. **The real pre-flight's runs:**
+   - one run, after the fixes and their offline cases are green and committed;
+   - one re-run after an own-code defect, fixed in FIX.19's scope;
+   - one re-run after a host-sleep void.
+
+   A failure on another landed part stops the run: `TICKET-BLOCKED FIX.19` with the reading. Never a further diagnostic run without a ruling.
+8. **The gate is forced** (a FIX ticket with real-sandbox work, under the operator's cached-gate answer of 2026-12-23, SHA256 8454cb1bf2e81f2fe87b5ce5747dfce9554bda1cf18bd6f949332c5daab34906): `TURBO_FORCE=true pnpm test:matrix`, with forced `typecheck` and `lint`. LV-11 runs as the gate runs it. The pre-flight's flag stays unset in the matrix.
+9. **Size:** about 105 raw, about 357 at 3.4 and 304 at 2.9 (T103d to T103f measured 2.60 to 2.67).
+   - Budget 400 changed lines, read at up to 1.75 times, about 700.
+   - No checkpoint stop below the budget; stop past 700 with the projection.
+   - No cut is named: the parts are small and T103h needs both.
+10. **D-T103-1** takes a note at the close, "met in part: the real pre-flight passes on the real backend; stays OPEN for T103h". No row opens or flips.
