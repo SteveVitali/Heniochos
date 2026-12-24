@@ -30,6 +30,7 @@ import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { tempRoot } from "./support.js";
 import { destinationsOf } from "./legs/lv01-checks.js";
 import { LV02_JOBS } from "./legs/lv02.js";
+import { takeoverOrder } from "./legs/lv02-conditions.js";
 import {
   type Lv02Evidence,
   collectLv02,
@@ -114,9 +115,8 @@ function readingOf(
         const { method, stopped, unaccounted, confirmed } = body(f);
         return { seq: f.seq, method, stopped, unaccounted, confirmed };
       }),
-      order: ["ledger.run.resumed", "sandbox.fence.applied", "effects.effect.settled"].map(
-        (k) => of(x.records, k)[0]?.seq,
-      ),
+      // FIX.19: from the takeover on, so the header materialisation's own settle is not the recovery's.
+      order: takeoverOrder(x.records),
       // T103f's two findings: an edit's marker with no pre-image; an `appr` run resumed unsuspended.
       preimage: of(x.records, "effects.effect.dispatched").map((d) => "preimage" in body(d)),
       suspended: of(x.records, "ledger.run.suspended").length,
