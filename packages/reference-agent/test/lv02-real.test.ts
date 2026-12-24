@@ -68,11 +68,15 @@ const kindsOf = (rs: Records) =>
 function keep(dir: string, job: string) {
   const to = join(realpathSync(tmpdir()), "heniochos-t103g-logs", job);
   mkdirSync(to, { recursive: true });
-  return (existsSync(dir) ? readdirSync(dir) : []).map((f) => {
-    copyFileSync(join(dir, f), join(to, f));
-    const text = readFileSync(join(dir, f), "utf8");
-    return [f, Buffer.byteLength(text), attemptsOf(text)] as const;
-  });
+  // The logs alone: the directory also holds each kill's and the final snapshot's store copies.
+  const files = existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : [];
+  return files
+    .flatMap((x) => (x.isFile() ? [x.name] : []))
+    .map((f) => {
+      copyFileSync(join(dir, f), join(to, f));
+      const text = readFileSync(join(dir, f), "utf8");
+      return [f, Buffer.byteLength(text), attemptsOf(text)] as const;
+    });
 }
 
 /** One job's reading: its trials, kills, runs and fence rows, the teardown, its entries and its egress. */
