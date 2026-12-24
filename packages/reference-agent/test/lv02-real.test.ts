@@ -139,6 +139,14 @@ function readingOf(
         new sandboxMacos.FenceRegistry(join(home, ".heniochos", "state", "fence")).read(run) ?? []
       ).map((x) => [x.pgid !== undefined, x.exited]),
     ),
+    // Worker ruling 3 for T103g, point 2: every run's fence file, and the child's live resources at 240 s.
+    fenced: (existsSync(join(home, ".heniochos", "state", "fence"))
+      ? readdirSync(join(home, ".heniochos", "state", "fence"))
+      : []
+    ).length,
+    resources: r.children.map((c) =>
+      c.messages.filter((m) => m.t === "resources").map((m) => m.names),
+    ),
     logs,
     entries: e.entries.map((c) => [c.id, c.outcome, ...c.why]),
     order: e.order,

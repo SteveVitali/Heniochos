@@ -718,6 +718,14 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     }
   };
   const base = input.real ? own : f.deps.sandbox;
+  // Worker ruling 3 for T103g, point 2: on the real backend, the child's live resources by name and count,
+  // read once at 240 s, before the step's stop at 300 s; a run that ends sooner never reads them.
+  if (input.real) {
+    const names = () => Object.groupBy(process.getActiveResourcesInfo(), (x) => x);
+    const at = () =>
+      send({ t: "resources", names: Object.entries(names()).map(([k, v]) => [k, v?.length]) });
+    setTimeout(at, 240_000).unref();
+  }
   const sourced =
     j.edit || j.reattach ? withSources(base, files, j.reattach === true, cancelling) : undefined;
   // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
