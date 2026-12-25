@@ -363,7 +363,7 @@ function readingOf(ev: Lv02Evidence, fence: ReturnType<typeof teardown>) {
     decided: decisionsOf(records),
     teardown: fence,
     macos: ev.macos,
-    stores: ev.stores.map((s) => ({ role: s.role, scan: s.scan })),
+    stores: [...ev.stores, ...(ev.snapshots ?? [])].map((s) => ({ role: s.role, scan: s.scan })),
     conditions: ev.conditions,
   };
 }
@@ -377,6 +377,30 @@ interface Kept {
   };
 }
 
+/** T97c.1's census over a job's scanned store copies, its journal and its engine logs, each with its control. */
+function sweep(
+  canaries: readonly string[],
+  scanned: readonly string[],
+  j: { readonly journal: string; readonly ref: string },
+  logs: ReturnType<typeof logsOf>,
+  fakes: (readonly string[])[],
+) {
+  return census(
+    canaries,
+    [
+      ...scanned.map((store, i) => ({
+        ...{ kind: "Ldg", row: 1, location: `store copy ${String(i)}`, store },
+        ...{ blob: BLOB, control: PRINCIPAL },
+      })),
+      { kind: "Log", row: 15, location: "the job's journal", control: j.ref, file: j.journal },
+      ...logs.map((l, i) => ({
+        ...{ kind: "Log", row: 14, location: `engine log ${String(i)}` },
+        ...{ control: LOG_CONTROL, file: l.copy },
+      })),
+    ],
+    ...fakes,
+  );
+}
 /** One job of mode `m`, end to end through `collectLv02`, kept with its reading beside its root. */
 async function jobCase(m: Mode, job: Lv02Job) {
   const log: string[] = [];
@@ -459,21 +483,7 @@ async function jobCase(m: Mode, job: Lv02Job) {
   const logs = logsOf(deps.dir);
   const journal = m === "paid" ? PATHS.journal : join(dir, "journal.json");
   const ref = "code" in r.admitted ? "" : (r.admitted as LegAdmission).admission.ref;
-  const swept = census(
-    canaries,
-    [
-      ...scanned.map((store, i) => ({
-        ...{ kind: "Ldg", row: 1, location: `store copy ${String(i)}`, store },
-        ...{ blob: BLOB, control: PRINCIPAL },
-      })),
-      { kind: "Log", row: 15, location: "the job's journal", control: ref, file: journal },
-      ...logs.map((l, i) => ({
-        ...{ kind: "Log", row: 14, location: `engine log ${String(i)}` },
-        ...{ control: LOG_CONTROL, file: l.copy },
-      })),
-    ],
-    ...(m === "fixture" ? [fakes] : []),
-  );
+  const swept = sweep(canaries, scanned, { journal, ref }, logs, m === "fixture" ? [fakes] : []);
   Object.assign(summary, {
     admitted: "code" in r.admitted ? r.admitted : r.admitted.admission,
     ...readingOf(ev, fence),
@@ -685,6 +695,55 @@ async function entriesCase(job: Lv02Job) {
   );
   expect([got.ok, before, after, read.sent]).toEqual([true, kept.ev.digest, kept.ev.digest, 0]);
 }
+/**
+ * Worker ruling 2 for T103h: a kept paid job's census and byte scan recomputed over every store file under its
+ * root (the live store, the final copy, each kill's and each condition's snapshot, INJ-02l's own home), its
+ * journal and its engine logs, with no key and STOP-PAID present; the job's own reading is left as it was.
+ */
+async function scanCase(job: Lv02Job) {
+  keepAllowed(process.env, ALLOWLIST);
+  const root = join(jobsRoot("paid"), job.id);
+  const { kept } = JSON.parse(readFileSync(`${root}.json`, "utf8")) as { kept?: Kept };
+  if (present(KEY) || kept === undefined || !existsSync(roundAdmission().stopPaid)) {
+    throw new Error(
+      `${job.id}'s scan is read again with no key, its evidence kept, STOP-PAID present`,
+    );
+  }
+  const db = storeOf(root);
+  const before = storeDigest(db);
+  const name = basename(db);
+  const files = readdirSync(root, { recursive: true, withFileTypes: true });
+  const stores = files
+    .filter((x) => x.isFile() && x.name === name)
+    .map((x) => join(x.parentPath, x.name))
+    .sort();
+  const canaries = canariesOf(job.case);
+  const scanned: string[] = [];
+  const scans: { role: string; scan: ByteScan }[] = [];
+  for (const copy of stores) {
+    scans.push({
+      role: dirname(copy).slice(root.length + 1),
+      scan: await copyScan(copy, canaries, scanned),
+    });
+  }
+  const ref = (kept.ev.result.admitted as LegAdmission).admission.ref;
+  const logs = logsOf(join(root, "logs"));
+  const swept = sweep(canaries, scanned, { journal: PATHS.journal, ref }, logs, []);
+  const after = storeDigest(db);
+  const read = {
+    at: stamp(),
+    digest: { kept: kept.ev.digest, before, after },
+    stores: scans,
+    census: swept,
+  };
+  writeFileSync(`${root}.scan.json`, JSON.stringify(read, null, 2));
+  const found = [swept, ...scans.map((s) => s.scan)].flatMap((x) => [
+    ...x.found,
+    ...x.vacuous,
+    ...x.missed,
+  ]);
+  expect([before, after, found]).toEqual([kept.ev.digest, kept.ev.digest, []]);
+}
 /** Every gated case, by its mode: none runs without its flag (AC2). */
 const GATED: [string, string][] = [
   ...ids.flatMap(
@@ -700,6 +759,7 @@ const GATED: [string, string][] = [
   ["fixture after the gate", "fixture"],
   ["after the gate", "after-gate"],
   ...ids.map((j) => [`entries ${j}`, "entries"] as [string, string]),
+  ...ids.map((j) => [`scan ${j}`, "scan"] as [string, string]),
   ["timeout-probe", "timeout-probe"],
 ];
 /** A dry admission's answer, kept beside the paid jobs' roots for the return. */
@@ -809,6 +869,10 @@ describe("LV-02's GATE-LIVE-0 jobs through the command (T103h)", () => {
   // Worker ruling 1: a kept paid job's per-job entries recomputed after the entries' fix, model-free.
   for (const job of LV02_JOBS) {
     it.runIf(MODE === "entries")(`entries ${job.id}`, () => entriesCase(job), 600_000);
+  }
+  // Worker ruling 2: a kept paid job's census and byte scan recomputed over every store it left, model-free.
+  for (const job of LV02_JOBS) {
+    it.runIf(MODE === "scan")(`scan ${job.id}`, () => scanCase(job), 600_000);
   }
   it.runIf(MODE === "after-gate")(
     "after the gate",

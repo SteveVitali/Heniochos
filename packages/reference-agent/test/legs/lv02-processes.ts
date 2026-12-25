@@ -471,6 +471,8 @@ export function processDeps(
   const [i, k, l] = (["INJ-02i", "INJ-02k", "INJ-02l"] as const).map(at);
   const writers = [...c.deps.writers];
   const read: Processes = {};
+  // T103h (ADR-441; worker ruling 2): INJ-02k's snapshot copies, read once its writer has taken them.
+  let snapshots = (): readonly string[] => [];
   if (i !== undefined) {
     const x = crashLoop(i, ctx);
     writers.push(x.writer);
@@ -480,6 +482,7 @@ export function processDeps(
     const x = superseded(k, { db: ctx.db, dir: ctx.dir, ms: ctx.ms ?? 60_000 });
     writers.push(x.writer);
     read.loss = x.read;
+    snapshots = () => [...x.copies];
   }
   if (l !== undefined) {
     const x = liveWriters(l, ctx, opts.own);
@@ -488,5 +491,5 @@ export function processDeps(
   }
   // INJ-02k's B3 hold ends at the aimed command's own exit (`commandMs`).
   const child = { ...c.deps.child, ...(k === undefined ? {} : { expires: k }) };
-  return { deps: { child, writers }, changed: c.changed, read };
+  return { deps: { child, writers }, changed: c.changed, read, snapshots };
 }

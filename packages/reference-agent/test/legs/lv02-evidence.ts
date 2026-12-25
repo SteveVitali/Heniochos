@@ -114,6 +114,8 @@ export interface Lv02Evidence {
   readonly result: Lv02Result | CellResult;
   readonly runs: readonly Lv02Run[];
   readonly stores: readonly Lv02Store[];
+  /** T103h (ADR-441; worker ruling 2): the conditions' own snapshots (INJ-02k's), scanned as each kill's is. */
+  readonly snapshots?: readonly Lv02Store[];
   /** The job's store's digest at its entries: each entry's source. */
   readonly digest: string;
   readonly entries: readonly EntryCell[];
@@ -248,6 +250,7 @@ export async function collectLv02(
   };
   let h: Handle;
   let conditions: unknown;
+  let snapshots = (): readonly string[] => [];
   let read: (r: Lv02Result | CellResult) => Promise<Lv02Run[]>;
   if (job.id === "c02c") {
     h = runCellJob(job, deps);
@@ -264,6 +267,7 @@ export async function collectLv02(
     h = runLv02Job(job, { ...deps, ...x.deps });
     read = (r) => killRuns(job, r as Lv02Result, h.db, x);
     conditions = x.read;
+    snapshots = x.snapshots;
   }
   o.bind?.(h);
   let closed = false;
@@ -284,6 +288,11 @@ export async function collectLv02(
     for (const copy of [final.copy, ...kills]) {
       const role = copy === final.copy ? "final" : basename(dirname(copy));
       stores.push({ role, copy, digest: storeDigest(copy), scan: await o.scan(copy) });
+    }
+    const snaps: Lv02Store[] = [];
+    for (const copy of snapshots()) {
+      const role = basename(dirname(copy));
+      snaps.push({ role, copy, digest: storeDigest(copy), scan: await o.scan(copy) });
     }
     const digest = storeDigest(h.db);
     await o.restored();
@@ -310,6 +319,7 @@ export async function collectLv02(
     const entries = e.value.cells;
     return contracts.ok({
       ...{ job, result: r, runs: runs.map((x) => ({ ...x, jobCells: entries })), stores, digest },
+      snapshots: snaps,
       ...{ entries, macos: { start, end: o.sw() }, order, sent: e.value.sent(), conditions },
     });
   } finally {
