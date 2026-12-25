@@ -187,8 +187,9 @@ describe("LV-02's leg report per job (T103g, AC1)", () => {
           r.stores.map(() => [[], ["blobs", "records", "store"]]),
         );
         expect([e.stores.map((s) => s.role)[0], r.job.ref.length > 0]).toEqual(["final", true]);
-        // Worker ruling 2 for T103h: INJ-02k's two snapshots (`b3` r2) go to the scan as each kill's does.
-        const snaps = job === "b3" ? ["supersede-2-before", "supersede-2-after"] : [];
+        // Worker ruling 2 for T103h: INJ-02k's two snapshots (`b3` r2) go to the scan as each kill's does;
+        // AFTER-GO item 1: so does INJ-02l's own home store (`b3` r3), copied once the job has ended.
+        const snaps = job === "b3" ? ["supersede-2-before", "supersede-2-after", "own-home"] : [];
         expect([(e.snapshots ?? []).map((s) => s.role), scanned[job]]).toEqual([
           snaps,
           [...e.stores.map((s) => s.role), ...snaps],
