@@ -133,6 +133,8 @@ export interface Lv02Collect {
   readonly restored: () => void | Promise<void>;
   /** INJ-02l's independent home's root, a per-test root. */
   readonly own: string;
+  /** T103h (ADR-441; worker ruling 1): the hosts the job may reach, carried to the entries' T101b check. */
+  readonly hosts?: readonly string[];
   /** T103h (ADR-441): the live job's handle as it starts, for the job's timer. */
   readonly bind?: (h: { readonly stop: () => void }) => void;
 }
@@ -299,6 +301,7 @@ export async function collectLv02(
       jobs: [entry],
       artifact: o.artifact,
       stopPaid: deps.admission.stopPaid,
+      ...(o.hosts ? { hosts: o.hosts } : {}),
     });
     if (!e.ok) {
       return e;

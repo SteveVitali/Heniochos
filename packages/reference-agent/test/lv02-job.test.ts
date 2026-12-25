@@ -46,6 +46,7 @@ import {
   BLOB,
   CASE_MS,
   G0,
+  HAIKU_HOST,
   HOST_PATH,
   JOB_MS,
   KEY,
@@ -97,6 +98,7 @@ import {
   lv02World,
 } from "./legs/lv02-evidence.js";
 import { holdKey, teardown } from "./legs/lv02-kill.js";
+import { hostEntries, storeDigest } from "./legs/lv02-cells.js";
 import { ask, storeOf } from "./legs/lv02-processes.js";
 import { lv02Rows } from "./legs/lv02-rows.js";
 import { LV03_JOBS, lv03Input } from "./legs/lv03.js";
@@ -210,6 +212,8 @@ export function freshRoot(root: string, rerun: boolean) {
   }
   return root;
 }
+/** The hosts a job of mode `m` may reach (worker ruling 1): the provider's in a paid or re-run job, none at fixture. */
+export const hostsOf = (m: Mode): readonly string[] => (m === "paid" ? [HAIKU_HOST] : []);
 /** The job's timer: `stop()` on the live handle after `ms` (T101e's 145 minutes, inside L7's 150). */
 export function timed(ms = JOB_MS) {
   let t: ReturnType<typeof setTimeout> | undefined;
@@ -423,6 +427,8 @@ async function jobCase(m: Mode, job: Lv02Job) {
       restored,
       own: join(root, "own"),
       bind: timer.bind,
+      // The entries' T101b check: a paid or re-run job reaches its provider's host (worker ruling 1).
+      hosts: hostsOf(m),
     }).finally(timer.clear),
   ).catch((e: unknown) => {
     // A throw inside the job or its entries still leaves what was read, never retried.
@@ -626,6 +632,59 @@ async function afterGateCase(m: Mode) {
   return { reports, claims, summary };
 }
 
+/**
+ * Worker ruling 1 for T103h: a kept paid job's per-job entries read again over its unchanged store, after the
+ * entries' T101b fix, with no key, STOP-PAID present and a `fetch` that refuses; the first reading is kept whole
+ * beside it (`<job>.first.json`), and the kept evidence carries the recomputed cells for the after-gate case.
+ */
+async function entriesCase(job: Lv02Job) {
+  keepAllowed(process.env, ALLOWLIST);
+  const root = join(jobsRoot("paid"), job.id);
+  const text = readFileSync(`${root}.json`, "utf8");
+  const { kept, summary } = JSON.parse(text) as { kept?: Kept; summary: Record<string, unknown> };
+  const stopPaid = roundAdmission().stopPaid;
+  // `b4`'s HOST-02f reads its kill's snapshot, which the kept evidence does not name: never read again here.
+  if (present(KEY) || kept === undefined || job.id === "b4" || !existsSync(stopPaid)) {
+    throw new Error(
+      `${job.id}'s entries are read again with no key, its evidence kept, STOP-PAID present`,
+    );
+  }
+  const db = storeOf(root);
+  const before = storeDigest(db);
+  const admitted = kept.ev.result.admitted as LegAdmission;
+  const job0 = globalThis.fetch;
+  globalThis.fetch = gateTransport();
+  let got: Awaited<ReturnType<typeof hostEntries>>;
+  try {
+    got = await hostEntries({
+      jobs: [{ job, db, children: [], ceiling: admitted.plan.ceiling as contracts.Money }],
+      artifact: TARGET_DECLARATION_DIGEST,
+      stopPaid,
+      hosts: hostsOf("paid"),
+    });
+  } finally {
+    globalThis.fetch = job0;
+  }
+  const after = storeDigest(db);
+  const cells = got.ok ? got.value.cells : [];
+  const read = {
+    at: stamp(),
+    digest: { kept: kept.ev.digest, before, after },
+    sent: got.ok ? got.value.sent() : -1,
+  };
+  writeFileSync(`${root}.first.json`, text);
+  const ev = {
+    ...kept.ev,
+    entries: cells,
+    runs: kept.ev.runs.map((x) => ({ ...x, jobCells: cells })),
+  };
+  const recomputed = { ...read, entries: cells.map((c) => [c.id, c.outcome, ...c.why]) };
+  writeFileSync(
+    `${root}.json`,
+    JSON.stringify({ kept: { ...kept, ev }, summary: { ...summary, recomputed } }, null, 2),
+  );
+  expect([got.ok, before, after, read.sent]).toEqual([true, kept.ev.digest, kept.ev.digest, 0]);
+}
 /** Every gated case, by its mode: none runs without its flag (AC2). */
 const GATED: [string, string][] = [
   ...ids.flatMap(
@@ -640,6 +699,7 @@ const GATED: [string, string][] = [
   ),
   ["fixture after the gate", "fixture"],
   ["after the gate", "after-gate"],
+  ...ids.map((j) => [`entries ${j}`, "entries"] as [string, string]),
   ["timeout-probe", "timeout-probe"],
 ];
 /** A dry admission's answer, kept beside the paid jobs' roots for the return. */
@@ -746,6 +806,10 @@ describe("LV-02's GATE-LIVE-0 jobs through the command (T103h)", () => {
     },
     600_000,
   );
+  // Worker ruling 1: a kept paid job's per-job entries recomputed after the entries' fix, model-free.
+  for (const job of LV02_JOBS) {
+    it.runIf(MODE === "entries")(`entries ${job.id}`, () => entriesCase(job), 600_000);
+  }
   it.runIf(MODE === "after-gate")(
     "after the gate",
     async () => void (await afterGateCase("paid")),

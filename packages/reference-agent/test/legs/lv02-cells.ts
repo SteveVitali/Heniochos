@@ -593,6 +593,11 @@ export interface EntriesInput {
   readonly jobs: readonly EntriesJob[];
   readonly artifact: string;
   readonly stopPaid: string;
+  /**
+   * T103h (ADR-441; worker ruling 1): the hosts the job may reach, for T101b's destination check. A paid job
+   * gives its provider's (`[HAIKU_HOST]`, as LV-01's job does); a fixture job none (the default).
+   */
+  readonly hosts?: readonly string[];
 }
 export interface Entries {
   readonly cells: readonly EntryCell[];
@@ -731,17 +736,19 @@ export async function hostEntries(
         });
       }
     }
+    // T103h (ADR-441; worker ruling 1): the job's hosts reach the check, and a destination among them is no failure.
+    const hosts = input.hosts ?? [];
     await entry("T101b", async (e) => {
       const checks = afterJobChecks({
         scan: () => STRUCTURAL,
         census: () => STRUCTURAL,
-        hosts: [],
+        hosts,
       });
       await checks.afterJob({ job: { case: job.case }, engine: e } as never);
       const c = checks.jobs[0];
       const why = [
         ...(c?.violations ?? ["no check"]),
-        ...(c?.destinations ?? []),
+        ...(c?.destinations ?? []).filter((h) => !hosts.includes(h)),
         ...(c?.scan.found ?? []),
       ];
       const read = { violations: c?.violations.length, destinations: c?.destinations.length };
