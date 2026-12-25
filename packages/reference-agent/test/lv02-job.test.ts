@@ -509,6 +509,8 @@ async function jobCase(m: Mode, job: Lv02Job) {
   return { summary, ev };
 }
 
+/** The only `packages/` paths the five jobs' commits may differ by: reference-agent's test harness (worker ruling 3). */
+const HARNESS = "packages/reference-agent/test/";
 /** The after-gate case over mode `m`'s five kept jobs: T103g's reports and the claims, under a `fetch` that refuses. */
 async function afterGateCase(m: Mode) {
   keepAllowed(process.env, ALLOWLIST);
@@ -539,13 +541,23 @@ async function afterGateCase(m: Mode) {
       [root]: "<job root>",
     };
   }
-  // One build: the jobs' commits may differ by records landed between jobs, never in `packages/`.
+  // One build: the jobs' commits may differ by records landed between jobs, and under `packages/` only by the
+  // ruled harness fixes in reference-agent's `test/` (worker ruling 3 for T103h; ADR-421 decision 5's revisit),
+  // each listed as `harness`. Fixture mode's zero sha passes as before.
   const home = tempRoot("t103h-git");
-  const tree = (s: string) => (/^0+$/u.test(s) ? s : git(home, "rev-parse", `${s}:packages`));
-  expect(new Set(shas.map(tree)).size).toBe(1);
+  const zero = (s: string) => /^0+$/u.test(s);
   const unique = [...new Set(shas)];
+  expect(unique.some(zero) ? unique.length : 1).toBe(1);
   const newest =
     unique.length > 1 ? git(home, "rev-list", "--no-walk", ...unique).split("\n")[0] : unique[0];
+  const moved = (s: string): string[] =>
+    s === newest
+      ? []
+      : git(home, "diff", "--name-only", s, newest as string, "--", "packages")
+          .split("\n")
+          .filter(Boolean);
+  const harness = [...new Set(unique.flatMap(moved))].sort();
+  expect(harness.filter((path) => !path.startsWith(HARNESS))).toEqual([]);
   const build = buildOf(newest as string);
   const job = globalThis.fetch;
   globalThis.fetch = gateTransport();
@@ -616,6 +628,7 @@ async function afterGateCase(m: Mode) {
     macos: Object.fromEntries(Object.entries(reports).map(([j, r]) => [j, r.macos])),
     differs: own.filter((r) => table[r.row]?.status !== r.status).map((r) => r.row),
     earlier: { copies: copies.length, of: earlier.length },
+    harness,
     census: swept,
   };
   // Kept beside the jobs' root (vitest prints no passing case's output).
