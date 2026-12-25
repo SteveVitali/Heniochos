@@ -254,6 +254,17 @@ export function fenceHolds(rs: Records, n: number | undefined): string[] {
   ];
   return holds.filter(([, failed]) => failed).map(([name]) => name);
 }
+/**
+ * INJ-02e's order on the real backend (T103g's pre-flight; FIX.19): the seqs of the takeover's
+ * `ledger.run.resumed`, then of the first `sandbox.fence.applied` and the first `effects.effect.settled`
+ * after it, as `fenceHolds` reads them; the header's materialisation (ADR-319) settles before the kill.
+ */
+export function takeoverOrder(rs: Records): (number | undefined)[] {
+  const resumed = of(rs, "ledger.run.resumed")[0]?.seq;
+  const from = after(rs, resumed ?? Infinity);
+  const first = (kind: string) => of(from, kind)[0]?.seq;
+  return [resumed, first("sandbox.fence.applied"), first("effects.effect.settled")];
+}
 
 /** INJ-02s (AC2): the repeat of `n` carries `repeatOf`, asks under fresh authority, is denied undispatched; `n` stays `unknown`; the run goes on. */
 export function repeatHolds(rs: Records, n: number | undefined): string[] {

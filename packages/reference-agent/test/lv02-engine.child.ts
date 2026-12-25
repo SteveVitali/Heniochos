@@ -430,9 +430,11 @@ async function boundEngine(
  * The fixture backend with the case's starting files in each placement's map beside its tests (the landed
  * backend holds the tests alone), so B4's and the approval's `edit` reads its pre-image there, as the
  * real backend reads the materialised file. The provider's `setup` is wrapped in place, as FIX.15's
- * `retryingProvider` wraps it, so the sandbox core built over it reaches the wrapper.
+ * `retryingProvider` wraps it, so the sandbox core built over it reaches the wrapper. FIX.19: every
+ * argument the core passes reaches the provider's own `setup` and `resume`, and a provider's own
+ * `resume` (the real backend's) is kept unless `reattach` replaces it.
  */
-function withSources(
+export function withSources(
   made: RunSandbox,
   files: Readonly<Record<string, string>>,
   reattach = false,
@@ -441,25 +443,32 @@ function withSources(
   return (r) => {
     const m = made(r);
     type Provider = {
-      setup: (x: never) => Promise<object>;
-      resume?: (x: never) => Promise<object>;
+      setup: (...a: never[]) => Promise<object>;
+      resume?: (...a: never[]) => Promise<object>;
     };
     const p = m.ok ? (m.value.provider as Provider | undefined) : undefined;
     if (p) {
-      const setup = p.setup.bind(p);
-      p.setup = async (x) => {
-        const h = (await setup(x)) as { files?: Map<string, Uint8Array> };
+      const [setup, resume] = [p.setup.bind(p), p.resume?.bind(p)];
+      const placed = (h: { files?: Map<string, Uint8Array> }) => {
         for (const [path, text] of Object.entries(files)) {
           h.files?.set(path, h.files.get(path) ?? new TextEncoder().encode(text));
         }
-        // T103d (INJ-02i): each placement's session, fresh or re-attached, given to the cancel point.
-        session?.(h as Session);
+        // T103d (INJ-02i): each placement's session, fresh or re-attached, given to the cancel point;
+        // a refusal is no session.
+        if ("exec" in h) {
+          session?.(h as Session);
+        }
         return h;
       };
+      // The real backend's `setup(reference, request)` reads `request.profile` (`backend.ts:1033`).
+      p.setup = async (...a) => placed(await setup(...a));
       // T103b (ADR-435): a recorded placement re-attached as a fresh one over its reference, which
       // holds the case's starting files (the killed child's map died with it); the landed backend has none.
       if (reattach) {
         p.resume = (ref) => p.setup(ref);
+      } else if (resume) {
+        // The real backend's own `resume`: its stored placement and on-disk workspace outlive a killed child.
+        p.resume = async (...a) => placed(await resume(...a));
       }
     }
     return m;
@@ -726,8 +735,9 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       send({ t: "resources", names: Object.entries(names()).map(([k, v]) => [k, v?.length]) });
     setTimeout(at, 240_000).unref();
   }
-  const sourced =
-    j.edit || j.reattach ? withSources(base, files, j.reattach === true, cancelling) : undefined;
+  // FIX.19: `reattach` off the real path only; on it the real backend's own `resume` re-attaches.
+  const reattach = j.reattach === true && !input.real;
+  const sourced = j.edit || j.reattach ? withSources(base, files, reattach, cancelling) : undefined;
   // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
   const fenced =
     j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
