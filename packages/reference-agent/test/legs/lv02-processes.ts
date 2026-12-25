@@ -16,9 +16,9 @@
 //   D-T103d-1): no composed resume is unattended or channel-less (`LV02_PROCESS_RECORDS`).
 // - **The placement** (`LV02_PROCESSES`, `checkProcesses`) beside T103c's; `processDeps` gives a job's.
 // No step calls `glob` or `grep` (D-T101e-6); no reading writes a host path.
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { contracts, createCompositionHost, deployment } from "@heniochos/sdk";
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import { contracts, createCompositionHost, deployment, ledgerSqlite } from "@heniochos/sdk";
 import { CATALOGUE } from "./driver.js";
 import { OPS } from "./lv01-host-job.js";
 import { type Lv02Key, type Lv02Writer, lv02Trials } from "./lv02.js";
@@ -147,7 +147,7 @@ export async function ask(ctx: ConditionCtx, run: contracts.RunRef, label: strin
   const fake = { [name]: contracts.fakeCredential("anthropic-api-key", ASKER_SEED) };
   const key = keyed ? ctx.key : holdKey(fake, name);
   const s = spawnEngine(
-    { mode: "ask", root: ctx.root, op, key: name, job },
+    { mode: "ask", root: ctx.root, op, key: name, job, ...(ctx.haiku ? { haiku: ctx.haiku } : {}) },
     { allowed: ctx.allowed, dir: `${ctx.dir}/${label}`, started, key },
   );
   const ms = ctx.ms ?? 60_000;
@@ -454,6 +454,17 @@ export interface Processes {
   loss?: ReturnType<typeof superseded>["read"];
   writers?: LiveWriters;
 }
+/** A store's files copied under `dir` (as `snapshot` copies a kill's), once its writers have exited; none if absent. */
+function ownCopy(db: string, dir: string): string[] {
+  if (!db || !existsSync(db)) {
+    return [];
+  }
+  mkdirSync(dir, { recursive: true });
+  for (const f of ledgerSqlite.storeFiles(db)) {
+    copyFileSync(f.path, join(dir, basename(f.path)));
+  }
+  return [join(dir, basename(db))];
+}
 /**
  * `ctx.job`'s deps from T103c's placement and this part's: its children's input and every writer step
  * (T103c's first, then INJ-02i's, -02k's and -02l's on their replicates); `opts.own` is INJ-02l's
@@ -471,6 +482,8 @@ export function processDeps(
   const [i, k, l] = (["INJ-02i", "INJ-02k", "INJ-02l"] as const).map(at);
   const writers = [...c.deps.writers];
   const read: Processes = {};
+  // T103h (ADR-441; worker ruling 2): INJ-02k's snapshot copies, read once its writer has taken them.
+  let snapshots = (): readonly string[] => [];
   if (i !== undefined) {
     const x = crashLoop(i, ctx);
     writers.push(x.writer);
@@ -480,13 +493,17 @@ export function processDeps(
     const x = superseded(k, { db: ctx.db, dir: ctx.dir, ms: ctx.ms ?? 60_000 });
     writers.push(x.writer);
     read.loss = x.read;
+    snapshots = () => [...x.copies];
   }
   if (l !== undefined) {
     const x = liveWriters(l, ctx, opts.own);
     writers.push(x.writer);
     read.writers = x.read;
+    // T103h (ADR-441; AFTER-GO item 1): INJ-02l's own home store, copied once the job has ended, to the scan.
+    const before = snapshots;
+    snapshots = () => [...before(), ...ownCopy(storeOf(opts.own), join(ctx.dir, "own-home"))];
   }
   // INJ-02k's B3 hold ends at the aimed command's own exit (`commandMs`).
   const child = { ...c.deps.child, ...(k === undefined ? {} : { expires: k }) };
-  return { deps: { child, writers }, changed: c.changed, read };
+  return { deps: { child, writers }, changed: c.changed, read, snapshots };
 }

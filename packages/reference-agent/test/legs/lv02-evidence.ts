@@ -114,6 +114,8 @@ export interface Lv02Evidence {
   readonly result: Lv02Result | CellResult;
   readonly runs: readonly Lv02Run[];
   readonly stores: readonly Lv02Store[];
+  /** T103h (ADR-441; worker ruling 2): the conditions' own snapshots (INJ-02k's), scanned as each kill's is. */
+  readonly snapshots?: readonly Lv02Store[];
   /** The job's store's digest at its entries: each entry's source. */
   readonly digest: string;
   readonly entries: readonly EntryCell[];
@@ -121,6 +123,8 @@ export interface Lv02Evidence {
   /** The job's order: its read, every child closed, STOP-PAID restored, each entry opened and closed. */
   readonly order: readonly string[];
   readonly sent: number;
+  /** T103h (ADR-441): what each multi-process condition read (`processDeps`' `read`), kept for the job's reading. */
+  readonly conditions?: unknown;
 }
 export interface Lv02Collect {
   readonly artifact: string;
@@ -131,6 +135,10 @@ export interface Lv02Collect {
   readonly restored: () => void | Promise<void>;
   /** INJ-02l's independent home's root, a per-test root. */
   readonly own: string;
+  /** T103h (ADR-441; worker ruling 1): the hosts the job may reach, carried to the entries' T101b check. */
+  readonly hosts?: readonly string[];
+  /** T103h (ADR-441): the live job's handle as it starts, for the job's timer. */
+  readonly bind?: (h: { readonly stop: () => void }) => void;
 }
 /** A job's report; `hold` names its hold cell's rows, each with the table's clause or record (ADR-440). */
 export type Lv02Report = Lv03Report & {
@@ -238,18 +246,30 @@ export async function collectLv02(
     result: Promise<Lv02Result | CellResult>;
     close: () => Promise<unknown>;
     db: string;
+    stop: () => void;
   };
   let h: Handle;
+  let conditions: unknown;
+  let snapshots = (): readonly string[] => [];
   let read: (r: Lv02Result | CellResult) => Promise<Lv02Run[]>;
   if (job.id === "c02c") {
     h = runCellJob(job, deps);
     read = (r) => cellRuns(r as CellResult, h.db);
   } else {
     const ctx = { job, root: deps.root, key: deps.key, allowed: deps.allowed, dir: deps.dir };
-    const x = processDeps({ ...ctx, db: () => h.db, ms: deps.ms ?? 60_000 }, Date.now(), o);
+    // T103h (ADR-441): the job's binding reaches each condition's engine child too.
+    const haiku = deps.input?.haiku ? { haiku: deps.input.haiku } : {};
+    const x = processDeps(
+      { ...ctx, ...haiku, db: () => h.db, ms: deps.ms ?? 60_000 },
+      Date.now(),
+      o,
+    );
     h = runLv02Job(job, { ...deps, ...x.deps });
     read = (r) => killRuns(job, r as Lv02Result, h.db, x);
+    conditions = x.read;
+    snapshots = x.snapshots;
   }
+  o.bind?.(h);
   let closed = false;
   try {
     const r = await h.result;
@@ -269,6 +289,11 @@ export async function collectLv02(
       const role = copy === final.copy ? "final" : basename(dirname(copy));
       stores.push({ role, copy, digest: storeDigest(copy), scan: await o.scan(copy) });
     }
+    const snaps: Lv02Store[] = [];
+    for (const copy of snapshots()) {
+      const role = basename(dirname(copy));
+      snaps.push({ role, copy, digest: storeDigest(copy), scan: await o.scan(copy) });
+    }
     const digest = storeDigest(h.db);
     await o.restored();
     order.push("restored");
@@ -285,6 +310,7 @@ export async function collectLv02(
       jobs: [entry],
       artifact: o.artifact,
       stopPaid: deps.admission.stopPaid,
+      ...(o.hosts ? { hosts: o.hosts } : {}),
     });
     if (!e.ok) {
       return e;
@@ -293,7 +319,8 @@ export async function collectLv02(
     const entries = e.value.cells;
     return contracts.ok({
       ...{ job, result: r, runs: runs.map((x) => ({ ...x, jobCells: entries })), stores, digest },
-      ...{ entries, macos: { start, end: o.sw() }, order, sent: e.value.sent() },
+      snapshots: snaps,
+      ...{ entries, macos: { start, end: o.sw() }, order, sent: e.value.sent(), conditions },
     });
   } finally {
     if (!closed) {
