@@ -147,7 +147,7 @@ export async function ask(ctx: ConditionCtx, run: contracts.RunRef, label: strin
   const fake = { [name]: contracts.fakeCredential("anthropic-api-key", ASKER_SEED) };
   const key = keyed ? ctx.key : holdKey(fake, name);
   const s = spawnEngine(
-    { mode: "ask", root: ctx.root, op, key: name, job },
+    { mode: "ask", root: ctx.root, op, key: name, job, ...(ctx.haiku ? { haiku: ctx.haiku } : {}) },
     { allowed: ctx.allowed, dir: `${ctx.dir}/${label}`, started, key },
   );
   const ms = ctx.ms ?? 60_000;

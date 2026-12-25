@@ -27,6 +27,7 @@ import { CATALOGUE } from "./driver.js";
 import { RUN_ENDS } from "./dry-run.js";
 import { type Lv02Deps, type Lv02Job, type Lv02Key, type Lv02Writer, lv02Trials } from "./lv02.js";
 import {
+  type EngineInput,
   type EngineJob,
   type HeldKey,
   type Started,
@@ -126,6 +127,8 @@ export interface ConditionCtx {
   readonly dir: string;
   readonly db: () => string;
   readonly ms?: number;
+  /** T103h (ADR-441): the job's binding (`EngineInput.haiku`), so a condition's engine resumes the job's composition. */
+  readonly haiku?: EngineInput["haiku"];
 }
 /**
  * `job`'s conditions from `placement`: its children's input and its writer steps. `b3`'s children re-attach,
@@ -198,6 +201,7 @@ export function changedResume(replicate: number, ctx: ConditionCtx) {
           op: lv02Trials(ctx.job)[0] ?? "",
           key: ctx.key.name,
           run,
+          ...(ctx.haiku ? { haiku: ctx.haiku } : {}),
           job: { id, case: c, runs, bound: true, reattach: true, changed: true },
         },
         {

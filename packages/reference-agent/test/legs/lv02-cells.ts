@@ -260,7 +260,13 @@ export function runCellJob(j: Lv02Job, deps: Lv02Deps) {
     await Promise.all(children.map((c) => c.exited));
     return Promise.all(children.map((c) => emptied(c.child.pid as number)));
   };
-  return { result, close, runs, db };
+  // T103h (ADR-441): the job's timer stops the job as T103a's `stop()` does.
+  const stop = () => {
+    const why = "the job's runner timeout stops it";
+    stopped ??= contracts.refusal("budget_exhausted", why, ["limits", "duration"]);
+    pacer.close(stopped);
+  };
+  return { result, close, runs, db, stop };
 }
 
 /** INJ-02s's unattended branch at GATE-LIVE-0 (ruling 1 for T103e, point 3): a scope record, never a pass. */
