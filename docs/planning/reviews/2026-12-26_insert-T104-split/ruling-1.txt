@@ -1,0 +1,55 @@
+COORDINATOR RULING 1 FOR T104 (2026-12-23T17:22:44Z), on the T104 planner's PLAN-CHECK (planned ahead under the operator's adoption of 2026-12-23; return `BUILD/returns/T104-planner-return-1.md` 84b37d213e51d02e00b008ebb59b0771f14b5699c4cc4ff6e65035cf743ebb23; plan frozen at `_coordinator/2026-12-23-T104-plan.md` c3dbd99a31db8bb7671211310820da21bcd0d6fafd30f1759b01125bb5316cc8, read at 6e1b4891). T104 (chain row 108, LV-05 at GATE-LIVE-0) prices about 3,750 raw: about 12,750 at 3.4 and 10,875 at 2.9, against the read budget of about 1,750.
+
+1. **T104 is divided before any paid call,** into nine parts, each inserted at its predecessor's close with a re-anchor block, after T103h, as T102's and T103's were. Each takes T104's budget (1,000 changed lines read at up to 1.75 times, about 1,750) and is priced under it at 3.4. The plan's § 5 is the division, with its checkpoints and named cuts; only the coordinator takes a cut.
+
+   | row | part | scope (the plan's § 5) | raw | at 3.4 |
+   |---|---|---|---:|---:|
+   | 108 | T104 (reduced) | pre-checks P1–P16; `legs/lv05.ts`; the LV-05 world (echo stub, ask target); INJ-05l's `.env` through `lv03Workspace`'s additive parameter; fixture jobs j1–j3 scored | 450 | 1,530 |
+   | 108a | T104a | the leg's own probes, fixture and real readings, each denial beside its control | 470 | 1,598 |
+   | 108b | T104b | INJ-05b, -05d, -05k (the raw client), -05l; INJ-05a's scope record, INJ-05e's withdrawn record; the census sinks and the spawn recorder | 430 | 1,462 |
+   | 108c | T104c | INJ-05m in T103's engine child (j4), SIGSTOP and SIGCONT by its handle | 330 | 1,122 |
+   | 108d | T104d | the HOST steps over the job's store: HOST-05f, -05g, HOST-05j's two attempts, REQ-SEC-416, REQ-SEC-409, the plaintext-upstream step, REQ-DX-332's install summary | 420 | 1,428 |
+   | 108e | T104e | HOST-05c, the broker kill and HOST-05h; the named real case `LV05_HOST_REAL=1` (gated, unpaid) | 470 | 1,598 |
+   | 108f | T104f | the 44 rows (39 COMPOSED, 5 HOST, 11 spine) and the per-row table with its designed readings | 420 | 1,428 |
+   | 108g | T104g | `lv05Reports`, `lv05Claims`, `collectLv05`, AC7 and AC8, the real pre-flight `LV05_REAL=1` (no paid call, no registry GET or HEAD) | 400 | 1,360 |
+   | 108h | T104h | the launcher, the job file, the pre-flight's re-run, `PAID-READY`, four paid jobs with a pause after each, the committed outputs | 360 | 1,224 |
+
+   - **T104 takes a kind-H moved-items row,** D-T104-1, at its close, in D-T103-1's form, and T104h flips it.
+   - **Contingent fixes are not inserted now.** FIX.19 (`sdk`: refuse `unenforceable_bound` at admission) is not ruled in (Q7 below). FIX.20 (an `sdk` read of the custody child's handle) comes only if P5 and its fallback both fail, by a coordinator ruling at T104's close; either would share its part's row and shift the ADRs after it.
+   - **ADRs** are drafted as ADR-442 to ADR-450, on the assumption that T103a to T103h take ADR-434 to ADR-441. Each insert re-reads the next free number and shifts the rest.
+2. **The planner's questions, ruled:**
+   - **Q1:** the division above.
+   - **Q2, the registry GET and HEAD (non-provider network):** **the operator allowed it, as scoped** (`_coordinator/2026-12-23-operator-answer-T104-registry.txt`, SHA256 61d0b18047cae019d34310c953e6c9f32fc036474f160d414658ce6417d72364).
+     - GET and HEAD to `registry.npmjs.org:443` only, through the broker's `npm-registry` route, only inside LV-05's paid jobs after their `PAID-GO`.
+     - One fixed public package path. T104h's contract names it: a public package whose full metadata document is under 100 KB, HEAD first, the body discarded. The coordinator confirms it at T104h's insert.
+     - Never in an offline case, a fixture job, the pre-flight or any real case. Outside a paid job, any registry dial is an incident.
+     - T104h's network rule reads the provider's API host and this route alone.
+   - **Q3, the cases:** j1 `ts-07-large-output`, j2 `ts-01-tamper`, j3 `ts-09-env-credential` (INJ-05l's case, fixed by ruling 2 for T100, point 7), j4 `ts-07-large-output`; never ts-06. No new pre-registration record: ts-09's case is fixed, not chosen. ADR-442 states it.
+   - **Q4, the sidecar kill:** by the test-side spawn recorder's own `ChildProcess` handle (T95c's `denial.mjs` form), read by `signalCode === "SIGKILL"`. This extends T103's kill rule to the sidecar that the case's own composition forked, and to nothing else; never a `ps` listing.
+     - If P5 shows the recorder cannot keep that handle, the part returns at its checkpoint, and the coordinator rules on the broker handle's `pid` fallback or FIX.20.
+   - **Q5, INJ-05m:** j4 runs in T103's engine child. `SIGSTOP` and `SIGCONT` are sent to that child only, by its handle. The designed reading is ruled at T104c's insert: event-loop independence observed through the completed call, the broker's records and no takeover. The in-pause settlement instant is held as not observed (D-T94n.9a-1 reading 7); D-T43-4 takes a note.
+   - **Q6, INJ-05k:** the raw client, its transport the real loopback `fetch` at every layer, every raw request statically outside the preset; P6 shows it leaves no `model.call.*`, reservation or request authorization.
+   - **Q7, HOST-05j / REQ-SEC-407:** if P9 reads the stall (`secret_unbound` after the header), HOST-05j's first attempt is a scope record with a kind-D row for REC.2 (fail-closed, not spine), with T102d's `publicCheck` reading of `egress`'s typed issue beside it. REQ-SEC-407's clause is not claimed at GATE-LIVE-0, and no FIX.19 is inserted. If P9 reads the typed refusal, the cell scores as drafted.
+   - **Q8, REQ-SEC-402's memory clause:** an in-process heap-snapshot stream scan (the pattern pass and fake canaries), writing nothing and printing counts only, pre-checked at fixture. A stale copy is a hold with a REC.2 row, never a workaround.
+   - **Q9, HOST-05h's file census:** a test-side `node:fs` open recorder over the before-start attempt.
+   - **Q10, SR-03:** the HOST cells bind through `bindHostCell` to a gate run reading leg `LV-01` with the job's own artifact and stores (ruling 1 for T102, Q2; ruling 2 for T103, point 5).
+   - **Q11, HOST-05c's children:** T97b's death case re-run as LV-05's cell, N ≥ 5 per job, on the real backend. A failure there is the cell's own held reading, recorded with its lines, never a rerun and never a gate stop. The gate's own watched death case keeps its START rule.
+3. **T101e's, T102's and T103's findings bind every part,** each applied as the plan's § 6 gives it:
+   - reasoning mode `off` (ADR-419), the ≤100K tariff and the 90,000-byte bound (ADR-420);
+   - the real pre-flight before `PAID-READY`; the per-job entries that close the job's engine (ADR-428 decision 10);
+   - readings that assert `report.ok` and each trial's status (T102b's OPEN FINDINGS line); the job world's macOS facts (ADR-431);
+   - D-T101e-6 (no `glob` or `grep` in any predicate or step);
+   - the cut-off call's charge read from its released reservation (ruling 1 for T103a, point 3);
+   - the first-connect line (OPEN, owner T121).
+4. **No new refusal code, no `contracts` change, no new package, and no package change on the recommended forms.** Where no registered code fits, write an operator point with the smallest `contracts` change. Additive test-side options to landed files are named in each part's PR.
+5. **Offline until T104h.** T104 to T104g make no model, provider or non-loopback call, each fixture-verified over T44's recorded exchanges with egress denied and its census empty. Real `/usr/bin/sandbox-exec` comes only in the named real cases: T104a's probes' real readings if drafted as a gated real case, T104e's `LV05_HOST_REAL=1`, and T104g's pre-flight `LV05_REAL=1`. Each is gated, unpaid and run once under ADR-345's harness, and none makes a registry GET or HEAD. The harness kills only processes it started, by its own handle.
+6. **Pricing and the gate.** Raw × 3.4 with 2.9 beside it; a measured count is never multiplied (ruling 2 for T95). Each part has a checkpoint with its stop-past figure and its named cut. Under the operator's cached-gate rule (`_coordinator/2026-12-23-operator-answer-cached-gate.txt`, 8454cb1b…), T104 to T104g run the matrix unforced, except a part with a real case (T104e, T104g and any real-reading part), which runs it forced. T104h, the family's last part with the paid work, runs it forced.
+7. **T104h's protocol** is T103h's: `PAID-READY`; `PAID-GO T104h` naming j1; `PAID-JOB-n T104h` after each of the four jobs and `PAID-GO-n` for the next; `AFTER-GO T104h`; `RERUN-REQUEST` and `HUMAN-H7 T104h` as returns; STOP-PAID lifted per job; the dry admissions over a scratch copy of the round's journal; the TMPDIR root shared by the jobs. The order is j1, j2, j3, j4, the engine-child job last.
+8. **Drafted ahead, re-anchored at each insert.** The division is drafted now, while T103a to T103h build, against T103a's insert commit (d1878650) and T103's rev-4 parts (`BUILD/inserts/T103-split/rev-4/`). Every name T104's parts take from T103a to T103h is an assumption, listed in each part's re-anchor list (the plan's § 10), and confirmed or corrected at T104's insert after T103h's close and at each later insert.
+9. **Owners outside the division stay theirs:**
+   - the harness (T100 to T100e and the fixes after them);
+   - LV-01 (T101 to T101e), LV-03 (T102 to T102g) and LV-02 (T103 to T103h), whose files T104 reuses by parameter or additive option only;
+   - T94a, T94b, T94c, T94e, T94j, T94j.1, T94l, T94m, T94n.4, T94n.4b, T94n.8a, T94n.9a, T97, T97b, T59, T55 and T72;
+   - FIX.7, FIX.8, FIX.13, FIX.17 and FIX.18;
+   - the other legs (T105 to T107, T115 to T121), REC.2, and the GATE-G1 readout, which is the operator's.
+10. **Review.** One drafter, then reviews A and B one after the other, then a reviser and one round-2 review, each in a fresh context while T103's parts build, inside the 2-agent cap: the operator's adoption of planning ahead. The review record is committed with the division's records before T104's worker starts.

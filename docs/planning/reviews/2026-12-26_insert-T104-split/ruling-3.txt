@@ -1,0 +1,15 @@
+COORDINATOR RULING 3 FOR T104 (2026-12-23T20:54:18Z), on round 2 of the T104 division's review (`BUILD/returns/T104-split-review-2-return-1.md` ba77df9a8089eefe9a4ca024b181f026f7ee94fdf7ba8bc560233c70e3387784, REVISE: 6 blocking and 3 advisory findings, 45 replacements). Rulings 1 and 2 for T104 stand.
+
+1. **Round 2's findings are accepted, and its 45 replacements applied** by script on rev-3, each old string once, giving rev-4 (`BUILD/inserts/T104-split/rev-4/`, FINAL, read-only; hashes in `rev-4.sha`):
+   - the substitute path is a validated launcher value, never a committed change, keeping one `packages/` tree (ADR-421 decision 5);
+   - the GET's condition is the one registry command's own bound test, never a slot's or the model's;
+   - a `rerun` job places no registry probe, keeping the cap at 8;
+   - P6 returns at T104's checkpoint if the slot's `config` cannot reach `Injection.wrap`, and the coordinator rules then on the one additive change;
+   - T104d's cut goes to T104f, which takes its own cut with it;
+   - T104e's real case stays in T104g as its own gated case;
+   - the three advisories (the :82 row, GATE-G1's note, j4's placement).
+2. **The round-2 operator point.** The operator's answer named one fixed public package path. So a substitute path is used only after the operator's own answer approving that one path, asked at the time. Without it, the GET reads `not-run` in jobs 2 to 4 and the HEAD still runs on `/is-number`. One coordinator edit carries this into T104h's Paid execution, and `notes.md` § 13 records it.
+3. **The prices after round 2** (at 3.4): T104 1,632; T104a 1,768, whose cut the coordinator takes at its insert if T104's measured rate is past about 2.9; T104b 1,564; T104c 1,224; T104d 1,598; T104e 1,734; T104f 1,632; T104g 1,496; T104h 1,326. No chained cut passes about 1,750.
+4. **Next, at T103h's close:**
+   - the division's records commit before T104's worker: T104's amendment note, the "T104 divided" PHASE LOG line, and the review record `docs/planning/reviews/<day>_insert-T104-split/`, host paths shortened, in T103's form;
+   - T104's insert, re-anchored against T103a to T103h as landed (notes § 4's 17 assumptions), and each later part at its predecessor's close.

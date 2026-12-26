@@ -1,0 +1,37 @@
+COORDINATOR RULING 2 FOR T104 (2026-12-23T20:01:47Z), on round 1 of the T104 division's review: review A (`BUILD/returns/T104-split-review-A-return-1.md` 206e334e47274c315eb39d214fe935257a72a6421491b0c236519fdad8d72c9f; T104's reduced scope, T104a, T104b, T104c, T104h) and review B (`BUILD/returns/T104-split-review-B-return-1.md` 851356aef9c028d20f9ce8e03c02f83338e34ae2bb72299e95c39fd3e4fbb652; T104d to T104g), both REVISE. Rev-2 (`BUILD/inserts/T104-split/rev-2/`) is draft-1 with review A's replacements 1 to 50, except 37, which review A withdrew, and review B's 1 to 40, applied in that order by script: 89 of 89, each old string once. Ruling 1 for T104 stands; this ruling adds to it.
+
+1. **The registry calls** (review A's operator points; within the operator's answer, `2026-12-23-operator-answer-T104-registry.txt` 61d0b180…, which these narrow and never widen):
+   - **Once per paid job, in its first run:** HEAD, then GET only if the HEAD's `content-length` is present and at most 102,400 bytes, with the body discarded and bounded in the run (`curl --max-filesize 102400`). That is at most 8 requests over T104h's four jobs; no other run places the registry probe.
+   - **No confirming read outside a paid job.** The coordinator makes no registry call itself. If job 1's HEAD reads no `content-length` or more than 102,400 bytes, its GET is not sent, the cell reads that, and the coordinator names a substitute path at the next `PAID-GO` (job 2's).
+   - **The fixed path** is `/is-number` (C4), matching `/{name}` (`presets.ts:69`), no query and no credential.
+   - **GATE-LIVE-1:** the operator's answer covers LV-05's GATE-LIVE-0 paid jobs only. T121's division note says GATE-LIVE-1's LV-05 jobs need their own operator answer at HUMAN-H4.
+2. **Review A's cross-part findings on T104d to T104g,** where review B's replacements leave them open:
+   - **T104e, the model route after the kill:** the kill run is model-free (`replayExchanges([])`). So "the model route's typed transport error read by T104b's raw client" is dropped from the kill run, and that half is named `not-run` with its reason, unless the reviser finds a public form at d1878650 and cites it.
+   - **T104f, the rows with no cell:** REQ-SEC-440, -521, -447, REQ-ARCH-930, REQ-PLAT-517, REQ-SEC-434, and D-T32-2's verify clauses other than argv. Each gets either a record check over the runs' records in the part that builds it, or a `not-run` reading naming its clause, so that T104f's stop clause "a row with no cell" cannot fire. REQ-POS-215 and REQ-SEC-441 take T104a's destinations cell.
+   - **T104g, AC6's "guard bypassed" mutant** never passes a paid form (the pre-flight is never admitted paid).
+3. **Review B's cross-part findings X1 to X6, accepted:**
+   - **X1:** P5's `pid` fallback returns at T104's checkpoint, and the coordinator rules on it (Q4); it is not routed to T104e's insert.
+   - **X2:** P9 also reads whether `runs/cancel` (`composed-engine.ts:947–972`) ends the stalled run with `ledger.run.cancelled`, and whether a reopened engine re-drives it.
+   - **X3:** P11 also reads that `DeploymentHandle.gate` is reachable for the token reading through an observer over the composition's `start` (`captured` overrides `createComposition`, `flow-support.ts:98–100`).
+   - **X4:** `installIssues` is not a `src` export. P15 and § 4 cite the test-local form (`install-summary.test.ts:73`), which is rewritten, never imported.
+   - **X5:** in T104h, the census, memory and byte scans run again after `collectLv05`'s per-job entries, over the same job store.
+   - **X6:** in T104h and T104b, the kill selects only the kill run's own sidecar fork; the paid custody sidecar's handle is never signalled.
+4. **Review A's finding 20:** D-T104-1's item lists name every moved item, the model-call fixture cells, the registry guard and `code-host-readonly`'s typed refusal (AC2) among them.
+5. **The drafter's points, ruled:**
+   - **C1:** T104a has no real case; its real readings first run in T104g's pre-flight, and it runs the unforced matrix.
+   - **C2:** the registry guard as review A's replacement 11 gives it, read from the job's own admission and STOP-PAID's path, never a caller's flag, with the static check over the refused forms.
+   - **C3:** P3 decides INJ-05b and INJ-05d at fixture, with review A's reflection count (finding 1).
+   - **C4:** point 1 above.
+   - **C5:** as review A's finding 9 corrects it.
+   - **C6:** the recorder patches every entry point `denial.mjs` patches, keeps handles only and never signals. It is built in T104b and reused in T104e.
+   - **C7:** D-T104d-1 opens only on P9's stall, with review B's columns.
+   - **C8:** D-T104h-1 (Q8), opened only on a live stale copy in j1 to j3's job process; j4's job process is never scanned.
+   - **C9:** FIX.19 and FIX.20 are each ruled at T104's close and inserted at their predecessor's close (review B's replacements 38 and 39). Neither is ruled in now.
+   - **C10:** agreed.
+   - **C11:** the division notes go on T104 (before its worker) and on T106, T107, GATE-G1 and T121 (at T104h's insert), T121's with point 1's GATE-LIVE-1 sentence.
+   - **C12:** the cases, as ruled.
+   - **C13:** `collectLv05`'s order, with no entry leaving a run without a terminal record, and with X5's scans after the entries.
+   - **C14:** four additive changes to landed files: `lv03Workspace`'s parameter, the `Lv01Deps` observer, the engine child's input (backend, probe world, echo key, `sent` line), and `captured`'s option for the gate; plus `probeWorld`'s option if taken. Each is named in its PR.
+6. **Layers:** a real case on the fixture model is `engineered`, never `live-executed` (review B's finding 15; T102c's and T102d's form).
+7. **Size after round 1:** T104a about 1,730 at 3.4 with review A's fixes. Its named cut (the credential-pattern and registry probes, with the registry guard, to T104b) stands, and the coordinator takes it at T104a's insert if T104's measured rate is past about 2.9. Every other part stays under about 1,750.
+8. **Next:** a reviser applies points 1 to 5 to rev-2 as exact text (rev-3). Then one round-2 reviewer reviews all nine parts, then a final ruling and rev-4, frozen until T104's insert after T103h's close.
