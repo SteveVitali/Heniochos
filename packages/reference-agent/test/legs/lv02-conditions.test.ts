@@ -218,11 +218,31 @@ describe("INJ-02t: the validation attempt across a resume (AC3)", () => {
       [5, "SIGKILL", true],
     ]);
     // The B3 unknown surfaced and the run went on to its verify step; then the in-doubt attempt holds
-    // the completion gate: no success, the run's step budget ends it, typed.
-    expect([of(rs, "ledger.run.resumed").length, rs.at(-1)?.kind, p(rs.at(-1)).dimension]).toEqual([
+    // the completion gate: no success. No input answers the hold, so the run ends typed in its
+    // `awaiting_input` close's group, with nothing after the close but the terminal (FIX.20; ADR-442;
+    // the step budget's end this case read before, changed by ruling 1 for FIX.20, point 4).
+    const end = (rs.at(-1)?.payload ?? {}) as {
+      readonly reason?: string;
+      readonly cause?: string;
+      readonly errorClass?: string;
+    };
+    expect([
+      of(rs, "ledger.run.resumed").length,
+      rs.at(-1)?.kind,
+      end.reason,
+      end.cause,
+      end.errorClass,
+    ]).toEqual([
       2,
-      "ledger.run.budget_exhausted",
-      "steps",
+      "ledger.run.failed",
+      "verification_unavailable",
+      "instrument",
+      "verification_held",
+    ]);
+    const close = of(rs, "ledger.turn.closed").at(-1) as Rec;
+    expect([p(close).outcome?.kind, rs.slice(rs.indexOf(close) + 1).map((x) => x.kind)]).toEqual([
+      "awaiting_input",
+      ["ledger.run.failed"],
     ]);
     // The identity check's control: a new attempt of the same test command after the resume.
     const marker = of(second, "effects.effect.dispatched").at(-1) as Rec;

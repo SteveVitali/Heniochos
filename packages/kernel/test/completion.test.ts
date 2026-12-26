@@ -109,7 +109,9 @@ type Step =
   | "exhausted"
   | "throw"
   | "untyped"
-  | "unpassed";
+  | "unpassed"
+  | "held"
+  | "feedback";
 type Seams = Parameters<CompletionFactory>[1];
 /** A stand-in gate: each `beforeFinish` answers the next scripted value (the last repeats), its drafts conforming verdicts. */
 function standIn(
@@ -147,6 +149,13 @@ function standIn(
           log.decisions.push(d as CompletionDecision);
           return d as CompletionDecision;
         };
+        if (step === "held" || step === "feedback") {
+          // verify's hold (ADR-285 decision 3), an escalate with no feedback and no drafts; or an
+          // adopter's escalate with feedback and no drafts, which is none (FIX.20).
+          const d = { kind: "escalate", feedback: step === "held" ? [] : feedback, drafts: [] };
+          log.decisions.push(d as CompletionDecision);
+          return d as CompletionDecision;
+        }
         if (step === "throw") {
           throw new Error("the validator crashed");
         }
@@ -716,6 +725,96 @@ describe("terminal admission through the completion gate (T87a AC4; REQ-KRN-612,
           verification: { required: false, status: "not-run" },
         },
       });
+    }
+  });
+});
+
+describe("a hold that no pending input answers ends the run (FIX.20; ADR-442; ADR-285 decision 3; K6:343)", () => {
+  const closesOf = (r: Rig) =>
+    payloadsOf(r, "ledger.turn.closed").map((p) => (p.outcome as { kind: string }).kind);
+
+  it("ends failed/verification_unavailable · instrument in its awaiting_input close's group on both paths, with or without an input port: one turn, the gate asked once", async () => {
+    for (const d of [FINISH, YIELD]) {
+      for (const inputs of [undefined, inputPort().port]) {
+        const r = await rig([]);
+        const { ledger, groups } = grouped(r);
+        const g = standIn(["held", "allow"]);
+        const exit = await start(r, {
+          ledger,
+          ...(inputs ? { inputs } : {}),
+          strategy: strategy(() => d),
+          completion: g.factory,
+        }).exit;
+        expect(exit).toMatchObject({
+          kind: "ended",
+          outcome: {
+            kind: "failed",
+            reason: "verification_unavailable",
+            cause: "instrument",
+            errorClass: "verification_held",
+          },
+        });
+        // Asked once and never admitted, with nothing of verify's recorded; one turn, closed once, its directive kept.
+        expect([g.log.candidates.length, g.log.admits.length]).toEqual([1, 0]);
+        expect(kinds(r).filter((x) => x === REQUIREMENT || x === TASK)).toEqual([]);
+        expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task"]);
+        expect(
+          payloadsOf(r, "ledger.turn.closed").map((p) => [
+            (p.outcome as { kind: string }).kind,
+            (p.directive as { kind: string } | undefined)?.kind,
+          ]),
+        ).toEqual([["awaiting_input", d.kind]]);
+        // The close and the terminal are one group, the run's last.
+        expect([groups.at(-1), kinds(r).slice(-2)]).toEqual([
+          ["ledger.turn.closed", "ledger.run.failed"],
+          ["ledger.turn.closed", "ledger.run.failed"],
+        ]);
+      }
+    }
+  });
+
+  it("with a follow-up pending, the hold closes its turn awaiting_input, the input opens the next one (SD-130), and the later finish is asked again", async () => {
+    const r = await rig([]);
+    const ref: { h?: KernelRunHandle; sent?: Promise<unknown> } = {};
+    // Sent during the first (retry) decision, queued behind its completion section: it is committed, and
+    // still pending, when the second finish is held.
+    const g = standIn(["retry", "held", "allow"], {
+      during: async () => {
+        ref.sent ??= (ref.h as KernelRunHandle).send(
+          { parts: [{ kind: "text", text: "go on" }] } as never,
+          { scope: RUN.scope, principal: "principal-1", id: "op-held" } as never,
+          { whenBusy: "follow_up" },
+        );
+      },
+    });
+    ref.h = start(r, {
+      inputs: inputPort().port,
+      strategy: strategy(() => FINISH),
+      completion: g.factory,
+    });
+    expect(await ref.h.exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
+    expect(await ref.sent).toMatchObject({ kind: "accepted" });
+    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task", "input"]);
+    expect(closesOf(r)).toEqual(["awaiting_input", "run_ended"]);
+    expect(g.log.candidates).toHaveLength(3);
+  });
+
+  it("an escalate with feedback and no drafts is no hold: on both paths its turn closes awaiting_input, the loop goes on, and the later finish is asked again", async () => {
+    for (const d of [FINISH, YIELD]) {
+      const r = await rig([]);
+      const g = standIn(["feedback", "allow"]);
+      const exit = await start(r, {
+        inputs: inputPort().port,
+        strategy: strategy(() => d),
+        completion: g.factory,
+      }).exit;
+      expect(exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
+      expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual([
+        "task",
+        "continue",
+      ]);
+      expect(closesOf(r)).toEqual(["awaiting_input", "run_ended"]);
+      expect(g.log.candidates).toHaveLength(2);
     }
   });
 });

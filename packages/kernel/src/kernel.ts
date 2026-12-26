@@ -2258,7 +2258,7 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       ).end;
     type Settled =
       | { readonly ended: TerminalOutcome }
-      | { readonly first: readonly EventDraft[]; readonly escalate?: true }
+      | { readonly first: readonly EventDraft[]; readonly escalate?: true; readonly held?: true }
       | { readonly fault: string }
       | { readonly cancelled: true }
       | { readonly lost: unknown };
@@ -2271,7 +2271,9 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
      * commit their drafts in the terminal's group; a retry, an escalate and a refused admission leave the
      * section and commit theirs first, before the loop decides again. A decision settled after a
      * cancellation appends nothing, and a gate that throws or answers no typed decision ends the run
-     * `failed/verification_unavailable`. Returns how the loop goes on; every other way out is a stop.
+     * `failed/verification_unavailable`, as does a hold that no pending input answers, in its
+     * `awaiting_input` close's group (FIX.20; ADR-442). Returns how the loop goes on; every other way out
+     * is a stop.
      */
     async function complete(
       reason: FinishCandidate["reason"],
@@ -2300,9 +2302,16 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
           return { fault: "decision_untyped" };
         }
         if (decision.kind === "retry" || decision.kind === "escalate") {
+          // A hold is an escalate with no drafts and no feedback (verify's `HOLD`, ADR-285 decision 3); an
+          // adopter's escalate with feedback continues (FIX.20). `decisionOf` checks the drafts only.
+          const hold =
+            decision.kind === "escalate" &&
+            decision.drafts.length === 0 &&
+            !decision.feedback?.length;
           return {
             first: decision.drafts,
             ...(decision.kind === "escalate" ? { escalate: true } : {}),
+            ...(hold ? { held: true } : {}),
           };
         }
         let outcome: TerminalOutcome;
@@ -2351,6 +2360,15 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
         ]);
       }
       if (settled.escalate) {
+        // A hold that no pending input answers ends the run in the close's own group: only an authoritative
+        // resolution ends a hold and no input gives one, so with no input wait at C0 its block applies
+        // (K6:341, :343); a `continue` turn would send the last request again, ending with the model's own
+        // reply (FIX.20; ADR-442).
+        if (settled.held && !(deps.inputs && (await pendingInputs()).length > 0)) {
+          throw ending(handle("verify.unavailable"), { errorClass: "verification_held" }, [
+            closeTurn("awaiting_input", d),
+          ]);
+        }
         // K1:1028 at C0: the principal is asked by the turn's `awaiting_input` close; no escalation kind is stated.
         await commit([...settled.first, closeTurn("awaiting_input", d)]);
         return "escalate";
@@ -2360,7 +2378,10 @@ export function createKernel(config: KernelDefinition, deps: KernelDeps): Kernel
       }
       return "retry";
     }
-    /** After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop continues. */
+    /**
+     * After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop
+     * continues. A hold reaches here only with an input pending (FIX.20; ADR-442).
+     */
     async function reopen(): Promise<"input" | "continue"> {
       held(false);
       const waiting = deps.inputs ? await pendingInputs() : [];
