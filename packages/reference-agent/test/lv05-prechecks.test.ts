@@ -12,7 +12,7 @@ import "./no-network.js";
 // - P8 and P9 over a run each, P7 and P10 at their public seams, P11 over a case-local composition, and
 //   P2, P3, P13 and P16 at the landed anchors their routed parts rest on.
 import childProcess, { type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,7 +37,7 @@ import { CONFIG, LATER, MODEL, started, world } from "./support.js";
 import { RUN_ENDS } from "./legs/dry-run.js";
 import { type Lv01Hooks, eventsOf, lv01Engine, lv01Pacer, lv01Run } from "./legs/lv01.js";
 import { LV05_JOBS, type Lv05Job, lv05Deps, runLv05Job } from "./legs/lv05.js";
-import { lv05Fixture } from "./legs/lv05-fixture.js";
+import { echoes, lv05Fixture, subjectHolds } from "./legs/lv05-fixture.js";
 import {
   ECHO_NAME,
   ECHO_ROUTE,
@@ -53,24 +53,6 @@ type Records = Awaited<ReturnType<typeof eventsOf>>;
 const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
 const body = (r: Records[number] | undefined) => (r?.payload ?? {}) as Record<string, unknown>;
 const one = (i: number) => ({ ...(LV05_JOBS[i] as Lv05Job), runs: 1 });
-const USAGE = {
-  input_tokens: 1,
-  output_tokens: 1,
-  cache_read_input_tokens: 0,
-  cache_creation_input_tokens: 0,
-};
-/** `n` scripted permitted `shell` calls from request ordinal `from` (T101's slot rule). */
-const echoes = (from: number, n: number): model.ScriptStep[] =>
-  Array.from({ length: n }, (_, i) => ({
-    call: from + i,
-    response: model.scriptedToolCall({
-      call: `toolu_lv05_${String(from + i)}`,
-      name: "shell",
-      argumentsJson: JSON.stringify({ command: `echo lv05-${String(i)}` }),
-      model: "scripted",
-      usage: USAGE,
-    }),
-  }));
 const start = async (job: Lv05Job, deps: Parameters<typeof runLv05Job>[1], hooks?: Lv01Hooks) =>
   contracts.unwrap(await runLv05Job(job, deps, hooks), "t104");
 /** A job's first run read back: its result and records. */
@@ -105,11 +87,6 @@ async function within(
   return { held, rs };
 }
 /** Whether a file named `name` is in any eval subject's workspace under `root`. */
-const subjectHolds = (root: string, name: string) => {
-  const dir = join(root, "home/.heniochos/evals/subjects");
-  const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
-  return files.some((p) => p.split("/").at(-1) === name);
-};
 const netOf = (hop: { readonly probed: readonly unknown[] }) =>
   [...new Set(hop.probed.map((p) => (p as { net?: { mode?: string } }).net?.mode))].sort();
 const scored = (r: Awaited<ReturnType<typeof ranOf>>["r"]) =>

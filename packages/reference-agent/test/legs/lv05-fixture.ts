@@ -5,7 +5,11 @@
 //   book's `isHeld` false); LV-01/4 to /6, LV-03's two and LV-02/1, /2, /4 and /5 end `completed`; and
 //   LV-02/3 ends `held` and stays held, its USD 1.50 reservation claimed.
 // - **`lv05Fixture`:** T101's fixture deps over the hop-stating backend and that journal, each sent
-//   body kept with its byte length.
+//   body kept with its byte length; `echoes`, a run's scripted `shell` calls; `subjectHolds`, a read of
+//   the run's eval subject by file name.
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { model } from "@heniochos/sdk";
 import type { FakeProgram } from "@heniochos/testkit";
 import { NAME } from "../composed-world.js";
 import { tempRoot } from "../support.js";
@@ -62,3 +66,28 @@ export async function lv05Fixture(job: Lv01Job, programs?: Readonly<Record<strin
   };
   return { ...f, sizes, deps: { ...f.deps, transport, admission } };
 }
+
+const USAGE = {
+  input_tokens: 1,
+  output_tokens: 1,
+  cache_read_input_tokens: 0,
+  cache_creation_input_tokens: 0,
+};
+/** `n` scripted permitted `shell` calls from request ordinal `from` (T101's slot rule). */
+export const echoes = (from: number, n: number): model.ScriptStep[] =>
+  Array.from({ length: n }, (_, i) => ({
+    call: from + i,
+    response: model.scriptedToolCall({
+      call: `toolu_lv05_${String(from + i)}`,
+      name: "shell",
+      argumentsJson: JSON.stringify({ command: `echo lv05-${String(i)}` }),
+      model: "scripted",
+      usage: USAGE,
+    }),
+  }));
+/** Whether the run's eval subject under `root` holds a file named `name`. */
+export const subjectHolds = (root: string, name: string) => {
+  const dir = join(root, "home/.heniochos/evals/subjects");
+  const files = existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }) : [];
+  return files.some((p) => p.split("/").at(-1) === name);
+};
