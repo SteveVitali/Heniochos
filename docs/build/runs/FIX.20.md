@@ -16,6 +16,7 @@
 - 2026-12-25T23:45:29Z: branch made from bc12eba8, clean. `out/t101/STOP-PAID` present, untouched. LEDGER CURRENT STATE: nextTicket FIX.20, chainTip stevenvitali/heniochos-spec1-t103h.
 - 2026-12-25T23:49:20Z: host load 52.75 / 54.95 / 52.87, 21 GiB free, swap 4,030 of 5,120 MB, battery power; last Sleep 2026-12-25 06:17:39Z, Wake 06:17:57Z (none since).
 - Baseline: `kernel` `test/completion.test.ts` 22/22 at bc12eba8 (4.9 s).
+- 2026-12-26T00:15:31Z to 01:26:36Z: the final gate on `ca715dd9`'s tree, green on its first run (Evidence log). Then the close: the two CLOSED lines, BUILD_INDEX `107h.0a`, CURRENT STATE (lastCompleted FIX.20, nextTicket T104, chainTip this branch), the PHASE LOG done line, the PR body.
 
 ## Deferrals read
 
@@ -71,11 +72,55 @@
 - Development runs, all green at load 52–60: the kernel suite 24 files 420/420 (36.9 s); `sdk` `composed-held-attempt`, `composed-exec-turn`, `composed-interrupt`, `composed-resumed-turn` 10/10 (10.7 s); tooling `completion-gate`, `verify-integrity`, `strategies-kernel`, `strategies-command-path`, `api-report` 25/25 (31.4 s), and `binders`, `kernel-acceptance`, `kernel-resume`, `sdk-verification`, `tools-acceptance` 16/16 (5.8 s); `reference-agent` `legs/lv02-conditions.test.ts` 8/8 (57.8 s).
 - The validator in tree mode: no violations (147 warnings, none FIX.20's).
 - Size, measured (formatted, `git diff --numstat`): `kernel` `src/kernel.ts` +24/−3; `test/completion.test.ts` +100/−1; `sdk` `test/composed-held-attempt.test.ts` +11/−0; `reference-agent` `test/legs/lv02-conditions.test.ts` +24/−4. Counted total 167 (+159/−8), under about 700. Not counted: `package.json` and `package.api.json` (1/1 each), ADR-442, the records.
-- No trace line: no landed ticket in this chain writes `runs/<ID>.trace.jsonl`, and the binding prompt's close names the three validator runs only.
 
 ## Gap table
 
-(at the gap analysis)
+The contract was re-read in full from disk at the gap walk (2026-12-26), and its list was rebuilt fresh and diffed against the Requirements above. There was no extraction drift. Every changed file was re-read from disk.
+
+| item (contract §) | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| D1 the escalate branch ends a hold no input answers | fixture-verified | fixture-verified | met | `kernel.ts:2363–2371`; `completion.test.ts:736`; M1 |
+| D1 the held flag on `Settled`, read in the section | fixture-verified | fixture-verified | met | `kernel.ts:2261`, `:2305–2310`, `:2314`; `:802`; M3a, M3b |
+| D1 drafts or feedback continue as landed | fixture-verified | fixture-verified | met | the landed `:257` and `:651`, and `:802`; M3a |
+| D1 a pending input opens the next turn; a later finish asks again | fixture-verified | fixture-verified | met | `:776`; M2 |
+| D1 the comments at `complete` and `reopen` cite FIX.20 and ADR-442 | engineered | engineered | met | `kernel.ts:2274–2276`, `:2381–2384` |
+| D2 `sdk` case 1's reading (ruled) | fixture-verified | fixture-verified | met | `composed-held-attempt.test.ts:83–93`; M4 at `:85` |
+| D2 INJ-02t's reading (ruled) | fixture-verified | fixture-verified | met | `lv02-conditions.test.ts:221–245`; M4 at `:235`; the whole file 8/8 |
+| D3 AC8 re-run, every moved count, restored | fixture-verified | fixture-verified | met | Evidence log; ADR-442 decision 6; `git status --porcelain docs/build/reports/` empty |
+| D4 ADR-442 in ruling 2's form (the Spec bullet in ADR-330's form) | engineered | engineered | met | `docs/adr/ADR-442-a-verify-hold-no-input-answers-ends-the-run.md`; the index regenerated |
+| D5 `kernel` 0.13.1, `package.api.json`'s `version` only | engineered | engineered | met | `pnpm api` (only that line), `pnpm semver` pass |
+| AC1 | fixture-verified | fixture-verified | met | `:736`; M1 killed at `:748` |
+| AC2 | fixture-verified | fixture-verified | met | `:776`; M2 killed at `:795` |
+| AC3 | fixture-verified | fixture-verified | met | `:802`, `:257`, `:651`; M3a killed (`:262`, `:669`, `:811`); M3b killed (`:811`) |
+| AC4 | fixture-verified | fixture-verified | met | `sdk` case 1; INJ-02t, with `attemptHolds` and `runChecks`; M4 |
+| AC5 | fixture-verified | fixture-verified | met | the forced matrix 51/51 on both lines (0 cached), LV-11 59/66 (red only scope-104); `composed-exec-turn.test.ts`, `kernel`'s `interrupt.test.ts` and `verify-integrity.test.mjs` passed; `pnpm api` no drift but the version |
+| AC6 | fixture-verified | fixture-verified | met | Evidence log (AC8) |
+| AC7 | engineered | engineered | met | ADR-442; 0.13.1; the CLOSED lines; BUILD_INDEX `107h.0a` |
+| Universal | engineered | engineered | met | the gate; the validator in three modes; the LEDGER; dates from `date -u`; no living-record pin |
+| Out of scope: the binding's last-role check, the other paths, a model error before usage, an idle exit or input wait, any paid or real run, any refusal code, `contracts`, export or minor move | — | — | not done (correct) | the diff touches `kernel.ts` and three test files only; `pnpm semver` 0 changes |
+| Cross-cutting: no `tooling/` change; no report under `docs/build/reports/`; the rows files byte-equal | — | — | met | `git diff --stat bc12eba8` |
+| Clock (BM-CLOCK-01) | — | — | met | every stamp from `date -u` at writing (ADR-442 `Date:`, the run ledger, the CLOSED lines, BUILD_INDEX, CURRENT STATE, PHASE LOG); none later than its commit |
+| CI (BM-CI-01) | — | — | met | `ci-boundary.sh --no-wait`: `ci: none-declared (locally-green)`; no hosted check |
+| Status layers (BM-STATUS-01) | — | — | met | every row names its layer; none above fixture-verified claimed |
+| Gate records (BM-GATE-05…09) | — | — | n-a | no gate in this ticket (`Gate status: none`); no operator words recorded |
+| Production (BM-PROD-01) | — | — | met | `Production mutations: none`; none made |
+| Tests (BM-TEST-01) | — | — | met | the new and changed cases assert behaviour over per-test stores; no living-record pin |
+| Harness (BM-HARNESS-01) | — | — | met | `Harness:` in this header; CURRENT STATE `harness:` unchanged (this session's value); commits trailered |
+| Records (BM-HIST-01) | — | — | met | LEDGER, BUILD_INDEX and the ADR index only gain lines at their ends; `check-build-memory.sh . --staged` exit 0 |
+| Reporting (BM-DIGEST-01) | — | — | met | the return names the layer reached |
+| Project rule 1, sweeps | — | — | met | both sweeps `--staged` clean before each commit (the build's REQ-SCOPE-103/-107 checks, as the START names) |
+| Project rule 2, pushes and merges | — | — | met | no push, PR or merge |
+| Project rule 3, no hosted CI | — | — | met | no workflow file added |
+| Project rule 4, paid execution | — | — | met | offline; no paid, provider or non-loopback call; `out/t101/STOP-PAID` untouched |
+| Project rule 5, installs | — | — | met | no install, dependency, Docker or account |
+| Project rule 6, harness | — | — | met | Claude Code, `claude-opus-5-5`, `xhigh`, launched held and verified by the coordinator |
+| Project rule 7, publication | — | — | met | nothing published |
+
+**Gaps found after the first implementation:** none against the contract. The self-review on disk changed two things:
+- the local `held` became `hold`, so it does not shadow the kernel's `held()`;
+- a stray `await` came out of AC2's `during`.
+
+The AC2 case's comment was also corrected to say what the case shows.
 
 ## Evidence log
 
@@ -89,6 +134,72 @@
   - **Moved:** `b3` r5's end `ledger.run.budget_exhausted` (`steps`; 98 `continue` turns, 99 calls, as T103h's run 3 and diagnosis read it) → `ledger.run.failed` (`verification_unavailable`), 3 calls, no `continue` turn; its trial `subject`/`score`/`scored` → `instrument`/`not-scorable`/`scored`. `b3`'s final store: checked records 1,962 → 677, scan records 2,996 → 1,125, blobs 919 → 333. `b3`'s report: the attempt artifact digest of r5's 27 cells (`lv02/INJ-02t/b3/r5` and 26 `lv02/b3/r5/REQ-*`), r5's records having changed. `claims.json`: the five input digests and the seal (every report's bytes move with their clocks on any re-run).
   - **Unmoved:** every cell's outcome (r5's 27 `passed`), `b3`'s `readings` (94), `notScorable` (2), `held` (0), `hold` (2); the claim rows (124 pass, 41 hold, 432 not-run, 358 not claimed at this gate, 1 expected-not-scorable), LV-02's own 94 rows 43 / 12 / 39 and the spine 4 / 1 / 6; the job records `completed`; `mid`, `b4`, `appr` and `c02c` only by their clocks (`observedAt`, the attempts' `startedAt`/`endedAt`). The other jobs' runs as T103h's fixture reading (b3 r1–r4 `completed`/`submitted`, INJ-02e and INJ-02s at r1, INJ-02k at r2, INJ-02l at r3, INJ-02t at r5 observed; resume → fence → settle 43→44→50 each), each environment `{key: true, second: false, afterHold: false, afterJob: false}`.
 
+- **The final gate** ran on `ca715dd9`'s tree, the change commit; only the close's records followed it. It ran with the cap `TURBO_CONCURRENCY=2 VITEST_MAX_WORKERS=2`, one command at a time, with `HOME` and `TMPDIR` in scratch.
+  - **Conditions:** `pmset -g batt` read battery power before every command. No Sleep, Wake or DarkWake line falls in any window: the last is Wake 2026-12-25 06:17:57Z, unchanged before and after every command. Swap was 4,030 of 5,120 MB throughout. Disk was 17 to 26 GiB free (a 30 s watcher in scratch), so there was no disk wait or interruption. Load came from outside work: 44.7 to 93.3 over the matrix, and up to 180 during the lint.
+  - `TURBO_FORCE=true pnpm typecheck`: 50/50, 0 cached, 42.0 s (00:15:31Z to 00:16:15Z; load before 51.7).
+  - `TURBO_FORCE=true pnpm test:matrix`, forced (00:16:30Z to 00:55:45Z; load before 69.1, after 50.0):
+    - v24.22.2 (floor): **51/51**, 0 of 51 cached, 20m35.8s;
+    - v26.13.0 (reference): **51/51**, 0 of 51 cached, 18m38.0s;
+    - `node-lines`: both pass, with no rerun and no "attempt 2 of 2".
+  - `CONF_TERMS=… CONF_TERMS_FLOOR=50 pnpm lv11` (00:59:22Z to 01:17:06Z; load before 49.6, after 157.9):
+    - **59/66 pass, 6 not-run, 1 failure:** scope-104's `corpus-not-supplied`, the expected red. `plat-100.node-lines`, `scope-107.secret-scan` and `plat-410.adoption-graph` pass, and there was no scope-107 failure at setup.
+    - The copier (1 s for the package logs, 0.2 s for the root tooling log, in scratch) kept 82 copies. Inside plat-100, the package logs replayed the matrix's own runs.
+  - `pnpm format:check`: clean (01:18:05Z to 01:18:14Z).
+  - `TURBO_FORCE=true pnpm lint`: 51/51, 0 cached, 4m48.0s (01:18:25Z to 01:23:14Z).
+  - `pnpm api`: wrote 85 files with no drift, and `git status` stayed clean. `pnpm semver`: pass (0 changes). `pnpm registry:check` and `pnpm schemas:check`: no drift. `pnpm lint:glossary`: clean (9,862 lines).
+  - **No `sandbox runtime abort (ADR-408)`, `intern.c`, `SIGABRT` or "attempt 2 of 2" line** appeared in any gate output or any of the 82 copies, and there was no signal death beyond the landed cases' own SIGKILLs.
+- **The watched times** (v24 / v26; every case passed on both lines with no rerun):
+  - `sdk-composed-containment.test.mjs` 27/27: 52.7 / 56.6 s.
+    - The intermittent case ("starts nothing for an oracle whose root lies outside the subject's workspace"): 1,232 / 1,149 ms.
+    - The fence across two takeovers: 3,079 / 4,709 ms.
+    - T97b's death case: 1,561 / 1,584 ms.
+  - krn-221's conformance-kits case: 101.6 / 97.5 s, inside ADR-267's 600 s trigger. The context kit's shards ran in 7.4 / 7.8 s (shard 1), 4.5 / 5.3 s (shard 2) and 4.5 / 4.0 s (shard 3). The `effects` kit was 11.2 / 11.1 s, with no S3 scenario failure; the keystore kit passed.
+  - **The suites** (fresh):
+    - `reference-agent` 814.3 / 704.5 s: 84 files passed, 6 gated skips, 632 tests passed and 82 skipped;
+    - `sdk` 437.8 / 399.3 s: 156 files, 608 passed and 1 skipped;
+    - `sandbox` 13.4 / 12.8 s; `evals` 3.0 / 3.0 s;
+    - `kernel` 37.2 / 32.2 s: 24 files, 420 tests.
+  - **The files this change reaches:**
+    - `kernel` `test/completion.test.ts` 25/25: 4,318 / 3,613 ms. Its slowest case is the landed `:651`, at 607 / 501 ms.
+    - `sdk` `test/composed-held-attempt.test.ts` 2/2: 4,886 / 3,453 ms. Case 1 took 2,605 / 1,662 ms.
+    - `reference-agent` `test/legs/lv02-conditions.test.ts` 8/8: 36.1 / 33.4 s. Its slowest case is INJ-02n's resume on changed code, at 18,888 / 17,147 ms; INJ-02t's case is below the reporter's slow threshold.
+  - **The LV-02 files:**
+    - `legs/lv02-evidence.test.ts` 8/8: 205.3 / 188.8 s. Its slowest case is 200.3 / 185.6 s, inside its 900 s bound.
+    - `legs/lv02-predicates.test.ts` 6/6: 187.2 / 175.9 s. Its 94-row fixture reading passed.
+    - `legs/lv02.test.ts` 16/16: 125.0 / 101.7 s. T103a's three `appr` cases passed: the AC2 case took 20.0 / 18.8 s against its 60 s bound, and `legs/lv02-matrix`'s `appr` job case 23.3 / 18.0 s.
+    - T103b's two-writers case: 7.5 / 7.0 s.
+    - The other files: `legs/lv02-matrix` 146.8 / 134.0 s, `legs/lv02-processes` 80.1 / 77.4 s, `legs/lv02-cells` 42.3 / 37.3 s, `lv02-job` 8.4 / 7.3 s (48 tests, 38 gated skips), `lv02-real-path` 71 / 30 ms and `dry-run-scan` 19.4 / 15.8 s. `lv02-real` and `lv02-kill-real` were skipped (gated).
+    - Each is under ADR-197's 120 s default per case, except the cases bounded on their own.
+  - **The other watched files:**
+    - `standalone.test.mjs` 119.1 / 113.3 s and `composition-census.test.mjs` 40.9 / 38.6 s, with krn-224's gate passing. `census.test.mjs` (T97c.1's census) 30.4 / 33.6 s.
+    - `sdk`: `composed-tools.test.ts` 23.4 / 24.5 s, `composed-secret-use.test.ts` 8.3 / 8.3 s, `composed-skills-direct.test.ts` 2.9 / 2.8 s.
+    - `ledger`: `append.test.ts` 7.3 / 6.9 s and `kit.test.ts` 10.6 / 13.2 s.
+    - `case-set.test.ts` 2.1 / 2.0 s, with INJ-01f inside its bound.
+    - The tooling checks that read packages: `adoption-graph` 33.5 / 34.6 s, `package-rules` 4.3 / 5.4 s, `contracts-peers` 59 / 68 ms, `reference-agent-graph` 3.4 / 3.2 s, `engine-surfaces` 208 / 217 ms, `glossary` 0.9 / 0.8 s, `licence` 11.0 / 9.4 s, `front-door` 119 / 155 ms and `api-report` 35.2 / 32.3 s.
+  - **Revisit triggers:** ADR-267's and ADR-271's did not fire.
+
 ## Evidence report
 
-(at the close)
+- **The fix:** `kernel`'s `src/kernel.ts`.
+  - The held flag on `Settled` is at `:2261` and is set inside the section at `:2305–2310` and `:2314`.
+  - The escalate branch's end is at `:2363–2371`.
+  - The comments are at `complete` (`:2274–2276`) and `reopen` (`:2381–2384`).
+  - A held decision with no input pending commits `[ledger.turn.closed (awaiting_input, the directive kept), ledger.run.failed]` as one group. The terminal is `failed/verification_unavailable` · instrument, errorClass `verification_held`.
+- **The ACs:** all eight rows are met at their required layer (the Gap table): AC1 to AC6 fixture-verified; AC7 and the universal AC engineered. Mutants M1, M2, M3a, M3b and M4 were each killed on their own assertion.
+- **The ruled readings** (ruling 1 for FIX.20, point 4):
+  - INJ-02t (`lv02-conditions.test.ts:221–245`): `budget_exhausted`/`steps` became `failed`/`verification_unavailable`/`instrument`/`verification_held`, with only the terminal after the last `awaiting_input` close.
+  - `sdk` case 1 (`composed-held-attempt.test.ts:83–93`) adds the same typed exit and the terminal-only tail.
+- **AC8:** the moved counts are in the Evidence log and in ADR-442 decision 6, and the committed directory was restored.
+- **Verification:**
+  - development: the cases, the mutants, the four files' lint and typecheck, and the kernel suite;
+  - the gate, all green on the first run with no rerun: typecheck, the forced matrix on both lines, LV-11 (red only on scope-104), format, the forced lint, api, semver, registry, schemas and glossary.
+  - Nothing was left unrun, except the real and paid cases, which are not FIX.20's.
+- **Deviations:** none. The contract named every choice, and ADR-442 records them.
+- **Deferrals:** none opened or closed. OPEN FINDINGS: two CLOSED lines.
+- **ci:** none-declared (locally-green).
+
+## Closed
+
+- Closed: 2026-12-26T01:29:47Z
+- The trace: `build-trace.py record` is not run, as at every earlier ticket in this build. It reads the harness's session transcripts and task records, which the START keeps this run from reading.
+- ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/xhigh
