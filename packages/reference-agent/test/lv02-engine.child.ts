@@ -40,7 +40,7 @@ import {
 import { type ReferenceBindings, requestFlow } from "../src/index.js";
 import { sessionOf, verification } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
-import { G0_REASONING, jobWorld } from "./job-support.js";
+import { G0_REASONING, depsOf, jobWorld } from "./job-support.js";
 import { CONFIG, SCOPE, localIdentity, policyPath, started } from "./support.js";
 import type { Injection, RunSandbox } from "./legs/driver.js";
 import { CASE_SET } from "./legs/cases/case-set.js";
@@ -702,7 +702,13 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     const bytes =
       typeof b === "string" ? Buffer.byteLength(b) : b instanceof Uint8Array ? b.byteLength : -1;
     send({ t: "body", bytes });
-    return (asker ? none.fetch(u, init) : f.deps.transport(u, init)).catch((e: unknown) => {
+    // T103h (ADR-441): a paid job's request goes to the broker by the job's own route; never the asker's.
+    const to = asker
+      ? none.fetch
+      : input.haiku === "provider"
+        ? globalThis.fetch
+        : f.deps.transport;
+    return to(u, init).catch((e: unknown) => {
       send({ t: "unanswered" });
       throw e;
     });
@@ -743,6 +749,8 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
   const deps: Lv01Deps = {
     ...f.deps,
+    // T103h (ADR-441): Haiku 5.5's binding, as LV-01's and LV-03's jobs run it, in place of the fixture's.
+    ...(input.haiku ? depsOf(w, f.deps.admission, transport) : {}),
     world: w,
     key: input.key,
     transport,
@@ -873,7 +881,8 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     await approve(e, input.run, j.answer.answer);
   }
   const report = await evaluating;
-  send({ t: "report", report, sent: tally.sent });
+  // T103h (ADR-441): each fixture command's environment names (FIX.8's `testEnvironment`), for AC8.
+  send({ t: "report", report, sent: tally.sent, commands: f.names });
 }
 
 /**

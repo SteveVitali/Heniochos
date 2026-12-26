@@ -1,0 +1,36 @@
+--- a/packages/model/src/wire.ts	2026-12-25 16:33:03
++++ b/packages/model/src/wire.ts	2026-12-25 16:33:03
+@@ -177,6 +177,15 @@
+       }
+     }
+   }
++  // A request ending with the assistant's turn asks for prefill, which no C0 path does (the guard refuses
++  // `continue_from_partial`) and which the provider refuses for models without it (FIX.20).
++  if (request.messages.at(-1)?.role === "assistant") {
++    return no(
++      "assistant_prefill_unrecorded",
++      "a request ends with the user's turn or tool results, never the assistant's",
++      ["messages", request.messages.length - 1],
++    );
++  }
+   return undefined;
+ }
+ function safeParse(text: string): unknown {
+--- a/packages/model/test/wire.test.ts	2026-12-25 16:33:03
++++ b/packages/model/test/wire.test.ts	2026-12-25 16:33:03
+@@ -121,6 +121,15 @@
+         },
+         "tool_call_arguments_invalid",
+       ],
++      [
++        {
++          messages: [
++            { role: "user", content: [{ type: "text", text: "q" }] },
++            { role: "assistant", content: [{ type: "text", text: "a" }] },
++          ],
++        },
++        "assistant_prefill_unrecorded",
++      ],
+     ];
+     for (const [over, code] of cases) {
+       expect(checkAnthropicRequest(request(over))?.code, code).toBe(code);

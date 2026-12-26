@@ -321,6 +321,8 @@ export function superseded(
   },
 ) {
   const read: Superseded = { fence: [] };
+  // T103h (ADR-441; worker ruling 2): each snapshot's copy, for the job's census and byte scan.
+  const copies: string[] = [];
   const ms = o.ms ?? 60_000;
   const writer: Lv02Writer = {
     replicate,
@@ -346,7 +348,11 @@ export function superseded(
       };
     },
     after: async (next, run, held) => {
-      const at = (n: string) => snapshot(o.db(), `${o.dir}/supersede-${String(replicate)}-${n}`);
+      const at = async (n: string) => {
+        const s = await snapshot(o.db(), `${o.dir}/supersede-${String(replicate)}-${n}`);
+        copies.push(s.copy);
+        return s;
+      };
       const before = await stored((await at("before")).copy, run);
       const [taken] = before.resumed;
       read.fence.push(before.state.fence);
@@ -368,7 +374,7 @@ export function superseded(
       read.stop = before.state.fence > (read.fence[0] ?? Infinity) ? "superseded" : undefined;
     },
   };
-  return { writer, read };
+  return { writer, read, copies };
 }
 
 /**

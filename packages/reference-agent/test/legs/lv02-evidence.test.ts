@@ -8,7 +8,7 @@ import "../no-network.js";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
@@ -60,14 +60,17 @@ const count = (s: (row: string) => string | undefined, rows: readonly string[]) 
 type World = Awaited<ReturnType<typeof lv02World>>;
 /** Each job's `collectLv02` order, or its refusal's code, kept as it returns (AC3 reads it). */
 const orders: Record<string, readonly string[]> = {};
+/** Each job's store copies handed to its scan, by their directories (worker ruling 2 for T103h). */
+const scanned: Record<string, string[]> = {};
 
 async function collect(id: string) {
   const j = LV02_JOBS.find((x) => x.id === id) as (typeof LV02_JOBS)[number];
   const w = await lv02World(id, KEY);
   const reads: string[] = [];
+  const handed: string[] = (scanned[id] = []);
   const made = await collectLv02(j, w.deps, {
     artifact,
-    scan: () => SCAN,
+    scan: (copy) => (handed.push(basename(dirname(copy))), SCAN),
     // `sw_vers`' stand-in, counting its reads: one at the job's start, one at its end.
     sw: () => (reads.push(id), NAMED_BUILD),
     restored: () => writeFileSync(w.admission.stopPaid, ""),
@@ -184,6 +187,13 @@ describe("LV-02's leg report per job (T103g, AC1)", () => {
           r.stores.map(() => [[], ["blobs", "records", "store"]]),
         );
         expect([e.stores.map((s) => s.role)[0], r.job.ref.length > 0]).toEqual(["final", true]);
+        // Worker ruling 2 for T103h: INJ-02k's two snapshots (`b3` r2) go to the scan as each kill's does;
+        // AFTER-GO item 1: so does INJ-02l's own home store (`b3` r3), copied once the job has ended.
+        const snaps = job === "b3" ? ["supersede-2-before", "supersede-2-after", "own-home"] : [];
+        expect([(e.snapshots ?? []).map((s) => s.role), scanned[job]]).toEqual([
+          snaps,
+          [...e.stores.map((s) => s.role), ...snaps],
+        ]);
         expect(r.evidence.cells.every((c) => c.subjectDigest === artifact)).toBe(true);
         // The HOST cells bind to the LV-01 gate run with the job's build and stores (P-C).
         const host = r.cells.filter((c) => c.condition.startsWith("HOST-")).map((c) => c.bound);

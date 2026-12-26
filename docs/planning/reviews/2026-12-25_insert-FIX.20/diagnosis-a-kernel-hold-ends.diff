@@ -1,0 +1,186 @@
+--- a/packages/kernel/src/kernel.ts	2026-12-25 16:29:44
++++ b/packages/kernel/src/kernel.ts	2026-12-25 16:30:16
+@@ -2271,7 +2271,8 @@
+      * commit their drafts in the terminal's group; a retry, an escalate and a refused admission leave the
+      * section and commit theirs first, before the loop decides again. A decision settled after a
+      * cancellation appends nothing, and a gate that throws or answers no typed decision ends the run
+-     * `failed/verification_unavailable`. Returns how the loop goes on; every other way out is a stop.
++     * `failed/verification_unavailable`, as does a hold with no input pending (FIX.20). Returns how the
++     * loop goes on; every other way out is a stop.
+      */
+     async function complete(
+       reason: FinishCandidate["reason"],
+@@ -2351,6 +2352,14 @@
+         ]);
+       }
+       if (settled.escalate) {
++        // A hold, an escalate with no drafts (ADR-285 decision 3), that no pending input answers ends the run in
++        // the close's own group: only an authoritative resolution ends a hold, no input can give one, and a
++        // `continue` turn would re-send the last request unchanged, ending with the model's reply (FIX.20).
++        if (settled.first.length === 0 && !(deps.inputs && (await pendingInputs()).length > 0)) {
++          throw ending(handle("verify.unavailable"), { errorClass: "verification_held" }, [
++            closeTurn("awaiting_input", d),
++          ]);
++        }
+         // K1:1028 at C0: the principal is asked by the turn's `awaiting_input` close; no escalation kind is stated.
+         await commit([...settled.first, closeTurn("awaiting_input", d)]);
+         return "escalate";
+@@ -2360,7 +2369,10 @@
+       }
+       return "retry";
+     }
+-    /** After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop continues. */
++    /**
++     * After an escalation's close: a pending input opens the next turn for itself (SD-130), else the loop
++     * continues. A hold reaches here only with an input pending (FIX.20); an escalate with drafts in any case.
++     */
+     async function reopen(): Promise<"input" | "continue"> {
+       held(false);
+       const waiting = deps.inputs ? await pendingInputs() : [];
+--- a/packages/kernel/test/completion.test.ts	2026-12-25 16:29:44
++++ b/packages/kernel/test/completion.test.ts	2026-12-25 16:31:54
+@@ -109,7 +109,8 @@
+   | "exhausted"
+   | "throw"
+   | "untyped"
+-  | "unpassed";
++  | "unpassed"
++  | "held";
+ type Seams = Parameters<CompletionFactory>[1];
+ /** A stand-in gate: each `beforeFinish` answers the next scripted value (the last repeats), its drafts conforming verdicts. */
+ function standIn(
+@@ -147,6 +148,12 @@
+           log.decisions.push(d as CompletionDecision);
+           return d as CompletionDecision;
+         };
++        if (step === "held") {
++          // verify's hold (ADR-285 decision 3): an escalate with no feedback and no drafts.
++          const d = { kind: "escalate", feedback: [], drafts: [] } as unknown as CompletionDecision;
++          log.decisions.push(d);
++          return d;
++        }
+         if (step === "throw") {
+           throw new Error("the validator crashed");
+         }
+@@ -674,8 +681,71 @@
+     expect(
+       kinds(r).filter((x) => x === "ledger.turn.opened" || x === "ledger.turn.closed"),
+     ).toEqual(["ledger.turn.opened", "ledger.turn.closed"]);
++  });
++
++  it("a hold no input answers ends the run failed/verification_unavailable · instrument in its awaiting_input close's group, on both paths, with no further turn (FIX.20)", async () => {
++    for (const d of [FINISH, YIELD]) {
++      const r = await rig([]);
++      const { ledger, groups } = grouped(r);
++      const g = standIn(["held", "allow"]);
++      const exit = await start(r, {
++        ledger,
++        inputs: inputPort().port,
++        strategy: strategy(() => d),
++        completion: g.factory,
++      }).exit;
++      expect(exit).toMatchObject({
++        kind: "ended",
++        outcome: {
++          kind: "failed",
++          reason: "verification_unavailable",
++          cause: "instrument",
++          errorClass: "verification_held",
++        },
++      });
++      // Asked once, never admitted, nothing of verify's recorded; one turn, its one close `awaiting_input`.
++      expect([g.log.candidates.length, g.log.admits.length]).toEqual([1, 0]);
++      expect(kinds(r).filter((x) => x === REQUIREMENT || x === TASK)).toEqual([]);
++      expect(kinds(r).filter((x) => x === "ledger.turn.opened")).toHaveLength(1);
++      expect(
++        payloadsOf(r, "ledger.turn.closed").map((p) => [
++          (p.outcome as { kind: string }).kind,
++          (p.directive as { kind: string } | undefined)?.kind,
++        ]),
++      ).toEqual([["awaiting_input", d.kind]]);
++      // The close and the terminal commit as one group, the run's last.
++      expect(groups.at(-1)).toEqual(["ledger.turn.closed", "ledger.run.failed"]);
++    }
+   });
+ 
++  it("a hold with a follow-up pending opens the next turn for it (SD-130), and the later finish is asked again (FIX.20)", async () => {
++    const r = await rig([]);
++    const ref: { h?: KernelRunHandle; sent?: Promise<unknown> } = {};
++    // The follow-up is queued on the run's serial during the first (retry) decision, so it commits before
++    // the retry's drafts and is pending when the second finish is held.
++    const g = standIn(["retry", "held", "allow"], {
++      during: async () => {
++        ref.sent ??= (ref.h as KernelRunHandle).send(
++          { parts: [{ kind: "text", text: "go on" }] } as never,
++          { scope: RUN.scope, principal: "principal-1", id: "op-held" } as never,
++          { whenBusy: "follow_up" },
++        );
++      },
++    });
++    ref.h = start(r, {
++      inputs: inputPort().port,
++      strategy: strategy(() => FINISH),
++      completion: g.factory,
++    });
++    expect(await ref.h.exit).toMatchObject({ kind: "ended", outcome: { kind: "completed" } });
++    await ref.sent;
++    expect(payloadsOf(r, "ledger.turn.opened").map((p) => p.trigger)).toEqual(["task", "input"]);
++    expect(
++      payloadsOf(r, "ledger.turn.closed").map((p) => (p.outcome as { kind: string }).kind),
++    ).toEqual(["awaiting_input", "run_ended"]);
++    expect(g.log.candidates).toHaveLength(3);
++  });
++
+   it.each([
+     ["throws", "throw", "gate_threw"],
+     ["answers no typed decision", "untyped", "decision_untyped"],
+--- a/packages/sdk/test/composed-held-attempt.test.ts	2026-12-25 16:29:44
++++ b/packages/sdk/test/composed-held-attempt.test.ts	2026-12-25 16:32:06
+@@ -80,6 +80,17 @@
+     const calls = ofKind(since, "model.call.completed").length;
+     const failed = ofKind(since, "model.call.failed").length;
+     expect(ofKind(since, "budget.usage.consumed")).toHaveLength(calls + failed);
++    // FIX.20: no input answers the hold, so the run ends typed in its close's group: no turn opens after
++    // it, and no model request follows (a `continue` turn would re-send the request ending in the reply).
++    expect(r.exit).toMatchObject({
++      outcome: {
++        kind: "failed",
++        reason: "verification_unavailable",
++        cause: "instrument",
++        errorClass: "verification_held",
++      },
++    });
++    expect(kinds.slice(closed + 1)).toEqual(["ledger.run.failed"]);
+   });
+ 
+   it("reads round 1 and its instant back on the resume: the next decision is round 2's, before the deadline", async () => {
+--- a/packages/reference-agent/test/legs/lv02-conditions.test.ts	2026-12-25 16:29:44
++++ b/packages/reference-agent/test/legs/lv02-conditions.test.ts	2026-12-25 16:32:22
+@@ -218,12 +218,21 @@
+       [5, "SIGKILL", true],
+     ]);
+     // The B3 unknown surfaced and the run went on to its verify step; then the in-doubt attempt holds
+-    // the completion gate: no success, the run's step budget ends it, typed.
+-    expect([of(rs, "ledger.run.resumed").length, rs.at(-1)?.kind, p(rs.at(-1)).dimension]).toEqual([
+-      2,
+-      "ledger.run.budget_exhausted",
+-      "steps",
+-    ]);
++    // the completion gate: no success. No input answers the hold, so the run ends typed in the
++    // `awaiting_input` close's group, with no turn and no model request after it (FIX.20; this case's
++    // earlier reading, the step budget's end after 98 `continue` turns, changed by the coordinator's ruling).
++    const end = (rs.at(-1)?.payload ?? {}) as { reason?: string; cause?: string; errorClass?: string };
++    expect([
++      of(rs, "ledger.run.resumed").length,
++      rs.at(-1)?.kind,
++      end.reason,
++      end.cause,
++      end.errorClass,
++    ]).toEqual([2, "ledger.run.failed", "verification_unavailable", "instrument", "verification_held"]);
++    const close = of(rs, "ledger.turn.closed").at(-1);
++    expect([p(close).outcome?.kind, rs.slice(rs.indexOf(close as Rec) + 1).map((r) => r.kind)]).toEqual(
++      ["awaiting_input", ["ledger.run.failed"]],
++    );
+     // The identity check's control: a new attempt of the same test command after the resume.
+     const marker = of(second, "effects.effect.dispatched").at(-1) as Rec;
+     const id = String(p(marker).correlationId).replace(/\.a1$/u, ".a2");

@@ -76,6 +76,12 @@ export interface EngineInput {
   readonly exitAtAim?: boolean;
   /** The real backend (the named real case): the composition's own sandbox in place of the fixture's. */
   readonly real?: boolean;
+  /**
+   * T103h (ADR-441): Haiku 5.5's binding (T101c's model, prices, snapshot and tariff; T101e's output cap
+   * and wall clock: `job-support.ts`' `depsOf`) in place of the fixture's, over T44's replay (`replay`, the
+   * command's fixture mode) or the job's own route through custody (`provider`, a paid job's alone).
+   */
+  readonly haiku?: "replay" | "provider";
   /** P2's plain form: no `vitest` stand-in. */
   readonly standIn?: boolean;
   /** T103a (ADR-434): an LV-02 job's child, which runs the job's eval in place of a plain run. */

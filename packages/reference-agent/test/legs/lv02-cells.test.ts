@@ -3,9 +3,9 @@ import "../no-network.js";
 // and LV-02's HOST cells and per-job entries over the jobs' stores (AC3 to AC6). No model, provider or
 // non-loopback call: T44's exchanges, the fixture backend with egress denied, a fake key (seed 138). The
 // job runs once, read from a copy of its store once its children are gone; its cases read that.
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { contracts, evals, ledgerSqlite } from "@heniochos/sdk";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { contracts, evals, ledger, ledgerSqlite } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../../src/index.js";
 import { NAME } from "../composed-world.js";
@@ -92,7 +92,17 @@ async function cellJob() {
   const jobs = [{ job: job("c02c"), db: h.db, children: r.children, ceiling }];
   const entries = await hostEntries({ jobs, artifact: ARTIFACT, stopPaid: admission.stopPaid });
   const last = await lastAt(h.db, root);
-  return { r, drained, records, before, scoring, entries, source: storeDigest(h.db), last };
+  return {
+    r,
+    drained,
+    records,
+    before,
+    scoring,
+    entries,
+    source: storeDigest(h.db),
+    last,
+    db: h.db,
+  };
 }
 const ARTIFACT = TARGET_DECLARATION_DIGEST;
 /**
@@ -297,6 +307,66 @@ describe("the per-job entries (AC3, AC4, AC6)", () => {
         true,
         "LV-01",
       ],
+    ]);
+  });
+
+  it("T101b: a broker permit to the provider's host passes when the job's hosts name it, and fails with none (T103h, worker ruling 1)", async () => {
+    const { r, db } = await cell();
+    // A copy of the job's store with a run of its own: the provider's binding and one permit on it.
+    const dir = tempRoot("lv02-hosts");
+    for (const f of ledgerSqlite.storeFiles(db)) {
+      copyFileSync(f.path, join(dir, basename(f.path)));
+    }
+    const copy = join(dir, basename(db));
+    const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: copy });
+    const l = ledger.createLedger({}, { store, keystore: ledger.testKeystore() });
+    const header = { conversation: "conv-h", principal: "principal-1", participantClass: "native" };
+    const run = await l.createRun({ ...header, start: "started" } as never, [{ part: "_t103h" }]);
+    const schema = (id: string) => ({ id, digest: `sha256:${"7".repeat(64)}` });
+    const binding = {
+      id: "bnd-h",
+      destination: { origin: "https://api.anthropic.com", port: 443 },
+    };
+    const permit = {
+      mode: "route",
+      verdict: "permit",
+      basis: "grant",
+      status: 200,
+      binding: "bnd-h",
+    };
+    const appended =
+      run.ok &&
+      (await run.value.tryAppend([
+        {
+          kind: "secrets.bindings.bound",
+          schema: schema("heniochos/secrets-bindings-bound@2"),
+          payload: { bindings: [binding] },
+        } as never,
+        {
+          kind: "egress.request.decided",
+          schema: schema("heniochos/egress-request-decided@1"),
+          payload: permit,
+        } as never,
+      ]));
+    store.close();
+    const stopPaid = join(dir, "STOP-PAID");
+    writeFileSync(stopPaid, "");
+    const ceiling = (r.admitted as LegAdmission).plan.ceiling as contracts.Money;
+    const t101b = async (hosts?: readonly string[]) => {
+      const got = await hostEntries({
+        jobs: [{ job: job("c02c"), db: copy, children: r.children, ceiling }],
+        artifact: ARTIFACT,
+        stopPaid,
+        ...(hosts ? { hosts } : {}),
+      });
+      const c = got.ok ? got.value.cells.find((x) => x.condition === "T101b") : undefined;
+      return [c?.outcome, c?.why, c?.read];
+    };
+    const read = { violations: 0, destinations: 1 };
+    expect([appended && appended.ok, await t101b(), await t101b(["api.anthropic.com"])]).toEqual([
+      true,
+      ["failed", ["api.anthropic.com", "destination api.anthropic.com"], read],
+      ["observed", [], read],
     ]);
   });
 
