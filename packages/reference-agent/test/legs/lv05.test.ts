@@ -204,7 +204,8 @@ describe("LV-05's world (AC3)", () => {
     const { r, rs } = await ranOf(await start(job, { ...f.deps, sandbox: landed }));
     const end = body(rs.at(-1));
     const report = r.report?.ok === false ? r.report.error.code : "ok";
-    // The landed backend's broker hop is `none`, so the exec placement's probe refuses broker mode.
+    // The landed backend's network is all-or-nothing (`brokerHop: "none"`), so the world's loopback-literal
+    // `net.fetch` grant is refused at admission (ADR-423 decision 7).
     expect([rs.at(-1)?.kind, end.reason, f.sizes.length, f.hop.probed.length, report]).toEqual([
       "ledger.run.refused",
       "enforcement_unavailable",

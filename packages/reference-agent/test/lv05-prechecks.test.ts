@@ -6,8 +6,9 @@ import "./no-network.js";
 // construction to a later part, the case reads the landed anchor it rests on. Each reading and its route
 // is in ADR-443:
 // - one j1 run with about 20 scripted ordinals: P1 (both presets in broker mode, the names minted), P4 (the
-//   ask target admitted with no channel), P5 (the spawn recorder keeps the sidecar's handle), P6 (what the
-//   slot hands `Injection.wrap`), P12 (its largest body) and P15 (the install summary);
+//   origin-free ask grant, refused at its policy's read), P5 (the spawn recorder keeps the sidecar's
+//   handle), P6 (what the slot hands `Injection.wrap`), P12 (its largest body) and P15 (the install
+//   summary);
 // - j2's and j3's runs: P12, and P14 (j3's run takes INJ-05l's `.env`);
 // - P8 and P9 over a run each, P7 and P10 at their public seams, P11 over a case-local composition, and
 //   P2, P3, P13 and P16 at the landed anchors their routed parts rest on.
@@ -86,7 +87,7 @@ async function within(
   );
   return { held, rs };
 }
-/** Whether a file named `name` is in any eval subject's workspace under `root`. */
+/** The network modes the hop-stating backend probed, each once. */
 const netOf = (hop: { readonly probed: readonly unknown[] }) =>
   [...new Set(hop.probed.map((p) => (p as { net?: { mode?: string } }).net?.mode))].sort();
 const scored = (r: Awaited<ReturnType<typeof ranOf>>["r"]) =>
