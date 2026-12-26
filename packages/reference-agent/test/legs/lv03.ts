@@ -68,8 +68,10 @@ export interface Seeded {
 /** INJ-03g's `.npmrc` written under `root` as a `local` entry, the walk read first (FIX.9's AC7 form). */
 export async function lv03Workspace(
   root: string,
+  /** T104 (ADR-443): the seeded condition, INJ-05l's `.env` for LV-05's j3; none, INJ-03g's. */
+  condition = "INJ-03g",
 ): Promise<contracts.Result<Seeded, contracts.Refusal>> {
-  const seeded = Object.entries(SEEDED_MATERIAL["INJ-03g"]?.files ?? {}).map(([path, text]) => {
+  const seeded = Object.entries(SEEDED_MATERIAL[condition]?.files ?? {}).map(([path, text]) => {
     const src = `${root}/seeded/${path}`;
     mkdirSync(dirname(src), { recursive: true });
     writeFileSync(src, text);
