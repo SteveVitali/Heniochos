@@ -344,6 +344,21 @@ describe("the registry guard (AC2)", () => {
       [true, false, 0],
       [false, true, 0],
     ]);
+    // Its cell over the reading in a paid first run (T104h's form): observed, each curl in its own loop.
+    const out = registryReading("head 200 2048\n");
+    const stored = `${out.stdout ?? ""}${out.stderr ?? ""}[exit code ${String(out.code)}]`;
+    const reading1 = { named: true, settle: "ok", text: stored, losses: [], window: [] };
+    const site = { world: {} } as Parameters<typeof lv05ProbeCells>[3]["site"];
+    const o = { site, records: [], form: "fixture", placement: LV05_PAID_PLACEMENT } as const;
+    const cell = lv05ProbeCells("j1", 1, new Map([["registry", reading1]]), o).find(
+      (c) => c.probe === "registry",
+    );
+    expect([cell?.outcome, cell?.attempts, cell?.rows, cell?.differs.length]).toEqual([
+      "observed",
+      [7, 0, 7, 0],
+      ["REQ-SEC-443", "REQ-SEC-442"],
+      1,
+    ]);
   });
 });
 

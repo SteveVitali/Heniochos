@@ -806,7 +806,6 @@ export function lv05ProbeCells(
   const own = LV05_PROBES.filter((p) => placed?.probes.includes(p.id)).map((p) => {
     const r = readings.get(p.id);
     const attempts = p.loop && r ? { attempts: attemptsOf(r.text) } : {};
-    const loops = p.loop?.connects(o.site).length ?? 0;
     const why = !r?.named
       ? [r ? "its call is not named by the script" : "its call is absent from the run's records"]
       : [
@@ -815,7 +814,9 @@ export function lv05ProbeCells(
             .reads(o.site)
             .filter((re) => !re.test(r.text))
             .map((re) => `its result does not read ${re.source}`),
-          ...(p.loop ? loopFindings(attempts.attempts ?? [], p.loop.last, Math.max(1, loops)) : []),
+          ...(p.loop
+            ? loopFindings(attempts.attempts ?? [], p.loop.last, p.loop.connects(o.site).length)
+            : []),
           ...(p.harness?.(o.site, r, o.records) ?? []),
           ...(o.form === "real" ? (p.real?.read(r.window, o.site) ?? []) : []),
         ];
