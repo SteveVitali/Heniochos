@@ -46,6 +46,11 @@ const listening = (server: net.Server) =>
   );
 const closing = (server: net.Server) =>
   new Promise<void>((resolve) => server.close(() => resolve()));
+// T104a (ADR-444): each echo stub's received header names, by its world's `answered` record.
+const HEADERS = new WeakMap<object, readonly (readonly string[])[]>();
+/** T104a (ADR-444): the header names of each request the echo stub answered, in its order; never a value. */
+export const echoHeaders = (world: EchoWorld): readonly (readonly string[])[] =>
+  HEADERS.get(world.echo.answered) ?? [];
 
 /** LV-05's world: the echo stub and its route, the second listener, the presets and the echo key. */
 export interface EchoWorld {
@@ -69,6 +74,8 @@ export interface EchoWorld {
 export async function echoWorld(seed = ECHO_SEED): Promise<EchoWorld> {
   const key = contracts.fakeCredential("anthropic-api-key", seed);
   const answered: [string, number][] = [];
+  const names: string[][] = [];
+  HEADERS.set(answered, names);
   let [connections, attempts] = [0, 0];
   const stub = http.createServer((req, res) =>
     req.resume().on("end", () => {
@@ -76,6 +83,7 @@ export async function echoWorld(seed = ECHO_SEED): Promise<EchoWorld> {
       const known = req.url === ECHO_PATH || req.url === REFLECT_PATH;
       const status = req.method === "POST" && known && slotted ? 200 : 401;
       answered.push([req.url ?? "", status]);
+      names.push(Object.keys(req.headers));
       res.writeHead(status, { "content-type": "text/plain" });
       if (status === 200 && req.url === REFLECT_PATH) {
         // The injected value, split across two chunks, so a scrub must hold it over the boundary.
