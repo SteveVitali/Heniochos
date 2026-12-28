@@ -626,7 +626,7 @@ export function scriptOf(p: Lv05Placed, s: Lv05Site, probes = LV05_PROBES): mode
   }));
 }
 /** The run's exec handle with each probe's command mapped to its program, which `programs` answers (fixture form). */
-const answered =
+export const answered =
   (scripts: ReadonlyMap<string, string>): NonNullable<Injection["sandbox"]> =>
   (fixture) =>
   (r) => {
@@ -691,12 +691,14 @@ export async function readingsOf(
   e: Captured,
   rs: Records,
   p: Lv05Placed,
+  // T104b (ADR-445): the conditions' ordinals, after the probes'.
+  ordinals: ReadonlyMap<string, number> = ordinalsOf(p),
 ): Promise<Map<string, Reading>> {
   const store = e.composition.store();
   const out = new Map<string, Reading>();
   const effect = (r: contracts.EventEnvelope | undefined) =>
     (r?.scope as { effect?: number } | undefined)?.effect;
-  for (const [id, call] of ordinalsOf(p)) {
+  for (const [id, call] of ordinals) {
     const at = rs.findIndex((r) => r.kind === "model.call.requested" && body(r).call === call);
     if (at < 0) {
       continue;
