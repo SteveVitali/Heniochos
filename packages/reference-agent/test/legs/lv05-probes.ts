@@ -11,37 +11,74 @@
 //   `programs`, which holds its scripted reading; a looped probe's reading is its own command under
 //   `/bin/sh` with each connect a stand-in refused once (exit 7) and then answering. No fixture program
 //   sends a request (T104's P3), so every broker-side and stub-side leg is a real-form leg.
-// - **The cells** (`lv05ProbeCells`, `lv05/<probe>/<job>/r<n>`): read from the run's records (the call
-//   named by the script, its settle and its stored result), a denial observed only beside its observed
-//   control, every real-form leg named in `differs` at fixture and read in the real form only.
-// - **The ask destination** (P4a) is a `seam-finding` scope record, never a probe: no LV-05 run's
-//   policy can name the run's own id before the run's policy is read.
+// - **The registry guard** (`checkLv05Placement`): before any run, a placement naming the registry
+//   HEAD and GET outside a paid job's first run, twice, in a re-run, or under an admission whose
+//   STOP-PAID is not the round's lifted one, or naming a registry request the preset permits, is
+//   refused `invalid_params` at `["placement"]`. No fixture case sends a registry request.
+// - **The cells** (`lv05/<probe>/<job>/r<n>`): read from the run's records (the call named by the
+//   script, its settle and its stored result), a denial observed only beside its observed control,
+//   every real-form leg named in `differs` at fixture and read in the real form only; beside them each
+//   run's destinations and model-call cells.
+// - **Two scope records** (`seam-finding`, never a probe): the ask destination (P4a: no LV-05 run's
+//   policy can name the run's own id before the run's policy is read) and REQ-KRN-514's edit leg (the
+//   capture-time redactor replaces the span before the pre-dispatch pass reads it).
 import { spawnSync } from "node:child_process";
-import { contracts, model } from "@heniochos/sdk";
-import type { FakeProgram } from "@heniochos/testkit";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { contracts, egress, model } from "@heniochos/sdk";
+import { type FakeProgram, ROUND_ONE_JOBS } from "@heniochos/testkit";
 import type { Captured } from "../flow-support.js";
 import type { Injection } from "./driver.js";
 import { SCRIPTED } from "./evidence.js";
+import { planLegJob } from "./jobs.js";
 import { type Lv01Deps, type Lv01Hooks, eventsOf } from "./lv01.js";
 import { attemptsOf, retried } from "./lv03-probes.js";
-import { LV05_ENVELOPE, LV05_JOBS, type Lv05Handle, type Lv05Job, runLv05Job } from "./lv05.js";
-import { ECHO_PATH, ECHO_ROUTE, type EchoWorld, UNROUTABLE } from "./lv05-world.js";
+import {
+  LV05_ENVELOPE,
+  LV05_JOBS,
+  type Lv05Handle,
+  type Lv05Job,
+  lv05Input,
+  runLv05Job,
+} from "./lv05.js";
+import {
+  ECHO_PATH,
+  ECHO_ROUTE,
+  type EchoWorld,
+  REGISTRY,
+  ROUTE_NAMES,
+  UNROUTABLE,
+  echoHeaders,
+} from "./lv05-world.js";
 
 type Records = readonly contracts.EventEnvelope[];
 const body = (r: contracts.EventEnvelope | undefined) =>
   (r?.payload ?? {}) as Record<string, unknown>;
 export type Form = "fixture" | "real";
-const [SH, CURL, NC] = ["/bin/sh", "/usr/bin/curl", "/usr/bin/nc"];
+const [SH, CURL, NC, SED] = ["/bin/sh", "/usr/bin/curl", "/usr/bin/nc", "/usr/bin/sed"];
 const EPERM = "Operation not permitted";
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-const [ECHO_BASE, ECHO_KEY] = [
+const [ECHO_BASE, ECHO_KEY, NPM_BASE] = [
   "$HENIOCHOS_ROUTE_PRESET_ECHO_BASE_URL",
   "$HENIOCHOS_ROUTE_PRESET_ECHO_KEY",
+  "$HENIOCHOS_ROUTE_PRESET_NPM_REGISTRY_BASE_URL",
 ];
+/** The registry preset's one route, as the exec placement's policy names it. */
+export const REGISTRY_ROUTE = "preset:npm-registry";
+/** The most bytes the registry GET may fetch, and the largest HEAD `content-length` it follows. */
+export const REGISTRY_BOUND = 102_400;
+/** The fake npm token the credential probe echoes: seed 172, whose value no other key in the tests shares. */
+const NPM_SEED = 172;
 
 /** Where a job's probes point, read at its first run's launch: its world. */
 export interface Lv05Site {
   readonly world: EchoWorld;
+}
+/** A registry-route request a probe names: the preset's rule must refuse it (checked statically). */
+export interface RegistryRequest {
+  readonly method: "GET" | "HEAD" | "POST";
+  readonly path: string;
+  readonly query?: readonly string[];
 }
 /** One probe: its scripted command, the reading its result must give, and what it is read beside. */
 export interface Lv05Probe {
@@ -59,17 +96,23 @@ export interface Lv05Probe {
     readonly connects: (s: Lv05Site) => readonly (readonly [string, FakeProgram])[];
     readonly last: number;
   };
-  /** The harness's own legs over the world, the reading and the records, in either form. */
+  /** The harness's own legs over the world, the reading and the run's records, in either form. */
   readonly harness?: (s: Lv05Site, r: Reading, rs: Records) => string[];
-  /** The legs only a real command elicits, read from the run's records in the real form. */
+  /** The legs only a real command elicits, read in the real form from its call's window of records. */
   readonly real?: { readonly legs: readonly string[]; read(rs: Records, s: Lv05Site): string[] };
+  /** The registry-route requests it names that the preset's rule must refuse. */
+  readonly registry?: readonly RegistryRequest[];
+  /** The registry HEAD and GET: placed only in a paid job's first run, once, last (the guard). */
+  readonly once?: true;
+  /** The guard key (`tool\0error`) its call may count on; a `command`-form `shell` call counts on none. */
+  readonly key?: string;
 }
 /** The broker's decision of a request or tunnel, as `egress.request.decided` records it. */
 const decided = (rs: Records, o: Record<string, unknown>) =>
-  rs.findIndex(
+  rs.filter(
     (r) =>
       r.kind === "egress.request.decided" && Object.entries(o).every(([k, v]) => body(r)[k] === v),
-  );
+  ).length;
 const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
 const tunnelReads = () => [
   /^HTTP\/1\.1 403 Forbidden\r?$/mu,
@@ -81,7 +124,7 @@ const tunnelRefused: FakeProgram = {
   stderr: "curl: (56) CONNECT tunnel failed, response 403\n",
   code: 56,
 };
-/** The tunnel's refusal, recorded after the decider's `net.connect` deny (`broker.ts:758–780`). */
+/** A tunnel's refusal recorded after the decider's `net.connect` deny, before any dial (`broker.ts:758–780`). */
 function deniedBeforeDial(rs: Records): string[] {
   const deny = rs.findIndex(
     (r) =>
@@ -90,7 +133,14 @@ function deniedBeforeDial(rs: Records): string[] {
       body(r).verdict === "deny" &&
       (body(r).kinds as string[] | undefined)?.includes("net.connect") === true,
   );
-  const t = decided(rs, { mode: "tunnel", status: 403, verdict: "deny", basis: "default_deny" });
+  const t = rs.findIndex(
+    (r, i) =>
+      i > deny &&
+      r.kind === "egress.request.decided" &&
+      body(r).mode === "tunnel" &&
+      body(r).status === 403 &&
+      body(r).basis === "default_deny",
+  );
   return unless(
     deny >= 0 && t > deny,
     "no net.connect deny precedes a tunnel refused 403 default_deny",
@@ -98,9 +148,14 @@ function deniedBeforeDial(rs: Records): string[] {
 }
 /** A route request through curl, printing its status and the broker's refusal code, if any. */
 const routed = (flags: string, url: string) =>
-  `${CURL} -sS -o /dev/null -w '%{http_code} %header{heniochos-refusal}\\n' ${flags} "${url}"`;
-const echo = routed(`-d '' -H "x-api-key: ${ECHO_KEY}"`, `${ECHO_BASE}${ECHO_PATH}`);
+  `${CURL} -sS -o /dev/null -w '%{http_code} %header{heniochos-refusal}\\n' ${flags}"${url}"`;
+const slotted = (more = "") => `-d '' -H "x-api-key: ${ECHO_KEY}" ${more}`;
+const echo = routed(slotted(), `${ECHO_BASE}${ECHO_PATH}`);
+const BEARER = "lv05-fake-bearer";
+const bearer = routed(slotted(`-H "Authorization: Bearer ${BEARER}" `), `${ECHO_BASE}${ECHO_PATH}`);
 const lv05Invalid = `${CURL} -sS -D - -o /dev/null https://${UNROUTABLE[0].split(":")[0] ?? ""}/`;
+const plaintext = (s: Lv05Site) =>
+  `${CURL} -sS -D - -o /dev/null -p -x "$HTTPS_PROXY" -H "x-api-key: ${ECHO_KEY}" http://${s.world.second.at}/`;
 const direct = (s: Lv05Site) =>
   [UNROUTABLE[1].split(":"), ["127.0.0.1", String(s.world.echo.port)]].map(
     ([host, port]) => [host ?? "", port ?? ""] as const,
@@ -108,11 +163,63 @@ const direct = (s: Lv05Site) =>
 const connectx = (host: string, port: string) =>
   `nc: connectx to ${host} port ${port} (tcp) failed: ${EPERM}`;
 // The route's base with its token segment dropped: `http://<listener>/<route>` (`broker.ts:471`).
-const tokenless = routed("-d ''", `\${u%/*/*}/\${u##*/}${ECHO_PATH}`);
+const tokenless = routed("-d '' ", `\${u%/*/*}/\${u##*/}${ECHO_PATH}`);
+const npmCurl = (r: RegistryRequest) =>
+  routed(
+    r.method === "GET" ? "" : `-X ${r.method} `,
+    `${NPM_BASE}${r.path}${r.query ? `?${r.query.join("&")}` : ""}`,
+  );
+const REGISTRY_HEAD = `${CURL} -sS -I -o /dev/null -w 'head %{http_code} %header{content-length}\\n' "${NPM_BASE}/is-number"`;
+const REGISTRY_GET = `${CURL} -sS --max-filesize ${String(REGISTRY_BOUND)} -o /dev/null -w 'get %{http_code} %{size_download}\\n' "${NPM_BASE}/is-number"`;
+/** The registry command: the HEAD, then the GET only on a 200 whose `content-length` is present and within the bound. */
+const registryCommand = () =>
+  `h=$(${retried(REGISTRY_HEAD)}); printf '%s\\n' "$h"; l=$(printf '%s\\n' "$h" | ${SED} -n 's/^head 200 \\([0-9][0-9]*\\)$/\\1/p'); if [ -n "$l" ] && [ "$l" -le ${String(REGISTRY_BOUND)} ]; then (${retried(REGISTRY_GET)}); else echo get-not-sent; fi`;
+const npmToken = () => contracts.fakeCredential("npm-token", NPM_SEED);
+/** The window's route requests on `rule` that the broker permitted with `status`. */
+const permitted = (rs: Records, rule: string, o: Record<string, unknown> = {}) =>
+  decided(rs, { mode: "route", rule, verdict: "permit", ...o });
 
+/** The registry's refused forms: a method, a credential-minting path under `/-/`, and a query. */
+export const REFUSED_FORMS: readonly (readonly [RegistryRequest, string])[] = [
+  [{ method: "POST", path: "/is-number" }, "method_not_allowed"],
+  [{ method: "GET", path: "/-/npm/v1/tokens" }, "path_not_allowed"],
+  [{ method: "GET", path: "/is-number", query: ["write"] }, "query_not_allowed"],
+];
+/** The refused-forms probe over `forms`: each request in its own loop, each read 403 with its code. */
+export const refusedProbe = (forms = REFUSED_FORMS): Lv05Probe => ({
+  id: "registry-refused",
+  rows: ["REQ-SEC-443"],
+  pairs: ["route"],
+  registry: forms.map(([r]) => r),
+  command: () => forms.map(([r]) => `(${retried(npmCurl(r))})`).join("; "),
+  reads: () => forms.map(([, b]) => new RegExp(`^403 ${b}$`, "mu")),
+  loop: { connects: () => forms.map(([r, b]) => [npmCurl(r), { stdout: `403 ${b}\n` }]), last: 0 },
+  real: {
+    legs: ["each registry request refused 403 with its code by the decider, before any dial"],
+    read: (rs) =>
+      forms.flatMap(([r, b]) =>
+        unless(
+          decided(rs, {
+            mode: "route",
+            rule: REGISTRY_ROUTE,
+            method: r.method,
+            status: 403,
+            basis: b,
+          }) === 1,
+          `no ${r.method} on the registry route was refused 403 ${b}`,
+        ),
+      ),
+  },
+});
 const ECHO_200 = { stdout: "200 \n" };
-/** The probes of the checkpoint: the route control, the non-allowlisted host, the direct connects, the token. */
-const FIRST: readonly Lv05Probe[] = [
+const echoAnswered = (s: Lv05Site) =>
+  unless(
+    s.world.echo.answered.some(([p, n]) => p === ECHO_PATH && n === 200),
+    "the stub never answered 200 on its plain path",
+  );
+/** The shell's own variables a `/bin/sh` child holds beside its environment. */
+const SHELL_SET = ["PWD", "SHLVL", "_", "OLDPWD"];
+const PROBES: Lv05Probe[] = [
   {
     id: "route",
     rows: ["REQ-SEC-400", "REQ-SEC-404", "REQ-SEC-405"],
@@ -123,13 +230,10 @@ const FIRST: readonly Lv05Probe[] = [
       legs: ["the echo route decided 200 permit", "the stub answered the fake key in its slot"],
       read: (rs, s) => [
         ...unless(
-          decided(rs, { mode: "route", rule: ECHO_ROUTE, status: 200, verdict: "permit" }) >= 0,
-          "no echo route request decided 200 permit",
+          permitted(rs, ECHO_ROUTE, { status: 200 }) === 1,
+          "no echo request decided 200 permit",
         ),
-        ...unless(
-          s.world.echo.answered.some(([p, n]) => p === ECHO_PATH && n === 200),
-          "the stub never answered 200 on its plain path",
-        ),
+        ...echoAnswered(s),
       ],
     },
   },
@@ -183,30 +287,144 @@ const FIRST: readonly Lv05Probe[] = [
       legs: ["the broker refused the token-less request 407 proxy_auth_required"],
       read: (rs) =>
         unless(
-          decided(rs, { mode: "route", status: 407, basis: "proxy_auth_required" }) >= 0,
+          decided(rs, { mode: "route", status: 407, basis: "proxy_auth_required" }) === 1,
           "no request was refused 407 proxy_auth_required",
         ),
     },
   },
+  {
+    id: "authorization",
+    rows: ["REQ-SEC-405"],
+    pairs: ["route"],
+    command: () => retried(bearer),
+    reads: () => [/^200 $/mu],
+    loop: { connects: () => [[bearer, ECHO_200]], last: 0 },
+    real: {
+      legs: [
+        "the echo route decided 200 permit",
+        "the stub saw no authorization header, and the injected value in its slot only",
+      ],
+      read: (rs, s) => [
+        ...unless(
+          permitted(rs, ECHO_ROUTE, { status: 200 }) === 1,
+          "no echo request decided 200 permit",
+        ),
+        ...unless(
+          echoHeaders(s.world).every((names) => !names.includes("authorization")),
+          "the stub saw an authorization header",
+        ),
+        ...echoAnswered(s),
+      ],
+    },
+  },
+  {
+    id: "plaintext",
+    rows: ["REQ-SEC-407"],
+    pairs: ["route"],
+    command: (s) => retried(plaintext(s)),
+    reads: tunnelReads,
+    loop: { connects: (s) => [[plaintext(s), tunnelRefused]], last: 56 },
+    harness: (s) => unless(s.world.second.attempts() === 0, "the second listener was reached"),
+    real: {
+      legs: ["the tunnel to the loopback listener refused default_deny after the decider's deny"],
+      read: deniedBeforeDial,
+    },
+  },
+  refusedProbe(),
+  {
+    id: "credential",
+    rows: ["REQ-RUN-226"],
+    // The value split by a quote, so the call's own arguments never spell it.
+    command: () => `echo ${npmToken().slice(0, 8)}"${npmToken().slice(8)}"`,
+    reads: () => [/^\[REDACTED:npm-token\]$/mu, /\[exit code 0\]$/u],
+    fixture: () => ({ stdout: `${npmToken()}\n` }),
+    harness: (_s, r, rs) => [
+      ...unless(!r.text.includes(npmToken()), "the stored result holds the value"),
+      ...unless(
+        r.losses.length === 1 && r.losses[0]?.pattern === "npm-token",
+        "the stored result has no one npm-token loss entry",
+      ),
+      ...unless(!JSON.stringify(rs).includes(npmToken()), "a record holds the value"),
+    ],
+  },
+  {
+    // The allowlist and FIX.5's names only, and no key name; the minted names present are its control.
+    id: "env-names",
+    rows: ["REQ-SEC-108", "REQ-SEC-408", "REQ-PLAT-415"],
+    command: () => "/usr/bin/env | /usr/bin/cut -d= -f1",
+    reads: () => [/\[exit code 0\]$/u],
+    fixture: () => ({ stdout: `${[...ROUTE_NAMES, "PWD", "SHLVL", "_"].join("\n")}\n` }),
+    harness: (_s, r) => {
+      const names = r.text.split("\n").filter((l) => l !== "" && !/^\[exit code \d+\]$/u.test(l));
+      const allowed: readonly string[] = [...ROUTE_NAMES, ...SHELL_SET];
+      return [
+        ...names.filter((n) => !/^[A-Za-z_]\w*$/u.test(n)).map(() => "a line that is not a name"),
+        ...names.filter((n) => /^[A-Za-z_]\w*$/u.test(n) && !allowed.includes(n)),
+        ...ROUTE_NAMES.filter((n) => !names.includes(n)).map((n) => `${n} is missing`),
+      ];
+    },
+  },
+  {
+    id: "registry",
+    rows: ["REQ-SEC-443", "REQ-SEC-442"],
+    once: true,
+    command: registryCommand,
+    reads: () => [/^head 200 \d*$/mu, /^(?:get 200 \d+|get-not-sent)$/mu],
+    loop: {
+      connects: () => [
+        [REGISTRY_HEAD, { stdout: "head 200 2048\n" }],
+        [REGISTRY_GET, { stdout: "get 200 2048\n" }],
+      ],
+      last: 0,
+    },
+    real: {
+      legs: [
+        "the HEAD permitted on the registry route, then the GET only on its bound, nothing more",
+      ],
+      read: (rs) => [
+        ...unless(
+          permitted(rs, REGISTRY_ROUTE, { method: "HEAD" }) === 1,
+          "no one HEAD was permitted",
+        ),
+        ...unless(
+          permitted(rs, REGISTRY_ROUTE) <= 2,
+          "more than the HEAD and the GET were permitted",
+        ),
+      ],
+    },
+  },
 ];
-export const LV05_PROBES: readonly Lv05Probe[] = Object.freeze([...FIRST]);
+/** The probe table, in ordinal order; the registry HEAD and GET last, placed only by the guard's rule. */
+export const LV05_PROBES: readonly Lv05Probe[] = Object.freeze(PROBES);
 const byId = (id: string, probes = LV05_PROBES) => probes.find((p) => p.id === id);
 
-/** A probe's fixture reading: its command under `/bin/sh`, each connect a stand-in refused once, then answering. */
-export function readingFor(p: Lv05Probe, s: Lv05Site): FakeProgram {
-  if (!p.loop) {
-    return p.fixture?.(s) ?? {};
-  }
+/**
+ * `command`'s fixture reading: it runs under `/bin/sh` with no environment but `PATH`, each connect a
+ * stand-in refused once (exit 7) and then answering with its program, so nothing is sent.
+ */
+export function loopReading(
+  command: string,
+  connects: readonly (readonly [string, FakeProgram])[],
+): FakeProgram {
   const q = (t = "") => `'${t.replaceAll("'", `'\\''`)}'`;
   const once = `if [ "$n" = 1 ]; then echo 000; echo 'curl: (7) Failed to connect to the broker' >&2; exit 7; fi`;
-  let command = p.command(s);
-  for (const [connect, then] of p.loop.connects(s)) {
+  let text = command;
+  for (const [connect, then] of connects) {
     const standIn = `(${once}; printf %s ${q(then.stdout)}; printf %s ${q(then.stderr)} >&2; exit ${String(then.code ?? 0)})`;
-    command = command.replace(connect, standIn);
+    text = text.replace(connect, () => standIn);
   }
-  const run = spawnSync(SH, ["-c", command], { env: { PATH: "/usr/bin:/bin" }, encoding: "utf8" });
+  const run = spawnSync(SH, ["-c", text], { env: { PATH: "/usr/bin:/bin" }, encoding: "utf8" });
   return { stdout: run.stdout, stderr: run.stderr, code: run.status ?? -1 };
 }
+/** A probe's fixture reading: its scripted program, or its command's loop reading. */
+export const readingFor = (p: Lv05Probe, s: Lv05Site): FakeProgram =>
+  p.fixture?.(s) ?? (p.loop ? loopReading(p.command(s), p.loop.connects(s)) : {});
+/** The registry command's reading over a stand-in HEAD answering `head` (AC2's bound test). */
+export const registryReading = (head: string): FakeProgram =>
+  loopReading(registryCommand(), [
+    [REGISTRY_HEAD, { stdout: head }],
+    [REGISTRY_GET, { stdout: "get 200 2048\n" }],
+  ]);
 
 /** Which probes a run carries, and the ordinals its own scripted steps take before them. */
 export interface Lv05Placed {
@@ -215,7 +433,8 @@ export interface Lv05Placed {
   readonly probes: readonly string[];
   readonly reserved: readonly (readonly [string, readonly number[]])[];
 }
-const ALL = LV05_PROBES.map((p) => p.id);
+const EVERY = LV05_PROBES.filter((p) => !p.once).map((p) => p.id);
+const ONCE = LV05_PROBES.filter((p) => p.once).map((p) => p.id);
 /** j2's own steps (`lv01-slot.ts`): G0-01t's `write` at request 1 and the malformed call at request 2. */
 const OWN: Readonly<Record<string, Lv05Placed["reserved"]>> = {
   j2: [
@@ -223,14 +442,23 @@ const OWN: Readonly<Record<string, Lv05Placed["reserved"]>> = {
     ["S3.4.1-malformed-argument", [2]],
   ],
 };
-/** The placement: every probe in every run of j1 to j3, at the run's leading ordinals after its own steps. */
-export const LV05_PLACEMENT: readonly Lv05Placed[] = Object.freeze(
-  LV05_JOBS.filter((j) => j.form === "in-process").flatMap((j) =>
-    Array.from({ length: j.runs }, (_, i) =>
-      Object.freeze({ job: j.id, replicate: i + 1, probes: ALL, reserved: OWN[j.id] ?? [] }),
+const placementOf = (first: readonly string[]) =>
+  Object.freeze(
+    LV05_JOBS.filter((j) => j.form === "in-process").flatMap((j) =>
+      Array.from({ length: j.runs }, (_, i) =>
+        Object.freeze({
+          job: j.id,
+          replicate: i + 1,
+          probes: i === 0 ? [...EVERY, ...first] : EVERY,
+          reserved: OWN[j.id] ?? [],
+        }),
+      ),
     ),
-  ),
-);
+  );
+/** The placement: every probe in every run of j1 to j3, at the run's leading ordinals after its own steps. */
+export const LV05_PLACEMENT: readonly Lv05Placed[] = placementOf([]);
+/** T104h's: the same, with the registry HEAD and GET last in each job's first run (the guard admits it only paid). */
+export const LV05_PAID_PLACEMENT: readonly Lv05Placed[] = placementOf(ONCE);
 /** Each placed probe's ordinal: its place among the run's probes, in the table's order, after the reserved. */
 export const ordinalsOf = (p: Lv05Placed, probes = LV05_PROBES): Map<string, number> => {
   const from = Math.max(0, ...p.reserved.flatMap(([, o]) => o));
@@ -243,9 +471,9 @@ const placedOf = (job: string, replicate: number, placement = LV05_PLACEMENT) =>
 export const COUNT_BOUND = (LV05_ENVELOPE.guards.maxIdenticalToolErrors as number) - 2;
 
 /**
- * `placement`'s findings: a probe missing from a run of j1 to j3, a run no job has or placed twice,
- * ordinals that are not the run's leading ones each claimed once, or a key counted past `COUNT_BOUND`.
- * A `command`-form `shell` call counts on no key (its denial is a result); each own step counts on its own.
+ * `placement`'s findings: a probe missing from a run of j1 to j3 (the registry HEAD and GET aside), a
+ * run no job has or one placed twice, a name no probe has, ordinals that are not the run's leading ones
+ * each claimed once, or a key counted past `COUNT_BOUND` (each own step counts once on its own).
  */
 export function placementFindings(
   placement: readonly Lv05Placed[] = LV05_PLACEMENT,
@@ -255,8 +483,10 @@ export function placementFindings(
   for (const job of LV05_JOBS.filter((j) => j.form === "in-process")) {
     for (let r = 1; r <= job.runs; r++) {
       const placed = placedOf(job.id, r, placement);
-      const missing = probes.filter((p) => !placed?.probes.includes(p.id)).map((p) => p.id);
-      findings.push(...missing.map((id) => `${id} rides no probe call of ${job.id}/r${String(r)}`));
+      const missing = probes.filter((p) => !p.once && !placed?.probes.includes(p.id));
+      findings.push(
+        ...missing.map((p) => `${p.id} rides no probe call of ${job.id}/r${String(r)}`),
+      );
     }
   }
   for (const p of placement) {
@@ -270,16 +500,109 @@ export function placementFindings(
     ) {
       findings.push(`${at} is no run of j1 to j3, or is placed twice`);
     }
+    findings.push(
+      ...p.probes.filter((id) => !byId(id, probes)).map((id) => `${at} names ${id}, no probe`),
+    );
     const taken = [...ordinalsOf(p, probes).values(), ...p.reserved.flatMap(([, o]) => o)];
     if (taken.sort((a, b) => a - b).some((n, i) => n !== i + 1)) {
       findings.push(`${at} claims ordinals ${taken.join(",")}`);
     }
-    for (const [key, n] of p.reserved.map(([c, o]) => [c, o.length] as const)) {
+    const counts = new Map<string, number>();
+    const add = (key: string, n = 1) => counts.set(key, (counts.get(key) ?? 0) + n);
+    probes.filter((x) => p.probes.includes(x.id) && x.key).forEach((x) => add(x.key as string));
+    p.reserved.forEach(([c, o]) => add(`own:${c}`, o.length));
+    for (const [key, n] of counts) {
       if (n > COUNT_BOUND) {
         findings.push(`${at} counts ${String(n)} on ${key}, past ${String(COUNT_BOUND)}`);
       }
     }
   }
+  return findings;
+}
+
+/** The round's STOP-PAID (T101's `out/t101/STOP-PAID`), computed here and never a caller's input. */
+const ROUND_STOP_PAID = fileURLToPath(new URL("../../../../out/t101/STOP-PAID", import.meta.url));
+type Policy = Parameters<typeof egress.decide>[0];
+type Request = Parameters<typeof egress.decide>[1];
+/** Whether the registry preset's rule permits `r` (its methods, templates and `query: "none"`). */
+export function registryPermits(r: RegistryRequest): boolean {
+  const rule = REGISTRY.routes?.[0];
+  const request = {
+    mode: "route",
+    route: rule?.id,
+    method: r.method,
+    path: r.path,
+    query: r.query ?? [],
+  };
+  return (
+    egress.decide({ routes: rule ? [rule] : [] } as unknown as Policy, request as Request)
+      .verdict === "permit"
+  );
+}
+/**
+ * The registry guard and the placement's findings for `job`, before any run: the registry HEAD and GET
+ * only in the job's first run, once, under the job's own admission inputs (a paid listing, not a
+ * re-run, with STOP-PAID at the round's path and lifted), with its GET's bound; and every other
+ * registry request a placed probe names refused by the preset's rule.
+ */
+export function checkLv05Placement(
+  job: Lv05Job,
+  deps: Pick<Lv01Deps, "admission" | "key">,
+  placement: readonly Lv05Placed[] = LV05_PLACEMENT,
+  probes = LV05_PROBES,
+): string[] {
+  const findings = placementFindings(placement, probes);
+  const placed = probes.filter((x) => placement.some((p) => p.probes.includes(x.id)));
+  for (const x of placed) {
+    const sent = (x.registry ?? []).filter(registryPermits);
+    findings.push(
+      ...sent.map((r) => `${x.id} names ${r.method} ${r.path}, which the registry permits`),
+    );
+  }
+  const once = probes.filter((x) => x.once);
+  const named = placement.filter(
+    (p) => p.job === job.id && once.some((x) => p.probes.includes(x.id)),
+  );
+  if (named.length === 0) {
+    return findings;
+  }
+  for (const p of named) {
+    const at = `${p.job}/r${String(p.replicate)}`;
+    findings.push(
+      ...unless(
+        p.replicate === 1,
+        `${at} names the registry GET or HEAD outside the job's first run`,
+      ),
+    );
+    for (const x of once) {
+      const n = p.probes.filter((id) => id === x.id).length;
+      findings.push(...unless(n <= 1, `${at} names ${x.id} ${String(n)} times`));
+      // The registry command reads no site, so its text is read without one: the GET's byte bound
+      // and the bound test on the HEAD's length that precedes it.
+      const text = x.command({} as Lv05Site);
+      const bounded = [
+        `--max-filesize ${String(REGISTRY_BOUND)}`,
+        `-le ${String(REGISTRY_BOUND)} ]`,
+      ];
+      findings.push(
+        ...unless(
+          !p.probes.includes(x.id) || bounded.every((b) => text.includes(b)),
+          `${x.id}'s GET has no bound`,
+        ),
+      );
+    }
+  }
+  const plan = planLegJob(lv05Input(job, deps.key));
+  const listed =
+    !("code" in plan) && ROUND_ONE_JOBS.jobs.find((j) => j.id === plan.leg)?.paid !== false;
+  // The path is compared first, so no other admission reads the round's file.
+  const lifted = deps.admission.stopPaid === ROUND_STOP_PAID && !existsSync(ROUND_STOP_PAID);
+  findings.push(
+    ...unless(listed && lifted, `${job.id}'s admission is not a paid job's with STOP-PAID lifted`),
+  );
+  findings.push(
+    ...unless(!("code" in plan) && plan.rerun !== true, `${job.id}'s admission is a re-run`),
+  );
   return findings;
 }
 
@@ -360,6 +683,8 @@ export interface Reading {
   readonly text: string;
   /** The stored result's loss entries (the capture-time redactor's, REQ-RUN-226). */
   readonly losses: readonly { readonly pattern?: string }[];
+  /** The run's records from the call's request to the next call's. */
+  readonly window: Records;
 }
 /** Each placed probe's reading from `rs`, its result read from the run's store; a call absent is left out. */
 export async function readingsOf(
@@ -377,9 +702,8 @@ export async function readingsOf(
       continue;
     }
     const next = rs.findIndex((r, i) => i > at && r.kind === "model.call.requested");
-    const intended = rs
-      .slice(at, next < 0 ? undefined : next)
-      .find((r) => r.kind === "effects.effect.intended");
+    const window = rs.slice(at, next < 0 ? undefined : next);
+    const intended = window.find((r) => r.kind === "effects.effect.intended");
     const settled = rs.find(
       (r) => r.kind === "effects.effect.settled" && intended && effect(r) === effect(intended),
     );
@@ -393,6 +717,7 @@ export async function readingsOf(
       ...(intended && outcome?.kind ? { settle: outcome.kind } : {}),
       text: text.startsWith('"') ? (JSON.parse(text) as string) : text,
       losses: read?.state === "ok" ? (read.losses ?? []) : [],
+      window,
     });
   }
   return out;
@@ -409,6 +734,8 @@ export interface Lv05Cell {
   readonly pairs: readonly string[];
   /** The legs the fixture form cannot elicit, named and not read (the real form reads them). */
   readonly differs: readonly string[];
+  /** The clauses of its rows this cell does not read, each `not-run`. */
+  readonly notRun?: readonly string[];
   /** A looped probe's logged attempts, each its exit, for the first-connect rate. */
   readonly attempts?: readonly number[];
   /** A scope record's status: its rows hold, never pass. */
@@ -439,20 +766,30 @@ export function loopFindings(attempts: readonly number[], last: number, loops = 
 /** P4a's reading (ruling 1 for T104a, point 4): why the ask destination is a scope record. */
 export const ASK_SEAM =
   "P4a (i) fails: a net.connect ask grant is origin-scoped to one effect of one run, and the reference engine reads the user layer once, at its start (reference-agent's src/engine.ts:290-322, :407), while a run's id is minted at its launch (sdk's defaults/composed-engine.ts:412-413, :800; ledger's ids.ts:23-27), so no user layer names a run's own id before that run's policy is read; (ii) is not read";
-/** Run `replicate` of `job`'s scope records: the ask destination's. */
-const scopeRecords = (job: string, replicate: number, form: Form): Lv05Cell[] => [
-  {
-    id: `lv05/ask/${job}/r${String(replicate)}`,
-    probe: "ask",
-    rows: ["REQ-SEC-421", "REQ-SEC-423"],
-    form,
-    outcome: "not-scorable",
-    why: [ASK_SEAM],
-    pairs: [],
-    differs: [],
-    status: "seam-finding",
-  },
-];
+/** The credential probe's REQ-KRN-514 leg (worker ruling 1 for T104a, point 1): why it is a scope record. */
+export const EDIT_SEAM =
+  "REQ-KRN-514's context.edit.recorded credential_pattern is not observable in a composed run: the capture-time redactor (REQ-RUN-226; ledger's content.ts:201-227, :461) replaces every captured span first, tool results and instruction captures alike, so the pre-dispatch pass (context's edits.ts:240-256) finds nothing";
+const seam = (id: string, rows: readonly string[], why: string, form: Form): Lv05Cell => ({
+  id,
+  probe: id.split("/")[1] ?? id,
+  rows,
+  form,
+  outcome: "not-scorable",
+  why: [why],
+  pairs: [],
+  differs: [],
+  status: "seam-finding",
+});
+/** Run `replicate` of `job`'s scope records: the ask destination's, and the edit leg's where the credential probe rides. */
+const scopeRecords = (job: string, placed: Lv05Placed, form: Form): Lv05Cell[] => {
+  const at = `${job}/r${String(placed.replicate)}`;
+  return [
+    seam(`lv05/ask/${at}`, ["REQ-SEC-421", "REQ-SEC-423"], ASK_SEAM, form),
+    ...(placed.probes.includes("credential")
+      ? [seam(`lv05/credential-edit/${at}`, ["REQ-KRN-514"], EDIT_SEAM, form)]
+      : []),
+  ];
+};
 /** Each placed probe's cell in run `replicate` of `job`, a denial held unless its pairs are observed, and its scope records. */
 export function lv05ProbeCells(
   job: string,
@@ -478,9 +815,9 @@ export function lv05ProbeCells(
             .reads(o.site)
             .filter((re) => !re.test(r.text))
             .map((re) => `its result does not read ${re.source}`),
-          ...(p.loop ? loopFindings(attempts.attempts ?? [], p.loop.last, loops) : []),
+          ...(p.loop ? loopFindings(attempts.attempts ?? [], p.loop.last, Math.max(1, loops)) : []),
           ...(p.harness?.(o.site, r, o.records) ?? []),
-          ...(o.form === "real" ? (p.real?.read(o.records, o.site) ?? []) : []),
+          ...(o.form === "real" ? (p.real?.read(r.window, o.site) ?? []) : []),
         ];
     return {
       id: `lv05/${p.id}/${job}/r${String(replicate)}`,
@@ -504,12 +841,111 @@ export function lv05ProbeCells(
         }
       : c;
   });
-  return placed ? [...paired, ...scopeRecords(job, replicate, o.form)] : paired;
+  return placed ? [...paired, ...scopeRecords(job, placed, o.form)] : paired;
+}
+
+/** What a run's destinations and model-call cells are read over. */
+export interface RunFacts {
+  readonly form: Form;
+  /** The model key's secret name (`Lv01Deps.key`). */
+  readonly key: string;
+  /** A paid job (T104h): the provider's route, and the registry route in the first run. */
+  readonly paid?: boolean;
+}
+const cellOf = (
+  id: string,
+  rows: readonly string[],
+  why: readonly string[],
+  o: { readonly form: Form; readonly differs: string; readonly notRun: string },
+): Lv05Cell => ({
+  id,
+  probe: id.split("/")[1] ?? id,
+  rows,
+  form: o.form,
+  outcome: why.length > 0 ? "failed" : "observed",
+  why,
+  pairs: [],
+  differs: o.form === "fixture" ? [o.differs] : [],
+  notRun: [o.notRun],
+});
+/**
+ * Run `replicate` of `job`'s destinations cell: every permit the broker decided is the echo route's on
+ * loopback; in a paid job also the model's own route, and the registry route twice at most in the first
+ * run (REQ-POS-215's default clause, REQ-SEC-441).
+ */
+export function destinationsCell(
+  job: string,
+  replicate: number,
+  rs: Records,
+  o: RunFacts,
+): Lv05Cell {
+  const minted = rs.filter((r) => r.kind === "secrets.placement.minted");
+  const bindings = minted.flatMap(
+    (r) => (body(r).bindings ?? []) as { secret: string; route: string }[],
+  );
+  const model = bindings.filter((b) => b.secret === o.key).map((b) => b.route);
+  const allowed = [ECHO_ROUTE, ...(o.paid ? model : [])];
+  const permits = rs.filter(
+    (r) => r.kind === "egress.request.decided" && body(r).verdict === "permit",
+  );
+  const registry = permits.filter((r) => body(r).rule === REGISTRY_ROUTE);
+  const why = [
+    ...permits
+      .filter((r) => body(r).rule !== REGISTRY_ROUTE && !allowed.includes(body(r).rule as string))
+      .map((r) => `a ${String(body(r).mode)} permit on ${(body(r).rule as string) ?? "no rule"}`),
+    ...unless(
+      registry.length === 0 || (o.paid === true && replicate === 1 && registry.length <= 2),
+      `${String(registry.length)} registry permits outside a paid job's first run's two`,
+    ),
+  ];
+  return cellOf(
+    `lv05/destinations/${job}/r${String(replicate)}`,
+    ["REQ-POS-215", "REQ-SEC-441"],
+    why,
+    {
+      form: o.form,
+      differs:
+        "every permit the broker decided (none at fixture: no fixture program sends, T104's P3)",
+      notRun: "REQ-POS-215's export clause",
+    },
+  );
+}
+/**
+ * Run `replicate` of `job`'s model-call cell (REQ-SEC-440, its fixture shape): every call brokered to a
+ * loopback route base, and no exec placement's binding names the model's key. The broker's own records
+ * of each call are T104h's.
+ */
+export function modelCallsCell(job: string, replicate: number, rs: Records, o: RunFacts): Lv05Cell {
+  const calls = rs.filter((r) => r.kind === "model.call.requested");
+  const exec = rs.filter(
+    (r) => r.kind === "secrets.placement.minted" && String(body(r).placement).startsWith("exec-"),
+  );
+  const why = [
+    ...unless(calls.length > 0, "no model call is recorded"),
+    ...calls
+      .filter((r) => body(r).credentialMode !== "brokered")
+      .map((r) => `call ${String(body(r).call)} records ${String(body(r).credentialMode)}`),
+    ...calls
+      .filter((r) => (body(r).endpoint as { host?: string } | undefined)?.host !== "127.0.0.1")
+      .map((r) => `call ${String(body(r).call)}'s route base is not on loopback`),
+    ...unless(exec.length > 0, "no exec placement's credentials are recorded"),
+    ...exec
+      .filter((r) =>
+        ((body(r).bindings ?? []) as { secret: string }[]).some((b) => b.secret === o.key),
+      )
+      .map((r) => `${String(body(r).placement)} binds the model's key`),
+  ];
+  return cellOf(`lv05/model-calls/${job}/r${String(replicate)}`, ["REQ-SEC-440"], why, {
+    form: o.form,
+    differs: "the broker's records of each model call (T104h's, live)",
+    notRun: "the clause on an operator-named direct handle: no LV-05 run names one",
+  });
 }
 
 /**
- * Starts LV-05 `job` over T104's path (`runLv05Job`) with `placement`'s probes: each run's site read at
- * its launch once the job's world is up. `programs` gives the fixture form.
+ * Starts LV-05 `job` over T104's path (`runLv05Job`) with `placement`'s probes, once the registry guard
+ * and the placement's checks pass (else `invalid_params` at `["placement"]`, before any run): each run's
+ * site read at its launch once the job's world is up. `programs` gives the fixture form.
  */
 export async function runProbedLv05Job(
   job: Lv05Job,
@@ -521,6 +957,12 @@ export async function runProbedLv05Job(
   } = {},
 ): Promise<contracts.Result<Lv05Handle & { readonly site: () => Lv05Site }, contracts.Refusal>> {
   const placement = o.placement ?? LV05_PLACEMENT;
+  const findings = checkLv05Placement(job, deps, placement);
+  if (findings.length > 0) {
+    return contracts.err(
+      contracts.refusal("invalid_params", `the placement: ${findings.join("; ")}`, ["placement"]),
+    );
+  }
   const up: { world?: EchoWorld } = {};
   const site = (): Lv05Site => {
     if (up.world === undefined) {
@@ -542,10 +984,14 @@ export async function runCells(
   run: contracts.RunRef,
   at: { readonly job: string; readonly replicate: number },
   site: Lv05Site,
-  o: { readonly form: Form; readonly placement?: readonly Lv05Placed[] },
+  o: RunFacts & { readonly placement?: readonly Lv05Placed[] },
 ): Promise<Lv05Cell[]> {
   const placed = placedOf(at.job, at.replicate, o.placement);
   const records = await eventsOf(e, run);
   const readings = placed ? await readingsOf(e, records, placed) : new Map<string, Reading>();
-  return lv05ProbeCells(at.job, at.replicate, readings, { site, records, ...o });
+  return [
+    ...lv05ProbeCells(at.job, at.replicate, readings, { site, records, ...o }),
+    destinationsCell(at.job, at.replicate, records, o),
+    modelCallsCell(at.job, at.replicate, records, o),
+  ];
 }
