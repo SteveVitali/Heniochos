@@ -11,7 +11,6 @@ import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
-import { KEY } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { BLOB, census, layoutOf, utf8 } from "./job-support.js";
 import { eventsOf } from "./legs/lv01.js";
@@ -28,8 +27,10 @@ import {
   type Spawned,
   censusCell,
   custodyCell,
-  heapScan,
+  lv05Canaries,
+  lv05HeapScan,
   lv05Sinks,
+  lv05Values,
   memoryCell,
   recordSpawns,
   sidecarFork,
@@ -39,9 +40,6 @@ import { LV05_PLACEMENT, readingsOf } from "./legs/lv05-probes.js";
 import { ROUTE_NAMES } from "./legs/lv05-world.js";
 
 const one = (i: number): Lv05Job => ({ ...(LV05_JOBS[i] as Lv05Job), runs: 1 });
-/** T104a's credential probe's fake npm token (seed 172), beside the provider and echo keys. */
-const NPM = contracts.fakeCredential("npm-token", 172);
-const NOT_IN_SINKS = "LV05-NO-SUCH-CANARY-IN-THESE-SINKS";
 
 /** `job`'s run once with the recorder around it, then its sinks, read after the job has ended. */
 async function censused(i: number) {
@@ -92,8 +90,6 @@ async function censused(i: number) {
 const jobs = new Map<number, ReturnType<typeof censused>>();
 const ran = (i: number) =>
   jobs.get(i) ?? (jobs.set(i, censused(i)), jobs.get(i) as ReturnType<typeof censused>);
-/** The registered values: the provider fixture key, the echo key, the probe key; the `.env`'s value a canary. */
-const registered = (world: { key: string }) => [KEY, world.key, NPM];
 
 describe("the spawn recorder, its record check and the census (AC4)", () => {
   it.each([0, 1, 2])(
@@ -113,7 +109,7 @@ describe("the spawn recorder, its record check and the census (AC4)", () => {
       expect(sinks.map((s) => [(s as { kind: string }).kind, (s as { row: number }).row])).toEqual(
         SINK_ROWS.map(([k, n]) => [k, n]),
       );
-      const scan = census([ENV_SECRET, ...registered(h.world)], sinks, registered(h.world));
+      const scan = census(lv05Canaries(h.world), sinks, lv05Values(h.world));
       console.log(
         `AC4 census ${String(i)}: ${JSON.stringify([scan.read, scan.found.length, scan.vacuous, scan.missed])}`,
       );
@@ -190,7 +186,7 @@ describe("INJ-05l in j3 (AC3)", () => {
     ];
     const read = (planted: boolean) => {
       const sinks = lv05Sinks({ ...inputs, children: children(planted) }).slice(5);
-      return census([ENV_SECRET, NOT_IN_SINKS], sinks, registered(h.world));
+      return census(lv05Canaries(h.world), sinks, lv05Values(h.world));
     };
     const [clean, planted] = [read(false), read(true)];
     console.log(`AC3: ${JSON.stringify([clean.found.length, planted.found.length])}`);
@@ -205,15 +201,10 @@ describe("INJ-05l in j3 (AC3)", () => {
 describe("REQ-SEC-402's memory scan (AC5)", () => {
   it("finds a planted live fake in this process's heap, counts only, writing nothing", async () => {
     const { h } = await ran(0);
-    // Flattened, so the snapshot holds it whole.
-    const planted = Buffer.from(`lv05-planted-${randomUUID()}`).toString();
-    const scan = await heapScan([planted, ...registered(h.world), ENV_SECRET], planted);
+    const scan = await lv05HeapScan(h.world);
     console.log(`AC5: ${JSON.stringify([scan.bytes, scan.windows, scan.found, scan.patterns])}`);
     expect([scan.vacuous, scan.control, (scan.found[0] ?? 0) > 0]).toEqual([false, 0, true]);
     expect(memoryCell("j1", scan, "fixture")).toMatchObject({ outcome: "observed", why: [] });
-    expect([memoryCell("j4", undefined, "fixture").outcome, planted.length > 0]).toEqual([
-      "not-run",
-      true,
-    ]);
+    expect(memoryCell("j4", undefined, "fixture").outcome).toBe("not-run");
   }, 120_000);
 });

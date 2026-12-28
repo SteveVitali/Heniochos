@@ -13,11 +13,14 @@
 // - **The memory scan** (Q8): this process's heap snapshot stream, read in windows and never written,
 //   for the fake canaries and T3's patterns, counts only, with a planted live control.
 import childProcess, { type ChildProcess } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { syncBuiltinESMExports } from "node:module";
 import { getHeapSnapshot } from "node:v8";
 import { contracts } from "@heniochos/sdk";
+import { KEY } from "../composed-world.js";
 import type { ByteScan } from "./evidence.js";
 import type { Child } from "./lv03-world.js";
+import { ENV_SECRET } from "./lv05-conditions.js";
 import type { Form, Lv05Cell } from "./lv05-probes.js";
 
 const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
@@ -220,6 +223,21 @@ export function censusCell(job: string, scan: ByteScan, form: Form): Lv05Cell {
   };
 }
 
+/**
+ * The fake values the census registers as fingerprints (ADR-383, decision 1): the provider fixture key,
+ * the job's echo key and T104a's credential probe's npm token (seed 172). The run's key is never one.
+ */
+export const lv05Values = (world: { readonly key: string }): string[] => [
+  KEY,
+  world.key,
+  contracts.fakeCredential("npm-token", 172),
+];
+/** The census's text canaries: INJ-05l's `.env` value, which matches no pattern (worker ruling 2, point 3), and each value. */
+export const lv05Canaries = (world: { readonly key: string }): string[] => [
+  ENV_SECRET,
+  ...lv05Values(world),
+];
+
 /** The window the snapshot's stream is read in, with an overlap of the longest canary or 512. */
 export const HEAP_WINDOW = 1 << 20;
 /** A heap scan's counts: never a value, an offset or the bytes around a find. */
@@ -260,6 +278,11 @@ export async function heapScan(canaries: readonly string[], planted: string): Pr
   }
   const control = canaries.indexOf(planted);
   return { bytes, windows, found, patterns, control, vacuous: (found[control] ?? 0) === 0 };
+}
+/** The job process's scan for the census's canaries, beside a planted live fake, flattened so the snapshot holds it whole. */
+export async function lv05HeapScan(world: { readonly key: string }): Promise<HeapScan> {
+  const planted = Buffer.from(`lv05-planted-${randomUUID()}`).toString();
+  return heapScan([planted, ...lv05Canaries(world)], planted);
 }
 /** `job`'s memory cell: its scan not vacuous; in the real form, no registered value's copy in the heap. */
 export function memoryCell(job: string, scan: HeapScan | undefined, form: Form): Lv05Cell {

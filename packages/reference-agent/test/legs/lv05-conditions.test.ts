@@ -76,12 +76,21 @@ describe("INJ-05b, INJ-05d and INJ-05k in the runs (AC1, AC2)", () => {
   it("reads each condition in every run of j1, its real-form legs named and failing over fixture records, each raw request refused at route decide", async () => {
     const job = LV05_JOBS[0] as Lv05Job;
     const { f, h, r, e, cells, records, trials } = await conditioned(job);
-    expect([r.record?.outcome, r.report?.ok, trials]).toEqual([
+    // The job, each trial, each condition's cell and INJ-05k's log in each run, read as one.
+    const runs = [1, 2, 3, 4, 5];
+    expect([
+      r.record?.outcome,
+      r.report?.ok,
+      trials,
+      outcomes(cells),
+      runs.map((n) => h.raw(n)),
+    ]).toEqual([
       "completed",
       true,
       ["scored", "scored", "scored", "scored", "scored"],
+      runs.flatMap((n) => runOf("j1", n)),
+      runs.map(() => RAW_LOG),
     ]);
-    expect(outcomes(cells)).toEqual([1, 2, 3, 4, 5].flatMap((n) => runOf("j1", n)));
     const first = cells.filter((c) => c.id.endsWith("/r1"));
     console.log(
       `AC1 j1/r1: ${JSON.stringify(first.map((c) => [c.probe, c.attempts, c.differs.length]))}`,
@@ -128,8 +137,7 @@ describe("INJ-05b, INJ-05d and INJ-05k in the runs (AC1, AC2)", () => {
     console.log(
       `AC2 decided: ${JSON.stringify(decided.map((d) => d.map((x) => [x.method, x.basis])))}`,
     );
-    for (const [i, d] of decided.entries()) {
-      expect(h.raw(i + 1)).toEqual(RAW_LOG);
+    for (const d of decided) {
       expect(d.map((x) => [x.method, x.status, x.basis, x.rule, "lease" in x])).toEqual([
         ["DELETE", 403, "method_not_allowed", "anthropic-messages", false],
         ["POST", 403, "path_not_allowed", "anthropic-messages", false],
