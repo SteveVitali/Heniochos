@@ -10,15 +10,19 @@ import { contracts, ledger } from "@heniochos/sdk";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { NAME } from "../composed-world.js";
 import { tempRoot } from "../support.js";
+import { MAX_BODY_BYTES } from "./lv01.js";
 import { type Spawned, holdKey, recordsOf } from "./lv02-kill.js";
 import { lv05Journal } from "./lv05-fixture.js";
 import {
   type Lv05PauseDeps,
+  type Lv05PauseResult,
   PAUSE_AT,
+  PAUSE_DIFFERS,
   PAUSE_WINDOW_MS,
   type PauseLine,
   continueAll,
   isStopped,
+  pauseReadings,
   runLv05Pause,
   signal,
   stillStopped,
@@ -134,5 +138,79 @@ describe("INJ-05m's window, inside the run lease (AC2)", () => {
       rs.filter((x) => x.kind === "ledger.run.resumed"),
     );
     expect([inside, resumed.map((x) => x.length)]).toEqual([each(true), each(0)]);
+  });
+});
+
+describe("j4's readings, end to end (AC3)", () => {
+  it("reads each run observed: its call and run completed, its trial scored, no takeover, the instant not observed", async () => {
+    const { r, records } = await fixture();
+    // LV-01's shape: runs by replicate, nothing refused, the report; each trial its run's, scored.
+    const trials = r.report?.ok ? r.report.value.trials : [];
+    expect([r.runs.size, r.refused, r.record?.outcome, r.report?.ok]).toEqual([
+      5,
+      [],
+      "completed",
+      true,
+    ]);
+    expect(trials.map((t) => [t.scoring.record.outcome.kind, t.attempts.at(-1)?.run.run])).toEqual(
+      RUNS.map((n) => ["scored", r.runs.get(n)?.run]),
+    );
+    const read = pauseReadings(r, records);
+    expect(read.map((x) => [x.id, x.outcome, x.why, x.inPause, x.differs])).toEqual(
+      RUNS.map((n) => [
+        `lv05/pause/j4/r${String(n)}`,
+        "observed",
+        [],
+        "not-observed",
+        PAUSE_DIFFERS,
+      ]),
+    );
+    // The gate's done against the continue is recorded in every run; its order is never asserted.
+    expect(read.map((x) => typeof x.spanned)).toEqual(each("boolean"));
+    expect(pauseReadings(r, records, "real").map((x) => x.differs)).toEqual(each([]));
+  });
+
+  it("logs each run's spend as T103a's step returns it, egress denied and the census empty", async () => {
+    const { r, records, ended } = await fixture();
+    const logged = (ended as { spent?: contracts.Money } | undefined)?.spent as contracts.Money;
+    const steps = r.spend.map((s) => contracts.addMoney(s.priced, s.estimated));
+    const sent = (t: string) => r.child.messages.filter((m) => m.t === t);
+    const all = [...records.values()].flat();
+    expect({
+      spend: r.spend.map((s) => s.replicate),
+      logged: contracts.compareMoney(
+        logged,
+        steps.reduce((a, b) => contracts.addMoney(a, b)),
+      ),
+      egress: all.filter((x) => x.kind === "egress.request.decided").length,
+      unanswered: sent("unanswered").length,
+      over: sent("body").filter((m) => (m.bytes as number) > MAX_BODY_BYTES).length,
+    }).toEqual({ spend: RUNS, logged: "equal", egress: 0, unanswered: 0, over: 0 });
+  });
+
+  it("reads a run failed when its trial is not scored or the report is refused, while the job completes", async () => {
+    const { r, records } = await fixture();
+    const report = r.report?.ok ? r.report.value : undefined;
+    const [first, ...rest] = report?.trials ?? [];
+    const outcome = { kind: "not-scorable" };
+    const unscored = { ...first, scoring: { record: { ...first?.scoring.record, outcome } } };
+    const doctored = {
+      ...r,
+      report: { ok: true, value: { ...report, trials: [unscored, ...rest] } },
+    };
+    const error = contracts.refusal("not_admitted", "the report is refused", ["report"]);
+    const refused = { ...r, report: { ok: false, error } };
+    const read = (x: object) => pauseReadings(x as Lv05PauseResult, records);
+    expect([
+      doctored.record?.outcome,
+      read(doctored).map((x) => x.outcome),
+      read(doctored)[0]?.why,
+      read(refused).map((x) => x.outcome),
+    ]).toEqual([
+      "completed",
+      ["failed", ...each("observed", 4)],
+      ["run 1's trial is not scored"],
+      each("failed"),
+    ]);
   });
 });

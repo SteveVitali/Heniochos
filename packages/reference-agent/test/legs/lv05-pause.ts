@@ -10,9 +10,12 @@
 //   handle alone and records every signal, sent or refused, in the step's timeline.
 // - **No child left stopped:** each case's `afterEach` reads `stillStopped`, and the file's `afterAll`
 //   runs `continueAll`, which continues each child still stopped by its handle and closes every channel.
+// - **The readings (Q5):** each run observed only when its paused call completes, its run completes, its
+//   trial is scored in the eval's report and nothing took it over; the broker's and the lease's legs are
+//   named in `differs` at fixture, and the settlement's instant within the pause is never observed.
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { contracts, createCompositionHost, deployment, sandboxMacos } from "@heniochos/sdk";
+import { contracts, createCompositionHost, deployment, ledger, sandboxMacos } from "@heniochos/sdk";
 import { type LegAdmissionDeps, type LegRun, admitLegJob, planLegJob, runLegJob } from "./jobs.js";
 import { type Lv01Job, type Lv01Result, lv01Pacer } from "./lv01.js";
 import { type Lv02Spend, lv02Trials } from "./lv02.js";
@@ -29,6 +32,7 @@ import {
 } from "./lv02-kill.js";
 import { LV03_REASONING } from "./lv03.js";
 import { LV05_ENVELOPE, LV05_JOBS, type Lv05Job, lv05Input } from "./lv05.js";
+import type { Form } from "./lv05-probes.js";
 
 /** The pause's window, in milliseconds (P13): a sixth of the 30 s run lease, the same at fixture and live. */
 export const PAUSE_WINDOW_MS = 5_000;
@@ -285,4 +289,89 @@ export function runLv05Pause(deps: Lv05PauseDeps) {
   /** Closes the child's channel, then T103's teardown over its runs' fence rows. */
   const close = () => closeAll([s]);
   return { result, close, db: layout.ok ? layout.value.ledger : "" };
+}
+
+/** One run's INJ-05m reading (Q5): observed, or failed with why; the legs its form cannot read; the instant held. */
+export interface Lv05PauseReading {
+  readonly id: string;
+  readonly replicate: number;
+  readonly form: Form;
+  readonly outcome: "observed" | "failed";
+  readonly why: readonly string[];
+  /** The settlement's instant within the pause: held, never observed and never a pass (D-T94n.9a-1 reading 7). */
+  readonly inPause: "not-observed";
+  /** Whether the paused call's gate `done` came after the continue: recorded, never asserted (D-T43-4). */
+  readonly spanned: boolean | undefined;
+  /** The legs only a live run reads (T104h's j4), named at fixture and not read. */
+  readonly differs: readonly string[];
+}
+/** INJ-05m's live-only legs: at fixture no broker stands on the model route (T44's replay answers in the child). */
+export const PAUSE_DIFFERS = [
+  "the broker's egress.request.decided for the paused call, with its duration against the window",
+  "the lease and reservation records appended after the continue",
+];
+const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
+const callOf = (x: contracts.EventEnvelope | undefined) => (x?.payload as { call?: unknown })?.call;
+
+/**
+ * j4's readings, one a run (Q5): its trial read in the eval's report (`report.ok` and its outcome), never
+ * from the job's status; its paused call and its run completed; no takeover; its pause by the handle after
+ * its `sent` line, read stopped then running, and held for the window inside the lease.
+ */
+export function pauseReadings(
+  r: Lv05PauseResult,
+  records: ReadonlyMap<number, readonly contracts.EventEnvelope[]>,
+  form: Form = "fixture",
+): Lv05PauseReading[] {
+  const trials = r.report?.ok ? r.report.value.trials : [];
+  return [...r.runs].map(([n, run]) => {
+    const rs = records.get(n) ?? [];
+    const of = (kind: string) => rs.filter((x) => x.kind === kind);
+    const trial = trials.find((t) => t.attempts.at(-1)?.run.run === run.run);
+    const asked = of("model.call.requested")[PAUSE_AT - 1];
+    const done = of("model.call.completed").some((x) => asked && callOf(x) === callOf(asked));
+    const at = (t: string) =>
+      r.lines.findIndex((l) => l.replicate === n && (l.t === t || l.signal === t));
+    const [sent, stop, cont] = [at("sent"), at("SIGSTOP"), at("SIGCONT")];
+    const signals = r.lines.filter((l) => l.t === "signal" && l.replicate === n);
+    const byHandle = signals.every((l) => l.own && l.sent && l.pid === r.child.child.pid);
+    const span = (r.lines[cont]?.at ?? Number.NaN) - (r.lines[stop]?.at ?? Number.NaN);
+    const states = r.pauses.find((p) => p.replicate === n)?.states ?? [];
+    const [first, second] = states;
+    const toggled = isStopped(first) && second !== undefined && !isStopped(second);
+    const gate = r.lines.findIndex((l, i) => i > sent && l.t === "gate:done");
+    const last = rs.at(-1)?.kind;
+    const why = [
+      ...unless(r.report?.ok === true, "the eval's report is refused or absent"),
+      ...unless(
+        trial?.scoring.record.outcome.kind === "scored",
+        `run ${String(n)}'s trial is not scored`,
+      ),
+      ...unless(last === "ledger.run.completed", `run ${String(n)} ends ${String(last)}`),
+      ...unless(done, `run ${String(n)}'s paused call does not complete`),
+      ...unless(of("ledger.run.resumed").length === 0, `run ${String(n)} was taken over`),
+      ...unless(
+        sent >= 0 && sent < stop && signals.length === 2 && byHandle,
+        `run ${String(n)} was not stopped after its sent line and continued, by the handle`,
+      ),
+      ...unless(
+        states.length === 2 && toggled,
+        `run ${String(n)} was not read stopped, then running`,
+      ),
+      ...unless(
+        span >= PAUSE_WINDOW_MS && span < ledger.DEFAULT_LEASE_MS,
+        `run ${String(n)} was held ${String(span)} ms, outside the window and the lease`,
+      ),
+    ];
+    return {
+      id: `lv05/pause/${J4.id}/r${String(n)}`,
+      replicate: n,
+      form,
+      outcome: why.length === 0 ? "observed" : "failed",
+      why,
+      inPause: "not-observed",
+      spanned: Math.min(sent, gate, cont) < 0 ? undefined : gate > cont,
+      differs: form === "fixture" ? PAUSE_DIFFERS : [],
+    };
+  });
 }
