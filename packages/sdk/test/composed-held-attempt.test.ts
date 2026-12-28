@@ -80,6 +80,17 @@ describe("an attempt in doubt is held across a takeover (T94n.8a AC5; D-T94c-1)"
     const calls = ofKind(since, "model.call.completed").length;
     const failed = ofKind(since, "model.call.failed").length;
     expect(ofKind(since, "budget.usage.consumed")).toHaveLength(calls + failed);
+    // No input answers the hold, so the run ends typed in its close's group: only the terminal follows
+    // the close, so no turn opens and no model request follows it (FIX.20; ADR-442).
+    expect(r.exit).toMatchObject({
+      outcome: {
+        kind: "failed",
+        reason: "verification_unavailable",
+        cause: "instrument",
+        errorClass: "verification_held",
+      },
+    });
+    expect(kinds.slice(closed + 1)).toEqual(["ledger.run.failed"]);
   });
 
   it("reads round 1 and its instant back on the resume: the next decision is round 2's, before the deadline", async () => {
