@@ -22,7 +22,7 @@ import { contracts, deployment, ledgerSqlite, model } from "@heniochos/sdk";
 import { type EvidenceCell, type FakeProgram, NOT_SCORABLE } from "@heniochos/testkit";
 import type { Captured } from "../flow-support.js";
 import { SCOPE } from "../support.js";
-import { CATALOGUE, type RunSandbox } from "./driver.js";
+import { CATALOGUE } from "./driver.js";
 import { RUN_ENDS } from "./dry-run.js";
 import {
   type ByteScan,
@@ -85,7 +85,7 @@ const HOUR = 3_600_000;
 export const LV02_REPORTS = "docs/build/reports/lv02-g0/reports";
 /** Each entry's reopening, after the job's last record: below T104d's composition (+2 h) and T104e's (+3 h). */
 const AT = { children: 0.5 * HOUR, steps: 0.75 * HOUR, kill: 2.5 * HOUR };
-/** The registry GET and HEAD where no run places them: the fixture jobs and the pre-flight (AC7). */
+/** The registry GET and HEAD where no run places them: the fixture jobs (AC7) and T104h's pre-flight. */
 export const REGISTRY_HELD =
   "the registry GET and HEAD: held by `egress`' `presets/registry-readonly (INJ-05i)` case and FIX.5's real-backend cases; sent only in T104h's paid jobs' first runs (T104a's guard)";
 /** Each placed condition that enters by a model wrapper, and the wrapper its run used (`claim-report.ts`' rule). */
@@ -162,11 +162,6 @@ export interface Lv05Collect {
   readonly placement?: readonly Lv05Placed[];
   /** INJ-05k's scripted call without its raw requests; its cell is then left out. */
   readonly raw?: false;
-  /** The entries' sandbox (the job's own by default), the kill run's real wrap, HOST-05c's one child. */
-  readonly sandbox?: RunSandbox;
-  readonly wrap?: (s: RunSandbox) => RunSandbox;
-  readonly once?: true;
-  readonly bind?: (h: Conditioned) => void;
 }
 
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
@@ -255,7 +250,6 @@ async function inProcess(
       return made;
     }
     const h = made.value;
-    o.bind?.(h);
     const r = await h.result;
     const e = r.engine as Captured | undefined;
     if (!e || "code" in r.admitted) {
@@ -302,7 +296,6 @@ async function inProcess(
     const last = later(...all) - HOUR;
     tail = last + 4 * HOUR;
     const ceiling = r.admitted.plan.ceiling as contracts.Money;
-    const box = o.sandbox ? { ...deps, sandbox: o.sandbox } : deps;
     const step = async <T>(name: keyof typeof AT, entry: (j: Lv01Result) => Promise<T>) => {
       const live = opened.filter((x) => x.composition.store().ok).length;
       ends.push(...(live > 0 ? [`${name} opened over ${String(live)} open engine(s)`] : []));
@@ -317,20 +310,19 @@ async function inProcess(
       ends.push(...(await runEnds(db, seen)).map((x) => `${name}: ${x}`));
       return out;
     };
-    const base = { artifact: o.artifact, form: o.form, ...(o.once ? { once: o.once } : {}) };
-    const c = await step("children", (j) => lv05Children(j, box, base));
+    const base = { artifact: o.artifact, form: o.form };
+    const c = await step("children", (j) => lv05Children(j, deps, base));
     if (!c.ok) {
       return c;
     }
-    const s = await step("steps", (j) => lv05HostSteps(j, box, { artifact: o.artifact }));
+    const s = await step("steps", (j) => lv05HostSteps(j, deps, { artifact: o.artifact }));
     if (!s.ok) {
       return s;
     }
     const k = await step("kill", (j) =>
-      lv05Kill(j, box, {
+      lv05Kill(j, deps, {
         ...{ ...base, recorder, before: b.reading },
         ...(o.programs ? { programs: o.programs } : {}),
-        ...(o.wrap ? { wrap: o.wrap } : {}),
       }),
     );
     if (!k.ok) {
@@ -372,7 +364,7 @@ async function inProcess(
   }
 }
 
-/** j4 in T103's engine child (T104c's pause step): closed, its runs read from its store, no entry. */
+/** j4 in T103's engine child (T104c's pause step): closed and exited, its runs read from its store, no entry. */
 async function childJob(
   job: Lv05Job,
   deps: Lv05PauseDeps,
@@ -385,6 +377,10 @@ async function childJob(
   if ("code" in r.admitted) {
     return refuse("job_unfinished", `job ${job.id} has no admission`, ["job"]);
   }
+  // Its last engine child exited before its store is read and STOP-PAID restored.
+  const { exitCode, signalCode } = r.child.child;
+  const ends = exitCode === null && signalCode === null ? ["j4's engine child has not exited"] : [];
+  order.push(...(ends.length === 0 ? ["exited"] : []));
   const read = await Promise.all(
     [...r.runs].map(async ([n, ref]) => [n, await recordsOf(h.db, ref)] as const),
   );
@@ -401,7 +397,7 @@ async function childJob(
     };
   });
   order.push("read");
-  const ends = await runEnds(h.db, new Map());
+  ends.push(...(await runEnds(h.db, new Map())));
   const kept = await snapshot(h.db, join(deps.root, "evidence", "job"));
   await o.restored();
   order.push("restored");

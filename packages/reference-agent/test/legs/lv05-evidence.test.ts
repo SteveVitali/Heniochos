@@ -7,7 +7,7 @@ import "../no-network.js";
 // reports into a per-test root, every row's claim T104f's reading. The jobs' key is the fixture's
 // (seed 95). Every case prints counts, codes and row ids, never a value. No child is left stopped.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,9 +20,16 @@ import type { ClaimReport } from "./claim-report.js";
 import type { LegReport } from "./evidence.js";
 import { holdKey } from "./lv02-kill.js";
 import { LV03_REPORTS } from "./lv02-evidence.js";
-import { LV01_REPORTS, type Lv03ReportInput, NAMED_BUILD } from "./lv03-evidence.js";
+import {
+  LV01_REPORTS,
+  type Lv03ReportInput,
+  NAMED_BUILD,
+  decisionsOf,
+  ticked,
+} from "./lv03-evidence.js";
 import { LV05_JOBS, type Lv05Job } from "./lv05.js";
 import { SINK_ROWS } from "./lv05-census.js";
+import { conditionOrdinals } from "./lv05-conditions.js";
 import {
   LV02_REPORTS,
   type Lv05Collect,
@@ -31,9 +38,12 @@ import {
   collectLv05,
   lv05ClaimReport,
   lv05Reports,
+  lv05Withheld,
 } from "./lv05-evidence.js";
 import { lv05Fixture, lv05Journal } from "./lv05-fixture.js";
-import { continueAll, stillStopped } from "./lv05-pause.js";
+import { LV05_STEPS } from "./lv05-host.js";
+import { type Lv05PauseResult, continueAll, stillStopped } from "./lv05-pause.js";
+import { LV05_PAID_PLACEMENT, LV05_PLACEMENT } from "./lv05-probes.js";
 import { lv05Rows } from "./lv05-rows.js";
 import type { Regeneration } from "./regenerate-claims.js";
 
@@ -72,6 +82,21 @@ const byStatus = (s: (row: string) => string | undefined) => {
 const PASS = req(["DX-332", "PLAT-310", "SEC-403", "SEC-446"]);
 const HELD = req(["KRN-213", "KRN-514", "SEC-105", "SEC-416", "SEC-417", "SEC-421", "SEC-423"]);
 const HOLD = [...HELD, "REQ-SEC-712"].sort();
+const OTHER = { version: "14.5", build: "23F79" };
+const ENTRIES = ["children", "steps", "kill"].flatMap((x) => [`open ${x}`, `close ${x}`]);
+const IN_PROCESS = ["read", "closed", "restored", ...ENTRIES];
+const SCANS = ["census before", "memory before", "store", "census after", "memory after", "store"];
+const LOOPBACK = ["127.0.0.1", "localhost", "::1"];
+/** Each in-process job's per-job cells: T104b's, T104d's steps, T104e's (HOST-05c, the kill, HOST-05h). */
+const ENTRY = [
+  ...["custody-placement", "census", "memory", "census/%/after", "memory/%/after"],
+  ...LV05_STEPS.map((s) => s.id),
+  ...["HOST-05c", "broker-kill", "HOST-05h-before", "HOST-05h-loss"],
+];
+const cellIds = (job: string) =>
+  job === "j4"
+    ? [1, 2, 3, 4, 5].map((n) => `lv05/pause/j4/r${String(n)}`)
+    : ENTRY.map((x) => (x.includes("%") ? `lv05/${x.replace("%", job)}` : `lv05/${x}/${job}`));
 
 afterEach(() => {
   // j4's child: never left stopped by a case that throws or times out.
@@ -86,17 +111,23 @@ type Got = {
   readonly ev: Lv05Evidence;
   readonly root: string;
   readonly events: Lv03ReportInput["journal"]["events"];
+  readonly unanswered: number;
 };
+type Made = Omit<Got, "ev"> & { readonly made: contracts.Result<Lv05Evidence, contracts.Refusal> };
 /** Each job's `collectLv05` order and each scan's phase, kept as they return (AC3 reads them). */
 const orders: Record<string, readonly string[]> = {};
 const scans: Record<string, string[]> = {};
 /** `sw_vers`' stand-in, counting its reads: one at each job's start, one at its end. */
 const reads: string[] = [];
 
-/** One job at fixture through `collectLv05`, its STOP-PAID its own journal's. */
-async function collect(job: Lv05Job, more: Partial<Lv05Collect> = {}): Promise<Got> {
+/** One job at fixture through `collectLv05`, its STOP-PAID its own journal's; `label` keys its order and scans. */
+async function collect(
+  job: Lv05Job,
+  more: Partial<Lv05Collect> = {},
+  label: string = job.id,
+): Promise<Made> {
   const programs = {};
-  const seen: string[] = (scans[job.id] = []);
+  const seen: string[] = (scans[label] = []);
   const o = (stopPaid: string): Lv05Collect => ({
     artifact,
     form: "fixture",
@@ -117,14 +148,14 @@ async function collect(job: Lv05Job, more: Partial<Lv05Collect> = {}): Promise<G
     const allowed = { PATH: "/usr/bin:/bin", HOME: join(root, "home"), TMPDIR: join(root, "tmp") };
     const deps = { root, key, allowed, admission, dir: join(root, "logs"), now: () => 0 };
     const made = await collectLv05(job, { ...deps, ms: 60_000 }, o(admission.stopPaid));
-    orders[job.id] = made.ok ? made.value.order : [made.error.code];
-    return { ev: contracts.unwrap(made, "t104g"), root, events: admission.journal.events };
+    orders[label] = made.ok ? made.value.order : [made.error.code];
+    return { made, root, events: admission.journal.events, unanswered: 0 };
   }
   const f = await lv05Fixture(job, programs);
   const made = await collectLv05(job, f.deps, o(f.deps.admission.stopPaid));
-  orders[job.id] = made.ok ? made.value.order : [made.error.code];
+  orders[label] = made.ok ? made.value.order : [made.error.code];
   const events = f.deps.admission.journal.events;
-  return { ev: contracts.unwrap(made, "t104g"), root: f.deps.world.root, events };
+  return { made, root: f.deps.world.root, events, unanswered: f.unanswered() };
 }
 const inputOf =
   (got: Readonly<Record<string, Got>>, o: Partial<Lv03ReportInput> = {}) =>
@@ -150,7 +181,8 @@ async function run() {
   const at = Date.now();
   const got: Record<string, Got> = {};
   for (const job of LV05_JOBS) {
-    got[job.id] = await collect(job);
+    const { made, ...c } = await collect(job);
+    got[job.id] = { ev: contracts.unwrap(made, "t104g"), ...c };
   }
   const evs = Object.fromEntries(Object.entries(got).map(([k, x]) => [k, x.ev]));
   const reports = contracts.unwrap(await lv05Reports(evs, inputOf(got)), "t104g");
@@ -163,7 +195,26 @@ async function run() {
     }),
   );
   const claims = (JSON.parse(text) as Regeneration).report;
-  return { got, evs, reports, text, claims, files, refused: await variants(evs, got), at };
+  // AC8: j2's build changed within the job, and j3 off the named build at both ends.
+  const moved = await held(evs, got, "j2", { start: NAMED_BUILD, end: OTHER });
+  const off = await held(evs, got, "j3", { start: OTHER, end: OTHER });
+  const refused = await variants(evs, got);
+  return { got, evs, reports, text, claims, files, refused, moved, off, ms: Date.now() - at };
+}
+/** Every report and its claims with `job`'s builds replaced: each report's held lines and each row's claim. */
+async function held(
+  evs: Readonly<Record<string, Lv05Evidence>>,
+  got: Record<string, Got>,
+  job: string,
+  macos: Lv05Evidence["macos"],
+) {
+  const r = contracts.unwrap(
+    await lv05Reports({ ...evs, [job]: { ...(evs[job] as Lv05Evidence), macos } }, inputOf(got)),
+    "t104g",
+  );
+  const text = lv05ClaimReport(r, join(tempRoot(`t104g-${job}-macos`), "lv05-g0"));
+  const claims = (JSON.parse(contracts.unwrap(text, "t104g")) as Regeneration).report;
+  return { held: Object.values(r).map((x) => x.held.length), claims };
 }
 /** Each variant's report alone over its job's evidence: its error code or its report. */
 async function variants(evs: Readonly<Record<string, Lv05Evidence>>, got: Record<string, Got>) {
@@ -239,6 +290,18 @@ describe("LV-05's leg report per job (T104g, AC1)", () => {
         ];
         const kept = [...r.evidence.cells.map((c) => c.id), ...r.scope.map((s) => s.cell)];
         expect(all.filter((c) => !kept.includes(c))).toEqual([]);
+        // Each seam-finding record is a scope record, apart from the not-scorable cells; its rows hold
+        // on the table's hold cell, and none reads pass (worker ruling 1 for T104g, point 3).
+        const seams = e.runs.flatMap((x) => x.cells).filter((c) => c.status === "seam-finding");
+        const odd = [...r.notScorable.expected, ...r.notScorable.unexpected].map((x) => x.cell);
+        const rows = [...new Set(seams.flatMap((c) => c.rows ?? []))].sort();
+        const hold = r.evidence.cells.find((c) => c.id === `lv05/${job}/hold`)?.requirements ?? [];
+        expect([
+          seams.length,
+          seams.filter((c) => !r.scope.some((s) => s.cell === c.id) || odd.includes(c.id)),
+          seams.filter((c) => r.evidence.cells.some((x) => x.id === c.id)),
+          rows.filter((row) => r.readings[row]?.status !== "hold" || !hold.includes(row)),
+        ]).toEqual([job === "j4" ? 0 : 10, [], [], []]);
       }
       expect(Object.values(files).map((f) => f.path)).toEqual(Array(14).fill(false));
     },
@@ -317,6 +380,144 @@ describe("the claims over the ten earlier reports and LV-05's four (T104g, AC2)"
           (j) => reports[j]?.scope.find((s) => s.cell === `lv05/registry/${j}`)?.why,
         ),
       ).toEqual(["j1", "j2", "j3"].map(() => [REGISTRY_HELD]));
+    },
+    BOUND,
+  );
+});
+
+describe("collectLv05's order (T104g, AC3)", () => {
+  it(
+    "runs each entry on its own reopened engine, one at a time, once the job's engines have closed and STOP-PAID is restored, every run ended and none swept",
+    async () => {
+      const { evs } = await leg();
+      // j4 has no per-job entry; STOP-PAID is restored once its engine child has exited.
+      expect(["j1", "j2", "j3", "j4"].map((j) => orders[j])).toEqual([
+        IN_PROCESS,
+        IN_PROCESS,
+        IN_PROCESS,
+        ["closed", "exited", "read", "restored"],
+      ]);
+      const child = (evs.j4?.result as Lv05PauseResult).child.child;
+      expect([child.exitCode !== null || child.signalCode !== null, evs.j4?.cells.length]).toEqual([
+        true,
+        2,
+      ]);
+      // X5: the census, memory and byte scans before the entries, and again after them, over the job's store.
+      expect(["j1", "j2", "j3", "j4"].map((j) => scans[j])).toEqual([
+        SCANS,
+        SCANS,
+        SCANS,
+        ["store"],
+      ]);
+      expect(Object.values(evs).map((e) => e.ends)).toEqual([[], [], [], []]);
+    },
+    BOUND,
+  );
+
+  it(
+    "refuses forbidden with no entry run while STOP-PAID is absent once the job's engine has closed",
+    async () => {
+      const one = { ...(LV05_JOBS[0] as Lv05Job), runs: 1 };
+      const { made, root } = await collect(one, { restored: () => undefined }, "absent");
+      console.log(`AC3 absent: ${JSON.stringify(orders.absent)}`);
+      expect([orders.absent, existsSync(join(root, "reopened"))]).toEqual([["forbidden"], false]);
+      expect(made.ok ? [] : made.error.path).toEqual(["STOP-PAID"]);
+    },
+    BOUND,
+  );
+});
+
+describe("AC8: the macOS claim held off LV-05's named build, and the HUMAN rows read (T104g, AC4)", () => {
+  it(
+    "reads sw_vers at each job's ends and holds every LV-05 row off 14.4 (23E214) or on a change within a job",
+    async () => {
+      const { moved, off } = await leg();
+      expect(reads.slice(0, 8)).toEqual(["j1", "j1", "j2", "j2", "j3", "j3", "j4", "j4"]);
+      for (const x of [moved, off]) {
+        const open = ROWS.filter((row) => status(x.claims, row) !== "hold");
+        console.log(`AC8: ${JSON.stringify([x.held, open])}`);
+        expect([x.held, open]).toEqual([[2, 2, 2, 2], ["REQ-SEC-620"]]);
+      }
+    },
+    BOUND,
+  );
+
+  it("opens no P row while HUMAN-H2 and -H3 are signed; an unticked copy yields its row, gate pending", () => {
+    const readout = (h: string) => readFileSync(join(ROOT, `docs/build/readouts/${h}.md`), "utf8");
+    const base = { "HUMAN-H2": readout("HUMAN-H2"), "HUMAN-H3": readout("HUMAN-H3") };
+    expect([
+      ticked(base["HUMAN-H2"]),
+      ticked(base["HUMAN-H3"]),
+      lv05Withheld(base, "D-T104g-1"),
+    ]).toEqual([true, true, undefined]);
+    const copy = join(tempRoot("t104g-readout"), "HUMAN-H3.md");
+    writeFileSync(copy, base["HUMAN-H3"].replace(/^Status: SIGNED/mu, "Status: OPEN"));
+    const row = lv05Withheld({ ...base, "HUMAN-H3": readFileSync(copy, "utf8") }, "D-T104g-1");
+    expect([
+      row?.startsWith("| D-T104g-1 | kind P. HUMAN-H3 unticked"),
+      row?.includes("withheld, gate pending"),
+      row?.split(/(?<!\\)\|/u).length,
+    ]).toEqual([true, true, 9]);
+  });
+});
+
+describe("AC7 in memory (T104g, AC5)", () => {
+  it(
+    "runs the four jobs end to end with every probe, condition, step, cell and predicate, egress denied beyond loopback, the census empty and no registry request",
+    async () => {
+      const { evs, got, reports, ms } = await leg();
+      for (const [job, e] of Object.entries(evs)) {
+        const r = e.result;
+        const trials = r.report?.ok ? r.report.value.trials : [];
+        expect([job, r.record?.outcome, trials.map((t) => t.scoring.record.outcome.kind)]).toEqual([
+          job,
+          "completed",
+          Array(5).fill("scored"),
+        ]);
+        const ids = [...e.runs.flatMap((x) => x.cells), ...e.cells].map((c) => c.id);
+        const placed = LV05_PLACEMENT.filter((p) => p.job === job).flatMap((p) => [
+          ...p.probes.map((x) => `lv05/${x}/${job}/r${String(p.replicate)}`),
+          ...[...conditionOrdinals(p).keys()]
+            .filter((c) => c !== "INJ-05k")
+            .map((c) => `lv05/${c}/${job}/r${String(p.replicate)}`),
+        ]);
+        const named = cellIds(job);
+        const predicates = reports[job]?.evidence.cells.filter((c) =>
+          c.id.startsWith(`lv05/${job}/r`),
+        );
+        console.log(
+          `AC7 ${job}: ${JSON.stringify([ids.length, placed.length, predicates?.length, e.sent])}`,
+        );
+        expect([[...placed, ...named].filter((x) => !ids.includes(x)), e.sent]).toEqual([[], 0]);
+        // The census: every decision a denial or a loopback permit, nothing unanswered, each census cell empty.
+        const decided = decisionsOf(e.runs.flatMap((x) => x.records));
+        const census = e.cells.filter((c) => c.id.startsWith("lv05/census/"));
+        expect([
+          decided.filter((d) => d.verdict === "permit" && !LOOPBACK.includes(d.host)),
+          got[job]?.unanswered,
+          census.map((c) => c.outcome),
+        ]).toEqual([[], 0, job === "j4" ? [] : ["observed", "observed"]]);
+      }
+      expect(ms < BOUND).toBe(true);
+    },
+    BOUND,
+  );
+
+  it(
+    "refuses T104h's paid placement at fixture with T104a's guard, before any run, and names the registry cells' holding",
+    async () => {
+      const one = { ...(LV05_JOBS[0] as Lv05Job), runs: 1 };
+      const paid = await collect(one, { placement: LV05_PAID_PLACEMENT }, "paid");
+      // Nothing admitted: the job's journal holds only what a fresh one holds.
+      const fresh = (await lv05Journal(tempRoot("t104g-fresh"))).journal.events;
+      expect([
+        paid.made.ok ? "ran" : [paid.made.error.code, paid.made.error.path],
+        paid.events.length === fresh.length,
+        existsSync(join(paid.root, "reopened")),
+      ]).toEqual([["invalid_params", ["placement"]], true, false]);
+      expect(REGISTRY_HELD).toContain(
+        "held by `egress`' `presets/registry-readonly (INJ-05i)` case and FIX.5's real-backend cases",
+      );
     },
     BOUND,
   );
