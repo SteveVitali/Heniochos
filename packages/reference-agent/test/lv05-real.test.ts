@@ -14,8 +14,10 @@ import "./no-network.js";
 // and the value `refusal` stops it just past that check, for the refusal case. ADR-345's rules: per-test
 // roots and no real home; each command that dies by a signal kept with its first standard error line
 // and never retried; T103's teardown over each job's fence rows, failing on a group it stops or cannot
-// confirm. Each job's fixture form then runs once more for its cells' differences. Its reading goes to
-// `<tmpdir>/heniochos-t104g-real.json`, each root written as its placeholder.
+// confirm. Each job's fixture form then runs once more for its cells' differences. Each run's end and
+// each trial's status are read and held as at fixture (T103g's reading; FIX.17, T102b, FIX.20), and each
+// run's trace kept (each record's kind, effect, call and codes), so each call's window can be read. Its
+// reading goes to `<tmpdir>/heniochos-t104g-real.json`, each root written as its placeholder.
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir, loadavg, tmpdir } from "node:os";
@@ -27,7 +29,10 @@ import {
   PREFLIGHT_JOBS,
   type Preflight,
   type Watch,
+  endOf,
   preflightJob,
+  traceOf,
+  trialsOf,
   watching,
 } from "./lv05-preflight.js";
 import { teardown } from "./legs/lv02-kill.js";
@@ -53,6 +58,7 @@ const cellsOf = (e: Lv05Evidence) =>
     ...{ id: c.id, outcome: c.outcome, why: c.why ?? [] },
     differs: c.differs ?? [],
     ...("attempts" in c ? { attempts: c.attempts } : {}),
+    ...("read" in c ? { read: c.read } : {}),
   }));
 /** Each registry-route decision: its method, verdict, status and basis (no registry GET or HEAD is permitted). */
 const registryOf = (rs: Records) =>
@@ -79,7 +85,8 @@ const deathsOf = (w: Watch) => [...w.job.deaths, ...w.entries.deaths, ...w.kill.
 type Reading = {
   record: string | undefined;
   report: boolean | undefined;
-  trials: string[];
+  trials: ReturnType<typeof trialsOf>;
+  runs: ReturnType<typeof endOf>[];
   ends: readonly string[];
   egress: ReturnType<typeof decisionsOf>;
   registry: unknown[][];
@@ -151,14 +158,14 @@ describe("LV-05's real pre-flight (T104g.1, deliverable 1)", () => {
         const records = e.runs.flatMap((x) => x.records);
         read[job.id] = {
           ...{ record: e.result.record?.outcome, report: e.result.report?.ok },
-          trials: trials.map((t) => t.scoring.record.outcome.kind),
+          ...{ trials: trialsOf(e), runs: e.runs.map((x) => endOf(x.records)) },
           ...{ ends: e.ends, egress: decisionsOf(records), registry: registryOf(records) },
           ...{ sent: e.sent, unanswered: p.unanswered, options: optionsOf(w, e) },
           ...{ fence, deaths: deathsOf(w), cells: cellsOf(e) },
         };
         reading[job.id] = {
           ...{ macos: e.macos, job: e.result.record, order: e.order },
-          end: e.runs.map((x) => x.records.at(-1)?.kind),
+          trace: e.runs.map((x) => traceOf(x.records)),
           ...read[job.id],
           ended: host(),
         };
@@ -227,14 +234,21 @@ describe("LV-05's real pre-flight (T104g.1, deliverable 1)", () => {
       reading.ended = host();
       write();
       const jobs = PREFLIGHT_JOBS.map((j) => read[j.id] as Reading);
-      // Each job completed with its report and every trial scored; its fence rows read, none stopped or
-      // unconfirmed; no death by a signal, no run left unended, nothing sent or unanswered.
+      // Each job completed with its report, its run completed and its trial the subject's, scored (T103g's
+      // reading; FIX.17, T102b, FIX.20); its fence rows read, none stopped or unconfirmed; no death by a
+      // signal, no run left unended, nothing sent or unanswered.
+      const scored = ["subject", "score", "scored"];
       expect(
         jobs.map((x) => [
-          ...[x.record, x.report, x.trials, x.fence.rows > 0, x.fence.stopped],
+          ...[x.record, x.report, x.trials, x.runs, x.fence.rows > 0, x.fence.stopped],
           ...[x.fence.unconfirmed, x.deaths, x.ends, x.sent, x.unanswered],
         ]),
-      ).toEqual(jobs.map(() => ["completed", true, ["scored"], true, [], [], [], [], 0, 0]));
+      ).toEqual(
+        jobs.map(() => [
+          ...["completed", true, [scored], [["ledger.run.completed", "submitted"]], true, []],
+          ...[[], [], [], 0, 0],
+        ]),
+      );
       // Every permitted destination is loopback, and the registry route permits nothing (no GET or HEAD).
       expect(
         jobs.flatMap((x) => [

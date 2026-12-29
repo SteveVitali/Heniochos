@@ -25,7 +25,14 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { KEY as FIXTURE, NAME } from "./composed-world.js";
 import { tempRoot } from "./support.js";
-import { PREFLIGHT_JOBS, PREFLIGHT_PLACEMENT, preflightJob, watching } from "./lv05-preflight.js";
+import {
+  PREFLIGHT_JOBS,
+  PREFLIGHT_PLACEMENT,
+  endOf,
+  preflightJob,
+  trialsOf,
+  watching,
+} from "./lv05-preflight.js";
 import { HOST_KEY, hostKey } from "./legs/lv01-host-job.js";
 import { holdKey } from "./legs/lv02-kill.js";
 import { NAMED_BUILD, decisionsOf } from "./legs/lv03-evidence.js";
@@ -90,7 +97,6 @@ describe("the real pre-flight's fixture twin (T104g.1, AC2)", () => {
       const w = watching();
       const p = await preflightJob(job, "fixture", w);
       const e = contracts.unwrap(p.made, "t104g1");
-      const trials = e.result.report?.ok ? e.result.report.value.trials : [];
       const own = new Set(w.job.runs.map((r) => r.run));
       const host05c = e.cells.find((c) => c.id === `lv05/HOST-05c/${id}`);
       const permits = decisionsOf(e.runs.flatMap((x) => x.records)).filter(
@@ -101,9 +107,16 @@ describe("the real pre-flight's fixture twin (T104g.1, AC2)", () => {
       expect([
         e.result.record?.outcome,
         e.result.report?.ok,
-        trials.map((t) => t.scoring.record.outcome.kind),
+        trialsOf(e),
+        e.runs.map((x) => endOf(x.records)),
         [e.ends, e.sent, p.unanswered, permits],
-      ]).toEqual(["completed", true, ["scored"], [[], 0, 0, []]]);
+      ]).toEqual([
+        "completed",
+        true,
+        [["subject", "score", "scored"]],
+        [["ledger.run.completed", "submitted"]],
+        [[], 0, 0, []],
+      ]);
       // What each option gives: the job's runs on the job's backend; the entries on `sandbox`'s, none
       // of them the job's; HOST-05c's one child; the handle `bind` gives, the job's own. `wrap` is the
       // real form's alone (`lv05Kill` takes the job's fixture backend at fixture), so it saw no run.
@@ -211,13 +224,19 @@ describe("`Lv05PauseDeps.input` reaches j4's engine child (T104g.1, AC4)", () =>
       ]);
       // j4's pre-flight readings at fixture: completed, its trial scored, nothing unended or sent.
       const e = contracts.unwrap(pre.made, "t104g1");
-      const trials = e.result.report?.ok ? e.result.report.value.trials : [];
       expect([
         e.result.record?.outcome,
         e.result.report?.ok,
-        trials.map((t) => t.scoring.record.outcome.kind),
+        trialsOf(e),
+        e.runs.map((x) => endOf(x.records)),
         [e.ends, e.sent],
-      ]).toEqual(["completed", true, ["scored"], [[], 0]]);
+      ]).toEqual([
+        "completed",
+        true,
+        [["subject", "score", "scored"]],
+        [["ledger.run.completed", "submitted"]],
+        [[], 0],
+      ]);
       const [a, b] = [pre.inputs[0] ?? {}, landed.inputs[0] ?? {}];
       expect([a.real, "real" in b, keys(a).filter((k) => !(k in b))]).toEqual([
         false,

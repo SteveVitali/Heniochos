@@ -14,7 +14,7 @@
 // per-test root's, written back once the job's engines have closed.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { contracts } from "@heniochos/sdk";
+import { contracts, evals } from "@heniochos/sdk";
 import { TARGET_DECLARATION_DIGEST } from "../src/index.js";
 import { KEY, NAME } from "./composed-world.js";
 import { tempRoot } from "./support.js";
@@ -87,6 +87,39 @@ export const recording =
     };
     return contracts.ok({ ...made.value, sandbox: { ...box, handle } });
   };
+
+type Rec = { readonly kind: string; readonly payload?: unknown; readonly scope?: unknown };
+const field = (r: Rec | undefined, k: string) =>
+  (r?.payload as Record<string, unknown> | undefined)?.[k];
+/** A run's end, T103g's reading: its last record's kind, then its reason and error class when it names them. */
+export const endOf = (rs: readonly Rec[]) => {
+  const last = rs.at(-1);
+  return [last?.kind, field(last, "reason"), field(last, "errorClass")].filter(
+    (x) => x !== undefined,
+  );
+};
+/** Each trial's status (FIX.17, T102b, FIX.20): its cause, that cause's grade, its scoring run's outcome. */
+export const trialsOf = (e: Lv05Evidence) =>
+  (e.result.report?.ok ? e.result.report.value.trials : []).map((t) => [
+    t.record.cause,
+    evals.DEFAULT_TRIAL_POLICY[t.record.cause].grade,
+    t.scoring.record.outcome.kind,
+  ]);
+/** The fields a run's trace keeps of each record: names, ordinals and codes, never a value. */
+const TRACED: Readonly<Record<string, readonly string[]>> = {
+  "model.call.requested": ["call"],
+  "egress.request.decided": ["mode", "verdict", "basis", "status"],
+  "authority.decision.recorded": ["origin", "verdict"],
+  "ledger.turn.closed": ["reason"],
+  "ledger.run.failed": ["reason", "errorClass"],
+};
+/** A run's records in order, each its kind, its effect's ordinal and `TRACED`'s fields (each call's window read from it). */
+export const traceOf = (rs: readonly Rec[]) =>
+  rs.map((r) => {
+    const effect = (r.scope as { effect?: number } | undefined)?.effect;
+    const more = (TRACED[r.kind] ?? []).map((k) => String(field(r, k)));
+    return [r.kind, ...(effect === undefined ? [] : [`e${String(effect)}`]), ...more].join(" ");
+  });
 
 /** One job's collection: its evidence or refusal, its world's root and HOME, its journal and what it left unanswered. */
 export interface Preflight {
