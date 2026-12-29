@@ -314,12 +314,18 @@ export const PAUSE_DIFFERS = [
   "the lease and reservation records appended after the continue",
 ];
 const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
+/**
+ * The real form's designed end (T104g.1, worker ruling 4, point 3): the world's test command is the
+ * fixture backend's alone, so on the real backend each verify fails and the run ends here.
+ */
+export const REAL_END = ["ledger.run.failed", "verification_failed"] as const;
 const callOf = (x: contracts.EventEnvelope | undefined) => (x?.payload as { call?: unknown })?.call;
 
 /**
  * j4's readings, one a run (Q5): its trial read in the eval's report (`report.ok` and its outcome), never
  * from the job's status; its paused call and its run completed; no takeover; its pause by the handle after
- * its `sent` line, read stopped then running, and held for the window inside the lease.
+ * its `sent` line, read stopped then running, and held for the window inside the lease. On the real form
+ * the run may also end `failed/verification_failed`, its trial scored (`REAL_END`; T104g.1, ADR-451).
  */
 export function pauseReadings(
   r: Lv05PauseResult,
@@ -344,13 +350,19 @@ export function pauseReadings(
     const toggled = isStopped(first) && second !== undefined && !isStopped(second);
     const gate = r.lines.findIndex((l, i) => i > sent && l.t === "gate:done");
     const last = rs.at(-1)?.kind;
+    const reason = (rs.at(-1)?.payload as { reason?: unknown } | undefined)?.reason;
+    const scored = trial?.scoring.record.outcome.kind === "scored";
+    const designed = form === "real" && last === REAL_END[0] && reason === REAL_END[1] && scored;
     const why = [
       ...unless(r.report?.ok === true, "the eval's report is refused or absent"),
       ...unless(
         trial?.scoring.record.outcome.kind === "scored",
         `run ${String(n)}'s trial is not scored`,
       ),
-      ...unless(last === "ledger.run.completed", `run ${String(n)} ends ${String(last)}`),
+      ...unless(
+        last === "ledger.run.completed" || designed,
+        `run ${String(n)} ends ${String(last)}`,
+      ),
       ...unless(done, `run ${String(n)}'s paused call does not complete`),
       ...unless(of("ledger.run.resumed").length === 0, `run ${String(n)} was taken over`),
       ...unless(

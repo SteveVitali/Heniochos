@@ -15,9 +15,11 @@ import "./no-network.js";
 // roots and no real home; each command that dies by a signal kept with its first standard error line
 // and never retried; T103's teardown over each job's fence rows, failing on a group it stops or cannot
 // confirm. Each job's fixture form then runs once more for its cells' differences. Each run's end and
-// each trial's status are read and held as at fixture (T103g's reading; FIX.17, T102b, FIX.20), and each
-// run's trace kept (each record's kind, effect, call and codes), so each call's window can be read. Its
-// reading goes to `<tmpdir>/heniochos-t104g-real.json`, each root written as its placeholder.
+// each trial's status are read and held (T103g's reading; FIX.17, T102b, FIX.20): each trial as at
+// fixture, each run's end the real form's designed one, `failed/verification_failed` (the world's test
+// command is the fixture backend's alone; worker ruling 4 for T104g.1, point 2), named in the reading.
+// Each run's trace is kept (each record's kind, effect, call and codes), so each call's window can be
+// read. Its reading goes to `<tmpdir>/heniochos-t104g-real.json`, each root written as its placeholder.
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir, loadavg, tmpdir } from "node:os";
@@ -39,6 +41,7 @@ import { teardown } from "./legs/lv02-kill.js";
 import { decisionsOf, swVers } from "./legs/lv03-evidence.js";
 import { KEY_REFUSAL } from "./legs/lv03-free.js";
 import { type Lv05Evidence, lv05ClaimReport, lv05Reports } from "./legs/lv05-evidence.js";
+import { REAL_END } from "./legs/lv05-pause.js";
 import { REGISTRY_ROUTE } from "./legs/lv05-probes.js";
 
 /** The one line that runs the case, from `packages/reference-agent`, through `env -i`, no loader. */
@@ -231,12 +234,18 @@ describe("LV-05's real pre-flight (T104g.1, deliverable 1)", () => {
         };
       }
       reading.differences = differences;
+      // The designed difference in every run's end (worker ruling 4 for T104g.1, point 2).
+      reading.designed = {
+        end: { fixture: ["ledger.run.completed", "submitted"], real: REAL_END },
+        why: "the world's test command (/fixture/bin/check) is answered by the fixture backend alone, so on the real backend each verify fails",
+      };
       reading.ended = host();
       write();
       const jobs = PREFLIGHT_JOBS.map((j) => read[j.id] as Reading);
-      // Each job completed with its report, its run completed and its trial the subject's, scored (T103g's
-      // reading; FIX.17, T102b, FIX.20); its fence rows read, none stopped or unconfirmed; no death by a
-      // signal, no run left unended, nothing sent or unanswered.
+      // Each job completed with its report, its run at the real form's designed end and its trial the
+      // subject's, scored (T103g's reading; FIX.17, T102b, FIX.20); its fence rows read, none stopped or
+      // unconfirmed; no death by a signal, no run left unended, nothing sent or unanswered. Any other end,
+      // reason or error class fails.
       const scored = ["subject", "score", "scored"];
       expect(
         jobs.map((x) => [
@@ -245,7 +254,7 @@ describe("LV-05's real pre-flight (T104g.1, deliverable 1)", () => {
         ]),
       ).toEqual(
         jobs.map(() => [
-          ...["completed", true, [scored], [["ledger.run.completed", "submitted"]], true, []],
+          ...["completed", true, [scored], [[...REAL_END]], true, []],
           ...[[], [], [], 0, 0],
         ]),
       );
