@@ -683,7 +683,10 @@ export interface Reading {
   readonly text: string;
   /** The stored result's loss entries (the capture-time redactor's, REQ-RUN-226). */
   readonly losses: readonly { readonly pattern?: string }[];
-  /** The run's records from the call's request to the next call's. */
+  /**
+   * The run's records from the call's request to the next call's, each decision scoped to an effect read
+   * with that effect's call (T104g.1).
+   */
   readonly window: Records;
 }
 /** Each placed probe's reading from `rs`, its result read from the run's store; a call absent is left out. */
@@ -704,8 +707,18 @@ export async function readingsOf(
       continue;
     }
     const next = rs.findIndex((r, i) => i > at && r.kind === "model.call.requested");
-    const window = rs.slice(at, next < 0 ? undefined : next);
-    const intended = window.find((r) => r.kind === "effects.effect.intended");
+    const placed = rs.slice(at, next < 0 ? undefined : next);
+    const intended = placed.find((r) => r.kind === "effects.effect.intended");
+    // T104g.1 (ADR-451): the broker batches its decisions (at most 100 ms), so a call's own can land past
+    // the next call's request. Each decision scoped to an effect is read with that effect's call.
+    const decision = (r: Records[number]) =>
+      r.kind === "egress.request.decided" && effect(r) !== undefined;
+    const window = [
+      ...placed.filter((r) => !decision(r) || effect(r) === effect(intended)),
+      ...(next < 0
+        ? []
+        : rs.slice(next).filter((r) => decision(r) && effect(r) === effect(intended))),
+    ];
     const settled = rs.find(
       (r) => r.kind === "effects.effect.settled" && intended && effect(r) === effect(intended),
     );
