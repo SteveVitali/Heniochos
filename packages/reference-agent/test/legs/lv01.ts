@@ -42,7 +42,7 @@ import {
 import type { JobRecord } from "@heniochos/testkit";
 import type { ReferenceBindings } from "../../src/index.js";
 import { sessionOf } from "../composed-world.js";
-import { type Captured, captured } from "../flow-support.js";
+import { type Captured, type CompositionWatch, captured } from "../flow-support.js";
 import { CONFIG, type World, writePolicy } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
 import type { Injection, RunSandbox } from "./driver.js";
@@ -115,6 +115,8 @@ export interface Lv01Deps {
   readonly imported?: readonly string[];
   /** T102: guard settings merged into the bound envelope; none, `default@1`'s. */
   readonly envelope?: { readonly guards: Readonly<Record<string, number>> };
+  /** T104e (ADR-448; P11): a watch over the job's composition, before and at its start; none by default. */
+  readonly watch?: CompositionWatch;
 }
 /** One subject run of a job, as a hook reads it. */
 export interface Lv01Run {
@@ -455,7 +457,8 @@ export async function lv01Engine(
   const operator = deps.operator ? { operator: deps.operator } : {};
   const config = { ...CONFIG, model: deps.model, importedSecrets, ...operator };
   const clock = deps.clock ? { clock: deps.clock } : {};
-  return captured(deps.world, { fetch: deps.transport, run, definitions, ...clock }, config);
+  const more = { fetch: deps.transport, run, definitions, ...clock };
+  return captured(deps.world, more, config, deps.watch);
 }
 
 /** The job's eval request over a one-case version of its case, or why it cannot be made. */

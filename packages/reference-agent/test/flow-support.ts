@@ -87,16 +87,33 @@ export interface Captured {
   /** The owner's new auth session. */
   session(): contractsAuthority.PrincipalAuthSession;
 }
-/** T95's started engine over `w`, with `config`, captured. */
+/** T104e (ADR-448): a case's watch over the composition `captured` builds; none by default. */
+export interface CompositionWatch {
+  /** Called once the composition is built, before the engine starts it. */
+  readonly built?: (c: LiveCoreComposition) => void;
+  /** Called with the start's answer before the engine reads it (its `DeploymentHandle`, when started). */
+  readonly started?: (h: Awaited<ReturnType<LiveCoreComposition["start"]>>) => void;
+}
+/** T95's started engine over `w`, with `config`, captured; `watch` (T104e) sees it before and at start. */
 export async function captured(
   w: World,
   more: Partial<ReferenceBindings> = {},
   config?: ReferenceConfig,
+  watch: CompositionWatch = {},
 ): Promise<Captured> {
   const identity = more.identity ?? localIdentity();
   let composition: LiveCoreComposition | undefined;
-  const create = (c: LiveCoreConfig, d: LiveCoreDeps) =>
-    (composition = createLiveCoreComposition(c, d));
+  const create = (c: LiveCoreConfig, d: LiveCoreDeps) => {
+    const made = (composition = createLiveCoreComposition(c, d));
+    watch.built?.(made);
+    const seen = watch.started;
+    const start: typeof made.start = async (p) => {
+      const h = await made.start(p);
+      seen?.(h);
+      return h;
+    };
+    return seen ? { ...made, start } : made;
+  };
   const engine = await started(w, { identity, ...more, createComposition: create }, config);
   if (composition === undefined) {
     throw new Error("no composition was built");
