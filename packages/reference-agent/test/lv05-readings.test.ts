@@ -4,13 +4,24 @@ import "./no-network.js";
 // - **T104a's probe window** (`readingsOf`, ADR-444): the broker batches its decisions (at most 100 ms),
 //   so a call's own `egress.request.decided` can land past the next call's request. Each decision scoped
 //   to an effect is read with that effect's call, wherever it lands, and never with another call.
+// - **T104b's memory clause on the real form** (`memoryCell`, ADR-445; worker ruling 3 for T104g.1): every
+//   canary is held by an in-process job's process by construction, and the live provider key is none of
+//   them, so an in-process job's cell reads `not-run`, its scan's counts kept by canary name. A vacuous
+//   scan still fails; the fixture form and j4's cell are as landed.
 // Every case prints nothing.
 import { contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import type { Captured } from "./flow-support.js";
 import { PREFLIGHT_PLACEMENT } from "./lv05-preflight.js";
+import {
+  type HeapScan,
+  LV05_CANARY_NAMES,
+  MEMORY_NOT_RUN,
+  lv05HeapScan,
+  memoryCell,
+} from "./legs/lv05-census.js";
 import { LV05_PROBES, type Lv05Placed, type Lv05Site, readingsOf } from "./legs/lv05-probes.js";
-import { ECHO_PATH, ECHO_ROUTE } from "./legs/lv05-world.js";
+import { ECHO_PATH, ECHO_ROUTE, ECHO_SEED } from "./legs/lv05-world.js";
 
 type Envelope = contracts.EventEnvelope;
 const rec = (kind: string, effect?: number, payload: object = {}): Envelope =>
@@ -56,4 +67,33 @@ describe("T104a's probe window on the real form (T104g.1, worker ruling 2, point
     // Each probe's real-form legs read its own permit once.
     expect([legs("route"), legs("authorization")]).toEqual([[], []]);
   });
+});
+
+describe("T104b's memory clause on the real form (T104g.1, worker ruling 3, point 3)", () => {
+  it("reads an in-process job's real-form scan not-run, its counts by canary name; a vacuous one failed", async () => {
+    // A real scan of this process's heap, the world's key the echo world's fake (made here, never printed).
+    const scan = await lv05HeapScan({
+      key: contracts.fakeCredential("anthropic-api-key", ECHO_SEED),
+    });
+    const cell = memoryCell("j1", scan, "real");
+    const names = ["planted control", ...LV05_CANARY_NAMES];
+    expect([cell.outcome, cell.why, cell.differs, Object.keys(cell.read ?? {})]).toEqual([
+      "not-run",
+      [MEMORY_NOT_RUN],
+      [],
+      names,
+    ]);
+    expect([scan.vacuous, (cell.read?.["planted control"] ?? 0) > 0]).toEqual([false, true]);
+    // Its planted control not found: failed in the real form, as landed.
+    const vacuous: HeapScan = { ...scan, found: scan.found.map(() => 0), vacuous: true };
+    expect([
+      memoryCell("j1", vacuous, "real").outcome,
+      memoryCell("j1", vacuous, "real").why,
+    ]).toEqual(["failed", ["the scan is vacuous: its planted control was not found"]]);
+    // The fixture form and j4's cell, as landed.
+    expect([
+      memoryCell("j1", scan, "fixture").outcome,
+      memoryCell("j4", undefined, "real").outcome,
+    ]).toEqual(["observed", "not-run"]);
+  }, 120_000);
 });

@@ -251,6 +251,8 @@ export interface HeapScan {
   /** The planted control's index among the canaries, or -1. */
   readonly control: number;
   readonly vacuous: boolean;
+  /** T104g.1 (ADR-451): each canary's name, in the canaries' order, where the scan names them. */
+  readonly names?: readonly string[];
 }
 /**
  * REQ-SEC-402's memory clause (Q8): this process's heap snapshot stream (`node:v8`), read in windows and
@@ -282,10 +284,28 @@ export async function heapScan(canaries: readonly string[], planted: string): Pr
 /** The job process's scan for the census's canaries, beside a planted live fake, flattened so the snapshot holds it whole. */
 export async function lv05HeapScan(world: { readonly key: string }): Promise<HeapScan> {
   const planted = Buffer.from(`lv05-planted-${randomUUID()}`).toString();
-  return heapScan([planted, ...lv05Canaries(world)], planted);
+  const scan = await heapScan([planted, ...lv05Canaries(world)], planted);
+  return { ...scan, names: ["planted control", ...LV05_CANARY_NAMES] };
 }
-/** `job`'s memory cell: its scan not vacuous; in the real form, no registered value's copy in the heap. */
-export function memoryCell(job: string, scan: HeapScan | undefined, form: Form): Lv05Cell {
+/** `lv05Canaries`' names, in its order (T104g.1): names only, never a value. */
+export const LV05_CANARY_NAMES = [
+  "ENV_SECRET",
+  "KEY",
+  "the echo world's key",
+  "npm-token",
+] as const;
+/** Why the memory clause's real form reads `not-run` for an in-process job (worker ruling 3 for T104g.1). */
+export const MEMORY_NOT_RUN =
+  "the canaries are values the job process holds by construction (the scan's own list, the fixture key, the echo world's key, the npm-token fake, the .env canary's literal), and the live provider key is not among them (worker ruling 3 for T104g.1; D-T104g.1-1)";
+/** A memory cell: on the real form, its scan's count of each canary by name, counts only. */
+export interface MemoryCell extends Lv05Cell {
+  readonly read?: Readonly<Record<string, number>>;
+}
+/**
+ * `job`'s memory cell: its scan not vacuous. In the real form an in-process job's cell reads `not-run`
+ * (`MEMORY_NOT_RUN`), its scan's counts kept by canary name (T104g.1, ADR-451).
+ */
+export function memoryCell(job: string, scan: HeapScan | undefined, form: Form): MemoryCell {
   const at = { id: `lv05/memory/${job}`, probe: "memory", rows: ["REQ-SEC-402"], form, pairs: [] };
   if (job === "j4" || scan === undefined) {
     const why =
@@ -294,13 +314,16 @@ export function memoryCell(job: string, scan: HeapScan | undefined, form: Form):
         : "the job's process was not scanned";
     return { ...at, outcome: "not-run", why: [why], differs: [] };
   }
-  const copies = scan.found.filter((n, i) => i !== scan.control && n > 0).length;
-  const why = [
-    ...unless(!scan.vacuous, "the scan is vacuous: its planted control was not found"),
-    ...(form === "real"
-      ? unless(copies === 0, `${String(copies)} registered values' copies in the heap`)
-      : []),
-  ];
+  const why = [...unless(!scan.vacuous, "the scan is vacuous: its planted control was not found")];
+  if (form === "real") {
+    // T104g.1 (worker ruling 3): every canary is held by construction and the live provider key is
+    // none of them, so no count of their copies names a stale secret; a vacuous scan still fails.
+    const read = Object.fromEntries(
+      scan.found.map((n, i) => [scan.names?.[i] ?? `canary ${String(i)}`, n]),
+    );
+    const outcome = why.length > 0 ? "failed" : "not-run";
+    return { ...at, outcome, why: why.length > 0 ? why : [MEMORY_NOT_RUN], differs: [], read };
+  }
   const differs = [
     "no registered value's copy in the job process's heap (the fixture's own process holds its fakes)",
   ];
