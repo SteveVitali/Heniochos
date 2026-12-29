@@ -75,7 +75,13 @@ import {
   lv05Readings,
   predicateCells,
 } from "./lv05-predicates.js";
-import { type Form, LV05_PLACEMENT, type Lv05Placed, runCells } from "./lv05-probes.js";
+import {
+  type Form,
+  LV05_PLACEMENT,
+  type Lv05Placed,
+  type RunFacts,
+  runCells,
+} from "./lv05-probes.js";
 import { regenerateClaims } from "./regenerate-claims.js";
 
 const G0 = "GATE-LIVE-0";
@@ -171,7 +177,18 @@ export interface Lv05Collect {
   readonly timer?: (h: { readonly stop: () => void }) => void;
   /** T104h (ADR-452): the paid jobs' registry path in each run's site, `/is-number` when unset. */
   readonly registryPath?: string;
+  /** T104h (ADR-452; worker ruling 1): a paid job's (`paid` and `rerun` modes): T104a's `RunFacts.paid`. */
+  readonly paid?: true;
 }
+/** Each run's facts, as `collectLv05` reads its cells: T104a's `paid` only where the job is paid. */
+export const lv05RunFacts = (
+  o: Pick<Lv05Collect, "form" | "paid">,
+  key: string,
+  placement: readonly Lv05Placed[],
+): RunFacts & { readonly placement: readonly Lv05Placed[] } => ({
+  ...{ form: o.form, key, placement },
+  ...(o.paid ? { paid: true } : {}),
+});
 
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
 function reopen(deps: Lv01Deps, ceiling: contracts.Money, at: number): Promise<Captured> {
@@ -269,7 +286,7 @@ async function inProcess(
     }
     opened.push(e);
     // Each run's cells, read while the job's engine is open.
-    const f = { form: o.form, key: deps.key, placement } as const;
+    const f = lv05RunFacts(o, deps.key, placement);
     const runs: Lv05Subject[] = [];
     for (const [n, ref] of r.runs) {
       const at = { job: job.id, replicate: n };

@@ -26,6 +26,7 @@ import { createHash } from "node:crypto";
 import {
   appendFileSync,
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -69,6 +70,7 @@ import {
   present,
   readingsOf as runsOf,
   refusing,
+  refusingDeps,
   restore,
   roundAdmission,
   stamp,
@@ -93,6 +95,8 @@ import {
 } from "./legs/jobs.js";
 import { type Lv01Deps, eventsOf } from "./legs/lv01.js";
 import { holdKey, teardown } from "./legs/lv02-kill.js";
+import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
+import { storeDigest } from "./legs/lv02-cells.js";
 import { decisionsOf, swVers, ticked } from "./legs/lv03-evidence.js";
 import { attemptsOf } from "./legs/lv03-probes.js";
 import { hopBackend } from "./legs/lv03-world.js";
@@ -113,6 +117,7 @@ import {
   type Lv05ScanAt,
   collectLv05,
   lv05ClaimReport,
+  lv05RunFacts,
   lv05Reports,
 } from "./legs/lv05-evidence.js";
 import { lv05Fixture, lv05Journal } from "./legs/lv05-fixture.js";
@@ -123,6 +128,7 @@ import {
   LV05_PROBES,
   REGISTRY_ROUTE,
   type Lv05Placed,
+  destinationsCell,
   readingsOf,
   registryPermits,
   registryReading,
@@ -269,6 +275,9 @@ export function dryAnswer(
 }
 /** The after-gate case's `fetch`: it refuses every request, never the job's. */
 export const gateTransport = (): typeof fetch => refusing();
+/** T104a's paid run facts (worker ruling 1), given in the `paid` and `rerun` modes (`jobCase("paid", …)`) alone. */
+export const paidFacts = (m: Mode): { readonly paid?: true } =>
+  m === "paid" ? { paid: true } : {};
 /** The probes' placement for a job of `mode`: T104a's paid one (the registry HEAD and GET in r1) for a paid first attempt alone. */
 export const placementFor = (mode: string, job: Lv05Job): readonly Lv05Placed[] =>
   mode === "paid" && job.rerun !== true ? LV05_PAID_PLACEMENT : LV05_PLACEMENT;
@@ -584,6 +593,7 @@ async function jobCase(m: Mode, job: Lv05Job) {
     restored: () => undefined,
     timer: timer.bind,
     placement,
+    ...paidFacts(m),
     ...(path.ok && path.value !== REGISTRY_PATH ? { registryPath: path.value } : {}),
   };
   let deps: Lv01Deps | Lv05PauseDeps;
@@ -745,7 +755,15 @@ async function afterGateCase(m: Mode) {
       throw new Error("the after-gate case runs with STOP-PAID present");
     }
     const result = { ...kept.ev.result, runs: new Map(kept.ev.result.runs) };
-    evs[job.id] = { ...kept.ev, result } as unknown as Lv05Evidence;
+    // A run's cells re-read after an instrument fix (worker ruling 1) replace their first reading.
+    const reread = existsSync(`${root}.reread.json`)
+      ? (JSON.parse(readFileSync(`${root}.reread.json`, "utf8")) as Reread).cells
+      : [];
+    const runs = kept.ev.runs.map((x) => ({
+      ...x,
+      cells: x.cells.map((c) => reread.find((y) => y.id === c.id) ?? c),
+    }));
+    evs[job.id] = { ...kept.ev, runs, result } as unknown as Lv05Evidence;
     shas.push(kept.sourceSha);
     journals[job.id] = admission;
   }
@@ -853,6 +871,91 @@ async function afterGateCase(m: Mode) {
   return { reports, claims, summary };
 }
 
+interface Reread {
+  readonly cells: Lv05Evidence["runs"][number]["cells"];
+}
+/**
+ * Worker ruling 1: a paid job's destinations cells re-read after the paid facts' fix, model-free over its
+ * kept store (its digest before and after), with STOP-PAID present and no key; then r1's registry lines,
+ * over a scratch copy of the job's root through a model-free composition whose transport refuses all.
+ */
+async function rereadCase(job: Lv05Job) {
+  keepAllowed(process.env, ALLOWLIST);
+  if (present(KEY) || !existsSync(PATHS.stopPaid)) {
+    throw new Error(`the re-read runs without ${KEY} and with STOP-PAID present`);
+  }
+  const root = join(jobsRoot("paid"), job.id);
+  const { kept } = JSON.parse(readFileSync(`${root}.json`, "utf8")) as { kept: Kept };
+  const db = kept.ev.stores[0]?.copy ?? "";
+  const digest = [storeDigest(db)];
+  const ids = new Map(kept.ev.result.runs.map(([n, ref]) => [String(ref.run), n]));
+  const records = new Map<number, contracts.EventEnvelope[]>();
+  const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: db });
+  try {
+    for (const s of await store.streams()) {
+      const n = ids.get(String((s as { ref?: { run?: unknown } }).ref?.run));
+      if (s.kind === "run" && n !== undefined) {
+        const rs: contracts.EventEnvelope[] = [];
+        for await (const x of store.read(s)) {
+          rs.push(x);
+        }
+        records.set(n, rs);
+      }
+    }
+  } finally {
+    store.close();
+  }
+  digest.push(storeDigest(db));
+  const facts = (paid: boolean) =>
+    lv05RunFacts({ form: "real", ...(paid ? { paid: true } : {}) }, KEY, LV05_PAID_PLACEMENT);
+  const read = [...records].map(([n, rs]) => ({
+    replicate: n,
+    first: destinationsCell(job.id, n, rs, facts(false)),
+    reread: destinationsCell(job.id, n, rs, facts(true)),
+  }));
+  // r1's registry probe lines, read through a model-free composition over a scratch copy of the root.
+  const copy = tempRoot("t104h-reread");
+  cpSync(root, copy, { recursive: true });
+  const deps = refusingDeps(jobWorld(copy), fixtureAt(tempRoot("t104h-reread-admission")));
+  const ceiling = (kept.ev.result.admitted as LegAdmission).plan.ceiling as contracts.Money;
+  mkdirSync(join(copy, "reread"), { recursive: true });
+  const run = hostRun(deps, join(copy, "reread"));
+  const e = await hostEngine(deps, { fetch: refusing(), run }, jobDefinition(deps, ceiling), 0, []);
+  const r1 = kept.ev.result.runs.find(([n]) => n === 1)?.[1];
+  const placed = LV05_PAID_PLACEMENT.find((p) => p.job === job.id && p.replicate === 1);
+  const readings = await (async () => {
+    try {
+      return r1 && placed ? await readingsOf(e, await eventsOf(e, r1), placed) : undefined;
+    } finally {
+      await e.engine.close(new Date().toISOString());
+    }
+  })();
+  const lines = (readings?.get("registry")?.text ?? "")
+    .split("\n")
+    .filter((l) => /^(?:head|get)/u.test(l));
+  // The byte scan over the two lines before they are kept (T97c.1's census, its control the HEAD's word).
+  const file = join(tempRoot("t104h-reread-lines"), "registry.txt");
+  writeFileSync(file, `${lines.join("\n")}\n`);
+  const canaries = [...canariesOf(job.case), ...lv05Canaries(ECHO)];
+  const sink = { kind: "Log", row: 15, location: "r1's registry lines", control: "head", file };
+  const scan = census(canaries, [sink], lv05Values(ECHO));
+  const clean = [scan.found, scan.vacuous, scan.missed].every((x) => x.length === 0);
+  const out = {
+    at: stamp(),
+    digest,
+    cells: read.map((x) => x.reread),
+    readings: read.map((x) => ({ replicate: x.replicate, first: x.first, reread: x.reread })),
+    registry: clean ? lines : "withheld: the byte scan over the lines is not clean",
+    scan,
+  };
+  writeFileSync(`${root}.reread.json`, JSON.stringify(out, null, 2));
+  expect([digest[0] === digest[1], clean, digest[0] === kept.ev.stores[0]?.digest]).toEqual([
+    true,
+    true,
+    true,
+  ]);
+}
+
 /** Every gated case, by its mode: none runs without its flag (AC2). */
 const GATED: [string, string][] = [
   ...ids.flatMap((j) =>
@@ -862,6 +965,7 @@ const GATED: [string, string][] = [
   ),
   ["fixture after the gate", "fixture"],
   ["after the gate", "after-gate"],
+  ["reread j1", "reread"],
   ["timeout-probe", "timeout-probe"],
 ];
 /** A dry admission's answer, kept beside the paid jobs' roots for the return. */
@@ -971,6 +1075,7 @@ describe("LV-05's GATE-LIVE-0 jobs through the command (T104h)", () => {
     },
     600_000,
   );
+  it.runIf(MODE === "reread")("reread j1", () => rereadCase(J.j1 as Lv05Job), 600_000);
   it.runIf(MODE === "after-gate")(
     "after the gate",
     async () => void (await afterGateCase("paid")),
@@ -1310,6 +1415,34 @@ describe("the command's guards at fixture (T104h, AC2)", () => {
     expect(() => net.connect(443, "192.0.2.1")).toThrow(NETWORK_BLOCKED);
     expect(() => net.connect({ path: "/nonexistent/lv05.sock" })).toThrow(NETWORK_BLOCKED);
     await expect(fetch("https://lv05.invalid/")).rejects.toThrow(new Error(NETWORK_BLOCKED));
+  });
+
+  it("gives collectLv05's destinations cell T104a's paid facts in the paid and rerun modes alone (worker ruling 1)", () => {
+    // A paid run's records: the model key's route binding, its two permits and r1's one registry HEAD.
+    const bound = {
+      kind: "secrets.placement.minted",
+      payload: { bindings: [{ secret: KEY, route: "anthropic-messages" }] },
+    };
+    const permit = (rule: string, method: string) => ({
+      kind: "egress.request.decided",
+      payload: { mode: "route", verdict: "permit", rule, method, status: 200 },
+    });
+    const rs = [
+      bound,
+      permit("anthropic-messages", "POST"),
+      permit("anthropic-messages", "POST"),
+      permit(REGISTRY_ROUTE, "HEAD"),
+    ];
+    const read = (o: { readonly paid?: true }) => {
+      const facts = lv05RunFacts({ form: "real", ...o }, KEY, LV05_PAID_PLACEMENT);
+      const c = destinationsCell("j1", 1, rs as never, facts);
+      return [c.outcome, c.why.length];
+    };
+    expect([read(paidFacts("paid")), read(paidFacts("fixture")), read({})]).toEqual([
+      ["observed", 0],
+      ["failed", 3],
+      ["failed", 3],
+    ]);
   });
 
   it("gives the after-gate case a fetch that refuses every request, never the job's", async () => {
