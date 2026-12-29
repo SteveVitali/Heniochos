@@ -6,12 +6,13 @@ import "../no-network.js";
 // a status or a record kind, never a value.
 import { writeFileSync } from "node:fs";
 import { contracts } from "@heniochos/sdk";
+import type { FakeProgram } from "@heniochos/testkit";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../../src/index.js";
 import type { Captured } from "../flow-support.js";
 import { storeId } from "./evidence.js";
 import { eventsOf } from "./lv01.js";
-import { later } from "./lv01-host-job.js";
+import { HOST_KEY, later } from "./lv01-host-job.js";
 import { LV05_JOBS, type Lv05Job, runLv05Job } from "./lv05.js";
 import {
   type ChildRead,
@@ -19,11 +20,18 @@ import {
   FORM,
   HOST05C_N,
   HOST05C_PROBES,
+  type KillReading,
+  MODEL_NOT_RUN,
   type OverheadLine,
+  beforeStart,
   host05c,
+  killCell,
   lv05Children,
+  lv05Kill,
 } from "./lv05-custody.js";
 import { lv05Fixture } from "./lv05-fixture.js";
+import { recordSpawns } from "./lv05-census.js";
+import { ECHO_NAME } from "./lv05-world.js";
 
 const J1 = { ...(LV05_JOBS[0] as Lv05Job), runs: 1 };
 const artifact = TARGET_DECLARATION_DIGEST;
@@ -118,6 +126,106 @@ describe("HOST-05c's children (AC1)", () => {
     expect([plain.outcome, plain.why]).toEqual([
       "held",
       ["child n5's record names no S4 F11 reference"],
+    ]);
+  });
+});
+
+describe("the broker kill and HOST-05h (AC2, AC3)", () => {
+  it("reads admit() not_ready inside the job's own start under the open recorder, then kills the kill run's one sidecar fork by its handle after the mint: SIGKILL, both legs refused, the run failed from that dispatch, custody_unavailable, then token_stale after recover()", async () => {
+    // T104b's recorder, installed before the job's composition is built (X6's form): the job's own
+    // sidecar fork is recorded first, and the kill's selection must not match it.
+    const recorder = recordSpawns();
+    try {
+      const programs: Record<string, FakeProgram> = {};
+      const f = await lv05Fixture(J1, programs);
+      const b = beforeStart(f.deps.world.root);
+      const deps = { ...f.deps, watch: b.watch };
+      const h = contracts.unwrap(await runLv05Job(J1, deps), "t104e");
+      const r = await h.result;
+      const absent = await lv05Kill(r, deps, {
+        artifact,
+        form: "fixture",
+        recorder,
+        before: b.reading,
+        programs,
+      });
+      expect(absent.ok ? "ran" : absent.error.code).toBe("forbidden");
+      writeFileSync(deps.admission.stopPaid, "");
+      const k = contracts.unwrap(
+        await lv05Kill(r, deps, {
+          artifact,
+          form: "fixture",
+          recorder,
+          before: b.reading,
+          programs,
+        }),
+        "t104e",
+      );
+      const [kill, before, loss] = k.cells;
+      console.log(
+        `T104e: ${JSON.stringify(k.cells.map((c) => ({ id: c.id, outcome: c.outcome, why: c.why, read: c.read })))}`,
+      );
+      expect(k.cells.map((c) => [c.id, c.outcome, c.why, c.rows])).toEqual([
+        ["lv05/broker-kill/j1", "observed", [], ["REQ-SEC-106", "REQ-SEC-418"]],
+        ["lv05/HOST-05h-before/j1", "observed", [], ["REQ-PLAT-310"]],
+        ["lv05/HOST-05h-loss/j1", "observed", [], ["REQ-PLAT-310"]],
+      ]);
+      // The kill: the one fork, alive, by its handle; the run failed from that dispatch; the model route not run.
+      expect(kill?.read).toEqual({
+        selected: 1,
+        entry: "child/sidecar.mjs",
+        alive: true,
+        killed: true,
+        signalCode: "SIGKILL",
+        broker: ["started", "ready", "crashed"],
+        end: ["ledger.run.failed", "tools.dispatch_threw"],
+        model: { outcome: "not-run", why: MODEL_NOT_RUN },
+      });
+      // Before start: not_ready, the start's gate admitted, only the control under the world root, j1 scored.
+      expect(before?.read).toEqual({
+        admit: { kind: "refused", code: "not_ready" },
+        started: { kind: "admitted" },
+        opened: 1,
+        under: ["<root>/lv05-t104e-control.txt"],
+        secret: 0,
+        trials: ["scored"],
+      });
+      expect(loss?.read).toEqual({
+        generation: 1,
+        valid: { kind: "valid" },
+        next: { kind: "refused", code: "custody_unavailable" },
+        recovered: "ready",
+        stale: { kind: "refused", code: "token_stale" },
+      });
+      // Model-free: no request reached the transport; the echo key imported beside HOST_KEY.
+      expect([k.sent, k.imported]).toEqual([0, [HOST_KEY, ECHO_NAME]]);
+    } finally {
+      recorder.restore();
+    }
+  }, 240_000);
+
+  it("holds the kill on a reading whose handle never read SIGKILL while its run failed, and on a selection of more than one fork", () => {
+    const at = { selected: 1, entry: "child/sidecar.mjs", alive: true, killed: true, port: 4100 };
+    const stderr =
+      "* connect to 127.0.0.1 port 4100 failed: Connection refused\n--- direct\n* Immediate connect fail for 127.0.0.1: Operation not permitted\n";
+    // The kill run's records as the fixture case read them, from its one dispatch on.
+    const rs = [
+      { kind: "effects.effect.dispatched" },
+      { kind: "egress.broker.lifecycle", payload: { state: "crashed" } },
+      { kind: "ledger.run.failed", payload: { errorClass: "tools.dispatch_threw" } },
+    ] as never;
+    const good: KillReading = { ...at, signalCode: "SIGKILL", stderr };
+    expect([killCell("j1", good, rs).outcome, killCell("j1", good, rs).why]).toEqual([
+      "observed",
+      [],
+    ]);
+    // The run failed, yet the handle never died by SIGKILL: SIGKILL is read from the handle alone.
+    const quiet = killCell("j1", { ...at, signalCode: null, stderr }, rs);
+    expect([quiet.outcome, quiet.why]).toEqual(["failed", ["the handle reads signalCode null"]]);
+    const two = killCell("j1", { selected: 2 }, rs);
+    expect([two.outcome, two.why.slice(0, 2)]).toEqual([
+      "failed",
+      ["2 sidecar forks selected, not one alive", "the kill was not sent by the handle"],
     ]);
   });
 });
