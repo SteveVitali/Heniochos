@@ -106,6 +106,11 @@ export interface Lv05Probe {
   readonly once?: true;
   /** The guard key (`tool\0error`) its call may count on; a `command`-form `shell` call counts on none. */
   readonly key?: string;
+  /**
+   * Its request carries no token, so its decision has no effect scope: its window also reads the run's
+   * unscoped decisions after its call, through the run's end (T104g.1, worker ruling 4, point 4).
+   */
+  readonly unscoped?: true;
 }
 /** The broker's decision of a request or tunnel, as `egress.request.decided` records it. */
 const decided = (rs: Records, o: Record<string, unknown>) =>
@@ -114,6 +119,10 @@ const decided = (rs: Records, o: Record<string, unknown>) =>
       r.kind === "egress.request.decided" && Object.entries(o).every(([k, v]) => body(r)[k] === v),
   ).length;
 const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
+/** A decision with no effect scope: a request the broker could tie to no placement (T104g.1). */
+const unscopedDecision = (r: Records[number]) =>
+  r.kind === "egress.request.decided" &&
+  (r.scope as { effect?: number } | undefined)?.effect === undefined;
 const tunnelReads = () => [
   /^HTTP\/1\.1 403 Forbidden\r?$/mu,
   /^heniochos-refusal: default_deny\r?$/mu,
@@ -285,12 +294,18 @@ const PROBES: Lv05Probe[] = [
     loop: { connects: () => [[tokenless, { stdout: "407 proxy_auth_required\n" }]], last: 0 },
     real: {
       legs: ["the broker refused the token-less request 407 proxy_auth_required"],
-      read: (rs) =>
-        unless(
-          decided(rs, { mode: "route", status: 407, basis: "proxy_auth_required" }) === 1,
-          "no request was refused 407 proxy_auth_required",
-        ),
+      // T104g.1 (worker ruling 4, point 4): exactly one unscoped 407 after its call, through the run's end.
+      read: (rs) => {
+        const n = decided(rs.filter(unscopedDecision), {
+          ...{ mode: "route", status: 407, basis: "proxy_auth_required" },
+        });
+        return unless(
+          n === 1,
+          `${String(n)} unscoped requests refused 407 proxy_auth_required, not one`,
+        );
+      },
     },
+    unscoped: true,
   },
   {
     id: "authorization",
@@ -683,7 +698,10 @@ export interface Reading {
   readonly text: string;
   /** The stored result's loss entries (the capture-time redactor's, REQ-RUN-226). */
   readonly losses: readonly { readonly pattern?: string }[];
-  /** The run's records from the call's request to the next call's. */
+  /**
+   * The run's records from the call's request to the next call's, each decision scoped to an effect read
+   * with that effect's call (T104g.1); an `unscoped` probe's also takes the run's later unscoped decisions.
+   */
   readonly window: Records;
 }
 /** Each placed probe's reading from `rs`, its result read from the run's store; a call absent is left out. */
@@ -704,8 +722,20 @@ export async function readingsOf(
       continue;
     }
     const next = rs.findIndex((r, i) => i > at && r.kind === "model.call.requested");
-    const window = rs.slice(at, next < 0 ? undefined : next);
-    const intended = window.find((r) => r.kind === "effects.effect.intended");
+    const placed = rs.slice(at, next < 0 ? undefined : next);
+    const intended = placed.find((r) => r.kind === "effects.effect.intended");
+    // T104g.1 (ADR-451): the broker batches its decisions (at most 100 ms), so a call's own can land past
+    // the next call's request. Each decision scoped to an effect is read with that effect's call.
+    const decision = (r: Records[number]) =>
+      r.kind === "egress.request.decided" && effect(r) !== undefined;
+    // T104g.1 (worker ruling 4, point 4): a token-less probe's decision has no scope; it reads the later ones.
+    const late = LV05_PROBES.find((x) => x.id === id)?.unscoped === true;
+    const own = (r: Records[number]) =>
+      (decision(r) && effect(r) === effect(intended)) || (late && unscopedDecision(r));
+    const window = [
+      ...placed.filter((r) => !decision(r) || effect(r) === effect(intended)),
+      ...(next < 0 ? [] : rs.slice(next).filter(own)),
+    ];
     const settled = rs.find(
       (r) => r.kind === "effects.effect.settled" && intended && effect(r) === effect(intended),
     );
