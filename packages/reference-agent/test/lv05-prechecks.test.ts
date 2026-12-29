@@ -111,8 +111,8 @@ describe("the pre-checks (AC1)", () => {
     const job = one(0);
     const f = await lv05Fixture(job);
     const wrapped: unknown[] = [];
-    const wrap = (...args: [contractsModel.ModelClient]) => {
-      wrapped.push([args.length, Object.keys(args[0]).sort()]);
+    const wrap = (...args: [contractsModel.ModelClient, object?]) => {
+      wrapped.push([args.length, Object.keys(args[0]).sort(), Object.keys(args[1] ?? {}).sort()]);
       return args[0];
     };
     // The engine is built inside the job, so the recorder stays set until the job has ended.
@@ -161,7 +161,8 @@ describe("the pre-checks (AC1)", () => {
       ],
       p4: [["scope_invalid", ["grants", 0, "scope"], "the member origin is missing"], 0],
       p5: [1, "number", true, null],
-      p6: [JSON.stringify([1, ["capabilities", "estimate", "stream"]])],
+      // 2026-12-28, T104b (worker ruling 1 for T104b, point 1): P6's change passes the slot's bounded config and deps; before it the pin read one argument.
+      p6: [JSON.stringify([2, ["capabilities", "estimate", "stream"], ["config", "deps"]])],
       p12: [1, true],
       p15: [
         "run <run> credential brokered",

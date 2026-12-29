@@ -352,7 +352,7 @@ export function lv01Run(
     const slot = (config: model.ModelClientConfig, d: model.ModelClientDeps) => {
       const bounded = { ...config, backend: bodyBound(config.backend) };
       const inner = scriptedThenReal([...own, ...(injected.script ?? [])])(bounded, d);
-      const client = injected.wrap ? injected.wrap(inner) : inner;
+      const client = injected.wrap ? injected.wrap(inner, { config: bounded, deps: d }) : inner;
       return pacer.counted(r, deps.reasoning ? asking(deps.reasoning, client) : client);
     };
     const sandbox =

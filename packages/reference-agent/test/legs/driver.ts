@@ -71,8 +71,14 @@ export function admit(id: string): contracts.Result<Entry, contracts.Refusal> {
 export interface Injection {
   /** SD-188: the scripted answers, each named in its `model.call.requested.adapter`. */
   readonly script?: readonly model.ScriptStep[];
-  /** SD-188: T100's wrapper over the slot's client, which keeps the backend's identity. */
-  readonly wrap?: (client: contractsModel.ModelClient) => contractsModel.ModelClient;
+  /**
+   * SD-188: T100's wrapper over the slot's client, which keeps the backend's identity. T104b (P6;
+   * ADR-445): T101's slot also passes its bounded `config` and its `deps`, which a raw client reads.
+   */
+  readonly wrap?: (
+    client: contractsModel.ModelClient,
+    slot?: { readonly config: model.ModelClientConfig; readonly deps: model.ModelClientDeps },
+  ) => contractsModel.ModelClient;
   /** SD-189: the run's sandbox, as `seams.ts`' `withFaults` wraps the fixture backend. */
   readonly sandbox?: (fixture: RunSandbox) => RunSandbox;
   /**
