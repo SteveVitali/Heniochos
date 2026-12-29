@@ -22,7 +22,7 @@ import { contracts, deployment, ledgerSqlite, model } from "@heniochos/sdk";
 import { type EvidenceCell, type FakeProgram, NOT_SCORABLE } from "@heniochos/testkit";
 import type { Captured } from "../flow-support.js";
 import { SCOPE } from "../support.js";
-import { CATALOGUE } from "./driver.js";
+import { CATALOGUE, type RunSandbox } from "./driver.js";
 import { RUN_ENDS } from "./dry-run.js";
 import {
   type ByteScan,
@@ -162,6 +162,11 @@ export interface Lv05Collect {
   readonly placement?: readonly Lv05Placed[];
   /** INJ-05k's scripted call without its raw requests; its cell is then left out. */
   readonly raw?: false;
+  /** The entries' sandbox (the job's own by default), the kill run's real wrap, HOST-05c's one child. */
+  readonly sandbox?: RunSandbox;
+  readonly wrap?: (s: RunSandbox) => RunSandbox;
+  readonly once?: true;
+  readonly bind?: (h: Conditioned) => void;
 }
 
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
@@ -250,6 +255,7 @@ async function inProcess(
       return made;
     }
     const h = made.value;
+    o.bind?.(h);
     const r = await h.result;
     const e = r.engine as Captured | undefined;
     if (!e || "code" in r.admitted) {
@@ -296,6 +302,7 @@ async function inProcess(
     const last = later(...all) - HOUR;
     tail = last + 4 * HOUR;
     const ceiling = r.admitted.plan.ceiling as contracts.Money;
+    const box = o.sandbox ? { ...deps, sandbox: o.sandbox } : deps;
     const step = async <T>(name: keyof typeof AT, entry: (j: Lv01Result) => Promise<T>) => {
       const live = opened.filter((x) => x.composition.store().ok).length;
       ends.push(...(live > 0 ? [`${name} opened over ${String(live)} open engine(s)`] : []));
@@ -310,19 +317,20 @@ async function inProcess(
       ends.push(...(await runEnds(db, seen)).map((x) => `${name}: ${x}`));
       return out;
     };
-    const base = { artifact: o.artifact, form: o.form };
-    const c = await step("children", (j) => lv05Children(j, deps, base));
+    const base = { artifact: o.artifact, form: o.form, ...(o.once ? { once: o.once } : {}) };
+    const c = await step("children", (j) => lv05Children(j, box, base));
     if (!c.ok) {
       return c;
     }
-    const s = await step("steps", (j) => lv05HostSteps(j, deps, { artifact: o.artifact }));
+    const s = await step("steps", (j) => lv05HostSteps(j, box, { artifact: o.artifact }));
     if (!s.ok) {
       return s;
     }
     const k = await step("kill", (j) =>
-      lv05Kill(j, deps, {
+      lv05Kill(j, box, {
         ...{ ...base, recorder, before: b.reading },
         ...(o.programs ? { programs: o.programs } : {}),
+        ...(o.wrap ? { wrap: o.wrap } : {}),
       }),
     );
     if (!k.ok) {

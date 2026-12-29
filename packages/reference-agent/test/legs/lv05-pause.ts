@@ -173,6 +173,8 @@ export interface Lv05PauseDeps {
   readonly runs?: number;
   /** A case's window in place of the timer (a window that throws). */
   readonly wait?: (ms: number) => Promise<void>;
+  /** T104g.1 (ADR-451): further input to the child, the pre-flight's real backend (`Lv02Deps.input`'s form). */
+  readonly input?: Partial<EngineInput>;
 }
 /** One run's pause: its replicate, its `sent` line and its two state reads. */
 export interface Lv05Paused {
@@ -219,6 +221,7 @@ export function runLv05Pause(deps: Lv05PauseDeps) {
     op: trials[0] as string,
     key: deps.key.name,
     job: child,
+    ...deps.input,
   };
   const s = spawnEngine(input, { key: deps.key, allowed: deps.allowed, dir: deps.dir });
   STARTED.set(s, { home: join(deps.root, "home"), runs: () => [...runs.values()] });
