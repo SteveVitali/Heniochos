@@ -1,0 +1,32 @@
+COORDINATOR RULING 3 FOR T105 (2026-12-24T00:13:40Z), on round 2 of the T105 division's review (`BUILD/returns/T105-split-review-2-return-1.md` 5e1bd54a56f7be6b1cdfe6c2722a4394bf0855222ecc287220bfae263c968bcf, REVISE: 5 blocking and 7 advisory findings, 53 replacements). Rulings 1 and 2 for T105 stand.
+
+1. **Round 2's findings are accepted.** Its 53 replacements were applied by script on rev-3, each old string once, giving rev-4 (`BUILD/inserts/T105-split/rev-4/`, FINAL, read-only; hashes in `rev-4.sha`; `notes.md` § 13).
+   - **The lease-exit fix:** it answers `exhausted` only for the call the broker refused. A cancel or host stop on a forwarded call keeps its own end, held by its case. The landed LV-10 lease-refusal assertions move with it. It is priced about 493 at 3.4.
+   - **The sidecar's network** is read from the run's `egress.request.decided` records.
+   - **The `cancel` job's `bin` steps** run at fixture through T100's A5 seam. The packed `bin` runs on real `sandbox-exec` only in T105e's gated cases, T105h's pre-flight and T105i's paid job.
+   - **The price table** is a launch seam (`seams.model.prices`), with its digest beside the plan.
+   - **INJ-10q's cut** is re-priced: T105a about 1,258 after it, and T105c about 1,700 with both cuts after its own.
+2. **Finding 7, INJ-10e's spend:** T105's P5 returns at its checkpoint if no read of the spend rule takes the two forwarded, usage-less calls. The coordinator then rules their charge (likely each call's reservation bound, read from its record) before T105f.
+3. **Finding 11, C11's chain:** T105e's resume cases go to T105i whenever T105g's cut sits beside T105h's, as replacements 47 to 52 give it. No placement then passes about 1,750.
+4. **Finding 12:** the production-run fix is inserted if T105's P2 finds any of its three gaps: no reasoning control, no price table, or no envelope but `default@1`'s. The coordinator rules at T105's close.
+5. **The operator point at T105's checkpoint** stands as ruling 2, point 2 gives it: Q1 with INJ-10j's REQ-SCOPE-311 reading. It now adds what answer (iii) costs: a tight `tool_calls` value through the existing `Lv01Deps.envelope.budget`, job-wide, about +10 raw in T105 and +30 in T105c, with the job chosen by T101e's measured tool counts.
+6. **The prices at 3.4:**
+
+   | Part | Price |
+   |---|---:|
+   | T105 | 1,714 |
+   | T105a | 1,496 |
+   | T105b | 1,421 |
+   | the lease-exit fix | 493 |
+   | T105c | 1,479 |
+   | T105d | 1,326 |
+   | the production-run fix | 714 |
+   | T105e | 1,666 |
+   | T105f | 1,564 |
+   | T105g | 1,734 |
+   | T105h | 1,768 (its cut taken at insert past about 2.9) |
+   | T105i | 1,292 |
+
+7. **Next, at T104h's close:**
+   - the division's records commit before T105's worker: T105's amendment note, the "T105 divided" PHASE LOG line, and the review record `docs/planning/reviews/<day>_insert-T105-split/`, host paths shortened;
+   - T105's insert, re-anchored against T103b to T103h and T104 to T104h as landed, with each later part at its predecessor's close.

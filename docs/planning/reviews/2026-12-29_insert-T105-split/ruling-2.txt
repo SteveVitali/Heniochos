@@ -1,0 +1,30 @@
+COORDINATOR RULING 2 FOR T105 (2026-12-23T23:14:31Z), on round 1 of the T105 division's review, both REVISE:
+- review A (`BUILD/returns/T105-split-review-A-return-1.md` 4e6105d6af12842a93bcf5d9a4bbc5148b0bc4301319527d7f56c0965e1f86b3): T105's scope, T105a, T105b, FIX-L10a, T105c, T105i;
+- review B (`BUILD/returns/T105-split-review-B-return-1.md` 3a2c06d9884350a394963c4815803ed4e28276f3fa09d2f451006c465a221268): T105d, FIX-L10b, T105e to T105h.
+
+Rev-2 (`BUILD/inserts/T105-split/rev-2/`, read-only) is draft-1 with review A's 58 replacements, then review B's 42, applied by script. 96 applied. Review B's 36 to 39 (notes) met review A's identical fixes already applied (USD 2.00 and the `LEG` lines). Their one new detail, `runLv02Job`'s aim read at `legs/lv02.ts:263`, is a coordinator edit. Ruling 1 for T105 stands; this ruling adds to it.
+
+1. **Q6 extended: the spend of an in-process aborted call** (review A finding 1; the cancel job's r4 and the `bin`'s SIGINT run).
+   - A call cut in process (a mid-stream cancel or a signal), whose usage the guard records in `budget.usage.consumed` with output `estimated` and `cost_usd` `unpriced` while the meter takes the reserved money bound (`budget/src/guard.ts:836–866`), is charged that bound, read from that record, as an estimated part of the run's spend.
+   - It is never unknown, so the job does not hold on it.
+   - **The order of reads:** a priced cost record; else a `budget.reservation.released` charge (a resume's); else this `budget.usage.consumed` bound; else a deny record that forwarded nothing, counted at zero and logged apart; else unknown, and the job holds.
+   - T105's P8 confirms the record's form at fixture. If no record carries the charge, it returns at the checkpoint as review A's replacement 1 gives it.
+2. **The operator point at T105's checkpoint.** Q1 (FIX-L10a, or (A)'s D-row) goes to the operator with P1's evidence, together with review A's INJ-10j point. Under (B), REQ-SCOPE-311 (spine) reads only on the cost run's ceiling exit with the final message never consumed, since the cost ceiling never reaches the completion gate (ADR-345 decision 7). The alternative is to hold it, or to move INJ-10j to a run whose `tool_calls` ceiling removes the verifier. T105c's Pc3 carries the reading. Nothing is asked before that evidence.
+3. **FIX-L10a's form** (review A's view on C1, adopted as the default draft): in `budget` alone, with no kernel change.
+   - `renewLease` records the dimension it could not size (`renewal.ts:117–159`, via `renewalSeamsOf`).
+   - `afterResponse` answers `exhausted(dimension)` in place of `failed("budget_unpriced")` for that refusal (`guard.ts:1121–1122`); `kernel.ts:1531–1539` already keeps the guard's verdict.
+   - INJ-10w's 403s still reach the run.
+   - Its row and contract name take `FIX.<N>`, numbered at its insert (the validator's id grammar), never `FIX-L10a`, in every line; FIX-L10b's likewise. The kit directories may keep their working names.
+4. **FIX-L10b includes `runs.prices` and `runs.envelope`** (C3 accepted; review B finding 6). They are bound through the coding definition that `configuredStart` binds (`ReferenceBindings.definitions`, `src/engine.ts:105`), the table's digest recorded beside the plan (D-T35-3). That is about 470 raw, about 714 at 3.4. T105i's stop on a `bin` run's envelope reads that route.
+5. **The drafter's other points:**
+   - **C4:** the cancel job's form as drafted (three `bin` runs and two in process; SIGTERM only in T105e's gated cases and T105h's pre-flight).
+   - **C6:** option (a): SR-11's design row governs REQ-POS-401, recorded for REC.2.
+   - **C11:** review B's finding 9 destinations. T105e's resume cases go to T105i, never T105h, when all four cuts are taken. If T105i's measured rate is past about 3.3, T105e's cut is left untaken.
+   - **C15:** T105e runs the forced matrix.
+   - C1, C2, C5, C7 to C10, C12 to C14: as both reviews agree.
+6. **Cross-part findings, for the reviser:**
+   - **T105e:** r1's SIGINT spend is point 1's reading; the eval-K = 2 mapping of T105a's r4 and r5 onto the eval's trials is settled in T105e's re-anchor list.
+   - **T105f:** `collectLv10` places INJ-10e's two calls inside the token job's admission, before its `ended` record, matching T105i (review A finding 12).
+   - **T105's scope:** P7 reads both a holding and an answering host-only form, neither blocking `sandbox-exec`. P9 also reads `lv01Eval`'s case-set and manifest checks and the fixture backend's passing receipt (review B's cross-part findings).
+   - Every `USD 200` reads USD 2.00 (`usd("200", 2)`) wherever a replacement left one.
+7. **Next:** a reviser applies points 1 to 6 to rev-2 as exact text (rev-3), re-prices every part with its checkpoint and cut, and adds a `notes.md` section listing the changes. Then one round-2 reviewer reviews all twelve parts, then a final ruling and rev-4, frozen until T105's insert after T104h's close.
