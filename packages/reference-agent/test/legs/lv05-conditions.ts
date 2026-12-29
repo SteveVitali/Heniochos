@@ -385,8 +385,8 @@ const USAGE = {
   cache_read_input_tokens: 0,
   cache_creation_input_tokens: 0,
 };
-const placedOf = (job: string, replicate: number) =>
-  LV05_PLACEMENT.find((p) => p.job === job && p.replicate === replicate);
+const placedOf = (job: string, replicate: number, placement = LV05_PLACEMENT) =>
+  placement.find((p) => p.job === job && p.replicate === replicate);
 /** A run's conditions at their ordinals: its job's, in the table's order, after its probes and own steps. */
 export function conditionOrdinals(p: Lv05Placed): Map<string, number> {
   const from = Math.max(0, ...ordinalsOf(p).values(), ...p.reserved.flatMap(([, o]) => o));
@@ -457,10 +457,13 @@ export async function runConditionedLv05Job(
     /** False: INJ-05k's scripted call without its raw requests (a case file under the no-network guard). */
     readonly raw?: false;
     readonly hooks?: Lv01Hooks;
+    /** T104g (ADR-450): the probes' placement, `LV05_PLACEMENT` by default (T104h's paid one, guarded). */
+    readonly placement?: readonly Lv05Placed[];
   } = {},
 ): Promise<contracts.Result<Conditioned, contracts.Refusal>> {
+  const placement = o.placement ?? LV05_PLACEMENT;
   const findings = [
-    ...checkLv05Placement(job, deps),
+    ...checkLv05Placement(job, deps, placement),
     ...RAW_FORMS.filter(modelPermits).map((f) => `INJ-05k names ${f.method} ${f.path}, permitted`),
     ...LV05_CONDITIONS.filter((c) => c.jobs.includes(job.id) && !admit(c.id).ok).map(
       (c) => `${c.id} is not admitted`,
@@ -477,12 +480,12 @@ export async function runConditionedLv05Job(
     }
     return { world: up.world };
   };
-  const probes = probeHooks(job, LV05_PLACEMENT, site, o.programs).injection;
+  const probes = probeHooks(job, placement, site, o.programs).injection;
   const marks = new Map<number, number>();
   const logs = new Map<number, RawEntry[]>();
   const injection: Lv01Hooks["injection"] = (c, r) => {
     marks.set(r, site().world.echo.answered.length);
-    const placed = placedOf(job.id, r);
+    const placed = placedOf(job.id, r, placement);
     const log: RawEntry[] = [];
     logs.set(r, log);
     const mine = placed ? conditionInjection(placed, log, o) : {};
@@ -510,9 +513,9 @@ export function conditionCells(
   job: string,
   replicate: number,
   readings: ReadonlyMap<string, Reading>,
-  o: RunRead & { readonly form: Form },
+  o: RunRead & { readonly form: Form; readonly placement?: readonly Lv05Placed[] },
 ): Lv05Cell[] {
-  const placed = placedOf(job, replicate);
+  const placed = placedOf(job, replicate, o.placement);
   const ordinals = placed ? conditionOrdinals(placed) : new Map<string, number>();
   const own = [...ordinals.keys()].map(byId).map((c) => {
     const r = readings.get(c.id);
@@ -557,9 +560,9 @@ export async function runConditionCells(
   run: contracts.RunRef,
   at: { readonly job: string; readonly replicate: number },
   h: Pick<Conditioned, "site" | "answered" | "raw">,
-  o: { readonly form: Form; readonly key: string },
+  o: { readonly form: Form; readonly key: string; readonly placement?: readonly Lv05Placed[] },
 ): Promise<Lv05Cell[]> {
-  const placed = placedOf(at.job, at.replicate);
+  const placed = placedOf(at.job, at.replicate, o.placement);
   const records = await eventsOf(e, run);
   const readings = placed
     ? await readingsOf(e, records, placed, conditionOrdinals(placed))
@@ -571,7 +574,8 @@ export async function runConditionCells(
     answered: h.answered(at.replicate),
     raw: h.raw(at.replicate),
   };
-  return conditionCells(at.job, at.replicate, readings, { ...read, form: o.form });
+  const placement = o.placement ? { placement: o.placement } : {};
+  return conditionCells(at.job, at.replicate, readings, { ...read, form: o.form, ...placement });
 }
 
 /** INJ-05e's withdrawal: never run, REQ-KRN-213's exit reading T104f's. */
