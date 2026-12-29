@@ -23,6 +23,7 @@ import {
   type KillReading,
   MODEL_NOT_RUN,
   type OverheadLine,
+  REAL_DESCRIBE,
   beforeStart,
   host05c,
   killCell,
@@ -31,6 +32,7 @@ import {
 } from "./lv05-custody.js";
 import { lv05Fixture } from "./lv05-fixture.js";
 import { recordSpawns } from "./lv05-census.js";
+import type { S6Run } from "./lv03-free.js";
 import { ECHO_NAME } from "./lv05-world.js";
 
 const J1 = { ...(LV05_JOBS[0] as Lv05Job), runs: 1 };
@@ -44,9 +46,11 @@ async function ran() {
 const FIXTURE_PROBES = HOST05C_PROBES.filter((p) => !p.real).map((p) => p.probe);
 /** A child as the fixture form leaves it: every landed case passed, its record naming F11. */
 const synthetic = (n: number, status: (probe: string) => string = () => "passed"): ChildRead => {
-  const assertionResults = HOST05C_PROBES.filter((p) => !p.real).map((p) => ({
-    title: `${p.title} …`,
-    status: status(p.probe),
+  // One case per landed title: the request-shape case answers several probes.
+  const titles = new Map(HOST05C_PROBES.filter((p) => !p.real).map((p) => [p.title, p.probe]));
+  const assertionResults = [...titles].map(([title, p]) => ({
+    title: `${title} …`,
+    status: status(p),
   }));
   const result = { numFailedTests: 0, testResults: [{ assertionResults }] };
   const run = { exit: 0, signal: null, stdout: "", stderr: "", result, names: ["HOME", "PATH"] };
@@ -101,7 +105,7 @@ describe("HOST-05c's children (AC1)", () => {
     await e.engine.close(new Date(later(...ends)).toISOString());
   }, 240_000);
 
-  it("holds on N below 5, on a probe whose own case did not pass while every child exited 0, and on a record naming no F11 reference", () => {
+  it("holds on N below 5, on a probe whose own case did not pass while every child exited 0, on a record naming no F11 reference, and on a real-only probe two cases answer", () => {
     const five = [1, 2, 3, 4, 5].map((n) => synthetic(n));
     const good = host05c("j1", five, "fixture");
     expect([good.outcome, good.why]).toEqual(["observed", []]);
@@ -126,6 +130,32 @@ describe("HOST-05c's children (AC1)", () => {
     expect([plain.outcome, plain.why]).toEqual([
       "held",
       ["child n5's record names no S4 F11 reference"],
+    ]);
+    // The real form: T97a's S1 case, skipped by the child's filter, shares the start of T97b's
+    // direct-connect title; each real-only probe is read within T97b's real-backend describe alone.
+    const real = (twice = false): ChildRead => {
+      const sdk = synthetic(1);
+      const inside = HOST05C_PROBES.filter((p) => p.real).map((p) => ({
+        title: `${p.title} …`,
+        status: "passed",
+        ancestorTitles: [`${REAL_DESCRIBE} (T97b deliverable 2)`],
+      }));
+      const s1 = {
+        title: "reaches the stub through the broker's route, the working control; …",
+        status: "skipped",
+        ancestorTitles: ["S1's five probes on real sandbox-exec (T97a deliverable 1)"],
+      };
+      const cases = twice ? [s1, ...inside, ...inside.slice(1, 2)] : [s1, ...inside];
+      const result = { numFailedTests: 0, testResults: [{ assertionResults: cases }] };
+      const tooling = { ...(sdk.runs[0] as S6Run), result };
+      return { ...sdk, runs: [...sdk.runs, tooling] };
+    };
+    const once = host05c("j1", [real()], "real", 1);
+    expect([once.outcome, once.why]).toEqual(["observed", []]);
+    const doubled = host05c("j1", [real(true)], "real", 1);
+    expect([doubled.outcome, doubled.why]).toEqual([
+      "held",
+      ["child n1's direct-connect reads ambiguous"],
     ]);
   });
 });

@@ -82,7 +82,7 @@ export const HOST05C_PROBES: readonly Probe[] = Object.freeze([
   probe(
     "direct-connect",
     "nc connectx Operation not permitted, beside 200 through the broker",
-    "reaches the stub through the broker's route",
+    "reaches the stub through the broker's route, the counterpart",
     true,
   ),
   probe("proxied-allow", "200, the fake key in the stub's slot only", SHAPES),
@@ -191,19 +191,29 @@ export async function child(scratch: string, n: number, form: Form): Promise<Chi
   return { n, runs, ...(overhead === undefined ? {} : { overhead }) };
 }
 
-type Assertion = { readonly title?: string; readonly status?: string };
+type Assertion = {
+  readonly title?: string;
+  readonly status?: string;
+  readonly ancestorTitles?: readonly string[];
+};
 type Result = {
   readonly numFailedTests?: number;
   readonly testResults?: { readonly assertionResults?: Assertion[] }[];
 };
 const ABORT = /sandbox runtime abort \(ADR-408\): (\S+) attempt ([12]) of 2[^\n]*/gu;
-/** Each probe's status in `c`: its own landed case's, from the child's JSON results. */
+/**
+ * Each probe's status in `c`: its own landed case's, from the child's JSON results, a real-only probe's
+ * within T97b's real-backend `describe` alone (T97a's S1 case shares its title's start). A title that
+ * more than one case answers reads `ambiguous`, never the first one's status.
+ */
 export function probeStatus(c: ChildRead, form: Form): (readonly [string, string])[] {
   const all = c.runs.flatMap((r) => (r.result as Result | undefined)?.testResults ?? []);
   const cases = all.flatMap((t) => t.assertionResults ?? []);
+  const within = (a: Assertion, p: Probe) =>
+    !p.real || a.ancestorTitles?.[0]?.startsWith(REAL_DESCRIBE) === true;
   return HOST05C_PROBES.filter((p) => form === "real" || !p.real).map((p) => {
-    const at = cases.find((a) => a.title?.startsWith(p.title) === true);
-    return [p.probe, at?.status ?? "not-run"] as const;
+    const at = cases.filter((a) => a.title?.startsWith(p.title) === true && within(a, p));
+    return [p.probe, at.length > 1 ? "ambiguous" : (at[0]?.status ?? "not-run")] as const;
   });
 }
 /** `c`'s overhead line against F11, or why it has none. */
