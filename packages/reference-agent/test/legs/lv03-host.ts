@@ -45,7 +45,7 @@ import {
 } from "@heniochos/testkit";
 import type { ReferenceBindings } from "../../src/index.js";
 import { sessionOf, until } from "../composed-world.js";
-import { type Captured, captured } from "../flow-support.js";
+import { type Captured, type CompositionWatch, captured } from "../flow-support.js";
 import { CONFIG, writePolicy } from "../support.js";
 import { SEEDED } from "./cases/case-set.js";
 import { CATALOGUE, type RunSandbox } from "./driver.js";
@@ -247,6 +247,12 @@ export function hostOps(
     };
   }) as ReferenceBindings["run"];
 }
+/** T104e (ADR-448): a HOST composition's further user-layer grants and imports, and its watch; none by default. */
+export interface HostMore {
+  readonly grants?: readonly object[];
+  readonly imported?: readonly string[];
+  readonly watch?: CompositionWatch;
+}
 /**
  * A new composition over the job's world in T101c's HOST form, its clock from `after`: `HOST_KEY`
  * alone imported, the job's definition, and the same definition with the blanket `full` preset
@@ -259,9 +265,12 @@ export async function hostComposition(
   fetch: typeof globalThis.fetch,
   imported: string[],
   host?: ReferenceBindings["host"],
+  more: HostMore = {},
 ): Promise<Captured> {
   deps.world.env[HOST_KEY] = hostKey();
-  writePolicy(deps.world, "user", JSON.stringify(userLayer(o.root)));
+  const layer = userLayer(o.root);
+  const grants = [...layer.grants, ...(more.grants ?? [])];
+  writePolicy(deps.world, "user", JSON.stringify({ ...layer, grants }));
   const definitions = {
     coding: definition,
     conversation: referenceConversationDefinition({ model: deps.model }),
@@ -269,12 +278,14 @@ export async function hostComposition(
   } as never;
   let t = o.after;
   const clock = deps.clock ?? { now: () => (t += 1000) };
-  const config = { ...CONFIG, model: deps.model, importedSecrets: [HOST_KEY] };
+  const importedSecrets = [HOST_KEY, ...(more.imported ?? [])];
+  const config = { ...CONFIG, model: deps.model, importedSecrets };
   imported.push(...config.importedSecrets);
   return captured(
     deps.world,
     { fetch, run: o.run, definitions, clock, ...(host ? { host } : {}) },
     config,
+    more.watch,
   );
 }
 /** Starts `op` on `c` under `tag` and reads its records once it has ended. */

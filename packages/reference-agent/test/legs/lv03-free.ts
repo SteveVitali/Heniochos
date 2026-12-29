@@ -633,17 +633,22 @@ export interface S6Run {
   readonly result?: unknown;
   readonly names: readonly string[];
 }
+/** T104e (ADR-448): another package's root for the child, and further allowlisted names; none by default. */
+export interface S6At {
+  readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string>>;
+}
 /**
  * Runs the S6 child under `scratch`, keeping its exit, standard output and error there beside its
  * result file.
  */
-export async function s6Run(scratch: string, command = s6Command): Promise<S6Run> {
-  const env = s6Env(scratch);
+export async function s6Run(scratch: string, command = s6Command, at: S6At = {}): Promise<S6Run> {
+  const env = { ...at.env, ...s6Env(scratch) };
   mkdirSync(env.HOME, { recursive: true });
   mkdirSync(env.TMPDIR, { recursive: true });
   const result = join(scratch, "s6-result.json");
   const [file, args] = command(result);
-  const cwd = join(ROOT, "packages/sandbox");
+  const cwd = at.cwd ?? join(ROOT, "packages/sandbox");
   const child = spawn(file, [...args], { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
   const out: Buffer[] = [];
   const err: Buffer[] = [];
