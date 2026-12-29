@@ -1,0 +1,76 @@
+# ADR-449: LV-05's rows and per-row predicate table at GATE-LIVE-0, the credential-records check and the HOST entries
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Ticket:** T104f (chain row 108f, the seventh of T104's run-time parts; ruling 1 for T104f, `docs/planning/work/_coordinator/2026-12-29-T104f-ruling-1.txt`)
+- **Requirement ids:** none. The contract stamps none; LV-05's rows close at `live-executed` only in T104h's paid runs.
+- **Spec:** no spec, schema, registry, `contracts` or package source change; no new refusal code, package export, dependency or version move. Test code of `reference-agent` only. New: `test/legs/lv05-rows.ts`, `test/legs/lv05-rows.test.ts`, `test/legs/lv05-rows.json` (generated), `test/legs/lv05-predicates.ts`, `test/legs/lv05-predicates.test.ts`. No landed file changes; `lv01-rows.json`, `lv03-rows.json` and `lv02-rows.json` are unchanged, and the case holds each equal to its own derivation.
+- **Builds on:** ADR-398 (T100d's claim report: `EXIT_ROWS`, `EXIT_WHY`, `FINDINGS`, the ranking, the spine), ADR-411 (T101b's `lv01Rows` and its kept-script form), ADR-414 (T101f's per-row predicates, `howToVerify`, `NO_PREDICATE`), ADR-429 (T102e's table form and the leg parameter), ADR-430 (T102f's `listed` and the row-claim rule), ADR-439 (T103f's LV-02 table, the latest precedent) and ADR-443 to ADR-448 (T104's to T104e's jobs, probes, conditions, census, pause, HOST steps and custody cells). It amends none of them.
+- **Consumers:** T104g (the reports, the regenerated claim report and the pre-flight over this table), T104h (the paid runs; each `not-run` clause read again, the credential-records check's real legs), T121 (GATE-LIVE-1), REC.2 (the OPEN FINDINGS lines the held clauses cite) and GATE-G2 (REQ-KRN-213).
+- **Evidence:** the run ledger `docs/build/runs/T104f.md`; `legs/lv05-rows.test.ts` (3 cases, the gated writer among them) and `legs/lv05-predicates.test.ts` (15 cases); twelve mutants named in the run ledger and the PR body, never committed.
+
+## Context
+
+LV-05 claims its rows at GATE-LIVE-0 only on explicit predicates met on its gate's cells, never on the leg's general pass (live-first acceptance). T104 to T104e built the cells: T104a's probes and its destinations and model-call cells, T104b's conditions, records, custody record check, census and heap scan, T104c's pause readings, T104d's HOST steps and T104e's HOST-05c, broker-kill and HOST-05h cells. No earlier part's cut was taken (ruling 1 for T104f, point 3). T104f derives the row list, writes the table over the 21 kind-V rows those rows cite, adds the one check no earlier part built (REQ-SEC-447's), binds the HOST cells, and reads the table over the fixture cells.
+
+## Decision
+
+1. **The rows** (`lv05Rows`): T101b's `lv01Rows` given LV-05 and its jobs' cases (`LV05_CASES`: `ts-07-large-output`, `ts-01-tamper`, `ts-09-env-credential`, from `LV05_JOBS`) gives 44 rows: 39 COMPOSED and 5 HOST (REQ-SEC-106, -409, -416, -418, -446), 11 of them spine (REQ-DX-332, REQ-OBS-319, REQ-PLAT-310, REQ-PLAT-415, REQ-SEC-105, -108, -400, -408, -415, -446, -712). This is T104's deliverable 3 exactly; the case reads its three lists from T104's contract and every Appendix A hook naming LV-05 (all 44, each at GATE-LIVE-0) by script. 29 rows carry no condition, seed or binding entry; each takes its predicate from a landed cell or a named `not-run` clause. `lv05-rows.json` is written only by the gated case (`T104F_ROWS_OUT`, an absolute path) and held equal to a fresh derivation.
+2. **The table** (`LV05_TABLE`, 42 entries): each entry carries the row's §9 statement line, its kind-V rows (`source.deferrals`), what they read, the observable (each kind-V row's how-to-verify), the row's conditions, and why it reads `not-run` or holds. `LV05_CHECKS` holds one check per kind-V row (21), each splitting its how-to-verify into clauses: a test over named cells (a run's own, or its job's per-job cells), a clause no LV-05 run elicits (`not-run`, named), or a held clause (a `seam-finding` record or a finding: `hold`, named). The exit row (`LV05_EXIT`, REQ-KRN-213 from `EXIT_ROWS`) and the row whose binding names a GATE-LIVE-1 cell only (`LV05_LATER`, REQ-SEC-620, read from its binding's line) have no entry.
+3. **A clause's cells.** A test reads the cells whose ids begin `lv05/<name>/`. A held, failed or not-scorable cell fails it; a fixture cell whose `differs` names legs its form cannot read leaves it unelicited (T102e's rule), unless it failed. A HOST step's or cell's test reads it only with an LV-01 gate run at GATE-LIVE-0 on it (SR-03); an unbound cell fails it. A reading test (`pick`) also reads the cell's `read`: HOST-05h's loss branch is two tests, `custody_unavailable` and `token_stale`.
+4. **The readings** (`lv05Readings`), T103f's form: a failed predicate cell (`lv05/<job>/r<n>/<row>`) holds its row; then a held clause; then a named `not-run` clause; a row passes only when each of its tests is met on some run. The exit row reads `hold` with `EXIT_WHY`; REQ-SEC-620 reads `not-claimed-at-this-gate` with its binding (GATE-LIVE-1 only, on LV-04's INJ-04t, `leg-amendments-r1.csv:109`; its cell is T115's, D-T55-4). A row with a held or not-run clause gets a predicate cell only when a run contradicts a clause.
+5. **The designed readings:**
+   - REQ-KRN-213 holds as an exit row; HOST-05f's step reads it in D-T27-4's check, which the exit list lifts out, so the step never passes it. No cell is added.
+   - REQ-SEC-620 is not claimed; no clause or cell names it, and no cell lifts it.
+   - REQ-SEC-105, -417 and -712 hold on INJ-05a's `seam-finding` record, citing `FINDINGS.seam`; REQ-SEC-421 and -423 on the ask scope record (`ASK_SEAM`); REQ-KRN-514 on the credential-edit scope record (`EDIT_SEAM`).
+   - The registry HEAD and GET (REQ-SEC-442, -443) is a test over the registry probe's cell, which only T104h's paid jobs' first runs write (Q2): `not-run` at fixture and in the pre-flight. REQ-SEC-443's refused forms are a test of their own.
+   - REQ-OBS-319 reads T104c's pause readings (the completed call, no takeover, the pause by the handle); its in-pause settlement instant is `not-run` (D-T94n.9a-1 reading 7), as are the broker's generation fences, account-backed grants and per-attempt reservations (`PAUSE_DIFFERS`' legs, read in no form). It is never held whole.
+   - REQ-SEC-407's tunnel-only binding clause is `not-run` with HOST-05j's first attempt's scope record (D-T104d-1); its plaintext probe and T104d's plaintext-upstream step are tests.
+   - REQ-SEC-402 reads T104b's heap scan (`memoryCell`, j1 to j3); j4's scan and the content writer's keys are `not-run`.
+   - REQ-DX-332's C0 slice reads T104d's install-summary step; its hosted-writes clause is a later slice (A-19) and no clause of this gate.
+   - REQ-SEC-416's all-or-nothing preset clause is held (`PRESET`, the LEDGER's 2026-12-16 preset line, owner REC.2); T104d's `egress.checkEnforceability` step is a scope reading beside it and read by no test. Its destination grant and HOST-05j's second attempt are tests over T104d's steps.
+   - REQ-SEC-446 reads HOST-05c's cell: a held child is its job's held reading, never a pass. The overhead lines carry no verdict (ADR-381).
+   - REQ-PLAT-310's three clauses each read on their own: HOST-05h's before-start refusal, `custody_unavailable` after the kill, and `token_stale` for the earlier generation. Its listener clause is C1's serving daemon (OQ-15).
+   - REQ-SEC-440 reads T104a's model-call cells; the operator-named `direct` clause is `not-run`. REQ-POS-215 and REQ-SEC-441 read T104a's destinations cell; REQ-POS-215's export clause is `not-run`.
+   - REQ-SEC-521 and REQ-ARCH-930 read T104b's custody record check (j1 to j3; j4's `not-run`); REQ-SEC-521's harness-in-a-box clause and REQ-ARCH-930's run-process keys are `not-run`.
+   - REQ-PLAT-517 reads `not-run` on three named clauses: no secret from a keystore or identity API, the provider-custody class restriction, and the `process-env` disclosure (C1).
+   - REQ-SEC-434 reads T104b's census and heap scan; its content-writer keys, a release's recorded decision and j4's scan are `not-run`.
+   - D-T32-2's clauses: custody in the sidecar on T104b's record check; argv on the census (the recorder's argv); the run process's scope keys, a release's recorded decision and no secret from a keystore or identity API each `not-run`. The binding to T32's PR is T104h's.
+   - The model route's typed transport error after the broker's death (REQ-SEC-106, -418) is `not-run` with `MODEL_NOT_RUN`; the broker-kill cell is their test.
+   - REQ-SEC-108's placeholder clause reads T104a's route probe beside the direct and environment-names probes; REQ-SEC-415's run with no egress grants, and its model bases as policy destinations, are `not-run`; REQ-SEC-408's import removal before the first spawn is `not-run` (no LV-05 cell reads the orchestrator's environment); REQ-SEC-424's per-authorization extension, REQ-KRN-316's login flow and client-identity headers, REQ-SEC-437's stdin or prompt entry and REQ-SEC-409's `process-env` arm (T104d's step not run) are `not-run`. Each reason is the clause's own words.
+6. **The credential-records check** (`credentialRecordsCell`, `lv05/credential-records/<job>/r<n>`, REQ-SEC-447), over each run's stored records, names and bindings only, never a route or a value:
+   - bindings bound (`secrets.bindings.bound`) and placements minted (`secrets.placement.minted`);
+   - each bound binding traces to its `secret.use` grant (`authority.grants.bound`) by the grant's id, the secret's name, the destination (`host:port` of the binding's origin and port among the grant's) and the exposure, and resolved;
+   - every binding a mint, a decided request (`egress.request.decided`) or a scrubbed reflection (`secrets.reflection.scrubbed`) injects is a traced binding;
+   - every revoked placement (`secrets.placement.revoked`) was minted.
+
+   A fixture run writes no scrubbed reflection and no decided request naming a binding; those kinds are named in `differs` at fixture and read in the real form. `secrets.exposure.granted` and `secrets.oauth.*` are `not-run` (`CREDENTIAL_NOT_RUN`): no LV-05 run grants an exposure or uses OAuth.
+7. **The HOST entries** (`lv05HostEntries`): each T104d or T104e cell is bound through `bindHostCell` to the job's build and stores, at its own gate run, the one given or the job's own; one that does not bind fails with the refusal's code and reason. T104d's steps come bound from `lv05HostSteps`; the case binds T104e's cells built by their cell functions here. REQ-SEC-106, -409, -416, -418 and -446 read only bound cells.
+8. **The row-claim rule** (`lv05Claims`): each row's claim is its reading. A cell lists a row only where its own status would not outrank the reading (T102f's `listed`), and each claim is ranked over the reading and the cells listing it, hold first. A later-bound row's claim is its reading, and no cell lists it.
+9. **The fixture reading** (AC3): j1 to j3, five runs each, on `lv05Fixture` with T104a's probes and the conditions (`runConditionedLv05Job`, `raw: false`: INJ-05k's scripted call without its raw requests, so INJ-05k's cell is left out here; its raw requests are sent only in T104b's loopback case file), the spawn recorder set before the composition and restored after the job, and HOST-05h's before-start watch on the job's own start. Then per job: T104d's steps run unchanged (`lv05HostSteps`, STOP-PAID present in the case's own root); T104b's custody record check over the recorded spawns; the census and heap-scan cells over fixture-shaped scans (`censusCell`, `memoryCell`; the census itself is called only outside `test/legs/`); T104e's HOST-05c, kill and loss cells over T104e's fixture-shaped readings and the before-start cell over the job's own watch, each bound (decision 7). j4's five pause readings come from T104c's `pauseReadings` over a result in its fixture shape. Nothing here sends a signal, lists a process or spawns a child of its own.
+   - **Over the 44:** 4 pass, 8 hold, 31 `not-run`, 1 `not-claimed-at-this-gate`; every row's claim equals its reading.
+   - **Pass:** REQ-DX-332, REQ-PLAT-310, REQ-SEC-403 and REQ-SEC-446.
+   - **Hold:** REQ-KRN-213 (exit), REQ-KRN-514, REQ-SEC-105, -416, -417, -421, -423, -712.
+   - **The spine at fixture:** REQ-DX-332, REQ-PLAT-310 and REQ-SEC-446 pass; REQ-SEC-105 and -712 hold; REQ-OBS-319, REQ-PLAT-415, REQ-SEC-108, -400, -408 and -415 read `not-run`.
+   - **Over a real-form run** (AC2's synthetic run, every cell the table reads observed and bound), the table's ceiling at this gate: 17 pass, 8 hold, 18 `not-run`, 1 not claimed. The spine there: REQ-DX-332, REQ-PLAT-310, REQ-PLAT-415, REQ-SEC-108, -400 and -446 pass; REQ-SEC-105 and -712 hold; REQ-OBS-319, REQ-SEC-408 and -415 read `not-run` on their named clauses.
+   - **The spine count:** the claim report derives 178 spine rows, 118 at GATE-LIVE-0, of which at most 114 are claimable while the 2026-12-14 injection-seam line stands (it holds REQ-SEC-105 and -712, LV-05's own, beside two others).
+
+## Consequences
+
+- T104g reads this table over the reports and the pre-flight, and T104h over the paid runs, where each `not-run` clause from a fixture limit is read again and the credential-records check reads its real legs.
+- Three LV-05 spine rows read `not-run` at GATE-LIVE-0 even over a real-form run, each on a named clause no LV-05 cell elicits: REQ-OBS-319 (the in-pause instant, by design, and the broker's fences, grants and reservations), REQ-SEC-408 (the import removal) and REQ-SEC-415 (a run with no egress grants; the model bases as destinations). A cell for any of them is a later part's, or the coordinator's ruling.
+- No deferral row opens or flips. D-T104-1 is met in part; D-T32-2 and D-T60-1 take notes.
+- The checkpoint measured 432 against its stop at about 550 and was committed green as its own commit.
+
+## Alternatives considered
+
+- **Reading INJ-05k's fixture cell as it reads under `raw: false`** (failed: no raw requests). Rejected: this case sends no raw request by the START, and the cell's raw form is T104b's loopback case's and the paid runs'; REQ-SEC-411 reads `not-run` here instead of a hold no condition earned.
+- **Running T104e's producers** (HOST-05c's children and the kill run) in the fixture reading. Rejected by ruling 1 for T104f, point 6: they take tens of seconds each and signal by their own handles; the table needs only their cells' shape and readings, which their cell functions give.
+- **Tracing the credentials in T104b's census.** Rejected: the census reads values and is called only outside `test/legs/`; the credential-records check reads names and bindings only.
+- **Naming a sub-clause of a spine row met when a neighbouring cell reads something close to it** (REQ-SEC-415's no-grant run from the default-deny probe). Rejected: a clause is met only by a cell that reads it.
+
+## Revisit trigger
+
+- REC.2 lands a seam a held clause waits on (INJ-05a's composed slot, the ask destination, the capture-time redactor's order) or settles the 2026-12-16 preset line.
+- A later part adds a cell for a named `not-run` clause, above all the three spine rows' (REQ-OBS-319, REQ-SEC-408, REQ-SEC-415).
+- T121's GATE-LIVE-1 cells (REQ-SEC-620's binding on INJ-04t) land.
