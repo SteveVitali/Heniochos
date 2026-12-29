@@ -184,6 +184,10 @@ export const LV05_CHECKS: readonly Check[] = [
     "T104c's pause readings (j4); the broker's lease and reservation records are their live legs (`PAUSE_DIFFERS`, T104h's j4)",
     holds("REQ-OBS-319", on("pause")),
     bar("REQ-OBS-319", IN_PAUSE),
+    bar(
+      "REQ-OBS-319",
+      "the broker's generation fences, account-backed lease grants and per-attempt reservations: T104c's pause readings name them for T104h's j4 (`PAUSE_DIFFERS`) and read them in no form",
+    ),
   ),
   check(
     "D-T44-4",
@@ -203,6 +207,10 @@ export const LV05_CHECKS: readonly Check[] = [
     bar(
       "REQ-SEC-415",
       "a run with no egress grants has no network: every LV-05 run holds its presets' grants",
+    ),
+    bar(
+      "REQ-SEC-415",
+      "every model base URL a policy destination, a local runtime's only by its loopback grant: no LV-05 cell reads the policy's destinations against the model bases",
     ),
     seam("REQ-SEC-417"),
     holds("REQ-SEC-441", on("destinations")),
@@ -276,6 +284,7 @@ export const LV05_CHECKS: readonly Check[] = [
     "D-T61-2",
     "T104a's direct and environment-names probes",
     holds("REQ-SEC-108", on("direct", "env-names")),
+    holds("REQ-SEC-108", on("route")),
     holds("REQ-SEC-408", on("env-names")),
     bar(
       "REQ-SEC-408",

@@ -241,10 +241,12 @@ describe("the designed readings over a real-form run (AC2)", () => {
   });
 
   it("reads REQ-OBS-319's in-pause instant not-run beside its scorable pause readings, never held whole", () => {
+    const read = readOf().get("REQ-OBS-319");
     expect([
-      readOf().get("REQ-OBS-319"),
+      read?.status,
+      read?.why?.includes(IN_PAUSE),
       readOf([edited("pause", { outcome: "failed" })]).get("REQ-OBS-319")?.status,
-    ]).toEqual([{ status: "not-run", why: IN_PAUSE }, "hold"]);
+    ]).toEqual(["not-run", true, "hold"]);
   });
 
   it("holds REQ-SEC-416 on the preset clause, never passed from egress' own check; its admission steps are read", () => {
@@ -536,11 +538,11 @@ describe("the fixture reading (AC3)", () => {
     }
     console.log(`AC3: ${JSON.stringify(Object.entries(by).map(([k, v]) => [k, v.length]))}`);
     expect([...claims].filter(([row, c]) => c !== read.get(row)?.status)).toEqual([]);
-    // At fixture: the HOST cells' rows and REQ-SEC-108 pass, the designed holds hold, the rest not run.
+    // At fixture: four HOST cells' rows pass, the designed holds hold, the rest are not run.
     expect([by.pass, by.hold, by["not-run"]?.length, by["not-claimed-at-this-gate"]]).toEqual([
-      req(["DX-332", "PLAT-310", "SEC-108", "SEC-403", "SEC-446"]),
+      req(["DX-332", "PLAT-310", "SEC-403", "SEC-446"]),
       req(HELD),
-      30,
+      31,
       ["REQ-SEC-620"],
     ]);
     // Each HOST cell bound to its job's store; each credential-records cell observed, its two kinds named.
