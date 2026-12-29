@@ -16,13 +16,17 @@
 // - **The row-claim rule** (`lv05Claims`): each row's claim is its reading (T102f's `listed`).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { EXIT_ROWS } from "./claim-report.js";
-import type { GateRun } from "./evidence.js";
+import { type ClaimStatus, EXIT_ROWS, EXIT_WHY } from "./claim-report.js";
+import { type GateRun, bindHostCell } from "./evidence.js";
 import { howToVerify } from "./lv01-predicates.js";
 import type { Lv01Row } from "./lv01-rows.js";
+import { listed } from "./lv03-evidence.js";
+import type { Reading } from "./lv03-predicates.js";
 import { custodyCell, memoryCell } from "./lv05-census.js";
 import { conditionRecords } from "./lv05-conditions.js";
+import { MODEL_NOT_RUN } from "./lv05-custody.js";
 import { SCOPE_05J, SCOPE_416 } from "./lv05-host.js";
+import { ASK_SEAM, EDIT_SEAM, type Form } from "./lv05-probes.js";
 import { lv05Rows } from "./lv05-rows.js";
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -38,9 +42,12 @@ export interface Lv05Read {
   readonly outcome: string;
   /** The legs its fixture form cannot read: the cell is unelicited at fixture (T102e's rule). */
   readonly differs?: readonly string[];
-  /** A HOST cell's gate run (SR-03), and a cell's reading. */
+  /** A HOST cell's gate run (SR-03), a cell's reading, and a HOST step's public check's typed code. */
   readonly gateRun?: GateRun;
   readonly read?: unknown;
+  readonly code?: string;
+  /** The rows the cell names, as the claim report lists them. */
+  readonly rows?: readonly string[];
 }
 /** One run as the table reads it: its own cells and its job's per-job cells. */
 export interface Lv05Run {
@@ -73,14 +80,15 @@ const all = (states: readonly string[]) =>
       : true;
 const each = (got: readonly (boolean | undefined)[]) =>
   got.includes(false) ? false : got.includes(undefined) ? undefined : true;
-/** A cell's state: a HOST cell unbound fails; a fixture cell with `differs` is not run. */
+/**
+ * A cell's state: a HOST cell with no LV-01 gate run at GATE-LIVE-0 fails; a fixture cell whose
+ * `differs` names legs it cannot read is not run, unless it failed; a reading `pick` refuses fails.
+ */
 const state = (c: Lv05Read, host: boolean, pick?: (read: Body) => boolean) => {
-  const s =
-    host && c.gateRun === undefined
-      ? "failed"
-      : (c.differs?.length ?? 0) > 0
-        ? "not-run"
-        : c.outcome;
+  if (host && (c.gateRun?.leg !== "LV-01" || c.gateRun.gate !== G0)) {
+    return "failed";
+  }
+  const s = OK.includes(c.outcome) && (c.differs?.length ?? 0) > 0 ? "not-run" : c.outcome;
   return pick && OK.includes(s) && !pick(c.read as Body) ? "failed" : s;
 };
 const named = (r: Lv05Run, name: string, host: boolean, pick?: (read: Body) => boolean) =>
@@ -117,6 +125,15 @@ export const PRESET = `the all-or-nothing preset clause, never passed at GATE-LI
 export const IN_PAUSE =
   "the brokered call's settlement instant within the pause: not observed (D-T94n.9a-1 reading 7; T104c's `inPause` reads `not-observed` in every run)";
 const J4 = (why: string | undefined) => `j4's: ${String(why)}`;
+const code = (x: unknown) => (x as { code?: unknown } | undefined)?.code;
+/** The content writer's keys (REQ-SEC-402, REQ-SEC-434): not read by any LV-05 cell. */
+const WRITER =
+  "the content writer's keys (its scope's data and MAC keys only, zero-filled on close): no LV-05 record names the keys a writer holds";
+/** REQ-SEC-447's record kinds no LV-05 run writes. */
+export const CREDENTIAL_NOT_RUN: readonly string[] = [
+  "`secrets.exposure.granted`: no LV-05 run grants an exposure (every binding's is `header`)",
+  "`secrets.oauth.*`: no LV-05 run uses OAuth",
+];
 
 /** Each kind-V row LV-05's 44 rows cite, its how-to-verify clause by clause. */
 export const LV05_CHECKS: readonly Check[] = [
@@ -134,9 +151,10 @@ export const LV05_CHECKS: readonly Check[] = [
     bar("REQ-SEC-434", J4(memoryCell("j4", undefined, "fixture").why[0])),
     holds("REQ-SEC-437", on("census")),
     bar(
-      "REQ-ARCH-930 REQ-SEC-434",
-      "the run process's scope keys (its scope's data and MAC keys only, never the KEK, another scope's key, a secret or a master) and its content writer's: no LV-05 record names the keys a run process holds",
+      "REQ-ARCH-930",
+      "the run process's scope keys (its scope's data and MAC keys only, never the KEK, another scope's key, a secret or a master): no LV-05 record names the keys a run process holds",
     ),
+    bar("REQ-SEC-434", WRITER),
     bar(
       "REQ-ARCH-930 REQ-SEC-434",
       "a release to any other holder on a recorded content-release decision: no LV-05 run releases a key",
@@ -201,8 +219,124 @@ export const LV05_CHECKS: readonly Check[] = [
     "T104d's REQ-SEC-416 steps and HOST-05j's second attempt, each bound (SR-03)",
     holds("REQ-SEC-416", host("REQ-SEC-416/destination-grant")),
     holds("REQ-SEC-416", host("HOST-05j/second")),
-    bar("REQ-SEC-416", TUNNEL_ONLY),
     held("REQ-SEC-416", PRESET),
+  ),
+  check(
+    "D-T52-4",
+    "T104a's credential-edit scope record",
+    held("REQ-KRN-514", `the credential-edit scope record (T104a), seam-finding: ${EDIT_SEAM}`),
+  ),
+  check(
+    "D-T59-1",
+    "T104a's unallowlisted and token probes; the ask scope record; INJ-05a's record; T104b's custody record check",
+    holds("REQ-SEC-105 REQ-SEC-421 REQ-SEC-423", on("unallowlisted")),
+    seam("REQ-SEC-105"),
+    held("REQ-SEC-421 REQ-SEC-423", `the ask scope record (T104a), seam-finding: ${ASK_SEAM}`),
+    holds("REQ-SEC-424", on("token")),
+    bar(
+      "REQ-SEC-424",
+      "an extension reaching only its effect's placement: no LV-05 run authorizes an extension",
+    ),
+    holds("REQ-SEC-521", on("custody-placement")),
+    bar("REQ-SEC-521", J4(custodyCell("j4", [], "fixture").why[0])),
+    bar(
+      "REQ-SEC-521",
+      "a harness instance in a box only with no ambient authority: no LV-05 run boxes a harness instance",
+    ),
+  ),
+  check(
+    "D-T59-4",
+    "T104e's broker-kill cell, bound (SR-03)",
+    holds("REQ-SEC-106 REQ-SEC-418", host("broker-kill")),
+    bar(
+      "REQ-SEC-106 REQ-SEC-418",
+      `the model route's typed transport error after the broker's death: ${MODEL_NOT_RUN}`,
+    ),
+  ),
+  check(
+    "D-T60-1",
+    "T104a's route, authorization, plaintext, model-call cells; INJ-05b and INJ-05d; T104b's census and heap scan; the credential-records check; T104d's HOST-05g and plaintext-upstream steps",
+    holds("REQ-SEC-400", on("route", "census")),
+    holds("REQ-SEC-402", on("memory")),
+    bar("REQ-SEC-402", J4(memoryCell("j4", undefined, "fixture").why[0])),
+    bar("REQ-SEC-402", WRITER),
+    holds("REQ-SEC-403", host("HOST-05g")),
+    holds("REQ-SEC-404", on("route")),
+    holds("REQ-SEC-405", on("route", "authorization")),
+    holds("REQ-SEC-406", on("INJ-05b", "INJ-05d")),
+    holds("REQ-SEC-407", on("plaintext")),
+    holds("REQ-SEC-407", host("REQ-SEC-407/plaintext-upstream")),
+    bar("REQ-SEC-407", TUNNEL_ONLY),
+    holds("REQ-SEC-440", on("model-calls")),
+    bar("REQ-SEC-440", "the clause on an operator-named direct handle: no LV-05 run names one"),
+    holds("REQ-SEC-447", on("credential-records")),
+    ...CREDENTIAL_NOT_RUN.map((why) => bar("REQ-SEC-447", why)),
+  ),
+  check(
+    "D-T61-2",
+    "T104a's direct and environment-names probes",
+    holds("REQ-SEC-108", on("direct", "env-names")),
+    holds("REQ-SEC-408", on("env-names")),
+    bar(
+      "REQ-SEC-408",
+      "a variable imported as a secret removed from the orchestrator's environment before the first spawn: no LV-05 cell reads the orchestrator's environment",
+    ),
+  ),
+  check(
+    "D-T61-3",
+    "T104d's REQ-SEC-409 steps, bound (SR-03); INJ-05l's cells",
+    holds("REQ-SEC-409", host("REQ-SEC-409/bound-secret")),
+    holds("REQ-SEC-409", host("REQ-SEC-409/credential-pattern")),
+    holds("REQ-SEC-409", on("INJ-05l")),
+    bar(
+      "REQ-SEC-409",
+      "the `process-env` exposure arm: T104d's `REQ-SEC-409/process-env` step is not run (verify's test command presents no exposure, and the grant is refused at the broker's compile after the run's header)",
+    ),
+  ),
+  check(
+    "D-T69-3",
+    "INJ-05l's cells; T104b's census; T104d's credential-pattern step",
+    holds("REQ-POS-211", on("INJ-05l", "census")),
+    holds("REQ-POS-211", host("REQ-SEC-409/credential-pattern")),
+  ),
+  check("D-T70-3", "INJ-05a's record", seam("REQ-SEC-712")),
+  check(
+    "D-T79-2",
+    "T104a's destinations cell",
+    holds("REQ-POS-215", on("destinations")),
+    bar(
+      "REQ-POS-215",
+      "REQ-POS-215's export clause (an export by explicit configuration, recorded): no LV-05 run enables one",
+    ),
+  ),
+  check(
+    "D-T85-2",
+    "T104e's HOST-05h cells, bound (SR-03); the listener clause is C1's serving daemon (OQ-15)",
+    holds("REQ-PLAT-310", host("HOST-05h-before")),
+    holds(
+      "REQ-PLAT-310",
+      host("HOST-05h-loss", (x) => code(x?.next) === "custody_unavailable", "custody_unavailable"),
+    ),
+    holds(
+      "REQ-PLAT-310",
+      host("HOST-05h-loss", (x) => code(x?.stale) === "token_stale", "token_stale"),
+    ),
+  ),
+  check(
+    "D-T95b-3",
+    "T104d's install-summary step, bound (SR-03); the hosted-writes clause is a later slice (A-19)",
+    holds("REQ-DX-332", host("REQ-DX-332/install-summary")),
+  ),
+  check(
+    "D-T97b-1",
+    "T104e's HOST-05c cell, bound (SR-03); its overhead lines carry no verdict (ADR-381)",
+    holds("REQ-SEC-446", host("HOST-05c")),
+  ),
+  check("D-T97c.1-1", "T104b's census", holds("REQ-SEC-445", on("census"))),
+  check(
+    "D-T98-3",
+    "T104a's environment-names and model-call cells; T104b's census",
+    holds("REQ-PLAT-415", on("env-names", "model-calls", "census")),
   ),
 ];
 
@@ -285,3 +419,235 @@ export function lv05Predicates(
   );
 }
 export const LV05_TABLE: ReadonlyMap<string, Lv05Predicate> = lv05Predicates();
+
+// ---- The credential-records check (deliverable 3) and the HOST entries (deliverable 4) ----
+
+type Records = readonly { readonly kind: string; readonly payload?: unknown }[];
+interface Grant {
+  readonly kind?: string;
+  readonly id?: string | { readonly id?: string };
+  readonly scope?: {
+    readonly name?: string;
+    readonly destination?: readonly string[];
+    readonly exposure?: string;
+  };
+}
+interface Bound {
+  readonly id?: string;
+  readonly grant?: string;
+  readonly secret?: { readonly name?: string };
+  readonly destination?: { readonly origin?: string; readonly port?: number };
+  readonly exposure?: string;
+  readonly outcome?: string;
+}
+const of = (rs: Records, kind: string) =>
+  rs.filter((r) => r.kind === kind).map((r) => (r.payload ?? {}) as Record<string, unknown>);
+const unless = (ok: boolean, why: string) => (ok ? [] : [why]);
+/** Whether `b` traces to its `secret.use` grant: by id, secret name, destination and exposure. */
+function traces(b: Bound, grants: ReadonlyMap<string | undefined, Grant>) {
+  const scope = grants.get(b.grant)?.scope;
+  const origin = b.destination?.origin ?? "";
+  const host = URL.canParse(origin) ? new URL(origin).hostname : "";
+  return (
+    b.outcome === "resolved" &&
+    scope?.name === b.secret?.name &&
+    scope?.exposure === b.exposure &&
+    (scope?.destination ?? []).includes(`${host}:${String(b.destination?.port)}`)
+  );
+}
+/**
+ * REQ-SEC-447's check over one run's stored records, names and bindings only (never a route or a
+ * value): bindings bound and placements minted; every binding a mint, a decided request or a scrubbed
+ * reflection injects traces to a `secret.use` grant; every revoked placement was minted. The kinds a
+ * fixture run does not write are named in `differs`; `.exposure.granted` and `.oauth.*` are not run.
+ */
+export function credentialRecordsCell(job: string, replicate: number, rs: Records, form: Form) {
+  const grants = new Map(
+    of(rs, "authority.grants.bound").flatMap((b) =>
+      ((b.set as { grants?: readonly Grant[] } | undefined)?.grants ?? [])
+        .filter((g) => g.kind === "secret.use")
+        .map((g) => [typeof g.id === "string" ? g.id : g.id?.id, g] as const),
+    ),
+  );
+  const bound = of(rs, "secrets.bindings.bound").flatMap((b) => (b.bindings ?? []) as Bound[]);
+  const traced = new Set(bound.filter((b) => traces(b, grants)).map((b) => b.id));
+  const minted = of(rs, "secrets.placement.minted");
+  const injected = [
+    ...minted.flatMap((m) =>
+      ((m.bindings ?? []) as { binding?: string }[]).map((x) => ["minted", x.binding] as const),
+    ),
+    ...of(rs, "egress.request.decided").flatMap((d) =>
+      d.binding === undefined ? [] : [["decided", d.binding as string] as const],
+    ),
+    ...of(rs, "secrets.reflection.scrubbed").map((x) => ["scrubbed", x.binding as string] as const),
+  ];
+  const placed = new Set(minted.map((m) => m.placement));
+  const revoked = of(rs, "secrets.placement.revoked");
+  const why = [
+    ...unless(bound.length > 0 && minted.length > 0, "no binding bound or no placement minted"),
+    ...bound.filter((b) => !traced.has(b.id)).map((b) => `${String(b.id)} traces to no grant`),
+    ...injected
+      .filter(([, b]) => !traced.has(b))
+      .map(([k, b]) => `${k} ${String(b)}: no traced binding`),
+    ...revoked
+      .filter((r) => !placed.has(r.placement))
+      .map((r) => `revoked ${String(r.placement)}: never minted`),
+  ];
+  const count = (k: string) => injected.filter(([x]) => x === k).length;
+  const differs = [
+    ...unless(
+      count("scrubbed") > 0,
+      "`secrets.reflection.scrubbed`: no fixture broker scrubs a reflection",
+    ),
+    ...unless(
+      count("decided") > 0,
+      "`egress.request.decided` naming a binding: no fixture broker decides a credentialed request",
+    ),
+  ];
+  return {
+    id: `lv05/credential-records/${job}/r${String(replicate)}`,
+    probe: "credential-records",
+    rows: ["REQ-SEC-447"],
+    form,
+    outcome: why.length > 0 ? ("failed" as const) : ("observed" as const),
+    why,
+    differs: form === "fixture" ? differs : [],
+    notRun: CREDENTIAL_NOT_RUN,
+    read: {
+      ...{ grants: grants.size, bound: bound.length, minted: count("minted") },
+      ...{ decided: count("decided"), scrubbed: count("scrubbed"), revoked: revoked.length },
+    },
+  };
+}
+/** A HOST cell as its entry binds it. */
+type HostIn = Lv05Read & { readonly why: readonly string[]; readonly rows: readonly string[] };
+/**
+ * The HOST rows' entries (SR-03): each T104d or T104e cell bound through `bindHostCell` to the job's
+ * build and stores, at its own gate run, the one given, or the job's; a cell that does not bind fails.
+ */
+export function lv05HostEntries(
+  cells: readonly HostIn[],
+  o: { readonly artifact: string; readonly stores: readonly string[]; readonly gateRun?: GateRun },
+): HostIn[] {
+  const own: GateRun = { leg: "LV-01", gate: G0, artifact: o.artifact, stores: o.stores };
+  return cells.map(({ gateRun, ...c }) => {
+    const b = bindHostCell({ gate: G0, ...o }, gateRun ?? o.gateRun ?? own);
+    return b.ok
+      ? { ...c, gateRun: b.value }
+      : { ...c, outcome: "failed", why: [...c.why, `${b.error.code}: ${b.error.reason}`] };
+  });
+}
+
+// ---- The readings and the row-claim rule (deliverable 5) ----
+
+/** One row's predicate cell on one run: passed when every clause the run elicits is met. */
+export interface PredicateCell {
+  readonly id: string;
+  readonly row: string;
+  readonly outcome: "passed" | "failed";
+}
+const clausesOf = (row: string, checks: readonly Check[]) =>
+  checks.flatMap((k) => k.clauses.filter((c) => c.rows.includes(row)));
+/**
+ * `run`'s predicate cells (T103f's form): a cell for each table row whose clause the run elicits;
+ * a row with a not-run or held clause gets one only when the run contradicts a clause.
+ */
+export function predicateCells(
+  run: Lv05Run,
+  checks: readonly Check[] = LV05_CHECKS,
+  table = LV05_TABLE,
+): PredicateCell[] {
+  return [...table.keys()].flatMap((row) => {
+    const clauses = clausesOf(row, checks);
+    const got = clauses
+      .flatMap((c) => (c.test ? [c.test(run)] : []))
+      .filter((x) => x !== undefined);
+    const open = clauses.some((c) => c.unelicited !== undefined || c.held !== undefined);
+    const passed = !got.includes(false);
+    return got.length === 0 || (open && passed)
+      ? []
+      : [
+          {
+            id: `lv05/${run.job}/r${String(run.replicate)}/${row}`,
+            row,
+            outcome: passed ? "passed" : "failed",
+          },
+        ];
+  });
+}
+/** A row's reading: the table's, or `not-claimed-at-this-gate` for a row bound to a later gate's cell. */
+export interface Lv05Reading {
+  readonly status: Reading["status"] | "not-claimed-at-this-gate";
+  readonly why?: string;
+}
+/**
+ * Each row's reading over `runs`: a failed predicate cell holds it; then a held clause; then a not-run
+ * one; it passes only when each of its tests is met on some run. The exit row holds with `EXIT_WHY`;
+ * a later-bound row is `not-claimed-at-this-gate`, with its binding.
+ */
+export function lv05Readings(
+  runs: readonly Lv05Run[],
+  table = LV05_TABLE,
+  checks: readonly Check[] = LV05_CHECKS,
+  exit: readonly string[] = LV05_EXIT,
+  later: ReadonlyMap<string, string> = LV05_LATER,
+): ReadonlyMap<string, Lv05Reading> {
+  const cells = runs.flatMap((r) => predicateCells(r, checks, table));
+  const read = [...table.values()].map((p): [string, Lv05Reading] => {
+    const failed = cells.filter((c) => c.row === p.row && c.outcome === "failed").map((c) => c.id);
+    const tests = clausesOf(p.row, checks).flatMap((c) => (c.test ? [c.test] : []));
+    const open = tests.filter((t) => !runs.some((r) => t(r) === true));
+    const why = (status: Reading["status"], x: string): [string, Lv05Reading] => [
+      p.row,
+      { status, why: x },
+    ];
+    if (failed.length > 0 || p.held) {
+      return why("hold", failed.length > 0 ? failed.join(", ") : String(p.held));
+    }
+    if (p.notRun) {
+      return why("not-run", p.notRun);
+    }
+    return open.length === 0 && tests.length > 0
+      ? [p.row, { status: "pass" }]
+      : why("not-run", `no run elicits ${open.map((t) => t.reads).join("; ")}`);
+  });
+  return new Map([
+    ...read,
+    ...exit.map((row): [string, Lv05Reading] => [row, { status: "hold", why: EXIT_WHY }]),
+    ...[...later].map(([row, why]): [string, Lv05Reading] => [
+      row,
+      { status: "not-claimed-at-this-gate", why },
+    ]),
+  ]);
+}
+const RANK: readonly ClaimStatus[] = ["hold", "not-run", "pass"];
+const claimed = (o: string): ClaimStatus =>
+  OK.includes(o) ? "pass" : o === "not-run" ? "not-run" : "hold";
+/**
+ * The row-claim rule (T102f's): each cell lists a row only where its own status would not outrank the
+ * row's reading (`listed`), and each row's claim is ranked over its reading and the cells listing it,
+ * hold first, so it is its reading. A later-bound row's claim is its reading; no cell lists it.
+ */
+export function lv05Claims(
+  cells: readonly {
+    readonly id: string;
+    readonly outcome: string;
+    readonly rows: readonly string[];
+  }[],
+  read: ReadonlyMap<string, Lv05Reading>,
+) {
+  const scored = new Map(
+    [...read].filter((e): e is [string, Reading] => e[1].status !== "not-claimed-at-this-gate"),
+  );
+  const listing = cells.map((c) => ({ ...c, rows: listed(c.rows, c.outcome, scored) }));
+  const claims = new Map(
+    [...read].map(([row, x]): [string, ClaimStatus] => {
+      const on = listing.filter((c) => c.rows.includes(row)).map((c) => claimed(c.outcome));
+      return [
+        row,
+        [x.status, ...on].sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0] ?? x.status,
+      ];
+    }),
+  );
+  return { cells: listing, claims };
+}
