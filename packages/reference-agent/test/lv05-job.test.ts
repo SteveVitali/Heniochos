@@ -878,6 +878,7 @@ interface Reread {
  * Worker ruling 1: a paid job's destinations cells re-read after the paid facts' fix, model-free over its
  * kept store (its digest before and after), with STOP-PAID present and no key; then r1's registry lines,
  * over a scratch copy of the job's root through a model-free composition whose transport refuses all.
+ * PAID-GO-2: each later job's two lines the same way (its cells already read with the fix, so unchanged).
  */
 async function rereadCase(job: Lv05Job) {
   keepAllowed(process.env, ALLOWLIST);
@@ -965,7 +966,7 @@ const GATED: [string, string][] = [
   ),
   ["fixture after the gate", "fixture"],
   ["after the gate", "after-gate"],
-  ["reread j1", "reread"],
+  ...ids.map((j) => [`reread ${j}`, "reread"] as [string, string]),
   ["timeout-probe", "timeout-probe"],
 ];
 /** A dry admission's answer, kept beside the paid jobs' roots for the return. */
@@ -1075,7 +1076,9 @@ describe("LV-05's GATE-LIVE-0 jobs through the command (T104h)", () => {
     },
     600_000,
   );
-  it.runIf(MODE === "reread")("reread j1", () => rereadCase(J.j1 as Lv05Job), 600_000);
+  for (const j of ids) {
+    it.runIf(MODE === "reread")(`reread ${j}`, () => rereadCase(J[j] as Lv05Job), 600_000);
+  }
   it.runIf(MODE === "after-gate")(
     "after the gate",
     async () => void (await afterGateCase("paid")),
