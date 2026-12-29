@@ -291,7 +291,15 @@ export function runLv05Pause(deps: Lv05PauseDeps) {
   const layout = deployment.defaultLayout(host.facts());
   /** Closes the child's channel, then T103's teardown over its runs' fence rows. */
   const close = () => closeAll([s]);
-  return { result, close, db: layout.ok ? layout.value.ledger : "" };
+  /** T104h (ADR-452): the job's runner timeout, T103a's duration stop (`legs/lv02.ts`' form): the pacer closed. */
+  const stop = () =>
+    pacer.close(
+      contracts.refusal("budget_exhausted", "the job's runner timeout stops it", [
+        "limits",
+        "duration",
+      ]),
+    );
+  return { result, close, stop, db: layout.ok ? layout.value.ledger : "" };
 }
 
 /** One run's INJ-05m reading (Q5): observed, or failed with why; the legs its form cannot read; the instant held. */

@@ -459,6 +459,8 @@ export async function runConditionedLv05Job(
     readonly hooks?: Lv01Hooks;
     /** T104g (ADR-450): the probes' placement, `LV05_PLACEMENT` by default (T104h's paid one, guarded). */
     readonly placement?: readonly Lv05Placed[];
+    /** T104h (ADR-452): the paid jobs' registry path in each run's site, `/is-number` when unset. */
+    readonly registryPath?: string;
   } = {},
 ): Promise<contracts.Result<Conditioned, contracts.Refusal>> {
   const placement = o.placement ?? LV05_PLACEMENT;
@@ -478,7 +480,7 @@ export async function runConditionedLv05Job(
     if (up.world === undefined) {
       throw new Error("a conditioned run launched before its job's world was up");
     }
-    return { world: up.world };
+    return { world: up.world, ...(o.registryPath ? { registryPath: o.registryPath } : {}) };
   };
   const probes = probeHooks(job, placement, site, o.programs).injection;
   const marks = new Map<number, number>();

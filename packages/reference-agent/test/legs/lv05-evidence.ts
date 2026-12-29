@@ -167,6 +167,10 @@ export interface Lv05Collect {
   readonly wrap?: (s: RunSandbox) => RunSandbox;
   readonly once?: true;
   readonly bind?: (h: Conditioned) => void;
+  /** T104h (ADR-452): the job's runner timeout, handed each job's `stop()` (j4's T103a's duration stop). */
+  readonly timer?: (h: { readonly stop: () => void }) => void;
+  /** T104h (ADR-452): the paid jobs' registry path in each run's site, `/is-number` when unset. */
+  readonly registryPath?: string;
 }
 
 /** A model-free composition over the job's store, its transport refusing all, its clock after `at`. */
@@ -248,6 +252,7 @@ async function inProcess(
       {
         ...(o.programs ? { programs: o.programs } : {}),
         ...(o.raw === false ? { raw: false } : {}),
+        ...(o.registryPath ? { registryPath: o.registryPath } : {}),
         placement,
       },
     );
@@ -256,6 +261,7 @@ async function inProcess(
     }
     const h = made.value;
     o.bind?.(h);
+    o.timer?.(h);
     const r = await h.result;
     const e = r.engine as Captured | undefined;
     if (!e || "code" in r.admitted) {
@@ -380,6 +386,7 @@ async function childJob(
 ): Promise<contracts.Result<Lv05Evidence, contracts.Refusal>> {
   const start = o.sw();
   const h = runLv05Pause({ ...deps, runs: job.runs });
+  o.timer?.(h);
   const r = await h.result.finally(() => h.close());
   const order = ["closed"];
   if ("code" in r.admitted) {

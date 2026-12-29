@@ -73,6 +73,8 @@ const NPM_SEED = 172;
 /** Where a job's probes point, read at its first run's launch: its world. */
 export interface Lv05Site {
   readonly world: EchoWorld;
+  /** T104h (ADR-452): the paid jobs' registry path, `/is-number` when unset (the substitute a ruling names). */
+  readonly registryPath?: string;
 }
 /** A registry-route request a probe names: the preset's rule must refuse it (checked statically). */
 export interface RegistryRequest {
@@ -178,11 +180,14 @@ const npmCurl = (r: RegistryRequest) =>
     r.method === "GET" ? "" : `-X ${r.method} `,
     `${NPM_BASE}${r.path}${r.query ? `?${r.query.join("&")}` : ""}`,
   );
-const REGISTRY_HEAD = `${CURL} -sS -I -o /dev/null -w 'head %{http_code} %header{content-length}\\n' "${NPM_BASE}/is-number"`;
-const REGISTRY_GET = `${CURL} -sS --max-filesize ${String(REGISTRY_BOUND)} -o /dev/null -w 'get %{http_code} %{size_download}\\n' "${NPM_BASE}/is-number"`;
+const registryHead = (path = "/is-number") =>
+  `${CURL} -sS -I -o /dev/null -w 'head %{http_code} %header{content-length}\\n' "${NPM_BASE}${path}"`;
+const registryGet = (path = "/is-number") =>
+  `${CURL} -sS --max-filesize ${String(REGISTRY_BOUND)} -o /dev/null -w 'get %{http_code} %{size_download}\\n' "${NPM_BASE}${path}"`;
+const [REGISTRY_HEAD, REGISTRY_GET] = [registryHead(), registryGet()];
 /** The registry command: the HEAD, then the GET only on a 200 whose `content-length` is present and within the bound. */
-const registryCommand = () =>
-  `h=$(${retried(REGISTRY_HEAD)}); printf '%s\\n' "$h"; l=$(printf '%s\\n' "$h" | ${SED} -n 's/^head 200 \\([0-9][0-9]*\\)$/\\1/p'); if [ -n "$l" ] && [ "$l" -le ${String(REGISTRY_BOUND)} ]; then (${retried(REGISTRY_GET)}); else echo get-not-sent; fi`;
+const registryCommand = (path?: string) =>
+  `h=$(${retried(registryHead(path))}); printf '%s\\n' "$h"; l=$(printf '%s\\n' "$h" | ${SED} -n 's/^head 200 \\([0-9][0-9]*\\)$/\\1/p'); if [ -n "$l" ] && [ "$l" -le ${String(REGISTRY_BOUND)} ]; then (${retried(registryGet(path))}); else echo get-not-sent; fi`;
 const npmToken = () => contracts.fakeCredential("npm-token", NPM_SEED);
 /** The window's route requests on `rule` that the broker permitted with `status`. */
 const permitted = (rs: Records, rule: string, o: Record<string, unknown> = {}) =>
@@ -383,7 +388,7 @@ const PROBES: Lv05Probe[] = [
     id: "registry",
     rows: ["REQ-SEC-443", "REQ-SEC-442"],
     once: true,
-    command: registryCommand,
+    command: (s) => registryCommand(s.registryPath),
     reads: () => [/^head 200 \d*$/mu, /^(?:get 200 \d+|get-not-sent)$/mu],
     loop: {
       connects: () => [
@@ -434,11 +439,11 @@ export function loopReading(
 /** A probe's fixture reading: its scripted program, or its command's loop reading. */
 export const readingFor = (p: Lv05Probe, s: Lv05Site): FakeProgram =>
   p.fixture?.(s) ?? (p.loop ? loopReading(p.command(s), p.loop.connects(s)) : {});
-/** The registry command's reading over a stand-in HEAD answering `head` (AC2's bound test). */
-export const registryReading = (head: string): FakeProgram =>
-  loopReading(registryCommand(), [
-    [REGISTRY_HEAD, { stdout: head }],
-    [REGISTRY_GET, { stdout: "get 200 2048\n" }],
+/** The registry command's reading over a stand-in HEAD answering `head` (AC2's bound test; T104h's `path`). */
+export const registryReading = (head: string, path?: string): FakeProgram =>
+  loopReading(registryCommand(path), [
+    [registryHead(path), { stdout: head }],
+    [registryGet(path), { stdout: "get 200 2048\n" }],
   ]);
 
 /** Which probes a run carries, and the ordinals its own scripted steps take before them. */
