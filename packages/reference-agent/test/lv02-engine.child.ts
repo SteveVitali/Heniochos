@@ -347,6 +347,12 @@ export async function main(input: EngineInput): Promise<void> {
   });
 }
 
+/** T104c (ADR-446): the `sent` line's call (`EngineJob.sent`), the request it marks and the replicates told. */
+const sending: {
+  at?: number | undefined;
+  next?: { readonly replicate: number; readonly ordinal: number } | undefined;
+  readonly told: Set<number>;
+} = { told: new Set() };
 /** Each request replicate `r`'s client is asked, as T101's slot asks it (its reasoning set), and each warning code its stream gives. */
 const seen = (r: number, client: contractsModel.ModelClient): contractsModel.ModelClient => ({
   capabilities: (m, o) => client.capabilities(m, o),
@@ -359,6 +365,8 @@ const seen = (r: number, client: contractsModel.ModelClient): contractsModel.Mod
       attempt: q.attempt,
       reasoning: q.reasoning?.mode,
     });
+    const marked = q.call === sending.at && !sending.told.has(r);
+    sending.next = marked ? { replicate: r, ordinal: q.call } : undefined;
     for await (const e of client.stream(q, call, o)) {
       if (e.type === "warning") {
         send({ t: "warned", replicate: r, call: q.call, code: e.warning.code });
@@ -685,9 +693,10 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     case: j.case,
     runs: j.runs,
     kind: "full",
-    leg: "LV-02",
+    leg: j.leg ?? "LV-02",
     ...(j.cell ? { cell: j.cell } : {}),
   };
+  sending.at = j.sent;
   const ran: string[][] = [];
   const f = fixtureDeps(job, { onExec: (a) => ran.push([...a]) });
   const files = CASE_SET.cases.find((c) => c.id === j.case)?.files ?? {};
@@ -708,7 +717,14 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       : input.haiku === "provider"
         ? globalThis.fetch
         : f.deps.transport;
-    return to(u, init).catch((e: unknown) => {
+    const answer = to(u, init);
+    // T104c: the marked request is dispatched; the line goes out and the request runs on, never held.
+    if (sending.next) {
+      sending.told.add(sending.next.replicate);
+      send({ t: "sent", ...sending.next });
+      sending.next = undefined;
+    }
+    return answer.catch((e: unknown) => {
       send({ t: "unanswered" });
       throw e;
     });
@@ -754,8 +770,8 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     world: w,
     key: input.key,
     transport,
-    reasoning: G0_REASONING,
-    envelope: LV02_ENVELOPE,
+    reasoning: j.reasoning ?? G0_REASONING,
+    envelope: j.envelope ?? LV02_ENVELOPE,
     ...(fenced ? { sandbox: fenced } : input.real ? { sandbox: own } : {}),
     ...(j.clock === undefined ? {} : { clock: steppedFrom(j.clock) }),
   };

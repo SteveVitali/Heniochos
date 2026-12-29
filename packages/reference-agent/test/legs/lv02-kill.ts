@@ -142,6 +142,14 @@ export interface EngineJob {
   readonly parks?: number;
   /** T103e: more runs mapped to their replicates from their recorded operations (the restart's sweep resumes two). */
   readonly mapped?: readonly contracts.RunRef[];
+  /** T104c (ADR-446): the job's leg (j4's LV-05); none, LV-02. */
+  readonly leg?: string;
+  /** T104c: the guard settings merged into the bound envelope (j4's `LV05_ENVELOPE`); none, LV-02's. */
+  readonly envelope?: { readonly guards: Readonly<Record<string, number>> };
+  /** T104c: the reasoning each request asks for; none, G0's (`off`). */
+  readonly reasoning?: { readonly mode: "off" };
+  /** T104c: the call whose request each replicate reports `sent` once, at its dispatch, never held. */
+  readonly sent?: number;
 }
 export interface ChildMessage {
   readonly t: string;
