@@ -7,7 +7,7 @@ import "./no-network.js";
 import { requestCommitter } from "@heniochos/budget";
 import { type EventEnvelope, ok } from "@heniochos/contracts";
 import type { EventDraft } from "@heniochos/contracts/run";
-import { STOP_GRACE_MS, type Timer, hostTimer } from "@heniochos/kernel";
+import { type Timer, hostTimer } from "@heniochos/kernel";
 import { AppendFailed } from "@heniochos/ledger";
 import {
   ABLATE_VALIDATOR,
@@ -30,6 +30,7 @@ import {
   ofKind,
   requestOf,
   runScripted,
+  shortGraces,
 } from "./composed-support.js";
 import { enveloped } from "./lease-support.js";
 import { crashedAt, evictedAfter, resumedBy, settleOf, writersWith } from "./recovery-support.js";
@@ -42,14 +43,8 @@ const shell = (id: string, program: string): Block => ({
   input: { argv: [program] },
 });
 const never = <T>() => new Promise<T>(() => undefined);
-/** The host's timer with its first `cut` stop graces cut to 20 ms: the kernel's two, and by default no later one. */
-function quick(cut = 2): Timer {
-  let graces = 0;
-  return {
-    sleep: (ms, signal) =>
-      hostTimer.sleep(ms === STOP_GRACE_MS && (graces += 1) <= cut ? 20 : ms, signal),
-  };
-}
+/** The three graces of one hung call cut: the kernel's two and the tool plane's. No later one is. */
+const quick = () => shortGraces(3);
 const effectOf = (e: EventEnvelope | undefined) => (e?.scope as { effect?: number })?.effect;
 /** The last `shell` call's effect. */
 const shellOf = (events: readonly EventEnvelope[]) =>
@@ -264,7 +259,7 @@ describe("the terminal is always attempted (AC4)", () => {
     let asked = 0;
     const silent: Edit = (d) => ({
       ...d,
-      timer: quick(Infinity),
+      timer: shortGraces(Infinity),
       composition: {
         ...d.composition,
         egress: async (start, over) => {

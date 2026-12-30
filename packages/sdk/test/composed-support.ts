@@ -36,6 +36,7 @@ import {
 import type { PlacementCredentials } from "@heniochos/contracts/compute";
 import { POLICY_SCHEMA, bootstrapLocalIdentity } from "@heniochos/authority";
 import type { EgressBrokerHandle } from "@heniochos/egress";
+import { STOP_GRACE_MS, type Timer, hostTimer } from "@heniochos/kernel";
 import { type SandboxProvider, createSandbox, loadWorkspaceManifest } from "@heniochos/sandbox";
 import { spawnGuard } from "@heniochos/sandbox/macos";
 import {
@@ -65,6 +66,14 @@ import {
 
 export const MODEL = { endpoint: "fixture-endpoint", model: "fixture-model" } as const;
 export const CHECK = "/fixture/bin/check";
+/** The host's timer with its first `cut` stop graces cut to 20 ms (FIX.22). */
+export function shortGraces(cut: number): Timer {
+  let graces = 0;
+  return {
+    sleep: (ms, signal) =>
+      hostTimer.sleep(ms === STOP_GRACE_MS && (graces += 1) <= cut ? 20 : ms, signal),
+  };
+}
 /** A command whose output is over the built-ins' budget, and one that runs until the kernel's kill. */
 export const BIG = "/fixture/bin/big";
 export const HANG = "/fixture/bin/hang";

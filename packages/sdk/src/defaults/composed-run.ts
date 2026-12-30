@@ -1737,6 +1737,7 @@ export async function buildRun(
       skills: (provider) =>
         provider === SKILL_PROVIDER && skilled ? (input) => skilled.execute(input) : undefined,
       facts: (effect, facts) => void settling.set(effect, facts),
+      ...(deps.timer ? { timer: deps.timer } : {}),
     };
     const built = composedToolPlane(planeInputs);
     if (!built.ok) {

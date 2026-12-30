@@ -13,7 +13,7 @@ import {
 import type { Authorization } from "@heniochos/contracts/authority";
 import type { CallOutcome } from "@heniochos/contracts/harness";
 import { HANDLE_TABLE, type HandleTable } from "@heniochos/context";
-import type { ToolPlane } from "@heniochos/kernel";
+import { type ToolPlane, hostTimer } from "@heniochos/kernel";
 import type { ComposedRun, ComposedRunDeps, ComposedToolPlane } from "@heniochos/sdk";
 import {
   type ToolDefinition,
@@ -34,6 +34,7 @@ import {
   install,
   ofKind,
   runScripted,
+  shortGraces,
   typedAnswersOf,
 } from "./composed-support.js";
 import { referenceCodingDefinition } from "@heniochos/sdk";
@@ -69,6 +70,7 @@ function effectsOf(events: readonly EventEnvelope[]) {
         (d) => payload<{ effect: number }>(d).effect === ordinal,
       ),
       markers: by("effects.effect.dispatched", ordinal),
+      settles: by("effects.effect.settled", ordinal).map((e) => e.seq),
       settle: payload<{ outcome: CallOutcome & Record<string, unknown> }>(
         by("effects.effect.settled", ordinal)[0],
       )?.outcome,
@@ -831,5 +833,105 @@ describe("the kernel's applied stop and the stop signal on the gate's dispatch (
     expect(hardIssues(s)).not.toEqual([]);
     expect(markerIssues(s)).not.toEqual([]);
     expect(s.ms).toBeLessThan(HOST_TIMER_CASE_BOUND_MS);
+  });
+});
+
+describe("a stop a call does not answer within the grace (FIX.22 AC6 and AC7; REQ-KRN-420; ADR-458)", () => {
+  type Reads = NonNullable<NonNullable<Parameters<typeof runScripted>[3]>["backend"]>;
+  const EDIT = call("edit", "toolu_1", {
+    path: "src/a.txt",
+    edits: [{ old_text: "a", new_text: "b" }],
+  });
+  /**
+   * Run `n`: `first`, stopped at its 200 ms deadline, then a command; its first call and its records. By default
+   * the kernel's first grace and the plane's are cut, and the kernel's second is left whole, to settle in.
+   */
+  async function stopped(label: string, n: number, first: Block, backend: Reads, cut = 2) {
+    const k = await world(label);
+    const r = await runScripted(k, n, [[first], [call("shell", "toolu_2", { argv: [BIG] })]], {
+      seams: { registry: shortDeadlines(k) },
+      edit: (q, d) => [q, { ...d, timer: shortGraces(cut) }],
+      backend: { files: { "src/a.txt": "a\n" }, ...backend },
+    });
+    const events = r.events ?? [];
+    const [effect] = effectsOf(events);
+    const stops = ofKind(events, "kernel.interrupt.applied");
+    return {
+      settle: effect?.settle,
+      settles: effect?.settles,
+      stop: stops.map((e) => e.payload),
+      stoppedAt: stops[0]?.seq,
+      answered: typedAnswersOf(k, 1)[0],
+      ended: r.exit?.outcome?.kind,
+    };
+  }
+  const READ = { kind: "read", bytes: new TextEncoder().encode("a\n"), truncated: false };
+  /** An `edit` whose own read, after its marker, is held until `until` answers; `prepare`'s, given the stop, is not. */
+  const heldEdit = (until: (stop: AbortSignal) => Promise<unknown>): Reads => {
+    let stop = new AbortController().signal;
+    return {
+      reads: {
+        "src/a.txt": async (o) => {
+          await (o?.signal ? (stop = o.signal) : until(stop));
+          return READ;
+        },
+      },
+    };
+  };
+  const aborted = (s: AbortSignal | undefined) =>
+    new Promise<void>((resolve) => s?.addEventListener("abort", () => resolve(), { once: true }));
+  const UNANSWERED = { kind: "unknown", reason: "stop_unacknowledged" };
+
+  it("settles an edit that answers no stop unknown before the interrupt, once, though it returns while the run goes on", async () => {
+    let release = () => undefined as void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let returned = false;
+    const s = await stopped("stop-held-edit", 62, EDIT, {
+      ...heldEdit(() => held.then(() => (returned = true))),
+      // The next turn's command lets the abandoned edit return while the run still takes its records.
+      programs: {
+        [BIG]: (_o, _r, echo) => (release(), hostTimer.sleep(20).then(() => echo?.("done"))),
+      },
+    });
+    expect([s.ended, returned, s.settle, s.answered]).toMatchObject([
+      "completed",
+      true,
+      { ...UNANSWERED, tool: "edit" },
+      { kind: "unknown", tool: "edit" },
+    ]);
+    expect(s.stop).toEqual([{ target: "tool", stop: "hard" }]);
+    expect(s.settles).toHaveLength(1);
+    expect(s.settles?.[0]).toBeLessThan(s.stoppedAt ?? 0);
+  });
+
+  it("settles a command that ends by itself only after the grace unknown, never acknowledged", async () => {
+    const environment = { placement: "p", exposures: [], names: [], credentialNames: [] };
+    const exited = {
+      kind: "completed",
+      completion: { environment, exit: { kind: "code", code: 0 }, ms: 1 },
+      stdout: new Blob([]).stream(),
+      stderr: new Blob([]).stream(),
+    };
+    const s = await stopped("stop-late", 63, call("shell", "toolu_1", { argv: [HANG] }), {
+      // The kernel's kill reaches it, and it still ends with its own exit code, a cut grace later: after the plane's.
+      programs: {
+        [HANG]: (o) =>
+          aborted(o?.signal)
+            .then(() => hostTimer.sleep(20))
+            .then(() => exited),
+      },
+    });
+    expect([s.settle, s.stop]).toMatchObject([
+      { ...UNANSWERED, tool: "shell" },
+      [{ target: "tool", stop: "hard" }],
+    ]);
+  });
+
+  it("settles a call that answers within the grace timeout, cooperative and acknowledged", async () => {
+    const s = await stopped("stop-answered", 64, EDIT, heldEdit(aborted), 0);
+    expect([s.settle, s.stop]).toEqual([
+      { kind: "timeout", tool: "edit", stop: "cooperative", acknowledged: true },
+      [{ target: "tool", stop: "cooperative" }],
+    ]);
   });
 });

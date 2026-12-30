@@ -91,6 +91,33 @@ Each was built, killed on its own case's assertion, and its source and `dist/` r
 | M4d | any refusal retried with the group alone | a superseded run ended |
 | M5, M5r | the revoke dropped, fresh and resumed | minted, and never revoked |
 
+## Test matrix, part B
+
+| Behaviour | Case |
+|---|---|
+| an `edit` that answers no stop settles once, before the interrupt; the model is told; its late return adds nothing (AC6) | `sdk` `composed-tools.test.ts`, run 62 |
+| a command that ends by itself only after the grace is never recorded acknowledged | the same file, run 63 |
+| a call that answers within the grace stays `timeout{cooperative, acknowledged: true}` (AC7's control) | the same file, run 64 |
+| an MCP request's own timeout, met with the kernel's stop, is kept (AC7) | `composed-mcp.test.ts`, run 71 |
+| a killed command stays `timeout{hard}` (AC7) | the landed stop case, run 57 |
+| a command that no stop ends is left to the closing group | `composed-closing.test.ts`, run 62 |
+
+- **Two of these are added to the contract's list.** No landed case of the composed run read `timeout{cooperative, acknowledged: true}`, which AC7 expects one to, so run 64 is new. Run 63 covers the other half of deliverable 5: the drafted diff marked a call late only where no command of it was running, so a command that ignored the kill and ended later would still have read acknowledged.
+- **Red first:** against part A's build, before part B's source was built, AC6's, AC7's and run 63's cases failed on their own assertions and run 64's passed. The held `edit`'s run then ended `failed`, its effect settled only by the closing group.
+
+## Mutants, part B
+
+Built, killed and restored as part A's.
+
+| Mutant | Its change | Reads |
+|---|---|---|
+| M6 | the landed settle: the plane keeps no grace | the run ends `failed`, the `edit` `unknown{run_closed}` |
+| M6t | the grace waits on the host's timer, not the run's | the same |
+| M6r | the call is left though its command is running | the hung `shell` settles before the close, not in its group |
+| M6l | late only where no command is running (the drafted form) | run 63's `timeout`, acknowledged |
+| M7 | the rewrite restored | `timeout{cooperative, acknowledged: true}` on the MCP call |
+| M7a | every stop recorded unacknowledged | run 64 reads `unknown` |
+
 ## The checkpoint, part A
 
 Measured at the commit that carries it, added and removed lines together:
@@ -118,3 +145,5 @@ Measured at the commit that carries it, added and removed lines together:
 - 2026-12-30T21:53:29Z: the whole `reference-agent` suite over part A (started 21:32:10Z, before the hold; 2 workers, load 19 to 30): 104 files passed and 8 skipped, 798 tests passed and 112 skipped, as FIX.21's gate counts. Then `composed-closing.test.ts` whole: 8 of 8 in 13.4 s.
 - 2026-12-30T22:13:00Z: **the hold is lifted** (22:12Z; the full matrix stays behind the GATE-READY return). The coordinator stopped the last turn at about 22:13Z: one call, a format and host-path check of the changed files, had not answered in 19 minutes and left no process. It counts for nothing and is run again below.
 - 2026-12-30T22:14:39Z: the owed runs over part A, unforced, 2 workers. The format check and the host-path search of the changed files, run again: clean, no match. `pnpm typecheck` 50/50. `pnpm lint` failed once, on one type annotation of my own case (`use-unknown-in-catch-callback-variable`, `settlement.test.ts`); fixed with no directive, its file 20 of 20, then lint 51/51 and typecheck 50/50. `pnpm format:check` and `pnpm lint:glossary` clean. The checkpoint is measured and committed.
+- 2026-12-30T22:15:00Z: part B's source and cases written. **Faults of my own cases, found and fixed before any was counted:** the MCP case first set only the request's timeout, while the composed run's kernel gives an MCP tool the envelope's `toolCallMs` (it holds no MCP tool in its registry), so the stop never met it; run 64 first cut the grace it was meant to answer inside, a race; run 63's command first ended in the same instant as the kill, before the plane's grace had passed. Lint found one more (`unbound-method`, in the MCP case).
+- 2026-12-30T22:28:42Z: part B green and committed: `pnpm build` 25/25, the whole `sdk` suite 159 files, 650 passed and 1 skipped (22:19:16Z to 22:26:28Z), `pnpm typecheck` 50/50, `pnpm lint` 51/51, `pnpm format:check` and `pnpm lint:glossary` clean; all unforced, 2 workers, load 9 to 60.
