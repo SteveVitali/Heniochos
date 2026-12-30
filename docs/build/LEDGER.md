@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      FIX.21
-lastCompleted:   FIX.23
+nextTicket:      T106
+lastCompleted:   FIX.21
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-fix-23
+chainTip:        stevenvitali/heniochos-spec1-fix-21
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/xhigh
-updatedAt:       2026-12-30T12:43:45Z
+updatedAt:       2026-12-30T14:12:27Z
 ```
 
 ## OPEN FINDINGS
@@ -672,3 +672,4 @@ updatedAt:       2026-12-30T12:43:45Z
 - 2026-12-30 — FIX.23 inserted — branch stevenvitali/heniochos-spec1-fix-23 (not yet created) · PR stacked (opened by the coordinator at landing) · base 2380c574 · at row 109c after T105b and before T106, a fix by ruling 1 for FIX.23, because T105b's diagnosis found that an approval answered while a resumed run is closing is refused ledger_unavailable though the engine offers approve: a held run's own drive now takes an answer or a cancel only while it can act on it, and otherwise the call waits for the exit and takes ADR-339's path (one takeover, the run driven on), a drain included, and a refused resume no longer drops a driven run's hold; sdk alone; the listing, the kernel and the lease's release unchanged. About 240 raw: about 816 at 3.4, 696 at 2.9; checkpoint after the signal and the answer's route (stop past 700; the cut is the cancel). Forced matrix. ADR-456. Stamps no requirement id · **Verify:** contract from a scoped decompose-spec mode=extend, reviewed in a fresh context (claude-opus-5-6 at xhigh, Claude Code, verified) · **Deferrals:** none at insert · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t105b (unchanged) · next → FIX.23
 - 2026-12-30 — FIX.23 done — branch stevenvitali/heniochos-spec1-fix-23 · PR stacked (opened by the coordinator at landing) · base 649291d6 · work a683ce5c (the checkpoint, 629 measured), fb85c679, 46a6345f, 90f5a157: an answer or a cancel sent while a held run is closing waits for its exit and is taken once through ADR-339's takeover, the run driven on; a refused resume no longer drops a driven run's hold; no takeover of an answer or a cancel outlives a drain; sdk alone (0.21.1); LV-02's approval aim holds at its request, test code (worker ruling 1); ADR-456, which amends ADR-434 decisions 7 and 11 · **Verify:** typecheck 50/50 forced; the forced matrix 51/51 on both lines, 0 cached (24m40s and 26m27s); LV-11 59/66, red only on scope-104; format, the forced lint 51/51, api, semver, registry, schemas, glossary clean; 2x2 cap; no ADR-408 line; no host sleep; nothing rerun; every mutant killed; LV-02's appr job without a stop · **Deferrals:** none opened or closed · **Deviations:** one return for a ruling (a second cause of the appr stop, a kill after the park); with the race forced on the fixture's clock an unheld run ends failed, not parked (the kernel's timer overflows; OPEN FINDINGS); six findings to REC.2; 1,038 lines changed · chainTip → stevenvitali/heniochos-spec1-fix-23 · next → T106 (FIX.21 once inserted) · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-6/xhigh
 - 2026-12-30 — FIX.21 inserted — branch stevenvitali/heniochos-spec1-fix-21 (not yet created) · PR stacked (opened by the coordinator at landing) · base 59ec0136 · at row 109c after FIX.23 and before T106, a fix by ruling 1 for T105, Q1, the operator's choice (B) and ruling 1 for FIX.21, because the lease's share rule refuses a token- or cost-ceiling run's call before the guard's own stop: such a call, refused with nothing forwarded, ends the run budget_exhausted naming the short key's dimension, cause subject, before any further call, in budget alone (the renewal records the short key while no lease is live; afterResponse answers that ceiling's exit; the kernel unchanged); the broker's refusal unchanged, so INJ-10w still meets it; other refusals unchanged. About 180 raw: about 612 at 3.4, 522 at 2.9; checkpoint after the short key and the exit (stop past 450); no cut. Forced matrix. ADR-457. Stamps no requirement id · **Verify:** contract from a scoped decompose-spec mode=extend, reviewed in fresh contexts (claude-opus-5-5 at xhigh, Claude Code, verified) · **Deferrals:** none at insert; D-T101e-5, D-T90b-1 and D-T87a-5 noted at close · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-fix-23 (unchanged) · next → FIX.21
+- 2026-12-30 — FIX.21 done — branch stevenvitali/heniochos-spec1-fix-21 · PR stacked (opened by the coordinator at landing) · base 7cded7c6 · work 382960f4 (the checkpoint, 236 measured), e55717aa, 48b20dfc: a model call the broker refuses because no lease could be sized for it ends its run budget_exhausted naming the ceiling that fell short, cause subject, in place of failed budget_unpriced; the same call, charge and lease size as before; a cancel, a host stop and a provider error keep their own end once the ask has read the lease short; budget alone (0.4.2); two landed sdk ends moved as ruled; ADR-457 · **Verify:** typecheck 50/50 forced; the forced matrix 51/51 on both lines, 0 cached (18m20s and 18m31s); LV-11 59/66, red only on scope-104; format, the forced lint 51/51, api, semver, registry, schemas, glossary clean; 2x2 cap; no ADR-408 line; no host sleep; nothing rerun; every mutant killed · **Deferrals:** none opened or closed; D-T101e-5, D-T90b-1 and D-T87a-5 noted · **Deviations:** one return for a ruling (a forwarded call the broker has settled can be named for the ceiling: accepted, worker ruling 1, one finding to REC.2); 444 lines changed · chainTip → stevenvitali/heniochos-spec1-fix-21 · next → T106 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-6/xhigh
