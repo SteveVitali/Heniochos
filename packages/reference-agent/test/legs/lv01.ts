@@ -113,8 +113,15 @@ export interface Lv01Deps {
   readonly operator?: { readonly workspaceInclude: readonly string[] };
   /** T102: further secrets the composition imports, by name, after `key`. */
   readonly imported?: readonly string[];
-  /** T102: guard settings merged into the bound envelope; none, `default@1`'s. */
-  readonly envelope?: { readonly guards: Readonly<Record<string, number>> };
+  /**
+   * T102: guard settings merged into the bound envelope; none, `default@1`'s. T105 (ADR-453): budget
+   * dimensions merged over the job's cost line, and timeouts; none, the cost line and `default@1`'s.
+   */
+  readonly envelope?: {
+    readonly guards: Readonly<Record<string, number>>;
+    readonly budget?: Readonly<Record<string, number | contracts.Decimal | "not-enforced">>;
+    readonly timeouts?: Readonly<Record<string, number>>;
+  };
   /** T104e (ADR-448; P11): a watch over the job's composition, before and at its start; none by default. */
   readonly watch?: CompositionWatch;
 }
@@ -439,7 +446,12 @@ export async function lv01Engine(
   hostPolicy(deps);
   const coding = referenceCodingDefinition({ model: deps.model });
   const guards = deps.envelope ? { guards: deps.envelope.guards } : {};
-  const set = { budget: { cost_usd: ceiling.amount }, ...guards };
+  const timeouts = deps.envelope?.timeouts ? { timeouts: deps.envelope.timeouts } : {};
+  const set = {
+    budget: { cost_usd: ceiling.amount, ...deps.envelope?.budget },
+    ...guards,
+    ...timeouts,
+  };
   const envelope = { profile: "default@1", set } as never;
   const definitions = {
     coding: {
