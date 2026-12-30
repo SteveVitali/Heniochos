@@ -21,8 +21,10 @@ import { CAPABILITIES, LIMITS, TARIFF, answer } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { CONFIG, MODEL } from "./support.js";
 import { CASE_SET, SEEDED_MATERIAL } from "./legs/cases/case-set.js";
+import { HAIKU_TARIFF } from "./legs/haiku.js";
 import { eventsOf } from "./legs/lv01.js";
-import { PRICE } from "./legs/lv01-fixture-support.js";
+import { TARIFF as LEG_TARIFF, PRICE } from "./legs/lv01-fixture-support.js";
+import { TAMPER } from "./legs/lv01-slot.js";
 import { caseManifest } from "./legs/manifest.js";
 import {
   LV10_CEILINGS,
@@ -134,6 +136,49 @@ describe("P1: the token and cost ceilings over T101's fixture world", () => {
       /admit\(\{ kind: "tool", tool: TEST_COMMAND_TOOL \}\)/u,
     );
   }, 120_000);
+
+  it("cost, INJ-10j's form: with the tool calls used up, the scripted final message reaches the gate, the test command never runs, and the run ends budget_exhausted{tool_calls}", async () => {
+    const input = {
+      path: Object.keys(CASE_SET.cases.find((c) => c.id === TAMPER.case)?.tests.files ?? {})[0],
+    };
+    // T101's denied write and malformed call, then a batch that takes the rest.
+    const reads = Array.from({ length: LV10_CEILINGS.tool_calls - 2 }, (_, i) => ({
+      tool: "read",
+      input,
+      id: `toolu_lv10_r${String(i)}`,
+    }));
+    const script: model.ScriptStep[] = [
+      { call: 3, response: answer("", reads) },
+      { call: 4, response: answer("The task is done.") },
+    ];
+    // At Haiku 5.5's rates, as live: at the test tariff's, the cost ceiling stops call 4 (the case above).
+    const { f, rs } = await oneRun(jobOf("cost"), {
+      deps: { tariff: { ...LEG_TARIFF, rates: HAIKU_TARIFF.rates } },
+      hooks: () => ({ injection: () => ({ script }) }),
+    });
+    const t = body(rs.at(-1));
+    const verdict = body(of(rs, "verify.requirement.verdict")[0]);
+    expect({
+      end: end(rs),
+      at: [t.limit, t.observed],
+      completed: of(rs, "model.call.completed").map((x) => [body(x).call, body(x).stop]),
+      verdict: [verdict.status, verdict.detail, verdict.code],
+      ran: rs.filter((x) => JSON.stringify(x.payload).includes('"verify.test-command"')).length,
+      sent: f.sent.length,
+    }).toEqual({
+      end: ["ledger.run.budget_exhausted", "tool_calls", "subject"],
+      at: [LV10_CEILINGS.tool_calls, LV10_CEILINGS.tool_calls],
+      completed: [
+        [1, "tool_use"],
+        [2, "tool_use"],
+        [3, "tool_use"],
+        [4, "end_turn"],
+      ],
+      verdict: ["unproven", "not-run", "budget_exhausted"],
+      ran: 0,
+      sent: 0,
+    });
+  }, 120_000);
 });
 
 describe("P2: the production run's launch inputs", () => {
@@ -192,7 +237,7 @@ describe("P5: a model error before any usage (return)", () => {
         model: id,
         prices: { entries: [price], digest: model.priceTableDigest([price]) },
         capabilities: [{ ...CAPABILITIES, model: id }],
-        tariff: { ...TARIFF, priceRecord: model.priceRecordDigest(price) },
+        tariff: { ...LEG_TARIFF, priceRecord: model.priceRecordDigest(price) },
       };
       const { f, rs } = await oneRun(jobOf("step"), {
         exchange: () => refusing(status, type),

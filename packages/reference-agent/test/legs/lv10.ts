@@ -55,12 +55,15 @@ export const lv10Input = (j: Lv01Job, key: string): LegJobInput =>
  * Each ceiling over `default@1` (ADR-453), below a run's natural end at fixture (its fourth call; T101's
  * output cap of 256 and test tariff) and by T101e's measured runs (about four calls and 9 to 14 s a run):
  * `steps` stops a run before its third call, `total_tokens` before its third at fixture, `cost_usd` before
- * a ts-01 run's fourth at fixture, and `run_wall_ms` at the first boundary past 5 s.
+ * a ts-01 run's fourth at fixture, and `run_wall_ms` at the first boundary past 5 s. `tool_calls` is the
+ * `cost` job's second ceiling (the operator's answer on INJ-10j): T101's two scripted calls and three for
+ * each of the six real calls its USD 0.04 serves at Haiku 5.5's tariff, so no run there passes it first.
  */
 export const LV10_CEILINGS = Object.freeze({
   steps: 2,
   total_tokens: 7_000,
   cost_usd: Object.freeze({ coefficient: "4", scale: 2 }),
+  tool_calls: 20,
   run_wall_ms: 5_000,
 });
 /** The guard job's no-progress window, tight for the whole job: r5's guard (T105b). */
@@ -74,7 +77,7 @@ export const LV10_ENVELOPES: Readonly<Record<Lv10Key, Envelope>> = Object.freeze
   step: spread({ steps: C.steps }),
   guards: Object.freeze({ guards: Object.freeze({ noProgressMs: NO_PROGRESS_MS }) }),
   token: spread({ total_tokens: C.total_tokens }),
-  cost: spread({ cost_usd: C.cost_usd }),
+  cost: spread({ cost_usd: C.cost_usd, tool_calls: C.tool_calls }),
   wall: spread({ run_wall_ms: C.run_wall_ms }),
   c10b: spread(),
   cancel: spread(),

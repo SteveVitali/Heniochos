@@ -189,14 +189,14 @@ describe("LV-10's envelopes (AC3)", () => {
       profiles: [...new Set(Object.values(read).map((e) => e.profile))],
       step: read.step?.budget.steps,
       token: read.token?.budget.total_tokens,
-      cost: read.cost?.budget.cost_usd,
+      cost: [read.cost?.budget.cost_usd, read.cost?.budget.tool_calls],
       wall: read.wall?.budget.run_wall_ms,
       guards: Object.fromEntries(Object.entries(read).map(([k, e]) => [k, guards(e)])),
     }).toEqual({
       profiles: ["default@1"],
       step: LV10_CEILINGS.steps,
       token: LV10_CEILINGS.total_tokens,
-      cost: LV10_CEILINGS.cost_usd,
+      cost: [LV10_CEILINGS.cost_usd, LV10_CEILINGS.tool_calls],
       wall: LV10_CEILINGS.run_wall_ms,
       guards: {
         step: [5, base.guards.noProgressMs],
@@ -212,7 +212,8 @@ describe("LV-10's envelopes (AC3)", () => {
     const dims = { step: "steps", token: "total_tokens", cost: "cost_usd", wall: "run_wall_ms" };
     const off = Object.entries(read).map(([k, e]) => {
       const dim = (dims as Record<string, string>)[k];
-      return dim ? { ...e.budget, [dim]: line[dim] } : e.budget;
+      const tools = k === "cost" ? { tool_calls: line.tool_calls } : {};
+      return dim ? { ...e.budget, [dim]: line[dim], ...tools } : e.budget;
     });
     expect(off).toEqual(Object.keys(read).map(() => line));
   }, 300_000);
