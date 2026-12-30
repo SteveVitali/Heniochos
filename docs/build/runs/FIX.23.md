@@ -16,6 +16,8 @@
 - 2026-12-30T09:13:46Z: branch made from 649291d6, clean; the committed `dist` equal to a fresh `tsc` build.
 - 2026-12-30T09:17:24Z: `sdk` baseline, the contract's 11 files: 87/87 (206.5 s).
 - 2026-12-30T09:38:34Z: `reference-agent` baseline (`resume`, `conversation-view`, `lv05-prechecks`, `legs/lv01-fixture`, `legs/lv02`, `legs/lv02-matrix`, `legs/lv02-cells`, `legs/lv10`, `legs/lv10-cancel`, `legs/lv10-guards`): 93/93 (291.7 s). LV-02's `appr` did not stop.
+- 2026-12-30T10:40:58Z: both lists again, after the last source edit: `sdk` 87/87 (75.8 s) and `reference-agent` 94/94 (215.0 s), the 93 and this ticket's LV-02 case.
+- 2026-12-30T10:43:42Z: stopped before the gate for a ruling (Findings, 1). Deliverables 1 to 7 and 9 are committed. ADR-456 is drafted and not committed, because the ruling can change what it says. No gate command has run.
 
 ## Deferrals read
 
@@ -82,8 +84,34 @@ Cases in `packages/sdk/test/engine-answer-closing.test.ts` unless named. Each mu
 | AC3 | "answers a resumed run's later ask in place" | M3b, the signal never opens: the answer read `closed` |
 | AC3 | "keeps a driven run held when a resume of it is refused", "takes an answer in the span as if a resume refused there had not been sent" | M3a, a late handle drops the run's hold: `approve` not offered, in both |
 | AC3 | "shuts a started run's signal at the kernel's own exit" | M3c, the signal does not shut: it read open with the close held |
+| AC4 | "gives two answers in the span one resolution, one takeover and one `already_resolved`", "takes an answer and a cancel that wait together in the order they came" | M4, a waiting call does not wait its turn: the second approve was not `already_resolved`, and the answer beside the cancel read `unavailable` |
+| AC4 | "refuses an answer behind a cancel `closed`"; "answers a call that waits on a resume that ends refused / crashed" | held by the cases |
+| AC4 | "ends a waiting call the caller aborts" | M7, the abort is not heard: the call still waited |
+| AC5 | "ends the run `cancelled` once, after the exit" (held at the release, and at the close) | M5a, the cancel reads the hold alone: `outcome-unknown` `handler_fault` at the release, a refusal at the close |
+| AC5 | "is taken in place when the resume it waits on counts no approval pending" | M5b, the drive is not read again after the wait: the cancel was refused |
+| AC6 | "answers a waiting answer and a waiting cancel `host_shutdown`, and neither takes the run over" | M6a, no mark: both calls still waited, and a second takeover followed the exit |
+| AC6 | "ends the answer's / cancel's takeover that waits at the connect" | M6b, no check after the build, one mutant for each: `success` |
+| AC6 | "ends the answer's / cancel's takeover that waits at the close" | M6c, no check after the claim, one mutant for each: one more broker connected |
+| AC6 | "stops a run whose start is still building when the drain begins" | M6d, `keep` does not stop it: the run ended `ledger.run.completed` |
+| AC7 | `reference-agent`'s `legs/lv02.test.ts`: "appr: each first answer, sent from the takeover's last commit, succeeds, and its run goes on" | M8, AC1's mutant over real children: killed in 8 of 8 repeats, each at the first replicate. The answer read `success`, its last record stayed 98, `authority.approval.resolved`, and nothing drove the run on |
 
 ## Progress
 
 - 2026-12-30: the checkpoint, after deliverables 2 and 3 (with the drain's mark, which the route reads). Measured: 629 changed lines, source 284 (`composed-engine.ts` 165 added and 51 removed, `composed-run.ts` 45 and 1, `composed-resume.ts` 19 and 3), the cases 345. Under 700, and every reading as the contract expects: recorded, and the run goes on. The contract's 11 landed `sdk` files after it: 87/87.
 - M2 as first written (the signal open at the build, still shut by the count) passed its case. It named a gap, not a kill: nothing sent an answer before the count. The case at the count was added, and M2 was rewritten as the contract gives it.
+- 2026-12-30T10:43:42Z: deliverables 4 to 7 and 9. Commit fb85c679, then the version. The new `sdk` file 24/24 (52.8 s) and `legs/lv02.test.ts` 17/17. Measured from the base: 1,020 changed lines, `sdk`'s source 325 (`composed-engine.ts` 257, `composed-run.ts` 46, `composed-resume.ts` 22), its cases 627 and LV-02's 68. Under about 1,750.
+- `sdk` 0.21.0 to 0.21.1, a patch (behaviour only, as FIX.20 moved `kernel`). `pnpm api` moved the report's version line alone; `pnpm semver` passes with 0 changes. No peer range moves.
+- **M6d as first written did not compile,** so it showed nothing. It was rewritten and then killed.
+- **LV-02's case took three forms.** The first listed the approval after the takeover's last commit, and its mutant passed 6 of 6 repeats: the answer came after the span. The second read the view first, but could send at an earlier context's binding. The third waits until the takeover has bound as many contexts as the killed run had. A kill that lands on a parked run was then added (Findings, 1), and forced in all five replicates: the case passes, and its mutant is killed.
+- **Two slips of this run, neither with an effect on a result kept.** One unmutated repeat of LV-02's case was still running when the next mutant loop began, so two test commands overlapped; that repeat and the loop's first iteration were set aside. The mutant builds' disk guard read 6 GiB where a build's floor is 14; each reading taken was 23 GiB, the earlier builds' readings were not kept, and the guard now reads 14.
+
+## Findings
+
+1. **LV-02's `appr` job can still stop at its 60 s bound, by a landed cause that is not this ticket's defect.** Each child is killed at its approval request. When the kill lands just after that child has parked the run (its last records `ledger.turn.closed` and `ledger.run.suspended`, 63 and 64), the next engine's start-up sweep skips the run, as it does any parked run, and the engine lists no approval for a run it has never driven (`approvalsOf` is filled only by `keep`). The child's `approve` reads an empty listing until the bound, and the job stops.
+   - **Met by chance** twice in about 45 `appr` jobs of this run, at loads of about 10 to 20: once traced, once not, with the same reading.
+   - **Forced** by placing each kill after the park, with the landed child and `approve`: stopped at the first replicate, both on this branch and on the base's own `sdk` source.
+   - **Its signature:** the killed run's snapshot ends `ledger.run.suspended`, and no `ledger.run.resumed` follows it.
+   - **A repair tried in a scratch copy, not applied:** the child calls `runs/resume` on such a run before `approve`. With each kill forced late, the landed `appr` jobs of `lv02`, `lv02-matrix` and `lv02-cells` complete. One landed assertion still fails, AC3's "the approval: at its request's commit", because it pins the snapshot's last records.
+2. **The exited run's content port** can be closed while the next takeover is using it (Pa1, reading 7).
+3. **A plaintext export of a run held by a late handle alone** waits for that handle, while the resume waits for the export's slot. Read from the code, not run.
+4. **As the contract routes them:** erasure's stop of a run in the span, and a sweep's next run or a `runs/start` in flight that outlives a drain. Read from the code.
