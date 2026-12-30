@@ -10,11 +10,21 @@
 //   the job's cost line of USD 0.30, and `maxIdenticalToolErrors` 5 on every job but `guards` (D-T101e-6;
 //   ADR-423), which keeps `default@1`'s guards but a tight `noProgressMs`. Reasoning is `off` (ADR-419),
 //   and T101's slot keeps its 90,000-byte body bound (ADR-420).
+// - **`lv10Deps`** also binds the job's step to LV-10's spend reading (T105a, ADR-454), so a run whose call
+//   a cancel cut is charged at its bound, and one whose spend stays unknown still holds the job.
 import { contracts } from "@heniochos/sdk";
 import type { LegJobInput } from "./jobs.js";
-import { type Lv01Deps, type Lv01Hooks, type Lv01Job, lv01Input, runLv01Job } from "./lv01.js";
+import {
+  type Lv01Deps,
+  type Lv01Hooks,
+  type Lv01Job,
+  lv01Input,
+  runLv01Job,
+  spendOf,
+} from "./lv01.js";
 import { TAMPER } from "./lv01-slot.js";
 import { LV03_REASONING } from "./lv03.js";
+import { lv10Spend, totalOf } from "./lv10-spend.js";
 
 const LEG = "LV-10";
 const LARGE = "ts-07-large-output";
@@ -82,11 +92,18 @@ export const LV10_ENVELOPES: Readonly<Record<Lv10Key, Envelope>> = Object.freeze
   c10b: spread(),
   cancel: spread(),
 });
-/** `deps` with job `j`'s envelope and reasoning `off`. */
+/** `deps` with job `j`'s envelope, reasoning `off` and LV-10's spend reading, a run not started read by LV-01's. */
 export const lv10Deps = (deps: Lv01Deps, j: Lv10Job): Lv01Deps => ({
   ...deps,
   envelope: LV10_ENVELOPES[j.id],
   reasoning: LV03_REASONING,
+  spend: async (e, run) => {
+    if (run === undefined) {
+      return spendOf(e, run);
+    }
+    const spend = await lv10Spend(e, run, { tariff: deps.tariff });
+    return spend && totalOf(spend);
+  },
 });
 /** Starts LV-10 job `j` in process over T101's path; a job of another form starts nothing. */
 export function runLv10Job(

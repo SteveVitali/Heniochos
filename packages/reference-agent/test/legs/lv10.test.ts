@@ -4,17 +4,15 @@ import "../no-network.js";
 // end at K = 5 over T44's recorded exchanges, egress denied, the census empty (AC4). The `wall`
 // case moves the host's `Date` at each run's first sent request and restores it (worker ruling 1 for
 // T105); no case here runs concurrently, and none sleeps.
-import { dirname } from "node:path";
 import { budget, contracts, type contractsModel } from "@heniochos/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KEY, NAME } from "../composed-world.js";
+import { NAME } from "../composed-world.js";
 import type { Captured } from "../flow-support.js";
 import { tempRoot } from "../support.js";
 import { LEG_LIMITS, admitLegJob, planLegJob, runLegJob } from "./jobs.js";
-import { type Lv01Deps, type Lv01Hooks, type Lv01Job, eventsOf, runLv01Job } from "./lv01.js";
+import { type Lv01Deps, type Lv01Job, type eventsOf, runLv01Job } from "./lv01.js";
 import { usd } from "./lv01-fixture-support.js";
 import { LV03_REASONING } from "./lv03.js";
-import { census } from "./lv03-world.js";
 import {
   LV10_CEILINGS,
   LV10_JOBS,
@@ -23,12 +21,10 @@ import {
   type Lv10Job,
   type Lv10Key,
   lv10Input,
-  runLv10Job,
 } from "./lv10.js";
-import { lv10Fixture, lv10Journal } from "./lv10-fixture.js";
+import { conservedRecords, lv10Fixture, lv10Journal, ranOf, trialsOf } from "./lv10-fixture.js";
 
 type Records = Awaited<ReturnType<typeof eventsOf>>;
-type Fixture = Awaited<ReturnType<typeof lv10Fixture>>;
 const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
 const body = (r: Records[number] | undefined) => (r?.payload ?? {}) as Record<string, unknown>;
 const ZERO = usd("0", 0);
@@ -40,25 +36,6 @@ const jobOf = (id: Lv10Key, runs?: number): Lv10Job => {
   const j = LV10_JOBS.find((x) => x.id === id) as Lv10Job;
   return runs === undefined ? j : { ...j, runs };
 };
-/** A job's subject runs and trials read back: its result, each run's records, egress and scoring. */
-async function ranOf(f: Fixture, j: Lv10Job, hooks?: Lv01Hooks) {
-  const r = await contracts.unwrap(runLv10Job(j, f.deps, hooks), "t105").result;
-  const e = r.engine as Captured;
-  const trials = r.report?.ok ? r.report.value.trials : [];
-  const subjects = await Promise.all([...r.runs.values()].map((x) => eventsOf(e, x)));
-  const scoring = await Promise.all(trials.map((x) => eventsOf(e, x.scoring.run)));
-  const egress = [...subjects, ...scoring]
-    .flat()
-    .filter((x) => ["egress.request.decided", "egress.journal.gap"].includes(x.kind));
-  const texts = { report: JSON.stringify(r.report) };
-  const roots = [f.w.root, dirname(f.deps.admission.stopPaid)];
-  return { r, subjects, census: [egress.length, f.unanswered(), census(KEY, roots, texts)] };
-}
-/** Each trial's scoring outcome, read from the eval's report: never the job's status alone. */
-const trialsOf = (r: Awaited<ReturnType<typeof ranOf>>["r"]) =>
-  r.report?.ok
-    ? r.report.value.trials.map((x) => x.scoring.record.outcome.kind)
-    : ["report refused"];
 /** `a` ended at cost `cost` (none: its cost unknown, so it is held), or its refusal. */
 async function ended(
   admission: Awaited<ReturnType<typeof lv10Journal>>,
@@ -224,7 +201,7 @@ describe("LV-10's envelopes (AC3)", () => {
       const f = await lv10Fixture(j);
       const deps = { ...f.deps, reasoning: LV03_REASONING, ...(envelope ? { envelope } : {}) };
       const r = await runLv01Job(j, deps).result;
-      const rs = await eventsOf(r.engine as Captured, r.runs.get(1) as contracts.RunRef);
+      const rs = await conservedRecords(r.engine as Captured, r.runs.get(1) as contracts.RunRef);
       return body(rs[0]).effectiveEnvelope as { budget: object; guards: object };
     };
     const [unset, timed] = [await header(undefined), await header({ guards: {}, timeouts: TIMED })];

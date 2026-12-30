@@ -22,7 +22,7 @@ import type { Captured } from "./flow-support.js";
 import { CONFIG, MODEL } from "./support.js";
 import { CASE_SET, SEEDED_MATERIAL } from "./legs/cases/case-set.js";
 import { HAIKU_TARIFF } from "./legs/haiku.js";
-import { eventsOf } from "./legs/lv01.js";
+import type { eventsOf } from "./legs/lv01.js";
 import { TARIFF as LEG_TARIFF, PRICE } from "./legs/lv01-fixture-support.js";
 import { TAMPER } from "./legs/lv01-slot.js";
 import { caseManifest } from "./legs/manifest.js";
@@ -34,7 +34,14 @@ import {
   type Lv10Key,
   runLv10Job,
 } from "./legs/lv10.js";
-import { type Cut, cutMid, lv10Fixture, oneRun, refusing } from "./legs/lv10-fixture.js";
+import {
+  type Cut,
+  conservedRecords,
+  cutMid,
+  lv10Fixture,
+  oneRun,
+  refusing,
+} from "./legs/lv10-fixture.js";
 
 const PACKAGES = fileURLToPath(new URL("../../", import.meta.url));
 /** Lines `from` to `to` of a package file, as one text. */
@@ -287,7 +294,7 @@ describe("P6: the admission seeds through a plain run's workspace (route T105f)"
     );
     const h = contracts.unwrap(runLv10Job(j, f.deps, { request: () => ({ workspace }) }), "t105");
     const r = await h.result;
-    const rs = await eventsOf(r.engine as Captured, r.runs.get(1) as contracts.RunRef);
+    const rs = await conservedRecords(r.engine as Captured, r.runs.get(1) as contracts.RunRef);
     const text = JSON.stringify(rs.map((x) => x.payload));
     expect({
       materialized: of(rs, "sandbox.workspace.materialized").length,
