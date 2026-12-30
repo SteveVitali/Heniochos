@@ -7,6 +7,8 @@
  *   remains and five estimated calls per key, and grants it through a `LeaseBroker.grant`-shaped function
  *   over the run's meter. It runs in the guard's own serial order: the guard reads the account's revision
  *   and then writes at it, so a grant committed between would end the run.
+ * - **The short key** (FIX.21; ADR-457). Where the size does not cover the call, the renewal hands the
+ *   guard the dimension that fell short, so a call the broker then refuses ends the run on that ceiling.
  */
 import {
   type Decimal,
@@ -15,9 +17,20 @@ import {
   multiplyDecimal,
   unwrap,
 } from "@heniochos/contracts";
-import type { AccountVector, BudgetVector, ControlOutcome } from "@heniochos/contracts/run";
+import type {
+  AccountVector,
+  BudgetDimension,
+  BudgetVector,
+  ControlOutcome,
+} from "@heniochos/contracts/run";
 import { type TariffBound, priceTokens } from "./admission.js";
-import { type ExecutionGuard, meterCharge, quanta, renewalSeamsOf } from "./guard.js";
+import {
+  type ExecutionGuard,
+  type RenewalSeams,
+  meterCharge,
+  quanta,
+  renewalSeamsOf,
+} from "./guard.js";
 import type { LeaseBroker } from "./lease.js";
 
 const PART = "budget";
@@ -72,20 +85,22 @@ export interface LeaseRenewal {
   readonly call: AccountVector;
   readonly first?: () => Promise<void>;
 }
-const DIMENSIONS: Readonly<Record<string, keyof BudgetVector>> = {
+/** The dimension of each account key, in the order `beforeModelCall` checks them: where two fall short together, the first here is named. */
+const DIMENSIONS: Readonly<Record<string, BudgetDimension>> = {
   model_calls: "model_calls",
   input_tokens: "input_tokens",
   output_tokens: "output_tokens",
   total_tokens: "total_tokens",
   "money:USD": "cost_usd",
 };
-/** S4:471's size per key: a tenth of what remains rounded up to a whole unit, at most five calls; a key the view leaves unbounded takes five calls. Undefined where it does not cover the call. */
+/** S4:471's size per key: a tenth of what remains rounded up to a whole unit, at most five calls; a key the view leaves unbounded takes five calls. Where it does not cover the call, the dimension that falls short. */
 function sized(
   remaining: BudgetVector,
   call: AccountVector,
   moneyScale: number,
-): AccountVector | undefined {
+): { readonly vector: AccountVector } | { readonly short: BudgetDimension } {
   const out: Record<string, string> = {};
+  const short = new Set<string>();
   for (const [k, n] of Object.entries(call)) {
     const left = remaining[DIMENSIONS[k] as keyof BudgetVector] as number | Decimal | undefined;
     const five = CALLS * BigInt(n);
@@ -96,11 +111,20 @@ function sized(
       size = tenth < five ? tenth : five;
     }
     if (size < BigInt(n)) {
-      return undefined;
+      short.add(k);
     }
     out[k] = size.toString();
   }
-  return out;
+  const first = Object.entries(DIMENSIONS).find(([k]) => short.has(k));
+  return first ? { short: first[1] } : { vector: out };
+}
+/** Whether the run's account shows no lease with a live attempt, once a renewal's `first` has closed the rest: an open `lease-` reservation (`lease.ts`' `grant`) is one a forwarded call may be live on. An exposure that cannot be read answers false. */
+async function noneLive(g: RenewalSeams): Promise<boolean> {
+  const x = await g.meter.exposure(g.account);
+  return (
+    "exposures" in x &&
+    !x.exposures.some((e) => e.cause === "dispatched" && e.reservation.startsWith("lease-"))
+  );
 }
 
 /**
@@ -108,6 +132,9 @@ function sized(
  * does not cover the call, the meter refuses its reservation, the granter fails, or the guard is not one
  * this part made. A revision conflict, read from the meter's own outcome, is retried under the same lease
  * id, so its reservation is made at most once, with a new operation.
+ *
+ * A lease short of the call is recorded on the guard only where none of the run's is live: the broker also
+ * asks while a covered call is in flight, and that call is not the one refused. A grant drops the record.
  */
 export async function renewLease(
   guard: ExecutionGuard,
@@ -120,10 +147,14 @@ export async function renewLease(
   }
   const step = async (): Promise<string | null> => {
     await renewal.first?.();
-    const vector = sized(await g.remaining(), renewal.call, g.moneyScale);
-    if (!vector) {
+    const size = sized(await g.remaining(), renewal.call, g.moneyScale);
+    if ("short" in size) {
+      if (await noneLive(g)) {
+        g.short(size.short);
+      }
       return null;
     }
+    const { vector } = size;
     const terms = g.terms();
     for (let n = 0; n < TRIES; n += 1) {
       const f = await g.funding();
@@ -147,6 +178,7 @@ export async function renewLease(
       };
       const r = await grant(meter, request, g.operation());
       if (r.ok) {
+        g.short(undefined);
         return r.value.lease;
       }
       const refused = outcome as { kind?: string; reason?: Refusal } | undefined;
