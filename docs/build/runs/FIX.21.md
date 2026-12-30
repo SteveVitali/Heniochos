@@ -92,3 +92,15 @@ Probes over the landed source at 7cded7c6, before any source edit: a scratch tes
   - **A cancel** sent as the ask was let go, at 16 offsets of 0 to 15 event-loop turns: `cancelled` in 16 of 16. The lease was still live at each ask.
   - **Not closable in `budget`:** the two calls give the guard the same exposure, attempts and usage; only the broker knows which it refused.
 - 2026-12-30T13:16:30Z: ADR-457 is drafted and not committed, since an ADR is written once and the ruling may change it. **Measured size so far: 444 changed lines** (source 60, cases 384), without the records, the version and the API report. Unforced `pnpm lint` 51/51, `pnpm typecheck` 50/50, `pnpm format:check` and `pnpm lint:glossary` clean.
+- 2026-12-30T13:20:41Z: **worker ruling 1 for FIX.21** (SHA256 cc09bd89…): the reading above is accepted as a second form of ruling 1 point 8's race, with no source change, on the condition that a run suspended by a host stop with its next lease short ends, when resumed, `budget_exhausted` on the same dimension at its first call. The probes it asked for, over the built fix, each a scratch file removed after its run:
+
+| Reading | How it was taken | The run's end |
+|---|---|---|
+| the resumed run | case 85's shape, the ask not held, stopped at the third call; resumed by a fresh composition over the same world, its requests through the broker to the same stub | `budget_exhausted{total_tokens}`, limit 103,511, observed 19,558, at its first call: one answer, 403 `budget_exhausted`; nothing forwarded; no reservation open |
+| a host stop, forced, the provider's answer settled at the broker (500; and 200) | the answer held in the client's process, then the stop, then the ask let go, then the guard told | `budget_exhausted{total_tokens}`, observed 9,786, terminal, in both |
+| a cancel, forced, the same (500; and 200) | the same | `budget_exhausted{total_tokens}`, observed 9,788, in both |
+| a host stop and a cancel, forced, the provider not answering | the ask let go 4,000 event-loop turns after the cut, before the guard was told | suspended `host_shutdown`; `cancelled`. The lease was still `dispatched` at the ask |
+
+  - The last row bounds the race: a cut does not settle an attempt whose provider has not answered. So the 16 cancels above, sent before the provider had answered, could not have shown the race, and are not evidence that it is rare. The 50 provider errors are.
+  - The resumed run's reading holds for a first request about as large as the cut one. By the size rule, one at least about 9% smaller could still be leased (computed, not run).
+- 2026-12-30T13:20:41Z: ADR-457 written with both forms of the race, and one OPEN FINDINGS line (owner REC.2). The coordinator's GO for the final gate came with the condition above, which is met, so no GATE-READY was returned.
