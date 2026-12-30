@@ -88,6 +88,8 @@ export interface EngineInput {
   readonly job?: EngineJob;
   /** T103b (ADR-435): the writer's operations, each one scripted run in T101c's HOST form. */
   readonly ops?: readonly string[];
+  /** T105b (ADR-455): the writer says `first` after its first operation, then waits for another run stream to move. */
+  readonly overlaps?: boolean;
 }
 /** What an LV-02 job's child runs (T103a, ADR-434): the job's eval, its aim armed for one replicate. */
 export interface EngineJob {

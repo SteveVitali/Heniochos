@@ -60,7 +60,7 @@ import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
 import { ATTENDED, FENCE_APPLIED, changedStrategy } from "./legs/lv02-conditions.js";
-import { pastSweep } from "./legs/lv02-matrix.js";
+import { SWEEP_WAIT_MS, pastSweep } from "./legs/lv02-matrix.js";
 import { commandMs } from "./legs/lv02-processes.js";
 import { type GateTally, gatedClient } from "./legs/lv02-gate.js";
 import type { EngineInput, EngineJob } from "./legs/lv02-kill.js";
@@ -1066,7 +1066,8 @@ async function driven(e: Captured, run: contracts.RunRef) {
  * which appends model-free records, one scripted run per operation of `input.ops`, while the job's runs
  * write. `hostEngine` writes the HOST-only user layer; the job's own is put back once this composition has
  * read it, before any later job child starts. It reports each run, how many other run streams moved
- * while it wrote, what it imported and how many requests its transport was asked.
+ * while it wrote, what it imported and how many requests its transport was asked. With `input.overlaps`
+ * (T105b, ADR-455) its second operation waits, bounded, until another run stream has moved.
  */
 async function write(input: EngineInput, names: string[]): Promise<void> {
   const f = fixtureDeps(JOB);
@@ -1106,6 +1107,9 @@ async function write(input: EngineInput, names: string[]): Promise<void> {
     return out;
   };
   const before = await heads();
+  const mine = new Set<string>();
+  const moved = async () =>
+    [...(await heads())].filter(([r, seq]) => !mine.has(r) && seq !== (before.get(r) ?? 0)).length;
   const [runs, answers]: [contracts.RunRef[], unknown[]] = [[], []];
   for (const op of input.ops ?? []) {
     // T103d (ADR-437; worker ruling 3): asked again while this composition's own start-up sweep runs.
@@ -1123,10 +1127,16 @@ async function write(input: EngineInput, names: string[]): Promise<void> {
     ) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    runs.push(...(ref ? [ref] : []));
+    if (ref) {
+      runs.push(ref);
+      mine.add(ref.run);
+    }
+    if (input.overlaps && answers.length === 1) {
+      send({ t: "first" });
+      for (const end = Date.now() + SWEEP_WAIT_MS; (await moved()) === 0 && Date.now() < end;) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
   }
-  const after = await heads();
-  const mine = new Set<string>(runs.map((r) => r.run));
-  const moved = [...after].filter(([r, seq]) => !mine.has(r) && seq !== (before.get(r) ?? 0));
-  send({ t: "wrote", runs, answers, moved: moved.length, imported, sent, names });
+  send({ t: "wrote", runs, answers, moved: await moved(), imported, sent, names });
 }

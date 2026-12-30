@@ -419,6 +419,9 @@ export interface SecondWriter {
  * Two writer processes on one store (deliverable 4) at `replicate`: once the next child is spawned to
  * resume it, a second engine process on `o.root`'s home (`../lv02-engine.child.ts`' writer mode, T101c's
  * HOST form) runs `o.ops`' scripted runs while the job's runs write, its environment the allowlist alone.
+ * T105b (ADR-455): the next replicate's first request waits for its step, which opens once `beside` ends,
+ * so a late writer meets no more writes. With `o.overlaps`, `beside` ends at the writer's first operation,
+ * its second waits for a job run to move, and `rest`, at the next replicate, waits for the writer's end.
  */
 export function secondWriter(
   replicate: number,
@@ -428,42 +431,51 @@ export function secondWriter(
     readonly dir: string;
     readonly ops?: readonly string[];
     readonly ms?: number;
+    readonly overlaps?: boolean;
   },
 ) {
   const read: SecondWriter = {};
   const ops = o.ops ?? ["op-t103b-writer-1", "op-t103b-writer-2"];
+  const { overlaps = false } = o;
+  let ended: Promise<void> | undefined;
+  const collect = async (w: Spawned, started: readonly Started[]) => {
+    try {
+      const m = await w.next("wrote", o.ms ?? 60_000);
+      Object.assign(read, {
+        runs: m?.runs as contracts.RunRef[] | undefined,
+        answers: m?.answers,
+        moved: m?.moved as number | undefined,
+        imported: m?.imported as string[] | undefined,
+        sent: m?.sent as number | undefined,
+        started: started[0],
+      });
+    } finally {
+      if (w.child.connected) {
+        w.child.disconnect();
+      }
+      await w.exited;
+      read.drained = await emptied(w.child.pid as number);
+    }
+  };
   const writer: Lv02Writer = {
     replicate,
     // Once the next child has read the job's user layer (its `ready`): the writer's HOST form rewrites it.
     beside: async (next) => {
       await next.next("ready", o.ms ?? 60_000);
       const started: Started[] = [];
-      const input = { mode: "writer", root: o.root, op: ops[0] ?? "", key: HOST_KEY, ops } as const;
+      const as = { mode: "writer", root: o.root, op: ops[0] ?? "", key: HOST_KEY } as const;
+      const input = { ...as, ops, ...(overlaps ? { overlaps } : {}) };
       const w: Spawned = spawnEngine(input, {
         allowed: o.allowed,
         dir: `${o.dir}/writer`,
         started,
       });
-      try {
-        const m = await w.next("wrote", o.ms ?? 60_000);
-        Object.assign(read, {
-          runs: m?.runs as contracts.RunRef[] | undefined,
-          answers: m?.answers,
-          moved: m?.moved as number | undefined,
-          imported: m?.imported as string[] | undefined,
-          sent: m?.sent as number | undefined,
-          started: started[0],
-        });
-      } finally {
-        if (w.child.connected) {
-          w.child.disconnect();
-        }
-        await w.exited;
-        read.drained = await emptied(w.child.pid as number);
-      }
+      ended = collect(w, started);
+      await (overlaps ? Promise.race([w.next("first", o.ms ?? 60_000), ended]) : ended);
     },
   };
-  return { writer, read };
+  const rest: Lv02Writer = { replicate: replicate + 1, beside: async () => ended };
+  return { writer, rest, read };
 }
 /** Each commit group whole on its stream: its records at consecutive positions, none between them. */
 export function groupsWhole(rs: Records): boolean {
