@@ -169,3 +169,68 @@ Every value was compared, with digests, stamps and ids set aside. **No claim, ce
 - 2026-12-30T22:59:09Z: before the gate-ready return, all unforced, 2 workers, one at a time: the whole `reference-agent` suite over part B's build, 104 files passed and 8 skipped, 798 tests passed and 112 skipped (22:39:52Z to 22:57:50Z, load 14 to 34), the landed counts; the whole `effects` suite 183 of 183; the nine tooling files that read packages 202 of 202; `pnpm api` no drift; `pnpm semver` pass. No `sandbox runtime abort (ADR-408)`, `intern.c` or `SIGABRT` line in any log.
 - 2026-12-30T22:59:09Z: **self-review** (implement-spec's on-disk fallback; no subagents): the changed files re-read from disk. It found three wrong sentences in ADR-458 before it was committed (REQ-KRN-419 called met, the closing records' order, the `run-closed` cause called unused), and one reading the contract does not list: the kernel's deadline for an MCP tool is the envelope's `toolCallMs`, not its server's `callMs` (ADR-458; an OPEN FINDINGS line at the close).
 - 2026-12-30T22:59:09Z: **measured: 934 changed lines** since 373ea183 (847 added, 87 removed; the packages' source, the cases and the moved landed cases), against about 1,750. Returned GATE-READY.
+- 2026-12-30T23:52:13Z: the final gate green on 26aa05ae, on the coordinator's GO (23:00:06Z); nothing rerun. The close's records written; no source or case changed after the gate.
+
+## Gap table
+
+The contract (SHA256 09903ca4…), the START and rulings 1 and 2 for FIX.22 were re-read from disk while the final gate ran, and the whole source diff since 373ea183 was read against them.
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| D1 `closeWith(gate, group, write)`; `EffectGate.close` by the same code | fixture-verified | fixture-verified | met | `gate.ts:1788` (`closeOver`), `:1820` (`leftOpen`), `:1878`, `:1952`; AC3's four cases |
+| D2 the run's last group goes through it, on a fresh and on a resumed run; a suspension is unchanged | fixture-verified | fixture-verified | met | `composed-run.ts:2540`, `:2293`, `:2054`; M1, M2 |
+| D3 the terminal is always attempted | fixture-verified | fixture-verified | met | `composed-run.ts:2578`; AC4's cases; `composed-prepare-mutant.test.ts` unchanged and green |
+| D4 a held dispatch's credentials, revoked `run-closed` within the stop grace | fixture-verified | fixture-verified | met | `run-broker.ts:591`, `composed-run.ts:793`, `:2058`, `:2298`; M4 and M5's mutants; `settled` unchanged, so `lv05-prechecks.test.ts:392` passes |
+| D5 a call that answers no stop is settled as one, before the kernel goes on | fixture-verified | fixture-verified | met | `run-tools.ts:318`, `:737`, `:843`; AC6's case; M6's mutants |
+| D6 an executor's own unacknowledged answer is kept | fixture-verified | fixture-verified | met | `run-tools.ts:356`, `:737`; AC7's case; M7's mutants |
+| D7 the grace on the run's timer | fixture-verified | fixture-verified | met | `run-tools.ts:332`, `composed-run.ts:1740`; M6t |
+| D8 the cases, each with its mutant, and the ruled landed cases | fixture-verified | fixture-verified | met | the test matrices and the mutants above; five landed readings moved, no other |
+| D9 the fixture reports | fixture-verified | fixture-verified | met | "The fixture reports (AC9)" above |
+| D10 ADR-458 | engineered | engineered | met | the ADR, its index row |
+| D11 the versions | engineered | engineered | met | `effects` 0.6.2 by one additive export, `sdk` 0.21.2 by its behaviour; `pnpm api` no drift, `pnpm semver` pass |
+| D12 the close's records | engineered | engineered | met | the LEDGER's four lines, four DEFERRALS notes, BUILD_INDEX |
+| AC1, AC2, AC3, AC4, AC5, AC6, AC7 | fixture-verified | fixture-verified | met | the test matrices above, 19 mutants killed, each on its own case's assertion |
+| AC8 nothing else changes | fixture-verified | fixture-verified | met | the forced matrix on both lines; no `kernel`, `tools`, `tools-mcp`, `egress` or `contracts` source in the diff; the API reports move by `closeWith` alone |
+| AC9 the fixture reports' counts | fixture-verified | fixture-verified | met | above and in ADR-458; the committed directories unchanged |
+| AC10 the records | engineered | engineered | met | as D10 to D12 |
+| the universal AC | engineered | engineered | met | the final gate below; no requirement id to stamp |
+| the stop clauses | engineered | engineered | none met | no landed reading outside the list moved; no new code, kind or field; no source outside `effects` and `sdk`; the closing group needs no kernel serial |
+| out of scope: REQ-RUN-317's re-execution, a scoring run's end, REQ-SEC-717, D-T69-6's value | engineered | engineered | not touched | the diff; the NOTE line and the four notes |
+| the size | engineered | engineered | met | 934 measured, under about 1,750; the checkpoint 695, under 700 |
+| host safety: no paid or non-loopback call, no signal by a new case, no real `sandbox-exec`, no `glob` or `grep`, no host path | engineered | engineered | met | the new case file imports the no-network guard first; the greps before each commit |
+| operating clauses | engineered | engineered | met | this ledger; `check-build-memory.sh . --staged` |
+| self-review (implement-spec's on-disk fallback; no subagents) | engineered | engineered | met | every changed file re-read from disk; it corrected three sentences of the ADR before its commit |
+
+## Evidence log
+
+- **The final gate, on 26aa05ae, the final tree** (2026-12-30T23:00:27Z to 23:51:42Z), after the coordinator's GO (`2026-12-30-FIX.22-worker-go.txt`, SHA256 2078a6e7…). One command ran at a time under the 2x2 cap (`TURBO_CONCURRENCY=2 VITEST_MAX_WORKERS=2`). Load, disk, memory, swap, the power line and the last Sleep/Wake lines were read before and after each; while a command ran, disk, memory and load were read every 15 s.
+  - `TURBO_FORCE=true pnpm typecheck` (23:00:27Z): exit 0; 50/50, 0 cached, 45.3 s. 22.3 GiB and 22% of memory free before.
+  - `TURBO_FORCE=true pnpm test:matrix`, **forced** (23:01:21Z to 23:40:29Z): exit 0. v24.22.2 passed 51/51 in 20m43.6s and v26.13.0 passed 51/51 in 18m20.1s, each with 0 of 51 cached. 22.3 GiB and 23% before; the lowest 19 GiB and 17%. Memory read below 18% twice, at 23:02:09Z and 23:05:10Z (17% each, load 14.2 and 12.8), and the run went on, as the GO says. 79 log copies kept.
+  - `pnpm format:check` (23:40:39Z), `pnpm lint:glossary` (9,864 lines in 593 items), `pnpm registry:check`, `pnpm schemas:check` and `pnpm semver` (0 changes against HEAD; to 23:41:13Z): each exit 0, clean. 22.9 GiB and 32% free.
+  - `TURBO_FORCE=true pnpm lint` (23:41:14Z): exit 0; 51/51, 0 cached, 43.5 s. 22.9 GiB and 33% before.
+  - `pnpm api` (23:42:02Z): exit 0; 85 files written, the tree clean, so no drift. 22.9 GiB and 31% before.
+  - `CONF_TERMS=… CONF_TERMS_FLOOR=50 pnpm lv11` (23:42:18Z to 23:51:42Z), with the log copier running (74 copies): exit 1, 59/66 pass, 6 not-run. Red only on `scope-104.overlap-scan`, `corpus-not-supplied` (expected). `scope-107.secret-scan`, `plat-100.node-lines` and `plat-410.adoption-graph` passed. 22.9 GiB and 31% before; the lowest 22 GiB and 27%.
+  - Load averages 3.4 to 17.2 before and after the commands, and up to 34.3 during the matrix; swap used 5,335 to 6,393 MB. The power read `AC Power` throughout. The last wake (2026-12-29T22:32:46Z) came before the gate, so no window held a sleep.
+  - **Nothing was rerun, and nothing waited** for disk or for memory. No command was stopped. No `sandbox runtime abort (ADR-408)`, `intern.c`, `SIGABRT` or "attempt 2 of 2" line in any output or log copy.
+- **The watched times** (v24 / v26; FIX.21's gate in brackets where it lists one):
+  - **New and changed files:** `composed-closing` 8/8 9.7 / 7.6 s; `composed-tools` 15/15 22.6 / 22.7 s (20.1 / 19.6 over 12); `composed-mcp` 10/10 12.0 / 11.0 s; `composed-held-attempt` 2/2 3.6 / 3.0 s; `settlement` 20/20 0.3 / 0.2 s; `lv02-conditions` 8/8 27.5 / 22.6 s (24.1 / 23.8); `lv05-custody` 4/4 48.8 / 38.8 s (39.2 / 41.1); `lv02-kill` 7/7 11.5 / 10.5 s; `lv10-prechecks` 14/14 20.9 / 17.9 s (19.2 / 18.7).
+  - **`sdk`:** `composed-prepare-mutant` 0.8 / 0.7 s; `engine-answer-closing` 47.1 / 36.0 s (40.3 / 36.1); `composed-lease` 12.9 / 13.5 s (12.4 / 11.9); `composed-ceiling` 7.1 / 6.7 s (7.6 / 7.7); `composed-interrupt` 2.1 / 2.1 s (1.9 / 2.0); `composed-secret-use` 5.9 / 6.6 s (6.6 / 7.3); `composed-skills-direct` 2.1 / 2.1 s (1.8 / 2.0); `composed-resumed-lease` 1.7 / 1.4 s (1.4 / 1.7).
+  - **LV-10:** `lv10` 9/9 36.3 / 27.8 s (32.0 / 31.0); `lv10-cancel` 12/12 27.7 / 25.0 s (26.4 / 25.9); `lv10-guards` 9/9 11.7 / 9.6 s (11.3 / 9.7); `lv10-spend` 6/6 11.8 / 10.2 s (11.0 / 10.3).
+  - **LV-02:** `lv02` 17/17 101.9 / 88.7 s (94.3 / 94.0); `lv02-predicates` 6/6 154.2 / 140.4 s (150.4 / 143.3); `lv02-matrix` 12/12 123.1 / 110.0 s (113.5 / 112.3); `lv02-evidence` 168.2 / 162.6 s (151.7 / 160.8); `lv02-processes` 73.9 / 72.2 s (72.9 / 76.3); `lv02-cells` 30.9 / 25.7 s (26.8 / 27.7); `lv02-prechecks` 24.1 / 20.9 s.
+  - **The other legs:** `lv01-fixture` 21.0 / 16.8 s; `lv01-conditions` 31.5 / 25.5 s; `lv01-checks` 7.9 / 6.2 s; `lv01-host-gate` 10.1 / 8.4 s; `lv01-host-job` 7.8 / 2.9 s; `lv01-predicates` 9.1 / 7.5 s; `lv03` 8.9 / 7.7 s; `lv03-evidence` 64.8 / 60.2 s; `lv03-free` 30.5 / 26.5 s; `lv03-conditions` 23.1 / 18.9 s; `lv03-predicates` 18.7 / 15.6 s; `lv03-probes` 20.7 / 18.8 s; `lv03-host` 5.7 / 4.7 s; `lv05` 20.6 / 17.9 s; `lv05-evidence` 233.1 / 227.3 s; `lv05-pause` 32.0 / 30.4 s; `lv05-predicates` 37.1 / 32.8 s; `lv05-probes` 18.8 / 17.1 s; `lv05-conditions` 16.4 / 11.8 s; `lv05-host` 4.2 / 3.3 s; `lv05-preflight` 64.9 / 58.0 s; `lv05-prechecks` 17.5 / 16.7 s; `case-set` 1.5 / 1.4 s; `dry-run-scan` 12.3 / 10.8 s.
+  - **The censuses:** `census` 27.6 / 20.2 s; `composition-census` 32.2 / 26.1 s; `standalone` 101.4 / 78.7 s; `secret-census-run` 5.4 / 3.8 s; `secret-census` 0.9 / 0.6 s; `kit-shards` 4.2 / 4.3 s.
+  - **Tooling checks that read packages:** `adoption-graph` 28.8 / 22.4 s; `api-report` 31.0 / 25.5 s; `licence` 7.1 / 5.9 s; `package-rules` 3.4 / 3.1 s; `reference-agent-graph` 2.3 / 2.3 s; `glossary` 0.6 / 0.7 s; `engine-surfaces` 0.3 / 0.1 s; `front-door` 0.1 / 0.1 s; `contracts-peers` under 0.1 s.
+  - **Kits:** the context kit's shards: `kit.shard-1` 5.6 / 5.0 s; `kit.shard-2` 3.5 / 3.2 s; `kit.shard-3` 3.6 / 2.9 s; the `effects` kit 8.9 / 9.2 s (8.7 / 9.4); the `egress` kit 2.1 / 2.0 s (1.7 / 1.8); `ledger`'s kit 15.0 / 11.5 s (9.1 / 9.1); `ledger`'s `append` 5.9 / 4.6 s (4.3 / 4.3).
+  - **LV-02's `appr` job** did not stop on either line: its four cases 14.6, 15.1, 15.5 and 5.5 / 11.6, 12.3, 12.6 and 4.3 s, against the 60 s bound.
+  - **`tooling/test/sdk-composed-containment.test.mjs`** 27/27 in 41.2 / 37.2 s (34.7 / 36.9): the fence across two takeovers 2,514 / 2,286 ms (2,237 / 2,264); T97b's death case 943 / 1,016 ms (787 / 1,060); T94n.8's oracle cases: the good patch 1,987 / 2,064 ms, the bad patch 993 / 947 ms.
+  - **krn-221** 89.0 / 67.6 s (57.6 / 58.2), against ADR-267's 600 s. No revisit trigger of ADR-267 or ADR-271 fired.
+  - **Suites:** `reference-agent` 798 passed and 112 skipped (910) in 934.4 / 835.0 s; `sdk` 650 passed and 1 skipped (651, FIX.21's 638 and this ticket's twelve) in 362.4 / 339.9 s; `effects` 183 (its four new cases) in 14.6 / 13.6 s; `kernel` 420 in 30.6 / 25.3 s; `budget` 135 in 3.5 / 2.7 s; `sandbox` 201 in 12.2 / 10.4 s; `evals` 51 in 1.9 / 1.8 s; the root tooling 747 in 298.0 / 245.2 s.
+
+## Evidence report
+
+- **Verdict:** AC1 to AC9 met at fixture-verified; AC10 and the universal AC met, engineered. No live leg ran, and none is this fix's: the rows' live legs are LV-10's.
+- **Not verified here:** anything live or on the real backend. LV-02/1 `mid` r2 is named in ADR-458 and was not re-run. REQ-RUN-317 stays unmet on the composed run, by ruling.
+- **Open for the coordinator:** the new OPEN FINDINGS line (the kernel's deadline for an MCP tool on the composed run, owner REC.2), the fix REQ-RUN-317 needs before T121, and T105c's to T105i's predicates, which must read `by: run_close` apart from a resolution made while the run ran.
+- **Changed:** 934 lines (847 added, 87 removed), against about 1,750. The checkpoint measured 695.
+- **The trace line:** `runs/FIX.22.trace.jsonl`, its usage `not-measured`: the START forbids the transcripts it would be measured from.
+- **ci:** none-declared (locally-green).
