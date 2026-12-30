@@ -259,9 +259,9 @@ describe("the writer steps (AC3, AC4)", () => {
   it("two writers: a second engine process on the job's home, keyless, appends model-free records while the run writes; groups whole, no checker violation", async () => {
     let read: SecondWriter = {};
     const f = await matrixJob({ ...job("mid"), runs: 2 }, (c) => {
-      const x = secondWriter(1, c);
+      const x = secondWriter(1, { ...c, overlaps: true });
       read = x.read;
-      return { writers: [x.writer] };
+      return { writers: [x.writer, x.rest] };
     });
     // Q7's fourth condition: no provider key reaches it; it imports the HOST form's fake key alone.
     expect([read.started, read.imported, read.drained]).toEqual([

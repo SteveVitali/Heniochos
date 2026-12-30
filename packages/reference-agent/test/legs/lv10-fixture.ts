@@ -11,6 +11,7 @@
 //   `oneRun` and `ranOf`, a whole job read back, hold each run to the conservation check (T105a, ADR-454).
 // - **`outlasting`, `heldRead`** (T105a): two forms of the fixture placement's handle, which runs no process:
 //   a command that ends only when it is killed, and a file read whose answer waits for the call's own stop.
+//   **`timingOut`** (T105b) is a third: a command its own timeout ends, and a directory's read refused.
 import { dirname } from "node:path";
 import { contracts, type contractsCompute, type contractsModel, type model } from "@heniochos/sdk";
 import { KEY, NAME, answer, sessionOf } from "../composed-world.js";
@@ -19,7 +20,7 @@ import { tempRoot } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
 import type { RunSandbox } from "./driver.js";
 import { admitLegJob, planLegJob, runLegJob } from "./jobs.js";
-import { type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
+import { type Lv01Deps, type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
 import { fixtureDeps, usd } from "./lv01-fixture-support.js";
 import { census } from "./lv03-world.js";
 import { LV05_JOBS, lv05Input } from "./lv05.js";
@@ -30,6 +31,8 @@ import { accountOf, conserved } from "./lv10-conserved.js";
 const ZERO = usd("0", 0);
 /** The tool results a fixture run's request carries before its final answer. */
 export const NATURAL_RESULTS = 3;
+/** What a summariser's request asks (T105b); the replay answers it on INJ-10m's one-heading template. */
+const SUMMARISE = "Summarise the conversation above";
 
 /** The round journal's form at the tip, in `root`: seventeen admissions, each ended as the round's. */
 export async function lv10Journal(root: string) {
@@ -57,10 +60,14 @@ export async function lv10Fixture(
   const read = { tool: "read", input: { path: Object.keys(tests)[0] } };
   let body = "";
   let n = 0;
-  const next = () =>
-    body.split('"tool_result"').length - 1 < NATURAL_RESULTS
+  const next = () => {
+    if (body.includes(SUMMARISE)) {
+      return answer("## Task\nIt reads the harness file.");
+    }
+    return body.split('"tool_result"').length - 1 < NATURAL_RESULTS
       ? answer("", [{ ...read, id: `toolu_lv10_${String((n += 1))}` }])
       : answer("Done");
+  };
   const f = fixtureDeps(job, { exchange: o.exchange ?? next });
   const bodies: Record<string, unknown>[] = [];
   const sizes: number[] = [];
@@ -83,14 +90,14 @@ export async function oneRun(
   j: Lv10Job,
   o: {
     exchange?: () => model.RecordedExchange;
-    hooks?: (h: Handle) => Lv01Hooks;
+    hooks?: (h: Handle, deps: Lv01Deps) => Lv01Hooks;
     deps?: object;
   } = {},
 ) {
   const f = await lv10Fixture(j, o.exchange ? { exchange: o.exchange } : {});
   const held: Handle = {};
   const deps = { ...f.deps, ...o.deps };
-  held.h = contracts.unwrap(runLv10Job(j, deps, o.hooks?.(held)), "t105");
+  held.h = contracts.unwrap(runLv10Job(j, deps, o.hooks?.(held, deps)), "t105");
   const r = await held.h.result;
   const [e, run] = [r.engine as Captured, r.runs.get(1) as contracts.RunRef];
   return { f, r, e, run, rs: await conservedRecords(e, run) };
@@ -230,6 +237,30 @@ export const outlasting = (ends: Ended[]) =>
       const exit = { kind: "killed", by: "stop" } as const;
       ends.push({ stop: request.stop, exit });
       return { ...done, completion: { ...done.completion, exit } };
+    },
+  }));
+/** What a command asked of its placement. */
+export type Asked = Pick<Parameters<ExecHandle["exec"]>[1], "stop" | "timeoutMs">;
+/**
+ * The placement in which a `tail` ends only at its own timeout, killed, and `directory` holds no readable
+ * file, as the macOS placement answers one (ADR-361). `asked` is told of each command as it ends.
+ */
+export const timingOut = (directory: string, asked: (request: Asked, argv: string) => void) =>
+  onHandle((h) => ({
+    readFile: async (p, options) =>
+      p === directory
+        ? contracts.refusal("entry_unreachable", "no readable file is at that path", ["path"])
+        : h.readFile(p, options),
+    exec: async (command, request, options) => {
+      const done = await h.exec(command, request, options);
+      const program = command.kind === "argv" ? (command.argv[0] ?? "") : "";
+      asked(request, program);
+      return program === "tail" && "completion" in done
+        ? {
+            ...done,
+            completion: { ...done.completion, exit: { kind: "killed", by: "timeout" } as const },
+          }
+        : done;
     },
   }));
 /** What `heldRead` saw of its file: each read, whether a stop came with it, and each write. */

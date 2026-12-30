@@ -170,6 +170,8 @@ export interface Lv01Request {
   readonly verification?: LiveRunInputs["request"]["verification"];
   /** T103c (ADR-436): an overlay over the definition, INJ-02n's changed strategy binding. */
   readonly overlay?: LiveRunInputs["request"]["overlay"];
+  /** T105b (ADR-455): the summariser role a test configuration binds; none, compaction is model-free. */
+  readonly summariser?: { readonly role: string };
 }
 
 /** The job's pacing: one replicate per step, each request through its step's `LegRun.request`. */
@@ -391,6 +393,7 @@ export function lv01Run(
       seams: {
         decisions: {},
         tariff: () => deps.tariff as never,
+        ...(shaped?.summariser ? { summariser: shaped.summariser } : {}),
         model: {
           endpoint: deps.model.endpoint,
           prices: snapshots.prices,
