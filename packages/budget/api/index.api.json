@@ -1403,7 +1403,7 @@
       "signature": [
         "function renewLease(guard: ExecutionGuard, renewal: LeaseRenewal, grant: LeaseGranter): Promise<string | null>;"
       ],
-      "doc": "5226f6a0fdec2102",
+      "doc": "ced4e1904b757494",
       "async": true
     },
     "reportedPlusDelta": {

@@ -73,3 +73,22 @@ Probes over the landed source at 7cded7c6, before any source edit: a scratch tes
 ## Progress
 
 - 2026-12-30T13:00:59Z: the checkpoint, after deliverables 2 and 3 with their `budget` cases green (135/135) and the ten mutants above killed. **Measured: 236 changed lines** (`guard.ts` 31, `renewal.ts` 50, `renewal.test.ts` 155). Under 450, and every reading as the contract expects: recorded, and the run goes on. Unforced `pnpm lint` 51/51, `pnpm typecheck` 50/50 and `pnpm format:check` clean.
+- 2026-12-30T13:16:30Z: **`renewal.ts` reworked after the checkpoint.** `reference-agent/test/lv10-prechecks.test.ts:118` cites `renewal.ts` lines 82 to 103 (`SHARE` to `return undefined`), and the checkpoint's form had rewritten `sized` and moved it, so that landed case failed. `sized` is now as it landed, and the short key is found by sizing each key alone (`shortOf`). The case passes with no change to it. All ten `budget` mutants were run again on this form, and each was killed again on its case's own assertion.
+- 2026-12-30T13:16:30Z: the composed cases, in the new `packages/sdk/test/composed-ceiling.test.ts` (5) and in `composed-interrupt.test.ts` (one more), with the two ruled landed ends moved. `lease-support.ts` gains `enveloped` (moved from the interrupt's file) and a provider error's answer at the stub.
+
+| AC | composed case | mutant, and what its case then read |
+|---|---|---|
+| AC1 | `composed-ceiling` 81 (`total_tokens` 73,000) and 82 (`cost_usd` USD 0.07) | S1, the guard's mapping removed: `failed/budget_unpriced` in both |
+| AC1 | `composed-lease`, the refused call (moved, `model_calls: 1`) | S1: `failed` |
+| AC2 | `composed-ceiling` 84 (a cancel), 85 (a host stop), and the provider error | S2, the live-lease check removed: `budget_exhausted` in all three |
+| AC3 | `composed-ceiling` 81 | S3, a fixed dimension: `cost_usd` |
+| AC4 | `composed-interrupt`, the `cost_usd` form (USD 0.02) | S1: `failed`; S4, the refusal suppressed (a short size granted as one call): `completed` |
+
+- 2026-12-30T13:16:30Z: suites run directly after the rework: `budget` 135/135, `kernel` 420/420, `sdk`'s nine lease, interrupt, stop, spend and resume files 56/56, LV-10's five files 50/50 (72.4 s), `api-report.test.mjs` 6/6. With the source changed and no case moved yet, exactly the two ruled ends had failed, and 38 other `sdk` cases passed.
+- 2026-12-30T13:16:30Z: `budget` 0.4.1 to 0.4.2, a patch: `pnpm semver` reads `doc-changed` on `renewLease` and nothing else. No peer range moves.
+- 2026-12-30T13:16:30Z: **a reading that differs from ruling 1, point 2 (a stop: PLAN-CHECK).** The point takes a forwarded call's lease to be live when its background ask is read. It is not live once the broker has settled that call's attempt: `first` then closes the lease, and the account shows what a refused call's shows (the guard's own reservation alone, one attempt in flight).
+  - **Forced** (the background ask held until the stub's 500 had come back, the guard not yet told): the run ended `budget_exhausted{total_tokens}`, observed 9,781 of 103,511, where a provider error ends `failed/budget_unpriced`.
+  - **Not held:** 0 of 50 runs whose third call the stub answered 500 (25 at once, 25 after the ask), load 2.2 to 3.5. The lease was live at the ask in all 50.
+  - **A cancel** sent as the ask was let go, at 16 offsets of 0 to 15 event-loop turns: `cancelled` in 16 of 16. The lease was still live at each ask.
+  - **Not closable in `budget`:** the two calls give the guard the same exposure, attempts and usage; only the broker knows which it refused.
+- 2026-12-30T13:16:30Z: ADR-457 is drafted and not committed, since an ADR is written once and the ruling may change it. **Measured size so far: 444 changed lines** (source 60, cases 384), without the records, the version and the API report. Unforced `pnpm lint` 51/51, `pnpm typecheck` 50/50, `pnpm format:check` and `pnpm lint:glossary` clean.

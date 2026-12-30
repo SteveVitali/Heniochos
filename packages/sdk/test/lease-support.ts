@@ -10,6 +10,7 @@ import { type RunRef, unwrap } from "@heniochos/contracts";
 import type { AccountVector, FundingState } from "@heniochos/contracts/run";
 import { DEFAULT_EXECUTION_ENVELOPE, callVector } from "@heniochos/budget";
 import { estimateBody } from "@heniochos/model";
+import { referenceCodingDefinition } from "@heniochos/sdk";
 import { runAllocation, runBudget, takenAccount } from "../src/defaults/run-budget.js";
 import type { ModelPolicyOption } from "../src/defaults/run-broker.js";
 import { createLiveCoreComposition } from "../src/defaults/live.js";
@@ -17,6 +18,7 @@ import { type ApprovalOptions, KINDS, controlledTime, startAsking } from "./appr
 import {
   type Block,
   type Composed,
+  MODEL,
   ROUTE_PATH,
   TARIFF,
   composed,
@@ -50,8 +52,8 @@ export interface ModelStub {
   readonly bodies: Uint8Array[];
   /** Each request's headers as the stub received them, in order (T94n.4c). */
   readonly heads: http.IncomingHttpHeaders[];
-  /** Called as a request reaches the stub, before it is answered. */
-  before: ((n: number) => Promise<void>) | undefined;
+  /** Called as a request reaches the stub, before it is answered; a number it resolves to is the status of a provider error answered in the turn's place (FIX.21). */
+  before: ((n: number) => Promise<unknown>) | undefined;
 }
 export async function modelStub(turns: readonly (readonly Block[])[]): Promise<ModelStub> {
   const bodies: Uint8Array[] = [];
@@ -63,7 +65,12 @@ export async function modelStub(turns: readonly (readonly Block[])[]): Promise<M
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
       const n = bodies.push(Buffer.concat(chunks));
-      void Promise.resolve(self.before?.(n)).then(() => {
+      void Promise.resolve(self.before?.(n)).then((status) => {
+        if (typeof status === "number") {
+          const error = { type: "error", error: { type: "api_error", message: "the stub failed" } };
+          res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(error));
+          return;
+        }
         const { response } = exchange(ROUTE_PATH, turns[n - 1]);
         res.writeHead(response.status, response.headers).end(response.chunks.join(""));
       });
@@ -114,6 +121,12 @@ export async function leaseWorld(
   });
   install(k.w, KINDS);
   return { k, time, answers };
+}
+/** The reference definition with `set` over its default execution envelope. */
+export function enveloped(set: object) {
+  const d = referenceCodingDefinition({ model: MODEL });
+  const envelope = { profile: "default@1", set };
+  return { ...d, plan: { ...d.plan, bindings: { ...d.plan.bindings, envelope } } } as typeof d;
 }
 /** Starts run `n` of `w`, its model route at `stub`. */
 export const startLeased = (

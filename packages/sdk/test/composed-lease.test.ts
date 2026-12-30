@@ -4,7 +4,8 @@ import "./loopback.js";
 // store and the real sidecar child, the model's requests crossing its broker to a loopback stub:
 // - covered: each forwarded call's decided record names its lease and the estimate of its body, no lease
 //   forwards past its vector, and at the stub the lease is funded on the account and the attempt is live;
-// - refused: an account too short to renew gets the provider-shaped 403, and the run ends fail closed;
+// - refused: an account too short to renew gets the provider-shaped 403, and the run ends on the ceiling
+//   that fell short (FIX.21; ADR-457);
 // - charged once: the account's consumption is the guard's charge alone, and every lease is released, one
 //   the broker moved past at the next renewal;
 // - the broker gone: the model call fails with a typed transport error, and nothing else is dialled;
@@ -51,6 +52,7 @@ import {
 import {
   FIXTURE_MODEL,
   accountOf,
+  enveloped,
   estimateOf,
   leaseWorld,
   leasesOf,
@@ -113,16 +115,14 @@ describe("the lease gate on the composed run's model route (AC4)", () => {
     }
   });
 
-  it("refuses a call no lease can cover with the provider-shaped 403: nothing reaches the stub, and the run ends budget_unpriced", async () => {
+  it("refuses a call no lease can cover with the provider-shaped 403: nothing reaches the stub, and the run ends on its model_calls ceiling", async () => {
     const w = await leaseWorld("lease-refused");
     const s = await modelStub([]);
-    const d = referenceCodingDefinition({ model: MODEL });
-    const envelope = { profile: "default@1", set: { budget: { model_calls: 1 } } };
-    const definition = { ...d, plan: { ...d.plan, bindings: { ...d.plan.bindings, envelope } } };
-    const r = await startLeased(w, 12, s, { definition: definition as typeof d });
+    const definition = enveloped({ budget: { model_calls: 1 } });
+    const r = await startLeased(w, 12, s, { definition });
     expect(await r.exit()).toMatchObject({
       kind: "ended",
-      outcome: { kind: "failed", reason: "budget_unpriced" },
+      outcome: { kind: "budget_exhausted", dimension: "model_calls", limit: 1, observed: 1 },
     });
     expect(w.answers).toMatchObject([{ status: 403, refusal: "budget_exhausted" }]);
     expect(JSON.parse(w.answers[0]?.body ?? "")).toEqual({
