@@ -212,6 +212,23 @@ describe("the envelope and the requests (AC2)", () => {
   });
 });
 
+describe("an answer sent as the resuming engine closes its takeover (FIX.23; ADR-456)", () => {
+  it("appr: each first answer, sent from the takeover's last commit, succeeds, and its run goes on", async () => {
+    const f = await fixtureJob(job("appr"), { child: { early: true } });
+    expect(sent(f.messages, "answered").flatMap((m) => m.map((x) => x.class))).toEqual(
+      each("success"),
+    );
+    const readings = [...f.records.values()].map((rs) => [
+      of(rs, "ledger.run.resumed").length,
+      of(rs, "authority.approval.resolved").map((x) => body(x).resolution),
+      rs.at(-1)?.kind,
+    ]);
+    // The sweep's takeover and the answer's, one resolution, and the run driven to its end.
+    expect(readings).toEqual(each([2, ["approved"], "ledger.run.failed"]));
+    expect(f.r.record?.outcome).toBe("completed");
+  });
+});
+
 describe("the aims, each where it is placed (AC3)", () => {
   /** The killed run's copy: its scripted call named by the script, the call's marker committed, no settle. */
   const placed = (copy: Records | undefined) => {
