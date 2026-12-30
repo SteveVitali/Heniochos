@@ -18,6 +18,7 @@
 - 2026-12-30T09:38:34Z: `reference-agent` baseline (`resume`, `conversation-view`, `lv05-prechecks`, `legs/lv01-fixture`, `legs/lv02`, `legs/lv02-matrix`, `legs/lv02-cells`, `legs/lv10`, `legs/lv10-cancel`, `legs/lv10-guards`): 93/93 (291.7 s). LV-02's `appr` did not stop.
 - 2026-12-30T10:40:58Z: both lists again, after the last source edit: `sdk` 87/87 (75.8 s) and `reference-agent` 94/94 (215.0 s), the 93 and this ticket's LV-02 case.
 - 2026-12-30T10:43:42Z: stopped before the gate for a ruling (Findings, 1). Deliverables 1 to 7 and 9 are committed. ADR-456 is drafted and not committed, because the ruling can change what it says. No gate command has run.
+- 2026-12-30T11:23:35Z: worker ruling 1 for FIX.23 (SHA256 3a809863…, matching) done: the approval aim holds, and a run that had parked is resumed before `approve` (its section below). ADR-456 is committed with it.
 
 ## Deferrals read
 
@@ -112,6 +113,32 @@ Cases in `packages/sdk/test/engine-answer-closing.test.ts` unless named. Each mu
    - **Forced** by placing each kill after the park, with the landed child and `approve`: stopped at the first replicate, both on this branch and on the base's own `sdk` source.
    - **Its signature:** the killed run's snapshot ends `ledger.run.suspended`, and no `ledger.run.resumed` follows it.
    - **A repair tried in a scratch copy, not applied:** the child calls `runs/resume` on such a run before `approve`. With each kill forced late, the landed `appr` jobs of `lv02`, `lv02-matrix` and `lv02-cells` complete. One landed assertion still fails, AC3's "the approval: at its request's commit", because it pins the snapshot's last records.
+   - **Resolved, 2026-12-30T11:23:35Z** (worker ruling 1 for FIX.23): the approval aim now holds the child at its request, and a killed run that had parked anyway is resumed before `approve`. Both are in `test/lv02-engine.child.ts` alone (ADR-456 decision 8). The section "Worker ruling 1" gives the readings.
 2. **The exited run's content port** can be closed while the next takeover is using it (Pa1, reading 7).
 3. **A plaintext export of a run held by a late handle alone** waits for that handle, while the resume waits for the export's slot. Read from the code, not run.
 4. **As the contract routes them:** erasure's stop of a run in the span, and a sweep's next run or a `runs/start` in flight that outlives a drain. Read from the code.
+5. **The kernel's timer overflows on a far deadline.** `hostTimer` passes any wait to `setTimeout` (`packages/kernel/src/control.ts:41`), and Node cuts a wait past 2,147,483,647 ms, about 24.8 days, to 1 ms. An ask whose deadline is further away than that fails its run at once with `approval_unresolved`. Run at fixture, where the two clocks differ. `default@1` sets 15 minutes. The contract's `approvalDeadlineMs` has no upper bound, and whether a configured one can reach this was not run.
+6. **An engine lists no approval of a parked run it has never driven** (from finding 1), until a `runs/resume` drives it.
+
+## Worker ruling 1
+
+`reference-agent`'s `test/lv02-engine.child.ts` alone: 22 lines added and 4 removed. No landed assertion and no package source changed. Every delayed or late kill was a scratch variant, restored by SHA256 and not committed.
+
+- **The line leaves before the block.** The job grants the step's model request only after it has read all that came before, and since then the child has sent that step's few short lines alone. Measured apart from the job, with the reader busy: behind 0 to 7,000 unread bytes the line left at once; behind 100,000 it stayed queued.
+- **The race forced: the job's kill delayed by 500 ms.** Each row is one `appr` job of five replicates.
+
+| the children's clock | the hold | the five snapshots end at | the job |
+|---|---|---|---|
+| the fixture's, from 2026-01-01 | in place | 62, `authority.approval.requested`, all five | completed |
+| the host's (`clock: Date.now()`, as the c02c job takes it) | in place | 62, `authority.approval.requested`, all five | completed |
+| the host's | removed (the mutant) | 64, `ledger.run.suspended`, all five: parked | completed, each run resumed by the second part |
+| the fixture's | removed (the mutant) | 65, `ledger.run.failed`, at the first replicate | stopped there, `not_admitted` |
+
+- **The fourth row is not what the ruling expected,** which was a parked run. The cause is the fixture's clock. The ask's deadline is on the host's clock, about 363 days past the fixture's, and that is more than a Node timer holds. Node sets such a timer to 1 ms, so the kernel reads the wait as timed out (`approval_unresolved`) and ends the run. Delays of 100 and 200 ms read the same. The hold keeps the job clear of it. The overflow is its own finding, below.
+- **The second part forced: each kill placed after the park.** The `appr` jobs of `legs/lv02`, `legs/lv02-matrix` and `legs/lv02-cells` completed: 39 of 40 cases passed. Two assertions failed over the four files, and both rest on the snapshot's last record:
+  - `legs/lv02.test.ts`, AC3's "the approval: at its request's commit, the run waiting at its ask for the edit";
+  - `legs/lv02-predicates.test.ts:420`, the 94 rows: 43, 11 and 40 in place of 43, 12 and 39. A second run of that case named the row: REQ-KRN-131, which the case holds for five runs "each killed live at its ask", read `not-run`. The case stopped there, so its own pin of the same last record, at `:427`, was not reached.
+- **The seven files, once each on the final child,** every one green: `legs/lv02` 17 and `legs/lv02-cells` 11 (113.0 s together), `legs/lv02-matrix` 12 (134.5 s), `legs/lv02-predicates` 6 (155.3 s), `legs/lv02-evidence` 8 (207.9 s), `legs/lv02-conditions` 8 (33.7 s), `legs/lv02-processes` 9 (76.5 s). 22 to 23 GiB and 30 to 34% of memory free.
+- **The natural jobs:** 16 more `appr` jobs alone, checked by script: 80 snapshots of 80 end at 62, `authority.approval.requested`; every first answer read `success`; none stopped. With the seven files' own jobs, more than 20, with no stall and no late snapshot.
+- **AC7's mutant again,** with the holding child: killed on its own assertion, at the first replicate.
+- **Measured from the base:** 1,038 changed lines: `sdk`'s source 325, its cases 627, LV-02's 86. Under about 1,750.
