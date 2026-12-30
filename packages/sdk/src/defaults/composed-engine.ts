@@ -221,30 +221,49 @@ async function headerOf(reader: LiveStore["ledger"]["reader"], run: RunRef) {
   return created ? { ...created, definition } : undefined;
 }
 
+/** What the host holds of a run, and the settling of its end, by which the host has dropped it. */
+interface Held<T> {
+  readonly it: T;
+  readonly gone: Promise<void>;
+}
 /**
  * The composition's run host (deliverable 1): it lists its handles, which `runHost()` cannot, so the
  * drain reaches each driven run. One run is live at a time: the lesser of the profile's `activeRuns`
  * and the sidecar's one broker (ADR-297 decision 3); a claim past it is refused `run_limit_reached`.
+ * It holds a run by the drive the engine keeps, until that drive's exit settles, and by a resume's late
+ * handle, until the resume is kept or refused; a refused one leaves the run held as it was (ADR-456).
  */
 function composedHost(limit: number) {
-  const handles = new Map<string, KernelRunHandle>();
+  const kept = new Map<string, Held<StartedRun>>();
+  const late = new Map<string, Held<KernelRunHandle>>();
   let live = 0;
+  /** Holds `it` until `end` settles; a rejection (a resume whose build threw) ends it too (ADR-374 decision 5). */
+  const put = <T>(held: Map<string, Held<T>>, run: RunRef, it: T, end: Promise<unknown>) => {
+    const key = runKey(run);
+    const drop = () => void (held.get(key)?.it === it && held.delete(key));
+    held.set(key, { it, gone: end.then(drop, drop) });
+  };
   const host: RunHost & {
+    keep(started: StartedRun): void;
+    /** Holds a resume's late handle until `resumed`, its resume's answer, settles. */
+    await(handle: KernelRunHandle, resumed: Promise<unknown>): void;
+    readonly kept: (run: RunRef) => Held<StartedRun> | undefined;
+    readonly late: (run: RunRef) => Held<KernelRunHandle> | undefined;
     readonly handles: () => readonly KernelRunHandle[];
     claim(): Result<() => void, Refusal>;
   } = {
-    hold(handle) {
-      const key = runKey(handle.run);
-      if (handles.get(key) === handle) {
-        return;
-      }
-      handles.set(key, handle);
-      // A handle whose exit rejects (a resume whose build threw) is dropped too (ADR-374 decision 5).
-      const drop = () => handles.get(key) === handle && handles.delete(key);
-      void handle.exit.then(drop, drop);
-    },
-    held: (run) => handles.get(runKey(run)),
-    handles: () => [...handles.values()],
+    keep: (s) => put(kept, s.run.handle.run, s, s.run.handle.exit),
+    await: (h, resumed) => put(late, h.run, h, resumed),
+    // The run methods hold each launched handle, which `keep` holds already.
+    hold: () => undefined,
+    kept: (run) => kept.get(runKey(run)),
+    late: (run) => late.get(runKey(run)),
+    held: (run) => host.kept(run)?.it.run.handle ?? host.late(run)?.it,
+    // A kept drive stands for its run's late handle too, so each run is listed once.
+    handles: () => [
+      ...[...kept.values()].map((h) => h.it.run.handle),
+      ...[...late].flatMap(([key, h]) => (kept.has(key) ? [] : [h.it])),
+    ],
     claim() {
       if (live >= limit) {
         return err(
@@ -489,8 +508,6 @@ export async function startEnginePlane(
   const approvalsOf = new Map<string, StartedRun["approvals"]>();
   // Each run's sandbox fence, kept past its exit for an erasure's compute stop (ADR-325).
   const fencesOf = new Map<string, () => ComputeFence | undefined>();
-  // Each held run's live meter, until its exit settles: a plaintext export of it reserves there (ADR-364).
-  const budgetsOf = new Map<string, StartedRun["budget"]>();
   // The owner index (deliverable 7): each run's erasure scope to its principal, from its `ledger.run.created`,
   // the last run's (ADR-311), and to every run of the scope with its conversation, each once, in the order
   // their headers committed, of which a plaintext export is charged to the capturing run (FIX.4; ADR-386).
@@ -555,7 +572,7 @@ export async function startEnginePlane(
     },
     // The kept entry; a held run with none has an exit that settled, so its export rebuilds once it has.
     async meter(run) {
-      const kept = budgetsOf.get(run.run)?.();
+      const kept = host.kept(run)?.it.budget();
       if (!kept) {
         await host.held(run)?.exit;
       }
@@ -630,26 +647,30 @@ export async function startEnginePlane(
         ...(launch.task ? { task: launch.task } : {}),
       },
     }) as ComposedRunRequest;
+  // The drain's mark, set before the drain reads its held runs (ADR-456). Every takeover for an answer or a
+  // cancel reads it after its claim and after its build, and `keep` stops a handle it takes after it.
+  let draining = false;
+  const shutdown = refusal("host_shutdown", "the engine is draining", ["engine"]);
+  const halted = () => (draining ? shutdown : undefined);
   const keep = (started: StartedRun, release: () => void) => {
     const { handle } = started.run;
     approvalsOf.set(handle.run.run, started.approvals);
     if (started.fence) {
       fencesOf.set(handle.run.run, started.fence);
     }
-    budgetsOf.set(handle.run.run, started.budget);
     // Once the run has exited, its scope's content port is closed; a later read opens one again.
     // A store drained while the exit settles reads nothing here: the scope's port is closed with it (T94j).
     const done = async () => {
-      if (budgetsOf.get(handle.run.run) === started.budget) {
-        budgetsOf.delete(handle.run.run);
-      }
       release();
       await serially(() => reader.erasureScope(handle.run).then((s) => i.custody.retire(s))).catch(
         () => undefined,
       );
     };
     void handle.exit.then(done, done);
-    host.hold(handle);
+    host.keep(started);
+    if (draining) {
+      handle.stop("host_shutdown");
+    }
     return handle;
   };
 
@@ -672,6 +693,10 @@ export async function startEnginePlane(
       return release;
     }
     const r = await releasedOnThrow(release.value, async () => {
+      const stop = held && halted();
+      if (stop) {
+        return err(stop);
+      }
       const built = await buildOf(run);
       if (!built.ok) {
         return built;
@@ -680,7 +705,7 @@ export async function startEnginePlane(
       return resumeRun(q, d, {
         ...o,
         ...(unpark ? { unpark } : {}),
-        ...(held ? { held } : {}),
+        ...(held ? { held, halted } : {}),
       });
     });
     if (!r.ok) {
@@ -697,9 +722,16 @@ export async function startEnginePlane(
     }
     // The slot is released once the cancel answers, or throws (ADR-374 decision 2).
     try {
+      const stop = halted();
+      if (stop) {
+        return err(stop);
+      }
       const built = await buildOf(run);
       const [q, d, o] = built.ok ? built.value : [];
-      const r = q && d ? await cancelRun(q, d, cancel, o) : (built as Result<never, Refusal>);
+      const r =
+        q && d
+          ? await cancelRun(q, d, cancel, { ...o, halted })
+          : (built as Result<never, Refusal>);
       return r.ok ? r : err(refusalOf(r.error));
     } finally {
       release.value();
@@ -828,32 +860,106 @@ export async function startEnginePlane(
       return ok(keep(started.value, release.value));
     },
   });
+  // Each run's last call in line, and what ends each waiting call at once when the drain begins.
+  const line = new Map<string, Promise<void>>();
+  const waiting = new Set<() => void>();
   /**
-   * F7 (T94n.2; ADR-339): an answer to a run the host does not hold takes the run over through
+   * Routes an answer or a cancel of `run` to who can take it (ADR-456): in place, to the run's kept drive,
+   * while its signal is open; else `parked`, the takeover of a run no drive of this engine can act on
+   * (ADR-339). A call that cannot be taken in place waits, one call of a run at a time in the order they
+   * came, until the signal opens, or no drive is kept and no resume is pending. After each wait it reads
+   * again which drive is kept. The caller's abort and the drain end the wait; it has no timer, and nothing
+   * is sent again after a refusal.
+   */
+  async function routed<T>(
+    run: RunRef,
+    signal: AbortSignal | undefined,
+    to: {
+      driven(kept: StartedRun): Promise<T>;
+      parked(): Promise<T>;
+      unavailable(why: Refusal): T;
+    },
+  ): Promise<T> {
+    const now = host.kept(run)?.it;
+    if (now?.drive.open()) {
+      return to.driven(now);
+    }
+    const key = runKey(run);
+    let [stop, done] = [() => undefined as void, () => undefined as void];
+    const stopped = new Promise<void>((resolve) => (stop = resolve));
+    const answered = new Promise<void>((resolve) => (done = resolve));
+    const before = line.get(key) ?? Promise.resolve();
+    const last = before.then(() => answered);
+    line.set(key, last);
+    void last.then(() => line.get(key) === last && line.delete(key));
+    waiting.add(stop);
+    signal?.addEventListener("abort", stop, { once: true });
+    if (signal?.aborted) {
+      stop();
+    }
+    try {
+      for (let next: Promise<void> | undefined = before; next;) {
+        await Promise.race([next, stopped]);
+        if (signal?.aborted) {
+          return to.unavailable(refusal("ledger_unavailable", "the call was aborted as it waited"));
+        }
+        if (draining) {
+          return to.unavailable(shutdown);
+        }
+        const kept = host.kept(run);
+        if (kept?.it.drive.open()) {
+          return await to.driven(kept.it);
+        }
+        next = kept ? Promise.race([kept.it.drive.changed(), kept.gone]) : host.late(run)?.gone;
+      }
+      return await to.parked();
+    } finally {
+      signal?.removeEventListener("abort", stop);
+      waiting.delete(stop);
+      done();
+    }
+  }
+  const unavailableAnswer = (run: RunRef, operation: string, code: string) =>
+    ok({
+      kind: "unavailable",
+      operation: { scope: run.scope, id: operation },
+      reason: { code },
+    } as unknown as AnswerCallResult);
+  /**
+   * F7 (T94n.2; ADR-339): an answer to a run no drive of this engine can act on takes the run over through
    * `resumed`, after the pre-check, with the answer held for the resume binding. Its reply is the
    * resumed mediator's result, or `unavailable` with the exit's reason if the resume ends first.
    */
-  const heldMediator = (run: RunRef, base: ApprovalMediator): ApprovalMediator => ({
-    ...base,
-    async answer(credential, operation, submission) {
-      const pre = await precheck(reader, run, operation, submission);
-      if (pre) {
-        return pre;
-      }
-      let reply: HeldAnswer["reply"] = () => undefined;
-      const replied = new Promise<Result<AnswerCallResult, Refusal>>((r) => (reply = r));
-      const r = await resumed(run, undefined, { credential, operation, submission, reply });
-      const exit: Promise<KernelExit> = r.ok
-        ? r.value.exit
-        : Promise.resolve({ kind: "resume_refused", refusal: r.error });
-      const ended = exit.then((x) => {
-        const e = x as { kind: string; stop?: string; refusal?: { code?: string } };
-        const reason = { code: e.refusal?.code ?? e.stop ?? e.kind };
-        const op = { scope: run.scope, id: operation };
-        return ok({ kind: "unavailable", operation: op, reason } as unknown as AnswerCallResult);
-      });
-      return Promise.race([replied, ended]);
-    },
+  async function heldAnswer(
+    run: RunRef,
+    { credential, operation, submission }: Omit<HeldAnswer, "reply">,
+  ): Promise<Result<AnswerCallResult, Refusal>> {
+    const pre = await precheck(reader, run, operation, submission);
+    if (pre) {
+      return pre;
+    }
+    let reply: HeldAnswer["reply"] = () => undefined;
+    const replied = new Promise<Result<AnswerCallResult, Refusal>>((r) => (reply = r));
+    const r = await resumed(run, undefined, { credential, operation, submission, reply });
+    const exit: Promise<KernelExit> = r.ok
+      ? r.value.exit
+      : Promise.resolve({ kind: "resume_refused", refusal: r.error });
+    const ended = exit.then((x) => {
+      const e = x as { kind: string; stop?: string; refusal?: { code?: string } };
+      return unavailableAnswer(run, operation, e.refusal?.code ?? e.stop ?? e.kind);
+    });
+    return Promise.race([replied, ended]);
+  }
+  /** The run's mediator, `own`, its `answer` routed. */
+  const routedMediator = (run: RunRef, own: ApprovalMediator): ApprovalMediator => ({
+    ...own,
+    answer: (credential, operation, submission, options) =>
+      routed(run, options?.signal, {
+        driven: (kept) =>
+          (kept.approvals()?.mediator ?? own).answer(credential, operation, submission, options),
+        parked: () => heldAnswer(run, { credential, operation, submission }),
+        unavailable: (why) => unavailableAnswer(run, operation, why.code),
+      }),
   });
   const approvals = approvalMethods({
     store: scope,
@@ -862,7 +968,7 @@ export async function startEnginePlane(
       const built = approvalsOf.get(run.run)?.();
       return (
         built && {
-          mediator: host.held(run) ? built.mediator : heldMediator(run, built.mediator),
+          mediator: routedMediator(run, built.mediator),
           eligible: (view, principal) =>
             eligibleAnswer(
               view.class,
@@ -929,15 +1035,20 @@ export async function startEnginePlane(
     ...(ambient.clock ? { clock: ambient.clock } : {}),
   });
   const streams = createStreams({}, { reader, wake, runs: listing, approvals });
+  /** A resume's late handle, held from the call until the resume is kept or refused (ADR-456). */
+  const resuming = (run: RunRef, unpark?: UnparkRequest) => {
+    const taken = resumed(run, unpark);
+    const handle = lateHandle(run, taken, reader);
+    host.await(handle, taken);
+    return handle;
+  };
   const resume = resumeHandlers({
-    kernel: {
-      resume: (run) => lateHandle(run, resumed(run), reader),
-      unpark: (run, request) => lateHandle(run, resumed(run, request), reader),
-    },
+    kernel: { resume: (run) => resuming(run), unpark: resuming },
     reader,
     // `resumeComposedRun`'s body builds the run's seams through `buildRun`, so the handlers' env is empty.
     runEnv: () => ({}) as RunEnv,
-    hold: (h) => host.hold(h),
+    // `resuming` holds its handle.
+    hold: () => undefined,
     wake,
   });
   /**
@@ -1036,6 +1147,9 @@ export async function startEnginePlane(
     frames: (subscription) => streams.frames(subscription),
     heartbeat: () => streams.heartbeat(),
     async drain(deadline) {
+      // The mark first, so no call that waits, and no takeover still building, takes a run over after it.
+      draining = true;
+      waiting.forEach((stop) => stop());
       // Every live disclosure revoked and every slot marked, begun without waiting, so a revoke queued
       // behind a slow handoff never holds the runs' stop; awaited with the exits, under the deadline (ADR-364).
       const revoked = disclosures.revokeAll();

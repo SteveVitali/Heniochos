@@ -360,6 +360,8 @@ export interface Resumption {
   readonly taken: NonNullable<RunBudgetInputs["taken"]>;
   /** Told the taken-over writer at the hand-over, for the reopened authority's later grant changes. */
   readonly handed?: (writer: RunWriter) => void;
+  /** Told the approvals the resume binding counted pending, which the resume's exit or drive follows (ADR-456). */
+  readonly counted?: (pending: number) => void;
 }
 /** What the engine binds beside the request (ADR-311): the stored definition's digest, and its request committer. */
 export interface BuildOptions {
@@ -386,6 +388,8 @@ export interface BuildOptions {
   readonly submission?: CreateRunOptions["submission"];
   /** The engine's T70 release, whose `covers` the run's secret-use check takes (T94n.9a; ADR-364); else it covers nothing. */
   readonly release?: Pick<ContentReleaseAuthority, "covers">;
+  /** Read once a resume's build is done, before anything takes the run over: a refusal ends it there (ADR-456). */
+  readonly halted?: () => Refusal | undefined;
 }
 /**
  * An answer to an approval of a run with no lease (T94n.2; ADR-339): the resume binding commits it
@@ -421,6 +425,29 @@ export interface ComposedRunCensus {
   /** The world's binder of its forwarding seams, given the run's own before the kernel starts. */
   env(own: Required<Pick<RunEnv, "decide" | "budget" | "model" | "effects" | "exec">>): void;
 }
+/** Whether a run's drive can act on an answer or a cancel now, and the wait for that to change (ADR-456). */
+export interface DriveSignal {
+  readonly open: () => boolean;
+  /** Settles at the next change. Once the kernel's own exit has shut the signal, there is none. */
+  readonly changed: () => Promise<void>;
+}
+/** A drive's signal, `isOpen` at first, with its setter. */
+export function driveSignal(isOpen: boolean): DriveSignal & { set(open: boolean): void } {
+  let tell = () => undefined as void;
+  const next = () => new Promise<void>((resolve) => (tell = resolve));
+  let change = next();
+  return {
+    open: () => isOpen,
+    changed: () => change,
+    set(open) {
+      if (open !== isOpen) {
+        isOpen = open;
+        tell();
+        change = next();
+      }
+    },
+  };
+}
 /** A started run, with its approvals kept for the engine (ADR-311); `startComposedRun` drops them. */
 export interface StartedRun {
   readonly run: ComposedRun;
@@ -433,6 +460,12 @@ export interface StartedRun {
   readonly operations: () => RecoveryOperations | undefined;
   /** The run's live meter and account, kept off `ComposedRun` (REQ-POS-221): a held run's disclosure reserves on it (ADR-364). */
   readonly budget: () => Pick<RunBudget, "meter" | "account"> | undefined;
+  /**
+   * Whether the run's drive can act on an answer or a cancel now, kept off `ComposedRun` (ADR-456). A started
+   * run's is open from its start. A resumed run's opens once its binding has counted no approval pending. Each
+   * shuts when the kernel's own exit settles, before the run's servers and broker close.
+   */
+  readonly drive: DriveSignal;
 }
 /** A built run: the kernel over its assembly and the environment it runs in, before it starts or resumes. */
 interface BuiltRun extends Omit<ComposedRun, "handle"> {
@@ -604,6 +637,8 @@ export async function startRun(
     ...started
   } = built.value;
   const handle = kernel.start(request.spec, env);
+  const drive = driveSignal(true);
+  shutAt(handle, drive);
   // The broker's third same-reason refusal in a pushed turn interrupts that turn (ADR-331).
   broker.value.interrupts((turn) => handle.interrupt(turn));
   // The servers close with every exit. Their placements are revoked ahead of the drive's last group,
@@ -630,7 +665,14 @@ export async function startRun(
     fence,
     operations,
     budget: () => budget,
+    drive,
   });
+}
+
+/** Shuts `drive` when `handle`'s own exit settles; called before `closingWith`, so ahead of its closes. */
+export function shutAt(handle: ComposedRun["handle"], drive: ReturnType<typeof driveSignal>): void {
+  const shut = () => drive.set(false);
+  void handle.exit.then(shut, shut);
 }
 
 /**
@@ -2197,7 +2239,9 @@ export async function buildRun(
             await waits.answer(x.request.effect.ordinal);
           }
         }
-        return { pending: done.value.pending.length };
+        const pending = done.value.pending.length;
+        r.counted?.(pending);
+        return { pending };
       },
     };
   };

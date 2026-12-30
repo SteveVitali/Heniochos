@@ -310,6 +310,8 @@ const TESTS = [
   "test/composed-integrity.test.ts",
   // FIX.16's cases: the eval subject's seeded entries under the operator include.
   "test/eval-operator.test.ts",
+  // FIX.23's cases: an answer or a cancel sent while a held run is closing.
+  "test/engine-answer-closing.test.ts",
 ];
 const READERS = [
   "platform",

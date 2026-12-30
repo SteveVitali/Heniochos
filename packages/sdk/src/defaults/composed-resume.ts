@@ -42,6 +42,8 @@ import {
   buildRun,
   closedOnThrow,
   closingWith,
+  driveSignal,
+  shutAt,
 } from "./composed-run.js";
 import type { ModelRouteRequest } from "./model-route.js";
 import { brokerRestartOf, connectRunBroker } from "./run-broker.js";
@@ -70,7 +72,13 @@ export async function resumeRun(
   if (!resumed.ok) {
     return resumed;
   }
-  const { built, broker } = resumed.value;
+  const { built, broker, drive } = resumed.value;
+  const halted = options.halted?.();
+  if (halted) {
+    broker.abandon();
+    await broker.close();
+    return err(halted);
+  }
   const { run } = request;
   const {
     kernel,
@@ -87,6 +95,7 @@ export async function resumeRun(
   } = built;
   const { cancel: _cancel, ...composed } = rest;
   const handle = options.unpark ? kernel.unpark(run, options.unpark, env) : kernel.resume(run, env);
+  shutAt(handle, drive);
   // The broker's third same-reason refusal in a pushed turn interrupts that turn, as a fresh run's
   // (ADR-337).
   broker.interrupts((turn) => handle.interrupt(turn));
@@ -101,6 +110,7 @@ export async function resumeRun(
     fence,
     operations,
     budget: () => budget,
+    drive,
   });
 }
 
@@ -120,7 +130,10 @@ export async function cancelRun(
     return resumed;
   }
   // The broker is closed once the cancel answers, or throws (ADR-374 decision 3).
-  const r = await closedOnThrow(resumed.value.broker, () => resumed.value.built.cancel(cancel));
+  const r = await closedOnThrow(resumed.value.broker, async () => {
+    const halted = options.halted?.();
+    return halted ? err(halted) : resumed.value.built.cancel(cancel);
+  });
   resumed.value.broker.abandon();
   await resumed.value.broker.close();
   return r;
@@ -238,6 +251,8 @@ async function resumedBuild(
     return broker;
   }
   const grantsBound = recorded.bound;
+  // Shut until the binding counts no approval pending: until then the resume may still leave the run (ADR-456).
+  const drive = driveSignal(false);
   // From the connect to the build's return, a throw closes the broker too (ADR-374 decision 3).
   return closedOnThrow(broker.value, async () => {
     // The run's authority, made as the start's admission makes it (T94n.2b; ADR-342): over the restarted
@@ -298,6 +313,7 @@ async function resumedBuild(
           request.spec.conversation.conversation as string,
         ),
         handed: (w) => (handed = w),
+        counted: (pending) => drive.set(pending === 0),
       },
       {
         ...(options.definitionDigest ? { definitionDigest: options.definitionDigest } : {}),
@@ -314,7 +330,7 @@ async function resumedBuild(
       await broker.value.close();
       return built;
     }
-    return ok({ built: built.value, broker: broker.value });
+    return ok({ built: built.value, broker: broker.value, drive });
   });
 }
 
