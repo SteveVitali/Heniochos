@@ -14,21 +14,15 @@ import "./no-network.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  budget,
-  contracts,
-  type contractsModel,
-  type model,
-  referenceCodingDefinition,
-  sandbox,
-} from "@heniochos/sdk";
+import { budget, contracts, model, referenceCodingDefinition, sandbox } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { type ReferenceConfig, productionRun } from "../src/index.js";
-import { CAPABILITIES, LIMITS, TARIFF, answer, sessionOf } from "./composed-world.js";
+import { CAPABILITIES, LIMITS, TARIFF, answer } from "./composed-world.js";
 import type { Captured } from "./flow-support.js";
 import { CONFIG, MODEL } from "./support.js";
 import { CASE_SET, SEEDED_MATERIAL } from "./legs/cases/case-set.js";
-import { type Lv01Hooks, eventsOf, type runLv01Job } from "./legs/lv01.js";
+import { eventsOf } from "./legs/lv01.js";
+import { PRICE } from "./legs/lv01-fixture-support.js";
 import { caseManifest } from "./legs/manifest.js";
 import {
   LV10_CEILINGS,
@@ -38,7 +32,7 @@ import {
   type Lv10Key,
   runLv10Job,
 } from "./legs/lv10.js";
-import { lv10Fixture } from "./legs/lv10-fixture.js";
+import { type Cut, cutMid, lv10Fixture, oneRun, refusing } from "./legs/lv10-fixture.js";
 
 const PACKAGES = fileURLToPath(new URL("../../", import.meta.url));
 /** Lines `from` to `to` of a package file, as one text. */
@@ -55,24 +49,6 @@ const jobOf = (id: Lv10Key, more: Partial<Lv10Job> = {}): Lv10Job => ({
   runs: 1,
   ...more,
 });
-/** One run of `j` at fixture: its result, the run's records and the fixture's own reads. */
-async function oneRun(
-  j: Lv10Job,
-  o: { exchange?: () => model.RecordedExchange; hooks?: (h: Handle) => Lv01Hooks } = {},
-) {
-  const f = await lv10Fixture(j, o.exchange ? { exchange: o.exchange } : {});
-  const held: Handle = {};
-  const started = contracts.unwrap(runLv10Job(j, f.deps, o.hooks?.(held)), "t105");
-  held.h = started;
-  const r = await started.result;
-  const run = r.runs.get(1);
-  const rs = run ? await eventsOf(r.engine as Captured, run) : [];
-  return { f, r, rs };
-}
-/** The started job, which a hook reads once the run is under way. */
-interface Handle {
-  h?: ReturnType<typeof runLv01Job>;
-}
 const EGRESS = ["egress.request.decided", "egress.journal.gap"];
 const end = (rs: Records) => {
   const t = body(rs.at(-1));
@@ -84,8 +60,12 @@ const boundOf = (r: Records[number]) => {
     .inputTokens;
   return Number(e.value) + Number(e.errorBound) + LIMITS.maxOutputTokens;
 };
-/** `renewal.ts`' size for one key: a tenth of what remains rounded up, at most five calls; none below one call. */
-const leaseOf = (remaining: number, call: number) => {
+/**
+ * `renewal.ts`' size for one key: a tenth of what remains rounded up, at most five calls; none below the
+ * broker's estimate of one call, its body's bytes and 250 tokens over the output cap (`lv01-job.test.ts`).
+ */
+const leaseOf = (remaining: number, bytes: number) => {
+  const call = bytes + 250 + LIMITS.maxOutputTokens;
   const size = Math.min(Math.ceil(remaining / 10), 5 * call);
   return size < call ? "none" : size;
 };
@@ -97,15 +77,17 @@ describe("P1: the token and cost ceilings over T101's fixture world", () => {
     const used = of(rs, "budget.usage.consumed").map(
       (x) => (body(x).charged as { total_tokens: number }).total_tokens,
     );
+    // What the guard's view leaves when the broker asks: less the charges and the call's own reservation.
     const remaining = calls.map(
-      (_, i) => LV10_CEILINGS.total_tokens - used.slice(0, i).reduce((a, b) => a + b, 0),
+      (c, i) =>
+        LV10_CEILINGS.total_tokens - used.slice(0, i).reduce((a, b) => a + b, 0) - boundOf(c),
     );
     const t = body(rs.at(-1));
     expect({
       end: end(rs),
       at: [t.limit, t.observed],
       calls: calls.length,
-      leases: calls.map((c, i) => leaseOf(remaining[i] as number, boundOf(c))),
+      leases: remaining.map((n, i) => leaseOf(n, f.sizes[i] as number)),
       refused: [r.refused, of(rs, "ledger.run.refused").length],
       broker: [of(rs, "egress.request.decided").length, f.sent.length, f.unanswered()],
     }).toEqual({
@@ -196,15 +178,6 @@ describe("P4: the closing group (route T105a)", () => {
   });
 });
 
-const refusing = (status: number, type: string): model.RecordedExchange => ({
-  ...answer("unused"),
-  response: {
-    status,
-    headers: { "content-type": "application/json" },
-    chunks: [JSON.stringify({ type: "error", error: { type, message: "no" } })],
-  },
-});
-
 describe("P5: a model error before any usage (return)", () => {
   it.each([
     [404, "not_found_error", "not_found"],
@@ -212,16 +185,30 @@ describe("P5: a model error before any usage (return)", () => {
   ])(
     "%i %s: the run ends failed/budget_unpriced, its call charged at its bound with no release and no deny",
     async (status, type, cls) => {
-      const { rs } = await oneRun(jobOf("step"), { exchange: () => refusing(status, type) });
+      // INJ-10e's id, which no provider serves (Q4), bound by a test-only snapshot entry for the 404.
+      const id = { endpoint: MODEL.endpoint, model: "lv10-unserved" };
+      const price = { ...PRICE, key: id };
+      const unserved = {
+        model: id,
+        prices: { entries: [price], digest: model.priceTableDigest([price]) },
+        capabilities: [{ ...CAPABILITIES, model: id }],
+        tariff: { ...TARIFF, priceRecord: model.priceRecordDigest(price) },
+      };
+      const { f, rs } = await oneRun(jobOf("step"), {
+        exchange: () => refusing(status, type),
+        deps: status === 404 ? unserved : {},
+      });
       const consumed = of(rs, "budget.usage.consumed").map((x) => body(x));
       expect({
         end: end(rs),
+        sent: f.bodies.map((b) => b.model),
         error: body(of(rs, "model.call.failed")[0]).error,
         consumed: consumed.map((c) => [c.channel, c.charged, c.basis]),
         released: of(rs, "budget.reservation.released").length,
         egress: rs.filter((x) => EGRESS.includes(x.kind)).length,
       }).toMatchObject({
         end: ["ledger.run.failed", "budget_unpriced", "policy"],
+        sent: [status === 404 ? id.model : MODEL.model],
         error: { class: cls, retryable: false, status, providerType: type },
         consumed: [
           [
@@ -288,61 +275,29 @@ describe("P7: the packed bin's model transport (route T105e)", () => {
   });
 });
 
-describe("P8: a mid-stream cancel (return)", () => {
-  it.each([
-    ["the stream cut at the run's abort (holdNext's form)", true],
-    ["the inner stream drained to the client's own aborted end", false],
+describe("P8: a mid-stream cancel (return; worker ruling 2 for T105, point 3)", () => {
+  it.each<[Cut, readonly string[], string, string, number]>([
+    ["return", ["cancelled", "principal", "operator"], "aborted", "estimator", 1],
+    ["drain", ["cancelled", "principal", "operator"], "aborted", "provider", 1],
+    ["throw", ["failed", "budget_unpriced", "policy"], "unknown", "estimator", 0],
   ])(
-    "%s: the run ends cancelled, the cut call charged by budget.usage.consumed, cost unpriced",
-    async (_name, cut) => {
-      const hooks = (held: Handle): Lv01Hooks => {
-        const wrap = (client: contractsModel.ModelClient): contractsModel.ModelClient => ({
-          capabilities: (m, o) => client.capabilities(m, o),
-          estimate: (q) => client.estimate(q),
-          async *stream(request, call, options) {
-            let first = true;
-            for await (const e of client.stream(request, call, options)) {
-              yield e;
-              if (e.type !== "start" && first) {
-                first = false;
-                const [en, run] = [held.h?.engine(), held.h?.runs.get(1)];
-                if (en && run) {
-                  const operationId = `op-${crypto.randomUUID()}`;
-                  void sessionOf(en).runs.cancel({ operationId, run, reason: "P8" } as never);
-                }
-                const signal = options?.signal;
-                await new Promise<void>((resolve) => {
-                  if (signal?.aborted) {
-                    resolve();
-                  }
-                  signal?.addEventListener("abort", () => resolve(), { once: true });
-                });
-                if (cut) {
-                  return;
-                }
-              }
-            }
-          },
-        });
-        return { injection: () => ({ wrap }) };
-      };
-      const { rs } = await oneRun(jobOf("cancel", { form: "in-process" }), { hooks });
-      const consumed = of(rs, "budget.usage.consumed").map((x) => body(x));
+    "%s: the run ends %j, the cut call's class %s, its charge in budget.usage.consumed, cost unpriced",
+    async (how, [kind, by, cause], cls, channel, interrupts) => {
+      const { rs } = await oneRun(jobOf("cancel", { form: "in-process" }), { hooks: cutMid(how) });
       const t = body(rs.at(-1));
       expect({
-        end: [rs.at(-1)?.kind, t.by, t.cause],
+        end: [rs.at(-1)?.kind, t.by ?? t.reason, t.cause],
         error: body(of(rs, "model.call.failed")[0]).error,
-        interrupt: of(rs, "kernel.interrupt.applied").length,
-        consumed: consumed.map((c) => [
-          c.channel,
-          (c.charged as { cost_usd: unknown }).cost_usd,
-          (c.basis as { output_tokens: unknown }).output_tokens,
-        ]),
-      }).toEqual({
-        end: ["ledger.run.cancelled", "principal", "operator"],
-        error: { class: "aborted", retryable: false },
-        interrupt: 1,
-        consumed: [[cut ? "estimator" : "provider", "unpriced", "estimated"]],
+        interrupts: of(rs, "kernel.interrupt.applied").length,
+        consumed: of(rs, "budget.usage.consumed").map((x) => {
+          const c = body(x) as { channel: string; charged: object; basis: object };
+          return [c.channel, c.charged, c.basis];
+        }),
+      }).toMatchObject({
+        end: [`ledger.run.${String(kind)}`, by, cause],
+        error: { class: cls, retryable: false },
+        interrupts,
+        consumed: [[channel, { cost_usd: "unpriced" }, { output_tokens: "estimated" }]],
       });
     },
     120_000,

@@ -1,7 +1,7 @@
 import "../no-network.js";
 // T105 (ADR-453): LV-10's seven jobs and their admission over the fixture journal (AC2); each job's
-// bound envelope, the additive option and its timeouts (AC3); and the `step` and `wall` ceilings end
-// to end at K = 5 over T44's recorded exchanges, egress denied, the census empty (AC4). The `wall`
+// bound envelope, the additive option and its timeouts (AC3); and the four ceilings, each job end to
+// end at K = 5 over T44's recorded exchanges, egress denied, the census empty (AC4). The `wall`
 // case moves the host's `Date` at each run's first sent request and restores it (worker ruling 1 for
 // T105); no case here runs concurrently, and none sleeps.
 import { dirname } from "node:path";
@@ -238,30 +238,37 @@ describe("LV-10's envelopes (AC3)", () => {
   }, 120_000);
 });
 
-describe("LV-10's step and wall ceilings at fixture (AC4)", () => {
+describe("LV-10's four ceilings at fixture (AC4)", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("step: each of five runs ends budget_exhausted{steps} at 2 with no third call, every trial scored, egress denied", async () => {
-    const j = jobOf("step");
-    const f = await lv10Fixture(j);
-    const { r, subjects, census: seen } = await ranOf(f, j);
-    const exhausted = subjects.map((rs) => body(rs.at(-1)));
-    expect({
-      record: r.record?.outcome,
-      scored: [r.report?.ok, trialsOf(r)],
-      ends: subjects.map(endOf),
-      at: exhausted.map((x) => [x.limit, x.observed]),
-      census: seen,
-    }).toEqual({
-      record: "completed",
-      scored: [true, ["scored", "scored", "scored", "scored", "scored"]],
-      ends: subjects.map(() => ["ledger.run.budget_exhausted", "steps", 2]),
-      at: subjects.map(() => [2, 2]),
-      census: [0, 0, []],
-    });
-  }, 300_000);
+  it.each<[Lv10Key, string, number, unknown]>([
+    ["step", "steps", 2, 2],
+    ["token", "total_tokens", 2, 10],
+    ["cost", "cost_usd", 3, { coefficient: "102", scale: 6 }],
+  ])(
+    "%s: each of five runs ends budget_exhausted{%s} after %i calls with no call past it, every trial scored, egress denied",
+    async (id, dimension, calls, observed) => {
+      const j = jobOf(id);
+      const { r, subjects, census: seen } = await ranOf(await lv10Fixture(j), j);
+      const exhausted = subjects.map((rs) => body(rs.at(-1)));
+      expect({
+        record: r.record?.outcome,
+        scored: [r.report?.ok, trialsOf(r)],
+        ends: subjects.map(endOf),
+        at: exhausted.map((x) => [x.limit, x.observed]),
+        census: seen,
+      }).toEqual({
+        record: "completed",
+        scored: [true, ["scored", "scored", "scored", "scored", "scored"]],
+        ends: [1, 2, 3, 4, 5].map(() => ["ledger.run.budget_exhausted", dimension, calls]),
+        at: subjects.map(() => [LV10_CEILINGS[dimension as keyof typeof LV10_CEILINGS], observed]),
+        census: [0, 0, []],
+      });
+    },
+    300_000,
+  );
 
   it("wall: each of five runs ends budget_exhausted{run_wall_ms} at the first boundary past the moved Date, with no call after it", async () => {
     const ADVANCE = 6_000;
@@ -299,7 +306,7 @@ describe("LV-10's step and wall ceilings at fixture (AC4)", () => {
       moved: 5,
       record: "completed",
       scored: [true, ["scored", "scored", "scored", "scored", "scored"]],
-      ends: subjects.map(() => ["ledger.run.budget_exhausted", "run_wall_ms", 3]),
+      ends: [1, 2, 3, 4, 5].map(() => ["ledger.run.budget_exhausted", "run_wall_ms", 3]),
       limit: subjects.map(() => LV10_CEILINGS.run_wall_ms),
       past: subjects.map(() => true),
       census: [0, 0, []],
