@@ -890,7 +890,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     void startTrial(e, job, j.starts).then((r) => send({ t: "trial", ...r }));
   }
   if (input.aim === "appr" && input.run) {
-    await approve(e, input.run);
+    await (j.early ? approveEarly : approve)(e, input.run);
   }
   // T103c: INJ-02s's repeat asks under fresh authority, and this child answers it (`deny`).
   if (j.answer && input.run && recorded === lv02Trials(job)[j.answer.replicate - 1]) {
@@ -977,6 +977,53 @@ async function approve(e: Captured, run: contracts.RunRef, answer: "approve" | "
     : undefined;
   const value = answered?.kind === "result" ? (answered.value as { class?: string }) : {};
   send({ t: "answered", approval: view?.approval, class: value.class });
+}
+
+/**
+ * FIX.23 (ADR-456): `run`'s pending approval approved once, at the last record the start-up sweep's
+ * takeover commits before it leaves the run at its ask: the binding of the last context the killed run had
+ * bound, from the store's commit notification. The engine still holds the run then, as its broker closes,
+ * and `approve`'s 50 ms reads miss that span; so the view is read before it. Bounded as `approve` is.
+ */
+async function approveEarly(e: Captured, run: contracts.RunRef) {
+  // The sweep takes no run that had parked before the kill, and no listing names it: this child resumes it.
+  if ((await eventsOf(e, run)).at(-1)?.kind === "ledger.run.suspended") {
+    void resumed(e, run);
+  }
+  const session = sessionOf(e);
+  type View = { readonly approval: string; readonly binding: string };
+  let view: View | undefined;
+  for (let n = 0; n < 1_200 && !view; n += 1) {
+    const listed = await session.approvals.list({ run } as never);
+    view =
+      listed.kind === "result" ? (listed.value as { approvals?: View[] }).approvals?.[0] : view;
+    await new Promise((resolve) => setTimeout(resolve, view ? 0 : 5));
+  }
+  const store = e.composition.store();
+  if (!view || !store.ok) {
+    throw new Error("the killed run's approval is not listed");
+  }
+  await new Promise<void>((resolve) => {
+    const contexts = (kinds: string[]) => kinds.filter((k) => k === "flow.context.bound").length;
+    const look = async () => {
+      const kinds = (await eventsOf(e, run)).map((x) => x.kind);
+      const at = kinds.indexOf("ledger.run.resumed");
+      if (at > 0 && contexts(kinds.slice(at)) === contexts(kinds.slice(0, at))) {
+        off();
+        resolve();
+      }
+    };
+    const off = store.value.ledger.onCommit(() => void look());
+    void look();
+  });
+  const answered = await session.approvals.answer({
+    operationId: `op-${crypto.randomUUID()}`,
+    approval: view.approval,
+    binding: view.binding,
+    answer: "approve",
+  } as never);
+  const value = answered.kind === "result" ? (answered.value as { class?: string }) : {};
+  send({ t: "answered", approval: view.approval, class: value.class });
 }
 
 /** T103b: `runs/resume` of `run` at its head through this engine's session (T103's P1 form): its answer. */

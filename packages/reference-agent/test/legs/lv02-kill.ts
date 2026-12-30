@@ -119,6 +119,8 @@ export interface EngineJob {
   readonly repeat?: { readonly replicate: number; readonly call: number };
   /** T103c: in a resuming child, the replicate's pending approval answered `answer` (INJ-02s's `deny`). */
   readonly answer?: { readonly replicate: number; readonly answer: "approve" | "deny" };
+  /** FIX.23 (ADR-456): in a resuming child, the killed run's approval answered from its takeover's last commit. */
+  readonly early?: boolean;
   /** T103c: in a resuming child, the replicate whose test command is the aim (INJ-02t). */
   readonly verifyAt?: number;
   /** T103c: INJ-02n's changed composition: every request with a changed strategy binding, and no eval run. */

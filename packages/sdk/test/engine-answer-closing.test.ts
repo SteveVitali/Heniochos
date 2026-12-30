@@ -7,12 +7,21 @@ import "./no-network.js";
 // binding before it counts the pending approvals, and `connect` a build before its broker opens. A wait
 // is a bounded number of reads of the run's record, never the clock's. Fake credentials only.
 import type * as Authority from "@heniochos/authority";
-import { type EventEnvelope, type RunRef, digest, ok } from "@heniochos/contracts";
+import {
+  type EventEnvelope,
+  type Refusal,
+  type RunRef,
+  digest,
+  err,
+  ok,
+  refusal,
+} from "@heniochos/contracts";
 import type * as Replay from "@heniochos/effects/replay";
 import type * as Egress from "@heniochos/egress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resumeRun } from "../src/defaults/composed-resume.js";
 import { startRun } from "../src/defaults/composed-run.js";
+import type * as Disclosure from "../src/defaults/run-disclosure.js";
 import { ASKED, approvalWorld, asking, startAsking, suspended, until } from "./approval-support.js";
 import {
   type Block,
@@ -28,6 +37,7 @@ import {
   type Answer,
   CODING,
   type EngineWorld,
+  LATER,
   engineWorld,
   hold,
   recordsOf,
@@ -35,12 +45,23 @@ import {
 } from "./engine-support.js";
 
 /** The seams a case holds: each armed one waits, once reached, until the case opens it. */
-const seams = vi.hoisted(() => new Map<string, () => Promise<void>>());
+const seams = vi.hoisted(() => new Map<string, () => Promise<Refusal | undefined>>());
+/** Each broker a build asked for. */
+const connected = vi.hoisted(() => [] as unknown[]);
+vi.mock("../dist/defaults/run-disclosure.js", async (original) => {
+  const m = await original<typeof Disclosure>();
+  const engineDisclosures: typeof m.engineDisclosures = (i) => {
+    const r = m.engineDisclosures(i);
+    return { ...r, revokeAll: async () => (await seams.get("drain")?.(), await r.revokeAll()) };
+  };
+  return { ...m, engineDisclosures };
+});
 vi.mock("@heniochos/egress", async (original) => {
   const m = await original<typeof Egress>();
   const connectBroker: typeof m.connectBroker = async (...a) => {
-    await seams.get("connect")?.();
-    const r = await m.connectBroker(...a);
+    connected.push(a);
+    const failed = await seams.get("connect")?.();
+    const r = failed ? err(failed) : await m.connectBroker(...a);
     const close = async () => (
       await seams.get("close")?.(),
       r.ok ? await r.value.close() : undefined
@@ -78,14 +99,26 @@ vi.mock("@heniochos/authority", async (original) => {
 });
 afterEach(() => seams.clear());
 
-type Seam = "connect" | "count" | "release" | "close";
-/** Arms `seam`: `at` settles once a call reaches it, and `open` lets that call and every later one through. */
+type Seam = "connect" | "count" | "release" | "close" | "drain";
+/**
+ * Arms `seam`: `at` settles once a call reaches it, and `open` lets that call and every later one through.
+ * `fail` refuses the held call with a refusal (`connect`), or makes it throw.
+ */
 function arm(seam: Seam) {
-  let [reach, open] = [() => undefined as void, () => undefined as void];
+  let reach = () => undefined as void;
+  let settle = (_: { why?: Refusal | Error }) => undefined as void;
   const at = new Promise<void>((resolve) => (reach = resolve));
-  const opened = new Promise<void>((resolve) => (open = resolve));
-  seams.set(seam, () => (reach(), opened));
-  return { at, open: () => (seams.delete(seam), open()) };
+  const opened = new Promise<{ why?: Refusal | Error }>((resolve) => (settle = resolve));
+  seams.set(seam, async () => {
+    reach();
+    const { why } = await opened;
+    if (why instanceof Error) {
+      throw why;
+    }
+    return why;
+  });
+  const fail = (why?: Refusal | Error) => (seams.delete(seam), settle(why ? { why } : {}));
+  return { at, open: () => fail(), fail };
 }
 /** A granted command: its dispatch opens the placement, whose recorded probe the asks' views read. */
 const GRANTED: Block = { tool: "shell", id: "toolu_1", input: { argv: [CHECK] } };
@@ -143,7 +176,7 @@ const call = async ({ e, run }: Case, method: string, id: string, more: object =
   const expectedHead = store.ok ? await store.value.ledger.reader.head(run) : undefined;
   return e.call(method, { operationId: id, run, expectedHead, ...more });
 };
-const resume = (c: Case) => call(c, "runs/resume", "op-r");
+const resume = (c: Case, id = "op-r") => call(c, "runs/resume", id);
 interface View {
   readonly approval: string;
   readonly binding: string;
@@ -154,13 +187,16 @@ const viewOf = async ({ e }: Case): Promise<View> => {
   const listed = (await e.call("approvals/list", {})).result as { approvals?: View[] } | undefined;
   return listed?.approvals?.[0] as View;
 };
+const answering = (v: View, choice: "approve" | "deny", id: string) => ({
+  operationId: id,
+  approval: v.approval,
+  binding: v.binding,
+  answer: choice,
+});
 const answer = ({ e }: Case, v: View, choice: "approve" | "deny", id = "op-a") =>
-  e.call("approvals/answer", {
-    operationId: id,
-    approval: v.approval,
-    binding: v.binding,
-    answer: choice,
-  });
+  e.call("approvals/answer", answering(v, choice, id));
+const cancel = ({ e, run }: Case) =>
+  e.call("runs/cancel", { operationId: "op-c", run, reason: "not needed" });
 /** What the client read: the answer's class, and its refusal's code. */
 const read = (a: Answer) => {
   const code = (a.result as { refusal?: { code?: string } } | undefined)?.refusal?.code;
@@ -341,5 +377,249 @@ describe("a driven run's answer, and the hold a refused resume leaves (FIX.23 AC
       held.open();
     }
     expect(await r.exit()).toMatchObject({ kind: "suspended", stop: "evicted" });
+  });
+});
+
+/** A run at its ask that no drive of the engine holds any longer: its resume's exit has settled. */
+async function resumed(label: string): Promise<Case & { readonly view: View }> {
+  const c = await evicted(label, EDIT);
+  expect(read(await resume(c))).toEqual(["success"]);
+  return { ...c, view: await viewOf(c) };
+}
+const HOST_STOP = ["unavailable", "host_shutdown"];
+const CANCELLED = { takeovers: 2, resolved: 0, end: "ledger.run.cancelled" };
+
+describe("calls that wait together, and an answer whose resume fails (FIX.23 AC4)", () => {
+  it("gives two answers in the span one resolution, one takeover and one `already_resolved`", async () => {
+    const c = await evicted("closing-two-answers", EDIT);
+    const held = arm("close");
+    try {
+      void resume(c);
+      await held.at;
+      const view = await viewOf(c);
+      const both = [answer(c, view, "approve"), answer(c, view, "approve", "op-b")] as const;
+      await waits(c, both[0]);
+      held.open();
+      expect([await reads(c, both[0]), await reads(c, both[1])]).toEqual([
+        ["success"],
+        ["refused-before-mutation", "already_resolved"],
+      ]);
+      expect(await facts(c)).toEqual(TAKEN);
+    } finally {
+      held.open();
+    }
+  });
+
+  it("takes an answer and a cancel that wait together in the order they came", async () => {
+    const c = await evicted("closing-answer-cancel", EDIT);
+    const held = arm("close");
+    try {
+      void resume(c);
+      await held.at;
+      const answered = answer(c, await viewOf(c), "approve");
+      await waits(c, answered);
+      const cancelled = cancel(c);
+      await waits(c, cancelled);
+      // The run driven on by the answer's takeover is held at its next model call, where the cancel meets it.
+      hold(c.e.k);
+      held.open();
+      expect([await reads(c, answered), await reads(c, cancelled)]).toEqual([
+        ["success"],
+        ["success"],
+      ]);
+      expect(await facts(c)).toEqual({ ...CANCELLED, resolved: 1 });
+    } finally {
+      held.open();
+    }
+  });
+
+  it("refuses an answer behind a cancel `closed`", async () => {
+    const c = await evicted("closing-cancel-answer", EDIT);
+    const held = arm("close");
+    try {
+      void resume(c);
+      await held.at;
+      const view = await viewOf(c);
+      const cancelled = cancel(c);
+      await waits(c, cancelled);
+      const answered = answer(c, view, "approve");
+      await waits(c, answered);
+      held.open();
+      expect([await reads(c, cancelled), await reads(c, answered)]).toEqual([
+        ["success"],
+        ["refused-before-mutation", "closed"],
+      ]);
+      expect(await facts(c)).toEqual(CANCELLED);
+    } finally {
+      held.open();
+    }
+  });
+
+  it.each([
+    ["refused before its takeover", "connect", refusal("egress_unavailable", "a test's refusal")],
+    ["crashed after its takeover", "count", new RangeError("a test's crash")],
+  ] as const)("answers a call that waits on a resume that ends %s", async (_, seam, why) => {
+    const c = await resumed(`closing-failed-${seam}`);
+    const held = arm(seam);
+    try {
+      const failed = resume(c, "op-f");
+      await held.at;
+      const answered = answer(c, c.view, "approve");
+      await waits(c, answered);
+      held.fail(why);
+      expect(await reads(c, failed)).not.toBe(WAITS);
+      expect(await reads(c, answered)).toEqual(["success"]);
+      expect(await facts(c)).toEqual({ ...TAKEN, takeovers: seam === "count" ? 3 : 2 });
+    } finally {
+      held.open();
+    }
+  });
+
+  it("ends a waiting call the caller aborts, `ledger_unavailable`, with no takeover after it", async () => {
+    const c = await evicted("closing-abort", EDIT);
+    const held = arm("close");
+    try {
+      const first = resume(c);
+      await held.at;
+      const quit = new AbortController();
+      const params = answering(await viewOf(c), "approve", "op-a");
+      const request = { jsonrpc: "2.0", id: 1, method: "approvals/answer", params };
+      const answered = c.e.owner.call(request as never, { signal: quit.signal }) as Promise<Answer>;
+      await waits(c, answered);
+      quit.abort();
+      expect(await reads(c, answered)).toEqual(["unavailable", "ledger_unavailable"]);
+      held.open();
+      await first;
+      expect(await facts(c, 60)).toMatchObject({ takeovers: 1, resolved: 0 });
+    } finally {
+      held.open();
+    }
+  });
+});
+
+describe("a cancel in the span (FIX.23 AC5)", () => {
+  it.each(["release", "close"] as const)(
+    "ends the run `cancelled` once, after the exit (held at the %s)",
+    async (seam) => {
+      const c = await evicted(`closing-cancel-${seam}`, EDIT);
+      const held = arm(seam);
+      try {
+        void resume(c);
+        await held.at;
+        const cancelled = cancel(c);
+        await waits(c, cancelled);
+        held.open();
+        expect(await reads(c, cancelled)).toEqual(["success"]);
+        expect(await facts(c)).toEqual(CANCELLED);
+        // The principal's reason, captured content of the run's own scope, read back through the store.
+        const { reason } = (await recordsOf(c.e.k, c.run)).at(-1)?.payload as { reason: never };
+        const store = c.e.k.c.store();
+        const kept = store.ok ? await store.value.ledger.reader.content(reason) : undefined;
+        expect(kept?.state === "ok" && new TextDecoder().decode(kept.bytes)).toBe("not needed");
+      } finally {
+        held.open();
+      }
+    },
+  );
+
+  it("is taken in place when the resume it waits on counts no approval pending", async () => {
+    const c = await evicted("closing-cancel-count", EDIT, "command");
+    const held = arm("count");
+    try {
+      void resume(c);
+      await held.at;
+      const cancelled = cancel(c);
+      await waits(c, cancelled);
+      hold(c.e.k);
+      held.open();
+      expect(await reads(c, cancelled)).toEqual(["success"]);
+      expect(await facts(c)).toEqual({ ...CANCELLED, takeovers: 1 });
+    } finally {
+      held.open();
+    }
+  });
+});
+
+describe("the engine's drain (FIX.23 AC6)", () => {
+  it("answers a waiting answer and a waiting cancel `host_shutdown`, and neither takes the run over", async () => {
+    const c = await evicted("closing-drain", EDIT);
+    const [held, drain] = [arm("close"), arm("drain")];
+    try {
+      void resume(c);
+      await held.at;
+      const calls = [answer(c, await viewOf(c), "approve"), cancel(c)] as const;
+      await waits(c, calls[0]);
+      const drained = c.e.k.c.drain(LATER);
+      const read = [await reads(c, calls[0], 200), await reads(c, calls[1], 200)];
+      held.open();
+      // The drain is held open, so a takeover after the exit would still find the store and commit.
+      const { takeovers, resolved } = await facts(c, 400);
+      expect({ read, takeovers, resolved }).toEqual({
+        read: [HOST_STOP, HOST_STOP],
+        takeovers: 1,
+        resolved: 0,
+      });
+      drain.open();
+      expect(await drained).toMatchObject({ kind: "drained", completed: true });
+    } finally {
+      held.open();
+      drain.open();
+    }
+  });
+
+  it.each([
+    ["answer", "connect"],
+    ["cancel", "connect"],
+    ["answer", "close"],
+    ["cancel", "close"],
+  ] as const)(
+    "ends the %s's takeover that waits at the %s when the drain begins",
+    async (method, seam) => {
+      const c = await resumed(`closing-drain-${method}-${seam}`);
+      const [held, drain] = [arm(seam), arm("drain")];
+      try {
+        if (seam === "close") {
+          // Another run that has ended and is closing: the takeover's claim waits for its exit.
+          await c.e.call("runs/start", { operationId: "op-s", definition: { tag: "coding" } });
+          await held.at;
+        }
+        const builds = connected.length;
+        const called = method === "answer" ? answer(c, c.view, "approve") : cancel(c);
+        await (seam === "close" ? waits(c, called) : held.at);
+        const drained = c.e.k.c.drain(LATER);
+        held.open();
+        expect(await reads(c, called)).toEqual(HOST_STOP);
+        expect(connected.length - builds).toBe(seam === "close" ? 0 : 1);
+        expect(await facts(c, 400)).toMatchObject({ takeovers: 1, resolved: 0 });
+        drain.open();
+        expect(await drained).toMatchObject({ completed: true });
+      } finally {
+        held.open();
+        drain.open();
+      }
+    },
+  );
+
+  it("stops a run whose start is still building when the drain begins", async () => {
+    const e = await world("closing-drain-start", EDIT);
+    const [held, drain] = [arm("connect"), arm("drain")];
+    try {
+      const started = e.call("runs/start", { operationId: "op-s", definition: { tag: "coding" } });
+      await held.at;
+      const drained = e.k.c.drain(LATER);
+      held.open();
+      const c = { e, run: runOf(await started) };
+      const stops = async () => {
+        const last = (await recordsOf(e.k, c.run)).at(-1);
+        return [last?.kind, (last?.payload as { driverStop?: string } | undefined)?.driverStop];
+      };
+      await facts(c, 400);
+      expect(await stops()).toEqual([SUSPENDED, "host_shutdown"]);
+      drain.open();
+      expect(await drained).toMatchObject({ completed: true });
+    } finally {
+      held.open();
+      drain.open();
+    }
   });
 });

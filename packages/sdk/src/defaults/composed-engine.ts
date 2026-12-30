@@ -38,6 +38,7 @@ import type {
   Engine,
   EngineBinding,
   EngineFrame,
+  EngineHandled,
   EngineHandler,
   EnginePrincipal,
 } from "@heniochos/contracts/engine";
@@ -1051,18 +1052,15 @@ export async function startEnginePlane(
     hold: () => undefined,
     wake,
   });
-  /**
-   * `runs/cancel` (T94n.2; ADR-339): a driven run's through the run methods' cancel, unchanged; a run no
-   * engine drives through the parked cancel's takeover, answered from the record as theirs is.
-   */
-  const cancel: EngineHandler = async (call, options) => {
+  const over: EngineHandled = {
+    kind: "refused",
+    refusal: refusal("closed", "the run has ended", ["run"]),
+  };
+  /** The parked cancel's takeover (T94n.2; ADR-339), answered from the record as the run methods' cancel is. */
+  async function parkedCancel(call: Parameters<EngineHandler>[0]): Promise<EngineHandled> {
     const p = call.params as { run: RunRef; reason: string };
-    const head = await reader.head(p.run, options);
-    if (host.held(p.run) || head.kind === "empty") {
-      return (runPart["runs/cancel"] as EngineHandler)(call, options);
-    }
     if (await ended(p.run)) {
-      return { kind: "refused", refusal: refusal("closed", "the run has ended", ["run"]) };
+      return over;
     }
     const r = await cancelled(p.run, {
       reason: p.reason,
@@ -1072,7 +1070,7 @@ export async function startEnginePlane(
     const closed = r.ok ? (r.value as { refused?: { code: string } }).refused : undefined;
     if (!r.ok || closed) {
       const why = r.ok ? refusal(closed?.code as string, "the run has ended", ["run"]) : r.error;
-      return { kind: "refused", refusal: why };
+      return { kind: why.code === shutdown.code ? "unavailable" : "refused", refusal: why };
     }
     let last: EventEnvelope | undefined;
     for await (const e of reader.events(p.run, { kinds: ["ledger.run.cancelled"] })) {
@@ -1080,6 +1078,27 @@ export async function startEnginePlane(
     }
     const record = { stream: last?.stream, seq: last?.seq, hash: last?.hash } as RecordRef;
     return { kind: "accepted", record, target: record.stream, value: { terminal: "cancelled" } };
+  }
+  /**
+   * `runs/cancel` (T94n.2; ADR-339), routed as an answer is (ADR-456): through the run methods' cancel,
+   * unchanged, while the run's kept drive can act on it; else through the parked cancel's takeover. A run
+   * whose terminal is committed is refused `closed` before any wait.
+   */
+  const cancel: EngineHandler = async (call, options) => {
+    const { run } = call.params as { run: RunRef };
+    const driven = () => (runPart["runs/cancel"] as EngineHandler)(call, options);
+    const head = await reader.head(run, options);
+    if (head.kind === "empty" || host.kept(run)?.it.drive.open()) {
+      return driven();
+    }
+    if (await ended(run)) {
+      return over;
+    }
+    return routed(run, options?.signal, {
+      driven,
+      parked: () => parkedCancel(call),
+      unavailable: (why) => ({ kind: "unavailable", refusal: why }),
+    });
   };
   // `runs/start` keeps its call's commitment for `launch` until it answers; the engine runs one call
   // at a time per operation, so no other call replaces it meanwhile.
