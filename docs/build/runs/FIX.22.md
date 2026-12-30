@@ -136,6 +136,25 @@ Measured at the commit that carries it, added and removed lines together:
 - Up to 700, with the four readings as the contract expects: on to part B, no return.
 - In neither of the START's two lists, so named here and not counted: `effects`' `README.md` 3, `api/policy.json` 2, and the two version lines 4. With them the figure is 704.
 
+## The fixture reports (AC9)
+
+Each job ran from `packages/reference-agent` on part B's commit (`2379f35a`), under `env -i` with `PATH` the worktree's Node, `/usr/sbin`, `/usr/bin` and `/bin`, `HOME` and `TMPDIR` in scratch, the flag alone, and no key name set. `STOP-PAID` was present throughout. Each rewritten directory was copied to scratch, restored with `git checkout -- <that directory>`, and its `git status --porcelain` read empty. The 52 files of `lv02-g0/`, `lv02-g0-fixture/`, `lv05-g0/` and `lv05-g0-fixture/` have the same SHA256 before and after both jobs.
+
+| Job | Ran | Result |
+|---|---|---|
+| `LV02_JOB=fixture`, `test/lv02-job.test.ts`, the five jobs and `fixture after the gate` | 22:29:16Z to 22:32:45Z, load 27, 18 GiB | 6 passed, 42 skipped |
+| `LV05_JOB=fixture`, `test/lv05-job.test.ts`, `fixture j1` to `j4` and `fixture after the gate` | 22:33:36Z to 22:39:31Z, load 34, lowest 17 GiB | 5 passed, 35 skipped |
+
+Every value was compared, with digests, stamps and ids set aside. **No claim, cell, reading or outcome moved.** What moved is each report's store counts: the ledger check's records, and the byte scan's, which reads about two for each. The added records were counted in the re-run's own stores, by kind:
+
+| Report | Final store's records | Blobs | Why |
+|---|---|---|---|
+| LV-02 `mid` | 663 to 666 | same | r2's held `shell`: one `unknown{run_closed}`, one `run_close`, one placement revoked `run-closed` |
+| LV-02 `b3` | 1,962 to 683 | 919 to 333 | FIX.20 took it to 677 and 333 and did not regenerate it (its run ledger). This fix adds 6: six recovered `unknown` effects listed by `run_close`. The kills' snapshots gain 1 to 4 |
+| LV-02 `c02c` | 252 to 253 | same | run 1's recovered `unknown` listed. Its one `abandoned{run_ended}` is the parked cancel's own close, as landed |
+| LV-05 `j1`, `j2`, `j3` | 1,608 to 1,610; 1,748 to 1,750; 1,408 to 1,410 | same | the kill's dispatch, `unknown{run_closed}` and listed. No revoke is recorded: the kill ended the run's broker |
+| LV-02 `b4`, `appr`; LV-05 `j4`; both `claims.json`; the copied LV-01, LV-02 and LV-03 reports | no count moved | same | |
+
 ## Progress
 
 - 2026-12-30T14:31:05Z: part A's source written and built; no case yet.
