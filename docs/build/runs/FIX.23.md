@@ -19,6 +19,7 @@
 - 2026-12-30T10:40:58Z: both lists again, after the last source edit: `sdk` 87/87 (75.8 s) and `reference-agent` 94/94 (215.0 s), the 93 and this ticket's LV-02 case.
 - 2026-12-30T10:43:42Z: stopped before the gate for a ruling (Findings, 1). Deliverables 1 to 7 and 9 are committed. ADR-456 is drafted and not committed, because the ruling can change what it says. No gate command has run.
 - 2026-12-30T11:23:35Z: worker ruling 1 for FIX.23 (SHA256 3a809863…, matching) done: the approval aim holds, and a run that had parked is resumed before `approve` (its section below). ADR-456 is committed with it.
+- 2026-12-30T12:36:31Z: the final gate green on 90f5a157 (Evidence log). Closing.
 
 ## Deferrals read
 
@@ -142,3 +143,63 @@ Cases in `packages/sdk/test/engine-answer-closing.test.ts` unless named. Each mu
 - **The natural jobs:** 16 more `appr` jobs alone, checked by script: 80 snapshots of 80 end at 62, `authority.approval.requested`; every first answer read `success`; none stopped. With the seven files' own jobs, more than 20, with no stall and no late snapshot.
 - **AC7's mutant again,** with the holding child: killed on its own assertion, at the first replicate.
 - **Measured from the base:** 1,038 changed lines: `sdk`'s source 325, its cases 627, LV-02's 86. Under about 1,750.
+
+## Gap table
+
+The contract (SHA256 3f47b0d2…4bff), the START, rulings 1 and 2 for FIX.23 and worker ruling 1 for FIX.23 were re-read from disk.
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| D1 Pa1's probes, recorded in ADR-456 | a fixture reading | a fixture reading | met | the nine readings above; ADR-456 § Context |
+| D2 the signal | fixture-verified | fixture-verified | met | `composed-run.ts:429`, `:673`, `:2243`; `composed-resume.ts:316`; AC2's and AC3's cases; M2, M2b, M3b, M3c |
+| D3 the answer's route, the order, the aborted wait and the hold | fixture-verified | fixture-verified | met | `composed-engine.ts:875`, `:237`; AC1 to AC4; M1, M3a, M4, M7 |
+| D4 the cancel's route | fixture-verified | fixture-verified | met | `composed-engine.ts`, `cancel`; AC5; M5a, M5b |
+| D5 the drain | fixture-verified | fixture-verified | met | `composed-engine.ts:1170`, `:697`, `:726`, `:673`; `composed-resume.ts:76`, `:134`; AC6; M6a to M6d |
+| D6 the cases, each with its mutant | fixture-verified | fixture-verified | met | `test/engine-answer-closing.test.ts`, 24 cases; the shell call's approve and the two typed-failure cases hold without a mutant of their own, as the contract's table asks none |
+| D7 LV-02's case | fixture-verified | fixture-verified | met | `legs/lv02.test.ts`; M8 |
+| D8 ADR-456 | engineered | engineered | met | the ADR |
+| D9 the version | engineered | engineered | met | `sdk` 0.21.1; `pnpm api` moved the version line alone; `pnpm semver` 0 changes |
+| AC1, AC2, AC3, AC4, AC5, AC6, AC7 | fixture-verified | fixture-verified | met | the test matrix above, each mutant killed on its case's own assertion |
+| AC8 nothing else changes | fixture-verified | fixture-verified | met | the contract's landed list before and after; the forced matrix; no source outside `sdk`; no committed report moved |
+| AC9 the records | engineered | engineered | met | ADR-456, the version, the two notes on the LEDGER's lines |
+| worker ruling 1: the hold, the parked run's resume, the readings to show | fixture-verified | fixture-verified | met, with one reading not as expected (the race on the fixture's clock ends `failed`, not parked) | "Worker ruling 1" above; ADR-456 decision 8 |
+| the stop clauses | engineered | engineered | met (one stop returned: the second `appr` cause) | no change outside `sdk`'s three files and the tests, no new code, record, export or timer |
+| the size | engineered | engineered | met | 1,038 measured, under about 1,750 |
+| host safety: no paid or non-loopback call, no signal by a new case, no real `sandbox-exec`, no `glob` or `grep`, no host path | engineered | engineered | met (two scratch slips, recorded) | every new case imports the no-network guard |
+| operating clauses | engineered | engineered | met | this ledger; `check-build-memory.sh . --staged` |
+| self-review (implement-spec's on-disk fallback; no subagents) | engineered | engineered | met | the three source files, the cases and the child re-read from disk; nothing to change |
+
+## Evidence log
+
+- **The final gate, on 90f5a157, the final tree** (2026-12-30T11:27:15Z to 12:35:44Z). One command ran at a time under the 2x2 cap (`TURBO_CONCURRENCY=2 VITEST_MAX_WORKERS=2`). Load, disk, memory, swap, the power line and the last Sleep/Wake lines were read before and after each. While a command ran, the disk was read every 15 s and the lowest kept.
+  - `TURBO_FORCE=true pnpm typecheck` (11:27:15Z to 11:27:53Z): exit 0; 50/50, 0 cached, 35.5 s. 22.5 GiB and 29% of memory free before.
+  - `TURBO_FORCE=true pnpm test:matrix`, **forced** (11:28:01Z to 12:19:10Z): exit 0. v24.22.2 passed 51/51 in 24m40.0s and v26.13.0 passed 51/51 in 26m26.9s, each with 0 of 51 cached. 22.5 GiB and 30% before; 28.1 GiB and 32% after; the lowest 21.5 GiB.
+  - `pnpm format:check` (12:19:17Z), `pnpm lint:glossary` (12:19:41Z; 9,862 lines in 593 items), `pnpm registry:check` (12:19:45Z), `pnpm semver` (12:19:50Z; 0 changes) and `pnpm schemas:check` (12:19:55Z): each exit 0, clean. 28.0 GiB and 32 to 33% free.
+  - `TURBO_FORCE=true pnpm lint` (12:20:05Z to 12:21:25Z): exit 0; 51/51, 0 cached, 1m18.4s. 28.1 GiB and 32% before; the lowest 27.8 GiB.
+  - `pnpm api` (12:21:33Z to 12:21:50Z): exit 0; 85 files written, the tree clean, so no drift. 27.4 GiB and 34% before.
+  - `CONF_TERMS=… CONF_TERMS_FLOOR=50 pnpm lv11` (12:21:53Z to 12:35:44Z), with the log copier running (77 copies): exit 1, 59/66 pass, 6 not-run. Red only on `scope-104.overlap-scan` (expected). `scope-107.secret-scan`, `plat-100.node-lines` and `plat-410.adoption-graph` passed. 27.4 GiB and 35% before; the lowest 25.4 GiB.
+  - Load averages 9 to 27 at the commands' starts and ends; swap used 7,609 to 9,417 MB. The power read `AC Power` throughout. The last wake (2026-12-29T22:32:46Z) came before the gate, so no window held a sleep.
+  - **Nothing was rerun, and nothing waited** for disk or for memory. No command was stopped.
+- **LV-02's `appr` cases in the gate** (no rerun allowance): every one passed on both lines, and no job stopped. Two cases pin the snapshots' last record, AC3's "at its request's commit" and the 94-row case, and both passed on both lines. The other `appr` cases do not read it.
+- **What the count of 20 `appr` jobs rests on** (a precision on "Worker ruling 1" above, whose wording covers more than was read). The last record was read in 24 jobs with the final child and no delay: 18 run alone (the 16 there, and two before them), the two pinned cases of the seven files, and the same two on each Node line of the gate. All 120 snapshots end at the request. The other `appr` jobs of the seven files completed without a stop, and their snapshots' last records were not read.
+- **The watched times** (v24 / v26; `reference-agent`'s `test/` unless named):
+  - **New and changed files:** `sdk` `test/engine-answer-closing.test.ts` 24/24 in 71.6 / 72.0 s, slowest "takes an answer in the span as if a resume refused there had not been sent" (7.7 / 8.9 s); `sdk` `test/live-safety.test.ts` 4/4 in 0.5 / 1.1 s; `legs/lv02.test.ts` 17/17 in 138.2 / 118.7 s, slowest the `appr` ask case on v24 (33.5 s) and the refused resume on v26 (31.7 s). This ticket's `appr` case took 20.0 / 15.9 s; the 94-row case 189.1 / 221.9 s.
+  - **The files that run the changed child:** `legs/lv02-matrix` 12/12 in 114.2 / 119.6 s (the superseded writer 63.6 / 62.3 s); `legs/lv02-cells` 11/11 in 29.1 / 26.9 s; `legs/lv02-conditions` 8/8 in 26.6 / 28.8 s; `legs/lv02-evidence` 8/8 in 180.6 / 204.1 s; `legs/lv02-predicates` 6/6 in 189.2 / 222.0 s; `legs/lv02-processes` 9/9 in 73.3 / 85.7 s; `lv05-prechecks` 8/8 in 14.1 / 35.6 s.
+  - **The contract's landed `sdk` files among them:** `engine-held-answer` 27.6 / 22.3 s; `engine-disclosure` 24.0 / 29.7 s; `engine-access` 36.7 / 17.4 s; `engine-claim-release` 9.9 / 10.5 s; `engine-resume` 5.5 / 5.1 s; `engine-approvals` 1.7 / 1.5 s; `composed-resume-approvals` 3.1 / 3.2 s; `composed-lease` 35.2 / 13.2 s.
+  - `tooling/test/sdk-composed-containment.test.mjs` 27/27 in 62.0 / 63.6 s: the fence across two takeovers 3,497 / 3,980 ms; T97b's death case 1,274 / 1,507 ms; T94n.8's oracle case 1,136 / 1,072 ms.
+  - krn-221 101.4 / 87.1 s, against ADR-267's 600 s. The context kit's shards 31.7, 22.5, 6.3 / 6.7, 4.2, 3.6 s; the `effects` kit 12.9 / 12.1 s, with no S3 failure; `ledger`'s kit 10.8 / 15.4 s and `append.test.ts` 5.3 / 5.2 s.
+  - The census 31.2 / 39.0 s; the composition census 49.2 / 61.4 s (krn-224's reading over `sdk` 5.0 / 3.6 s); `standalone.test.mjs` 131.2 / 100.4 s; `secret-census-run` 5.4 / 4.7 s; `secret-census` 1.6 / 1.1 s; `kit-shards` 5.5 / 4.5 s.
+  - `sdk`'s `composed-tools` 12/12 in 36.7 / 23.8 s; `composed-secret-use` 7/7 in 6.6 / 8.6 s; `composed-skills-direct` 2/2 in 2.9 / 3.0 s. `legs/cases/case-set` 19/19 in 1.6 / 2.1 s.
+  - **Tooling checks that read packages:** `adoption-graph` 73.7 / 34.6 s; `api-report` 39.5 / 48.1 s; `licence` 12.8 / 8.9 s; `package-rules` 3.7 / 4.2 s; `reference-agent-graph` 3.1 / 3.0 s; `glossary` 3.7 / 0.8 s; `engine-surfaces` 0.9 / 0.3 s; `front-door` 0.5 / 0.2 s; `contracts-peers` 0.1 / 0.1 s.
+  - **Suites:** `reference-agent` 798 passed and 112 skipped (910) in 969.9 / 1,190.4 s; `sdk` 632 passed and 1 skipped (633) in 461.9 / 524.7 s; `sandbox` 201 in 14.9 / 13.6 s; `evals` 51 in 3.0 / 2.9 s; `kernel` 420 in 80.2 / 49.5 s; the root tooling 747 in 482.5 / 372.5 s.
+  - **The other leg files:** `lv01-fixture` 20.0 / 31.2 s; `lv01-conditions` 33.6 / 31.4 s; `lv01-checks` 9.1 / 8.9 s; `lv01-host-gate` 9.9 / 12.3 s; `lv01-host-job` 3.6 / 4.1 s; `lv01-predicates` 9.6 / 10.3 s; `lv03` 8.7 / 10.4 s; `lv03-evidence` 64.2 / 98.0 s; `lv03-free` 28.6 / 31.5 s; `lv03-conditions` 22.0 / 27.9 s; `lv03-predicates` 15.6 / 24.8 s; `lv03-probes` 18.9 / 37.5 s; `lv03-host` 6.7 / 7.3 s; `lv05` 20.3 / 24.8 s; `lv05-evidence` 256.8 / 356.4 s; `lv05-custody` 40.0 / 61.2 s; `lv05-predicates` 35.3 / 43.2 s; `lv05-pause` 31.6 / 32.1 s; `lv05-probes` 17.3 / 27.7 s; `lv05-conditions` 13.5 / 19.9 s; `lv05-host` 4.2 / 4.7 s; `lv10` 37.1 / 38.7 s; `lv10-cancel` 28.7 / 26.0 s; `lv10-guards` 11.4 / 14.5 s; `lv10-spend` 11.0 / 13.6 s; `driver` 11.4 / 17.6 s; the pre-checks `lv02` 21.4 / 23.8 s and `lv10` 20.7 / 25.4 s; `lv05-census` 9.3 / 12.5 s; `dry-run-scan` 10.8 / 15.3 s; `headless-bin` 5.0 / 7.0 s; `public-import` 1.7 / 1.7 s.
+  - No `sandbox runtime abort (ADR-408)`, `intern.c`, `SIGABRT` or "attempt 2 of 2" line in any output or in LV-11's 77 log copies.
+
+## Evidence report
+
+- **Verdict:** AC1 to AC8 met at fixture-verified; AC9 and the universal AC met, engineered. No live leg ran, and none is this fix's.
+- **Not verified here:** anything live. The bounded circle ADR-456 names (an egress ask raised by a command that the resume itself runs) and three of the six findings are read from the code.
+- **Open for the coordinator:** the six new OPEN FINDINGS lines. The parked run's empty listing is also T115's.
+- **Changed:** 1,038 lines (971 added, 67 removed), against about 1,750. The checkpoint measured 629.
+- **The trace line:** `runs/FIX.23.trace.jsonl`. Its usage reads `not-measured`: the tool measures it from the harness's transcripts, which the START forbids.
+- **ci:** none-declared (locally-green).
