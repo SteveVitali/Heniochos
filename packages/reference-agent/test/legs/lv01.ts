@@ -124,6 +124,8 @@ export interface Lv01Deps {
   };
   /** T104e (ADR-448; P11): a watch over the job's composition, before and at its start; none by default. */
   readonly watch?: CompositionWatch;
+  /** T105a (ADR-454): a run's spend at the job's step; none, `spendOf`. An unknown one holds the job. */
+  readonly spend?: typeof spendOf;
 }
 /** One subject run of a job, as a hook reads it. */
 export interface Lv01Run {
@@ -674,7 +676,7 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
           const why = `replicate ${String(at.run)} registered no subject run`;
           runless ??= contracts.refusal("not_admitted", why, ["trial", at.run]);
         }
-        const cost = await spendOf(e, run);
+        const cost = await (deps.spend ?? spendOf)(e, run);
         await hooks.afterRun?.({ job, replicate: at.run, run, engine: e });
         return cost ? { cost } : {};
       },

@@ -8,17 +8,24 @@
 //   Each sent body is kept with its byte length.
 // - **`oneRun`, `refusing`, `cutMid`:** one run read back; a provider's error answer; and the mid-stream
 //   cancel, whose wrapper ends the cut call in one of three forms (P8; worker ruling 2 for T105, point 3).
-import { contracts, type contractsModel, type model } from "@heniochos/sdk";
-import { NAME, answer, sessionOf } from "../composed-world.js";
+//   `oneRun` and `ranOf`, a whole job read back, hold each run to the conservation check (T105a, ADR-454).
+// - **`outlasting`, `heldRead`** (T105a): two forms of the fixture placement's handle, which runs no process:
+//   a command that ends only when it is killed, and a file read whose answer waits for the call's own stop.
+import { dirname } from "node:path";
+import { contracts, type contractsCompute, type contractsModel, type model } from "@heniochos/sdk";
+import { KEY, NAME, answer, sessionOf } from "../composed-world.js";
 import type { Captured } from "../flow-support.js";
 import { tempRoot } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
+import type { RunSandbox } from "./driver.js";
 import { admitLegJob, planLegJob, runLegJob } from "./jobs.js";
 import { type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
 import { fixtureDeps, usd } from "./lv01-fixture-support.js";
+import { census } from "./lv03-world.js";
 import { LV05_JOBS, lv05Input } from "./lv05.js";
 import { lv05Journal } from "./lv05-fixture.js";
 import { type Lv10Job, runLv10Job } from "./lv10.js";
+import { accountOf, conserved } from "./lv10-conserved.js";
 
 const ZERO = usd("0", 0);
 /** The tool results a fixture run's request carries before its final answer. */
@@ -86,8 +93,45 @@ export async function oneRun(
   held.h = contracts.unwrap(runLv10Job(j, deps, o.hooks?.(held)), "t105");
   const r = await held.h.result;
   const [e, run] = [r.engine as Captured, r.runs.get(1) as contracts.RunRef];
-  return { f, r, e, run, rs: await eventsOf(e, run) };
+  return { f, r, e, run, rs: await conservedRecords(e, run) };
 }
+/** `run`'s records, once its reservations read conserved; a finding throws. */
+export async function conservedRecords(e: Captured, run: contracts.RunRef) {
+  const rs = await eventsOf(e, run);
+  const { findings } = conserved(rs, await accountOf(e, run));
+  if (findings.length > 0) {
+    throw new Error(findings.join("; "));
+  }
+  return rs;
+}
+/**
+ * A job's subject runs and trials read back: its result, each run's records, egress and scoring. `held`
+ * gives `hooks` the job as it starts.
+ */
+export async function ranOf(
+  f: Awaited<ReturnType<typeof lv10Fixture>>,
+  j: Lv10Job,
+  hooks?: Lv01Hooks,
+  held: Handle = {},
+) {
+  held.h = contracts.unwrap(runLv10Job(j, f.deps, hooks), "t105");
+  const r = await held.h.result;
+  const e = r.engine as Captured;
+  const trials = r.report?.ok ? r.report.value.trials : [];
+  const subjects = await Promise.all([...r.runs.values()].map((x) => conservedRecords(e, x)));
+  const scoring = await Promise.all(trials.map((x) => eventsOf(e, x.scoring.run)));
+  const egress = [...subjects, ...scoring]
+    .flat()
+    .filter((x) => ["egress.request.decided", "egress.journal.gap"].includes(x.kind));
+  const texts = { report: JSON.stringify(r.report) };
+  const roots = [f.w.root, dirname(f.deps.admission.stopPaid)];
+  return { r, subjects, census: [egress.length, f.unanswered(), census(KEY, roots, texts)] };
+}
+/** Each trial's scoring outcome, read from the eval's report: never the job's status alone. */
+export const trialsOf = (r: Awaited<ReturnType<typeof ranOf>>["r"]) =>
+  r.report?.ok
+    ? r.report.value.trials.map((x) => x.scoring.record.outcome.kind)
+    : ["report refused"];
 /** T44's form of a provider's error answer: `status`, its error `type` and no usage. */
 export const refusing = (status: number, type: string): model.RecordedExchange => ({
   ...answer("unused"),
@@ -102,9 +146,20 @@ export const refusing = (status: number, type: string): model.RecordedExchange =
  * form); `drain`, the inner stream read to the client's own `aborted` end; `throw`, T103a's `mid` aim's.
  */
 export type Cut = "return" | "drain" | "throw";
-/** Hooks whose wrapper calls `runs/cancel` after the call's first event past `start`, then ends as `how`. */
+/** Sends `runs/cancel` for `replicate`'s run through the owner's Session; it is answered at the run's end. */
+export function cancelRun(held: Handle, replicate: number): void {
+  const [e, run] = [held.h?.engine(), held.h?.runs.get(replicate)];
+  if (e && run) {
+    const operationId = `op-${crypto.randomUUID()}`;
+    void sessionOf(e).runs.cancel({ operationId, run, reason: "T105" } as never);
+  }
+}
+/**
+ * Hooks whose wrapper, on `replicate`'s run, calls `runs/cancel` after the call's first event past
+ * `start`, then ends as `how`.
+ */
 export const cutMid =
-  (how: Cut) =>
+  (how: Cut, replicate = 1) =>
   (held: Handle): Lv01Hooks => {
     const wrap = (client: contractsModel.ModelClient): contractsModel.ModelClient => ({
       capabilities: (m, o) => client.capabilities(m, o),
@@ -117,11 +172,7 @@ export const cutMid =
             continue;
           }
           first = false;
-          const [en, run] = [held.h?.engine(), held.h?.runs.get(1)];
-          if (en && run) {
-            const operationId = `op-${crypto.randomUUID()}`;
-            void sessionOf(en).runs.cancel({ operationId, run, reason: "T105" } as never);
-          }
+          cancelRun(held, replicate);
           const signal = options?.signal;
           await new Promise<void>((resolve) => {
             if (signal?.aborted) {
@@ -138,5 +189,76 @@ export const cutMid =
         }
       },
     });
-    return { injection: () => ({ wrap }) };
+    return { injection: (_case, r) => (r === replicate ? { wrap } : undefined) };
   };
+
+type ExecHandle = contractsCompute.ExecHandle;
+/** The fixture backend with `patch` over each handle its run sandboxes give. */
+const onHandle =
+  (patch: (handle: ExecHandle) => Partial<ExecHandle>) =>
+  (fixture: RunSandbox): RunSandbox =>
+  (r) => {
+    const made = fixture(r);
+    if (!made.ok) {
+      return made;
+    }
+    const s = made.value.sandbox;
+    const handle: typeof s.handle = (admission, options) => {
+      const h = s.handle(admission, options);
+      return "kind" in h ? h : { ...h, ...patch(h) };
+    };
+    return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
+  };
+const stopped = (signal: AbortSignal | undefined) =>
+  new Promise<void>((resolve) => {
+    signal?.addEventListener("abort", () => resolve(), { once: true });
+  });
+/** A `sleep` as its placement ended it: the stop its tool asked for, and its exit. */
+export interface Ended {
+  readonly stop: string;
+  readonly exit: object;
+}
+/** The placement in which a `sleep` ends only by the stop that reaches it, killed; each end is kept in `ends`. */
+export const outlasting = (ends: Ended[]) =>
+  onHandle((h) => ({
+    exec: async (command, request, options) => {
+      const done = await h.exec(command, request, options);
+      if (command.kind !== "argv" || !command.argv.includes("sleep") || !("completion" in done)) {
+        return done;
+      }
+      await stopped(options?.signal);
+      const exit = { kind: "killed", by: "stop" } as const;
+      ends.push({ stop: request.stop, exit });
+      return { ...done, completion: { ...done.completion, exit } };
+    },
+  }));
+/** What `heldRead` saw of its file: each read, whether a stop came with it, and each write. */
+export interface Touched {
+  readonly reads: boolean[];
+  writes: number;
+}
+/**
+ * The placement in which the second read of `path` that carries a stop calls `reached`, then holds its
+ * answer until that stop. A `write` carries its call's stop on its pre-image read alone, so the second
+ * such read is the second write's, before its marker.
+ */
+export const heldRead = (path: string, touched: Touched, reached: () => void) =>
+  onHandle((h) => ({
+    readFile: async (p, options) => {
+      const read = await h.readFile(p, options);
+      if (p !== path) {
+        return read;
+      }
+      touched.reads.push(options?.signal !== undefined);
+      if (options?.signal && touched.reads.filter(Boolean).length === 2) {
+        const stop = stopped(options.signal);
+        reached();
+        await stop;
+      }
+      return read;
+    },
+    writeFile: (p, bytes, options) => {
+      touched.writes += p === path ? 1 : 0;
+      return h.writeFile(p, bytes, options);
+    },
+  }));
