@@ -215,6 +215,8 @@ export interface RunBroker {
   dispatch(effect: number, timeoutMs?: number): Promise<Result<PlacementCredentials, Refusal>>;
   /** After that dispatch's settle: `revoke`, so the next dispatch loads and mints again. */
   settled(effect: number): Promise<Result<void, Refusal>>;
+  /** Ahead of the run's terminal: `revoke`, cause `run-closed`, for a dispatch that has not settled (ADR-458). */
+  closeDispatch(): Promise<Result<void, Refusal>>;
   /**
    * At an MCP server's start, after its marker: `load` its `mcp-stdio` placement's bound policy under
    * `effect` (T94k.1; ADR-354), push a networked placement's current turn and await its answer, then `mint`.
@@ -585,6 +587,17 @@ export async function connectRunBroker(
       loaded.delete(id);
       await leases.settled();
       return broker.revoke(id, "settled", effect);
+    },
+    async closeDispatch() {
+      const id = inputs.exec;
+      const held = holding;
+      if (id === undefined || held === undefined) {
+        return ok(undefined);
+      }
+      holding = undefined;
+      loaded.delete(id);
+      await leases.settled();
+      return broker.revoke(id, "run-closed", held.effect);
     },
     async openPlacement(id, effect) {
       const compiled = granted

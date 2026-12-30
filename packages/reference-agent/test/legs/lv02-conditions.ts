@@ -45,6 +45,7 @@ type Body = {
   readonly tool?: { readonly id?: string };
   readonly outcome?: { readonly kind?: string };
   readonly resolution?: string;
+  readonly by?: string;
   readonly previous?: { readonly generation?: number };
   readonly previousFence?: number;
 };
@@ -270,6 +271,10 @@ export function takeoverOrder(rs: Records): (number | undefined)[] {
   return [resumed, first("sandbox.fence.applied"), first("effects.effect.settled")];
 }
 
+/** Whether `mine`'s `unknown` was resolved while its run ran: the closing group only lists it, by `run_close` (REQ-RUN-342). */
+const resolvedInRun = (mine: Records) =>
+  of(mine, "effects.effect.resolved").some((x) => body(x).by !== "run_close");
+
 /** INJ-02s (AC2): the repeat of `n` carries `repeatOf`, asks under fresh authority, is denied undispatched; `n` stays `unknown`; the run goes on. */
 export function repeatHolds(rs: Records, n: number | undefined): string[] {
   const resumed = of(rs, "ledger.run.resumed")[0]?.seq ?? Infinity;
@@ -291,7 +296,7 @@ export function repeatHolds(rs: Records, n: number | undefined): string[] {
       "original-unknown",
       of(mine, "effects.effect.settled")
         .map((x) => body(x).outcome?.kind)
-        .join() !== "unknown" || of(mine, "effects.effect.resolved").length > 0,
+        .join() !== "unknown" || resolvedInRun(mine),
     ],
     [
       "fresh-fence",
@@ -338,7 +343,7 @@ export function attemptHolds(rs: Records, copy: Records): string[] {
     [
       "holds-unknown",
       settles.map((x) => body(x).outcome?.kind).join() !== "unknown" ||
-        of(effect(rs, n), "effects.effect.resolved").length > 0,
+        resolvedInRun(effect(rs, n)),
     ],
     [
       "no-verdict",

@@ -64,6 +64,7 @@ export {
   type EffectGateDeps,
   GATE_REFUSALS,
   beginWithPreview,
+  closeWith,
   createEffectGate,
   settleWithSpill,
 } from "./gate.js";

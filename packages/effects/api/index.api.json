@@ -556,6 +556,14 @@
       ],
       "doc": "0c0de096798d2a3a"
     },
+    "closeWith": {
+      "kind": "function",
+      "signature": [
+        "function closeWith<T>(gate: EffectGate, group: readonly EventDraft[], write: (all: readonly EventDraft[]) => Promise<T>): Promise<T>;"
+      ],
+      "doc": "2967a3965fd8cb0f",
+      "async": true
+    },
     "createAttemptCap": {
       "kind": "function",
       "signature": [
