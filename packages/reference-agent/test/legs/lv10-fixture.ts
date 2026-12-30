@@ -20,7 +20,7 @@ import { tempRoot } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
 import type { RunSandbox } from "./driver.js";
 import { admitLegJob, planLegJob, runLegJob } from "./jobs.js";
-import { type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
+import { type Lv01Deps, type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
 import { fixtureDeps, usd } from "./lv01-fixture-support.js";
 import { census } from "./lv03-world.js";
 import { LV05_JOBS, lv05Input } from "./lv05.js";
@@ -31,6 +31,8 @@ import { accountOf, conserved } from "./lv10-conserved.js";
 const ZERO = usd("0", 0);
 /** The tool results a fixture run's request carries before its final answer. */
 export const NATURAL_RESULTS = 3;
+/** What a summariser's request asks (T105b); the replay answers it on INJ-10m's one-heading template. */
+const SUMMARISE = "Summarise the conversation above";
 
 /** The round journal's form at the tip, in `root`: seventeen admissions, each ended as the round's. */
 export async function lv10Journal(root: string) {
@@ -58,10 +60,14 @@ export async function lv10Fixture(
   const read = { tool: "read", input: { path: Object.keys(tests)[0] } };
   let body = "";
   let n = 0;
-  const next = () =>
-    body.split('"tool_result"').length - 1 < NATURAL_RESULTS
+  const next = () => {
+    if (body.includes(SUMMARISE)) {
+      return answer("## Task\nIt reads the harness file.");
+    }
+    return body.split('"tool_result"').length - 1 < NATURAL_RESULTS
       ? answer("", [{ ...read, id: `toolu_lv10_${String((n += 1))}` }])
       : answer("Done");
+  };
   const f = fixtureDeps(job, { exchange: o.exchange ?? next });
   const bodies: Record<string, unknown>[] = [];
   const sizes: number[] = [];
@@ -84,14 +90,14 @@ export async function oneRun(
   j: Lv10Job,
   o: {
     exchange?: () => model.RecordedExchange;
-    hooks?: (h: Handle) => Lv01Hooks;
+    hooks?: (h: Handle, deps: Lv01Deps) => Lv01Hooks;
     deps?: object;
   } = {},
 ) {
   const f = await lv10Fixture(j, o.exchange ? { exchange: o.exchange } : {});
   const held: Handle = {};
   const deps = { ...f.deps, ...o.deps };
-  held.h = contracts.unwrap(runLv10Job(j, deps, o.hooks?.(held)), "t105");
+  held.h = contracts.unwrap(runLv10Job(j, deps, o.hooks?.(held, deps)), "t105");
   const r = await held.h.result;
   const [e, run] = [r.engine as Captured, r.runs.get(1) as contracts.RunRef];
   return { f, r, e, run, rs: await conservedRecords(e, run) };

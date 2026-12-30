@@ -1,34 +1,43 @@
 import "../no-network.js";
 // T105b (ADR-455): LV-10's guard job end to end at K = 5 over T44's recorded exchanges, egress denied, the
-// census empty: each run ends at its own guard, tripped once before its end (AC1, AC5); the placement; and
-// the summariser option, unset. The fixture placement runs no process. r5 moves the host's `Date` once, as
+// census empty: each run ends at its own guard, tripped once before its end (AC1, AC5); the step job with
+// INJ-10l, -10m and -10n, and INJ-10m's refused half on `cost` (AC2 to AC5); the placement; and the
+// summariser option, unset. The fixture placement runs no process. r5 moves the host's `Date` once, as
 // its `shell` reaches its timeout, and it is restored; no other run moves it, and none sleeps.
-import { authority } from "@heniochos/sdk";
+import { authority, tools } from "@heniochos/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NAME } from "../composed-world.js";
+import { NAME, answer } from "../composed-world.js";
 import { LV01_JOBS, type Lv01Job, lv01Pacer, lv01Run } from "./lv01.js";
 import { fixtureDeps } from "./lv01-fixture-support.js";
 import { LV02_JOBS } from "./lv02.js";
 import { LV03_JOBS } from "./lv03.js";
 import { LV05_JOBS } from "./lv05.js";
-import { LV10_JOBS, type Lv10Job, type Lv10Key, NO_PROGRESS_MS } from "./lv10.js";
+import { LV10_CEILINGS, LV10_JOBS, type Lv10Job, type Lv10Key, NO_PROGRESS_MS } from "./lv10.js";
 import {
   LV10_PLACEMENT,
   type Lv10Placed,
   checkLv10Placement,
   conditionsOn,
 } from "./lv10-cancel.js";
-import { type Asked, lv10Fixture, ranOf, timingOut, trialsOf } from "./lv10-fixture.js";
+import { accountOf } from "./lv10-conserved.js";
+import { type Asked, lv10Fixture, oneRun, ranOf, timingOut, trialsOf } from "./lv10-fixture.js";
 import {
   DIRECTORY,
   GUARD_SCRIPTS,
+  PAST_MAXIMUM_MS,
+  appliedTimeouts,
+  chargesOf,
+  compactionsOf,
   failedCalls,
   guardHooks,
   guardReading,
+  purposesOf,
+  riderHooks,
   scriptedCalls,
 } from "./lv10-guards.js";
 
 const jobOf = (id: Lv10Key) => LV10_JOBS.find((x) => x.id === id) as Lv10Job;
+const ROLE = { role: "summariser" };
 const SCORED = [true, ["scored", "scored", "scored", "scored", "scored"]];
 
 afterEach(() => {
@@ -105,9 +114,16 @@ describe("LV-10's guard job (AC1, AC5)", () => {
     const counters = readings.map((x) => x.trips[0]?.counter ?? 0);
     expect(counters.slice(0, 4)).toEqual(subjects.slice(0, 4).map((rs) => failedCalls(rs).length));
     expect(counters[4]).toBeGreaterThan(NO_PROGRESS_MS);
-    // r3's five are five to the guard: no pair of tool and error twice.
-    const pairs = readings[2]?.trips[0]?.counters.identical as { count: number }[];
-    expect(pairs.map((x) => x.count)).toEqual([1, 1, 1, 1, 1]);
+    // r3's five are five to the guard, by tool and registered error, each counted once.
+    type Pair = Readonly<Record<"tool" | "error", string>> & { readonly count: number };
+    const pairs = readings[2]?.trips[0]?.counters.identical as readonly Pair[];
+    expect(pairs.map((x) => `${x.tool} ${x.error} ${String(x.count)}`).sort()).toEqual([
+      "edit execution_failed 1",
+      "read execution_failed 1",
+      "read sandbox_refused 1",
+      "shell timeout 1",
+      "write precondition_failed 1",
+    ]);
   }, 300_000);
 
   it("reads a trial's own status: a completed job whose run is refused at its definition reads not-scorable", async () => {
@@ -125,6 +141,104 @@ describe("LV-10's guard job (AC1, AC5)", () => {
       ["not-scorable"],
       ["ledger.run.refused"],
     ]);
+  }, 120_000);
+});
+
+describe("the riders on `step` and `cost` (AC2 to AC5)", () => {
+  it("ends each of the step job's five runs at its step ceiling: INJ-10l clamped, INJ-10m charged and never a step, INJ-10n never consumed", async () => {
+    const j = jobOf("step");
+    const f = await lv10Fixture(j);
+    const asked: Asked[] = [];
+    const seen = timingOut(DIRECTORY, ({ stop, timeoutMs }, program) => {
+      if (program === "ls") {
+        asked.push({ stop, timeoutMs });
+      }
+    });
+    const hooks = riderHooks(f.deps, conditionsOn("step"), { "INJ-10l": seen });
+    const { r, subjects, census } = await ranOf(f, j, hooks);
+    expect({
+      record: [r.record?.outcome, r.record?.steps],
+      scored: [r.report?.ok, trialsOf(r)],
+      ends: subjects.map((rs) => guardReading(rs).end),
+      scripted: subjects.map(scriptedCalls),
+      census,
+    }).toEqual({
+      record: ["completed", 5],
+      scored: SCORED,
+      ends: subjects.map(() => ["ledger.run.budget_exhausted", "steps", "subject"]),
+      // INJ-10n's answer, armed at the ordinal after the ceiling, is in no run.
+      scripted: [
+        [false, false],
+        [true, false],
+        [true, false, false, false],
+        [false, false],
+        [false, false],
+      ],
+      census: [0, 0, []],
+    });
+
+    const [, clamped = [], summarised = []] = subjects;
+    const { max } = tools.SHELL_TIMEOUT_MS;
+    expect(PAST_MAXIMUM_MS).toBeGreaterThan(max);
+    expect(appliedTimeouts(clamped, "shell")).toEqual([max]);
+    expect(asked).toEqual([{ stop: "hard", timeoutMs: max }]);
+    expect(tools.stopKindOf("sandboxed-exec")).toBe("hard");
+
+    expect(purposesOf(summarised)).toEqual(["main", "compaction", "main", "compaction"]);
+    // The first summary is one step before the ceiling. No summary is a step, and each is charged.
+    const charges = chargesOf(summarised);
+    expect(charges.map((x) => [x.purpose, x.charged.model_calls, x.steps])).toEqual([
+      ["main", 1, 1],
+      ["compaction", 1, LV10_CEILINGS.steps - 1],
+      ["main", 1, 2],
+      ["compaction", 1, 2],
+    ]);
+    expect(charges[1]?.charged).toEqual({
+      model_calls: 1,
+      input_tokens: 3,
+      output_tokens: 2,
+      total_tokens: 5,
+      cost_usd: { coefficient: "54", scale: 6 },
+    });
+    expect(compactionsOf(summarised)).toEqual([
+      { ops: ["summarize"], model: ROLE, summary: true },
+      { ops: ["summarize"], model: ROLE, summary: true },
+    ]);
+  }, 300_000);
+
+  it("evicts where the guard refuses the summariser's reservation, no call or lease made for it, and the run goes on", async () => {
+    const j = { ...jobOf("cost"), runs: 1 };
+    const refused = new Map([[1, "INJ-10m-refused" as const]]);
+    const x = await oneRun(j, {
+      exchange: () => answer("Done"),
+      hooks: (_held, deps) => riderHooks(deps, refused),
+    });
+    const account = (await accountOf(x.e, x.run)).map(
+      (r) => r.payload as { kind?: string; reservation?: string },
+    );
+    const reserved = account.filter((s) => s.kind === "reserve").map((s) => s.reservation ?? "");
+    expect({
+      scored: [x.r.record?.outcome, x.r.report?.ok, trialsOf(x.r)],
+      end: guardReading(x.rs).end,
+      // The refused call took ordinal 3, which no request and no reservation names.
+      calls: x.rs.flatMap((r) =>
+        r.kind === "model.call.requested" ? [(r.payload as { call: number }).call] : [],
+      ),
+      reserved: reserved.map((n) => [n.startsWith("guard~"), n.split(":")[1]]),
+      purposes: purposesOf(x.rs),
+      compactions: compactionsOf(x.rs),
+    }).toEqual({
+      scored: ["completed", true, ["scored"]],
+      end: ["ledger.run.completed", "submitted", "subject"],
+      calls: [1, 2, 4],
+      reserved: [
+        [true, "1"],
+        [true, "2"],
+        [true, "4"],
+      ],
+      purposes: ["main", "main", "main"],
+      compactions: [{ ops: ["evict"], model: ROLE, summary: false }],
+    });
   }, 120_000);
 });
 
@@ -181,17 +295,16 @@ describe("the summariser option (ruling 1 for T105b, point 3)", () => {
         });
         return (await (bound as (x: never) => unknown)(launch)) as { seams: object };
       };
-      const role = { role: "summariser" };
       const [none, empty, set] = [
         await seams(undefined),
         await seams({}),
-        await seams({ summariser: role }),
+        await seams({ summariser: ROLE }),
       ];
       expect([Object.keys(none.seams), Object.keys(empty.seams)]).toEqual([
         ["decisions", "tariff", "model"],
         ["decisions", "tariff", "model"],
       ]);
-      expect(set.seams).toMatchObject({ summariser: role });
+      expect(set.seams).toMatchObject({ summariser: ROLE });
     },
   );
 });
