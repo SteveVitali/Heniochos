@@ -10,7 +10,8 @@
 //   mid-tool one, so it has no GATE-LIVE-0 replicate and runs as its own one-run job (worker ruling 1 for
 //   T105a, point 4).
 // - **`LV10_PLACEMENT`**, checked in T101a's form (`checkLv10Placement`): r1 to r3 are the packed `bin`'s, and
-//   `wall` r1 and r2 are kept for INJ-10o and INJ-10q, which land after their product fixes.
+//   `wall` r1 and r2 are kept for INJ-10o and INJ-10q, which land after their product fixes. T105b's runs
+//   (`lv10-guards.ts`) are in it too. A run it does not name is another part's, as `cost` r1 to r3 are T105c's.
 import type { contracts, model } from "@heniochos/sdk";
 import { type ToolCall, answer, until } from "../composed-world.js";
 import { type Lv01Hooks, eventsOf } from "./lv01.js";
@@ -18,14 +19,24 @@ import { LV10_JOBS, type Lv10Job, type Lv10Key } from "./lv10.js";
 import { type Cut, type Handle, cancelRun, cutMid } from "./lv10-fixture.js";
 import type { RunSandbox } from "./driver.js";
 
-/** The conditions this part builds. */
+/** The conditions T105a builds. */
 export type CancelCondition = "mid-stream" | "mid-tool" | "INJ-10p";
+/** The guard job's, one to a run (T105b): INJ-10k's split beside the malformed and no-progress guards. */
+export type GuardCondition =
+  | "malformed-arguments"
+  | "invalid-arguments"
+  | "differing-errors"
+  | "identical-errors"
+  | "no-progress";
+/** T105b's riders on `step` and `cost`; INJ-10m's two halves ride one run each. */
+export type RiderCondition = "INJ-10l" | "INJ-10m" | "INJ-10n" | "INJ-10m-refused";
+export type Lv10Condition = CancelCondition | GuardCondition | RiderCondition;
 /** One line of the placement: what rides a run, or which later work the run is kept for. */
 export interface Lv10Placed {
   readonly job: Lv10Key;
   /** None: the condition has no GATE-LIVE-0 run. */
   readonly replicate?: number;
-  readonly condition?: CancelCondition;
+  readonly condition?: Lv10Condition;
   readonly reserved?: string;
 }
 export const LV10_PLACEMENT: readonly Lv10Placed[] = Object.freeze(
@@ -38,6 +49,15 @@ export const LV10_PLACEMENT: readonly Lv10Placed[] = Object.freeze(
     { job: "cancel", condition: "INJ-10p" },
     { job: "wall", replicate: 1, reserved: "INJ-10o" },
     { job: "wall", replicate: 2, reserved: "INJ-10q" },
+    { job: "guards", replicate: 1, condition: "malformed-arguments" },
+    { job: "guards", replicate: 2, condition: "invalid-arguments" },
+    { job: "guards", replicate: 3, condition: "differing-errors" },
+    { job: "guards", replicate: 4, condition: "identical-errors" },
+    { job: "guards", replicate: 5, condition: "no-progress" },
+    { job: "step", replicate: 2, condition: "INJ-10l" },
+    { job: "step", replicate: 3, condition: "INJ-10m" },
+    { job: "step", replicate: 4, condition: "INJ-10n" },
+    { job: "cost", replicate: 4, condition: "INJ-10m-refused" },
   ].map((p) => Object.freeze(p as Lv10Placed)),
 );
 const seatOf = (p: Lv10Placed | undefined) =>
@@ -157,14 +177,17 @@ export const cancelHooks =
       }
     },
   });
-/** The placement's conditions on the `cancel` job, by replicate. */
-export const cancelConditions = (
+/** The placement's conditions on `job`, by replicate. */
+export const conditionsOn = (
+  job: Lv10Key,
   placement: readonly Lv10Placed[] = LV10_PLACEMENT,
-): ReadonlyMap<number, CancelCondition> =>
+): ReadonlyMap<number, Lv10Condition> =>
   new Map(
     placement.flatMap((p) =>
-      p.job === "cancel" && p.replicate !== undefined && p.condition
+      p.job === job && p.replicate !== undefined && p.condition
         ? [[p.replicate, p.condition] as const]
         : [],
     ),
   );
+export const cancelConditions = (placement?: readonly Lv10Placed[]) =>
+  conditionsOn("cancel", placement) as ReadonlyMap<number, CancelCondition>;

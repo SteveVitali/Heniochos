@@ -11,6 +11,7 @@
 //   `oneRun` and `ranOf`, a whole job read back, hold each run to the conservation check (T105a, ADR-454).
 // - **`outlasting`, `heldRead`** (T105a): two forms of the fixture placement's handle, which runs no process:
 //   a command that ends only when it is killed, and a file read whose answer waits for the call's own stop.
+//   **`timingOut`** (T105b) is a third: a command its own timeout ends, and a directory's read refused.
 import { dirname } from "node:path";
 import { contracts, type contractsCompute, type contractsModel, type model } from "@heniochos/sdk";
 import { KEY, NAME, answer, sessionOf } from "../composed-world.js";
@@ -230,6 +231,30 @@ export const outlasting = (ends: Ended[]) =>
       const exit = { kind: "killed", by: "stop" } as const;
       ends.push({ stop: request.stop, exit });
       return { ...done, completion: { ...done.completion, exit } };
+    },
+  }));
+/** What a command asked of its placement. */
+export type Asked = Pick<Parameters<ExecHandle["exec"]>[1], "stop" | "timeoutMs">;
+/**
+ * The placement in which a `tail` ends only at its own timeout, killed, and `directory` holds no readable
+ * file, as the macOS placement answers one (ADR-361). `asked` is told of each command as it ends.
+ */
+export const timingOut = (directory: string, asked: (request: Asked, argv: string) => void) =>
+  onHandle((h) => ({
+    readFile: async (p, options) =>
+      p === directory
+        ? contracts.refusal("entry_unreachable", "no readable file is at that path", ["path"])
+        : h.readFile(p, options),
+    exec: async (command, request, options) => {
+      const done = await h.exec(command, request, options);
+      const program = command.kind === "argv" ? (command.argv[0] ?? "") : "";
+      asked(request, program);
+      return program === "tail" && "completion" in done
+        ? {
+            ...done,
+            completion: { ...done.completion, exit: { kind: "killed", by: "timeout" } as const },
+          }
+        : done;
     },
   }));
 /** What `heldRead` saw of its file: each read, whether a stop came with it, and each write. */
