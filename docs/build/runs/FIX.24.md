@@ -105,6 +105,13 @@ Estimate: 250 raw, about 850 at 3.4 and 605 at 2.42, accepted by worker ruling 1
     - the 9 real files, which only the gate runs, with their flags unset: `lv01-real`, `lv02-kill-real`, `lv02-real-path`, `lv02-real`, `lv03-free-real`, `lv03-host-real`, `lv03-real`, `lv05-host-real`, `lv05-real`.
 - **Left for GO, in this order, before the gate's first command:** the package's build; `pnpm api` and its report committed; `headless-bin` (its new row is the packed `bin` over a document that states the four members), `headless-child`, `packed` and `api-report`, each alone; `pnpm semver`.
 
+- 2026-12-31T07:52:35Z: **worker ruling 5's four steps, before the gate** (336b3f7c…8a0d; part 2 accepted as built), one at a time, 07:50:43Z to 07:52:20Z, at 39.3 to 39.5 GiB of disk, 27 to 28% of memory, load 3.5 to 7.0, swap 6.3 of 7.2 GB, on AC power, all exit 0:
+  - **the build:** 24 of 24 tasks, `reference-agent` alone rebuilt, as 0.13.0;
+  - **`pnpm api`:** `reference-agent`'s two reports alone moved: the four optional members of `runs`, the target digest, the doc hashes of `createReferenceEngine` and `productionRun`, and the version. Committed as 323d874d;
+  - **the four files, each alone:** `headless-bin` 10 of 10, its new row (the packed `bin` over a document that states the four members) among them; `headless-child` 3; `packed` 3; `api-report` 6;
+  - **`pnpm semver`:** pass against HEAD (0 changes) and against the ticket's base (4 changes). It sizes the two signature changes (the wider `ReferenceConfig`, the digest) as major, and 0.12.0 to 0.13.0 is a major-sized move in 0.x: "required major, recorded major". No other package moves.
+- 2026-12-31T07:52:35Z: the coordinator's GO for the final gate (1855c70d…e768), read and hash-checked. The order is typecheck, lint, the forced matrix, LV-11, then the short checks.
+
 ## Gap table
 
 The contract (SHA256 46081f9a…d102), the START, ruling 1 and worker rulings 1 to 4 for FIX.24 were re-read from disk.
@@ -119,9 +126,9 @@ The contract (SHA256 46081f9a…d102), the START, ruling 1 and worker rulings 1 
 | D6 the refused conflict | fixture-verified | fixture-verified | met: no host member is read before the refusal | the same; two mutants |
 | D7 / AC6 the header comment | fixture-verified | fixture-verified | met: six lines, line 11 unchanged | `lv10-prechecks` P7; `headless-bin`'s static case |
 | D8 / AC5 the checks | fixture-verified | fixture-verified | met | `production`, "the production run's controls, checked"; its mutants |
-| D9 the cases, the packed `bin` over the four members | fixture-verified | not run | open: the row needs a build, which waits for GO | `headless-bin.test.ts` |
+| D9 the cases, the packed `bin` over the four members | fixture-verified | fixture-verified | met | `headless-bin.test.ts`, 10 of 10 over the built package |
 | D10 / AC7 ADR-461 | engineered | engineered | met | the ADR |
-| D11 the version and digest | engineered | engineered | met; the API report and `pnpm semver` wait for GO | `preflight.test.ts`; `reference-agent-release.test.mjs` |
+| D11 the version and digest | engineered | engineered | met; the API report is committed and `pnpm semver` passes | `preflight.test.ts`; `reference-agent-release.test.mjs` |
 | worker ruling 1, the scan | fixture-verified | fixture-verified | met | `scripted-slot.test.mjs`, 13 cases, nine new mutants |
 | worker ruling 2, the `coding` start | a fixture reading | a fixture reading | met: probed | § Progress |
 | a document without the members | fixture-verified | fixture-verified | met | "changes neither shipped definition without the members"; `lv10-prechecks` P2; FIX.11a's cases, unchanged |
@@ -137,7 +144,7 @@ The contract (SHA256 46081f9a…d102), the START, ruling 1 and worker rulings 1 
 | clause: harness (BM-HARNESS-01) | engineered | engineered | met | this ledger's header; the commit trailers |
 | clause: records (BM-HIST-01) | engineered | engineered | open until the close | `check-build-memory.sh . --staged` |
 | clause: reporting (BM-DIGEST-01) | engineered | engineered | met | each return names its layer |
-| the final gate | locally-green | not run | waits for the coordinator's GO | § Evidence log, at the close |
+| the final gate | locally-green | not run | GO given; it runs on this commit | § Evidence log, at the close |
 
 ## Evidence log
 
