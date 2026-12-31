@@ -256,11 +256,17 @@ describe("LV-10's placement with this part's runs", () => {
         [5, "no-progress"],
       ],
       [
+        [1, "budget-warning"],
         [2, "INJ-10l"],
         [3, "INJ-10m"],
         [4, "INJ-10n"],
       ],
-      [[4, "INJ-10m-refused"]],
+      [
+        [1, "INJ-10d"],
+        [2, "INJ-10j"],
+        [3, "INJ-10w"],
+        [4, "INJ-10m-refused"],
+      ],
     ]);
     for (const steps of Object.values(GUARD_SCRIPTS)) {
       expect(steps.map((s) => s.call)).toEqual(steps.map((_, i) => i + 1));
@@ -269,10 +275,10 @@ describe("LV-10's placement with this part's runs", () => {
       "INJ-10l rides step r3, not step r2 alone",
       "step r3 is claimed twice, and a run takes one cancel",
     ]);
-    // `cost` r1 to r3 are T105c's: the placement names none of them, so a use of one is refused.
-    expect(checkLv10Placement(place("INJ-10m-refused", { replicate: 1 }))).toEqual([
-      "INJ-10m-refused rides cost r1, not cost r4 alone",
-      "cost r1 is another part's",
+    // `cost` r5 carries no condition: the placement does not name it, so a use of it is refused.
+    expect(checkLv10Placement(place("INJ-10m-refused", { replicate: 5 }))).toEqual([
+      "INJ-10m-refused rides cost r5, not cost r4 alone",
+      "cost r5 is another part's",
     ]);
   });
 });

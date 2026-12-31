@@ -37,7 +37,7 @@ const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
  * Request `call`'s scripted answer: `calls`, or a final answer with none. It declares one token in and one
  * out, so it is priced and never sent.
  */
-function scripted(
+export function scripted(
   call: number,
   calls: readonly (readonly [string, object])[] = [],
 ): model.ScriptStep {

@@ -20,12 +20,12 @@ import { tempRoot } from "../support.js";
 import { CASE_SET } from "./cases/case-set.js";
 import type { RunSandbox } from "./driver.js";
 import { admitLegJob, planLegJob, runLegJob } from "./jobs.js";
-import { type Lv01Deps, type Lv01Hooks, type Lv01Job, eventsOf, type runLv01Job } from "./lv01.js";
+import { type Lv01Deps, type Lv01Hooks, type Lv01Job, eventsOf, runLv01Job } from "./lv01.js";
 import { fixtureDeps, usd } from "./lv01-fixture-support.js";
 import { census } from "./lv03-world.js";
 import { LV05_JOBS, lv05Input } from "./lv05.js";
 import { lv05Journal } from "./lv05-fixture.js";
-import { type Lv10Job, runLv10Job } from "./lv10.js";
+import { type Lv10Job, lv10Deps, runLv10Job } from "./lv10.js";
 import { accountOf, conserved } from "./lv10-conserved.js";
 
 const ZERO = usd("0", 0);
@@ -113,15 +113,18 @@ export async function conservedRecords(e: Captured, run: contracts.RunRef) {
 }
 /**
  * A job's subject runs and trials read back: its result, each run's records, egress and scoring. `held`
- * gives `hooks` the job as it starts.
+ * gives `hooks` the job as it starts, and `bind` changes the job's own deps for the fixture (T105c).
  */
 export async function ranOf(
   f: Awaited<ReturnType<typeof lv10Fixture>>,
   j: Lv10Job,
   hooks?: Lv01Hooks,
   held: Handle = {},
+  bind?: (deps: Lv01Deps) => Lv01Deps,
 ) {
-  held.h = contracts.unwrap(runLv10Job(j, f.deps, hooks), "t105");
+  held.h = bind
+    ? runLv01Job(j, bind(lv10Deps(f.deps, j)), hooks)
+    : contracts.unwrap(runLv10Job(j, f.deps, hooks), "t105");
   const r = await held.h.result;
   const e = r.engine as Captured;
   const trials = r.report?.ok ? r.report.value.trials : [];
@@ -291,5 +294,30 @@ export const heldRead = (path: string, touched: Touched, reached: () => void) =>
     writeFile: (p, bytes, options) => {
       touched.writes += p === path ? 1 : 0;
       return h.writeFile(p, bytes, options);
+    },
+  }));
+/**
+ * The placement in which neither of INJ-10q's calls answers a stop (T105c): the `edit` of `path`, holding
+ * `text`, waits for ever in its own read, which follows its marker and takes no stop, where `prepare`'s
+ * takes one; and a `sleep` never reports its end. `started` is told as the `sleep` starts, dispatched.
+ */
+export const unanswering = (path: string, text: string, started: () => void) =>
+  onHandle((h) => ({
+    readFile: (p, options) =>
+      p !== path
+        ? h.readFile(p, options)
+        : options?.signal
+          ? Promise.resolve({
+              kind: "read",
+              bytes: new TextEncoder().encode(text),
+              truncated: false,
+            })
+          : new Promise(() => undefined),
+    exec: (command, request, options) => {
+      if (command.kind !== "argv" || !command.argv.includes("sleep")) {
+        return h.exec(command, request, options);
+      }
+      started();
+      return new Promise(() => undefined);
     },
   }));

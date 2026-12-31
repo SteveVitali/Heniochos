@@ -76,6 +76,17 @@ export const LV10_CEILINGS = Object.freeze({
   tool_calls: 20,
   run_wall_ms: 5_000,
 });
+/**
+ * The `token` and `cost` jobs' live ceilings (T105c, ADR-459), computed from T101e's recorded calls at Haiku
+ * 5.5's tariff: ten times its first real call's estimate with the guard's own reservation (102,350 tokens;
+ * USD 0.029692), and what its first two calls consumed (6,094; USD 0.00119). So a run's first real call is
+ * served and a later one refused before its usual fourth. No job reads them: T105i confirms them before its
+ * PAID-GO, and `cost_usd` stays under USD 0.064, INJ-10m's bound.
+ */
+export const LV10_LIVE_CEILINGS = Object.freeze({
+  total_tokens: 108_500,
+  cost_usd: Object.freeze({ coefficient: "309", scale: 4 }),
+});
 /** The guard job's no-progress window, tight for the whole job: r5's guard (T105b). */
 export const NO_PROGRESS_MS = 5_000;
 const SPREAD = Object.freeze({ maxIdenticalToolErrors: 5 });

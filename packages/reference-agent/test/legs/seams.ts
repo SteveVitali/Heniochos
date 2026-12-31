@@ -10,7 +10,7 @@
 // - **A5, the headless seam** (INJ-10i's; SD-167; ADR-377): the reference agent CLI's `--wait-ms` and
 //   its stdout pipe through the public client, `runHeadless`, with `HeadlessIO.triggers` the harness
 //   drives. Its trigger source follows `../headless-support.ts`' (T96b). The process entry is T100e's.
-import { contracts, type contractsModel, sandbox } from "@heniochos/sdk";
+import { contracts, type contractsModel, egress, sandbox } from "@heniochos/sdk";
 import {
   type CliRecord,
   type HeadlessTrigger,
@@ -55,11 +55,24 @@ export function holdNext() {
   return { point: KILL_POINTS[0], wrap, reached, release: () => release() };
 }
 
+/** Whether `signal` aborts within the broker's 2 s. */
+const stops = (signal: AbortSignal | undefined) =>
+  new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => resolve(false), egress.BROKER_LIMITS.renewalMs);
+    const stop = () => (clearTimeout(timer), resolve(true));
+    signal?.addEventListener("abort", stop, { once: true });
+    if (signal?.aborted) {
+      stop();
+    }
+  });
 /**
  * SD-188 (INJ-10w's re-issue): a request whose stream ends in an error is issued again in the same
  * call, `times` more at most, and only the last issue's events reach the run, which records one call.
+ * With `untilStopped` (T105c; ADR-459) a last answer that is an error too is held until the call is
+ * stopped, at most the broker's 2 s, and a stopped call ends without it, as `holdNext`'s does: a client
+ * still in its call when the turn is cut.
  */
-export function reissue(times: number) {
+export function reissue(times: number, o: { readonly untilStopped?: true } = {}) {
   return (client: contractsModel.ModelClient): contractsModel.ModelClient => ({
     capabilities: (m, o) => client.capabilities(m, o),
     estimate: (r) => client.estimate(r),
@@ -69,7 +82,11 @@ export function reissue(times: number) {
         for await (const e of client.stream(request, call, options)) {
           events.push(e);
         }
-        if (n === times || events.at(-1)?.type !== "error") {
+        const isRefused = events.at(-1)?.type === "error";
+        if (n === times || !isRefused) {
+          if (o.untilStopped && isRefused && (await stops(options?.signal))) {
+            return;
+          }
           return yield* events;
         }
       }

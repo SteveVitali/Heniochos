@@ -7,7 +7,9 @@
 //    the kernel's `kernel.interrupt.applied` on the stream follows it, which a cancel, a signal and a host
 //    stop each leave (worker ruling 2 for T105, point 4);
 // 4. a call the broker's lease gate refused, which forwarded nothing: zero, with its deny as the proof. The
-//    decision names no call, so each 403 call claims one later deny whose basis only that gate gives.
+//    decision names no call, so each 403 call claims one later deny whose basis only that gate gives. A
+//    call cut before the run was given its `start`, as INJ-10w's is, has no request record: it was sent if
+//    the broker decided on it, and is taken here if every such decision is that deny (T105c, ADR-459).
 // INJ-10e's two designed calls, named by their attempts, are charged as read 3 charges, apart: answered
 // with an error, no usage. Any other call leaves the spend unknown, and the job holds (`jobs.ts:134`).
 import { budget, contracts, type contractsCompute, kernel, model } from "@heniochos/sdk";
@@ -50,11 +52,16 @@ interface Charge {
   readonly basis: { readonly input_tokens: string; readonly output_tokens: string };
 }
 const callOf = (x: Event) => x.payload as Call;
+const ENDS = ["model.call.completed", "model.call.failed"];
+type Decided = contractsCompute.EgressRequestDecidedBody;
+/** Whether `x` is the broker's decision on a model route's request. */
+const routeDecision = (x: Event) =>
+  x.kind === "egress.request.decided" && (x.payload as Decided).mode === "route";
 /** Whether `x` is the lease gate's own refusal, which only a model route's request meets. */
 const leaseDeny = (x: Event) => {
-  const d = x.payload as contractsCompute.EgressRequestDecidedBody;
+  const d = x.payload as Decided;
   const gate = d.basis === "budget_exhausted" || d.basis === "budget_unavailable";
-  return x.kind === "egress.request.decided" && d.verdict === "deny" && d.mode === "route" && gate;
+  return routeDecision(x) && d.verdict === "deny" && gate;
 };
 
 /**
@@ -93,16 +100,26 @@ export async function lv10Spend(
     spend[part] = contracts.addMoney(spend[part], m);
   };
   const sent = new Map<string, number>();
+  const asked = new Set(events.filter((x) => x.kind === "model.call.requested").map(id));
+  /**
+   * The broker's route decisions that may be the call's that failed at record `i`: those between the end of
+   * the call before it and the next request, since the broker's records reach the run's in batches.
+   */
+  const routed = (i: number) => {
+    const from = events.findLastIndex((x, k) => k < i && ENDS.includes(x.kind));
+    const next = events.findIndex((x, k) => k > i && x.kind === "model.call.requested");
+    return events.slice(from + 1, next < 0 ? undefined : next).filter(routeDecision);
+  };
   for (const [i, x] of events.entries()) {
     if (x.kind === "model.call.requested" && callOf(x).adapter?.kind !== SCRIPTED) {
       sent.set(id(x), i);
     }
+    if (x.kind === "model.call.failed" && !asked.has(id(x)) && routed(i).length > 0) {
+      sent.set(id(x), i - 1);
+    }
   }
   for (const [a, at] of sent) {
-    const ended = events.findIndex(
-      (x, i) =>
-        i > at && ["model.call.completed", "model.call.failed"].includes(x.kind) && id(x) === a,
-    );
+    const ended = events.findIndex((x, i) => i > at && ENDS.includes(x.kind) && id(x) === a);
     const end = events[ended];
     const cost = await priceOf(end && callOf(end).cost);
     if (cost?.state === "priced" || cost?.state === "free") {
@@ -120,6 +137,10 @@ export async function lv10Spend(
       used &&
       usd(budget.priceTokens(o.tariff, used.charged.input_tokens, used.charged.output_tokens));
     const next = events.slice(ended + 1).findIndex((x) => x.kind === "model.call.requested");
+    if (!asked.has(a) && routed(ended).every(leaseDeny)) {
+      spend.unforwarded += 1;
+      continue;
+    }
     const stopped = events
       .slice(ended + 1, next < 0 ? undefined : ended + 1 + next)
       .some((x) => x.kind === "kernel.interrupt.applied" && callOf(x).target === "stream");
@@ -127,7 +148,7 @@ export async function lv10Spend(
       add("cut", bound);
       continue;
     }
-    const deny = error?.status === 403 ? denies.findIndex((i) => i > at) : -1;
+    const deny = asked.has(a) && error?.status === 403 ? denies.findIndex((i) => i > at) : -1;
     if (deny >= 0) {
       denies.splice(deny, 1);
       spend.unforwarded += 1;
