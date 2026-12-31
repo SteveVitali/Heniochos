@@ -30,7 +30,9 @@ export type GuardCondition =
   | "no-progress";
 /** T105b's riders on `step` and `cost`; INJ-10m's two halves ride one run each. */
 export type RiderCondition = "INJ-10l" | "INJ-10m" | "INJ-10n" | "INJ-10m-refused";
-export type Lv10Condition = CancelCondition | GuardCondition | RiderCondition;
+/** T105c's riders on `cost`, `step` and `wall` (`lv10-riders.ts`); the warning is REQ-KRN-134's. */
+export type SpendCondition = "INJ-10d" | "INJ-10j" | "INJ-10w" | "budget-warning" | "INJ-10q";
+export type Lv10Condition = CancelCondition | GuardCondition | RiderCondition | SpendCondition;
 /** One line of the placement: what rides a run, or which later work the run is kept for. */
 export interface Lv10Placed {
   readonly job: Lv10Key;
