@@ -220,7 +220,7 @@ describe("P2: the production run's launch inputs", () => {
 
 describe("P4: the closing group (route T105a)", () => {
   it("settles a still-dispatched effect unknown{run_closed} and resolves it unresolved{by: run_close} at any close", () => {
-    const close = lines("effects/src/gate.ts", 1761, 1818);
+    const close = lines("effects/src/gate.ts", 1781, 1847);
     expect([
       close.includes("REQ-RUN-342"),
       close.includes('kind: "abandoned", tool, reason: "run_ended"'),

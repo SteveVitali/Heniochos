@@ -98,7 +98,7 @@ import {
 import { assemble, createPlanBinder } from "@heniochos/compose";
 import type { RequestCommitter } from "@heniochos/budget";
 import { type DormantKnob, HANDLE_TABLE, type StaticBudgets, TRANSCRIPT } from "@heniochos/context";
-import { createEffectGate } from "@heniochos/effects";
+import { closeWith, createEffectGate } from "@heniochos/effects";
 import {
   type InstructionFold,
   SKILL_CATALOGUE_REQUEST,
@@ -115,9 +115,12 @@ import {
   type ResumeBinding,
   type ResumePort,
   type RunMode,
+  STOP_GRACE_MS,
   type Timer,
+  bounded,
   createKernelFromAssembly,
   headerProducers,
+  hostTimer,
 } from "@heniochos/kernel";
 import {
   CONTENT_EPOCH,
@@ -786,6 +789,9 @@ export async function buildRun(
   const { ledger } = live.value;
   let writer: LedgerWriter | undefined;
   let gate: EffectGate | undefined;
+  /** Revokes a held dispatch's credentials ahead of the run's terminal, which waits for the stop grace at most (ADR-458). */
+  const revokeHeld = async () =>
+    void (await bounded(deps.timer ?? hostTimer, broker.closeDispatch(), STOP_GRACE_MS));
   const envelope = compiled.value.plan.bindings.envelope as KernelDefinition["envelope"];
   const model = compiled.value.plan.bindings.model.ref;
   // The model client's per-run ports and recorder, over observe-only wraps of the ledger and the meter (ADR-302).
@@ -1731,6 +1737,7 @@ export async function buildRun(
       skills: (provider) =>
         provider === SKILL_PROVIDER && skilled ? (input) => skilled.execute(input) : undefined,
       facts: (effect, facts) => void settling.set(effect, facts),
+      ...(deps.timer ? { timer: deps.timer } : {}),
     };
     const built = composedToolPlane(planeInputs);
     if (!built.ok) {
@@ -2041,17 +2048,18 @@ export async function buildRun(
       }
       // The writer observed as a fresh run's, innermost: each turn it opens is pushed and each
       // request record kept (ADR-337). Each server closes before the group that ends the resumed
-      // drive (ADR-321).
-      const observed = calls.observe(w);
+      // drive (ADR-321), and a held dispatch's credentials are revoked before a terminal (ADR-458).
       return ok({
         ...(answer.value as object),
-        writer: mcp
-          ? closingBefore(
-              observed,
-              () => mcp.close(),
-              () => undefined,
-            )
-          : observed,
+        writer: closingBefore(
+          calls.observe(w),
+          async (ends) => {
+            await mcp?.close().catch(() => undefined);
+            await (ends ? revokeHeld() : undefined);
+          },
+          () => undefined,
+          () => gate,
+        ),
       });
     };
     // The port's catch: a refusal the hand-over throws closes, releases the lease the hook recorded, and is answered typed.
@@ -2281,14 +2289,16 @@ export async function buildRun(
         : admitted;
       // The writer the kernel and the hand-over both take: before a group that ends the drive, it closes
       // the run's servers and revokes their placements (ADR-321), then its leases, the broker's batch
-      // committed first (ADR-328).
+      // committed first (ADR-328), and before a terminal a held dispatch's credentials (ADR-458).
       const w = closingBefore(
         opened.value,
-        async () => {
+        async (ends) => {
           await mcp?.close().catch(() => undefined);
-          await broker.leases.end();
+          await broker.leases.end().catch(() => undefined);
+          await (ends ? revokeHeld() : undefined);
         },
         () => broker.leases.reopen(),
+        () => gate,
       );
       const set = funded.ok ? await instructionSet(w as LedgerWriter) : funded;
       // Refused after the header: the kernel suspends the run before its loop, so no model call is made.
@@ -2522,30 +2532,68 @@ export async function buildRun(
  * The run's writer, calling `before` ahead of the first group that ends its drive, a terminal or a
  * suspension (ADR-321): the kernel appends each through the writer its `createRun` returned, so the MCP
  * placements are revoked while the run's stream still takes an append, and a suspension's record stays
- * the run's head, which the lease rule reads. A group after a suspension is a drive that went on in place
- * (an answered approval wait), which `again` is told first. Every other member is the writer's own.
+ * the run's head, which the lease rule reads. `before` is told whether the group ends the run; a
+ * terminal's then goes through the run's `gate` (`closedThrough`; ADR-458). A group after a suspension is
+ * a drive that went on in place (an answered approval wait), which `again` is told first. Every other
+ * member is the writer's own.
  */
-function closingBefore(w: RunWriter, before: () => Promise<void>, again: () => void): RunWriter {
+function closingBefore(
+  w: RunWriter,
+  before: (ends: boolean) => Promise<void>,
+  again: () => void,
+  gate: () => EffectGate | undefined,
+): RunWriter {
   let suspended = false;
   return new Proxy(w, {
     get: (t, k) => {
       if (k === "append") {
         return async (group: Parameters<RunWriter["append"]>[0], ...rest: unknown[]) => {
+          const append = (all: typeof group) =>
+            (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(all, ...rest);
           if (suspended) {
             suspended = false;
             again();
           }
-          if (group.some((d) => TERMINAL_KINDS.includes(d.kind) || d.kind === SUSPENDED)) {
-            await before().catch(() => undefined);
-            suspended = group.some((d) => d.kind === SUSPENDED);
+          const ends = group.some((d) => TERMINAL_KINDS.includes(d.kind));
+          if (!ends && !group.some((d) => d.kind === SUSPENDED)) {
+            return append(group);
           }
-          return (t.append as (...a: unknown[]) => ReturnType<RunWriter["append"]>)(group, ...rest);
+          await before(ends).catch(() => undefined);
+          suspended = !ends;
+          const g = ends ? gate() : undefined;
+          return g ? closedThrough(g, group, append) : append(group);
         };
       }
       const v: unknown = Reflect.get(t, k, t);
       return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
     },
   });
+}
+/**
+ * Appends a run's last group through its gate (REQ-RUN-342; ADR-458), so what the run leaves open is
+ * settled and listed in that one group. The terminal is always attempted: where the closing records
+ * cannot be read or built, or the store refuses the group they grew as over its limit, `group` is
+ * appended alone and nothing is listed. Any other refusal of the store is the kernel's to map.
+ */
+async function closedThrough<T>(
+  gate: EffectGate,
+  group: readonly EventDraft[],
+  append: (all: readonly EventDraft[]) => Promise<T>,
+): Promise<T> {
+  let given = 0;
+  try {
+    return await closeWith(gate, group, (all) => {
+      given = all.length;
+      return append(all);
+    });
+  } catch (e) {
+    const { error } = e as { error?: { detail?: { code?: string } } };
+    const grown = given > group.length && error?.detail?.code === "group_over_limit";
+    if (given === 0 || grown) {
+      return append(group);
+    }
+    throw e;
+  }
 }
 
 /**

@@ -16,6 +16,7 @@ import {
   EFFECT_WORDING,
   admitRecoveryWork,
   attemptCount,
+  closeWith,
   effectKey,
   markerDraft,
   reconcileWork,
@@ -623,6 +624,103 @@ describe("run close settles everything open in the closing group (AC5, REQ-RUN-3
       expect(codeOf(await bg.close(group))).toBe("terminal_invalid");
     }
     expect((await bad.events()).length).toBe(2);
+  });
+});
+
+/** `r`'s writer, which commits a settle's own group at once (`sent`) and answers it only after `release`. */
+function heldSettle(r: GateRig) {
+  let [release, committed] = [() => undefined as void, () => undefined as void];
+  const held = new Promise<void>((x) => (release = x));
+  const sent = new Promise<void>((x) => (committed = x));
+  const append = async (group: readonly { readonly kind: string }[], ...rest: unknown[]) => {
+    const refs = await (r.writer.append as (...a: unknown[]) => Promise<unknown>)(group, ...rest);
+    if (group.length === 1 && group[0]?.kind === SETTLED) {
+      committed();
+      await held;
+    }
+    return refs;
+  };
+  const writer = new Proxy(r.writer, {
+    get: (t, k) => {
+      const v: unknown = k === "append" ? append : Reflect.get(t, k, t);
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+    },
+  });
+  return { writer, sent, release: () => release() };
+}
+
+describe("closeWith: the closing group through the caller's own append (REQ-RUN-342)", () => {
+  /** A gate over `w` with one effect dispatched. */
+  async function dispatched(r: GateRig, w = r.writer) {
+    const g = r.gate({}, {}, w);
+    value(await g.dispatch(value(await g.begin(proposal(VARIANTS.X), r.context))));
+    return g;
+  }
+  /** What a close wrote, or the reason the store refused its group. */
+  const written = (r: GateRig, all: readonly { readonly kind: string }[]) =>
+    r.writer.append(all as never).then(
+      () => all.map((d) => d.kind),
+      (e: unknown) => (e as { readonly error: { readonly reason?: string } }).error.reason,
+    );
+
+  it("folds a settle already sent first, so its effect settles once and is not listed", async () => {
+    const r = await gateRig({ producers: CLOSING });
+    const { writer, sent, release } = heldSettle(r);
+    const g = await dispatched(r, writer);
+    const settle = g.settle(1, ok("acme-send"));
+    await sent;
+    const closed = closeWith(g, [completed()], (all) => written(r, all));
+    // A close that did not wait has written its group by the next turn.
+    await new Promise((x) => setImmediate(x));
+    release();
+    expect([await closed, codeOf(await settle)]).toEqual([["ledger.run.completed"], "ok"]);
+    expect((await outcomes(r, 1)).map((o) => o.kind)).toEqual(["ok"]);
+  });
+
+  it("refuses a settle that comes during the write, and lists its effect in the terminal's one group", async () => {
+    const r = await gateRig({ producers: CLOSING });
+    const g = await dispatched(r);
+    value(await g.begin(proposal(VARIANTS.X, cref("b")), r.context));
+    const before = (await r.events()).length;
+    let late: string | undefined;
+    const closed = await closeWith(g, [completed()], async (all) => {
+      late = codeOf(await g.settle(1, ok("acme-send")));
+      return written(r, all);
+    });
+    const group = (await r.events()).slice(before);
+    expect([late, closed]).toEqual(["subject_terminal", group.map((e) => e.kind)]);
+    expect(new Set(group.map((e) => e.commit)).size).toBe(1);
+    expect(group.map((e) => [e.kind, e.scope.effect, e.payload])).toMatchObject([
+      [SETTLED, 1, { outcome: { kind: "unknown", reason: "run_closed" } }],
+      [RESOLVED, 1, { resolution: "unresolved", by: "run_close" }],
+      [SETTLED, 2, { outcome: { kind: "abandoned", reason: "run_ended" } }],
+      ["ledger.run.completed", undefined, completed().payload],
+    ]);
+    // The run is terminal: a second close is given its own group alone.
+    expect(await closeWith(g, [completed()], async (all) => all.length)).toBe(1);
+  });
+
+  it("passes the append's own error through and closes nothing: the effect still settles, and a later close lists none", async () => {
+    const r = await gateRig({ producers: CLOSING });
+    const g = await dispatched(r);
+    const lost = Object.assign(new Error("lost"), { error: { code: "superseded" } });
+    await expect(closeWith(g, [completed()], () => Promise.reject(lost))).rejects.toBe(lost);
+    expect(codeOf(await g.settle(1, ok("acme-send")))).toBe("ok");
+    expect(value(await g.close([completed()]))).toEqual([]);
+  });
+
+  it("gives a gate whose lease was lost the group alone, and refuses one effects did not build", async () => {
+    const r = await gateRig({ producers: CLOSING });
+    let lose: (why: "superseded") => void = () => undefined;
+    const lease = { ...r.writer.lease, onLost: (f: typeof lose) => ((lose = f), () => undefined) };
+    const g = r.gate({}, { lease } as never);
+    value(await g.dispatch(value(await g.begin(proposal(VARIANTS.X), r.context))));
+    lose("superseded");
+    expect(await closeWith(g, [completed()], async (all) => all.length)).toBe(1);
+    let called = false;
+    const other = closeWith({ ...g }, [completed()], async () => (called = true));
+    await expect(other).rejects.toMatchObject({ refusal: { code: "gate_unknown" } });
+    expect(called).toBe(false);
   });
 });
 

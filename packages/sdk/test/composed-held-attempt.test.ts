@@ -66,10 +66,14 @@ describe("an attempt in doubt is held across a takeover (T94n.8a AC5; D-T94c-1)"
     expect(scoped(since, "effects.effect.settled").map((e) => e.payload)).toMatchObject([
       { outcome: { kind: "unknown", tool: TEST_COMMAND_TOOL } },
     ]);
-    // The gate holds the finish (an `escalate` with no drafts): the step's close, then only the turn's, awaiting input.
+    // The gate holds the finish (an `escalate` with no drafts): the step's close, then only the turn's, awaiting input,
+    // ahead of which the run's closing group lists the command in doubt (REQ-RUN-342).
     const kinds = since.map((e) => e.kind);
     const closed = kinds.indexOf("ledger.turn.closed");
-    expect(kinds[closed - 1]).toBe("ledger.step.closed");
+    expect(kinds.slice(closed - 2, closed)).toEqual([
+      "ledger.step.closed",
+      "effects.effect.resolved",
+    ]);
     expect(since[closed]?.payload).toMatchObject({
       outcome: { kind: "awaiting_input" },
       directive: { kind: "finish" },

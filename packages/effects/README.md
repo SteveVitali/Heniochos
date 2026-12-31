@@ -171,7 +171,8 @@ refused. A later proposal with the tool and argument digest of an unresolved `un
 `unknown{run_closed}`, a never-dispatched one `abandoned{run_ended}`, and every `unknown` nobody
 resolved resolves `unresolved` with `by: 'run_close'`, all before `terminal`, the run's terminal
 event, in one group (`terminal_invalid` for any other group). It resolves with the views of the
-effects it closed, and stops every attempt still running.
+effects it closed, and stops every attempt still running. A caller that appends its run's terminal
+itself uses `closeWith(gate, group, write)`, which hands `write` the same group to commit (ADR-458).
 
 A terminal run takes nothing more on its run stream. The gate (a fresh one too, from the fold's
 `TERMINAL_KINDS`) refuses every new effect, attempt, settle and recovery `subject_terminal`. A late

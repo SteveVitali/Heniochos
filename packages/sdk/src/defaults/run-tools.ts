@@ -10,8 +10,9 @@
  *   decision context, passes `prepare`'s digest pair as the marker's precondition and the kernel's
  *   stop signal to the gate's `dispatch` (never into the command), and settles by the gate's ordinal.
  *   A call the kernel stopped settles with the kernel's applied stop: `hard`, unacknowledged, when the
- *   kernel's kill ended its command, else `cooperative`; one stopped before its marker settles
- *   `abandoned`/`cancelled`, as only a never-dispatched effect may;
+ *   kernel's kill ended its command, else `cooperative`, which is unacknowledged too where the call did
+ *   not answer within the stop grace or its executor says so (FIX.22; ADR-458); one stopped before its
+ *   marker settles `abandoned`/`cancelled`, as only a never-dispatched effect may;
  * - `refused` answers the kernel's refusal as the call's typed tool result;
  * - `nested` takes a call a tool initiates (`intakeNested`) through the run's decision point, its
  *   intent naming its parent's gate ordinal.
@@ -86,7 +87,10 @@ import {
   type PlaneCall,
   type Proposal,
   type RunMode,
+  STOP_GRACE_MS,
+  type Timer,
   type ToolPlane,
+  hostTimer,
 } from "@heniochos/kernel";
 import { SKILL_SCRIPT_TOOL, offersInstall } from "@heniochos/instructions";
 import type { LedgerStreamReader, LedgerWriter } from "@heniochos/ledger";
@@ -297,7 +301,60 @@ export interface ToolPlaneInputs extends RunStore {
   readonly skills?: (provider: string) => SkillExecutor | undefined;
   /** Holds `facts` for the group that settles gate ordinal `effect` (T94k.2; ADR-322). */
   readonly facts?: (effect: number, facts: readonly EventDraft[]) => void;
+  /** The run's timer, which a stopped call's grace waits on as the kernel's does (the host's by default; ADR-458). */
+  readonly timer?: Timer;
 }
+/** How a stopped call answered: whether the kill ended a command of it, and whether its grace passed first. */
+interface StopReading {
+  readonly killed: () => boolean;
+  readonly late: () => boolean;
+}
+/**
+ * `execute` under the kernel's stop (REQ-KRN-420; K3 §4.7 rule 3; ADR-458). `late` is told once the call
+ * has not answered within the stop grace. The call is then left, unless a command of it is `running`, which
+ * the kernel's kill reaches: it settles before the kernel goes on, and what its executor answers later is
+ * not read.
+ */
+const graced =
+  (
+    execute: ToolExecutor,
+    stop: AbortSignal,
+    timer: Timer,
+    running: () => boolean,
+    late: () => void,
+  ): ToolExecutor =>
+  async (...args) => {
+    const answered = new AbortController();
+    const left = new Promise<undefined>((resolve) => {
+      const wait = async () => {
+        // The kernel's own grace starts in the turn that aborts `stop`, so this one, a turn later, ends after it.
+        await Promise.resolve();
+        await timer.sleep(STOP_GRACE_MS, answered.signal);
+        if (answered.signal.aborted) {
+          return;
+        }
+        late();
+        if (!running()) {
+          resolve(undefined);
+        }
+      };
+      if (stop.aborted) {
+        void wait();
+      } else {
+        stop.addEventListener("abort", () => void wait(), { once: true, signal: answered.signal });
+      }
+    });
+    try {
+      return (
+        (await Promise.race([execute(...args), left])) ?? { kind: "timeout", acknowledged: false }
+      );
+    } finally {
+      answered.abort();
+    }
+  };
+/** Whether an executor's own outcome says that nobody acknowledged its stop, as an MCP request's timeout does. */
+const unacknowledged = (o: CallOutcome): boolean =>
+  o.kind === "unknown" || (o.kind === "timeout" && !o.acknowledged);
 /** One skill tool call as the plane routes it (T94n.5a; ADR-353): the call and the seams a script runs under. */
 export interface SkillCall {
   readonly call: PreparedValid;
@@ -517,7 +574,7 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
     gate: EffectGate,
     exec: ExecHandle,
     signal: AbortSignal | undefined,
-    killed: () => boolean,
+    stopped: StopReading,
     authorization: Authorization | undefined,
     held?: { creds?: PlacementCredentials | undefined },
     read?: { facts?: readonly EventDraft[]; permit?: DispatchPermit },
@@ -669,13 +726,15 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         outcome: CallOutcome,
         facts?: { readonly spill?: readonly HandleBinding[] },
       ) {
-        // The kernel's applied stop (ADR-225), never the placement's (SD-139; D-T69-6).
+        // The kernel's applied stop (ADR-225), never the placement's (SD-139; D-T69-6). One that nobody
+        // acknowledged says so, and above `observe` the gate settles it `unknown` (K3 §4.7 rule 3; ADR-458).
+        const killed = stopped.killed();
         const applied = signal?.aborted
           ? {
               kind: "timeout",
               tool,
-              stop: killed() ? "hard" : "cooperative",
-              acknowledged: !killed(),
+              stop: killed ? "hard" : "cooperative",
+              acknowledged: !killed && !stopped.late() && !unacknowledged(outcome),
             }
           : outcome;
         // A spilled call's bindings commit in its settle's group, whatever outcome it applies, on the
@@ -704,25 +763,31 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
       },
     };
   };
-  /** `exec`, observed: whether a command it ran was killed. */
+  /** `exec`, observed: whether a command it ran was killed, and whether one is running. */
   const observed = (exec: ExecHandle) => {
     let killed = false;
+    let commands = 0;
     const handle: ExecHandle = {
       placement: exec.placement,
       capabilities: exec.capabilities,
       async exec(command, request, options) {
-        const r = await exec.exec(command, request, options);
-        if (r.kind === "completed" && r.completion.exit.kind === "killed") {
-          killed = true;
+        commands += 1;
+        try {
+          const r = await exec.exec(command, request, options);
+          if (r.kind === "completed" && r.completion.exit.kind === "killed") {
+            killed = true;
+          }
+          return r;
+        } finally {
+          commands -= 1;
         }
-        return r;
       },
       readFile: (path, options) => exec.readFile(path, options),
       writeFile: (path, bytes, options) => exec.writeFile(path, bytes, options),
       list: (path, options) => exec.list(path, options),
       close: () => exec.close(),
     };
-    return { handle, killed: () => killed };
+    return { handle, killed: () => killed, running: () => commands > 0 };
   };
   const seams = (
     p: PreparedValid,
@@ -765,13 +830,18 @@ export function composedToolPlane(inputs: ToolPlaneInputs): Result<ComposedToolP
         read.facts = r.facts;
         return r.run;
       });
+    const execute = mcp ?? skilled ?? coding.executor(o.handle);
+    let late = false;
+    const stopped: StopReading = { killed: o.killed, late: () => late };
     return {
       context: async () => inputs.context(run, effect()),
       refs: async () => effect(),
       approve: async () => "cancelled" as const,
       reject: async () => undefined,
-      effects: adapter(p, g, o.handle, signal, o.killed, authorization, held, read),
-      execute: mcp ?? skilled ?? coding.executor(o.handle),
+      effects: adapter(p, g, o.handle, signal, stopped, authorization, held, read),
+      execute: signal
+        ? graced(execute, signal, inputs.timer ?? hostTimer, o.running, () => void (late = true))
+        : execute,
       content: (v: JsonValue) => storeJson(inputs, v),
     };
   };

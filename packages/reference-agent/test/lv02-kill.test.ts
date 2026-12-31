@@ -29,8 +29,8 @@ const MODEL_REQUESTS = ["budget_exhausted", "limits", "model-requests"];
 const PRINCIPAL = "principal-1";
 const body = (r: contracts.EventEnvelope | undefined) =>
   (r?.payload ?? {}) as Record<string, unknown>;
-/** T73's `B3 X` row (`effects`' `test/crash/matrix.ts:150–165`; ADR-248): surfaced, settled unknown, once. */
-const B3_X = { action: "surface", state: "settled_unknown", outcome: "unknown", attempts: 1 };
+/** T73's `B3 X` row (`effects`' `test/crash/matrix.ts:150–165`; ADR-248): surfaced, settled unknown, once, and listed `unresolved` as its run closes (REQ-RUN-342). */
+const B3_X = { action: "surface", state: "unresolved", outcome: "unknown", attempts: 1 };
 /** The byte scan over a kill's store copy, the key its canary, after a control blob is committed there. */
 async function scanned(copy: string) {
   const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: copy });

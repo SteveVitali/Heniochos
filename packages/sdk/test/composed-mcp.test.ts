@@ -19,6 +19,7 @@ import {
   ofKind,
   resultsOf,
 } from "./composed-support.js";
+import { enveloped } from "./lease-support.js";
 import {
   ECHO_TOOL,
   REVISION,
@@ -196,6 +197,37 @@ describe("an MCP server on the composed run (AC4)", () => {
       classes.push((intent?.payload as { delivery: { class: string } }).delivery.class);
     }
     expect(classes).toEqual(["observe", "irreversible"]);
+  });
+
+  it("settles a call whose request timed out as the kernel stopped it unknown{stop_unacknowledged}, never acknowledged (FIX.22 AC7)", async () => {
+    const k = await composed("mcp-held");
+    const stand = childExec();
+    const start = stand.exec.start.bind(stand.exec);
+    // The server never receives the call, so only its request's own timeout answers, as the kernel's deadline passes.
+    stand.exec.start = async (...a) => {
+      const s = await start(...a);
+      const write = (b: Uint8Array) =>
+        new TextDecoder().decode(b).includes('"tools/call"')
+          ? Promise.resolve()
+          : s.command.write(b);
+      return { ...s, command: { ...s.command, write } };
+    };
+    const r = await mcpRun(k, 71, [[{ tool: ECHO, id: "toolu_1", input: { q: "x" } }]], {
+      servers: (root) => [{ ...server("stub", root), timeouts: { callMs: 1_000 } }],
+      edit: (q) => ({ ...q, definition: enveloped({ timeouts: { toolCallMs: 1_000 } }) }),
+      host: { grants: [mcpCall("stub", "echo")] },
+      stand,
+    });
+    const settled = ofKind(r.events, "effects.effect.settled").map(
+      (e) => (e.payload as { outcome: { tool?: string } }).outcome,
+    );
+    expect(settled.filter((o) => o.tool === ECHO_ID)).toEqual([
+      { kind: "unknown", tool: ECHO_ID, reason: "stop_unacknowledged" },
+    ]);
+    expect(ofKind(r.events, "kernel.interrupt.applied").map((e) => e.payload)).toEqual([
+      { target: "tool", stop: "cooperative" },
+    ]);
+    expect(r.exit.outcome).toMatchObject({ kind: "completed" });
   });
 
   it("answers a broken stream's reissue remote_protocol_error: the restart inside the call is refused, nothing starts again", async () => {

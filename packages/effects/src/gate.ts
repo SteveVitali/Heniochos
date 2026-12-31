@@ -318,6 +318,10 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   let ready: Promise<void> | undefined;
   /** The run's terminal event, once committed or read: the run then takes no new fact (REQ-ARCH-802). */
   let terminal: RecordRef | undefined;
+  /** The groups given to the writer and not folded yet: a close reads the table only after them (FIX.22). */
+  const sent = new Set<Promise<unknown>>();
+  /** A close is writing the run's last group: the gate commits nothing beside it (FIX.22). */
+  let closing = false;
 
   /** Asks every attempt this process still drives to stop, cooperatively and then hard after the grace period. */
   function stopAttempts(code: string, why: string) {
@@ -347,7 +351,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
         )
       : undefined;
   const ended = (): Result<never, Refusal> | undefined =>
-    terminal
+    terminal || closing
       ? no(
           "subject_terminal",
           "the run is terminal: it takes no new effect, attempt or settle, and a new probe or compensation runs only in a separately admitted recovery-work run",
@@ -367,29 +371,45 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       }
       next = Math.max(next, ...[...table.keys()].map((k) => k + 1));
     })());
-  /** Commits one group through the writer, folding it on success; a refused append writes nothing. `causes` name the stop evidence a recovery write follows. */
+  /** Why a group whose append threw wrote nothing: the lease's loss when it is lost, else `append_refused`. */
+  const unwritten = (e: unknown): Result<never, Refusal> =>
+    halted() ??
+    no(
+      "append_refused",
+      `the group wrote nothing: ${(e as { code?: string }).code ?? "append failed"}`,
+    );
+  /**
+   * Commits one group through the writer, folding it on success; a refused append writes nothing, and a
+   * closing or closed run takes none. `causes` name the stop evidence a recovery write follows.
+   */
   async function commit(
     group: readonly EventDraft[],
     options?: CallOptions,
     causes: readonly RecordRef[] = [],
   ): Promise<Result<void, Refusal>> {
+    const end = ended();
+    if (end) {
+      return end;
+    }
     const drafts =
       causes.length > 0 ? group.map((d) => ({ ...d, causes: [...causes] }) as EventDraft) : group;
+    const done = (async (): Promise<Result<void, Refusal>> => {
+      try {
+        await writer.append(drafts, options);
+      } catch (e) {
+        return unwritten(e);
+      }
+      for (const d of drafts) {
+        foldEvent(table, d as never);
+      }
+      return ok(undefined);
+    })();
+    sent.add(done);
     try {
-      await writer.append(drafts, options);
-    } catch (e) {
-      return (
-        halted() ??
-        no(
-          "append_refused",
-          `the group wrote nothing: ${(e as { code?: string }).code ?? "append failed"}`,
-        )
-      );
+      return await done;
+    } finally {
+      sent.delete(done);
     }
-    for (const d of drafts) {
-      foldEvent(table, d as never);
-    }
-    return ok(undefined);
   }
   // An attempt is live only while this process holds its permit and still drives the run.
   const view = (r: EffectRecord): EffectView =>
@@ -1761,34 +1781,43 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
    * The closing group (REQ-RUN-342; R3 §6.1): what the run leaves open is settled and listed before
    * its terminal event, in the same group, so a reader never interprets an absent outcome. A
    * still-dispatched effect settles `unknown{run_closed}`, a never-dispatched one `abandoned{run_ended}`,
-   * and every `unknown` nobody resolved (these included) resolves `unresolved` by `run_close`.
+   * and every `unknown` nobody resolved (these included) resolves `unresolved` by `run_close`. `write`
+   * commits it; what `write` throws passes through, and the run is then not closed. Where the gate has
+   * stopped, or the run is terminal or closing already, `write` is given `group` alone.
    */
-  async function close(
+  async function closeOver<T>(
     group: readonly EventDraft[],
+    write: (all: readonly EventDraft[]) => Promise<T>,
     options?: CallOptions,
-  ): Promise<Result<readonly EffectView[], Refusal>> {
-    const stop = halted();
-    if (stop) {
-      return stop;
+  ): Promise<{ readonly written: T; readonly closed: readonly number[] }> {
+    const shut = () => stopped !== undefined || ended() !== undefined;
+    if (!shut()) {
+      await load(options);
+      await flush(options);
     }
-    callSignal(options)?.throwIfAborted();
-    await load(options);
-    const end = ended();
-    if (end) {
-      return end;
+    if (shut()) {
+      return { written: await write(group), closed: [] };
     }
-    const kinds = (group ?? []).map((d) => String(d?.kind));
-    if (
-      kinds.length === 0 ||
-      !TERMINAL_KINDS.includes(kinds.at(-1) as string) ||
-      kinds.slice(0, -1).some((k) => TERMINAL_KINDS.includes(k) || k.startsWith("effects."))
-    ) {
-      return no(
-        "terminal_invalid",
-        "the closing group ends with the run's one terminal event, and the gate alone writes effects records",
-      );
+    closing = true;
+    try {
+      // A group already sent is folded first, so none of its effects settles twice; none is sent after it.
+      await Promise.all(sent);
+      const { drafts, closed } = leftOpen();
+      const all = [...drafts, ...group];
+      const written = await write(all);
+      for (const d of all) {
+        foldEvent(table, d as never);
+      }
+      const head = writer.head as { readonly seq: number; readonly hash: string };
+      terminal = { stream: { kind: "run", ref: run }, seq: head.seq, hash: head.hash } as RecordRef;
+      stopAttempts("subject_terminal", "the run closed; its attempts stop");
+      return { written, closed };
+    } finally {
+      closing = false;
     }
-    await flush(options);
+  }
+  /** The records that settle and list what the fold holds open, by ordinal, and the effects they close. */
+  function leftOpen() {
     const drafts: EventDraft[] = [];
     const closed: number[] = [];
     for (const r of [...table.values()].sort((a, b) => a.effect - b.effect)) {
@@ -1818,14 +1847,39 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
       }
       closed.push(r.effect);
     }
-    const committed = await commit([...drafts, ...group], options);
-    if (!committed.ok) {
-      return committed;
+    return { drafts, closed };
+  }
+  async function close(
+    group: readonly EventDraft[],
+    options?: CallOptions,
+  ): Promise<Result<readonly EffectView[], Refusal>> {
+    const stop = halted();
+    if (stop) {
+      return stop;
     }
-    const head = writer.head as { readonly seq: number; readonly hash: string };
-    terminal = { stream: { kind: "run", ref: run }, seq: head.seq, hash: head.hash } as RecordRef;
-    stopAttempts("subject_terminal", "the run closed; its attempts stop");
-    return ok(closed.map((e) => view(table.get(e) as EffectRecord)));
+    callSignal(options)?.throwIfAborted();
+    await load(options);
+    const end = ended();
+    if (end) {
+      return end;
+    }
+    const kinds = (group ?? []).map((d) => String(d?.kind));
+    if (
+      kinds.length === 0 ||
+      !TERMINAL_KINDS.includes(kinds.at(-1) as string) ||
+      kinds.slice(0, -1).some((k) => TERMINAL_KINDS.includes(k) || k.startsWith("effects."))
+    ) {
+      return no(
+        "terminal_invalid",
+        "the closing group ends with the run's one terminal event, and the gate alone writes effects records",
+      );
+    }
+    try {
+      const { closed } = await closeOver(group, (all) => writer.append(all, options), options);
+      return ok(closed.map((e) => view(table.get(e) as EffectRecord)));
+    } catch (e) {
+      return unwritten(e);
+    }
   }
 
   const gate: EffectGate = {
@@ -1856,6 +1910,7 @@ export function createEffectGate(config: EffectGateConfig, deps: EffectGateDeps)
   PREVIEW_BEGINS.set(gate, (proposal, context, toolCallId, options) =>
     decideAndCommit(proposal, context, { ...options, deferPure: false }, { toolCallId }),
   );
+  CLOSES.set(gate, async (group, write) => (await closeOver(group, write)).written);
   return gate;
 }
 
@@ -1879,6 +1934,35 @@ const PREVIEW_BEGINS = new WeakMap<
     options?: CallOptions & { readonly immediate?: boolean },
   ) => Promise<Result<EffectTicket, Refusal>>
 >();
+type Close = <T>(
+  group: readonly EventDraft[],
+  write: (all: readonly EventDraft[]) => Promise<T>,
+) => Promise<T>;
+/** Each gate's close over a caller's own append, by gate: no member of `EffectGate` carries it (ADR-458). */
+const CLOSES = new WeakMap<EffectGate, Close>();
+/**
+ * Closes `gate`'s run through the caller's own append (REQ-RUN-342; ADR-458), for a caller that ends the
+ * run itself. `write` is given `group`, which ends with the run's terminal event, after the records that
+ * settle and list what the run leaves open, as `gate.close` orders them, to commit as one group. A settle
+ * already sent is folded first, so none is written twice; one that comes later is refused
+ * `subject_terminal`. What `write` throws passes through unchanged and closes nothing. Where the gate has
+ * stopped, or its run is terminal or closing already, `write` is given `group` alone. A gate this package
+ * did not build is refused `gate_unknown`, thrown before `write` is called.
+ */
+export async function closeWith<T>(
+  gate: EffectGate,
+  group: readonly EventDraft[],
+  write: (all: readonly EventDraft[]) => Promise<T>,
+): Promise<T> {
+  const close = CLOSES.get(gate);
+  if (!close) {
+    throw new RefusedError(
+      PART,
+      refusal("gate_unknown", "a run closes only through a gate effects built", ["gate"]),
+    );
+  }
+  return close(group, write);
+}
 /**
  * Begins `proposal`'s effect on `gate` as `gate.begin` does, with its intent at revision 2: the
  * proposal's stored preview and the model's tool-call id in `surface` (D-T68-5; D-T94n.2a-1; ADR-358).

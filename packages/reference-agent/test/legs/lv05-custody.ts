@@ -562,6 +562,10 @@ type Records = readonly contracts.EventEnvelope[];
 const DISPATCHED = "effects.effect.dispatched";
 const field = (x: contracts.EventEnvelope | undefined, name: string) =>
   (x?.payload as Record<string, unknown> | undefined)?.[name];
+/** Whether `x` is the closing group's own record of what the run left open, not an effect after the kill (REQ-RUN-342). */
+const isClosing = (x: contracts.EventEnvelope) =>
+  field(x, "by") === "run_close" ||
+  (field(x, "outcome") as { readonly reason?: string } | undefined)?.reason === "run_closed";
 /**
  * The kill's cell: by the handle, SIGKILL, both legs refused, the broker recorded `crashed`, and the
  * run failed from the kill's own dispatch (`tools.dispatch_threw`), the only dispatch in it.
@@ -600,7 +604,8 @@ export function killCell(
       `the run ended ${String(end?.kind)} (${String(field(end, "errorClass"))})`,
     ),
     ...unless(
-      dispatched === 1 && rs.slice(last + 1).every((x) => !x.kind.startsWith("effects.")),
+      dispatched === 1 &&
+        !rs.slice(last + 1).some((x) => x.kind.startsWith("effects.") && !isClosing(x)),
       `${String(dispatched)} dispatches, or an effect after the kill's`,
     ),
   ];
