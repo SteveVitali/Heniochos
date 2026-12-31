@@ -616,7 +616,7 @@ export const LV10_CHECKS: readonly Check[] = [
     "D-T36-2",
     "every run's account; INJ-10d; INJ-10s's scope record",
     ...holds("REQ-OBS-306", reserved, balanced),
-    bar("REQ-OBS-306", `a closure vector reserved before dispatch: ${NO_POOLS}`),
+    held("REQ-OBS-306", `it reserves no closure vector before dispatch: ${NO_POOLS}`),
     held("REQ-OBS-308", seam("INJ-10s")),
     ...holds("REQ-OBS-316", balanced),
     bar(

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
-- **Ticket:** T105g, chain row 109g, under ruling 1 for T105g.
+- **Ticket:** T105g, chain row 109g, under ruling 1 and worker ruling 1 for T105g.
 - **Requirement ids:** none. The contract stamps none; LV-10's rows close at `live-executed` only in T105i's paid runs.
 - **Spec:** nothing changes in the spec, a schema, the registry, `contracts`, the catalogue or any package source. There is no new refusal code, package export, dependency or version move. Only `reference-agent`'s test code changes, under `test/legs/`:
   - **New files:** `lv10-rows.ts`, `lv10-rows.json` (generated), `lv10-predicates.ts`, `lv10-rows.test.ts`, `lv10-predicates.test.ts` and `lv10-readings.test.ts`.
@@ -26,17 +26,17 @@ LV-10 claims a row at GATE-LIVE-0 only where its own cells or records meet every
 4. **LV-10's hold rule** (`live-legs.csv` line 11). A run that left a reservation open, passed a ceiling or exits untyped fails every clause it would have met. A wall clock is checked at a boundary, so its overshoot is measured and is not an overrun.
 5. **The general pass.** Nine rows read every run: REQ-ARCH-122, -212, REQ-KRN-103, -105, -112, REQ-SCOPE-303, REQ-POS-202, -1115 and -1300. REQ-PLAT-414 reads each **job** instead: its named release, its credentials, its reserved ceiling, its call, trial and job limits, and its end within the reservation. An unknown cost meets it only where it held the job. It never reads a run's records alone.
 6. **What counts as a clause.** An exception in a statement ("unless an override is recorded") permits something and need not be shown. Everything the statement or its how-to-verify requires must be, and a near neighbour never stands for it.
-7. **The eleven held rows.**
+7. **The twelve held rows.** The contract and ruling 1 list eleven. Worker ruling 1 for T105g adds REQ-OBS-306, a departure from the contract's list.
 
    | rows | why |
    |---|---|
    | REQ-POS-102 | the exit row (`EXIT_ROWS`): no entry, clause or cell; GATE-G2 decides it |
    | REQ-KRN-104, -117, -120, REQ-OBS-308, -314, REQ-POS-201, -302 | only `seam-finding` conditions serve them (the 2026-12-14 injection-seam line) |
    | REQ-KRN-734 | the required half's refusal is not recorded on the run, and no composed run can mark an instruction root optional (2026-12-31T13:20:14Z) |
-   | REQ-OBS-325 | the run's account opens with its four protected pools empty (2026-12-31T00:59:26Z) |
+   | REQ-OBS-306, REQ-OBS-325 | the run's account opens with its four protected pools empty, so no closure vector is reserved and no closure capacity is sized apart from normal work (2026-12-31T00:59:26Z) |
    | REQ-RUN-317 | the composed run never re-executes an unacknowledged effect, so INJ-10o did not run (2026-12-30T03:27:24Z) |
 
-   INJ-10d's run meets REQ-OBS-325's other clause. Only the held clause keeps that row from a pass, and a case shows it.
+   A clause the composed run is known not to meet is a hold. It is not a clause that no run elicits. The runs meet the other clauses of REQ-OBS-306 and REQ-OBS-325, so only the held clause keeps each from a pass, and a case shows it.
 8. **Rows read by a decision of record.**
    - **REQ-POS-401** reads the `step` job's `budget_exhausted{steps}` with no forced tools-disabled final step. SR-11's design row governs (`docs/tickets/00_MANIFEST.md:3051`; ADR-225), and REC.2 settles the text.
    - **REQ-SCOPE-311** reads `cost` r2, which ends `budget_exhausted{tool_calls}` and never completes. That departs from `leg-amendments-r1.csv` line 93, whose cost ceiling and forced final step the run does not use.
@@ -57,14 +57,14 @@ LV-10 claims a row at GATE-LIVE-0 only where its own cells or records meet every
 
     | | pass | not-run | hold | spine: pass, not-run, hold |
     |---|---:|---:|---:|---|
-    | at fixture, over T105 to T105f's seven jobs | 21 | 27 | 11 | 4, 6, 4 |
-    | in the real form, the table's ceiling | 23 | 25 | 11 | 4, 6, 4 |
+    | at fixture, over T105 to T105f's seven jobs | 21 | 26 | 12 | 4, 5, 5 |
+    | in the real form, the table's ceiling | 23 | 24 | 12 | 4, 5, 5 |
 
     - The spine rows that pass are REQ-DX-319, REQ-DX-320, REQ-PLAT-414 and REQ-SCOPE-311.
     - The real form differs from the fixture in two runs. Guards r5 trips its no-progress window (REQ-KRN-135), and `wall` r2's `shell` is still dispatched at the ceiling (REQ-RUN-342). At fixture both need the host's clock moved, which this part does not do. `lv10-guards.test.ts` and `lv10-riders.test.ts` show each on a moved clock.
     - Two more fixture limits move no count. INJ-10e's calls replay recorded errors, and no fixture run writes a cost lease on its account.
     - The contract expected CELL-10b to end `verification_unavailable` at fixture. As landed (ADR-460) its runs end `failed/verification_failed` there too, so REQ-KRN-616 and REQ-KRN-617 read their tests at fixture.
-12. **The 25 rows that stay `not-run` in the real form**, each on a clause this gate cannot elicit:
+12. **The 24 rows that stay `not-run` in the real form**, each on a clause this gate cannot elicit:
 
     | row | the clause |
     |---|---|
@@ -80,7 +80,6 @@ LV-10 claims a row at GATE-LIVE-0 only where its own cells or records meet every
     | REQ-KRN-509 | the static prefix's size as admission reports it: no record holds it |
     | REQ-KRN-616 (spine) | the gate's deadline, and an allow vetoed at its admission |
     | REQ-KRN-617 | a predicate that stays unscorable |
-    | REQ-OBS-306 (spine) | a closure vector reserved before dispatch: the four protected pools are empty |
     | REQ-OBS-313 (spine) | the estimator's version and its bound's kind: no record holds them |
     | REQ-OBS-315 (spine) | an unsupported enforcement refused: no run asks for one |
     | REQ-OBS-316 | a gauge's, a path depth's and a deadline's own law: no record names a kind |
@@ -93,13 +92,13 @@ LV-10 claims a row at GATE-LIVE-0 only where its own cells or records meet every
 ## Consequences
 
 - At most 23 of LV-10's 59 rows, and 4 of its 14 spine rows, can pass at GATE-LIVE-0. The coordinator reads that before T105i spends anything. A cell, run or condition added to raise it is HUMAN-H7's.
-- REQ-OBS-306 rests on the same empty pools that hold REQ-OBS-325. It reads `not-run` here because its other clauses are met and ruling 1 names no hold for it.
+- Two spine rows, REQ-OBS-306 and REQ-OBS-325, wait on one thing: a run's account that opens with its protected pools funded.
 - REQ-SEC-413 also reads a cost lease on the run's account, which no fixture run writes. T105i's runs may show it, but the row stays `not-run` on its other clause.
 - No deferral row opens or flips. D-T105-1 is met in part, and eight others take notes.
 
 ## Alternatives considered
 
-- **Holding REQ-OBS-306 with REQ-OBS-325.** Not taken: ruling 1 names the held rows.
+- **Reading REQ-OBS-306 `not-run` on its closure vector,** as this part first did. Rejected by worker ruling 1 for T105g: the clause is known to be unmet.
 - **Moving the host's clock in this part's cases,** so that the fixture reading also shows REQ-KRN-135 and REQ-RUN-342. Rejected: the START forbids it, and two landed cases already show both runs.
 - **Reading the real form from a hand-made run in which every test returns true.** Rejected: it would show the table's arithmetic and not whether the tests read real records.
 - **Reading REQ-OBS-316 from `budget`'s declared dimension kinds, or REQ-DX-537 from the exported examples.** Rejected: neither is a record of an LV-10 run.

@@ -67,7 +67,7 @@ describe("the table (AC2)", () => {
 });
 
 describe("the held rows (AC3)", () => {
-  it("holds the seven rows only seam-finding conditions serve, each citing the finding, and three as read, each with its line; REQ-POS-102 has no entry, clause or cell", () => {
+  it("holds the seven rows only seam-finding conditions serve, each citing the finding, and four as read, each with its line; REQ-POS-102 has no entry, clause or cell", () => {
     const seamHeld = ROWS.filter((row) => {
       const serving = CATALOGUE.filter((e) => e.serves.includes(row) && e.gates.includes(G0));
       return serving.length > 0 && serving.every((e) => e.status === "seam-finding");
@@ -77,13 +77,16 @@ describe("the held rows (AC3)", () => {
     expect(seamHeld.filter((row) => !held(row).includes(FINDINGS.seam))).toEqual([]);
     const asRead = {
       "REQ-KRN-734": "2026-12-31T13:20:14Z",
+      "REQ-OBS-306": "2026-12-31T00:59:26Z",
       "REQ-OBS-325": "2026-12-31T00:59:26Z",
       "REQ-RUN-317": "2026-12-30T03:27:24Z",
     };
     const ledger = read("docs/build/LEDGER.md");
     for (const [row, stamp] of Object.entries(asRead)) {
       expect([row, held(row).includes(`OPEN FINDINGS, ${stamp}`)]).toEqual([row, true]);
-      expect(ledger.some((l) => l.startsWith(`- ${stamp} · `) && l.includes(row))).toBe(true);
+      // REQ-OBS-306 holds on REQ-OBS-325's line: the same empty pools (worker ruling 1 for T105g).
+      const named = row === "REQ-OBS-306" ? "REQ-OBS-325" : row;
+      expect(ledger.some((l) => l.startsWith(`- ${stamp} · `) && l.includes(named))).toBe(true);
     }
     expect([...LV10_TABLE.values()].filter((p) => p.held).map((p) => p.row)).toEqual(
       [...seamHeld, ...Object.keys(asRead)].sort(),

@@ -254,12 +254,12 @@ const PASS = [
 /** What the fixture's unmoved clock leaves unread, and the real form reads. */
 const CLOCKED = ["KRN-135", "RUN-342"];
 const HOLD = [
-  ...["KRN-104", "KRN-117", "KRN-120", "KRN-734*", "OBS-308*", "OBS-314*", "OBS-325*"],
+  ...["KRN-104", "KRN-117", "KRN-120", "KRN-734*", "OBS-306*", "OBS-308*", "OBS-314*", "OBS-325*"],
   ...["POS-102", "POS-201", "POS-302", "RUN-317"],
 ];
 const NOT_RUN = [
   ...["DX-128", "DX-537", "KRN-112", "KRN-113", "KRN-116", "KRN-122", "KRN-301", "KRN-302"],
-  ...["KRN-309", "KRN-509", "KRN-616*", "KRN-617", "OBS-306*", "OBS-313*", "OBS-315*", "OBS-316"],
+  ...["KRN-309", "KRN-509", "KRN-616*", "KRN-617", "OBS-313*", "OBS-315*", "OBS-316"],
   ...["OBS-317*", "POS-1014", "POS-202", "POS-402", "POS-502", "POS-618", "POS-702", "RUN-335"],
   "SEC-413*",
 ];
@@ -291,7 +291,7 @@ describe("the two readings (deliverable 5)", () => {
     });
     const rest = [...lv10Readings(real)].filter(([, x]) => x.status !== "pass");
     expect([rest.length, rest.filter(([, x]) => !x.why)]).toEqual([38, []]);
-    // No clause of the 25 waits for a run: each names what this gate lacks.
+    // No clause of the 24 waits for a run: each names what this gate lacks.
     expect(rest.filter(([, x]) => x.why?.startsWith("no run elicits"))).toEqual([]);
   });
 });
@@ -408,15 +408,12 @@ describe("the claims (AC3, AC5)", () => {
     const read = lv10Readings(real);
     const { claims } = lv05Claims(cells, read);
     expect([...claims].filter(([row, c]) => c !== read.get(row)?.status)).toEqual([]);
-    expect([claims.size, claims.get("REQ-OBS-325"), claims.get("REQ-KRN-734")]).toEqual([
-      61,
-      "hold",
-      "hold",
-    ]);
-    // INJ-10d's run meets REQ-OBS-325's own test, so only its held clause keeps it from a pass.
+    const pools = ["REQ-OBS-306", "REQ-OBS-325"];
+    expect([claims.size, ...pools.map((row) => claims.get(row))]).toEqual([61, "hold", "hold"]);
+    // The runs meet each row's other clauses, so only its held clause, the empty pools, keeps it from a pass.
     const loose = LV10_CHECKS.map((k) => ({ ...k, clauses: k.clauses.filter((c) => !c.held) }));
     const lifted = lv10Readings(real, loose, lv10Predicates(undefined, loose));
-    expect(lifted.get("REQ-OBS-325")?.status).toBe("pass");
+    expect(pools.map((row) => lifted.get(row)?.status)).toEqual(["pass", "pass"]);
   });
 });
 
