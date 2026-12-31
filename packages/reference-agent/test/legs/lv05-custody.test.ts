@@ -5,9 +5,12 @@ import "../no-network.js";
 // S6 form; its cell's reading is also checked over synthetic children. Every reading is a code, a count,
 // a status or a record kind, never a value.
 import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { contracts } from "@heniochos/sdk";
 import type { FakeProgram } from "@heniochos/testkit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../../src/index.js";
 import type { Captured } from "../flow-support.js";
 import { storeId } from "./evidence.js";
@@ -157,6 +160,43 @@ describe("HOST-05c's children (AC1)", () => {
       "held",
       ["child n1's direct-connect reads ambiguous"],
     ]);
+  });
+});
+
+describe("a held HOST-05c cell's printed reason (T105d, ADR-460)", () => {
+  it("prints the cell, its why and each failed case's message by its first line, with no host path, and nothing for an observed cell", () => {
+    const printed = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const five = [1, 2, 3, 4, 5].map((n) => synthetic(n));
+      expect([host05c("j1", five, "fixture").outcome, printed.mock.calls]).toEqual([
+        "observed",
+        [],
+      ]);
+      const repo = fileURLToPath(new URL("../../../../", import.meta.url));
+      const message = `Error: ${repo.slice(0, -1)} read ${join(tmpdir(), "t95-a")} ${"x".repeat(400)}\n    at a second line`;
+      const [run] = synthetic(2).runs as [S6Run];
+      const { testResults } = run.result as { testResults: object[] };
+      const failed = { title: "a case that failed", status: "failed", failureMessages: [message] };
+      const result = {
+        numFailedTests: 1,
+        testResults: [...testResults, { assertionResults: [failed] }],
+      };
+      const child = { ...synthetic(2), runs: [{ ...run, exit: 1, result }] };
+      const cell = host05c("j2", [...five.slice(0, 1), child, ...five.slice(2)], "fixture");
+      const why = ["child n2 exited 1", "child n2 holds a failed case"];
+      const line = `Error: <repo> read <tmp>/t95-a ${"x".repeat(400)}`.slice(0, 300);
+      expect([cell.outcome, cell.why, printed.mock.calls]).toEqual([
+        "held",
+        why,
+        [
+          [
+            `lv05/HOST-05c/j2 held: ${why.join("; ")}\n  child n2 failed "a case that failed": ${line}`,
+          ],
+        ],
+      ]);
+    } finally {
+      printed.mockRestore();
+    }
   });
 });
 

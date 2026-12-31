@@ -2,11 +2,11 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
-- **Ticket:** T105d, chain row 109d, under ruling 1 for T105d.
+- **Ticket:** T105d, chain row 109d, under ruling 1 and worker ruling 3 for T105d.
 - **Requirement ids:** none. The contract stamps none.
 - **Spec:** nothing changes in the spec, a schema, the registry, `contracts` or any package source. There is no new refusal code, package export, dependency or version move. Only `reference-agent`'s test code changes:
   - **New files:** `test/legs/lv10-c10b.ts` and `legs/lv10-c10b.test.ts`.
-  - **Landed files, changed additively:** `legs/lv02-kill.ts`, `test/lv02-engine.child.ts`, `legs/lv02.ts` and `legs/lv01.ts` (decision 6).
+  - **Landed files, changed additively:** `legs/lv02-kill.ts`, `test/lv02-engine.child.ts`, `legs/lv02.ts` and `legs/lv01.ts` (decision 6); and `legs/lv05-custody.ts`, with one case in its `lv05-custody.test.ts` (decision 9).
 - **Builds on:** ADR-394 (the variant case), ADR-432 (the engine child and the kill step), ADR-433 (the eval subject after a restart, and its bound), ADR-434 (the mid-step point and the kill-and-resume step), ADR-435 (the run checks and the re-attach), ADR-437, ADR-442, ADR-446 (`EngineJob.leg`), ADR-453 (LV-10's jobs) and ADR-458 (the closing group).
 - **Consumers:** T105g, T105h, T105i, T121 and REC.2.
 - **Evidence:** the run ledger `docs/build/runs/T105d.md`.
@@ -58,6 +58,10 @@ LV-02's engine child already kills a run and resumes it. It knew nothing of veri
 
 7. **One call a run is scripted, and named as scripted.** Ruling 1 for T105d, point 5, expected the recorded exchanges to end before the bound. They do not: the child's transport answers each request with its own replay. The fixture job still scripts call 1, through the landed `at` and `edit` members, as an edit of the variant's `README.md`, which no test reads. It makes each run a repair before its first round, and it shows that the workspace holds the variant's files. The cut-off call, call 3, is a replayed one that never reached the transport.
 8. **The spend** is `lv02Spend`, unchanged: the priced calls plus the cut-off call's charge at its bound. It leaves the scripted call out, as it does for LV-02.
+9. **A held HOST-05c cell prints its reason** (`sayHeld`, `legs/lv05-custody.ts`; worker ruling 3 for T105d). This is LV-05's cell, not this job's. In this ticket's first final gate one such cell was held, and nothing said which child failed or why.
+   - When the cell is held, it now prints its id, its `why`, and for each failed case of each child the case's title and the first line of its failure message, at most 300 characters.
+   - It prints to standard output alone, and nothing for an observed cell. The repository's root and the temporary root are printed as `<repo>` and `<tmp>`.
+   - The cell, the report and every landed assertion are unchanged.
 
 ## Consequences
 
