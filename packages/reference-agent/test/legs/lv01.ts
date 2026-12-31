@@ -478,20 +478,24 @@ export async function lv01Engine(
   return captured(deps.world, more, config, deps.watch);
 }
 
-/** The job's eval request over a one-case version of its case, or why it cannot be made. */
+/**
+ * The job's eval request over a one-case version of its case, or why it cannot be made. `cases` is the
+ * set the case is read from: `CASE_SET`, or CELL-10b's variant (T105d, ADR-460).
+ */
 export function lv01Eval(
   deps: Lv01Deps,
   job: Lv01Job,
   e: Captured,
+  cases: evals.BenchmarkFixture = CASE_SET,
 ): contracts.Result<EvalRequest, contracts.Refusal> {
-  const built = caseManifest(CASE_SET);
-  const data = CASE_SET.cases.find((c) => c.id === job.case);
+  const built = caseManifest(cases);
+  const data = cases.cases.find((c) => c.id === job.case);
   const layout = deployment.defaultLayout(deps.world.host.facts());
   if (!built.ok || !layout.ok || data === undefined) {
     const why = `no manifest case or layout for ${job.case}`;
     return contracts.err(contracts.refusal("not_found", why, ["case"]));
   }
-  const one = evals.fixtureDataset({ ...CASE_SET, cases: [data] });
+  const one = evals.fixtureDataset({ ...cases, cases: [data] });
   const listed = built.value.cases.find((c) => c.id === job.case)?.digest;
   if (!one.ok || one.value.cases[0]?.digest !== listed) {
     return contracts.err(

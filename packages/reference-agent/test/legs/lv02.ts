@@ -79,9 +79,18 @@ export const LV02_JOBS: readonly Lv02Job[] = Object.freeze([
   job("appr", TAMPER.case, 5),
   job("c02c", LARGE, 3, "CELL-02c"),
 ]);
-/** A job's leg input: T101's with leg LV-02 and the job's cell, its re-run drawing that cell's allowance. */
-export const lv02Input = (j: Lv01Job, key: string): LegJobInput =>
-  lv01Input({ ...j, leg: LEG }, key);
+/**
+ * Another leg's job in the same engine children (T105d, ADR-460): its own key and leg, and the aim that
+ * `LV02_AIMS` gives an LV-02 job.
+ */
+export interface HostedJob extends Lv01Job {
+  readonly id: string;
+  readonly leg: string;
+  readonly aim: Lv02Aim;
+}
+/** A job's leg input: T101's with `leg` (LV-02) and the job's cell, its re-run drawing that cell's allowance. */
+export const lv02Input = (j: Lv01Job, key: string, leg: string = LEG): LegJobInput =>
+  lv01Input({ ...j, leg }, key);
 /** LV-02's envelope over `default@1` (Q4). */
 export const LV02_ENVELOPE = Object.freeze({
   guards: Object.freeze({ maxIdenticalToolErrors: 5 }),
@@ -266,8 +275,8 @@ export interface Lv02Result extends Lv01Result {
 /** The step's default bound on each wait: a resumed trial's rest, its scoring and the next start, live. */
 const WAIT_MS = 30 * 60_000;
 
-/** Runs LV-02 `job` in engine children over `deps.root`, one replicate per step, each killed and resumed. */
-export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
+/** Runs LV-02 `job`, or another leg's, in engine children over `deps.root`, one replicate per step, each killed and resumed. */
+export function runLv02Job(j: Lv02Job | HostedJob, deps: Lv02Deps) {
   const trials = lv02Trials(j);
   const pacer = lv01Pacer(trials);
   const runs = new Map<number, contracts.RunRef>();
@@ -293,7 +302,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
   };
   const halt = (r: number, why: string) =>
     stop(contracts.refusal("not_admitted", why, ["trial", r]));
-  const { aim, argv, ...placed } = LV02_AIMS[j.id];
+  const { aim, argv, ...placed } = "aim" in j ? j.aim : LV02_AIMS[j.id];
   /** Child `n`: the first starts the eval; each later one resumes the run killed before it, its eval bound. */
   const gates = new Map<Spawned, ReturnType<typeof serveGate>>();
   const spawn = (n: number, run?: contracts.RunRef, more: Partial<EngineJob> = {}) => {
@@ -302,6 +311,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
       case: j.case,
       runs: j.runs,
       ...(j.cell ? { cell: j.cell } : {}),
+      ...(j.leg === LEG ? {} : { leg: j.leg }),
       ...(n < j.runs ? { aimAt: n + 1 } : {}),
       ...placed,
       bound: n > 0,
@@ -356,7 +366,7 @@ export function runLv02Job(j: Lv02Job, deps: Lv02Deps) {
   const result = (async (): Promise<Lv02Result> => {
     const base = { job: j, runs, refused: pacer.refused, kills, spend, children, started };
     const ended = { ...base, stopped: () => stopped };
-    const plan = planLegJob(lv02Input(j, deps.key.name));
+    const plan = planLegJob(lv02Input(j, deps.key.name, j.leg));
     const admitted = "code" in plan ? plan : admitLegJob(plan, deps.admission);
     if ("code" in admitted) {
       return { ...ended, admitted };
