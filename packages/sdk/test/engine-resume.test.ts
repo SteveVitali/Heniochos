@@ -16,6 +16,7 @@ import {
   type EngineWorld,
   LATER,
   engineWorld,
+  hold,
   recordsOf,
   terminalOf,
 } from "./engine-support.js";
@@ -157,5 +158,45 @@ describe("the resume handlers (AC9)", () => {
     expect(end.kind).toBe("ledger.run.completed");
     expect(kinds(await recordsOf(again.k, eligible))).toContain("ledger.run.resumed");
     expect(await recordsOf(again.k, parked)).toHaveLength(before);
+  });
+});
+
+// FIX.25 (ADR-464): the engine role gives its start-up sweep's end as one read, `LiveEngine.swept`.
+describe("the start-up sweep's end, as the engine role gives it", () => {
+  /** Whether `swept` has settled, read after a counted number of event-loop turns. */
+  async function hasSettled(swept: Promise<void>) {
+    let isSettled = false;
+    void swept.then(() => (isSettled = true));
+    for (let n = 0; n < 200; n += 1) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    return isSettled;
+  }
+
+  it("settles once the sweep has driven its run to the end, not before, and at once where there is nothing to sweep", async () => {
+    const e = await engineWorld("swept");
+    expect(await e.engine().swept).toBeUndefined();
+    const run = await evicted(e, 1);
+    await e.k.c.drain(LATER);
+    let release = () => undefined as void;
+    const held = new Promise<void>((r) => (release = r));
+    const again = await engineWorld("swept", { w: e.k.w, before: () => held });
+    const { swept } = again.engine();
+    expect(await hasSettled(swept)).toBe(false);
+    release();
+    expect(await swept).toBeUndefined();
+    expect(kinds(await recordsOf(again.k, run)).at(-1)).toBe("ledger.run.completed");
+  });
+
+  it("settles without a report where the host's drain ends the sweep", async () => {
+    const e = await engineWorld("swept-drained");
+    await evicted(e, 1);
+    await e.k.c.drain(LATER);
+    const again = await engineWorld("swept-drained", { w: e.k.w });
+    const { reached } = hold(again.k);
+    const { swept } = again.engine();
+    await reached;
+    await again.k.c.drain(LATER);
+    expect(await swept).toBeUndefined();
   });
 });

@@ -130,11 +130,17 @@ export async function killAt(e: Captured, held: ReturnType<typeof holdNext>) {
 }
 
 /**
- * A5: a verified coding run through the public client on `e`, with `more` switches (`--wait-ms`).
+ * A5: a verified coding run through the public client on `e`, with `more` switches (`--wait-ms`); or,
+ * given `waited`, a `run wait` on that run (FIX.25).
  * `closeStdout` fails each later write and reports the broken pipe, as the embedder does; `ring`
  * settles the alarm's sleeps, each then read against the world's clock, and says if the client exited.
  */
-export function headless(lw: LegWorld, e: Captured, more: readonly string[] = []) {
+export function headless(
+  lw: LegWorld,
+  e: Captured,
+  more: readonly string[] = [],
+  waited?: contracts.RunRef,
+) {
   const lines: string[] = [];
   const diagnostics: string[] = [];
   const sleeping = new Set<() => void>();
@@ -154,7 +160,8 @@ export function headless(lw: LegWorld, e: Captured, more: readonly string[] = []
   };
   const { config, task } = verification(lw.workspace);
   const { argv: _argv, ...command } = config;
-  const argv = ["run", "--definition", "coding", "--test-arg", CHECK, "--prompt-file", "-"];
+  const started = ["run", "--definition", "coding", "--test-arg", CHECK, "--prompt-file", "-"];
+  const argv = waited ? ["run", "wait", waited.run] : started;
   const prompt = (async function* () {
     yield new TextEncoder().encode("Summarise the fixture repository, T100-PROMPT");
   })();

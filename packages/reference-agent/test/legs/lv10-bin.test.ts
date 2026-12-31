@@ -23,6 +23,8 @@ import {
   denialIn,
   leaks,
   outsideSteps,
+  resumeFindings,
+  seamControl,
   seamStep,
   signalBin,
   stepFindings,
@@ -48,7 +50,7 @@ describe("the controls through the A5 seam (AC2, AC3)", () => {
   it.each(Object.keys(LEFT) as BinControl[])(
     "%s: exits its own code, its run cancelled by a signal alone, its sent call charged at the bound",
     async (control) => {
-      const { exit, rs, findings, spend } = await seamStep(control);
+      const { exit, rs, findings, spend } = await seamControl(control);
       expect([exit, findings]).toEqual([LEFT[control][0], []]);
       const isSignal = control === "SIGINT" || control === "SIGTERM";
       const last = body(rs.at(-1));
@@ -114,6 +116,45 @@ describe("the controls through the A5 seam (AC2, AC3)", () => {
   });
 });
 
+describe("the suspended steps' resume (FIX.25 AC5)", () => {
+  /** The resumed run's one call at the fixture's price: three tokens in and two out. */
+  const PRICED = usd("27", 6);
+  it.each<[string, BinCondition, boolean, number]>([
+    ["an expired wait, its call cut", "wait-expired", false, 2],
+    ["a closed reader, its call cut", "reader-closed", false, 2],
+    ["a reader closed before the first call, a known zero", "reader-closed", true, 1],
+  ])(
+    "%s: run wait on a new engine ends it completed, and its spend is both parts'",
+    async (_, condition, isEarly, calls) => {
+      const { exit, rs, findings, spend, resumed } = await seamStep(condition, isEarly);
+      const left = resumed?.left ?? 0;
+      expect({
+        exits: [exit, resumed?.exit],
+        findings,
+        joint: [rs[left - 1]?.kind, rs[left]?.kind, rs.at(-1)?.kind],
+        calls: of(rs, "model.call.requested").length,
+        cut: spend && contracts.compareMoney(spend.cut, ZERO),
+        priced: spend && contracts.compareMoney(spend.priced, PRICED),
+        rest: spend && contracts.compareMoney(totalOf(spend), sum([spend.cut, spend.priced])),
+      }).toEqual({
+        exits: [LEFT[condition][0], 0],
+        findings: [],
+        joint: ["ledger.run.suspended", "ledger.run.resumed", "ledger.run.completed"],
+        calls,
+        cut: isEarly ? "equal" : "greater",
+        priced: "equal",
+        rest: "equal",
+      });
+      expect([
+        resumeFindings(0, rs),
+        resumeFindings(7, rs),
+        resumeFindings(7, rs.slice(0, left)),
+      ]).toEqual([[], ["run wait exits 7, not 0"], ["run wait leaves its run suspended"]]);
+    },
+    120_000,
+  );
+});
+
 describe("the harness's own checks (AC2, AC3)", () => {
   it("signals no process it did not start", () => {
     const sent: unknown[] = [];
@@ -138,6 +179,9 @@ describe("the harness's own checks (AC2, AC3)", () => {
          await tried(() => fetch("http://192.0.2.1/", { signal }));
          await tried(async () => execFile("/bin/ps", []));
        }
+       if (process.argv[3]) {
+         await tried(async () => execFile("/bin/ls", []));
+       }
        process.stdout.write(said.join());`,
     );
     const tries = (query: string, ...more: string[]) => {
@@ -160,6 +204,14 @@ describe("the harness's own checks (AC2, AC3)", () => {
       ["the bin attempted fetch", "the bin asked for execFile /bin/ps"],
     ]);
     expect(leaks(null, [])).toEqual(["the bin left no denial record"]);
+    // FIX.25: a resume's fence reads the process table, so its own member passes `/bin/ps` and no other.
+    const query = `?exchange=${encodeURIComponent(exchange)}&fence=ps`;
+    const fenced = tries(query, "more", "other");
+    expect([fenced.said, fenced.denial?.started, leaks(fenced.denial, [])]).toEqual([
+      "200,ERR_T105E_DENIED,,ERR_T105E_DENIED",
+      ["execFile /bin/ps"],
+      ["the bin attempted fetch", "the bin asked for execFile /bin/ls"],
+    ]);
   }, 60_000);
 
   it("finds a request the sidecar forwarded, or could not journal, in a copy of a run's records", async () => {
@@ -271,6 +323,12 @@ describe("the cancel job in its own form (AC5)", () => {
       cut: ["greater", "greater", "greater"],
       census: [0, 0, []],
     });
+    // FIX.25: steps 2 and 3 end at their runs' terminal records, each resumed run's call priced.
+    expect(steps.map((s) => [s.resumed?.exit, s.rs.at(-1)?.kind])).toEqual([
+      [undefined, "ledger.run.cancelled"],
+      [0, "ledger.run.completed"],
+      [0, "ledger.run.completed"],
+    ]);
   }, 300_000);
 
   const step = (more: Partial<BinStep>): BinStep => ({
@@ -303,7 +361,7 @@ describe("the cancel job in its own form (AC5)", () => {
     const cut = { ...(step({}).spend as object), cut: usd("1", 3) } as BinStep["spend"];
     const { r, steps } = await cancelJob(async (condition) =>
       condition === "reader-closed"
-        ? seamStep(condition, true)
+        ? seamControl(condition, true)
         : step({ condition, exit: LEFT[condition][0], spend: cut }),
     );
     const { exit, rs, findings, spend } = steps[2] as BinStep;

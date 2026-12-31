@@ -15,7 +15,9 @@
  *   chain, else a `resync` record is written first; an engine `resync` is written as one. The writer's
  *   bounded queue holds the loop, so a consumer that stops reading stops the client's reads, never its
  *   committed facts. It ends at the terminal record, or at a suspended or parked head, but reads on
- *   past a suspension whose every wait is an approval of the run that the client answered (T96b).
+ *   past a suspension whose every wait is an approval of the run that the client answered (T96b), and
+ *   past one a driver stop left until the engine's start-up sweep, which resumes such a run, has ended
+ *   (FIX.25; ADR-464). The client itself never resumes a run.
  * - **`run wait`** observes an existing run the same way, from cursor 0; **`run inspect`** answers
  *   T95b's conversation view. Neither mutates the run.
  * - **The live controls (T96b; ADR-377).** The embedder's triggers stop the observation wherever it
@@ -116,6 +118,11 @@ interface Seen {
 interface Cut {
   readonly settled: Promise<void>;
   done: boolean;
+}
+/** A subscription's frames, with the one still awaited when the sweep's end came first. */
+interface Frames {
+  readonly from: AsyncIterator<Frame>;
+  awaited?: Promise<IteratorResult<Frame>>;
 }
 const cutOf = (p: Promise<unknown>): Cut => {
   const cut: Cut = { done: false, settled: p.then(() => void (cut.done = true)) };
@@ -243,14 +250,16 @@ async function readOn(session: Session, run: contracts.RunRef, out: CliOutput, s
 /**
  * Waits on `frames` for a reason to read again: an event past the cursor, the run's end, or an
  * engine `resync`, which is written first. Answers false when the subscription must be reopened, and
- * undefined at `cut`.
+ * undefined at the first of `ends`, which leaves the frame still awaited to the next wait.
  */
-async function woken(frames: AsyncIterator<Frame>, out: CliOutput, seen: Seen, cut: Cut) {
+async function woken(frames: Frames, out: CliOutput, seen: Seen, ends: readonly Cut[]) {
   for (;;) {
-    const next = await Promise.race([frames.next(), cut.settled]);
+    frames.awaited ??= frames.from.next();
+    const next = await Promise.race([frames.awaited, ...ends.map((end) => end.settled)]);
     if (next === undefined) {
       return undefined;
     }
+    delete frames.awaited;
     if (next.done === true || next.value.type === "evicted") {
       return false;
     }
@@ -284,10 +293,18 @@ const isAnswered = ({ observed, suspension: s, answered }: Seen) =>
   (s?.waits ?? []).every(
     (w) => w.source.kind === "hitl_response" && answered.has(w.source.approval as string),
   );
+/** Whether `seen` stands at a suspension that a driver stop left, as the suspension itself says. */
+const isDriverStopped = ({ observed, suspension }: Seen) =>
+  observed === "suspended" && suspension?.driverStop !== undefined;
 /**
  * Observes `run` after `seen` until its terminal record, a suspended or parked head it does not read
  * past, or `cut`; with `settle`, only until the terminal record or `cut`. `deny` answers each approval
  * the observation saw requested.
+ *
+ * A driver stop's suspension is a place to wait until `swept`, the start-up sweep's end. Once the
+ * observation has gone on past one, the first read begun after that end decides, a `running` head
+ * included, since a resume can exit recording nothing; unless a denial of the client's was accepted,
+ * whose takeover drives the run. An observation that met no such suspension is never ended by `swept`.
  */
 async function observe(
   c: ReferenceConnection,
@@ -295,10 +312,11 @@ async function observe(
   out: CliOutput,
   seen: Seen,
   cut: Cut,
-  o: { readonly settle?: boolean; readonly deny?: () => Promise<void> } = {},
+  o: { readonly settle?: boolean; readonly deny?: () => Promise<void>; readonly swept?: Cut } = {},
 ) {
-  let frames: AsyncIterator<Frame> | undefined;
+  let frames: Frames | undefined;
   let idle = 0;
+  let isPast = false;
   for (;;) {
     if (frames === undefined) {
       idle += 1;
@@ -311,8 +329,11 @@ async function observe(
         seen.observed = "unknown";
         return;
       }
-      frames = c.frames(sub.value.subscription)[Symbol.asyncIterator]();
+      frames = { from: c.frames(sub.value.subscription)[Symbol.asyncIterator]() };
     }
+    // Sampled before the read, never after it: the page's writing and the denial come between, so an
+    // end sampled at the stop test could belong to a head already stale.
+    const isSwept = o.swept?.done ?? true;
     const before = seen.cursor;
     if (!(await readOn(c.client, run, out, seen))) {
       seen.observed = "unknown";
@@ -322,15 +343,19 @@ async function observe(
       await o.deny();
     }
     idle = seen.cursor > before ? 0 : idle;
-    const isStopped = seen.observed !== "running" && !isAnswered(seen);
+    const isWaiting = !isSwept && isDriverStopped(seen);
+    isPast ||= isWaiting;
+    const isUndriven = isPast && isSwept && seen.answered.size === 0;
+    const isStopped = seen.observed === "running" ? isUndriven : !isWaiting && !isAnswered(seen);
     if (seen.terminal !== undefined || (isStopped && !o.settle) || cut.done) {
       return;
     }
-    const woke = await woken(frames, out, seen, cut);
-    if (woke === undefined) {
+    const ends = isPast && !isSwept && o.swept ? [cut, o.swept] : [cut];
+    const woke = await woken(frames, out, seen, ends);
+    if (woke === undefined && cut.done) {
       return;
     }
-    if (!woke) {
+    if (woke === false) {
       frames = undefined;
     }
   }
@@ -351,7 +376,7 @@ async function followed(
   const entryOf = (): DefinitionEntry | undefined =>
     engine.definitions.find((e) => e.planDigest === seen.plan);
   const deny = () => denyAsked(c.client, run, out, seen, earliestOf(entryOf()));
-  await observe(c, run, out, seen, cutOf(d.stopped), { deny });
+  await observe(c, run, out, seen, cutOf(d.stopped), { deny, swept: cutOf(engine.swept) });
   const { stop } = d;
   if ((stop === "SIGINT" || stop === "SIGTERM") && seen.terminal === undefined) {
     const reason = `the headless client caught ${stop}`;

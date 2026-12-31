@@ -167,18 +167,30 @@ export const COMPLETED = {
 /**
  * An engine stub serving `events` of `RUN`, the first `visible` of them at first, and the frames of
  * `script`, each event frame making the events up to its cursor visible as it is delivered; `more`
- * answers further methods by name (T96b), and every request is kept.
+ * answers further methods by name (T96b), and every request is kept. Its start-up sweep has ended
+ * unless the case gives that end as `swept` (FIX.25): its frames then stay open past `script`, and
+ * `reveal` makes further events visible, with a frame that says so when `isFramed`.
  */
 export function fixtureRun(
   events: readonly contracts.EventEnvelope[],
   visible: number,
   script: readonly object[] = [],
   more: Readonly<Record<string, object>> = {},
+  swept?: Promise<void>,
 ) {
   const requests: { readonly method: string; readonly params: unknown }[] = [];
   const closed: string[] = [];
   let shown = visible;
   let reads = 0;
+  const given: object[] = [];
+  let wake = () => undefined as void;
+  const reveal = (seq: number, isFramed = false) => {
+    shown = seq;
+    if (isFramed) {
+      given.push({ type: "event", cursor: { run: RUN, seq } });
+      wake();
+    }
+  };
   const binding: contractsEngine.EngineBinding = (request) => {
     reads += request.method === "runs/events" ? 1 : 0;
     requests.push({ method: request.method, params: request.params });
@@ -202,6 +214,14 @@ export function fixtureRun(
       shown = f.type === "event" ? f.cursor.seq : shown;
       yield f;
     }
+    while (swept !== undefined) {
+      const f = given.shift() as contractsEngine.EngineFrame | undefined;
+      if (f) {
+        yield f;
+      } else {
+        await new Promise<void>((resolve) => (wake = resolve));
+      }
+    }
   }
   const engine = {
     scope: SCOPE,
@@ -211,6 +231,7 @@ export function fixtureRun(
       value: { client: contractsEngine.engineClient(binding), frames, close: () => undefined },
     }),
     close: (deadline: string) => Promise.resolve(void closed.push(deadline)),
+    swept: swept ?? Promise.resolve(),
   } as unknown as ReferenceEngine;
-  return { engine, closed, reads: () => reads, requests };
+  return { engine, closed, reads: () => reads, requests, reveal };
 }
