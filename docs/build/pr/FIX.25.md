@@ -86,7 +86,39 @@ When a headless run is stopped by its host, the next `run wait <run>` is meant t
 ## Verification
 
 - **Before the gate:** the 124 test files that read a changed file, found by import and by name, each run alone: all green, 1,175 cases passed and 116 gated ones skipped.
-- **The final gate** has not run yet. It waits for the coordinator's GO.
+- **The final gate** ran on `43d66f33`, the final tree, from 2026-12-31T14:33:39Z to 15:24:18Z. One command ran at a time with `TURBO_CONCURRENCY=2 VITEST_MAX_WORKERS=2`, on AC power, with no host sleep. Nothing was rerun, and nothing waited for disk or memory.
+
+| command, in order | result | free before: disk, memory |
+|---|---|---|
+| `TURBO_FORCE=true pnpm typecheck` | 50/50, 0 cached, 26.4 s | 26.6 GiB, 31% |
+| `TURBO_FORCE=true pnpm lint` | 51/51, 0 cached, 45.0 s | 26.5 GiB, 28% |
+| `pnpm format:check`, `pnpm lint:glossary` | clean | 26.5 GiB, 26% |
+| `pnpm registry:check`, `pnpm schemas:check` | no drift | 26.5 GiB, 26% |
+| `pnpm semver` | pass, 0 changes against HEAD | 26.5 GiB, 27% |
+| `pnpm api` | no drift | 26.5 GiB, 27% |
+| `TURBO_FORCE=true pnpm test:matrix` | v24.22.2 pass, 51/51, 0 cached, 19m45.6s; v26.13.0 pass, 51/51, 0 cached, 18m58.3s | 26.5 GiB, 28% |
+| `CONF_TERMS=… CONF_TERMS_FLOOR=50 pnpm lv11` | 59/66, 6 not-run; red only on `scope-104.overlap-scan` (expected); `scope-107.secret-scan`, `plat-100.node-lines` and `plat-410.adoption-graph` passed | 26.0 GiB, 28% |
+
+- **No** `sandbox runtime abort (ADR-408)`, `intern.c`, `SIGABRT` or "attempt 2 of 2" line in any output or in the 205 log copies.
+- **The lowest readings** while a command ran: 25.9 GiB of disk, and 19% of memory in the matrix.
+
+**The watched times** (v24 / v26; the full list is in the run ledger):
+
+| file or case | v24 | v26 |
+|---|---|---|
+| `headless-swept.test.ts` (new) 11/11; its slowest case | 3.3; 1.3 s | 3.4; 1.4 s |
+| `sdk`'s `engine-resume.test.ts` 6/6 | 6.2 s | 6.1 s |
+| `lv10-bin` 32/32; `lv10-host` 30/30; `lv10`; `lv10-cancel` | 28.2; 72.2; 31.1; 26.5 s | 27.6; 68.4; 27.4; 25.3 s |
+| `headless`; `headless-dispatch`; `headless-bin`; `packed` | 11.6; 5.7; 5.4; 4.9 s | 11.8; 5.7; 5.3; 4.9 s |
+| `legs/lv02` 17/17; its slowest `appr` case | 93.8; 13.1 s | 91.0; 14.1 s |
+| `lv05-evidence` 9/9; `lv05-custody` 5/5 | 212.0; 41.3 s | 204.6; 39.5 s |
+| `sdk-composed-containment.test.mjs` 27/27 | 36.4 s | 36.0 s |
+| the fence across two takeovers; T97b's death case; T94n.8's oracle case | 2,250; 966; 812 ms | 2,414; 786; 902 ms |
+| krn-221; the census | 60.3; 19.4 s | 58.3; 20.8 s |
+| suites: `reference-agent` (967 passed, 118 skipped); `sdk` (652, 1 skipped); the root tooling (756) | 937.0; 327.0; 230.1 s | 907.7; 314.0; 225.3 s |
+
+- **ci:** none-declared (locally-green).
+- **Host-path grep** before each commit: none in a line this ticket adds.
 
 ## Lint and format exceptions
 

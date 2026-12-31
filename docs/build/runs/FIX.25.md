@@ -3,7 +3,7 @@
 - Harness: claude-code/claude-opus-5-6/xhigh
 - Skills: ca89962 (agent-skills)
 - Started: 2026-12-31T13:32:54Z (this ledger's making; the branch was made from the base at 2026-12-31T13:30:45Z)
-- Closed:
+- Closed: 2026-12-31T15:25:52Z
 - Spec: docs/tickets/109g_FIX.25__run-wait-reads-past-a-driver-stop.md (SHA256 9ca508ca…16be), read with its re-anchor block and the coordinator's ruling 1 for FIX.25 (SHA256 7ba22cd2…af48), which governs where they differ
 - Base: stevenvitali/heniochos-spec1-t105f at 9e695f40d8656a300dfad19103eba0b352dbfd6f
 - Branch: stevenvitali/heniochos-spec1-fix-25; PR stacked (opened by the coordinator at landing)
@@ -18,6 +18,7 @@
 - 2026-12-31T13:42:10Z: **checkpoint.** The read past a driver stop is built, AC1 to AC4's cases are green and their mutants killed, and every reading is as ruled. 409 lines measured (`packages/`, the API reports excluded) against the stop at 700. No return.
 - 2026-12-31T14:30:54Z: parts 2 and 3, ADR-464, the notes and the PR body are done; every listed file is green on its own. 734 lines measured (669 added, 65 removed; the API reports and the fixture excluded), against about 1,750. No stop was met. The final gate waits for the coordinator's GO.
 - 2026-12-31T14:31:10Z: **a correction to the checkpoint's figure.** Its 409 lines counted 8 lines of the API reports by mistake. Without them it is 401 (382 added, 19 removed), still under the stop at 700.
+- 2026-12-31T15:25:52Z: the final gate is green on 43d66f33, nothing rerun; LV-11 ended at 2026-12-31T15:24:18Z. Closed.
 
 ## Deferrals read
 
@@ -115,7 +116,7 @@ The contract (SHA256 9ca508ca…16be), the START and ruling 1 for FIX.25 were re
 | clause: harness (BM-HARNESS-01) | engineered | engineered | met | this ledger's header; the commit trailers |
 | clause: records (BM-HIST-01) | engineered | engineered | met | `check-build-memory.sh . --staged` before each commit of records |
 | clause: reporting (BM-DIGEST-01) | engineered | engineered | met | each return names its layer |
-| the final gate | locally-green | not run yet | waits for the coordinator's GO | § Evidence log |
+| the final gate | locally-green | locally-green | met | § Evidence log |
 
 ## Evidence log
 
@@ -148,3 +149,58 @@ The contract (SHA256 9ca508ca…16be), the START and ruling 1 for FIX.25 were re
 - **`sdk`, 17 files:** `composed-engine` 7 (11 s); `custody-gate-loss` 2 (32 s); `custody-recorder` 6 (3 s); `custody-view` 2 (1 s); `engine-access` 12 (13 s); `engine-answer-closing` 24 (32 s); `engine-approvals` 1 (2 s); `engine-claim-release` 11 (7 s); `engine-disclosure` 21 (14 s); `engine-erasure` 5 (19 s); `engine-export` 5 (4 s); `engine-governance` 5 (8 s); `engine-held-answer` 10 (16 s); `engine-policy` 2 (1 s); `engine-restore` 5 (5 s); `engine-resume` 6 (6 s); `reexports` 5 (1 s).
 - **`reference-agent`'s `test/legs/`, 57 files:** `legs/admission` 5 (1 s); `legs/broker` 2 (0 s); `legs/cases/case-set` 19 (2 s); `legs/catalogue` 3 (2 s); `legs/claim-report` 7 (1 s); `legs/driver` 16 (12 s); `legs/dry-run` 2 (0 s); `legs/evidence` 11 (0 s); `legs/jobs` 8 (1 s); `legs/lv01-checks` 5 (11 s); `legs/lv01-conditions` 14 (35 s); `legs/lv01-fixture` 11 (27 s); `legs/lv01-host-gate` 3 (12 s); `legs/lv01-host-job` 2 (4 s); `legs/lv01-predicates` 37 (10 s); `legs/lv01-rows` 1 and 1 skipped (1 s); `legs/lv02-cells` 11 (29 s); `legs/lv02-conditions` 8 (28 s); `legs/lv02-evidence` 8 (152 s); `legs/lv02-matrix` 12 (118 s); `legs/lv02-predicates` 6 (145 s); `legs/lv02-processes` 9 (75 s); `legs/lv02-rows` 2 and 1 skipped (1 s); `legs/lv02` 17 (102 s); `legs/lv03-conditions` 9 (24 s); `legs/lv03-evidence` 9 (65 s); `legs/lv03-free` 6 (29 s); `legs/lv03-host` 5 (7 s); `legs/lv03-predicates` 6 (18 s); `legs/lv03-probes` 9 (22 s); `legs/lv03-rows` 2 and 1 skipped (1 s); `legs/lv03-world` 2 (0 s); `legs/lv03` 6 (12 s); `legs/lv05-conditions` 4 (14 s); `legs/lv05-custody` 5 (40 s); `legs/lv05-evidence` 9 (185 s); `legs/lv05-host` 10 (5 s); `legs/lv05-pause` 8 (34 s); `legs/lv05-predicates` 15 (37 s); `legs/lv05-probes` 10 (19 s); `legs/lv05-rows` 2 and 1 skipped (1 s); `legs/lv05` 11 (26 s); `legs/lv10-bin` 32 (29 s); `legs/lv10-broker` 4 (17 s); `legs/lv10-c10b` 21 (12 s); `legs/lv10-cancel` 12 (32 s); `legs/lv10-guards` 9 (15 s); `legs/lv10-host` 30 (79 s); `legs/lv10-riders` 6 (26 s); `legs/lv10-spend` 6 (13 s); `legs/lv10` 9 (39 s); `legs/net-grant` 3 (3 s); `legs/preregister` 3 and 1 skipped (0 s); `legs/preregistration` 5 (1 s); `legs/public-import` 1 (2 s); `legs/regenerate-claims` 3 and 1 skipped (0 s); `legs/seam-check` 2 (1 s).
 - **the rest of `reference-agent`'s `test/`, 39 files:** `byte-scan` 4 (0 s); `dry-run-scan` 1 (12 s); `entry` 21 (2 s); `headless-approvals` 12 (2 s); `headless-bin` 10 (6 s); `headless-child` 3 (3 s); `headless-dispatch` 7 (6 s); `headless-gate` 20 (3 s); `headless-output` 11 (1 s); `headless-scan` 5 (4 s); `headless-swept` 11 (4 s); `headless` 9 (12 s); `lv01-job` 11 and 18 skipped (7 s); `lv01-real` 1 skipped (0 s); `lv01-scan` 4 (39 s); `lv02-job` 10 and 38 skipped (7 s); `lv02-kill-real` 1 skipped (0 s); `lv02-kill` 7 (11 s); `lv02-prechecks` 7 (23 s); `lv02-real-path` 4 (0 s); `lv02-real` 1 skipped (1 s); `lv03-free-real` 1 skipped (1 s); `lv03-host-real` 1 skipped (1 s); `lv03-job` 10 and 13 skipped (4 s); `lv03-real` 1 skipped (1 s); `lv05-census` 7 (10 s); `lv05-host-real` 1 skipped (0 s); `lv05-job` 13 and 27 skipped (13 s); `lv05-prechecks` 8 (15 s); `lv05-preflight` 6 (59 s); `lv05-readings` 4 (9 s); `lv05-real` 1 skipped (1 s); `lv10-bin-real` 2 and 6 skipped (4 s); `lv10-prechecks` 14 (23 s); `packed` 3 (6 s); `preflight` 9 (1 s); `production-controls` 26 (13 s); `production` 64 (1 s); `scan` 10 (1 s).
+
+### The final gate
+
+On 43d66f33, the final tree, after the coordinator's GO (2026-12-31T14:33:12Z): 2026-12-31T14:33:39Z to **15:24:18Z, LV-11's end**. One command ran at a time under the 2x2 cap (`TURBO_CONCURRENCY=2 VITEST_MAX_WORKERS=2`), with `HOME` in scratch, each in its own process group. Load, disk, memory, swap, the power line and the last Sleep/Wake lines were read before and after each command, and the disk and memory every 15 s while it ran.
+
+| command, in order | start | result | free before: disk, memory |
+|---|---|---|---|
+| `TURBO_FORCE=true pnpm typecheck` | 14:33:39Z | exit 0; 50/50, 0 cached, 26.4 s | 26.6 GiB, 31% |
+| `TURBO_FORCE=true pnpm lint` | 14:34:08Z | exit 0; 51/51, 0 cached, 45.0 s | 26.5 GiB, 28% |
+| `pnpm format:check` | 14:34:56Z | exit 0 | 26.5 GiB, 26% |
+| `pnpm lint:glossary` | 14:35:11Z | exit 0, clean | 26.5 GiB, 26% |
+| `pnpm registry:check` | 14:35:14Z | exit 0, no drift | 26.5 GiB, 26% |
+| `pnpm schemas:check` | 14:35:17Z | exit 0, no drift | 26.5 GiB, 27% |
+| `pnpm semver` | 14:35:25Z | exit 0, 0 changes against HEAD | 26.5 GiB, 27% |
+| `pnpm api` | 14:35:28Z | exit 0, 85 files, the tree clean after it: no drift | 26.5 GiB, 27% |
+| `TURBO_FORCE=true pnpm test:matrix` | 14:35:45Z | exit 0; v24.22.2 51/51, 0 cached, 19m45.6s; v26.13.0 51/51, 0 cached, 18m58.3s | 26.5 GiB, 28% |
+| `CONF_TERMS=… CONF_TERMS_FLOOR=50 pnpm lv11` | 15:14:41Z | exit 1, 59/66 pass, 6 not-run; red only on `scope-104.overlap-scan`, `corpus-not-supplied` (expected) | 26.0 GiB, 28% |
+
+- **Against T105e's forced matrix:** 19m45.6s and 18m58.3s, where it read 18m55.5s and 18m27.4s.
+- **LV-11,** in 9m37s: `scope-107.secret-scan`, `scope-103.confidentiality-sweep`, `plat-100.node-lines` and `plat-410.adoption-graph` passed. The six not run are the usual ones: `dx-150`, `plat-207`, `plat-211`, `plat-212`, `plat-220` and `krn-221`, whose kits the matrix runs. The root tooling ran afresh on each line, 756 passed each time, in 211.1 and 208.8 s.
+- **The power** read `AC Power` at all 20 readings. The last wake (2026-12-29T22:32:46Z) came before the gate, so no window held a sleep.
+- **Nothing was rerun, nothing waited** for disk or memory, and no command was stopped. No `sandbox runtime abort (ADR-408)`, `intern.c`, `SIGABRT` or "attempt 2 of 2" line in any output or in the 205 log copies (128 in the matrix, 77 in LV-11).
+
+| run | readings | free disk at start, lowest | lowest memory | highest load | highest swap |
+|---|---:|---|---|---|---|
+| the matrix | 154 | 26.5, 25.9 GiB | 19% | 10.0 | 7,135 MB |
+| LV-11 | 38 | 26.0, 25.9 GiB | 21% | 7.1 | 7,095 MB |
+
+The matrix started above its 20% floor of memory. The 19% was read while it ran, for which no floor is set.
+
+**The watched times** (v24 / v26):
+
+- **This ticket's files:** `headless-swept` 11/11 in 3.3 / 3.4 s, its slowest case 1.3 / 1.4 s; `sdk`'s `engine-resume` 6/6 in 6.2 / 6.1 s, its two new cases 1.1 and 0.9 / 1.0 and 0.9 s; `lv10-bin` 32/32 in 28.2 / 27.6 s, its slowest case the five steps, 10.8 / 10.5 s; `lv10-host` 30/30 in 72.2 / 68.4 s, its slowest `cancel`'s collection, 10.3 / 10.7 s; `lv10-bin-real` 2 and 6 skipped, 3.2 / 3.1 s.
+- **The headless client's other files:** `headless` 11.6 / 11.8 s; `headless-dispatch` 5.7 / 5.7 s; `headless-bin` 5.4 / 5.3 s; `headless-scan` 3.5 / 3.8 s; `headless-child` 2.5 / 2.6 s; `headless-gate` 2.4 / 2.4 s; `headless-approvals` 1.3 / 1.4 s; `headless-output` 0.4 / 0.3 s; `production-controls` 12.7 / 12.9 s; `packed` 4.9 / 4.9 s; `legs/driver` 11.6 / 11.4 s; `dry-run-scan` 10.8 / 11.1 s; `case-set` 1.3 / 1.4 s.
+- **LV-10's other files:** `lv10` 31.1 / 27.4 s; `lv10-cancel` 26.5 / 25.3 s; `lv10-guards` 10.9 / 9.7 s; `lv10-spend` 11.1 / 9.9 s; `lv10-broker` 13.0 / 10.9 s; `lv10-riders` 24.4 / 23.9 s; `lv10-c10b` 11.0 / 10.3 s; `lv10-prechecks` 19.3 / 17.4 s.
+- **LV-02:** `lv02` 17/17 in 93.8 / 91.0 s; `lv02-predicates` 141.8 / 137.8 s; `lv02-matrix` 111.4 / 110.3 s; `lv02-evidence` 158.9 / 157.8 s; `lv02-processes` 73.2 / 73.1 s; `lv02-cells` 27.2 / 26.5 s; `lv02-conditions` 24.6 / 23.0 s; `lv02-kill` 10.9 / 10.6 s; `lv02-prechecks` 21.2 / 21.1 s; `lv02-job` 5.5 / 5.4 s. **No `appr` case stopped:** all passed, at most 13.1 / 14.1 s against the 60 s bound.
+- **LV-05:** `lv05-evidence` 9/9 in 212.0 / 204.6 s; `lv05-custody` 41.3 / 39.5 s; `lv05` 21.2 / 17.3 s; `lv05-pause` 31.0 / 30.5 s; `lv05-predicates` 34.2 / 32.1 s; `lv05-probes` 17.4 / 17.6 s; `lv05-conditions` 12.3 / 12.5 s; `lv05-host` 3.6 / 3.6 s; `lv05-preflight` 61.6 / 58.4 s; `lv05-prechecks` 15.4 / 16.2 s; `lv05-job` 11.0 / 10.8 s; `lv05-census` 8.8 / 8.7 s.
+- **LV-01 and LV-03:** `lv01-fixture` 18.3 / 17.0 s; `lv01-conditions` 28.9 / 25.9 s; `lv01-checks` 7.1 / 6.0 s; `lv01-host-gate` 9.0 / 8.7 s; `lv01-host-job` 2.9 / 2.9 s; `lv01-predicates` 8.0 / 7.3 s; `lv01-scan` 36.6 / 34.9 s; `lv01-job` 5.2 / 5.1 s; `lv03` 8.4 / 7.7 s; `lv03-evidence` 61.0 / 60.6 s; `lv03-free` 27.9 / 27.3 s; `lv03-conditions` 22.8 / 19.7 s; `lv03-predicates` 16.0 / 15.7 s; `lv03-probes` 17.5 / 19.0 s; `lv03-host` 5.1 / 4.9 s.
+- **`tooling/test/sdk-composed-containment.test.mjs`** 27/27 in 36.4 / 36.0 s: the fence across two takeovers 2,250 / 2,414 ms; T97b's death case 966 / 786 ms; T94n.8's oracle case outside the workspace 812 / 902 ms.
+- **krn-221's conformance case** 60.3 / 58.3 s, against ADR-267's 600 s. No revisit trigger of ADR-267 or ADR-271 fired.
+- **The censuses:** `census` 19.4 / 20.8 s; `composition-census` 23.8 / 25.2 s; `standalone` 71.4 / 68.9 s; `secret-census-run` 5.6 / 3.9 s; `secret-census` 0.7 / 0.7 s; `kit-shards` 4.0 / 3.8 s.
+- **Tooling checks that read packages:** `adoption-graph` 21.4 / 21.7 s; `api-report` 23.4 / 24.5 s; `licence` 6.0 / 5.3 s; `package-rules` 2.7 / 3.0 s; `reference-agent-graph` 2.3 / 2.1 s; `glossary` 0.6 / 0.6 s; `engine-surfaces` 0.2 / 0.1 s; `front-door` 0.1 / 0.1 s; `contracts-peers` under 0.1 s.
+- **Kits and `sdk`'s watched files:** the context shards 5.1, 3.2, 2.8 / 4.3, 3.0, 2.5 s; `effects`' kit 8.8 / 7.5 s; `egress`' 1.6 / 1.6 s; `ledger`'s kit 8.7 / 10.4 s and `append` 4.3 / 4.3 s; `composed-closing` 7.0 / 7.1 s; `composed-tools` 22.4 / 22.0 s; `composed-ceiling` 8.5 / 6.3 s; `composed-lease` 12.3 / 11.5 s; `composed-interrupt` 2.0 / 2.0 s; `composed-secret-use` 6.4 / 6.0 s; `composed-skills-direct` 1.9 / 1.7 s.
+- **Suites:** `reference-agent` 967 passed and 118 skipped (1,085: the base's 1,069 and this ticket's 16) in 937.0 / 907.7 s; `sdk` 652 and 1 skipped (the base's 650 and this ticket's 2) in 327.0 / 314.0 s; `kernel` 420 in 25.0 / 24.6 s; `sandbox` 201 in 9.2 / 9.0 s; `effects` 183 in 13.1 / 11.7 s; `budget` 135 in 2.6 / 2.6 s; `evals` 51 in 1.8 / 1.7 s; the root tooling 756 in 230.1 / 225.3 s.
+
+## Evidence report
+
+- **Verdict:** AC1 to AC5 met at fixture-verified; AC6, AC7 and the universal AC met, engineered. AC6 is two gated cases on the packed `bin`, on a model call answered on the host.
+- **Not verified here:** anything live; a `/bin/ps` read by a real resume's fence, since neither gated run had recorded a placement (the coordinator's GO, point 1, accepts it as ADR-464's revisit trigger); a resume recorded before the wait's first read that then exits recording nothing (ADR-464's consequences).
+- **Host safety: no incident.** No paid, provider or non-loopback call; no signal sent; real `sandbox-exec` in the two gated cases and the landed real cases alone; `STOP-PAID` untouched.
+- **Records:** ADR-464; notes on D-T96b-1 and D-T105-1, no flip; T105e's OPEN FINDINGS line on `run wait` closed by a line of its own. No finding opened.
+- **Changed:** 669 lines added and 65 removed, 734 in all, against about 1,750. The checkpoint measured 401.
+- **Host-path grep** before each commit: none in a line this ticket adds. Landed lines of the LEDGER and DEFERRALS hold some from before.
+- **The trace line:** `runs/FIX.25.trace.jsonl`. Its usage reads `not-measured`: the tool measures it from the harness's transcripts, which the START forbids.
+- **ci:** none-declared (locally-green).
