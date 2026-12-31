@@ -427,6 +427,10 @@ describe("the claims over the fourteen earlier reports and LV-10's seven (AC2)",
         const read = all.map((row) => [row, r.readings[row]?.status]);
         expect([job, read]).toEqual([job, all.map((row) => [row, status(claims, row)])]);
       }
+      // A cell lists a row once: LV-01's bound rows come through their binding, never through T104f's rule.
+      const cells = Object.values(reports).flatMap((r) => r.evidence.cells);
+      const twice = cells.filter((c) => new Set(c.requirements).size < c.requirements.length);
+      expect(twice.map((c) => c.id)).toEqual([]);
       const counts = (from?: readonly string[]) =>
         ["pass", "not-run", "hold"].map((s) => rowsAt(claims, s, from as string[]).length);
       console.log(`AC2: ${JSON.stringify([counts(), counts(SPINE), claims.spine])}`);
