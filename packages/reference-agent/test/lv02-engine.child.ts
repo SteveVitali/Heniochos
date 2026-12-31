@@ -758,8 +758,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
       depth -= 1;
     }
   };
-  const fixture = j.variant === undefined ? f.deps.sandbox : withFailing(f.deps.sandbox, cases);
-  const base = input.real ? own : fixture;
+  const base = input.real ? own : f.deps.sandbox;
   // Worker ruling 3 for T103g, point 2: on the real backend, the child's live resources by name and count,
   // read once at 240 s, before the step's stop at 300 s; a run that ends sooner never reads them.
   if (input.real) {
@@ -770,8 +769,12 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   }
   // FIX.19: `reattach` off the real path only; on it the real backend's own `resume` re-attaches.
   const reattach = j.reattach === true && !input.real;
+  // T105d (ADR-460): the variant's failing tests, under its sources; never on the real backend.
+  const placed = j.variant === undefined || input.real ? base : withFailing(base, cases);
   const sourced =
-    j.edit || j.reattach || j.variant ? withSources(base, files, reattach, cancelling) : undefined;
+    j.edit || j.reattach || j.variant
+      ? withSources(placed, files, reattach, cancelling)
+      : undefined;
   // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
   const fenced =
     j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
