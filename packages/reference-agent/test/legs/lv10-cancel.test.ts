@@ -21,6 +21,7 @@ import {
   LV10_PLACEMENT,
   ONE_CANCEL,
   WAVES_PATH,
+  binConditions,
   cancelConditions,
   cancelHooks,
   checkLv10Placement,
@@ -143,7 +144,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
     const held: Handle = {};
     const f = await lv10Fixture(CANCEL_IN_PROCESS);
     const hooks = cancelHooks(cancelConditions(), { sandbox: { "mid-tool": outlasting(ends) } });
-    const { r, subjects, census } = await ranOf(f, CANCEL_IN_PROCESS, hooks(held), held);
+    const { r, subjects, exits, census } = await ranOf(f, CANCEL_IN_PROCESS, hooks(held), held);
     const natural = ["ledger.run.completed", "submitted", "subject"];
     const spends = await Promise.all(
       [...r.runs.values()].map((run) => lv10Spend(r.engine as Captured, run, { tariff: TARIFF })),
@@ -157,6 +158,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
       ),
       report: [r.report?.ok, trialsOf(r)],
       ends: subjects.map(endOf),
+      exits,
       interrupts: subjects.map(interrupts),
       scripted: subjects.map((rs) => callsOf(rs).filter(Boolean).length),
       killed: ends.length,
@@ -166,6 +168,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
       spent: "equal",
       report: [true, ["scored", "scored", "scored", "scored", "scored"]],
       ends: [natural, natural, natural, CANCELLED, CANCELLED],
+      exits: [0, 0, 0, 10, 10],
       interrupts: [[], [], [], [["stream", "cooperative"]], [["tool", "hard"]]],
       scripted: [0, 0, 0, 0, 1],
       killed: 1,
@@ -259,11 +262,11 @@ describe("LV-10's cancel placement", () => {
     );
     expect(checkLv10Placement()).toEqual([]);
     const kept = LV10_PLACEMENT.filter((p) => p.reserved !== undefined);
-    expect(kept.map((p) => [p.job, p.replicate, p.reserved])).toEqual([
-      ["cancel", 1, "T105e"],
-      ["cancel", 2, "T105e"],
-      ["cancel", 3, "T105e"],
-      ["wall", 1, "INJ-10o"],
+    expect(kept.map((p) => [p.job, p.replicate, p.reserved])).toEqual([["wall", 1, "INJ-10o"]]);
+    expect([...binConditions()]).toEqual([
+      [1, "SIGINT"],
+      [2, "wait-expired"],
+      [3, "reader-closed"],
     ]);
     expect([...cancelConditions()]).toEqual([
       [4, "mid-stream"],
@@ -276,6 +279,10 @@ describe("LV-10's cancel placement", () => {
     expect(checkLv10Placement(place("mid-stream", { replicate: 1 }))).toContain(
       "mid-stream rides cancel r1, not cancel r4 alone",
     );
+    expect(checkLv10Placement(place("SIGINT", { replicate: 2 }))).toEqual([
+      "SIGINT rides cancel r2, not cancel r1 alone",
+      "cancel r2 is claimed twice, and a run takes one cancel",
+    ]);
     expect(checkLv10Placement(using)).toContain("wall r1 is kept for INJ-10o");
     expect(checkLv10Placement(place("mid-tool", { job: "c10b" }))).toContain(
       "c10b r5 is another part's",

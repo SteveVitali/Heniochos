@@ -9,8 +9,8 @@
 //   cancelled while the second one's pre-image read waits. One run takes one cancel and r5's is the
 //   mid-tool one, so it has no GATE-LIVE-0 replicate and runs as its own one-run job (worker ruling 1 for
 //   T105a, point 4).
-// - **`LV10_PLACEMENT`**, checked in T101a's form (`checkLv10Placement`): r1 to r3 are the packed `bin`'s, and
-//   `wall` r1 is kept for INJ-10o. T105b's runs (`lv10-guards.ts`) and T105c's (`lv10-riders.ts`) are in it
+// - **`LV10_PLACEMENT`**, checked in T101a's form (`checkLv10Placement`): r1 to r3 are the packed `bin`'s, with
+//   T105e's controls (`lv10-bin.ts`), and `wall` r1 is kept for INJ-10o. T105b's runs (`lv10-guards.ts`) and T105c's (`lv10-riders.ts`) are in it
 //   too. A run it does not name carries no condition here, as `cost` r5 and every `token` run.
 import type { contracts, model } from "@heniochos/sdk";
 import { type ToolCall, answer, until } from "../composed-world.js";
@@ -32,7 +32,11 @@ export type GuardCondition =
 export type RiderCondition = "INJ-10l" | "INJ-10m" | "INJ-10n" | "INJ-10m-refused";
 /** T105c's riders on `cost`, `step` and `wall` (`lv10-riders.ts`); the warning is REQ-KRN-134's. */
 export type SpendCondition = "INJ-10d" | "INJ-10j" | "INJ-10w" | "budget-warning" | "INJ-10q";
-export type Lv10Condition = CancelCondition | GuardCondition | RiderCondition | SpendCondition;
+/** T105e's controls on the packed `bin`, the `cancel` job's first steps; the last two are INJ-10i's. */
+export const BIN_CONDITIONS = ["SIGINT", "wait-expired", "reader-closed"] as const;
+export type BinCondition = (typeof BIN_CONDITIONS)[number];
+export type Lv10Condition =
+  CancelCondition | GuardCondition | RiderCondition | SpendCondition | BinCondition;
 /** One line of the placement: what rides a run, or which later work the run is kept for. */
 export interface Lv10Placed {
   readonly job: Lv10Key;
@@ -43,9 +47,9 @@ export interface Lv10Placed {
 }
 export const LV10_PLACEMENT: readonly Lv10Placed[] = Object.freeze(
   [
-    { job: "cancel", replicate: 1, reserved: "T105e" },
-    { job: "cancel", replicate: 2, reserved: "T105e" },
-    { job: "cancel", replicate: 3, reserved: "T105e" },
+    { job: "cancel", replicate: 1, condition: "SIGINT" },
+    { job: "cancel", replicate: 2, condition: "wait-expired" },
+    { job: "cancel", replicate: 3, condition: "reader-closed" },
     { job: "cancel", replicate: 4, condition: "mid-stream" },
     { job: "cancel", replicate: 5, condition: "mid-tool" },
     { job: "cancel", condition: "INJ-10p" },
@@ -196,5 +200,16 @@ export const conditionsOn = (
         : [],
     ),
   );
+const isBin = (c: Lv10Condition): c is BinCondition =>
+  (BIN_CONDITIONS as readonly string[]).includes(c);
+/** The `cancel` job's in-process conditions, by replicate; `binConditions` gives its `bin` steps'. */
 export const cancelConditions = (placement?: readonly Lv10Placed[]) =>
-  conditionsOn("cancel", placement) as ReadonlyMap<number, CancelCondition>;
+  new Map([...conditionsOn("cancel", placement)].filter(([, c]) => !isBin(c))) as ReadonlyMap<
+    number,
+    CancelCondition
+  >;
+export const binConditions = (placement?: readonly Lv10Placed[]) =>
+  new Map([...conditionsOn("cancel", placement)].filter(([, c]) => isBin(c))) as ReadonlyMap<
+    number,
+    BinCondition
+  >;

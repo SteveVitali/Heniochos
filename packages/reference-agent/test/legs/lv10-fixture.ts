@@ -8,7 +8,8 @@
 //   Each sent body is kept with its byte length.
 // - **`oneRun`, `refusing`, `cutMid`:** one run read back; a provider's error answer; and the mid-stream
 //   cancel, whose wrapper ends the cut call in one of three forms (P8; worker ruling 2 for T105, point 3).
-//   `oneRun` and `ranOf`, a whole job read back, hold each run to the conservation check (T105a, ADR-454).
+//   `oneRun` and `ranOf`, a whole job read back, hold each run to the conservation check (T105a, ADR-454)
+//   and to its typed exit (T105e, ADR-462), which `ranOf` gives per run as `exits`.
 // - **`outlasting`, `heldRead`** (T105a): two forms of the fixture placement's handle, which runs no process:
 //   a command that ends only when it is killed, and a file read whose answer waits for the call's own stop.
 //   **`timingOut`** (T105b) is a third: a command its own timeout ends, and a directory's read refused.
@@ -27,6 +28,7 @@ import { LV05_JOBS, lv05Input } from "./lv05.js";
 import { lv05Journal } from "./lv05-fixture.js";
 import { type Lv10Job, lv10Deps, runLv10Job } from "./lv10.js";
 import { accountOf, conserved } from "./lv10-conserved.js";
+import { exitFindings, exitOf } from "./lv10-exits.js";
 
 const ZERO = usd("0", 0);
 /** The tool results a fixture run's request carries before its final answer. */
@@ -102,10 +104,10 @@ export async function oneRun(
   const [e, run] = [r.engine as Captured, r.runs.get(1) as contracts.RunRef];
   return { f, r, e, run, rs: await conservedRecords(e, run) };
 }
-/** `run`'s records, once its reservations read conserved; a finding throws. */
+/** `run`'s records, once its reservations read conserved and its exit typed; a finding throws. */
 export async function conservedRecords(e: Captured, run: contracts.RunRef) {
   const rs = await eventsOf(e, run);
-  const { findings } = conserved(rs, await accountOf(e, run));
+  const findings = [...conserved(rs, await accountOf(e, run)).findings, ...exitFindings(rs)];
   if (findings.length > 0) {
     throw new Error(findings.join("; "));
   }
@@ -135,7 +137,8 @@ export async function ranOf(
     .filter((x) => ["egress.request.decided", "egress.journal.gap"].includes(x.kind));
   const texts = { report: JSON.stringify(r.report) };
   const roots = [f.w.root, dirname(f.deps.admission.stopPaid)];
-  return { r, subjects, census: [egress.length, f.unanswered(), census(KEY, roots, texts)] };
+  const exits = subjects.map((rs) => exitOf(rs).exit);
+  return { r, subjects, exits, census: [egress.length, f.unanswered(), census(KEY, roots, texts)] };
 }
 /** Each trial's scoring outcome, read from the eval's report: never the job's status alone. */
 export const trialsOf = (r: Awaited<ReturnType<typeof ranOf>>["r"]) =>

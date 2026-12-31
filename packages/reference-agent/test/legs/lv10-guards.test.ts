@@ -65,7 +65,7 @@ describe("LV-10's guard job (AC1, AC5)", () => {
     } finally {
       vi.useRealTimers();
     }
-    const { r, subjects, census } = read;
+    const { r, subjects, exits, census } = read;
     const readings = subjects.map(guardReading);
     expect({
       record: [r.record?.outcome, r.record?.steps, r.record?.spent.amount.coefficient],
@@ -73,6 +73,7 @@ describe("LV-10's guard job (AC1, AC5)", () => {
       scripted: subjects.map(scriptedCalls),
       trips: readings.map((x) => x.trips.map((t) => t.guard)),
       ends: readings.map((x) => x.end),
+      exits,
       failed: subjects.map(failedCalls),
       moved: moved.length,
       census,
@@ -94,6 +95,7 @@ describe("LV-10's guard job (AC1, AC5)", () => {
         "tool_error_limit",
         "no_progress",
       ].map((reason) => ["ledger.run.failed", reason, "subject"]),
+      exits: [4, 4, 4, 4, 4],
       failed: [
         ["unparseable", "unparseable", "unparseable"],
         ["invalid_arguments", "invalid_arguments", "invalid_arguments"],

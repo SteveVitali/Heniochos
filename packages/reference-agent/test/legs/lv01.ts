@@ -126,6 +126,14 @@ export interface Lv01Deps {
   readonly watch?: CompositionWatch;
   /** T105a (ADR-454): a run's spend at the job's step; none, `spendOf`. An unknown one holds the job. */
   readonly spend?: typeof spendOf;
+  /**
+   * T105e (ADR-462): the job's first `steps` steps, run by `step` outside its eval, which starts after
+   * them over the runs left, replicate 1 the first; none by default, so every step is the eval's.
+   */
+  readonly outside?: {
+    readonly steps: number;
+    readonly step: (at: LegRun) => Promise<{ readonly cost?: contracts.Money }>;
+  };
 }
 /** One subject run of a job, as a hook reads it. */
 export interface Lv01Run {
@@ -599,6 +607,10 @@ export async function checkPrincipals(
       );
 }
 
+/** The job its eval runs: `job` itself, or the runs left after its steps outside (T105e, ADR-462). */
+export const evalJobOf = (job: Lv01Job, { outside }: Pick<Lv01Deps, "outside">): Lv01Job =>
+  outside ? { ...job, runs: job.runs - outside.steps } : job;
+
 /** The job's leg input: its K runs at GATE-LIVE-0, the route's key its one credential, `PATH` its children's. */
 export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
   leg: job.leg ?? "LV-01",
@@ -621,8 +633,10 @@ export const lv01Input = (job: Lv01Job, key: string): LegJobInput => ({
  * while it runs.
  */
 export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) {
+  const outside = deps.outside?.steps ?? 0;
+  const inEval = evalJobOf(job, deps);
   const pacer = lv01Pacer(
-    Array.from({ length: job.runs }, (_, i) => {
+    Array.from({ length: inEval.runs }, (_, i) => {
       const { experiment, cell } = EVAL_CONFIG;
       const trial = evals.trialId({ experiment, cell, case: job.case, replicate: i + 1 });
       return `${trial}.1`;
@@ -666,15 +680,28 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
       snapshots.value,
       admitted.plan.ceiling as contracts.Money,
     ));
-    const request = lv01Eval(deps, job, e);
-    const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
-    void evaluating.finally(() => pacer.done());
+    const request = lv01Eval(deps, inEval, e);
+    let evaluating: Promise<contracts.Result<evals.LocalTaskReport, contracts.Refusal>> | undefined;
+    const evaluate = () => {
+      if (evaluating === undefined) {
+        evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
+        void evaluating.finally(() => pacer.done());
+      }
+    };
+    if (outside === 0) {
+      evaluate();
+    }
     const record = await runLegJob(admitted, {
       journal: deps.admission.journal,
       stopPaid: deps.admission.stopPaid,
       clock: deps.now,
       stopped: () => stopped ?? runless,
-      step: async (at) => {
+      step: async (step) => {
+        if (deps.outside && step.run <= outside) {
+          return deps.outside.step(step);
+        }
+        evaluate();
+        const at = { ...step, run: step.run - outside };
         await pacer.open(at);
         const run = pacer.runs.get(at.run);
         if (run === undefined && stopped === undefined) {
@@ -691,7 +718,14 @@ export function runLv01Job(job: Lv01Job, deps: Lv01Deps, hooks: Lv01Hooks = {}) 
     pacer.close(
       stopped ?? record.reason ?? contracts.refusal("not_admitted", "the job has ended", ["job"]),
     );
-    const done: Lv01Result = { ...base, admitted, engine: e, record, report: await evaluating };
+    const report = evaluating && (await evaluating);
+    const done: Lv01Result = {
+      ...base,
+      admitted,
+      engine: e,
+      record,
+      ...(report ? { report } : {}),
+    };
     await hooks.afterJob?.(done);
     return done;
   })();
