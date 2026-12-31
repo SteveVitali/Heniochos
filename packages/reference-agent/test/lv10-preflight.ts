@@ -12,7 +12,8 @@
 //   `Date`. With none given nothing is held, and the run ends before its `shell`.
 // - **`paidFindings`:** no job runs over an admission that is not a per-test root's, that holds the provider's
 //   key, or with INJ-10e's paid form.
-// `preflight` runs the jobs in order and reads them, then the rows, the reports and the claims; `problems` is
+// `preflight` runs the jobs in order and reads them, then the rows, the reports and the claims; `storeScan` is
+// each store's byte scan, a `bin` step's under its own run's principal; `problems` is
 // what must hold of the reading; `rowsOtherwise` is the row list, every row that reads otherwise than
 // T105g's table expects. A reading holds names, ends, codes and counts, never a value. A file that runs it
 // imports `legs/loopback.ts` first: `cost`'s refused requests cross to their run's own broker.
@@ -468,6 +469,35 @@ export function differences(real: JobReading, fixture: JobReading) {
   };
 }
 
+/**
+ * The byte scan of each store of a job whose runs are `runs`, for `canaries` (T105i's too). An installed `bin`
+ * draws its principal at its first start, so a `bin` step's store takes as its control the one its own run's
+ * first record names, from the step's records and never the copy scanned; one that names none is held
+ * unscanned. Every other store, a seam step's among them, keeps the fixture's.
+ */
+export function storeScan(
+  runs: readonly Pick<Lv10Evidence["runs"][number], "step">[],
+  canaries: readonly string[],
+): Lv10ReportInput["scan"] {
+  return ({ role, copy }) => {
+    const own = runs.find(
+      ({ step }) => step?.form === "bin" && `bin-${step.condition}` === role,
+    )?.step;
+    if (own === undefined) {
+      return copyScan(copy, canaries);
+    }
+    const { principal } = body(own.rs[0]);
+    return typeof principal === "string" && principal !== ""
+      ? copyScan(copy, canaries, principal)
+      : {
+          read: {},
+          found: [],
+          vacuous: [],
+          missed: [`${role}: its first record names no principal`],
+        };
+  };
+}
+
 /** The four fake keys LV-10's jobs hold, each made at run time. */
 export const KEYS = () => [KEY, fixtureKey(), invalidKey(), binKey()];
 export interface LegOptions extends Pick<PreflightOptions, "clock"> {
@@ -514,7 +544,7 @@ export async function preflight(form: Form, o: LegOptions) {
       ...{ journal: { path: "<case root>/journal.json", events }, notices },
       ...{ mode: "transport-replay", placeholders: o.placeholders },
       target: { os: "darwin", arch: "arm64", version: evs[id]?.macos.start.version ?? "" },
-      scan: ({ copy }) => copyScan(copy, secrets),
+      scan: storeScan(evs[id]?.runs ?? [], secrets),
     };
   });
   const claims = reports.ok
@@ -584,10 +614,12 @@ export function problems(
   const { reports } = leg;
   const isRefused = typeof reports === "string";
   const isReported = !isRefused && reports.length === PREFLIGHT_JOBS.length;
+  const held = isRefused ? [] : reports.filter((r) => r.held.length > 0);
   const isClaimed = leg.claims.otherwise?.length === 0;
   return [
     ...found,
     ...(isReported ? [] : [`a job has no report: ${isRefused ? reports : "it did not finish"}`]),
+    ...held.map((r) => `${r.id}: its report is held: ${r.held.join("; ")}`),
     ...(isClaimed ? [] : [`the claims read otherwise: ${JSON.stringify(leg.claims)}`]),
   ];
 }

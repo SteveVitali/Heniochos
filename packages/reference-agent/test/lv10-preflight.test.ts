@@ -9,6 +9,9 @@ import "./legs/loopback.js";
 //   here. A job admitted paid is refused before any run.
 // - **The row list (AC2):** none otherwise than T105g's table at fixture; against its real form, the two rows
 //   an unmoved clock leaves unread, and every row changed or left out, each by name with its reason.
+// - **The scan's principal (worker ruling 2):** a store is clean only under its own run's principal, and only a
+//   `bin` step's store takes one, from that step's records; one that names none is held. The real run's first
+//   reading held `cancel` for want of it.
 // - **The refusal case (AC4, T103g's form):** the pre-flight in a child vitest under an explicit environment,
 //   `LV10_REAL=refusal`, refuses to start with `ANTHROPIC_API_KEY` set to a fake value made here, and stops
 //   past the check without it.
@@ -18,9 +21,10 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { contracts } from "@heniochos/sdk";
+import { contracts, ledger, ledgerSqlite } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION_DIGEST } from "../src/index.js";
+import { copyScan } from "./copy-scan.js";
 import {
   KEYS,
   type Leg,
@@ -32,9 +36,11 @@ import {
   preflightJob,
   problems,
   rowsOtherwise,
+  storeScan,
 } from "./lv10-preflight.js";
 import { watching } from "./lv05-preflight.js";
-import { tempRoot } from "./support.js";
+import { SCOPE, tempRoot } from "./support.js";
+import { recordsOf } from "./legs/lv02-kill.js";
 import { swVers } from "./legs/lv03-evidence.js";
 import { KEY_REFUSAL } from "./legs/lv03-free.js";
 import type { Lv10Job, Lv10Key } from "./legs/lv10.js";
@@ -202,12 +208,88 @@ describe("the pre-flight's row list and what must hold of it (T105h.1, AC2)", ()
         "guards: it permits a",
         "cost: it did not",
       ]);
+      // A held report is named by its job and its reasons, before the claims it turns.
+      const reports = (x.reports as Exclude<Leg["reports"], string>).map((r) =>
+        r.id === "cancel" ? { ...r, held: ["s missed store:principal", "s missed blobs"] } : r,
+      );
+      const claims = { ...x.claims, otherwise: ["REQ-DX-319"] } as Leg["claims"];
+      expect(problems({ ...x, reports, claims }, "fixture")).toEqual([
+        "cancel: its report is held: s missed store:principal; s missed blobs",
+        expect.stringMatching(/^the claims read otherwise: .*REQ-DX-319/u),
+      ]);
       // On the real form the same reading lacks its fence rows, its designed ends and INJ-10q's `shell`.
       const real = problems(x, "real").map((f) => f.split(":")[0]);
       expect([...new Set(real)]).toEqual(PREFLIGHT_JOBS.map((j) => j.id));
     },
     BOUND,
   );
+});
+
+/** A store holding one run under `principal`, and that run's records: nothing else in it names one. */
+async function storeUnder(principal: string) {
+  const copy = join(tempRoot("t105h1-store"), "ledger.db");
+  const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: copy });
+  try {
+    const l = ledger.createLedger({}, { store, keystore: ledger.testKeystore() });
+    const header = { conversation: "conv-1", participantClass: "native", start: "started" };
+    const made = await l.createRun({ ...header, principal } as never, [{ part: "_t105h1" }]);
+    if (!made.ok) {
+      throw new Error(made.error.code);
+    }
+    return { copy, rs: await recordsOf(copy, made.value.run) };
+  } finally {
+    store.close();
+  }
+}
+const MISSED = ["store:principal", "records:control"];
+describe("the principal each store's scan takes as its control (T105h.1, worker ruling 2)", () => {
+  it("reads a store clean under its own run's principal alone, and misses both passes' control under any other", async () => {
+    const { copy } = await storeUnder("installed-1");
+    const missed = [undefined, "installed-1", "installed-2"].map(async (principal) => {
+      const scan = await copyScan(copy, ["T105H1-NONE"], principal);
+      return [scan.found, scan.vacuous, scan.missed];
+    });
+    expect(await Promise.all(missed)).toEqual([
+      [[], [], MISSED],
+      [[], [], []],
+      [[], [], MISSED],
+    ]);
+  });
+
+  it("takes a `bin` step's own from its records and the fixture's for every other store, and holds a step that names none", async () => {
+    const [installed, fixture] = [await storeUnder("installed-1"), await storeUnder("principal-1")];
+    const stepped = (form: "bin" | "seam", rs: typeof installed.rs) =>
+      [{}, { step: { form, condition: "SIGINT", rs } }] as unknown as Parameters<
+        typeof storeScan
+      >[0];
+    const role = "bin-SIGINT";
+    const bin = stepped("bin", installed.rs);
+    const missed = async (runs: typeof bin, at: string, { copy }: typeof installed) =>
+      (await storeScan(runs, [])({ role: at, db: copy, copy, digest: "" })).missed;
+    // Its own store is clean, and another run's copy under its name is not.
+    expect([await missed(bin, role, installed), await missed(bin, role, fixture)]).toEqual([
+      [],
+      MISSED,
+    ]);
+    // Every other store keeps the fixture's, whatever the job's `bin` steps name.
+    const others = ["job", "entries", "kill-1", "bin-wait-expired"];
+    const kept = others.map(async (at) => [
+      await missed(bin, at, installed),
+      await missed(bin, at, fixture),
+    ]);
+    expect(await Promise.all(kept)).toEqual(others.map(() => [MISSED, []]));
+    const seam = stepped("seam", installed.rs);
+    expect([await missed(seam, role, installed), await missed(seam, role, fixture)]).toEqual([
+      MISSED,
+      [],
+    ]);
+    // No fall-back: a step whose first record names no principal is held, over a store the default would pass.
+    for (const rs of [[], fixture.rs.slice(1)]) {
+      expect(await missed(stepped("bin", rs), role, fixture)).toEqual([
+        "bin-SIGINT: its first record names no principal",
+      ]);
+    }
+  });
 });
 
 const VITEST = fileURLToPath(new URL("../../../node_modules/vitest/vitest.mjs", import.meta.url));
