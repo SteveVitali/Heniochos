@@ -192,13 +192,20 @@ describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () =>
       ...permitted.filter(isMoved),
     );
     const run = x.r.runs.get(3) as contracts.RunRef;
-    for (const events of [permitted, early]) {
+    // Ended by the 403 itself, it claims no deny: its spend is unknown.
+    const error = { class: "unknown", retryable: false, status: 403 };
+    const answered = early.map((r) =>
+      r.kind === "model.call.failed" ? { ...r, payload: { ...body(r), error } } : r,
+    ) as Records;
+    const read = async (events: Records) => {
       const spend = await lv10Spend(x.e, run, { tariff: TARIFF, events });
-      expect([spend?.unforwarded, spend && contracts.compareMoney(spend.cut, ZERO)]).toEqual([
-        0,
-        "greater",
-      ]);
-    }
+      return spend && [spend.unforwarded, contracts.compareMoney(spend.cut, ZERO)];
+    };
+    expect([await read(permitted), await read(early), await read(answered)]).toEqual([
+      [0, "greater"],
+      [0, "greater"],
+      undefined,
+    ]);
   }, 300_000);
 
   it("token: a refused call ends the run on its ceiling before any other call, and the rest end at the guard's own stop", async () => {

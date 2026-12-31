@@ -148,7 +148,7 @@ export async function lv10Spend(
       add("cut", bound);
       continue;
     }
-    const deny = error?.status === 403 ? denies.findIndex((i) => i > at) : -1;
+    const deny = asked.has(a) && error?.status === 403 ? denies.findIndex((i) => i > at) : -1;
     if (deny >= 0) {
       denies.splice(deny, 1);
       spend.unforwarded += 1;
