@@ -1,7 +1,7 @@
 import "./loopback.js";
 // T105c (ADR-459): the LV-10 runs whose refused request crosses, over loopback, to the run's own broker,
 // so this file takes the loopback-only guard. First the check that lets one cross, over a stubbed send.
-import { type budget, contracts } from "@heniochos/sdk";
+import { budget, contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import type { Captured } from "../flow-support.js";
 import { HAIKU_TARIFF } from "./haiku.js";
@@ -39,23 +39,33 @@ describe("the check before a request crosses (Pc4)", () => {
     ]);
   }, 120_000);
 
-  it("refuses a covered call, one beside a held lease, and a body it cannot size", () => {
+  it("refuses a covered call, one beside a held lease, one of a run at another tariff, and a body it cannot size", () => {
     const messages = [{ role: "user", content: "hi" }];
     const text = JSON.stringify({ model: "m", max_tokens: 256, messages });
     const body = new TextEncoder().encode(text);
-    const account = (tokens: string, reservation?: string) =>
-      [{ allocation: { total_tokens: tokens } }, { kind: "reserve", reservation }].map(
+    const funded = ["input_tokens", "output_tokens", "total_tokens", "money:USD"];
+    const account = (
+      units: string,
+      reservation = "guard~1",
+      tariff: budget.TariffBound = TARIFF,
+    ) => {
+      const amount = budget.callVector({ inputTokens: 9, outputTokens: 1 }, funded, tariff);
+      const allocation = Object.fromEntries(funded.map((k) => [k, units]));
+      return [{ allocation }, { kind: "reserve", reservation, amount }].map(
         (payload) => ({ payload }) as never,
       );
+    };
     const check =
       (records: never[], b = body) =>
       () =>
         refuseCovered(records, b, TARIFF);
     expect(check(account("1000"))).not.toThrow();
     for (const covered of [
-      check(account("1000000")),
+      check(account("1000000000")),
       check(account("1000", "lease-1")),
+      check(account("1000", "guard~1", HAIKU)),
       check(account("1000"), new Uint8Array()),
+      check([]),
     ]) {
       expect(covered).toThrow("a lease could cover this request");
     }
@@ -111,6 +121,7 @@ describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () =>
       "cost",
       [3, 5],
       new Map([
+        [1, "INJ-10d"],
         [2, "INJ-10j"],
         [3, "INJ-10w"],
         [4, "INJ-10m-refused"],
@@ -131,7 +142,7 @@ describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () =>
       ends: ["cost_usd", "tool_calls", "cost_usd", "cost_usd", "cost_usd"].map(ended),
       // INJ-10w's third call is cut before the run has its `start`, so it has no request record.
       scripted: [
-        [true, true, false],
+        [true, true, true, true],
         [true, true, true, true],
         [true, true],
         [true, true, false],
@@ -143,7 +154,7 @@ describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () =>
       census: [4, 0, []],
     });
     // A scripted call is priced and never billed; a refused one is zero by its deny.
-    expect([x.totals[1], x.totals[2], x.totals[4]]).toEqual(["equal", "equal", "equal"]);
+    expect([0, 1, 2, 4].map((i) => x.totals[i])).toEqual(["equal", "equal", "equal", "equal"]);
 
     const [, unverified = [], cut = []] = x.subjects;
     const verdict = body(of(unverified, "verify.requirement.verdict")[0]);

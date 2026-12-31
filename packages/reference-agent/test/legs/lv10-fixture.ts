@@ -296,3 +296,28 @@ export const heldRead = (path: string, touched: Touched, reached: () => void) =>
       return h.writeFile(p, bytes, options);
     },
   }));
+/**
+ * The placement in which neither of INJ-10q's calls answers a stop (T105c): the `edit` of `path`, holding
+ * `text`, waits for ever in its own read, which follows its marker and takes no stop, where `prepare`'s
+ * takes one; and a `sleep` never reports its end. `started` is told as the `sleep` starts, dispatched.
+ */
+export const unanswering = (path: string, text: string, started: () => void) =>
+  onHandle((h) => ({
+    readFile: (p, options) =>
+      p !== path
+        ? h.readFile(p, options)
+        : options?.signal
+          ? Promise.resolve({
+              kind: "read",
+              bytes: new TextEncoder().encode(text),
+              truncated: false,
+            })
+          : new Promise(() => undefined),
+    exec: (command, request, options) => {
+      if (command.kind !== "argv" || !command.argv.includes("sleep")) {
+        return h.exec(command, request, options);
+      }
+      started();
+      return new Promise(() => undefined);
+    },
+  }));
