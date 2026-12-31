@@ -470,8 +470,8 @@ describe("collectLv10 (AC7)", () => {
     expect(x.order).toEqual([...steps, "ended", "read", "closed", "restored"]);
     expect(x.runs.map((r) => [r.replicate, r.trial, r.exit.observed])).toEqual([
       [1, undefined, "cancelled"],
-      [2, undefined, "suspended"],
-      [3, undefined, "suspended"],
+      [2, undefined, "completed"],
+      [3, undefined, "completed"],
       [4, 1, "cancelled"],
       [5, 2, "cancelled"],
     ]);

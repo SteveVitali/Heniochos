@@ -3,11 +3,13 @@
 // `--import` before any other module, so the `bin` binds this module's `fetch` as its model transport:
 // - **Network.** `http`, `https`, `net`, `tls` and `dns` are patched: every attempt throws and is recorded.
 //   `fetch` never sends. A request beyond loopback is recorded as an attempt and rejected; one to the
-//   composition's own broker is kept on the host by the form the URL's query names (T105's P7):
-//   `form=held`, held until its signal aborts it; `form=answer`, answered from the recorded exchange
-//   (T44's) in the file `exchange` names.
+//   composition's own broker is kept on the host in one of two forms (T105's P7): held until its signal
+//   aborts it, or, where the URL's query has `exchange`, answered from the recorded exchange (T44's) in
+//   the file it names.
 // - **Processes.** Only the target manifest's helpers pass: the sidecar's fork, and `/usr/bin/sandbox-exec`
-//   by its exact path. Each start is recorded; every other one is recorded with its program and refused.
+//   by its exact path. With `fence=ps` in the query, which a resuming process alone is given (FIX.25),
+//   `/bin/ps` passes too, by its exact path: the fence of a run that had recorded a placement reads the
+//   process table. Each start is recorded; every other one is recorded with its program and refused.
 // - **The record** is written as one `denial:` line on stderr as the process exits: names and counts only.
 import childProcess from "node:child_process";
 import dns from "node:dns";
@@ -29,6 +31,9 @@ const HELPERS = new Map(
   ]),
 );
 const asked = new URL(import.meta.url).searchParams;
+if (asked.get("fence") === "ps") {
+  HELPERS.set("/bin/ps", "/bin/ps");
+}
 const file = asked.get("exchange");
 const exchange = file === null ? undefined : JSON.parse(readFileSync(file, "utf8"));
 const LOOPBACK = ["127.0.0.1", "[::1]", "localhost"];

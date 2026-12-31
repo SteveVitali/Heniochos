@@ -79,6 +79,8 @@ export interface Injection {
     client: contractsModel.ModelClient,
     slot?: { readonly config: model.ModelClientConfig; readonly deps: model.ModelClientDeps },
   ) => contractsModel.ModelClient;
+  /** FIX.25: the table each completed call is priced from; without one a call's cost is unpriced. */
+  readonly prices?: contractsModel.PriceTable;
   /** SD-189: the run's sandbox, as `seams.ts`' `withFaults` wraps the fixture backend. */
   readonly sandbox?: (fixture: RunSandbox) => RunSandbox;
   /**
@@ -225,6 +227,7 @@ export function legWorld(
       model: {
         endpoint: MODEL.endpoint,
         capabilities: [CAPABILITIES as never],
+        ...(injection.prices ? { prices: injection.prices } : {}),
         ...(script || wrap ? { wrapper: slot } : {}),
       },
     },

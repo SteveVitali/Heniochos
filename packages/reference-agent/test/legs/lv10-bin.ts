@@ -11,10 +11,12 @@
 // - **The signals** (`signalBin`): only a child this module started, by its own handle, and a control only once
 //   its stdout has shown `model.call.requested`, since a signal before the first turn ends the run `failed`.
 // - **The controls** (`controlled`, `LEFT`): a signal cancels the run; an expired `--wait-ms` and a closed
-//   reader leave it suspended by the host's stop, never cancelled or ended. Its resume by `run wait` is
-//   FIX.25's: a wait answers 7 at that suspension before the start-up sweep resumes the run.
-// - **The seam's form** (`seamStep`): the same controls in process through T100's A5 `headless()`, for the
-//   matrix, since the packed `bin` places its runs on the real sandbox.
+//   reader leave it suspended by the host's stop, never cancelled or ended.
+// - **The resume** (`waited`; FIX.25, ADR-464): `run wait` on a new process, started at once, whose start-up
+//   sweep resumes the suspended run, observed to its end. Its denial answers the model call from a recorded
+//   exchange, and passes `/bin/ps`, which a resume's fence reads where the run had recorded a placement.
+// - **The seam's form** (`seamStep`): the same controls and resume in process through T100's A5 `headless()`,
+//   for the matrix, since the packed `bin` places its runs on the real sandbox.
 // - **The spend** (`spendAt`): T105's `lv10Spend` over a composition reopened on the run's home in T101c's HOST
 //   form. Its `run` binding refuses every launch, so its sweep resumes nothing; a run it changed throws.
 import { type ChildProcess, type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
@@ -31,13 +33,14 @@ import {
   ledgerSqlite,
 } from "@heniochos/sdk";
 import type { CliRecord } from "../../src/index.js";
-import { LIMITS, TARIFF, until } from "../composed-world.js";
+import { LIMITS, TARIFF, answer, until } from "../composed-world.js";
 import { captured } from "../flow-support.js";
 import { CONFIG, SCOPE, type World, world, writePolicy } from "../support.js";
 import { legWorld } from "./driver.js";
 import { HAIKU_5_5, HAIKU_CAPABILITIES, HAIKU_PRICES, HAIKU_TARIFF } from "./haiku.js";
 import { planLegJob } from "./jobs.js";
 import { type Lv01Deps, MAX_BODY_BYTES } from "./lv01.js";
+import { PRICES } from "./lv01-fixture-support.js";
 import { recordsOf } from "./lv02-kill.js";
 import { LV03_REASONING } from "./lv03.js";
 import { LV10_ENVELOPES, LV10_JOBS, type Lv10Job, lv10Input } from "./lv10.js";
@@ -159,8 +162,11 @@ export function signalBin(p: ChildProcess, signal: "SIGINT" | "SIGTERM" | "SIGKI
 const BOUND_MS = 120_000;
 /** The prompt each `bin` run is given on its standard input. */
 export const PROMPT = "Summarise the fixture repository, LV10-BIN";
-/** One `bin` process over `at`; with `isClosed`, its stdout's reader is closed before the first record. */
-export function bin(at: Installed, words: readonly string[], isClosed = false) {
+/**
+ * One `bin` process over `at`; with `isClosed`, its stdout's reader is closed before the first record.
+ * `form` is its denial's query: none holds each model call.
+ */
+export function bin(at: Installed, words: readonly string[], isClosed = false, form = "") {
   const { root, home } = at.w;
   const env = {
     PATH: [dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"),
@@ -168,7 +174,7 @@ export function bin(at: Installed, words: readonly string[], isClosed = false) {
     TMPDIR: join(root, "tmp"),
     [BIN_KEY]: binKey(),
   };
-  const node = ["--disable-warning=ExperimentalWarning", "--import", DENIAL];
+  const node = ["--disable-warning=ExperimentalWarning", "--import", `${DENIAL}${form}`];
   const p: ChildProcessWithoutNullStreams = spawn(
     process.execPath,
     [...node, BIN, ...words, "--format", "jsonl"],
@@ -275,13 +281,41 @@ export async function controlled(at: Installed, control: BinControl) {
   const drainMs = performance.now() - sent;
   const run = await runIn(at.db);
   const rs = await recordsOf(at.db, run);
-  const denial = denialIn(c.err());
-  const stderr = c
-    .err()
-    .split("\n")
-    .filter((l) => l !== "" && !l.startsWith("denial: "));
+  const { denial, stderr } = said(c.err());
   const findings = [...stepFindings(control, exit, rs), ...leaks(denial, rs)];
   return { exit, drainMs, stdout: c.records(), stderr, denial, run, rs, findings };
+}
+/** A `bin`'s standard error: its denial's record, and every other line. */
+function said(err: string) {
+  const stderr = err.split("\n").filter((l) => l !== "" && !l.startsWith("denial: "));
+  return { denial: denialIn(err), stderr };
+}
+
+/** The `--wait-ms` of a step's resume: past a resumed run's own time, within its process's bound. */
+const RESUME_MS = 60_000;
+/** What a step's resume got wrong: its run has no terminal record, or its wait did not exit by it. */
+export function resumeFindings(exit: number | null, rs: Records): string[] {
+  const { observed, exit: typed } = exitOf(rs);
+  const isEnded = observed !== "suspended" && observed !== "unknown";
+  return [
+    ...(isEnded ? [] : [`run wait leaves its run ${observed}`]),
+    ...(exit === typed ? [] : [`run wait exits ${String(exit)}, not ${String(typed)}`]),
+  ];
+}
+/**
+ * `run wait` on `run` in a new `bin` process over `at`, its model call answered on the host and a fence's
+ * read of the process table allowed: its exit, output, and the run's records once it has exited.
+ */
+export async function waited(at: Installed, run: contracts.RunRef) {
+  const exchange = join(at.w.root, "tmp", "exchange.json");
+  writeFileSync(exchange, JSON.stringify(answer("Done")));
+  const form = `?exchange=${encodeURIComponent(exchange)}&fence=ps`;
+  const c = bin(at, ["run", "wait", run.run, "--wait-ms", String(RESUME_MS)], false, form);
+  const exit = await c.exited;
+  const rs = await recordsOf(at.db, run);
+  const { denial, stderr } = said(c.err());
+  const findings = [...resumeFindings(exit, rs), ...leaks(denial, rs)];
+  return { exit, stdout: c.records(), stderr, denial, rs, findings };
 }
 
 /** Where `w`'s installation keeps its store. */
@@ -317,15 +351,22 @@ export async function spendAt(
 export interface BinStep {
   readonly form: "bin" | "seam";
   readonly condition: BinControl;
+  /** Its first process's exit. */
   readonly exit: number | null;
   readonly rs: Records;
   readonly findings: readonly string[];
+  /** The resume of a run its first process left suspended: its wait's exit, and the records before it. */
+  readonly resumed?: { readonly exit: number | null; readonly left: number };
   readonly spend: Lv10Spend | undefined;
   /** Its run's store, under its scratch home (T105f reads it again after the job). */
   readonly db?: string;
 }
-/** A client whose call is held once it was sent, until it is stopped, and is then read to its own end. */
+/**
+ * A client whose first call is held once it was sent, until it is stopped, and is then read to its own end.
+ * After `disarm` it holds none.
+ */
 function heldOnceSent() {
+  let isArmed = true;
   let reach = () => undefined as void;
   const reached = new Promise<void>((resolve) => (reach = resolve));
   const wrap = (client: contractsModel.ModelClient): contractsModel.ModelClient => ({
@@ -334,7 +375,8 @@ function heldOnceSent() {
     async *stream(request, call, options) {
       for await (const e of client.stream(request, call, options)) {
         yield e;
-        if (e.type === "start") {
+        if (e.type === "start" && isArmed) {
+          isArmed = false;
           reach();
           await new Promise<void>((resolve) => {
             options?.signal?.addEventListener("abort", () => resolve(), { once: true });
@@ -343,16 +385,39 @@ function heldOnceSent() {
       }
     },
   });
-  return { wrap, reached };
+  return { wrap, reached, disarm: () => (isArmed = false) };
+}
+/** A step's first process, as it left its run. */
+interface Left extends Pick<BinStep, "form" | "condition" | "exit" | "rs" | "findings"> {
+  readonly w: World;
+  readonly run: contracts.RunRef;
+  readonly tariff: budget.TariffBound;
 }
 /**
- * `condition`'s step in process, through the A5 seam over a fresh leg world, its call held on the host.
- * With `isEarly` the control comes at the client's first line, before any call, as the packed `bin`'s
- * closed reader does.
+ * The step whose first process left `at`: a run left suspended is resumed by `wait` and read to its end, and
+ * the spend is read once, after it. Without `wait`, or past a finding, it is read as it was left.
  */
-export async function seamStep(condition: BinControl, isEarly = false): Promise<BinStep> {
+async function stepOf(
+  at: Left,
+  wait?: () => Promise<{ readonly exit: number | null; readonly findings: readonly string[] }>,
+): Promise<BinStep> {
+  const { form, condition, exit, w, run, tariff } = at;
+  const db = ledgerOf(w);
+  const isResumed = LEFT[condition][1] === "suspended" && at.findings.length === 0;
+  const again = isResumed ? await wait?.() : undefined;
+  const rs = again ? await recordsOf(db, run) : at.rs;
+  const spend = await spendAt(w, rs, tariff);
+  const findings = [...at.findings, ...(again?.findings ?? [])];
+  const resumed = again && { resumed: { exit: again.exit, left: at.rs.length } };
+  return { form, condition, exit, rs, findings, spend, db, ...resumed };
+}
+/** `condition`'s first process in process, through the A5 seam over a fresh leg world. */
+async function seamLeft(condition: BinControl, isEarly: boolean) {
   const held = heldOnceSent();
-  const lw = contracts.unwrap(legWorld("INJ-10i", [], { wrap: held.wrap }), "t105e");
+  // Two answers: the held call's, which it never reads, and the resumed run's.
+  const answers = [answer("Done"), answer("Done")];
+  const injection = { wrap: held.wrap, prices: PRICES };
+  const lw = contracts.unwrap(legWorld("INJ-10i", answers, injection), "t105e");
   const more = condition === "wait-expired" ? ["--wait-ms", "1"] : [];
   const cli = headless(lw, await lw.start(), more);
   await (isEarly ? until(() => cli.records().length > 0) : held.reached);
@@ -364,18 +429,39 @@ export async function seamStep(condition: BinControl, isEarly = false): Promise<
     await until(cli.ring);
   }
   const exit = (await cli.running).exitCode;
+  held.disarm();
   const db = ledgerOf(lw.world);
-  const rs = await recordsOf(db, await runIn(db));
+  const run = await runIn(db);
+  const rs = await recordsOf(db, run);
   const findings = stepFindings(condition, exit, rs);
-  const spend = await spendAt(lw.world, rs, TARIFF as never);
-  return { form: "seam", condition, exit, rs, findings, spend, db };
+  const tariff = TARIFF as never;
+  const left: Left = { form: "seam", condition, exit, rs, findings, w: lw.world, run, tariff };
+  return { left, lw };
+}
+/**
+ * `condition`'s step in process, its first call held on the host. With `isEarly` the control comes at the
+ * client's first line, before any call, as the packed `bin`'s closed reader does. A run left suspended is
+ * resumed by `run wait` on a new engine at once.
+ */
+export async function seamStep(condition: BinControl, isEarly = false): Promise<BinStep> {
+  const { left, lw } = await seamLeft(condition, isEarly);
+  return stepOf(left, async () => {
+    const more = ["--wait-ms", String(RESUME_MS)];
+    const { exitCode: exit } = await headless(lw, await lw.start(), more, left.run).running;
+    return { exit, findings: resumeFindings(exit, await recordsOf(ledgerOf(lw.world), left.run)) };
+  });
+}
+/** `condition`'s step as its first process left it, with no resume: what a control alone does. */
+export async function seamControl(condition: BinControl, isEarly = false): Promise<BinStep> {
+  return stepOf((await seamLeft(condition, isEarly)).left);
 }
 /** The packed `bin`'s step on the production start: real `sandbox-exec`, so only gated work takes it. */
 export async function binStep(condition: BinCondition, inputs?: BinInputs): Promise<BinStep> {
   const at = installed(`lv10-bin-${condition.toLowerCase()}`, inputs);
-  const { exit, rs, findings } = await controlled(at, condition);
-  const spend = await spendAt(at.w, rs, (inputs ?? HAIKU).tariff);
-  return { form: "bin", condition, exit, rs, findings, spend, db: at.db };
+  const { exit, rs, run, findings } = await controlled(at, condition);
+  const { tariff } = inputs ?? HAIKU;
+  const left: Left = { form: "bin", condition, exit, rs, findings, w: at.w, run, tariff };
+  return stepOf(left, () => waited(at, run));
 }
 /** The `cancel` job's in-process conditions by its eval's replicate: the placement's r4 and r5 are 1 and 2. */
 export const trialConditions = (): ReadonlyMap<number, CancelCondition> =>
