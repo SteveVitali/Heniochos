@@ -92,8 +92,52 @@ Estimate: 250 raw, about 850 at 3.4 and 605 at 2.42, accepted by worker ruling 1
   - Three of them first failed on a `TypeError` and not on an assertion (the two conflict mutants and the capability record's). Their cases were changed to state what they expect, and the mutants were run again.
 - **Size at 2026-12-31T07:35:16Z: 1,131 changed lines** over `packages/` and `tooling/` (1,073 added, 58 removed), the README, the `bin` and `package.json` included; under the 1,250 stop.
 
+- 006f6f91: part 2, part 3, ADR-461 and the regenerated ADR index. Host-path grep: none. Both sweeps clean.
+- 2026-12-31T07:48:14Z: **the affected files, by search.** Every test under `packages/`, `tooling/` and `examples/` was searched for each changed file, as an import followed through every importer, and as text. **112 test files of `reference-agent`'s**, since `composed-world.ts` and the package's own entry reach nearly all of them; and in `tooling/`, the ten that read the package's source, manifest or README. In `contracts` and `testkit` only the package's name appears, as a part id or a witness's name; no other package's test reads a file of it.
+  - **Run on 006f6f91's tree, each alone, all exit 0 at the first run** (07:33Z to 07:47:56Z, load 4 to 6, 38 to 39 GiB free):
+    - **44 files of `test/`:** `byte-scan`, `call-map`, `commands`, `conversation-view`, `diff-view`, `dry-run-scan`, `entry`, `headless-approvals`, `headless-child`, `headless-dispatch`, `headless-exit`, `headless-gate`, `headless-output`, `headless-request`, `headless-scan`, `headless`, `install-summary`, `installation`, `lv01-job`, `lv01-launch`, `lv01-scan`, `lv02-job`, `lv02-kill`, `lv02-launch`, `lv02-prechecks`, `lv03-job`, `lv03-launch`, `lv05-census`, `lv05-job`, `lv05-launch`, `lv05-prechecks`, `lv05-preflight`, `lv05-readings`, `lv10-prechecks`, `nft1`, `onboarding`, `operations`, `policy`, `preflight`, `production-controls`, `production`, `resume`, `sandbox-refusal`, `scan`;
+    - **13 of the 57 files of `test/legs/`:** `evidence`, `claim-report`, `regenerate-claims`, `manifest`, `public-import`, `preregistration`, `lv01-fixture`, `lv02-cells`, `lv03`, `lv05`, `lv05-evidence`, `lv10`, `lv10-guards`. `lv05-evidence` read 9 of 9 in 195 s;
+    - **ten of `tooling/test/`:** `scripted-slot` 13, `licence` 24, `front-door` 34, `glossary` 5, `reference-agent-graph` 7, `reference-agent-release` 5, `package-rules` 14, `contracts-peers` 41, `adoption-graph` 67, `engine-surfaces` 4. They ran just before the commit, on the same tree but for the records.
+  - **Not run yet, and why:**
+    - `headless-bin`, `packed` and `tooling/test/api-report.test.mjs` read the built package or its API report. START counts a build and `pnpm api` as heavy runs, and worker ruling 4 starts nothing heavy before GO. `headless-child` ran green, but over the package as last built, so it runs again after the build;
+    - the other 44 files of `test/legs/`: together they are the whole leg suite, which waits for GO. They are `admission`, `broker`, `case-set`, `catalogue`, `driver`, `dry-run`, `jobs`, `lv01-checks`, `lv01-conditions`, `lv01-host-gate`, `lv01-host-job`, `lv01-predicates`, `lv01-rows`, `lv02-conditions`, `lv02-evidence`, `lv02-matrix`, `lv02-predicates`, `lv02-processes`, `lv02-rows`, `lv02`, `lv03-conditions`, `lv03-evidence`, `lv03-free`, `lv03-host`, `lv03-predicates`, `lv03-probes`, `lv03-rows`, `lv03-world`, `lv05-conditions`, `lv05-custody`, `lv05-host`, `lv05-pause`, `lv05-predicates`, `lv05-probes`, `lv05-rows`, `lv10-broker`, `lv10-c10b`, `lv10-cancel`, `lv10-riders`, `lv10-spend`, `net-grant`, `nft-read`, `preregister`, `seam-check`;
+    - `tooling/test/composition-census.test.mjs`, which runs the built package's census: the gate runs it, on both lines;
+    - the 9 real files, which only the gate runs, with their flags unset: `lv01-real`, `lv02-kill-real`, `lv02-real-path`, `lv02-real`, `lv03-free-real`, `lv03-host-real`, `lv03-real`, `lv05-host-real`, `lv05-real`.
+- **Left for GO, in this order, before the gate's first command:** the package's build; `pnpm api` and its report committed; `headless-bin` (its new row is the packed `bin` over a document that states the four members), `headless-child`, `packed` and `api-report`, each alone; `pnpm semver`.
 
 ## Gap table
+
+The contract (SHA256 46081f9a…d102), the START, ruling 1 and worker rulings 1 to 4 for FIX.24 were re-read from disk.
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| D1 Pf1's form | fixture-verified | fixture-verified | met: one wrapper on the slot, the default client over the same configuration, bound only for the two members | `src/production.ts` `controlledClient`; ADR-461 decision 2; the slot scan |
+| D2 / AC1 `runs.reasoning` | fixture-verified | fixture-verified | met | `production-controls`, two cases; three mutants |
+| D3 / AC2 `runs.maxRequestBytes` | fixture-verified | fixture-verified | met | `production-controls`, eleven cases, nine of them over both bounds; six mutants |
+| D4 / AC3 `runs.prices` | fixture-verified | fixture-verified | met; the mutant is read on the call's own cost record (worker ruling 1, point 2) | `production-controls`, three cases; four mutants |
+| D5, D6 / AC4 `runs.envelope` and both definitions | fixture-verified | fixture-verified | met, by document and by embedder | `production-controls`, "runs.envelope"; five mutants |
+| D6 the refused conflict | fixture-verified | fixture-verified | met: no host member is read before the refusal | the same; two mutants |
+| D7 / AC6 the header comment | fixture-verified | fixture-verified | met: six lines, line 11 unchanged | `lv10-prechecks` P7; `headless-bin`'s static case |
+| D8 / AC5 the checks | fixture-verified | fixture-verified | met | `production`, "the production run's controls, checked"; its mutants |
+| D9 the cases, the packed `bin` over the four members | fixture-verified | not run | open: the row needs a build, which waits for GO | `headless-bin.test.ts` |
+| D10 / AC7 ADR-461 | engineered | engineered | met | the ADR |
+| D11 the version and digest | engineered | engineered | met; the API report and `pnpm semver` wait for GO | `preflight.test.ts`; `reference-agent-release.test.mjs` |
+| worker ruling 1, the scan | fixture-verified | fixture-verified | met | `scripted-slot.test.mjs`, 13 cases, nine new mutants |
+| worker ruling 2, the `coding` start | a fixture reading | a fixture reading | met: probed | § Progress |
+| a document without the members | fixture-verified | fixture-verified | met | "changes neither shipped definition without the members"; `lv10-prechecks` P2; FIX.11a's cases, unchanged |
+| out of scope | engineered | engineered | met: the `bin`'s calls, `sdk`, `model`, `budget`, `kernel` and `test/legs/` unchanged | the diff |
+| the stop clauses | engineered | engineered | met: three PLAN-CHECKs returned and ruled on | § Status |
+| host safety | engineered | engineered | **not met once:** a `conversation` run asked of the packed `bin`, which nobody named; it made no run | § Progress |
+| clause: clock (BM-CLOCK-01) | engineered | engineered | met | every stamp from `date -u` as written |
+| clause: CI (BM-CI-01) | engineered | engineered | open: `none-declared`, locally-green once the gate passes | the close |
+| clause: status layers (BM-STATUS-01) | engineered | engineered | met | this table; the ADR |
+| clause: gate records (BM-GATE-05 to -09) | engineered | engineered | met: no gate here | the contract's header |
+| clause: production (BM-PROD-01) | engineered | engineered | met: none | the contract's header |
+| clause: tests (BM-TEST-01) | engineered | engineered | met | no case pins a living record |
+| clause: harness (BM-HARNESS-01) | engineered | engineered | met | this ledger's header; the commit trailers |
+| clause: records (BM-HIST-01) | engineered | engineered | open until the close | `check-build-memory.sh . --staged` |
+| clause: reporting (BM-DIGEST-01) | engineered | engineered | met | each return names its layer |
+| the final gate | locally-green | not run | waits for the coordinator's GO | § Evidence log, at the close |
 
 ## Evidence log
 
