@@ -258,7 +258,8 @@ async function variants(evs: Evidence, got: Inputs) {
     stores: e.stores.map((x) => ({ ...x, role: other[x.role] ?? x.role })),
   });
   const refusal = contracts.refusal("not_admitted", "a job with no admission", ["job"]);
-  const pathed = { ...NAMED_BUILD, version: tmpdir() };
+  // A fixed path: a turbo run passes no TMPDIR, and the bare `/tmp` it leaves names nothing under a root.
+  const pathed = { ...NAMED_BUILD, version: "/tmp/t105h" };
   const planted = await copyScan(token.stores[1]?.copy ?? "", ["principal-1"]);
   return {
     planted,
