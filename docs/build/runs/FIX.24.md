@@ -75,6 +75,22 @@ Estimate: 250 raw, about 850 at 3.4 and 605 at 2.42, accepted by worker ruling 1
   - By file: `src/engine.ts` 45, `src/production.ts` 104, `test/production-controls.test.ts` 168, `test/production.test.ts` 42, `test/composed-world.ts` 30, `tooling/test/scripted-slot.test.mjs` 91.
   - It was priced at 100 raw (80 and the scan's 20), 340 at 3.4, so this part ran at 4.8. The 150 raw left are 510 at 3.4 and 720 at 4.8: about 990 to 1,200 in all, under 1,750.
   - Green at the checkpoint, each file alone (07:16Z to 07:17:42Z, load about 11): `production-controls` 13, `production` 40, `scan` 10, `onboarding` 5, `lv10-prechecks` 14, `headless-bin` 9, `scripted-slot` 13. ESLint, prettier and `tsc` clean over the changed files.
+- 2026-12-31T07:19:40Z: **worker ruling 4** (42b10196…27cd): part 1 accepted as built, no cut, the next stop at 1,250 changed lines, and no `bin` or production run that a ruling or the contract does not name.
+- **Part 2 built** (`src/engine.ts` unless named):
+  - `runs.prices` and `runs.envelope` in `CONTROLS`, closed in their types' forms;
+  - `controlsOf` calls `resolveExecutionEnvelope` and `bindSnapshots`, and answers their refusals `config_invalid` at the member's path with their code in the reason. `productionRun` and `createReferenceEngine` both call it;
+  - `configured` binds the envelope and the digests into both shipped definitions;
+  - a host's own `definitions` beside either member is refused before any binding is called;
+  - `productionRun` (`src/production.ts`) hands on the bound table and its capabilities.
+- **Part 3 built:** the `bin`'s comment in its own six lines; the README; `reference-agent` 0.13.0. The landed target digest `sha256:f93d71bd…` was reproduced from the landed declaration first, and the new one is `sha256:832c1fa0…`. `headless-entry.ts`' doc lines still hold, so it is unchanged.
+- **Probed on the fixture world** (2026-12-31T07:25Z; the probe file deleted), beside what the cases read: an envelope that states `validation.finalOutput` ends the run `refused/unsupported_requirement` with nothing sent.
+- **Part 2's mutants: 19 of 19 killed, each on its case's own assertion,** and three of part 1's rerun, since the lines they change moved (22 runs, all built under `tsc`, restored by SHA256):
+  - AC3: the table dropped (the call's cost record reads `unpriced`); the digests dropped; the conversation definition's digests left out; the wrapper bound for a table alone;
+  - AC4: the envelope ignored; the conversation definition left out; the settings left out; the plan left out, read on the definition and on a run; the conflict's refusal dropped, and dropped for `prices` alone;
+  - AC5: `runs` left open; the controls left open; `budget`'s refusal unread; `model`'s refusal unread; a capability record without a model; a zero price divisor; the engine's own check dropped; a partial retry backoff;
+  - part 1's again: the wrapper bound for `reasoning` alone; the controls unchecked (a bound of NaN); a bound of zero.
+  - Three of them first failed on a `TypeError` and not on an assertion (the two conflict mutants and the capability record's). Their cases were changed to state what they expect, and the mutants were run again.
+- **Size at 2026-12-31T07:35:16Z: 1,131 changed lines** over `packages/` and `tooling/` (1,073 added, 58 removed), the README, the `bin` and `package.json` included; under the 1,250 stop.
 
 
 ## Gap table

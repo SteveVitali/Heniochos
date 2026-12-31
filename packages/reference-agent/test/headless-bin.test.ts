@@ -14,7 +14,8 @@ import "./no-network.js";
 // - **A configured installation** (FIX.11a AC4; ADR-404): with the case's
 //   `trust/reference-agent.json` under its `HOME`, the packed `bin` starts the engine and refuses a
 //   request naming an unknown definition before any model call, starting only the sidecar; a module
-//   loaded after the denial writes its record as one `denial:` line on stderr at exit.
+//   loaded after the denial writes its record as one `denial:` line on stderr at exit. The document
+//   that also states the run's four optional controls (FIX.24; ADR-461) starts it as well.
 // - **The mutants** (run by name, restored byte-exact, the package rebuilt): the binding installs no
 //   trigger, leaves the broken pipe unreported, or ignores the wait; each fails its case.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
@@ -26,6 +27,7 @@ import ts from "typescript";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CliRecord } from "../src/index.js";
 import { CAPABILITIES, KEY, LIMITS, NAME, TARIFF } from "./composed-world.js";
+import { PRICES } from "./legs/lv01-fixture-support.js";
 import { CONFIG, world, writePolicy } from "./support.js";
 
 const FIXTURES = fileURLToPath(new URL("fixtures/", import.meta.url));
@@ -74,7 +76,7 @@ const shows = (stream: NodeJS.ReadableStream, text: () => string, wanted: string
 function child(
   label: string,
   words: readonly string[],
-  o: { omit?: string[]; bin?: true; configured?: true } = {},
+  o: { omit?: string[]; bin?: true; configured?: object } = {},
 ) {
   const w = world(label);
   const workspace = join(w.root, "workspace");
@@ -91,7 +93,7 @@ function child(
     const document = {
       ...CONFIG,
       operator: { designation: "op-fix11a" },
-      runs: { ...runs, ...more },
+      runs: { ...runs, ...more, ...o.configured },
     };
     mkdirSync(trust, { recursive: true, mode: 0o700 });
     writeFileSync(join(trust, "reference-agent.json"), JSON.stringify(document), { mode: 0o600 });
@@ -266,19 +268,35 @@ describe("the shipped headless entry in a real process (T100e AC2)", () => {
     });
   }, 60_000);
 
-  it("starts the packed bin when configured and refuses an unknown definition (FIX.11a AC4)", async () => {
-    const c = child("bin-configured", UNKNOWN, { bin: true, configured: true });
-    expect(await c.exited).toBe(2);
-    expect(c.err()).toMatch(/^heniochos-cli: not_found\ndenial: /u);
-    expect(c.records().map((r) => r.kind)).toEqual(["hello", "result"]);
-    expect(c.records().at(-1)).toMatchObject({
-      kind: "result",
-      operation: { status: "invalid", refusal: { code: "not_found", path: ["definition"] } },
-      exitCode: 2,
-    });
-    contained(c.denial());
-    expect(existsSync(join(c.trust, "installation.json"))).toBe(true);
-  }, 60_000);
+  const controls = {
+    reasoning: { mode: "off" },
+    maxRequestBytes: 90_000,
+    prices: PRICES,
+    envelope: { budget: { cost_usd: { coefficient: "30", scale: 2 } } },
+  };
+  it.each([
+    ["when configured and refuses an unknown definition (FIX.11a AC4)", {}],
+    [
+      "over a document that states the run's four controls, and refuses the same (FIX.24)",
+      controls,
+    ],
+  ])(
+    "starts the packed bin %s",
+    async (_name, configured) => {
+      const c = child("bin-configured", UNKNOWN, { bin: true, configured });
+      expect(await c.exited).toBe(2);
+      expect(c.err()).toMatch(/^heniochos-cli: not_found\ndenial: /u);
+      expect(c.records().map((r) => r.kind)).toEqual(["hello", "result"]);
+      expect(c.records().at(-1)).toMatchObject({
+        kind: "result",
+        operation: { status: "invalid", refusal: { code: "not_found", path: ["definition"] } },
+        exitCode: 2,
+      });
+      contained(c.denial());
+      expect(existsSync(join(c.trust, "installation.json"))).toBe(true);
+    },
+    60_000,
+  );
 
   it("reads the bin: it only calls the binding, over createReferenceEngine and createCompositionHost()", () => {
     const text = readFileSync(BIN, "utf8");

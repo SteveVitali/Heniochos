@@ -9,7 +9,8 @@
  * - **The run** builds each launch's inputs from `runs` alone, with no sandbox.
  * - **The model client** (FIX.24; ADR-461) is `sdk`'s own unless `runs` states a reasoning mode or a
  *   request-body bound. Then the route's `wrapper` slot takes `controlledClient`: `model`'s default
- *   client over the same configuration, with those two applied. No scripted client can be bound.
+ *   client over the same configuration, with those two applied. No scripted client can be bound. A
+ *   configured price table is that client's; `createReferenceEngine` binds a configured envelope.
  * It reads nothing itself: the host port reads the document and the installation record.
  */
 import { type LiveRuns, contracts, type contractsModel, deployment, model } from "@heniochos/sdk";
@@ -108,11 +109,11 @@ export const controlledClient =
 /**
  * The production `run` over `config.runs`: each launch's limits, its placement over
  * `runs.workspace`, its admission facts from `runs.admission` with the launch's principal and the
- * workspace as its one writable root, and the seams `model` (the configured endpoint and
- * `runs.capabilities`, with `controlledClient` where `runs` states a control), `tariff` and
- * `decisions`. Refused `config_invalid` at `["config", "runs"]`
- * with no `runs`, at the member's path for a missing member or an invalid control, and at
- * `["config", "runs", "workspace"]` for a workspace that is not absolute and resolved.
+ * workspace as its one writable root, and the seams `model` (the configured endpoint,
+ * `runs.capabilities` and `runs.prices`, with `controlledClient` where `runs` states a reasoning
+ * mode or a request-body bound), `tariff` and `decisions`. Refused `config_invalid` at
+ * `["config", "runs"]` with no `runs`, at the member's path for a missing member or an invalid
+ * control, and at `["config", "runs", "workspace"]` for a workspace that is not absolute and resolved.
  */
 export function productionRun(
   config: ReferenceConfig,
@@ -132,8 +133,8 @@ export function productionRun(
   if (!checked.ok) {
     return checked;
   }
-  const controls = checked.value;
-  const isControlled = Object.keys(controls).length > 0;
+  const { snapshots, ...controls } = checked.value;
+  const isControlled = controls.reasoning !== undefined || controls.maxRequestBytes !== undefined;
   const { limits, workspace, admission, capabilities, tariff } = runs;
   return contracts.ok((launch) => ({
     request: {
@@ -151,7 +152,8 @@ export function productionRun(
     seams: {
       model: {
         endpoint: config.model.endpoint,
-        capabilities,
+        capabilities: snapshots?.capabilities ?? capabilities,
+        ...(snapshots ? { prices: snapshots.prices } : {}),
         ...(isControlled ? { wrapper: controlledClient(controls) } : {}),
       },
       tariff: () => tariff,

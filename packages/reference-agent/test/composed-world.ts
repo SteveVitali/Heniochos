@@ -16,7 +16,7 @@
 //   guard parks the run. No record is the test's own: each is the engine's or the Resumer's, read
 //   back through the Session.
 // Every hold is released before its test ends, in its cleanup on failure too; fake credentials only.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import {
   type LiveRunInputs,
   type RunSandboxRequest,
@@ -25,6 +25,7 @@ import {
   type contractsAuthority,
   contractsCompute,
   type contractsEngine,
+  deployment,
   model,
   sandbox,
   sandboxMacos,
@@ -32,6 +33,7 @@ import {
 } from "@heniochos/sdk";
 import { createFakeExec, createFakeProbe, steppedClock } from "@heniochos/testkit";
 import { type ReferenceBindings, type ReferenceConfig, productionRun } from "../src/index.js";
+import { configuredStart } from "../src/production.js";
 import { type Captured, captured } from "./flow-support.js";
 import { CONFIG, LATER, MODEL, type World, later, world, writePolicy } from "./support.js";
 
@@ -272,6 +274,8 @@ export interface WorldOptions {
    * world's own with these members, and the world's fixture backend: never the composition's sandbox.
    */
   readonly production?: Partial<NonNullable<ReferenceConfig["runs"]>>;
+  /** That configuration is the world's `trust/` document, read back by the shipped start (FIX.24). */
+  readonly document?: boolean;
 }
 /** The moments `WorldOptions.marks` is called at. */
 export type Mark = "request" | "answered" | "exec" | "executed";
@@ -455,7 +459,17 @@ export function composedWorld(
     };
     const runs = { ...base, capabilities: [CAPABILITIES], tariff: TARIFF, ...o.production };
     config = { ...config, runs } as unknown as ReferenceConfig;
-    const production = contracts.unwrap(productionRun(config), "fix24");
+    let production = contracts.unwrap(productionRun(config), "fix24");
+    if (o.document) {
+      const { trust } = contracts.unwrap(deployment.defaultLayout(w.host.facts()), "fix24");
+      const document = { ...config, operator: { designation: "op-fix24" } };
+      mkdirSync(trust, { recursive: true, mode: 0o700 });
+      writeFileSync(`${trust}/reference-agent.json`, JSON.stringify(document), { mode: 0o600 });
+      const start = configuredStart(w.host, { bindings: { fetch: transport } });
+      const read = contracts.unwrap(start, "fix24");
+      config = read.config as ReferenceConfig;
+      production = read.bindings?.run as typeof production;
+    }
     run = (launch) => ({ ...production(launch), sandbox: fixtureBackend(fence, o) });
   }
   const more: Partial<ReferenceBindings> = {
