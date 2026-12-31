@@ -47,6 +47,8 @@ export interface Lv10Subject {
   readonly spent: contracts.Money | undefined;
   readonly exit: TypedExit;
   readonly findings: readonly string[];
+  /** The `bin` step its run was (T105g): its exits, its resume and what it printed. */
+  readonly step?: BinStep;
 }
 /** A store the evidence reads: where it is, and its copy as the job or its entry left it. */
 export interface Lv10Store {
@@ -76,6 +78,11 @@ export interface Lv10Collect {
   readonly hooks?: (held: Handle) => Lv01Hooks;
   /** `cancel`'s first steps: `seamStep` at fixture, `binStep` live. */
   readonly step?: (condition: BinCondition) => Promise<BinStep>;
+  /** Run on each eval run while its engine is open, for what its store's copy does not give (T105g). */
+  readonly whileOpen?: (
+    e: Captured,
+    at: Pick<Lv10Subject, "replicate" | "records">,
+  ) => Promise<void>;
   /** INJ-10e's form; its fixture's by default. */
   readonly inj10e?: Inj10eForm;
   /** The entries' sandbox, the job's by default, and the world of an entry with a store of its own. */
@@ -167,6 +174,7 @@ async function inProcess(
       const records = await eventsOf(e, run);
       const spend = await lv10Spend(e, run, { tariff: deps.tariff, events: records });
       const at = { replicate: trial + (outside?.steps ?? 0), trial, run, records };
+      await o.whileOpen?.(e, at);
       runs.push(subject({ ...at, spent: spend && totalOf(spend) }, await accountOf(e, run)));
     }
     order.push("read");
@@ -209,7 +217,8 @@ async function inProcess(
   const seen = new Map<string, number>();
   const ends = await runEnds(db, seen);
   // Each `bin` step's run, read again from its own home once the job has ended.
-  for (const [i, { condition, db: at, rs, spend }] of steps.entries()) {
+  for (const [i, step] of steps.entries()) {
+    const { condition, db: at, rs, spend } = step;
     if (at === undefined) {
       return refuse("job_unfinished", `${condition}'s step names no store`, "step");
     }
@@ -221,7 +230,7 @@ async function inProcess(
       await accountIn(at, run, records),
     );
     const moved = records.length === rs.length ? [] : ["its records changed after its step"];
-    runs.push({ ...read, findings: [...read.findings, ...moved] });
+    runs.push({ ...read, step, findings: [...read.findings, ...moved] });
     stores.push(await keep(`bin-${condition}`, at, dir));
   }
   const stopped = await restored(o, deps.admission.stopPaid, order);
