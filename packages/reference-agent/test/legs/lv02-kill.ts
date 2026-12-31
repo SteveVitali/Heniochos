@@ -68,8 +68,11 @@ export interface EngineInput {
   readonly key: string;
   /** The run a resume waits on, from the start's message. */
   readonly run?: contracts.RunRef;
-  /** T103e (ADR-438): `held`, the next request held before the transport, CELL-02c's drain point. */
-  readonly aim?: "mid" | "b3" | "b4" | "appr" | "held";
+  /**
+   * T103e (ADR-438): `held`, the next request held before the transport, CELL-02c's drain point.
+   * T105d (ADR-460): `retry`, `mid`'s point on the first request after the run's first failed round.
+   */
+  readonly aim?: "mid" | "b3" | "b4" | "appr" | "held" | "retry";
   /** The B3 aim's argv. */
   readonly argv?: readonly string[];
   /** A test of the death check: the child exits 0 at its aim. */
@@ -154,6 +157,8 @@ export interface EngineJob {
   readonly reasoning?: { readonly mode: "off" };
   /** T104c: the call whose request each replicate reports `sent` once, at its dispatch, never held. */
   readonly sent?: number;
+  /** T105d (ADR-460): the `SEEDED_MATERIAL` entry whose variant cases stand in for `CASE_SET`; none, `CASE_SET`. */
+  readonly variant?: string;
 }
 export interface ChildMessage {
   readonly t: string;

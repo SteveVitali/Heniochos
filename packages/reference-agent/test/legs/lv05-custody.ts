@@ -23,9 +23,11 @@ import fs, {
   mkdirSync,
   openSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compositionRoots, contracts, deployment, model } from "@heniochos/sdk";
@@ -195,6 +197,7 @@ type Assertion = {
   readonly title?: string;
   readonly status?: string;
   readonly ancestorTitles?: readonly string[];
+  readonly failureMessages?: readonly string[];
 };
 type Result = {
   readonly numFailedTests?: number;
@@ -234,6 +237,29 @@ export function overheadLine(c: ChildRead): OverheadLine | string {
   }
   return { n: c.n, route, direct, difference, f11: F11, form: FORM } as OverheadLine;
 }
+/** `text` with the repository's root and the temporary one as markers: no host path is printed. */
+const unrooted = (text: string) =>
+  [realpathSync(tmpdir()), tmpdir()].reduce(
+    (t, root) => t.replaceAll(root, "<tmp>"),
+    text.replaceAll(ROOT.slice(0, -1), "<repo>"),
+  );
+/**
+ * Prints why cell `id` is held (T105d, ADR-460): its `why`, then each failed case's title and the first
+ * line of its message, at most 300 characters. The children's own files go with the job's world.
+ */
+function sayHeld(id: string, why: readonly string[], children: readonly ChildRead[]): void {
+  const failed = children.flatMap((c) =>
+    c.runs
+      .flatMap((r) => (r.result as Result | undefined)?.testResults ?? [])
+      .flatMap((t) => t.assertionResults ?? [])
+      .filter((a) => a.status === "failed")
+      .map((a) => {
+        const [line = ""] = unrooted(a.failureMessages?.[0] ?? "no message").split("\n");
+        return `child n${String(c.n)} failed "${unrooted(String(a.title))}": ${line.slice(0, 300)}`;
+      }),
+  );
+  console.log([`${id} held: ${unrooted(why.join("; "))}`, ...failed].join("\n  "));
+}
 /** HOST-05c's cell over `children`: held on a short N, a child's exit, any probe not passed, a line missing. */
 export function host05c(
   job: string,
@@ -272,8 +298,12 @@ export function host05c(
     ...unless(children.length >= min, `N = ${String(children.length)}, below ${String(min)}`),
     ...samples.flatMap((s) => s.why),
   ];
+  const id = `lv05/HOST-05c/${job}`;
+  if (why.length > 0) {
+    sayHeld(id, why, children);
+  }
   return {
-    id: `lv05/HOST-05c/${job}`,
+    id,
     condition: "HOST-05c",
     rows: ["REQ-SEC-446"],
     outcome: why.length === 0 ? "observed" : "held",

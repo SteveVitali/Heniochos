@@ -59,6 +59,7 @@ import {
 import { fixtureDeps, usd } from "./legs/lv01-fixture-support.js";
 import { hostEngine, hostRun, jobDefinition } from "./legs/lv01-host-job.js";
 import { LV02_ENVELOPE, lv02Request, lv02Spend, lv02Trials } from "./legs/lv02.js";
+import { type RoundSource, retryAim, roundsOf, variantSet, withFailing } from "./legs/lv10-c10b.js";
 import { ATTENDED, FENCE_APPLIED, changedStrategy } from "./legs/lv02-conditions.js";
 import { SWEEP_WAIT_MS, pastSweep } from "./legs/lv02-matrix.js";
 import { commandMs } from "./legs/lv02-processes.js";
@@ -119,6 +120,7 @@ function aimed(
   tally: GateTally,
   home: string,
   ran: readonly (readonly string[])[] = [],
+  rounds: () => RoundSource = () => roundsOf(undefined, undefined),
 ): Pick<Injection, "script" | "wrap" | "sandbox"> {
   if (input.aim === "mid") {
     return {
@@ -208,6 +210,12 @@ function aimed(
       return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
     };
   const script = [{ call: input.job?.at ?? 1, response }];
+  if (input.aim === "retry") {
+    // T105d (ADR-460): `mid`'s hold, on the first request after the run's first failed round; with
+    // `input.job.edit`, call `at` is that repair, scripted. A plain run gives no rounds, and is refused.
+    const wrap = retryAim(rounds(), (read, signal) => at(input, tally, read, signal));
+    return { ...(edit ? { script } : {}), wrap };
+  }
   // The approval aim's edit parks at its ask; the aim is its request's commit (`evaluate`'s watch).
   return input.aim === "appr" ? { script } : { script, sandbox };
 }
@@ -699,7 +707,9 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   sending.at = j.sent;
   const ran: string[][] = [];
   const f = fixtureDeps(job, { onExec: (a) => ran.push([...a]) });
-  const files = CASE_SET.cases.find((c) => c.id === j.case)?.files ?? {};
+  // T105d (ADR-460): CELL-10b's variant in place of `CASE_SET`, in the files, the eval and the backend.
+  const cases = j.variant === undefined ? CASE_SET : variantSet(j.variant);
+  const files = cases.cases.find((c) => c.id === j.case)?.files ?? {};
   const w = jobWorld(input.root);
   // T103d (ADR-437): the model-free asker's transport refuses every request, each still named by a
   // `body` message; its key, a run-time fake under the job key's name (INJ-02l) or the job's (INJ-02i).
@@ -732,7 +742,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   const cancelling = j.held?.report === "next" ? cancelHold(j.held.replicate) : undefined;
   // T103g (ADR-440; worker ruling 1 for T103g, point 2): on the real backend the job path's base is the
   // composition's own sandbox (T102g's `own`, as the plain child's), which the sources then wrap.
-  const live: { e?: { readonly composition: LiveCoreComposition } } = {};
+  const live: { e?: Captured } = {};
   // Worker ruling 2 for T103g, point 3: each reach of the real backend says whether the composition was
   // built, and its depth (a re-entry through the composition reads above 1).
   let depth = 0;
@@ -759,7 +769,12 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   }
   // FIX.19: `reattach` off the real path only; on it the real backend's own `resume` re-attaches.
   const reattach = j.reattach === true && !input.real;
-  const sourced = j.edit || j.reattach ? withSources(base, files, reattach, cancelling) : undefined;
+  // T105d (ADR-460): the variant's failing tests, under its sources; never on the real backend.
+  const placed = j.variant === undefined || input.real ? base : withFailing(base, cases);
+  const sourced =
+    j.edit || j.reattach || j.variant
+      ? withSources(placed, files, reattach, cancelling)
+      : undefined;
   // T103c: the fence's recording stand-in over the fixture backend (INJ-02e, INJ-02s); fixture-only.
   const fenced =
     j.fence === "recording" && !input.real ? recording(sourced ?? f.deps.sandbox) : sourced;
@@ -812,7 +827,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
     injection: (_c, r) => {
       const i: Pick<Injection, "script" | "wrap" | "sandbox"> =
         r === j.aimAt && input.aim
-          ? aimed(input, "", tally, w.home, ran)
+          ? aimed(input, "", tally, w.home, ran, () => roundsOf(live.e, local.runs.get(r)))
           : r === j.pad
             ? PADDED
             : onResume(r);
@@ -844,7 +859,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   };
   const before = input.key in process.env;
   const identity = localIdentity();
-  const bound = j.bound ? lv01Eval(deps, job, { identity } as Captured) : undefined;
+  const bound = j.bound ? lv01Eval(deps, job, { identity } as Captured, cases) : undefined;
   if (bound && !bound.ok) {
     throw new Error(bound.error.code);
   }
@@ -884,7 +899,7 @@ async function evaluate(input: EngineInput, j: EngineJob, names: string[]): Prom
   if (j.held?.report === "aim" && input.run) {
     void parkAim(e, input.run, j.held.replicate);
   }
-  const request = bound ?? lv01Eval(deps, job, e);
+  const request = bound ?? lv01Eval(deps, job, e, cases);
   const evaluating = request.ok ? e.composition.eval(request.value) : Promise.resolve(request);
   if (j.starts !== undefined && !bound) {
     void startTrial(e, job, j.starts).then((r) => send({ t: "trial", ...r }));
