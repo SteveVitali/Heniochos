@@ -40,11 +40,13 @@ describe("the table (AC2)", () => {
       return !(spec[line - 1] ?? "").includes(`</a>${p.row} |`);
     });
     expect([LV10_TABLE.size, misplaced]).toEqual([58, []]);
-    // The kind-V rows that name LV-10 with T105 as owner, by the register itself.
+    // The kind-V rows that name LV-10 with T105 as owner, by the register itself. A row's last cell, its
+    // status, is not read: later tickets append their notes there, and T105g's own named both.
     const kindV = read("docs/tickets/DEFERRALS.md")
       .filter((l) => l.startsWith("| D-"))
-      .filter((l) => ["kind V", "LV-10", "T105"].every((w) => l.includes(w)))
-      .map((l) => l.split(" | ")[0]?.slice(2).trim());
+      .map((l) => l.split(/(?<!\\)\|/u).slice(1, -2))
+      .filter((cells) => ["kind V", "LV-10", "T105"].every((w) => cells.join("|").includes(w)))
+      .map(([id = ""]) => id.trim());
     expect([kindV.length, LV10_CHECKS.map((k) => k.deferral).sort()]).toEqual([29, kindV.sort()]);
     const clauses = LV10_CHECKS.flatMap((k) => k.clauses);
     const how = howToVerify();
