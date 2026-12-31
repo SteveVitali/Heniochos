@@ -6,7 +6,8 @@
  * - **The renewal** sizes a lease by S4:471's rule from the guard's view, the smaller of a tenth of what
  *   remains and five estimated calls per key, and grants it through a `LeaseBroker.grant`-shaped function
  *   over the run's meter. It runs in the guard's own serial order: the guard reads the account's revision
- *   and then writes at it, so a grant committed between would end the run.
+ *   and then writes at it, so a grant committed between would end the run. Where the size does not cover
+ *   the call, it hands the guard the dimension that fell short (FIX.21; ADR-457).
  */
 import {
   type Decimal,
@@ -72,6 +73,7 @@ export interface LeaseRenewal {
   readonly call: AccountVector;
   readonly first?: () => Promise<void>;
 }
+/** Each account key's dimension, in the order `beforeModelCall` checks them. */
 const DIMENSIONS: Readonly<Record<string, keyof BudgetVector>> = {
   model_calls: "model_calls",
   input_tokens: "input_tokens",
@@ -102,12 +104,21 @@ function sized(
   }
   return out;
 }
+/** The dimension that falls short of the call, each key sized alone: with several, the first in `DIMENSIONS`' order, never the vector's, which crosses a process. */
+const shortOf = (remaining: BudgetVector, call: AccountVector, moneyScale: number) =>
+  Object.entries(DIMENSIONS).find(([k]) => {
+    const n = call[k];
+    return n !== undefined && !sized(remaining, { [k]: n }, moneyScale);
+  })?.[1];
 
 /**
  * Renews a lease for `renewal` on the guard's run account and answers its id, or null: the sized lease
  * does not cover the call, the meter refuses its reservation, the granter fails, or the guard is not one
  * this part made. A revision conflict, read from the meter's own outcome, is retried under the same lease
  * id, so its reservation is made at most once, with a new operation.
+ *
+ * A lease short of the call is recorded on the guard only where none of the run's is live: the broker also
+ * asks while a covered call is in flight, and that call is not the one refused. A grant drops the record.
  */
 export async function renewLease(
   guard: ExecutionGuard,
@@ -118,10 +129,23 @@ export async function renewLease(
   if (!g) {
     return null;
   }
+  // Once `first` has closed the rest, an open `lease-` reservation (`lease.ts`' `grant`) is one a forwarded call may be live on; an exposure that cannot be read says nothing.
+  const noneLive = async (): Promise<boolean> => {
+    const x = await g.meter.exposure(g.account);
+    return (
+      "exposures" in x &&
+      !x.exposures.some((e) => e.cause === "dispatched" && e.reservation.startsWith("lease-"))
+    );
+  };
   const step = async (): Promise<string | null> => {
     await renewal.first?.();
-    const vector = sized(await g.remaining(), renewal.call, g.moneyScale);
+    const remaining = await g.remaining();
+    const vector = sized(remaining, renewal.call, g.moneyScale);
     if (!vector) {
+      const short = shortOf(remaining, renewal.call, g.moneyScale);
+      if (short !== undefined && (await noneLive())) {
+        g.short(short);
+      }
       return null;
     }
     const terms = g.terms();
@@ -147,6 +171,7 @@ export async function renewLease(
       };
       const r = await grant(meter, request, g.operation());
       if (r.ok) {
+        g.short(undefined);
         return r.value.lease;
       }
       const refused = outcome as { kind?: string; reason?: Refusal } | undefined;

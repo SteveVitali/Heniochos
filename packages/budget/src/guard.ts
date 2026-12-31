@@ -15,7 +15,8 @@
  * - **Typed results.** Each method returns an `Admission`: `admit`, `stop` with a `TerminalOutcome`, or
  *   `wait` when the parallel-call permit is taken. Unpriced spend under a cost ceiling (a call with no
  *   tariff, or a response whose usage is unavailable) is a typed refusal or failure
- *   (`budget_unpriced`), or proceeds only under a recorded operator override.
+ *   (`budget_unpriced`), or proceeds only under a recorded operator override. A call the broker refused
+ *   because no lease could be sized for it stops on the ceiling that fell short instead (ADR-457).
  * - **Warnings, trips and releases** (T77a; REQ-KRN-134 to -136). A charge that brings a dimension's
  *   consumption to the warn fraction of its ceiling records `budget.limit.warned`, once a run; a
  *   loop-shape guard that trips records `budget.guard.tripped` before its stop; and on resume,
@@ -305,6 +306,8 @@ export interface RenewalSeams {
   readonly run: RunRef;
   readonly account: AccountRef;
   readonly moneyScale: number;
+  /** Records the dimension no lease could be sized for on the one attempt in flight, until its response is charged; with none in flight or several, nothing. `undefined`, at a grant, drops it (ADR-457). */
+  short(dimension: BudgetDimension | undefined): void;
   /** A new lease's id, its absolute expiry and its in-flight cap. */
   terms(): { readonly lease: string; readonly expiresAt: number; readonly maxInFlight: number };
 }
@@ -435,6 +438,8 @@ export function createExecutionGuard(
   const cumulative = new Map<string, { input: number; output: number }>();
   const inFlight = new Map<string, Attempt>();
   const settled: Settled[] = [];
+  // The attempt in flight whose lease a renewal could not size, and the dimension that fell short (ADR-457).
+  let short: { readonly attempt: string; readonly dimension: BudgetDimension } | undefined;
   // The dimensions warned in the run, the run's trip, and whether its open reservations were checked.
   const warned = new Set<BudgetDimension>();
   let trip: Stop | undefined;
@@ -802,6 +807,16 @@ export function createExecutionGuard(
   /** Whether unpriced spend ends the run: under a cost ceiling with no recorded override (K1 §5.5 rule 4). */
   const unpricedFails = (cost: Decimal | "unpriced"): boolean =>
     cost === "unpriced" && limit("cost_usd") !== "not-enforced" && c.unpricedOverride === undefined;
+  /** The stop of an attempt whose unpriced spend ends the run: the ceiling its lease fell short of, where the broker refused it for one, with what is consumed after its charge; else `budget_unpriced`. */
+  function unpricedStop(fell: BudgetDimension | undefined): Admission {
+    if (fell !== undefined) {
+      const [ceiling, used] = [limit(fell), charges()[fell]];
+      if (ceiling !== "not-enforced" && used !== undefined) {
+        return exhausted(fell, ceiling, used);
+      }
+    }
+    return failed("budget_unpriced", "policy");
+  }
   /** Charges one attempt's response: its `budget.usage.consumed`, its warnings, and its meter charge, settled at the next reconciliation. */
   async function charge(
     a: Attempt,
@@ -1115,11 +1130,15 @@ export function createExecutionGuard(
         }
         const { last, cost, estimated } = await charge(a, usage);
         inFlight.delete(attempt);
+        const fell = short?.attempt === attempt ? short.dimension : undefined;
+        if (fell !== undefined) {
+          short = undefined;
+        }
         if (inFlight.size === 0 && !(await reconcileMeter(last).catch(() => false))) {
           return failed("budget_meter_unavailable", "infrastructure");
         }
         if (unpricedFails(cost)) {
-          return failed("budget_unpriced", "policy");
+          return unpricedStop(fell);
         }
         return overshot(estimated) ?? admit;
       }),
@@ -1378,6 +1397,14 @@ export function createExecutionGuard(
     run: c.run,
     account: c.account,
     moneyScale: scale,
+    short: (dimension) => {
+      const [attempt] = inFlight.keys();
+      if (dimension === undefined) {
+        short = undefined;
+      } else if (attempt !== undefined && inFlight.size === 1) {
+        short = { attempt, dimension };
+      }
+    },
     terms: () => ({
       lease: `lease~${ids.next()}`,
       expiresAt: clock.now() + (limit("turn_wall_ms") as number),

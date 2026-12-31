@@ -4,19 +4,18 @@ import "./loopback.js";
 // the real sidecar child, the model's requests crossing its broker to a loopback stub (T94m's fixture).
 // Inside the first in-flight model request, the test's transport re-issues the refused request twice, as
 // INJ-10w scripts it at C0, then waits until its signal aborts or the third refusal's decided record commits:
-// - interrupted, fail closed: the third refusal's interrupt cuts the call, and the enforced `cost_usd` ends
-//   the run `failed/budget_unpriced`, the call charged at its bound;
+// - interrupted, fail closed: the third refusal's interrupt cuts the call, and the run ends on the ceiling
+//   its lease fell short of, the call charged at its bound (FIX.21 AC4; ADR-457);
 // - interrupted, then counted afresh: under a `not-enforced` `cost_usd` the turn closes `awaiting_input`,
 //   the follow-up opens turn 2, and its refusal counts 1.
 // The in-flight host stop is `composed-engine.test.ts`'s drained inline run; the MCP placement's absent push
 // is `composed-mcp.test.ts`'s. Hand-run mutants fail each case (T94m.2's run ledger). Fake credentials only.
 import { type EventEnvelope, type RunRef, ok, unwrap } from "@heniochos/contracts";
 import { requestCommitter } from "@heniochos/budget";
-import { referenceCodingDefinition } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
-import { MODEL, type Composed, eventsOf, ofKind, runOf } from "./composed-support.js";
+import { type Composed, eventsOf, ofKind, runOf } from "./composed-support.js";
 import { until } from "./approval-support.js";
-import { leaseWorld, modelStub, startLeased } from "./lease-support.js";
+import { enveloped, leaseWorld, modelStub, startLeased } from "./lease-support.js";
 
 const DECIDED = "egress.request.decided";
 /** Resolves once `run`'s `n`-th decided record commits. */
@@ -68,26 +67,26 @@ function reissuing(n: number, world: Reissued) {
       return third;
     }) as typeof fetch;
 }
-const enveloped = (set: object) => {
-  const d = referenceCodingDefinition({ model: MODEL });
-  const envelope = { profile: "default@1", set };
-  return { ...d, plan: { ...d.plan, bindings: { ...d.plan.bindings, envelope } } } as typeof d;
-};
 const payloads = (events: readonly EventEnvelope[], kind: string) =>
   ofKind(events, kind).map((e) => e.payload as Record<string, unknown>);
 
 describe("the third refusal's interrupt (deliverable 4; AC4)", () => {
-  it("interrupts the model call's turn at the third same-reason refusal, and the enforced `cost_usd` ends the run budget_unpriced, the call charged at its bound", async () => {
+  const interrupted = async (
+    n: number,
+    dimension: "model_calls" | "cost_usd",
+    limit: unknown,
+    observed: unknown,
+  ) => {
     const world: Reissued = {};
-    const w = await leaseWorld("interrupt-closed", reissuing(71, world));
+    const w = await leaseWorld("interrupt-closed", reissuing(n, world));
     world.k = w.k;
     const s = await modelStub([]);
-    const r = await startLeased(w, 71, s, {
-      definition: enveloped({ budget: { model_calls: 1 } }),
+    const r = await startLeased(w, n, s, {
+      definition: enveloped({ budget: { [dimension]: limit } }),
     });
     expect(await r.exit()).toMatchObject({
       kind: "ended",
-      outcome: { kind: "failed", reason: "budget_unpriced" },
+      outcome: { kind: "budget_exhausted", dimension, limit, observed, cause: "subject" },
     });
     expect(w.answers.map((a) => [a.status, a.refusal])).toEqual(
       Array(3).fill([403, "budget_exhausted"]),
@@ -108,7 +107,7 @@ describe("the third refusal's interrupt (deliverable 4; AC4)", () => {
     expect(events.slice(-3).map((e) => e.kind)).toEqual([
       "kernel.interrupt.applied",
       "ledger.turn.closed",
-      "ledger.run.failed",
+      "ledger.run.budget_exhausted",
     ]);
     expect(events.at(-3)?.payload).toMatchObject({ target: "stream" });
     expect(events.at(-2)?.payload).toMatchObject({ turn: 1, outcome: { kind: "run_ended" } });
@@ -119,7 +118,12 @@ describe("the third refusal's interrupt (deliverable 4; AC4)", () => {
     const kinds = events.map((e) => e.kind);
     expect(kinds).not.toContain("budget.reservation.released");
     expect(kinds).not.toContain("kernel.retry.scheduled");
-  });
+  };
+  it("interrupts the model call's turn at the third same-reason refusal, and the run ends on its model_calls ceiling, the call charged at its bound", () =>
+    interrupted(71, "model_calls", 1, 1));
+  // The refused call's own cost is unpriced, so nothing is consumed (ADR-457).
+  it("ends the run on its cost_usd ceiling the same way, as INJ-10w's form reads it", () =>
+    interrupted(73, "cost_usd", { coefficient: "2", scale: 2 }, { coefficient: "0", scale: 0 }));
 
   it("counts the next turn's refusals afresh: under a `not-enforced` `cost_usd` the cut turn closes `awaiting_input`, the follow-up opens turn 2, and its first request waits for its push", async () => {
     let sent = () => undefined as void;
