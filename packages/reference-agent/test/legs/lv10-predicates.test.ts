@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CATALOGUE } from "./driver.js";
 import { FINDINGS } from "./claim-report.js";
+import { howToVerify } from "./lv01-predicates.js";
+import type { Lv05Predicate } from "./lv05-predicates.js";
 import { LV10_JOBS, type Lv10Job } from "./lv10.js";
 import { accountOf, conserved } from "./lv10-conserved.js";
 import { oneRun } from "./lv10-fixture.js";
@@ -18,6 +20,7 @@ import {
   lv10Cells,
   lv10Readings,
   overruns,
+  unnamed,
 } from "./lv10-predicates.js";
 import { LV10_LATER, lv10Rows } from "./lv10-rows.js";
 
@@ -25,6 +28,43 @@ const read = (path: string) =>
   readFileSync(fileURLToPath(new URL(`../../../../${path}`, import.meta.url)), "utf8").split("\n");
 const ROWS = lv10Rows().map((r) => r.row);
 const G0 = "GATE-LIVE-0";
+
+describe("the table (AC2)", () => {
+  it("holds one entry per composed row less the exit row, each at its statement line and naming what it reads, and one check per kind-V row", () => {
+    const later = [...LV10_LATER.keys()];
+    const out = [...LV10_EXIT, ...later];
+    expect([...LV10_TABLE.keys()]).toEqual(ROWS.filter((r) => !out.includes(r)));
+    const spec = read("docs/2_canonical_spec.md");
+    const misplaced = [...LV10_TABLE.values()].filter((p) => {
+      const line = Number(p.statement.split(":")[1]);
+      return !(spec[line - 1] ?? "").includes(`</a>${p.row} |`);
+    });
+    expect([LV10_TABLE.size, misplaced]).toEqual([58, []]);
+    // The kind-V rows that name LV-10 with T105 as owner, by the register itself.
+    const kindV = read("docs/tickets/DEFERRALS.md")
+      .filter((l) => l.startsWith("| D-"))
+      .filter((l) => ["kind V", "LV-10", "T105"].every((w) => l.includes(w)))
+      .map((l) => l.split(" | ")[0]?.slice(2).trim());
+    expect([kindV.length, LV10_CHECKS.map((k) => k.deferral).sort()]).toEqual([29, kindV.sort()]);
+    const clauses = LV10_CHECKS.flatMap((k) => k.clauses);
+    const how = howToVerify();
+    expect([
+      LV10_CHECKS.filter((k) => !how.get(k.deferral)?.length).map((k) => k.deferral),
+      clauses.filter((c) => [c.test, c.unelicited, c.held].filter(Boolean).length !== 1),
+      clauses.flatMap((c) => c.rows).filter((r) => !LV10_TABLE.has(r)),
+      [...LV10_TABLE.keys()].filter((r) => !clauses.some((c) => c.rows.includes(r))),
+    ]).toEqual([[], [], [], []]);
+  });
+
+  it("refuses an entry that names no records, no observable or no source", () => {
+    expect(unnamed()).toEqual([]);
+    const [row, entry] = [...LV10_TABLE][0] as [string, Lv05Predicate];
+    const source = { ...entry.source, deferrals: [] };
+    for (const change of [{ reads: "" }, { observable: "" }, { source }]) {
+      expect(unnamed(new Map([[row, { ...entry, ...change }]]))).toEqual([row]);
+    }
+  });
+});
 
 describe("the held rows (AC3)", () => {
   it("holds the seven rows only seam-finding conditions serve, each citing the finding, and three as read, each with its line; REQ-POS-102 has no entry, clause or cell", () => {
@@ -73,8 +113,10 @@ describe("the general pass (AC2)", () => {
         .filter((c) => c.outcome === "failed")
         .map((c) => c.row);
     const met = lv10Cells(run()).map((c) => c.row);
-    const pass = ["REQ-ARCH-122", "REQ-ARCH-212", "REQ-KRN-103", "REQ-KRN-105", "REQ-POS-1115"];
-    expect(met).toEqual([...pass, "REQ-POS-1300", "REQ-SCOPE-303"].sort());
+    const pass = ["REQ-ARCH-122", "REQ-ARCH-212", "REQ-DX-319", "REQ-KRN-103", "REQ-KRN-105"];
+    const step = ["REQ-KRN-134", "REQ-KRN-308", "REQ-POS-200", "REQ-POS-401", "REQ-POS-700"];
+    const more = ["REQ-POS-1115", "REQ-POS-1300", "REQ-SCOPE-303"];
+    expect(met.sort()).toEqual([...pass, ...step, ...more].sort());
     expect(failed(run())).toEqual([]);
     const edit = (rs: typeof x.rs, kind: string, change: object) =>
       rs.map((e) =>

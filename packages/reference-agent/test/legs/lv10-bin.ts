@@ -32,7 +32,7 @@ import {
   deployment,
   ledgerSqlite,
 } from "@heniochos/sdk";
-import type { CliRecord } from "../../src/index.js";
+import type { CliRecord, CliResult } from "../../src/index.js";
 import { LIMITS, TARIFF, answer, until } from "../composed-world.js";
 import { captured } from "../flow-support.js";
 import { CONFIG, SCOPE, type World, world, writePolicy } from "../support.js";
@@ -357,6 +357,8 @@ export interface BinStep {
   readonly findings: readonly string[];
   /** The resume of a run its first process left suspended: its wait's exit, and the records before it. */
   readonly resumed?: { readonly exit: number | null; readonly left: number };
+  /** The result its last process printed, its resume's where it has one; none past a closed reader (T105g). */
+  readonly result?: CliResult | undefined;
   readonly spend: Lv10Spend | undefined;
   /** Its run's store, under its scratch home (T105f reads it again after the job). */
   readonly db?: string;
@@ -389,6 +391,7 @@ function heldOnceSent() {
 }
 /** A step's first process, as it left its run. */
 interface Left extends Pick<BinStep, "form" | "condition" | "exit" | "rs" | "findings"> {
+  readonly stdout: readonly CliRecord[];
   readonly w: World;
   readonly run: contracts.RunRef;
   readonly tariff: budget.TariffBound;
@@ -399,7 +402,7 @@ interface Left extends Pick<BinStep, "form" | "condition" | "exit" | "rs" | "fin
  */
 async function stepOf(
   at: Left,
-  wait?: () => Promise<{ readonly exit: number | null; readonly findings: readonly string[] }>,
+  wait?: () => Promise<Pick<Left, "exit" | "findings" | "stdout">>,
 ): Promise<BinStep> {
   const { form, condition, exit, w, run, tariff } = at;
   const db = ledgerOf(w);
@@ -409,7 +412,9 @@ async function stepOf(
   const spend = await spendAt(w, rs, tariff);
   const findings = [...at.findings, ...(again?.findings ?? [])];
   const resumed = again && { resumed: { exit: again.exit, left: at.rs.length } };
-  return { form, condition, exit, rs, findings, spend, db, ...resumed };
+  const { stdout } = again ?? at;
+  const result = stdout.find((r): r is CliResult => r.kind === "result");
+  return { form, condition, exit, rs, findings, spend, db, result, ...resumed };
 }
 /** `condition`'s first process in process, through the A5 seam over a fresh leg world. */
 async function seamLeft(condition: BinControl, isEarly: boolean) {
@@ -435,7 +440,8 @@ async function seamLeft(condition: BinControl, isEarly: boolean) {
   const rs = await recordsOf(db, run);
   const findings = stepFindings(condition, exit, rs);
   const tariff = TARIFF as never;
-  const left: Left = { form: "seam", condition, exit, rs, findings, w: lw.world, run, tariff };
+  const at = { exit, rs, findings, stdout: cli.records() };
+  const left: Left = { form: "seam", condition, ...at, w: lw.world, run, tariff };
   return { left, lw };
 }
 /**
@@ -447,8 +453,10 @@ export async function seamStep(condition: BinControl, isEarly = false): Promise<
   const { left, lw } = await seamLeft(condition, isEarly);
   return stepOf(left, async () => {
     const more = ["--wait-ms", String(RESUME_MS)];
-    const { exitCode: exit } = await headless(lw, await lw.start(), more, left.run).running;
-    return { exit, findings: resumeFindings(exit, await recordsOf(ledgerOf(lw.world), left.run)) };
+    const cli = headless(lw, await lw.start(), more, left.run);
+    const { exitCode: exit } = await cli.running;
+    const findings = resumeFindings(exit, await recordsOf(ledgerOf(lw.world), left.run));
+    return { exit, findings, stdout: cli.records() };
   });
 }
 /** `condition`'s step as its first process left it, with no resume: what a control alone does. */
@@ -458,9 +466,9 @@ export async function seamControl(condition: BinControl, isEarly = false): Promi
 /** The packed `bin`'s step on the production start: real `sandbox-exec`, so only gated work takes it. */
 export async function binStep(condition: BinCondition, inputs?: BinInputs): Promise<BinStep> {
   const at = installed(`lv10-bin-${condition.toLowerCase()}`, inputs);
-  const { exit, rs, run, findings } = await controlled(at, condition);
+  const { run, ...first } = await controlled(at, condition);
   const { tariff } = inputs ?? HAIKU;
-  const left: Left = { form: "bin", condition, exit, rs, findings, w: at.w, run, tariff };
+  const left: Left = { form: "bin", condition, ...first, w: at.w, run, tariff };
   return stepOf(left, () => waited(at, run));
 }
 /** The `cancel` job's in-process conditions by its eval's replicate: the placement's r4 and r5 are 1 and 2. */
