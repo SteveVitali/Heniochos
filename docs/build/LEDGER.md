@@ -16,8 +16,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # NOT_STARTED | IN_PROGRESS | BLOCKED | PAUSED | DONE
-nextTicket:      T105h
-lastCompleted:   T105g
+nextTicket:      T106
+lastCompleted:   T105h
 blockedOn:       (nothing)          # REAL blocks only; a pending gate is a RETURN PASS row
 pauseRequested:  false
 returnPass:      HUMAN-H1             # comma-separated ticket ids only
@@ -28,13 +28,13 @@ dispatchTarget:  subagent
 buildWorktree:   /Users/stevenvitali/Heniochos-heniochos-spec1
 buildBranchBase: stevenvitali/heniochos-spec1
 pinnedBaseSha:   1ee692c49ccce03f8f766096aee49ff2664f5f79
-chainTip:        stevenvitali/heniochos-spec1-t105g
+chainTip:        stevenvitali/heniochos-spec1-t105h
 benchmarkSet:    NONE (no ticket carries a repeat-scored metric)
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/xhigh
-updatedAt:       2026-12-31T17:24:25Z
+updatedAt:       2026-12-31T21:27:36Z
 ```
 
 ## OPEN FINDINGS
@@ -709,3 +709,4 @@ updatedAt:       2026-12-31T17:24:25Z
 - 2026-12-31 — T105g inserted — branch stevenvitali/heniochos-spec1-t105g (not yet created) · PR stacked (opened by the coordinator at landing) · base 9f4a3b39 · at row 109g after FIX.25 and before T106, the seventh of T105's nine run-time inserts (rulings 1 for T105 and for T105g): LV-10's 59 GATE-LIVE-0 rows from Appendix A by script (14 spine), the per-row predicate table, every row's claim its reading; eleven rows held (REQ-POS-102; seven only seam-finding conditions serve; REQ-KRN-734, REQ-OBS-325 and REQ-RUN-317 as read); REQ-POS-401 read under SR-11; the four LV-01 bindings on LV-10's cells through boundClaims; the readings at fixture and over a real-form run; no paid call. About 510 raw: about 1,734 at 3.4, about 1,408 at 2.76; checkpoint after the rows file and the first checks (stop past 800); the general-pass rows' entries the named cut, to T105h. Unforced matrix. ADR-465. Stamps no requirement id · **Verify:** contract from a scoped decompose-spec mode=extend, reviewed in fresh contexts in 2 rounds · **Deferrals:** none at insert; D-T105-1 and eight rows noted at close · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-fix-25 (unchanged) · next → T105g
 - 2026-12-31 — T105g done — branch stevenvitali/heniochos-spec1-t105g · PR stacked (opened by the coordinator at landing) · base 0962c596 · work c019030d (the checkpoint, 496 measured), de8a4a13, 158addfe: LV-10's 59 GATE-LIVE-0 rows from Appendix A by script (14 spine), the per-row predicate table and LV-01's four bindings on LV-10's cells, every row's claim its reading; pass, not-run, hold 21, 26, 12 at fixture and at most 23, 24, 12 in the real form, the spine 4, 5, 5 in both; twelve rows held (worker ruling 1 adds REQ-OBS-306, on REQ-OBS-325's empty pools); a bin step gives its last process's printed result and a collected run its step, with a hook while its engine is open; ADR-465 · **Verify:** typecheck 50/50 and lint 51/51 forced; the unforced matrix 51/51 on both lines (49 cached; 17m55s and 15m46s); LV-11 59/66, red only on scope-104; format, api, semver, registry, schemas, glossary clean; 2x2 cap; no ADR-408 line; no host sleep; nothing rerun; 11 mutants killed · **Deferrals:** none opened or closed; D-T105-1 met in part, eight rows noted · **Deviations:** REQ-KRN-135 and REQ-RUN-342 read not-run at fixture, since no case moves the host's clock; 1,709 lines changed · chainTip → stevenvitali/heniochos-spec1-t105g · next → T106 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-6/xhigh
 - 2026-12-31 — T105h inserted — branch stevenvitali/heniochos-spec1-t105h (not yet created) · PR stacked (opened by the coordinator at landing) · base c28b915d · at row 109h after T105g and before T106, the eighth of T105's nine run-time inserts (rulings 1 for T105 and for T105h): one leg report per LV-10 job, every cell bound to the artifact digest and the job's own stores, the checker and byte scan over each; the claim report regenerated in memory over the fourteen earlier reports, each byte-equal, every row's claim T105g's reading; AC9 (no P row); AC8 in memory; its named cut taken, the real pre-flight to T105h.1, inserted at this part's close; no paid call. About 420 raw: about 1,428 at 3.4, about 1,247 at 2.97; checkpoint after the reports and claims (stop past 1,100); no further cut. Unforced matrix. ADR-466. Stamps no requirement id · **Verify:** contract from a scoped decompose-spec mode=extend, reviewed in fresh contexts in 2 rounds · **Deferrals:** none at insert; D-T105-1 noted at close · **Deviations:** none · chainTip → stevenvitali/heniochos-spec1-t105g (unchanged) · next → T105h
+- 2026-12-31 — T105h done — branch stevenvitali/heniochos-spec1-t105h · PR stacked (opened by the coordinator at landing) · base 4bdd302f (the insert is 905c6a76) · work 8bc5d022 (the checkpoint, 989 measured), b3d48e85, 6a4314aa, 28a2e77f, ed094931, and the merge 636d364b: one leg report per LV-10 job, each run bound to its store by its records' hashes, the checker and byte scan clean over every store; the claims regenerated in memory over the fourteen earlier reports, each byte-equal, every claim T105g's reading: pass, not-run, hold 21, 26, 12 of 59 and 4, 5, 5 of the spine's 14; AC9 (no P row); AC8 in memory over seven whole jobs; serveGate's race fixed in legs/lv02-gate.ts (worker ruling 1, amending ADR-432's decision 4); ADR-466 · **Verify:** typecheck 50/50 and lint 51/51 forced; the unforced matrix 51/51 on both lines (49 cached; 16m34s and 15m53s); LV-11 59/66, red only on scope-104; format, api, semver, registry, schemas, glossary clean; 2x2 cap; no ADR-408 line; no host sleep; the first gate red on v24 (a case of its own, and T105g's register count, fixed on T105g's branch), the second green; 18 mutants and the gate's 5 killed · **Deferrals:** none opened or closed; D-T105-1 met in part · **Deviations:** the case file at test/lv10-evidence.test.ts, outside legs/; AC5 is T105h.1's; 1,328 lines changed · chainTip → stevenvitali/heniochos-spec1-t105h · next → T106 · ci: none-declared (locally-green) · layer: fixture-verified · harness: claude-code/claude-opus-5-6/xhigh
