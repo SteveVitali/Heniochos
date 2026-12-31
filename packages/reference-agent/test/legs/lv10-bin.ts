@@ -321,6 +321,8 @@ export interface BinStep {
   readonly rs: Records;
   readonly findings: readonly string[];
   readonly spend: Lv10Spend | undefined;
+  /** Its run's store, under its scratch home (T105f reads it again after the job). */
+  readonly db?: string;
 }
 /** A client whose call is held once it was sent, until it is stopped, and is then read to its own end. */
 function heldOnceSent() {
@@ -366,14 +368,14 @@ export async function seamStep(condition: BinControl, isEarly = false): Promise<
   const rs = await recordsOf(db, await runIn(db));
   const findings = stepFindings(condition, exit, rs);
   const spend = await spendAt(lw.world, rs, TARIFF as never);
-  return { form: "seam", condition, exit, rs, findings, spend };
+  return { form: "seam", condition, exit, rs, findings, spend, db };
 }
 /** The packed `bin`'s step on the production start: real `sandbox-exec`, so only gated work takes it. */
 export async function binStep(condition: BinCondition, inputs?: BinInputs): Promise<BinStep> {
   const at = installed(`lv10-bin-${condition.toLowerCase()}`, inputs);
   const { exit, rs, findings } = await controlled(at, condition);
   const spend = await spendAt(at.w, rs, (inputs ?? HAIKU).tariff);
-  return { form: "bin", condition, exit, rs, findings, spend };
+  return { form: "bin", condition, exit, rs, findings, spend, db: at.db };
 }
 /** The `cancel` job's in-process conditions by its eval's replicate: the placement's r4 and r5 are 1 and 2. */
 export const trialConditions = (): ReadonlyMap<number, CancelCondition> =>

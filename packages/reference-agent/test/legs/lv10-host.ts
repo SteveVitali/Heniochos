@@ -18,6 +18,7 @@ import { budget, type contracts, type contractsModel, kernel, model } from "@hen
 import type { ReferenceBindings } from "../../src/index.js";
 import { answer, sessionOf, until } from "../composed-world.js";
 import type { Captured } from "../flow-support.js";
+import type { World } from "../support.js";
 import { RUN_ENDS } from "./dry-run.js";
 import { type GateRun, SCRIPTED, bindHostCell } from "./evidence.js";
 import { type Lv01Deps, eventsOf } from "./lv01.js";
@@ -47,6 +48,10 @@ export interface Lv10Cell {
   readonly runs: readonly contracts.RunRef[];
   /** A HOST cell's gate run (SR-03). */
   readonly gateRun?: GateRun;
+  /** What its calls were charged, where a provider was asked: at the bound, never zero. */
+  readonly spent?: contracts.Money;
+  /** The entry's own store, where its runs are not in the job's: its name and its file. */
+  readonly store?: { readonly role: string; readonly db: string };
 }
 /** Each HOST cell whose call enters by a model wrapper, and that wrapper, as the leg report names it. */
 export const LV10_WRAPPERS: Readonly<Record<string, string>> = Object.freeze({
@@ -64,6 +69,8 @@ export interface EntryAt {
   readonly store: string;
   /** The gate run a HOST cell binds to; the job's own build and store by default. */
   readonly gateRun?: GateRun;
+  /** Makes the world of an entry that takes a store of its own; `support.ts`' by default. */
+  readonly world?: (label: string) => World;
   /** The next composition's first instant, past every record before it; each entry moves it. */
   after: number;
 }
@@ -116,6 +123,17 @@ async function costsOf(c: Captured, rs: Records) {
     }),
   );
 }
+/** The run `op`'s start gave, or a throw that names what it was answered with. */
+export function startedRun(op: string, r: object): contracts.RunRef {
+  const { value } = r as {
+    value?: { receipt?: { result?: { run?: contracts.RunRef } }; refusal?: { code?: string } };
+  };
+  const run = value?.receipt?.result?.run;
+  if (!run) {
+    throw new Error(`${op}: no run was started (${value?.refusal?.code ?? "no refusal"})`);
+  }
+  return run;
+}
 /** Runs `form` once on its own composition over `at`'s store, `read` while it is open, and closes it. */
 export async function entered<T = undefined>(
   at: EntryAt,
@@ -151,10 +169,7 @@ export async function entered<T = undefined>(
     operationId: form.op,
     definition: { tag: "coding" },
   } as never);
-  if (r.kind !== "result" || r.value.class !== "success") {
-    throw new Error(`${form.op}: no run was started`);
-  }
-  const ref = (r.value.receipt.result as { readonly run: contracts.RunRef }).run;
+  const ref = startedRun(form.op, r);
   await until(async () => settled(await eventsOf(c, ref)));
   const extra = await read?.(c, ref);
   const rs = await eventsOf(c, ref);
@@ -190,6 +205,11 @@ export const endOf = (rs: Records): readonly unknown[] => {
   return [rs.at(-1)?.kind, reason, ...(errorClass === undefined ? [] : [errorClass])];
 };
 export const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Whether a run ended on its own, never by a budget or a missing price. */
+export const endsUnbudgeted = (rs: Records) => {
+  const [end, reason] = endOf(rs);
+  return RUN_ENDS.includes(String(end)) && !String(reason).startsWith("budget_");
+};
 /** What `runs`' guards charged in money, in order: a price, or `unpriced`, which is never zero. */
 export const chargedOf = (rs: Records) =>
   of(rs, "budget.usage.consumed").map(
@@ -265,7 +285,6 @@ export const usageFindings = (
   const failed = body(of(bare.rs, "model.call.failed")[0]).error as { class?: string } | undefined;
   const { basis } = body(of(bare.rs, "budget.usage.consumed")[0]) as { basis?: Body };
   const [cost] = bare.costs;
-  const [end, reason] = endOf(paired.rs);
   return unmet({
     "the script answered every call": isScripted(bare.rs) && isScripted(paired.rs),
     "the call without usage failed `transport`": failed?.class === "transport",
@@ -283,8 +302,7 @@ export const usageFindings = (
       body(of(paired.rs, "model.call.completed")[0]).stop === "end_turn" &&
       isPriced(chargedOf(paired.rs)[0]) &&
       paired.costs[0]?.state === "priced",
-    "and its run ends as its script ends it, never by the budget":
-      RUN_ENDS.includes(String(end)) && !String(reason).startsWith("budget_"),
+    "and its run ends as its script ends it, never by the budget": endsUnbudgeted(paired.rs),
   });
 };
 export async function host10r(at: EntryAt): Promise<Lv10Cell> {
@@ -364,6 +382,7 @@ export async function host10v(at: EntryAt, client: Wrapper = withheld): Promise<
     inputs: (deps) => ({ ...deps, clock: { now: () => (t += 1) } }),
   });
   const says = [
+    String(LV10_WRAPPERS["HOST-10v"]),
     "read with `cost_usd` not enforced: under an enforced cost ceiling the guard ends the run `failed/budget_unpriced` at the first timeout, so the default policy reaches no retry, and neither row is shown there",
     "REQ-POS-402's cap on a retry-after is INJ-10u's, held",
   ];

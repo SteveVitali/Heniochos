@@ -12,8 +12,10 @@
 //   and T101's slot keeps its 90,000-byte body bound (ADR-420).
 // - **`lv10Deps`** also binds the job's step to LV-10's spend reading (T105a, ADR-454), so a run whose call
 //   a cancel cut is charged at its bound, and one whose spend stays unknown still holds the job.
-// - **`runLv10Job`** takes `cancel` in its own form only with its `bin` steps given (T105e, ADR-462).
+// - **`runLv10Job`** takes `cancel` in its own form only with its `bin` steps given (T105e, ADR-462), and
+//   an `Lv10Closing` in a job's last step (T105f, ADR-463).
 import { contracts } from "@heniochos/sdk";
+import type { Captured } from "../flow-support.js";
 import type { LegJobInput } from "./jobs.js";
 import {
   type Lv01Deps,
@@ -104,19 +106,36 @@ export const LV10_ENVELOPES: Readonly<Record<Lv10Key, Envelope>> = Object.freeze
   c10b: spread(),
   cancel: spread(),
 });
-/** `deps` with job `j`'s envelope, reasoning `off` and LV-10's spend reading, a run not started read by LV-01's. */
-export const lv10Deps = (deps: Lv01Deps, j: Lv10Job): Lv01Deps => ({
-  ...deps,
-  envelope: LV10_ENVELOPES[j.id],
-  reasoning: LV03_REASONING,
-  spend: async (e, run) => {
-    if (run === undefined) {
-      return spendOf(e, run);
-    }
-    const spend = await lv10Spend(e, run, { tariff: deps.tariff });
-    return spend && totalOf(spend);
-  },
-});
+/**
+ * What an in-process job's last step runs once its eval has settled and its own spend is read, before the
+ * job's `ended` record (T105f, ADR-463): its cost joins that step's, and an unknown one holds the job.
+ */
+export type Lv10Closing = (e: Captured) => Promise<contracts.Money | undefined>;
+/**
+ * `deps` with job `j`'s envelope, reasoning `off` and LV-10's spend reading, a run not started read by
+ * LV-01's. `closing` runs in the last step alone, and not where that step's own spend is unknown.
+ */
+export const lv10Deps = (deps: Lv01Deps, j: Lv10Job, closing?: Lv10Closing): Lv01Deps => {
+  let steps = 0;
+  return {
+    ...deps,
+    envelope: LV10_ENVELOPES[j.id],
+    reasoning: LV03_REASONING,
+    spend: async (e, run) => {
+      steps += 1;
+      if (run === undefined) {
+        return spendOf(e, run);
+      }
+      const spend = await lv10Spend(e, run, { tariff: deps.tariff });
+      const own = spend && totalOf(spend);
+      if (!own || !closing || steps < j.runs) {
+        return own;
+      }
+      const more = await closing(e);
+      return more && contracts.addMoney(own, more);
+    },
+  };
+};
 /**
  * Starts LV-10 job `j` in process over T101's path; a job of another form starts nothing, but `cancel`
  * with its first steps given (`Lv01Deps.outside`; T105e).
@@ -125,10 +144,11 @@ export function runLv10Job(
   j: Lv10Job,
   deps: Lv01Deps,
   hooks: Lv01Hooks = {},
+  closing?: Lv10Closing,
 ): contracts.Result<ReturnType<typeof runLv01Job>, contracts.Refusal> {
   if (j.form !== "in-process" && !(j.form === "bin-then-in-process" && deps.outside)) {
     const why = `${j.id} runs ${j.form === "engine-child" ? "in T103's engine child" : "in the packed bin first"}`;
     return contracts.err(contracts.refusal("not_admitted", why, ["job", j.id]));
   }
-  return contracts.ok(runLv01Job(j, lv10Deps(deps, j), hooks));
+  return contracts.ok(runLv01Job(j, lv10Deps(deps, j, closing), hooks));
 }
