@@ -6,6 +6,8 @@ import "./no-network.js";
 //   refused at `["config"]`, at `["config", "mode"]` or at the schema's path, naming no host path.
 // - **The check** refuses an operator include with an unattended run before any binding is built.
 // - **The run** builds each launch's inputs from `runs` alone, with no wrapper and no sandbox.
+// - **The controls** (FIX.24; ADR-461) are each refused at their path when invalid; what they do is
+//   `production-controls.test.ts`'.
 // - **The start** binds the production identity and run, and a request naming an unknown definition
 //   is refused before any model call; the transport is never dialled and nothing is placed.
 // A recording `start` stands in for `createReferenceEngine` where a case reads only its inputs.
@@ -313,6 +315,46 @@ describe("the production run (FIX.11a AC3)", () => {
       });
     },
   );
+});
+
+describe("the production run's controls, checked (FIX.24 AC5; ADR-461)", () => {
+  /** Each invalid control: its member, its value and the path below the member it is refused at. */
+  const INVALID: readonly [string, unknown, ...string[]][] = [
+    ["reasoning", "off"],
+    ["reasoning", {}],
+    ["reasoning", { mode: "none" }, "mode"],
+    ["reasoning", { mode: "off", extra: true }, "extra"],
+    ["reasoning", { mode: "budget", budgetTokens: -1 }, "budgetTokens"],
+    ["maxRequestBytes", 0],
+    ["maxRequestBytes", -1],
+    ["maxRequestBytes", 1.5],
+    ["maxRequestBytes", "90000"],
+    ["maxRequestBytes", 2 ** 53],
+  ];
+
+  it.each(INVALID)(
+    "refuses runs.%s %j at its path, in a document and in an embedder's configuration",
+    async (...[member, value, ...below]) => {
+      const w = world("fix24-invalid");
+      const runs = { ...RUNS_OF(join(w.root, "workspace")), [member]: value };
+      writeDocument(w, documentOf(w, { runs }));
+      const path = ["config", "runs", member, ...below];
+      refusedAt(await invoke(w, RUN), path);
+      expect(recorded(w)).toBe(false);
+      expect(productionRun({ ...CONFIG, runs } as never)).toMatchObject({
+        ok: false,
+        error: { code: "config_invalid", path },
+      });
+    },
+  );
+
+  it("refuses a bound that is no number, which would bound nothing", () => {
+    const runs = { ...RUNS_OF("/fixture/workspace"), maxRequestBytes: Number.NaN };
+    expect(productionRun({ ...CONFIG, runs } as never)).toMatchObject({
+      ok: false,
+      error: { code: "config_invalid", path: ["config", "runs", "maxRequestBytes"] },
+    });
+  });
 });
 
 describe("the start over a configured installation (FIX.11a AC4)", () => {

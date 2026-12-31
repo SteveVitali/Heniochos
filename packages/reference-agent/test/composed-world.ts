@@ -31,7 +31,7 @@ import {
   VERIFICATION_POLICIES,
 } from "@heniochos/sdk";
 import { createFakeExec, createFakeProbe, steppedClock } from "@heniochos/testkit";
-import type { ReferenceBindings } from "../src/index.js";
+import { type ReferenceBindings, type ReferenceConfig, productionRun } from "../src/index.js";
 import { type Captured, captured } from "./flow-support.js";
 import { CONFIG, LATER, MODEL, type World, later, world, writePolicy } from "./support.js";
 
@@ -267,6 +267,11 @@ export interface WorldOptions {
    * between them: the product's own work.
    */
   readonly marks?: (mark: Mark) => void;
+  /**
+   * Each launch takes `productionRun`'s inputs (FIX.24) over a configuration whose `runs` are the
+   * world's own with these members, and the world's fixture backend: never the composition's sandbox.
+   */
+  readonly production?: Partial<NonNullable<ReferenceConfig["runs"]>>;
 }
 /** The moments `WorldOptions.marks` is called at. */
 export type Mark = "request" | "answered" | "exec" | "executed";
@@ -352,6 +357,8 @@ export interface ComposedWorld {
   holdFence(): Hold;
   /** The reference engine, started over the world: a restart over the same store. */
   start(): Promise<Captured>;
+  /** Each model request's body the transport received, as JSON (FIX.24). */
+  bodies(): readonly Record<string, unknown>[];
   /** The world under it, and its on-disk workspace root (T95b). */
   readonly world: World;
   readonly workspace: string;
@@ -412,7 +419,7 @@ export function composedWorld(
     o.marks?.("answered");
     return answered;
   };
-  const run = (launch: Parameters<ReferenceBindings["run"]>[0]): LiveRunInputs => ({
+  const own = (launch: Parameters<ReferenceBindings["run"]>[0]): LiveRunInputs => ({
     request: {
       limits: LIMITS as never,
       placement: {
@@ -438,6 +445,19 @@ export function composedWorld(
     },
     sandbox: fixtureBackend(fence, o),
   });
+  let config: ReferenceConfig = { ...CONFIG, importedSecrets: [NAME] };
+  let run: ReferenceBindings["run"] = own;
+  if (o.production) {
+    const base = {
+      limits: LIMITS,
+      workspace: root,
+      admission: { mode: "interactive", channel: true },
+    };
+    const runs = { ...base, capabilities: [CAPABILITIES], tariff: TARIFF, ...o.production };
+    config = { ...config, runs } as unknown as ReferenceConfig;
+    const production = contracts.unwrap(productionRun(config), "fix24");
+    run = (launch) => ({ ...production(launch), sandbox: fixtureBackend(fence, o) });
+  }
   const more: Partial<ReferenceBindings> = {
     fetch: transport,
     run,
@@ -449,13 +469,17 @@ export function composedWorld(
     workspace: root,
     holdRequest: () => requests.hold(),
     holdFence: () => fence.hold(),
+    bodies: () =>
+      replay.received.map(
+        (r) => JSON.parse(new TextDecoder().decode(r.body)) as Record<string, unknown>,
+      ),
     async start() {
       // Each start takes the imported secret out of the host's environment; a new process gets it again.
       w.env[NAME] = KEY;
       // Cleanups run latest first. A held request is released after the engine's drain, whose stop
       // aborts it; a held fence before, since the resume's fence call takes no signal.
       later(() => requests.releaseAll());
-      const e = await captured(w, more, { ...CONFIG, importedSecrets: [NAME] });
+      const e = await captured(w, more, config);
       later(() => fence.releaseAll());
       return e;
     },

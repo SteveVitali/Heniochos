@@ -1,11 +1,14 @@
-// FIX.7 AC6 (ADR-392; REQ-ARCH-1301 as a part): no production path binds SD-188's composed slot,
-// `ModelRouteRequest.wrapper`, or uses `model`'s script (`scriptModelClient`, `scriptedToolCall`,
-// `ScriptModelOptions`). The scan reads `packages/sdk/src/**`, `packages/sdk/child/**` and every `.ts`,
+// FIX.7 AC6 (ADR-392; REQ-ARCH-1301 as a part), as ADR-461 amends it (FIX.24): no production path uses
+// `model`'s script (`scriptModelClient`, `scriptedToolCall`, `ScriptModelOptions`), and one binds
+// SD-188's composed slot, `ModelRouteRequest.wrapper`: `reference-agent`'s `productionRun`, once, to
+// `controlledClient`, which its own file declares at the top level. The scan reads `packages/sdk/src/**`, `packages/sdk/child/**` and every `.ts`,
 // `.mts`, `.js` and `.mjs` file of `packages/reference-agent` outside `test/`, `dist/` and
 // `node_modules/` with the TypeScript syntax tree, so comments are not read. The one read it admits is
-// `request.wrapper` in `model-route.ts`'s `buildModelRoute`. Its two in-memory mutants each fail it:
+// `request.wrapper` in `model-route.ts`'s `buildModelRoute`. Its in-memory mutants each fail it:
 // M5, `reference-agent`'s composition deps gaining `wrapper: createModelClient`; M6, `live.ts` calling
-// `ns.scriptModelClient` through a namespace import, which a named-import check misses.
+// `ns.scriptModelClient` through a namespace import, which a named-import check misses; and, in
+// `production.ts`, a second binding, one outside `productionRun`, one to any other value, and a
+// `controlledClient` declared anywhere but at the top level.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -18,6 +21,10 @@ const CODE = /\.(?:ts|mts|js|mjs)$/u;
 const ROUTE = "packages/sdk/src/defaults/model-route.ts";
 const ENGINE = "packages/reference-agent/src/engine.ts";
 const LIVE = "packages/sdk/src/defaults/live.ts";
+/** The one admitted binding (ADR-461): its file, the function it is in, and the function it binds. */
+const PRODUCTION = "packages/reference-agent/src/production.ts";
+const BINDER = "productionRun";
+const CLIENT = "controlledClient";
 const read = (path) => readFileSync(join(REPO_ROOT, path), "utf8");
 
 /** The code files under `dir`, by repository path, less `skip`; links, dot entries and `node_modules` are not entered. */
@@ -70,10 +77,37 @@ const assigned = (node) =>
   node.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
   node.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
 
-/** One file's findings, each `path:line: what`, and how often the admitted read was seen. */
+/** Whether `node` is `wrapper: controlledClient` or a call of it, inside `productionRun`. */
+const bindsClient = (node) => {
+  const value = ts.isPropertyAssignment(node) ? node.initializer : undefined;
+  const named = value && ts.isCallExpression(value) ? value.expression : value;
+  return named !== undefined && ts.isIdentifier(named) && named.text === CLIENT
+    ? within(node, BINDER)
+    : false;
+};
+/** Whether `node` declares `controlledClient` other than by a top-level `const` or function. */
+const redeclares = (node) => {
+  const declares =
+    ts.isVariableDeclaration(node) ||
+    ts.isFunctionDeclaration(node) ||
+    ts.isParameter(node) ||
+    ts.isBindingElement(node) ||
+    ts.isImportSpecifier(node);
+  if (!declares || nameOf(node.name) !== CLIENT) {
+    return false;
+  }
+  const isConst =
+    ts.isVariableDeclaration(node) &&
+    (node.parent.flags & ts.NodeFlags.Const) !== 0 &&
+    ts.isSourceFile(node.parent.parent.parent);
+  return !isConst && !(ts.isFunctionDeclaration(node) && ts.isSourceFile(node.parent));
+};
+
+/** One file's findings, each `path:line: what`, and how often the admitted read and binding were seen. */
 function scan(path, text) {
   const found = [];
   let admitted = 0;
+  let bound = 0;
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const at = (node, what) =>
     found.push(
@@ -87,7 +121,14 @@ function scan(path, text) {
       ts.isGetAccessorDeclaration(node) ||
       ts.isSetAccessorDeclaration(node);
     if (member && ts.isObjectLiteralExpression(node.parent) && nameOf(node.name) === SLOT) {
-      at(node, "binds wrapper: an object-literal member");
+      if (path === PRODUCTION && bound === 0 && bindsClient(node)) {
+        bound += 1;
+      } else {
+        at(node, "binds wrapper: an object-literal member");
+      }
+    }
+    if (path === PRODUCTION && redeclares(node)) {
+      at(node, `declares ${CLIENT} off the top level`);
     }
     if (
       ts.isBindingElement(node) &&
@@ -121,19 +162,20 @@ function scan(path, text) {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return { found, admitted };
+  return { found, admitted, bound };
 }
 
-describe("no production path binds the slot or the option (FIX.7 AC6)", () => {
-  it("finds no binding of wrapper and no use of the script in the read tree, and the one admitted read once", () => {
+describe("no production path uses the script, and one binds the slot (FIX.7 AC6; ADR-461)", () => {
+  it("finds no use of the script in the read tree, and the one admitted read and the one admitted binding once each", () => {
     const files = TREE();
-    for (const f of [ROUTE, LIVE, ENGINE, "packages/sdk/child/sidecar.mjs"]) {
+    for (const f of [ROUTE, LIVE, ENGINE, PRODUCTION, "packages/sdk/child/sidecar.mjs"]) {
       expect(files).toContain(f);
     }
     expect(files.filter((f) => /^packages\/reference-agent\/(?:test|dist)\//u.test(f))).toEqual([]);
     const scanned = files.map((f) => scan(f, read(f)));
     expect(scanned.flatMap((s) => s.found)).toEqual([]);
     expect(scanned.reduce((n, s) => n + s.admitted, 0)).toBe(1);
+    expect(scanned.reduce((n, s) => n + s.bound, 0)).toBe(1);
   });
 
   it("finds each listed form, and reads no comment", () => {
@@ -172,6 +214,33 @@ describe("no production path binds the slot or the option (FIX.7 AC6)", () => {
         /^packages\/reference-agent\/src\/engine\.ts:\d+: binds wrapper: an object-literal member$/u,
       ),
     ]);
+  });
+
+  const ONE = `wrapper: ${CLIENT}(controls)`;
+  const BINDS = "binds wrapper: an object-literal member";
+  it.each([
+    ["a second binding in productionRun", ONE, `${ONE}, ...{ ${ONE} }`, BINDS],
+    ["its value the default client", ONE, "wrapper: model.createModelClient", BINDS],
+    ["its value a member of the configuration", ONE, "wrapper: runs.wrapper", "reads wrapper"],
+    ["its value an inline function", ONE, `wrapper: (c, d) => ${CLIENT}(controls)(c, d)`, BINDS],
+    ["its value chosen", ONE, `wrapper: runs ? ${CLIENT}(controls) : ${CLIENT}`, BINDS],
+    ["a binding outside productionRun", undefined, `const x = { ${ONE} };`, BINDS],
+    ["the name taken by a parameter", undefined, `const f = (${CLIENT}) => 1;`, "declares"],
+    ["the name imported", undefined, `import { ${CLIENT} } from "./other.js";`, "declares"],
+  ])("fails production.ts with %s", (_name, at, text, what) => {
+    const source = read(PRODUCTION);
+    expect(source.split(ONE)).toHaveLength(2);
+    expect(scan(PRODUCTION, source)).toEqual({ found: [], admitted: 0, bound: 1 });
+    const mutant = at === undefined ? `${source}\n${text}\n` : source.replace(at, text);
+    expect(scan(PRODUCTION, mutant).found.join("\n")).toContain(what);
+  });
+
+  it("fails the same binding in any other file", () => {
+    const mutant = `${read(ENGINE)}\nfunction ${BINDER}() {\n  return { ${ONE} };\n}\n`;
+    expect(scan(ENGINE, mutant)).toMatchObject({
+      found: [expect.stringContaining(BINDS)],
+      bound: 0,
+    });
   });
 
   it("fails M6: live.ts calling ns.scriptModelClient through a namespace import", () => {

@@ -31,6 +31,7 @@ import {
   compositionRoots,
   contracts,
   contractsEngine,
+  type contractsModel,
   createLiveCoreComposition,
   deployment,
   documentsYaml,
@@ -80,6 +81,12 @@ export interface ReferenceConfig {
    * kernel limits, the run's one workspace root (absolute and resolved), the admission mode and
    * approval channel, the model's capability records and the tariff. No member is defaulted, and an
    * operator include is refused with the mode `unattended` (REQ-SEC-518).
+   *
+   * The optional controls (FIX.24; ADR-461) reach every launch; one left out changes nothing:
+   * - `reasoning` is what each model request asks, as estimated and as sent. A mode other than `off`
+   *   still ends a run that replays a reasoning block (D-T101e-4).
+   * - `maxRequestBytes` bounds each rendered request body: a larger one, or one of a form whose size
+   *   cannot be read, is refused `bounds_exceeded` before it is sent.
    */
   readonly runs?: {
     readonly limits: LiveRunInputs["request"]["limits"];
@@ -87,6 +94,8 @@ export interface ReferenceConfig {
     readonly admission: Pick<authority.AdmissionFacts, "mode" | "channel">;
     readonly capabilities: NonNullable<ComposedRunSeams["model"]["capabilities"]>;
     readonly tariff: NonNullable<ReturnType<NonNullable<ComposedRunSeams["tariff"]>>>;
+    readonly reasoning?: NonNullable<contractsModel.ModelRequest["reasoning"]>;
+    readonly maxRequestBytes?: number;
   };
 }
 /** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
@@ -135,6 +144,23 @@ export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
 }
 
 const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
+const COUNT = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
+const POSITIVE = { ...COUNT, minimum: 1 } as const;
+/** `runs`' optional controls (FIX.24; ADR-461), each closed in its `contracts` type's form. */
+const CONTROLS = {
+  reasoning: {
+    type: "object",
+    additionalProperties: false,
+    required: ["mode"],
+    properties: {
+      mode: { enum: ["off", "effort", "budget", "provider-default"] },
+      effort: { type: "string", minLength: 1, maxLength: 256, pattern: "^\\S+$" },
+      budgetTokens: COUNT,
+      display: { enum: ["full", "summary", "omitted"] },
+    },
+  },
+  maxRequestBytes: POSITIVE,
+} as const;
 const CONFIG_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -186,9 +212,15 @@ const CONFIG_SCHEMA = {
         },
         capabilities: { type: "array", items: { type: "object" } },
         tariff: { type: "object" },
+        ...CONTROLS,
       },
     },
   },
+} as const;
+/** `CONTROLS` alone at their configured path, for a `runs` no schema has read. */
+const CONTROLS_SCHEMA = {
+  type: "object",
+  properties: { runs: { type: "object", properties: CONTROLS } },
 } as const;
 const BINDINGS = ["host", "fetch", "identity", "run"] as const;
 /** The installation roots each run's authority protects, by purpose. */
@@ -226,6 +258,19 @@ function attempt<T>(build: () => T): contracts.Result<T, contracts.Refusal> {
     }
     throw e;
   }
+}
+
+/** `runs`' controls, checked for a caller whose configuration `checkedConfig` may not have read. */
+export function controlsOf(
+  runs: NonNullable<ReferenceConfig["runs"]>,
+): contracts.Result<Pick<typeof runs, "reasoning" | "maxRequestBytes">, contracts.Refusal> {
+  const { reasoning, maxRequestBytes } = runs;
+  const given = {
+    ...(reasoning === undefined ? {} : { reasoning }),
+    ...(maxRequestBytes === undefined ? {} : { maxRequestBytes }),
+  };
+  const valid = attempt(() => contracts.validateConfig(PART, CONTROLS_SCHEMA, { runs: given }));
+  return valid.ok ? contracts.ok(given) : valid;
 }
 
 /**
