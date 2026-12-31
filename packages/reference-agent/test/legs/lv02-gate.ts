@@ -7,6 +7,8 @@
 //   process: one model request at a time, a concurrent one refused and stopping the job, never queued. A
 //   granted request stays open until its child says it is done or its channel closes, so a killed
 //   child's request is ended and the job's count is back to zero before the next child asks.
+//   A request its child has said is done is counted closed some turns later. One that arrives before then,
+//   as both do in one tick of a busy job, waits for that close alone (T105h, ADR-466).
 import { randomUUID } from "node:crypto";
 import { contracts, type contractsModel } from "@heniochos/sdk";
 import type { Lv01Pacer } from "./lv01.js";
@@ -31,13 +33,37 @@ export function serveGate(child: GateChannel, pacer: Lv01Pacer, granted: { n: nu
   const lost = new Promise<void>((resolve) => child.once("disconnect", resolve));
   const ends = new Map<string, () => void>();
   const send = (m: GateMessage) => void (child.connected && child.send(m));
+  /** Each request's close in the job's count; and those of the requests their child has said are done. */
+  const closes = new Map<string, Promise<unknown>>();
+  const closing = new Set<Promise<unknown>>();
+  /** How often the child's requests were ended: a request that waited past one opens nothing. */
+  let ended = 0;
+  child.once("disconnect", () => (ended += 1));
   child.on("message", (m) => {
     if (m?.gate === "done") {
+      const close = closes.get(m.id);
+      if (close) {
+        closing.add(close);
+        void close.finally(() => closing.delete(close));
+      }
       return ends.get(m.id)?.();
     }
     if (m?.gate !== "request") {
       return;
     }
+    if (closing.size === 0) {
+      return ask(m);
+    }
+    const at = ended;
+    void Promise.allSettled(closing).then(() => {
+      if (at === ended) {
+        return ask(m);
+      }
+      const why = contracts.refusal("not_admitted", "the child's requests were ended", ["gate"]);
+      send({ gate: "refused", id: m.id, refusal: why });
+    });
+  });
+  const ask = (m: Extract<GateMessage, { gate: "request" }>) => {
     const done = new Promise<void>((resolve) => ends.set(m.id, resolve));
     const proxy: contractsModel.ModelClient = {
       capabilities: () => {
@@ -60,7 +86,7 @@ export function serveGate(child: GateChannel, pacer: Lv01Pacer, granted: { n: nu
         }) as unknown as ReturnType<contractsModel.ModelClient["stream"]>,
     };
     const it = pacer.counted(m.replicate ?? undefined, proxy).stream({} as never, {} as never);
-    it[Symbol.asyncIterator]()
+    const close = it[Symbol.asyncIterator]()
       .next()
       .then(
         () => ends.delete(m.id),
@@ -73,10 +99,17 @@ export function serveGate(child: GateChannel, pacer: Lv01Pacer, granted: { n: nu
             refusal: (e as contracts.RefusedError).refusal ?? why,
           });
         },
-      );
-  });
+      )
+      .finally(() => closes.delete(m.id));
+    closes.set(m.id, close);
+  };
   /** T103b (ADR-435): ends each request `child` has open, as its channel's close would (a stopped child's). */
-  return { end: () => [...ends.values()].forEach((finish) => finish()) };
+  return {
+    end: () => {
+      ended += 1;
+      [...ends.values()].forEach((finish) => finish());
+    },
+  };
 }
 
 /** What a child's gated requests came to: how many it sent, and each refusal it was answered. */
