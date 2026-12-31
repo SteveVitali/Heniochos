@@ -21,6 +21,7 @@ import {
   LV10_PLACEMENT,
   ONE_CANCEL,
   WAVES_PATH,
+  binConditions,
   cancelConditions,
   cancelHooks,
   checkLv10Placement,
@@ -259,11 +260,11 @@ describe("LV-10's cancel placement", () => {
     );
     expect(checkLv10Placement()).toEqual([]);
     const kept = LV10_PLACEMENT.filter((p) => p.reserved !== undefined);
-    expect(kept.map((p) => [p.job, p.replicate, p.reserved])).toEqual([
-      ["cancel", 1, "T105e"],
-      ["cancel", 2, "T105e"],
-      ["cancel", 3, "T105e"],
-      ["wall", 1, "INJ-10o"],
+    expect(kept.map((p) => [p.job, p.replicate, p.reserved])).toEqual([["wall", 1, "INJ-10o"]]);
+    expect([...binConditions()]).toEqual([
+      [1, "SIGINT"],
+      [2, "wait-expired"],
+      [3, "reader-closed"],
     ]);
     expect([...cancelConditions()]).toEqual([
       [4, "mid-stream"],
@@ -276,6 +277,10 @@ describe("LV-10's cancel placement", () => {
     expect(checkLv10Placement(place("mid-stream", { replicate: 1 }))).toContain(
       "mid-stream rides cancel r1, not cancel r4 alone",
     );
+    expect(checkLv10Placement(place("SIGINT", { replicate: 2 }))).toEqual([
+      "SIGINT rides cancel r2, not cancel r1 alone",
+      "cancel r2 is claimed twice, and a run takes one cancel",
+    ]);
     expect(checkLv10Placement(using)).toContain("wall r1 is kept for INJ-10o");
     expect(checkLv10Placement(place("mid-tool", { job: "c10b" }))).toContain(
       "c10b r5 is another part's",

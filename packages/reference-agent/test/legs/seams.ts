@@ -184,6 +184,8 @@ export function headless(lw: LegWorld, e: Captured, more: readonly string[] = []
     diagnostics,
     records: () => lines.map((l) => JSON.parse(l) as CliRecord),
     closeStdout: () => ((closed = true), fire?.("pipe")),
+    /** T105e (ADR-462): a caught process signal, as the embedder reports one; never sent unless called. */
+    signal: (s: "SIGINT" | "SIGTERM") => fire?.(s),
     ring: () => ([...sleeping].forEach((done) => done()), settled),
   };
 }
