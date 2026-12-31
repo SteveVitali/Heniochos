@@ -144,7 +144,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
     const held: Handle = {};
     const f = await lv10Fixture(CANCEL_IN_PROCESS);
     const hooks = cancelHooks(cancelConditions(), { sandbox: { "mid-tool": outlasting(ends) } });
-    const { r, subjects, census } = await ranOf(f, CANCEL_IN_PROCESS, hooks(held), held);
+    const { r, subjects, exits, census } = await ranOf(f, CANCEL_IN_PROCESS, hooks(held), held);
     const natural = ["ledger.run.completed", "submitted", "subject"];
     const spends = await Promise.all(
       [...r.runs.values()].map((run) => lv10Spend(r.engine as Captured, run, { tariff: TARIFF })),
@@ -158,6 +158,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
       ),
       report: [r.report?.ok, trialsOf(r)],
       ends: subjects.map(endOf),
+      exits,
       interrupts: subjects.map(interrupts),
       scripted: subjects.map((rs) => callsOf(rs).filter(Boolean).length),
       killed: ends.length,
@@ -167,6 +168,7 @@ describe("LV-10's cancel job in process (AC1, AC2, AC6)", () => {
       spent: "equal",
       report: [true, ["scored", "scored", "scored", "scored", "scored"]],
       ends: [natural, natural, natural, CANCELLED, CANCELLED],
+      exits: [0, 0, 0, 10, 10],
       interrupts: [[], [], [], [["stream", "cooperative"]], [["tool", "hard"]]],
       scripted: [0, 0, 0, 0, 1],
       killed: 1,

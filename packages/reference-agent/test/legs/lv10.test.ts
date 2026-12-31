@@ -229,18 +229,20 @@ describe("LV-10's four ceilings at fixture (AC4)", () => {
     "%s: each of five runs ends budget_exhausted{%s} after %i calls with no call past it, every trial scored, egress denied",
     async (id, dimension, calls, observed) => {
       const j = jobOf(id);
-      const { r, subjects, census: seen } = await ranOf(await lv10Fixture(j), j);
+      const { r, subjects, exits, census: seen } = await ranOf(await lv10Fixture(j), j);
       const exhausted = subjects.map((rs) => body(rs.at(-1)));
       expect({
         record: r.record?.outcome,
         scored: [r.report?.ok, trialsOf(r)],
         ends: subjects.map(endOf),
+        exits,
         at: exhausted.map((x) => [x.limit, x.observed]),
         census: seen,
       }).toEqual({
         record: "completed",
         scored: [true, ["scored", "scored", "scored", "scored", "scored"]],
         ends: [1, 2, 3, 4, 5].map(() => ["ledger.run.budget_exhausted", dimension, calls]),
+        exits: [5, 5, 5, 5, 5],
         at: subjects.map(() => [LV10_CEILINGS[dimension as keyof typeof LV10_CEILINGS], observed]),
         census: [0, 0, []],
       });
@@ -277,6 +279,7 @@ describe("LV-10's four ceilings at fixture (AC4)", () => {
       record: r.record?.outcome,
       scored: [r.report?.ok, trialsOf(r)],
       ends: subjects.map(endOf),
+      exits: read.exits,
       limit: exhausted.map((x) => x.limit),
       past: exhausted.map((x) => (x.observed as number) >= ADVANCE),
       census: read.census,
@@ -285,6 +288,7 @@ describe("LV-10's four ceilings at fixture (AC4)", () => {
       record: "completed",
       scored: [true, ["scored", "scored", "scored", "scored", "scored"]],
       ends: [1, 2, 3, 4, 5].map(() => ["ledger.run.budget_exhausted", "run_wall_ms", 3]),
+      exits: [5, 5, 5, 5, 5],
       limit: subjects.map(() => LV10_CEILINGS.run_wall_ms),
       past: subjects.map(() => true),
       census: [0, 0, []],

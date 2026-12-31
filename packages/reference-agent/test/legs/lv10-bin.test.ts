@@ -1,35 +1,43 @@
 import "../no-network.js";
 // T105e (ADR-462), in process and at fixture: the four controls through T100's A5 seam, each run's state,
-// exit and spend read from its own records (AC2, AC3); the harness's own checks, each with what it refuses.
-// The packed `bin`'s own cases are gated (`../lv10-bin-real.test.ts`). One case starts a plain Node
+// exit and spend read from its own records (AC2, AC3); the harness's own checks, each with what it refuses;
+// the typed exits (AC4); and the `cancel` job in its own form, its three `bin` steps outside the eval
+// (AC5). The packed `bin`'s own cases are gated (`../lv10-bin-real.test.ts`). One case starts a plain Node
 // child with the `bin`'s denial loaded, which records what the child tries and sends nothing.
 import { type ChildProcess, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { budget, contracts } from "@heniochos/sdk";
+import { budget, contracts, type evals } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { readInvocation } from "../../src/index.js";
-import { LIMITS, TARIFF, answer, until } from "../composed-world.js";
+import { LIMITS, TARIFF, answer } from "../composed-world.js";
+import type { Captured } from "../flow-support.js";
 import { tempRoot } from "../support.js";
-import { legWorld } from "./driver.js";
-import { recordsOf } from "./lv02-kill.js";
+import { LV01_JOBS, type Lv01Deps, type Lv01Job, evalJobOf, lv01Eval, runLv01Job } from "./lv01.js";
+import { TARIFF as JOB_TARIFF, fixtureDeps, usd } from "./lv01-fixture-support.js";
+import { LV10_JOBS, type Lv10Job, runLv10Job } from "./lv10.js";
 import {
   type BinControl,
+  type BinStep,
   LEFT,
   denialIn,
   leaks,
-  ledgerOf,
-  runIn,
+  outsideSteps,
   seamStep,
   signalBin,
   stepFindings,
+  trialConditions,
 } from "./lv10-bin.js";
-import { totalOf } from "./lv10-spend.js";
-import { headless } from "./seams.js";
+import { type BinCondition, cancelHooks } from "./lv10-cancel.js";
+import { exitFindings, exitOf } from "./lv10-exits.js";
+import { type Handle, lv10Fixture, outlasting, ranOf, trialsOf } from "./lv10-fixture.js";
+import { lv10Spend, totalOf } from "./lv10-spend.js";
 
 type Records = readonly contracts.EventEnvelope[];
 const body = (r: Records[number] | undefined) => (r?.payload ?? {}) as Record<string, unknown>;
 const of = (rs: Records, kind: string) => rs.filter((r) => r.kind === kind);
+const ZERO: contracts.Money = { currency: "USD", amount: { coefficient: "0", scale: 0 } };
+const sum = (ms: readonly contracts.Money[]) => ms.reduce(contracts.addMoney, ZERO);
 /** `rs` with its last record replaced by one of `kind` and `payload`. */
 const ending = (rs: Records, kind: string, payload: object): Records => [
   ...rs.slice(0, -1),
@@ -41,6 +49,7 @@ describe("the controls through the A5 seam (AC2, AC3)", () => {
     "%s: exits its own code, its run cancelled by a signal alone, its sent call charged at the bound",
     async (control) => {
       const { exit, rs, findings, spend } = await seamStep(control);
+      expect([exit, findings]).toEqual([LEFT[control][0], []]);
       const isSignal = control === "SIGINT" || control === "SIGTERM";
       const last = body(rs.at(-1));
       const used = body(of(rs, "budget.usage.consumed")[0]) as {
@@ -50,16 +59,12 @@ describe("the controls through the A5 seam (AC2, AC3)", () => {
       const { input_tokens: input, output_tokens: output, cost_usd: priced } = used.charged;
       const bound = budget.priceTokens(TARIFF as never, input, output);
       expect({
-        exit,
-        findings,
         left: [rs.at(-1)?.kind, last.by ?? last.driverStop, last.cause ?? last.waits],
         interrupts: of(rs, "kernel.interrupt.applied").map((r) => body(r).target),
         charged: [output, priced, used.basis.output_tokens],
         cut: spend && contracts.compareMoney(spend.cut, { currency: "USD", amount: bound }),
         rest: spend && contracts.compareMoney(totalOf(spend), spend.cut),
       }).toEqual({
-        exit: LEFT[control][0],
-        findings: [],
         left: isSignal
           ? ["ledger.run.cancelled", "principal", "operator"]
           : ["ledger.run.suspended", "host_shutdown", []],
@@ -79,21 +84,13 @@ describe("the controls through the A5 seam (AC2, AC3)", () => {
   );
 
   it("finds a signal sent before the first model call: the run reads failed, its cancel's reason uncaptured", async () => {
-    const lw = contracts.unwrap(legWorld("INJ-10i", [answer("Done")]), "t105e");
-    const cli = headless(lw, await lw.start());
-    await until(() => cli.records().length > 0);
-    cli.signal("SIGINT");
-    const { exitCode } = await cli.running;
-    const db = ledgerOf(lw.world);
-    const rs = await recordsOf(db, await runIn(db));
-    expect([exitCode, body(rs.at(-1)).errorClass, of(rs, "model.call.requested").length]).toEqual([
+    const { exit, rs, findings } = await seamStep("SIGINT", true);
+    expect([exit, body(rs.at(-1)).errorClass, of(rs, "model.call.requested").length]).toEqual([
       130,
       "cancel_reason_uncaptured",
       0,
     ]);
-    expect(stepFindings("SIGINT", exitCode, rs)).toEqual([
-      "SIGINT leaves its run failed, not cancelled",
-    ]);
+    expect(findings).toEqual(["SIGINT leaves its run failed, not cancelled"]);
   }, 120_000);
 
   it("refuses --wait-ms as a member of the request, which T96's schema does not hold", async () => {
@@ -182,4 +179,182 @@ describe("the harness's own checks (AC2, AC3)", () => {
       [`the sidecar: egress.journal.gap at ${String(rs.length)}`],
     ]);
   }, 120_000);
+});
+
+describe("the typed exits (AC4)", () => {
+  const at = (kind: string, payload: object = {}): Records => [
+    { kind, payload } as Records[number],
+  ];
+  const terminal = (kind: string, more: object = {}) => at(`ledger.run.${kind}`, { kind, ...more });
+  it.each<[string, Records, Parameters<typeof exitOf>[1], number]>([
+    ["a completion", terminal("completed"), {}, 0],
+    ["a completion whose output was cut", terminal("completed"), { outputComplete: false }, 8],
+    ["a subject's failure", terminal("failed", { cause: "subject" }), {}, 4],
+    ["any other failure", terminal("failed", { cause: "policy" }), {}, 6],
+    ["a ceiling", terminal("budget_exhausted"), {}, 5],
+    ["a refusal", terminal("refused"), {}, 3],
+    ["a cancel", terminal("cancelled"), {}, 10],
+    ["a cancel a signal sent", terminal("cancelled"), { signal: "SIGTERM" }, 143],
+    ["a suspension", at("ledger.run.suspended"), {}, 7],
+    ["a run read back with no end", at("model.call.requested"), {}, 8],
+    ["an outcome its record does not hold", at("ledger.run.completed"), {}, 8],
+    ["no record at all", [], {}, 8],
+  ])("maps %s", (_, rs, facts, exit) => {
+    expect(exitOf(rs, facts).exit).toBe(exit);
+  });
+  it("finds a completion that exits as none, and nothing in another end or in none", () => {
+    expect(exitFindings(at("ledger.run.completed"))).toEqual(["completed exits 8"]);
+    expect(exitFindings(terminal("failed", { cause: "subject" }))).toEqual([]);
+    expect(exitFindings(at("model.call.requested"))).toEqual([]);
+  });
+});
+
+describe("the cancel job in its own form (AC5)", () => {
+  const CANCEL = LV10_JOBS.find((j) => j.id === "cancel") as Lv10Job;
+  /** The runs `e`'s store holds: an eval records each trial's and each scoring's. */
+  const runsOf = async (e: Captured | undefined) => {
+    const store = e?.composition.store();
+    const streams = store?.ok ? await store.value.ledger.reader.streams() : undefined;
+    return streams?.filter((s) => s.kind === "run").length;
+  };
+  /** The job at fixture, its first steps `run`'s, its in-process trials hooked by `hooks`. */
+  async function cancelJob(
+    run: (c: BinCondition, deps: Lv01Deps) => Promise<BinStep>,
+    hooks: ReturnType<typeof cancelHooks> = () => ({}),
+  ) {
+    const f = await lv10Fixture(CANCEL);
+    const steps: BinStep[] = [];
+    const held: Handle = {};
+    const deps = { ...f.deps, outside: outsideSteps((c) => run(c, f.deps), steps) };
+    return { steps, ...(await ranOf({ ...f, deps }, CANCEL, hooks(held), held)) };
+  }
+
+  it("runs five steps: r1 to r3 outside the eval, r4 and r5 its trials 1 and 2, each with its typed exit, the job charged for all", async () => {
+    expect([...trialConditions()]).toEqual([
+      [1, "mid-stream"],
+      [2, "mid-tool"],
+    ]);
+    const hooks = cancelHooks(trialConditions(), { sandbox: { "mid-tool": outlasting([]) } });
+    const { r, steps, subjects, exits, census } = await cancelJob((c) => seamStep(c), hooks);
+    expect([r.record?.outcome, r.record?.steps]).toEqual(["completed", 5]);
+    const e = r.engine as NonNullable<typeof r.engine>;
+    const inEval = await Promise.all(
+      [...r.runs.values()].map((run) => lv10Spend(e, run, { tariff: JOB_TARIFF })),
+    );
+    const spends = [...steps.map((s) => s.spend), ...inEval].map((s) => s && totalOf(s));
+    expect({
+      steps: steps.map((s) => [s.condition, s.form, s.exit, s.findings]),
+      trials: trialsOf(r),
+      runs: await runsOf(e),
+      ends: subjects.map((rs) => [rs.at(-1)?.kind, of(rs, "kernel.interrupt.applied").length]),
+      exits,
+      spent: contracts.compareMoney(
+        r.record?.spent as contracts.Money,
+        sum(spends as contracts.Money[]),
+      ),
+      cut: steps.map((s) => s.spend && contracts.compareMoney(s.spend.cut, ZERO)),
+      census,
+    }).toEqual({
+      steps: [
+        ["SIGINT", "seam", 130, []],
+        ["wait-expired", "seam", 7, []],
+        ["reader-closed", "seam", 141, []],
+      ],
+      trials: ["scored", "scored"],
+      runs: 4,
+      ends: [
+        ["ledger.run.cancelled", 1],
+        ["ledger.run.cancelled", 1],
+      ],
+      exits: [10, 10],
+      spent: "equal",
+      cut: ["greater", "greater", "greater"],
+      census: [0, 0, []],
+    });
+  }, 300_000);
+
+  const step = (more: Partial<BinStep>): BinStep => ({
+    form: "seam",
+    condition: "SIGINT",
+    exit: 130,
+    rs: [],
+    findings: [],
+    spend: { priced: ZERO, released: ZERO, cut: ZERO, errored: ZERO, unforwarded: 0 },
+    ...more,
+  });
+  it.each<[string, Partial<BinStep>]>([
+    ["an unknown spend", { spend: undefined }],
+    ["a finding", { findings: ["SIGINT exits 0, not 130"] }],
+  ])(
+    "holds the job at a step with %s: no later step runs, and it ends with no eval started",
+    async (_, more) => {
+      const { r, steps } = await cancelJob(async () => step(more));
+      expect([r.record?.outcome, steps.length, await runsOf(r.engine), r.report]).toEqual([
+        "held",
+        1,
+        0,
+        undefined,
+      ]);
+    },
+    120_000,
+  );
+
+  it("goes on past a closed reader that stopped its run before any call: a known zero, then r4 and r5", async () => {
+    const cut = { ...(step({}).spend as object), cut: usd("1", 3) } as BinStep["spend"];
+    const { r, steps } = await cancelJob(async (condition) =>
+      condition === "reader-closed"
+        ? seamStep(condition, true)
+        : step({ condition, exit: LEFT[condition][0], spend: cut }),
+    );
+    const { exit, rs, findings, spend } = steps[2] as BinStep;
+    expect({
+      step: [exit, findings, of(rs, "model.call.requested").length, rs.at(-1)?.kind],
+      spend: spend && contracts.compareMoney(totalOf(spend), ZERO),
+      record: [r.record?.outcome, r.record?.steps],
+      trials: trialsOf(r),
+    }).toEqual({
+      step: [141, [], 0, "ledger.run.suspended"],
+      spend: "equal",
+      record: ["completed", 5],
+      trials: ["scored", "scored"],
+    });
+  }, 120_000);
+
+  it("leaves a job with no outside steps as it was: LV-01's request over all its runs, its eval started before the first step", async () => {
+    const job = LV01_JOBS[0] as Lv01Job;
+    const f = fixtureDeps(job);
+    const handle = runLv01Job(job, f.deps);
+    // Stopped before its first step, the job still has its eval's report, over all its runs.
+    handle.stop();
+    const r = await handle.result;
+    expect([r.record?.outcome, r.record?.steps]).toEqual(["stopped", 0]);
+    expect(r.report?.ok && r.report.value.trials.length).toBe(job.runs);
+    const text = (j: Lv01Job) => {
+      const q = contracts.unwrap(lv01Eval(f.deps, j, r.engine as Captured), "t105e");
+      const { datasets, verifier, sandbox, ...rest } = q;
+      const dataset = (datasets as evals.DatasetStore).get(q.version);
+      const spec = (verifier as (record: object) => object)({ case: j.case });
+      return JSON.stringify([rest, dataset, spec, sandbox === f.deps.sandbox]);
+    };
+    expect(text(evalJobOf(job, f.deps as Lv01Deps))).toBe(text(job));
+    const outside = outsideSteps(async () => step({}), []);
+    expect(evalJobOf(CANCEL, { outside }).runs).toBe(2);
+  }, 120_000);
+
+  it("reads STOP-PAID before each step: written during r1, it stops the job before r2", async () => {
+    const { r, steps } = await cancelJob(async (_, deps) => {
+      writeFileSync(deps.admission.stopPaid, "");
+      return step({});
+    });
+    expect([r.record?.outcome, steps.length, r.runs.size]).toEqual(["stopped", 1, 0]);
+  }, 120_000);
+
+  it("starts nothing without its bin steps", async () => {
+    const f = await lv10Fixture(CANCEL);
+    const refused = runLv10Job(CANCEL, f.deps);
+    expect(refused.ok ? undefined : [refused.error.code, refused.error.path]).toEqual([
+      "not_admitted",
+      ["job", "cancel"],
+    ]);
+  }, 60_000);
 });

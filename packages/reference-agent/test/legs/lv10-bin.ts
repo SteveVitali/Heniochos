@@ -41,9 +41,14 @@ import { type Lv01Deps, MAX_BODY_BYTES } from "./lv01.js";
 import { recordsOf } from "./lv02-kill.js";
 import { LV03_REASONING } from "./lv03.js";
 import { LV10_ENVELOPES, LV10_JOBS, type Lv10Job, lv10Input } from "./lv10.js";
-import type { BinCondition } from "./lv10-cancel.js";
+import {
+  type BinCondition,
+  type CancelCondition,
+  binConditions,
+  cancelConditions,
+} from "./lv10-cancel.js";
 import { exitOf } from "./lv10-exits.js";
-import { type Lv10Spend, lv10Spend } from "./lv10-spend.js";
+import { type Lv10Spend, lv10Spend, totalOf } from "./lv10-spend.js";
 import { headless } from "./seams.js";
 
 const BIN = fileURLToPath(new URL("../../bin/heniochos-cli.mjs", import.meta.url));
@@ -338,13 +343,17 @@ function heldOnceSent() {
   });
   return { wrap, reached };
 }
-/** `condition`'s step in process, through the A5 seam over a fresh leg world, its call held on the host. */
-export async function seamStep(condition: BinControl): Promise<BinStep> {
+/**
+ * `condition`'s step in process, through the A5 seam over a fresh leg world, its call held on the host.
+ * With `isEarly` the control comes at the client's first line, before any call, as the packed `bin`'s
+ * closed reader does.
+ */
+export async function seamStep(condition: BinControl, isEarly = false): Promise<BinStep> {
   const held = heldOnceSent();
   const lw = contracts.unwrap(legWorld("INJ-10i", [], { wrap: held.wrap }), "t105e");
   const more = condition === "wait-expired" ? ["--wait-ms", "1"] : [];
   const cli = headless(lw, await lw.start(), more);
-  await held.reached;
+  await (isEarly ? until(() => cli.records().length > 0) : held.reached);
   if (condition === "SIGINT" || condition === "SIGTERM") {
     cli.signal(condition);
   } else if (condition === "reader-closed") {
@@ -365,4 +374,25 @@ export async function binStep(condition: BinCondition, inputs?: BinInputs): Prom
   const { exit, rs, findings } = await controlled(at, condition);
   const spend = await spendAt(at.w, rs, (inputs ?? HAIKU).tariff);
   return { form: "bin", condition, exit, rs, findings, spend };
+}
+/** The `cancel` job's in-process conditions by its eval's replicate: the placement's r4 and r5 are 1 and 2. */
+export const trialConditions = (): ReadonlyMap<number, CancelCondition> =>
+  new Map([...cancelConditions()].map(([r, c]) => [r - binConditions().size, c]));
+/**
+ * The `cancel` job's first steps (`Lv01Deps.outside`), each run by `run` in the placement's order, one at a
+ * time, and kept in `steps`. A step with a finding, or a spend its records do not give, holds the job.
+ */
+export function outsideSteps(
+  run: (condition: BinCondition) => Promise<BinStep>,
+  steps: BinStep[],
+): NonNullable<Lv01Deps["outside"]> {
+  const placed = binConditions();
+  return {
+    steps: placed.size,
+    async step(at) {
+      const done = await run(placed.get(at.run) as BinCondition);
+      steps.push(done);
+      return done.spend && done.findings.length === 0 ? { cost: totalOf(done.spend) } : {};
+    },
+  };
 }

@@ -1,5 +1,6 @@
 // T105e's typed exits (ADR-462; REQ-DX-319, REQ-DX-537; D-T96-3): T96's `exitCodeOf` over a run's own
-// terminal facts, as the headless client maps them.
+// terminal facts, as the headless client maps them. Every in-process run LV-10's fixture reads back
+// passes `exitFindings` (`lv10-fixture.ts`), so none whose record is no completion reads as a success.
 // - The terminal is the run's last record, as committed. A run read back with none, and not suspended,
 //   is `unknown`; an unknown or an incomplete result is nonzero (8).
 // - A `bin` step's own exit code is its process's, never worked out here (`lv10-bin.ts`).
@@ -31,4 +32,9 @@ export function exitOf(
     ...facts,
   });
   return { observed, exit };
+}
+/** What is wrong with `rs`' exit: a success on any end but a completion, or a completion that is none. */
+export function exitFindings(rs: Records): string[] {
+  const { observed, exit } = exitOf(rs);
+  return (exit === 0) === (observed === "completed") ? [] : [`${observed} exits ${String(exit)}`];
 }

@@ -12,6 +12,7 @@
 //   and T101's slot keeps its 90,000-byte body bound (ADR-420).
 // - **`lv10Deps`** also binds the job's step to LV-10's spend reading (T105a, ADR-454), so a run whose call
 //   a cancel cut is charged at its bound, and one whose spend stays unknown still holds the job.
+// - **`runLv10Job`** takes `cancel` in its own form only with its `bin` steps given (T105e, ADR-462).
 import { contracts } from "@heniochos/sdk";
 import type { LegJobInput } from "./jobs.js";
 import {
@@ -116,13 +117,16 @@ export const lv10Deps = (deps: Lv01Deps, j: Lv10Job): Lv01Deps => ({
     return spend && totalOf(spend);
   },
 });
-/** Starts LV-10 job `j` in process over T101's path; a job of another form starts nothing. */
+/**
+ * Starts LV-10 job `j` in process over T101's path; a job of another form starts nothing, but `cancel`
+ * with its first steps given (`Lv01Deps.outside`; T105e).
+ */
 export function runLv10Job(
   j: Lv10Job,
   deps: Lv01Deps,
   hooks: Lv01Hooks = {},
 ): contracts.Result<ReturnType<typeof runLv01Job>, contracts.Refusal> {
-  if (j.form !== "in-process") {
+  if (j.form !== "in-process" && !(j.form === "bin-then-in-process" && deps.outside)) {
     const why = `${j.id} runs ${j.form === "engine-child" ? "in T103's engine child" : "in the packed bin first"}`;
     return contracts.err(contracts.refusal("not_admitted", why, ["job", j.id]));
   }

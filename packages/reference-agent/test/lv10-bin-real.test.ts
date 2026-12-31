@@ -206,7 +206,8 @@ describe("the configured installation (AC1)", () => {
     const { runs } = JSON.parse(readFileSync(at.document, "utf8")) as {
       runs: { tariff: { priceRecord: string }; prices: { entries: never[] } };
     };
-    expect([modeOf(at.document), read(), modeOf(at.record)]).toEqual(["600", [], "600"]);
+    expect(read()).toEqual([]);
+    expect([modeOf(at.document), modeOf(at.record)]).toEqual(["600", "600"]);
     expect(runs.prices.entries.map((p) => model.priceRecordDigest(p))).toEqual([
       runs.tariff.priceRecord,
     ]);

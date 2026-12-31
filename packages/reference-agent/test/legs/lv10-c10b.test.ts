@@ -45,6 +45,7 @@ import {
   withFailing,
 } from "./lv10-c10b.js";
 import { conserved } from "./lv10-conserved.js";
+import { exitOf } from "./lv10-exits.js";
 import { lv10Journal } from "./lv10-fixture.js";
 import { caseManifest } from "./manifest.js";
 
@@ -388,6 +389,7 @@ describe("the restart (AC3)", () => {
     ]).toEqual([[1, 2, 3].map((n) => [n, "SIGKILL"]), 4, each(true, 4)]);
     const read = f.runs.map(({ attempts: a }) => [a.before.length, a.after.length, a.bound, a.end]);
     expect(read).toEqual(each([1, 2, 3, "ledger.run.failed verification_failed"]));
+    expect(f.runs.map((x) => exitOf(x.rs))).toEqual(each({ observed: "failed", exit: 4 }));
     expect(f.runs.map((x) => attemptHolds(x.attempts))).toEqual(each([]));
     expect(f.runs.map((x) => runChecks(x.run, x.rs, x.copy, LV02_ORACLE.mid))).toEqual(each([]));
     expect(f.runs.map((x) => [x.conserved.settled, x.conserved.findings])).toEqual(each([5, []]));
