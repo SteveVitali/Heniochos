@@ -92,6 +92,11 @@ export interface LiveEngine {
   frames(subscription: string): AsyncIterable<EngineFrame>;
   /** The host's beat: a heartbeat frame to every open subscription. */
   heartbeat(): void;
+  /**
+   * Settles once this engine's start-up sweep has ended, however it ended, and at once where there is
+   * nothing to sweep. It never rejects and reports nothing (ADR-464).
+   */
+  readonly swept: Promise<void>;
 }
 /** Where each port keeps its started role, for the composition's fields. */
 export interface RoleSlots {
@@ -450,6 +455,7 @@ export function enginePort(
         connect: (credential) => p.connect(credential),
         frames: (subscription) => p.frames(subscription),
         heartbeat: () => p.heartbeat(),
+        swept: p.swept,
       };
       slots.engine = e;
       const data = { governance: p.governance, erasure: p.erasure };

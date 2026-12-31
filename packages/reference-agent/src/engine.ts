@@ -158,6 +158,8 @@ export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
   health(): EngineHealth;
   /** The `presentation@1` destination the composition exports to, and its buffer (T96c; ADR-378). */
   readonly presentation: Presentation;
+  /** Settles once the engine's start-up sweep has ended, however it ended; never rejects (ADR-464). */
+  readonly swept: Promise<void>;
 }
 
 const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
@@ -617,6 +619,7 @@ function referenceOf(
         return Object.freeze({ ...composition.status(), storeHeld });
       },
       presentation,
+      swept: live.value.swept,
     }),
   );
 }

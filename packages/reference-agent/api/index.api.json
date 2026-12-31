@@ -1003,6 +1003,7 @@
         "    readonly onboard: Onboarding[\"onboard\"];",
         "    health(): EngineHealth;",
         "    readonly presentation: Presentation;",
+        "    readonly swept: Promise<void>;",
         "}"
       ],
       "doc": "1b6797cc92763a71"
@@ -1047,7 +1048,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:832c1fa076bb87ac672ea7a0c010d3843a8453e49d81dc11e8b425b7091a874b\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:3e09f34e81d76a2a25a15c06a8d7f075a508b43996345f216eae13c08a0bb507\";"
       ],
       "doc": "c2df12428b605fe2"
     },

@@ -630,6 +630,7 @@
         "    connect(credential?: unknown): Result<LiveClient, Refusal>;",
         "    frames(subscription: string): AsyncIterable<EngineFrame>;",
         "    heartbeat(): void;",
+        "    readonly swept: Promise<void>;",
         "}"
       ],
       "doc": "d21fcfa85d3f70d2"
