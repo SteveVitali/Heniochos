@@ -5,11 +5,12 @@ import "./legs/loopback.js";
 // LV-05's four committed reports into a per-test root, every row's claim T105g's reading. It sits outside
 // `test/legs/`, since it runs the byte scan. `cost`'s refused requests cross to the run's own broker over
 // loopback, so it takes the loopback-only guard. No case moves the host's `Date`, so `wall` r2 waits out
-// its `edit`'s own 30 s, beside the other six jobs. Prints counts, codes and row ids only.
+// its `edit`'s own 30 s. Prints counts, codes and row ids only.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { contracts } from "@heniochos/sdk";
 import { describe, expect, it } from "vitest";
 import { TARGET_DECLARATION, TARGET_DECLARATION_DIGEST } from "../src/index.js";
@@ -23,10 +24,11 @@ import { HAIKU_TARIFF } from "./legs/haiku.js";
 import { TARIFF } from "./legs/lv01-fixture-support.js";
 import { holdKey } from "./legs/lv02-kill.js";
 import type { Lv02Result } from "./legs/lv02.js";
-import { NAMED_BUILD } from "./legs/lv03-evidence.js";
+import { NAMED_BUILD, decisionsOf, ticked } from "./legs/lv03-evidence.js";
+import { census } from "./legs/lv03-world.js";
 import { LV10_JOBS, type Lv10Job, type Lv10Key } from "./legs/lv10.js";
 import { binKey, seamStep, trialConditions } from "./legs/lv10-bin.js";
-import { cancelHooks, conditionsOn } from "./legs/lv10-cancel.js";
+import { LV10_PLACEMENT, cancelHooks, conditionsOn } from "./legs/lv10-cancel.js";
 import { type Lv10Collect, type Lv10Evidence, collectLv10 } from "./legs/lv10-collect.js";
 import { fixtureKey, invalidKey } from "./legs/lv10-errors.js";
 import {
@@ -35,6 +37,7 @@ import {
   type Lv10ReportInput,
   lv10Claims,
   lv10Reports,
+  lv10Withheld,
   withEntries,
 } from "./legs/lv10-evidence.js";
 import {
@@ -47,11 +50,13 @@ import {
 } from "./legs/lv10-fixture.js";
 import { DIRECTORY, guardHooks, riderHooks } from "./legs/lv10-guards.js";
 import { lv10Bound } from "./legs/lv10-predicates.js";
+import { LV10_NOT_AT_G0 } from "./legs/lv10-records.js";
 import { noticedRequests, toBroker, unstopped, withRiders } from "./legs/lv10-riders.js";
 import { lv10Rows } from "./legs/lv10-rows.js";
 import type { Regeneration } from "./legs/regenerate-claims.js";
 import { tempRoot } from "./support.js";
 
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const artifact = TARGET_DECLARATION_DIGEST;
 const BUILD = {
   artifact,
@@ -60,6 +65,7 @@ const BUILD = {
 };
 const BOUND = 900_000;
 const HOST_PATH = /\/(?:Users|home|private|var|tmp|Volumes)\//u;
+const OTHER = { version: "14.5", build: "23F79" };
 const G0 = "GATE-LIVE-0";
 const JOBS = LV10_JOBS.map((j) => j.id);
 const jobOf = (id: Lv10Key) => LV10_JOBS.find((j) => j.id === id) as Lv10Job;
@@ -146,12 +152,12 @@ async function childCollected(): Promise<Got> {
   const { events } = admission.journal;
   return { ev, roots: [root], events, unanswered, notices: new Map() };
 }
-/** The seven jobs, by id; `wall`, which mostly waits, runs beside the other six. */
+/** The seven jobs, by id, one at a time, as the leg runs them. */
 async function jobs(): Promise<Readonly<Record<Lv10Key, Got>>> {
   const ends: Ended[] = [];
   const failing = timingOut(DIRECTORY, noop);
   const placed = conditionsOn("wall");
-  const others = async () => ({
+  return {
     step: await collected(jobOf("step"), (f) => ({
       hooks: () => withRiders(conditionsOn("step"), riderHooks(f.deps, conditionsOn("step"))),
     })),
@@ -164,21 +170,18 @@ async function jobs(): Promise<Readonly<Record<Lv10Key, Got>>> {
     })),
     token: await collected(jobOf("token")),
     cost: await collected(jobOf("cost"), cost),
+    wall: await collected(jobOf("wall"), () => ({
+      hooks: () => ({
+        injection: (_case, replicate) =>
+          placed.get(replicate) === "INJ-10q" ? unstopped({ hold: noop, pass: noop }) : undefined,
+      }),
+    })),
     c10b: await childCollected(),
     cancel: await collected(jobOf("cancel"), () => ({
       step: (condition) => seamStep(condition),
       hooks: cancelHooks(trialConditions(), { sandbox: { "mid-tool": outlasting(ends) } }),
     })),
-  });
-  const wall = collected(jobOf("wall"), () => ({
-    hooks: () => ({
-      injection: (_case, replicate) =>
-        placed.get(replicate) === "INJ-10q" ? unstopped({ hold: noop, pass: noop }) : undefined,
-    }),
-  }));
-  const [six, one] = await Promise.all([others(), wall]);
-  const { step, guards, token, cost: spend, c10b, cancel } = six;
-  return { step, guards, token, cost: spend, wall: one, c10b, cancel };
+  };
 }
 
 const KEYS = [KEY, fixtureKey(), invalidKey(), binKey()];
@@ -222,6 +225,18 @@ function claimed(reports: Readonly<Record<string, Lv10Report>>, label: string) {
   const { report: claims, inputs } = JSON.parse(text) as Regeneration;
   return { files, claims, inputs: inputs.map((x) => basename(x.path)) };
 }
+/** AC3's two: `token`'s build changed within the job, and `step` off the named build at both ends. */
+const BUILDS: Readonly<Record<string, readonly [Lv10Key, Lv10Evidence["macos"]]>> = {
+  moved: ["token", { start: NAMED_BUILD, end: OTHER }],
+  off: ["step", { start: OTHER, end: OTHER }],
+};
+/** Every report and claim with `BUILDS`' `label` in place: each report's held lines and the claims. */
+async function heldOn(evs: Evidence, got: Inputs, label: string) {
+  const [job, macos] = BUILDS[label] as (typeof BUILDS)[string];
+  const given = { ...evs, [job]: { ...(evs[job] as Lv10Evidence), macos } };
+  const r = contracts.unwrap(await lv10Reports(given, inputOf(got)), "t105h");
+  return { held: Object.values(r).map((x) => x.held.length), claims: claimed(r, label).claims };
+}
 /** Each changed job reported alone: its refusal, or what its report lacks and holds. */
 async function variants(evs: Evidence, got: Inputs) {
   const alone = async (
@@ -258,16 +273,31 @@ async function variants(evs: Evidence, got: Inputs) {
       await alone("wall", (e) => ({ result: { ...e.result, admitted: refusal } })),
       await alone("wall", (e) => ({ macos: { ...e.macos, end: pathed } }), { placeholders: {} }),
     ],
+    lacking: [
+      await alone("cost", () => ({ cells: [] })),
+      await alone("token", (e) => ({ cells: e.cells.slice(1) })),
+      await alone("cancel", (e) => ({ runs: e.runs.slice(1) })),
+      await alone("c10b", (e) => ({ stores: e.stores.filter((x) => x.role !== "kill-2") })),
+    ],
   };
 }
 /** Everything the cases read of the stores, taken while their roots stand: a root goes with its test. */
 async function run() {
+  const at = Date.now();
   const got = await jobs();
   const evs: Evidence = Object.fromEntries(JOBS.map((id) => [id, got[id].ev]));
   const reports = contracts.unwrap(await lv10Reports(evs, inputOf(got)), "t105h");
+  const found = JOBS.map((id) => {
+    const texts = { report: JSON.stringify(reports[id]), evidence: JSON.stringify(evs[id]) };
+    // The job's own roots, and each store's directory where a step or an entry had a world of its own.
+    const roots = [...new Set([...got[id].roots, ...got[id].ev.stores.map((s) => dirname(s.db))])];
+    return [id, KEYS.flatMap((k) => census(k, roots, texts))];
+  });
   return {
-    ...{ evs, reports, ...claimed(reports, "claims") },
+    ...{ got, evs, reports, found, ...claimed(reports, "claims") },
     changed: await variants(evs, got),
+    ...{ moved: await heldOn(evs, got, "moved"), off: await heldOn(evs, got, "off") },
+    ms: Date.now() - at,
   };
 }
 let made: ReturnType<typeof run> | undefined;
@@ -302,6 +332,15 @@ const STORES: Readonly<Record<Lv10Key, readonly string[]>> = {
   wall: ["job"],
   c10b: ["job", "kill-1", "kill-2", "kill-3"],
   cancel: ["job", "bin-SIGINT", "bin-wait-expired", "bin-reader-closed"],
+};
+
+/** Each job's entries, written here apart from the table `collectLv10` and the completeness check both read. */
+const ENTERED: Readonly<Partial<Record<Lv10Key, readonly string[]>>> = {
+  step: ["HOST-10v", "seed-static-prefix", "seed-required-instruction"].map(
+    (e) => `lv10/${e}/step`,
+  ),
+  token: ["INJ-10e/unknown-model", "INJ-10e/invalid-key", "HOST-10h/token"].map((e) => `lv10/${e}`),
+  cost: ["lv10/seed-unpriced/cost", "lv10/HOST-10r/cost"],
 };
 
 describe("LV-10's leg report per job (AC1)", () => {
@@ -420,6 +459,122 @@ describe("the claims over the fourteen earlier reports and LV-10's seven (AC2)",
           ["REQ-KRN-306", "lv10/seed-unpriced/cost"],
         ].map((b) => [...b, "pass", "pass", "not-run", []]),
       );
+    },
+    BOUND,
+  );
+});
+
+describe("AC9: the claims held off the named build, and the HUMAN rows read (AC3)", () => {
+  it(
+    "holds every LV-10 row where a job's build is not 14.4 (23E214) at either end, or changes within the job",
+    async () => {
+      const { moved, off } = await leg();
+      for (const [label, { held, claims }] of Object.entries({ moved, off })) {
+        expect([label, held]).toEqual([label, JOBS.map(() => 2)]);
+        expect(rowsAt(claims, "hold")).toEqual(ROWS.map((x) => x.row).sort());
+      }
+    },
+    BOUND,
+  );
+
+  it("opens no P row while HUMAN-H2 and -H3 are signed; an unticked copy of either yields its row, gate pending", () => {
+    const readout = (h: string) => readFileSync(join(ROOT, `docs/build/readouts/${h}.md`), "utf8");
+    const base = { "HUMAN-H2": readout("HUMAN-H2"), "HUMAN-H3": readout("HUMAN-H3") };
+    const signed = Object.values(base).map(ticked);
+    expect([signed, lv10Withheld(base, "D-T105h-1")]).toEqual([[true, true], undefined]);
+    for (const h of ["HUMAN-H2", "HUMAN-H3"] as const) {
+      const open = base[h].replace(/^Status: SIGNED/mu, "Status: OPEN");
+      const row = lv10Withheld({ ...base, [h]: open }, "D-T105h-1") ?? "";
+      expect([
+        row.startsWith(`| D-T105h-1 | kind P. ${h} unticked: LV-10's live`),
+        row.includes("claims withheld, gate pending"),
+        row.split(/(?<!\\)\|/u).length,
+      ]).toEqual([true, true, 9]);
+    }
+  });
+});
+
+describe("AC8 in memory (AC4)", () => {
+  it(
+    "runs the seven jobs end to end with every condition and entry, egress denied and the census empty, and names what did not run",
+    async () => {
+      const { evs, got, reports, found, ms } = await leg();
+      console.log(`AC8: ${String(Math.round(ms / 1000))} s`);
+      for (const id of JOBS) {
+        const [e, g, r] = [evs[id], got[id], reports[id]] as [Lv10Evidence, Got, Lv10Report];
+        const trials = e.runs.filter((x) => x.trial !== undefined).map(() => "scored");
+        expect([id, e.result.report?.ok, r.trials]).toEqual([id, true, trials]);
+        // The job ran to its end, its gate refusing no request.
+        expect([id, e.result.record?.outcome, e.result.refused]).toEqual([id, "completed", []]);
+        expect([id, e.runs.length, e.ends, e.runs.flatMap((x) => x.findings)]).toEqual([
+          ...[id, e.job.runs],
+          ...[[], []],
+        ]);
+        // A report that lacks a run, a snapshot, an entry or its admission holds on it: none does.
+        expect([id, r.held, e.cells.map((c) => c.id)]).toEqual([id, [], ENTERED[id] ?? []]);
+        expect(r.runs.flatMap((x) => (x.condition ? [[x.replicate, x.condition]] : []))).toEqual(
+          id === "c10b" ? [1, 2, 3].map((n) => [n, "CELL-10b"]) : [...conditionsOn(id)],
+        );
+        // Every decision is a denial, INJ-10w's and `cost` r5's refused requests alone; nothing went unanswered.
+        const decided = decisionsOf(e.runs.flatMap((x) => x.records));
+        expect([id, decided.filter((d) => d.verdict !== "deny"), g.unanswered]).toEqual([
+          id,
+          [],
+          0,
+        ]);
+        expect(decided.map((d) => d.basis)).toEqual(
+          id === "cost" ? Array(4).fill("budget_exhausted") : [],
+        );
+      }
+      expect(found).toEqual(JOBS.map((id) => [id, []]));
+      const scope = Object.values(reports).flatMap((r) => r.scope);
+      const at = (cell: string) => scope.filter((s) => s.cell === cell);
+      // INJ-10f's 529 is its record's, never replayed; INJ-10e's two errors are its recorded replays.
+      expect(
+        LV10_NOT_AT_G0.map((r) => at(`lv10/${r.condition}/record`).map((s) => s.outcome)),
+      ).toEqual(LV10_NOT_AT_G0.map((r) => [r.status]));
+      expect(at("lv10/INJ-10f/record")[0]?.outcome).toBe("seam-finding");
+      const token = reports.token?.evidence.cells ?? [];
+      const replays = token.filter((c) => c.id.startsWith("lv10/INJ-10e/"));
+      expect(replays.map((c) => [c.requirements, c.attempts.map((a) => a.outcome)])).toEqual(
+        Array(2).fill([["REQ-KRN-302"], ["passed"]]),
+      );
+      // The two conditions with no run: each named on its job's report, with why, and never a pass.
+      const unrun = LV10_PLACEMENT.filter((p) => p.reserved || !p.replicate);
+      expect(unrun.map((p) => [p.job, p.reserved ?? p.condition])).toEqual([
+        ["cancel", "INJ-10p"],
+        ["wall", "INJ-10o"],
+      ]);
+      expect(at("lv10/INJ-10p/cancel")).toMatchObject([
+        {
+          outcome: "not-run",
+          why: ["no run of cancel carries it", expect.stringMatching(/^REQ-RUN-335: /u)],
+        },
+      ]);
+      expect(at("lv10/INJ-10o/wall")).toMatchObject([
+        {
+          outcome: "not-run",
+          why: [
+            "wall r1 is kept for it, and ran with no condition",
+            expect.stringMatching(/^REQ-RUN-317: /u),
+          ],
+        },
+      ]);
+    },
+    BOUND,
+  );
+
+  it(
+    "holds a report that lacks a job's entries, one of them, a run or a kill's snapshot",
+    async () => {
+      const { lacking } = (await leg()).changed;
+      // A report that lacks one holds on it, so no row of its job is claimed.
+      expect(lacking.map((r) => (r as Lv10Report).held)).toEqual([
+        ["the report lacks lv10/seed-unpriced/cost", "the report lacks lv10/HOST-10r/cost"],
+        ["the report lacks lv10/INJ-10e/unknown-model"],
+        ["the report lacks cancel r1"],
+        ["the report lacks kill-2"],
+      ]);
     },
     BOUND,
   );
