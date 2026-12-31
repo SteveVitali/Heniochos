@@ -971,6 +971,10 @@
         "        readonly admission: Pick<authority.AdmissionFacts, \"mode\" | \"channel\">;",
         "        readonly capabilities: NonNullable<ComposedRunSeams[\"model\"][\"capabilities\"]>;",
         "        readonly tariff: NonNullable<ReturnType<NonNullable<ComposedRunSeams[\"tariff\"]>>>;",
+        "        readonly reasoning?: NonNullable<contractsModel.ModelRequest[\"reasoning\"]>;",
+        "        readonly maxRequestBytes?: number;",
+        "        readonly prices?: contractsModel.PriceTable;",
+        "        readonly envelope?: contractsRun.ExecutionEnvelopeOverrides;",
         "    };",
         "}"
       ],
@@ -1043,7 +1047,7 @@
     "TARGET_DECLARATION_DIGEST": {
       "kind": "const",
       "signature": [
-        "const TARGET_DECLARATION_DIGEST = \"sha256:f93d71bd0d33f3a61edb0c3c8b6dd7360033d3199560e9c2c0f86800a8004cf3\";"
+        "const TARGET_DECLARATION_DIGEST = \"sha256:832c1fa076bb87ac672ea7a0c010d3843a8453e49d81dc11e8b425b7091a874b\";"
       ],
       "doc": "c2df12428b605fe2"
     },
@@ -1198,7 +1202,7 @@
       "signature": [
         "function createReferenceEngine(config: ReferenceConfig, bindings: ReferenceBindings): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>>;"
       ],
-      "doc": "8d2a6c8bb9e6c62a",
+      "doc": "93fc0cc7a0374a31",
       "async": true
     },
     "definitionEntry": {
@@ -1300,7 +1304,7 @@
       "signature": [
         "function productionRun(config: ReferenceConfig): contracts.Result<LiveRuns[\"run\"], contracts.Refusal>;"
       ],
-      "doc": "994bb64457a79492"
+      "doc": "4e6e590b8e496cbd"
     },
     "readInvocation": {
       "kind": "function",

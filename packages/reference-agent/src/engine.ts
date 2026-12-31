@@ -4,7 +4,8 @@
  * uses only the started engine and the schema-defined client over it. In order:
  * 1. It checks the configuration and the bindings, then the host against the target manifest (the
  *    preflight, T95c; ADR-373), constructing nothing on a refusal.
- * 2. It compiles each shipped definition through `compileDefinition`, with `production: true` and the
+ * 2. It binds the configured envelope and price digests into both shipped definitions (FIX.24;
+ *    ADR-461), and compiles each through `compileDefinition`, with `production: true` and the
  *    host's implementation digests, so a definition that sets a research-only knob, such as the
  *    compaction's `stateCarrier: "off"`, is refused with compose's code (D-T76-3). The compiled plans'
  *    published component lists build the command tree.
@@ -27,13 +28,17 @@ import {
   type LiveRuns,
   type PublishedDefinition,
   type authority,
+  budget,
   compileDefinition,
   compositionRoots,
   contracts,
   contractsEngine,
+  contractsModel,
+  type contractsRun,
   createLiveCoreComposition,
   deployment,
   documentsYaml,
+  model,
   readPolicyFiles,
   referenceCodingDefinition,
   referenceConversationDefinition,
@@ -80,6 +85,22 @@ export interface ReferenceConfig {
    * kernel limits, the run's one workspace root (absolute and resolved), the admission mode and
    * approval channel, the model's capability records and the tariff. No member is defaulted, and an
    * operator include is refused with the mode `unattended` (REQ-SEC-518).
+   *
+   * The optional controls (FIX.24; ADR-461) reach every run; one left out changes nothing:
+   * - `reasoning` is what each model request asks, as estimated and as sent. A mode other than `off`
+   *   still ends a run that replays a reasoning block (D-T101e-4).
+   * - `maxRequestBytes` bounds each rendered request body: a larger one, or one of a form whose size
+   *   cannot be read, is refused `bounds_exceeded` before it is sent.
+   * - `prices` is the table each completed call is priced from; its digest and the digest of
+   *   `capabilities` are recorded beside both shipped definitions' plans. A changed table, or changed
+   *   capabilities beside one, changes the definitions, so an open run is refused
+   *   `definition_unavailable` at its resume.
+   * - `envelope` overrides the profile `default@1` in both shipped definitions, so each run is held
+   *   to it and its header records it. A changed envelope changes the definitions, so an open run is
+   *   refused `definition_unavailable` at its resume.
+   *
+   * The last two are bound by `createReferenceEngine`, which refuses them beside a host's own
+   * `definitions`.
    */
   readonly runs?: {
     readonly limits: LiveRunInputs["request"]["limits"];
@@ -87,8 +108,13 @@ export interface ReferenceConfig {
     readonly admission: Pick<authority.AdmissionFacts, "mode" | "channel">;
     readonly capabilities: NonNullable<ComposedRunSeams["model"]["capabilities"]>;
     readonly tariff: NonNullable<ReturnType<NonNullable<ComposedRunSeams["tariff"]>>>;
+    readonly reasoning?: NonNullable<contractsModel.ModelRequest["reasoning"]>;
+    readonly maxRequestBytes?: number;
+    readonly prices?: contractsModel.PriceTable;
+    readonly envelope?: contractsRun.ExecutionEnvelopeOverrides;
   };
 }
+type Runs = NonNullable<ReferenceConfig["runs"]>;
 /** The public factories and existing parts the reference agent composes (U2's `PublicBindings`). */
 export interface ReferenceBindings extends contracts.AmbientDeps {
   /** The host port: `createCompositionHost()` in production, injected readers in a test. */
@@ -135,6 +161,150 @@ export interface ReferenceEngine extends contractsEngine.Engine, FlowHost {
 }
 
 const ID = "^[A-Za-z0-9][A-Za-z0-9._~:-]{0,127}$";
+const COUNT = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER } as const;
+const POSITIVE = { ...COUNT, minimum: 1 } as const;
+const FLAG = { type: "boolean" } as const;
+const LABEL = { type: "string", minLength: 1, maxLength: 256, pattern: "^\\S+$" } as const;
+const DIGEST = { type: "string", pattern: "^sha256:[0-9a-f]{64}$" } as const;
+const INSTANT = {
+  type: "string",
+  pattern:
+    "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?Z$",
+} as const;
+/** An object of `properties` and nothing else, those named in `required` always present. */
+const closed = <P extends object>(properties: P, required: readonly (keyof P & string)[] = []) =>
+  ({ type: "object", additionalProperties: false, required, properties }) as const;
+const DECIMAL = closed(
+  {
+    coefficient: { type: "string", pattern: "^(?:0|-?[1-9][0-9]{0,127})$" },
+    scale: { type: "integer", minimum: 0, maximum: 18 },
+  },
+  ["coefficient", "scale"],
+);
+/** Decimals keyed by a name of the form `key`. */
+const decimals = (key: string) =>
+  ({ type: "object", additionalProperties: false, patternProperties: { [key]: DECIMAL } }) as const;
+const RATES = closed(
+  {
+    input: DECIMAL,
+    output: DECIMAL,
+    cacheRead: DECIMAL,
+    cacheWrite: decimals("^(?:[1-9][0-9]{0,5}[mh]|provider|unknown)$"),
+  },
+  ["input", "output"],
+);
+const FACTORS = decimals("^\\S{1,256}$");
+/** One `PriceRecord`. Its `denominator` is never zero, which would price nothing. */
+const PRICE_RECORD = closed(
+  {
+    key: closed({ endpoint: LABEL, model: LABEL, upstream: LABEL }, ["endpoint", "model"]),
+    kind: { enum: ["list", "contracted", "free", "amortized"] },
+    currency: { type: "string", pattern: "^[A-Z]{3}$" },
+    denominator: { type: "string", pattern: "^[1-9][0-9]{0,127}$" },
+    rates: RATES,
+    tiers: {
+      type: "array",
+      items: closed(
+        {
+          when: closed(
+            { promptTokensAbove: { type: "string", pattern: "^(?:0|[1-9][0-9]{0,127})$" } },
+            ["promptTokensAbove"],
+          ),
+          rates: RATES,
+        },
+        ["when", "rates"],
+      ),
+    },
+    modifiers: closed({
+      inferenceGeo: FACTORS,
+      serviceTier: FACTORS,
+      speed: FACTORS,
+      batch: DECIMAL,
+    }),
+    source: closed(
+      {
+        kind: { enum: ["official", "catalogue", "gateway", "operator"] },
+        url: { type: "string", maxLength: 2048 },
+        retrievedAt: INSTANT,
+        digest: DIGEST,
+      },
+      ["kind", "retrievedAt"],
+    ),
+    validFrom: INSTANT,
+    validUntil: INSTANT,
+  },
+  ["key", "kind", "currency", "denominator", "rates", "source", "validFrom"],
+);
+/**
+ * An `ExecutionEnvelopeOverrides`. `budget`'s resolver checks each dimension's name and bound; it
+ * reads no other member's values, and replaces a retry's `backoff` whole.
+ */
+const ENVELOPE = closed({
+  budget: {
+    type: "object",
+    properties: { cost_usd: { anyOf: [{ const: "not-enforced" }, DECIMAL] } },
+  },
+  onExhausted: { enum: ["end", "yield_to_principal"] },
+  guards: closed({
+    maxConsecutiveMalformed: POSITIVE,
+    maxConsecutiveToolErrors: POSITIVE,
+    maxIdenticalToolErrors: POSITIVE,
+    noProgressMs: COUNT,
+    maxParallelCalls: POSITIVE,
+  }),
+  timeouts: closed({
+    modelFirstChunkMs: COUNT,
+    modelCallMs: COUNT,
+    toolCallMs: COUNT,
+    stepMs: COUNT,
+    approvalDeadlineMs: COUNT,
+  }),
+  retry: closed({
+    retryable: {
+      type: "array",
+      uniqueItems: true,
+      items: { enum: contractsModel.MODEL_ERROR_CLASSES },
+    },
+    maxAttempts: POSITIVE,
+    backoff: closed(
+      {
+        initialMs: COUNT,
+        factor: { type: "number", minimum: 1, maximum: 16 },
+        capMs: COUNT,
+        jitter: FLAG,
+        honorRetryAfter: FLAG,
+      },
+      ["initialMs", "factor", "capMs", "jitter", "honorRetryAfter"],
+    ),
+  }),
+  validation: closed({
+    finalOutput: closed(
+      { id: { type: "string", pattern: contracts.identifierPatterns.schemaId }, digest: DIGEST },
+      ["id", "digest"],
+    ),
+    maxRepairAttempts: COUNT,
+  }),
+  steering: closed({ maxQueued: COUNT, followUpWhenIdle: FLAG }),
+  streamRecovery: { enum: ["retry_step", "continue_from_partial"] },
+});
+/** `runs`' optional controls (FIX.24; ADR-461), each closed in its `contracts` type's form. */
+const CONTROLS = {
+  reasoning: closed(
+    {
+      mode: { enum: ["off", "effort", "budget", "provider-default"] },
+      effort: LABEL,
+      budgetTokens: COUNT,
+      display: { enum: ["full", "summary", "omitted"] },
+    },
+    ["mode"],
+  ),
+  maxRequestBytes: POSITIVE,
+  prices: closed({ entries: { type: "array", items: PRICE_RECORD }, digest: DIGEST }, [
+    "entries",
+    "digest",
+  ]),
+  envelope: ENVELOPE,
+} as const;
 const CONFIG_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -186,10 +356,33 @@ const CONFIG_SCHEMA = {
         },
         capabilities: { type: "array", items: { type: "object" } },
         tariff: { type: "object" },
+        ...CONTROLS,
       },
     },
   },
 } as const;
+/** `CONTROLS` at their configured path, with the capabilities a price table is bound beside. */
+const CONTROLS_SCHEMA = closed({
+  runs: closed({
+    ...CONTROLS,
+    capabilities: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["model"],
+        properties: {
+          model: {
+            type: "object",
+            required: ["endpoint", "model"],
+            properties: { endpoint: LABEL, model: LABEL },
+          },
+        },
+      },
+    },
+  }),
+});
+/** The envelope profile the shipped definitions run under, which `runs.envelope` overrides. */
+const PROFILE = budget.DEFAULT_EXECUTION_ENVELOPE.profile;
 const BINDINGS = ["host", "fetch", "identity", "run"] as const;
 /** The installation roots each run's authority protects, by purpose. */
 const PROTECTED = ["custody", "keystore", "secrets"] as const;
@@ -226,6 +419,67 @@ function attempt<T>(build: () => T): contracts.Result<T, contracts.Refusal> {
     }
     throw e;
   }
+}
+
+/** `runs`' controls once checked: its price table bound with its capabilities as `snapshots`. */
+interface RunControls extends Pick<Runs, "reasoning" | "maxRequestBytes" | "envelope"> {
+  readonly snapshots?: model.BoundSnapshots;
+}
+/** `cause`, the binding part's own refusal of `runs[member]`, at that member's path. */
+const unbound = (member: keyof Runs, cause: contracts.Refusal) =>
+  contracts.err(
+    contracts.refusal(
+      "config_invalid",
+      `the configuration is invalid: ${cause.code}, ${cause.reason}`,
+      ["config", "runs", member],
+    ),
+  );
+
+/**
+ * `runs`' optional controls, checked against their schema and then by the part that binds each:
+ * `budget` resolves the envelope, and `model` binds the price table with the capabilities.
+ */
+export function controlsOf(runs: Runs): contracts.Result<RunControls, contracts.Refusal> {
+  const { reasoning, maxRequestBytes, envelope, prices, capabilities } = runs;
+  const controls = {
+    ...(reasoning === undefined ? {} : { reasoning }),
+    ...(maxRequestBytes === undefined ? {} : { maxRequestBytes }),
+    ...(envelope === undefined ? {} : { envelope }),
+  };
+  const given = { ...controls, ...(prices === undefined ? {} : { prices, capabilities }) };
+  const valid = attempt(() => contracts.validateConfig(PART, CONTROLS_SCHEMA, { runs: given }));
+  if (!valid.ok) {
+    return valid;
+  }
+  const resolved = attempt(() => budget.resolveExecutionEnvelope(PROFILE, envelope));
+  if (!resolved.ok) {
+    return unbound("envelope", resolved.error);
+  }
+  if (prices === undefined) {
+    return contracts.ok(controls);
+  }
+  const snapshots = model.bindSnapshots(prices, capabilities);
+  if (!snapshots.ok) {
+    const at = snapshots.error.path?.[0] === "capabilities" ? "capabilities" : "prices";
+    return unbound(at, snapshots.error);
+  }
+  return contracts.ok({ ...controls, snapshots: snapshots.value });
+}
+
+/** `definition` under the configured envelope, the price table's digests recorded beside its plan. */
+function configured<D extends PublishedDefinition>(definition: D, controls: RunControls): D {
+  const { envelope: set, snapshots } = controls;
+  const envelope = set === undefined ? undefined : { profile: PROFILE, set };
+  const { settings, plan } = definition;
+  return {
+    ...definition,
+    settings: envelope ? { ...settings, envelope } : settings,
+    plan: {
+      ...plan,
+      ...(envelope ? { bindings: { ...plan.bindings, envelope } } : {}),
+      ...(snapshots ? { beside: snapshots.bindings } : {}),
+    },
+  };
 }
 
 /**
@@ -369,23 +623,43 @@ function referenceOf(
 
 /**
  * Builds and starts the reference agent's composition. Refuses `config_invalid` for the configuration
- * (an operator include that is not absolute and resolved, or one with an unattended run, among it),
- * `seam_missing` for a binding, the preflight's codes for the host against the target manifest,
- * compose's codes for a definition, the layout's and the policy reader's
- * codes for the host, and the supervisor's refusal when the composition does not start.
+ * (among it an operator include that is not absolute and resolved, one with an unattended run, an
+ * invalid control of `runs`, and a configured envelope or price table beside the host's own
+ * definitions), `seam_missing` for a binding, the preflight's codes for the host against the target
+ * manifest, compose's codes for a definition, the layout's and the policy reader's codes for the
+ * host, and the supervisor's refusal when the composition does not start.
  */
 export async function createReferenceEngine(
   config: ReferenceConfig,
   bindings: ReferenceBindings,
 ): Promise<contracts.Result<ReferenceEngine, contracts.Refusal>> {
-  // The schema, the operator includes and the unattended floor, before any binding is called.
+  // The schema, the operator includes, the unattended floor and the controls, before any binding is called.
   const valid = checkedConfig(config);
   if (!valid.ok) {
     return valid;
   }
+  const { runs: inputs } = config;
+  const controls = inputs ? controlsOf(inputs) : contracts.ok({});
+  if (!controls.ok) {
+    return controls;
+  }
   const seams = attempt(() => contracts.requireSeams(PART, bindings, [...BINDINGS]));
   if (!seams.ok) {
     return seams;
+  }
+  // A host's own definitions carry their own envelope and digests, so a configured one would bind
+  // nothing: refused, never ignored (FIX.24).
+  const ignored = bindings.definitions
+    ? (["envelope", "prices"] as const).find((member) => inputs?.[member] !== undefined)
+    : undefined;
+  if (ignored !== undefined) {
+    return contracts.err(
+      contracts.refusal(
+        "config_invalid",
+        "the configuration is invalid: a host's own definitions take no configured envelope or prices",
+        ["config", "runs", ignored],
+      ),
+    );
   }
   // The host against the target manifest, before anything is compiled, read or constructed (T95c).
   const host = preflight({
@@ -397,8 +671,11 @@ export async function createReferenceEngine(
     return host;
   }
   const definitions = bindings.definitions ?? {
-    coding: referenceCodingDefinition({ model: config.model }),
-    conversation: referenceConversationDefinition({ model: config.model }),
+    coding: configured(referenceCodingDefinition({ model: config.model }), controls.value),
+    conversation: configured(
+      referenceConversationDefinition({ model: config.model }),
+      controls.value,
+    ),
   };
   const entries = compileAll(definitions, bindings.host);
   if (!entries.ok) {
