@@ -7,10 +7,10 @@ import type { Captured } from "../flow-support.js";
 import { HAIKU_TARIFF } from "./haiku.js";
 import { TARIFF } from "./lv01-fixture-support.js";
 import { LV10_CEILINGS, LV10_JOBS, type Lv10Job, type Lv10Key } from "./lv10.js";
-import type { Lv10Condition } from "./lv10-cancel.js";
+import { conditionsOn } from "./lv10-cancel.js";
 import { type Handle, lv10Fixture, ranOf, trialsOf } from "./lv10-fixture.js";
-import { guardReading, scriptedCalls } from "./lv10-guards.js";
-import { costHooks, refuseCovered, toBroker } from "./lv10-riders.js";
+import { guardReading, riderHooks, scriptedCalls } from "./lv10-guards.js";
+import { refuseCovered, toBroker, withRiders } from "./lv10-riders.js";
 import { lv10Spend, totalOf } from "./lv10-spend.js";
 
 const jobOf = (id: Lv10Key) => LV10_JOBS.find((x) => x.id === id) as Lv10Job;
@@ -85,25 +85,28 @@ const decidedOf = (rs: Records) =>
 const REFUSED = { status: 403, refusal: "budget_exhausted" };
 const deny = (refusals: number, isCut = false) => ["deny", "budget_exhausted", refusals, isCut];
 
-/** Job `id` at K = 5, the refused request of each run in `replicates` crossing to its own broker. */
-async function crossing(
-  id: Lv10Key,
-  replicates: readonly number[],
-  conditions: ReadonlyMap<number, Lv10Condition> = new Map(),
-) {
+/** Job `id` at K = 5 with its placed riders, each refused request of `replicates`' runs crossing to its broker. */
+async function crossing(id: Lv10Key, replicates: readonly number[]) {
   const j = jobOf(id);
+  const conditions = conditionsOn(id);
   const f = await lv10Fixture(j);
   const held: Handle = {};
   const answer = f.deps.transport;
   const { transport, crossed } = toBroker({ held, replicates, tariff: TARIFF, answer });
-  const ran = await ranOf(f, j, costHooks(f.deps, conditions), held, (d) => ({
-    ...d,
-    transport,
-    // INJ-10j's twenty results fit the cost ceiling only at Haiku 5.5's rates, and none of its calls crosses.
-    get tariff() {
-      return conditions.get(held.h?.runs.size ?? 0) === "INJ-10j" ? HAIKU : TARIFF;
-    },
-  }));
+  const ran = await ranOf(
+    f,
+    j,
+    withRiders(conditions, riderHooks(f.deps, conditions)),
+    held,
+    (d) => ({
+      ...d,
+      transport,
+      // INJ-10j's twenty results fit the cost ceiling only at Haiku 5.5's rates, and none of its calls crosses.
+      get tariff() {
+        return conditions.get(held.h?.runs.size ?? 0) === "INJ-10j" ? HAIKU : TARIFF;
+      },
+    }),
+  );
   const e = ran.r.engine as Captured;
   const spends = await Promise.all(
     [...ran.r.runs.values()].map((run) => lv10Spend(e, run, { tariff: TARIFF })),
@@ -117,16 +120,7 @@ const ended = (dimension: string) => ["ledger.run.budget_exhausted", dimension, 
 
 describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () => {
   it("cost: INJ-10j never succeeds, INJ-10w's third refusal cuts the turn, and a refused call ends the run, each deny forwarding nothing", async () => {
-    const x = await crossing(
-      "cost",
-      [3, 5],
-      new Map([
-        [1, "INJ-10d"],
-        [2, "INJ-10j"],
-        [3, "INJ-10w"],
-        [4, "INJ-10m-refused"],
-      ]),
-    );
+    const x = await crossing("cost", [3, 5]);
     expect({
       record: [x.r.record?.outcome, x.r.record?.steps],
       scored: [x.r.report?.ok, trialsOf(x.r)],
@@ -185,16 +179,26 @@ describe("the cost and token jobs end at a refused lease (AC2, AC3, AC5)", () =>
       // A tenth of the USD 0.04 ceiling, the most one lease could hold here.
       within: "less",
     });
-    // Had one of the three been let through, the call would be charged at its bound, never zero.
-    const forwarded = cut.map((r) =>
-      body(r).refusals === 2 ? { ...r, payload: { ...body(r), verdict: "allow" } } : r,
-    ) as Records;
-    const run = x.r.runs.get(3) as contracts.RunRef;
-    const spend = await lv10Spend(x.e, run, { tariff: TARIFF, events: forwarded });
-    expect([spend?.unforwarded, spend && contracts.compareMoney(spend.cut, ZERO)]).toEqual([
+    // Had one of the three been let through, the call would be charged at its bound, never zero: recorded
+    // where it was, or in an earlier batch, before the call's own failure.
+    const permitted = cut.map((r) =>
+      body(r).refusals === 1 ? { ...r, payload: { ...body(r), verdict: "permit" } } : r,
+    ) as contracts.EventEnvelope[];
+    const isMoved = (r: contracts.EventEnvelope) => body(r).verdict === "permit";
+    const early = permitted.filter((r) => !isMoved(r));
+    early.splice(
+      early.findIndex((r) => r.kind === "model.call.failed"),
       0,
-      "greater",
-    ]);
+      ...permitted.filter(isMoved),
+    );
+    const run = x.r.runs.get(3) as contracts.RunRef;
+    for (const events of [permitted, early]) {
+      const spend = await lv10Spend(x.e, run, { tariff: TARIFF, events });
+      expect([spend?.unforwarded, spend && contracts.compareMoney(spend.cut, ZERO)]).toEqual([
+        0,
+        "greater",
+      ]);
+    }
   }, 300_000);
 
   it("token: a refused call ends the run on its ceiling before any other call, and the rest end at the guard's own stop", async () => {

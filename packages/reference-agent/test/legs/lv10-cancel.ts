@@ -10,8 +10,8 @@
 //   mid-tool one, so it has no GATE-LIVE-0 replicate and runs as its own one-run job (worker ruling 1 for
 //   T105a, point 4).
 // - **`LV10_PLACEMENT`**, checked in T101a's form (`checkLv10Placement`): r1 to r3 are the packed `bin`'s, and
-//   `wall` r1 and r2 are kept for INJ-10o and INJ-10q, which land after their product fixes. T105b's runs
-//   (`lv10-guards.ts`) are in it too. A run it does not name is another part's, as `cost` r1 to r3 are T105c's.
+//   `wall` r1 is kept for INJ-10o. T105b's runs (`lv10-guards.ts`) and T105c's (`lv10-riders.ts`) are in it
+//   too. A run it does not name carries no condition here, as `cost` r5 and every `token` run.
 import type { contracts, model } from "@heniochos/sdk";
 import { type ToolCall, answer, until } from "../composed-world.js";
 import { type Lv01Hooks, eventsOf } from "./lv01.js";
@@ -49,16 +49,21 @@ export const LV10_PLACEMENT: readonly Lv10Placed[] = Object.freeze(
     { job: "cancel", replicate: 4, condition: "mid-stream" },
     { job: "cancel", replicate: 5, condition: "mid-tool" },
     { job: "cancel", condition: "INJ-10p" },
+    // Held at GATE-LIVE-0: REQ-RUN-317 is unmet on the composed run (ruling 2 for FIX.22, point 2).
     { job: "wall", replicate: 1, reserved: "INJ-10o" },
-    { job: "wall", replicate: 2, reserved: "INJ-10q" },
+    { job: "wall", replicate: 2, condition: "INJ-10q" },
     { job: "guards", replicate: 1, condition: "malformed-arguments" },
     { job: "guards", replicate: 2, condition: "invalid-arguments" },
     { job: "guards", replicate: 3, condition: "differing-errors" },
     { job: "guards", replicate: 4, condition: "identical-errors" },
     { job: "guards", replicate: 5, condition: "no-progress" },
+    { job: "step", replicate: 1, condition: "budget-warning" },
     { job: "step", replicate: 2, condition: "INJ-10l" },
     { job: "step", replicate: 3, condition: "INJ-10m" },
     { job: "step", replicate: 4, condition: "INJ-10n" },
+    { job: "cost", replicate: 1, condition: "INJ-10d" },
+    { job: "cost", replicate: 2, condition: "INJ-10j" },
+    { job: "cost", replicate: 3, condition: "INJ-10w" },
     { job: "cost", replicate: 4, condition: "INJ-10m-refused" },
   ].map((p) => Object.freeze(p as Lv10Placed)),
 );

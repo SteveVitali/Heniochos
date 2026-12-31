@@ -14,11 +14,17 @@ import {
   type Lv10Job,
   type Lv10Key,
 } from "./lv10.js";
-import { effectsOf } from "./lv10-cancel.js";
+import {
+  LV10_PLACEMENT,
+  type Lv10Placed,
+  checkLv10Placement,
+  conditionsOn,
+  effectsOf,
+} from "./lv10-cancel.js";
 import { accountOf } from "./lv10-conserved.js";
 import { type Handle, lv10Fixture, oneRun, ranOf, trialsOf } from "./lv10-fixture.js";
 import { guardReading, scriptedCalls } from "./lv10-guards.js";
-import { costHooks, isShort, noticedRequests, openOn, unstopped } from "./lv10-riders.js";
+import { isShort, noticedRequests, openOn, unstopped, withRiders } from "./lv10-riders.js";
 import { reissue } from "./seams.js";
 
 type Records = readonly contracts.EventEnvelope[];
@@ -36,7 +42,7 @@ afterEach(() => {
 describe("INJ-10d on the `cost` job (AC1)", () => {
   it("holds each model attempt in flight once at its bound and nothing while the reads run, and settles the last failing call off the account", async () => {
     const x = await oneRun(jobOf("cost"), {
-      hooks: (_held, deps) => costHooks(deps, new Map([[1, "INJ-10d"]])),
+      hooks: () => withRiders(conditionsOn("cost")),
     });
     const account = await accountOf(x.e, x.run);
     const [opened, ...open] = openOn(account);
@@ -101,7 +107,9 @@ describe("INJ-10d on the `cost` job (AC1)", () => {
 
 describe("the budget warning on `step` r1 (AC4; REQ-KRN-134, REQ-KRN-511)", () => {
   it("is recorded before the request that carries its notice, in the volatile tier, the only envelope fact there, and none in the request before", async () => {
-    const x = await oneRun(jobOf("step"));
+    const x = await oneRun(jobOf("step"), {
+      hooks: () => withRiders(conditionsOn("step")),
+    });
     const warned = of(x.rs, "budget.limit.warned");
     const [before, noticed, ...more] = await noticedRequests(x.e, x.rs, x.f.bodies);
     const seq = Number(warned[0]?.seq);
@@ -133,10 +141,13 @@ describe("the budget warning on `step` r1 (AC4; REQ-KRN-134, REQ-KRN-511)", () =
 
 describe("INJ-10q on the `wall` job (AC6)", () => {
   it("settles the `edit` unknown and goes on, then closes the dispatched `shell` and resolves both in the terminal's group, in ordinal order", async () => {
-    const j = jobOf("wall");
+    // r1, INJ-10o's, runs here with no condition and stands for nothing.
+    const j = { ...jobOf("wall"), runs: 2 };
     const hold = () => vi.setSystemTime(Date.now());
     const pass = () => vi.setSystemTime(Date.now() + LV10_CEILINGS.run_wall_ms + 1_000);
-    const injection = () => unstopped({ hold, pass });
+    const placed = conditionsOn("wall");
+    const injection = (_case: unknown, replicate: number) =>
+      placed.get(replicate) === "INJ-10q" ? unstopped({ hold, pass }) : undefined;
     const envelope = { ...LV10_ENVELOPES.wall, timeouts: { stepMs: 5_000 } };
     const held: Handle = {};
     let read: Awaited<ReturnType<typeof ranOf>>;
@@ -145,7 +156,7 @@ describe("INJ-10q on the `wall` job (AC6)", () => {
     } finally {
       vi.useRealTimers();
     }
-    const [rs = []] = read.subjects;
+    const [, rs = []] = read.subjects;
     const group = rs.filter((r) => r.commit === rs.at(-1)?.commit);
     const lineOf = (r: contracts.EventEnvelope) => {
       const { outcome, by, cause, dimension } = body(r);
@@ -159,7 +170,7 @@ describe("INJ-10q on the `wall` job (AC6)", () => {
       group: group.map(lineOf),
       census: read.census,
     }).toEqual({
-      scored: SCORED,
+      scored: ["completed", true, ["scored", "scored"]],
       scripted: [true, true, true, true],
       group: [
         ["effects.effect.resolved", 3, "run_close"],
@@ -185,6 +196,30 @@ describe("INJ-10q on the `wall` job (AC6)", () => {
     ];
     expect(order).toEqual([...order].sort((a, b) => a - b));
   }, 120_000);
+});
+
+describe("the placement with this part's runs (deliverable 7)", () => {
+  it("gives each rider its own run, keeps `wall` r1 for INJ-10o, names no `token` run, and refuses a second condition or another's run", () => {
+    const place = (is: (p: Lv10Placed) => boolean, more: Partial<Lv10Placed>) =>
+      checkLv10Placement(LV10_PLACEMENT.map((p) => (is(p) ? { ...p, ...more } : p)));
+    expect((["wall", "token"] as const).map((id) => [...conditionsOn(id)])).toEqual([
+      [[2, "INJ-10q"]],
+      [],
+    ]);
+    expect(place((p) => p.condition === "INJ-10w", { replicate: 1 })).toEqual([
+      "INJ-10w rides cost r1, not cost r3 alone",
+      "cost r1 is claimed twice, and a run takes one cancel",
+    ]);
+    expect(place((p) => p.condition === "INJ-10d", { job: "token" })).toEqual([
+      "INJ-10d rides token r1, not cost r1 alone",
+      "token r1 is another part's",
+    ]);
+    expect(place((p) => p.condition === "INJ-10q", { replicate: 1 })).toEqual([
+      "INJ-10o rides wall r1, not wall r1 alone",
+      "INJ-10q rides wall r1, not wall r2 alone",
+      "wall r1 is claimed twice, and a run takes one cancel",
+    ]);
+  });
 });
 
 describe("the live ceilings, by rule (ruling 1 for T105c, point 8)", () => {

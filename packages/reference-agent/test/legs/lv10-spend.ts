@@ -52,6 +52,7 @@ interface Charge {
   readonly basis: { readonly input_tokens: string; readonly output_tokens: string };
 }
 const callOf = (x: Event) => x.payload as Call;
+const ENDS = ["model.call.completed", "model.call.failed"];
 type Decided = contractsCompute.EgressRequestDecidedBody;
 /** Whether `x` is the broker's decision on a model route's request. */
 const routeDecision = (x: Event) =>
@@ -100,11 +101,14 @@ export async function lv10Spend(
   };
   const sent = new Map<string, number>();
   const asked = new Set(events.filter((x) => x.kind === "model.call.requested").map(id));
-  /** The broker's route decisions after record `i`, up to the next request. */
+  /**
+   * The broker's route decisions that may be the call's that failed at record `i`: those between the end of
+   * the call before it and the next request, since the broker's records reach the run's in batches.
+   */
   const routed = (i: number) => {
-    const rest = events.slice(i + 1);
-    const next = rest.findIndex((x) => x.kind === "model.call.requested");
-    return rest.slice(0, next < 0 ? undefined : next).filter(routeDecision);
+    const from = events.findLastIndex((x, k) => k < i && ENDS.includes(x.kind));
+    const next = events.findIndex((x, k) => k > i && x.kind === "model.call.requested");
+    return events.slice(from + 1, next < 0 ? undefined : next).filter(routeDecision);
   };
   for (const [i, x] of events.entries()) {
     if (x.kind === "model.call.requested" && callOf(x).adapter?.kind !== SCRIPTED) {
@@ -115,10 +119,7 @@ export async function lv10Spend(
     }
   }
   for (const [a, at] of sent) {
-    const ended = events.findIndex(
-      (x, i) =>
-        i > at && ["model.call.completed", "model.call.failed"].includes(x.kind) && id(x) === a,
-    );
+    const ended = events.findIndex((x, i) => i > at && ENDS.includes(x.kind) && id(x) === a);
     const end = events[ended];
     const cost = await priceOf(end && callOf(end).cost);
     if (cost?.state === "priced" || cost?.state === "free") {

@@ -16,11 +16,11 @@ import { accountOf } from "./lv10-conserved.js";
 import { type Lv10Condition, OUTLASTING } from "./lv10-cancel.js";
 import { CASE_SET } from "./cases/case-set.js";
 import type { Injection } from "./driver.js";
-import type { Lv01Deps, Lv01Hooks } from "./lv01.js";
+import type { Lv01Hooks } from "./lv01.js";
 import { TAMPER } from "./lv01-slot.js";
 import { LV10_CEILINGS } from "./lv10.js";
 import { type Handle, unanswering } from "./lv10-fixture.js";
-import { riderHooks, scripted } from "./lv10-guards.js";
+import { scripted } from "./lv10-guards.js";
 import { reissue } from "./seams.js";
 
 type Records = readonly contracts.EventEnvelope[];
@@ -134,12 +134,11 @@ const RIDERS: Readonly<Partial<Record<Lv10Condition, Pick<Injection, "script" | 
     "INJ-10j": { script: [scripted(3, reads(LV10_CEILINGS.tool_calls - 2)), scripted(4)] },
     "INJ-10w": { wrap: reissue(2, { untilStopped: true }) },
   });
-/** T105b's hooks for `conditions` over the job's `deps`, with this part's riders beside them. */
-export function costHooks(
-  deps: Lv01Deps,
+/** This part's riders on the runs `conditions` gives them, over a job's other hooks (T105b's `riderHooks`). */
+export function withRiders(
   conditions: ReadonlyMap<number, Lv10Condition>,
+  landed: Lv01Hooks = {},
 ): Lv01Hooks {
-  const landed = riderHooks(deps, conditions);
   return {
     ...landed,
     injection: (c, replicate) => {

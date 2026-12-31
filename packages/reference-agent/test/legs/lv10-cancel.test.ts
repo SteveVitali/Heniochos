@@ -264,7 +264,6 @@ describe("LV-10's cancel placement", () => {
       ["cancel", 2, "T105e"],
       ["cancel", 3, "T105e"],
       ["wall", 1, "INJ-10o"],
-      ["wall", 2, "INJ-10q"],
     ]);
     expect([...cancelConditions()]).toEqual([
       [4, "mid-stream"],
