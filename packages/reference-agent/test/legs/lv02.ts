@@ -275,7 +275,10 @@ export interface Lv02Result extends Lv01Result {
 /** The step's default bound on each wait: a resumed trial's rest, its scoring and the next start, live. */
 const WAIT_MS = 30 * 60_000;
 
-/** Runs LV-02 `job`, or another leg's, in engine children over `deps.root`, one replicate per step, each killed and resumed. */
+/**
+ * Runs LV-02 `job`, or another leg's (T105d), in engine children over `deps.root`, one replicate per
+ * step, each killed and resumed.
+ */
 export function runLv02Job(j: Lv02Job | HostedJob, deps: Lv02Deps) {
   const trials = lv02Trials(j);
   const pacer = lv01Pacer(trials);

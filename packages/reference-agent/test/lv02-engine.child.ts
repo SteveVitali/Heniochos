@@ -120,12 +120,8 @@ function aimed(
   tally: GateTally,
   home: string,
   ran: readonly (readonly string[])[] = [],
-  rounds?: () => RoundSource,
+  rounds: () => RoundSource = () => roundsOf(undefined, undefined),
 ): Pick<Injection, "script" | "wrap" | "sandbox"> {
-  if (input.aim === "retry" && rounds) {
-    // T105d (ADR-460): `mid`'s hold, on the first request after the run's first failed round.
-    return { wrap: retryAim(rounds(), (read, signal) => at(input, tally, read, signal)) };
-  }
   if (input.aim === "mid") {
     return {
       wrap: (client) => ({
@@ -214,6 +210,12 @@ function aimed(
       return contracts.ok({ ...made.value, sandbox: { ...s, handle } });
     };
   const script = [{ call: input.job?.at ?? 1, response }];
+  if (input.aim === "retry") {
+    // T105d (ADR-460): `mid`'s hold, on the first request after the run's first failed round; with
+    // `input.job.edit`, call `at` is that repair, scripted. A plain run gives no rounds, and is refused.
+    const wrap = retryAim(rounds(), (read, signal) => at(input, tally, read, signal));
+    return { ...(edit ? { script } : {}), wrap };
+  }
   // The approval aim's edit parks at its ask; the aim is its request's commit (`evaluate`'s watch).
   return input.aim === "appr" ? { script } : { script, sandbox };
 }

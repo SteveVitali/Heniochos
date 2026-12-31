@@ -10,13 +10,7 @@
 //   recorded placement, so the resumed run judges its remaining rounds at fixture as a live one does.
 // - **The readings** (`attemptsOf`, `attemptHolds`): the rounds on each side of the restart, the bound and
 //   the end, each from the run's own records; `accountIn`, the run's account for T105a's check.
-import {
-  type contracts,
-  type contractsCompute,
-  type contractsModel,
-  type evals,
-  ledgerSqlite,
-} from "@heniochos/sdk";
+import { type contracts, type contractsCompute, type evals, ledgerSqlite } from "@heniochos/sdk";
 import type { Captured } from "../flow-support.js";
 import { SCOPE } from "../support.js";
 import {
@@ -26,11 +20,10 @@ import {
   REWARD_KEY,
   SEEDED_MATERIAL,
 } from "./cases/case-set.js";
-import type { RunSandbox } from "./driver.js";
+import type { Injection, RunSandbox } from "./driver.js";
 import { eventsOf } from "./lv01.js";
 import { type HostedJob, type Lv02Deps, runLv02Job } from "./lv02.js";
-import { LV03_REASONING } from "./lv03.js";
-import { LV10_ENVELOPES, LV10_JOBS, type Lv10Job } from "./lv10.js";
+import { LV10_JOBS, type Lv10Job } from "./lv10.js";
 
 type Records = readonly contracts.EventEnvelope[];
 
@@ -81,7 +74,7 @@ const firstFailed = (rs: Records) => roundsIn(rs).find((x) => x.kind === "retry"
 export function retryAim(
   source: RoundSource,
   hold: (read: object, signal?: AbortSignal) => Promise<never>,
-) {
+): NonNullable<Injection["wrap"]> {
   const armed = new Promise<Round>((resolve, reject) => {
     const off = source.onCommit(() => {
       source.records().then((rs) => {
@@ -93,7 +86,7 @@ export function retryAim(
       }, reject);
     });
   });
-  return (client: contractsModel.ModelClient): contractsModel.ModelClient => ({
+  return (client) => ({
     capabilities: (m, o) => client.capabilities(m, o),
     estimate: (q) => client.estimate(q),
     async *stream(request, call, options) {
@@ -147,10 +140,7 @@ export const withFailing =
   (made: RunSandbox, cases: evals.BenchmarkFixture): RunSandbox =>
   (r) => {
     const m = made(r);
-    const tests = Object.assign({}, ...cases.cases.map((c) => c.tests.files)) as Record<
-      string,
-      string
-    >;
+    const tests = Object.fromEntries(cases.cases.flatMap((c) => Object.entries(c.tests.files)));
     const p = m.ok
       ? (m.value.provider as { setup: (...a: never[]) => Promise<Placed> } | undefined)
       : undefined;
@@ -167,18 +157,12 @@ export const C10B: HostedJob = Object.freeze({
   ...(LV10_JOBS.find((j) => j.id === "c10b") as Lv10Job),
   aim: { aim: "retry" as const },
 });
-/** Runs `job` (`c10b`) in engine children: each on the variant, LV-10's envelope and reasoning `off`. */
-export const runC10b = (deps: Lv02Deps, job: HostedJob = C10B) =>
-  runLv02Job(job, {
-    ...deps,
-    child: {
-      variant: CELL,
-      reattach: true,
-      envelope: { guards: { ...LV10_ENVELOPES.c10b.guards } },
-      reasoning: LV03_REASONING,
-      ...deps.child,
-    },
-  });
+/**
+ * Runs `c10b` in engine children, each on the variant and re-attaching. The child's own defaults are the
+ * job's: reasoning `off`, USD 0.30 and `maxIdenticalToolErrors` 5 (`LV10_ENVELOPES.c10b`).
+ */
+export const runC10b = (deps: Lv02Deps): ReturnType<typeof runLv02Job> =>
+  runLv02Job(C10B, { ...deps, child: { variant: CELL, reattach: true, ...deps.child } });
 
 /** A killed and resumed run's attempts, read from its records and its kill's copy. */
 export interface Attempts {
@@ -192,6 +176,7 @@ export interface Attempts {
   /** The run's last record and its reason. */
   readonly end: string;
 }
+/** A run's attempts, from its records `rs` and its kill's `copy`, whose last record is the kill's point. */
 export function attemptsOf(rs: Records, copy: Records): Attempts {
   const killed = copy.at(-1)?.seq ?? 0;
   const rounds = roundsIn(rs);
@@ -228,7 +213,11 @@ export function attemptHolds(a: Attempts): string[] {
   return Object.keys(failed).filter((name) => failed[name]);
 }
 /** `run`'s account records in the store at `db`, read once its children are gone (T105a's `accountOf` needs an engine). */
-export async function accountIn(db: string, run: contracts.RunRef, rs: Records) {
+export async function accountIn(
+  db: string,
+  run: contracts.RunRef,
+  rs: Records,
+): Promise<contracts.EventEnvelope[]> {
   const { principal } = rs[0]?.payload as { principal?: string };
   const at = { partition: principal, domain: "accounting", stream: `acct-${run.run}` };
   const store = ledgerSqlite.openSqliteStore({ scope: SCOPE, path: db });
