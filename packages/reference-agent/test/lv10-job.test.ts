@@ -486,6 +486,7 @@ async function jobCase(m: Mode, given: Lv10Job, g: Ground) {
       ? new contracts.RefusedError("reference-agent", line)
       : new Error(`${job.id}'s item-4 check does not hold`);
   }
+  const sourceSha = isPaid(m) ? head(root) : "0".repeat(40);
   const w = worldAt(root, g.env);
   const db = layoutOf(w).ledger;
   const isChild = job.form === "engine-child";
@@ -597,22 +598,18 @@ async function jobCase(m: Mode, given: Lv10Job, g: Ground) {
     keep({ summary: { ...ran, collect: made.error } });
     return { root, summary: { ...ran, collect: made.error }, ev: undefined };
   }
+  const events = admission.journal.events;
+  const keptOf = (ev: Lv10Evidence): Kept => {
+    const { admitted, record, report, runs } = ev.result;
+    const more = { ...(record ? { record } : {}), ...(report ? { report } : {}) };
+    const result = { admitted, ...more, runs: [...runs] };
+    return { mode: m, sourceSha, events, notices: [...notices], ev: { ...ev, result } };
+  };
+  // Kept before anything copies or reads it: a throw there loses no evidence of a job that has been paid for.
+  keep({ kept: keptOf(made.value), summary: ran });
   const ev = await withEntries(made.value);
   const r = ev.result;
-  const kept: Kept = {
-    ...{ mode: m, sourceSha: isPaid(m) ? head(root) : "0".repeat(40) },
-    ...{ events: admission.journal.events, notices: [...notices] },
-    ev: {
-      ...ev,
-      result: {
-        admitted: r.admitted,
-        ...(r.record ? { record: r.record } : {}),
-        ...(r.report ? { report: r.report } : {}),
-        runs: [...r.runs],
-      },
-    },
-  };
-  // Kept before anything reads it: a reading that throws loses no evidence of a job that has spent.
+  const kept = keptOf(ev);
   keep({ kept, summary: ran });
   const ref = "code" in r.admitted ? "" : r.admitted.admission.ref;
   const all = await runsIn(ev.stores.map((x) => x.copy));
@@ -950,20 +947,24 @@ describe("a paid job's own body over recorded exchanges (worker ruling 1 for T10
     expect([endOf(rs), f.sizes.length]).toEqual(["budget_exhausted/total_tokens", 0]);
   }, 300_000);
 
-  it("makes the jobs' reports and the claims from what they kept, each row claimed as the table reads it", async () => {
+  it("makes the jobs' reports and the claims from what they kept, each row claimed as the table reads it and no entry's stamp a wall time", async () => {
     for (const id of FORMS) {
       await form(id);
     }
     const { reports, claims } = await claimed(jobs(), FORMS, tempRoot("lv10-claims"));
     const all = Object.values(reports);
     const table = Object.entries(all[0]?.readings ?? {});
-    const cells = all.flatMap((r) => r.evidence.cells);
+    const bases = all.flatMap((r) =>
+      r.evidence.cells.map((c) => [c.id, c.layer, c.attempts[0]?.clocks.timeBasis] as const),
+    );
+    const isEntry = (id: string) => /^lv10\/(?:HOST-10|seed-)/u.test(id);
     expect([
       all.flatMap((r) => r.held),
       table.filter(([row, x]) => claims.rows.find((c) => c.row === row)?.status !== x.status),
-      [...new Set(cells.map((c) => c.layer))],
-      cells.filter((c) => /^lv10\/(?:HOST-10|seed-)/u.test(c.id)).length,
-    ]).toEqual([[], [], ["live-executed"], 6]);
+      bases.filter(([id, , basis]) => basis !== (isEntry(id) ? "fake" : "wall-real")),
+      [...new Set(bases.map(([, layer]) => layer))],
+      bases.filter(([id]) => isEntry(id)).length,
+    ]).toEqual([[], [], [], ["live-executed"], 6]);
   }, 300_000);
 });
 
@@ -1074,33 +1075,43 @@ describe("the command's guards at fixture (T105i, AC2)", () => {
     ]);
   });
 
-  it("keeps a finished job's evidence before anything reads it", async () => {
+  // Each comes once the job has ended and been paid for.
+  it.each([
+    ["the copy of its entries' store", ["job", "seed-required-instruction"]],
+    ["a reading after that copy", ["job", "seed-required-instruction", "entries"]],
+  ])("keeps a finished job's evidence where %s throws", async (at, roles) => {
     const jobs = tempRoot("lv10-kept-first");
-    const file = join(jobs, "step.json");
+    const [file, entries] = [join(jobs, "step.json"), join(jobs, "step", "evidence", "entries")];
     const threw = formed(
       "step",
       jobs,
       (g) => ({
         admission: async (dir) => {
           const a = await g.admission(dir);
-          // The first read of the journal after the evidence is kept throws: the job has ended and been paid for.
-          const journal = Object.defineProperty({ ...a.journal }, "events", {
-            get: () => {
-              if (existsSync(file)) {
-                throw new Error("a reading threw");
-              }
-              return a.journal.events;
-            },
-          });
-          return { ...a, journal };
+          if (!roles.includes("entries")) {
+            // A plain file where the copy's directory goes.
+            mkdirSync(dirname(entries), { recursive: true });
+            writeFileSync(entries, "");
+            return a;
+          }
+          const get = () => {
+            if (existsSync(entries)) {
+              throw new Error(at);
+            }
+            return a.journal.events;
+          };
+          return { ...a, journal: Object.defineProperty({ ...a.journal }, "events", { get }) };
         },
       }),
       1,
     );
-    await expect(threw).rejects.toThrow("a reading threw");
-    const { kept, summary } = JSON.parse(readFileSync(file, "utf8")) as Record<string, object>;
-    const ends = (kept as Kept).ev.runs.map((x) => endOf(x.records));
-    expect([ends, "runs" in (summary ?? {})]).toEqual([["budget_exhausted/steps"], false]);
+    await expect(threw).rejects.toThrow();
+    const read = existsSync(file) ? readFileSync(file, "utf8") : "{}";
+    const { kept } = JSON.parse(read) as { kept?: Kept };
+    expect([
+      kept?.ev.runs.map((x) => endOf(x.records)),
+      kept?.ev.stores.map((x) => x.role),
+    ]).toEqual([["budget_exhausted/steps"], roles]);
   });
 
   it("restores STOP-PAID in afterAll when a case times out with it lifted", () => {

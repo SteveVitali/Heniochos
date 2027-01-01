@@ -215,6 +215,8 @@ interface Made {
   readonly condition?: string | undefined;
   readonly run?: CellRun["run"];
   readonly wrapper?: string | undefined;
+  /** Its stamps are stepped, or read from a held `Date`: never a live job's wall times. */
+  readonly isStepped?: boolean;
 }
 interface Leg {
   readonly read: ReadonlyMap<string, Lv05Reading>;
@@ -276,14 +278,18 @@ function madeOf(ev: Lv10Evidence, leg: Leg, entries: ReadonlyMap<string, Records
       ...lv10Cells(run).map(({ id, row, outcome }) => ({
         ...{ id, rows: [row], outcome, rs: x.records, run: at, wrapper },
         condition: catalogued(condition),
+        // INJ-10q holds the host's `Date` under its run (ADR-459 decision 9).
+        isStepped: condition === "INJ-10q",
       })),
     );
   }
   for (const c of ev.cells) {
+    // An entry steps its clock from its store's last record (T105i, ADR-468); INJ-10e's two run on the job's own.
+    const isStepped = !c.id.startsWith("lv10/INJ-10e/");
     const at = { store: storeOf(entryRole(c)), run: c.runs[0]?.run ?? "" };
     const why = [...c.why, ...c.says];
     const own = { condition: catalogued(c.condition), run: at, wrapper: leg.used[c.condition] };
-    made.push({ ...c, rs: entries.get(c.id) ?? [], why, ...own });
+    made.push({ ...c, rs: entries.get(c.id) ?? [], why, ...own, isStepped });
   }
   // The job's admission is a cell of each of its runs.
   const own = leg.runs.find((r) => r.job === job)?.cells ?? [];
@@ -418,7 +424,7 @@ async function lv10Report(
           clocks: {
             startedAt: ats[0] ?? last ?? NONE,
             endedAt: ats.at(-1) ?? last ?? NONE,
-            timeBasis: isLive ? "wall-real" : "fake",
+            timeBasis: isLive && !m.isStepped ? "wall-real" : "fake",
           },
           commands: [],
           artifacts: [hash(m.rs.map((x) => [x.seq, x.kind]))],

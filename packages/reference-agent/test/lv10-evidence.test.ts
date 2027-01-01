@@ -264,6 +264,7 @@ async function variants(evs: Evidence, got: Inputs) {
   return {
     planted,
     hit: await alone("token", undefined, { scan: () => planted }),
+    live: await alone("wall", undefined, { mode: "real-provider" }),
     refused: [
       await alone("step", () => ({ runs: token.runs })),
       await alone("step", () => ({ stores: token.stores })),
@@ -401,6 +402,20 @@ describe("LV-10's leg report per job (AC1)", () => {
       expect(planted.found.length).toBeGreaterThan(0);
       const { held } = hit as Lv10Report;
       expect(held.filter((h) => h.includes(" canary ")).length).toBeGreaterThan(0);
+    },
+    BOUND,
+  );
+
+  it(
+    "labels a live report's stamps as wall times, but for `wall` r2's, read from the `Date` INJ-10q holds",
+    async () => {
+      const { cells } = ((await leg()).changed.live as Lv10Report).evidence;
+      const bases = [1, 2, 3, 4, 5].map((r) => {
+        const own = cells.filter((c) => c.id.startsWith(`lv10/wall/r${String(r)}/`));
+        return [...new Set(own.map((c) => c.attempts[0]?.clocks.timeBasis))];
+      });
+      const wall = ["wall-real"];
+      expect(bases).toEqual([wall, ["fake"], wall, wall, wall]);
     },
     BOUND,
   );
