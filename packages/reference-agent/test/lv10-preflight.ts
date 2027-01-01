@@ -132,7 +132,7 @@ function costed(f: Fixture): Own {
   return { deps: { transport, tariff }, hooks };
 }
 /** The conditions `job`'s own part places on its runs, in `form`. */
-function conditioned(
+export function conditioned(
   job: Lv10Key,
   form: Form,
   f: Fixture,

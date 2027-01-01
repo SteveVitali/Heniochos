@@ -83,6 +83,8 @@ export interface Lv10Collect {
     e: Captured,
     at: Pick<Lv10Subject, "replicate" | "records">,
   ) => Promise<void>;
+  /** The live job's handle as it starts, in either form, for the job's timer (`collectLv05`'s; T105i, ADR-468). */
+  readonly timer?: (h: { readonly stop: () => void }) => void;
   /** INJ-10e's form; its fixture's by default. */
   readonly inj10e?: Inj10eForm;
   /** The entries' sandbox, the job's by default, and the world of an entry with a store of its own. */
@@ -201,6 +203,7 @@ async function inProcess(
     return h;
   }
   held.h = h.value;
+  o.timer?.(h.value);
   const result = await h.value.result;
   if (!result.engine || "code" in result.admitted) {
     return refuse("job_unfinished", `job ${job.id} has no engine or admission`, "job");
@@ -237,9 +240,11 @@ async function inProcess(
   if (stopped) {
     return stopped;
   }
+  // An entry steps from the store's last record (`entered`), never on a live job's wall clock (T105i, ADR-468).
+  const { clock: _clock, ...entering } = deps;
   const at: EntryAt = {
     job: job.id,
-    deps: o.sandbox ? { ...deps, sandbox: o.sandbox } : deps,
+    deps: o.sandbox ? { ...entering, sandbox: o.sandbox } : entering,
     ceiling: LEG_LIMITS.ceiling.full,
     artifact: o.artifact,
     store: storeDigest(db),
@@ -271,6 +276,7 @@ async function childJob(
   const order: string[] = [];
   const deps = watched(given, order);
   const h = runC10b(deps);
+  o.timer?.(h);
   let isClosed = false;
   try {
     const result = await h.result;
