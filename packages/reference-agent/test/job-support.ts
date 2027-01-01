@@ -7,8 +7,18 @@
 // second fake name of `keepAllowed` and `fixtureStart`, and the cell `drawnOf` counts.
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { contracts, createCompositionHost, deployment, model } from "@heniochos/sdk";
 import { afterAll } from "vitest";
@@ -38,6 +48,7 @@ import {
   spendOf,
 } from "./legs/lv01.js";
 import type { JobScans } from "./legs/lv01-checks.js";
+import { attemptsOf } from "./legs/lv03-probes.js";
 import { caseManifest, evalRoot } from "./legs/manifest.js";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -328,6 +339,76 @@ async function readingsOf(r: Lv01Result) {
       };
     }),
   );
+}
+
+// T104h's helpers that name no leg (ADR-452), moved here unchanged from `lv05-job.test.ts` by T105i (ADR-468).
+/** `collect` with STOP-PAID at `path` lifted (`withLifted`), handed `restored`, which restores it as the job's runs end. */
+export function liftedFor<T>(
+  path: string,
+  log: string[],
+  collect: (restored: () => void) => Promise<T>,
+) {
+  return withLifted(path, log, () =>
+    collect(() => {
+      restore();
+      log.push(`restored ${stamp()} (the job's runs ended, every engine closed)`);
+    }),
+  );
+}
+/** A job's root, fresh: a first attempt refuses one already there; a re-run keeps each earlier attempt whole beside it. */
+export function freshRoot(root: string, rerun: boolean) {
+  const there = (r: string) => existsSync(r) || existsSync(`${r}.json`);
+  if (there(root)) {
+    if (!rerun) {
+      throw new Error(`a job runs on a fresh root, and ${basename(root)}'s is there`);
+    }
+    let k = 1;
+    while (there(`${root}.attempt-${String(k)}`)) {
+      k += 1;
+    }
+    for (const x of ["", ".json"].filter((y) => existsSync(`${root}${y}`))) {
+      renameSync(`${root}${x}`, `${root}.attempt-${String(k)}${x}`);
+    }
+  }
+  return root;
+}
+/** The job's timer: `stop()` on the live handle after `ms` (T101e's 145 minutes, inside L7's 150). */
+export function timed(ms = JOB_MS) {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  return {
+    bind: (h: { readonly stop: () => void }) => void (t = setTimeout(h.stop, ms)),
+    clear: () => clearTimeout(t),
+  };
+}
+/** The dry modes' admission: a scratch copy of the round's journal (`from`) under `scratch`, STOP-PAID's path there never created. */
+export function dryDeps(scratch: string, from = PATHS.journal): LegAdmissionDeps {
+  copyFileSync(from, join(scratch, "journal.json"));
+  return { ...fixtureAt(scratch), present, h2: PATHS.h2 };
+}
+/** Each engine log's control, appended to its scanned copy only. */
+export const LOG_CONTROL = "T104H-CONTROL-LOG";
+/** Every store copy under a job's root, by the job store's own file name (the job's, each entry's, each kill's and step's). */
+export function storesUnder(root: string, db: string): string[] {
+  const all = existsSync(root) ? readdirSync(root, { recursive: true, withFileTypes: true }) : [];
+  return all
+    .filter((x) => x.isFile() && x.name === basename(db))
+    .map((x) => join(x.parentPath, x.name))
+    .sort();
+}
+/** Each engine child's log under `dir`: its size and ADR-258's attempts, and a scanned copy with its control appended. */
+export function logsOf(dir: string) {
+  const to = tempRoot("t104h-logs");
+  const files = existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }) : [];
+  return files
+    .filter((x) => x.isFile() && x.name.endsWith(".log"))
+    .map((x, i) => {
+      const from = join(x.parentPath, x.name);
+      const text = readFileSync(from, "utf8");
+      const copy = join(to, `${String(i)}.log`);
+      copyFileSync(from, copy);
+      appendFileSync(copy, `\n${LOG_CONTROL}\n`);
+      return { name: x.name, bytes: Buffer.byteLength(text), attempts: attemptsOf(text), copy };
+    });
 }
 
 export {

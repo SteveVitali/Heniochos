@@ -83,8 +83,8 @@ export const LV10_CEILINGS = Object.freeze({
  * The `token` and `cost` jobs' live ceilings (T105c, ADR-459), computed from T101e's recorded calls at Haiku
  * 5.5's tariff: ten times its first real call's estimate with the guard's own reservation (102,350 tokens;
  * USD 0.029692), and what its first two calls consumed (6,094; USD 0.00119). So a run's first real call is
- * served and a later one refused before its usual fourth. No job reads them: T105i confirms them before its
- * PAID-GO, and `cost_usd` stays under USD 0.064, INJ-10m's bound.
+ * served and a later one refused before its usual fourth. A live job gives them as its `Lv01Deps.envelope`
+ * (T105i, ADR-468), and `cost_usd` stays under USD 0.064, INJ-10m's bound.
  */
 export const LV10_LIVE_CEILINGS = Object.freeze({
   total_tokens: 108_500,
@@ -119,7 +119,7 @@ export const lv10Deps = (deps: Lv01Deps, j: Lv10Job, closing?: Lv10Closing): Lv0
   let steps = 0;
   return {
     ...deps,
-    envelope: LV10_ENVELOPES[j.id],
+    envelope: deps.envelope ?? LV10_ENVELOPES[j.id],
     reasoning: LV03_REASONING,
     spend: async (e, run) => {
       steps += 1;
